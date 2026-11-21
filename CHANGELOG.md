@@ -2,6 +2,16 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.21.0 · 2026-11-21
+
+- Digital albums keep their own copy of every song, so a deluxe or new version of the project can't change them. The free Store "Movie" album takes its cover from the real Movie, not the deluxe made from it. Existing albums are repaired on start.
+- The song that's playing shows moving bars instead of a number, and its title takes the album's color. No more white play circle.
+- Sidebar Digital albums: double-click a tile to open it; holding Shift over a tile shows Open.
+- Verified digital albums: the name is no longer an editable field.
+- CD viewer opens in the simple view (case, caption, Show controls) with a see-through X to close.
+- CD viewer controls: a slim glass strip of icons on the left under the title; the songs panel on the right folds up from its own button. Both hide in the simple view.
+- Auto-rotate: the Compass disc icon turns while it's on; its drop-out has the on/off switch and the case and disc spin speeds.
+
 ## 1.20.0 · 2026-11-21
 
 - CD Creator: New CD › Choose project… shows your projects as a cover grid, 3 across, and scrolls past 9.
@@ -12,17 +22,6 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - The Windows media overlay shows the album cover.
 - Themes and backgrounds: Settings › Background sets an image or color for the whole app. Each project or album can have its own theme and background from its ··· menu.
 - Right-click empty space on a project page to change its background, and the font and color of the whole page or just the name, details, tracklist or disc headers.
-
-## 1.20.0 · 2026-11-21
-
-- CD Creator: New CD › Choose project… shows your projects as a grid of covers, 3 across, and scrolls past 9.
-- Window scaling: hiding the sidebar no longer squeezes the page into a thin strip. Smaller windows scale the app down to keep the full-screen layout (Settings › Interface size). Two discs stack when the window is narrow, and the Library search no longer wraps.
-- Link DAW session › a DAW opens a picker: choose from the FL Studio projects Compass already found, or Open from files.
-- Zipped loop packages can be linked to songs too, and open in FL Studio.
-- Songs you add are also copied into your data folder (the project's folder, or Songs).
-- The Windows media overlay shows the cover art.
-- Themes and backgrounds: an image or color behind the whole app (Settings › Background), and each project or album can have its own theme and background while it's open (··· › Theme & background).
-- Right-click empty space on a project page to change its background, text colors and fonts, for the whole page or for the name, details, tracklist and disc headers separately.
 
 ## 1.19.0 · 2026-11-21
 
