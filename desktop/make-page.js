@@ -17,7 +17,13 @@ const bridge = `<script>
 window.claude = { use: async name => name === 'downloads' ? { save: async ({ filename, data }) => {
   const blob = data instanceof Blob ? data : new Blob([data]); const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 120000); return { status: 'saved' };
+  setTimeout(() => URL.revokeObjectURL(a.href), 120000);
+  const d = window.tpDesktop; if (!(d && d.onDownloadDone)) return { status: 'saved' };
+  /* wait for the Windows save dialog: cancelled is not saved */
+  if (!window.__dlq) { window.__dlq = []; d.onDownloadDone(state => { const r = window.__dlq.shift(); if (r) r(state); }); }
+  const state = await new Promise(r => window.__dlq.push(r));
+  if (state === 'completed') return { status: 'saved' };
+  throw Object.assign(new Error(state), { code: state === 'cancelled' ? 'declined' : 'failed' });
 } } : null };
 </script>`;
 body = swap(body, '<script src="lib/jszip.min.js"></script>', bridge + '\n<script src="lib/jszip.min.js"></script>');

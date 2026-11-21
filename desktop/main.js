@@ -401,6 +401,7 @@ app.whenReady().then(() => {
   ipcMain.handle('tp-reveal', (e, file) => { if (typeof file === 'string' && file.startsWith(sentDir()) && fs.existsSync(file)) shell.showItemInFolder(file); else shell.openPath(sentDir()); });
   session.defaultSession.on('will-download', (e, item) => {
     item.setSaveDialogOptions({ title: 'Save from Compass Music Player', defaultPath: path.join(app.getPath('documents'), item.getFilename()) });
+    item.once('done', (ev, state) => { if (win && !win.isDestroyed()) win.webContents.send('tp-dl-done', state); });
   });
   ipcMain.handle('tp-check-updates', () => checkForUpdates(true));
   ipcMain.on('tp-version', e => { e.returnValue = appVersion(); });

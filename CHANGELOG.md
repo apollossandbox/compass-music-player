@@ -2,6 +2,29 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.19.0 · 2026-11-21
+
+- Publish now opens its settings first and only publishes when you click Publish to Store. Cancel changes nothing.
+- If a save fails (for example a full disk), a banner stays up with Try again instead of failing silently.
+- Cancelling the Windows save dialog no longer says Saved.
+- Importing shows progress, and says how many files were skipped or couldn't be saved.
+- Deleting a song from the edit panel moves it to Recently deleted, like the right-click menu.
+- Cancelling New project no longer leaves an empty project behind.
+- Pressing Space after a Click again to delete button no longer confirms it.
+- Enter in the import name box keeps your Digital album and artist choices.
+- Long right-click menus stay open while you scroll them.
+- Arrow keys and Delete no longer move or delete CD layers while a menu or dialog is open.
+- Dialogs now sit above the song panel, and the full-screen CD editor hides the player bar.
+- Escape closes dialogs before leaving full screen, and closes the account pop-up.
+- Signed-in library list no longer re-uploads every minute.
+- New pages open at the top; text fields keep focus when a song ends.
+- Library remembers the Artists tab; Choose files in Import accepts audio and images again.
+- Sidebar project list fades at the bottom and has See all. The account button hides while the song panel is open.
+- CD viewer toolbar fits on one row; the play button is round again.
+- Store album pages scroll as one page; the volume slider stays visible in narrow windows.
+- Marketplace: removed the search and genre buttons that did nothing.
+- Clearer wording: Export as .zip, Save to data folder, Link DAW session, Clear search, and longer toasts for long messages.
+
 ## 1.18.2 · 2026-11-21
 
 - CD Creator: New CD › Choose project… lists every project; pick one to open its CD (or start one).
