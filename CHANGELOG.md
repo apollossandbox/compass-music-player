@@ -2,6 +2,17 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.20.0 · 2026-11-21
+
+- CD Creator: New CD › Choose project… shows your projects as a cover grid, 3 across, and scrolls past 9.
+- Window scaling: hiding the sidebar no longer squeezes the page into a thin strip. Smaller windows shrink a little to keep the full-screen layout (Settings › Interface size: Auto, Small, Medium, Large). Discs stack when the window is narrow, and the Library search no longer wraps.
+- Link DAW session: choose from the FL Studio projects Compass already found (searchable, newest first), or Open from files.
+- Zipped loop packages can be linked to songs too, and open in FL Studio.
+- Songs you add are also copied into your data folder: the project's folder, or Songs for loose songs.
+- The Windows media overlay shows the album cover.
+- Themes and backgrounds: Settings › Background sets an image or color for the whole app. Each project or album can have its own theme and background from its ··· menu.
+- Right-click empty space on a project page to change its background, and the font and color of the whole page or just the name, details, tracklist or disc headers.
+
 ## 1.19.0 · 2026-11-21
 
 - Publish now opens its settings first and only publishes when you click Publish to Store. Cancel changes nothing.
