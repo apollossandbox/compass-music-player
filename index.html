@@ -150,7 +150,17 @@ body[data-rows="comfy"] .discol { gap: 6px; } body[data-rows="roomy"] .discol { 
 .rowplay { position: relative; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--field); color: var(--ink); transition: background .2s, color .2s, transform .3s var(--ease); }
 .rowplay .num { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink2); }
 .rowplay .ic { display: none; } .rowplay.nonum .ic, .row:hover .rowplay .ic, .row.playing .rowplay .ic { display: block; } .row:hover .rowplay .num, .row.playing .rowplay .num { display: none; }
-.row:hover .rowplay, .row.playing .rowplay { background: var(--ink); color: var(--onink); } .rowplay:active { transform: scale(.88); }
+.row:hover .rowplay, .row.playing .rowplay { background: transparent; color: var(--ink); } .rowplay:active { transform: scale(.88); }
+/* the song that's playing: moving bars instead of a number, title in the accent color */
+:root { --play: var(--ink); }
+.eqb { display: none; align-items: flex-end; gap: 2px; height: 13px; } .eqb i { width: 2.5px; height: 100%; border-radius: 1px; background: var(--play); transform-origin: bottom; animation: eqb 1s ease-in-out infinite; }
+.eqb i:nth-child(2) { animation-delay: -.45s; animation-duration: .8s; } .eqb i:nth-child(3) { animation-delay: -.2s; animation-duration: 1.15s; } .eqb i:nth-child(4) { animation-delay: -.7s; animation-duration: .9s; }
+.eqb.still i { animation-play-state: paused; } .reduce-motion .eqb i { animation: none; transform: scaleY(.6); }
+@keyframes eqb { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+.row.playing .rowplay .eqb { display: flex; } .row.playing .rowplay .ic { display: none; } .row.playing:hover .rowplay .eqb { display: none; } .row.playing:hover .rowplay .ic { display: block; }
+.row.playing .meta b { color: var(--play); }
+.title-in[readonly] { pointer-events: none; outline: none; box-shadow: none; border-color: transparent; }
+body .row.playing { background: transparent; border-color: transparent; } body .row.playing:hover { background: var(--hover); }
 .cov { width: 44px; height: 44px; border-radius: 12px; flex: none; position: relative; background-color: var(--field); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 10px -4px var(--shadow); }
 .cov.ghost { background: var(--field); box-shadow: none; }
 .meta { display: flex; flex-direction: column; min-width: 0; }
@@ -589,6 +599,8 @@ h1 { font-weight: 800; font-size: 34px; letter-spacing: -.02em; }
 .shead-l { all: unset; flex: 1; cursor: pointer; } .shead-l:hover { color: var(--ink); text-decoration: underline; }
 .mini, .stile { position: relative; } .sp-play { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: rgba(0,0,0,.45); color: #fff; opacity: 0; transition: opacity .15s; font-style: normal; }
 .mini:hover .sp-play, .stile:hover .sp-play { opacity: 1; } body.shift-down .sp-play { display: none; }
+.sp-open { position: absolute; inset: 0; display: none; place-items: center; align-content: center; gap: 2px; border-radius: inherit; background: rgba(0,0,0,.5); color: #fff; font-style: normal; pointer-events: none; } .sp-open b { font-size: 10px; font-weight: 800; }
+body.shift-down .stile:hover .sp-open { display: grid; }
 .brand { position: relative; } .side-x { margin-left: auto; opacity: .55; } .side-x:hover { opacity: 1; }
 body.side-off .app { grid-template-columns: minmax(0, 1fr); } body.side-off #side { display: none; } body.side-off .app > :not(#side) { grid-column: 1 / -1; } body.side-off .bar { left: 0; }
 .side-show { display: none; position: fixed; left: 8px; top: 14px; z-index: 60; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink2); place-items: center; cursor: pointer; }
@@ -642,6 +654,22 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .vw-cd { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.1); } .vw-cd:hover { background: rgba(255,255,255,.2); }
 .vw-unhide { display: none; position: absolute; right: 16px; bottom: 16px; padding: 6px 12px; border-radius: 99px; background: rgba(0,0,0,.4); color: rgba(255,255,255,.8); font-size: 12px; font-weight: 700; z-index: 3; }
 .viewer.bare .vw-top, .viewer.bare .vw-bar, .viewer.bare .vw-hint, .viewer.bare .vw-list { opacity: 0; pointer-events: none; } .viewer.bare .vw-unhide { display: block; opacity: .55; } .viewer.bare .vw-unhide:hover { opacity: 1; }
+/* viewer widgets: liquid glass. Icon strip on the left under the title, songs on the right */
+.viewer .vw-bar { left: max(20px, env(safe-area-inset-left, 0px)); right: auto; top: 92px; bottom: auto; transform: none; width: auto; max-height: calc(100% - 120px); flex-direction: column; align-items: center; flex-wrap: nowrap; justify-content: flex-start; gap: 4px; padding: 8px 6px; overflow: visible; border-radius: 18px; }
+.viewer .vw-bar, .viewer .vw-list { background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04) 45%, rgba(255,255,255,.08)); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.06), 0 18px 50px -18px rgba(0,0,0,.55); color: #fff; }
+.viewer .vw-bar .vw-sep { width: 22px; height: 1px; margin: 3px 0; }
+.viewer .vw-bar .vw-ib { width: 36px; height: 36px; border-radius: 11px; } .viewer .vw-bar .vw-ib.on { background: rgba(255,255,255,.9); color: #0a0a0b; } .viewer .vw-bar .vw-ib.play { border-radius: 50%; }
+.vwp-fly { position: relative; }
+.vw-rot svg { transition: transform .3s; } .vw-rot.on svg { animation: vwrot 3.2s linear infinite; } .reduce-motion .vw-rot.on svg { animation: none; } @keyframes vwrot { to { transform: rotate(360deg); } }
+.vwp-tog { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 2px 0; color: #fff; font-size: 12.5px; font-weight: 700; }
+.vwp-sw { position: relative; width: 32px; height: 18px; border-radius: 9px; background: rgba(255,255,255,.22); transition: background .2s; } .vwp-sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s; } .vwp-sw.on { background: rgba(255,255,255,.85); } .vwp-sw.on::after { transform: translateX(14px); background: #0a0a0b; } .vwp-pop { position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); display: none; flex-direction: column; gap: 8px; width: 210px; padding: 10px 12px; border-radius: 14px; background: rgba(28,28,32,.62); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 14px 40px -14px rgba(0,0,0,.6); }
+.vwp-pop::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 14px; } /* keeps hover alive across the gap */
+.vwp-fly:hover .vwp-pop, .vwp-fly:focus-within .vwp-pop { display: flex; }
+.vwp-pop .vw-spd { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.88); } .vwp-pop .vw-spd span { width: 66px; flex: none; } .vwp-pop .vw-spd input { flex: 1; min-width: 0; width: auto; }
+.viewer .vw-list { top: 92px; bottom: auto; max-height: calc(100% - 120px); border-radius: 20px; } .viewer .vw-list.min { overflow: hidden; } .viewer .vw-list.min > :not(header) { display: none; } .viewer .vw-list.min header { padding-bottom: 4px; }
+.vwl-fold svg { transition: transform .2s; } .viewer .vw-list:not(.min) .vwl-fold svg { transform: rotate(180deg); }
+.viewer .vw-list .vwl-t.on { background: rgba(255,255,255,.16); }
+.vw-x { position: absolute; z-index: 5; top: 18px; right: 18px; display: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); opacity: .55; transition: opacity .2s, background .2s; } .vw-x:hover { opacity: 1; background: rgba(255,255,255,.14); } .viewer.bare .vw-x { display: grid; }
 .vw-top, .vw-bar, .vw-hint, .vw-list { transition: opacity .3s; } .vw-hint kbd, .vw-unhide kbd { font: inherit; padding: 0 5px; border-radius: 4px; background: rgba(255,255,255,.14); }
 .cdgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 30px 24px; padding: 8px 4px; }
 .cdcard { position: relative; display: flex; flex-direction: column; gap: 4px; cursor: pointer; min-width: 0; animation: pop .5s var(--ease) both; animation-delay: calc(var(--n) * 35ms); } .cdcard b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cdcard > span { color: var(--ink2); font-size: 13px; }
@@ -1165,6 +1193,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
   <div class="vw-bar" id="vwbar"></div>
   <aside class="vw-list" id="vwlist" hidden></aside>
   <button class="vw-unhide" data-act="vw-ui" title="Show controls (H)">Show controls <kbd>H</kbd></button>
+  <button class="vw-x" data-act="vw-close" title="Close (Esc)" aria-label="Close the CD viewer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <p class="vw-hint">Drag to rotate · Scroll to zoom · <kbd>?</kbd> Shortcuts</p>
 </section>
 <section class="credits" id="credits" aria-label="Credits" data-act="credits-close" inert><canvas id="crcv"></canvas><div class="cr-inner" id="crinner"></div><p class="cr-hint">Click anywhere to go back</p></section>
@@ -1570,7 +1599,7 @@ function renderSide() {
       <span class="mini" style="${pcov(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}" title="Play">${ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', 12)}</i></span><span class="cn"><span class="cn-t">${esc(c.name)}</span><span class="cn-k">${esc([KINDS[c.type], S.side.sort === 'artist' || one ? '' : a].filter(Boolean).join(' · '))}</span></span>
     </button>`; }).join('') + (sideProjects().length > 6 ? `<button class="colmore" data-act="side-projects">See all ${sideProjects().length}</button>` : ''); })() || `<p class="faint pad small">${S.cols.some(c => !isFolder(c) && !isMine(c)) ? 'No matching projects.' : 'No projects yet.'}</p>`}</div></div>
   ${(() => { const lp = c => Math.max(0, ...colTracks(c).map(t => t.lastPlayed || 0)), da = S.cols.filter(c => isMine(c) && !isFolder(c) && !c.archived).sort((a, b) => lp(b) - lp(a)).slice(0, 9);
-    return da.length ? `<div class="side-da"><div class="shead"><button class="shead-l" data-act="side-mine" title="All digital albums">Digital albums</button><button class="ico" data-act="side-mine" aria-label="All digital albums" title="All digital albums">${ico('grid', 15)}</button></div><div class="side-tiles">${da.map(c => `<button class="stile ${S.view === 'collection' && S.colId === c.id ? 'on' : ''}" data-act="col" data-id="${c.id}" title="${esc(c.name)}" style="${pcov(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}" title="Play">${ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', 14)}</i></button>`).join('')}</div></div>` : ''; })()}
+    return da.length ? `<div class="side-da"><div class="shead"><button class="shead-l" data-act="side-mine" title="All digital albums">Digital albums</button><button class="ico" data-act="side-mine" aria-label="All digital albums" title="All digital albums">${ico('grid', 15)}</button></div><div class="side-tiles">${da.map(c => `<button class="stile ${S.view === 'collection' && S.colId === c.id ? 'on' : ''}" data-act="col" data-id="${c.id}" title="${esc(c.name)} · click to play, double-click or Shift+click to open" style="${pcov(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}">${ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', 14)}</i><i class="sp-open" aria-hidden="true">${ico('expand', 14)}<b>Open</b></i></button>`).join('')}</div></div>` : ''; })()}
   <div class="sfoot"><button class="credbtn" data-act="credits" aria-label="Credits" title="Credits">${ico('star', 14)}</button>${window.tpDesktop ? `<button class="credbtn upd" data-act="desk-update" aria-label="Check for updates" title="Check for updates">${ico('update', 15)}</button><button class="sver" data-act="desk-update" title="Version ${esc(tpDesktop.version)}. Check for updates">v${esc(tpDesktop.version)}</button>` : ''}</div>`;
   const cw = $('#side .colswrap'); if (cw) { const f = () => cw.classList.toggle('more', cw.scrollTop + cw.clientHeight < cw.scrollHeight - 4); f(); cw.onscroll = f; }
 }
@@ -1619,7 +1648,7 @@ function rowHTML(t, i, inCol) {
   const on = S.cur === t.id, nv = t.versions.length;
   const v = nv ? t.versions.find(x => x.id === t.ver) : null;
   return `<div class="row ${on ? 'playing' : ''} ${UI.sel && UI.sel.has(t.id) ? 'picked' : ''}" draggable="true" data-id="${t.id}" data-row="${inCol ? 'col' : 'lib'}">
-    <button class="rowplay ${inCol ? '' : 'nonum'}" data-act="play" data-id="${t.id}" aria-label="${on && S.playing ? 'Pause' : 'Play'} ${esc(t.title)}">${inCol ? `<span class="num">${i + 1}</span>` : ''}${ico(on && S.playing ? 'pause' : 'play', 16)}</button>
+    <button class="rowplay ${inCol ? '' : 'nonum'}" data-act="play" data-id="${t.id}" aria-label="${on && S.playing ? 'Pause' : 'Play'} ${esc(t.title)}">${inCol ? `<span class="num">${i + 1}</span>` : ''}${on ? `<span class="eqb ${S.playing ? '' : 'still'}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>` : ''}${ico(on && S.playing ? 'pause' : 'play', 16)}</button>
     <span class="meta"><b>${esc(dispTitle(t))}</b><span>${esc([inCol && col(S.colId) && dispArtist(t) === projArtist(col(S.colId)) ? '' : dispArtist(t), t.tags].filter(Boolean).join(' · '))}</span></span>
     <span class="mono hov">${[t.bpm ? t.bpm + ' BPM' : '', t.key ? esc(t.key) : ''].filter(Boolean).join(' · ')}</span>
     <button class="pill st-${t.status}" data-act="cycle-st" data-id="${t.id}" title="Change status">${ST[t.status]}</button>
@@ -1670,6 +1699,7 @@ function projCard(c, n, all) {
 
 function projGradient() {
   const w = $('#pwash'); if (!w) return; const c = S.view === 'collection' && S.prefs.gradient !== false ? col(S.colId) : null;
+  { const pc = S.view === 'collection' && col(S.colId), pk = pc && pcolors(pc); document.documentElement.style.setProperty('--play', pk && pk[0] ? `color-mix(in srgb, ${pk[0]} 55%, var(--ink))` : 'var(--ink)'); } // the playing song takes the album's own color
   if (!c) { w.classList.remove('show'); return; }
   const k = pcolors(c); w.style.setProperty('--w1', k[0]); w.style.setProperty('--w2', k[1] || k[0]); w.classList.add('show');
 }
@@ -1801,7 +1831,7 @@ function renderProject(m) {
     <div class="covcol"><div class="covwrap" id="covwrap"><div class="bigcov" style="${pcovFull(c)}"></div></div></div>
     <div class="cinfo">
       <div class="eyebrow">${isMine(c) ? `<span class="eb-ro">Digital album</span>${S.ledger ? ownBadge(c) : ''}` : picker('ctype', '', KINDS, c.type, 'ctype')}</div>
-      <div class="trow"><input class="title-in" id="p-name" data-cf="name" value="${esc(c.name)}" aria-label="Project name" ${isFrozen(c) ? 'readonly' : ''}></div>
+      <div class="trow"><input class="title-in" id="p-name" data-cf="name" value="${esc(c.name)}" aria-label="Project name" ${isFrozen(c) ? 'readonly tabindex="-1"' : ''}></div>
       <p class="pmeta">${projArtist(c) ? `<button class="pm-art" data-act="proj-edit" data-id="${c.id}" title="Edit artists">${esc(projArtist(c))}</button>` : `<button class="pm-art faint" data-act="proj-edit" data-id="${c.id}">Add artist</button>`}<span>${ts.length} ${ts.length === 1 ? 'song' : 'songs'}${ts.length ? ', ' + total(ts) : ''}${c.verified ? `<button class="vbadge" data-act="verified-info" title="This album is verified by its distributors and is an official release. Your digital token is irreplicable and you retain sole ownership of this copy of this release." aria-label="Verified release">${ico('check', 11)}</button>` : ''}</span>${!fol && c.targetDate ? `<span>${esc(relText(c))}</span>` : ''}${c.sequelOf && col(c.sequelOf) ? `<span>Sequel to <button data-act="col" data-id="${c.sequelOf}">${esc(col(c.sequelOf).name)}</button></span>` : ''}</p>
       ${ts.length && !fol && !c.released && !isMine(c) ? `<p class="stat"><span><i class="pill st-final"></i>${nF} final</span><span><i class="pill st-demo"></i>${nD} ${nD === 1 ? 'demo' : 'demos'}</span>${nU ? `<span><i class="pill st-unmixed"></i>${nU} unmixed</span>` : ''}</p>` : ''}
       <div class="pact">
@@ -2648,7 +2678,7 @@ function openViewer(mode = 'case') {
 }
 function viewerFor(id, opts = {}) {
   const c = col(id); if (!c) return; UI.vwList = opts.list || UI.vwList || cdList().map(x => x.id);
-  if (UI.vw) { UI.vwCol = id; S.cd.colId = id; buildCase(); vwTitle(); renderVwList(); vwBg(); } else { UI.vwCol = id; S.cd.colId = id; openViewer('case'); }
+  if (UI.vw) { UI.vwCol = id; S.cd.colId = id; buildCase(); vwTitle(); renderVwList(); vwBg(); } else { UI.vwCol = id; S.cd.colId = id; openViewer('case'); UI.vw.list = true; renderVwList(); renderViewerBar(); if (!opts.store) $('#viewer').classList.add('bare'); }
   if (opts.store) { UI.vw.store = { price: c.release && c.release.cd }; UI.vw.auto = true; UI.vw.list = true; renderViewerBar(); renderVwList(); }
   if (opts.play) { UI.vw.auto = true; UI.vw.playing = true; const ts = colTracks(c); if (ts.length) { if (S.playing && c.tracks.includes(S.cur)) S.queue = ts.map(t => t.id); else playTrack(ts[0].id, ts.map(t => t.id)); } renderViewerBar(); }
   { const d = design(c), ls = Object.values(d).flatMap(sd => (sd && sd.layers) || []); ls.filter(l => l.type === 'img').forEach(l => getImg(l.src)); waitFonts(ls).then(() => { if (UI.vw) cdPaintTex(); }); }
@@ -2656,8 +2686,8 @@ function viewerFor(id, opts = {}) {
 function vwStepCD(k) { const L = UI.vwList || [], i = L.indexOf(UI.vwCol || (cdCol() || {}).id), n = L[(i + k + L.length) % L.length]; if (n && L.length > 1) viewerFor(n, { play: UI.vw && UI.vw.playing }); }
 function vwTitle() { const c = cdCol(); if (!c) return; $('#vwtitle').innerHTML = `${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-prevcd" title="Previous CD ([)" aria-label="Previous CD">${ico('chevL', 18)}</button>` : logo(28)}<span>${c.logo && srcs[c.logo] ? `<img class="vw-logo" src="${srcs[c.logo]}" alt="${esc(c.name)}">` : `<b>${esc(c.name)}</b>`}<small>${esc(projArtist(c))}${projArtist(c) ? ' · ' : ''}${colTracks(c).length} songs</small></span>${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-nextcd" title="Next CD (])" aria-label="Next CD">${ico('chevR', 18)}</button>` : ''}`; }
 function renderVwList() {
-  const el = $('#vwlist'), c = cdCol(); if (!el || !c) return; el.hidden = !(UI.vw && UI.vw.list); if (el.hidden) return;
-  el.innerHTML = `<header><b>${esc(c.name)}</b><span class="vwl-ctl"><button class="ico" data-act="vw-prev" aria-label="Previous song">${ico('prev', 14)}</button><button class="ico" data-act="vw-pp" aria-label="Play or pause">${ico(S.playing ? 'pause' : 'play', 14)}</button><button class="ico" data-act="vw-next" aria-label="Next song">${ico('next', 14)}</button></span><button class="ico" data-act="vw-list" aria-label="Hide songs">${ico('x', 15)}</button></header>${discGroups(c).map(g => `${g.disc ? `<p class="vwl-d">${ico('disc', 13)} ${esc(discLabel(c, g.disc))}</p>` : ''}${g.tracks.map(t => `<button class="vwl-t ${S.cur === t.id ? 'on' : ''}" data-act="vw-track" data-id="${t.id}"><span class="vwl-n">${S.cur === t.id && S.playing ? ico('pause', 12) : colTracks(c).indexOf(t) + 1}</span><span>${esc(dispTitle(t))}</span><em>${fmt(verDur(t))}</em></button>`).join('')}`).join('')}`;
+  const el = $('#vwlist'), c = cdCol(); if (!el || !c) return; el.hidden = !(UI.vw && UI.vw.list); if (el.hidden) return; el.classList.toggle('min', !!S.cd.vwlMin);
+  el.innerHTML = `<header><b>${esc(c.name)}</b><span class="vwl-ctl"><button class="ico" data-act="vw-prev" aria-label="Previous song">${ico('prev', 14)}</button><button class="ico" data-act="vw-pp" aria-label="Play or pause">${ico(S.playing ? 'pause' : 'play', 14)}</button><button class="ico" data-act="vw-next" aria-label="Next song">${ico('next', 14)}</button></span><button class="ico vwl-fold" data-act="vw-lfold" aria-expanded="${!S.cd.vwlMin}" aria-label="${S.cd.vwlMin ? 'Show songs' : 'Fold up songs'}" title="${S.cd.vwlMin ? 'Show songs' : 'Fold up'}">${ico('down', 15)}</button></header>${discGroups(c).map(g => `${g.disc ? `<p class="vwl-d">${ico('disc', 13)} ${esc(discLabel(c, g.disc))}</p>` : ''}${g.tracks.map(t => `<button class="vwl-t ${S.cur === t.id ? 'on' : ''}" data-act="vw-track" data-id="${t.id}"><span class="vwl-n">${S.cur === t.id && S.playing ? ico('pause', 12) : colTracks(c).indexOf(t) + 1}</span><span>${esc(dispTitle(t))}</span><em>${fmt(verDur(t))}</em></button>`).join('')}`).join('')}`;
 }
 function storePreview(id) {
   const t = trk(id); if (!t) return; clearTimeout(UI.prevT); playTrack(id, [id]); if (UI.vw) UI.vw.playing = true;
@@ -2709,13 +2739,16 @@ function vwBgMenu(el) {
 }
 function renderViewerBar() {
   const b = $('#vwbar'), V = UI.vw; if (!b || !V) return;
-  b.innerHTML = `${seg('vwmode', [['case', 'Case'], ['disc', 'Disc only']], V.mode, 'vw-mode')}<span class="vw-sep"></span>
-    ${V.mode === 'case' ? `<button class="vw-b ${S.cd.open ? 'on' : ''}" data-act="vw-open">${S.cd.open ? 'Close case' : 'Open case'}</button><button class="vw-b ${S.cd.discOut ? 'on' : ''}" data-act="vw-disc">${S.cd.discOut ? 'Put disc back' : 'Remove disc'}</button>`
-      : `<button class="vw-b" data-act="vw-flip">Flip disc</button><button class="vw-b ${V.spin ? 'on' : ''}" data-act="vw-spin" aria-pressed="${V.spin}" title="Spin the disc during playback">Spin with music</button>`}
-    <span class="vw-sep"></span><button class="vw-ib" data-act="vw-prev" title="Previous song (←)" aria-label="Previous song">${ico('prev', 16)}</button><button class="vw-ib play" data-act="vw-pp" title="Play or pause (Space)" aria-label="Play or pause">${ico(S.playing ? 'pause' : 'play', 16)}</button><button class="vw-ib" data-act="vw-next" title="Next song (→)" aria-label="Next song">${ico('next', 16)}</button><button class="vw-b ${V.list ? 'on' : ''}" data-act="vw-list" title="Songs (L)">${ico('list', 14)} Songs</button>
-    <label class="vw-spd" title="Volume">${ico('vol', 14)}<input type="range" min="0" max="1" step="0.01" value="${S.vol}" data-vol aria-label="Volume"></label>
-    <span class="vw-sep"></span><button class="vw-b ${V.auto ? 'on' : ''}" data-act="vw-auto" aria-pressed="${V.auto}" title="Auto-rotate (A)">Auto-rotate</button>${V.store ? "" : `<label class="vw-spd" title="Case spin speed (- and =)">Case spin<input type="range" min="0" max="4" step=".25" value="${S.cd.spinCase ?? 1}" data-spin="spinCase" aria-label="Case spin speed"></label><label class="vw-spd" title="Disc spin speed">Disc spin<input type="range" min="0" max="4" step=".25" value="${S.cd.spinDisc ?? 1}" data-spin="spinDisc" aria-label="Disc spin speed"></label>`}<button class="vw-b" data-act="vw-reset" title="Reset view (R)">Reset</button>
-    ${V.store ? `<span class="vw-sep"></span><button class="vw-b vw-buy" data-act="store-buy">Buy CD${V.store.price != null ? ' · $' + V.store.price.toFixed(2) : ''}</button>` : ''}${V.store ? "" : `<span class="vw-sep"></span><button class="vw-b" data-act="vw-bgmenu" aria-haspopup="menu" title="Viewer background">Background</button><button class="vw-b" data-act="vw-exportmenu" aria-haspopup="menu">${ico('save', 14)} Export ${ico('down', 12)}</button><button class="vw-ib" data-act="vw-ui" title="Hide controls (H)" aria-label="Hide controls">${ico('expand', 15)}</button>`}`;
+  /* a slim glass strip of icons, pinned on the left under the album title; sliders open beside their icon */
+  const ib = (act, icon, label, on, extra = '') => `<button class="vw-ib ${on ? 'on' : ''}" data-act="${act}" title="${label}" aria-label="${label}" ${on != null ? `aria-pressed="${!!on}"` : ''} ${extra}>${ico(icon, 16)}</button>`;
+  const fly = (icon, label, inner) => `<div class="vwp-fly" tabindex="-1"><button class="vw-ib" title="${label}" aria-label="${label}">${ico(icon, 16)}</button><div class="vwp-pop">${inner}</div></div>`;
+  b.innerHTML = `${ib('vw-mode', 'cube', 'Case', V.mode === 'case', 'data-k="case"')}${ib('vw-mode', 'disc', 'Disc only', V.mode === 'disc', 'data-k="disc"')}
+    <span class="vw-sep"></span>${V.mode === 'case' ? ib('vw-open', 'expand', S.cd.open ? 'Close case' : 'Open case', S.cd.open) + ib('vw-disc', 'up', S.cd.discOut ? 'Put disc back' : 'Remove disc', S.cd.discOut) : ib('vw-flip', 'flipx', 'Flip disc') + ib('vw-spin', 'repeat', 'Spin with music', V.spin)}
+    <span class="vw-sep"></span>${ib('vw-prev', 'prev', 'Previous song (←)')}<button class="vw-ib play" data-act="vw-pp" title="Play or pause (Space)" aria-label="Play or pause">${ico(S.playing ? 'pause' : 'play', 16)}</button>${ib('vw-next', 'next', 'Next song (→)')}
+    ${fly('vol', 'Volume', `<label class="vw-spd"><span>Volume</span><input type="range" min="0" max="1" step="0.01" value="${S.vol}" data-vol aria-label="Volume"></label>`)}
+    <span class="vw-sep"></span><div class="vwp-fly"><button class="vw-ib vw-rot ${V.auto ? 'on' : ''}" data-act="vw-auto" aria-pressed="${!!V.auto}" title="Auto-rotate (A)" aria-label="Auto-rotate">${logo(18)}</button><div class="vwp-pop"><button class="vwp-tog" data-act="vw-auto" aria-pressed="${!!V.auto}"><span>Auto-rotate</span><i class="vwp-sw ${V.auto ? 'on' : ''}"></i></button>${V.store ? '' : `<label class="vw-spd"><span>Case spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinCase ?? 1}" data-spin="spinCase" aria-label="Case spin speed"></label><label class="vw-spd"><span>Disc spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinDisc ?? 1}" data-spin="spinDisc" aria-label="Disc spin speed"></label>`}</div></div>${ib('vw-reset', 'undo', 'Reset view (R)')}
+    <span class="vw-sep"></span>${V.store ? `<button class="vw-ib vw-buy" data-act="store-buy" title="Buy CD${V.store.price != null ? ' · $' + V.store.price.toFixed(2) : ''}" aria-label="Buy CD">${ico('dollar', 16)}</button>` : ib('vw-bgmenu', 'image', 'Background', null, 'aria-haspopup="menu"') + ib('vw-exportmenu', 'save', 'Export', null, 'aria-haspopup="menu"')}
+    ${V.list ? '' : ib('vw-list', 'list', 'Songs (L)')}${ib('vw-ui', 'eye', 'Hide controls (H)')}`;
   applySlides();
 }
 let cdQueued = false;
@@ -3848,7 +3881,13 @@ const CATALOG = [{ id: 'sxteen-ways-movie', name: 'Movie', artist: 'sxteen ways'
   tracks: [['oaut64s', 'Movie Intro', 5.5, '01 Movie Intro.wav'], ['bwo48zl', 'Bring It Back', 146.8], ['6p2bh3u', 'The Real Is Back', 144], ['mg0lk2f', 'Dumb Shit', 161.1], ['8f73fm6', 'TMZ', 114.3], ['khyuh8v', 'Keep Goin Dumb', 102.9], ['tuwwgzh', 'Ugh', 135.4],
     ['0ig3c74', 'Batteries', 139.9], ['hid01mt', 'Love Me Now', 144.2], ['t47a7k7', 'Bill Printer', 130.6], ['l8s4tlf', 'One More Day', 202.4], ['87ij43s', 'Movie Outro', 12.4, '12 Movie Outro.wav'], ['r3n52g0', 'Track One (Intro To Young Wade)', 168.4]] }];
 const catOwned = e => S.cols.find(x => x.catId === e.id || (e.id === 'sxteen-ways-movie' && x.qrAward === QR_AWARD));
-const catSrc = e => col(e.srcId) || S.cols.find(x => !x.catId && !x.qrAward && (x.name || '').trim().toLowerCase() === e.name.toLowerCase() && projArtists(x).some(a => a.toLowerCase() === e.artist));
+const catSrc = e => { const same = x => x && !x.catId && !x.qrAward && (x.name || '').trim().toLowerCase() === e.name.toLowerCase(); // the release's own project, only while it still has that name (not a deluxe made from it)
+  const s = col(e.srcId); return same(s) ? s : S.cols.filter(x => same(x) && projArtists(x).some(a => a.toLowerCase() === e.artist)).sort((a, b) => (isMine(b) ? 1 : 0) - (isMine(a) ? 1 : 0) || (b.archived ? 1 : 0) - (a.archived ? 1 : 0))[0] || null; };
+/* an album you own keeps its own copy of each song, so editing the project it came from (or a deluxe of it) never changes it */
+async function ownTrack(t, over = {}) {
+  let b = null; try { b = await DB.get(keyOf(t)) || await DB.get(t.id); } catch (e) { } const id = uid();
+  const nt = { ...JSON.parse(JSON.stringify(t)), id, ver: id, versions: [], ...over }; if (b) { try { await DB.put(id, b); srcs[id] = URL.createObjectURL(b); } catch (e) { return null; } } S.tracks.push(nt); return nt;
+}
 function catCol(id) { const e = CATALOG.find(x => 'cat:' + x.id === id); if (!e) return null; const src = catSrc(e);
   return { id: 'cat:' + e.id, cat: e, name: e.name, artists: [e.artist], type: e.type, h1: e.h1, h2: e.h2, covers: src ? src.covers : [], cover: src ? src.cover : null, tracks: [], targetDate: e.date, released: true, release: { digital: e.price, cd: null, at: Date.parse(e.date) } }; }
 const spCol = id => col(id) || catCol(id);
@@ -3857,7 +3896,7 @@ async function storeGet(catId, origin = 'free') {
   const e = CATALOG.find(x => x.id === catId); if (!e) return null; let c = catOwned(e); if (c) { if (!isVerified(c)) { mintOwn(c, origin); save(); } return c; }
   const src = catSrc(e), ids = [];
   for (const [id, title, dur, file] of e.tracks) {
-    if (trk(id)) { ids.push(id); continue; } // this computer already has the audio (the artist's own copy)
+    if (trk(id)) { const nt = await ownTrack(trk(id), { title, dur, status: 'final' }); if (nt) { ids.push(nt.id); continue; } } // this computer already has the audio: the album gets its own copy
     const b = file && await fileBlob(e.dir + file); if (!b) continue;
     S.tracks.push({ id, title, artist: '', features: [], featInTitle: false, status: 'final', bpm: 0, key: '', dur, h1: e.h1, h2: e.h2, tags: '', lyrics: '', added: Date.now(), file: true, versions: [], ver: id, ext: 'wav' });
     await DB.put(id, b); srcs[id] = URL.createObjectURL(b); ids.push(id);
@@ -4651,7 +4690,7 @@ async function makeDeluxe(id) {
   const c = S.cols[S.cols.indexOf(src) + 1]; if (!c || c === src) return;
   c.name = src.name + ' (Deluxe)'; c.mine = false; delete c.release; delete c.fromProject; c.released = false; c.deluxeOf = src.id;
   const d = addDisc(c, 'Deluxe');
-  save(); S.view = 'collection'; S.colId = c.id; refresh(); toast(`Made ${c.name}. Drag songs onto ${discLabel(c, d)}.`);
+  save(); S.view = 'collection'; S.colId = c.id; refresh(); toast(`Made ${c.name}. Drag songs onto ${discLabel(c, d)}.`); ownMigrate();
 }
 function makeSequel(id) {
   const src = col(id); if (!src) return;
@@ -4941,7 +4980,8 @@ function act(a, el, e) {
     else if (a === 'vw-pp') { const c = cdCol(); if (S.cur && c && c.tracks.includes(S.cur)) toggle(); else vwTrack(0); V.playing = true; setTimeout(() => { renderViewerBar(); renderVwList(); }, 30); }
     else if (a === 'vw-track' && V.store) { storePreview(el.dataset.id); }
     else if (a === 'vw-track') { const c = cdCol(); playTrack(el.dataset.id, colTracks(c).map(t => t.id)); V.playing = true; renderViewerBar(); renderVwList(); }
-    else if (a === 'vw-list') { V.list = !V.list; renderViewerBar(); renderVwList(); }
+    else if (a === 'vw-list') { V.list = !V.list; if (V.list) S.cd.vwlMin = false; renderViewerBar(); renderVwList(); }
+    else if (a === 'vw-lfold') { S.cd.vwlMin = !S.cd.vwlMin; save(); renderVwList(); }
     else if (a === 'vw-ui') { $('#viewer').classList.toggle('bare'); }
     else if (a === 'vw-video') exportShowcase();
     else if (a === 'vw-reset') { C3.tx = 0; C3.ty = Math.round(C3.ry / (Math.PI * 2)) * Math.PI * 2; C3.tz = V.mode === 'disc' ? 34 : 42; renderViewerBar(); }
@@ -5248,6 +5288,7 @@ addEventListener('keydown', e => { if (e.key === 'Shift') document.body.classLis
 document.addEventListener('pointerdown', e => { const d = $('#drawer'); if (d && d.classList.contains('open') && !e.target.closest('#drawer, #ctx, #ctxsub, #modal, #scrim, .toast, [data-act="edit"], [data-act="row-menu"]')) closeDrawer(); }, true);
 document.addEventListener('click', e => {
   UI.shiftClick = e.shiftKey;
+  { const sp = e.target.closest && e.target.closest('.stile .sp-play'); if (sp && !e.shiftKey) { clearTimeout(UI.stileT); if (e.detail > 1) return; const id = sp.dataset.id; UI.stileT = setTimeout(() => act('play-col', { dataset: { id } }), 240); return; } } // a double-click opens instead
   { const cv = e.target.closest && e.target.closest('.bigcov'); if (cv) { coverPop(cv); return; } const lb = e.target.closest && e.target.closest('#coverpop'); if (lb) { lb.remove(); return; } }
   if (UI.noClick && Date.now() - UI.noClick < 350) { e.preventDefault(); e.stopPropagation(); return; }
   { const r = e.target.closest && e.target.closest('#list .row'); if (r && !e.target.closest('button, input, a, select, textarea, [data-act]')) selectRow(r.dataset.id, e); else if (!r && !e.target.closest('#ctx') && UI.sel && UI.sel.size && !e.target.closest('.bar, #modal, #drawer')) { UI.sel.clear(); $$('#list .row.picked').forEach(x => x.classList.remove('picked')); } if (false) { const id = r.dataset.id; if (S.cur === id) toggle(); else playTrack(id, curListIds.length ? curListIds : null); return; } }
@@ -5505,6 +5546,7 @@ const endSideDrag = () => {
 document.addEventListener('pointerup', endSideDrag); document.addEventListener('pointercancel', endSideDrag);
 
 document.addEventListener('dblclick', e => {
+  { const st = e.target.closest('.stile'); if (st) { clearTimeout(UI.stileT); act('col', { dataset: { id: st.dataset.id } }); return; } }
   { // double-click a song anywhere to play it
     const r = e.target.closest('#list .row, .doc-row'); if (r && !e.target.closest('input, textarea, select, [data-rename]')) { const id = r.dataset.id; if (id && trk(id)) { if (S.cur !== id || !S.playing) playTrack(id); return; } }
   }
@@ -5776,6 +5818,15 @@ function mintOwn(c, origin, price = 0, rel = {}) {
   const tk = { id: lgId('tok_'), rel: r.id, no: null, owner: ME(), tradable: false, custody: { holder: ME(), loan: null }, chain: [{ event: 'mint', origin, to: ME(), at: Date.now(), price }] }; G.tokens[tk.id] = tk; return tk;
 }
 /* once: every digital album already in the library counts as verified. Later imports from files stay Local. */
+async function ownMigrate() {
+  if (ownMigrate.busy) { ownMigrate.again = true; return; } ownMigrate.busy = true; let fixed = 0;
+  for (const c of S.cols.filter(c => isMine(c) && !isFolder(c))) {
+    const e = c.catId && CATALOG.find(x => x.id === c.catId), others = S.cols.filter(x => x !== c), shared = id => others.some(x => x.tracks.includes(id));
+    for (const [i, id] of c.tracks.entries()) { const t = trk(id); if (!t || !shared(id)) continue; const ce = e && e.tracks.find(x => x[0] === id); const nt = await ownTrack(t, ce ? { title: ce[1], dur: ce[2] } : {}); if (nt) { c.tracks[i] = nt.id; if (c.discOf && c.discOf[id]) { c.discOf[nt.id] = c.discOf[id]; delete c.discOf[id]; } fixed++; } }
+    if (e && S.ownV !== 1) { const src = catSrc(e), sc = src && src.cover && src.covers.find(x => x.id === src.cover); if (sc) { const b = await DB.get('art:' + sc.id); if (b) { const nid = uid(); await DB.put('art:' + nid, b); srcs['art:' + nid] = URL.createObjectURL(b); await makeThumb(nid, b); c.covers = [{ ...sc, id: nid }]; c.cover = nid; } } }
+  }
+  S.ownV = 1; ownMigrate.busy = false; save(); if (fixed) refresh(); if (ownMigrate.again) { ownMigrate.again = false; ownMigrate(); }
+}
 function verifyMigrate() {
   if (S.verV === 1) return; S.cols.filter(c => isMine(c) && !isFolder(c) && !c.sample && !Ledger.releaseOf(c.id)).forEach(c => mintOwn(c, c.qrAward ? 'card' : c.fromProject || c.publishedFrom ? 'publish' : 'library'));
   S.verV = 1; save();
@@ -5894,7 +5945,7 @@ function publishSave() {
   closeModal();
   if (pub) return duplicateProject(c.id, true).then(() => { const n = S.cols[S.cols.indexOf(c) + 1]; if (!n || n === c) return toast("Couldn't publish. Try again."); Object.assign(n, { name: c.name, mine: true, fromProject: true, publishedFrom: c.id, released: true, targetDate: c.targetDate || today() }); delete n.release; delete n.parent; delete n.archived;
     apply(n); mintOwn(n, 'publish'); c.archived = true; c.publishedTo = n.id; S.cd.tabs = (S.cd.tabs || []).filter(x => x !== c.id);
-    save(); S.view = 'library'; S.libTab = 'mine'; refresh(); toast(`${n.name} is in the Store. The project moved to Archive.`); });
+    save(); S.view = 'library'; S.libTab = 'mine'; refresh(); toast(`${n.name} is in the Store. The project moved to Archive.`); ownMigrate(); });
   apply(c); save(); refresh(); toast(`${c.name} is in the Store: ${usd(price)}${cd != null ? ' · CD ' + usd(cd) : ''}${size ? ' · ' + size + ' copies' : ' · unlimited'}`);
 }
 function digitalMenuBase(c) {
@@ -5977,7 +6028,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   if (S.cur && !trk(S.cur)) S.cur = null;
   if (S.cur) Engine.load(trk(S.cur));
   if (S.view === 'collection' && !col(S.colId)) S.view = 'library';
-  verifyMigrate();
+  verifyMigrate(); ownMigrate();
   applyPrefs(); refresh(); renderEq(); document.body.classList.toggle('side-off', !!S.sideOff); { const b = $('.side-show'); if (b) b.innerHTML = ico('chevR', 15); }
   if (!S.tracks.length && !S.cols.length) setTimeout(() => recoverOffer(true), 900);
   setInterval(tick, 250); setInterval(modTick, 500); setInterval(tokenTick, 20000); setTimeout(tokenTick, 1500);
