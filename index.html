@@ -1232,7 +1232,8 @@ let S = {
 };
 let UI = { modal: null, eqOpen: false };
 const trk = id => S.tracks.find(t => t.id === id);
-const col = id => S.cols.find(c => c.id === id);
+const col = id => S.cols.find(c => c.id === id) || (S.cds || []).find(c => c.id === id);
+const cdLink = c => c && c.cdOnly && c.linkTo ? S.cols.find(x => x.id === c.linkTo) : null; // a standalone CD's linked project
 const coverObj = c => c && c.covers && c.covers.find(x => x.id === c.cover);
 const artOf = c => { const cv = coverObj(c); return cv && (srcs['thumb:' + cv.id] || srcs['art:' + cv.id]); };
 const artFull = c => { const cv = coverObj(c); return cv && srcs['art:' + cv.id]; };
@@ -1265,7 +1266,7 @@ function cdRenameArtist(cid, from, to) {
   return hit;
 }
 const projOf = t => S.cols.find(c => c.tracks.includes(t.id));
-const projArtists = c => (c && Array.isArray(c.artists) && c.artists.filter(Boolean).length ? c.artists.filter(Boolean) : []);
+const projArtists = c => (c && Array.isArray(c.artists) && c.artists.filter(Boolean).length ? c.artists.filter(Boolean) : cdLink(c) ? projArtists(cdLink(c)) : []);
 const projArtist = c => projArtists(c).join(', ');
 const dispArtist = t => [t.artist || projArtist(projOf(t)), ...featsIn(t, 'artist')].filter(Boolean).join(', ');
 const ROLES = ['Producer', 'Co-producer', 'Executive producer', 'Songwriter', 'Composer', 'Lyricist', 'Vocals', 'Background vocals', 'Mixing engineer', 'Mastering engineer', 'Recording engineer', 'Guitar', 'Bass', 'Keys', 'Drums', 'Programming', 'Arranger', 'Artwork', 'Label', 'Publisher'];
@@ -1307,6 +1308,7 @@ function normalize() {
   S.cx = { open: false, page: 'album', colId: null, ...(S.cx || {}), open: false };
   if (!['library', 'collection', 'cd', 'store', 'market', 'launcher', 'settings'].includes(S.view)) S.view = 'library';
   if (!['projects', 'tracks', 'mine', 'archived', 'cds', 'stats'].includes(S.libTab)) S.libTab = 'projects';
+  S.cds = Array.isArray(S.cds) ? S.cds : [];
   S.trash = Array.isArray(S.trash) ? S.trash.filter(x => x && Date.now() - x.at < 30 * DAY) : [];
   if (S.rep === true) S.rep = 'all'; if (!['all', 'one'].includes(S.rep)) S.rep = false;
   S.side = { sort: 'custom', type: 'all', rel: 'all', ...(S.side || {}) };
@@ -1424,7 +1426,7 @@ function visibleTracks() {
 /* a project can have several discs; songs keep one order in c.tracks and each song belongs to a disc */
 const hasDiscs = c => !!(c && Array.isArray(c.discs) && c.discs.length > 1);
 const discOf = (c, id) => (c.discOf && c.discOf[id] && c.discs.some(d => d.id === c.discOf[id])) ? c.discOf[id] : c.discs[0].id;
-function discGroups(c) { if (!hasDiscs(c)) return [{ disc: null, tracks: c.tracks.map(trk).filter(Boolean) }]; return c.discs.map(d => ({ disc: d, tracks: c.tracks.filter(id => discOf(c, id) === d.id).map(trk).filter(Boolean) })); }
+function discGroups(c) { const L = cdLink(c); if (L) return discGroups(L); if (!hasDiscs(c)) return [{ disc: null, tracks: c.tracks.map(trk).filter(Boolean) }]; return c.discs.map(d => ({ disc: d, tracks: c.tracks.filter(id => discOf(c, id) === d.id).map(trk).filter(Boolean) })); }
 const colTracks = c => c ? discGroups(c).flatMap(g => g.tracks) : [];
 function addDisc(c, name, ids) {
   if (!Array.isArray(c.discs) || !c.discs.length) c.discs = [{ id: uid(), name: '' }];
@@ -1701,7 +1703,7 @@ LIBVIEWS.artists = () => {
 };
 /* a digital album stays in the CD Creator if it started as your project or has a CD design; imported albums don't */
 const cdOk = c => !!c && !isFolder(c) && (!isMine(c) || c.fromProject !== false || !!(S.cd.designs && S.cd.designs[c.id]));
-const cdList = () => S.cols.filter(c => cdOk(c) && !c.archived);
+const cdList = () => [...S.cols.filter(c => cdOk(c) && !c.archived), ...(S.cds || [])];
 LIBVIEWS.cds = () => { const a = cdList(); return `
   <div class="cdgrid">${a.map((c, n) => `<div class="cdcard" role="button" tabindex="0" data-act="cdp-view" data-id="${c.id}" style="--n:${n}"><div class="cdjewel"><span class="cdj-art">${albumArt(c)}</span><i class="cdj-hinge"></i><i class="cdj-gloss"></i></div><b>${esc(c.name)}</b><span>${esc(projArtist(c) || (KINDS[c.type] || ''))}</span><button class="acard-play" data-act="cdp-play" data-id="${c.id}" aria-label="Play ${esc(c.name)}">${ico('play', 18)}</button></div>`).join('') || '<p class="faint">No CDs yet. Design one in the CD Creator.</p>'}</div>`; };
 LIBVIEWS.stats = () => {
@@ -2842,6 +2844,7 @@ function renderPsProps() {
         <div class="crow">${c.cover ? `<button class="pso-btn ${D.$.cover === c.cover ? 'on' : ''}" data-act="cd-dsg-link" title="Use this design whenever cover ${ci + 1} is the project cover">${ico('link', 13)} ${D.$.cover === c.cover ? 'Linked to cover ' + (ci + 1) : 'Link to cover ' + (ci + 1)}</button>` : ''}<button class="pso-btn" data-act="cd-dsg-ren">${ico('edit', 13)} Rename</button>${all.length > 1 ? `<button class="pso-btn" data-act="cd-dsg-del">${ico('trash', 13)} Delete</button>` : ''}</div>
         </div>`; })()}
       <div class="psp-sec"><h4>Package</h4>
+        ${c.cdOnly ? `<input class="field" id="cd-name" value="${esc(c.name)}" aria-label="CD name" style="margin-bottom:6px"><span class="psp-lab">Linked project</span><div class="sel box wide"><select id="cd-linksel" aria-label="Linked project"><option value="">None</option>${S.cols.filter(x => !isFolder(x) && !x.archived).map(x => `<option value="${x.id}" ${c.linkTo === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` : ''}
         ${cdInProject() ? '' : `<div class="sel box wide"><select id="cd-col" aria-label="Project">${cdList().map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>`}
         ${seg('cdcase', [['jewel', 'Jewel case'], ['slim', 'Slim jewel']], S.cd.caseType, 'cd-case', 'full')}
         ${seg('cdtray', [['clear', 'Clear tray'], ['black', 'Black tray']], S.cd.tray, 'cd-tray', 'full')}
@@ -3709,6 +3712,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '1.18.0', d: '2026-11-21', items: ['CD Creator: New CD › Blank CD makes a CD on its own, without a project. Name it and link or unlink a project under Package (its songs and artist fill the CD; Update tracklist puts them on the panels). Delete it from the CD’s ⋯ menu.'] },
   { v: '1.17.6', d: '2026-11-21', items: ['Cover pop-up tilts in 3D toward your cursor with a soft light, like Spotify’s. Click the dots or use the arrow keys to see the other covers.'] },
   { v: '1.17.5', d: '2026-11-21', items: ['Intro screen for published albums: in the album’s Store settings, turn on Intro screen and write notes. Opening the album first shows the cover, title, artist, track count and your notes, with an Enter button.'] },
   { v: '1.17.4', d: '2026-11-21', items: ['Link project files from any DAW to a song: right-click › Link project › pick the DAW and the file, and say what it’s for (song, instrumental…). Link several; each shows as Open in FL Studio (Song) etc. Unlink from the same menu.', 'FL Studio templates: new Templates tab. Right-click a template (or the FL Studio icon › Default template) to launch into it every time; Open FL Studio then starts a fresh project from it, so the template is never saved over.'] },
@@ -4871,9 +4875,12 @@ function act(a, el, e) {
     case 'cdh-home': S.cd.home = true; if (S.view !== 'cd') S.view = 'cd'; refresh(); break;
     case 'cdh-view': viewerFor(id, { list: cdList().map(c => c.id) }); break;
     case 'libtab-cds': S.view = 'library'; S.libTab = 'cds'; refresh(); break;
-    case 'cdh-new': { const r = el.getBoundingClientRect(), a = cdList().filter(c => !(S.cd.designs && S.cd.designs[c.id])); ctxMenu(r.right + 6, r.top, [{ head: 'Start a CD for' }, ...a.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, icon: 'disc' })), ...(a.length ? [{ sep: 1 }] : []), { label: 'New project…', act: 'newcol', icon: 'plus' }]); break; }
+    case 'cdh-new': { const r = el.getBoundingClientRect(), a = cdList().filter(c => !(S.cd.designs && S.cd.designs[c.id])); ctxMenu(r.right + 6, r.top, [{ label: 'Blank CD', act: 'cdh-blank', icon: 'plus' }, ...(a.length ? [{ sep: 1 }, { head: 'Or start one for a project' }, ...a.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, icon: 'disc' }))] : [])]); break; }
+    case 'cdh-blank': { const c = newProject('Untitled CD'); Object.assign(c, { cdOnly: true, tracks: [] }); S.cds.push(c); save(); act('cdh-open', { dataset: { id: c.id } }); toast('New CD. Link it to a project in Package to fill in its songs.'); break; }
+    case 'cd-link': { const c = cdCol(); if (!c || !c.cdOnly) break; if (k) c.linkTo = k; else delete c.linkTo; save(); renderCD($('#main')); if (C3) buildCase(); toast(k ? 'Linked to ' + col(k).name + '. Use Update tracklist to put its songs on the CD.' : 'Unlinked'); break; }
+    case 'cd-del': { const c = col(id); if (!c || !c.cdOnly) break; askSure('Delete ' + c.name + '?', 'This CD and its design are deleted. Projects are not affected.', 'Delete').then(ok => { if (!ok) return; S.cds = S.cds.filter(x => x !== c); if (S.cd.designs) delete S.cd.designs[c.id]; S.cd.tabs = (S.cd.tabs || []).filter(x => x !== c.id); S.cd.home = true; save(); refresh(); toast('CD deleted'); }); break; }
     case 'cdh-openmenu': { const r = el.getBoundingClientRect(), a = cdList().filter(c => S.cd.designs && S.cd.designs[c.id]); ctxMenu(r.right + 6, r.top, [{ head: 'Open a CD' }, ...(a.length ? a.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, icon: 'edit' })) : [{ label: 'No CDs started yet', disabled: true }])]); break; }
-    case 'cdh-more': { const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 4, [{ head: (col(id) || {}).name }, { label: 'Edit CD', act: 'cdh-open', id, icon: 'edit' }, { label: 'Open in viewer', act: 'cdh-view', id, icon: 'cube' }, { label: 'Play CD', act: 'cdp-play', id, icon: 'play' }, { sep: 1 }, { label: 'Export video…', act: 'cdh-video', id, icon: 'play' }, { label: 'Export 3D…', act: 'ctx-export3d', id, icon: 'cube' }, { label: 'Export disc…', act: 'ctx-disc', id, icon: 'save' }]); break; }
+    case 'cdh-more': { const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 4, [{ head: (col(id) || {}).name }, { label: 'Edit CD', act: 'cdh-open', id, icon: 'edit' }, { label: 'Open in viewer', act: 'cdh-view', id, icon: 'cube' }, { label: 'Play CD', act: 'cdp-play', id, icon: 'play' }, { sep: 1 }, { label: 'Export video…', act: 'cdh-video', id, icon: 'play' }, { label: 'Export 3D…', act: 'ctx-export3d', id, icon: 'cube' }, { label: 'Export disc…', act: 'ctx-disc', id, icon: 'save' }, ...((col(id) || {}).cdOnly ? [{ sep: 1 }, { label: 'Delete CD', act: 'cd-del', id, icon: 'trash', danger: 1 }] : [])]); break; }
     case 'cdh-video': viewerFor(id); setTimeout(exportShowcase, 600); break;
     case 'cd-lstyle': { const L = selLayer(); if (!L) break; UI.lsSnap = JSON.stringify(L); UI.lsSec = UI.lsSec || 'blend'; openModal('lstyle', L.id); break; }
     case 'ls-sec': UI.lsSec = k; { const keep = UI.lsSnap; UI.modal = null; openModal('lstyle', selLayer() && selLayer().id); UI.lsSnap = keep; } break;
@@ -5177,6 +5184,8 @@ document.addEventListener('change', e => {
   if (t.id === 'pb-ws') { const b = $('#pb-wsbox'); if (b) b.classList.toggle('hide-folder', !t.checked); return; }
   if (t.id === 'pb-rs') { const b = $('#pb-rsbox'); if (b) b.classList.toggle('hide-folder', !t.checked); return; }
   if (t.dataset.libsort !== undefined) { S.libSort = t.value; save(); renderMain(); return; }
+  if (t.id === 'cd-linksel') { act('cd-link', { dataset: { k: t.value } }); return; }
+  if (t.id === 'cd-name') { const c = cdCol(); if (c && c.cdOnly) { c.name = t.value.trim() || 'Untitled CD'; save(); } return; }
   if (t.id === 'mine-f') { S.mineF = t.value; save(); renderMain(); return; }
   if (t.id === 'set-modtheme') { S.prefs.modTheme = t.value; save(); applyModTheme(); if (C3) buildCase(); refresh(); return; }
   if (t.dataset.modtoggle) { const id = t.dataset.modtoggle; S.mods = { ...(S.mods || {}), [id]: t.checked }; save(); const m = MODS.list.find(x => x.id === id); if (m) { if (t.checked) modStart(m); else modStop(id); } applyModTheme(); if (S.view === 'settings') renderMain(); toast(t.checked ? 'Mod on' : 'Mod off'); return; }
