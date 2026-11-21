@@ -496,7 +496,13 @@ h1 { font-weight: 800; font-size: 34px; letter-spacing: -.02em; }
 .pc-art.fit { background-color: #000; }
 .pwash { position: fixed; z-index: 0; top: 0; bottom: 0; left: var(--side); right: 0; pointer-events: none; opacity: 0;
   background: radial-gradient(120% 70% at 20% -10%, color-mix(in srgb, var(--w1) 38%, transparent), transparent 65%), radial-gradient(90% 60% at 95% 0%, color-mix(in srgb, var(--w2) 26%, transparent), transparent 60%); }
-.pwash { transition: opacity .6s ease; } .pwash.show { opacity: 1; }
+.pwash { transition: opacity .6s ease; } .pwash.show { opacity: 1; } body.has-bg .pwash { display: none; }
+.appbg { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none; overflow: hidden; } .appbg.on { display: block; }
+.appbg i { position: absolute; inset: 0; background: var(--abg, none) center/cover no-repeat; } .appbg.cover i { inset: -60px; filter: blur(48px) saturate(1.25); }
+.appbg::after { content: ''; position: absolute; inset: 0; background: var(--bg); opacity: var(--dim, .45); }
+.lt-grid { display: grid; grid-template-columns: 130px minmax(0, 1fr) 44px 32px; gap: 8px; align-items: center; margin-top: 8px; } .lt-l { font-weight: 700; font-size: 13px; }
+.lt-grid input[type=color] { width: 44px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; } .lt-grid input.lt-unset { opacity: .45; }
+.lk-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .lk-row input[type=color] { width: 44px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; } .lk-row input[type=range] { flex: 1; accent-color: var(--ink); }
 .app > .main { position: relative; z-index: 1; }
 @media (max-width: 760px) { .pwash { left: 0; } .covcol { width: 100%; } }
 
@@ -1141,6 +1147,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+<div class="appbg" id="appbg" aria-hidden="true"></div>
 <div class="app" id="app">
   <aside class="side glass" id="side" aria-label="Navigation"></aside>
   <main class="main" id="main"></main>
@@ -2019,6 +2026,10 @@ function openModal(kind, id, x = {}) {
     <div id="fx-list"></div>`;
   } else if (kind === 'confirm') {
     h = `<h2>${esc(x.title)}</h2>${x.text ? `<p class="faint small" style="margin:0">${esc(x.text)}</p>` : ''}`;
+  } else if (kind === 'looktext') {
+    h = lookTextHTML(id);
+  } else if (kind === 'look') {
+    h = lookModalHTML(id);
   } else if (kind === 'plink') {
     const t = trk(id); h = `<h2>Link ${esc(dawName(x.daw))} session</h2><p class="faint small" style="margin:0">${esc(t ? dispTitle(t) : '')}</p>
     ${x.daw === 'fl' ? `<label class="search pl-search">${ico('search', 15)}<input id="pl-q" placeholder="Search your FL Studio projects" autocomplete="off" aria-label="Search projects"></label><div class="pl-list" id="pl-list">${plRows('')}</div>` : `<p class="faint small">Compass only lists FL Studio projects for now. Open the ${esc(dawName(x.daw))} project from your files.</p>`}
@@ -4098,10 +4109,53 @@ const MOD_BRIDGE = `(() => { const H = {}, F = {}; let n = 0; const send = (type
 const modOn = id => !!(S.mods && S.mods[id]);
 const modThemes = () => MODS.list.filter(m => modOn(m.id) && !m.error).flatMap(m => (m.themes || []).map((t, i) => ({ ...t, key: m.id + ':' + i })));
 const THEME_VARS = ['bg', 'panel', 'panel2', 'panel3', 'line', 'ink', 'ink2', 'ink3', 'onink', 'field', 'hover', 'sel', 'shadow'];
+/* themes and backgrounds: set for the whole app, or for one project or album while it is open */
+const lookCol = () => S.view === 'collection' && col(S.colId) || null;
+const lookBg = id => id ? (((col(id) || {}).look || {}).bg || {}) : ((S.prefs.look || {}).bg || {});
+function applyLook() {
+  applyModTheme(); const el = $('#appbg'); if (!el) return; const c = lookCol(), cb = c && c.look && c.look.bg && c.look.bg.kind ? c.look.bg : null, b = cb || lookBg(null);
+  let bg = ''; const kind = b.kind || 'none';
+  if (kind === 'color' && b.color) bg = b.color;
+  else if (kind === 'image' && b.img) { if (srcs[b.img]) bg = `url(${srcs[b.img]})`; else { DB.get(b.img).then(x => { if (x && !srcs[b.img]) { srcs[b.img] = URL.createObjectURL(x); applyLook(); } }); } }
+  else if (kind === 'cover' && c && artFull(c)) bg = `url(${artFull(c)})`;
+  el.classList.toggle('on', !!bg); el.classList.toggle('cover', kind === 'cover'); document.body.classList.toggle('has-bg', !!bg && !!cb);
+  el.innerHTML = bg ? '<i></i>' : ''; el.style.setProperty('--abg', bg && !bg.startsWith('url') ? 'none' : bg || 'none'); el.style.backgroundColor = kind === 'color' ? b.color : '';
+  el.style.setProperty('--dim', String(b.dim ?? (kind === 'color' ? 0 : .45)));
+  let st = $('#lookcss'); if (!st) { st = document.createElement('style'); st.id = 'lookcss'; document.head.appendChild(st); }
+  const tx = c && c.look && c.look.text || {}, rcs = getComputedStyle(document.documentElement), rootInk = rcs.getPropertyValue('--ink').trim(), rootInk2 = rcs.getPropertyValue('--ink2').trim(), rootInk3 = rcs.getPropertyValue('--ink3').trim(); st.textContent = LOOK_PARTS.map(([k, , sel]) => { const v = tx[k]; if (!v || (!v.font && !v.color)) return ''; const f = v.font ? fontStack(v.font) : '';
+    if (v.font) { const fe = fontEntry(v.font); if (fe) linkFont(fe); }
+    return `body[data-view="collection"] ${sel} { ${f ? `--f: ${f}; --fd: ${f}; font-family: ${f};` : ''} ${v.color ? `--ink: ${v.color}; --ink2: color-mix(in srgb, ${v.color} 82%, transparent); --ink3: color-mix(in srgb, ${v.color} 62%, transparent); color: ${v.color};` : ''} }${v.color ? `\nbody[data-view="collection"] ${sel.split(',').filter(x => !x.includes(':not')).map(x => x.trim() + ' :is(button, .btn, .playbig)').join(', ')} { --ink: ${rootInk}; --ink2: ${rootInk2}; --ink3: ${rootInk3}; }` : ''}`; }).join('\n');
+}
+/* parts of a project page that can have their own font and color */
+const LOOK_PARTS = [['all', 'Whole page', '#main'], ['title', 'Name', '#main .title-in'], ['meta', 'Artist and details', '#main .pmeta, #main .pmeta :not(button, button *), #main .eyebrow'], ['tracks', 'Tracklist', '#main .list .row, #main .list .row :not(button, button *), #main .colhead'], ['discs', 'Disc headers', '#main .dischead, #main .dischead :not(button, button *)']];
+const lookFonts = () => [...new Set([...FONT_LIB.map(f => f.n), ...(S.cd.fonts || []).map(f => f.n), ...localFonts()])];
+function lookTextHTML(id) {
+  const c = col(id), tx = (c.look || {}).text || {}, fonts = lookFonts();
+  return `<h2>Text & fonts</h2><p class="faint small" style="margin:0">For ${esc(c.name)}. Set the whole page, or each part on its own.</p>
+    <div class="lt-grid">${LOOK_PARTS.map(([k, l]) => { const v = tx[k] || {}; return `<span class="lt-l">${l}</span>
+      <div class="sel box"><select data-lkpart="${k}" data-lkprop="font" aria-label="${l} font"><option value="">${k === 'all' ? 'App font' : 'Same as page'}</option>${fonts.map(n => `<option value="${esc(n)}" ${v.font === n ? 'selected' : ''} style="font-family:${esc(fontStack(n))}">${esc(n)}</option>`).join('')}</select></div>
+      <input type="color" data-lkpart="${k}" data-lkprop="color" value="${esc(v.color || '#f4f4f2')}" aria-label="${l} color" class="${v.color ? '' : 'lt-unset'}">
+      <button class="ico" data-act="look-txreset" data-k="${k}" title="Reset ${l}" aria-label="Reset ${l}" ${v.font || v.color ? '' : 'disabled'}>${ico('undo', 14)}</button>`; }).join('')}</div>`;
+}
+function lookModalHTML(id) {
+  const c = id && col(id), P = S.prefs, b = lookBg(id), kind = b.kind || (id ? '' : 'none');
+  const th = id ? ((c.look || {}).theme || '') : (P.modTheme ? 'mod:' + P.modTheme : P.theme || 'system');
+  const tOpts = [...(id ? [['', 'App']] : []), ['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], mods = modThemes();
+  const bOpts = [...(id ? [['', 'App']] : []), ['none', 'None'], ...(id ? [['cover', 'Cover art']] : []), ['color', 'Color'], ['image', 'Image']];
+  return `<h2>Theme & background</h2><p class="faint small" style="margin:0">${id ? `For ${esc(c.name)} while it's open. App uses your app settings.` : 'For the whole app. Projects and albums can set their own from their ··· menu.'}</p>
+    <label class="lab">Theme</label>${seg('lk-theme', tOpts, th.startsWith('mod:') ? '' : th, 'look-theme')}
+    ${mods.length ? `<div class="sel box" style="margin-top:6px"><select id="lk-modtheme" aria-label="Custom theme"><option value="">No custom theme</option>${mods.map(t => `<option value="${esc(t.key)}" ${th === 'mod:' + t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>` : ''}
+    <label class="lab">Background</label>${seg('lk-bg', bOpts, kind, 'look-bg')}
+    ${kind === 'color' ? `<div class="lk-row" style="margin-top:6px"><input type="color" id="lk-color" value="${esc(b.color || '#1d1d22')}" aria-label="Background color"><span class="faint small">Pick a color</span></div>` : ''}
+    ${kind === 'image' ? `<div class="lk-row" style="margin-top:6px"><button class="btn sm" data-act="look-img">${ico('image', 14)} ${b.img ? 'Change image…' : 'Choose image…'}</button></div>` : ''}
+    ${['image', 'cover', 'color'].includes(kind) ? `<label class="lab" for="lk-dim">Dim</label><div class="lk-row"><input type="range" id="lk-dim" min="0" max="90" value="${Math.round((b.dim ?? (kind === 'color' ? 0 : .45)) * 100)}"></div>` : ''}`;
+}
+function lookSet(id, f) { if (id) { const c = col(id); if (!c) return; c.look = c.look || {}; f(c.look); } else { S.prefs.look = S.prefs.look || {}; f(S.prefs.look); } applyLook(); }
 function applyModTheme() {
-  const r = document.documentElement, P = S.prefs || {}, t = P.modTheme && modThemes().find(x => x.key === P.modTheme);
+  const r = document.documentElement, P = S.prefs || {}, lc = lookCol(), lt = lc && lc.look && lc.look.theme;
+  const mk = lt ? (lt.startsWith('mod:') ? lt.slice(4) : '') : P.modTheme, base = lt ? (lt.startsWith('mod:') ? '' : lt) : P.theme, t = mk && modThemes().find(x => x.key === mk);
   THEME_VARS.forEach(k => r.style.removeProperty('--' + k));
-  if (!t) { if (P.theme === 'light' || P.theme === 'dark') r.setAttribute('data-theme', P.theme); else r.removeAttribute('data-theme'); return; }
+  if (!t) { if (base === 'light' || base === 'dark') r.setAttribute('data-theme', base); else r.removeAttribute('data-theme'); return; }
   r.setAttribute('data-theme', t.base); Object.entries(t.colors || {}).forEach(([k, v]) => { if (THEME_VARS.includes(k)) r.style.setProperty('--' + k, v); });
 }
 function modStop(id) { const st = document.getElementById('modcss-' + id); if (st) st.remove(); const f = MODS.frames[id]; if (f) f.remove(); delete MODS.frames[id]; MODS.menu = MODS.menu.filter(x => x.mod !== id); }
@@ -4219,6 +4273,7 @@ function renderSettings(m) {
       ${setRow('Verified badge', 'Check mark next to your name.', `<label class="check"><input type="checkbox" data-cc="verified" ${S.concept.verified ? 'checked' : ''}><span>Verified artist</span></label>`)}
     </section>
     <section class="set-card box"><h2>Appearance</h2>
+      ${setRow('Background', 'An image or color behind the app. Projects and albums can set their own theme and background from their ··· menu.', `<button class="btn sm" data-act="look-open">${ico('image', 14)} Theme & background…</button>`)}
       ${setRow('Theme', '', seg('settheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], P.theme, 'pref-theme'))}
       ${modThemes().length ? setRow('Custom theme', 'From the Themes mod.', `<div class="sel box"><select id="set-modtheme" aria-label="Custom theme"><option value="">None</option>${modThemes().map(t => `<option value="${esc(t.key)}" ${P.modTheme === t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>`) : ''}
       ${window.tpDesktop && tpDesktop.zoom ? setRow('Interface size', 'Auto shrinks the app a little in smaller windows so everything fits like full screen.', seg('setscale', [['auto', 'Auto'], ['0.9', 'Small'], ['1', 'Medium'], ['1.1', 'Large']], String(P.scale || 'auto'), 'pref-scale')) : ''}
@@ -4481,7 +4536,7 @@ function refresh() {
   renderSide(); renderMain(); renderBar();
   if (!renderMain.justEntered) sc.scrollTop = y;
   if (fid && document.activeElement !== ae) { const n = document.getElementById(fid); if (n && n !== ae) { n.focus({ preventScroll: true }); try { if (sel && sel[0] != null) n.setSelectionRange(sel[0], sel[1]); } catch (e) { } } }
-  applySlides(); save();
+  applySlides(); applyLook(); save();
 }
 
 /* ---------- files ---------- */
@@ -4893,6 +4948,14 @@ function act(a, el, e) {
   if (el.dataset.confirm && !el.dataset.armed) { el.dataset.armed = '1'; el.blur(); el.querySelector('span').textContent = el.dataset.confirm; return; }
   switch (a) {
     case 'pref-scale': S.prefs.scale = k; save(); applyScale(); renderMain(); break;
+    case 'look-text': closeCtx(); if (col(id)) openModal('looktext', id); break;
+    case 'look-txreset': { const mid = UI.modal && UI.modal.id; lookSet(mid, L => { if (L.text) delete L.text[k]; }); save(); openModal('looktext', mid); break; }
+    case 'look-bgq': { closeCtx(); const c = col(id); if (!c) break; if (k === 'color') { lookSet(id, L => { L.bg = { ...(L.bg || {}), kind: 'color', color: (L.bg || {}).color || '#1d1d22' }; }); save(); openModal('look', id); break; }
+      if (k === 'image') { act('look-img', { dataset: { id } }); break; } lookSet(id, L => { L.bg = { ...(L.bg || {}), kind: k }; }); save(); break; }
+    case 'look-open': closeCtx(); openModal('look', id || null); break;
+    case 'look-theme': { const mid = UI.modal && UI.modal.id; if (mid) lookSet(mid, L => { L.theme = k; }); else { S.prefs.modTheme = ''; S.prefs.theme = k; applyPrefs(); } save(); refresh(); openModal('look', mid); break; }
+    case 'look-bg': { const mid = UI.modal && UI.modal.id; lookSet(mid, L => { L.bg = { ...(L.bg || {}), kind: k }; }); save(); openModal('look', mid); if (k === 'image' && !lookBg(mid).img) act('look-img', { dataset: {} }); break; }
+    case 'look-img': { const mid = id || (UI.modal && UI.modal.id), i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = async () => { const f = i.files[0]; if (!f) return; const key = 'bg:' + (mid || 'app'); try { await DB.put(key, f); } catch (e) { return toast("Couldn't save that image"); } if (srcs[key]) URL.revokeObjectURL(srcs[key]); srcs[key] = URL.createObjectURL(f); lookSet(mid, L => { L.bg = { ...(L.bg || {}), kind: 'image', img: key }; }); save(); if (UI.modal && UI.modal.kind === 'look') openModal('look', mid); }; i.click(); break; }
     case 'pref-rows': S.prefs.rows = k; save(); applyPrefs(); renderMain(); break;
     case 'pref-theme': S.prefs.modTheme = ''; S.prefs.theme = k; applyPrefs(); if (C3) buildCase(); refresh(); break;
     case 'pref-tog': S.prefs[k] = !S.prefs[k]; el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
@@ -5197,6 +5260,9 @@ document.addEventListener('click', e => {
   act(el.dataset.act, el, e);
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'lk-color' || e.target.id === 'lk-dim') { const mid = UI.modal && UI.modal.id, v = e.target.value; lookSet(mid, L => { L.bg = { ...(L.bg || {}), ...(e.target.id === 'lk-color' ? { color: v } : { dim: +v / 100 }) }; }); clearTimeout(applyLook.st); applyLook.st = setTimeout(save, 300); return; }
+  if (e.target.dataset && e.target.dataset.lkpart) { const mid = UI.modal && UI.modal.id, { lkpart: pt, lkprop: pr } = e.target.dataset, v = e.target.value; lookSet(mid, L => { L.text = L.text || {}; L.text[pt] = { ...(L.text[pt] || {}), [pr]: v || undefined }; }); e.target.classList.remove('lt-unset'); const rb = e.target.parentElement.querySelector(`[data-act="look-txreset"][data-k="${pt}"]`) || $(`#modal [data-act="look-txreset"][data-k="${pt}"]`); if (rb) rb.disabled = false; clearTimeout(applyLook.st); applyLook.st = setTimeout(save, 300); return; }
+  if (e.target.id === 'lk-modtheme') { const mid = UI.modal && UI.modal.id, v = e.target.value; if (mid) lookSet(mid, L => { L.theme = v ? 'mod:' + v : ''; }); else { S.prefs.modTheme = v; applyPrefs(); } save(); refresh(); openModal('look', mid); return; }
   if (e.target.id === 'pl-q') { const l = $('#pl-list'); if (l) l.innerHTML = plRows(e.target.value); return; }
   if (e.target.id === 'at-q') { const l = $('#at-list'); if (l && UI.modal) l.innerHTML = addTrackResults(UI.modal.id, e.target.value); return; }
   if (e.target.id === 'ln-price' || e.target.id === 'sl-price') { splitPreview(); return; }
@@ -5835,7 +5901,8 @@ function digitalMenuBase(c) {
     ...(cdOk(c) ? [{ sep: 1 }, { label: 'Go to CD Creator', act: 'ctx-editcd', id: c.id, icon: 'disc' }] : []),
     { sep: 1 }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
 }
-function projectMenu(c) { const base = projectMenuBase(c), mi = isFolder(c) ? [] : modItems('project', c.id); return mi.length ? [...base, { sep: 1 }, ...mi] : base; }
+function projectMenu(c) { const base = withLook(projectMenuBase(c), c), mi = isFolder(c) ? [] : modItems('project', c.id); return mi.length ? [...base, { sep: 1 }, ...mi] : base; }
+function withLook(items, c) { const it = { label: 'Theme & background…', act: 'look-open', id: c.id, icon: 'image' }, i = items.findIndex(x => x.act === 'proj-edit' || x.act === 'ctx-myver'); const out = [...items]; out.splice(i >= 0 ? i + 1 : 1, 0, it); return out; }
 function projectMenuBase(c) {
   if (isMine(c) && !isFolder(c)) return digitalMenu(c);
   if (!isFolder(c) && !c.archived) return projectMenuInner(c).flatMap((x, i) => i === 0 ? [x, { label: 'Add a track…', act: 'add-track', id: c.id, icon: 'plus' }] : [x]);
@@ -5860,8 +5927,11 @@ function projectMenuInner(c) {
 function onContext(e) {
   if (e.target.closest('input, textarea, select, [contenteditable]')) return;
   const t = e.target; let menu = null;
-  if (S.view === 'collection' && t.closest('#main') && !t.closest('.row, .dischead, .flr, input, textarea, select, button, a, .modal') && col(S.colId) && !isMine(col(S.colId)) && !isFolder(col(S.colId))) {
-    e.preventDefault(); ctxMenu(e.clientX, e.clientY, [{ head: col(S.colId).name }, { label: 'Add a track…', act: 'add-track', id: S.colId, icon: 'plus' }, { label: 'Add audio files…', act: 'add', icon: 'upload' }, { label: 'Convert & download…', act: 'conv-open', id: S.colId, icon: 'link' }]); return; }
+  if (S.view === 'collection' && t.closest('#main') && !t.closest('.row, .dischead, .flr, input, textarea, select, button, a, .modal, label') && col(S.colId)) {
+    e.preventDefault(); const c = col(S.colId), canAdd = !isMine(c) && !isFolder(c) && !c.archived, kind = (lookBg(c.id).kind || '');
+    ctxMenu(e.clientX, e.clientY, [{ head: c.name }, ...(canAdd ? [{ label: 'Add a track…', act: 'add-track', id: S.colId, icon: 'plus' }, { label: 'Add audio files…', act: 'add', icon: 'upload' }, { label: 'Convert & download…', act: 'conv-open', id: S.colId, icon: 'link' }, { sep: 1 }] : []),
+      { label: 'Background', icon: 'image', sub: [['cover', 'Cover art'], ['color', 'Color…'], ['image', 'Image…'], ['none', 'None'], ['', 'App background']].map(([k, l]) => ({ label: l, act: 'look-bgq', id: c.id, k, icon: kind === k ? 'check' : null })) },
+      { label: 'Text & fonts…', act: 'look-text', id: c.id, icon: 'type' }, { label: 'Theme & background…', act: 'look-open', id: c.id, icon: 'eye' }]); return; }
   { const tile = t.closest('.daw[data-daw]'); if (tile && window.tpDesktop) { e.preventDefault(); const id = tile.dataset.daw, name = (DAWS.find(d => d[0] === id) || [, id])[1];
       const vers = [...(((UI.dawScan || {}).versions || {})[id] || [])], custom = (S.daws || {})[id]; if (custom && !vers.some(v => v.path === custom)) vers.unshift({ label: name + ' (added by you)', path: custom });
       const cur = (S.dawPick || {})[id] || custom || (UI.dawScan || {})[id]; if (id === 'fl' && !Array.isArray(UI.flTpl)) flTplLoad();
