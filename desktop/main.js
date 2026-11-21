@@ -232,7 +232,7 @@ function flNewFrom(tpl) {
   fs.copyFileSync(tpl, f); return f;
 }
 /* project files linked to songs, from any DAW */
-const PROJ_EXT = { fl: ['flp'], ableton: ['als'], logic: ['logicx'], studioone: ['song'], reaper: ['rpp'], cubase: ['cpr'], bitwig: ['bwproject'], protools: ['ptx'], reason: ['reason'], garageband: ['band'] };
+const PROJ_EXT = { fl: ['flp', 'zip'], ableton: ['als'], logic: ['logicx'], studioone: ['song'], reaper: ['rpp'], cubase: ['cpr'], bitwig: ['bwproject'], protools: ['ptx'], reason: ['reason'], garageband: ['band'] };
 const PROJ_RE = new RegExp('\\.(' + [].concat(...Object.values(PROJ_EXT)).join('|') + ')$', 'i');
 function flBackups(dir) {
   const root = typeof dir === 'string' && dir && fs.existsSync(dir) ? dir : path.join(flUserDir(), 'Projects', 'Backup'), found = [];
@@ -355,23 +355,25 @@ app.whenReady().then(() => {
   ipcMain.handle('tp-fl-all', (e, dirs, kind, bdir) => flAll(dirs, kind, bdir));
   ipcMain.handle('tp-fl-reveal', (e, file) => { if (typeof file === 'string' && /\.(flp|zip)$/i.test(file) && fs.existsSync(file)) { shell.showItemInFolder(file); return true; } return false; });
   // open a project in FL Studio: with the FL program Compass found when there is one, otherwise whatever opens .flp files
-  ipcMain.handle('tp-fl-open', async (e, file, exe) => {
+  ipcMain.handle('tp-fl-open', (e, file, exe) => flOpenFile(file, exe));
+  async function flOpenFile(file, exe) {
     if (typeof file !== 'string' || !/\.(flp|zip)$/i.test(file) || !fs.existsSync(file)) return { ok: false, error: 'That project file is gone' };
     const zipped = /\.zip$/i.test(file); if (zipped && !zipHasFlp(file)) return { ok: false, error: 'That zip has no FL Studio project in it' };
     if (!zipped) exe = flExeFor(file, exe);
     if (typeof exe === 'string' && /\.(exe|app)$/i.test(exe) && fs.existsSync(exe)) { try { require('child_process').spawn(exe, [file], { detached: true, stdio: 'ignore', cwd: path.dirname(exe) }).unref(); return { ok: true }; } catch (err) {} }
     if (zipped) return { ok: false, error: "Compass can't find FL Studio. Use Add DAW in the Launcher, then try again." }; // Windows would open the zip in Explorer instead
     const err = await shell.openPath(file); return err ? { ok: false, error: err } : { ok: true };
-  });
+  }
   ipcMain.handle('tp-fl-templates', () => { try { return flTemplates(); } catch (e) { return []; } });
   ipcMain.handle('tp-fl-newfrom', async (e, tpl, exe) => { try { const f = flNewFrom(tpl); const x = flExeFor(f, exe);
       if (typeof x === 'string' && /\.exe$/i.test(x) && fs.existsSync(x)) require('child_process').spawn(x, [f], { detached: true, stdio: 'ignore', cwd: path.dirname(x) }).unref(); else { const err = await shell.openPath(f); if (err) throw new Error(err); }
       return { ok: true, path: f }; } catch (err) { return { ok: false, error: err.message }; } });
   ipcMain.handle('tp-proj-pick', async (e, daw) => { const ext = PROJ_EXT[daw] || [].concat(...Object.values(PROJ_EXT));
-    const r = await dialog.showOpenDialog(win, { title: 'Link a project file', properties: daw === 'logic' ? ['openFile', 'openDirectory'] : ['openFile'], filters: [{ name: 'Project files', extensions: ext }] });
+    const r = await dialog.showOpenDialog(win, { title: 'Link a project file', properties: daw === 'logic' ? ['openFile', 'openDirectory'] : ['openFile'], filters: [{ name: daw === 'fl' ? 'FL Studio projects and zipped loop packages' : 'Project files', extensions: ext }] });
     return r.canceled ? null : r.filePaths[0]; });
   ipcMain.handle('tp-proj-open', async (e, file, exe) => {
     if (typeof file !== 'string' || !PROJ_RE.test(file) || !fs.existsSync(file)) return { ok: false, error: 'That project file is gone' };
+    if (/\.zip$/i.test(file)) return flOpenFile(file, exe); // zipped loop package: FL Studio opens it
     if (/\.flp$/i.test(file)) { const x = flExeFor(file, exe); if (typeof x === 'string' && /\.exe$/i.test(x) && fs.existsSync(x)) { require('child_process').spawn(x, [file], { detached: true, stdio: 'ignore', cwd: path.dirname(x) }).unref(); return { ok: true }; } }
     const err = await shell.openPath(file); return err ? { ok: false, error: err } : { ok: true }; });
   ipcMain.handle('tp-proj-reveal', (e, file) => { if (typeof file === 'string' && PROJ_RE.test(file) && fs.existsSync(file)) { shell.showItemInFolder(file); return true; } return false; });

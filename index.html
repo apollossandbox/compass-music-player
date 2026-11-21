@@ -2032,7 +2032,7 @@ function openModal(kind, id, x = {}) {
     h = lookModalHTML(id);
   } else if (kind === 'plink') {
     const t = trk(id); h = `<h2>Link ${esc(dawName(x.daw))} session</h2><p class="faint small" style="margin:0">${esc(t ? dispTitle(t) : '')}</p>
-    ${x.daw === 'fl' ? `<label class="search pl-search">${ico('search', 15)}<input id="pl-q" placeholder="Search your FL Studio projects" autocomplete="off" aria-label="Search projects"></label><div class="pl-list" id="pl-list">${plRows('')}</div>` : `<p class="faint small">Compass only lists FL Studio projects for now. Open the ${esc(dawName(x.daw))} project from your files.</p>`}
+    ${x.daw === 'fl' ? `<label class="search pl-search">${ico('search', 15)}<input id="pl-q" placeholder="Search FL Studio projects and zipped loop packages" autocomplete="off" aria-label="Search projects"></label><div class="pl-list" id="pl-list">${plRows('')}</div>` : `<p class="faint small">Compass only lists FL Studio projects for now. Open the ${esc(dawName(x.daw))} project from your files.</p>`}
     <button class="btn" data-act="pl-file" style="align-self:flex-start">${ico('folder', 15)} Open from files…</button>`;
   } else if (kind === 'qr') {
     h = `<h2>Scan a QR code</h2><p class="faint small" style="margin:0">Point the camera at the QR code on the back of an album.</p>
@@ -5065,9 +5065,9 @@ function act(a, el, e) {
     case 'daw-open-ver': { S.dawPick = { ...(S.dawPick || {}), [k]: id }; save(); if (window.tpDesktop) tpDesktop.daw.open(id).then(r => toast(r && r.ok ? 'Opening ' + id.split(/[\\/]/).slice(-2, -1)[0] + '…' : 'Could not open: ' + ((r && r.error) || 'unknown error'))); renderMain(); break; }
     case 'daw-add': { const r = el.getBoundingClientRect(), onMac = /Mac/i.test(navigator.platform || navigator.userAgent), have = id => (S.daws || {})[id] || (UI.dawScan && UI.dawScan[id]); ctxMenu(r.left, r.top + 40, [{ head: 'Which DAW?' }, ...DAWS.filter(([id]) => (onMac || !['logic', 'garageband'].includes(id)) && !have(id)).map(([id, n]) => ({ label: n + '…', act: 'daw-locate', k: id }))]); break; }
     case 'daw-forget': { if (S.daws) delete S.daws[k]; if (S.dawPick) delete S.dawPick[k]; if (UI.dawScan && UI.dawScan !== 'busy') delete UI.dawScan[k]; save(); renderMain(); break; }
-    case 'proj-link': { const tr = trk(id); if (!tr) break; closeCtx(); openModal('plink', tr.id, { daw: k }); if (k === 'fl' && !Array.isArray(UI.flAll) && tpDesktop.flp && tpDesktop.flp.all) { UI.flAll = 'busy'; tpDesktop.flp.all(S.flDirs || []).then(r => { UI.flAll = r || []; plPaint(); }).catch(() => { UI.flAll = []; plPaint(); }); } break; }
+    case 'proj-link': { const tr = trk(id); if (!tr) break; closeCtx(); openModal('plink', tr.id, { daw: k }); if (k === 'fl' && tpDesktop.flp && tpDesktop.flp.all) { if (!Array.isArray(UI.flAll)) { UI.flAll = 'busy'; tpDesktop.flp.all(S.flDirs || []).then(r => { UI.flAll = r || []; plPaint(); }).catch(() => { UI.flAll = []; plPaint(); }); } if (!Array.isArray(UI.flZip)) { UI.flZip = 'busy'; tpDesktop.flp.all(S.flDirs || [], 'zip').then(r => { UI.flZip = r || []; plPaint(); }).catch(() => { UI.flZip = []; plPaint(); }); } } break; }
     case 'pl-file': { const tr = trk(UI.modal && UI.modal.id), daw = UI.modal && UI.modal.x.daw; if (!tr) break; closeModal(); tpDesktop.proj.pick(daw).then(f => { if (f) linkProj(tr, daw, f); }); break; }
-    case 'pl-pick': { const tr = trk(UI.modal && UI.modal.id), daw = UI.modal && UI.modal.x.daw, p = (Array.isArray(UI.flAll) ? UI.flAll : [])[+k]; if (!tr || !p) break; closeModal(); setTimeout(() => linkProj(tr, daw, p.path), 0); break; }
+    case 'pl-pick': { const tr = trk(UI.modal && UI.modal.id), daw = UI.modal && UI.modal.x.daw, p = plAll()[+k]; if (!tr || !p) break; closeModal(); setTimeout(() => linkProj(tr, daw, p.path), 0); break; }
     case 'proj-open': { const tr = trk(id), L = tr && (tr.links || [])[+k]; if (!L) break; tpDesktop.proj.open(L.path, L.daw === 'fl' ? flExe() : '').then(r => toast(r && r.ok ? 'Opening ' + L.path.split(/[\\/]/).pop() : (r && r.error) || "Couldn't open that project")); break; }
     case 'proj-unlink': { const tr = trk(id); if (!tr || !tr.links) break; const L = tr.links.splice(+k, 1)[0]; save(); if (L) toast('Unlinked ' + L.path.split(/[\\/]/).pop()); break; }
     case 'fl-tpl-def': S.flTemplate = k || ''; save(); toast(k ? 'FL Studio launches into ' + flTplName() : 'FL Studio launches normally'); if (UI.flScreen) flAllPaint(); break;
@@ -5557,11 +5557,12 @@ function renameDisc(id) {
 function askSure(title, text, ok) { return new Promise(res => { openModal('confirm', null, { title, text, ok }); UI.nameResolve = res; }); }
 /* link a DAW project to a song: pick from the projects Compass already found, or from files */
 function plRows(q) {
-  const all = UI.flAll; if (all === 'busy' || all == null) return '<p class="faint small pad">Looking for your projects…</p>';
+  if (UI.flAll === 'busy' || UI.flAll == null) return '<p class="faint small pad">Looking for your projects…</p>'; const all = plAll();
   q = (q || '').trim().toLowerCase(); const rows = all.map((p, i) => [p, i]).filter(([p]) => !q || (p.name + ' ' + (p.folder || '')).toLowerCase().includes(q)).sort((a, b) => (b[0].time || 0) - (a[0].time || 0)).slice(0, 200);
   if (!rows.length) return `<p class="faint small pad">${all.length ? 'No projects match.' : 'No FL Studio projects found. Use Open from files.'}</p>`;
-  return rows.map(([p, i]) => `<button class="pl-row" data-act="pl-pick" data-k="${i}" title="${esc(p.path)}"><span class="pl-n">${esc(p.name)}${p.ver ? ` <i class="faint">V. ${p.ver}</i>` : ''}</span><span class="pl-f faint">${esc(p.folder || '')}</span><span class="pl-t faint">${p.time ? flAgo(p.time) : ''}</span></button>`).join('');
+  return rows.map(([p, i]) => `<button class="pl-row" data-act="pl-pick" data-k="${i}" title="${esc(p.path)}"><span class="pl-n">${esc(p.name)}${p.ver ? ` <i class="faint">V. ${p.ver}</i>` : ''}${/\.zip$/i.test(p.path) ? ' <i class="faint">· zipped loop package</i>' : ''}</span><span class="pl-f faint">${esc(p.folder || '')}</span><span class="pl-t faint">${p.time ? flAgo(p.time) : ''}</span></button>`).join('');
 }
+const plAll = () => [...(Array.isArray(UI.flAll) ? UI.flAll : []), ...(Array.isArray(UI.flZip) ? UI.flZip : [])];
 function plPaint() { const l = $('#pl-list'); if (l) l.innerHTML = plRows(($('#pl-q') || {}).value); }
 async function linkProj(tr, daw, f) {
   const role = await askText('What is this project for?', (tr.links || []).length ? 'Instrumental' : 'Song'); if (role == null) return;
