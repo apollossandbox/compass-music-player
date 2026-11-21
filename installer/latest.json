@@ -1,11 +1,18 @@
 {
-  "version": "1.18.1",
+  "version": "1.18.2",
   "file": "Compass-Setup.exe",
-  "size": 84869472,
-  "sha256": "4c1bd3ce28ab1ce324a609820246124ce7830bc8b2f0e354425f60a2cb46dfa0",
-  "notes": "Project data folders: Download saves a project’s songs, versions, covers and project.json, unzipped, into its own folder (Documents › Compass › Projects › name by default). Pick a different folder per project from its ⋯ menu › Data folder, or change the default in Settings › Backup & storage.",
+  "size": 84869681,
+  "sha256": "2c2836ed557a20fbf4647491ccd89f15f3b4c8b6f538af5f2404f805e029ada9",
+  "notes": "CD Creator: New CD › Choose project… lists every project; pick one to open its CD (or start one).",
   "date": "2026-11-21",
   "changelog": [
+    {
+      "v": "1.18.2",
+      "d": "2026-11-21",
+      "items": [
+        "CD Creator: New CD › Choose project… lists every project; pick one to open its CD (or start one)."
+      ]
+    },
     {
       "v": "1.18.1",
       "d": "2026-11-21",
@@ -147,16 +154,6 @@
       "d": "2026-11-16",
       "items": [
         "Accounts: Settings › Profile › Sign in with Google. Your artist name syncs to your account and comes back on any computer. Your login is stored encrypted by Windows."
-      ]
-    },
-    {
-      "v": "1.15.3",
-      "d": "2026-11-16",
-      "items": [
-        "CD case: the hinge side is modelled like a real jewel case: a clear spine column with the inside tray card showing through it, hinge blocks at the corners, and a tray that stops at the column.",
-        "CD viewer: Background button with Dark, Light, Album colors, Blurred cover, any color, or your own image. The background reflects in the case’s plastic. Volume slider in the viewer.",
-        "Library search also finds projects and albums inside folders.",
-        "Settings: Recently deleted shows five items, with Show all."
       ]
     }
   ]
