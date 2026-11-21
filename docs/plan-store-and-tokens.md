@@ -20,6 +20,10 @@ Status: **paused for research**. Resume in a few weeks. Nothing in this file is 
 - **Takedowns:** labels can issue takedowns of music on the streaming platform.
 - **Upload checks:** the "I own the rights" confirmation **plus** automatic matching against known music.
 
+### Awards (QR cards, free Store albums)
+- Today a QR scan (or Get on the free Store album) makes a local placeholder album. On a computer without the real songs and cover, it is only a name (the second "Movie").
+- With the token system, the server API mints the token and puts the digital files into the person's account. The album then downloads with its real songs and cover, and the placeholder goes away.
+
 ## Still open
 - Cloudflare vs Firebase (Blaze plan) for the ledger and files.
 - Which fingerprint service the scanner uses for music matching, and how it checks artist names.
