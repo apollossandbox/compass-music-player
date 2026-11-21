@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('tpDesktop', {
   version: ipcRenderer.sendSync('tp-version') || '',
   checkForUpdates: () => ipcRenderer.invoke('tp-check-updates'),
+  pdir: { def: () => ipcRenderer.invoke('tp-pdir-default'), pick: cur => ipcRenderer.invoke('tp-pdir-pick', cur), write: (dir, files) => ipcRenderer.invoke('tp-pdir-write', dir, files), open: dir => ipcRenderer.invoke('tp-pdir-open', dir) },
   proj: { pick: daw => ipcRenderer.invoke('tp-proj-pick', daw), open: (f, exe) => ipcRenderer.invoke('tp-proj-open', f, exe), reveal: f => ipcRenderer.invoke('tp-proj-reveal', f) },
   flTpl: { list: () => ipcRenderer.invoke('tp-fl-templates'), newFrom: (tpl, exe) => ipcRenderer.invoke('tp-fl-newfrom', tpl, exe) },
   flp: { recent: (dirs, opened, n) => ipcRenderer.invoke('tp-fl-recent', dirs, opened, n), all: (dirs, kind, bdir) => ipcRenderer.invoke('tp-fl-all', dirs, kind, bdir), reveal: file => ipcRenderer.invoke('tp-fl-reveal', file), open: (file, exe) => ipcRenderer.invoke('tp-fl-open', file, exe), pick: what => ipcRenderer.invoke('tp-fl-pick', what) },

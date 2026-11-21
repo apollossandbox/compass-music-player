@@ -3700,6 +3700,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '1.18.1', d: '2026-11-21', items: ['Project data folders: Download saves a project’s songs, versions, covers and project.json, unzipped, into its own folder (Documents › Compass › Projects › name by default). Pick a different folder per project from its ⋯ menu › Data folder, or change the default in Settings › Backup & storage.'] },
   { v: '1.18.0', d: '2026-11-21', items: ['CD Creator cleanup after a review: text and size controls live only in the side panel (not twice); lock and hide only on the layer rows; shorter notes as Trim · Bleed facts; Designs actions in one menu; blend and opacity only when a layer is selected; zoom reads − 100% +; calmer headers, buttons, swatches and print guides; the account button and notices no longer cover the editor.', 'CD Creator: New CD › Blank CD makes a CD on its own, without a project. Name it and link or unlink a project under Package (its songs and artist fill the CD; Update tracklist puts them on the panels). Delete it from the CD’s ⋯ menu.'] },
   { v: '1.17.6', d: '2026-11-21', items: ['Cover pop-up tilts in 3D toward your cursor with a soft light, like Spotify’s. Click the dots or use the arrow keys to see the other covers.'] },
   { v: '1.17.5', d: '2026-11-21', items: ['Intro screen for published albums: in the album’s Store settings, turn on Intro screen and write notes. Opening the album first shows the cover, title, artist, track count and your notes, with an Enter button.'] },
@@ -4216,6 +4217,7 @@ function renderSettings(m) {
     <section class="set-card box"><h2>Backup &amp; storage</h2>
       ${setRow('Storage used', '<span id="set-usage">Checking…</span>', '')}
       ${setRow('Back up everything', 'Every project, song, cover, CD design and font in one zip.', `<button class="btn sm" data-act="backup">${ico('save', 14)} Back up</button>`)}
+      ${window.tpDesktop && tpDesktop.pdir ? setRow('Project data folder', esc(S.pdirDefault || 'Documents\\Compass\\Projects') + '. Download saves each project here in a folder of its own. Projects can choose their own from their ⋯ menu.', '<button class="btn sm" data-act="pdir-default">Change…</button>') : ''}
       ${setRow('Restore from a backup', 'Replaces everything in Compass.', `<button class="btn sm" data-act="restore">${ico('upload', 14)} Restore…</button>`)}
       ${window.tpDesktop && tpDesktop.recover ? setRow('Find an older copy', 'Looks for an earlier version of your library list on this computer, if songs or projects went missing.', `<button class="btn sm" data-act="recover">Find…</button>`) : ''}
     </section>
@@ -4769,7 +4771,10 @@ async function importFiles(files) {
 const MIMEX = { 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/flac': 'flac', 'audio/x-flac': 'flac', 'audio/ogg': 'ogg', 'audio/opus': 'opus', 'audio/aiff': 'aiff', 'audio/x-aiff': 'aiff', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
 function extOf(b, fb = 'mp3') { if (!b) return fb; const m = (b.name || '').match(/\.([a-z0-9]+)$/i); return m ? m[1].toLowerCase() : MIMEX[b.type] || fb; }
 const safeName = s => String(s).replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 80) || 'untitled';
+// where a project's files live on this computer: its own folder, or the default folder + its name
+async function projDir(c) { if (c.dataDir) return c.dataDir; const base = S.pdirDefault || await tpDesktop.pdir.def(); return base.replace(/[\\/]+$/, '') + (base.includes('\\') ? '\\' : '/') + safeName(c.name); }
 async function downloadProject(c) {
+  if (window.tpDesktop && tpDesktop.pdir) return saveToDataFolder(c);
   if (!window.JSZip) return toast('Zip support did not load, so the download is unavailable');
   let dl = null; try { dl = await claude.use('downloads'); } catch (e) { }
   if (!dl) return toast('Saving files is not available in this view');
@@ -4785,6 +4790,21 @@ async function downloadProject(c) {
   root.file('project.json', JSON.stringify(meta, null, 2));
   const blob = await z.generateAsync({ type: 'blob', compression: 'STORE' });
   try { await dl.save({ filename: safeName(c.name) + '.zip', data: blob }); toast('Download ready'); } catch (e) { if (e && e.code === 'too_large') toast('This project is too large to save here'); else if (e && e.code !== 'declined') toast('The download could not be saved'); }
+}
+/* Download on the desktop: the project's songs, versions, covers and project.json, unzipped, into its data folder */
+async function saveToDataFolder(c) {
+  const dir = await projDir(c), files = [], ts = colTracks(c), meta = { app: 'Compass', format: 1, artist: projArtist(c), project: { ...c, covers: [] }, tracks: [] }, add = async (name, b) => files.push({ name, data: new Uint8Array(await b.arrayBuffer()) });
+  toast('Saving ' + c.name + '…');
+  for (const [i, t] of ts.entries()) {
+    const n = String(i + 1).padStart(2, '0') + ' ' + safeName(dispTitle(t)), b = await DB.get(t.id), mt = { ...t, versions: [] };
+    if (b) { const f = n + '.' + (t.ext || extOf(b)); await add(f, b); mt.file = f; } else mt.file = null;
+    for (const v of t.versions) { const vb = await DB.get(v.id); if (vb) { const f = 'versions/' + n + ' - ' + safeName(v.name) + '.' + extOf(vb); await add(f, vb); mt.versions.push({ ...v, file: f }); } }
+    meta.tracks.push(mt);
+  }
+  for (const [i, cv] of c.covers.entries()) { const b = await DB.get('art:' + cv.id); if (b) { const f = (cv.id === c.cover ? 'cover' : 'cover-' + (i + 1)) + '.' + extOf(b, 'jpg'); await add(f, b); meta.project.covers.push({ ...cv, file: f, active: cv.id === c.cover }); } }
+  files.push({ name: 'project.json', data: new TextEncoder().encode(JSON.stringify(meta, null, 2)) });
+  const r = await tpDesktop.pdir.write(dir, files); if (!r || !r.ok) return toast("Couldn't save: " + ((r && r.error) || 'unknown error'));
+  c.savedAt = Date.now(); save(); toast('Saved to ' + dir);
 }
 async function restoreProject(ents, metaEnt) {
   const meta = JSON.parse(await metaEnt.blob.text()), base = metaEnt.path.replace(/project\.json$/, '');
@@ -5009,6 +5029,10 @@ function act(a, el, e) {
     case 'ctx-viewcd': S.colId = id; S.cd.colId = id; openViewer('case'); break;
     case 'ctx-editcd': closeDrawer(); S.cd.colId = id; S.cd.home = false; cdTabs(col(id)); S.view = 'cd'; UI.cdSel = null; refresh(); break;
     case 'ctx-export3d': exportCD3D(id); break;
+    case 'pdir-open': { const c = col(id); if (c) projDir(c).then(d => tpDesktop.pdir.open(d)); break; }
+    case 'pdir-pick': { const c = col(id); if (!c) break; projDir(c).then(cur => tpDesktop.pdir.pick(cur)).then(d => { if (!d) return; c.dataDir = d; save(); toast(c.name + ' saves to ' + d); }); break; }
+    case 'pdir-reset': { const c = col(id); if (c) { delete c.dataDir; save(); toast(c.name + ' uses the default folder'); } break; }
+    case 'pdir-default': tpDesktop.pdir.pick(S.pdirDefault).then(d => { if (!d) return; S.pdirDefault = d; save(); renderMain(); toast('Projects save to ' + d); }); break;
     case 'ctx-dlproj': { const c = col(id); if (!c) break; if (S.ledger && !Ledger.canExport(c)) { toast(lockMsg(c)); break; } downloadProject(c); break; }
     case 'ctx-delcol': trashProject(col(id)); break;
     case 'nav': closeDrawer(); if (el.dataset.view === 'cd') S.cd.home = true; S.view = el.dataset.view; refresh(); break;
@@ -5776,7 +5800,7 @@ function projectMenuInner(c) {
     ...(c.covers.length > 1 ? c.covers.map((cv, i) => ({ label: (cv.id === c.cover ? 'Using cover ' : 'Use cover ') + (i + 1), act: 'ctx-usecover', id: c.id, k: cv.id, icon: cv.id === c.cover ? 'check' : null, disabled: cv.id === c.cover })) : []),
     ...(c.covers.length > 1 ? [{ sep: 1 }] : []),
     ...(isFolder(c) || isMine(c) ? [] : [{ label: 'Go to CD Creator', act: 'ctx-editcd', id: c.id, icon: 'disc' }]),
-    { label: isFolder(c) ? 'Export folder' : 'Export', act: 'ctx-disc', id: c.id, icon: 'save' }, { label: 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, { sep: 1 },
+    { label: isFolder(c) ? 'Export folder' : 'Export', act: 'ctx-disc', id: c.id, icon: 'save' }, { label: 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, ...(window.tpDesktop && tpDesktop.pdir ? [{ label: 'Data folder', icon: 'folder', sub: [{ label: 'Open', act: 'pdir-open', id: c.id, icon: 'folder' }, { label: c.dataDir ? 'Change…' : 'Choose a folder…', act: 'pdir-pick', id: c.id, icon: 'edit' }, ...(c.dataDir ? [{ label: 'Use the default folder', act: 'pdir-reset', id: c.id, icon: 'repeat' }] : [])] }] : []), { sep: 1 },
     ...(isMine(c) ? [{ label: 'Make My Version', act: 'ctx-myver', id: c.id, icon: 'copy' }] : []),
     ...(isFolder(c) ? [] : [{ label: 'Publish…', act: 'publish', id: c.id, icon: 'upload', disabled: !!publishBlock(c), title: publishBlock(c) }]),
     ...(c.parent ? [{ label: 'Remove from folder', act: 'ctx-unfold', id: c.id, icon: 'back' }] : []),

@@ -326,6 +326,16 @@ function ytGet(url) {
 
 app.whenReady().then(() => {
   ipcMain.handle('tp-conv-link', async (e, url) => { try { if (typeof url !== 'string' || !/^https?:\/\/\S+$/i.test(url.trim())) throw new Error('Paste a full link starting with http'); const r = await ytGet(url.trim()); return { ok: true, name: r.name, data: r.data }; } catch (err) { return { ok: false, error: String(err && err.message || err) }; } });
+  // project data folders: each project's files saved unzipped, in Documents\Compass\Projects\<name> unless chosen otherwise
+  ipcMain.handle('tp-pdir-default', () => path.join(app.getPath('documents'), 'Compass', 'Projects'));
+  ipcMain.handle('tp-pdir-pick', async (e, cur) => { const r = await dialog.showOpenDialog(win, { title: 'Choose a data folder', defaultPath: typeof cur === 'string' && fs.existsSync(cur) ? cur : app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? null : r.filePaths[0]; });
+  ipcMain.handle('tp-pdir-write', (e, dir, files) => { try {
+      if (typeof dir !== 'string' || !path.isAbsolute(dir) || !Array.isArray(files)) throw new Error('Bad folder');
+      fs.mkdirSync(dir, { recursive: true });
+      for (const f of files) { if (!f || typeof f.name !== 'string') continue; const rel = f.name.split(/[\\/]+/).filter(x => x && x !== '..' && x !== '.'), out = path.join(dir, ...rel.map(cleanName));
+        if (!out.startsWith(path.resolve(dir))) continue; fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, Buffer.from(f.data)); }
+      return { ok: true, dir }; } catch (err) { return { ok: false, error: err.message }; } });
+  ipcMain.handle('tp-pdir-open', (e, dir) => { if (typeof dir === 'string' && fs.existsSync(dir)) shell.openPath(dir); });
   ipcMain.handle('tp-conv-save', async (e, name, data, dir, pick) => {
     if (pick || !dir || !fs.existsSync(dir)) { const r = await dialog.showOpenDialog(win, { title: 'Save converted files in…', properties: ['openDirectory', 'createDirectory'] }); if (r.canceled) return null; dir = r.filePaths[0]; }
     let f = path.join(dir, cleanName(name)); const ext = path.extname(f), base = f.slice(0, -ext.length); for (let i = 2; fs.existsSync(f); i++) f = `${base} (${i})${ext}`;
