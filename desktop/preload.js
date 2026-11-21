@@ -1,5 +1,5 @@
 // Gives the page a small, safe bridge to the desktop app: version, update check and the FL Studio link.
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
 contextBridge.exposeInMainWorld('tpDesktop', {
   version: ipcRenderer.sendSync('tp-version') || '',
   checkForUpdates: () => ipcRenderer.invoke('tp-check-updates'),
@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('tpDesktop', {
   account: { status: () => ipcRenderer.invoke('tp-acct-status'), username: (n, old) => ipcRenderer.invoke('tp-acct-username', n, old), award: (n, uid) => ipcRenderer.invoke('tp-acct-award', n, uid), library: (m, c, v) => ipcRenderer.invoke('tp-acct-library', m, c, v), signIn: () => ipcRenderer.invoke('tp-acct-signin'), signOut: () => ipcRenderer.invoke('tp-acct-signout'), profile: () => ipcRenderer.invoke('tp-acct-profile'), save: p => ipcRenderer.invoke('tp-acct-save', p) },
   openCameraSettings: () => ipcRenderer.invoke('tp-camera-settings'),
   onLiveReady: fn => ipcRenderer.on('tp-live-ready', (e, v) => fn(v)),
+  zoom: { get: () => webFrame.getZoomFactor(), set: f => webFrame.setZoomFactor(f) },
   onDownloadDone: fn => ipcRenderer.on('tp-dl-done', (e, state) => fn(state)),
   liveReload: () => ipcRenderer.invoke('tp-live-reload'),
   onChangelog: fn => ipcRenderer.on('tp-changelog', (e, data) => fn(data)),

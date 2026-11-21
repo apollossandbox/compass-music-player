@@ -584,7 +584,7 @@ h1 { font-weight: 800; font-size: 34px; letter-spacing: -.02em; }
 .mini, .stile { position: relative; } .sp-play { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: rgba(0,0,0,.45); color: #fff; opacity: 0; transition: opacity .15s; font-style: normal; }
 .mini:hover .sp-play, .stile:hover .sp-play { opacity: 1; } body.shift-down .sp-play { display: none; }
 .brand { position: relative; } .side-x { margin-left: auto; opacity: .55; } .side-x:hover { opacity: 1; }
-body.side-off .app { grid-template-columns: 0 minmax(0, 1fr); } body.side-off #side { display: none; } body.side-off .bar { left: 0; }
+body.side-off .app { grid-template-columns: minmax(0, 1fr); } body.side-off #side { display: none; } body.side-off .app > :not(#side) { grid-column: 1 / -1; } body.side-off .bar { left: 0; }
 .side-show { display: none; position: fixed; left: 8px; top: 14px; z-index: 60; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink2); place-items: center; cursor: pointer; }
 body.side-off .side-show { display: grid; }
 .bigcov { cursor: zoom-in; }
@@ -598,7 +598,7 @@ body.side-off .side-show { display: grid; }
 .in-card h1 { margin: 0; font-size: 34px; } .in-art { margin: 0; color: var(--ink2); } .in-notes { font-size: 13.5px; line-height: 1.55; color: var(--ink2); margin: 10px 0 14px; } .in-notes a { color: var(--ink); }
 body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast { right: auto; left: calc(var(--side) + 20px); } body.side-off[data-view="cd"] .toast { left: 20px; }
 .side-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 10px 10px; } .stile { aspect-ratio: 1; border-radius: 8px; border: 2px solid transparent; background-size: cover; background-position: center; cursor: pointer; } .stile:hover { border-color: var(--ink3); } .stile.on { border-color: var(--ink); }
-.lib-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; } .lib-tools .search { width: 240px; } .lib-none { margin: 4px 0 16px; } .mine-filter select { padding-right: 22px; }
+.lib-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; flex: 1 1 260px; justify-content: flex-end; min-width: 0; } .lib-tools .search { width: 240px; flex: 0 1 240px; min-width: 120px; } .lib-none { margin: 4px 0 16px; } .mine-filter select { padding-right: 22px; }
 
 .mk-hero { text-align: center; padding: 36px 16px 26px; } .mk-hero h1 { font-size: clamp(28px, 4vw, 42px); margin: 0 0 6px; } .mk-hero p { color: var(--ink2); margin: 0 0 18px; }
 .mk-search { display: flex; align-items: center; gap: 10px; max-width: 620px; margin: 0 auto 16px; padding: 6px 6px 6px 16px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); } .mk-search input { flex: 1; background: none; border: 0; outline: 0; font-size: 15px; color: var(--ink); }
@@ -871,7 +871,7 @@ body, body * { -webkit-user-select: none; user-select: none; }
 input, textarea, select, [contenteditable], [contenteditable] *, .inl-edit { -webkit-user-select: text; user-select: text; }
 img { -webkit-user-drag: none; }
 /* discs side by side */
-.list.discs-on { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 8px 28px; align-items: start; }
+.list.discs-on { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 8px 28px; align-items: start; }
 .list.discs-on > .disc-add, .list.discs-on > .pfoot { grid-column: 1 / -1; }
 .discol { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-bottom: 8px; border-radius: 12px; } .discol.over, .discol:has(> .dischead.over) { background: var(--hover); }
 .discol .dischead { margin-top: 0; }
@@ -4066,8 +4066,14 @@ function applyPrefs() {
   const P = S.prefs || {}, r = document.documentElement;
   if (P.theme === 'light' || P.theme === 'dark') r.setAttribute('data-theme', P.theme); else r.removeAttribute('data-theme');
   document.body.classList.toggle('reduce-motion', !!P.reduceMotion); document.body.dataset.rows = P.rows || 'compact';
-  applyModTheme();
+  applyModTheme(); applyScale();
 }
+/* interface size: Auto scales smaller windows down so they keep the full-screen layout */
+function applyScale() {
+  const z = window.tpDesktop && tpDesktop.zoom; if (!z) return; const cur = z.get(), p = (S.prefs || {}).scale || 'auto', w = innerWidth * cur;
+  const f = p === 'auto' ? Math.min(1, Math.max(.85, w / 1560)) : +p || 1; if (Math.abs(f - cur) > .004) z.set(Math.round(f * 1000) / 1000);
+}
+addEventListener('resize', () => { clearTimeout(applyScale.t); applyScale.t = setTimeout(applyScale, 120); });
 const sw = (k, on, label) => `<button class="switch" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" data-act="pref-tog" data-k="${k}"></button>`;
 /* ---------- mods ----------
    Each mod's style.css is added to the page but switched off on the Music Store and Marketplace.
@@ -4208,6 +4214,7 @@ function renderSettings(m) {
     <section class="set-card box"><h2>Appearance</h2>
       ${setRow('Theme', '', seg('settheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], P.theme, 'pref-theme'))}
       ${modThemes().length ? setRow('Custom theme', 'From the Themes mod.', `<div class="sel box"><select id="set-modtheme" aria-label="Custom theme"><option value="">None</option>${modThemes().map(t => `<option value="${esc(t.key)}" ${P.modTheme === t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>`) : ''}
+      ${window.tpDesktop && tpDesktop.zoom ? setRow('Interface size', 'Auto shrinks the app a little in smaller windows so everything fits like full screen.', seg('setscale', [['auto', 'Auto'], ['0.9', 'Small'], ['1', 'Medium'], ['1.1', 'Large']], String(P.scale || 'auto'), 'pref-scale')) : ''}
       ${setRow('Song spacing', 'Space between songs in lists.', seg('setrows', [['compact', 'Compact'], ['comfy', 'Comfortable'], ['roomy', 'Spacious']], P.rows || 'compact', 'pref-rows'))}
       ${setRow('Reduce animations', 'Turns off motion effects.', sw('reduceMotion', P.reduceMotion, 'Reduce animations'))}
       ${setRow('Project gradient', 'Cover colors behind the project page.', sw('gradient', P.gradient, 'Project gradient'))}
@@ -4868,6 +4875,7 @@ function act(a, el, e) {
   }
   if (el.dataset.confirm && !el.dataset.armed) { el.dataset.armed = '1'; el.blur(); el.querySelector('span').textContent = el.dataset.confirm; return; }
   switch (a) {
+    case 'pref-scale': S.prefs.scale = k; save(); applyScale(); renderMain(); break;
     case 'pref-rows': S.prefs.rows = k; save(); applyPrefs(); renderMain(); break;
     case 'pref-theme': S.prefs.modTheme = ''; S.prefs.theme = k; applyPrefs(); if (C3) buildCase(); refresh(); break;
     case 'pref-tog': S.prefs[k] = !S.prefs[k]; el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
