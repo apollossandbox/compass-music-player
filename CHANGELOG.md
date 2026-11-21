@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.18.2 · 2026-11-21
+
+- CD Creator: New CD › Choose project… lists every project; pick one to open its CD (or start one).
+
 ## 1.18.1 · 2026-11-21
 
 - Project data folders: Download saves a project’s songs, versions, covers and project.json, unzipped, into its own folder (Documents › Compass › Projects › name by default). Pick a different folder per project from its ⋯ menu › Data folder, or change the default in Settings › Backup & storage.
