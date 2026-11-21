@@ -4233,7 +4233,7 @@ function renderSettings(m) {
     <section class="set-card box"><h2>Backup &amp; storage</h2>
       ${setRow('Storage used', '<span id="set-usage">Checking…</span>', '')}
       ${setRow('Back up everything', 'Every project, song, cover, CD design and font in one zip.', `<button class="btn sm" data-act="backup">${ico('save', 14)} Back up</button>`)}
-      ${window.tpDesktop && tpDesktop.pdir ? setRow('Project data folder', esc(S.pdirDefault || 'Documents\\Compass\\Projects') + '. Download saves each project here in a folder of its own. Projects can choose their own from their ⋯ menu.', '<button class="btn sm" data-act="pdir-default">Change…</button>') : ''}
+      ${window.tpDesktop && tpDesktop.pdir ? setRow('Project data folder', esc(S.pdirDefault || 'Documents\\Compass\\Projects') + '. Songs you add are copied here, and Download saves each project here in a folder of its own. Projects can choose their own from their ⋯ menu.', '<button class="btn sm" data-act="pdir-default">Change…</button>') : ''}
       ${setRow('Restore from a backup', 'Replaces everything in Compass.', `<button class="btn sm" data-act="restore">${ico('upload', 14)} Restore…</button>`)}
       ${window.tpDesktop && tpDesktop.recover ? setRow('Find an older copy', 'Looks for an earlier version of your library list on this computer, if songs or projects went missing.', `<button class="btn sm" data-act="recover">Find…</button>`) : ''}
     </section>
@@ -4437,7 +4437,10 @@ function coverPop(from) {
 addEventListener('keydown', e => { if (e.key === 'Escape') { const p = $('#coverpop'); if (p) p.remove(); } });
 function mediaMeta(t) {
   if (!('mediaSession' in navigator) || !t) return; const c = (UI.playColId && col(UI.playColId)) || projOf(t), art = c && artFull(c);
-  navigator.mediaSession.metadata = new MediaMetadata({ title: dispTitle(t), artist: dispArtist(t) || '', album: c ? c.name : '', artwork: art ? [{ src: art, sizes: '512x512' }] : [] });
+  const md = navigator.mediaSession.metadata = new MediaMetadata({ title: dispTitle(t), artist: dispArtist(t) || '', album: c ? c.name : '', artwork: [] });
+  /* Windows' media overlay can't read blob: links, so the cover goes over as a small data: image */
+  if (art) { const memo = mediaMeta.art || (mediaMeta.art = {}), set = u => { if (navigator.mediaSession.metadata === md) md.artwork = [{ src: u, sizes: '256x256', type: 'image/jpeg' }]; };
+    if (memo[art]) set(memo[art]); else { const im = new Image(); im.onload = () => { try { const cv = document.createElement('canvas'); cv.width = cv.height = 256; cv.getContext('2d').drawImage(im, 0, 0, 256, 256); memo[art] = cv.toDataURL('image/jpeg', .86); set(memo[art]); } catch (e) { set(art); } }; im.onerror = () => set(art); im.src = art; } }
   if (!mediaMeta.on) { mediaMeta.on = 1; const h = (k, f) => { try { navigator.mediaSession.setActionHandler(k, f); } catch (e) {} };
     h('play', () => { if (!S.playing) toggle(); }); h('pause', () => { if (S.playing) toggle(); }); h('nexttrack', () => act('next', { dataset: {} })); h('previoustrack', () => act('prev', { dataset: {} })); }
 }
@@ -4558,16 +4561,23 @@ function newTrack(f, title, artist, extra = {}) {
 async function handleFiles(files) {
   const list = [...files].filter(f => (f.type || '').startsWith('audio/') || AUD.test(f.name));
   if (!list.length) return toast('Choose audio files (MP3, WAV, FLAC, M4A or OGG)');
-  const skipped = [...files].length - list.length; let n = 0, failed = 0; const c = S.view === 'collection' ? col(S.colId) : null, seq = startsNumbered(list.map(f => f.name));
+  const skipped = [...files].length - list.length, added = []; let n = 0, failed = 0; const c = S.view === 'collection' ? col(S.colId) : null, seq = startsNumbered(list.map(f => f.name));
   const P = []; for (const f of list) { const tags = /\.mp3$/i.test(f.name) ? await readID3(f) : {}, pn = parseName(f.name, { seq, artists: [tags.TPE1, tags.TPE2] }); P.push({ f, tags, num: tags.TRCK ? parseInt(tags.TRCK, 10) : pn.num, title: tags.TIT2 ? parseName(tags.TIT2, { artists: [tags.TPE1] }).title : pn.title }); }
   P.sort((a, b) => ((a.num ?? 999) - (b.num ?? 999)) || a.f.name.localeCompare(b.f.name, undefined, { numeric: true }));
   for (const { f, tags, title } of P) {
     if (P.length > 3) toast(`Importing ${n + failed + 1} of ${P.length}…`);
     const t = newTrack(f, title, (tags.TPE1 || '').split(/\s*(?:,|&|\bfeat\.?|\bft\.?)\s*/i)[0]); const url = URL.createObjectURL(f);
     try { await DB.put(t.id, f); } catch (e) { URL.revokeObjectURL(url); failed++; continue; }
-    t.dur = await probeDur(url); srcs[t.id] = url; S.tracks.push(t); n++; if (c) c.tracks.push(t.id);
+    t.dur = await probeDur(url); srcs[t.id] = url; S.tracks.push(t); n++; if (c) c.tracks.push(t.id); added.push([t, f]);
   }
-  toast(`Added ${n} song${n === 1 ? '' : 's'}${c ? ' to ' + c.name : ''}.${skipped ? ` ${skipped} file${skipped > 1 ? 's' : ''} skipped (not audio).` : ''}${failed ? ` ${failed} couldn't be saved. Your disk may be full.` : ''}`); if (!n) return; refresh(); queueAnalysis(S.tracks.slice(-n).map(keyOf));
+  toast(`Added ${n} song${n === 1 ? '' : 's'}${c ? ' to ' + c.name : ''}.${skipped ? ` ${skipped} file${skipped > 1 ? 's' : ''} skipped (not audio).` : ''}${failed ? ` ${failed} couldn't be saved. Your disk may be full.` : ''}`); if (!n) return; refresh(); queueAnalysis(S.tracks.slice(-n).map(keyOf)); copyToDataFolder(c, added);
+}
+/* desktop: every song you add is also copied into the data folder (the project's folder, or Songs for loose songs), so nothing depends on where it was uploaded from */
+async function copyToDataFolder(c, added) {
+  if (!(window.tpDesktop && tpDesktop.pdir && added.length)) return; let dir;
+  try { if (c) dir = await projDir(c); else { const base = S.pdirDefault || await tpDesktop.pdir.def(); dir = base.replace(/[\\/]+$/, '') + (base.includes('\\') ? '\\' : '/') + 'Songs'; } } catch (e) { return; }
+  let bad = 0; for (const [t, f] of added) { try { const r = await tpDesktop.pdir.write(dir, [{ name: safeName(f.name.replace(/\.[^.]+$/, '')) + '.' + (t.ext || extOf(f)), data: new Uint8Array(await f.arrayBuffer()) }]); if (r && r.ok) t.diskDir = dir; else bad++; } catch (e) { bad++; } }
+  save(); if (bad) toast(`${bad} song${bad > 1 ? 's' : ''} couldn't be copied to ${dir}`);
 }
 async function duplicateProject(id, quiet) {
   const src = col(id); if (!src) return;
