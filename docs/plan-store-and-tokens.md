@@ -1,0 +1,28 @@
+# Store, tokens and releasing: decisions so far
+
+Status: **paused for research**. Resume in a few weeks. Nothing in this file is built yet beyond the local (Phase A) token ledger in the app.
+
+## Decided
+
+### Tokens (digital albums)
+- Digital albums are tokens: permanent proof of ownership of an album. The audio can be copied; the token can't.
+- The token ledger lives on a server only Compass can write to. Proposed: Cloudflare Worker + D1 database. Album files go in Cloudflare R2. Not chosen yet; this is part of the research.
+- No blockchain for now. The server signs each token like a certificate, and the app checks the signature for the verified seal. It can be anchored to a public chain later if ever wanted.
+- Proposed tables: `releases`, `tokens`, `events` (append-only history), `codes` (QR and wholesale, stored as hashes, each works once), `loans`, `listings`.
+
+### Who can release, and approval
+- **Music Store submissions (selling)** need approval before they go live.
+- **AI copyright scanner** checks every submission, like DistroKid's:
+  - artist names: no releasing as, or impersonating, an artist who isn't you;
+  - the music itself: no uploading other people's songs (audio fingerprint matching).
+- **Label plan:** a label on the label plan can get verified by Compass. Verified labels release freely for the specific artists they're verified for, without waiting for approval.
+- **Streaming platform:** anyone can upload with no approval. The copyright scanner still checks every upload.
+- **Takedowns:** labels can issue takedowns of music on the streaming platform.
+- **Upload checks:** the "I own the rights" confirmation **plus** automatic matching against known music.
+
+## Still open
+- Cloudflare vs Firebase (Blaze plan) for the ledger and files.
+- Which fingerprint service the scanner uses for music matching, and how it checks artist names.
+- The approval queue: who reviews, and the tools they use.
+- Label verification steps and the takedown process (notice, counter-notice, appeal).
+- Fees, already set: Store 15% (8% for cloud subscribers); Marketplace 25% (3% for subscribers); permanent storage $25 per TB.
