@@ -4,6 +4,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 
 ## 1.18.0 · 2026-11-21
 
+- CD Creator cleanup after a review: text and size controls live only in the side panel (not twice); lock and hide only on the layer rows; shorter notes as Trim · Bleed facts; Designs actions in one menu; blend and opacity only when a layer is selected; zoom reads − 100% +; calmer headers, buttons, swatches and print guides; the account button and notices no longer cover the editor.
 - CD Creator: New CD › Blank CD makes a CD on its own, without a project. Name it and link or unlink a project under Package (its songs and artist fill the CD; Update tracklist puts them on the panels). Delete it from the CD’s ⋯ menu.
 
 ## 1.17.6 · 2026-11-21

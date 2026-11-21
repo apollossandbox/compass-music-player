@@ -279,6 +279,7 @@ textarea.field { resize: vertical; }
 .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
 .sw { width: 30px; height: 30px; border-radius: 50%; background: var(--c); border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(128,128,128,.4); transition: transform .3s var(--ease); }
 .sw:hover { transform: scale(1.12); } .sw.on { border-color: var(--ink); transform: scale(1.12); }
+#cdpanel .sw { width: 22px; height: 22px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 0 0 1px rgba(0,0,0,.35); } #cdpanel .sw.on { border: 0; box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink); transform: none; }
 .dropzone { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 16px; border-radius: 22px; border: 1.5px dashed var(--edge); text-align: center; transition: background .2s, border-color .2s; }
 .dropzone.hot { background: var(--hover); border-color: var(--ink); }
 .steps { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 0; padding-left: 20px; color: var(--ink2); font-size: 13px; }
@@ -594,6 +595,7 @@ body.side-off .side-show { display: grid; }
 .intro.out { opacity: 0; } body.side-off .intro { left: 0; } .in-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; max-width: 520px; padding: 20px; }
 .in-cov { width: 220px; height: 220px; border-radius: 12px; background-size: cover; box-shadow: 0 30px 70px -30px #000; margin-bottom: 14px; } .in-card small { color: var(--ink2); letter-spacing: .08em; text-transform: uppercase; font-size: 11px; }
 .in-card h1 { margin: 0; font-size: 34px; } .in-art { margin: 0; color: var(--ink2); } .in-notes { font-size: 13.5px; line-height: 1.55; color: var(--ink2); margin: 10px 0 14px; } .in-notes a { color: var(--ink); }
+body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast { right: auto; left: calc(var(--side) + 20px); } body.side-off[data-view="cd"] .toast { left: 20px; }
 .side-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 10px 10px; } .stile { aspect-ratio: 1; border-radius: 8px; border: 2px solid transparent; background-size: cover; background-position: center; cursor: pointer; } .stile:hover { border-color: var(--ink3); } .stile.on { border-color: var(--ink); }
 .lib-tools { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; } .lib-tools .search { width: 240px; } .lib-none { margin: 4px 0 16px; } .mine-filter select { padding-right: 22px; }
 
@@ -1074,7 +1076,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .psg-h { display: flex; align-items: center; gap: 6px; width: 100%; height: 30px; padding: 0 8px 0 6px; text-align: left; border-bottom: 1px solid var(--p1); color: var(--pt); }
 .psg-h:hover { background: var(--p3); } .psg-h.cur { background: var(--p3); color: var(--ink); }
 .psg-h .chev { width: 14px; display: grid; place-items: center; color: var(--pt3); } .psg-h .nm { flex: 1; } .psg-h small { color: var(--pt3); font-variant-numeric: tabular-nums; }
-.psl { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; height: 40px; border-bottom: 1px solid var(--p1); }
+.psl { display: grid; grid-template-columns: 28px minmax(0, 1fr) 26px; align-items: center; height: 32px; border-bottom: 1px solid var(--p1); }
 .psl.on { background: var(--p5); } .psl:not(.on):hover { background: var(--p3); }
 .psl.hid .psl-m { opacity: .45; } .psl.dropto { box-shadow: inset 0 2px 0 var(--pa); }
 .psl .eye { height: 100%; display: grid; place-items: center; color: var(--pt2); border-right: 1px solid var(--p1); }
@@ -1109,9 +1111,10 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .ps { --p0: var(--line); --p1: var(--bg); --p2: var(--panel); --p3: var(--panel2); --p4: var(--panel3); --p5: var(--panel3); --pt: var(--ink); --pt2: var(--ink2); --pt3: var(--ink3); --pa: var(--ink);
   font-family: var(--f); font-size: 12.5px; color-scheme: inherit; border-radius: 14px; background: var(--panel); }
 .ps-ph { background: var(--panel); } .ps-ph b { font-family: var(--fd);  font-weight: 800; font-size: 12.5px; }
-.psp-sec h4 { font-family: var(--fd);  font-weight: 800; font-size: 12.5px; }
+.psp-sec h4 { font-family: var(--fd); font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); }
+.psp-facts { display: flex; gap: 12px; margin: 2px 0 0; font-size: 12px; color: var(--ink2); } .psp-facts span { white-space: nowrap; }
 .ps-docs { background: var(--panel2); } .psd { border-radius: 8px 8px 0 0; background: transparent; } .psd.on { background: var(--panel); box-shadow: inset 0 2px 0 var(--ink); }
-.pso-btn { border-radius: 8px; height: 28px; font-weight: 700; } .pso-ib { border-radius: 7px; } .pst { border-radius: 9px; width: 34px; height: 34px; }
+.pso-btn { border-radius: 6px; height: 28px; font-weight: 500; } .pso-ib { border-radius: 7px; } .pst { border-radius: 9px; width: 34px; height: 34px; }
 .ps input[type=number], .ps select, .ps .ps-in, .ps .sel select, .pso-font, .pso-search { border-radius: 8px; } .pso-font { height: 28px; }
 .pso-tool { border-radius: 8px; background: var(--ink); color: var(--onink); }
 .ps .seg { border-radius: 9px; } .ps .seg > button { border-radius: 7px; } .ps .thumb { border-radius: 7px; }
@@ -1654,7 +1657,7 @@ function projGradient() {
 }
 function renderMain() {
   acctChip();
-  const m = $('#main'); m.dataset.cd = S.view === 'cd' ? 'page' : '';
+  const m = $('#main'); m.dataset.cd = S.view === 'cd' ? 'page' : ''; document.body.dataset.view = S.view;
   const vkey = S.view + ':' + (S.view === 'collection' ? S.colId : S.view === 'library' ? S.libTab : '');
   const enter = renderMain.last !== vkey; renderMain.last = vkey;
   if (S.view !== 'launcher') { UI.flScreen = false; UI.lRecent = null; }
@@ -2140,8 +2143,8 @@ const cdFmt = c => c && (S.cd.fmts || {})[c.id] || '';
 const isCD100 = D => !!D && D._fmt === 'cd100';
 const T100 = { bleed: 3.175, safe: 3.175, traySafeX: 9.13, spineSafe: 1.3, spineWin: 9.52, discOff: 4.77 }; // measured from the CD100 / CDT100 / UD100 PDFs (mm)
 const FMT_NOTE = { front: 'Keep text inside the green safety line.', inside: 'Back of the booklet. Keep text inside the green safety line.',
-  tray: 'Spines fold at the dashed lines. Keep text inside the green lines, the small ones for the spines.', trayIn: 'The grey strip shows through the hinge on the front. The disc sits over the circle.',
-  spineL: 'Keep text inside the green line.', spineR: 'Keep text inside the green line.', disc: 'Prints from 24 to 116 mm on a 119 mm disc; keep text inside the dashed rings. Print files fill the whole square, center included.' };
+  tray: 'Keep text inside the green lines. Spines fold at the dashes.', trayIn: 'The grey strip shows through the hinge on the front. The disc sits over the circle.',
+  spineL: 'Keep text inside the green line.', spineR: 'Keep text inside the green line.', disc: 'Keep text inside the dashed rings.' };
 function design(c) {
   if (!S.cd.designs) S.cd.designs = {};
   if (!S.cd.designs[c.id]) { (S.cd.fmts = S.cd.fmts || {})[c.id] = 'cd100'; } // new CDs use the CD100 set; existing ones stay Classic
@@ -2323,7 +2326,7 @@ function paintSheet(x, key, sd, p, D, mode) { // mode: 'edit' | 'print' | undefi
 /* CD100 / CDT100 / UD100 guides, in the templates' own colours: blue bleed, pink trim, green safety, pink dashed folds */
 function paintGuides100(x, key, p) {
   const sh = SHEETS[key], B = BLEED * p, W = (sh.w + 2 * BLEED) * p, H = (sh.h + 2 * BLEED) * p, BL = '#5aa9e6', PK = '#ff5fa8', GR = '#5fd394', s = T100.safe;
-  x.save(); x.lineWidth = 1;
+  x.save(); x.globalAlpha = .6; x.lineWidth = 1; // guides stay quieter than the art
   const ring = (d, col, dash, cx = W / 2, cy = H / 2) => { x.strokeStyle = col; x.setLineDash(dash ? [5, 4] : []); x.beginPath(); x.arc(cx, cy, d / 2 * p, 0, Math.PI * 2); x.stroke(); };
   const box = (x0, y0, w, h, col, dash) => { x.strokeStyle = col; x.setLineDash(dash ? [5, 4] : []); x.strokeRect(B + x0 * p, B + y0 * p, w * p, h * p); };
   if (sh.disc) {
@@ -2807,24 +2810,10 @@ function renderPsOpts() {
     el.innerHTML = `<span class="pso-tool" title="View only">${ico('lock', 15)}</span><span class="pso-sep"></span><span class="pso-label">View only</span><span class="pso-hint">${three ? 'Drag to rotate. Scroll to zoom.' : 'Ctrl + scroll to zoom.'}</span>${three ? `<span class="pso-sep"></span><button class="pso-btn ${S.cd.open ? 'on' : ''}" data-act="cd-open">${S.cd.open ? 'Close case' : 'Open case'}</button><button class="pso-btn ${S.cd.discOut ? 'on' : ''}" data-act="cd-disc">${S.cd.discOut ? 'Put disc back' : 'Remove disc'}</button><button class="pso-btn" data-act="cd-resetview">Reset view</button>` : ''}<span class="grow"></span><button class="pso-btn" data-act="cd-lock">Turn editing on</button>`;
     return;
   }
-  if (L && L.type === 'text') {
-    fixText(L);
-    mid = `<button class="pso-font" data-act="cd-fontpick" data-from="opts" style="font-family:${esc(fontStack(L.font))}" aria-label="Font"><span>${esc(L.font)}</span>${ico('down', 12)}</button>
-      <select class="pso-sel" data-cdl="weight" aria-label="Weight">${fontWeights(fontEntry(L.font)).map(wt => `<option value="${wt}" ${L.weight === wt ? 'selected' : ''}>${WEIGHT_NAMES[wt] || wt}</option>`).join('')}</select>
-      ${n('size', 'Size', .1, 'mm')}${sep}
-      ${['left', 'center', 'right'].map(a => `<button class="pso-ib ${L.align === a ? 'on' : ''}" data-act="cd-align" data-k="${a}" title="Align ${a}" aria-label="Align ${a}">${ico('align' + a[0].toUpperCase(), 15)}</button>`).join('')}${sep}
-      <label class="pso-swatch" style="--c:${toHex(L.color)}" title="Text color"><input type="color" data-cdl="color" value="${toHex(L.color)}" aria-label="Text color"></label>`;
-  } else if (L) {
-    mid = `${n('w', 'W', .5, 'mm')}${n('x', 'X', .5, 'mm')}${n('y', 'Y', .5, 'mm')}${n('rot', 'Angle', 1, '°', 50)}${L.type === 'shape' ? `${sep}<label class="pso-swatch" style="--c:${toHex(L.color)}" title="Fill color"><input type="color" data-cdl="color" value="${toHex(L.color)}" aria-label="Fill color"></label>${n('radius', 'Corner', .5, 'mm', 50)}` : ''}`;
-  } else if (three) {
-    mid = `<span class="pso-hint">${t === 'orbit' ? 'Drag to rotate. Scroll to zoom.' : t === 'text' ? 'Click a panel to add text.' : 'Drag art to move it. Drag empty space to turn the case. Right-click to open the case, take out the disc or reset the view.'}</span>`;
-  } else {
-    mid = `<span class="pso-label">${sh.name}</span>${t === 'text' ? '<span class="pso-hint">Click to add text.</span>' : ''}`;
-  }
+  mid = L ? '' : `<span class="pso-hint">${three ? (t === 'orbit' ? 'Drag to turn the case. Scroll to zoom.' : t === 'text' ? 'Click a panel to add text.' : 'Drag art to move it, or empty space to turn the case.') : t === 'text' ? 'Click to add text.' : ''}</span>`;
   const hist = `<button class="pso-ib" data-act="save-now" title="Save (${MOD}S)" aria-label="Save">${ico('save', 15)}</button><button class="pso-ib" data-act="cd-undo" title="Undo (${MOD}Z)" aria-label="Undo" ${H.stack.length ? '' : 'disabled'}>${ico('undo', 15)}</button><button class="pso-ib" data-act="cd-redo" title="Redo (${MOD}Shift+Z)" aria-label="Redo" ${H.redo.length ? '' : 'disabled'}>${ico('redo', 15)}</button>${sep}`;
-  const lockNote = L && L.locked ? `<button class="pso-btn on" data-act="cd-lockl" data-id="${L.id}" title="Unlock layer (${MOD}/)">${ico('lock', 13)} Locked</button>${sep}` : '';
-  const viewCtl = three ? `${sep}<button class="pso-btn ${S.cd.open ? 'on' : ''}" data-act="cd-open">${S.cd.open ? 'Close case' : 'Open case'}</button><button class="pso-btn ${S.cd.discOut ? 'on' : ''}" data-act="cd-disc">${S.cd.discOut ? 'Put disc back' : 'Remove disc'}</button><button class="pso-btn" data-act="cd-resetview">Reset view</button>` : ''; // 3D: case and disc controls
-  el.innerHTML = `<span class="pso-tool" title="Current tool">${ico(t === 'orbit' ? 'orbit' : t === 'text' ? 'type' : 'move', 16)}</span>${sep}${hist}${lockNote}<fieldset class="pso-fs" ${L && L.locked ? 'disabled' : ''}>${mid}</fieldset><span class="grow"></span><button class="pso-btn" data-act="cd-tracklist" title="Rewrite the tracklist text from this project's current songs. Fonts, colors and positions stay the same.">${ico('list', 14)} Update tracklist</button>${viewCtl}`
+  const viewCtl = three ? `${sep}<button class="pso-btn ${S.cd.open ? 'on' : ''}" data-act="cd-open">${S.cd.open ? 'Close case' : 'Open case'}</button><button class="pso-btn ${S.cd.discOut ? 'on' : ''}" data-act="cd-disc">${S.cd.discOut ? 'Put disc back' : 'Remove disc'}</button>` : ''; // 3D: case and disc controls (Fit in the status bar resets the view)
+  el.innerHTML = `${hist}${mid}<span class="grow"></span><button class="pso-btn" data-act="cd-tracklist" title="Refill the tracklist from the current songs">${ico('list', 14)} Update tracklist</button>${viewCtl}`
     + (UI.canDl ? `<button class="pso-btn primary" data-act="cd-exportmenu" aria-haspopup="menu" title="Print files, 3D model or a picture">${ico('save', 14)} Export ${ico('down', 12)}</button>` : '');
 }
 function renderPsProps() {
@@ -2834,14 +2823,13 @@ function renderPsProps() {
   if (!L) {
     const ts = colTracks(c), sec = totalSec(ts) + Math.max(0, ts.length - 1) * 2, cap = 4800, over = sec > cap;
     const bgs = [...(sh.strip ? ['none'] : []), '#ffffff', '#111111', ...pcolors(c).map(toHex), ...(sh.disc ? ['silver'] : [])];
-    P.innerHTML = `<div class="psp-sec"><h4>${ico('folder', 13)} ${sh.name}</h4><p class="psp-note">${sh.size} trim, ${isCD100(design(c)) ? '⅛ in' : '3 mm'} bleed. ${isCD100(design(c)) ? FMT_NOTE[S.cd.sheet] || sh.note : sh.note}</p>
-        <span class="psp-lab">Template</span>${seg('cdfmt', [['', 'Classic'], ['cd100', 'CD100 set']], cdFmt(c), 'cd-fmt')}
+    P.innerHTML = `<div class="psp-sec"><h4>${sh.name}</h4><p class="psp-facts"><span>Trim ${sh.size}</span><span>Bleed ${isCD100(design(c)) ? '⅛ in' : '3 mm'}</span></p><p class="psp-note">${isCD100(design(c)) ? FMT_NOTE[S.cd.sheet] || sh.note : sh.note}</p>
+        <span class="psp-lab">Template</span>${seg('cdfmt', [['', 'Classic'], ['cd100', 'Printer (CD100)']], cdFmt(c), 'cd-fmt', 'full')}
         <span class="psp-lab">Background</span>
         <div class="swatches">${[...new Set(bgs)].map(b => `<button class="sw ${sd.bg === b ? 'on' : ''}" style="--c:${bgCss(b)}" data-act="cd-bg" data-k="${b}" aria-label="${b === 'silver' ? 'Unprinted silver' : b === 'none' ? 'None (tray card shows through)' : 'Color ' + b}" title="${b === 'none' ? 'None (tray card shows through)' : b === 'silver' ? 'Unprinted silver' : b}"></button>`).join('')}<label class="sw" style="--c:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);overflow:hidden" title="Custom color"><input type="color" id="cd-bg" value="${sd.bg === 'silver' || sd.bg === 'none' ? '#cccccc' : toHex(sd.bg)}" style="opacity:0;width:100%;height:100%;cursor:pointer" aria-label="Custom background color"></label></div></div>
-      ${(() => { const { D, all } = designSet(c), ci = c.covers.findIndex(x => x.id === c.cover); return `<div class="psp-sec"><h4>Designs</h4>
+      ${(() => { const { D, all } = designSet(c); return `<div class="psp-sec"><h4>Designs</h4>
         <div class="dsg-list">${all.map(x => { const cv = x.$.cover && c.covers.find(k => k.id === x.$.cover), cn = cv ? c.covers.indexOf(cv) + 1 : 0; return `<button class="dsg ${x === D ? 'on' : ''}" data-act="cd-dsg" data-k="${x.$.id}" title="${x.$.cover ? 'Linked to cover ' + cn : 'Not linked to a cover'}">${cv && srcs['art:' + cv.id] ? `<i class="dsg-cv" style="background-image:url(${srcs['art:' + cv.id]})"></i>` : `<i class="dsg-cv none">${ico('disc', 12)}</i>`}<span>${esc(x.$.name)}</span>${x.$.cover ? `<small>Cover ${cn || '?'}</small>` : ''}</button>`; }).join('')}</div>
-        <div class="crow"><button class="pso-btn" data-act="cd-dsg-dup">${ico('copy', 13)} Duplicate</button><button class="pso-btn" data-act="cd-dsg-new">${ico('plus', 13)} New</button></div>
-        <div class="crow">${c.cover ? `<button class="pso-btn ${D.$.cover === c.cover ? 'on' : ''}" data-act="cd-dsg-link" title="Use this design whenever cover ${ci + 1} is the project cover">${ico('link', 13)} ${D.$.cover === c.cover ? 'Linked to cover ' + (ci + 1) : 'Link to cover ' + (ci + 1)}</button>` : ''}<button class="pso-btn" data-act="cd-dsg-ren">${ico('edit', 13)} Rename</button>${all.length > 1 ? `<button class="pso-btn" data-act="cd-dsg-del">${ico('trash', 13)} Delete</button>` : ''}</div>
+        <div class="crow"><button class="pso-btn" data-act="cd-dsg-menu" aria-haspopup="menu">${ico('dots', 13)} Design options</button></div>
         </div>`; })()}
       <div class="psp-sec"><h4>Package</h4>
         ${c.cdOnly ? `<input class="field" id="cd-name" value="${esc(c.name)}" aria-label="CD name" style="margin-bottom:6px"><span class="psp-lab">Linked project</span><div class="sel box wide"><select id="cd-linksel" aria-label="Linked project"><option value="">None</option>${S.cols.filter(x => !isFolder(x) && !x.archived).map(x => `<option value="${x.id}" ${c.linkTo === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>` : ''}
@@ -2849,22 +2837,22 @@ function renderPsProps() {
         ${seg('cdcase', [['jewel', 'Jewel case'], ['slim', 'Slim jewel']], S.cd.caseType, 'cd-case', 'full')}
         ${seg('cdtray', [['clear', 'Clear tray'], ['black', 'Black tray']], S.cd.tray, 'cd-tray', 'full')}
         <div class="meter ${over ? 'over' : ''}"><p><span>${fmt(sec)} of 80:00</span><span>${over ? 'Over by ' + fmt(sec - cap) : fmt(cap - sec) + ' left'}</span></p><div class="rail"><div class="fill" style="width:${Math.min(100, sec / cap * 100)}%"></div></div></div></div>
-      <div class="psp-sec"><p class="psp-note">Print files are 300 dpi PNGs with 3 mm bleed. Check your printer's template before ordering.</p>
+      <div class="psp-sec">
         <div class="crow"><button class="pso-btn" data-act="cd-reset" title="Replace every panel with fresh art from this project">${ico('repeat', 13)} Reset to project art</button></div></div>`;
     return;
   }
   fixText(L);
-  P.innerHTML = `<div class="psp-sec"><h4>${L.type === 'text' ? ico('type', 13) + ' Type layer' : L.type === 'shape' ? ico(L.shape === 'ellipse' ? 'ellipse' : 'rect', 13) + ' Shape layer' : ico('image', 13) + ' Image layer'}</h4>
+  P.innerHTML = `<div class="psp-sec"><h4>${L.type === 'text' ? 'Text' : L.type === 'shape' ? 'Shape' : 'Image'}</h4>
       <input class="ps-in" id="cdl-name" value="${esc(L.name || '')}" placeholder="${esc(layerName({ ...L, name: '' }))}" aria-label="Layer name">
-      <div class="psp-row"><button class="pso-btn ${L.locked ? 'on' : ''}" data-act="cd-lockl" data-id="${L.id}">${ico(L.locked ? 'lock' : 'unlock', 13)} ${L.locked ? 'Locked' : 'Lock layer'}</button><button class="pso-btn" data-act="cd-eye" data-id="${L.id}">${ico('eye', 13)} ${L.hidden ? 'Show' : 'Hide'}</button><button class="pso-ib" data-act="cd-flipx" title="Flip horizontal" aria-label="Flip horizontal" ${L.locked ? 'disabled' : ''}>${ico('flipx', 15)}</button><button class="pso-ib" data-act="cd-flipy" title="Flip vertical" aria-label="Flip vertical" ${L.locked ? 'disabled' : ''}>${ico('flipy', 15)}</button></div>
+      <div class="psp-row"><button class="pso-ib" data-act="cd-flipx" title="Flip horizontal" aria-label="Flip horizontal" ${L.locked ? 'disabled' : ''}>${ico('flipx', 15)}</button><button class="pso-ib" data-act="cd-flipy" title="Flip vertical" aria-label="Flip vertical" ${L.locked ? 'disabled' : ''}>${ico('flipy', 15)}</button></div>
       ${L.locked ? `<p class="psp-note">${ico('lock', 12)} Unlock to edit.</p>` : ''}</div><fieldset class="psp-fs" ${L.locked ? 'disabled' : ''}>
     ${L.type === 'text' ? `<div class="psp-sec"><h4>Character</h4>
       <textarea class="ps-in" id="cdl-text" data-cdl="text" rows="3" aria-label="Text">${esc(L.text)}</textarea>
       <button class="pso-font wide" data-act="cd-fontpick" data-from="props" style="font-family:${esc(fontStack(L.font))}" aria-label="Font"><span>${esc(L.font)}</span><small>${(fontEntry(L.font) || { c: '' }).c}</small>${ico('down', 12)}</button>
-      <div class="psp-row"><select class="pso-sel" data-cdl="weight" aria-label="Weight">${fontWeights(fontEntry(L.font)).map(wt => `<option value="${wt}" ${L.weight === wt ? 'selected' : ''}>${wt} ${WEIGHT_NAMES[wt] || ''}</option>`).join('')}</select>
+      <div class="psp-row"><select class="pso-sel" data-cdl="weight" aria-label="Weight">${fontWeights(fontEntry(L.font)).map(wt => `<option value="${wt}" ${L.weight === wt ? 'selected' : ''}>${WEIGHT_NAMES[wt] || wt}</option>`).join('')}</select>
         <button class="pso-ib ${L.italic ? 'on' : ''}" data-act="cd-tog" data-k="italic" title="Italic" aria-pressed="${L.italic}"><i style="font:italic 700 14px Georgia,serif">T</i></button><button class="pso-ib ${L.caps ? 'on' : ''}" data-act="cd-tog" data-k="caps" title="All caps" aria-pressed="${L.caps}"><b style="font-size:12px">TT</b></button>
         <label class="pso-swatch" style="--c:${toHex(L.color)}" title="Text color"><input type="color" data-cdl="color" value="${toHex(L.color)}" aria-label="Text color"></label></div>
-      ${num('size', 'Size', 1.5, 30, .1)}${num('ls', 'Tracking', -.1, 1, .01)}${num('lh', 'Leading', .7, 3, .05)}
+      ${num('size', 'Size', 1.5, 30, .1)}${num('ls', 'Letter spacing', -.1, 1, .01)}${num('lh', 'Line spacing', .7, 3, .05)}
       <div class="psp-row">${['left', 'center', 'right'].map(a => `<button class="pso-ib ${L.align === a ? 'on' : ''}" data-act="cd-align" data-k="${a}" title="Align ${a}" aria-label="Align ${a}">${ico('align' + a[0].toUpperCase(), 15)}</button>`).join('')}</div></div>` : ''}
     <div class="psp-sec"><h4>Transform</h4>
       ${num('w', 'Width', 3, 260, .5)}${num('rot', 'Rotate', -180, 180, 1)}
@@ -2875,25 +2863,25 @@ function renderPsLayers() {
   const el = $('#pslayers'), c = cdCol(); if (!el || !c) return;
   const d = design(c), cur = S.cd.sheet, sel = UI.cdSel && UI.cdSel.sheet === cur ? UI.cdSel.id : null;
   const SL = sel ? selLayer() : null;
-  const top = `<div class="psl-top"><select data-lsf="blend" aria-label="Blend mode" ${SL ? '' : 'disabled'}>${blendOpts(SL && SL.blend)}</select><label title="Opacity">Opacity<input type="number" min="0" max="100" data-lsf="op" value="${SL ? Math.round((SL.op ?? 1) * 100) : 100}" ${SL ? '' : 'disabled'}>%</label><label title="Fill opacity">Fill<input type="number" min="0" max="100" data-lsf="fill" value="${SL ? Math.round((SL.fill ?? 1) * 100) : 100}" ${SL ? '' : 'disabled'}>%</label><button class="psl-fx" data-act="cd-lstyle" title="Add a layer style" ${SL ? '' : 'disabled'}><i>fx</i></button></div>`;
+  const top = SL ? `<div class="psl-top"><select data-lsf="blend" aria-label="Blend mode">${blendOpts(SL.blend)}</select><label title="Opacity">Opacity<input type="number" min="0" max="100" data-lsf="op" value="${Math.round((SL.op ?? 1) * 100)}">%</label></div>` : '';
   el.innerHTML = top + sheetKeys().map(k => {
     const sd = d[k], open = k === cur;
-    return `<div class="psg ${open ? 'open' : ''}"><button class="psg-h ${open ? 'cur' : ''}" data-act="cd-sheet" data-k="${k}" aria-expanded="${open}"><span class="chev">${ico(open ? 'down' : 'chevR', 12)}</span>${ico('folder', 14)}<span class="nm">${SHEETS[k].name}</span><small>${sd.layers.length}</small></button>
+    return `<div class="psg ${open ? 'open' : ''}"><button class="psg-h ${open ? 'cur' : ''}" data-act="cd-sheet" data-k="${k}" aria-expanded="${open}"><span class="chev">${ico(open ? 'down' : 'chevR', 12)}</span>${ico('folder', 14)}<span class="nm">${SHEETS[k].name}</span></button>
       ${open ? `<div class="psg-b">${[...sd.layers].reverse().map(l => `<div class="psl ${sel === l.id || UI.cdMulti.has(l.id) ? 'on' : ''} ${l.hidden ? 'hid' : ''}" draggable="true" data-psl="${l.id}">
           <button class="eye" data-act="cd-eye" data-id="${l.id}" aria-label="${l.hidden ? 'Show' : 'Hide'} ${esc(layerName(l))}" title="${l.hidden ? 'Show' : 'Hide'}">${l.hidden ? '' : ico('eye', 14)}</button>
           <button class="psl-m" data-act="cd-sel" data-id="${l.id}"><span class="th ${l.type}" style="${l.type === 'img' && srcs[l.src] ? `background-image:url(${srcs[l.src]})` : ''}">${l.type === 'text' ? 'T' : ''}</span><span class="nm" data-rename="${l.id}" title="Double-click to rename">${esc(layerName(l))}</span></button><button class="lk ${l.locked ? 'on' : ''}" data-act="cd-lockl" data-id="${l.id}" aria-label="${l.locked ? 'Unlock' : 'Lock'} ${esc(layerName(l))}" title="${l.locked ? 'Unlock layer' : 'Lock layer'}">${ico(l.locked ? 'lock' : 'unlock', 12)}</button></div>`).join('')}
-        <div class="psl psbg ${sel ? '' : 'on'}"><span class="eye">${ico('eye', 14)}</span><button class="psl-m" data-act="cd-bgsel" data-k="${k}"><span class="th" style="background:${bgCss(sd.bg)}"></span><i class="nm">Background</i>${ico('lock', 12)}</button></div></div>` : ''}</div>`;
+        <div class="psl psbg ${sel ? '' : 'on'}"><span class="eye">${ico('eye', 14)}</span><button class="psl-m" data-act="cd-bgsel" data-k="${k}"><span class="th" style="background:${bgCss(sd.bg)}"></span><span class="nm">Background</span>${ico('lock', 12)}</button></div></div>` : ''}</div>`;
   }).join('');
   const has = !!sel;
   $('#pslfoot').innerHTML = `<button data-act="cd-addtext" title="New text layer" aria-label="New text layer">${ico('type', 15)}</button><button data-act="cd-addimg" title="Place image" aria-label="Place image">${ico('image', 15)}</button>${c.cover && srcs['art:' + c.cover] ? `<button data-act="cd-addcover" title="Place project cover" aria-label="Place project cover">${ico('plus', 15)}</button>` : ''}
-    <span class="grow"></span><button data-act="cd-lockl" data-id="${sel || ''}" title="Lock or unlock layer (${MOD}/)" aria-label="Lock or unlock layer" ${has ? '' : 'disabled'}>${ico(has && selLayer() && selLayer().locked ? 'lock' : 'unlock', 15)}</button><button data-act="cd-dup" title="Duplicate layer" aria-label="Duplicate layer" ${has ? '' : 'disabled'}>${ico('copy', 15)}</button><button data-act="cd-up" data-id="${sel || ''}" title="Bring forward" aria-label="Bring forward" ${has ? '' : 'disabled'}>${ico('up', 15)}</button><button data-act="cd-down" title="Send backward" aria-label="Send backward" ${has ? '' : 'disabled'}>${ico('down', 15)}</button><button data-act="cd-del" data-id="${sel || ''}" title="Delete layer" aria-label="Delete layer" ${has ? '' : 'disabled'}>${ico('trash', 15)}</button>`;
+    <span class="grow"></span><button data-act="cd-dup" title="Duplicate layer" aria-label="Duplicate layer" ${has ? '' : 'disabled'}>${ico('copy', 15)}</button><button data-act="cd-up" data-id="${sel || ''}" title="Bring forward" aria-label="Bring forward" ${has ? '' : 'disabled'}>${ico('up', 15)}</button><button data-act="cd-down" title="Send backward" aria-label="Send backward" ${has ? '' : 'disabled'}>${ico('down', 15)}</button><button data-act="cd-del" data-id="${sel || ''}" title="Delete layer" aria-label="Delete layer" ${has ? '' : 'disabled'}>${ico('trash', 15)}</button>`;
 }
 function renderPsStatus() {
   const el = $('#psstatus'), c = cdCol(); if (!el || !c) return;
   const three = S.cd.view === '3d', sh = SHEETS[S.cd.sheet], ts = colTracks(c), sec = totalSec(ts) + Math.max(0, ts.length - 1) * 2;
   const z = three ? Math.round(44 / ((C3 && C3.tz) || 44) * 100) : Math.round((S.cd.zoom || 1) * 100);
-  el.innerHTML = `${three ? '' : `<button class="pss-b txt ${S.cd.grid ? 'on' : ''}" data-act="cd-grid" title="Grid (${MOD}')">Grid</button><button class="pss-b txt ${S.cd.snap === false ? '' : 'on'}" data-act="cd-snapt" title="Snap to guides (${MOD};). Hold ${MOD} while dragging to ignore.">Snap</button><span class="pso-sep"></span>`}<span class="pss-z">${z}%</span><button class="pss-b" data-act="cd-zoom" data-k="out" aria-label="Zoom out">${ico('minus', 12)}</button><button class="pss-b" data-act="cd-zoom" data-k="in" aria-label="Zoom in">${ico('plus', 12)}</button><button class="pss-b txt" data-act="cd-zoom" data-k="fit">Fit</button>
-    <span class="pso-sep"></span><span>${three ? `${S.cd.caseType === 'slim' ? 'Slim jewel case' : 'Jewel case'}, ${S.cd.tray} tray · editing ${sh.name}` : `${sh.size} trim + 3 mm bleed · 300 dpi`}</span><span class="grow"></span><span>Disc ${fmt(sec)} / 80:00</span>`;
+  el.innerHTML = `${three ? '' : `<button class="pss-b txt ${S.cd.grid ? 'on' : ''}" data-act="cd-grid" title="Grid (${MOD}')">Grid</button><button class="pss-b txt ${S.cd.snap === false ? '' : 'on'}" data-act="cd-snapt" title="Snap to guides (${MOD};). Hold ${MOD} while dragging to ignore.">Snap</button><span class="pso-sep"></span>`}<button class="pss-b" data-act="cd-zoom" data-k="out" aria-label="Zoom out">${ico('minus', 12)}</button><span class="pss-z">${z}%</span><button class="pss-b" data-act="cd-zoom" data-k="in" aria-label="Zoom in">${ico('plus', 12)}</button><button class="pss-b txt" data-act="cd-zoom" data-k="fit">Fit</button>
+    <span class="pso-sep"></span><span>${three ? `${S.cd.caseType === 'slim' ? 'Slim jewel case' : 'Jewel case'}, ${S.cd.tray} tray` : `${sh.size} trim + ${isCD100(design(c)) ? '⅛ in' : '3 mm'} bleed · 300 dpi`}</span><span class="grow"></span>`;
 }
 function renderFontDrop() {
   let box = $('#psfontdrop'); const ps = $('#ps');
@@ -3008,7 +2996,7 @@ function cdAct(a, el) {
     case 'cd-down': if (L) { const i = sd.layers.indexOf(L); if (i > 0) { [sd.layers[i], sd.layers[i - 1]] = [sd.layers[i - 1], sd.layers[i]]; renderCdPanel(); cdDirty(); save(); } } break;
     case 'cd-open': S.cd.open = !S.cd.open; if (!S.cd.open) S.cd.discOut = false; renderPsOpts(); save(); break;
     case 'cd-disc': S.cd.discOut = !S.cd.discOut; renderPsOpts(); save(); break;
-    case 'cd-fmt': { const c = cdCol(); if (!c) break; (S.cd.fmts = S.cd.fmts || {})[c.id] = k || ''; if (!k) delete S.cd.fmts[c.id]; design(c); save(); if (C3) buildCase(); renderCD($('#main')); toast(k ? 'Template: CD100 booklet, CDT100 tray card, UD100 disc' : 'Template: Classic'); break; }
+    case 'cd-fmt': { const c = cdCol(); if (!c) break; (S.cd.fmts = S.cd.fmts || {})[c.id] = k || ''; if (!k) delete S.cd.fmts[c.id]; design(c); save(); if (C3) buildCase(); renderCD($('#main')); toast(k ? 'Template: Printer (CD100)' : 'Template: Classic'); break; }
     case 'cd-sheet': UI.fontOpen = false; S.cd.sheet = k; UI.cdSel = { sheet: k, id: null }; if (S.cd.view === '3d') { if (k === 'inside') S.cd.open = true; if (k === 'trayIn') { S.cd.open = true; S.cd.discOut = true; } const face = { trayIn: [-.3, .35], spineL: [-.15, -1.45], spineR: [-.15, 1.45], front: [0, 0], inside: [-.25, -.4], tray: [-.25, 2.75], disc: [-.5, .2] }[k]; if (C3 && face) { C3.tx = face[0]; C3.ty = face[1] + Math.round((C3.ry - face[1]) / (Math.PI * 2)) * Math.PI * 2; } if (k === 'disc') S.cd.discOut = true; } refresh(); break;
     case 'cd-case': S.cd.caseType = k; if (C3) buildCase(); refresh(); break;
     case 'cd-tray': S.cd.tray = k; if (C3) buildCase(); refresh(); break;
@@ -3712,7 +3700,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
-  { v: '1.18.0', d: '2026-11-21', items: ['CD Creator: New CD › Blank CD makes a CD on its own, without a project. Name it and link or unlink a project under Package (its songs and artist fill the CD; Update tracklist puts them on the panels). Delete it from the CD’s ⋯ menu.'] },
+  { v: '1.18.0', d: '2026-11-21', items: ['CD Creator cleanup after a review: text and size controls live only in the side panel (not twice); lock and hide only on the layer rows; shorter notes as Trim · Bleed facts; Designs actions in one menu; blend and opacity only when a layer is selected; zoom reads − 100% +; calmer headers, buttons, swatches and print guides; the account button and notices no longer cover the editor.', 'CD Creator: New CD › Blank CD makes a CD on its own, without a project. Name it and link or unlink a project under Package (its songs and artist fill the CD; Update tracklist puts them on the panels). Delete it from the CD’s ⋯ menu.'] },
   { v: '1.17.6', d: '2026-11-21', items: ['Cover pop-up tilts in 3D toward your cursor with a soft light, like Spotify’s. Click the dots or use the arrow keys to see the other covers.'] },
   { v: '1.17.5', d: '2026-11-21', items: ['Intro screen for published albums: in the album’s Store settings, turn on Intro screen and write notes. Opening the album first shows the cover, title, artist, track count and your notes, with an Enter button.'] },
   { v: '1.17.4', d: '2026-11-21', items: ['Link project files from any DAW to a song: right-click › Link project › pick the DAW and the file, and say what it’s for (song, instrumental…). Link several; each shows as Open in FL Studio (Song) etc. Unlink from the same menu.', 'FL Studio templates: new Templates tab. Right-click a template (or the FL Studio icon › Default template) to launch into it every time; Open FL Studio then starts a fresh project from it, so the template is never saved over.'] },
@@ -4877,6 +4865,9 @@ function act(a, el, e) {
     case 'libtab-cds': S.view = 'library'; S.libTab = 'cds'; refresh(); break;
     case 'cdh-new': { const r = el.getBoundingClientRect(), a = cdList().filter(c => !(S.cd.designs && S.cd.designs[c.id])); ctxMenu(r.right + 6, r.top, [{ label: 'Blank CD', act: 'cdh-blank', icon: 'plus' }, ...(a.length ? [{ sep: 1 }, { head: 'Or start one for a project' }, ...a.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, icon: 'disc' }))] : [])]); break; }
     case 'cdh-blank': { const c = newProject('Untitled CD'); Object.assign(c, { cdOnly: true, tracks: [] }); S.cds.push(c); save(); act('cdh-open', { dataset: { id: c.id } }); toast('New CD. Link it to a project in Package to fill in its songs.'); break; }
+    case 'cd-dsg-menu': { const c = cdCol(); if (!c) break; const { D, all } = designSet(c), ci = c.covers.findIndex(x => x.id === c.cover), r = el.getBoundingClientRect();
+      ctxMenu(r.left, r.bottom + 4, [{ label: 'New design', act: 'cd-dsg-new', icon: 'plus' }, { label: 'Duplicate', act: 'cd-dsg-dup', icon: 'copy' }, { label: 'Rename…', act: 'cd-dsg-ren', icon: 'edit' },
+        ...(c.cover ? [{ label: D.$.cover === c.cover ? 'Linked to cover ' + (ci + 1) : 'Link to cover ' + (ci + 1), act: 'cd-dsg-link', icon: D.$.cover === c.cover ? 'check' : 'link' }] : []), ...(all.length > 1 ? [{ sep: 1 }, { label: 'Delete design', act: 'cd-dsg-del', icon: 'trash', danger: 1 }] : [])]); break; }
     case 'cd-link': { const c = cdCol(); if (!c || !c.cdOnly) break; if (k) c.linkTo = k; else delete c.linkTo; save(); renderCD($('#main')); if (C3) buildCase(); toast(k ? 'Linked to ' + col(k).name + '. Use Update tracklist to put its songs on the CD.' : 'Unlinked'); break; }
     case 'cd-del': { const c = col(id); if (!c || !c.cdOnly) break; askSure('Delete ' + c.name + '?', 'This CD and its design are deleted. Projects are not affected.', 'Delete').then(ok => { if (!ok) return; S.cds = S.cds.filter(x => x !== c); if (S.cd.designs) delete S.cd.designs[c.id]; S.cd.tabs = (S.cd.tabs || []).filter(x => x !== c.id); S.cd.home = true; save(); refresh(); toast('CD deleted'); }); break; }
     case 'cdh-openmenu': { const r = el.getBoundingClientRect(), a = cdList().filter(c => S.cd.designs && S.cd.designs[c.id]); ctxMenu(r.right + 6, r.top, [{ head: 'Open a CD' }, ...(a.length ? a.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, icon: 'edit' })) : [{ label: 'No CDs started yet', disabled: true }])]); break; }
