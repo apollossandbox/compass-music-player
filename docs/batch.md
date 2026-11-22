@@ -1,5 +1,7 @@
-# Batch mode is off
+# Current batch (0/30)
 
-Since 2026-11-22 each change ships when it's done (see CLAUDE.md). This file is only used if the owner turns batch mode back on.
+Items land here as they are built and tested; the batch ships at 30.
 
-Last release: 1.32.1.
+Last release: 1.34.0 (Dark Knight style). Batch mode turned back on 2026-11-22.
+
+## Items
