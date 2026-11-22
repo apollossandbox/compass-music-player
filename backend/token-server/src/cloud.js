@@ -7,22 +7,23 @@
 //   GET  /v1/cloud/file/:key          download a file
 //   POST /v1/cloud/links {keys}       short-lived play links for the phone
 // Free trial: 5 GB for one week. After that, uploads stop until a plan is chosen.
+// Other plans are set from the release site: a size (limit_bytes) and an end date (plan_until, NULL = always), e.g. the 500 GB supporter plan.
 export const TRIAL_BYTES = 5 * 1024 ** 3, TRIAL_MS = 7 * 864e5;
 const keyOk = k => typeof k === 'string' && /^[A-Za-z0-9:_.-]{1,120}$/.test(k);
 
-async function account(env, uid) {
+export async function account(env, uid) {
   let a = await env.DB.prepare('SELECT * FROM cloud_users WHERE uid = ?').bind(uid).first();
   if (!a) { const now = Date.now(); await env.DB.prepare('INSERT OR IGNORE INTO cloud_users (uid, bytes, trial_start, plan) VALUES (?, 0, ?, ?)').bind(uid, now, 'trial').run(); a = { uid, bytes: 0, trial_start: now, plan: 'trial', library_at: null }; }
   return a;
 }
-const limitOf = a => a.plan === 'trial' ? TRIAL_BYTES : (a.limit_bytes || TRIAL_BYTES);
-const canUpload = a => a.plan !== 'trial' || Date.now() < a.trial_start + TRIAL_MS;
+export const limitOf = a => a.plan === 'trial' ? TRIAL_BYTES : (a.limit_bytes || TRIAL_BYTES);
+export const canUpload = a => a.plan === 'trial' ? Date.now() < a.trial_start + TRIAL_MS : !a.plan_until || Date.now() < a.plan_until;
 
 export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
   if (!p.startsWith('/v1/cloud')) return null;
   if (!env.FILES) return fail(503, 'Cloud storage is not switched on');
   const a = await account(env, user.uid), base = `users/${user.uid}/`;
-  const info = () => ({ bytes: a.bytes, limit: limitOf(a), plan: a.plan, trialEnds: a.plan === 'trial' ? a.trial_start + TRIAL_MS : null, canUpload: canUpload(a), libraryAt: a.library_at });
+  const info = () => ({ bytes: a.bytes, limit: limitOf(a), plan: a.plan, trialEnds: a.plan === 'trial' ? a.trial_start + TRIAL_MS : null, planUntil: a.plan_until || null, canUpload: canUpload(a), libraryAt: a.library_at });
   if (p === '/v1/cloud' && m === 'GET') return json(info());
   if (p === '/v1/cloud/library' && m === 'GET') { const o = await env.FILES.get(base + 'library.json'); return o ? new Response(o.body, { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } }) : json({ empty: true }); }
   if (p === '/v1/cloud/library' && m === 'PUT') {
@@ -41,7 +42,7 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
     const k = decodeURIComponent(fm[1]); if (!keyOk(k)) return fail(400, 'Bad file name'); const key = base + 'files/' + k;
     if (m === 'GET') { const o = await env.FILES.get(key); if (!o) return fail(404, 'Not in the cloud'); return new Response(o.body, { headers: { 'content-type': o.httpMetadata && o.httpMetadata.contentType || 'application/octet-stream', 'access-control-allow-origin': '*' } }); }
     if (m === 'PUT') {
-      if (!canUpload(a)) return fail(402, 'Your free cloud week has ended. Choose a plan to keep uploading.');
+      if (!canUpload(a)) return fail(402, a.plan === 'trial' ? 'Your free cloud week has ended. Choose a plan to keep uploading.' : 'Your cloud plan has ended. Choose a plan to keep uploading.');
       const buf = await req.arrayBuffer(), old = await env.FILES.head(key), grow = buf.byteLength - (old ? old.size : 0);
       if (a.bytes + grow > limitOf(a)) return fail(413, 'Your cloud storage is full');
       await env.FILES.put(key, buf, { httpMetadata: { contentType: req.headers.get('content-type') || 'application/octet-stream' } });

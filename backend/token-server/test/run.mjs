@@ -79,6 +79,24 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
   ok("someone else can't read it", (await mf.dispatchFetch('http://x/v1/cloud/file/song1', { headers: { authorization: 'Bearer dev:c2:d@example.com' } })).status === 404);
   await db.prepare('UPDATE cloud_users SET trial_start = ? WHERE uid = ?').bind(Date.now() - 8 * 864e5, 'c1').run();
   ok('after the trial week uploads stop', (await go('/v1/cloud/file/song2', { method: 'PUT', body: 'X' })).status === 402); }
+{ // accounts from the release site: give and take back albums, set cloud plans (never files)
+  const A = { as: 'a1:admin@example.com' }, uid = 'acct12345';
+  ok('non-admin cannot look up accounts', (await call('/v1/admin/account/' + uid, { as: 'u1:fan@example.com' })).s === 403);
+  const g = await call('/v1/admin/grant', { ...A, body: { uid, release: 'movie' } }); ok('admin gives an album', g.s === 200 && g.j.no > 0);
+  const look = await call('/v1/admin/account/' + uid, A); ok('account shows the album', look.j.tokens.length === 1 && look.j.tokens[0].title === 'Movie' && look.j.tokens[0].origin === 'gift');
+  ok('they see it in their albums', (await call('/v1/tokens', { as: uid + ':x@example.com' })).j.tokens.some(t => t.release === 'movie'));
+  ok('admin takes it back', (await call('/v1/admin/revoke', { ...A, body: { token: g.j.token } })).s === 200);
+  ok('gone from their albums', !(await call('/v1/tokens', { as: uid + ':x@example.com' })).j.tokens.length);
+  ok('and they cannot stream it', (await call('/v1/stream', { as: uid + ':x@example.com', body: { release: 'movie' } })).s === 403);
+  ok('supporter plan: 500 GB, always', (await call('/v1/admin/plan', { ...A, body: { uid, plan: 'supporter', gb: 500, note: 'early supporter' } })).s === 200);
+  const c = (await call('/v1/admin/account/' + uid, A)).j.cloud; ok('plan shows up', c.plan === 'supporter' && c.limit === 500 * 1024 ** 3 && c.until === null && c.canUpload && c.note === 'early supporter');
+  await db.prepare('UPDATE cloud_users SET trial_start = 0 WHERE uid = ?').bind(uid).run();
+  ok('supporter can upload after the trial week', (await mf.dispatchFetch('http://x/v1/cloud/file/s1', { method: 'PUT', headers: { authorization: 'Bearer dev:' + uid + ':x@example.com' }, body: 'AB' })).status === 200);
+  ok('a plan that ended stops uploads', (await call('/v1/admin/plan', { ...A, body: { uid, plan: 'plus', gb: 50, until: Date.now() - 1 } })).s === 400);
+  await db.prepare('UPDATE cloud_users SET plan_until = ? WHERE uid = ?').bind(Date.now() - 1, uid).run();
+  ok('expired plan refuses uploads', (await mf.dispatchFetch('http://x/v1/cloud/file/s2', { method: 'PUT', headers: { authorization: 'Bearer dev:' + uid + ':x@example.com' }, body: 'AB' })).status === 402);
+  ok('restart the trial', (await call('/v1/admin/plan', { ...A, body: { uid, plan: 'trial' } })).s === 200 && (await call('/v1/admin/account/' + uid, A)).j.cloud.plan === 'trial');
+  ok('bad account ID is refused', (await call('/v1/admin/account/' + encodeURIComponent('../x'), A)).s === 400); }
 ok('phone app page loads', (await (await mf.dispatchFetch('http://x/app')).text()).includes('Your albums, anywhere'));
 ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text()).includes('Compass Releases'));
 await mf.dispose();

@@ -16,6 +16,11 @@ input, textarea { font: inherit; color: var(--ink); background: var(--panel2); b
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; } .check { flex-direction: row; align-items: center; gap: 8px; text-transform: none; font-size: 14px; color: var(--ink); }
 .drop { border: 2px dashed var(--line); border-radius: 14px; padding: 22px; text-align: center; color: var(--ink2); } .drop.over { border-color: var(--ink); color: var(--ink); }
 .files { list-style: none; margin: 10px 0 0; padding: 0; } .files li { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); } .files li button { padding: 3px 9px; font-size: 12px; }
+.acct-h { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin-bottom: 6px; } .acct-h b { font-size: 18px; } code { font-size: 12px; color: var(--ink2); user-select: all; }
+.sub { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); } .sub h3 { font-size: 14px; margin: 0 0 8px; } .inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .inline input, .inline select { flex: 1 1 150px; min-width: 0; }
+select { font: inherit; color: var(--ink); background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+.tok { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); } .tok button { padding: 3px 9px; font-size: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; } .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font-weight: 700; font-size: 13px; } .chip button { border: 0; background: none; padding: 0 6px; color: var(--ink3); font-size: 15px; line-height: 1; } .chip button:hover { color: var(--bad); }
 .msg { min-height: 20px; margin-top: 8px; } .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); }
 pre { background: var(--panel2); border-radius: 10px; padding: 12px; max-height: 260px; overflow: auto; font-size: 13px; } [hidden] { display: none !important; }
 @media (max-width: 640px) { .row, .row3 { grid-template-columns: 1fr; } }
@@ -29,6 +34,21 @@ pre { background: var(--panel2); border-radius: 10px; padding: 12px; max-height:
     <div class="row" style="margin-top:12px"><label>Banner release<select id="s-feat" style="font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px"></select></label><label>Small label<input id="s-kicker" placeholder="New release"></label></div>
     <div class="row3" style="margin-top:12px"><label>Banner title<input id="s-title" placeholder="The release's title"></label><label>Banner line<input id="s-sub" placeholder="The artist"></label><label>Button<input id="s-btn" placeholder="View album"></label></div>
     <div style="margin-top:12px"><button class="primary" id="s-save">Save Store front</button></div><div class="msg" id="smsg2"></div></section>
+  <section class="card"><h2>Accounts</h2><p class="faint small" style="margin-top:-6px">Find someone to change their username, give or take back albums, and set their cloud plan. Their files stay private: this site never opens them.</p>
+    <div class="inline"><input id="a-q" placeholder="@username, account ID or email" autocomplete="off"><button class="primary" id="a-find">Find</button></div><div class="msg" id="amsg"></div>
+    <div id="a-view" hidden>
+      <div class="acct-h"><b id="a-who"></b><span class="faint" id="a-mail"></span><code id="a-uid"></code></div><div class="faint small" id="a-roles"></div>
+      <div class="sub"><h3>Username</h3><div class="inline"><input id="a-name" placeholder="new username" autocomplete="off"><button id="a-rename">Change username</button></div><div class="msg" id="a-nmsg"></div></div>
+      <div class="sub"><h3>Albums</h3><div id="a-toks"></div><div class="inline" style="margin-top:10px"><select id="a-rel"></select><button id="a-give">Give album</button></div><div class="msg" id="a-tmsg"></div></div>
+      <div class="sub"><h3>Cloud plan</h3><div class="faint small" id="a-plan-now"></div>
+        <div class="row3" style="margin-top:10px"><label>Plan<select id="a-plan"><option value="trial">Free trial (5 GB, 1 week, starts over)</option><option value="supporter">Supporter (500 GB, always)</option><option value="custom">Custom</option></select></label><label>Storage (GB)<input id="a-gb" type="number" min="1" step="1"></label><label>Ends (empty = never)<input id="a-until" type="date"></label></div>
+        <label style="margin-top:10px">Note<input id="a-note" placeholder="early supporter"></label>
+        <div style="margin-top:10px"><button class="primary" id="a-plan-save">Save plan</button></div><div class="msg" id="a-pmsg"></div></div>
+    </div></section>
+  <section class="card"><h2>Reserved names</h2><p class="faint small" style="margin-top:-6px">Names held by your account, so nobody else can take them. Give one to someone, or let it go so anyone can claim it.</p>
+    <div class="chips" id="r-list"><span class="faint small">Loading…</span></div>
+    <div class="inline"><input id="r-add" placeholder="names to hold, e.g. drake, kendricklamar" autocomplete="off"><button id="r-hold">Hold</button></div>
+    <div class="inline" style="margin-top:10px"><input id="r-name" placeholder="name" autocomplete="off"><input id="r-to" placeholder="give to: @username, account ID or email" autocomplete="off"><button id="r-give">Give name</button></div><div class="msg" id="rmsg"></div></section>
   <section class="card" id="edit" hidden><h2 id="etitle">New release</h2>
     <div class="row"><label>Release ID (a-z, 0-9, -)<input id="f-id" placeholder="artist-album"></label><label>Title<input id="f-title"></label></div>
     <div class="row3" style="margin-top:12px"><label>Artist<input id="f-artist"></label><label>Price (USD)<input id="f-price" type="number" min="0" step="0.01" value="0"></label><label>Copies (empty = unlimited)<input id="f-size" type="number" min="1" step="1"></label></div>
@@ -51,7 +71,7 @@ const msg = (id, t, ok) => { const e = $(id); e.textContent = t || ''; e.classNa
 $('#go').onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => msg('#smsg', e.message));
 auth.onAuthStateChanged(async u => { if (!u) { $('#signin').hidden = false; $('#app').hidden = true; $('#who').innerHTML = ''; return; }
   $('#who').innerHTML = '<span class="faint small">' + u.email + '</span> <button id="out">Sign out</button>'; $('#out').onclick = () => auth.signOut();
-  try { await load(); $('#signin').hidden = true; $('#app').hidden = false; } catch (e) { msg('#smsg', e.message === 'Admins only' ? 'This account is not a Compass admin.' : e.message); } });
+  try { await load(); $('#signin').hidden = true; $('#app').hidden = false; loadNames(); } catch (e) { msg('#smsg', e.message === 'Admins only' ? 'This account is not a Compass admin.' : e.message); } });
 async function loadFront() { const f = (await api('/v1/admin/front')).front || {}; $('#s-feat').innerHTML = '<option value="">Newest release</option>' + rels.filter(r => r.listed).map(r => '<option value="' + r.id + '"' + (f.featured === r.id ? ' selected' : '') + '>' + esc(r.title) + ' · ' + esc(r.artist) + '</option>').join('');
   $('#s-ptitle').value = f.pageTitle || ''; $('#s-psub').value = f.pageSub || ''; $('#s-kicker').value = f.kicker || ''; $('#s-title').value = f.title || ''; $('#s-sub').value = f.sub || ''; $('#s-btn').value = f.button || ''; }
 async function load() { rels = (await api('/v1/admin/releases')).releases; loadFront().catch(() => {}); $('#rels').innerHTML = rels.map(r => '<div class="rel' + (cur && cur.id === r.id ? ' on' : '') + '" data-id="' + r.id + '">' + (r.cover ? '<img src="/v1/store/' + r.id + '/cover?v=' + (r.updated || 0) + '" alt="">' : '<div class="ph"></div>') + '<b>' + esc(r.title) + '</b><span class="faint small">' + esc(r.artist) + ' · ' + (r.free ? 'Free' : '$' + (r.price / 100).toFixed(2)) + (r.listed ? '' : ' · hidden') + '</span><span class="faint small">' + r.minted + (r.size ? ' of ' + r.size : '') + ' owned</span></div>').join('') || '<p class="faint">No releases yet.</p>';
@@ -113,4 +133,77 @@ const drop = $('#drop'); drop.ondragover = e => { e.preventDefault(); drop.class
 $('#pick').onclick = () => $('#fileinput').click(); $('#fileinput').onchange = e => { upload(e.target.files); e.target.value = ''; };
 $('#mk').onclick = async () => { try { const r = await api('/v1/admin/codes', { method: 'POST', body: JSON.stringify({ release: cur.id, count: +$('#c-n').value, batch: $('#c-batch').value }) }); lastCodes = r.codes; $('#codes').textContent = r.codes.join('\\n'); $('#codes').hidden = $('#dl').hidden = false; } catch (e) { alert(e.message); } };
 $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['code,release,batch\\n' + lastCodes.map(c => c + ',' + cur.id + ',"' + $('#c-batch').value.replace(/"/g, '') + '"').join('\\n')], { type: 'text/csv' })); a.download = cur.id + '-codes.csv'; a.click(); };
+
+/* ---------- accounts and usernames: profiles and names live in Firestore (the developer account may change them; see firestore.rules) ---------- */
+const BUILTIN = ['sxteenways', 'jesse', 'alexis', 'dris', 'idris', 'akon', 'west', 'young', 'youngwade', 'sxteen', 'ways', 'thedarkknight', 'walid', 'chrome', 'chromehendrixx', 'cpayne', 'collumm', 'tamed', 'trulytamed', 'aiden', 'johnny', 'lucian', 'bandit', 'sweater', 'angel', 'jayden', 'jay', '16', 'compass', 'admin', 'support', 'help', 'official', 'store', 'marketplace'];
+const FSB = 'https://firestore.googleapis.com/v1/projects/' + firebase.app().options.projectId + '/databases/(default)/documents';
+const fs = async (path, opt = {}) => { const t = await auth.currentUser.getIdToken(); const r = await fetch(FSB + path, { ...opt, headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' } }); const j = await r.json().catch(() => ({})); return { s: r.status, j }; };
+const fsErr = x => x.s === 403 ? 'Firestore said no. Paste the new rules into Firebase (backend/firestore.rules), then try again.' : (x.j.error && x.j.error.message) || 'Firestore error ' + x.s;
+const str = f => Object.fromEntries(Object.entries((f && f.fields) || {}).map(([k, v]) => [k, v.stringValue != null ? v.stringValue : v.integerValue]));
+const me = () => auth.currentUser.uid, NAME_OK = n => /^[a-z0-9_.]{2,20}$/.test(n), clean = n => String(n || '').trim().replace(/^@+/, '').toLowerCase();
+const query = async (coll, field, value) => { const x = await fs(':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: { from: [{ collectionId: coll }], where: { fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: { stringValue: value } } }, limit: 500 } }) }); if (x.s !== 200) throw new Error(fsErr(x)); return (x.j || []).filter(d => d.document).map(d => ({ id: d.document.name.split('/').pop(), ...str(d.document) })); };
+const nameDoc = async n => { const x = await fs('/usernames/' + encodeURIComponent(n)); return x.s === 404 ? null : x.s === 200 ? str(x.j) : Promise.reject(new Error(fsErr(x))); };
+const makeName = async (n, uid) => { const x = await fs('/usernames?documentId=' + encodeURIComponent(n), { method: 'POST', body: JSON.stringify({ fields: { uid: { stringValue: uid }, at: { stringValue: new Date().toISOString() } } }) }); if (x.s !== 200) throw new Error(x.s === 409 ? '@' + n + ' is taken' : fsErr(x)); };
+const dropName = async n => { const x = await fs('/usernames/' + encodeURIComponent(n), { method: 'DELETE' }); if (x.s !== 200 && x.s !== 404) throw new Error(fsErr(x)); };
+async function resolve(q) { // @username, email or account ID → account ID
+  q = String(q || '').trim(); if (!q) throw new Error('Type a username, account ID or email');
+  if (q.includes('@') && !q.startsWith('@')) { const r = await query('users', 'email', q.toLowerCase()); if (!r.length) throw new Error('No account with that email'); return r[0].id; }
+  const n = clean(q); if (NAME_OK(n)) { const d = await nameDoc(n); if (d) return d.uid; if (q.startsWith('@')) throw new Error('Nobody has @' + n); }
+  if (!/^[A-Za-z0-9]{6,128}$/.test(q)) throw new Error('No account found'); return q;
+}
+/* give a username to an account: takes it from your held names if needed, frees their old one (reserved ones come back to you) */
+async function setName(uid, n) {
+  n = clean(n); if (!NAME_OK(n)) throw new Error('Use 2 to 20 letters, numbers, _ or .');
+  const prof = await fs('/users/' + encodeURIComponent(uid)), old = prof.s === 200 ? str(prof.j).username : null;
+  const d = await nameDoc(n);
+  if (d && d.uid !== uid) { if (d.uid !== me()) throw new Error('@' + n + ' belongs to another account. Change theirs first.'); await dropName(n); }
+  if (!d || d.uid !== uid) await makeName(n, uid);
+  const x = await fs('/users/' + encodeURIComponent(uid) + '?updateMask.fieldPaths=username&updateMask.fieldPaths=updated', { method: 'PATCH', body: JSON.stringify({ fields: { username: { stringValue: n }, updated: { stringValue: new Date().toISOString() } } }) });
+  if (x.s !== 200) throw new Error(fsErr(x));
+  if (old && old !== n) { const od = await nameDoc(old).catch(() => null); if (od && od.uid === uid) { await dropName(old); if (BUILTIN.includes(old) && uid !== me()) await makeName(old, me()).catch(() => {}); } }
+  return n;
+}
+let held = [];
+async function loadNames() {
+  try {
+    held = (await query('usernames', 'uid', me())).map(d => d.id);
+    const missing = BUILTIN.filter(n => !held.includes(n)); // hold the built-in reserved names once, so they all live in this one list
+    for (const n of missing) { if (!(await nameDoc(n))) { await makeName(n, me()).catch(() => {}); held.push(n); } }
+    held.sort(); $('#r-list').innerHTML = held.length ? held.map(n => '<span class="chip" data-n="' + esc(n) + '">@' + esc(n) + '<button title="Let it go" data-drop="' + esc(n) + '">×</button></span>').join('') : '<span class="faint small">None yet.</span>';
+    document.querySelectorAll('#r-list .chip').forEach(c => c.onclick = e => { if (e.target.dataset.drop) return; $('#r-name').value = c.dataset.n; $('#r-to').focus(); });
+    document.querySelectorAll('#r-list [data-drop]').forEach(b => b.onclick = async () => { const n = b.dataset.drop; if (!confirm('Let @' + n + ' go? Anyone can claim it after this.')) return; try { await dropName(n); msg('#rmsg', '@' + n + ' is free now', true); loadNames(); } catch (e) { msg('#rmsg', e.message); } });
+  } catch (e) { $('#r-list').innerHTML = ''; msg('#rmsg', e.message); }
+}
+$('#r-hold').onclick = async () => { const ns = $('#r-add').value.split(/[\\s,]+/).map(clean).filter(Boolean), done = [], bad = [];
+  for (const n of ns) { if (!NAME_OK(n)) { bad.push('@' + n + ' (2 to 20 letters, numbers, _ or .)'); continue; } try { await makeName(n, me()); done.push('@' + n); } catch (e) { bad.push(e.message); } }
+  $('#r-add').value = ''; msg('#rmsg', [done.length ? 'Holding ' + done.join(', ') : '', bad.join('. ')].filter(Boolean).join('. '), !bad.length); loadNames(); };
+$('#r-add').onkeydown = e => { if (e.key === 'Enter') $('#r-hold').click(); };
+$('#r-give').onclick = async () => { try { const uid = await resolve($('#r-to').value), n = await setName(uid, $('#r-name').value); msg('#rmsg', '@' + n + ' now belongs to ' + uid, true); $('#r-name').value = $('#r-to').value = ''; loadNames(); if (acct && acct.uid === uid) findAcct(uid); } catch (e) { msg('#rmsg', e.message); } };
+
+let acct = null;
+const gb = b => (b / 1024 ** 3).toFixed(b < 10 * 1024 ** 3 ? 2 : 0) + ' GB', day = t => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+async function findAcct(q) {
+  msg('#amsg', 'Looking…', true);
+  try {
+    const uid = await resolve(q), prof = await fs('/users/' + encodeURIComponent(uid)), P = prof.s === 200 ? str(prof.j) : {}, A = await api('/v1/admin/account/' + encodeURIComponent(uid));
+    acct = { uid, P, A }; msg('#amsg', prof.s === 403 ? fsErr(prof) : '', prof.s !== 403); $('#a-view').hidden = false;
+    $('#a-who').textContent = P.username ? '@' + P.username : (P.name || 'No username yet'); $('#a-mail').textContent = [P.name && P.username ? P.name : '', P.email || ''].filter(Boolean).join(' · '); $('#a-uid').textContent = uid;
+    $('#a-roles').textContent = P.roles ? 'Roles: ' + P.roles.split(',').join(', ') : prof.s === 404 ? 'No profile yet: they haven’t set up their account.' : '';
+    $('#a-toks').innerHTML = A.tokens.length ? A.tokens.map(t => '<div class="tok"><span><b>' + esc(t.title) + '</b> <span class="faint small">' + esc(t.artist) + ' · #' + t.no + ' of ' + (t.size || '∞') + ' · ' + esc(t.origin) + ' · ' + day(t.minted) + '</span></span><button data-tok="' + t.id + '">Take back</button></div>').join('') : '<p class="faint small">No albums.</p>';
+    document.querySelectorAll('#a-toks [data-tok]').forEach(b => b.onclick = async () => { const t = A.tokens.find(x => x.id === b.dataset.tok); if (!confirm('Take ' + t.title + ' #' + t.no + ' back from this account? It loses the verified badge.')) return; try { await api('/v1/admin/revoke', { method: 'POST', body: JSON.stringify({ token: t.id }) }); msg('#a-tmsg', t.title + ' taken back', true); findAcct(uid); } catch (e) { msg('#a-tmsg', e.message); } });
+    const mine = new Set(A.tokens.map(t => t.release)); $('#a-rel').innerHTML = rels.filter(r => !mine.has(r.id)).map(r => '<option value="' + r.id + '">' + esc(r.title) + ' · ' + esc(r.artist) + (r.size ? ' (' + Math.max(0, r.size - r.minted) + ' left)' : '') + '</option>').join('') || '<option value="">They have every release</option>';
+    const C = A.cloud; $('#a-plan-now').textContent = C ? (C.plan === 'trial' ? 'Free trial' : C.plan[0].toUpperCase() + C.plan.slice(1)) + ' · ' + gb(C.bytes) + ' of ' + gb(C.limit) + ' used · ' + (C.until ? (C.until > Date.now() ? 'ends ' : 'ended ') + day(C.until) : 'never ends') + (C.note ? ' · ' + C.note : '') : 'Cloud library not used yet.';
+    $('#a-plan').value = !C || C.plan === 'trial' ? 'trial' : C.plan === 'supporter' ? 'supporter' : 'custom'; planForm(C); $('#a-note').value = C ? C.note : '';
+  } catch (e) { $('#a-view').hidden = true; acct = null; msg('#amsg', e.message); }
+}
+function planForm(C) { const k = $('#a-plan').value; $('#a-gb').disabled = $('#a-until').disabled = k !== 'custom';
+  $('#a-gb').value = k === 'supporter' ? 500 : k === 'trial' ? 5 : C && C.plan !== 'trial' ? Math.round(C.limit / 1024 ** 3) : 50;
+  $('#a-until').value = k === 'custom' && C && C.until && C.plan !== 'trial' ? new Date(C.until).toISOString().slice(0, 10) : ''; }
+$('#a-plan').onchange = () => planForm(acct && acct.A.cloud);
+const findNew = () => { ['#a-nmsg', '#a-tmsg', '#a-pmsg'].forEach(i => msg(i, '')); findAcct($('#a-q').value); };
+$('#a-find').onclick = findNew; $('#a-q').onkeydown = e => { if (e.key === 'Enter') findNew(); };
+$('#a-rename').onclick = async () => { try { const n = await setName(acct.uid, $('#a-name').value); $('#a-name').value = ''; msg('#a-nmsg', 'Username is now @' + n + '. Their app shows it next time it loads the profile.', true); findAcct(acct.uid); loadNames(); } catch (e) { msg('#a-nmsg', e.message); } };
+$('#a-give').onclick = async () => { const rel = $('#a-rel').value; if (!rel) return; try { const r = await api('/v1/admin/grant', { method: 'POST', body: JSON.stringify({ uid: acct.uid, release: rel }) }); msg('#a-tmsg', r.already ? 'They already had it' : 'Given: copy #' + r.no, true); load().then(() => findAcct(acct.uid)); } catch (e) { msg('#a-tmsg', e.message); } };
+$('#a-plan-save').onclick = async () => { const k = $('#a-plan').value, u = $('#a-until').value;
+  try { await api('/v1/admin/plan', { method: 'POST', body: JSON.stringify({ uid: acct.uid, plan: k, gb: +$('#a-gb').value, until: k === 'custom' && u ? new Date(u + 'T23:59:59').getTime() : null, note: $('#a-note').value }) }); msg('#a-pmsg', 'Plan saved', true); findAcct(acct.uid); } catch (e) { msg('#a-pmsg', e.message); } };
 </script></body></html>`;

@@ -11,6 +11,7 @@
 // Signed in = a Firebase ID token in "Authorization: Bearer ...".
 
 import { adminPage } from './admin.js';
+import { account as cloudAccount, limitOf, canUpload, TRIAL_MS } from './cloud.js';
 import { mobilePage } from './mobile.js';
 import { cloudRoute } from './cloud.js';
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
@@ -159,6 +160,37 @@ async function route(req, env) {
       if (m === 'PUT') { await env.FILES.put(`releases/${id}/${name}`, await req.arrayBuffer(), { httpMetadata: { contentType: req.headers.get('content-type') || 'application/octet-stream' } }); if (isCover) { if (cover && cover !== name) await env.FILES.delete(`releases/${id}/${cover}`); cover = name; } else if (!files.includes(name)) files = [...files, name].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); }
       else { await env.FILES.delete(`releases/${id}/${name}`); if (name === cover) cover = null; files = files.filter(f => f !== name); }
       await env.DB.prepare('UPDATE releases SET files = ?, cover = ?, updated = ? WHERE id = ?').bind(JSON.stringify(files), cover, Date.now(), id).run(); return json({ ok: true, files, cover });
+    }
+    // accounts: albums they own, and their cloud plan (never their files)
+    const uidOk = u => /^[A-Za-z0-9]{6,128}$/.test(String(u || ''));
+    { const am = p.match(/^\/v1\/admin\/account\/([^/]+)$/); if (am && m === 'GET') {
+      const uid = decodeURIComponent(am[1]); if (!uidOk(uid)) return fail(400, 'That account ID looks wrong');
+      const toks = (await env.DB.prepare('SELECT t.id, t.release, t.no, t.origin, t.minted, r.title, r.artist, r.size FROM tokens t JOIN releases r ON r.id = t.release WHERE t.owner = ? ORDER BY t.minted').bind(uid).all()).results;
+      const c = await env.DB.prepare('SELECT * FROM cloud_users WHERE uid = ?').bind(uid).first();
+      return json({ uid, tokens: toks, cloud: c ? { plan: c.plan, bytes: c.bytes, limit: limitOf(c), until: c.plan === 'trial' ? c.trial_start + TRIAL_MS : c.plan_until || null, canUpload: canUpload(c), note: c.plan_note || '', libraryAt: c.library_at } : null });
+    } }
+    if (p === '/v1/admin/grant' && m === 'POST') {
+      if (!uidOk(body.uid)) return fail(400, 'That account ID looks wrong');
+      const r = await mint(env, String(body.uid), String(body.release || ''), 'gift', 'given by ' + user.email); if (r.error) return fail(409, r.error);
+      return json({ ok: true, already: !!r.already, token: r.token.id, no: r.token.no });
+    }
+    if (p === '/v1/admin/revoke' && m === 'POST') {
+      const t = await env.DB.prepare('SELECT * FROM tokens WHERE id = ?').bind(String(body.token || '')).first(); if (!t) return fail(404, 'No such token');
+      // the copy number is retired, not reused, so every other copy keeps its number
+      await env.DB.batch([env.DB.prepare('DELETE FROM tokens WHERE id = ?').bind(t.id), env.DB.prepare("INSERT INTO events (token, kind, from_uid, at, detail) VALUES (?, 'revoke', ?, ?, ?)").bind(t.id, t.owner, Date.now(), 'taken back by ' + user.email)]);
+      return json({ ok: true });
+    }
+    if (p === '/v1/admin/plan' && m === 'POST') {
+      if (!uidOk(body.uid)) return fail(400, 'That account ID looks wrong');
+      const uid = String(body.uid), plan = String(body.plan || ''), now = Date.now(); await cloudAccount(env, uid);
+      if (plan === 'trial') await env.DB.prepare("UPDATE cloud_users SET plan = 'trial', trial_start = ?, limit_bytes = NULL, plan_until = NULL, plan_note = ? WHERE uid = ?").bind(now, String(body.note || '').slice(0, 120), uid).run();
+      else {
+        if (!/^[a-z0-9-]{2,30}$/.test(plan)) return fail(400, 'Pick a plan');
+        const gb = +body.gb; if (!(gb > 0 && gb <= 100000)) return fail(400, 'Storage must be more than 0 GB');
+        const until = body.until == null || body.until === '' ? null : +body.until; if (until != null && !(until > now)) return fail(400, 'The end date has to be in the future');
+        await env.DB.prepare('UPDATE cloud_users SET plan = ?, limit_bytes = ?, plan_until = ?, plan_note = ? WHERE uid = ?').bind(plan, Math.round(gb * 1024 ** 3), until, String(body.note || '').slice(0, 120), uid).run();
+      }
+      return json({ ok: true });
     }
     if (p === '/v1/admin/codes' && m === 'POST') {
       const rel = await env.DB.prepare('SELECT id FROM releases WHERE id = ?').bind(String(body.release || '')).first(); if (!rel) return fail(404, 'No such release');

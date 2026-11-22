@@ -4444,6 +4444,9 @@ async function tokSync() {
       // a leftover empty copy of the same album (the old card placeholder) goes away
       S.cols.filter(x => x !== c && !x.tracks.length && (x.catId === t.release || x.srvRel === t.release || (t.release === 'sxteen-ways-movie' && x.qrAward === QR_AWARD))).forEach(x => { S.cols = S.cols.filter(y => y !== x); changed++; });
     }
+    // taken back on the release site: this account's copy loses the verified badge; the songs stay as a local album
+    const live = new Set(r.tokens.map(t => t.id)), owner = c => { try { return JSON.parse(atob(c.srvTok.cert.payload.replace(/-/g, '+').replace(/_/g, '/'))).owner; } catch (e) { return null; } };
+    S.cols.filter(c => c.srvTok && !live.has(c.srvTok.id) && owner(c) === UI.acct.uid).forEach(c => { delete c.srvTok; changed++; });
     if (changed) { save(); refresh(); }
   } catch (e) { } finally { tokSync.busy = false; } awardNext();
 }
@@ -4530,8 +4533,7 @@ function acctLibSync(now) {
     const r = await tpDesktop.account.library(JSON.stringify(m), c, APP_VERSION); if (r && r.ok) { S.acctLib = { at: r.at, counts: c }; save.inLib = true; save(); save.inLib = false; } else if (now) toast("Couldn't save your library list: " + ((r && r.error) || 'unknown error'));
     if (now && r && r.ok) toast('Library list saved to your account'); if (S.view === 'settings') renderMain(); }, now ? 0 : 60000);
 }
-/* usernames: picked once you sign in; reserved ones are awarded from the developer account */
-const DEV_EMAIL = 'sxteenways@gmail.com';
+/* usernames: picked once you sign in; reserved ones are held and awarded on the Compass release site */
 function acctNameRows(A) {
   const P = UI.acctProfile || {}, u = P.username;
   let h = setRow('Username', u ? `<b>@${esc(u)}</b> · how people find and invite you.` : 'Pick the name people find you by. 2 to 20 letters, numbers, _ or .',
@@ -4539,7 +4541,6 @@ function acctNameRows(A) {
   h += setRow('Profile picture', '', `<div class="crow">${P.avatar ? `<img class="acct-pic" src="${P.avatar}" alt="">` : ''}<button class="btn sm" data-act="acct-pic">${P.avatar ? 'Change' : 'Add'}</button></div>`);
   h += setRow('Roles', P.roles ? esc(P.roles.split(',').map(x => x[0].toUpperCase() + x.slice(1)).join(', ')) : 'Not set.', '<button class="btn sm" data-act="acct-roles">Edit</button>');
   h += setRow('Account ID', 'Give this to the developer if you were promised a reserved name.', `<code class="faint small" style="user-select:all">${esc(A.uid || '')}</code>`);
-  if ((A.email || '').toLowerCase() === DEV_EMAIL) h += setRow('Award a reserved name', 'Developer account. Paste the person’s account ID.', `<div class="crow"><input class="field" id="aw-name" placeholder="name" style="width:110px"><input class="field" id="aw-uid" placeholder="account ID" style="width:200px"><button class="btn sm" data-act="acct-award">Award</button></div>`);
   return h;
 }
 /* account button, top right on every page: picture (or initial); click for your stats. Friends go here later. */
@@ -4604,9 +4605,6 @@ function renderSettings(m) {
       <details class="mdet"><summary>CD Creator</summary><dl class="keys"><dt>V / R / T / I</dt><dd>Move, rotate case, type, place image</dd><dt>${MOD}Z / ${MOD}Shift+Z</dt><dd>Undo / redo</dd>
       <dt>${MOD}J</dt><dd>Duplicate layer</dd><dt>${MOD}C / X / V</dt><dd>Copy, cut, paste layer</dd><dt>${MOD}] / ${MOD}[</dt><dd>Bring forward / send backward (add Shift for front / back)</dd>
       <dt>${MOD}/</dt><dd>Lock or unlock layer</dd><dt>${MOD},</dt><dd>Hide or show layer</dd><dt>Arrows</dt><dd>Nudge layer (Shift for 5 mm)</dd><dt>${MOD}0 / = / -</dt><dd>Fit, zoom in, zoom out</dd></dl></details>
-    </section>
-    <section class="set-card box"><h2>Ownership</h2>
-      ${setRow('Compass tokens (preview)', 'Verified ownership, lending and resale, running on this computer for now. Load samples to try it: they are made from your own projects and come off in one click.', S.cols.some(c => c.sample) ? `<button class="btn sm" data-act="tok-samples-rm">Remove sample tokens</button>` : `<button class="btn sm" data-act="tok-samples">Load sample tokens</button>`)}
     </section>
     ${modsSettingsHTML()}
     <section class="set-card box"><h2>About</h2>
@@ -5390,7 +5388,6 @@ function act(a, el, e) {
     case 'acct-roles': openModal('onboard'); break;
     case 'acct-pic': $('#acctpic').click(); break;
     case 'acct-name': { const v = ($('#acct-name') || {}).value || ''; tpDesktop.account.username(v, (UI.acctProfile || {}).username).then(r => { if (!r || !r.ok) return toast((r && r.error) || "Couldn't claim that name"); UI.acctProfile = { ...(UI.acctProfile || {}), username: r.username }; toast('You are @' + r.username); renderMain(); }); break; }
-    case 'acct-award': { const n = ($('#aw-name') || {}).value || '', id = (($('#aw-uid') || {}).value || '').trim(); tpDesktop.account.award(n, id).then(r => toast(r && r.ok ? '@' + r.username + ' awarded' : (r && r.error) || "Couldn't award that name")); break; }
     case 'trash-more': UI.trashAll = !UI.trashAll; renderMain(); break;
     case 'recover': recoverOffer(false); break;
     case 'mine-f': S.mineF = k; save(); renderMain(); break;
@@ -6302,7 +6299,6 @@ function publishSave() {
 function digitalMenuBase(c) {
   return [{ head: c.name + (projArtist(c) ? ' · ' + projArtist(c) : '') }, { label: 'Make My Version', act: 'ctx-myver', id: c.id, icon: 'copy' },
     ...(isMyArtist(c) ? [{ label: 'Make deluxe', act: 'ctx-deluxe', id: c.id, icon: 'disc' }, { label: 'New sequel…', act: 'ctx-sequel', id: c.id, icon: 'plus' }] : []),
-    ...(STORE_OPEN_TO_ALL || isMyArtist(c) ? [{ label: c.release ? 'Store settings…' : 'Put in the Store…', act: 'ctx-release', id: c.id, icon: 'upload' }] : []),
     ...(cdOk(c) ? [{ sep: 1 }, { label: 'Go to CD Creator', act: 'ctx-editcd', id: c.id, icon: 'disc' }] : []),
     { sep: 1 }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
 }

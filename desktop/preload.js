@@ -15,7 +15,7 @@ contextBridge.exposeInMainWorld('tpDesktop', {
   tokens: { list: () => ipcRenderer.invoke('tp-tok-list'), claim: r => ipcRenderer.invoke('tp-tok-claim', r), redeem: c => ipcRenderer.invoke('tp-tok-redeem', c), file: (r, n) => ipcRenderer.invoke('tp-tok-file', r, n) },
   pathsExist: list => ipcRenderer.invoke('tp-paths-exist', list),
   mods: { list: () => ipcRenderer.invoke('tp-mods-list'), folder: () => ipcRenderer.invoke('tp-mods-folder'), get: key => ipcRenderer.invoke('tp-mods-get', key) },
-  account: { status: () => ipcRenderer.invoke('tp-acct-status'), username: (n, old) => ipcRenderer.invoke('tp-acct-username', n, old), award: (n, uid) => ipcRenderer.invoke('tp-acct-award', n, uid), library: (m, c, v) => ipcRenderer.invoke('tp-acct-library', m, c, v), signIn: () => ipcRenderer.invoke('tp-acct-signin'), signOut: () => ipcRenderer.invoke('tp-acct-signout'), profile: () => ipcRenderer.invoke('tp-acct-profile'), save: p => ipcRenderer.invoke('tp-acct-save', p) },
+  account: { status: () => ipcRenderer.invoke('tp-acct-status'), username: (n, old) => ipcRenderer.invoke('tp-acct-username', n, old), library: (m, c, v) => ipcRenderer.invoke('tp-acct-library', m, c, v), signIn: () => ipcRenderer.invoke('tp-acct-signin'), signOut: () => ipcRenderer.invoke('tp-acct-signout'), profile: () => ipcRenderer.invoke('tp-acct-profile'), save: p => ipcRenderer.invoke('tp-acct-save', p) },
   openCameraSettings: () => ipcRenderer.invoke('tp-camera-settings'),
   onLiveReady: fn => ipcRenderer.on('tp-live-ready', (e, v) => fn(v)),
   zoom: { get: () => webFrame.getZoomFactor(), set: f => webFrame.setZoomFactor(f) },
