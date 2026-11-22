@@ -1,0 +1,134 @@
+// Compass token server: the only place tokens are made.
+// Routes (all JSON):
+//   GET  /v1/health
+//   GET  /v1/key                     public key the app uses to check token certificates
+//   GET  /v1/tokens                  your tokens, each with its signed certificate        (signed in)
+//   POST /v1/claim   {release}       claim a free release                                  (signed in)
+//   POST /v1/redeem  {code}          redeem a QR card or wholesale code                    (signed in)
+//   GET  /v1/files/:release/:name    download a file of a release you own                  (signed in)
+//   POST /v1/admin/release {...}     create or update a release                            (admin)
+//   POST /v1/admin/codes {release, count, batch}   make one-time codes, returned once     (admin)
+// Signed in = a Firebase ID token in "Authorization: Bearer ...".
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
+const fail = (status, error) => json({ error }, status);
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const rid = (n = 16) => b64u(crypto.getRandomValues(new Uint8Array(n)));
+const sha256 = async s => b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
+const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+/* ---------- Firebase sign-in: check the ID token's signature against Google's published keys ---------- */
+let googleKeys = null, googleKeysAt = 0;
+async function firebaseUser(req, env) {
+  const h = req.headers.get('authorization') || '', t = h.startsWith('Bearer ') ? h.slice(7) : '';
+  if (!t) return null;
+  if (env.DEV_AUTH === '1' && t.startsWith('dev:')) { const [, uid, email = ''] = t.split(':'); return { uid, email }; } // local tests only; never set in production
+  const [hd, pl, sg] = t.split('.'); if (!sg) return null;
+  let head, body; try { head = JSON.parse(new TextDecoder().decode(unb64u(hd))); body = JSON.parse(new TextDecoder().decode(unb64u(pl))); } catch (e) { return null; }
+  const now = Date.now() / 1000, proj = env.FIREBASE_PROJECT;
+  if (head.alg !== 'RS256' || body.aud !== proj || body.iss !== 'https://securetoken.google.com/' + proj || !(body.exp > now) || !(body.iat <= now + 300) || !body.sub) return null;
+  if (!googleKeys || Date.now() - googleKeysAt > 3600e3) {
+    const r = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'); if (!r.ok) return null;
+    googleKeys = (await r.json()).keys || []; googleKeysAt = Date.now();
+  }
+  const jwk = googleKeys.find(k => k.kid === head.kid); if (!jwk) return null;
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, unb64u(sg), new TextEncoder().encode(hd + '.' + pl));
+  return ok ? { uid: body.sub, email: (body.email_verified && body.email) || '' } : null;
+}
+const isAdmin = (u, env) => !!u && !!u.email && String(env.ADMIN_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).includes(u.email.toLowerCase());
+
+/* ---------- certificates: the server signs each token; the app checks the signature for the verified seal ---------- */
+let signKey = null;
+async function signer(env) {
+  if (!signKey) { const jwk = JSON.parse(env.TOKEN_KEY); signKey = await crypto.subtle.importKey('jwk', jwk, { name: 'Ed25519' }, false, ['sign']); }
+  return signKey;
+}
+async function certFor(env, tok) {
+  const payload = b64u(new TextEncoder().encode(JSON.stringify({ v: 1, tok: tok.id, rel: tok.release, owner: tok.owner, no: tok.no ?? null, origin: tok.origin, minted: tok.minted })));
+  const sig = b64u(await crypto.subtle.sign({ name: 'Ed25519' }, await signer(env), new TextEncoder().encode(payload)));
+  return { payload, sig };
+}
+function publicKey(env) { const { kty, crv, x } = JSON.parse(env.TOKEN_KEY); return { kty, crv, x }; }
+
+/* ---------- minting: one token per person per release ---------- */
+async function mint(env, uid, release, origin, detail) {
+  const have = await env.DB.prepare('SELECT * FROM tokens WHERE owner = ? AND release = ?').bind(uid, release).first();
+  if (have) return { token: have, already: true };
+  const rel = await env.DB.prepare('SELECT * FROM releases WHERE id = ?').bind(release).first();
+  if (!rel) return { error: 'No such release' };
+  if (rel.size != null && rel.minted >= rel.size) return { error: 'Sold out' };
+  const tok = { id: 'tok_' + rid(12), release, owner: uid, no: rel.size != null ? rel.minted + 1 : null, origin, minted: Date.now() };
+  // the edition count only moves if it hasn't been reached, so two people can't get the same last copy
+  const res = await env.DB.batch([
+    env.DB.prepare('UPDATE releases SET minted = minted + 1 WHERE id = ? AND (size IS NULL OR minted < size)').bind(release),
+    env.DB.prepare('INSERT INTO tokens (id, release, owner, no, origin, minted) SELECT ?, ?, ?, ?, ?, ? WHERE changes() > 0').bind(tok.id, tok.release, tok.owner, tok.no, tok.origin, tok.minted),
+    env.DB.prepare("INSERT INTO events (token, kind, to_uid, at, detail) SELECT ?, 'mint', ?, ?, ? WHERE changes() > 0").bind(tok.id, uid, tok.minted, detail || origin),
+  ]);
+  if (!res[1].meta.changes) return { error: 'Sold out' };
+  return { token: tok };
+}
+
+async function route(req, env) {
+  const url = new URL(req.url), p = url.pathname, m = req.method;
+  if (m === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST' } });
+  if (p === '/v1/health') return json({ ok: true });
+  if (p === '/v1/key') return json({ alg: 'Ed25519', key: publicKey(env) });
+
+  const user = await firebaseUser(req, env);
+  if (!user) return fail(401, 'Sign in first');
+  const body = m === 'POST' ? await req.json().catch(() => ({})) : {};
+
+  if (p === '/v1/tokens' && m === 'GET') {
+    const rows = (await env.DB.prepare('SELECT t.*, r.title, r.artist, r.files FROM tokens t JOIN releases r ON r.id = t.release WHERE t.owner = ? ORDER BY t.minted').bind(user.uid).all()).results;
+    return json({ tokens: await Promise.all(rows.map(async t => ({ id: t.id, release: t.release, title: t.title, artist: t.artist, no: t.no, origin: t.origin, minted: t.minted, files: JSON.parse(t.files || '[]'), cert: await certFor(env, t) }))) });
+  }
+  if (p === '/v1/claim' && m === 'POST') {
+    const rel = await env.DB.prepare('SELECT * FROM releases WHERE id = ?').bind(String(body.release || '')).first();
+    if (!rel) return fail(404, 'No such release');
+    if (!rel.free) return fail(402, 'This album isn\'t free');
+    const r = await mint(env, user.uid, rel.id, 'free'); if (r.error) return fail(409, r.error);
+    return json({ token: r.token.id, release: rel.id, already: !!r.already, cert: await certFor(env, r.token) });
+  }
+  if (p === '/v1/redeem' && m === 'POST') {
+    const code = normCode(body.code); if (code.length < 8) return fail(400, 'That code isn\'t valid');
+    const hash = await sha256(code), row = await env.DB.prepare('SELECT * FROM codes WHERE hash = ?').bind(hash).first();
+    if (!row) return fail(404, 'That code isn\'t valid');
+    if (row.used_by && row.used_by !== user.uid) return fail(409, 'That code was already used');
+    if (!row.used_by) { const u = await env.DB.prepare('UPDATE codes SET used_by = ?, used_at = ? WHERE hash = ? AND used_by IS NULL').bind(user.uid, Date.now(), hash).run(); if (!u.meta.changes) return fail(409, 'That code was already used'); }
+    const r = await mint(env, user.uid, row.release, 'card', 'code ' + (row.batch || '')); if (r.error) return fail(409, r.error);
+    return json({ token: r.token.id, release: row.release, already: !!r.already, cert: await certFor(env, r.token) });
+  }
+  const f = p.match(/^\/v1\/files\/([^/]+)\/(.+)$/);
+  if (f && m === 'GET') {
+    const [, release, name] = f.map(decodeURIComponent);
+    const own = await env.DB.prepare('SELECT id FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, release).first();
+    if (!own) return fail(403, 'You don\'t own this album');
+    const obj = await env.FILES.get(`releases/${release}/${name}`); if (!obj) return fail(404, 'File not found');
+    return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'application/octet-stream', 'access-control-allow-origin': '*' } });
+  }
+
+  if (p.startsWith('/v1/admin/')) {
+    if (!isAdmin(user, env)) return fail(403, 'Admins only');
+    if (p === '/v1/admin/release' && m === 'POST') {
+      const id = String(body.id || '').trim(); if (!/^[a-z0-9-]{3,64}$/.test(id) || !body.title || !body.artist) return fail(400, 'Need id (a-z, 0-9, -), title and artist');
+      await env.DB.prepare('INSERT INTO releases (id, title, artist, free, size, files, created) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET title = excluded.title, artist = excluded.artist, free = excluded.free, size = excluded.size, files = excluded.files')
+        .bind(id, String(body.title), String(body.artist), body.free ? 1 : 0, body.size == null ? null : Math.max(1, body.size | 0), JSON.stringify(body.files || []), Date.now()).run();
+      return json({ ok: true, id });
+    }
+    if (p === '/v1/admin/codes' && m === 'POST') {
+      const rel = await env.DB.prepare('SELECT id FROM releases WHERE id = ?').bind(String(body.release || '')).first(); if (!rel) return fail(404, 'No such release');
+      const n = Math.min(1000, Math.max(1, body.count | 0)), batch = String(body.batch || '').slice(0, 60), out = [], now = Date.now();
+      const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I, easy to type from a card
+      for (let i = 0; i < n; i++) { const b = crypto.getRandomValues(new Uint8Array(12)); const c = [...b].map(x => abc[x % abc.length]).join(''); out.push(c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8)); }
+      await env.DB.batch(await Promise.all(out.map(async c => env.DB.prepare('INSERT INTO codes (hash, release, batch, created) VALUES (?, ?, ?, ?)').bind(await sha256(normCode(c)), rel.id, batch, now))));
+      return json({ release: rel.id, batch, codes: out }); // shown once: only hashes are kept
+    }
+  }
+  return fail(404, 'Not found');
+}
+
+export default {
+  async fetch(req, env) { try { return await route(req, env); } catch (e) { return fail(500, 'Server error'); } },
+};

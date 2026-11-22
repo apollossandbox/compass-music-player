@@ -1,0 +1,45 @@
+-- Compass token ledger (Cloudflare D1). Only the server writes here.
+-- A token is permanent proof that someone owns a copy of an album. The audio can be copied; the token can't.
+
+CREATE TABLE IF NOT EXISTS releases (
+  id TEXT PRIMARY KEY,            -- e.g. 'sxteen-ways-movie'
+  title TEXT NOT NULL,
+  artist TEXT NOT NULL,
+  free INTEGER NOT NULL DEFAULT 0, -- 1: anyone signed in can claim it
+  size INTEGER,                    -- limited edition: how many tokens can exist (NULL = unlimited)
+  minted INTEGER NOT NULL DEFAULT 0,
+  files TEXT NOT NULL DEFAULT '[]', -- JSON list of R2 object paths under releases/<id>/
+  created INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS tokens (
+  id TEXT PRIMARY KEY,
+  release TEXT NOT NULL REFERENCES releases(id),
+  owner TEXT NOT NULL,             -- Firebase user id
+  no INTEGER,                      -- copy number for limited editions
+  origin TEXT NOT NULL,            -- 'free', 'card', 'purchase', 'publish'
+  minted INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS tokens_owner_release ON tokens(owner, release);
+CREATE INDEX IF NOT EXISTS tokens_release ON tokens(release);
+
+-- append-only history of every token (mint, transfer, loan, return)
+CREATE TABLE IF NOT EXISTS events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  token TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  from_uid TEXT,
+  to_uid TEXT,
+  at INTEGER NOT NULL,
+  detail TEXT
+);
+
+-- QR card and wholesale codes. Only a hash is stored; each works once.
+CREATE TABLE IF NOT EXISTS codes (
+  hash TEXT PRIMARY KEY,
+  release TEXT NOT NULL REFERENCES releases(id),
+  batch TEXT,
+  used_by TEXT,
+  used_at INTEGER,
+  created INTEGER NOT NULL
+);

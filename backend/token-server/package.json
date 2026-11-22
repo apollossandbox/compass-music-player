@@ -1,0 +1,16 @@
+{
+  "name": "compass-tokens",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "key": "node scripts/make-key.mjs",
+    "test": "node test/run.mjs",
+    "db:local": "wrangler d1 execute compass-ledger --local --file schema.sql",
+    "db:remote": "wrangler d1 execute compass-ledger --remote --file schema.sql",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "miniflare": "^3.20250604.0",
+    "wrangler": "^3.114.0"
+  }
+}

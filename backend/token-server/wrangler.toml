@@ -1,0 +1,19 @@
+# Compass token server (Cloudflare Worker). The account comes from CLOUDFLARE_ACCOUNT_ID at deploy time.
+name = "compass-tokens"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+FIREBASE_PROJECT = "compass-b7b11"
+ADMIN_EMAILS = "sxteenways@gmail.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "compass-ledger"
+database_id = "set-at-deploy"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "compass-files"
+
+# Secrets (wrangler secret put): TOKEN_KEY = the Ed25519 private key (JWK) that signs tokens.

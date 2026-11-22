@@ -4,3 +4,6 @@ desktop/app/index.html
 desktop/app/icon.png
 desktop/changelog.json
 desktop/online.json
+backend/token-server/node_modules/
+backend/token-server/.wrangler/
+backend/token-server/.dev.vars
