@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.27.0 · 2026-11-22
+
+- Families: group projects (a deluxe, a sequel, one era) with Add to family › New family… in a project's right-click menu. A family shows as a folder in your projects.
+- CD Creator: New family button. Families sit in Your CDs as a shelf of their CDs; open one to see them. Add or remove a CD from its ··· menu, and rename or ungroup a family from its own menu.
+
 ## 1.26.2 · 2026-11-22
 
 - CD shelf: a project with several CD designs shows up to 5 of its spines. Sort by Number of variants to see 2 spines with the total in big type.
