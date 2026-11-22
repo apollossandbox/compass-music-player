@@ -11,6 +11,7 @@
 // Signed in = a Firebase ID token in "Authorization: Bearer ...".
 
 import { adminPage } from './admin.js';
+import { mobilePage } from './mobile.js';
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
 const fail = (status, error) => json({ error }, status);
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -41,7 +42,11 @@ async function firebaseUser(req, env) {
 const isAdmin = (u, env) => !!u && !!u.email && String(env.ADMIN_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).includes(u.email.toLowerCase());
 
 /* ---------- certificates: the server signs each token; the app checks the signature for the verified seal ---------- */
-let signKey = null;
+let signKey = null, macKey = null;
+/* stream links: an audio element can't send a sign-in header, so the server hands out short-lived signed links */
+async function mac(env) { if (!macKey) { const { d } = JSON.parse(env.TOKEN_KEY); macKey = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('stream:' + d)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']); } return macKey; }
+async function streamLink(env, rel, name, uid) { const body = b64u(new TextEncoder().encode(JSON.stringify({ r: rel, n: name, u: uid, e: Date.now() + 6 * 3600e3 }))); return '/v1/s/' + body + '.' + b64u(await crypto.subtle.sign('HMAC', await mac(env), new TextEncoder().encode(body))); }
+async function streamCheck(env, t) { const [body, sig] = String(t).split('.'); if (!sig) return null; let ok = false; try { ok = await crypto.subtle.verify('HMAC', await mac(env), unb64u(sig), new TextEncoder().encode(body)); } catch (e) { } if (!ok) return null; const x = JSON.parse(new TextDecoder().decode(unb64u(body))); return x.e > Date.now() ? x : null; }
 async function signer(env) {
   if (!signKey) { const { alg, key_ops, ...jwk } = JSON.parse(env.TOKEN_KEY); signKey = await crypto.subtle.importKey('jwk', jwk, { name: 'Ed25519' }, false, ['sign']); }
   return signKey;
@@ -77,6 +82,15 @@ async function route(req, env) {
   if (m === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST' } });
   if (p === '/v1/health') return json({ ok: true });
   if (p === '/v1/key') return json({ alg: 'Ed25519', key: publicKey(env) });
+  const fbCfg = { apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT };
+  if (p === '/app' || p === '/app/') return new Response(mobilePage(fbCfg), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+  { const sm = p.match(/^\/v1\/s\/([A-Za-z0-9_.-]+)$/); if (sm && m === 'GET') { // a signed stream link; supports Range so the player can skip
+    const x = await streamCheck(env, sm[1]); if (!x) return fail(403, 'This link has expired'); if (!env.FILES) return fail(503, 'Downloads are not switched on yet');
+    const key = `releases/${x.r}/${x.n}`, rg = req.headers.get('range'), mm = rg && rg.match(/bytes=(\d*)-(\d*)/);
+    if (mm) { const head = await env.FILES.head(key); if (!head) return fail(404, 'File not found'); const size = head.size, start = mm[1] ? +mm[1] : size - +mm[2], end = mm[1] && mm[2] ? Math.min(+mm[2], size - 1) : size - 1;
+      const obj = await env.FILES.get(key, { range: { offset: start, length: end - start + 1 } }); return new Response(obj.body, { status: 206, headers: { 'content-type': head.httpMetadata && head.httpMetadata.contentType || 'audio/mpeg', 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1), 'accept-ranges': 'bytes', 'access-control-allow-origin': '*' } }); }
+    const obj = await env.FILES.get(key); if (!obj) return fail(404, 'File not found');
+    return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'audio/mpeg', 'content-length': String(obj.size), 'accept-ranges': 'bytes', 'access-control-allow-origin': '*' } }); } }
   if (p === '/admin' || p === '/admin/') return new Response(adminPage({ apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
   // the public Store: listed releases and their covers
   if (p === '/v1/store' && m === 'GET') { const rows = (await env.DB.prepare('SELECT id, title, artist, free, price, size, minted, cover, files, description, created, updated FROM releases WHERE listed = 1 ORDER BY created DESC').all()).results; const fr = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first().catch(() => null); return json({ front: fr ? JSON.parse(fr.value) : {}, releases: rows.map(({ files, ...r }) => ({ ...r, songs: JSON.parse(files || '[]'), cover: r.cover ? '/v1/store/' + r.id + '/cover?v=' + (r.updated || 0) : null })) }); }
@@ -87,6 +101,10 @@ async function route(req, env) {
   if (!user) return fail(401, 'Sign in first');
   const body = m === 'POST' && !p.startsWith('/v1/admin/upload/') ? await req.json().catch(() => ({})) : {};
 
+  if (p === '/v1/stream' && m === 'POST') {
+    const rel = String(body.release || ''), own = await env.DB.prepare('SELECT id FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, rel).first(); if (!own) return fail(403, "You don't own this album");
+    const r = await env.DB.prepare('SELECT files FROM releases WHERE id = ?').bind(rel).first(), urls = {}; for (const n of JSON.parse((r && r.files) || '[]')) urls[n] = await streamLink(env, rel, n, user.uid); return json({ urls });
+  }
   if (p === '/v1/tokens' && m === 'GET') {
     const rows = (await env.DB.prepare('SELECT t.*, r.title, r.artist, r.files, r.cover, r.size FROM tokens t JOIN releases r ON r.id = t.release WHERE t.owner = ? ORDER BY t.minted').bind(user.uid).all()).results;
     return json({ tokens: await Promise.all(rows.map(async t => ({ id: t.id, release: t.release, title: t.title, artist: t.artist, no: t.no, size: t.size, origin: t.origin, minted: t.minted, files: [...(t.cover ? [t.cover] : []), ...JSON.parse(t.files || '[]')], cert: await certFor(env, t) }))) });

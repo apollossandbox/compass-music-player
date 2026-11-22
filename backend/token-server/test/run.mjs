@@ -62,6 +62,12 @@ const cv = await mf.dispatchFetch('http://x/v1/store/movie/cover'); ok('cover is
 ok('owner sees cover and songs in the token', (await call('/v1/tokens', { as: 'u1:fan@example.com' })).j.tokens[0].files.join('|') === 'cover.jpg|01 Movie Intro.wav|02 Bring It Back.wav');
 await call('/v1/admin/front', { as: 'a1:admin@example.com', body: { featured: 'movie', kicker: 'Out now', title: 'MOVIE' } });
 ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker === 'Out now');
+{ const st = await call('/v1/stream', { as: 'u1:fan@example.com', body: { release: 'movie' } }); const u = st.j.urls && st.j.urls['01 Movie Intro.wav'];
+  ok('owner gets stream links', !!u); const whole = await mf.dispatchFetch('http://x' + u); ok('stream link plays', whole.status === 200 && (await whole.text()) === 'RIFFdata');
+  const part = await mf.dispatchFetch('http://x' + u, { headers: { range: 'bytes=2-4' } }); ok('stream link skips (range)', part.status === 206 && (await part.text()) === 'FFd');
+  ok('a changed link is refused', (await mf.dispatchFetch('http://x' + u.slice(0, -3) + 'abc')).status === 403);
+  ok('non-owner gets no links', (await call('/v1/stream', { as: 'u9:x@example.com', body: { release: 'movie' } })).s === 403); }
+ok('phone app page loads', (await (await mf.dispatchFetch('http://x/app')).text()).includes('Your albums, anywhere'));
 ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text()).includes('Compass Releases'));
 await mf.dispose();
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);

@@ -1,0 +1,111 @@
+// Compass on the phone (/app): Library, Store, and a CD viewer inside the Library. Sign in with Google; owned albums stream from storage.
+export const mobilePage = cfg => `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Compass</title>
+<style>
+:root { --bg: #0b0b0c; --panel: #151517; --panel2: #1e1e21; --line: #2a2a2e; --ink: #f4f4f2; --ink2: #b9b9bd; --ink3: #808086; --ok: #3ccf7a; --safe-b: env(safe-area-inset-bottom, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.4 Arial, Helvetica, sans-serif; overscroll-behavior: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; } [hidden] { display: none !important; }
+#view { position: fixed; inset: 0 0 calc(64px + var(--safe-b)) 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 120px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; } .top h1 { margin: 0; font-size: 26px; } .ib { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--ink2); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 12px; } .cell b, .row b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; } .cell small, .row small { color: var(--ink3); font-size: 12.5px; }
+.cov { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 8px; background: var(--panel2) center/cover; margin-bottom: 7px; box-shadow: 0 10px 24px -14px #000; }
+.list { display: flex; flex-direction: column; } .row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px 0; text-align: left; } .row .cov { margin: 0; border-radius: 6px; }
+.seal { color: var(--ok); vertical-align: -2px; margin-left: 4px; }
+.empty { text-align: center; color: var(--ink2); padding: 60px 10px; } .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 20px; border-radius: 22px; background: var(--ink); color: #0b0b0c; font-weight: 700; } .btn.ghost { background: var(--panel2); color: var(--ink); }
+.alb { text-align: center; } .alb .cov { width: min(72vw, 320px); margin: 6px auto 16px; border-radius: 10px; box-shadow: 0 24px 50px -24px #000; } .alb h2 { margin: 0; font-size: 22px; } .alb p { margin: 4px 0; color: var(--ink2); }
+.acts { display: flex; justify-content: center; gap: 10px; margin: 16px 0 10px; }
+.songs { list-style: none; margin: 10px 0 0; padding: 0; text-align: left; } .songs li button { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; width: 100%; padding: 11px 2px; text-align: left; border-bottom: 1px solid var(--line); }
+.songs li span { color: var(--ink3); text-align: right; } .songs li.on b { color: var(--ok); }
+.back { display: inline-flex; align-items: center; gap: 4px; color: var(--ink2); margin-bottom: 8px; height: 36px; }
+nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(64px + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: 1fr 1fr; background: rgba(11,11,12,.94); border-top: 1px solid var(--line); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); z-index: 5; }
+nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; color: var(--ink3); } nav button.on { color: var(--ink); }
+#mini { position: fixed; left: 8px; right: 8px; bottom: calc(70px + var(--safe-b)); z-index: 6; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px 40px; gap: 10px; align-items: center; padding: 8px; border-radius: 12px; background: var(--panel2); box-shadow: 0 10px 30px -10px #000; overflow: hidden; }
+#mini .cov { margin: 0; border-radius: 6px; } #mini b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; } #mini small { font-size: 12px; color: var(--ink3); }
+#mini i { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--ink); }
+#cd { position: fixed; inset: 0; z-index: 20; background: radial-gradient(120% 80% at 50% 20%, #26262b, #050506); display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none; }
+#cd .x { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 12px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #fff; display: grid; place-items: center; }
+.case { --w: min(74vw, 340px); --h: calc(var(--w) * .88); --d: calc(var(--w) * .075); width: var(--w); height: var(--h); perspective: 1100px; }
+.case .o { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .08s linear; }
+.case .f { position: absolute; backface-visibility: hidden; } .case .front { inset: 0; transform: translateZ(calc(var(--d) / 2)); border-radius: 4px; background: linear-gradient(135deg, rgba(255,255,255,.45), rgba(255,255,255,.1)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); overflow: hidden; }
+.case .front .art { position: absolute; top: 3%; bottom: 3%; left: 9%; right: 2.5%; background: #222 center/cover; } .case .front .hinge { position: absolute; left: 2%; top: 2%; bottom: 2%; width: 5%; background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.15)); border-radius: 2px; }
+.case .front .gloss { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.35), transparent 38%, transparent 70%, rgba(255,255,255,.1)); }
+.case .back { inset: 0; transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); background: #111 center/cover; border-radius: 4px; filter: brightness(.45); }
+.case .l, .case .r { top: 0; height: var(--h); width: var(--d); left: calc(50% - var(--d) / 2); } .case .l { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); background: linear-gradient(90deg, #2a2a2e, #50505a 50%, #2a2a2e); } .case .r { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); background: rgba(220,225,235,.35); }
+.case .t, .case .b { left: 0; width: var(--w); height: var(--d); top: calc(50% - var(--d) / 2); background: rgba(220,225,235,.3); } .case .t { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); } .case .b { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); }
+.cap { margin-top: 9vh; text-align: center; font-weight: 700; font-size: clamp(15px, 4.2vw, 20px); line-height: 1.35; text-shadow: 0 2px 6px rgba(0,0,0,.7), 0 0 18px rgba(255,255,255,.25); } .cap span { display: block; }
+.signin { text-align: center; padding-top: 18vh; } .signin h1 { font-size: 30px; margin: 10px 0 6px; } .signin p { color: var(--ink2); margin: 0 0 22px; }
+.toast { position: fixed; left: 50%; bottom: calc(140px + var(--safe-b)); transform: translateX(-50%); background: var(--ink); color: #0b0b0c; padding: 10px 16px; border-radius: 10px; font-weight: 700; z-index: 30; max-width: 90vw; text-align: center; }
+</style></head><body>
+<main id="view"></main>
+<div id="mini" hidden></div>
+<nav id="nav"><button data-go="library" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4v16M9 4v16M14 4l6 16"/></svg>Library</button><button data-go="store"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Store</button></nav>
+<div id="cd" hidden></div>
+<audio id="audio" preload="metadata"></audio>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+firebase.initializeApp(${JSON.stringify(cfg)});
+const auth = firebase.auth(), $ = s => document.querySelector(s), A = $('#audio'), V = $('#view');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const SEAL = '<svg class="seal" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#0b0b0c" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const song = n => n.replace(/\\.[^.]+$/, '').replace(/^\\d+\\s*[-.]?\\s*/, ''), isImg = n => /^cover\\./i.test(n);
+const coverUrl = id => '/v1/store/' + encodeURIComponent(id) + '/cover';
+let st = { tab: 'library', mine: null, store: null, open: null, layout: localStorage.getItem('layout') || 'grid' }, Q = { list: [], i: -1, rel: null };
+const toast = t => { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); };
+async function api(path, body) { const u = auth.currentUser; const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { ...(u ? { Authorization: 'Bearer ' + await u.getIdToken() } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Error ' + r.status); return j; }
+async function loadMine() { st.mine = auth.currentUser ? (await api('/v1/tokens')).tokens : []; }
+async function loadStore() { st.store = (await api('/v1/store')).releases; }
+
+function render() {
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === st.tab));
+  if (st.open) return renderAlbum();
+  if (st.tab === 'store') return renderStore();
+  if (!auth.currentUser) { V.innerHTML = '<div class="signin"><h1>Compass</h1><p>Your albums, anywhere.</p><button class="btn" id="si">Sign in with Google</button></div>'; $('#si').onclick = signIn; return; }
+  if (!st.mine) { V.innerHTML = '<div class="empty">Loading…</div>'; loadMine().then(render).catch(e => { V.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }); return; }
+  const L = st.mine, grid = st.layout === 'grid';
+  V.innerHTML = '<div class="top"><h1>Library</h1><button class="ib" id="lay" aria-label="Show as ' + (grid ? 'a list' : 'a grid') + '">' + (grid ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>') + '</button></div>'
+    + (L.length ? '<div class="' + (grid ? 'grid' : 'list') + '">' + L.map(t => '<button class="' + (grid ? 'cell' : 'row') + '" data-open="' + esc(t.release) + '" data-mine="1"><span class="cov" style="background-image:url(\\'' + coverUrl(t.release) + '\\')"></span><span><b>' + esc(t.title) + SEAL + '</b><small>' + esc(t.artist) + '</small></span></button>').join('') + '</div>'
+      : '<div class="empty"><p>No albums yet.</p><button class="btn ghost" data-go="store">Open the Store</button></div>');
+  $('#lay').onclick = () => { st.layout = grid ? 'list' : 'grid'; localStorage.setItem('layout', st.layout); render(); };
+}
+function renderStore() {
+  if (!st.store) { V.innerHTML = '<div class="empty">Loading…</div>'; loadStore().then(render).catch(e => { V.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }); return; }
+  V.innerHTML = '<div class="top"><h1>Store</h1></div>' + (st.store.length ? '<div class="grid">' + st.store.map(r => '<button class="cell" data-open="' + esc(r.id) + '"><span class="cov" style="background-image:url(\\'' + coverUrl(r.id) + '\\')"></span><b>' + esc(r.title) + '</b><small>' + esc(r.artist) + ' · ' + (r.free ? 'Free' : '$' + (r.price / 100).toFixed(2)) + '</small></button>').join('') + '</div>' : '<div class="empty">Nothing in the Store yet.</div>');
+}
+function renderAlbum() {
+  const id = st.open, own = (st.mine || []).find(t => t.release === id), rel = (st.store || []).find(r => r.id === id);
+  const title = own ? own.title : rel ? rel.title : '', artist = own ? own.artist : rel ? rel.artist : '', songs = own ? own.files.filter(n => !isImg(n)) : rel ? (rel.songs || []) : [];
+  V.innerHTML = '<button class="back" id="bk">‹ ' + (st.tab === 'store' ? 'Store' : 'Library') + '</button><div class="alb"><span class="cov" style="background-image:url(\\'' + coverUrl(id) + '\\')"></span><h2>' + esc(title) + '</h2><p>' + esc(artist) + '</p>'
+    + (own ? '<p style="color:var(--ok)">' + SEAL + ' Verified' + (own.no ? ' · #' + own.no + ' of ' + (own.size || '∞') : '') + '</p>' : '')
+    + '<div class="acts">' + (own ? '<button class="btn" id="pl">Play</button><button class="btn ghost" id="cdv">View CD</button>' : rel && rel.free ? '<button class="btn" id="get">' + (auth.currentUser ? 'Get · Free' : 'Sign in to get it') + '</button>' : rel ? '<button class="btn ghost" disabled>$' + (rel.price / 100).toFixed(2) + ' · coming soon</button>' : '') + '</div>'
+    + '<ol class="songs">' + songs.map((n, i) => '<li class="' + (Q.rel === id && Q.i === i ? 'on' : '') + '"><button data-song="' + i + '"' + (own ? '' : ' disabled') + '><span>' + (i + 1) + '</span><b>' + esc(song(n)) + '</b></button></li>').join('') + '</ol></div>';
+  $('#bk').onclick = () => { st.open = null; render(); };
+  if (own) { $('#pl').onclick = () => playAlbum(own, 0); $('#cdv').onclick = () => openCD(own); V.querySelectorAll('[data-song]').forEach(b => b.onclick = () => playAlbum(own, +b.dataset.song)); }
+  const g = $('#get'); if (g) g.onclick = async () => { if (!auth.currentUser) return signIn(); g.disabled = true; try { await api('/v1/claim', { release: id }); st.mine = null; await loadMine(); toast('Added to your Library'); render(); } catch (e) { g.disabled = false; toast(e.message); } };
+}
+/* playback: signed links from the server, good for a few hours */
+async function playAlbum(t, i) {
+  if (Q.rel !== t.release) { const r = await api('/v1/stream', { release: t.release }); Q = { rel: t.release, t, list: t.files.filter(n => !isImg(n)).map(n => ({ n, url: r.urls[n] })), i: -1 }; }
+  playAt(i);
+}
+function playAt(i) { if (i < 0 || i >= Q.list.length) return; Q.i = i; A.src = Q.list[i].url; A.play().catch(() => {}); mini(); if (st.open) renderAlbum();
+  if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: song(Q.list[i].n), artist: Q.t.artist, album: Q.t.title, artwork: [{ src: location.origin + coverUrl(Q.rel), sizes: '512x512' }] }); navigator.mediaSession.setActionHandler('nexttrack', () => playAt(Q.i + 1)); navigator.mediaSession.setActionHandler('previoustrack', () => playAt(Q.i - 1)); } }
+function mini() { const m = $('#mini'); if (Q.i < 0) return (m.hidden = true); m.hidden = false; m.innerHTML = '<span class="cov" style="background-image:url(\\'' + coverUrl(Q.rel) + '\\')"></span><button id="mt" style="text-align:left;min-width:0"><b>' + esc(song(Q.list[Q.i].n)) + '</b><small>' + esc(Q.t.artist) + '</small></button><button class="ib" id="mp" aria-label="Play or pause">' + (A.paused ? '▶' : '❚❚') + '</button><button class="ib" id="mn" aria-label="Next song">⏭</button><i id="mbar"></i>';
+  $('#mp').onclick = () => A.paused ? A.play() : A.pause(); $('#mn').onclick = () => playAt(Q.i + 1); $('#mt').onclick = () => { st.open = Q.rel; st.tab = 'library'; render(); }; }
+A.onplay = A.onpause = mini; A.onended = () => playAt(Q.i + 1); A.ontimeupdate = () => { const b = $('#mbar'); if (b && A.duration) b.style.width = (A.currentTime / A.duration * 100) + '%'; const c = $('#cdcap'); if (c) c.innerHTML = cap(); };
+/* CD viewer: a jewel case you turn with your finger */
+const fmt = s => { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function cap() { const t = cdT; if (!t) return ''; const on = Q.rel === t.release && Q.i >= 0; return '<span>' + esc(t.title) + '</span><span>' + esc(t.artist) + '</span>' + (on ? '<span>“' + esc(song(Q.list[Q.i].n)) + '”</span><span>(' + fmt(A.currentTime) + '-' + fmt(A.duration) + ')</span>' : ''); }
+let cdT = null;
+function openCD(t) { cdT = t; const c = $('#cd'), u = coverUrl(t.release); c.hidden = false;
+  c.innerHTML = '<button class="x" aria-label="Close">✕</button><div class="case"><div class="o" id="co"><div class="f front"><span class="art" style="background-image:url(\\'' + u + '\\')"></span><i class="hinge"></i><i class="gloss"></i></div><div class="f back" style="background-image:url(\\'' + u + '\\')"></div><i class="f l"></i><i class="f r"></i><i class="f t"></i><i class="f b"></i></div></div><div class="cap" id="cdcap">' + cap() + '</div>';
+  let rx = -6, ry = -22, sx, sy, dragging = false, spin = true; const o = $('#co'), set = () => { o.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; }; set();
+  const tick = () => { if (c.hidden) return; if (spin && !dragging) { ry += .25; set(); } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  c.onpointerdown = e => { if (e.target.closest('.x')) return; dragging = true; spin = false; sx = e.clientX; sy = e.clientY; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if (!dragging) return; ry += (e.clientX - sx) * .5; rx = Math.max(-40, Math.min(40, rx - (e.clientY - sy) * .4)); sx = e.clientX; sy = e.clientY; set(); };
+  c.onpointerup = () => { dragging = false; }; c.querySelector('.x').onclick = () => { c.hidden = true; c.innerHTML = ''; cdT = null; }; }
+
+function signIn() { const p = new firebase.auth.GoogleAuthProvider(); (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? auth.signInWithRedirect(p) : auth.signInWithPopup(p)).catch(e => toast(e.message)); }
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { st.tab = g.dataset.go; st.open = null; render(); return; } const o = e.target.closest('[data-open]'); if (o) { st.open = o.dataset.open; if (!st.store && !o.dataset.mine) loadStore().then(render); render(); V.scrollTop = 0; } });
+auth.onAuthStateChanged(() => { st.mine = null; render(); });
+</script></body></html>`;
