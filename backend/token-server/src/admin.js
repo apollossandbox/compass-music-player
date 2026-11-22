@@ -78,8 +78,8 @@ pre { background: var(--panel2); border-radius: 10px; padding: 12px; max-height:
     <label style="margin-top:12px">Description<textarea id="f-desc" rows="3"></textarea></label>
     <div style="display:flex;gap:18px;margin-top:12px"><label class="check"><input type="checkbox" id="f-free"> Free to claim</label><label class="check"><input type="checkbox" id="f-listed"> Show in the Store</label></div>
     <div style="margin-top:14px;display:flex;gap:10px;align-items:center"><button class="primary" id="save">Save release</button><span class="faint small" id="minted"></span></div><div class="msg" id="emsg"></div>
-    <div id="filesbox" hidden><h2 style="margin-top:18px">Songs and cover</h2><div class="drop" id="drop">Drop songs (WAV, MP3, FLAC) and a cover image here, or <button id="pick">choose files</button><input type="file" id="fileinput" multiple hidden></div>
-      <p class="faint small">Songs play in file-name order, so start names with 01, 02… A cover image is saved as the album cover.</p><ul class="files" id="files"></ul><div class="msg" id="umsg"></div><p class="small" id="kitinfo" style="margin-top:12px"></p></div>
+    <div id="filesbox" hidden><h2 style="margin-top:18px">Songs and cover</h2><div class="drop" id="drop">Drop the <b>Export for release</b> zip here, or songs (WAV, MP3, FLAC), a cover image and the 3D CD, or <button id="pick">choose files</button><input type="file" id="fileinput" multiple hidden></div>
+      <p class="faint small">Songs play in file-name order, so start names with 01, 02… A cover image is saved as the album cover. The zip from <b>Export for release</b> in the app (named <i>Artist - Album (date).zip</i>) fills in everything: numbered songs, cover and the 3D CD case the Store shows. A <b>.glb</b> or the <b>3D CD</b> folder on its own sets just the case.</p><ul class="files" id="files"></ul><div class="msg" id="umsg"></div><p class="small" id="kitinfo" style="margin-top:12px"></p></div>
     <div id="codesbox" hidden><h2 style="margin-top:18px">Card codes</h2><div class="row3"><label>How many<input id="c-n" type="number" min="1" max="1000" value="25"></label><label>Batch name<input id="c-batch" placeholder="Meet and greet, May 2027"></label><label>&nbsp;<button id="mk">Make codes</button></label></div>
       <p class="faint small">Each code unlocks one verified copy, once. They're shown only now, so download them.</p><pre id="codes" hidden></pre><button id="dl" hidden>Download as CSV</button></div>
   </section>
@@ -105,29 +105,65 @@ function openRel(r) { cur = r || null; $('#edit').hidden = false; $('#etitle').t
   $('#f-title').value = r ? r.title : ''; $('#f-artist').value = r ? r.artist : ''; $('#f-price').value = r ? (r.price / 100).toFixed(2) : '0'; $('#f-size').value = r && r.size ? r.size : ''; $('#f-desc').value = r ? r.description || '' : '';
   $('#f-free').checked = !!(r && r.free); $('#f-listed').checked = !!(r && r.listed); $('#minted').textContent = r ? r.minted + ' owned' : ''; $('#filesbox').hidden = $('#codesbox').hidden = !r; $('#codes').hidden = $('#dl').hidden = true; msg('#emsg'); msg('#umsg'); files(); load(); $('#edit').scrollIntoView({ behavior: 'smooth' }); }
 function kitInfo() { const el = $('#kitinfo'); if (!el || !cur) return; let k = null; try { k = JSON.parse(cur.cdkit || 'null'); } catch (e) { }
-  if (k && k.keys && k.keys.length) { el.innerHTML = '<b>CD design included</b> <span class="faint">· ' + k.keys.length + ' panels · the Store shows the real case</span> <button id="kitrm" style="margin-left:8px;padding:3px 9px;font-size:12px">Remove</button>'; $('#kitrm').onclick = async () => { if (!confirm('Take the CD design off ' + cur.title + '? The Store will show a plain case.')) return; await api('/v1/admin/cdkit/' + cur.id, { method: 'DELETE' }); refreshCur(); }; }
-  else el.innerHTML = '<span class="faint">No CD design yet. In the app, Export the album with <b>Full</b> and drop that zip above.</span>'; }
+  if (k && ((k.keys && k.keys.length) || k.model)) { k.keys = k.keys || []; el.innerHTML = '<b>CD design included</b> <span class="faint">· ' + k.keys.length + ' panels' + (k.model ? ' · 3D model (' + (k.model.size / 1e6).toFixed(1) + ' MB)' : '') + ' · the Store shows the real case</span> <button id="kitrm" style="margin-left:8px;padding:3px 9px;font-size:12px">Remove</button>'; $('#kitrm').onclick = async () => { if (!confirm('Take the CD design off ' + cur.title + '? The Store will show a plain case.')) return; await api('/v1/admin/cdkit/' + cur.id, { method: 'DELETE' }); refreshCur(); }; }
+  else el.innerHTML = '<span class="faint">No CD design yet. In the app, use <b>Export for release</b>, then drop that zip (or its <b>.glb</b>) above.</span>'; }
 function files() { if (!cur) return; kitInfo(); const fs = [...(cur.cover ? [cur.cover] : []), ...cur.files]; $('#files').innerHTML = fs.map(f => '<li><span>' + esc(f) + (f === cur.cover ? ' <span class="faint small">(cover)</span>' : '') + '</span><button data-f="' + esc(f) + '">Remove</button></li>').join('') || '<li class="faint">No files yet.</li>';
   document.querySelectorAll('#files button').forEach(b => b.onclick = async () => { await api('/v1/admin/file/' + cur.id + '/' + encodeURIComponent(b.dataset.f), { method: 'DELETE' }); await refreshCur(); }); }
+let T3L = null; // three.js and its glTF reader, loaded the first time a model is dropped
+const loadJS = u => new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = u; sc.onload = res; sc.onerror = () => rej(new Error("Couldn't load " + u.split('/').pop())); document.head.appendChild(sc); });
+async function glbPanels(file) { // each case panel is its own material named panel:<sheet>; the kit details ride along in the model
+  if (!T3L) T3L = loadJS('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js').then(() => loadJS('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'));
+  await T3L; const gl = await new Promise((res, rej) => new THREE.GLTFLoader().parse(file instanceof ArrayBuffer ? file : null, '', res, rej));
+  let meta = null; const got = {}; gl.scene.traverse(o => { if (o.userData && o.userData.compassKit) meta = o.userData.compassKit;
+    (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach(mt => { const m = /^panel:([a-zA-Z]{2,12})$/.exec(mt.name || ''); if (m && mt.map && mt.map.image && !got[m[1]]) got[m[1]] = mt.map.image; }); });
+  const out = [];
+  for (const [k, im] of Object.entries(got)) { const w = im.width, h = im.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d');
+    x.translate(0, h); x.scale(1, -1); x.drawImage(im, 0, 0); // models store pictures upside down
+    out.push([k, await new Promise(r => cv.toBlob(r, 'image/png'))]); }
+  return { panels: out, meta }; }
+async function cdUpload(id, o) { // o: { model (.glb file), panels [[sheet, png]], meta (kit.json text) }
+  try {
+    let panels = o.panels || [], meta = o.meta ? JSON.parse(o.meta) : null;
+    if (o.model && !panels.length && !o.keep) { msg('#umsg', 'Reading the 3D CD…', true); const g = await glbPanels(await o.model.arrayBuffer()); panels = g.panels; meta = meta || g.meta;
+      if (!panels.length) msg('#umsg', 'This model is from an older Compass, so the Store can\\'t read its case from it. Export it again with Export for release (or drop the whole 3D CD folder).'); }
+    if (panels.length) { await api('/v1/admin/cdkit/' + id, { method: 'DELETE' }).catch(() => {});
+      for (const [i, [k, b]] of panels.entries()) { msg(o.quiet ? '#zmsg' : '#umsg', 'Uploading the CD design: panel ' + (i + 1) + ' of ' + panels.length + '…', true); await api('/v1/admin/cdkit/' + id + '/' + k, { method: 'PUT', body: b, headers: { 'Content-Type': 'image/png' } }); }
+      if (meta) await api('/v1/admin/cdkit/' + id, { method: 'POST', body: JSON.stringify(meta) }); }
+    if (o.model) { msg(o.quiet ? '#zmsg' : '#umsg', 'Uploading the 3D model (' + (o.model.size / 1e6).toFixed(1) + ' MB)…', true); await api('/v1/admin/cdkit/' + id + '/model', { method: 'PUT', body: o.model, headers: { 'Content-Type': 'model/gltf-binary' } }); }
+    if (!o.quiet && (panels.length || o.model)) msg('#umsg', 'CD design ' + (panels.length ? 'uploaded (' + panels.length + ' panels' + (o.model ? ' and the 3D model' : '') + '). The Store shows this case.' : 'model saved.'), true);
+    return true;
+  } catch (e) { msg(o.quiet ? '#zmsg' : '#umsg', 'CD design: ' + e.message); return false; } }
 async function refreshCur() { await load(); cur = rels.find(r => r.id === cur.id); files(); }
 $('#new').onclick = () => openRel(null);
 $('#s-save').onclick = async () => { try { await api('/v1/admin/front', { method: 'POST', body: JSON.stringify({ featured: $('#s-feat').value, pageTitle: $('#s-ptitle').value.trim(), pageSub: $('#s-psub').value.trim(), kicker: $('#s-kicker').value.trim(), title: $('#s-title').value.trim(), sub: $('#s-sub').value.trim(), button: $('#s-btn').value.trim(), shade: +$('#s-shade').value, ink: $('#s-ink').value, align: $('#s-align').value }) }); msg('#smsg2', 'Saved. The app shows it within a minute.', true); } catch (e) { msg('#smsg2', e.message); } };
 $('#save').onclick = async () => { const b = { id: $('#f-id').value.trim(), title: $('#f-title').value.trim(), artist: $('#f-artist').value.trim(), price: Math.round(+$('#f-price').value * 100) || 0, size: $('#f-size').value ? +$('#f-size').value : null, description: $('#f-desc').value.trim(), free: $('#f-free').checked, listed: $('#f-listed').checked };
   try { await api('/v1/admin/release', { method: 'POST', body: JSON.stringify(b) }); msg('#emsg', 'Saved', true); await load(); openRel(rels.find(r => r.id === b.id)); } catch (e) { msg('#emsg', e.message); } };
-async function upload(list) { for (const [i, f] of [...list].entries()) { msg('#umsg', 'Uploading ' + (i + 1) + ' of ' + list.length + ': ' + f.name + '…', true);
+async function upload(list, paths) { list = [...list]; paths = paths || list.map(f => f.webkitRelativePath || f.name);
+  // the 3D CD: a .glb, the kit (kit.json and its panels), or a "3D CD" folder; the rest of that folder (print files, preview, readme) is skipped
+  const inCD = i => /(^|\\/)3D CD\\//i.test(paths[i]), glbs = list.filter(f => /\\.glb$/i.test(f.name)), kj = list.find(f => /^kit\\.json$/i.test(f.name));
+  let kitKeys = []; if (kj) { try { kitKeys = JSON.parse(await kj.text()).keys || []; } catch (e) { } }
+  const panels = list.filter((f, i) => /\\.png$/i.test(f.name) && (kitKeys.includes(f.name.replace(/\\.png$/i, '')) || /(^|\\/)kit\\//i.test(paths[i])));
+  const songs = list.filter((f, i) => !glbs.includes(f) && f !== kj && !panels.includes(f) && !inCD(i) && !/\\.(txt|json)$/i.test(f.name));
+  if (glbs.length || panels.length) { const ok = await cdUpload(cur.id, { model: glbs[0], panels: panels.map(f => [f.name.replace(/\\.png$/i, ''), f]), meta: kj ? await kj.text() : null }); if (!ok) return; }
+  if (songs.length) await uploadSongs(songs); else await refreshCur(); }
+async function uploadSongs(list) { for (const [i, f] of [...list].entries()) { msg('#umsg', 'Uploading ' + (i + 1) + ' of ' + list.length + ': ' + f.name + '…', true);
     try { await api('/v1/admin/upload/' + cur.id + '/' + encodeURIComponent(/^image\\//.test(f.type) ? 'cover.' + (f.name.split('.').pop() || 'jpg') : f.name), { method: 'PUT', body: f, headers: { 'Content-Type': f.type || 'application/octet-stream' } }); } catch (e) { msg('#umsg', f.name + ': ' + e.message); return; } }
   msg('#umsg', 'Uploaded ' + list.length + ' file' + (list.length > 1 ? 's' : ''), true); await refreshCur(); }
 /* a Compass zip becomes a release: project downloads carry project.json; "- disc" exports carry Tracks/, Artwork/ and Tracklist.txt */
 const AUD = /\\.(wav|mp3|flac|m4a|aac|ogg|aiff?)$/i, IMG = /\\.(jpe?g|png|webp)$/i, MIME = { wav: 'audio/wav', mp3: 'audio/mpeg', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', aif: 'audio/aiff', aiff: 'audio/aiff', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const slug = t => String(t).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
 const extOf = n => (n.match(/\\.([a-z0-9]+)$/i) || [, 'bin'])[1].toLowerCase();
-async function zipRelease(file) {
-  msg('#zmsg', 'Reading ' + file.name + '…', true);
-  let z; try { z = await JSZip.loadAsync(file); } catch (e) { return msg('#zmsg', "That isn't a zip Compass can read."); }
+async function zipRelease(file, into) { // into: the release that is open (the Songs and cover box), else one is made from the zip
+  const M = into ? '#umsg' : '#zmsg';
+  msg(M, 'Reading ' + file.name + '…', true);
+  let z; try { z = await JSZip.loadAsync(file); } catch (e) { return msg(M, "That isn't a zip Compass can read."); }
   const all = Object.values(z.files).filter(f => !f.dir && !/(^|\\/)(__MACOSX|3D CD)\\//.test(f.name) && !/(^|\\/)\\._/.test(f.name));
   const pj = all.find(f => /(^|\\/)project\\.json$/.test(f.name)), base = pj ? pj.name.replace(/project\\.json$/, '') : '';
   let title = file.name.replace(/\\.zip$/i, '').replace(/ - disc$/i, ''), artist = '', desc = '', songs = [], cover = null;
-  if (pj) {
+  const rj = all.find(f => /(^|\\/)release\\.json$/.test(f.name)); let relMeta = null; try { relMeta = rj ? JSON.parse(await rj.async('string')) : null; } catch (e) { }
+  { const m = /^(.+?) - (.+?) \\((\\d{4}-\\d{2}-\\d{2})\\)$/.exec(title); if (m) { artist = m[1]; title = m[2]; } } // "Artist - Album (2026-11-22).zip"
+  if (relMeta) { title = relMeta.title || title; artist = relMeta.artist || artist; desc = relMeta.desc || desc; songs = all.filter(f => AUD.test(f.name) && /(^|\\/)Tracks\\//.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); }
+  else if (pj) {
     const meta = JSON.parse(await pj.async('string')); title = (meta.project && meta.project.name) || title; artist = meta.artist || ''; desc = (meta.project && meta.project.desc) || '';
     songs = (meta.tracks || []).map(t => t.file && z.file(base + t.file)).filter(Boolean);
     const cv = ((meta.project && meta.project.covers) || []).find(c => c.active) || ((meta.project && meta.project.covers) || [])[0]; cover = cv && cv.file && z.file(base + cv.file);
@@ -137,32 +173,43 @@ async function zipRelease(file) {
   }
   if (!songs.length) songs = all.filter(f => AUD.test(f.name) && !/\\/versions\\//i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   cover = cover || all.find(f => IMG.test(f.name) && /(^|\\/)(artwork\\/)?cover[^/]*$/i.test(f.name)) || all.find(f => IMG.test(f.name));
-  if (!songs.length) return msg('#zmsg', 'No songs found in that zip.');
+  if (!songs.length && cur && Object.values(z.files).some(f => /\\.glb$|(^|\\/)kit\\/kit\\.json$/i.test(f.name))) { // just the 3D CD: put it on the release that's open
+    const ents = Object.values(z.files).filter(f => !f.dir && !/(^|\\/)__MACOSX\\//.test(f.name)), fl = [];
+    for (const f of ents) if (/\\.glb$|(^|\\/)kit\\/[^/]+\\.(png|json)$/i.test(f.name)) fl.push([new File([await f.async('blob')], f.name.split('/').pop(), { type: /\\.png$/i.test(f.name) ? 'image/png' : '' }), f.name]);
+    return upload(fl.map(x => x[0]), fl.map(x => x[1])); }
+  if (!songs.length) return msg(M, 'No songs found in that zip.');
   if (!artist) artist = prompt('Who is the artist on ' + title + '?', '') || '';
-  if (!artist) return msg('#zmsg', 'A release needs an artist.');
-  const id = slug(artist + '-' + title), had = rels.some(r => r.id === id);
-  if (had && !confirm(title + ' is already a release. Replace its songs and cover with this zip?')) return msg('#zmsg', '');
+  if (!artist) return msg(M, 'A release needs an artist.');
+  const id = into ? into.id : slug(artist + '-' + title), had = rels.some(r => r.id === id);
+  if (had && (!into || (into.files || []).length) && !confirm((into ? into.title : title) + ' already has songs. Replace its songs and cover with this zip?')) return msg(M, '');
   const old = had ? rels.find(r => r.id === id) : null;
-  await api('/v1/admin/release', { method: 'POST', body: JSON.stringify({ id, title, artist, description: old ? old.description : desc, price: old ? old.price : 0, size: old ? old.size : null, free: old ? !!old.free : false, listed: old ? !!old.listed : false }) });
+  if (!into) await api('/v1/admin/release', { method: 'POST', body: JSON.stringify({ id, title, artist, description: old ? old.description : desc, price: old ? old.price : 0, size: old ? old.size : null, free: old ? !!old.free : false, listed: old ? !!old.listed : false }) });
   if (old) for (const f of old.files) await api('/v1/admin/file/' + id + '/' + encodeURIComponent(f), { method: 'DELETE' });
   const up = async (name, entry) => { const ext = extOf(entry.name); const b = await entry.async('blob'); await api('/v1/admin/upload/' + id + '/' + encodeURIComponent(name), { method: 'PUT', body: new Blob([b], { type: MIME[ext] || 'application/octet-stream' }), headers: { 'Content-Type': MIME[ext] || 'application/octet-stream' } }); };
   try {
-    for (const [i, f] of songs.entries()) { msg('#zmsg', 'Uploading song ' + (i + 1) + ' of ' + songs.length + '…', true); const nm = f.name.split('/').pop(); await up(/^\\d+/.test(nm) ? nm : String(i + 1).padStart(2, '0') + ' ' + nm, f); }
-    if (cover) { msg('#zmsg', 'Uploading the cover…', true); await up('cover.' + extOf(cover.name), cover); }
+    for (const [i, f] of songs.entries()) { msg(M, 'Uploading song ' + (i + 1) + ' of ' + songs.length + '…', true); const nm = f.name.split('/').pop(); await up(/^\\d+/.test(nm) ? nm : String(i + 1).padStart(2, '0') + ' ' + nm, f); }
+    if (cover) { msg(M, 'Uploading the cover…', true); await up('cover.' + extOf(cover.name), cover); }
     // the CD design: a Full export from the app carries each panel baked to an image in "3D CD/kit/"
     var kitN = 0; const kitFiles = Object.values(z.files).filter(f => !f.dir && /(^|\\/)3D CD\\/kit\\/[a-zA-Z]{2,12}\\.png$/.test(f.name)), kj = Object.values(z.files).find(f => /(^|\\/)3D CD\\/kit\\/kit\\.json$/.test(f.name));
     if (kitFiles.length) { await api('/v1/admin/cdkit/' + id, { method: 'DELETE' }).catch(() => {});
-      for (const [i, f] of kitFiles.entries()) { msg('#zmsg', 'Uploading the CD design: panel ' + (i + 1) + ' of ' + kitFiles.length + '…', true); const key = f.name.split('/').pop().replace(/\\.png$/, ''); await api('/v1/admin/cdkit/' + id + '/' + key, { method: 'PUT', body: new Blob([await f.async('blob')], { type: 'image/png' }), headers: { 'Content-Type': 'image/png' } }); }
+      for (const [i, f] of kitFiles.entries()) { msg(M, 'Uploading the CD design: panel ' + (i + 1) + ' of ' + kitFiles.length + '…', true); const key = f.name.split('/').pop().replace(/\\.png$/, ''); await api('/v1/admin/cdkit/' + id + '/' + key, { method: 'PUT', body: new Blob([await f.async('blob')], { type: 'image/png' }), headers: { 'Content-Type': 'image/png' } }); }
       if (kj) await api('/v1/admin/cdkit/' + id, { method: 'POST', body: await kj.async('string') }); kitN = kitFiles.length; }
-  } catch (e) { return msg('#zmsg', 'Upload stopped: ' + e.message); }
-  msg('#zmsg', title + ': ' + songs.length + ' songs' + (cover ? ', the cover' : '') + (kitN ? ' and the CD design' : '') + ' uploaded.' + (kitN ? '' : ' No CD design in this zip: export it from the app with Full to include one.') + ' Set the price and Store options below.', true);
+    { const g = Object.values(z.files).find(f => !f.dir && /(^|\\/)3D CD\\/[^/]+\\.glb$/i.test(f.name)); if (g) { msg(M, 'Uploading the 3D CD…', true); await cdUpload(id, { model: new File([await g.async('blob')], g.name.split('/').pop()), panels: [], meta: null, keep: !!kitN, quiet: true }); if (!kitN) kitN = 1; } }
+  } catch (e) { return msg(M, 'Upload stopped: ' + e.message); }
+  msg(M, title + ': ' + songs.length + ' songs' + (cover ? ', the cover' : '') + (kitN ? ' and the CD design' : '') + ' uploaded.' + (kitN ? '' : ' No CD design in this zip: use Export for release in the app to include one.') + ' Set the price and Store options below.', true);
   await load(); openRel(rels.find(r => r.id === id));
 }
 const zd = $('#zdrop'); zd.ondragover = e => { e.preventDefault(); zd.classList.add('over'); }; zd.ondragleave = () => zd.classList.remove('over');
 zd.ondrop = async e => { e.preventDefault(); zd.classList.remove('over'); for (const f of [...e.dataTransfer.files].filter(f => /\\.zip$/i.test(f.name))) await zipRelease(f); };
 $('#zpick').onclick = () => $('#zinput').click(); $('#zinput').onchange = async e => { for (const f of [...e.target.files]) await zipRelease(f); e.target.value = ''; };
-const drop = $('#drop'); drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over'); drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); const fs = [...e.dataTransfer.files], zips = fs.filter(f => /\\.zip$/i.test(f.name)); if (zips.length) zips.reduce((p, f) => p.then(() => zipRelease(f)), Promise.resolve()); const rest = fs.filter(f => !/\\.zip$/i.test(f.name)); if (rest.length) upload(rest); };
-$('#pick').onclick = () => $('#fileinput').click(); $('#fileinput').onchange = e => { upload(e.target.files); e.target.value = ''; };
+const drop = $('#drop'); drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over'); drop.ondrop = async e => { e.preventDefault(); drop.classList.remove('over');
+  const ents = [...e.dataTransfer.items || []].map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+  if (ents.some(x => x.isDirectory)) { const fl = [], ps = []; // a folder: read everything in it
+    const walk = async (en, path) => { if (en.isFile) { const f = await new Promise((res, rej) => en.file(res, rej)); fl.push(f); ps.push(path + en.name); return; }
+      const rd = en.createReader(); let batch; do { batch = await new Promise((res, rej) => rd.readEntries(res, rej)); for (const c of batch) await walk(c, path + en.name + '/'); } while (batch.length); };
+    for (const en of ents) await walk(en, ''); return upload(fl, ps); }
+  const fs = [...e.dataTransfer.files], zips = fs.filter(f => /\\.zip$/i.test(f.name)); if (zips.length) zips.reduce((p, f) => p.then(() => zipRelease(f, cur)), Promise.resolve()); /* a release zip fills the release that's open */ const rest = fs.filter(f => !/\\.zip$/i.test(f.name)); if (rest.length) upload(rest); };
+$('#pick').onclick = () => $('#fileinput').click(); $('#fileinput').onchange = e => { const fl = [...e.target.files], zs = fl.filter(f => /\\.zip$/i.test(f.name)); zs.reduce((p, f) => p.then(() => zipRelease(f, cur)), Promise.resolve()); const rest = fl.filter(f => !zs.includes(f)); if (rest.length) upload(rest); e.target.value = ''; };
 $('#mk').onclick = async () => { try { const r = await api('/v1/admin/codes', { method: 'POST', body: JSON.stringify({ release: cur.id, count: +$('#c-n').value, batch: $('#c-batch').value }) }); lastCodes = r.codes; $('#codes').textContent = r.codes.join('\\n'); $('#codes').hidden = $('#dl').hidden = false; } catch (e) { alert(e.message); } };
 $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['code,release,batch\\n' + lastCodes.map(c => c + ',' + cur.id + ',"' + $('#c-batch').value.replace(/"/g, '') + '"').join('\\n')], { type: 'text/csv' })); a.download = cur.id + '-codes.csv'; a.click(); };
 

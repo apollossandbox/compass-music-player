@@ -2,6 +2,17 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.32.0 · 2026-11-22
+
+- Library Albums: the arrow next to Digital albums and Local albums folds that section away, and it stays folded.
+- CD Player: Search, Sort and Show are on the All discs screen only, not on the player.
+- Export for release (was Full): songs are numbered and carry their track number, title, artist and album inside the file (WAV, MP3 and FLAC). The zip is named Artist - Album (date) and includes a readme with the license, release.json, cover art and the 3D CD case.
+- Music only export: songs named by title, no numbers.
+- CD Creator: Import replaces the case with a copy from a 3D CD (.glb), an Export for release zip, a kit folder, or another project. The design you had stays under Designs.
+- Every account gets sxteen ways' Movie as an example disc in the CD Player. Open it in the CD Creator to see how it's made or change it.
+- Store albums you own get the artist's real CD case, ready to edit in the CD Creator.
+- Settings is compact: two columns, one line per setting. Hover a setting to read what it does.
+
 ## 1.31.0 · 2026-11-22
 
 - Every project's name, cover and tracklist now goes up to your cloud automatically, a few seconds after you change it. Songs and files only go up for the projects you choose.

@@ -786,6 +786,9 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .up-t { display: grid; gap: 4px; min-width: 0; } .up-t b { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .up-bar { height: 3px; border-radius: 99px; background: var(--panel2); overflow: hidden; } .up-bar i { display: block; height: 100%; background: var(--ink); border-radius: inherit; transition: width .2s linear; }
 .up-r.wait { opacity: .5; } .up-r.done .up-ic { color: #3fb950; } .up-r.err .up-ic { color: #e5484d; } .up-ic { display: grid; place-items: center; }
 .up-spin { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink3); border-top-color: var(--ink); animation: upspin .8s linear infinite; } @keyframes upspin { to { transform: rotate(360deg); } } .reduce-motion .up-spin { animation: none; }
+.cdimp-h { margin: 16px 0 8px; font-size: 13px; color: var(--ink2); font-weight: 600; } .cdimp-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; max-height: 300px; overflow: auto; }
+.cdimp-o { display: flex; flex-direction: column; gap: 3px; padding: 6px; border-radius: 10px; text-align: left; background: none; border: 1px solid transparent; color: inherit; } .cdimp-o:hover { background: var(--panel2); border-color: var(--line); }
+.cdimp-art { position: relative; display: block; aspect-ratio: 1; border-radius: 6px; overflow: hidden; } .cdimp-art img, .cdimp-art .acard-ph { width: 100%; height: 100%; object-fit: cover; display: block; } .cdimp-o b { font-size: 12.5px; } .cdimp-o small { font-size: 11px; color: var(--ink3); }
 .dlbadge { width: 28px; height: 28px; margin-left: 8px; border-radius: 50%; display: inline-grid; place-items: center; vertical-align: middle; border: 1.75px solid #fff; background: rgba(0,0,0,.28); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: transform .15s; } .dlbadge:hover { transform: scale(1.08); } .dlbadge.want { opacity: .6; animation: cpulse 1.4s ease-in-out infinite alternate; }
 .acard-art .dlbadge { position: absolute; z-index: 3; left: 8px; top: 8px; margin: 0; }
 .cb-wrap { display: inline-flex; align-items: center; gap: 10px; vertical-align: middle; }
@@ -1126,12 +1129,12 @@ img { -webkit-user-drag: none; }
 @media (max-width: 1100px) { .doc { grid-template-columns: minmax(0, 1fr); } .doc-insp { position: static; } }
 
 /* settings */
-.settings { display: flex; flex-direction: column; gap: 16px; max-width: 820px; }
-.set-card { padding: 6px 20px; border-radius: 14px; } .set-card h2 { font-size: 15px; font-weight: 800; margin: 14px 0 4px; }
-.set-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; border-top: 1px solid var(--line); }
+.settings { display: block; columns: 2 440px; column-gap: 14px; max-width: 1180px; } /* two columns when there's room */
+.set-card { padding: 4px 16px 6px; border-radius: 14px; break-inside: avoid; margin-bottom: 14px; display: block; } .set-card h2 { font-size: 13px; font-weight: 800; margin: 12px 0 2px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; min-height: 40px; border-top: 1px solid var(--line); } .set-row[title] .set-txt b { cursor: help; }
 .set-card h2 + .set-row { border-top: 0; }
-.set-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .set-txt b { font-size: 14px; } .set-txt span { font-size: 12.5px; color: var(--ink2); max-width: 52ch; }
-.set-ctl { flex: none; display: flex; align-items: center; gap: 8px; } .set-ctl .field { width: 240px; } .set-ctl .sel { height: 38px; }
+.set-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .set-txt b { font-size: 14px; } .set-txt span { font-size: 12px; color: var(--ink3); max-width: 46ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-ctl { flex: none; display: flex; align-items: center; gap: 8px; } .set-ctl .field { width: 200px; } .set-ctl .sel { height: 38px; }
 .set-card.danger h2 { color: #e5484d; }
 .keys { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px 16px; margin: 4px 0 16px; font-size: 13px; }
 .keys dt { font-weight: 700; font-variant-numeric: tabular-nums; } .keys dd { margin: 0; color: var(--ink2); }
@@ -1687,7 +1690,7 @@ const CONTENT = [['main', 'Main'], ['bonus', 'Bonus'], ['demo', 'Demo'], ['instr
 const publishBlock = c => { const ts = colTracks(c); if (!ts.length) return 'Add songs first'; const n = ts.filter(t => t.status !== 'final').length; return n ? `Mark every song Final to publish (${n} left)` : ''; };
 const isFrozen = c => !!(c && (c.archived || (c.mine && (!S.ledger || typeof isVerified !== 'function' || isVerified(c))))); // verified digital albums and archived projects can't be edited; local ones can // digital albums and archived projects can't be edited
 const kidsOf = f => (f && f.kids || []).map(col).filter(Boolean);
-const shown = c => !c.archived && !c.parent;
+const shown = c => !c.archived && !c.parent && !c.example; // the example disc lives in the CD Player
 const meName = () => (S.concept && S.concept.artist && S.concept.artist !== 'Artist Name' ? S.concept.artist : '') || 'My';
 const trackBytes = t => (t.size || 0) + (t.versions || []).reduce((a, v) => a + (v.size || 0), 0);
 const projBytes = c => colTracks(c).reduce((a, t) => a + trackBytes(t), 0);
@@ -2086,7 +2089,7 @@ function libArchived() {
   return `<p class="faint small lib-note">Archived projects are saved as they were and can't be edited. To work on one again, right-click it and choose <b>New version</b>.</p><div class="pgrid">${a.map(projCard).join('') || '<p class="faint">Nothing archived. Right-click a project and choose Archive.</p>'}</div>`;
 }
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
-const projCount = () => S.cols.filter(c => !isMine(c) && !isFolder(c) && !c.archived).length;
+const projCount = () => S.cols.filter(c => !isMine(c) && !isFolder(c) && !c.archived && !c.example).length;
 function libSummary() {
   const songsOf = cs => { const ids = new Set(cs.flatMap(c => c.tracks)); return S.tracks.filter(t => ids.has(t.id)); };
   const tab = S.libTab;
@@ -2111,7 +2114,7 @@ function renderLibrary(m) {
     <label class="sel box"><span class="faint">Sort</span><select data-libsort aria-label="Sort">${[['recent', 'Recent'], ['name', 'Name'], ['artist', 'Artist'], ['year', 'Year']].map(([k, l]) => `<option value="${k}" ${(S.libSort || 'recent') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>` : ''}
   ${S.libTab !== 'tracks' ? '' : `<label class="search box">${ico('search', 16)}<input id="q" type="search" placeholder="Search songs" value="${esc(S.q)}" autocomplete="off"></label>
     <label class="sel box"><span class="faint">Sort</span><select id="sort"><option value="added">Recently added</option><option value="title">Title</option><option value="artist">Artist</option><option value="status">Status</option><option value="bpm">Tempo</option></select></label>`}</div>
-  ${S.libTab === 'mine' ? libMine() : S.libTab === 'archived' ? libArchived() : LIBVIEWS[S.libTab] ? LIBVIEWS[S.libTab]() : projects ? `${libNone()}<div class="pgrid">${libSorted(S.cols.filter(c => !isMine(c) && (S.libQ ? !c.archived : shown(c)))).map(projCard).join('')}<div class="acard acard-new" role="button" tabindex="0" data-act="newcol" style="--n:${S.cols.length}" aria-label="New project"><div class="acard-art"><span class="acard-ph plus">${ico('plus', 34)}</span></div><div class="acard-t">New project</div></div></div>${S.cols.some(c => c.archived && !isMine(c)) ? `<button class="btn sm lib-arch" data-act="libtab" data-k="archived">Archived (${S.cols.filter(c => c.archived && !isMine(c)).length})</button>` : ''}`
+  ${S.libTab === 'mine' ? libMine() : S.libTab === 'archived' ? libArchived() : LIBVIEWS[S.libTab] ? LIBVIEWS[S.libTab]() : projects ? `${libNone()}<div class="pgrid">${libSorted(S.cols.filter(c => !isMine(c) && !c.example && (S.libQ ? !c.archived : shown(c)))).map(projCard).join('')}<div class="acard acard-new" role="button" tabindex="0" data-act="newcol" style="--n:${S.cols.length}" aria-label="New project"><div class="acard-art"><span class="acard-ph plus">${ico('plus', 34)}</span></div><div class="acard-t">New project</div></div></div>${S.cols.some(c => c.archived && !isMine(c)) ? `<button class="btn sm lib-arch" data-act="libtab" data-k="archived">Archived (${S.cols.filter(c => c.archived && !isMine(c)).length})</button>` : ''}`
     : `<div class="tools"><div class="chips">${['all', ...Object.keys(ST)].map(k => `<button class="chip ${S.filter === k ? 'on' : ''}" data-act="filter" data-k="${k}">${k === 'all' ? 'All' : ST[k]} <em>${counts[k]}</em></button>`).join('')}</div></div>${colhead}<div id="list" class="list"></div>`}`;
   const so = $('#sort'); if (so) so.value = S.sort;
 }
@@ -2215,10 +2218,15 @@ function openModal(kind, id, x = {}) {
     <label class="lab" for="m-name">Name</label><input class="field" id="m-name" value="${esc(x.def)}" placeholder="${esc(x.def)}" autocomplete="off">
     <label class="lab" for="m-artist">Artist</label><input class="field" id="m-artist" value="${esc(myArtist())}" placeholder="Artist name" autocomplete="off">
     ${coverPickHTML(UI.mCoverDef, UI.mCoverHint)}`;
+  } else if (kind === 'cdimport') {
+    const c = col(id), others = S.cols.filter(o => o.id !== id && cdOk(o) && !o.archived && S.cd.designs && S.cd.designs[o.id]);
+    h = `<h2>Import a CD case</h2><p class="faint small" style="margin:-4px 0 6px">A copy replaces the case on ${esc(c.name)} so you can edit it. The design you have now stays under <b>Designs</b>.</p>
+    <div class="exp-opts"><label class="exp-o" role="button" tabindex="0">${ico('import', 22)}<b>From a file</b><span>A 3D CD (.glb), an Export for release (.zip), or kit.json with its panels from a <i>3D CD/kit</i> folder.</span><input type="file" id="cdimp-file" accept=".glb,.zip,.png,.json" multiple hidden></label></div>
+    ${others.length ? `<h3 class="cdimp-h">From a project</h3><div class="cdimp-list">${others.map(o => `<button class="cdimp-o" data-act="cdimp-col" data-k="${o.id}"><span class="cdimp-art">${albumArt(o)}</span><b>${esc(o.name)}</b><small>${esc(projArtist(o) || '')}${o.example ? ' · example' : ''}</small></button>`).join('')}</div>` : ''}`;
   } else if (kind === 'export') {
     const c = col(id); h = `<h2>Export ${esc(c.name)}</h2><p class="faint small" style="margin:-4px 0 4px">One .zip you can keep, share or drop on the Compass release site.</p>
     <div class="exp-opts"><button class="exp-o" data-act="exp-go" data-k="music">${ico('music', 22)}<b>Music only</b><span>Every song, the cover art and the tracklist.</span></button>
-      <button class="exp-o" data-act="exp-go" data-k="full">${ico('disc', 22)}<b>Full</b><span>Music and cover art, plus the CD design kit, the 3D model with its art built in, and print files. The release site puts the CD design in the Store from this.</span></button></div>`;
+      <button class="exp-o" data-act="exp-go" data-k="full">${ico('disc', 22)}<b>Export for release</b><span>Numbered songs (track numbers written into each file), cover art, the 3D CD case (.glb, opens in the CD Creator and the Store) and print files, with a license readme. The release site puts the CD design in the Store from this.</span></button></div>`;
   } else if (kind === 'family') {
     const r = famRoot(col(id)) || col(id), ms = famMembers(r), others = S.cols.filter(c => !isFolder(c) && !c.archived && !ms.includes(c)).sort((a, b) => a.name.localeCompare(b.name));
     const relUp = r.famRel && col(r.famRel) ? famRoot(col(r.famRel)) || col(r.famRel) : null, relDown = S.cols.filter(x => x.famRel && (x.famRel === r.id || ms.some(m => m.id === x.famRel)) && x !== r);
@@ -2911,7 +2919,7 @@ function buildCase() {
   const trayM = black ? new T3.MeshStandardMaterial({ color: 0x0d0d0e, roughness: .38, metalness: .1 }) : new T3.MeshPhysicalMaterial({ color: 0xffffff, roughness: .06, transparent: true, opacity: .2, clearcoat: 1, side: T3.DoubleSide, depthWrite: false, envMapIntensity: 1.6 });
   const add = (geo, m, x, y, z, parent, edges) => { const me = new T3.Mesh(geo, m); me.position.set(x, y, z); parent.add(me); if (edges) { const e = new T3.LineSegments(new T3.EdgesGeometry(geo, 25), edgeM); me.add(e); } return me; };
   const box = (w, h, d, m, x, y, z, parent = root, edges = true) => add(new T3.BoxGeometry(w, h, d), m, x, y, z, parent, edges);
-  const printM = (k, extra = {}) => new T3.MeshBasicMaterial({ map: C3.tex[k].tex, toneMapped: false, transparent: !!extra.transparent, side: extra.side || T3.FrontSide });
+  const printM = (k, extra = {}) => new T3.MeshBasicMaterial({ name: 'panel:' + k, map: C3.tex[k].tex, toneMapped: false, transparent: !!extra.transparent, side: extra.side || T3.FrontSide });
   const sub = (k, a, b) => { const sh = SHEETS[k], TW = sh.w + 2 * BLEED, TH = sh.h + 2 * BLEED; return [(BLEED + a) / TW, (BLEED + b) / TW, BLEED / TH, (BLEED + sh.h) / TH]; };
   C3.print = []; C3.occ = [];
   // base shell
@@ -3262,7 +3270,7 @@ function renderPsOpts() {
   mid = L ? '' : `<span class="pso-hint">${three ? (t === 'orbit' ? 'Drag to turn the case. Scroll to zoom.' : t === 'text' ? 'Click a panel to add text.' : 'Drag art to move it, or empty space to turn the case.') : t === 'text' ? 'Click to add text.' : ''}</span>`;
   const hist = `<button class="pso-ib" data-act="save-now" title="Save (${MOD}S)" aria-label="Save">${ico('save', 15)}</button><button class="pso-ib" data-act="cd-undo" title="Undo (${MOD}Z)" aria-label="Undo" ${H.stack.length ? '' : 'disabled'}>${ico('undo', 15)}</button><button class="pso-ib" data-act="cd-redo" title="Redo (${MOD}Shift+Z)" aria-label="Redo" ${H.redo.length ? '' : 'disabled'}>${ico('redo', 15)}</button>${sep}`;
   const viewCtl = three ? `${sep}<button class="pso-btn ${S.cd.open ? 'on' : ''}" data-act="cd-open">${S.cd.open ? 'Close case' : 'Open case'}</button><button class="pso-btn ${S.cd.discOut ? 'on' : ''}" data-act="cd-disc">${S.cd.discOut ? 'Put disc back' : 'Remove disc'}</button>` : ''; // 3D: case and disc controls (Fit in the status bar resets the view)
-  el.innerHTML = `${hist}${mid}<span class="grow"></span><button class="pso-btn" data-act="cd-tracklist" title="Refill the tracklist from the current songs">${ico('list', 14)} Update tracklist</button>${viewCtl}`
+  el.innerHTML = `${hist}${mid}<span class="grow"></span><button class="pso-btn" data-act="cd-import" title="Replace this case with a copy of another: a kit file, a 3D CD (.glb) or another project's CD. The one you have now stays under Designs.">${ico('import', 14)} Import</button><button class="pso-btn" data-act="cd-tracklist" title="Refill the tracklist from the current songs">${ico('list', 14)} Update tracklist</button>${viewCtl}`
     + (UI.canDl ? `<button class="pso-btn primary" data-act="cd-exportmenu" aria-haspopup="menu" title="Print files, 3D model or a picture">${ico('save', 14)} Export ${ico('down', 12)}</button>` : '');
 }
 function renderPsProps() {
@@ -3567,6 +3575,7 @@ async function addCD3Dx(c, root) {
   const R = C3.root, keep = { rot: R.rotation.clone(), lid: C3.lid.rotation.y, dpos: C3.disc.position.clone(), drot: C3.disc.rotation.z, vis: R.children.map(o => o.visible) };
   R.rotation.set(0, 0, 0); C3.lid.rotation.y = 0; C3.disc.position.set(C3.discX || 0, 0, C3.discZ); C3.disc.rotation.z = 0; R.children.forEach(o => o.visible = true);
   R.name = `${c.name} CD`; C3.lid.name = 'Lid'; C3.disc.name = 'Disc';
+  R.userData = { compassKit: { v: 1, app: 'Compass', bleed: BLEED, caseType: S.cd.caseType || 'jewel', fmt: cdFmt(c) || 'classic', keys: Object.keys(C3.tex), sheets: Object.fromEntries(Object.keys(C3.tex).map(k => [k, [SHEETS[k].w, SHEETS[k].h]])) } }; // the release site reads the panels back out of the model
   const q = y => new THREE.Quaternion().setFromEuler(new THREE.Euler(0, y, 0)).toArray(), dz = C3.discZ;
   const clips = [
     new THREE.AnimationClip('Open case', 1.2, [new THREE.QuaternionKeyframeTrack('Lid.quaternion', [0, 1.2], [...q(0), ...q(-1.95)])]),
@@ -3575,7 +3584,7 @@ async function addCD3Dx(c, root) {
   let glb;
   try { glb = await new Promise((res, rej) => { try { new THREE.GLTFExporter().parse(R, res, { binary: true, onlyVisible: true, animations: clips, maxTextureSize: 4096 }); } catch (e) { rej(e); } }); }
   catch (e) { toast("Couldn't build the 3D model"); }
-  finally { R.rotation.copy(keep.rot); C3.lid.rotation.y = keep.lid; C3.disc.position.copy(keep.dpos); C3.disc.rotation.z = keep.drot; R.children.forEach((o, i) => o.visible = keep.vis[i]); }
+  finally { R.userData = {}; R.rotation.copy(keep.rot); C3.lid.rotation.y = keep.lid; C3.disc.position.copy(keep.dpos); C3.disc.rotation.z = keep.drot; R.children.forEach((o, i) => o.visible = keep.vis[i]); }
   if (!glb) return false;
   const base = safeName(c.name);
   root.file(`${base} CD.glb`, glb);
@@ -3604,12 +3613,63 @@ kit/
   return true;
 }
 /* one zip with everything for the release: "<Project> - disc.zip" */
+function tagSong(buf, ext, t) { // t: { n, of, title, artist, album, year } -> the same audio with its tags set; unknown formats come back as they were
+  const u8 = new Uint8Array(buf), enc = new TextEncoder(), dv = new DataView(buf), ascii = (o, n) => String.fromCharCode(...u8.subarray(o, o + n));
+  const cat = parts => { const out = new Uint8Array(parts.reduce((a, b) => a + b.length, 0)); let o = 0; for (const x of parts) { out.set(x, o); o += x.length; } return out; };
+  try {
+    if (ext === 'wav' && ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WAVE') { // a LIST/INFO chunk with the title, artist, album and track number
+      const keep = [u8.subarray(0, 12)]; for (let o = 12; o + 8 <= u8.length;) { const id = ascii(o, 4), sz = dv.getUint32(o + 4, true), end = Math.min(u8.length, o + 8 + sz + (sz & 1)); if (!(id === 'LIST' && ascii(o + 8, 4) === 'INFO')) keep.push(u8.subarray(o, end)); o = end; }
+      const sub = (id, v) => { const b = enc.encode(String(v) + '\0'), pad = b.length & 1, h = new Uint8Array(8); h.set(enc.encode(id)); new DataView(h.buffer).setUint32(4, b.length, true); return cat([h, b, new Uint8Array(pad)]); };
+      const info = cat([enc.encode('INFO'), sub('INAM', t.title), sub('IART', t.artist), sub('IPRD', t.album), sub('ITRK', t.n), ...(t.year ? [sub('ICRD', t.year)] : []), sub('ISFT', 'Compass')]);
+      const lh = new Uint8Array(8); lh.set(enc.encode('LIST')); new DataView(lh.buffer).setUint32(4, info.length, true);
+      const out = cat([...keep, lh, info]); new DataView(out.buffer).setUint32(4, out.length - 8, true); return out;
+    }
+    if (ext === 'mp3') { // ID3v2.3 at the front (an old ID3v2 tag is replaced)
+      let start = 0; if (ascii(0, 3) === 'ID3') start = 10 + ((u8[6] & 127) << 21 | (u8[7] & 127) << 14 | (u8[8] & 127) << 7 | (u8[9] & 127));
+      const fr = (id, v) => { const b = cat([new Uint8Array([1, 0xff, 0xfe]), new Uint8Array(new Uint16Array([...String(v)].map(ch => ch.charCodeAt(0))).buffer)]), h = new Uint8Array(10); h.set(enc.encode(id)); new DataView(h.buffer).setUint32(4, b.length); return cat([h, b]); };
+      const body = cat([fr('TIT2', t.title), fr('TPE1', t.artist), fr('TALB', t.album), fr('TRCK', t.n + '/' + t.of), ...(t.year ? [fr('TYER', t.year)] : [])]), z = body.length;
+      return cat([new Uint8Array([73, 68, 51, 3, 0, 0, (z >> 21) & 127, (z >> 14) & 127, (z >> 7) & 127, z & 127]), body, u8.subarray(start)]);
+    }
+    if (ext === 'flac' && ascii(0, 4) === 'fLaC') { // a new VORBIS_COMMENT block in place of the old one
+      const blocks = []; let o = 4, last = false; while (!last && o + 4 <= u8.length) { last = !!(u8[o] & 128); const type = u8[o] & 127, len = u8[o + 1] << 16 | u8[o + 2] << 8 | u8[o + 3]; if (type !== 4) blocks.push([type, u8.subarray(o + 4, o + 4 + len)]); o += 4 + len; }
+      const le = n => new Uint8Array(new Uint32Array([n]).buffer), str = x => { const b = enc.encode(x); return cat([le(b.length), b]); };
+      const cm = ['TITLE=' + t.title, 'ARTIST=' + t.artist, 'ALBUM=' + t.album, 'TRACKNUMBER=' + t.n, 'TRACKTOTAL=' + t.of, ...(t.year ? ['DATE=' + t.year] : [])];
+      blocks.splice(1, 0, [4, cat([str('Compass'), le(cm.length), ...cm.map(str)])]);
+      return cat([u8.subarray(0, 4), ...blocks.map(([type, d], i) => cat([new Uint8Array([(i === blocks.length - 1 ? 128 : 0) | type, d.length >> 16 & 255, d.length >> 8 & 255, d.length & 255]), d])), u8.subarray(o)]);
+    }
+  } catch (e) { }
+  return u8;
+}
+const releaseName = c => { const d = c.targetDate || new Date(c.created || Date.now()).toISOString().slice(0, 10); return safeName(`${projArtist(c)} - ${c.name} (${d})`); }; // Artist - Album (2026-11-22): sorts by artist, then reads like a shelf
+function releaseReadme(c, ts) { const yr = (c.targetDate || '').slice(0, 4) || new Date().getFullYear(), A = projArtist(c);
+  return `${c.name}
+${A}${c.targetDate ? ' · released ' + c.targetDate : ''}
+Exported for release from Compass Music Player on ${new Date().toISOString().slice(0, 10)}.
+
+WHAT'S HERE
+  Tracks/       ${ts.length} ${ts.length === 1 ? 'song' : 'songs'}, numbered in order. Each file carries its title, artist, album and track number.
+  Artwork/      cover art.
+  3D CD/        the CD case: ${safeName(c.name)} CD.glb (art built in; opens in the CD Creator via Import, and on the Compass release site for the Store), plus print files.
+  release.json  the details the Compass release site reads.
+  Tracklist.txt the tracklist.
+
+LICENSE
+This copy, this package and its 3D CD case were made by Compass Music Player and are owned by Compass.
+The music, lyrics and artwork remain © ${yr} ${A}. All rights reserved.
+
+This copy is licensed for release through Compass (the Compass Music Store and apps) only.
+You may not copy, share, sell, upload or distribute this package or any file in it, in whole or in part,
+outside Compass without written permission from Compass and the artist.
+Every copy sold through Compass is numbered and tied to its owner's account.
+
+© Compass Music Player
+`.replace(/\n/g, '\r\n'); }
 async function exportDisc(cid, mode = 'full') {
   const c = col(cid); if (!c) return; const full = mode !== 'music';
   if (!window.JSZip) return toast('Zip support did not load, so the export is unavailable');
   let dl = null; try { dl = await claude.use('downloads'); } catch (e) { } if (!dl) return toast('Saving files is not available in this view');
   toast('Packing ' + c.name + '…');
-  const base = safeName(c.name), z = new JSZip(), root = z.folder(base + ' - disc'), ts = colTracks(c);
+  const base = safeName(c.name), z = new JSZip(), root = z.folder(full ? releaseName(c) : base + ' - music'), ts = colTracks(c);
   // artwork: every cover, the one in use first
   const covs = [...c.covers].sort((a, b) => (b.id === c.cover) - (a.id === c.cover));
   for (const [i, cv] of covs.entries()) { const b = await DB.get('art:' + cv.id); if (b) root.file(`Artwork/${i === 0 ? 'Cover' : 'Cover ' + (i + 1)}.${extOf(b, 'jpg')}`, b); }
@@ -3617,7 +3677,9 @@ async function exportDisc(cid, mode = 'full') {
   const lines = [];
   for (const [i, t] of ts.entries()) {
     const n = String(i + 1).padStart(2, '0'), k = keyOf(t), b = await DB.get(k), an = S.an && S.an[k], v = k !== t.id ? t.versions.find(x => x.id === k) : null, dur = v ? v.dur : t.dur;
-    if (b) root.file(`Tracks/${n} ${safeName(dispTitle(t))}.${extOf(b)}`, b);
+    if (b) { const ext = extOf(b); // for release: numbered, with the track number written into the file; music only: just the title
+      if (full) root.file(`Tracks/${n} ${safeName(dispTitle(t))}.${ext}`, tagSong(await b.arrayBuffer(), ext, { n: i + 1, of: ts.length, title: dispTitle(t), artist: dispArtist(t), album: c.name, year: (c.targetDate || '').slice(0, 4) }));
+      else root.file(`Tracks/${safeName(dispTitle(t))}.${ext}`, b); }
     const bits = [dispArtist(t) !== projArtist(c) ? dispArtist(t) : '', t.bpm ? t.bpm + ' BPM' : '', t.key || ''].filter(Boolean);
     lines.push(`${n}. ${dispTitle(t)}  ${fmt(dur || 0)}${bits.length ? '  (' + bits.join(', ') + ')' : ''}${t.meta && t.meta.isrc ? '  ISRC ' + t.meta.isrc : ''}`);
     (t.credits || []).forEach(cr => lines.push(`      ${cr.role}: ${cr.name}`));
@@ -3625,9 +3687,10 @@ async function exportDisc(cid, mode = 'full') {
   const rel = isFolder(c) || !c.targetDate || !c.released ? '' : 'Released ' + fdate(c.targetDate);
   root.file('Tracklist.txt', `${c.name}\n${projArtist(c)} · ${KINDS[c.type]}${rel ? ' · ' + rel : ''}\n\n${lines.join('\n')}\n\n${ts.length} ${ts.length === 1 ? 'song' : 'songs'} · ${total(ts)}\n\nMade with Compass\n`.replace(/\n/g, '\r\n'));
   // the 3D CD with the art built in, and the print files
+  if (full) { root.file('README.txt', releaseReadme(c, ts)); root.file('release.json', JSON.stringify({ app: 'Compass', kind: 'release', v: 1, title: c.name, artist: projArtist(c), type: c.type, date: c.targetDate || null, desc: c.desc || '', tracks: ts.map((t, i) => ({ n: i + 1, title: dispTitle(t), artist: dispArtist(t) })) }, null, 1)); }
   if (full && !isFolder(c)) { toast('Building the 3D CD…'); const ok = await addCD3D(c, root.folder('3D CD')); if (!ok) toast("Couldn't add the 3D CD. Everything else is included."); }
   const blob = await z.generateAsync({ type: 'blob', compression: 'STORE' });
-  const fname = `${base} - ${full ? 'disc' : 'music'}.zip`;
+  const fname = full ? releaseName(c) + '.zip' : `${base} - music.zip`;
   try { await dl.save({ filename: fname, data: blob }); toast('Saved ' + fname); }
   catch (e) { if (e && e.code === 'too_large') toast('This project is too large to save here'); else if (e && e.code !== 'declined') toast('The export could not be saved'); }
 }
@@ -4184,6 +4247,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '1.32.0', d: '2026-11-22', items: ['Library Albums: the arrow next to Digital albums and Local albums folds that section away, and it stays folded.', 'CD Player: Search, Sort and Show are on the All discs screen only, not on the player.', 'Export for release (was Full): songs are numbered and carry their track number, title, artist and album inside the file (WAV, MP3 and FLAC). The zip is named Artist - Album (date) and includes a readme with the license, release.json, cover art and the 3D CD case.', 'Music only export: songs named by title, no numbers.', 'CD Creator: Import replaces the case with a copy from a 3D CD (.glb), an Export for release zip, a kit folder, or another project. The design you had stays under Designs.', 'Every account gets sxteen ways\' Movie as an example disc in the CD Player. Open it in the CD Creator to see how it\'s made or change it.', 'Store albums you own get the artist\'s real CD case, ready to edit in the CD Creator.', 'Settings is compact: two columns, one line per setting. Hover a setting to read what it does.'] },
   { v: '1.31.0', d: '2026-11-22', items: ['Every project\'s name, cover and tracklist now goes up to your cloud automatically, a few seconds after you change it. Songs and files only go up for the projects you choose.', 'Projects from your other devices show up in your library with their cover and tracklist. A hollow download button on the cover means the songs aren\'t on this computer yet: click it (or press play) to download them.', 'If the songs aren\'t in the cloud yet, Compass asks the computer that has them to upload them on its next sync, then downloads them here once they\'re up.', 'Web app: your profile and username stay saved. It no longer asks you to set up your profile every time you open it.', 'Web app: projects whose songs are only on your computer show a download button. Tap it to ask your computer to upload them.'] },
   { v: '1.30.0', d: '2026-11-22', items: ['Cloud library fixed: the project list goes up first, so your projects show on other devices right away. Then cover art, then songs, four at a time.', 'Big songs (over about 40 MB) upload in parts, so long WAVs no longer fail. If one file fails the rest keep going, and you\'re told which ones didn\'t make it.', 'You choose what syncs: a checklist when you turn the cloud on, or a project\'s cloud badge. Full sync of your whole data folder is in Settings › Cloud library.', 'The cloud badge fills up as a project uploads, and a small widget at the bottom right shows each song going up with its own bar.', 'CD Player: Simple mode (one disc at a time, with the song list on the right) and Advanced mode (the full viewer with backgrounds). Switch with the button at the bottom left. Load disc plays straight away, and you can search, sort and filter your discs.', 'The song list shows the playing song with bars and a bold title, like the Library.', 'CD Creator moved into the Library (the disc button). The sidebar keeps the CD Player.', 'Albums that aren\'t from the Store say Local album. Tracklists drop the Time heading but keep the times.'] },
   { v: '1.29.2', d: '2026-11-22', items: ['Cloud badge next to the project type. Sync now (outlined) syncs it; Synced (white, grey cloud) shows when it last synced and how much space it takes. Hover over it to see what it means.', 'No more target release: a project has a release date or none.', 'The data folder check mark is gone from a project\'s buttons. Its options are in the ··· menu.'] },
@@ -4440,6 +4504,57 @@ function srvTmp(open) {
         D[k] = { bg: '#000000', layers: [{ id: uid(), type: 'img', src: key, name: 'Panel', op: 1, rot: 0, x: sh.w / 2, y: sh.h / 2, w: sh.w + 2 * B0, ar: (sh.w + 2 * B0) / (sh.h + 2 * B0) }] }; }
       t.kitDone = true; if (C3 && $('#sp-3d')) { buildCase(); cdPaintTex(); } }); }
   if (!(S.cd.designs || {})[id]) fix(); return t;
+}
+function designReplace(c, nd, name, fmt) { // the new design becomes the one you edit; the one you had stays under Designs
+  const { D, alts, all } = designSet(c), num = Math.max(0, ...all.map(x => (x.$ && x.$.n) || 0)) + 1;
+  nd.$ = { id: uid(), name: name || 'Design ' + num, n: num, cover: null }; alts.push(D); S.cd.designs[c.id] = nd; if (fmt) (S.cd.fmts = S.cd.fmts || {})[c.id] = fmt;
+  UI.cdSel = null; H.col = null; save(); if (C3 && (cdActive() || $('#sp-3d') || UI.cpOn)) { buildCase(); cdPaintTex(); cdDirty(); } return nd;
+}
+async function kitDesign(c, panels, meta, name) { // each baked panel (art, text and effects in one picture) becomes an image layer you can edit over
+  const B0 = meta && meta.bleed != null ? +meta.bleed : BLEED, nd = JSON.parse(JSON.stringify(design(c))); Reflect.deleteProperty(nd, '$'); let n = 0;
+  Object.keys(SHEETS).forEach(k => { if (SHEETS[k].strip) nd[k] = { bg: 'none', layers: [] }; }); // the spines are part of the baked tray
+  for (const [k, b] of panels) { const sh = SHEETS[k]; if (!sh || !b) continue; const key = 'cdimg:' + uid(); await DB.put(key, b); srcs[key] = URL.createObjectURL(b);
+    nd[k] = { bg: '#000000', layers: [{ id: uid(), type: 'img', src: key, name: (sh.name || k) + ' (imported)', op: 1, rot: 0, x: sh.w / 2, y: sh.h / 2, w: sh.w + 2 * B0, ar: (sh.w + 2 * B0) / (sh.h + 2 * B0) }] }; n++; }
+  if (!n) return null; return designReplace(c, nd, name, meta && meta.fmt);
+}
+const GLTF_LOADER = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+async function glbPanels(buf) { // a Compass 3D CD names each panel's material panel:<sheet> and carries the kit details
+  if (!(window.THREE && THREE.GLTFLoader)) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = GLTF_LOADER; sc.onload = res; sc.onerror = () => rej(new Error("Couldn't load the 3D reader. Check your connection.")); document.head.appendChild(sc); });
+  const gl = await new Promise((res, rej) => new THREE.GLTFLoader().parse(buf, '', res, rej)); let meta = null; const got = {};
+  gl.scene.traverse(o => { if (o.userData && o.userData.compassKit) meta = o.userData.compassKit;
+    (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach(mt => { const m = /^panel:([a-zA-Z]{2,12})$/.exec(mt.name || ''); if (m && mt.map && mt.map.image && !got[m[1]]) got[m[1]] = mt.map.image; }); });
+  const panels = []; for (const [k, im] of Object.entries(got)) { const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const x = cv.getContext('2d'); x.translate(0, im.height); x.scale(1, -1); x.drawImage(im, 0, 0); panels.push([k, await new Promise(r => cv.toBlob(r, 'image/png'))]); } // models keep pictures upside down
+  return { panels, meta };
+}
+async function kitFromFiles(files) { // a .glb, a zip (Full export or the 3D CD folder), or kit.json with its panels
+  files = [...files]; let panels = [], meta = null;
+  const kj = files.find(f => /^kit\.json$/i.test(f.name)); if (kj) { try { meta = JSON.parse(await kj.text()); } catch (e) { } }
+  panels = files.filter(f => /\.png$/i.test(f.name) && SHEETS[f.name.replace(/\.png$/i, '')]).map(f => [f.name.replace(/\.png$/i, ''), f]);
+  if (!panels.length) for (const f of files.filter(f => /\.zip$/i.test(f.name))) { const z = await JSZip.loadAsync(f), all = Object.values(z.files).filter(e => !e.dir && !/__MACOSX/.test(e.name));
+    const kz = all.find(e => /(^|\/)kit\/kit\.json$/i.test(e.name)); if (kz) { try { meta = JSON.parse(await kz.async('string')); } catch (e) { } }
+    for (const e of all) { const m = /(^|\/)kit\/([a-zA-Z]{2,12})\.png$/.exec(e.name); if (m && SHEETS[m[2]]) panels.push([m[2], await e.async('blob')]); }
+    if (!panels.length) { const g = all.find(e => /\.glb$/i.test(e.name)); if (g) ({ panels, meta } = await glbPanels(await g.async('arraybuffer'))); }
+    if (panels.length) break; }
+  if (!panels.length) { const g = files.find(f => /\.glb$/i.test(f.name)); if (g) { const r = await glbPanels(await g.arrayBuffer()); panels = r.panels; meta = meta || r.meta;
+    if (!panels.length) throw new Error('That model was made before Compass could read it back. Export it again with Export for release, then import the new .glb.'); } }
+  return { panels, meta };
+}
+// ---------- the example disc (sxteen ways, Movie) and the real case on Store albums you own ----------
+const EX_REL = 'sxteen-ways-movie';
+async function storeKits() {
+  let rels; try { const r = await fetch(STORE_API + '/v1/store'); if (!r.ok) return; rels = (await r.json()).releases || []; } catch (e) { return; }
+  const kitOf = async rel => (await Promise.all(rel.cdkit.keys.filter(k => SHEETS[k]).map(k => fetch(STORE_API + '/v1/store/' + rel.id + '/cd/' + k + '?v=' + (rel.cdkit.at || 0)).then(r => r.ok ? r.blob() : null).then(b => [k, b]).catch(() => [k, null])))).filter(x => x[1]);
+  S.ex = S.ex || {}; const ex = rels.find(r => r.id === EX_REL); let changed = false;
+  if (ex && !S.ex.movie) { // once per account: it's an example, delete it and it stays gone
+    const c = { ...newProject(ex.title), id: 'ex-movie', artists: [ex.artist], type: 'album', example: EX_REL, desc: 'An example CD from the Music Store. Open it in the CD Creator to see how it is made, or change it.' };
+    if (ex.cover) { try { const b = await (await fetch(STORE_API + ex.cover)).blob(); const cid = 'exmovie' + uid(); await DB.put('art:' + cid, b); srcs['art:' + cid] = URL.createObjectURL(b); await makeThumb(cid, b).catch(() => {}); c.covers = [{ id: cid }]; c.cover = cid; } catch (e) { } }
+    S.cols.push(c); S.ex.movie = Date.now(); changed = true;
+    const lines = (ex.songs || []).map((n, i) => String(i + 1).padStart(2, '0') + '  ' + srvSong(n)).join('\n'); if (lines) { const D = design(c); (D.tray.layers || []).forEach(L => { if (L.tl === 'simple') L.text = L.tlText = lines; }); }
+  }
+  for (const rel of rels.filter(r => r.cdkit && r.cdkit.keys && r.cdkit.keys.length)) { // a newer CD design from the artist: it becomes the design, yours stays under Designs
+    for (const c of S.cols.filter(x => x.example === rel.id || (x.srvTok && x.srvTok.rel === rel.id))) { if ((c.kitAt || 0) >= (rel.cdkit.at || 1)) continue;
+      const panels = await kitOf(rel); if (!panels.length) continue; await kitDesign(c, panels, rel.cdkit, 'From ' + rel.artist); c.kitAt = rel.cdkit.at || 1; changed = true; } }
+  if (changed) { save(); refresh(); }
 }
 function srvTmpDrop(id) { const gone = k => k.startsWith('srv:') && (!id || k === id); for (const k of Object.keys(S.cd.designs || {})) if (gone(k)) Reflect.deleteProperty(S.cd.designs, k); for (const k of Object.keys(S.cd.fmts || {})) if (gone(k)) Reflect.deleteProperty(S.cd.fmts, k); }
 function srvStage(open) {
@@ -4887,7 +5002,7 @@ function cloudKeys() { // every stored file the synced part of the library uses
   return [...k].filter(x => /^[A-Za-z0-9:_.-]{1,120}$/.test(x));
 }
 const libDoc = () => { const files = new Set(cloudCols().map(c => c.id)); // every project's metadata always goes up; songs and files only for the chosen ones
-  return { app: 'Compass', v: 2, at: Date.now(), cols: S.cols.filter(c => !c.archived || files.has(c.id)).map(c => ({ ...c, inCloud: c.remote ? !!c.inCloud : files.has(c.id) })), tracks: S.tracks, cd: { designs: S.cd.designs || {}, fmts: S.cd.fmts || {}, fonts: S.cd.fonts || [] }, lookPresets: S.lookPresets || [] }; };
+  return { app: 'Compass', v: 2, at: Date.now(), cols: S.cols.filter(c => !c.example && (!c.archived || files.has(c.id))).map(c => ({ ...c, inCloud: c.remote ? !!c.inCloud : files.has(c.id) })), tracks: S.tracks, cd: { designs: S.cd.designs || {}, fmts: S.cd.fmts || {}, fonts: S.cd.fonts || [] }, lookPresets: S.lookPresets || [] }; };
 /* per-project sync state: a fingerprint of what syncs (details, songs, covers, CD design; not play counts) at the last sync */
 function cloudFp(c) {
   if (!c) return ''; const strip = t => { const { plays, listened, lastPlayed, ...r } = t; return r; };
@@ -5022,6 +5137,10 @@ async function cloudMeta() { // name, tracklist and cover of every project: smal
     for (const k of arts.filter(k => !have.has(k))) { const b = await DB.get(k); if (b) await C.put(k, new Uint8Array(await b.arrayBuffer()), b.type); }
   } catch (e) { } finally { cloudMeta.busy = false; }
 }
+document.addEventListener('change', async e => { if (e.target.id !== 'cdimp-file' || !e.target.files.length) return; const c = UI.modal && col(UI.modal.id); if (!c) return; const fl = [...e.target.files]; closeModal(); toast('Reading the CD…');
+  try { const { panels, meta } = await kitFromFiles(fl); if (!panels.length) throw new Error('No CD panels in that. Pick the .glb, the Export for release zip, or kit.json together with its panels.');
+    await kitDesign(c, panels, meta, 'Imported ' + fl[0].name.replace(/\.[^.]+$/, '')); refresh(); toast(`Imported ${plural(panels.length, 'panel')} onto ${c.name}. Your old design is under Designs.`); }
+  catch (err) { toast(err.message || String(err)); } });
 function caCount() { const n = $('#ca-n'); if (n) n.textContent = $$('#ca-list [data-caid]:checked').length + ' chosen'; }
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.caid) caCount(); });
 function cloudPaint() { if (S.view === 'settings') { const el = $('#cloudrow'); if (el) el.outerHTML = cloudRow(); } }
@@ -5092,7 +5211,8 @@ function acctRowHTML() {
   if (!A.signedIn) return setRow('Account', 'Sign in to back up your profile and use online features.', `<button class="btn sm" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`);
   const L = S.acctLib; return acctNameRows(A) + cloudRow() + setRow('Library in your account', L ? `${esc(L.counts)} · saved ${new Date(L.at).toLocaleString()}. A list of what you have, not the audio.` : 'Not saved yet.', `<button class="btn sm" data-act="acct-lib">Save now</button>`) + setRow('Account', `${esc(A.name || '')}${A.name && A.email ? ' · ' : ''}${esc(A.email || '')}`, `<div class="crow">${A.photo ? `<img class="acct-pic" src="${esc(A.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<button class="btn sm" data-act="acct-out">Sign out</button></div>`);
 }
-const setRow = (title, desc, control) => `<div class="set-row"><div class="set-txt"><b>${title}</b>${desc ? `<span>${desc}</span>` : ''}</div><div class="set-ctl">${control}</div></div>`;
+const setRow = (title, desc, control, show) => { const html = /^</.test(desc || ''), vis = html ? desc : show || ''; /* explanations go in the hover text; only values (usage, a folder) stay on screen */
+  return `<div class="set-row" ${desc && !html ? `title="${esc(String(desc))}"` : ''}><div class="set-txt"><b>${title}</b>${vis ? `<span>${vis}</span>` : ''}</div><div class="set-ctl">${control}</div></div>`; };
 function renderSettings(m) {
   const P = S.prefs;
   m.innerHTML = `<header class="head"><div><h1>Settings</h1></div></header>
@@ -5113,7 +5233,7 @@ function renderSettings(m) {
       ${setRow('Reduce animations', 'Turns off motion effects.', sw('reduceMotion', P.reduceMotion, 'Reduce animations'))}
       ${setRow('Project gradient', 'Cover colors behind the project page.', sw('gradient', P.gradient, 'Project gradient'))}
     </section>
-    <section class="set-card box"><h2>Graphics</h2><h3 class="set-sub">3D</h3>
+    <section class="set-card box"><h2>Graphics</h2>
       ${setRow('3D cases', 'Albums and Your CDs show as small 3D jewel cases. Turn off for flat covers.', sw('album3d', S.prefs.album3d !== false, '3D cases'))}
     </section>
     <section class="set-card box"><h2>Families</h2>
@@ -5127,7 +5247,7 @@ function renderSettings(m) {
     <section class="set-card box"><h2>Backup &amp; storage</h2>
       ${setRow('Storage used', '<span id="set-usage">Checking…</span>', '')}
       ${setRow('Back up everything', 'Every project, song, cover, CD design and font in one zip.', `<button class="btn sm" data-act="backup">${ico('save', 14)} Back up</button>`)}
-      ${window.tpDesktop && tpDesktop.pdir ? setRow('Project data folder', esc(S.pdirDefault || 'Documents\\Compass\\Projects') + '. Songs you add are copied here, and Download saves each project here in a folder of its own. Projects can choose their own from their ⋯ menu.', '<button class="btn sm" data-act="pdir-default">Change…</button>') : ''}
+      ${window.tpDesktop && tpDesktop.pdir ? setRow('Project data folder', 'Songs you add are copied here, and Download saves each project here in a folder of its own. Projects can choose their own from their ⋯ menu.', '<button class="btn sm" data-act="pdir-default">Change…</button>', esc(S.pdirDefault || 'Documents\\Compass\\Projects')) : ''}
       ${setRow('Restore from a backup', 'Replaces everything in Compass.', `<button class="btn sm" data-act="restore">${ico('upload', 14)} Restore…</button>`)}
       ${window.tpDesktop && tpDesktop.recover ? setRow('Find an older copy', 'Looks for an earlier version of your library list on this computer, if songs or projects went missing.', `<button class="btn sm" data-act="recover">Find…</button>`) : ''}
     </section>
@@ -5880,7 +6000,7 @@ function act(a, el, e) {
     case 'cp-open': UI.cpOpen = !S.cd.open; S.cd.open = UI.cpOpen; if (!UI.cpOpen) { UI.cpDisc = false; S.cd.discOut = false; } el.innerHTML = ico('expand', 15) + (UI.cpOpen ? ' Close case' : ' Open case'); { const st = $('.cp-stage'); if (st) st.classList.toggle('wide', UI.cpOpen); } break;
     case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'cp-reset': if (C3) { C3.tx = .06; C3.ty = 0; C3.tz = 36; } UI.swayBase = 0; UI.spT = 0; UI.cpOpen = UI.cpDisc = false; S.cd.open = S.cd.discOut = false; UI.spHeld = false; renderMain(); break;
-    case 'cp-load': { const c = cpList()[UI.cpI || 0]; if (!c) break; const src = cdLink(c) || c, ids = colTracks(src).map(t => t.id); if (!ids.length) break;
+    case 'cp-load': { const c = cpList()[UI.cpI || 0]; if (!c) break; const src = cdLink(c) || c, ids = colTracks(src).map(t => t.id); if (!ids.length) { if (c.example) toast('An example disc: it has no songs here. Get ' + c.name + ' in the Music Store to play it.'); break; }
       if (S.playing && ids.includes(S.cur)) { toggle(); renderMain(); break; }
       playQueue(ids, false); // straight away, on the click
       UI.cpDisc = true; UI.cpOpen = true; renderMain(); S.cd.open = true; S.cd.discOut = true; { const st = $('.cp-stage'); if (st) st.classList.add('wide'); }
@@ -6068,6 +6188,8 @@ function act(a, el, e) {
     case 'changelog': openChangelog(); break;
     case 'changelog-new': $('#toast').classList.remove('show', 'act'); openChangelog(null, k); break;
     case 'ctx-disc': { const c = col(id); if (!c) break; if (S.ledger && isMine(c) && !Ledger.canExport(c)) { toast(lockMsg(c)); break; } if (isFolder(c)) exportDisc(id, 'music'); else openModal('export', id); break; }
+    case 'cd-import': { const c = cdCol(); if (c) openModal('cdimport', c.id); break; }
+    case 'cdimp-col': { const c = UI.modal && col(UI.modal.id), o = col(k); if (!c || !o) break; closeModal(); designReplace(c, JSON.parse(JSON.stringify(design(o))), 'Copy of ' + o.name, cdFmt(o)); refresh(); toast(`${o.name}'s case is on ${c.name} now. Your old design is under Designs.`); break; }
     case 'exp-go': { const id2 = UI.modal && UI.modal.id; closeModal(); if (id2) exportDisc(id2, k); break; }
     case 'ctx-replaudio': UI.replFor = id; $('#replaudio').click(); break;
     case 'ctx-addver': S.editId = id; $('#verfile').click(); break;
@@ -6976,7 +7098,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   applyPrefs(); refresh(); renderEq(); document.body.classList.toggle('side-off', !!S.sideOff); { const b = $('.side-show'); if (b) b.innerHTML = ico('chevR', 15); }
   if (!S.tracks.length && !S.cols.length) setTimeout(() => recoverOffer(true), 900);
   setInterval(tick, 250); setInterval(modTick, 500); setInterval(tokenTick, 20000); setTimeout(tokenTick, 1500);
-  modsLoad(); acctLoad();
+  modsLoad(); acctLoad(); setTimeout(storeKits, 4000);
   if (window.tpDesktop && tpDesktop.onLiveReady) tpDesktop.onLiveReady(v => { const go = () => { if (S.playing || UI.modal || UI.vw || document.querySelector('.inl-edit')) return setTimeout(go, 5000); save(); tpDesktop.liveReload(); }; toast('Compass ' + v + ' downloaded. It loads when nothing is playing.'); setTimeout(go, 3000); });
   setTimeout(checkWhatsNew, 1200);
   setTimeout(async () => { let n = 0; for (const c of S.cols) for (const cv of c.covers) { if (srcs['thumb:' + cv.id] || cv.noThumb) continue; const b = await DB.get('art:' + cv.id); if (!b) continue; await makeThumb(cv.id, b); if (srcs['thumb:' + cv.id]) n++; else cv.noThumb = true; } if (n) refresh(); }, 1500);

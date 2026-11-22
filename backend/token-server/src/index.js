@@ -97,8 +97,8 @@ async function route(req, env) {
   // the public Store: listed releases and their covers
   if (p === '/v1/store' && m === 'GET') { const rows = (await env.DB.prepare('SELECT id, title, artist, free, price, size, minted, cover, files, description, created, updated, cdkit FROM releases WHERE listed = 1 ORDER BY created DESC').all()).results; const fr = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first().catch(() => null); return json({ front: fr ? JSON.parse(fr.value) : {}, releases: rows.map(({ files, cdkit, ...r }) => ({ ...r, songs: JSON.parse(files || '[]'), cover: r.cover ? '/v1/store/' + r.id + '/cover?v=' + (r.updated || 0) : null, cdkit: (() => { try { const k = JSON.parse(cdkit || 'null'); return k && k.keys && k.keys.length ? k : null; } catch (e) { return null; } })() })) }); }
   { const kc = p.match(/^\/v1\/store\/([^/]+)\/cd\/([a-zA-Z]{2,12})$/); if (kc && m === 'GET') { // a baked panel of a release's CD design
-    const obj = env.FILES && await env.FILES.get(`releases/${decodeURIComponent(kc[1])}/cd/${kc[2]}.png`); if (!obj) return fail(404, 'No CD design');
-    return new Response(obj.body, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); } }
+    const glb = kc[2] === 'model', obj = env.FILES && await env.FILES.get(`releases/${decodeURIComponent(kc[1])}/cd/${kc[2]}.${glb ? 'glb' : 'png'}`); if (!obj) return fail(404, 'No CD design');
+    return new Response(obj.body, { headers: { 'content-type': glb ? 'model/gltf-binary' : 'image/png', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); } }
   if (p === '/v1/store/banner' && m === 'GET') { const obj = env.FILES && await env.FILES.get('store/banner'); if (!obj) return fail(404, 'No banner'); return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); }
   { const sc = p.match(/^\/v1\/store\/([^/]+)\/cover$/); if (sc && m === 'GET') { const rel = await env.DB.prepare('SELECT cover FROM releases WHERE id = ?').bind(decodeURIComponent(sc[1])).first(); const obj = rel && rel.cover && env.FILES && await env.FILES.get(`releases/${decodeURIComponent(sc[1])}/${rel.cover}`); if (!obj) return fail(404, 'No cover');
     return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); } }
@@ -210,9 +210,10 @@ async function route(req, env) {
       const id = decodeURIComponent(km[1]), rel = await env.DB.prepare('SELECT cdkit FROM releases WHERE id = ?').bind(id).first(); if (!rel) return fail(404, 'No such release');
       if (!env.FILES) return fail(503, 'Storage is not switched on');
       let kit = {}; try { kit = JSON.parse(rel.cdkit || '{}') || {}; } catch (e) { kit = {}; } kit.keys = kit.keys || [];
-      if (km[2] && m === 'PUT') { const buf = await req.arrayBuffer(); if (buf.byteLength > 12e6) return fail(413, 'That panel is too big'); await env.FILES.put(`releases/${id}/cd/${km[2]}.png`, buf, { httpMetadata: { contentType: 'image/png' } }); if (!kit.keys.includes(km[2])) kit.keys.push(km[2]); }
+      if (km[2] === 'model' && m === 'PUT') { const buf = await req.arrayBuffer(); if (buf.byteLength > 95e6) return fail(413, 'That model is too big (over 95 MB)'); await env.FILES.put(`releases/${id}/cd/model.glb`, buf, { httpMetadata: { contentType: 'model/gltf-binary' } }); kit.model = { size: buf.byteLength }; } // the 3D CD (.glb)
+      else if (km[2] && m === 'PUT') { const buf = await req.arrayBuffer(); if (buf.byteLength > 12e6) return fail(413, 'That panel is too big'); await env.FILES.put(`releases/${id}/cd/${km[2]}.png`, buf, { httpMetadata: { contentType: 'image/png' } }); if (!kit.keys.includes(km[2])) kit.keys.push(km[2]); }
       else if (!km[2] && m === 'POST') { for (const k of ['bleed', 'caseType', 'fmt', 'sheets']) if (body[k] != null) kit[k] = body[k]; kit.v = 1; }
-      else if (!km[2] && m === 'DELETE') { for (const k of kit.keys) await env.FILES.delete(`releases/${id}/cd/${k}.png`); kit = null; }
+      else if (!km[2] && m === 'DELETE') { for (const k of kit.keys) await env.FILES.delete(`releases/${id}/cd/${k}.png`); await env.FILES.delete(`releases/${id}/cd/model.glb`); kit = null; }
       else return fail(405, 'Not allowed');
       if (kit) kit.at = Date.now();
       await env.DB.prepare('UPDATE releases SET cdkit = ?, updated = ? WHERE id = ?').bind(kit ? JSON.stringify(kit) : null, Date.now(), id).run(); return json({ ok: true, cdkit: kit });

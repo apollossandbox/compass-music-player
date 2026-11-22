@@ -8,6 +8,7 @@ let body = src;
 body = swap(body, '<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>', '<script src="lib/jszip.min.js"></script>');
 body = swap(body, '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>', '<script src="lib/three.min.js"></script>');
 body = swap(body, "'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js'", "'lib/GLTFExporter.js'");
+body = swap(body, "'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'", "'lib/GLTFLoader.js'");
 body = swap(body, "'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js'", "'lib/mp4-muxer.js'");
 body = swap(body, "'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'", "'lib/jsQR.js'");
 body = swap(body, "'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'", "'lib/lame.min.js'");
