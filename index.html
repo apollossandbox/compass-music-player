@@ -158,7 +158,10 @@ body[data-rows="comfy"] .discol { gap: 6px; } body[data-rows="roomy"] .discol { 
 .eqb.still i { animation-play-state: paused; } .reduce-motion .eqb i { animation: none; transform: scaleY(.6); }
 @keyframes eqb { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
 .row.playing .rowplay .eqb { display: flex; } .row.playing .rowplay .ic { display: none; } .row.playing:hover .rowplay .eqb { display: none; } .row.playing:hover .rowplay .ic { display: block; }
-.row.playing .meta b { color: var(--play); }
+.list .row .meta b { color: color-mix(in srgb, var(--ink) 68%, transparent); } .list .row .meta span, .list .row .mono, .list .row .rowplay .num, .list .row .pill { color: var(--ink3); }
+.list .row.live .meta b, .list .row.live .meta span, .list .row.live .mono, .list .row.live .pill { color: var(--ink); }
+.list .row.picked .meta b, .list .row.picked .meta span, .list .row.picked .mono, .list .row.picked .pill, .list .row.picked .rowplay .num, .list .row.picked .acts { color: var(--ink); }
+.list .row:hover .meta b { color: var(--ink); }
 .title-in[readonly] { pointer-events: none; outline: none; box-shadow: none; border-color: transparent; }
 body .row.playing { background: transparent; border-color: transparent; } body .row.playing:hover { background: var(--hover); }
 .cov { width: 44px; height: 44px; border-radius: 12px; flex: none; position: relative; background-color: var(--field); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 4px 10px -4px var(--shadow); }
@@ -664,18 +667,32 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .vwp-tog { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 2px 0; color: #fff; font-size: 12.5px; font-weight: 700; }
 .vwp-sw { position: relative; width: 32px; height: 18px; border-radius: 9px; background: rgba(255,255,255,.22); transition: background .2s; } .vwp-sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s; } .vwp-sw.on { background: rgba(255,255,255,.85); } .vwp-sw.on::after { transform: translateX(14px); background: #0a0a0b; } .vwp-pop { position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); display: none; flex-direction: column; gap: 8px; width: 210px; padding: 10px 12px; border-radius: 14px; background: rgba(28,28,32,.62); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 14px 40px -14px rgba(0,0,0,.6); }
 .vwp-pop::before { content: ''; position: absolute; right: 100%; top: 0; bottom: 0; width: 14px; } /* keeps hover alive across the gap */
-.vwp-fly:hover .vwp-pop, .vwp-fly:focus-within .vwp-pop { display: flex; }
+.vwp-fly.open .vwp-pop { display: flex; } .vwp-trig.held { transform: scale(.88); }
 .vwp-pop .vw-spd { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.88); } .vwp-pop .vw-spd span { width: 66px; flex: none; } .vwp-pop .vw-spd input { flex: 1; min-width: 0; width: auto; }
 .viewer .vw-list { top: 92px; bottom: auto; max-height: calc(100% - 120px); border-radius: 20px; } .viewer .vw-list.min { overflow: hidden; } .viewer .vw-list.min > :not(header) { display: none; } .viewer .vw-list.min header { padding-bottom: 4px; }
 .vwl-fold svg { transition: transform .2s; } .viewer .vw-list:not(.min) .vwl-fold svg { transform: rotate(180deg); }
 .viewer .vw-list .vwl-t.on { background: rgba(255,255,255,.16); }
-.vw-x { position: absolute; z-index: 5; top: 18px; right: 18px; display: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); opacity: .55; transition: opacity .2s, background .2s; } .vw-x:hover { opacity: 1; background: rgba(255,255,255,.14); } .viewer.bare .vw-x { display: grid; }
+.vw-x { position: absolute; z-index: 5; top: calc(18px + env(safe-area-inset-top, 0px)); left: max(18px, env(safe-area-inset-left, 0px)); display: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); opacity: .55; transition: opacity .2s, background .2s; } .vw-x:hover { opacity: 1; background: rgba(255,255,255,.14); } .viewer.bare .vw-x { display: grid; }
+.vw-cap { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); display: none; text-align: center; color: #fff; font: 700 13px/1.35 Arial, sans-serif; text-shadow: 0 1px 8px rgba(0,0,0,.6); pointer-events: none; white-space: nowrap; } .vw-cap span { display: block; } .viewer.bare .vw-cap { display: block; }
 .vw-top, .vw-bar, .vw-hint, .vw-list { transition: opacity .3s; } .vw-hint kbd, .vw-unhide kbd { font: inherit; padding: 0 5px; border-radius: 4px; background: rgba(255,255,255,.14); }
 .cdgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 30px 24px; padding: 8px 4px; }
 .cdcard { position: relative; display: flex; flex-direction: column; gap: 4px; cursor: pointer; min-width: 0; animation: pop .5s var(--ease) both; animation-delay: calc(var(--n) * 35ms); } .cdcard b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cdcard > span { color: var(--ink2); font-size: 13px; }
 .cdjewel { position: relative; width: 100%; padding-bottom: 88%; border-radius: 4px; background: linear-gradient(135deg, rgba(255,255,255,.5), rgba(255,255,255,.12)); box-shadow: 0 14px 30px -12px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.35); transition: transform .35s var(--ease); margin-bottom: 8px; }
 .cdcard:hover .cdjewel { transform: translateY(-4px) rotate(-1deg); }
 .cdj-art { position: absolute; top: 4%; bottom: 4%; left: 9%; right: 3%; overflow: hidden; } .cdj-art img, .cdj-art > span { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.m3 { --w: 132px; --h: 116px; --d: 10px; width: var(--w); height: var(--h); perspective: 700px; position: relative; } .m3::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -16px; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); }
+.m3-o { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(9deg) rotateY(-26deg); transition: transform .5s var(--ease); } .cdf:hover .m3-o { transform: rotateX(4deg) rotateY(-6deg) translateY(-4px); }
+.m3-f { position: absolute; display: block; backface-visibility: hidden; } .m3-front { inset: 0; transform: translateZ(calc(var(--d) / 2)); border-radius: 3px; background: linear-gradient(135deg, rgba(255,255,255,.5), rgba(255,255,255,.12)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); overflow: hidden; }
+.m3-back { inset: 0; transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); border-radius: 3px; background: #141416; overflow: hidden; } .m3-bart { position: absolute; inset: 6%; opacity: .35; filter: blur(2px) saturate(.6); } .m3-bart img, .m3-bart > span { width: 100%; height: 100%; object-fit: cover; display: block; }
+.m3-l, .m3-r { top: 0; height: var(--h); width: var(--d); left: calc(50% - var(--d) / 2); } .m3-l { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); background: linear-gradient(90deg, #2a2a2e, #4a4a50 50%, #2a2a2e); } .m3-r { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); background: rgba(220,225,235,.35); }
+.m3-t, .m3-b { left: 0; width: var(--w); height: var(--d); top: calc(50% - var(--d) / 2); background: rgba(220,225,235,.32); } .m3-t { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); } .m3-b { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); }
+.m3d { --w: 124px; --h: 124px; } .m3d .m3-o { transform: rotateX(18deg) rotateY(-24deg); }
+.m3-disc, .m3-dback { position: absolute; inset: 0; border-radius: 50%; } .m3-dback { transform: translateZ(-2px); background: #b9bdc6; -webkit-mask: radial-gradient(circle, transparent 0 9%, #000 9.5%); mask: radial-gradient(circle, transparent 0 9%, #000 9.5%); }
+.m3-disc { overflow: hidden; -webkit-mask: radial-gradient(circle, transparent 0 9%, #000 9.5%); mask: radial-gradient(circle, transparent 0 9%, #000 9.5%); box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset; } .cdf:hover .m3-disc { animation: m3spin 2.6s linear infinite; } .reduce-motion .cdf:hover .m3-disc { animation: none; } @keyframes m3spin { to { transform: rotate(360deg); } }
+.m3-dart { position: absolute; inset: 0; } .m3-dart img, .m3-dart > span { width: 100%; height: 100%; object-fit: cover; display: block; }
+.m3-hub { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(230,233,240,.75) 9.5% 15%, rgba(255,255,255,.25) 15.5% 17%, transparent 17.5%); }
+.m3-sheen { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 30deg, rgba(255,255,255,0), rgba(170,230,255,.28), rgba(255,180,240,.22), rgba(255,255,255,0) 30%, rgba(255,255,255,0) 55%, rgba(200,255,200,.2), rgba(255,255,255,0) 75%); mix-blend-mode: screen; }
+.cdh-mk { margin-left: 12px; } .cdh-mk button { padding: 0 12px; }
 .cdj-hinge { position: absolute; left: 2%; top: 3%; bottom: 3%; width: 5%; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.15)); }
 .cdj-gloss { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.35), transparent 38%, transparent 70%, rgba(255,255,255,.1)); pointer-events: none; }
 .cdcard .acard-play { bottom: auto; top: calc(88% - 54px); right: 10px; } .cdcard:hover .acard-play { opacity: 1; transform: none; }
@@ -1193,6 +1210,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
   <div class="vw-bar" id="vwbar"></div>
   <aside class="vw-list" id="vwlist" hidden></aside>
   <button class="vw-unhide" data-act="vw-ui" title="Show controls (H)">Show controls <kbd>H</kbd></button>
+  <div class="vw-cap" id="vwcap" aria-live="off"></div>
   <button class="vw-x" data-act="vw-close" title="Close (Esc)" aria-label="Close the CD viewer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <p class="vw-hint">Drag to rotate · Scroll to zoom · <kbd>?</kbd> Shortcuts</p>
 </section>
@@ -1250,7 +1268,7 @@ const IC = {
   dots: 'M5 12h.01M12 12h.01M19 12h.01', heart: 'M12 20.5s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3c0 5.7-8 10.5-8 10.5z',
   chevL: 'M15 18l-6-6 6-6', chevR: 'M9 6l6 6-6 6', chevD: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', share: 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
-  vol: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6', x: 'M6 6l12 12M18 6 6 18', music: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+  vol: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6', mute: 'M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6', x: 'M6 6l12 12M18 6 6 18', music: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   phone: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2', list: 'M4 6h16M4 12h16M4 18h10',
   check: 'M5 12l5 5 9-10', quote: 'M4 5h16v11H9l-5 4z', home: 'M4 11l8-7 8 7v9H4z', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   time: 'M3 12h18M7 8v8M12 6v12M17 9v6', disc: 'M11.75 19.04L10.96 18.63L10.17 18.15L9.41 17.61L8.67 17.02L7.96 16.38L7.30 15.69L6.68 14.97L6.11 14.21L5.60 13.44L5.16 12.65L4.78 11.85L4.48 11.06L4.25 10.27L4.09 9.51L4.02 8.76L4.03 8.05L4.11 7.38L4.27 6.75L4.51 6.18L4.83 5.66L5.21 5.21L5.66 4.83L6.18 4.51L6.75 4.27L7.38 4.11L8.05 4.03L8.76 4.02L9.51 4.09M12.25 4.96L13.04 5.37L13.83 5.85L14.59 6.39L15.33 6.98L16.04 7.62L16.70 8.31L17.32 9.03L17.89 9.79L18.40 10.56L18.84 11.35L19.22 12.15L19.52 12.94L19.75 13.73L19.91 14.49L19.98 15.24L19.97 15.95L19.89 16.62L19.73 17.25L19.49 17.82L19.17 18.34L18.79 18.79L18.34 19.17L17.82 19.49L17.25 19.73L16.62 19.89L15.95 19.97L15.24 19.98L14.49 19.91M13.13 13.13L12.78 13.31L12.30 13.30L11.78 13.08L11.30 12.70L10.92 12.22L10.70 11.70L10.69 11.22L10.87 10.87L11.22 10.69L11.70 10.70L12.22 10.92L12.70 11.30L13.08 11.78L13.30 12.30L13.31 12.78L13.13 13.13',
@@ -1378,6 +1396,8 @@ const DB = {
 /* ---------- audio engine + EQ + analyser ---------- */
 /* two players: the next song waits loaded in the second one, so it starts the instant the current one ends */
 const players = [new Audio(), new Audio()]; let audio = players[0];
+/* the song that's playing: its length is read straight from the audio, so counts and totals stay exact */
+players.forEach(pl => pl.addEventListener('loadedmetadata', () => { if (pl !== audio || !S.cur) return; const t = trk(S.cur); if (t && isFinite(pl.duration) && pl.duration > 0 && setDur(t, keyOf(t), pl.duration)) { t.durOk = 1; save(); refresh(); } }));
 players.forEach(a => { a.preload = 'auto'; a.addEventListener('ended', () => { if (a === audio) onEnd(); }); a.addEventListener('error', () => { if (a === audio && a.src) toast('That file could not be played'); }); });
 const otherPlayer = () => players[1 - players.indexOf(audio)];
 function nextId() { if (S.rep === 'one') return null; const q = S.queue.length ? S.queue : S.tracks.map(t => t.id), i = q.indexOf(S.cur); if (i < 0 || !q.length) return null; if (i + 1 >= q.length && S.rep !== 'all') return null; return q[(i + 1) % q.length]; }
@@ -1450,8 +1470,13 @@ function statTick() {
   if (!STAT.counted || STAT.counted !== S.cur + ':' + (UI.playSeq || 0)) { if (STAT.got >= Math.min(30, (verDur(t) || 60) * .5)) { t.plays = (t.plays || 0) + 1; t.lastPlayed = now; STAT.counted = S.cur + ':' + (UI.playSeq || 0); } }
   if (++STAT.dirty > 60) { STAT.dirty = 0; save(); }
 }
+function vwCap() {
+  const el = document.getElementById('vwcap'); if (!el || !UI.vw) return; const c = cdCol(); if (!c) return; const t = S.cur && trk(S.cur), on = t && c.tracks.includes(t.id);
+  const lines = [c.name, projArtist(c), on ? '\u201c' + dispTitle(t) + '\u201d' : '', on ? `(${fmt(Engine.pos())}-${fmt(Engine.dur() || verDur(t))})` : ''].filter(Boolean);
+  const h = lines.map(x => `<span>${esc(x)}</span>`).join(''); if (el.innerHTML !== h) el.innerHTML = h;
+}
 function tick() {
-  statTick();
+  statTick(); vwCap();
   if (!S.cur) return;
   const p = Engine.pos(), d = Engine.dur() || 1, pct = Math.min(100, p / d * 100);
   $$('.js-fill').forEach(e => e.style.width = pct + '%');
@@ -1647,7 +1672,7 @@ function bulkMenu(ids) {
 function rowHTML(t, i, inCol) {
   const on = S.cur === t.id, nv = t.versions.length;
   const v = nv ? t.versions.find(x => x.id === t.ver) : null;
-  return `<div class="row ${on ? 'playing' : ''} ${UI.sel && UI.sel.has(t.id) ? 'picked' : ''}" draggable="true" data-id="${t.id}" data-row="${inCol ? 'col' : 'lib'}">
+  return `<div class="row ${on ? 'playing' : ''} ${on && S.playing ? 'live' : ''} ${UI.sel && UI.sel.has(t.id) ? 'picked' : ''}" draggable="true" data-id="${t.id}" data-row="${inCol ? 'col' : 'lib'}">
     <button class="rowplay ${inCol ? '' : 'nonum'}" data-act="play" data-id="${t.id}" aria-label="${on && S.playing ? 'Pause' : 'Play'} ${esc(t.title)}">${inCol ? `<span class="num">${i + 1}</span>` : ''}${on ? `<span class="eqb ${S.playing ? '' : 'still'}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>` : ''}${ico(on && S.playing ? 'pause' : 'play', 16)}</button>
     <span class="meta"><b>${esc(dispTitle(t))}</b><span>${esc([inCol && col(S.colId) && dispArtist(t) === projArtist(col(S.colId)) ? '' : dispArtist(t), t.tags].filter(Boolean).join(' · '))}</span></span>
     <span class="mono hov">${[t.bpm ? t.bpm + ' BPM' : '', t.key ? esc(t.key) : ''].filter(Boolean).join(' · ')}</span>
@@ -1699,7 +1724,6 @@ function projCard(c, n, all) {
 
 function projGradient() {
   const w = $('#pwash'); if (!w) return; const c = S.view === 'collection' && S.prefs.gradient !== false ? col(S.colId) : null;
-  { const pc = S.view === 'collection' && col(S.colId), pk = pc && pcolors(pc); document.documentElement.style.setProperty('--play', pk && pk[0] ? `color-mix(in srgb, ${pk[0]} 55%, var(--ink))` : 'var(--ink)'); } // the playing song takes the album's own color
   if (!c) { w.classList.remove('show'); return; }
   const k = pcolors(c); w.style.setProperty('--w1', k[0]); w.style.setProperty('--w2', k[1] || k[0]); w.classList.add('show');
 }
@@ -2720,7 +2744,11 @@ function vwEnv() {
   const reset = () => { C3.scene.environment = C3.env0; if (C3.envT) { C3.envT.dispose(); C3.envT = null; } };
   if (!UI.vw || !B.kind) return reset();
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
-  const done = () => { if (tok !== vwEnv.tok || !UI.vw) return; { const k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(cv, 0, 0); if (C3.bgCustom) C3.bgCustom.dispose(); C3.bgCustom = new T3.CanvasTexture(k); C3.bgCustom.encoding = T3.sRGBEncoding; } // flat copy for video exports
+  const done = () => { if (tok !== vwEnv.tok || !UI.vw) return; { const k = document.createElement('canvas'); k.width = W; k.height = H; const kx = k.getContext('2d');
+      if (B.kind === 'cover') { kx.fillStyle = '#0a0a0b'; kx.fillRect(0, 0, W, H); kx.filter = 'blur(30px) brightness(.5) saturate(1.25)'; kx.drawImage(cv, -W * .09, -H * .09, W * 1.18, H * 1.18); kx.filter = 'none'; }
+      else if (B.kind === 'colors' && c) { const p = pcolors(c), rg = (cx, cy, col) => { const g = kx.createRadialGradient(cx, cy, 0, cx, cy, W * .62); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); kx.fillStyle = g; kx.fillRect(0, 0, W, H); }; kx.fillStyle = '#0a0a0b'; kx.fillRect(0, 0, W, H); rg(W * .25, H * .15, p[0]); rg(W * .8, H * .9, p[1] || p[0]); }
+      else kx.drawImage(cv, 0, 0);
+      if (C3.bgCustom) C3.bgCustom.dispose(); C3.bgCustom = new T3.CanvasTexture(k); C3.bgCustom.encoding = T3.sRGBEncoding; } // flat copy for video exports
     x.fillStyle = 'rgba(255,255,255,.8)'; [[110, 70, 190, 70], [610, 40, 90, 150], [850, 310, 130, 46]].forEach(r => x.fillRect(...r)); // soft light panels, so edges still catch highlights
     const t = new T3.CanvasTexture(cv); t.mapping = T3.EquirectangularReflectionMapping; t.encoding = T3.sRGBEncoding; const env = C3.pm.fromEquirectangular(t).texture; t.dispose(); if (C3.envT) C3.envT.dispose(); C3.envT = env; C3.scene.environment = env; };
   const img = src => { const im = new Image(); im.onload = () => { const k = Math.max(W / im.width, H / im.height); x.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k); done(); }; im.onerror = reset; im.src = src; };
@@ -2741,12 +2769,13 @@ function renderViewerBar() {
   const b = $('#vwbar'), V = UI.vw; if (!b || !V) return;
   /* a slim glass strip of icons, pinned on the left under the album title; sliders open beside their icon */
   const ib = (act, icon, label, on, extra = '') => `<button class="vw-ib ${on ? 'on' : ''}" data-act="${act}" title="${label}" aria-label="${label}" ${on != null ? `aria-pressed="${!!on}"` : ''} ${extra}>${ico(icon, 16)}</button>`;
-  const fly = (icon, label, inner) => `<div class="vwp-fly" tabindex="-1"><button class="vw-ib" title="${label}" aria-label="${label}">${ico(icon, 16)}</button><div class="vwp-pop">${inner}</div></div>`;
+  /* tap opens the icon's panel; holding does its quick action (hold Auto-rotate to switch it, hold Volume to mute) */
+  const fly = (key, iconHTML, label, inner, hold, cls = '') => `<div class="vwp-fly ${UI.vwOpen === key ? 'open' : ''}" data-fly="${key}"><button class="vw-ib vwp-trig ${cls}" data-hold="${hold}" title="${label}" aria-label="${label}" aria-expanded="${UI.vwOpen === key}">${iconHTML}</button><div class="vwp-pop">${inner}</div></div>`;
   b.innerHTML = `${ib('vw-mode', 'cube', 'Case', V.mode === 'case', 'data-k="case"')}${ib('vw-mode', 'disc', 'Disc only', V.mode === 'disc', 'data-k="disc"')}
     <span class="vw-sep"></span>${V.mode === 'case' ? ib('vw-open', 'expand', S.cd.open ? 'Close case' : 'Open case', S.cd.open) + ib('vw-disc', 'up', S.cd.discOut ? 'Put disc back' : 'Remove disc', S.cd.discOut) : ib('vw-flip', 'flipx', 'Flip disc') + ib('vw-spin', 'repeat', 'Spin with music', V.spin)}
     <span class="vw-sep"></span>${ib('vw-prev', 'prev', 'Previous song (←)')}<button class="vw-ib play" data-act="vw-pp" title="Play or pause (Space)" aria-label="Play or pause">${ico(S.playing ? 'pause' : 'play', 16)}</button>${ib('vw-next', 'next', 'Next song (→)')}
-    ${fly('vol', 'Volume', `<label class="vw-spd"><span>Volume</span><input type="range" min="0" max="1" step="0.01" value="${S.vol}" data-vol aria-label="Volume"></label>`)}
-    <span class="vw-sep"></span><div class="vwp-fly"><button class="vw-ib vw-rot ${V.auto ? 'on' : ''}" data-act="vw-auto" aria-pressed="${!!V.auto}" title="Auto-rotate (A)" aria-label="Auto-rotate">${logo(18)}</button><div class="vwp-pop"><button class="vwp-tog" data-act="vw-auto" aria-pressed="${!!V.auto}"><span>Auto-rotate</span><i class="vwp-sw ${V.auto ? 'on' : ''}"></i></button>${V.store ? '' : `<label class="vw-spd"><span>Case spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinCase ?? 1}" data-spin="spinCase" aria-label="Case spin speed"></label><label class="vw-spd"><span>Disc spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinDisc ?? 1}" data-spin="spinDisc" aria-label="Disc spin speed"></label>`}</div></div>${ib('vw-reset', 'undo', 'Reset view (R)')}
+    ${fly('vol', ico(S.vol > 0 ? 'vol' : 'mute', 16), 'Volume · hold to mute', `<label class="vw-spd"><span>Volume</span><input type="range" min="0" max="1" step="0.01" value="${S.vol}" data-vol aria-label="Volume"></label>`, 'vw-mute')}
+    <span class="vw-sep"></span><div class="vwp-fly ${UI.vwOpen === 'rot' ? 'open' : ''}" data-fly="rot"><button class="vw-ib vwp-trig vw-rot ${V.auto ? 'on' : ''}" data-hold="vw-auto" aria-pressed="${!!V.auto}" aria-expanded="${UI.vwOpen === 'rot'}" title="Auto-rotate (A) · hold to switch it on or off" aria-label="Auto-rotate">${logo(18)}</button><div class="vwp-pop"><button class="vwp-tog" data-act="vw-auto" aria-pressed="${!!V.auto}"><span>Auto-rotate</span><i class="vwp-sw ${V.auto ? 'on' : ''}"></i></button>${V.store ? '' : `<label class="vw-spd"><span>Case spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinCase ?? 1}" data-spin="spinCase" aria-label="Case spin speed"></label><label class="vw-spd"><span>Disc spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinDisc ?? 1}" data-spin="spinDisc" aria-label="Disc spin speed"></label>`}</div></div>${ib('vw-reset', 'undo', 'Reset view (R)')}
     <span class="vw-sep"></span>${V.store ? `<button class="vw-ib vw-buy" data-act="store-buy" title="Buy CD${V.store.price != null ? ' · $' + V.store.price.toFixed(2) : ''}" aria-label="Buy CD">${ico('dollar', 16)}</button>` : ib('vw-bgmenu', 'image', 'Background', null, 'aria-haspopup="menu"') + ib('vw-exportmenu', 'save', 'Export', null, 'aria-haspopup="menu"')}
     ${V.list ? '' : ib('vw-list', 'list', 'Songs (L)')}${ib('vw-ui', 'eye', 'Hide controls (H)')}`;
   applySlides();
@@ -2818,6 +2847,12 @@ function cdMount() {
   if (UI.canDl == null && window.claude && claude.use) claude.use('downloads').then(d => { UI.canDl = !!d; renderPsOpts(); }).catch(() => { UI.canDl = false; });
 }
 /* CD Creator start screen: your CDs, open one to edit, or just look at the models */
+/* View models: each album as a small 3D jewel case or disc, drawn with CSS 3D so a full grid stays smooth */
+function model3d(c) {
+  const art = albumArt(c);
+  if ((S.cd.homeModel || 'case') === 'disc') return `<div class="m3 m3d"><div class="m3-o"><i class="m3-dback"></i><div class="m3-disc"><span class="m3-dart">${art}</span><i class="m3-hub"></i><i class="m3-sheen"></i></div></div></div>`;
+  return `<div class="m3 m3c"><div class="m3-o"><div class="m3-f m3-front"><span class="cdj-art">${art}</span><i class="cdj-hinge"></i><i class="cdj-gloss"></i></div><div class="m3-f m3-back"><span class="m3-bart">${art}</span></div><i class="m3-f m3-l"></i><i class="m3-f m3-r"></i><i class="m3-f m3-t"></i><i class="m3-f m3-b"></i></div></div>`;
+}
 function cdHomeHTML() {
   const H = UI.cdh = UI.cdh || { tab: 'files', sort: 'mod', view: 'grid', q: '' }, mod = S.cd.mod || {};
   let a = cdList();
@@ -2826,14 +2861,14 @@ function cdHomeHTML() {
   a.sort(H.sort === 'name' ? (x, y) => x.name.localeCompare(y.name) : H.sort === 'artist' ? (x, y) => (projArtist(x) || '~').localeCompare(projArtist(y) || '~') : (x, y) => when(y) - when(x));
   const ago = t => { if (!t) return 'Not started'; const d = (Date.now() - t) / 1000; return d < 90 ? 'Just now' : d < 3600 ? Math.round(d / 60) + ' minutes ago' : d < 86400 ? Math.round(d / 3600) + ' hours ago' : d < 86400 * 45 ? Math.round(d / 86400) + ' days ago' : Math.round(d / 86400 / 30) + ' months ago'; };
   const models = H.tab === 'models', started = c => !!(S.cd.designs && S.cd.designs[c.id]);
-  const card = (c, n) => `<div class="cdf" role="button" tabindex="0" data-act="${models ? 'cdh-view' : 'cdh-open'}" data-id="${c.id}" style="--n:${n}"><div class="cdf-th">${models ? `<div class="cdjewel"><span class="cdj-art">${albumArt(c)}</span><i class="cdj-hinge"></i><i class="cdj-gloss"></i></div>` : `<span class="cdf-art">${albumArt(c)}</span>`}</div>
+  const card = (c, n) => `<div class="cdf" role="button" tabindex="0" data-act="${models ? 'cdh-view' : 'cdh-open'}" data-id="${c.id}" style="--n:${n}"><div class="cdf-th">${models ? model3d(c) : `<span class="cdf-art">${albumArt(c)}</span>`}</div>
       <div class="cdf-m"><span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${models ? esc(projArtist(c) || 'Jewel case') : ago(when(c))}</small></span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`;
   const row = c => `<div class="cdr" role="button" tabindex="0" data-act="${models ? 'cdh-view' : 'cdh-open'}" data-id="${c.id}"><span class="cdr-art">${albumArt(c)}</span><b>${esc(c.name)}</b><span>${esc(projArtist(c))}</span><span>${ago(when(c))}</span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div>`;
   return `<div class="cdh">
     <aside class="cdh-side"><button class="btn primary" data-act="cdh-new">New CD</button><button class="btn" data-act="cdh-openmenu">Open…</button><hr>
       <button class="cdh-nav ${!models ? 'on' : ''}" data-act="cdh-tab" data-k="files">${ico('disc', 16)} Your CDs</button><button class="cdh-nav ${models ? 'on' : ''}" data-act="cdh-tab" data-k="models">${ico('cube', 16)} View models</button>
       <button class="cdh-nav" data-act="libtab-cds">${ico('play', 16)} CD player</button>${(S.cd.tabs || []).length ? `<p class="cdh-lab">Open</p>${S.cd.tabs.map(col).filter(Boolean).map(c => `<button class="cdh-nav" data-act="cdh-open" data-id="${c.id}">${ico('edit', 14)} <span>${esc(c.name)}</span></button>`).join('')}` : ''}</aside>
-    <section class="cdh-main"><header class="cdh-top"><h2>${models ? 'View models' : 'Your CDs'}</h2><span class="grow"></span>
+    <section class="cdh-main"><header class="cdh-top"><h2>${models ? 'View models' : 'Your CDs'}</h2>${models ? `<div class="seg cdh-mk" title="Switch with M">${[['case', 'Case'], ['disc', 'CD']].map(([k, l]) => `<button class="${(S.cd.homeModel || 'case') === k ? 'on' : ''}" data-act="cdh-model" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">M</span>` : ''}<span class="grow"></span>
       <label class="sel box"><span class="faint">Sort by</span><select id="cdh-sort"><option value="mod" ${H.sort === 'mod' ? 'selected' : ''}>Date modified</option><option value="name" ${H.sort === 'name' ? 'selected' : ''}>Name</option><option value="artist" ${H.sort === 'artist' ? 'selected' : ''}>Artist</option></select></label>
       <div class="seg cdh-vw"><button class="${H.view === 'list' ? 'on' : ''}" data-act="cdh-vw" data-k="list" aria-label="List">${ico('list', 15)}</button><button class="${H.view !== 'list' ? 'on' : ''}" data-act="cdh-vw" data-k="grid" aria-label="Grid">${ico('grid', 15)}</button></div>
       <label class="search box">${ico('search', 15)}<input id="cdh-q" type="search" placeholder="Search" value="${esc(H.q)}"></label></header>
@@ -4582,6 +4617,18 @@ function refresh() {
 
 /* ---------- files ---------- */
 const probeDur = url => new Promise(res => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => res(isFinite(a.duration) ? a.duration : 180); a.onerror = () => res(180); a.src = url; });
+const probeExact = url => new Promise(res => { const a = new Audio(); a.preload = 'metadata'; const end = v => { a.removeAttribute('src'); res(v); }; a.onloadedmetadata = () => end(isFinite(a.duration) && a.duration > 0 ? a.duration : null); a.onerror = () => end(null); setTimeout(() => end(null), 8000); a.src = url; });
+/* song lengths: songs imported before Compass could read them got a 3:00 stand-in. Each song is measured once from its real audio. */
+function setDur(t, key, d) { if (!d) return false; if (key === t.id || !t.versions.length) { const ch = Math.abs((t.dur || 0) - d) > .5; t.dur = d; return ch; } const v = t.versions.find(x => x.id === key); if (v) { const ch = Math.abs((v.dur || 0) - d) > .5; v.dur = d; return ch; } return false; }
+async function durAudit() {
+  if (durAudit.busy) return; durAudit.busy = true; let changed = 0;
+  for (const t of S.tracks.filter(t => !t.durOk)) {
+    const keys = [t.id, ...t.versions.map(v => v.id)];
+    for (const k of keys) { let url = srcs[k], tmp = null; if (!url) { try { const b = await DB.get(k); if (b) url = tmp = URL.createObjectURL(b); } catch (e) { } } if (!url) continue; const d = await probeExact(url); if (tmp) URL.revokeObjectURL(tmp); if (setDur(t, k, d)) changed++; }
+    t.durOk = 1; await new Promise(r => setTimeout(r, 10));
+  }
+  durAudit.busy = false; save(); if (changed) refresh();
+}
 /* "01-georgia-peach.mp3" -> georgia peach (track 1). A leading number counts as a track number when it is zero-padded,
    followed by a separator, or every file in the batch starts with one ("7 rings" on its own stays "7 rings"). */
 function parseName(name, opt = {}) {
@@ -4961,6 +5008,7 @@ function act(a, el, e) {
     const V = UI.vw;
     if (a === 'vw-close') closeViewer();
     else if (a === 'vw-bgmenu') vwBgMenu(el);
+    else if (a === 'vw-mute') { if (S.vol > 0) { S.volPrev = S.vol; S.vol = 0; } else S.vol = S.volPrev || .8; Engine.vol(S.vol); $$('input[type=range][data-vol], #vol').forEach(r => { r.value = S.vol; }); save(); renderBar(); renderViewerBar(); toast(S.vol ? 'Sound on' : 'Muted'); }
     else if (a === 'vw-bg') { S.cd.vwBg = { ...(S.cd.vwBg || {}), kind: el.dataset.k || '' }; save(); vwBg(); }
     else if (a === 'vw-bgimg') $('#vwbgfile').click();
     else if (a === 'vw-bgcolor') { const i = document.createElement('input'); i.type = 'color'; i.value = (S.cd.vwBg || {}).color || '#1a2233'; i.style.cssText = 'position:fixed;left:50%;bottom:90px;opacity:0;pointer-events:none'; document.body.appendChild(i);
@@ -5014,6 +5062,7 @@ function act(a, el, e) {
     case 'save-now': saveNow(); break;
     case 'cdh-tab': UI.cdh.tab = k; renderMain(); break;
     case 'cdh-vw': UI.cdh.view = k; renderMain(); break;
+    case 'cdh-model': S.cd.homeModel = k; save(); renderMain(); break;
     case 'cdh-open': S.cd.home = false; cdOpenTab(id); break;
     case 'cdh-home': S.cd.home = true; if (S.view !== 'cd') S.view = 'cd'; refresh(); break;
     case 'cdh-view': viewerFor(id, { list: cdList().map(c => c.id) }); break;
@@ -5039,7 +5088,7 @@ function act(a, el, e) {
     case 'rel-fmt': $$('[data-act="rel-fmt"]', el.parentElement).forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); }); $('#rel-dig').classList.toggle('hide-folder', k === 'cd'); $('#rel-cd').classList.toggle('hide-folder', k === 'digital'); applySlides(); break;
     case 'rel-ok': releaseSave(); break;
     case 'rel-pull': { const c = col(UI.modal && UI.modal.id); if (c) { delete c.release; save(); closeModal(); refresh(); toast('Removed ' + c.name + ' from the Store'); } break; }
-    case 'cdp-view': viewerFor(id, { list: cdList().map(c => c.id) }); break;
+    case 'cdp-view': viewerFor(id, { list: cdList().map(c => c.id), play: true }); break; // the CD player starts the album right away
     case 'cdp-play': viewerFor(id, { list: cdList().map(c => c.id), play: true }); break;
     case 'disc-add': { const c = col(S.colId); if (!c || isMine(c)) break; const d = addDisc(c); save(); renderList(); toast('Added ' + discLabel(c, d) + '. Drag songs onto it.'); break; }
     case 'disc-menu': { const c = col(S.colId), d = c && c.discs.find(x => x.id === k); if (!d) break; const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 4, [{ head: discLabel(c, d) }, { label: 'Rename disc…', act: 'disc-ren', k, icon: 'type' }, { label: 'Play this disc', act: 'disc-play', k, icon: 'play' }, { sep: 1 }, { label: 'Number each disc from 1', act: 'disc-num', k: 'per', icon: c.discNum !== 'all' ? 'check' : null }, { label: 'Number across all discs', act: 'disc-num', k: 'all', icon: c.discNum === 'all' ? 'check' : null }, { sep: 1 }, { label: 'Remove disc (keep songs)', act: 'disc-rm', k, icon: 'x' }]); break; }
@@ -5392,6 +5441,7 @@ document.addEventListener('change', e => {
 });
 function saveNow() { save(); toast('Saved'); const b = $('[data-act="save-now"]'); if (b) { b.classList.add('saved'); setTimeout(() => b.classList.remove('saved'), 900); } }
 document.addEventListener('keydown', e => {
+  if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !UI.modal && !UI.vw && $('.cdh .m3')) { S.cd.homeModel = (S.cd.homeModel || 'case') === 'case' ? 'disc' : 'case'; save(); renderMain(); return; }
   if (e.target.id === 'fx-in' && (e.key === 'Enter' || e.key === ',')) { e.preventDefault(); const b = $('#fx-sug button'); fxAdd(e.target.value.includes('@') && b && e.key === 'Enter' ? b.dataset.k : e.target.value); return; }
   if (e.key === 'Enter' && e.target.id === 'm-ask') { e.preventDefault(); closeModal(e.target.value); return; }
   if (UI.vw && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
@@ -5545,6 +5595,15 @@ const endSideDrag = () => {
 };
 document.addEventListener('pointerup', endSideDrag); document.addEventListener('pointercancel', endSideDrag);
 
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('.vwp-trig');
+  if (!b || e.button !== 0) { if (UI.vwOpen && !(e.target.closest && e.target.closest('.vwp-fly'))) { UI.vwOpen = null; $$('.vwp-fly.open').forEach(f => f.classList.remove('open')); } return; }
+  const key = b.parentElement.dataset.fly; let held = false; b.classList.add('held');
+  const t = setTimeout(() => { held = true; b.classList.remove('held'); act(b.dataset.hold, { dataset: {} }); }, 450);
+  const up = () => { clearTimeout(t); b.classList.remove('held'); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (held) return;
+    UI.vwOpen = UI.vwOpen === key ? null : key; $$('.vwp-fly').forEach(f => { const o = f.dataset.fly === UI.vwOpen; f.classList.toggle('open', o); const tb = f.querySelector('.vwp-trig'); if (tb) tb.setAttribute('aria-expanded', o); }); };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+});
 document.addEventListener('dblclick', e => {
   { const st = e.target.closest('.stile'); if (st) { clearTimeout(UI.stileT); act('col', { dataset: { id: st.dataset.id } }); return; } }
   { // double-click a song anywhere to play it
@@ -6028,7 +6087,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   if (S.cur && !trk(S.cur)) S.cur = null;
   if (S.cur) Engine.load(trk(S.cur));
   if (S.view === 'collection' && !col(S.colId)) S.view = 'library';
-  verifyMigrate(); ownMigrate();
+  verifyMigrate(); ownMigrate(); setTimeout(durAudit, 4000);
   applyPrefs(); refresh(); renderEq(); document.body.classList.toggle('side-off', !!S.sideOff); { const b = $('.side-show'); if (b) b.innerHTML = ico('chevR', 15); }
   if (!S.tracks.length && !S.cols.length) setTimeout(() => recoverOffer(true), 900);
   setInterval(tick, 250); setInterval(modTick, 500); setInterval(tokenTick, 20000); setTimeout(tokenTick, 1500);
