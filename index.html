@@ -744,7 +744,15 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .cdh-mk { margin-left: 12px; } .cdh-mk button { padding: 0 12px; }
 .cdj-hinge { position: absolute; left: 2%; top: 3%; bottom: 3%; width: 5%; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.15)); }
 .cdj-gloss { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.35), transparent 38%, transparent 70%, rgba(255,255,255,.1)); pointer-events: none; }
-.cdcard .acard-play { bottom: auto; top: calc(88% - 54px); right: 10px; } .cdcard:hover .acard-play { opacity: 1; transform: none; }
+.cdl-bar { display: flex; align-items: center; gap: 12px; margin: 0 4px 6px; }
+.m3grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 34px 20px; padding: 14px 4px 24px; }
+.m3grid .cdcard { align-items: center; text-align: center; padding: 18px 10px 14px; border-radius: 16px; transition: background .25s; } .m3grid .cdcard:hover, .m3grid .cdcard:focus-visible { background: rgba(255,255,255,.04); }
+.m3grid .cdcard b, .m3grid .cdcard > span, .m3grid .cdcard small { max-width: 100%; } .m3grid .cdcard small { color: var(--ink3); font-size: 12px; }
+.m3grid .m3 { --w: 170px; --h: 150px; --d: 13px; margin: 4px auto 26px; } .m3grid .m3d { --w: 158px; --h: 158px; }
+.m3grid .cdcard:hover .m3-o, .m3grid .cdcard:focus-visible .m3-o { transform: rotateX(4deg) rotateY(-6deg) translateY(-6px); }
+.m3grid .cdcard:hover .m3-disc { animation: m3spin 2.6s linear infinite; } .reduce-motion .m3grid .cdcard:hover .m3-disc { animation: none; }
+.cdcard .acard-play { bottom: auto; top: calc(88% - 54px); right: 10px; }
+.m3grid .cdcard .acard-play { top: 128px; right: 22px; } .cdcard:hover .acard-play { opacity: 1; transform: none; }
 .vbadge { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-left: 6px; border-radius: 50%; background: #1db954; color: #fff; vertical-align: -3px; cursor: help; }
 
 /* editor: layer style, layers header, tools */
@@ -1860,8 +1868,10 @@ LIBVIEWS.artists = () => {
 /* a digital album stays in the CD Creator if it started as your project or has a CD design; imported albums don't */
 const cdOk = c => !!c && !isFolder(c) && (!isMine(c) || c.fromProject !== false || !!(S.cd.designs && S.cd.designs[c.id]));
 const cdList = () => [...S.cols.filter(c => cdOk(c) && !c.archived), ...(S.cds || [])];
-LIBVIEWS.cds = () => { const a = cdList(); return `
-  <div class="cdgrid">${a.map((c, n) => `<div class="cdcard" role="button" tabindex="0" data-act="cdp-view" data-id="${c.id}" style="--n:${n}"><div class="cdjewel"><span class="cdj-art">${albumArt(c)}</span><i class="cdj-hinge"></i><i class="cdj-gloss"></i></div><b>${esc(c.name)}</b><span>${esc(projArtist(c) || (KINDS[c.type] || ''))}</span><button class="acard-play" data-act="cdp-play" data-id="${c.id}" aria-label="Play ${esc(c.name)}">${ico('play', 18)}</button></div>`).join('') || '<p class="faint">No CDs yet. Design one in the CD Creator.</p>'}</div>`; };
+/* Library › CDs: every CD as a 3D jewel case or disc (CSS 3D, same models as the CD Creator); M switches */
+LIBVIEWS.cds = () => { const a = cdList(), mk = S.cd.homeModel || 'case'; return a.length ? `
+  <div class="cdl-bar"><div class="seg" title="Switch with M">${[['case', 'Case'], ['disc', 'CD']].map(([k, l]) => `<button class="${mk === k ? 'on' : ''}" data-act="cdh-model" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">Press M to switch · click a CD to play it</span></div>
+  <div class="cdgrid m3grid">${a.map((c, n) => { const ts = colTracks(c); return `<div class="cdcard" role="button" tabindex="0" data-act="cdp-view" data-id="${c.id}" style="--n:${n}">${model3d(c)}<b>${esc(c.name)}</b><span>${esc(projArtist(c) || (KINDS[c.type] || ''))}</span><small>${ts.length ? plural(ts.length, 'song') + ' · ' + total(ts) : 'No songs yet'}</small><button class="acard-play" data-act="cdp-play" data-id="${c.id}" aria-label="Play ${esc(c.name)}">${ico('play', 18)}</button></div>`; }).join('')}</div>` : '<p class="faint">No CDs yet. Design one in the CD Creator.</p>'; };
 LIBVIEWS.stats = () => {
   const ts = S.tracks.filter(t => t.plays || t.listened), plays = ts.reduce((a, t) => a + (t.plays || 0), 0), secs = ts.reduce((a, t) => a + (t.listened || 0), 0);
   const hm = x => { x = Math.round(x); const h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60); return h ? `${h}h ${m}m` : m ? `${m}m` : `${x}s`; };
@@ -5728,7 +5738,7 @@ document.addEventListener('change', e => {
 });
 function saveNow() { save(); toast('Saved'); const b = $('[data-act="save-now"]'); if (b) { b.classList.add('saved'); setTimeout(() => b.classList.remove('saved'), 900); } }
 document.addEventListener('keydown', e => {
-  if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !UI.modal && !UI.vw && $('.cdh .m3')) { S.cd.homeModel = (S.cd.homeModel || 'case') === 'case' ? 'disc' : 'case'; save(); renderMain(); return; }
+  if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !UI.modal && !UI.vw && $('.cdh .m3, .m3grid .m3')) { S.cd.homeModel = (S.cd.homeModel || 'case') === 'case' ? 'disc' : 'case'; save(); renderMain(); return; }
   if (e.target.id === 'fx-in' && (e.key === 'Enter' || e.key === ',')) { e.preventDefault(); const b = $('#fx-sug button'); fxAdd(e.target.value.includes('@') && b && e.key === 'Enter' ? b.dataset.k : e.target.value); return; }
   if (e.key === 'Enter' && e.target.id === 'm-ask') { e.preventDefault(); closeModal(e.target.value); return; }
   if (UI.vw && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
