@@ -215,12 +215,13 @@ function flExeFor(file, fallback) {
 const withVer = x => ({ ...x, ver: /\.flp$/i.test(x.path) ? flMajor(flpVersion(x.path)) || 0 : 0 });
 /* FL Studio's own autosaves live in Projects\\Backup; a different backup folder can be chosen in Compass */
 /* FL Studio templates: the ones that ship with each installed FL version (Data\Templates) and your own (Documents\Image-Line\FL Studio\Projects\Templates) */
-function flTemplates() {
-  const dirs = [path.join(flUserDir(), 'Projects', 'Templates'), path.join(flUserDir(), 'Templates')], seen = new Set(), out = [];
+function flTemplates(extra) {
+  const mine = (Array.isArray(extra) ? extra : []).filter(d => typeof d === 'string' && path.isAbsolute(d)); // template folders the user added
+  const dirs = [...mine, path.join(flUserDir(), 'Projects', 'Templates'), path.join(flUserDir(), 'Templates')], seen = new Set(), out = [];
   for (const v of ((dawScan().versions || {}).fl || [])) dirs.push(path.join(path.dirname(v.path), 'Data', 'Templates'));
   for (const d of dirs) { const found = []; flpWalk(d, 3, found);
     for (const x of found) { const k = x.path.toLowerCase(); if (seen.has(k)) continue; seen.add(k); const rel = path.relative(d, path.dirname(x.path));
-      out.push({ path: x.path, name: path.basename(x.path, '.flp'), folder: rel ? rel.split(/[\\/]+/).join(' › ') : '', time: x.time, own: d.startsWith(flUserDir()) }); } }
+      out.push({ path: x.path, name: path.basename(x.path, '.flp'), folder: rel ? rel.split(/[\\/]+/).join(' › ') : '', time: x.time, own: mine.includes(d) || d.startsWith(flUserDir()), dir: d }); } }
   return out.sort((a, b) => (b.own - a.own) || a.name.localeCompare(b.name));
 }
 // a new project from a template: copy it into Projects, so the template itself is never saved over
@@ -364,7 +365,7 @@ app.whenReady().then(() => {
     if (zipped) return { ok: false, error: "Compass can't find FL Studio. Use Add DAW in the Launcher, then try again." }; // Windows would open the zip in Explorer instead
     const err = await shell.openPath(file); return err ? { ok: false, error: err } : { ok: true };
   }
-  ipcMain.handle('tp-fl-templates', () => { try { return flTemplates(); } catch (e) { return []; } });
+  ipcMain.handle('tp-fl-templates', (e, extra) => { try { return flTemplates(extra); } catch (err) { return []; } });
   ipcMain.handle('tp-fl-newfrom', async (e, tpl, exe) => { try { const f = flNewFrom(tpl); const x = flExeFor(f, exe);
       if (typeof x === 'string' && /\.exe$/i.test(x) && fs.existsSync(x)) require('child_process').spawn(x, [f], { detached: true, stdio: 'ignore', cwd: path.dirname(x) }).unref(); else { const err = await shell.openPath(f); if (err) throw new Error(err); }
       return { ok: true, path: f }; } catch (err) { return { ok: false, error: err.message }; } });

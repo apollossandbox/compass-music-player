@@ -696,7 +696,7 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .vwl-fold svg { transition: transform .2s; } .viewer .vw-list:not(.min) .vwl-fold svg { transform: rotate(180deg); }
 .viewer .vw-list .vwl-t.on { background: rgba(255,255,255,.16); }
 .vw-xb { position: absolute; z-index: 5; top: calc(18px + env(safe-area-inset-top, 0px)); left: max(18px, env(safe-area-inset-left, 0px)); display: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); opacity: .55; transition: opacity .2s, background .2s; } .vw-xb:hover { opacity: 1; background: rgba(255,255,255,.14); } .viewer.bare .vw-xb { display: grid; }
-.vw-cap { position: absolute; left: 50%; top: 80%; transform: translateX(-50%); display: none; text-align: center; color: #fff; font: 700 13px/1.35 Arial, sans-serif; text-shadow: 0 2px 6px rgba(0,0,0,.75), 0 0 18px var(--capglow, rgba(255,255,255,.35)), 0 0 34px var(--capglow, rgba(255,255,255,.2)); transition: top .25s; pointer-events: none; white-space: nowrap; } .vw-cap span { display: block; } .viewer.bare .vw-cap { display: block; }
+.vw-cap { position: absolute; left: 50%; top: 80%; transform: translateX(-50%); display: none; text-align: center; color: #fff; font: 700 clamp(16px, 1.5vw, 24px)/1.3 Arial, sans-serif; text-shadow: 0 2px 6px rgba(0,0,0,.75), 0 0 18px var(--capglow, rgba(255,255,255,.35)), 0 0 34px var(--capglow, rgba(255,255,255,.2)); transition: top .25s; pointer-events: none; white-space: nowrap; } .vw-cap span { display: block; } .viewer.bare .vw-cap { display: block; }
 .vw-top, .vw-bar, .vw-hint, .vw-list { transition: opacity .3s; } .vw-hint kbd, .vw-unhide kbd { font: inherit; padding: 0 5px; border-radius: 4px; background: rgba(255,255,255,.14); }
 .cdgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 30px 24px; padding: 8px 4px; }
 .cdcard { position: relative; display: flex; flex-direction: column; gap: 4px; cursor: pointer; min-width: 0; animation: pop .5s var(--ease) both; animation-delay: calc(var(--n) * 35ms); } .cdcard b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cdcard > span { color: var(--ink2); font-size: 13px; }
@@ -4092,7 +4092,7 @@ const flTab = () => { const k = (S.flView || {}).kind; return FL_TABS.some(t => 
 const flZipTab = () => flTab() === 'zip';
 const flList = () => ({ recent: UI.flRecent, flp: UI.flAll, zip: UI.flZip, backup: UI.flBak, tpl: UI.flTpl })[flTab()];
 const flTplName = () => S.flTemplate ? S.flTemplate.split(/[\\/]/).pop().replace(/\.flp$/i, '') : '';
-function flTplLoad() { if (!(window.tpDesktop && tpDesktop.flTpl)) return Promise.resolve([]); return tpDesktop.flTpl.list().then(r => (UI.flTpl = r || [])).catch(() => (UI.flTpl = [])); }
+function flTplLoad() { if (!(window.tpDesktop && tpDesktop.flTpl)) return Promise.resolve([]); return tpDesktop.flTpl.list(S.flTplDirs || []).then(r => (UI.flTpl = r || [])).catch(() => (UI.flTpl = [])); }
 const FL_PER = 12;
 const FL_SORTS = [['new', 'Recently saved'], ['old', 'Oldest first'], ['az', 'Name A–Z'], ['za', 'Name Z–A'], ['big', 'Largest first']];
 const flSize = b => !b ? '' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
@@ -4148,6 +4148,9 @@ function flAllPaint() {
 }
 function flFoldersMenu(el) {
   const r = el.getBoundingClientRect(), dirs = S.flDirs || [];
+  if (flTab() === 'tpl') { const td = S.flTplDirs || []; // the Templates tab has its own folders
+    return ctxMenu(r.left, r.bottom + 4, [{ head: 'Template folders' }, { label: "FL Studio's Templates folders", disabled: true, icon: 'check' },
+      ...td.map((d, i) => ({ label: 'Stop using ' + (d.split(/[\\/]/).pop() || d), act: 'fl-tdir-rm', k: String(i), icon: 'x' })), { label: 'Add a template folder…', act: 'fl-tdir-add', icon: 'plus' }]); }
   ctxMenu(r.left, r.bottom + 4, [{ head: 'Project folders' }, { label: "FL Studio's Projects folder", disabled: true, icon: 'check' },
     ...dirs.map((d, i) => ({ label: 'Stop using ' + (d.split(/[\\/]/).pop() || d), act: 'fl-dir-rm', k: String(i), icon: 'x' })),
     { label: 'Add a folder…', act: 'fl-dir-add', icon: 'plus' }, { sep: 1 }, { head: 'Backups' },
@@ -4159,7 +4162,7 @@ function renderFlScreen(m) {
   m.innerHTML = `<header class="fl-head"><button class="fl-back" data-act="fl-back">${ico('chevL', 14)} Launcher</button>
       <div class="fl-titlerow"><span class="fl-logo">${icon ? `<img src="${icon}" alt="" draggable="false">` : ico('disc', 24)}</span><h1>FL Studio</h1>
         <span class="grow"></span><button class="btn" data-act="fl-pick" title="Open any .flp or zipped loop package">${ico('folder', 15)} Open file…</button><button class="btn primary" data-act="daw-open" data-k="fl">${ico('play', 14)} Open FL Studio</button></div></header>
-    <div class="fl-bar">${flTabsHTML()}<span class="grow"></span>${flToolsHTML()}<button class="btn sm" data-act="fl-folders" title="Where Compass looks for projects and backups">${ico('folder', 14)} Folders</button></div>
+    <div class="fl-bar">${flTabsHTML()}<span class="grow"></span>${flToolsHTML()}<button class="btn sm" data-act="fl-folders" title="${flTab() === 'tpl' ? 'Where Compass looks for templates' : 'Where Compass looks for projects and backups'}">${ico('folder', 14)} Folders</button></div>
     <div id="fl-all-list">${flAllListHTML()}</div>`;
 }
 async function renderLauncher(m) {
@@ -5220,6 +5223,8 @@ function act(a, el, e) {
     case 'fl-clear': UI.flQ = ''; S.flView = { sort: (S.flView || {}).sort }; UI.flPage = 1; save(); renderMain(); break;
     case 'fl-pick': if (window.tpDesktop && tpDesktop.flp) tpDesktop.flp.pick('file').then(f => { if (f) flOpen(f); }); break;
     case 'fl-dir-add': if (window.tpDesktop && tpDesktop.flp) tpDesktop.flp.pick('folder').then(d => { if (d && !(S.flDirs || []).includes(d)) { S.flDirs = [...(S.flDirs || []), d]; save(); flLoad(); renderMain(); } }); break;
+    case 'fl-tdir-add': if (window.tpDesktop && tpDesktop.flp) tpDesktop.flp.pick('folder').then(d => { if (d && !(S.flTplDirs || []).includes(d)) { S.flTplDirs = [...(S.flTplDirs || []), d]; save(); flTplLoad().then(() => renderMain()); toast('Templates from ' + (d.split(/[\\/]/).pop() || d) + ' added'); } }); break;
+    case 'fl-tdir-rm': { S.flTplDirs = (S.flTplDirs || []).filter((x, i) => i !== +k); save(); flTplLoad().then(() => renderMain()); break; }
     case 'fl-dir-rm': { S.flDirs = (S.flDirs || []).filter((x, i) => i !== +k); save(); flLoad(); renderMain(); break; }
     case 'daw-open-ver': { S.dawPick = { ...(S.dawPick || {}), [k]: id }; save(); if (window.tpDesktop) tpDesktop.daw.open(id).then(r => toast(r && r.ok ? 'Opening ' + id.split(/[\\/]/).slice(-2, -1)[0] + '…' : 'Could not open: ' + ((r && r.error) || 'unknown error'))); renderMain(); break; }
     case 'daw-add': { const r = el.getBoundingClientRect(), onMac = /Mac/i.test(navigator.platform || navigator.userAgent), have = id => (S.daws || {})[id] || (UI.dawScan && UI.dawScan[id]); ctxMenu(r.left, r.top + 40, [{ head: 'Which DAW?' }, ...DAWS.filter(([id]) => (onMac || !['logic', 'garageband'].includes(id)) && !have(id)).map(([id, n]) => ({ label: n + '…', act: 'daw-locate', k: id }))]); break; }
