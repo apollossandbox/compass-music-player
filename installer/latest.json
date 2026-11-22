@@ -1,11 +1,21 @@
 {
-  "version": "1.33.1",
+  "version": "1.34.0",
   "file": "Compass-Setup.exe",
-  "size": 84940730,
-  "sha256": "2b1405048618063f2ac147aa350715bdff41a7ba0fe275818d8b8cfc672bb667",
-  "notes": "Cloud projects: each project has a bar showing how much cloud space it takes, with its share of your plan.",
+  "size": 84943406,
+  "sha256": "c3998ccffae6dd30fba58ebcbcae590a6e0b62eb9045ed33f8cc3c4fc8ccc4d9",
+  "notes": "New default style: Dark Knight. Chrome-glass panels, menus and player bar; tactile buttons that press in, after a Discman (silver keys, gunmetal buttons); recessed switches and fields; the sidebar takes the open project's colors, darkened, and is grey everywhere else. Light theme with Dark Knight is brushed silver chrome with blue liquid-glass keys. Dark Knight overrides project themes, backgrounds and gradients. Turn that off in Settings › Appearance › Override project themes. The old look is still there: Settings › Appearance › Style › Classic (also in Theme & background).",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.34.0",
+      "d": "2026-11-22",
+      "items": [
+        "New default style: Dark Knight. Chrome-glass panels, menus and player bar; tactile buttons that press in, after a Discman (silver keys, gunmetal buttons); recessed switches and fields; the sidebar takes the open project's colors, darkened, and is grey everywhere else.",
+        "Light theme with Dark Knight is brushed silver chrome with blue liquid-glass keys.",
+        "Dark Knight overrides project themes, backgrounds and gradients. Turn that off in Settings › Appearance › Override project themes.",
+        "The old look is still there: Settings › Appearance › Style › Classic (also in Theme & background)."
+      ]
+    },
     {
       "v": "1.33.1",
       "d": "2026-11-22",
@@ -192,15 +202,6 @@
       "d": "2026-11-22",
       "items": [
         "Fixed account setup and sign-in failing with \"API key not valid\"."
-      ]
-    },
-    {
-      "v": "1.24.1",
-      "d": "2026-11-22",
-      "items": [
-        "Usernames you already claimed (for example a reserved name on the developer account) now attach to your profile instead of saying \"taken\".",
-        "Cloud library: choose what syncs, Everything or Chosen projects. Mark projects with Keep in the cloud in their ··· menu; projects made on another device or in the web app keep syncing.",
-        "Sidebar sections: drag Projects or Digital albums by its name to swap them; a ··· button on each heading has move, hide and layout too."
       ]
     }
   ]
