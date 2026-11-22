@@ -1,4 +1,4 @@
-# Current batch (10/30)
+# Current batch (11/30)
 
 Items land here as they are built and tested; the batch ships at 30.
 
@@ -15,4 +15,4 @@ Last release: 1.34.0 (Dark Knight style). Batch mode turned back on 2026-11-22.
 8. With music playing and nothing touched for a while, the playing CD comes up in the viewer. Settings › CD Player › Show the CD when idle (Off, 30 s, 1, 2 or 5 min; default 1 min).
 9. CD Player follows the theme: background and island in Dark Knight dark and silver light, project colors as a tint.
 10. CD viewer's default background is Theme (follows Dark Knight dark/light and Classic).
-
+11. Design review pass: destructive buttons are red in Dark Knight; text fields show a focus ring; modals sit above the account chip and upload widget, keep keyboard focus inside and return it when closed; keyboard focus survives re-renders; Interface size Small/Medium/Large are relative to Auto; light-mode blue keys and links pass contrast; pill-shaped fields, chips and toasts; thin scrollbars in windows; long usernames wrap; toasts sit above the upload widget; Storage buttons; Cloud projects closes with Close.
