@@ -545,6 +545,26 @@ body.frost[data-view="collection"] #main .arch-note { border-radius: 0; border-t
 .lk-pre { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .lk-chip { display: inline-flex; align-items: center; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); } .lk-chip > button:first-child { padding: 5px 4px 5px 12px; font-size: 12.5px; font-weight: 700; } .lk-del { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--ink3); } .lk-del:hover { color: var(--ink); background: var(--hover); }
 .srv-page { display: grid; grid-template-columns: minmax(200px, 340px) minmax(0, 1fr); gap: 32px; margin-top: 14px; } .srv-cov { aspect-ratio: 1; border-radius: 12px; box-shadow: 0 24px 50px -22px var(--shadow); }
 .srv-info h1 { margin: 4px 0 2px; font-size: 40px; } .srv-art { margin: 0 0 8px; font-weight: 700; } .srv-songs { margin: 18px 0 0; padding-left: 22px; display: grid; gap: 6px; color: var(--ink2); } .srv-songs li { padding-left: 6px; }
+.srv-crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 2px 0 18px; font-size: 13px; color: var(--ink3); } .srv-crumbs button { color: var(--ink2); font-weight: 700; } .srv-crumbs button:hover { color: var(--ink); text-decoration: underline; } .srv-crumbs span { color: var(--ink); }
+.srv-pd { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+.srv-stage { position: relative; aspect-ratio: 1.12; border-radius: 20px; background: radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.07), transparent 60%), var(--panel); border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; }
+.srv-pack { position: relative; width: 62%; aspect-ratio: 1.14; transform: translateX(-9%); }
+.srv-case { position: absolute; inset: 0; border-radius: 4px; background: linear-gradient(135deg, rgba(255,255,255,.55), rgba(255,255,255,.14)); box-shadow: 0 30px 60px -24px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.4); z-index: 1; }
+.srv-case-art { position: absolute; top: 4%; bottom: 4%; left: 9%; right: 3%; }
+.srv-disc { position: absolute; top: 4%; bottom: 4%; aspect-ratio: 1; right: 3%; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,.3) inset, 0 18px 40px -18px rgba(0,0,0,.7); transform: translateX(30%) rotate(-20deg); transition: transform .8s var(--ease); -webkit-mask: radial-gradient(circle, transparent 0 8%, #000 8.5%); mask: radial-gradient(circle, transparent 0 8%, #000 8.5%); }
+.srv-disc i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(225,229,236,.85) 8.5% 14%, rgba(255,255,255,.25) 14.5% 16%, transparent 16.5%), conic-gradient(from 30deg, rgba(255,255,255,0), rgba(170,230,255,.25), rgba(255,180,240,.2), rgba(255,255,255,0) 30%, rgba(255,255,255,0) 60%, rgba(200,255,200,.18), rgba(255,255,255,0) 80%); }
+.srv-stage:hover .srv-disc { transform: translateX(44%) rotate(40deg); } .reduce-motion .srv-disc { transition: none; }
+.srv-buy { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; } .srv-kind { color: var(--ink3); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.srv-buy h1 { margin: 0; font-size: clamp(30px, 3.4vw, 48px); line-height: 1.05; letter-spacing: -.01em; } .srv-by { align-self: flex-start; font-size: 17px; font-weight: 700; color: var(--ink2); } .srv-by:hover { color: var(--ink); text-decoration: underline; }
+.srv-price { font-size: 22px; font-weight: 700; margin-top: 6px; } .srv-price small { font-size: 13px; color: var(--ink3); } .srv-fine { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--ink3); font-size: 12.5px; }
+.srv-cta { margin: 6px 0 4px; height: 50px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .15s, opacity .2s; } .srv-cta:hover:not(:disabled) { transform: translateY(-1px); } .srv-cta:disabled { opacity: .45; cursor: default; }
+.srv-row { display: flex; gap: 10px; align-items: center; } .srv-row .srv-cta { flex: 1; margin: 6px 0 4px; }
+.srv-qty { display: inline-flex; align-items: center; height: 50px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); } .srv-qty button { width: 42px; height: 100%; display: grid; place-items: center; border-radius: 999px; color: var(--ink2); } .srv-qty button:hover:not(:disabled) { color: var(--ink); background: var(--hover); } .srv-qty button:disabled { opacity: .35; } .srv-qty span { min-width: 22px; text-align: center; font-weight: 700; }
+.srv-cta.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); } .srv-cta.ghost:hover { background: var(--hover); }
+.srv-acc { border-top: 1px solid var(--line); } .srv-acc:last-child { border-bottom: 1px solid var(--line); } .srv-acc summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 14px 2px; font-size: 16px; font-weight: 700; cursor: pointer; } .srv-acc summary::-webkit-details-marker { display: none; } .srv-acc summary .faint { font-weight: 400; } .srv-acc summary svg { margin-left: auto; transition: transform .25s; color: var(--ink3); } .srv-acc[open] summary svg { transform: rotate(180deg); }
+.srv-acc > p { margin: 0 0 12px; color: var(--ink2); } .srv-acc .srv-songs { margin: 0 0 14px; } .srv-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0 0 14px; font-size: 13.5px; } .srv-dl dt { color: var(--ink3); } .srv-dl dd { margin: 0; }
+.srv-more-h { display: flex; align-items: baseline; gap: 12px; margin-top: 40px; } .srv-ah { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; } .srv-ah h1 { margin: 2px 0; font-size: 40px; }
+@media (max-width: 900px) { .srv-pd { grid-template-columns: 1fr; } }
 .srv-art-i { position: absolute; inset: 0; border-radius: inherit; } @media (max-width: 760px) { .srv-page { grid-template-columns: 1fr; } }
 .award { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: rgba(0,0,0,0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); transition: background .45s, backdrop-filter .45s; }
 .award.in { background: rgba(0,0,0,.66); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); } .award.out { opacity: 0; transition: opacity .3s; }
@@ -1323,7 +1343,7 @@ const IC = {
   shuffle: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5', repeat: 'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3',
   plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', upload: 'M12 16V4M7 9l5-5 5 5M4 20h16', search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
   dots: 'M5 12h.01M12 12h.01M19 12h.01', heart: 'M12 20.5s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3c0 5.7-8 10.5-8 10.5z',
-  chevL: 'M15 18l-6-6 6-6', chevR: 'M9 6l6 6-6 6', chevD: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', share: 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6',
+  chevL: 'M15 18l-6-6 6-6', chevR: 'M9 6l6 6-6 6', gift: 'M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z', chevD: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', share: 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   vol: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6', mute: 'M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6', x: 'M6 6l12 12M18 6 6 18', music: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   phone: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2', list: 'M4 6h16M4 12h16M4 18h10',
@@ -4125,19 +4145,43 @@ const srvSong = n => n.replace(/\.[^.]+$/, '').replace(/^\d+\s*[-.]?\s*/, '');
 function renderStore(m) {
   if (!UI.srv) { storeLoad(); m.innerHTML = '<header class="head"><div><h1>Music Store</h1><p class="faint">Loading…</p></div></header>'; return; }
   storeLoad(); const R = UI.srv, open = UI.srvOpen && R.find(r => r.id === UI.srvOpen);
-  if (open) {
-    const own = srvOwned(open), songs = open.songs || [], soldOut = open.size && open.minted >= open.size;
-    m.innerHTML = `<button class="back" data-act="srv-back">${ico('chevL', 14)} Music Store</button>
-      <section class="srv-page"><span class="srv-cov" style="${srvCover(open)}"></span><div class="srv-info"><small class="faint">${open.size ? `Limited · ${Math.max(0, open.size - open.minted)} of ${open.size} left` : 'Digital album'}</small><h1>${esc(open.title)}</h1><p class="srv-art">${esc(open.artist)}</p>
-        ${open.description ? `<p class="faint">${esc(open.description)}</p>` : ''}
-        <div class="crow" style="margin-top:12px">${own ? `<button class="btn primary" data-act="col" data-id="${own.id}" title="${esc(copyLabel(own))}">${seal(15)} In your library</button>`
-          : soldOut ? '<button class="btn" disabled>Sold out</button>'
-          : open.free ? `<button class="btn primary" data-act="srv-get" data-id="${open.id}">${srvOn() ? 'Get · Free' : 'Sign in to get it'}</button>`
-          : `<button class="btn primary" disabled title="Buying comes with the next update">Buy · ${srvPrice(open)}</button><span class="faint small">Buying is coming soon.</span>`}</div>
-        ${songs.length ? `<ol class="srv-songs">${songs.map(n => `<li>${esc(srvSong(n))}</li>`).join('')}</ol>` : ''}</div></section>`;
+  const card = (r, n) => `<div class="scard" style="--n:${n}" data-act="srv-open" data-id="${r.id}" role="button" tabindex="0"><div class="acard-art"><span class="srv-art-i" style="${srvCover(r)}"></span></div><b>${esc(r.title)}</b><span class="faint small">${esc(r.artist)}${(r.songs || []).length ? ' · ' + plural(r.songs.length, 'song') : ''}</span><span class="sprice">${srvOwned(r) ? seal(13) + ' Owned' : srvPrice(r)}</span></div>`;
+  const sameArt = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+  if (open) { // product page: the case with its disc on the left, buying on the right
+    const own = srvOwned(open), songs = open.songs || [], soldOut = open.size && open.minted >= open.size, left = open.size ? Math.max(0, open.size - open.minted) : null;
+    const more = R.filter(r => r.id !== open.id && sameArt(r.artist, open.artist)).slice(0, 4);
+    // several copies at once: one is yours, the rest come as gift codes for friends. Owners see Gift with the price.
+    const max = left == null ? 50 : Math.max(1, left), q = Math.min(UI.srvQty || 1, max), each = (open.price || 0) / 100, tot = usd(each * q);
+    const qty = `<div class="srv-qty" role="group" aria-label="How many"><button data-act="srv-qty" data-k="-1" aria-label="One less" ${q <= 1 ? 'disabled' : ''}>${ico('minus', 14)}</button><span aria-live="polite">${q}</span><button data-act="srv-qty" data-k="1" aria-label="One more" ${q >= max ? 'disabled' : ''}>${ico('plus', 14)}</button></div>`;
+    const btn = own ? `<button class="srv-cta ghost" data-act="col" data-id="${own.id}" title="${esc(copyLabel(own))}">${seal(16)} In your library</button>`
+        + (open.free ? '<p class="srv-fine">It’s free, so friends can get their own copy here.</p>' : soldOut ? '' : `<div class="srv-row">${qty}<button class="srv-cta srv-gift" data-act="srv-gift" data-id="${open.id}">${ico('gift', 16)} Gift ${q > 1 ? q + ' copies' : 'a copy'} · ${tot}</button></div><p class="srv-fine">Each gift is a code your friend redeems in Compass.</p>`)
+      : soldOut ? '<button class="srv-cta" disabled>Sold out</button>'
+      : open.free ? `<button class="srv-cta" data-act="srv-get" data-id="${open.id}">${srvOn() ? 'Get it free' : 'Sign in to get it'}</button>`
+      : `<div class="srv-row">${qty}<button class="srv-cta" data-act="srv-buy" data-id="${open.id}">Buy${q > 1 ? ' ' + q + ' copies' : ''} · ${tot}</button></div>${q > 1 ? `<p class="srv-fine">One is yours. The other ${q - 1} come as gift codes to send to friends.</p>` : ''}`;
+    m.innerHTML = `<nav class="srv-crumbs"><button data-act="srv-back">Music Store</button>${ico('chevR', 12)}<button data-act="srv-artist" data-k="${esc(open.artist)}">${esc(open.artist)}</button>${ico('chevR', 12)}<span>${esc(open.title)}</span></nav>
+      <section class="srv-pd">
+        <div class="srv-stage"><div class="srv-pack"><span class="srv-disc" style="${srvCover(open)}"><i></i></span><span class="srv-case"><span class="srv-case-art" style="${srvCover(open)}"></span><i class="cdj-hinge"></i><i class="cdj-gloss"></i></span></div></div>
+        <div class="srv-buy">
+          <small class="srv-kind">${open.size ? 'Limited edition · digital album' : 'Digital album'}</small>
+          <h1>${esc(open.title)}</h1>
+          <button class="srv-by" data-act="srv-artist" data-k="${esc(open.artist)}" title="More from ${esc(open.artist)}">${esc(open.artist)}</button>
+          <div class="srv-price">${open.free ? 'Free' : usd((open.price || 0) / 100) + ' <small>USD</small>'}</div>
+          <p class="srv-fine">${seal(13)} Verified copy, numbered${open.size ? ` · ${left} of ${open.size} left` : ''}</p>
+          ${btn}
+          <details class="srv-acc" open><summary>Tracklist<span class="faint small">${plural(songs.length, 'song')}</span>${ico('chevD', 16)}</summary>${songs.length ? `<ol class="srv-songs">${songs.map(n => `<li>${esc(srvSong(n))}</li>`).join('')}</ol>` : '<p class="faint small">Songs are on the way.</p>'}</details>
+          <details class="srv-acc"><summary>Details${ico('chevD', 16)}</summary>${open.description ? `<p>${esc(open.description)}</p>` : ''}<dl class="srv-dl"><dt>Format</dt><dd>Digital album, downloads to your library</dd><dt>Copies</dt><dd>${open.size ? open.size.toLocaleString() + ' numbered copies' : 'Unlimited, each one numbered'}</dd>${open.created ? `<dt>Released</dt><dd>${new Date(open.created).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</dd>` : ''}<dt>Artist</dt><dd>${esc(open.artist)}</dd></dl></details>
+        </div>
+      </section>
+      ${more.length ? `<h3 class="srow-h srv-more-h">More from ${esc(open.artist)}<button class="linkbtn" data-act="srv-artist" data-k="${esc(open.artist)}">See all</button></h3><div class="sgrid">${more.map(card).join('')}</div>` : ''}`;
     return;
   }
-  const card = (r, n) => `<div class="scard" style="--n:${n}" data-act="srv-open" data-id="${r.id}" role="button" tabindex="0"><div class="acard-art"><span class="srv-art-i" style="${srvCover(r)}"></span></div><b>${esc(r.title)}</b><span class="faint small">${esc(r.artist)}${(r.songs || []).length ? ' · ' + r.songs.length + ' songs' : ''}</span><span class="sprice">${srvOwned(r) ? seal(13) + ' Owned' : srvPrice(r)}</span></div>`;
+  if (UI.srvArtist) { // the artist's page: everything they have in the Store
+    const A = UI.srvArtist, rel = R.filter(r => sameArt(r.artist, A)), name = (rel[0] && rel[0].artist) || A;
+    m.innerHTML = `<nav class="srv-crumbs"><button data-act="srv-back">Music Store</button>${ico('chevR', 12)}<span>${esc(name)}</span></nav>
+      <header class="srv-ah">${artAv(name, 'art-big')}<div><small class="faint">Artist</small><h1>${esc(name)}</h1><p class="faint">${plural(rel.length, 'release')} in the Store</p></div></header>
+      ${rel.length ? `<div class="sgrid">${rel.map(card).join('')}</div>` : '<p class="faint">Nothing from this artist in the Store right now.</p>'}`;
+    return;
+  }
   const F = UI.srvFront || {}, hero = (F.featured && R.find(r => r.id === F.featured)) || R[0]; // the Store front is set on the release site
   m.innerHTML = `<header class="head"><div><h1>${esc(F.pageTitle || 'Music Store')}</h1><p class="faint">${esc(F.pageSub || 'New releases from artists on Compass.')}</p></div></header>
     ${UI.srvErr ? `<p class="faint">${UI.srvErr} <button class="linkbtn" data-act="srv-retry">Try again</button></p>` : ''}
@@ -5417,8 +5461,11 @@ function act(a, el, e) {
     case 'cloud-keep': { const c = col(id); if (!c) break; c.cloud = !c.cloud; save(); toast(c.cloud ? c.name + ' will stay in the cloud' : c.name + ' stops syncing. Copies already in the cloud stay until you remove them.'); cloudSoon(); if (S.view === 'collection') renderMain(); break; }
     case 'aw-close': awardClose(); break;
     case 'aw-open': awardClose(); S.view = 'collection'; S.colId = id; refresh(); break;
-    case 'srv-open': UI.srvOpen = id; S.view = 'store'; refresh(); $('#main').scrollTop = 0; break;
-    case 'srv-back': UI.srvOpen = null; renderMain(); break;
+    case 'srv-qty': UI.srvQty = Math.max(1, (UI.srvQty || 1) + (+k || 0)); renderMain(); break;
+    case 'srv-buy': case 'srv-gift': toast('Checkout opens when payments are connected. Nothing was charged.'); break;
+    case 'srv-open': UI.srvQty = 1; UI.srvOpen = id; S.view = 'store'; refresh(); $('#main').scrollTop = 0; break;
+    case 'srv-back': UI.srvOpen = null; UI.srvArtist = null; renderMain(); $('#main').scrollTop = 0; break;
+    case 'srv-artist': if (k) { UI.srvArtist = k; UI.srvOpen = null; S.view = 'store'; refresh(); $('#main').scrollTop = 0; } break;
     case 'srv-retry': storeLoad(true); break;
     case 'srv-get': { if (!srvOn()) { acctPop(); break; } el.disabled = true; TOK().claim(id).then(async r => { if (!r || !r.ok) { el.disabled = false; return toast((r && r.error) || "Couldn't get that album. Try again."); } await tokSync(); renderMain(); }); break; }
     case 'store-get': { const e = CATALOG.find(x => 'cat:' + x.id === id); if (!e) break; el.disabled = true; storeGet(e.id).then(c => { if (!c) return; refresh(); toast(`${e.artist} ${e.name} added to Digital albums${isVerified(c) ? ', verified' : '. Sign in to get it verified.'}`); }); break; }
