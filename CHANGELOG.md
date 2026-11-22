@@ -2,6 +2,13 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.28.0 · 2026-11-22
+
+- CD Player has its own screen in the sidebar: one disc at a time on a backdrop of its colors, with arrows either side of the case (or the arrow keys).
+- Under the case: disc number, title, artist, type, year and tracks, plus Open case, Flip, Reset and Load disc, which takes the disc out and plays it.
+- All discs (or G) shows every disc in a grid; click one to put it in the player.
+- The CDs tab moved out of Library into the CD Player.
+
 ## 1.27.1 · 2026-11-22
 
 - Families are now a tree: a parent project (say Movie) with its other versions under it. Use Start a family, Add to …’s family, Open family… or Leave family in a project's right-click menu or Edit details.

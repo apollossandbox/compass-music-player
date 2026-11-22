@@ -798,6 +798,19 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .cdh-crumbs { display: flex; align-items: center; gap: 6px; } .cdh-crumbs button { color: var(--ink3); font: inherit; } .cdh-crumbs button:hover { color: var(--ink); } .cdh-crumbs svg { color: var(--ink3); }
 .cdf-th .m3c { --w: 140px; --h: 123px; --d: 10px; }
 .set-sub { margin: -4px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
+body[data-view="cdplayer"] #main { background: radial-gradient(120% 85% at 50% 28%, color-mix(in srgb, var(--cpg1, #222) 52%, #000), color-mix(in srgb, var(--cpg2, #111) 24%, #000) 58%, #000); }
+.cp { min-height: 100%; display: flex; flex-direction: column; align-items: center; color: #f2f2f2; padding-bottom: 30px; }
+.cp-top { align-self: stretch; display: flex; justify-content: flex-end; min-height: 34px; padding-right: 52px; } .cp-tog { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: #161616; border: 1px solid #262626; color: #ddd; font-size: 11px; font-weight: 700; letter-spacing: .14em; } .cp-tog:hover { color: #fff; background: #1e1e1e; }
+.cp-stage { --ch: min(54vh, 520px); position: relative; width: 100%; max-width: 1100px; }
+.cp-3d { position: relative; width: 100%; height: var(--ch); } .cp-3d::before { content: ''; position: absolute; inset: 18%; border-radius: 50%; background: radial-gradient(closest-side, rgba(90,140,255,.12), transparent); filter: blur(20px); }
+.cp-arr { position: absolute; z-index: 2; top: 50%; margin-top: -23px; left: max(0px, calc(50% - var(--ch) * .42 - 70px)); width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--panel2); border: 1px solid var(--line); color: var(--ink); transform: scaleX(-1); transition: background .2s, transform .15s; } .cp-arr:hover:not(:disabled) { background: var(--hover); } .cp-arr { transition: left .5s var(--ease), right .5s var(--ease), background .2s; } .cp-stage.wide .cp-arr { left: max(0px, calc(50% - var(--ch) * .86 - 60px)); } .cp-stage.wide .cp-arr.r { left: auto; right: max(0px, calc(50% - var(--ch) * .86 - 60px)); } .cp-arr.r { transform: none; left: auto; right: max(0px, calc(50% - var(--ch) * .42 - 70px)); }  .cp-arr:disabled { opacity: .3; }
+.cp-info { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 18px; text-align: center; }
+.cp-info small { font-size: 11px; letter-spacing: .18em; color: #cfcfcf; } .cp-info h1 { margin: 0; font-size: clamp(22px, 2.4vw, 30px); letter-spacing: .2em; text-transform: uppercase; } .cp-info p { margin: 0; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: #d6d6d6; }
+.cp-btns { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
+.cp-b { height: 38px; padding: 0 22px; border-radius: 999px; background: #181818; border: 1px solid #2a2a2a; color: #eee; font-size: 11px; font-weight: 700; letter-spacing: .16em; box-shadow: 0 6px 18px -10px rgba(0,0,0,.9); display: inline-flex; align-items: center; gap: 10px; transition: background .2s; } .cp-b:hover:not(:disabled) { background: #222; } .cp-b:disabled { opacity: .4; }
+.cp-load { margin-top: 4px; min-width: 150px; justify-content: center; } .cp-btns .btn, .cp-load { display: inline-flex; align-items: center; gap: 8px; }
+.cp-g { align-items: stretch; } .cp-gh { margin: 4px 6px 0; font-size: 13px; letter-spacing: .2em; } .cp-gh span { color: #888; margin-left: 6px; } .cp .cdcard.on { background: rgba(255,255,255,.06); } .cp .cdcard b { letter-spacing: .04em; }
+.cp-empty { margin-top: 20vh; text-align: center; letter-spacing: .16em; font-size: 12px; } .cp-empty p { color: #999; }
 .cdl-bar { display: flex; align-items: center; gap: 12px; margin: 0 4px 6px; }
 .m3grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 34px 20px; padding: 14px 4px 24px; }
 .m3grid .cdcard { align-items: center; text-align: center; padding: 18px 10px 14px; border-radius: 16px; transition: background .25s; } .m3grid .cdcard:hover, .m3grid .cdcard:focus-visible { background: rgba(255,255,255,.04); }
@@ -1378,7 +1391,7 @@ const IC = {
   shuffle: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5', repeat: 'M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3',
   plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', upload: 'M12 16V4M7 9l5-5 5 5M4 20h16', search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
   dots: 'M5 12h.01M12 12h.01M19 12h.01', heart: 'M12 20.5s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3c0 5.7-8 10.5-8 10.5z',
-  chevL: 'M15 18l-6-6 6-6', chevR: 'M9 6l6 6-6 6', gift: 'M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z', chevD: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', share: 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6',
+  chevL: 'M15 18l-6-6 6-6', chevR: 'M9 6l6 6-6 6', flip: 'M4 8h14l-3-3M20 16H6l3 3', gift: 'M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z', chevD: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', share: 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   vol: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6', mute: 'M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6', x: 'M6 6l12 12M18 6 6 18', music: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   phone: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2', list: 'M4 6h16M4 12h16M4 18h10',
@@ -1837,7 +1850,7 @@ document.addEventListener('dragover', e => { if (!UI.secDrag) return; const t = 
 document.addEventListener('drop', e => { if (!UI.secDrag) return; const t = e.target.closest && e.target.closest('#side .ssec'); const k = UI.secDrag; UI.secDrag = null; $$('#side .ssec.sec-over').forEach(x => x.classList.remove('sec-over')); if (t && t.dataset.sec !== k) { e.preventDefault(); const x = sideSec(); x.order = x.order.slice().reverse(); save(); renderSide(); } });
 document.addEventListener('dragend', () => { if (UI.secDrag) { UI.secDrag = null; $$('#side .ssec.sec-over').forEach(x => x.classList.remove('sec-over')); } });
 function renderSide() {
-  const nav = [['library', 'lib', 'Library', projCount()], ['launcher', 'cube', 'Launcher'], ['cd', 'disc', 'CD Creator'], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['settings', 'gear', 'Settings']];
+  const nav = [['library', 'lib', 'Library', projCount()], ['launcher', 'cube', 'Launcher'], ['cd', 'disc', 'CD Creator'], ['cdplayer', 'play', 'CD Player'], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['settings', 'gear', 'Settings']];
   $('#side').innerHTML = `
   <div class="brand">${logo(26)}<span class="brand-t" aria-label="Compass Music Player">Music Player</span><button class="ico side-x" data-act="side-toggle" title="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar">${ico('chevL', 15)}</button></div>
   <nav class="snav" data-slide="nav"><i class="thumb"></i>${nav.map(([v, i, l, n]) => `<button class="navbtn ${S.view === v ? 'on' : ''}" data-act="nav" data-view="${v}">${ico(i)}<span>${l}</span>${n !== undefined ? `<em>${n}</em>` : ''}</button>`).join('')}</nav>
@@ -1952,12 +1965,14 @@ function renderMain() {
   const enter = renderMain.last !== vkey; renderMain.last = vkey; renderMain.justEntered = enter;
   if (enter && S.view === 'collection' && window.tpDesktop && tpDesktop.pdir) { const c = col(S.colId); if (c && !c.savedAt && !isFolder(c) && !(UI.autoSaved = UI.autoSaved || new Set()).has(c.id)) { UI.autoSaved.add(c.id); setTimeout(() => saveToDataFolder(c, { quiet: true }).then(() => { if (S.view === 'collection' && S.colId === c.id) renderMain(); }).catch(() => { }), 800); } }
   if (S.view !== 'launcher') { UI.flScreen = false; UI.lRecent = null; }
-  if (S.view !== 'store' && (UI.spId || UI.spArtist || UI.srvOpen)) { UI.spId = null; UI.spArtist = null; spLeave(); } // leaving the Launcher closes the FL Studio screen; recent list reloads on return
+  if (S.view !== 'store' && (UI.spId || UI.spArtist || UI.srvOpen)) { UI.spId = null; UI.spArtist = null; spLeave(); }
+  if (S.view !== 'cdplayer' && UI.cpOn) { UI.cpOn = false; spLeave(); } // leaving the Launcher closes the FL Studio screen; recent list reloads on return
   modGate(); modTick();
   m.classList.toggle('enter', enter);
   if (S.view === 'library') renderLibrary(m);
   else if (S.view === 'collection') renderProject(m);
   else if (S.view === 'cd') renderCD(m);
+  else if (S.view === 'cdplayer') renderCDPlayer(m);
   else if (S.view === 'store') renderStore(m);
   else if (S.view === 'market') renderMarket(m);
   else if (S.view === 'launcher') renderLauncher(m);
@@ -2046,11 +2061,12 @@ function libSummary() {
   return [plural(a.length, 'project'), f ? plural(f, 'folder') : '', plural(ts.length, 'song'), ts.length ? total(ts) : ''].filter(Boolean).join(' · ');
 }
 function renderLibrary(m) {
+  if (S.libTab === 'cds') S.libTab = 'projects'; // the CDs tab moved to its own CD Player screen
   const counts = { all: S.tracks.length }; Object.keys(ST).forEach(k => counts[k] = S.tracks.filter(t => t.status === k).length);
   const projects = S.libTab === 'projects';
   m.innerHTML = `<header class="head">
     <div><h1>Library</h1><p class="faint">${libSummary()}</p></div>
-    <div class="hact"><button class="btn ${S.libTab === 'cds' ? 'on' : ''}" data-act="libtab" data-k="cds" aria-label="CD player" title="CD player">${ico('disc', 16)}</button><button class="btn" data-act="qr-scan" aria-label="Scan QR" title="Scan QR">${ico('qr', 16)}</button><button class="btn" data-act="conv-open" title="Convert & download: links, videos, audio">${ico('link', 16)} Convert</button><button class="btn primary" data-act="add">${ico('upload', 16)} Add music</button></div>
+    <div class="hact"><button class="btn" data-act="go-cdplayer" aria-label="CD Player" title="CD Player">${ico('disc', 16)}</button><button class="btn" data-act="qr-scan" aria-label="Scan QR" title="Scan QR">${ico('qr', 16)}</button><button class="btn" data-act="conv-open" title="Convert & download: links, videos, audio">${ico('link', 16)} Convert</button><button class="btn primary" data-act="add">${ico('upload', 16)} Add music</button></div>
   </header>
   <div class="tools lib-top"><div class="lib-tabs">${seg('libtab', [['projects', 'Projects'], ['mine', 'Albums']], S.libTab, 'libtab', 'seg-big')}<div class="lib-sub" role="group">${[['tracks', 'All songs'], ...LIBTABS_EXTRA].map(([k, l]) => `<button class="${S.libTab === k ? 'on' : ''}" data-act="libtab" data-k="${k}" aria-pressed="${S.libTab === k}">${l}</button>`).join('')}</div></div>
   ${['projects', 'mine', 'archived'].includes(S.libTab) ? `<div class="lib-tools"><label class="search box">${ico('search', 16)}<input id="libq" type="search" placeholder="${S.libTab === 'mine' ? 'Search albums or artists' : 'Search projects or artists'}" value="${esc(S.libQ || '')}" autocomplete="off" aria-label="Search the library"></label>
@@ -2806,7 +2822,7 @@ function init3D() {
     cv.addEventListener('pointerdown', e => {
       if (e.button === 2) return;
       cv.setPointerCapture(e.pointerId);
-      if (UI.vw || S.cd.lock || S.view === 'store') { if (S.view === 'store') UI.spHeld = true; C3.orbit = { x: e.clientX, y: e.clientY }; cv.style.cursor = 'grabbing'; if (UI.vw) { UI.vw.auto = false; renderViewerBar(); } return; }
+      if (UI.vw || S.cd.lock || S.view === 'store' || S.view === 'cdplayer') { if (S.view === 'store' || S.view === 'cdplayer') UI.spHeld = true; C3.orbit = { x: e.clientX, y: e.clientY }; cv.style.cursor = 'grabbing'; if (UI.vw) { UI.vw.auto = false; renderViewerBar(); } return; }
       const tool = S.cd.tool || 'move';
       if (tool === 'text') { const hp = pick(e); if (hp) cdPlaceText(hp.sheet, hp.x, hp.y); return; }
       const h = tool === 'move' ? pick(e) : null;
@@ -2819,7 +2835,7 @@ function init3D() {
     });
     cv.addEventListener('pointermove', e => {
       if (C3.drag) { const h = pick(e); if (h && h.sheet === C3.drag.sheet) { C3.drag.L.x += h.x - C3.drag.x; C3.drag.L.y += h.y - C3.drag.y; C3.drag.x = h.x; C3.drag.y = h.y; cdDirty(); syncProps(); } }
-      else if (C3.orbit) { C3.ty += (e.clientX - C3.orbit.x) * .008; C3.tx = UI.vw ? Math.max(-.35, Math.min(.5, C3.tx + (e.clientY - C3.orbit.y) * .006)) : S.view === 'store' ? C3.tx + (e.clientY - C3.orbit.y) * .008 : Math.max(-1.45, Math.min(1.45, C3.tx + (e.clientY - C3.orbit.y) * .008)); C3.orbit = { x: e.clientX, y: e.clientY }; }
+      else if (C3.orbit) { C3.ty += (e.clientX - C3.orbit.x) * .008; C3.tx = UI.vw ? Math.max(-.35, Math.min(.5, C3.tx + (e.clientY - C3.orbit.y) * .006)) : S.view === 'store' || S.view === 'cdplayer' ? C3.tx + (e.clientY - C3.orbit.y) * .008 : Math.max(-1.45, Math.min(1.45, C3.tx + (e.clientY - C3.orbit.y) * .008)); C3.orbit = { x: e.clientX, y: e.clientY }; }
       else if (!UI.vw && !S.cd.lock && (S.cd.tool || 'move') === 'move') { const h = pick(e); cv.style.cursor = h && hitLayer(design(cdCol())[h.sheet], h.x, h.y) ? 'move' : 'grab'; }
     });
     const end = () => { if (C3.drag) save(); C3.drag = C3.orbit = null; cv.style.cursor = ''; };
@@ -4075,6 +4091,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '1.28.0', d: '2026-11-22', items: ['CD Player has its own screen in the sidebar: one disc at a time on a backdrop of its colors, with arrows either side of the case (or the arrow keys).', 'Under the case: disc number, title, artist, type, year and tracks, plus Open case, Flip, Reset and Load disc, which takes the disc out and plays it.', 'All discs (or G) shows every disc in a grid; click one to put it in the player.', 'The CDs tab moved out of Library into the CD Player.'] },
   { v: '1.27.1', d: '2026-11-22', items: ['Families are now a tree: a parent project (say Movie) with its other versions under it. Use Start a family, Add to …’s family, Open family… or Leave family in a project\'s right-click menu or Edit details.', 'The family window shows each project as a small 3D cover. Drag one onto another to swap places; whatever sits on top is the parent. Add projects from the list.', 'CD Creator: drag a CD onto another to start a family, or to add it to the family one of them is in. CDs without a project make a plain group instead (no parent) that you can rename or ungroup.', 'Edit the CD of any album: albums you didn\'t make open as your own copy, and the album stays as it is.', 'CD viewer: Open in editor button at the bottom right (or press E). It hides with the other controls.', 'The viewer\'s play button only shows pause when that CD is the one playing.', 'Library › CDs no longer shows the Case / CD bar. M still switches.'] },
   { v: '1.27.0', d: '2026-11-22', items: ['Families: group projects (a deluxe, a sequel, one era) with Add to family › New family… in a project\'s right-click menu. A family shows as a folder in your projects.', 'CD Creator: New family button. Families sit in Your CDs as a shelf of their CDs; open one to see them. Add or remove a CD from its ··· menu, and rename or ungroup a family from its own menu.'] },
   { v: '1.26.2', d: '2026-11-22', items: ['CD shelf: a project with several CD designs shows up to 5 of its spines. Sort by Number of variants to see 2 spines with the total in big type.', 'The shelf\'s background is a gradient of the project\'s main cover. Pick the main cover in Edit details or from Main cover… in the CD\'s right-click menu.', 'Projects with more than one CD design say "variants" in Your CDs.'] },
@@ -4327,6 +4344,29 @@ function srvStage(open) {
     const up = ev => { document.removeEventListener('pointerup', up, true); if (Date.now() - t0 < 260 && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) { UI.srvSpin = { from: C3.ty, t0: performance.now() }; UI.spHeld = false; } };
     document.addEventListener('pointerup', up, true); };
 }
+/* CD Player: one disc at a time, arrows either side of the case, or a grid of every disc */
+function renderCDPlayer(m) {
+  const L = cdList(); if (!L.length) { m.innerHTML = '<section class="cp"><div class="cp-empty"><b>NO DISCS YET</b><p>Make a CD in the CD Creator.</p></div></section>'; return; }
+  UI.cpI = Math.max(0, Math.min(L.length - 1, UI.cpI || 0)); const c = L[UI.cpI], src = cdLink(c) || c, ts = colTracks(src);
+  const two = n => String(n).padStart(2, '0'), yr = (src.targetDate || '').slice(0, 4) || (src.created ? new Date(src.created).getFullYear() : '');
+  const kind = (isMine(src) ? 'Digital ' : '') + (src.type === 'album' ? 'LP' : (KINDS[src.type] || 'Album'));
+  const top = `<header class="cp-top"><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${ico(UI.cpGrid ? 'disc' : 'grid', 15)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
+  if (UI.cpGrid) {
+    if (UI.cpOn) { UI.cpOn = false; spLeave(); }
+    m.innerHTML = `<section class="cp cp-g">${top}<h2 class="cp-gh">ALL DISCS <span>${L.length}</span></h2><div class="cdgrid m3grid">${L.map((x, n) => { const xs = colTracks(cdLink(x) || x); return `<div class="cdcard ${n === UI.cpI ? 'on' : ''}" role="button" tabindex="0" data-act="cp-pick" data-k="${n}" style="--n:${n}">${model3d(x)}<b>${esc(x.name)}</b><span>${esc(projArtist(cdLink(x) || x) || '')}</span><small>${plural(xs.length, 'track')}</small></div>`; }).join('')}</div></section>`;
+    return;
+  }
+  m.innerHTML = `<section class="cp">${top}
+    <div class="cp-stage ${UI.cpOpen || UI.cpDisc ? 'wide' : ''}"><button class="cp-arr" data-act="cp-step" data-k="-1" aria-label="Previous disc" ${L.length < 2 ? 'disabled' : ''}>${ico('play', 14)}</button><div class="cp-3d"><div class="sp-3d" id="sp-3d"></div></div><button class="cp-arr r" data-act="cp-step" data-k="1" aria-label="Next disc" ${L.length < 2 ? 'disabled' : ''}>${ico('play', 14)}</button></div>
+    <div class="cp-info"><small>DISC ${two(UI.cpI + 1)} / ${two(L.length)} · ${(S.cd.caseType || 'jewel') === 'jewel' ? 'JEWEL CASE' : String(S.cd.caseType).toUpperCase()}</small>
+      <h1>${esc(c.name)}</h1>
+      <p>${[projArtist(src), kind, yr, plural(ts.length, 'track'), src.release && src.release.digital === 0 ? 'Free' : ''].filter(Boolean).map(esc).join(' · ')}</p>
+      <div class="cp-btns"><button class="btn" data-act="cp-open">${ico('expand', 15)} ${S.cd.open ? 'Close case' : 'Open case'}</button><button class="btn" data-act="cp-flip">${ico('flip', 15)} Flip</button><button class="btn" data-act="cp-reset">${ico('undo', 15)} Reset</button></div>
+      <button class="btn primary cp-load" data-act="cp-load" ${ts.length ? '' : 'disabled'}>${ico(S.playing && ts.some(t => t.id === S.cur) ? 'pause' : 'play', 15)} ${S.playing && ts.some(t => t.id === S.cur) ? 'Pause' : 'Load disc'}</button></div></section>`;
+  { const k = pcolors(src); m.style.setProperty('--cpg1', k[0] || '#222'); m.style.setProperty('--cpg2', k[1] || k[0] || '#111'); } // background: the project's colors
+  UI.cpOn = true; spMount3D(c); if (C3) { S.cd.open = !!UI.cpOpen; S.cd.discOut = !!UI.cpDisc; }
+}
+function cpStep(k) { const L = cdList(); if (L.length < 2) return; UI.cpI = ((UI.cpI || 0) + k + L.length) % L.length; UI.cpOpen = UI.cpDisc = false; if (C3) { C3.tx = -.12; C3.ty = -.45; } UI.spHeld = false; renderMain(); }
 function renderStore(m) {
   if (!UI.srv) { storeLoad(); m.innerHTML = '<header class="head"><div><h1>Music Store</h1><p class="faint">Loading…</p></div></header>'; return; }
   storeLoad(); const R = UI.srv, open = UI.srvOpen && R.find(r => r.id === UI.srvOpen);
@@ -5577,6 +5617,15 @@ function act(a, el, e) {
     case 'save-now': saveNow(); break;
     case 'main-cover': { const c = col(id); if (!c || c.cover === k) break; c.cover = k; designForCover(c); save(); $$('.mcov-i').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.innerHTML = on ? ico('check', 14) : ''; }); if (S.view === 'cd') renderMain(); else renderSide(); break; }
     case 'cdh-maincover': openModal('maincover', id); break;
+    case 'cp-step': cpStep(+k); break;
+    case 'cp-grid': UI.cpGrid = !UI.cpGrid; renderMain(); $('#main').scrollTop = 0; break;
+    case 'cp-pick': UI.cpI = +k; UI.cpGrid = false; UI.cpOpen = UI.cpDisc = false; renderMain(); break;
+    case 'cp-open': UI.cpOpen = !S.cd.open; S.cd.open = UI.cpOpen; if (!UI.cpOpen) { UI.cpDisc = false; S.cd.discOut = false; } el.innerHTML = ico('expand', 15) + (UI.cpOpen ? ' Close case' : ' Open case'); { const st = $('.cp-stage'); if (st) st.classList.toggle('wide', UI.cpOpen); } break;
+    case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
+    case 'cp-reset': if (C3) { C3.tx = -.12; C3.ty = -.45; C3.tz = 36; } UI.cpOpen = UI.cpDisc = false; S.cd.open = S.cd.discOut = false; UI.spHeld = false; renderMain(); break;
+    case 'cp-load': { const c = cdList()[UI.cpI || 0]; if (!c) break; const src = cdLink(c) || c, ids = colTracks(src).map(t => t.id); if (!ids.length) break;
+      if (S.playing && ids.includes(S.cur)) { toggle(); renderMain(); break; }
+      UI.cpDisc = true; S.cd.discOut = true; UI.cpOpen = true; S.cd.open = true; { const st = $('.cp-stage'); if (st) st.classList.add('wide'); } setTimeout(() => { playQueue(ids, false); if (S.view === 'cdplayer') renderMain(); }, 700); break; }
     case 'ctx-editany': cdEditAny(col(id)); break;
     case 'cdh-grpmore': { const g = cdGroups().find(x => x.id === id); if (!g) break; const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 4, [{ head: g.name }, { label: 'Open', act: 'cdh-folder', id: 'grp:' + g.id, icon: 'folder' }, { label: 'Rename…', act: 'grp-ren', id, icon: 'edit' }, { sep: 1 }, { label: 'Ungroup', act: 'grp-ungroup', id, icon: 'back' }]); break; }
     case 'grp-ren': { const g = cdGroups().find(x => x.id === id); if (!g) break; askText('Rename group', g.name).then(v => { v = (v || '').trim(); if (v) { g.name = v; save(); refresh(); } }); break; }
@@ -5591,7 +5640,7 @@ function act(a, el, e) {
     case 'cdh-home': S.cd.home = true; if (S.view !== 'cd') S.view = 'cd'; refresh(); break;
     case 'cdh-view': viewerFor(id, { list: cdList().map(c => c.id) }); break;
     case 'alb-swap': S.albSec = (S.albSec || ['digital', 'local']).slice().reverse(); save(); renderMain(); break;
-    case 'libtab-cds': S.view = 'library'; S.libTab = 'cds'; refresh(); break;
+    case 'libtab-cds': case 'go-cdplayer': S.view = 'cdplayer'; UI.cpGrid = false; refresh(); break;
     case 'cdh-new': { const r = el.getBoundingClientRect(), a = cdList().filter(c => !(S.cd.designs && S.cd.designs[c.id])); const ps = S.cols.filter(c => cdOk(c) && !c.archived); ctxMenu(r.right + 6, r.top, [{ label: 'Blank CD', act: 'cdh-blank', icon: 'plus' }, { label: 'Choose project…', icon: 'folder', grid: true, sub: ps.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, cover: pcov(c), has: !!(S.cd.designs && S.cd.designs[c.id]) })) }]); break; }
     case 'cdh-blank': { const c = newProject('Untitled CD'); Object.assign(c, { cdOnly: true, tracks: [] }); S.cds.push(c); save(); act('cdh-open', { dataset: { id: c.id } }); toast('New CD. Link it to a project in Package to fill in its songs.'); break; }
     case 'cd-dsg-menu': { const c = cdCol(); if (!c) break; const { D, all } = designSet(c), ci = c.covers.findIndex(x => x.id === c.cover), r = el.getBoundingClientRect();
@@ -5991,6 +6040,7 @@ document.addEventListener('change', e => {
 });
 function saveNow() { save(); toast('Saved'); const b = $('[data-act="save-now"]'); if (b) { b.classList.add('saved'); setTimeout(() => b.classList.remove('saved'), 900); } }
 document.addEventListener('keydown', e => {
+  if (S.view === 'cdplayer' && !UI.modal && !UI.vw && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) { if (e.key === 'ArrowLeft' && !UI.cpGrid) { e.preventDefault(); return cpStep(-1); } if (e.key === 'ArrowRight' && !UI.cpGrid) { e.preventDefault(); return cpStep(1); } if (e.key === 'g' || e.key === 'G') return act('cp-grid', { dataset: {} }); }
   if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !UI.modal && !UI.vw && ($('.cdh .m3, .m3grid .m3') || $('#srv-stage'))) { if ($('#srv-stage')) { act('srv-disc', { dataset: { k: UI.srvDisc ? '0' : '1' } }); return; } S.cd.homeModel = (S.cd.homeModel || 'case') === 'case' ? 'disc' : 'case'; save(); renderMain(); return; }
   if (e.target.id === 'fx-in' && (e.key === 'Enter' || e.key === ',')) { e.preventDefault(); const b = $('#fx-sug button'); fxAdd(e.target.value.includes('@') && b && e.key === 'Enter' ? b.dataset.k : e.target.value); return; }
   if (e.key === 'Enter' && e.target.id === 'm-ask') { e.preventDefault(); closeModal(e.target.value); return; }
