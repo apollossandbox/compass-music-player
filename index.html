@@ -541,6 +541,27 @@ body.frost[data-view="collection"] #main #list { padding: 6px 10px 12px; border-
 body.frost[data-view="collection"] #main #list.discs-on { margin-top: 16px; border-radius: 18px; padding: 12px; }
 body.frost[data-view="collection"] #main .arch-note { border-radius: 0; border-top: 0; border-bottom: 0; box-shadow: none; margin: 0; }
 .lk-pre { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .lk-chip { display: inline-flex; align-items: center; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); } .lk-chip > button:first-child { padding: 5px 4px 5px 12px; font-size: 12.5px; font-weight: 700; } .lk-del { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--ink3); } .lk-del:hover { color: var(--ink); background: var(--hover); }
+.srv-page { display: grid; grid-template-columns: minmax(200px, 340px) minmax(0, 1fr); gap: 32px; margin-top: 14px; } .srv-cov { aspect-ratio: 1; border-radius: 12px; box-shadow: 0 24px 50px -22px var(--shadow); }
+.srv-info h1 { margin: 4px 0 2px; font-size: 40px; } .srv-art { margin: 0 0 8px; font-weight: 700; } .srv-songs { margin: 18px 0 0; padding-left: 22px; display: grid; gap: 6px; color: var(--ink2); } .srv-songs li { padding-left: 6px; }
+.srv-art-i { position: absolute; inset: 0; border-radius: inherit; } @media (max-width: 760px) { .srv-page { grid-template-columns: 1fr; } }
+.award { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: rgba(0,0,0,0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); transition: background .45s, backdrop-filter .45s; }
+.award.in { background: rgba(0,0,0,.66); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); } .award.out { opacity: 0; transition: opacity .3s; }
+.aw-card { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; color: #fff; transform: translateY(30px) scale(.9); opacity: 0; transition: transform .7s cubic-bezier(.2,1.4,.3,1), opacity .4s; }
+.award.in .aw-card { transform: none; opacity: 1; }
+.aw-cov { position: relative; width: min(300px, 60vw); aspect-ratio: 1; border-radius: 14px; margin-bottom: 18px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.12); transform: perspective(900px) rotateY(-90deg); }
+.award.in .aw-cov { animation: awFlip 1s .1s cubic-bezier(.2,1.2,.3,1) forwards; } @keyframes awFlip { to { transform: perspective(900px) rotateY(0); } }
+.aw-seal { position: absolute; right: -22px; bottom: -22px; opacity: 0; transform: scale(2.4) rotate(-30deg); filter: drop-shadow(0 8px 16px rgba(0,0,0,.5)); }
+.award.in .aw-seal { animation: awStamp .5s 1s cubic-bezier(.3,1.6,.5,1) forwards; } @keyframes awStamp { to { opacity: 1; transform: none; } }
+.aw-shine { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); background-size: 250% 100%; background-position: 150% 0; mix-blend-mode: overlay; }
+.award.in .aw-shine { animation: awShine 1.2s 1.2s ease-out forwards; } @keyframes awShine { to { background-position: -50% 0; } }
+.aw-k { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.7); } .aw-card h2 { margin: 2px 0 0; font-size: 30px; } .aw-card > p { margin: 0; color: rgba(255,255,255,.8); }
+.aw-v { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 14px !important; font-weight: 700; }
+.aw-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; } .aw-burst i { position: absolute; width: 6px; height: 14px; margin: -7px -3px; border-radius: 3px; background: #3ccf7a; opacity: 0; transform: rotate(var(--a)) translateY(0); }
+.aw-burst i:nth-child(3n) { background: #fff; } .aw-burst i:nth-child(3n+1) { background: #ffd166; }
+.award.in .aw-burst i { animation: awBurst 1.1s calc(1.05s + var(--d)) cubic-bezier(.1,.8,.3,1) forwards; } @keyframes awBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-260px); } }
+.reduce-motion .award * { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }
+.now-t { display: flex; align-items: center; gap: 5px; min-width: 0; } .now-t > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .now-v { display: inline-flex; flex: none; }
+.pa.pa-done { color: var(--play, var(--ink)); }
 .lk-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .lk-row input[type=color] { width: 44px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; } .lk-row input[type=range] { flex: 1; accent-color: var(--ink); }
 .app > .main { position: relative; z-index: 1; }
 @media (max-width: 760px) { .pwash { left: 0; } .covcol { width: 100%; } }
@@ -1784,6 +1805,7 @@ function renderMain() {
   const m = $('#main'); m.dataset.cd = S.view === 'cd' ? 'page' : ''; document.body.dataset.view = S.view;
   const vkey = S.view + ':' + (S.view === 'collection' ? S.colId : S.view === 'library' ? S.libTab : '');
   const enter = renderMain.last !== vkey; renderMain.last = vkey; renderMain.justEntered = enter;
+  if (enter && S.view === 'collection' && window.tpDesktop && tpDesktop.pdir) { const c = col(S.colId); if (c && !c.savedAt && !isFolder(c) && !(UI.autoSaved = UI.autoSaved || new Set()).has(c.id)) { UI.autoSaved.add(c.id); setTimeout(() => saveToDataFolder(c, { quiet: true }).then(() => { if (S.view === 'collection' && S.colId === c.id) renderMain(); }).catch(() => { }), 800); } }
   if (S.view !== 'launcher') { UI.flScreen = false; UI.lRecent = null; }
   if (S.view !== 'store' && (UI.spId || UI.spArtist)) { UI.spId = null; UI.spArtist = null; spLeave(); } // leaving the Launcher closes the FL Studio screen; recent list reloads on return
   modGate(); modTick();
@@ -1915,7 +1937,7 @@ function renderProject(m) {
         ${isFrozen(c) ? '' : `<button class="ico pa" data-act="add" title="Add songs" aria-label="Add songs">${ico('plus', 20)}</button>`}
         ${!isFrozen(c) && !isFolder(c) && !isMine(c) ? (b => b ? `<span class="pub-wrap"><button class="pub-pill off" data-act="publish" data-id="${c.id}" aria-describedby="pub-tip">${ico('upload', 14)} Publish</button><span class="pub-tip" id="pub-tip" role="tooltip">${colTracks(c).length ? `${ico('alert', 14)}<span>Finalize all tracks to publish</span><button class="btn sm" data-act="pub-finalize" data-id="${c.id}">Finalize</button>` : `${ico('alert', 14)}<span>Add songs to publish</span>`}</span></span>` : `<button class="pub-pill" data-act="publish" data-id="${c.id}" title="Publish as a digital album">${ico('upload', 14)} Publish</button>`)(publishBlock(c)) : ''}
         ${isMine(c) && S.ledger && (() => { const a = Ledger.access(c); return a.state === 'owned' && a.tk.tradable && a.r.resale; })() ? `<button class="ico pa" data-act="tok-sell" data-id="${c.id}" title="Sell this album" aria-label="Sell this album">${ico('dollar', 20)}</button>` : ''}
-        ${isFolder(c) ? '' : `<button class="ico pa" data-act="ctx-dlproj" data-id="${c.id}" title="${window.tpDesktop ? 'Save to data folder' : 'Download'}" aria-label="${window.tpDesktop ? 'Save to data folder' : 'Download'}">${ico('update', 20)}</button>`}
+        ${isFolder(c) ? '' : (window.tpDesktop && tpDesktop.pdir ? `<button class="ico pa ${c.savedAt ? 'pa-done' : ''}" data-act="proj-dlmenu" data-id="${c.id}" title="${c.savedAt ? 'In your data folder' : 'Not in your data folder yet'}" aria-label="Data folder options">${ico(c.savedAt ? 'check' : 'update', 20)}</button>` : `<button class="ico pa" data-act="ctx-dlproj" data-id="${c.id}" title="Download" aria-label="Download">${ico('update', 20)}</button>`)}
         <span class="pa-share"><button class="ico pa" data-act="share" aria-label="Share" title="Share">${ico('share', 20)}</button>
         <div class="pop glass share-pop" id="sharepop"><b>Share & export</b>
           ${seg('vis', [['private', 'Private'], ['link', 'Link only'], ['public', 'Public']], c.vis, 'vis', 'full')}
@@ -3856,6 +3878,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '1.23.0', d: '2026-11-22', items: ['Signed in, the albums on your Compass account come into Digital albums, verified by the Compass server\'s signature; their songs and cover download when the album has none. A leftover empty copy (the second "Movie") is removed.', 'Get on free Store albums and Compass card codes (QR) go through the Compass server when you\'re signed in; each code works once.', 'The verified badge now comes only from the Compass server. Albums from anywhere else (including artists not on Compass) stay Local; they can still be edited, stored and played like any album.', 'Sidebar: Projects and Digital albums can swap places, either can be hidden (the other gets the room and shows more), and each can show as a grid or a list. Use the layout button on each heading, or right-click a heading.', 'Music Store: shows only the releases published on the Compass release site, with album pages (cover, details, songs). Free albums: Get. Paid albums: buying is coming soon.', 'Marketplace: blank until it opens.', 'When you get a verified album, a one-time moment plays: the cover flips in, the seal stamps on, and it shows your copy number.', 'Account pop-up: if you have no username yet, "Choose a username" opens setup.', 'Player bar: the verified badge sits next to the song name.', 'Projects live in your data folder: opening one that isn\'t there yet saves it, and the project\'s download button shows a check. Click it to show the folder, update the copy, save a copy somewhere else, or use another folder.'] },
   { v: '1.22.1', d: '2026-11-22', items: ['CD viewer simple view: the case sits higher and the caption follows it, just under the case, with a drop shadow and a glow in the album\'s color. Caption text is larger and scales with the window.', 'Launcher › FL Studio › Templates: add your own template folders (as many as you like) from Folders; their templates show up next to FL Studio\'s.', 'Backups keep every saved folder and program (FL project, template and backup folders, DAWs, data folders) plus theme and viewer background images. Restoring on another computer keeps the folders that exist there and resets the rest, with a note saying how many.'] },
   { v: '1.22.0', d: '2026-11-22', items: ['With the sidebar hidden, pages leave room for the show-sidebar button (it no longer covers New CD or page titles).', 'CD Creator › View models shows each album as a 3D jewel case or CD (discs spin on hover). M switches between case and CD.', 'CD player: picking an album starts playing it.', 'CD viewer icons: tap opens the icon\'s panel; hold does the quick action (hold the Compass disc to switch auto-rotate, hold volume to mute).', 'CD viewer simple view: the close X is on the top left (and no longer overlaps the Close button), and a caption under the case shows the album, artist, song and time.', 'Song lists: songs are grey; the song that\'s playing takes the album\'s color (Settings › Playing song: Album color or White); selected songs are white.', 'Song lengths and the Library totals are exact: every song is measured once from its real audio, and the playing song\'s length is read as it loads.', 'CD viewer videos keep the background you chose, matching the screen (blurred cover and album colors included).', '3D album cover view: no zoom (magnifier) cursor.', 'Over a background, a project\'s header and songs sit on frosted glass panels. On by default; Settings › Frosted panels turns it off, and each project can choose App, On or Off in Theme & background.', 'Text & fonts menu redesigned: a live preview on top, a card per part with a font picker and color swatches (album colors plus presets, or any color). New part: Playing song (its title color, bars and row tint).', 'Themes travel with projects: publishing, deluxe, new version, duplicate, export and import keep the theme and its background image (each copy gets its own image).', 'Theme presets: save a project\'s look as a named preset in Theme & background and use it on other projects.', 'Only projects you own can be themed; a streaming version can\'t be changed.'] },
   { v: '1.21.0', d: '2026-11-21', items: ['Digital albums keep their own copy of every song, so a deluxe or new version of the project can\'t change them. The free Store "Movie" album takes its cover from the real Movie, not the deluxe made from it. Existing albums are repaired on start.', 'The song that\'s playing shows moving bars instead of a number, and its title takes the album\'s color. No more white play circle.', 'Sidebar Digital albums: double-click a tile to open it; holding Shift over a tile shows Open.', 'Verified digital albums: the name is no longer an editable field.', 'CD viewer opens in the simple view (case, caption, Show controls) with a see-through X to close.', 'CD viewer controls: a slim glass strip of icons on the left under the title; the songs panel on the right folds up from its own button. Both hide in the simple view.', 'Auto-rotate: the Compass disc icon turns while it\'s on; its drop-out has the on/off switch and the case and disc spin speeds.'] },
@@ -4064,17 +4087,38 @@ function renderArtistStore(m) {
     <header class="sa-head">${artAv(A, 'art-big')}<div><small class="faint">Artist</small><h1>${esc(A)}</h1><p class="faint">${plural(rel.length, 'release')}</p></div></header>
     <div class="sgrid">${rel.map((c, n) => `<div class="scard" style="--n:${n}" data-act="sp-open" data-id="${c.id}" role="button" tabindex="0"><div class="acard-art">${albumArt(c)}</div><b>${esc(c.name)}</b><span>${KINDS[c.type] || 'Album'}</span><em>${usd(c.release.digital ?? c.release.cd)}</em></div>`).join('') || '<p class="faint">Nothing in the Store yet.</p>'}</div>`;
 }
+/* Music Store: everything here comes from the Compass release site (the token server's public Store list) */
+const STORE_API = 'https://compass-tokens.compassmusicplayer.workers.dev';
+async function storeLoad(force) {
+  if (UI.srvBusy || (UI.srv && !force && Date.now() - UI.srvAt < 60000)) return; UI.srvBusy = true;
+  try { const r = await fetch(STORE_API + '/v1/store'); const j = await r.json(); UI.srv = j.releases || []; UI.srvErr = null; } catch (e) { UI.srvErr = "Couldn't reach the Music Store. Check your connection."; if (!UI.srv) UI.srv = []; }
+  UI.srvAt = Date.now(); UI.srvBusy = false; if (S.view === 'store') renderMain();
+}
+const srvCover = r => r.cover ? `background:url("${STORE_API + r.cover}") center/cover` : cover(200, 260);
+const srvOwned = r => S.cols.find(c => c.srvTok && c.srvTok.rel === r.id);
+const srvPrice = r => r.free ? 'Free' : usd((r.price || 0) / 100);
+const srvSong = n => n.replace(/\.[^.]+$/, '').replace(/^\d+\s*[-.]?\s*/, '');
 function renderStore(m) {
-  if (UI.spArtist) return renderArtistStore(m);
-  if (UI.spId) return renderStorePage(m);
-  const tab = UI.storeTab === 'resale' ? 'digital' : UI.storeTab || 'digital'; const rel = [...S.cols, ...(tab === 'digital' ? CATALOG.map(e => catCol('cat:' + e.id)) : [])].filter(c => c.release && !c.release.delisted && !c.archived && (tab === 'physical' ? c.release.cd != null : c.release.digital != null)).sort((a, b) => (b.release.at || 0) - (a.release.at || 0));
-  const price = c => tab === 'physical' ? c.release.cd : c.release.digital, money = v => v ? '$' + v.toFixed(2) : 'Free';
-  const card = (c, n) => `<div class="scard" style="--n:${n}" data-act="sp-open" data-k="${tab === 'physical' ? 'cd' : 'digital'}" data-id="${c.id}" role="button" tabindex="0"><div class="acard-art">${tab === 'physical' ? `<span class="scd" style="${pcov(c)}"><i></i></span>` : albumArt(c)}</div><b>${esc(c.name)}</b><span>${esc(projArtist(c) || 'Unknown artist')}</span><em>${tab === 'physical' ? 'CD · Jewel case' : (KINDS[c.type] || 'Album') + ' · ' + plural(c.cat ? c.cat.tracks.length : colTracks(c).length, 'song')}</em>${c.cat ? (o => `<button class="btn sm buy" data-act="${o ? 'col' : 'store-get'}" data-id="${o ? o.id : c.id}">${o ? 'Owned' : 'Get'}</button>`)(catOwned(c.cat)) : `<button class="btn sm buy" data-act="store-buy" data-id="${c.id}" title="Checkout coming soon">${money(price(c))}</button>`}</div>`;
-  const hero = rel[0];
+  if (!UI.srv) { storeLoad(); m.innerHTML = '<header class="head"><div><h1>Music Store</h1><p class="faint">Loading…</p></div></header>'; return; }
+  storeLoad(); const R = UI.srv, open = UI.srvOpen && R.find(r => r.id === UI.srvOpen);
+  if (open) {
+    const own = srvOwned(open), songs = open.songs || [], soldOut = open.size && open.minted >= open.size;
+    m.innerHTML = `<button class="back" data-act="srv-back">${ico('chevL', 14)} Music Store</button>
+      <section class="srv-page"><span class="srv-cov" style="${srvCover(open)}"></span><div class="srv-info"><small class="faint">${open.size ? `Limited · ${Math.max(0, open.size - open.minted)} of ${open.size} left` : 'Digital album'}</small><h1>${esc(open.title)}</h1><p class="srv-art">${esc(open.artist)}</p>
+        ${open.description ? `<p class="faint">${esc(open.description)}</p>` : ''}
+        <div class="crow" style="margin-top:12px">${own ? `<button class="btn primary" data-act="col" data-id="${own.id}">${seal(15)} In your library</button>`
+          : soldOut ? '<button class="btn" disabled>Sold out</button>'
+          : open.free ? `<button class="btn primary" data-act="srv-get" data-id="${open.id}">${srvOn() ? 'Get · Free' : 'Sign in to get it'}</button>`
+          : `<button class="btn primary" disabled title="Buying comes with the next update">Buy · ${srvPrice(open)}</button><span class="faint small">Buying is coming soon.</span>`}</div>
+        ${songs.length ? `<ol class="srv-songs">${songs.map(n => `<li>${esc(srvSong(n))}</li>`).join('')}</ol>` : ''}</div></section>`;
+    return;
+  }
+  const card = (r, n) => `<div class="scard" style="--n:${n}" data-act="srv-open" data-id="${r.id}" role="button" tabindex="0"><div class="acard-art"><span class="srv-art-i" style="${srvCover(r)}"></span></div><b>${esc(r.title)}</b><span class="faint small">${esc(r.artist)}${(r.songs || []).length ? ' · ' + r.songs.length + ' songs' : ''}</span><span class="sprice">${srvOwned(r) ? seal(13) + ' Owned' : srvPrice(r)}</span></div>`;
+  const hero = R[0];
   m.innerHTML = `<header class="head"><div><h1>Music Store</h1><p class="faint">New releases from artists on Compass.</p></div></header>
-    <div class="tools">${seg('storetab', [['digital', 'Digital'], ['physical', 'Physical']], tab, 'store-tab')}</div>
-    ${hero ? `<section class="shero" style="${pcovFull(hero)}"><div><small>New ${tab === 'physical' ? 'on CD' : 'release'}</small><h2>${esc(hero.name)}</h2><p>${esc(projArtist(hero) || '')}</p><div class="crow"><button class="btn primary" data-act="sp-open" data-k="${tab === 'physical' ? 'cd' : 'digital'}" data-id="${hero.id}">View album</button></div></div></section>` : ''}
-    ${rel.length ? `<h3 class="srow-h">${tab === 'physical' ? 'CDs' : 'Releases'}</h3><div class="sgrid">${rel.map(card).join('')}</div>` : `<div class="empty"><p><b>Nothing ${tab === 'physical' ? 'on CD' : 'released'} yet</b></p><p class="faint">Publish a project to put it here.</p></div>`}`;
+    ${UI.srvErr ? `<p class="faint">${UI.srvErr} <button class="linkbtn" data-act="srv-retry">Try again</button></p>` : ''}
+    ${hero ? `<section class="shero" style="${srvCover(hero)}"><div><small>New release</small><h2>${esc(hero.title)}</h2><p>${esc(hero.artist)}</p><div class="crow"><button class="btn primary" data-act="srv-open" data-id="${hero.id}">View album</button></div></div></section>` : ''}
+    ${R.length ? `<h3 class="srow-h">Releases</h3><div class="sgrid">${R.map(card).join('')}</div>` : UI.srvErr ? '' : '<div class="empty"><p><b>Nothing in the Store yet</b></p><p class="faint">New albums from artists on Compass show up here.</p></div>'}`;
 }
 /* Store › Resale: collector editions people are selling. Every sale pays the artist 5% and Compass 2.5%. */
 function wholesaleHTML() {
@@ -4093,9 +4137,9 @@ function resaleHTML() {
 }
 /* ---------- Marketplace (in progress): beats, kits and loops, laid out like a beat store ---------- */
 function renderMarket(m) {
-  m.innerHTML = `<section class="mk-hero"><h1>Marketplace</h1><p>Beats, kits, loops and project files from producers.</p><p class="faint small">Beats and kits are coming soon. Second-hand albums and wholesale packs are below.</p></section>
-    ${wholesaleHTML()}${S.ledger ? resaleHTML() : ''}`;
+  m.innerHTML = `<section class="mk-hero"><h1>Marketplace</h1><p>Beats, kits, loops, plugins and project files from producers.</p></section><div class="empty"><p><b>Coming soon</b></p><p class="faint">The Marketplace opens in a later update.</p></div>`;
 }
+
 /* ---------- Launcher: find the DAWs on this computer and open them ---------- */
 const dawName = k => (DAWS.find(d => d[0] === k) || [, k])[1];
 const DAWS = [['fl', 'FL Studio'], ['ableton', 'Ableton Live'], ['logic', 'Logic Pro'], ['studioone', 'Studio One'], ['reaper', 'REAPER'], ['cubase', 'Cubase'], ['bitwig', 'Bitwig Studio'], ['protools', 'Pro Tools'], ['reason', 'Reason'], ['garageband', 'GarageBand']];
@@ -4375,6 +4419,7 @@ async function tokSync() {
       if (!c && e) c = await storeGet(e.id, 'free', { token: t.id, release: t.release, cert: t.cert });
       if (!c) { c = newProject(t.title); Object.assign(c, { artists: [t.artist], mine: true, released: true, srvRel: t.release, covers: [], cover: null, tracks: [] }); S.cols.push(c); }
       if (!c.srvTok || c.srvTok.id !== t.id) { c.srvTok = srvTokOf(t); changed++; }
+      if (!(S.awardSeen || {})[t.id]) (tokSync.won = tokSync.won || []).push([c.id, t]);
       if (!c.tracks.length && (t.files || []).length) { // download the album
         toast('Downloading ' + t.title + '…');
         for (const name of t.files) { const f = await TOK().file(t.release, name); if (!f || !f.ok) continue; const b = new Blob([f.data], { type: f.type });
@@ -4386,8 +4431,19 @@ async function tokSync() {
       S.cols.filter(x => x !== c && !x.tracks.length && (x.catId === t.release || x.srvRel === t.release || (t.release === 'sxteen-ways-movie' && x.qrAward === QR_AWARD))).forEach(x => { S.cols = S.cols.filter(y => y !== x); changed++; });
     }
     if (changed) { save(); refresh(); }
-  } catch (e) { } finally { tokSync.busy = false; }
+  } catch (e) { } finally { tokSync.busy = false; } awardNext();
 }
+function awardNext() {
+  if ($('#award') || !(tokSync.won || []).length) return; const [cid, t] = tokSync.won.shift(), c = col(cid); (S.awardSeen = S.awardSeen || {})[t.id] = Date.now(); save(); if (!c) return awardNext();
+  const el = document.createElement('div'); el.id = 'award'; el.className = 'award'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Verified album added');
+  el.innerHTML = `<div class="aw-burst">${Array.from({ length: 18 }, (_, i) => `<i style="--a:${i * 20}deg;--d:${(i % 3) * 60}ms"></i>`).join('')}</div>
+    <div class="aw-card"><span class="aw-cov" style="${pcovFull(c)}"><span class="aw-seal">${seal(64)}</span><i class="aw-shine"></i></span>
+      <small class="aw-k">${t.origin === 'card' ? 'Unlocked with a card' : 'Added to your library'}</small><h2>${esc(c.name)}</h2><p>${esc(projArtist(c) || t.artist || '')}</p>
+      <p class="aw-v">${seal(16)} Verified copy${t.no ? ' · No. ' + t.no : ''}</p><div class="crow" style="justify-content:center"><button class="btn primary" data-act="aw-open" data-id="${c.id}">Open album</button><button class="btn" data-act="aw-close">Close</button></div></div>`;
+  document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
+  el.addEventListener('click', e => { if (e.target === el) awardClose(); });
+}
+function awardClose() { const el = $('#award'); if (!el) return; el.classList.remove('in'); el.classList.add('out'); setTimeout(() => { el.remove(); awardNext(); }, 320); }
 async function acctLoad() { if (!(window.tpDesktop && tpDesktop.account)) return; try { UI.acct = await tpDesktop.account.status(); } catch (e) { UI.acct = null; } if (UI.acct && UI.acct.signedIn && !UI.acctProfile) { try { const r = await tpDesktop.account.profile(); if (r && r.ok) { UI.acctProfile = r.profile || {}; if (!UI.acctProfile.username || !UI.acctProfile.roles) setTimeout(() => { if (!UI.modal) openModal('onboard'); }, 1500); } } catch (e) {} } acctChip(); if (UI.acct && UI.acct.signedIn) tokSync(); if (S.view === 'settings') renderMain(); }
 const myArtist = () => (S.concept.artist && S.concept.artist !== 'Artist Name' ? S.concept.artist.trim() : '');
 async function acctSignIn() {
@@ -4438,7 +4494,7 @@ function acctPop() {
   let el = $('#acctpop'); if (el) { el.remove(); return; }
   el = document.createElement('div'); el.id = 'acctpop'; el.className = 'acct-pop';
   el.innerHTML = `<div class="ap-head"><span class="ap-av" style="${P.avatar ? `background-image:url(${P.avatar})` : ''}">${P.avatar ? '' : esc((P.username || myArtist() || 'M').slice(0, 1).toUpperCase())}</span>
-    <div><b>${A.signedIn ? esc(A.name || 'Signed in') : 'Not signed in'}</b><small>${P.username ? '@' + esc(P.username) : A.signedIn ? 'No username yet' : 'Sign in from Settings'}${P.roles ? ' · ' + esc(P.roles.split(',').map(x => x[0].toUpperCase() + x.slice(1)).join(', ')) : ''}</small></div></div>
+    <div><b>${A.signedIn ? esc(A.name || 'Signed in') : 'Not signed in'}</b><small>${P.username ? '@' + esc(P.username) : A.signedIn ? '<button class="linkbtn" data-act="acct-roles">Choose a username</button>' : 'Sign in from Settings'}${P.roles ? ' · ' + esc(P.roles.split(',').map(x => x[0].toUpperCase() + x.slice(1)).join(', ')) : ''}</small></div></div>
     <div class="ap-stats">${stat(S.cols.filter(c => !isMine(c) && !isFolder(c)).length, 'projects')}${stat(S.cols.filter(c => isMine(c)).length, 'digital albums')}${stat(ts.length, 'songs')}${stat(plays, 'plays')}${stat(Math.round(secs / 3600 * 10) / 10 + ' h', 'listened')}${stat(S.cols.filter(c => isMine(c) && isVerified(c)).length, 'verified')}</div>
     ${top && top.plays ? `<p class="ap-line">Most played: <b>${esc(dispTitle(top))}</b> · ${top.plays} plays</p>` : ''}${A1 ? `<p class="ap-line">Top artist: <b>${esc(A1.name)}</b></p>` : ''}
     
@@ -4565,7 +4621,7 @@ const vbadge = sz => S.concept.verified ? `<i class="vf" style="width:${sz}px;he
 function renderBar() {
   const t = trk(S.cur), b = $('#bar');
   b.innerHTML = `
-  <div class="now">${t ? `<span class="cov" style="${tcov(t)}"></span><span class="meta"><b>${esc(dispTitle(t))}</b><span>${esc(dispArtist(t))}</span>${S.ledger && UI.playColId && col(UI.playColId) && isMine(col(UI.playColId)) ? ownBadge(col(UI.playColId), true) : ''}</span>` : `<span class="cov ghost"></span><span class="meta"><b>Nothing playing</b><span></span></span>`}</div>
+  <div class="now">${t ? `<span class="cov" style="${tcov(t)}"></span><span class="meta"><b class="now-t"><span>${esc(dispTitle(t))}</span>${UI.playColId && col(UI.playColId) && isVerified(col(UI.playColId)) ? `<i class="now-v" title="Verified album">${seal(14)}</i>` : ''}</b><span>${esc(dispArtist(t))}</span></span>` : `<span class="cov ghost"></span><span class="meta"><b>Nothing playing</b><span></span></span>`}</div>
   <div class="ctr">
     <div class="btns">
       <button class="ico rep ${S.rep ? 'lit' : ''}" data-act="rep" aria-label="${S.rep === 'one' ? 'Repeat this song' : S.rep === 'all' ? 'Repeat album' : 'Repeat off'}" title="${S.rep === 'one' ? 'Repeat this song' : S.rep === 'all' ? 'Repeat album' : 'Repeat off'}" aria-pressed="${!!S.rep}">${ico('repeat', 18)}${S.rep === 'one' ? '<i class="rep1">1</i>' : ''}</button>
@@ -5104,9 +5160,9 @@ async function downloadProject(c) {
   try { await dl.save({ filename: safeName(c.name) + '.zip', data: blob }); toast('Download ready'); } catch (e) { if (e && e.code === 'too_large') toast('This project is too large to save here'); else if (e && e.code !== 'declined') toast('The download could not be saved'); }
 }
 /* Download on the desktop: the project's songs, versions, covers and project.json, unzipped, into its data folder */
-async function saveToDataFolder(c) {
-  const dir = await projDir(c), files = [], ts = colTracks(c), meta = { app: 'Compass', format: 1, artist: projArtist(c), project: { ...c, covers: [] }, tracks: [] }, add = async (name, b) => files.push({ name, data: new Uint8Array(await b.arrayBuffer()) });
-  toast('Saving ' + c.name + '…');
+async function saveToDataFolder(c, o = {}) {
+  const dir = o.dir || await projDir(c), files = [], ts = colTracks(c), meta = { app: 'Compass', format: 1, artist: projArtist(c), project: { ...c, covers: [] }, tracks: [] }, add = async (name, b) => files.push({ name, data: new Uint8Array(await b.arrayBuffer()) });
+  if (!o.quiet) toast('Saving ' + c.name + '…');
   for (const [i, t] of ts.entries()) {
     const n = String(i + 1).padStart(2, '0') + ' ' + safeName(dispTitle(t)), b = await DB.get(t.id), mt = { ...t, versions: [] };
     if (b) { const f = n + '.' + (t.ext || extOf(b)); await add(f, b); mt.file = f; } else mt.file = null;
@@ -5117,7 +5173,7 @@ async function saveToDataFolder(c) {
   if (c.look && c.look.bg && c.look.bg.img) { const b = await DB.get(c.look.bg.img); if (b) { const f = 'background.' + extOf(b, 'jpg'); await add(f, b); meta.project.look = { ...c.look, bg: { ...c.look.bg, file: f } }; } }
   files.push({ name: 'project.json', data: new TextEncoder().encode(JSON.stringify(meta, null, 2)) });
   const r = await tpDesktop.pdir.write(dir, files); if (!r || !r.ok) return toast("Couldn't save: " + ((r && r.error) || 'unknown error'));
-  c.savedAt = Date.now(); save(); toast('Saved to ' + dir);
+  if (!o.dir) c.savedAt = Date.now(); save(); if (!o.quiet) toast((o.dir ? 'Copy saved to ' : 'Saved to ') + dir);
 }
 async function restoreProject(ents, metaEnt) {
   const meta = JSON.parse(await metaEnt.blob.text()), base = metaEnt.path.replace(/project\.json$/, '');
@@ -5285,6 +5341,12 @@ function act(a, el, e) {
       if (!P.cards) return saveBlob(base + '.csv', new Blob([P.csv], { type: 'text/csv' }));
       const z = new JSZip(); z.file(base + '.csv', P.csv); z.file(base + ' - cards.html', P.cards); saveBlob(base + '.zip', await z.generateAsync({ type: 'blob', compression: 'DEFLATE' })); }); break; }
     case 'store-tab': UI.storeTab = k; renderMain(); break;
+    case 'aw-close': awardClose(); break;
+    case 'aw-open': awardClose(); S.view = 'collection'; S.colId = id; refresh(); break;
+    case 'srv-open': UI.srvOpen = id; S.view = 'store'; refresh(); $('#main').scrollTop = 0; break;
+    case 'srv-back': UI.srvOpen = null; renderMain(); break;
+    case 'srv-retry': storeLoad(true); break;
+    case 'srv-get': { if (!srvOn()) { acctPop(); break; } el.disabled = true; TOK().claim(id).then(async r => { if (!r || !r.ok) { el.disabled = false; return toast((r && r.error) || "Couldn't get that album. Try again."); } await tokSync(); renderMain(); }); break; }
     case 'store-get': { const e = CATALOG.find(x => 'cat:' + x.id === id); if (!e) break; el.disabled = true; storeGet(e.id).then(c => { if (!c) return; refresh(); toast(`${e.artist} ${e.name} added to Digital albums${isVerified(c) ? ', verified' : '. Sign in to get it verified.'}`); }); break; }
     case 'store-buy': toast('Checkout opens when payments are connected. Nothing was charged.'); break;
     case 'sp-open': UI.spId = id; UI.spArtist = null; UI.spEd = k === 'cd' ? 'cd' : 'digital'; UI.spImg = null; S.view = 'store'; refresh(); $('#main').scrollTop = 0; break;
@@ -5371,10 +5433,14 @@ function act(a, el, e) {
     case 'ctx-editcd': closeDrawer(); S.cd.colId = id; S.cd.home = false; cdTabs(col(id)); S.view = 'cd'; UI.cdSel = null; refresh(); break;
     case 'ctx-export3d': exportCD3D(id); break;
     case 'pdir-open': { const c = col(id); if (c) projDir(c).then(d => tpDesktop.pdir.open(d)); break; }
-    case 'pdir-pick': { const c = col(id); if (!c) break; projDir(c).then(cur => tpDesktop.pdir.pick(cur)).then(d => { if (!d) return; c.dataDir = d; save(); toast(c.name + ' saves to ' + d); }); break; }
+    case 'pdir-pick': { const c = col(id); if (!c) break; projDir(c).then(cur => tpDesktop.pdir.pick(cur)).then(d => { if (!d) return; c.dataDir = d; save(); saveToDataFolder(c).then(() => renderMain()); }); break; }
+    case 'proj-dlmenu': { const c = col(id); if (!c) break; const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 6, [{ head: c.savedAt ? 'In your data folder' : 'Not in your data folder yet' },
+      ...(c.savedAt ? [{ label: 'Show in folder', act: 'pdir-open', id: c.id, icon: 'folder' }] : []), { label: c.savedAt ? 'Update the copy in the data folder' : 'Save to the data folder', act: 'ctx-dlproj', id: c.id, icon: 'update' },
+      { label: 'Save a copy somewhere else…', act: 'proj-copyto', id: c.id, icon: 'copy' }, { label: 'Use another folder for this project…', act: 'pdir-pick', id: c.id, icon: 'folder' }]); break; }
+    case 'proj-copyto': { const c = col(id); if (!c) break; projDir(c).then(cur => tpDesktop.pdir.pick(cur)).then(d => { if (!d) return; saveToDataFolder(c, { dir: d.replace(/[\\/]+$/, '') + (d.includes('\\') ? '\\' : '/') + safeName(c.name) }); }); break; }
     case 'pdir-reset': { const c = col(id); if (c) { delete c.dataDir; save(); toast(c.name + ' uses the default folder'); } break; }
     case 'pdir-default': tpDesktop.pdir.pick(S.pdirDefault).then(d => { if (!d) return; S.pdirDefault = d; save(); renderMain(); toast('Projects save to ' + d); }); break;
-    case 'ctx-dlproj': { const c = col(id); if (!c) break; if (S.ledger && !Ledger.canExport(c)) { toast(lockMsg(c)); break; } downloadProject(c); break; }
+    case 'ctx-dlproj': { const c = col(id); if (!c) break; if (S.ledger && !Ledger.canExport(c)) { toast(lockMsg(c)); break; } Promise.resolve(downloadProject(c)).then(() => { if (S.view === 'collection') renderMain(); }); break; }
     case 'ctx-delcol': trashProject(col(id)); break;
     case 'nav': closeDrawer(); if (el.dataset.view === 'cd') S.cd.home = true; S.view = el.dataset.view; refresh(); break;
     case 'col': closeDrawer(); S.view = 'collection'; S.colId = id; refresh(); break;

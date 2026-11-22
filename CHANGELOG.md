@@ -2,6 +2,19 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.23.0 · 2026-11-22
+
+- Signed in, the albums on your Compass account come into Digital albums, verified by the Compass server's signature; their songs and cover download when the album has none. A leftover empty copy (the second "Movie") is removed.
+- Get on free Store albums and Compass card codes (QR) go through the Compass server when you're signed in; each code works once.
+- The verified badge now comes only from the Compass server. Albums from anywhere else (including artists not on Compass) stay Local; they can still be edited, stored and played like any album.
+- Sidebar: Projects and Digital albums can swap places, either can be hidden (the other gets the room and shows more), and each can show as a grid or a list. Use the layout button on each heading, or right-click a heading.
+- Music Store: shows only the releases published on the Compass release site, with album pages (cover, details, songs). Free albums: Get. Paid albums: buying is coming soon.
+- Marketplace: blank until it opens.
+- When you get a verified album, a one-time moment plays: the cover flips in, the seal stamps on, and it shows your copy number.
+- Account pop-up: if you have no username yet, "Choose a username" opens setup.
+- Player bar: the verified badge sits next to the song name.
+- Projects live in your data folder: opening one that isn't there yet saves it, and the project's download button shows a check. Click it to show the folder, update the copy, save a copy somewhere else, or use another folder.
+
 ## 1.22.1 · 2026-11-22
 
 - CD viewer simple view: the case sits higher and the caption follows it, just under the case, with a drop shadow and a glow in the album's color. Caption text is larger and scales with the window.
