@@ -1,11 +1,20 @@
 {
-  "version": "1.29.1",
+  "version": "1.29.2",
   "file": "Compass-Setup.exe",
-  "size": 84906238,
-  "sha256": "9c7acd52d79ba6bf66f6860e8c02ec32b04e43f4686067c899744992ae2e3a04",
-  "notes": "Faster and lighter: tempo and key analysis runs in the background without freezing the app, songs that failed aren't re-read on every launch, the background no longer keeps the graphics card busy, and 3D views only redraw when something moves. Local albums can't be lent or sold and have no ownership history. You can still share them by link. The Music Store banner can have its own image, darkening, word color and placement, all set from the release site.",
+  "size": 84907308,
+  "sha256": "be0396895b77a707fd4b8d59140b8d3661f5cd3d014c033b1a17c915ee43170e",
+  "notes": "Cloud badge next to the project type. Sync now (outlined) syncs it; Synced (white, grey cloud) shows when it last synced and how much space it takes. Hover over it to see what it means. No more target release: a project has a release date or none. The data folder check mark is gone from a project's buttons. Its options are in the ··· menu.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.29.2",
+      "d": "2026-11-22",
+      "items": [
+        "Cloud badge next to the project type. Sync now (outlined) syncs it; Synced (white, grey cloud) shows when it last synced and how much space it takes. Hover over it to see what it means.",
+        "No more target release: a project has a release date or none.",
+        "The data folder check mark is gone from a project's buttons. Its options are in the ··· menu."
+      ]
+    },
     {
       "v": "1.29.1",
       "d": "2026-11-22",
@@ -229,13 +238,6 @@
         "Store album pages scroll as one page; the volume slider stays visible in narrow windows.",
         "Marketplace: removed the search and genre buttons that did nothing.",
         "Clearer wording: Export as .zip, Save to data folder, Link DAW session, Clear search, and longer toasts for long messages."
-      ]
-    },
-    {
-      "v": "1.18.2",
-      "d": "2026-11-21",
-      "items": [
-        "CD Creator: New CD › Choose project… lists every project; pick one to open its CD (or start one)."
       ]
     }
   ]
