@@ -140,6 +140,17 @@ function register(ipcMain) {
   ipcMain.handle('tp-tok-redeem', wrap(async (e, code) => withCert(await tokApi('/v1/redeem', { code: String(code) }))));
   // cloud library: JSON calls, and file uploads and downloads
   ipcMain.handle('tp-cloud-json', wrap(async (e, method, path, body) => { if (!S) throw new Error('Sign in first'); const r = await fetch(TOKEN_API + path, { method, headers: { Authorization: 'Bearer ' + await idToken(), 'Content-Type': 'application/json' }, body: body == null ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'The cloud said ' + r.status); return { data: j }; }));
+  ipcMain.handle('tp-cloud-big', wrap(async (e, key, data, type) => { // over ~40 MB: send in parts (a request can't be over 100 MB)
+    if (!S) throw new Error('Sign in first'); const buf = Buffer.from(data), PART = 32 * 1024 * 1024, auth = async () => ({ Authorization: 'Bearer ' + await idToken() });
+    const call = async (path, opt) => { const r = await fetch(TOKEN_API + path, opt); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'The server said ' + r.status); return j; };
+    const st = await call('/v1/cloud/mpu', { method: 'POST', headers: { ...(await auth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key, size: buf.length, type }) });
+    const parts = [];
+    try { for (let n = 1, off = 0; off < buf.length; n++, off += PART) {
+        parts.push(await call('/v1/cloud/mpu/' + n + '?key=' + encodeURIComponent(key) + '&id=' + encodeURIComponent(st.id), { method: 'PUT', headers: { ...(await auth()), 'Content-Type': 'application/octet-stream' }, body: buf.subarray(off, Math.min(buf.length, off + PART)) }));
+        try { e.sender.send('tp-cloud-progress', key, Math.min(buf.length, off + PART), buf.length); } catch (x) { } } }
+    catch (err) { await call('/v1/cloud/mpu/abort', { method: 'POST', headers: { ...(await auth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key, id: st.id }) }).catch(() => {}); throw err; }
+    return call('/v1/cloud/mpu/done', { method: 'POST', headers: { ...(await auth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key, id: st.id, parts }) });
+  }));
   ipcMain.handle('tp-cloud-put', wrap(async (e, key, data, type) => { if (!S) throw new Error('Sign in first'); const r = await fetch(TOKEN_API + '/v1/cloud/file/' + encodeURIComponent(key), { method: 'PUT', headers: { Authorization: 'Bearer ' + await idToken(), 'Content-Type': type || 'application/octet-stream' }, body: Buffer.from(data) }); const j = await r.json().catch(() => ({})); if (!r.ok) { const err = new Error(j.error || 'The cloud said ' + r.status); err.status = r.status; throw err; } return { data: j }; }));
   ipcMain.handle('tp-cloud-get', wrap(async (e, key) => { if (!S) throw new Error('Sign in first'); const r = await fetch(TOKEN_API + '/v1/cloud/file/' + encodeURIComponent(key), { headers: { Authorization: 'Bearer ' + await idToken() } }); if (!r.ok) throw new Error('Not in the cloud'); return { type: r.headers.get('content-type') || '', data: new Uint8Array(await r.arrayBuffer()) }; }));
   ipcMain.handle('tp-tok-file', wrap(async (e, release, name) => { const r = await tokApi('/v1/files/' + encodeURIComponent(release) + '/' + encodeURIComponent(name), null, true); return { type: r.headers.get('content-type') || '', data: new Uint8Array(await r.arrayBuffer()) }; }));

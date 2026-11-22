@@ -2,6 +2,17 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.30.0 · 2026-11-22
+
+- Cloud library fixed: the project list goes up first, so your projects show on other devices right away. Then cover art, then songs, four at a time.
+- Big songs (over about 40 MB) upload in parts, so long WAVs no longer fail. If one file fails the rest keep going, and you're told which ones didn't make it.
+- You choose what syncs: a checklist when you turn the cloud on, or a project's cloud badge. Full sync of your whole data folder is in Settings › Cloud library.
+- The cloud badge fills up as a project uploads, and a small widget at the bottom right shows each song going up with its own bar.
+- CD Player: Simple mode (one disc at a time, with the song list on the right) and Advanced mode (the full viewer with backgrounds). Switch with the button at the bottom left. Load disc plays straight away, and you can search, sort and filter your discs.
+- The song list shows the playing song with bars and a bold title, like the Library.
+- CD Creator moved into the Library (the disc button). The sidebar keeps the CD Player.
+- Albums that aren't from the Store say Local album. Tracklists drop the Time heading but keep the times.
+
 ## 1.29.2 · 2026-11-22
 
 - Cloud badge next to the project type. Sync now (outlined) syncs it; Synced (white, grey cloud) shows when it last synced and how much space it takes. Hover over it to see what it means.

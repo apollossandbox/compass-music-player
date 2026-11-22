@@ -4182,6 +4182,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '1.30.0', d: '2026-11-22', items: ['Cloud library fixed: the project list goes up first, so your projects show on other devices right away. Then cover art, then songs, four at a time.', 'Big songs (over about 40 MB) upload in parts, so long WAVs no longer fail. If one file fails the rest keep going, and you\'re told which ones didn\'t make it.', 'You choose what syncs: a checklist when you turn the cloud on, or a project\'s cloud badge. Full sync of your whole data folder is in Settings › Cloud library.', 'The cloud badge fills up as a project uploads, and a small widget at the bottom right shows each song going up with its own bar.', 'CD Player: Simple mode (one disc at a time, with the song list on the right) and Advanced mode (the full viewer with backgrounds). Switch with the button at the bottom left. Load disc plays straight away, and you can search, sort and filter your discs.', 'The song list shows the playing song with bars and a bold title, like the Library.', 'CD Creator moved into the Library (the disc button). The sidebar keeps the CD Player.', 'Albums that aren\'t from the Store say Local album. Tracklists drop the Time heading but keep the times.'] },
   { v: '1.29.2', d: '2026-11-22', items: ['Cloud badge next to the project type. Sync now (outlined) syncs it; Synced (white, grey cloud) shows when it last synced and how much space it takes. Hover over it to see what it means.', 'No more target release: a project has a release date or none.', 'The data folder check mark is gone from a project\'s buttons. Its options are in the ··· menu.'] },
   { v: '1.29.1', d: '2026-11-22', items: ['Faster and lighter: tempo and key analysis runs in the background without freezing the app, songs that failed aren\'t re-read on every launch, the background no longer keeps the graphics card busy, and 3D views only redraw when something moves.', 'Local albums can\'t be lent or sold and have no ownership history. You can still share them by link.', 'The Music Store banner can have its own image, darkening, word color and placement, all set from the release site.'] },
   { v: '1.29.0', d: '2026-11-22', items: ['Export asks Music only (every song, the cover art and the tracklist) or Full (adds the CD design kit, the 3D model and print files). Albums can be exported too.', 'Putting an album in the Store is export then import: drop the Full zip on the release site and the Store shows your real CD case.', 'The CD viewer\'s background is the cover\'s colors unless you pick another.', 'Sidebar: clicking a project opens it and Shift+click plays it. Albums work the other way round.', 'Make deluxe puts the deluxe in the original\'s family. New sequel starts its own family, linked to the original\'s. Turn either off in Settings › Families.', 'Store and CD Player: the case faces front with a gentle sway instead of turning.'] },
@@ -4905,7 +4906,8 @@ function upStep(k, st) { const it = UP.items.find(x => x.k === k); if (!it) retu
   if (st === 'up') { it.st = 'up'; it.t0 = now; it.pct = 0; }
   if (st === 'done') { if (it.t0 && it.size) { const r = it.size * Math.max(1, UP.items.filter(x => x.st === 'up').length) / Math.max(1, now - it.t0); UP.rate = UP.rate * .6 + r * .4; } it.st = 'done'; it.pct = 100; }
   if (st === 'skip' || st === 'err') it.st = st; upPaint(); }
-function upTick() { const ups = UP.items.filter(x => x.st === 'up'); if (!ups.length) return; const share = UP.rate / ups.length; ups.forEach(it => { it.pct = Math.min(95, (performance.now() - it.t0) * share / Math.max(1, it.size) * 100); }); upPaint(); }
+function upProg(k, f) { const it = UP.items.find(x => x.k === k); if (it && it.st === 'up') { it.real = true; it.pct = Math.min(99, f * 100); upPaint(); } } // real progress from a big file's parts
+function upTick() { const ups = UP.items.filter(x => x.st === 'up' && !x.real); if (!ups.length) return; const share = UP.rate / ups.length; ups.forEach(it => { it.pct = Math.min(95, (performance.now() - it.t0) * share / Math.max(1, it.size) * 100); }); upPaint(); }
 function upEnd(err) { clearInterval(UP.t); if (!UP.items.length) return; if (err) UP.err = err; UP.done = true; upPaint(); clearTimeout(UP.hide); UP.hide = setTimeout(() => { const el = $('#upw'); if (el) { el.classList.add('out'); setTimeout(() => { el.remove(); UP.items = []; document.body.classList.remove('has-upw'); }, 300); } }, err ? 8000 : 3500); }
 function upPaint() {
   let el = $('#upw'); if (!UP.items.length) { if (el) el.remove(); return; }
@@ -4954,13 +4956,20 @@ async function cloudSync(loud) {
     const prio = k => /^(art|cdimg|cdfont):/.test(k) ? 0 : 1, real = todo.filter(k => sizes[k] > 0).sort((a, b) => prio(a) - prio(b) || sizes[a] - sizes[b]); // cover art and CD art first, then songs (small first)
     UI.cloudProg = real.length ? { n: 0, of: real.length, done: 0, total: real.reduce((a, k) => a + sizes[k], 0) || 1, name: '', sizes, doneK: new Set() } : null;
     if (real.length) upStart(real.map(k => ({ k, name: cloudName(k), size: sizes[k] })));
-    const queue = [...real]; let failed = null;
-    const worker = async () => { while (queue.length && !failed) { const k = queue.shift(); const b = await DB.get(k); if (!b) { UI.cloudProg.done += sizes[k] || 0; upStep(k, 'skip'); continue; }
+    const queue = [...real]; let stop = null; const fails = [];
+    if (C.onProgress && !cloudSync.hooked) { cloudSync.hooked = true; C.onProgress((k, d, t) => upProg(k, d / Math.max(1, t))); } // big files report each part
+    const worker = async () => { while (queue.length && !stop) { const k = queue.shift(); const b = await DB.get(k); if (!b) { UI.cloudProg.done += sizes[k] || 0; upStep(k, 'skip'); continue; }
       n++; if (loud || real.length > 3) UI.cloudMsg = `Saving to the cloud · ${n} of ${real.length}`; UI.cloudProg.n = n; UI.cloudProg.name = cloudName(k); cloudPaint(); cloudBadgePaint(); upStep(k, 'up');
-      const r = await C.put(k, new Uint8Array(await b.arrayBuffer()), b.type); if (!r.ok) { upStep(k, 'err'); failed = r.error || 'Upload failed'; return; } UI.cloudProg.done += b.size || 0; UI.cloudProg.doneK.add(k); upStep(k, 'done'); cloudBadgePaint(); } };
-    await Promise.all([1, 2, 3, 4].map(worker)); if (failed) throw new Error(failed); // four at a time
+      let r; try { const data = new Uint8Array(await b.arrayBuffer()); r = b.size > 40e6 && C.big ? await C.big(k, data, b.type) : await C.put(k, data, b.type); } catch (e) { r = { ok: false, error: String(e.message || e) }; }
+      if (!r || !r.ok) { const why = (r && r.error) || 'Upload failed'; upStep(k, 'err'); fails.push([cloudName(k), why]); if (/full|ended|plan/i.test(why)) stop = why; continue; } // one bad file doesn't stop the rest; a full cloud does
+      UI.cloudProg.done += b.size || 0; UI.cloudProg.doneK.add(k); upStep(k, 'done'); cloudBadgePaint(); } };
+    await Promise.all([1, 2, 3, 4].map(worker)); // four at a time
+    UI.cloudFails = fails;
     const r = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())); if (!r.ok) throw new Error(r.error);
-    S.cloud.at = Date.now(); S.cloud.info = r.data; S.cloud.fp = Object.fromEntries(cloudCols().map(c => [c.id, cloudFp(c)])); save(); UI.cloudMsg = null; if (loud) toast(todo.length ? `Saved ${todo.length} file${todo.length > 1 ? 's' : ''} to the cloud` : 'Your library is up to date in the cloud');
+    S.cloud.at = Date.now(); S.cloud.info = r.data; const F = UI.cloudFails || [];
+    S.cloud.fp = Object.fromEntries(cloudCols().filter(c => !F.length || !colTracks(c).some(t => F.some(f => f[0] === dispTitle(t)))).map(c => [c.id, cloudFp(c)])); save();
+    if (F.length) { UI.cloudMsg = `${plural(F.length, 'file')} couldn't upload: ${F[0][1]}`; toast(UI.cloudMsg); upEnd(UI.cloudMsg); }
+    else { UI.cloudMsg = null; if (loud) toast(todo.length ? `Saved ${todo.length} file${todo.length > 1 ? 's' : ''} to the cloud` : 'Your library is up to date in the cloud'); }
   } catch (e) { UI.cloudMsg = String(e.message || e); if (loud) toast(UI.cloudMsg); upEnd(UI.cloudMsg); }
   finally { cloudSync.busy = false; UI.cloudProg = null; upEnd(); cloudPaint(); cloudBadgePaint(); }
 }
