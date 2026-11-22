@@ -27,7 +27,7 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
   if (p === '/v1/cloud' && m === 'GET') return json(info());
   if (p === '/v1/cloud/library' && m === 'GET') { const o = await env.FILES.get(base + 'library.json'); return o ? new Response(o.body, { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } }) : json({ empty: true }); }
   if (p === '/v1/cloud/library' && m === 'PUT') {
-    const text = await req.text(); if (text.length > 20e6) return fail(413, 'Library list is too big'); try { JSON.parse(text); } catch (e) { return fail(400, 'Not a library list'); }
+    const text = await req.text(); if (text.length > 60e6) return fail(413, 'Library list is too big'); try { JSON.parse(text); } catch (e) { return fail(400, 'Not a library list'); }
     const now = Date.now(); await env.FILES.put(base + 'library.json', text, { httpMetadata: { contentType: 'application/json' } }); await env.DB.prepare('UPDATE cloud_users SET library_at = ? WHERE uid = ?').bind(now, user.uid).run(); a.library_at = now; return json({ ok: true, ...info() });
   }
   if (p === '/v1/cloud/have' && m === 'POST') {

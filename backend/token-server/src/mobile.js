@@ -37,6 +37,7 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
 #cd .x { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 12px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #fff; display: grid; place-items: center; }
 .case { --w: 300px; --h: 264px; --d: 22px; width: var(--w); height: var(--h); perspective: 1100px; }
 .case .o { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .08s linear; }
+.songs li.wait { opacity: .45; } .upl { color: #f5a623; font-size: 12px; margin-left: auto; font-weight: 400; }
 .case .f { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; } .case .front { inset: 0; transform: translateZ(1px); border-radius: 4px; background: linear-gradient(135deg, rgba(255,255,255,.45), rgba(255,255,255,.1)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); overflow: hidden; }
 .case .front .art { position: absolute; top: 3%; bottom: 3%; left: 9%; right: 2.5%; background: #222 center/cover; } .case .front .hinge { position: absolute; left: 2%; top: 2%; bottom: 2%; width: 5%; background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.15)); border-radius: 2px; }
 .case .front .gloss { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.35), transparent 38%, transparent 70%, rgba(255,255,255,.1)); }
@@ -130,10 +131,15 @@ function renderProjects(seg) {
 }
 function renderProject(id) {
   const c = st.cloud.cols.find(x => x.id === id); if (!c) { st.proj = null; return render(); } const T = (c.tracks || []).map(tid => st.cloud.tracks.find(t => t.id === tid)).filter(Boolean);
-  V.innerHTML = '<button class="back" id="bk">‹ Library</button><div class="alb"><span class="cov" style="' + projCov(c) + '"></span><h2>' + esc(c.name) + '</h2><p>' + T.length + (T.length === 1 ? ' song' : ' songs') + '</p><div class="acts">' + (T.length ? '<button class="btn" id="pl">Play</button>' : '') + '<button class="btn ghost" id="up">Add songs</button></div>'
-    + '<ol class="songs">' + T.map((t, i) => '<li class="' + (Q.rel === 'p:' + id && Q.i === i ? 'on' : '') + '"><button data-ps="' + i + '"><span>' + (i + 1) + '</span><b>' + esc(t.title) + '</b></button></li>').join('') + '</ol><input type="file" id="upf" accept="audio/*" multiple hidden></div>';
+  st.have = st.have || {}; const known = T.every(t => tkey(t) in st.have);
+  if (!known || (st.haveAt || 0) < Date.now() - 5000) { const ks = T.map(tkey); api('/v1/cloud/have', { keys: ks }).then(r => { const h = new Set(r.have || []); ks.forEach(k => { st.have[k] = h.has(k); }); st.haveAt = Date.now(); if (st.proj === id) renderProject(id); }).catch(() => {}); }
+  const ready = t => st.have[tkey(t)] !== false, missing = T.filter(t => !ready(t)).length;
+  clearTimeout(st.haveT); if (missing) st.haveT = setTimeout(() => { if (st.proj === id) { st.haveAt = 0; renderProject(id); } }, 5000); // still uploading from a computer: look again
+
+  V.innerHTML = '<button class="back" id="bk">‹ Library</button><div class="alb"><span class="cov" style="' + projCov(c) + '"></span><h2>' + esc(c.name) + '</h2><p>' + T.length + (T.length === 1 ? ' song' : ' songs') + (missing ? ' · <span class="upl">' + missing + ' still uploading</span>' : '') + '</p><div class="acts">' + (T.length ? '<button class="btn" id="pl">Play</button>' : '') + '<button class="btn ghost" id="up">Add songs</button></div>'
+    + '<ol class="songs">' + T.map((t, i) => '<li class="' + (Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t) ? 'on' : '') + (ready(t) ? '' : ' wait') + '"><button data-ps="' + i + '" ' + (ready(t) ? '' : 'disabled') + '><span>' + (i + 1) + '</span><b>' + esc(t.title) + '</b>' + (ready(t) ? '' : '<small class="upl">Uploading…</small>') + '</button></li>').join('') + '</ol><input type="file" id="upf" accept="audio/*" multiple hidden></div>';
   $('#bk').onclick = () => { st.proj = null; render(); };
-  const play = async i => { const ks = T.map(tkey); await links(ks); Q = { rel: 'p:' + id, t: { title: c.name, artist: '', release: 'p:' + id }, list: T.map(t => ({ n: t.title, url: st.clinks[tkey(t)] })), i: -1 }; playAt(i); };
+  const play = async i => { const R = T.filter(ready), ks = R.map(tkey); await links(ks); Q = { rel: 'p:' + id, t: { title: c.name, artist: '', release: 'p:' + id }, list: R.map(t => ({ n: t.title, k: tkey(t), url: st.clinks[tkey(t)] })), i: -1 }; playAt(Math.max(0, R.indexOf(T[i]))); }; // only songs that are in the cloud yet
   if (T.length) { $('#pl').onclick = () => play(0); V.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => play(+b.dataset.ps)); }
   $('#up').onclick = () => $('#upf').click(); $('#upf').onchange = e => upload(c.id, [...e.target.files]);
 }

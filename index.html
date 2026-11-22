@@ -775,6 +775,9 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .shf-sp b { position: absolute; inset: 0; display: grid; place-items: center; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 2px #000; }
 .cbadge { width: 28px; height: 28px; margin-left: 8px; border-radius: 50%; display: inline-grid; place-items: center; vertical-align: middle; border: 1.75px solid #fff; background: rgba(0,0,0,.28); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: transform .15s, opacity .2s; } .cbadge svg { fill: #fff; stroke: #fff; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); } .cbadge:hover { transform: scale(1.08); }
 .cbadge.ok { background: #fff; border-color: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.22), 0 2px 8px rgba(0,0,0,.35); } .cbadge.ok svg { fill: none; stroke: #7a7a80; filter: none; } /* fixed colours, so the badge reads on any theme */ .toast:not(.show) { pointer-events: none; } /* a hidden toast used to catch clicks on whatever sat under it */ body.has-upw .toast { bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
+.ca-mode { display: grid; gap: 8px; margin-top: 12px; } .ca-o { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); cursor: pointer; } .ca-o:has(input:checked) { border-color: var(--ink2); background: var(--hover); } .ca-o span { display: grid; } .ca-o small { color: var(--ink3); }
+.ca-list { margin-top: 10px; } .ca-items { display: grid; gap: 4px; max-height: 240px; overflow: auto; margin-top: 6px; padding-right: 4px; } .ca-i { display: grid; grid-template-columns: auto 34px minmax(0, 1fr); align-items: center; gap: 10px; padding: 5px 6px; border-radius: 8px; cursor: pointer; } .ca-i:hover { background: var(--hover); }
+.ca-cov { width: 34px; height: 34px; border-radius: 6px; } .ca-t { display: grid; min-width: 0; } .ca-t b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ca-t small { color: var(--ink3); font-size: 11.5px; }
 .upw { position: fixed; z-index: 60; right: 18px; bottom: 104px; width: 330px; padding: 12px 14px 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 18px 48px -16px rgba(0,0,0,.6); color: var(--ink); opacity: 0; transform: translateY(10px); transition: opacity .25s, transform .25s; } .upw.in { opacity: 1; transform: none; }
 .upw.pill { width: auto; padding: 0; border-radius: 999px; } .up-pill { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 16px; border-radius: 999px; color: var(--ink); } .up-pill b { font-size: 13px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .up-pill .up-bar { width: 120px; height: 4px; } .up-pill small { font-size: 11.5px; color: var(--ink3); } .upw.out { opacity: 0; transform: translateY(10px); }
 .upw header { display: flex; align-items: center; gap: 8px; } .upw header b { font-size: 13.5px; } .upw header small { color: var(--ink3); font-size: 12px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .upw header .ico { width: 26px; height: 26px; }
@@ -2357,7 +2360,12 @@ function openModal(kind, id, x = {}) {
     h = `<h2>${esc(x.title)}</h2>${x.text ? `<p class="faint small" style="margin:0">${esc(x.text)}</p>` : ''}`;
   } else if (kind === 'cloudask') {
     h = `<h2>Save your library to the cloud?</h2><p class="faint" style="margin:0">Your projects, digital albums and CD designs back up to your Compass account and sync with the Compass web app on your phone and other computers.</p>
-    <ul class="faint small" style="margin:6px 0 0;padding-left:18px"><li>Free for one week with 5 GB.</li><li>Everything stays on this computer too.</li><li>Turn it off any time in Settings.</li></ul>`;
+    <ul class="faint small" style="margin:6px 0 0;padding-left:18px"><li>Free for one week with 5 GB.</li><li>Everything stays on this computer too.</li><li>Turn it off any time in Settings.</li></ul>
+    <div class="ca-mode"><label class="ca-o"><input type="radio" name="ca-mode" value="all" ${cloudPick() ? '' : 'checked'}><span><b>Everything</b><small>Every project, album and CD design.</small></span></label>
+      <label class="ca-o"><input type="radio" name="ca-mode" value="pick" ${cloudPick() ? 'checked' : ''}><span><b>Let me choose</b><small>Only the projects and albums you tick.</small></span></label></div>
+    <div class="ca-list" id="ca-list" ${cloudPick() ? '' : 'hidden'}><div class="crow" style="justify-content:space-between"><span class="faint small" id="ca-n"></span><span><button class="linkbtn" data-act="ca-all" data-k="1">All</button> · <button class="linkbtn" data-act="ca-all" data-k="0">None</button></span></div>
+      <div class="ca-items">${S.cols.filter(c => !isFolder(c) && !c.archived).map(c => `<label class="ca-i"><input type="checkbox" data-caid="${c.id}" ${c.cloud ? 'checked' : ''}><span class="ca-cov" style="${pcov(c)}"></span><span class="ca-t"><b>${esc(c.name)}</b><small>${esc(isMine(c) ? (isVerified(c) ? 'Digital album' : 'Local album') : KINDS[c.type] || 'Project')} · ${plural(colTracks(c).length, 'song')}</small></span></label>`).join('')}</div></div>
+    <p class="small" id="ca-err" style="margin:6px 0 0;color:#e5484d"></p>`;
   } else if (kind === 'looktext') {
     h = lookTextHTML(id);
   } else if (kind === 'look') {
@@ -4875,9 +4883,9 @@ const UP = { items: [], t: null, rate: 2e3, min: true }; // min: the compact pil
 function upStart(items) { clearTimeout(UP.hide); UP.items = items.map(x => ({ ...x, st: 'wait', pct: 0 })); UP.done = false; UP.err = null; upPaint(); clearInterval(UP.t); UP.t = setInterval(upTick, 150); }
 function upStep(k, st) { const it = UP.items.find(x => x.k === k); if (!it) return; const now = performance.now();
   if (st === 'up') { it.st = 'up'; it.t0 = now; it.pct = 0; }
-  if (st === 'done') { if (it.t0 && it.size) { const r = it.size / Math.max(1, now - it.t0); UP.rate = UP.rate * .6 + r * .4; } it.st = 'done'; it.pct = 100; }
+  if (st === 'done') { if (it.t0 && it.size) { const r = it.size * Math.max(1, UP.items.filter(x => x.st === 'up').length) / Math.max(1, now - it.t0); UP.rate = UP.rate * .6 + r * .4; } it.st = 'done'; it.pct = 100; }
   if (st === 'skip' || st === 'err') it.st = st; upPaint(); }
-function upTick() { const it = UP.items.find(x => x.st === 'up'); if (it) { it.pct = Math.min(95, (performance.now() - it.t0) * UP.rate / Math.max(1, it.size) * 100); upPaint(); } }
+function upTick() { const ups = UP.items.filter(x => x.st === 'up'); if (!ups.length) return; const share = UP.rate / ups.length; ups.forEach(it => { it.pct = Math.min(95, (performance.now() - it.t0) * share / Math.max(1, it.size) * 100); }); upPaint(); }
 function upEnd(err) { clearInterval(UP.t); if (!UP.items.length) return; if (err) UP.err = err; UP.done = true; upPaint(); clearTimeout(UP.hide); UP.hide = setTimeout(() => { const el = $('#upw'); if (el) { el.classList.add('out'); setTimeout(() => { el.remove(); UP.items = []; document.body.classList.remove('has-upw'); }, 300); } }, err ? 8000 : 3500); }
 function upPaint() {
   let el = $('#upw'); if (!UP.items.length) { if (el) el.remove(); return; }
@@ -4885,7 +4893,7 @@ function upPaint() {
     if (el && el.dataset.sig === sig) { // same file going up: just move its bar
       const it = L0[cur0], pct = it ? Math.round(it.pct) : 0;
       if (UP.min) { const b = el.querySelector('.up-pill .up-bar i'); if (b && it) b.style.width = pct + '%'; }
-      else { L0.forEach(x => { const r = el.querySelector(`.up-r[data-k="${CSS.escape(x.k)}"]`); if (!r) return; const i = r.querySelector('.up-bar i'), sm = r.querySelector('small'); if (x.st === 'up') { i.style.width = pct + '%'; sm.textContent = pct + '%'; } }); }
+      else { L0.forEach(x => { const r = el.querySelector(`.up-r[data-k="${CSS.escape(x.k)}"]`); if (!r) return; const i = r.querySelector('.up-bar i'), sm = r.querySelector('small'); if (x.st === 'up') { i.style.width = Math.round(x.pct) + '%'; sm.textContent = Math.round(x.pct) + '%'; } }); }
       const a = el.querySelector('.up-all i'); if (a && UI.cloudProg) a.style.width = cloudPct() + '%'; return; }
     if (el) el.dataset.sig = sig; else UP.sig0 = sig; }
   if (!el) { el = document.createElement('aside'); el.id = 'upw'; el.className = 'upw'; el.setAttribute('role', 'status'); el.setAttribute('aria-label', 'Uploads'); el.dataset.sig = UP.sig0 || ''; document.body.appendChild(el); document.body.classList.add('has-upw'); requestAnimationFrame(() => el.classList.add('in')); }
@@ -4919,15 +4927,18 @@ async function cloudSync(loud) {
   const C = CLD(); if (!C || !(S.cloud && S.cloud.on) || cloudSync.busy) return; cloudSync.busy = true; UI.cloudMsg = 'Syncing…'; cloudPaint(); cloudBadgePaint();
   try {
     await cloudPull(); // bring in anything added on another device first
+    { const r0 = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())); if (!r0.ok) throw new Error(r0.error); } // the list first: other devices see the projects (and watch them fill in) right away
     const keys = cloudKeys(), have = new Set(); for (let i = 0; i < keys.length; i += 2000) { const r = await C.json('POST', '/v1/cloud/have', { keys: keys.slice(i, i + 2000) }); if (!r.ok) throw new Error(r.error); r.data.have.forEach(x => have.add(x)); }
     const todo = keys.filter(k => !have.has(k)); let n = 0;
     const sizes = {}; for (const k of todo) { try { const b = await DB.get(k); sizes[k] = b ? b.size || 0 : 0; } catch (e) { sizes[k] = 0; } }
-    const real = todo.filter(k => sizes[k] > 0);
+    const prio = k => /^(art|cdimg|cdfont):/.test(k) ? 0 : 1, real = todo.filter(k => sizes[k] > 0).sort((a, b) => prio(a) - prio(b) || sizes[a] - sizes[b]); // cover art and CD art first, then songs (small first)
     UI.cloudProg = real.length ? { n: 0, of: real.length, done: 0, total: real.reduce((a, k) => a + sizes[k], 0) || 1, name: '', sizes, doneK: new Set() } : null;
     if (real.length) upStart(real.map(k => ({ k, name: cloudName(k), size: sizes[k] })));
-    for (const k of real) { const b = await DB.get(k); if (!b) { UI.cloudProg.done += sizes[k] || 0; upStep(k, 'skip'); continue; } n++; if (loud || real.length > 3) UI.cloudMsg = `Saving to the cloud · ${n} of ${real.length}`;
-      UI.cloudProg.n = n; UI.cloudProg.name = cloudName(k); cloudPaint(); cloudBadgePaint(); upStep(k, 'up');
-      const r = await C.put(k, new Uint8Array(await b.arrayBuffer()), b.type); if (!r.ok) { upStep(k, 'err'); throw new Error(r.error); } UI.cloudProg.done += b.size || 0; UI.cloudProg.doneK.add(k); upStep(k, 'done'); cloudBadgePaint(); }
+    const queue = [...real]; let failed = null;
+    const worker = async () => { while (queue.length && !failed) { const k = queue.shift(); const b = await DB.get(k); if (!b) { UI.cloudProg.done += sizes[k] || 0; upStep(k, 'skip'); continue; }
+      n++; if (loud || real.length > 3) UI.cloudMsg = `Saving to the cloud · ${n} of ${real.length}`; UI.cloudProg.n = n; UI.cloudProg.name = cloudName(k); cloudPaint(); cloudBadgePaint(); upStep(k, 'up');
+      const r = await C.put(k, new Uint8Array(await b.arrayBuffer()), b.type); if (!r.ok) { upStep(k, 'err'); failed = r.error || 'Upload failed'; return; } UI.cloudProg.done += b.size || 0; UI.cloudProg.doneK.add(k); upStep(k, 'done'); cloudBadgePaint(); } };
+    await Promise.all([1, 2, 3, 4].map(worker)); if (failed) throw new Error(failed); // four at a time
     const r = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())); if (!r.ok) throw new Error(r.error);
     S.cloud.at = Date.now(); S.cloud.info = r.data; S.cloud.fp = Object.fromEntries(cloudCols().map(c => [c.id, cloudFp(c)])); save(); UI.cloudMsg = null; if (loud) toast(todo.length ? `Saved ${todo.length} file${todo.length > 1 ? 's' : ''} to the cloud` : 'Your library is up to date in the cloud');
   } catch (e) { UI.cloudMsg = String(e.message || e); if (loud) toast(UI.cloudMsg); upEnd(UI.cloudMsg); }
@@ -4948,6 +4959,8 @@ function cloudStart() {
   if (S.cloud.on) { setTimeout(() => cloudSync(), 3000); clearInterval(cloudStart.t); cloudStart.t = setInterval(() => cloudSync(), 5 * 60e3); }
 }
 const cloudSoon = () => { if (!(S.cloud && S.cloud.on) || !CLD()) return; clearTimeout(cloudSoon.t); cloudSoon.t = setTimeout(() => cloudSync(), 90e3); }; // shortly after changes
+function caCount() { const n = $('#ca-n'); if (n) n.textContent = $$('#ca-list [data-caid]:checked').length + ' chosen'; }
+document.addEventListener('change', e => { if (e.target.name === 'ca-mode') { const l = $('#ca-list'); if (l) l.hidden = e.target.value !== 'pick'; caCount(); } else if (e.target.dataset && e.target.dataset.caid) caCount(); });
 function cloudPaint() { if (S.view === 'settings') { const el = $('#cloudrow'); if (el) el.outerHTML = cloudRow(); } }
 function cloudRow() {
   const c = S.cloud || {}, i = c.info || {}, gb = b => (b / 1024 ** 3).toFixed(b > 1024 ** 3 ? 1 : 2) + ' GB';
@@ -5877,7 +5890,12 @@ function act(a, el, e) {
       if (!P.cards) return saveBlob(base + '.csv', new Blob([P.csv], { type: 'text/csv' }));
       const z = new JSZip(); z.file(base + '.csv', P.csv); z.file(base + ' - cards.html', P.cards); saveBlob(base + '.zip', await z.generateAsync({ type: 'blob', compression: 'DEFLATE' })); }); break; }
     case 'store-tab': UI.storeTab = k; renderMain(); break;
-    case 'cloud-on': closeModal(); S.cloud = { ...(S.cloud || {}), on: true, asked: true }; save(); cloudStart(); cloudSync(true); cloudPaint(); break;
+    case 'cloud-on': {
+      if (!(UI.modal && UI.modal.kind === 'cloudask')) { openModal('cloudask'); break; } // always ask what to upload first
+      const mode = ($('input[name="ca-mode"]:checked') || {}).value || 'all';
+      if (mode === 'pick') { const ids = new Set($$('#ca-list [data-caid]:checked').map(i => i.dataset.caid)); if (!ids.size) { $('#ca-err').textContent = 'Tick at least one, or choose Everything.'; break; } S.cols.forEach(c => { if (ids.has(c.id)) c.cloud = true; else Reflect.deleteProperty(c, 'cloud'); }); }
+      closeModal(); S.cloud = { ...(S.cloud || {}), on: true, asked: true, scope: mode }; save(); cloudStart(); cloudSync(true); cloudPaint(); renderMain(); break; }
+    case 'ca-all': $$('#ca-list [data-caid]').forEach(i => { i.checked = k === '1'; }); caCount(); break;
     case 'cloud-no': closeModal(); S.cloud = { on: false, asked: true }; save(); toast('You can turn on the cloud library in Settings'); break;
     case 'cloud-off': S.cloud = { ...(S.cloud || {}), on: false }; clearInterval(cloudStart.t); save(); cloudPaint(); toast('Cloud sync is off. Nothing was deleted.'); break;
     case 'cloud-now': cloudSync(true); break;
