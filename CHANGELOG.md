@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.33.0 · 2026-11-22
+
+- Every project's name, cover, tracklist and details sync to your cloud whenever you're signed in, even with the cloud library off. Songs and files go up only for projects you upload.
+- Settings › Storage › Manage cloud projects: search and filter every project (songs in the cloud, info only, on this computer or not), sort by cloud space, and for each one: Upload songs, Keep on this computer only (takes its songs out of the cloud and frees the space), Download, or Delete everywhere.
+
 ## 1.32.2 · 2026-11-22
 
 - Fixed: opening Settings could leave a blank screen on some Windows PCs. Settings now uses two plain columns, and if a page ever can't open it says why instead of going blank.

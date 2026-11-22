@@ -34,6 +34,16 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
   // projects another device asked for: the computer that has them uploads them on its next sync
   if (p === '/v1/cloud/requests' && m === 'GET') { const o = await env.FILES.get(base + 'requests.json'); return json({ requests: o ? JSON.parse(await o.text()) : [] }); }
   if (p === '/v1/cloud/requests' && m === 'PUT') { const body = await req.json().catch(() => null); const list = Array.isArray(body) ? body.filter(x => x && typeof x.id === 'string').slice(0, 500).map(x => ({ id: x.id.slice(0, 64), at: +x.at || Date.now() })) : []; await env.FILES.put(base + 'requests.json', JSON.stringify(list), { httpMetadata: { contentType: 'application/json' } }); return json({ ok: true, requests: list }); }
+  if (p === '/v1/cloud/files' && m === 'GET') { // every file in your cloud with its size (for managing what's up there)
+    const files = []; let cursor; for (let i = 0; i < 50; i++) { const l = await env.FILES.list({ prefix: base + 'files/', cursor, limit: 1000 }); for (const o of l.objects) files.push([o.key.slice(base.length + 6), o.size]); if (!l.truncated) break; cursor = l.cursor; }
+    return json({ files, ...info() });
+  }
+  if (p === '/v1/cloud/remove' && m === 'POST') { // take files out of the cloud (the projects stay listed)
+    const body = await req.json().catch(() => ({})), keys = (body.keys || []).filter(keyOk).slice(0, 5000); let freed = 0;
+    for (let i = 0; i < keys.length; i += 50) { const heads = await Promise.all(keys.slice(i, i + 50).map(k => env.FILES.head(base + 'files/' + k))); const gone = keys.slice(i, i + 50).filter((k, j) => heads[j]); heads.forEach(h => { if (h) freed += h.size; }); if (gone.length) await env.FILES.delete(gone.map(k => base + 'files/' + k)); }
+    if (freed) { await env.DB.prepare('UPDATE cloud_users SET bytes = MAX(0, bytes - ?) WHERE uid = ?').bind(freed, user.uid).run(); a.bytes = Math.max(0, a.bytes - freed); }
+    return json({ ok: true, freed, ...info() });
+  }
   if (p === '/v1/cloud/have' && m === 'POST') {
     const body = await req.json().catch(() => ({})), keys = (body.keys || []).filter(keyOk).slice(0, 5000), have = [];
     for (let i = 0; i < keys.length; i += 100) { const chunk = keys.slice(i, i + 100); const res = await Promise.all(chunk.map(k => env.FILES.head(base + 'files/' + k))); res.forEach((h, j) => { if (h) have.push(chunk[j]); }); }
