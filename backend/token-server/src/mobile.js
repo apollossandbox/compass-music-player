@@ -116,7 +116,9 @@ function openCD(t) { cdT = t; const c = $('#cd'), u = coverUrl(t.release); c.hid
   c.onpointermove = e => { if (!dragging) return; ry += (e.clientX - sx) * .5; rx = Math.max(-40, Math.min(40, rx - (e.clientY - sy) * .4)); sx = e.clientX; sy = e.clientY; set(); };
   c.onpointerup = () => { dragging = false; }; c.querySelector('.x').onclick = () => { c.hidden = true; c.innerHTML = ''; cdT = null; }; }
 
-function signIn() { const p = new firebase.auth.GoogleAuthProvider(); (/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? auth.signInWithRedirect(p) : auth.signInWithPopup(p)).catch(e => toast(e.message)); }
+// popup sign-in: redirect sign-in breaks on phone browsers that block other sites' storage (Firebase's login page lives on another domain)
+function signIn() { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); auth.signInWithPopup(p).catch(e => { if (/popup-blocked|operation-not-supported/.test(e.code || '')) return auth.signInWithRedirect(p); if (!/popup-closed|cancelled-popup/.test(e.code || '')) toast(e.message); }); }
+auth.getRedirectResult().catch(e => toast(e.message));
 document.addEventListener('click', e => { const lb = e.target.closest('[data-lib]'); if (lb) { st.lib = lb.dataset.lib; localStorage.setItem('lib', st.lib); render(); return; } const g = e.target.closest('[data-go]'); if (g) { st.tab = g.dataset.go; st.open = null; render(); return; } const o = e.target.closest('[data-open]'); if (o) { st.open = o.dataset.open; if (!st.store && !o.dataset.mine) loadStore().then(render); render(); V.scrollTop = 0; } });
 auth.onAuthStateChanged(() => { st.mine = null; render(); });
 </script></body></html>`;

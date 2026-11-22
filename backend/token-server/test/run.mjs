@@ -67,6 +67,18 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
   const part = await mf.dispatchFetch('http://x' + u, { headers: { range: 'bytes=2-4' } }); ok('stream link skips (range)', part.status === 206 && (await part.text()) === 'FFd');
   ok('a changed link is refused', (await mf.dispatchFetch('http://x' + u.slice(0, -3) + 'abc')).status === 403);
   ok('non-owner gets no links', (await call('/v1/stream', { as: 'u9:x@example.com', body: { release: 'movie' } })).s === 403); }
+{ const as = 'Bearer dev:c1:c@example.com', go = (path, opt = {}) => mf.dispatchFetch('http://x' + path, { ...opt, headers: { authorization: as, ...(opt.headers || {}) } });
+  const i0 = await (await go('/v1/cloud')).json(); ok('cloud account starts on the trial', i0.plan === 'trial' && i0.limit === 5 * 1024 ** 3 && i0.canUpload && i0.bytes === 0);
+  ok('upload a song to the cloud', (await go('/v1/cloud/file/song1', { method: 'PUT', body: 'AUDIO123', headers: { 'content-type': 'audio/wav' } })).status === 200);
+  ok('usage counts it', (await (await go('/v1/cloud')).json()).bytes === 8);
+  ok('have tells which are uploaded', (await (await go('/v1/cloud/have', { method: 'POST', body: JSON.stringify({ keys: ['song1', 'song2'] }) })).json()).have.join() === 'song1');
+  ok('save the library list', (await go('/v1/cloud/library', { method: 'PUT', body: JSON.stringify({ projects: [{ id: 'p1', name: 'Demo' }] }) })).status === 200);
+  ok('read it back', (await (await go('/v1/cloud/library')).json()).projects[0].name === 'Demo');
+  const ln = (await (await go('/v1/cloud/links', { method: 'POST', body: JSON.stringify({ keys: ['song1'] }) })).json()).links.song1; const pl = await mf.dispatchFetch('http://x' + ln);
+  ok('phone play link for a cloud song', pl.status === 200 && (await pl.text()) === 'AUDIO123');
+  ok("someone else can't read it", (await mf.dispatchFetch('http://x/v1/cloud/file/song1', { headers: { authorization: 'Bearer dev:c2:d@example.com' } })).status === 404);
+  await db.prepare('UPDATE cloud_users SET trial_start = ? WHERE uid = ?').bind(Date.now() - 8 * 864e5, 'c1').run();
+  ok('after the trial week uploads stop', (await go('/v1/cloud/file/song2', { method: 'PUT', body: 'X' })).status === 402); }
 ok('phone app page loads', (await (await mf.dispatchFetch('http://x/app')).text()).includes('Your albums, anywhere'));
 ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text()).includes('Compass Releases'));
 await mf.dispose();

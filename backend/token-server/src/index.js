@@ -12,6 +12,7 @@
 
 import { adminPage } from './admin.js';
 import { mobilePage } from './mobile.js';
+import { cloudRoute } from './cloud.js';
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
 const fail = (status, error) => json({ error }, status);
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -79,14 +80,14 @@ async function mint(env, uid, release, origin, detail) {
 
 async function route(req, env) {
   const url = new URL(req.url), p = url.pathname, m = req.method;
-  if (m === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST' } });
+  if (m === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT, DELETE' } });
   if (p === '/v1/health') return json({ ok: true });
   if (p === '/v1/key') return json({ alg: 'Ed25519', key: publicKey(env) });
   const fbCfg = { apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT };
   if (p === '/app' || p === '/app/') return new Response(mobilePage(fbCfg), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
   { const sm = p.match(/^\/v1\/s\/([A-Za-z0-9_.-]+)$/); if (sm && m === 'GET') { // a signed stream link; supports Range so the player can skip
     const x = await streamCheck(env, sm[1]); if (!x) return fail(403, 'This link has expired'); if (!env.FILES) return fail(503, 'Downloads are not switched on yet');
-    const key = `releases/${x.r}/${x.n}`, rg = req.headers.get('range'), mm = rg && rg.match(/bytes=(\d*)-(\d*)/);
+    const key = x.r.startsWith('@') ? `users/${x.r.slice(1)}/${x.n}` : `releases/${x.r}/${x.n}`, rg = req.headers.get('range'), mm = rg && rg.match(/bytes=(\d*)-(\d*)/);
     if (mm) { const head = await env.FILES.head(key); if (!head) return fail(404, 'File not found'); const size = head.size, start = mm[1] ? +mm[1] : size - +mm[2], end = mm[1] && mm[2] ? Math.min(+mm[2], size - 1) : size - 1;
       const obj = await env.FILES.get(key, { range: { offset: start, length: end - start + 1 } }); return new Response(obj.body, { status: 206, headers: { 'content-type': head.httpMetadata && head.httpMetadata.contentType || 'audio/mpeg', 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1), 'accept-ranges': 'bytes', 'access-control-allow-origin': '*' } }); }
     const obj = await env.FILES.get(key); if (!obj) return fail(404, 'File not found');
@@ -99,8 +100,9 @@ async function route(req, env) {
 
   const user = await firebaseUser(req, env);
   if (!user) return fail(401, 'Sign in first');
-  const body = m === 'POST' && !p.startsWith('/v1/admin/upload/') ? await req.json().catch(() => ({})) : {};
+  const body = m === 'POST' && !p.startsWith('/v1/admin/upload/') && !p.startsWith('/v1/cloud') ? await req.json().catch(() => ({})) : {};
 
+  { const cr = await cloudRoute(req, env, user, p, m, json, fail, streamLink); if (cr) return cr; }
   if (p === '/v1/stream' && m === 'POST') {
     const rel = String(body.release || ''), own = await env.DB.prepare('SELECT id FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, rel).first(); if (!own) return fail(403, "You don't own this album");
     const r = await env.DB.prepare('SELECT files FROM releases WHERE id = ?').bind(rel).first(), urls = {}; for (const n of JSON.parse((r && r.files) || '[]')) urls[n] = await streamLink(env, rel, n, user.uid); return json({ urls });
