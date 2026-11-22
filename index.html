@@ -822,6 +822,13 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .set-sub { margin: -4px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
 body[data-view="cdplayer"] #main { background: radial-gradient(120% 85% at 50% 28%, color-mix(in srgb, var(--cpg1, #222) 52%, #000), color-mix(in srgb, var(--cpg2, #111) 24%, #000) 58%, #000); }
 .cp { min-height: 100%; display: flex; flex-direction: column; align-items: center; color: #f2f2f2; padding-bottom: 30px; }
+.cp { position: relative; } .cp-isl { position: absolute; z-index: 3; right: 8px; top: 52px; width: 290px; max-height: calc(100% - 170px); overflow: auto; padding: 10px; border-radius: 14px; color: #eee; background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04) 45%, rgba(255,255,255,.08)); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 18px 50px -18px rgba(0,0,0,.6); text-align: left; transition: opacity .3s; }
+.cp-isl header { display: flex; align-items: center; gap: 6px; padding: 2px 4px 8px; } .cp-isl header b { flex: 1; font-size: 13px; } .cp-isl .vwl-ctl { display: flex; } .cp-isl .ico { width: 28px; height: 28px; color: #eee; }
+.cp-isl .vwl-t { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; padding: 7px 6px; border-radius: 8px; text-align: left; color: rgba(255,255,255,.78); font-size: 13px; } .cp-isl .vwl-t:hover { background: rgba(255,255,255,.08); } .cp-isl .vwl-t span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cp-isl .vwl-t em { font-style: normal; font-size: 11.5px; opacity: .7; } .cp-isl .vwl-n { font-size: 11.5px; opacity: .7; text-align: center; display: grid; place-items: center; } .cp-isl .vwl-t.on .vwl-n { opacity: 1; }
+.cp-isl .vwl-d { margin: 8px 6px 4px; font-size: 11.5px; font-weight: 700; display: flex; gap: 6px; align-items: center; opacity: .8; }
+.cp-mode { position: absolute; z-index: 3; left: 8px; bottom: 6px; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 13.5px; background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04) 45%, rgba(255,255,255,.08)); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 18px 50px -18px rgba(0,0,0,.6); transition: opacity .3s, transform .2s; } .cp-mode:hover { transform: translateY(-1px); }
+.cp.bare .cp-top, .cp.bare .cp-arr, .cp.bare .cp-btns, .cp.bare .cp-load, .cp.bare .cp-isl, .cp.bare .cp-mode { opacity: 0; pointer-events: none; }
+.vw-md { right: auto; left: 18px; }
 .cp-top .search.cp-q { width: 200px; } .cp-top .sel, .cp-top .search { background: rgba(255,255,255,.06); }
 .cp-top { align-self: stretch; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 34px; padding-right: 52px; } .cp-tog { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: #161616; border: 1px solid #262626; color: #ddd; font-size: 11px; font-weight: 700; letter-spacing: .14em; } .cp-tog:hover { color: #fff; background: #1e1e1e; }
 .cp-stage { --ch: min(54vh, 520px); position: relative; width: 100%; max-width: 1100px; }
@@ -834,6 +841,7 @@ body[data-view="cdplayer"] #main { background: radial-gradient(120% 85% at 50% 2
 .cp-load { margin-top: 4px; min-width: 150px; justify-content: center; } .cp-btns .btn, .cp-load { display: inline-flex; align-items: center; gap: 8px; }
 .cp-g { align-items: stretch; } .cp-gh { margin: 4px 6px 0; font-size: 13px; letter-spacing: .2em; } .cp-gh span { color: #888; margin-left: 6px; } .cp .cdcard.on { background: rgba(255,255,255,.06); } .cp .cdcard b { letter-spacing: .04em; }
 .cp-empty { margin-top: 20vh; text-align: center; letter-spacing: .16em; font-size: 12px; } .cp-empty p { color: #999; }
+.vwl-t .vwl-eq { display: flex; } .vwl-t.on, .vwl-t.on:hover { background: transparent; } .vwl-t.on span:nth-child(2) { color: #fff; font-weight: 800; } .vw-list .vwl-t:not(.on) span:nth-child(2) { color: rgba(255,255,255,.78); }
 .cdl-bar { display: flex; align-items: center; gap: 12px; margin: 0 4px 6px; }
 .m3grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 34px 20px; padding: 14px 4px 24px; }
 .m3grid .cdcard { align-items: center; text-align: center; padding: 18px 10px 14px; border-radius: 16px; transition: background .25s; } .m3grid .cdcard:hover, .m3grid .cdcard:focus-visible { background: rgba(255,255,255,.04); }
@@ -1361,6 +1369,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
   <div class="vw-cap" id="vwcap" aria-live="off"></div>
   <button class="vw-xb" data-act="vw-close" title="Close (Esc)" aria-label="Close the CD viewer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <p class="vw-hint">Drag to rotate · Scroll to zoom · <kbd>?</kbd> Shortcuts</p>
+  <button class="vw-ed vw-md" id="vwsimple" data-act="vw-simple" hidden title="Back to the simple CD Player"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg> Simple</button>
   <button class="vw-ed" data-act="vw-edit" title="Open this CD in the CD Creator (E)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg> Open in editor</button>
 </section>
 <section class="credits" id="credits" aria-label="Credits" data-act="credits-close" inert><canvas id="crcv"></canvas><div class="cr-inner" id="crinner"></div><p class="cr-hint">Click anywhere to go back</p></section>
@@ -1639,7 +1648,7 @@ function vwCap() {
   put(el, on ? [dispTitle(t), `${fmt(Engine.pos())}-${fmt(Engine.dur() || verDur(t))}`] : []); // below the case
 }
 function tick() {
-  statTick(); vwCap(); if (document.body.classList.contains('is-playing') !== !!S.playing) document.body.classList.toggle('is-playing', !!S.playing);
+  statTick(); vwCap(); if (S.view === 'cdplayer' && (UI.cpCur !== S.cur || UI.cpPlay !== S.playing)) { UI.cpCur = S.cur; UI.cpPlay = S.playing; cpIslPaint(); const b = $('[data-act="cp-load"]'); const c = cpList()[UI.cpI || 0]; if (b && c) { const on = S.playing && colTracks(cdLink(c) || c).some(t => t.id === S.cur); b.innerHTML = ico(on ? 'pause' : 'play', 15) + (on ? ' Pause' : ' Load disc'); } } if (document.body.classList.contains('is-playing') !== !!S.playing) document.body.classList.toggle('is-playing', !!S.playing);
   if (!S.cur) return;
   const p = Engine.pos(), d = Engine.dur() || 1, pct = Math.min(100, p / d * 100);
   $$('.js-fill').forEach(e => e.style.width = pct + '%');
@@ -1877,10 +1886,10 @@ document.addEventListener('dragover', e => { if (!UI.secDrag) return; const t = 
 document.addEventListener('drop', e => { if (!UI.secDrag) return; const t = e.target.closest && e.target.closest('#side .ssec'); const k = UI.secDrag; UI.secDrag = null; $$('#side .ssec.sec-over').forEach(x => x.classList.remove('sec-over')); if (t && t.dataset.sec !== k) { e.preventDefault(); const x = sideSec(); x.order = x.order.slice().reverse(); save(); renderSide(); } });
 document.addEventListener('dragend', () => { if (UI.secDrag) { UI.secDrag = null; $$('#side .ssec.sec-over').forEach(x => x.classList.remove('sec-over')); } });
 function renderSide() {
-  const nav = [['library', 'lib', 'Library', projCount()], ['launcher', 'cube', 'Launcher'], ['cd', 'disc', 'CD Creator'], ['cdplayer', 'play', 'CD Player'], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['settings', 'gear', 'Settings']];
+  const nav = [['library', 'lib', 'Library', projCount()], ['launcher', 'cube', 'Launcher'], ['cdplayer', 'play', 'CD Player'], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['settings', 'gear', 'Settings']];
   $('#side').innerHTML = `
   <div class="brand">${logo(26)}<span class="brand-t" aria-label="Compass Music Player">Music Player</span><button class="ico side-x" data-act="side-toggle" title="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar">${ico('chevL', 15)}</button></div>
-  <nav class="snav" data-slide="nav"><i class="thumb"></i>${nav.map(([v, i, l, n]) => `<button class="navbtn ${S.view === v ? 'on' : ''}" data-act="nav" data-view="${v}">${ico(i)}<span>${l}</span>${n !== undefined ? `<em>${n}</em>` : ''}</button>`).join('')}</nav>
+  <nav class="snav" data-slide="nav"><i class="thumb"></i>${nav.map(([v, i, l, n]) => `<button class="navbtn ${S.view === v || (v === 'library' && S.view === 'cd') ? 'on' : ''}" data-act="nav" data-view="${v}">${ico(i)}<span>${l}</span>${n !== undefined ? `<em>${n}</em>` : ''}</button>`).join('')}</nav>
   ${sideSections()}
   <div class="sfoot"><button class="credbtn" data-act="credits" aria-label="Credits" title="Credits">${ico('star', 14)}</button>${window.tpDesktop ? `<button class="credbtn upd" data-act="desk-update" aria-label="Check for updates" title="Check for updates">${ico('update', 15)}</button><button class="sver" data-act="desk-update" title="Version ${esc(tpDesktop.version)}. Check for updates">v${esc(tpDesktop.version)}</button>` : ''}</div>`;
   $$('#side .ssec-body').forEach(cw => { const f = () => cw.classList.toggle('more', cw.scrollTop + cw.clientHeight < cw.scrollHeight - 4); f(); cw.onscroll = f; });
@@ -1939,7 +1948,7 @@ function rowHTML(t, i, inCol) {
     <span class="acts"><button class="ico" data-act="row-menu" data-id="${t.id}" aria-label="More options for ${esc(t.title)}" title="More">${ico('dots', 18)}</button></span>
   </div>`;
 }
-const colhead = `<div class="colhead"><span></span><span>Title</span><span></span><span>Status</span><span>Date</span><span class="c-dur">Time</span><span></span></div>`;
+const colhead = `<div class="colhead"><span></span><span>Title</span><span></span><span>Status</span><span>Date</span><span class="c-dur"></span><span></span></div>`;
 
 function metaFoot(c) { const m = c.meta || {}, yr = (c.targetDate || '').slice(0, 4); const ls = [m.copyright ? '© ' + (yr && !/\d{4}/.test(m.copyright) ? yr + ' ' : '') + m.copyright : '', m.phono ? '℗ ' + (yr && !/\d{4}/.test(m.phono) ? yr + ' ' : '') + m.phono : '', m.label ? 'Label: ' + m.label : '', m.upc ? 'UPC ' + m.upc : '', m.cat ? 'Cat. ' + m.cat : '', m.genre ? m.genre : ''].filter(Boolean); return ls.length ? `<div class="pfoot">${c.targetDate ? `<b>${esc(fdate(c.targetDate))}</b>` : ''}${ls.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''; }
 function renderList() {
@@ -2093,7 +2102,7 @@ function renderLibrary(m) {
   const projects = S.libTab === 'projects';
   m.innerHTML = `<header class="head">
     <div><h1>Library</h1><p class="faint">${libSummary()}</p></div>
-    <div class="hact"><button class="btn" data-act="go-cdplayer" aria-pressed="false" aria-label="CD Player" title="CD Player">${ico('disc', 16)}</button><button class="btn" data-act="qr-scan" aria-label="Scan QR" title="Scan QR">${ico('qr', 16)}</button><button class="btn" data-act="conv-open" title="Convert & download: links, videos, audio">${ico('link', 16)} Convert</button><button class="btn primary" data-act="add">${ico('upload', 16)} Add music</button></div>
+    <div class="hact"><button class="btn" data-act="go-cdcreator" aria-label="CD Creator" title="CD Creator">${ico('disc', 16)}</button><button class="btn" data-act="qr-scan" aria-label="Scan QR" title="Scan QR">${ico('qr', 16)}</button><button class="btn" data-act="conv-open" title="Convert & download: links, videos, audio">${ico('link', 16)} Convert</button><button class="btn primary" data-act="add">${ico('upload', 16)} Add music</button></div>
   </header>
   <div class="tools lib-top"><div class="lib-tabs">${seg('libtab', [['projects', 'Projects'], ['mine', 'Albums']], S.libTab, 'libtab', 'seg-big')}<div class="lib-sub" role="group">${[['tracks', 'All songs'], ...LIBTABS_EXTRA].map(([k, l]) => `<button class="${S.libTab === k ? 'on' : ''}" data-act="libtab" data-k="${k}" aria-pressed="${S.libTab === k}">${l}</button>`).join('')}</div></div>
   ${['projects', 'mine', 'archived'].includes(S.libTab) ? `<div class="lib-tools"><label class="search box">${ico('search', 16)}<input id="libq" type="search" placeholder="${S.libTab === 'mine' ? 'Search albums or artists' : 'Search projects or artists'}" value="${esc(S.libQ || '')}" autocomplete="off" aria-label="Search the library"></label>
@@ -3018,7 +3027,7 @@ const vwMine = () => { const c = cdCol(); return !!(S.playing && S.cur && c && c
 function renderVwList() {
   const el = $('#vwlist'), c = cdCol(); if (!el || !c) return; el.hidden = !(UI.vw && UI.vw.list); if (el.hidden) return; el.classList.toggle('min', !!S.cd.vwlMin);
   const dg = discGroups(c), dcur = dg.find(g => g.tracks.some(t => t.id === S.cur)) || dg[0];
-  el.innerHTML = `<header><b>${esc(dcur && dcur.disc && c.discs ? discLabel(c, dcur.disc) : 'Disc 1')}</b><span class="vwl-ctl"><button class="ico" data-act="vw-prev" aria-label="Previous song">${ico('prev', 14)}</button><button class="ico" data-act="vw-pp" aria-label="Play or pause">${ico(vwMine() ? 'pause' : 'play', 14)}</button><button class="ico" data-act="vw-next" aria-label="Next song">${ico('next', 14)}</button></span><button class="ico vwl-fold" data-act="vw-lfold" aria-expanded="${!S.cd.vwlMin}" aria-label="${S.cd.vwlMin ? 'Show songs' : 'Fold up songs'}" title="${S.cd.vwlMin ? 'Show songs' : 'Fold up'}">${ico('down', 15)}</button></header>${discGroups(c).map(g => `${g.disc ? `<p class="vwl-d">${ico('disc', 13)} ${esc(discLabel(c, g.disc))}</p>` : ''}${g.tracks.map(t => `<button class="vwl-t ${S.cur === t.id ? 'on' : ''}" data-act="vw-track" data-id="${t.id}"><span class="vwl-n">${S.cur === t.id && S.playing ? ico('pause', 12) : colTracks(c).indexOf(t) + 1}</span><span>${esc(dispTitle(t))}</span><em>${fmt(verDur(t))}</em></button>`).join('')}`).join('')}`;
+  el.innerHTML = `<header><b>${esc(dcur && dcur.disc && c.discs ? discLabel(c, dcur.disc) : 'Disc 1')}</b><span class="vwl-ctl"><button class="ico" data-act="vw-prev" aria-label="Previous song">${ico('prev', 14)}</button><button class="ico" data-act="vw-pp" aria-label="Play or pause">${ico(vwMine() ? 'pause' : 'play', 14)}</button><button class="ico" data-act="vw-next" aria-label="Next song">${ico('next', 14)}</button></span><button class="ico vwl-fold" data-act="vw-lfold" aria-expanded="${!S.cd.vwlMin}" aria-label="${S.cd.vwlMin ? 'Show songs' : 'Fold up songs'}" title="${S.cd.vwlMin ? 'Show songs' : 'Fold up'}">${ico('down', 15)}</button></header>${discGroups(c).map(g => `${g.disc ? `<p class="vwl-d">${ico('disc', 13)} ${esc(discLabel(c, g.disc))}</p>` : ''}${g.tracks.map(t => `<button class="vwl-t ${S.cur === t.id ? 'on' : ''}" data-act="vw-track" data-id="${t.id}"><span class="vwl-n">${S.cur === t.id && S.playing ? '<span class="eqb vwl-eq"><i></i><i></i><i></i></span>' : colTracks(c).indexOf(t) + 1}</span><span>${esc(dispTitle(t))}</span><em>${fmt(verDur(t))}</em></button>`).join('')}`).join('')}`;
 }
 function storePreview(id) {
   const t = trk(id); if (!t) return; clearTimeout(UI.prevT); playTrack(id, [id]); if (UI.vw) UI.vw.playing = true;
@@ -3029,6 +3038,7 @@ function storePreview(id) {
 function vwTrack(k) { if (UI.vw && UI.vw.store) { const c = cdCol(), ts = colTracks(c), i = ts.findIndex(t => t.id === S.cur), n = ts[i < 0 ? 0 : (i + k + ts.length) % ts.length]; if (n) storePreview(n.id); return; } const c = cdCol(); if (!c) return; const ts = colTracks(c), i = ts.findIndex(t => t.id === S.cur), n = ts[i < 0 ? 0 : (i + k + ts.length) % ts.length]; if (n) { playTrack(n.id, ts.map(t => t.id)); if (UI.vw) UI.vw.playing = true; renderViewerBar(); renderVwList(); } }
 function vwHelp() { toast('Space play · ←/→ song · [ ] CD · O open · D disc · A spin · -/= speed · R reset · L songs · H hide · V video · Esc close'); }
 function closeViewer() {
+  if (UI.vw && UI.vw.fromCp) { S.cpAdv = false; UI.cpId = UI.vwCol || UI.cpId; save(); const b = $('#vwsimple'); if (b) b.hidden = true; setTimeout(() => { if (S.view === 'cdplayer') renderMain(); }, 0); } // back to the simple player
   if (!UI.vw) return; if (UI.vw.store) { clearTimeout(UI.prevT); if (S.playing) toggle(); } const sv = UI.vw.saved; UI.vw = null; UI.vwCol = null; vwEnv(); $('#viewer').classList.remove('bare'); const vl = $('#vwlist'); if (vl) vl.hidden = true;
   const v = $('#viewer'); v.classList.remove('open'); v.inert = true;
   if (C3) { C3.tx = sv.tx; C3.ty = sv.ty; C3.tz = sv.tz; S.cd.open = sv.open; S.cd.discOut = sv.disc; C3.r.domElement.remove(); C3.w = 0; buildCase(); }
@@ -3211,7 +3221,7 @@ function cdHomeHTML() {
     <aside class="cdh-side"><button class="btn primary" data-act="cdh-new">New CD</button><button class="btn" data-act="cdh-openmenu">Open…</button><hr>
       <button class="cdh-nav ${!models ? 'on' : ''}" data-act="cdh-tab" data-k="files">${ico('disc', 16)} Your CDs</button><button class="cdh-nav ${models ? 'on' : ''}" data-act="cdh-tab" data-k="models">${ico('cube', 16)} View models</button>
       <button class="cdh-nav" data-act="libtab-cds">${ico('play', 16)} CD player</button></aside>
-    <section class="cdh-main"><header class="cdh-top">${grpOpen ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${ico('chevR', 14)}<span>${esc(grpOpen.name)}</span></h2>` : famOpen ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${ico('chevR', 14)}<span>${esc(famOpen.name)}</span></h2>` : fc ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${famUp ? `${ico('chevR', 14)}<button data-act="cdh-folder" data-id="fam:${famUp.id}">${esc(famUp.name)}</button>` : ''}${ico('chevR', 14)}<span>${esc(fc.name)}</span></h2>` : `<h2>${models ? 'View models' : 'Your CDs'}</h2>`}${models ? `<div class="seg cdh-mk" title="Switch with M">${[['case', 'Case'], ['disc', 'CD']].map(([k, l]) => `<button class="${(S.cd.homeModel || 'case') === k ? 'on' : ''}" data-act="cdh-model" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">M</span>` : ''}<span class="grow"></span>
+    <section class="cdh-main"><header class="cdh-top">${grpOpen ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${ico('chevR', 14)}<span>${esc(grpOpen.name)}</span></h2>` : famOpen ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${ico('chevR', 14)}<span>${esc(famOpen.name)}</span></h2>` : fc ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${famUp ? `${ico('chevR', 14)}<button data-act="cdh-folder" data-id="fam:${famUp.id}">${esc(famUp.name)}</button>` : ''}${ico('chevR', 14)}<span>${esc(fc.name)}</span></h2>` : `<h2>${models ? 'View models' : 'Your CDs'}</h2>`}<span class="grow"></span>
       <label class="sel box"><span class="faint">Sort by</span><select id="cdh-sort"><option value="mod" ${H.sort === 'mod' ? 'selected' : ''}>Date modified</option><option value="name" ${H.sort === 'name' ? 'selected' : ''}>Name</option><option value="artist" ${H.sort === 'artist' ? 'selected' : ''}>Artist</option><option value="count" ${H.sort === 'count' ? 'selected' : ''}>Number of variants</option></select></label>
       <div class="seg cdh-vw"><button class="${H.view === 'list' ? 'on' : ''}" data-act="cdh-vw" data-k="list" aria-label="List">${ico('list', 15)}</button><button class="${H.view !== 'list' ? 'on' : ''}" data-act="cdh-vw" data-k="grid" aria-label="Grid">${ico('grid', 15)}</button></div>
       <label class="search box">${ico('search', 15)}<input id="cdh-q" type="search" placeholder="Search" value="${esc(H.q)}"></label></header>
@@ -4465,16 +4475,27 @@ function renderCDPlayer(m) {
     m.innerHTML = `<section class="cp cp-g">${top}<h2 class="cp-gh">ALL DISCS <span>${L.length}</span></h2><div class="cdgrid m3grid">${L.map((x, n) => { const xs = colTracks(cdLink(x) || x); return `<div class="cdcard ${n === UI.cpI ? 'on' : ''}" role="button" tabindex="0" data-act="cp-pick" data-k="${n}" style="--n:${n}">${model3d(x)}<b>${esc(x.name)}</b><span>${esc(projArtist(cdLink(x) || x) || '')}</span><small>${plural(xs.length, 'track')}</small></div>`; }).join('')}</div></section>`;
     return;
   }
-  m.innerHTML = `<section class="cp">${top}
+  m.innerHTML = `<section class="cp ${UI.cpBare ? 'bare' : ''}">${top}
     <div class="cp-stage ${UI.cpOpen || UI.cpDisc ? 'wide' : ''}"><button class="cp-arr" data-act="cp-step" data-k="-1" aria-label="Previous disc" ${L.length < 2 ? 'disabled' : ''}>${ico('play', 14)}</button><div class="cp-3d"><div class="sp-3d" id="sp-3d"></div></div><button class="cp-arr r" data-act="cp-step" data-k="1" aria-label="Next disc" ${L.length < 2 ? 'disabled' : ''}>${ico('play', 14)}</button></div>
     <div class="cp-info"><small>DISC ${two(UI.cpI + 1)} / ${two(L.length)} · ${(S.cd.caseType || 'jewel') === 'jewel' ? 'JEWEL CASE' : String(S.cd.caseType).toUpperCase()}</small>
       <h1>${esc(c.name)}</h1>
       <p>${[projArtist(src), kind, yr, plural(ts.length, 'track'), src.release && src.release.digital === 0 ? 'Free' : ''].filter(Boolean).map(esc).join(' · ')}</p>
       <div class="cp-btns"><button class="btn" data-act="cp-open">${ico('expand', 15)} ${S.cd.open ? 'Close case' : 'Open case'}</button><button class="btn" data-act="cp-flip">${ico('flip', 15)} Flip</button><button class="btn" data-act="cp-reset">${ico('undo', 15)} Reset</button></div>
+      <aside class="cp-isl ${S.cd.cpIslMin ? 'min' : ''}" id="cp-isl" aria-label="Songs">${cpIslHTML(src)}</aside>
+      <button class="cp-mode" data-act="cp-adv" title="The full viewer: backgrounds, recording and more">${ico('cube', 15)} Advanced</button>
       <button class="btn primary cp-load" data-act="cp-load" ${ts.length ? '' : 'disabled'}>${ico(S.playing && ts.some(t => t.id === S.cur) ? 'pause' : 'play', 15)} ${S.playing && ts.some(t => t.id === S.cur) ? 'Pause' : 'Load disc'}</button></div></section>`;
   { const k = pcolors(src); m.style.setProperty('--cpg1', k[0] || '#222'); m.style.setProperty('--cpg2', k[1] || k[0] || '#111'); } // background: the project's colors
   UI.cpOn = true; spMount3D(c); if (C3) { S.cd.open = !!UI.cpOpen; S.cd.discOut = !!UI.cpDisc; }
+  UI.cpCur = S.cur; UI.cpPlay = S.playing;
+  if (S.cpAdv && !UI.vw) setTimeout(() => { if (S.view === 'cdplayer' && S.cpAdv && !UI.vw && !UI.cpGrid) act('cp-adv', { dataset: {} }); }, 0); // you last used the advanced player
 }
+/* the song list island in the simple CD Player (same look as the viewer's) */
+function cpIslHTML(c) {
+  if (!c) return ''; const dg = discGroups(c), dcur = dg.find(g => g.tracks.some(t => t.id === S.cur)) || dg[0], ts = colTracks(c), mine = S.playing && ts.some(t => t.id === S.cur);
+  return `<header><b>${esc(dcur && dcur.disc && c.discs ? discLabel(c, dcur.disc) : 'Disc 1')}</b><span class="vwl-ctl"><button class="ico" data-act="cp-tprev" aria-label="Previous song">${ico('prev', 14)}</button><button class="ico" data-act="cp-tpp" aria-label="Play or pause">${ico(mine ? 'pause' : 'play', 14)}</button><button class="ico" data-act="cp-tnext" aria-label="Next song">${ico('next', 14)}</button></span><button class="ico vwl-fold" data-act="cp-isl" aria-expanded="${!S.cd.cpIslMin}" aria-label="${S.cd.cpIslMin ? 'Show songs' : 'Fold up'}">${ico(S.cd.cpIslMin ? 'down' : 'up', 15)}</button></header>
+    ${S.cd.cpIslMin ? '' : dg.map(g => `${g.disc && dg.length > 1 ? `<p class="vwl-d">${ico('disc', 13)} ${esc(discLabel(c, g.disc))}</p>` : ''}${g.tracks.map(t => `<button class="vwl-t ${S.cur === t.id ? 'on' : ''}" data-act="cp-track" data-id="${t.id}"><span class="vwl-n">${S.cur === t.id && S.playing ? '<span class="eqb vwl-eq"><i></i><i></i><i></i></span>' : ts.indexOf(t) + 1}</span><span>${esc(dispTitle(t))}</span><em>${fmt(verDur(t))}</em></button>`).join('')}`).join('')}`;
+}
+function cpIslPaint() { const el = $('#cp-isl'); if (!el) return; const c = cpList()[UI.cpI || 0]; if (c) el.innerHTML = cpIslHTML(cdLink(c) || c); }
 function cpStep(k) { const L = cpList(); if (L.length < 2) return; UI.cpI = ((UI.cpI || 0) + k + L.length) % L.length; UI.cpId = L[UI.cpI].id; UI.cpOpen = UI.cpDisc = false; if (C3) { C3.tx = .06; C3.ty = 0; } UI.swayBase = 0; UI.spT = 0; UI.spHeld = false; renderMain(); }
 function renderStore(m) {
   if (!UI.srv) { storeLoad(); m.innerHTML = '<header class="head"><div><h1>Music Store</h1><p class="faint">Loading…</p></div></header>'; return; }
@@ -5735,6 +5756,7 @@ function act(a, el, e) {
     const V = UI.vw;
     if (a === 'vw-close') closeViewer();
     else if (a === 'vw-edit') cdEditAny(cdCol());
+    else if (a === 'vw-simple') { closeViewer(); }
     else if (a === 'vw-bgmenu') vwBgMenu(el);
     else if (a === 'vw-mute') { if (S.vol > 0) { S.volPrev = S.vol; S.vol = 0; } else S.vol = S.volPrev || .8; Engine.vol(S.vol); $$('input[type=range][data-vol], #vol').forEach(r => { r.value = S.vol; }); save(); renderBar(); renderViewerBar(); toast(S.vol ? 'Sound on' : 'Muted'); }
     else if (a === 'vw-bg') { S.cd.vwBg = { ...(S.cd.vwBg || {}), kind: el.dataset.k || '' }; save(); vwBg(); }
@@ -5804,6 +5826,12 @@ function act(a, el, e) {
     case 'main-cover': { const c = col(id); if (!c || c.cover === k) break; c.cover = k; designForCover(c); save(); $$('.mcov-i').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.innerHTML = on ? ico('check', 14) : ''; }); if (S.view === 'cd') renderMain(); else renderSide(); break; }
     case 'cdh-maincover': openModal('maincover', id); break;
     case 'cp-step': cpStep(+k); break;
+    case 'cp-isl': S.cd.cpIslMin = !S.cd.cpIslMin; save(); { const el = $('#cp-isl'); if (el) el.classList.toggle('min', !!S.cd.cpIslMin); } cpIslPaint(); break;
+    case 'cp-track': { const c = cpList()[UI.cpI || 0]; if (!c) break; const ids = colTracks(cdLink(c) || c).map(t => t.id); if (S.cur === id) toggle(); else playTrack(id, ids); cpIslPaint(); break; }
+    case 'cp-tpp': { const c = cpList()[UI.cpI || 0]; if (!c) break; const ids = colTracks(cdLink(c) || c).map(t => t.id); if (S.cur && ids.includes(S.cur)) toggle(); else if (ids.length) playQueue(ids, false); cpIslPaint(); break; }
+    case 'cp-tprev': act('prev', { dataset: {} }); break;
+    case 'cp-tnext': act('next', { dataset: {} }); break;
+    case 'cp-adv': { const L = cpList(), c = L[UI.cpI || 0]; if (!c) break; S.cpAdv = true; save(); viewerFor(c.id, { list: L.map(x => x.id) }); if (UI.vw) { UI.vw.fromCp = true; const b = $('#vwsimple'); if (b) b.hidden = false; } break; }
     case 'cp-grid': UI.cpGrid = !UI.cpGrid; renderMain(); $('#main').scrollTop = 0; break;
     case 'cp-clear': UI.cpQ = ''; S.cpF = 'all'; save(); renderMain(); break;
     case 'cp-pick': UI.cpI = +k; UI.cpId = (cpList()[+k] || {}).id; UI.cpGrid = false; UI.cpOpen = UI.cpDisc = false; renderMain(); break;
@@ -5812,7 +5840,11 @@ function act(a, el, e) {
     case 'cp-reset': if (C3) { C3.tx = .06; C3.ty = 0; C3.tz = 36; } UI.swayBase = 0; UI.spT = 0; UI.cpOpen = UI.cpDisc = false; S.cd.open = S.cd.discOut = false; UI.spHeld = false; renderMain(); break;
     case 'cp-load': { const c = cpList()[UI.cpI || 0]; if (!c) break; const src = cdLink(c) || c, ids = colTracks(src).map(t => t.id); if (!ids.length) break;
       if (S.playing && ids.includes(S.cur)) { toggle(); renderMain(); break; }
-      UI.cpDisc = true; S.cd.discOut = true; UI.cpOpen = true; S.cd.open = true; { const st = $('.cp-stage'); if (st) st.classList.add('wide'); } setTimeout(() => { playQueue(ids, false); if (S.view === 'cdplayer') renderMain(); }, 700); break; }
+      playQueue(ids, false); // straight away, on the click
+      UI.cpDisc = true; UI.cpOpen = true; renderMain(); S.cd.open = true; S.cd.discOut = true; { const st = $('.cp-stage'); if (st) st.classList.add('wide'); }
+      clearTimeout(UI.cpLoadT); clearTimeout(UI.cpLoadT2);
+      UI.cpLoadT = setTimeout(() => { if (S.view !== 'cdplayer') return; UI.cpDisc = false; S.cd.discOut = false; }, 1700); // the disc goes back in
+      UI.cpLoadT2 = setTimeout(() => { if (S.view !== 'cdplayer') return; UI.cpOpen = false; S.cd.open = false; const st = $('.cp-stage'); if (st) st.classList.remove('wide'); const b = $('[data-act="cp-open"]'); if (b) b.innerHTML = ico('expand', 15) + ' Open case'; }, 2600); break; }
     case 'ctx-editany': cdEditAny(col(id)); break;
     case 'cdh-grpmore': { const g = cdGroups().find(x => x.id === id); if (!g) break; const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 4, [{ head: g.name }, { label: 'Open', act: 'cdh-folder', id: 'grp:' + g.id, icon: 'folder' }, { label: 'Rename…', act: 'grp-ren', id, icon: 'edit' }, { sep: 1 }, { label: 'Ungroup', act: 'grp-ungroup', id, icon: 'back' }]); break; }
     case 'grp-ren': { const g = cdGroups().find(x => x.id === id); if (!g) break; askText('Rename group', g.name).then(v => { v = (v || '').trim(); if (v) { g.name = v; save(); refresh(); } }); break; }
@@ -5827,6 +5859,7 @@ function act(a, el, e) {
     case 'cdh-home': S.cd.home = true; if (S.view !== 'cd') S.view = 'cd'; refresh(); break;
     case 'cdh-view': viewerFor(id, { list: cdList().map(c => c.id) }); break;
     case 'alb-swap': S.albSec = (S.albSec || ['digital', 'local']).slice().reverse(); save(); renderMain(); break;
+    case 'go-cdcreator': S.view = 'cd'; S.cd.home = true; if (UI.cdh) UI.cdh.folder = null; refresh(); break;
     case 'libtab-cds': case 'go-cdplayer': if (S.view === 'cdplayer') { S.view = UI.cpFrom && UI.cpFrom !== 'cdplayer' ? UI.cpFrom : 'library'; } else { UI.cpFrom = S.view; S.view = 'cdplayer'; UI.cpGrid = false; } refresh(); break;
     case 'cdh-new': { const r = el.getBoundingClientRect(), a = cdList().filter(c => !(S.cd.designs && S.cd.designs[c.id])); const ps = S.cols.filter(c => cdOk(c) && !c.archived); ctxMenu(r.right + 6, r.top, [{ label: 'Blank CD', act: 'cdh-blank', icon: 'plus' }, { label: 'Choose project…', icon: 'folder', grid: true, sub: ps.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, cover: pcov(c), has: !!(S.cd.designs && S.cd.designs[c.id]) })) }]); break; }
     case 'cdh-blank': { const c = newProject('Untitled CD'); Object.assign(c, { cdOnly: true, tracks: [] }); S.cds.push(c); save(); act('cdh-open', { dataset: { id: c.id } }); toast('New CD. Link it to a project in Package to fill in its songs.'); break; }
@@ -6245,7 +6278,7 @@ document.addEventListener('change', e => {
 });
 function saveNow() { save(); toast('Saved'); const b = $('[data-act="save-now"]'); if (b) { b.classList.add('saved'); setTimeout(() => b.classList.remove('saved'), 900); } }
 document.addEventListener('keydown', e => {
-  if (S.view === 'cdplayer' && !UI.modal && !UI.vw && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) { if (e.key === 'ArrowLeft' && !UI.cpGrid) { e.preventDefault(); return cpStep(-1); } if (e.key === 'ArrowRight' && !UI.cpGrid) { e.preventDefault(); return cpStep(1); } if (e.key === 'g' || e.key === 'G') return act('cp-grid', { dataset: {} }); }
+  if (S.view === 'cdplayer' && !UI.modal && !UI.vw && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) { if (e.key === 'h' || e.key === 'H') { const p = $('.cp'); if (p) { UI.cpBare = !UI.cpBare; p.classList.toggle('bare', UI.cpBare); } return; } if (e.key === 'ArrowLeft' && !UI.cpGrid) { e.preventDefault(); return cpStep(-1); } if (e.key === 'ArrowRight' && !UI.cpGrid) { e.preventDefault(); return cpStep(1); } if (e.key === 'g' || e.key === 'G') return act('cp-grid', { dataset: {} }); }
   if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !UI.modal && !UI.vw && ($('.cdh .m3, .m3grid .m3') || $('#srv-stage'))) { if ($('#srv-stage')) { act('srv-disc', { dataset: { k: UI.srvDisc ? '0' : '1' } }); return; } S.cd.homeModel = (S.cd.homeModel || 'case') === 'case' ? 'disc' : 'case'; save(); renderMain(); return; }
   if (e.target.id === 'fx-in' && (e.key === 'Enter' || e.key === ',')) { e.preventDefault(); const b = $('#fx-sug button'); fxAdd(e.target.value.includes('@') && b && e.key === 'Enter' ? b.dataset.k : e.target.value); return; }
   if (e.key === 'Enter' && e.target.id === 'm-ask') { e.preventDefault(); closeModal(e.target.value); return; }

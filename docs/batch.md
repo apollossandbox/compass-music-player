@@ -1,4 +1,4 @@
-# Current batch (8/30)
+# Current batch (15/30)
 
 Items land here as they are built and tested; the batch ships at 30.
 
@@ -12,3 +12,10 @@ Last release: 1.29.2 (cloud badge, no target release, data folder button removed
 6. Turning on the cloud asks Everything or Let me choose (a checklist of projects and albums) before anything uploads.
 7. Sync sends the library list first (projects show on other devices right away), then cover art, then songs, four at a time; the list goes up again at the end.
 8. Web app: songs still uploading from a computer show greyed with "Uploading…" and fill in as they arrive; the library list can be up to 60 MB. (Server, deployed.)
+9. Load disc plays the album on the click; the case opens, shows the disc, puts it back and closes.
+10. CD Player has two modes: Simple (one disc at a time, with the song list island on the right) and Advanced (the full viewer with backgrounds and the rest). A button bottom left switches; it hides with the other controls (H). The player remembers the last mode.
+11. The song list (viewer and CD Player) shows the playing song with bars and a bold white title, like the Library.
+12. CD Creator moved into the Library: the disc button in the Library opens it; the sidebar keeps CD Player.
+13. CD Creator › View models: the Case / CD switch is hidden (M still switches).
+14. Tracklists: no "Time" heading (the times stay).
+15. Simple CD Player: H hides the controls.
