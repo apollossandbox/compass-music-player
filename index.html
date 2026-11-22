@@ -4451,12 +4451,15 @@ function awardNext() {
 function awardClose() { const el = $('#award'); if (!el) return; el.classList.remove('in'); el.classList.add('out'); setTimeout(() => { el.remove(); awardNext(); }, 320); }
 /* ---------- cloud library: projects, songs, covers and CD designs, saved to your Compass account and shared with the web app ---------- */
 const CLD = () => UI.acct && UI.acct.signedIn ? (UI.cloudTest || (window.tpDesktop && tpDesktop.cloud) || null) : null; // UI.cloudTest: a stand-in cloud for tests
-function cloudKeys() { // every stored file the library uses
-  const k = new Set(); S.tracks.forEach(t => { k.add(t.id); (t.versions || []).forEach(v => k.add(v.id)); }); S.cols.forEach(c => { (c.covers || []).forEach(cv => k.add('art:' + cv.id)); if (c.logo) k.add(c.logo); const b = c.look && c.look.bg; if (b && b.img) k.add(b.img); });
-  Object.values(S.cd.designs || {}).forEach(d => Object.values(d).forEach(sd => (sd.layers || []).forEach(l => { if (l.src && /^cdimg:/.test(l.src)) k.add(l.src); }))); (S.cd.fonts || []).forEach(f => k.add('cdfont:' + f.id));
+const cloudPick = () => !!(S.cloud && S.cloud.scope === 'pick');
+const cloudCols = () => cloudPick() ? S.cols.filter(c => c.cloud) : S.cols;
+const cloudTracks = () => { if (!cloudPick()) return S.tracks; const ids = new Set(cloudCols().flatMap(c => c.tracks || [])); return S.tracks.filter(t => ids.has(t.id)); };
+function cloudKeys() { // every stored file the synced part of the library uses
+  const k = new Set(), cols = cloudCols(), colIds = new Set(cols.map(c => c.id)); cloudTracks().forEach(t => { k.add(t.id); (t.versions || []).forEach(v => k.add(v.id)); }); cols.forEach(c => { (c.covers || []).forEach(cv => k.add('art:' + cv.id)); if (c.logo) k.add(c.logo); const b = c.look && c.look.bg; if (b && b.img) k.add(b.img); });
+  Object.entries(S.cd.designs || {}).filter(([id]) => !cloudPick() || colIds.has(id)).map(([, d]) => d).forEach(d => Object.values(d).forEach(sd => (sd.layers || []).forEach(l => { if (l.src && /^cdimg:/.test(l.src)) k.add(l.src); }))); (S.cd.fonts || []).forEach(f => k.add('cdfont:' + f.id));
   return [...k].filter(x => /^[A-Za-z0-9:_.-]{1,120}$/.test(x));
 }
-const libDoc = () => ({ app: 'Compass', v: 1, at: Date.now(), cols: S.cols, tracks: S.tracks, cd: { designs: S.cd.designs || {}, fmts: S.cd.fmts || {}, fonts: S.cd.fonts || [] }, lookPresets: S.lookPresets || [] });
+const libDoc = () => ({ app: 'Compass', v: 1, at: Date.now(), cols: cloudCols(), tracks: cloudTracks(), cd: { designs: cloudPick() ? Object.fromEntries(Object.entries(S.cd.designs || {}).filter(([id]) => cloudCols().some(c => c.id === id))) : S.cd.designs || {}, fmts: S.cd.fmts || {}, fonts: S.cd.fonts || [] }, lookPresets: S.lookPresets || [] });
 async function cloudSync(loud) {
   const C = CLD(); if (!C || !(S.cloud && S.cloud.on) || cloudSync.busy) return; cloudSync.busy = true; UI.cloudMsg = 'Syncing…'; cloudPaint();
   try {
@@ -4474,7 +4477,7 @@ async function cloudPull() { // projects, songs and albums made on another devic
   const C = CLD(); if (!C) return 0; const r = await C.json('GET', '/v1/cloud/library'); if (!r.ok || r.data.empty) return 0; const L = r.data; let added = 0;
   const haveT = new Set(S.tracks.map(t => t.id)), haveC = new Map(S.cols.map(c => [c.id, c])), gone = new Set((S.trash || []).map(x => (x.t && x.t.id) || (x.c && x.c.id)));
   for (const t of L.tracks || []) if (!haveT.has(t.id) && !gone.has(t.id)) { S.tracks.push(t); added++; }
-  for (const c of L.cols || []) { const mine = haveC.get(c.id); if (!mine) { if (!gone.has(c.id)) { S.cols.push(c); added++; } } else for (const id of c.tracks || []) if (!mine.tracks.includes(id) && S.tracks.some(t => t.id === id)) { mine.tracks.push(id); added++; } }
+  for (const c of L.cols || []) { const mine = haveC.get(c.id); if (!mine) { if (!gone.has(c.id)) { S.cols.push({ ...c, cloud: true }); added++; } } else for (const id of c.tracks || []) if (!mine.tracks.includes(id) && S.tracks.some(t => t.id === id)) { mine.tracks.push(id); added++; } }
   for (const [id, d] of Object.entries((L.cd && L.cd.designs) || {})) if (!(S.cd.designs = S.cd.designs || {})[id]) S.cd.designs[id] = d;
   if (!added) return 0;
   for (const k of cloudKeys()) { if (srcs[k] || await DB.get(k)) continue; const f = await C.get(k); if (!f || !f.ok) continue; const b = new Blob([f.data], { type: f.type }); await DB.put(k, b); srcs[k] = URL.createObjectURL(b); }
@@ -4489,7 +4492,8 @@ function cloudPaint() { if (S.view === 'settings') { const el = $('#cloudrow'); 
 function cloudRow() {
   const c = S.cloud || {}, i = c.info || {}, gb = b => (b / 1024 ** 3).toFixed(b > 1024 ** 3 ? 1 : 2) + ' GB';
   const desc = !c.on ? 'Off. Turn it on to back up your projects, digital albums and CD designs, and use them in the web app.' : UI.cloudMsg ? esc(UI.cloudMsg) : `${i.limit ? gb(i.bytes || 0) + ' of ' + gb(i.limit) + ' used' : 'On'}${i.trialEnds ? ' · free week ends ' + new Date(i.trialEnds).toLocaleDateString() : ''}${c.at ? ' · synced ' + new Date(c.at).toLocaleString() : ''}`;
-  return `<div id="cloudrow">${setRow('Cloud library', desc, c.on ? `<div class="crow"><button class="btn sm" data-act="cloud-now">Sync now</button><button class="btn sm" data-act="cloud-off">Turn off</button></div>` : `<button class="btn sm primary" data-act="cloud-on">Turn on</button>`)}</div>`;
+  const scope = c.on ? setRow('What syncs', cloudPick() ? `${cloudCols().length} chosen project${cloudCols().length === 1 ? '' : 's'}. Choose more from a project's ··· menu (Keep in the cloud).` : 'Your whole library: projects, digital albums and CD designs.', seg('cloudscope', [['all', 'Everything'], ['pick', 'Chosen projects']], cloudPick() ? 'pick' : 'all', 'cloud-scope')) : '';
+  return `<div id="cloudrow">${setRow('Cloud library', desc, c.on ? `<div class="crow"><button class="btn sm" data-act="cloud-now">Sync now</button><button class="btn sm" data-act="cloud-off">Turn off</button></div>` : `<button class="btn sm primary" data-act="cloud-on">Turn on</button>`)}${scope}</div>`;
 }
 async function acctLoad() { if (!(window.tpDesktop && tpDesktop.account)) return; try { UI.acct = await tpDesktop.account.status(); } catch (e) { UI.acct = null; } if (UI.acct && UI.acct.signedIn && !UI.acctProfile) { try { const r = await tpDesktop.account.profile(); if (r && r.ok) { UI.acctProfile = r.profile || {}; if (!UI.acctProfile.username || !UI.acctProfile.roles) setTimeout(() => { if (!UI.modal) openModal('onboard'); }, 1500); } } catch (e) {} } acctChip(); if (UI.acct && UI.acct.signedIn) { tokSync(); cloudStart(); } if (S.view === 'settings') renderMain(); }
 const myArtist = () => (S.concept.artist && S.concept.artist !== 'Artist Name' ? S.concept.artist.trim() : '');
@@ -5392,6 +5396,8 @@ function act(a, el, e) {
     case 'cloud-no': closeModal(); S.cloud = { on: false, asked: true }; save(); toast('You can turn on the cloud library in Settings'); break;
     case 'cloud-off': S.cloud = { ...(S.cloud || {}), on: false }; clearInterval(cloudStart.t); save(); cloudPaint(); toast('Cloud sync is off. Nothing was deleted.'); break;
     case 'cloud-now': cloudSync(true); break;
+    case 'cloud-scope': S.cloud = { ...(S.cloud || {}), scope: k }; save(); cloudPaint(); renderMain(); toast(k === 'pick' ? 'Only projects you choose will sync. Choose them from a project’s ··· menu.' : 'Your whole library will sync'); cloudSoon(); break;
+    case 'cloud-keep': { const c = col(id); if (!c) break; c.cloud = !c.cloud; save(); toast(c.cloud ? c.name + ' will stay in the cloud' : c.name + ' stops syncing. Copies already in the cloud stay until you remove them.'); cloudSoon(); if (S.view === 'collection') renderMain(); break; }
     case 'aw-close': awardClose(); break;
     case 'aw-open': awardClose(); S.view = 'collection'; S.colId = id; refresh(); break;
     case 'srv-open': UI.srvOpen = id; S.view = 'store'; refresh(); $('#main').scrollTop = 0; break;
@@ -6290,7 +6296,8 @@ function digitalMenuBase(c) {
     ...(cdOk(c) ? [{ sep: 1 }, { label: 'Go to CD Creator', act: 'ctx-editcd', id: c.id, icon: 'disc' }] : []),
     { sep: 1 }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
 }
-function projectMenu(c) { const base = withLook(projectMenuBase(c), c), mi = isFolder(c) ? [] : modItems('project', c.id); return mi.length ? [...base, { sep: 1 }, ...mi] : base; }
+function projectMenu(c) { const base = withCloud(withLook(projectMenuBase(c), c), c), mi = isFolder(c) ? [] : modItems('project', c.id); return mi.length ? [...base, { sep: 1 }, ...mi] : base; }
+function withCloud(items, c) { if (!(S.cloud && S.cloud.on) || isFolder(c)) return items; const it = { label: cloudPick() ? (c.cloud ? 'Keep in the cloud ✓' : 'Keep in the cloud') : 'In the cloud (everything syncs)', act: 'cloud-keep', id: c.id, icon: 'upload', disabled: !cloudPick() }; return [...items, { sep: 1 }, it]; }
 function withLook(items, c) { if (!canTheme(c)) return items; const it = { label: 'Theme & background…', act: 'look-open', id: c.id, icon: 'image' }, i = items.findIndex(x => x.act === 'proj-edit' || x.act === 'ctx-myver'); const out = [...items]; out.splice(i >= 0 ? i + 1 : 1, 0, it); return out; }
 function projectMenuBase(c) {
   if (isMine(c) && !isFolder(c)) return digitalMenu(c);
