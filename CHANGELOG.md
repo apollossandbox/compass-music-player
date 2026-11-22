@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.22.1 · 2026-11-22
+
+- CD viewer simple view: the case sits higher and the caption follows it, just under the case, with a drop shadow and a glow in the album's color. Caption text is larger and scales with the window.
+- Launcher › FL Studio › Templates: add your own template folders (as many as you like) from Folders; their templates show up next to FL Studio's.
+- Backups keep every saved folder and program (FL project, template and backup folders, DAWs, data folders) plus theme and viewer background images. Restoring on another computer keeps the folders that exist there and resets the rest, with a note saying how many.
+
 ## 1.22.0 · 2026-11-22
 
 - With the sidebar hidden, pages leave room for the show-sidebar button (it no longer covers New CD or page titles).
