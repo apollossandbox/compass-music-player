@@ -1,11 +1,18 @@
 {
-  "version": "1.26.0",
+  "version": "1.26.1",
   "file": "Compass-Setup.exe",
-  "size": 84894909,
-  "sha256": "e94fc19c9ec8d132a394a8e5747becfa936ae2d54e3a9acfeaa04f4a4f9585ba",
-  "notes": "Store album pages show the CD Creator's 3D case with the album's cover and songs. Tap it to spin it, hold it to turn it any way, and switch Case / Disc out with M. Library has two big tabs, Projects and Albums, with All songs, Artists, Archive and Stats under them. Albums are split into Digital albums (verified, with the check mark) and Local albums. Use the arrow by a heading to swap their order. Albums and the CD Creator's Your CDs show as small 3D cases. Turn this off in Settings › Graphics › 3D. The sidebar just says Albums. The CD Creator sidebar no longer lists open CDs. Clicking Tracklist or Details on a Store album no longer leaves a white box around it.",
+  "size": 84895614,
+  "sha256": "1b562f132b87cf4f383a50ebb42e7816aec6c68107db61c6fe7a33f6073654bd",
+  "notes": "CD Creator › Your CDs: a project with more than one CD design shows as a shelf of spines. Click it to open the folder with every design, then click one to edit it.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.26.1",
+      "d": "2026-11-22",
+      "items": [
+        "CD Creator › Your CDs: a project with more than one CD design shows as a shelf of spines. Click it to open the folder with every design, then click one to edit it."
+      ]
+    },
     {
       "v": "1.26.0",
       "d": "2026-11-22",
@@ -216,13 +223,6 @@
       "d": "2026-11-16",
       "items": [
         "Sidebar: Digital albums starts higher, under a shorter Projects list that scrolls."
-      ]
-    },
-    {
-      "v": "1.17.1",
-      "d": "2026-11-16",
-      "items": [
-        "Sidebar: nine most recently played digital albums, starting just above halfway."
       ]
     }
   ]
