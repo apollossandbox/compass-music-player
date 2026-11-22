@@ -24,8 +24,12 @@ Status: **paused for research**. Resume in a few weeks. Nothing in this file is 
 - Today a QR scan (or Get on the free Store album) makes a local placeholder album. On a computer without the real songs and cover, it is only a name (the second "Movie").
 - With the token system, the server API mints the token and puts the digital files into the person's account. The album then downloads with its real songs and cover, and the placeholder goes away.
 
+## Server (decided 2026-11-22)
+- Sign-in stays on Firebase. The ledger, files and payment hooks run on Cloudflare: Workers (server code), D1 (ledger), R2 (album files and cloud storage). The owner's Cloudflare account is set up.
+- Payments: Stripe Checkout for purchases, Stripe Billing for subscriptions, Stripe Connect (Express) for paying artists and sellers, under Keep Getting Bigger's Stripe account.
+- Build order: tokens without money (free Store albums, QR codes, downloads) first, then Store payments and payouts, then subscriptions and cloud storage. Approvals, the copyright scanner, the Marketplace and sharing come after.
+
 ## Still open
-- Cloudflare vs Firebase (Blaze plan) for the ledger and files.
 - Which fingerprint service the scanner uses for music matching, and how it checks artist names.
 - The approval queue: who reviews, and the tools they use.
 - Label verification steps and the takedown process (notice, counter-notice, appeal).
