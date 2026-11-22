@@ -1387,7 +1387,7 @@ const ROLES = ['Producer', 'Co-producer', 'Executive producer', 'Songwriter', 'C
 const creditLine = t => { const g = {}; (t.credits || []).forEach(c => { if (c.role && c.name) (g[c.role] = g[c.role] || []).push(c.name); }); return Object.entries(g).map(([r, n]) => `${r}: ${n.join(', ')}`).join(' · '); };
 function stampAdds() { const now = Date.now(); for (const c of S.cols) { c.addedAt = c.addedAt || {}; for (const id of c.tracks) if (!c.addedAt[id]) { const t = trk(id); c.addedAt[id] = (t && t.added) || now; } } }
 let LOADED = false;
-const save = () => { if (!LOADED) return; if (typeof acctLibSync === 'function' && UI.acct && UI.acct.signedIn && !save.inLib) { save.inLib = true; acctLibSync(); save.inLib = false; } stampAdds(); if (typeof cdTrack === 'function') cdTrack(); try { localStorage.setItem(KEY, JSON.stringify({ ...S, playing: false, q: '', editId: null, cx: { ...S.cx, open: false } })); const f = document.getElementById('savefail'); if (f) f.remove(); } catch (e) { if (!document.getElementById('savefail')) document.body.insertAdjacentHTML('beforeend', `<div id="savefail" role="alert">Couldn't save your changes. Your disk may be full.<button class="btn" data-act="save-retry">Try again</button></div>`); } };
+const save = () => { if (!LOADED) return; if (typeof cloudSoon === 'function' && !cloudSync.busy) cloudSoon(); if (typeof acctLibSync === 'function' && UI.acct && UI.acct.signedIn && !save.inLib) { save.inLib = true; acctLibSync(); save.inLib = false; } stampAdds(); if (typeof cdTrack === 'function') cdTrack(); try { localStorage.setItem(KEY, JSON.stringify({ ...S, playing: false, q: '', editId: null, cx: { ...S.cx, open: false } })); const f = document.getElementById('savefail'); if (f) f.remove(); } catch (e) { if (!document.getElementById('savefail')) document.body.insertAdjacentHTML('beforeend', `<div id="savefail" role="alert">Couldn't save your changes. Your disk may be full.<button class="btn" data-act="save-retry">Try again</button></div>`); } };
 
 function load() {
   try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.tracks) S = { ...S, ...r, playing: false, concept: { ...S.concept, ...r.concept } }; } catch (e) { }
@@ -2154,6 +2154,9 @@ function openModal(kind, id, x = {}) {
     <div id="fx-list"></div>`;
   } else if (kind === 'confirm') {
     h = `<h2>${esc(x.title)}</h2>${x.text ? `<p class="faint small" style="margin:0">${esc(x.text)}</p>` : ''}`;
+  } else if (kind === 'cloudask') {
+    h = `<h2>Save your library to the cloud?</h2><p class="faint" style="margin:0">Your projects, digital albums and CD designs back up to your Compass account and sync with the Compass web app on your phone and other computers.</p>
+    <ul class="faint small" style="margin:6px 0 0;padding-left:18px"><li>Free for one week with 5 GB.</li><li>Everything stays on this computer too.</li><li>Turn it off any time in Settings.</li></ul>`;
   } else if (kind === 'looktext') {
     h = lookTextHTML(id);
   } else if (kind === 'look') {
@@ -2176,7 +2179,7 @@ function openModal(kind, id, x = {}) {
     <div class="dropzone" id="m-drop">${ico('import', 26)}<b>Drop the .zip here</b><span class="faint small">or loose audio and image files</span><button class="btn sm primary" data-act="zip-pick">Choose files</button></div>
     <p class="faint small" id="m-status" role="status"></p>`;
   }
-  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="close-modal">${kind === 'import' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}</div>`;
+  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="close-modal">${kind === 'import' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}</div>`;
   md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
   if (kind === 'qr') qrStart();
   if (kind === 'addtrack') setTimeout(() => { const i = $('#at-q'); if (i) i.focus(); }, 60);
@@ -4445,7 +4448,49 @@ function awardNext() {
   el.addEventListener('click', e => { if (e.target === el) awardClose(); });
 }
 function awardClose() { const el = $('#award'); if (!el) return; el.classList.remove('in'); el.classList.add('out'); setTimeout(() => { el.remove(); awardNext(); }, 320); }
-async function acctLoad() { if (!(window.tpDesktop && tpDesktop.account)) return; try { UI.acct = await tpDesktop.account.status(); } catch (e) { UI.acct = null; } if (UI.acct && UI.acct.signedIn && !UI.acctProfile) { try { const r = await tpDesktop.account.profile(); if (r && r.ok) { UI.acctProfile = r.profile || {}; if (!UI.acctProfile.username || !UI.acctProfile.roles) setTimeout(() => { if (!UI.modal) openModal('onboard'); }, 1500); } } catch (e) {} } acctChip(); if (UI.acct && UI.acct.signedIn) tokSync(); if (S.view === 'settings') renderMain(); }
+/* ---------- cloud library: projects, songs, covers and CD designs, saved to your Compass account and shared with the web app ---------- */
+const CLD = () => UI.acct && UI.acct.signedIn ? (UI.cloudTest || (window.tpDesktop && tpDesktop.cloud) || null) : null; // UI.cloudTest: a stand-in cloud for tests
+function cloudKeys() { // every stored file the library uses
+  const k = new Set(); S.tracks.forEach(t => { k.add(t.id); (t.versions || []).forEach(v => k.add(v.id)); }); S.cols.forEach(c => { (c.covers || []).forEach(cv => k.add('art:' + cv.id)); if (c.logo) k.add(c.logo); const b = c.look && c.look.bg; if (b && b.img) k.add(b.img); });
+  Object.values(S.cd.designs || {}).forEach(d => Object.values(d).forEach(sd => (sd.layers || []).forEach(l => { if (l.src && /^cdimg:/.test(l.src)) k.add(l.src); }))); (S.cd.fonts || []).forEach(f => k.add('cdfont:' + f.id));
+  return [...k].filter(x => /^[A-Za-z0-9:_.-]{1,120}$/.test(x));
+}
+const libDoc = () => ({ app: 'Compass', v: 1, at: Date.now(), cols: S.cols, tracks: S.tracks, cd: { designs: S.cd.designs || {}, fmts: S.cd.fmts || {}, fonts: S.cd.fonts || [] }, lookPresets: S.lookPresets || [] });
+async function cloudSync(loud) {
+  const C = CLD(); if (!C || !(S.cloud && S.cloud.on) || cloudSync.busy) return; cloudSync.busy = true; UI.cloudMsg = 'Syncing…'; cloudPaint();
+  try {
+    await cloudPull(); // bring in anything added on another device first
+    const keys = cloudKeys(), have = new Set(); for (let i = 0; i < keys.length; i += 2000) { const r = await C.json('POST', '/v1/cloud/have', { keys: keys.slice(i, i + 2000) }); if (!r.ok) throw new Error(r.error); r.data.have.forEach(x => have.add(x)); }
+    const todo = keys.filter(k => !have.has(k)); let n = 0;
+    for (const k of todo) { const b = await DB.get(k); if (!b) continue; n++; if (loud || todo.length > 3) UI.cloudMsg = `Saving to the cloud · ${n} of ${todo.length}`; cloudPaint();
+      const r = await C.put(k, new Uint8Array(await b.arrayBuffer()), b.type); if (!r.ok) throw new Error(r.error); }
+    const r = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())); if (!r.ok) throw new Error(r.error);
+    S.cloud.at = Date.now(); S.cloud.info = r.data; save(); UI.cloudMsg = null; if (loud) toast(todo.length ? `Saved ${todo.length} file${todo.length > 1 ? 's' : ''} to the cloud` : 'Your library is up to date in the cloud');
+  } catch (e) { UI.cloudMsg = String(e.message || e); if (loud) toast(UI.cloudMsg); }
+  finally { cloudSync.busy = false; cloudPaint(); }
+}
+async function cloudPull() { // projects, songs and albums made on another device (or the web app) come into this library
+  const C = CLD(); if (!C) return 0; const r = await C.json('GET', '/v1/cloud/library'); if (!r.ok || r.data.empty) return 0; const L = r.data; let added = 0;
+  const haveT = new Set(S.tracks.map(t => t.id)), haveC = new Map(S.cols.map(c => [c.id, c])), gone = new Set((S.trash || []).map(x => (x.t && x.t.id) || (x.c && x.c.id)));
+  for (const t of L.tracks || []) if (!haveT.has(t.id) && !gone.has(t.id)) { S.tracks.push(t); added++; }
+  for (const c of L.cols || []) { const mine = haveC.get(c.id); if (!mine) { if (!gone.has(c.id)) { S.cols.push(c); added++; } } else for (const id of c.tracks || []) if (!mine.tracks.includes(id) && S.tracks.some(t => t.id === id)) { mine.tracks.push(id); added++; } }
+  for (const [id, d] of Object.entries((L.cd && L.cd.designs) || {})) if (!(S.cd.designs = S.cd.designs || {})[id]) S.cd.designs[id] = d;
+  if (!added) return 0;
+  for (const k of cloudKeys()) { if (srcs[k] || await DB.get(k)) continue; const f = await C.get(k); if (!f || !f.ok) continue; const b = new Blob([f.data], { type: f.type }); await DB.put(k, b); srcs[k] = URL.createObjectURL(b); }
+  save(); refresh(); toast(`${added} new item${added > 1 ? 's' : ''} from the cloud`); return added;
+}
+function cloudStart() {
+  if (!CLD()) return; if (!S.cloud) { setTimeout(() => { if (!UI.modal && !S.cloud) openModal('cloudask'); }, 1800); return; }
+  if (S.cloud.on) { setTimeout(() => cloudSync(), 3000); clearInterval(cloudStart.t); cloudStart.t = setInterval(() => cloudSync(), 5 * 60e3); }
+}
+const cloudSoon = () => { if (!(S.cloud && S.cloud.on) || !CLD()) return; clearTimeout(cloudSoon.t); cloudSoon.t = setTimeout(() => cloudSync(), 90e3); }; // shortly after changes
+function cloudPaint() { if (S.view === 'settings') { const el = $('#cloudrow'); if (el) el.outerHTML = cloudRow(); } }
+function cloudRow() {
+  const c = S.cloud || {}, i = c.info || {}, gb = b => (b / 1024 ** 3).toFixed(b > 1024 ** 3 ? 1 : 2) + ' GB';
+  const desc = !c.on ? 'Off. Turn it on to back up your projects, digital albums and CD designs, and use them in the web app.' : UI.cloudMsg ? esc(UI.cloudMsg) : `${i.limit ? gb(i.bytes || 0) + ' of ' + gb(i.limit) + ' used' : 'On'}${i.trialEnds ? ' · free week ends ' + new Date(i.trialEnds).toLocaleDateString() : ''}${c.at ? ' · synced ' + new Date(c.at).toLocaleString() : ''}`;
+  return `<div id="cloudrow">${setRow('Cloud library', desc, c.on ? `<div class="crow"><button class="btn sm" data-act="cloud-now">Sync now</button><button class="btn sm" data-act="cloud-off">Turn off</button></div>` : `<button class="btn sm primary" data-act="cloud-on">Turn on</button>`)}</div>`;
+}
+async function acctLoad() { if (!(window.tpDesktop && tpDesktop.account)) return; try { UI.acct = await tpDesktop.account.status(); } catch (e) { UI.acct = null; } if (UI.acct && UI.acct.signedIn && !UI.acctProfile) { try { const r = await tpDesktop.account.profile(); if (r && r.ok) { UI.acctProfile = r.profile || {}; if (!UI.acctProfile.username || !UI.acctProfile.roles) setTimeout(() => { if (!UI.modal) openModal('onboard'); }, 1500); } } catch (e) {} } acctChip(); if (UI.acct && UI.acct.signedIn) { tokSync(); cloudStart(); } if (S.view === 'settings') renderMain(); }
 const myArtist = () => (S.concept.artist && S.concept.artist !== 'Artist Name' ? S.concept.artist.trim() : '');
 async function acctSignIn() {
   toast('Finish signing in in your browser…'); UI.acctBusy = true; if (S.view === 'settings') renderMain();
@@ -4506,7 +4551,7 @@ function acctPop() {
 function acctRowHTML() {
   const A = UI.acct; if (!A || !A.available) return '';
   if (!A.signedIn) return setRow('Account', 'Sign in to back up your profile and use online features.', `<button class="btn sm" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`);
-  const L = S.acctLib; return acctNameRows(A) + setRow('Library in your account', L ? `${esc(L.counts)} · saved ${new Date(L.at).toLocaleString()}. A list of what you have, not the audio.` : 'Not saved yet.', `<button class="btn sm" data-act="acct-lib">Save now</button>`) + setRow('Account', `${esc(A.name || '')}${A.name && A.email ? ' · ' : ''}${esc(A.email || '')}`, `<div class="crow">${A.photo ? `<img class="acct-pic" src="${esc(A.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<button class="btn sm" data-act="acct-out">Sign out</button></div>`);
+  const L = S.acctLib; return acctNameRows(A) + cloudRow() + setRow('Library in your account', L ? `${esc(L.counts)} · saved ${new Date(L.at).toLocaleString()}. A list of what you have, not the audio.` : 'Not saved yet.', `<button class="btn sm" data-act="acct-lib">Save now</button>`) + setRow('Account', `${esc(A.name || '')}${A.name && A.email ? ' · ' : ''}${esc(A.email || '')}`, `<div class="crow">${A.photo ? `<img class="acct-pic" src="${esc(A.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<button class="btn sm" data-act="acct-out">Sign out</button></div>`);
 }
 const setRow = (title, desc, control) => `<div class="set-row"><div class="set-txt"><b>${title}</b>${desc ? `<span>${desc}</span>` : ''}</div><div class="set-ctl">${control}</div></div>`;
 function renderSettings(m) {
@@ -5342,6 +5387,10 @@ function act(a, el, e) {
       if (!P.cards) return saveBlob(base + '.csv', new Blob([P.csv], { type: 'text/csv' }));
       const z = new JSZip(); z.file(base + '.csv', P.csv); z.file(base + ' - cards.html', P.cards); saveBlob(base + '.zip', await z.generateAsync({ type: 'blob', compression: 'DEFLATE' })); }); break; }
     case 'store-tab': UI.storeTab = k; renderMain(); break;
+    case 'cloud-on': closeModal(); S.cloud = { ...(S.cloud || {}), on: true, asked: true }; save(); cloudStart(); cloudSync(true); cloudPaint(); break;
+    case 'cloud-no': closeModal(); S.cloud = { on: false, asked: true }; save(); toast('You can turn on the cloud library in Settings'); break;
+    case 'cloud-off': S.cloud = { ...(S.cloud || {}), on: false }; clearInterval(cloudStart.t); save(); cloudPaint(); toast('Cloud sync is off. Nothing was deleted.'); break;
+    case 'cloud-now': cloudSync(true); break;
     case 'aw-close': awardClose(); break;
     case 'aw-open': awardClose(); S.view = 'collection'; S.colId = id; refresh(); break;
     case 'srv-open': UI.srvOpen = id; S.view = 'store'; refresh(); $('#main').scrollTop = 0; break;
@@ -5488,7 +5537,7 @@ function act(a, el, e) {
     case 'eq-preset': { if (k === 'custom') { S.eq.preset = 'custom'; renderEq(); break; } S.eq.preset = k; S.eq.g = [...EQP[k][1]]; S.eq.on = true; if (AC) applyEq(); renderEq(); renderBar(); save(); break; }
     case 'credits': openCredits(); break;
     case 'credits-close': closeCredits(); break;
-    case 'close-modal': closeModal(); break;
+    case 'close-modal': if (UI.modal && UI.modal.kind === 'cloudask') { act('cloud-no', { dataset: {} }); break; } closeModal(); break;
     case 'prov': openModal('prov', id); break;
     case 'tok-lend': { const c = col(id); if (S.playing && UI.playColId === id) { Engine.pause(); S.playing = false; } openModal('lend', id); break; }
     case 'tok-sell': openModal('sell', id); break;
