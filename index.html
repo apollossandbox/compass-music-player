@@ -71,7 +71,10 @@ body.side-sorting .colitem:not(.dragging) { transition: transform .22s var(--eas
 .navbtn.on, .colitem.on { color: var(--ink); }
 .colitem.dropping { outline: 2px dashed var(--ink); outline-offset: -2px; }
 .shead { display: flex; align-items: center; justify-content: space-between; padding: 18px 9px 6px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
-.colswrap { overflow-y: auto; min-height: 0; flex: 0 0 22%; scrollbar-width: none; } .colmore { display: block; width: 100%; text-align: left; padding: 6px 10px; font-size: 12.5px; font-weight: 700; color: var(--ink3); border-radius: 8px; } .colmore:hover { color: var(--ink); background: var(--hover); } .colswrap.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); } .side-da { flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: none; } /* projects and digital albums split the space in half */
+.colswrap { overflow-y: auto; min-height: 0; flex: 0 0 22%; scrollbar-width: none; } .colmore { display: block; width: 100%; text-align: left; padding: 6px 10px; font-size: 12.5px; font-weight: 700; color: var(--ink3); border-radius: 8px; } .colmore:hover { color: var(--ink); background: var(--hover); } .ssec { display: flex; flex-direction: column; min-height: 0; } .ssec.first:not(.alone) { flex: 0 1 auto; max-height: 30%; } .ssec:not(.first), .ssec.alone { flex: 1 1 0; } .ssec + .ssec { margin-top: 6px; }
+.ssec-body { overflow-y: auto; min-height: 0; scrollbar-width: none; } .ssec-body .side-tiles { padding-top: 4px; }
+.ssec-body.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
+.colswrap.more { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); } .side-da { flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: none; } /* projects and digital albums split the space in half */
 .mini { width: 24px; height: 24px; flex: none; border-radius: 7px; background-color: var(--field); }
 .sfoot { display: flex; justify-content: flex-start; padding: 8px 2px 0; }
 .credbtn { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--ink3); border: 1px solid var(--lo); transition: color .2s, transform .4s var(--ease), border-color .2s; }
@@ -1636,20 +1639,45 @@ function settlePick(el, k) { const p = el.closest('.pick'); if (!p) return; $$('
 /* ---------- rendering ---------- */
 function toast(msg) { const e = $('#toast'); e.textContent = msg; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), Math.max(2600, String(msg).length * 55)); }
 
+/* sidebar sections: Projects and Digital albums. Either can move above the other, be hidden (the other gets the room), and show as a grid or a list */
+const sideSec = () => { const x = S.side.sec = S.side.sec || {}; x.order = x.order && x.order.length === 2 ? x.order : ['projects', 'albums']; x.hide = x.hide || {}; x.view = x.view || {}; return x; };
+const SEC_NAME = { projects: 'Projects', albums: 'Digital albums' };
+function sideSections() {
+  const sec = sideSec(), shown = sec.order.filter(k => !sec.hide[k]), alone = shown.length === 1, on = c => S.view === 'collection' && S.colId === c.id, playIc = (c, n) => ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', n);
+  const tile = c => `<button class="stile ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" title="${esc(c.name)} · click to play, double-click or Shift+click to open" style="${pcov(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}">${playIc(c, 14)}</i><i class="sp-open" aria-hidden="true">${ico('expand', 14)}<b>Open</b></i></button>`;
+  const row = (c, sub, drop) => `<button class="colitem ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${drop ? `data-drop="${c.id}"` : ''}><span class="mini" style="${pcov(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}" title="Play">${playIc(c, 12)}</i></span><span class="cn"><span class="cn-t">${esc(c.name)}</span><span class="cn-k">${esc(sub)}</span></span></button>`;
+  const body = (k, items, view, lim, more, rowOf) => { const list = items.slice(0, lim); return view === 'grid' ? `<div class="side-tiles">${list.map(tile).join('')}</div>${more}` : `<div class="cols" data-slide="${k === 'projects' ? 'cols' : 'acols'}"><i class="thumb"></i>${list.map(rowOf).join('')}${more}</div>`; };
+  const out = shown.map((k, i) => {
+    const view = sec.view[k] || (k === 'albums' ? 'grid' : 'list'), vbtn = `<button class="ico" data-act="side-secview" data-k="${k}" aria-label="Show ${SEC_NAME[k]} as ${view === 'grid' ? 'a list' : 'a grid'}" title="Show as ${view === 'grid' ? 'a list' : 'a grid'}">${ico(view === 'grid' ? 'list' : 'grid', 15)}</button>`;
+    let head, inner;
+    if (k === 'projects') {
+      const ps = sideProjects(), lim = alone ? 60 : view === 'grid' ? 9 : 6, one = ps.length > 1 && new Set(ps.slice(0, lim).map(projArtist)).size < 2; let last = null;
+      head = `<div class="shead"><button class="shead-l" data-act="side-projects" title="All projects">Projects</button>${vbtn}<button class="ico ${S.side.sort !== 'custom' || S.side.type !== 'all' || S.side.rel !== 'all' ? 'on' : ''}" data-act="side-menu" aria-label="Sort and filter projects" title="Sort and filter">${ico('eq', 15)}</button><button class="ico" data-act="newcol" aria-label="New project" title="New project">${ico('plus', 16)}</button></div>`;
+      inner = ps.length ? body(k, ps, view, lim, ps.length > lim ? `<button class="colmore" data-act="side-projects">See all ${ps.length}</button>` : '', c => { const a = projArtist(c), grp = S.side.sort === 'artist' && a !== last ? `<p class="sgrp">${esc(a || 'No artist')}</p>` : ''; last = a; return grp + row(c, [KINDS[c.type], S.side.sort === 'artist' || one ? '' : a].filter(Boolean).join(' · '), true); })
+        : `<p class="faint pad small">${S.cols.some(c => !isFolder(c) && !isMine(c)) ? 'No matching projects.' : 'No projects yet.'}</p>`;
+    } else {
+      const lp = c => Math.max(0, ...colTracks(c).map(t => t.lastPlayed || 0)), da = S.cols.filter(c => isMine(c) && !isFolder(c) && !c.archived).sort((a, b) => lp(b) - lp(a)), lim = alone ? 60 : view === 'grid' ? 9 : 6;
+      head = `<div class="shead"><button class="shead-l" data-act="side-mine" title="All digital albums">Digital albums</button>${vbtn}</div>`;
+      inner = da.length ? body(k, da, view, lim, da.length > lim ? `<button class="colmore" data-act="side-mine">See all ${da.length}</button>` : '', c => row(c, projArtist(c) || KINDS[c.type] || 'Album', false)) : '<p class="faint pad small">No digital albums yet.</p>';
+    }
+    return `<div class="ssec ${i === 0 ? 'first' : ''} ${alone ? 'alone' : ''}" data-sec="${k}">${head}<div class="ssec-body">${inner}</div></div>`;
+  });
+  return out.join('');
+}
+function sideSecMenu(k, x, y) {
+  const sec = sideSec(), other = k === 'projects' ? 'albums' : 'projects', view = sec.view[k] || (k === 'albums' ? 'grid' : 'list'), up = sec.order.indexOf(k) === 0;
+  ctxMenu(x, y, [{ head: SEC_NAME[k] }, { label: view === 'grid' ? 'Show as a list' : 'Show as a grid', act: 'side-secview', k, icon: view === 'grid' ? 'list' : 'grid' },
+    ...(sec.hide[other] ? [] : [{ label: up ? 'Move below ' + SEC_NAME[other] : 'Move above ' + SEC_NAME[other], act: 'side-secmove', k, icon: up ? 'down' : 'up' }]),
+    { sep: 1 }, sec.hide[other] ? { label: 'Show ' + SEC_NAME[other], act: 'side-secshow', k: other, icon: 'eye' } : { label: 'Hide ' + SEC_NAME[k], act: 'side-sechide', k, icon: 'eye' }]);
+}
 function renderSide() {
   const nav = [['library', 'lib', 'Library', projCount()], ['launcher', 'cube', 'Launcher'], ['cd', 'disc', 'CD Creator'], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['settings', 'gear', 'Settings']];
   $('#side').innerHTML = `
   <div class="brand">${logo(26)}<span class="brand-t" aria-label="Compass Music Player">Music Player</span><button class="ico side-x" data-act="side-toggle" title="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar">${ico('chevL', 15)}</button></div>
   <nav class="snav" data-slide="nav"><i class="thumb"></i>${nav.map(([v, i, l, n]) => `<button class="navbtn ${S.view === v ? 'on' : ''}" data-act="nav" data-view="${v}">${ico(i)}<span>${l}</span>${n !== undefined ? `<em>${n}</em>` : ''}</button>`).join('')}</nav>
-  <div class="shead"><button class="shead-l" data-act="side-projects" title="All projects">Projects</button><button class="ico ${S.side.sort !== 'custom' || S.side.type !== 'all' || S.side.rel !== 'all' ? 'on' : ''}" data-act="side-menu" aria-label="Sort and filter projects" title="Sort and filter">${ico('list', 15)}</button><button class="ico" data-act="newcol" aria-label="New project" title="New project">${ico('plus', 16)}</button></div>
-  <div class="colswrap"><div class="cols" data-slide="cols"><i class="thumb"></i>${(() => { let last = null; const ps = sideProjects().slice(0, 6), one = ps.length > 1 && new Set(ps.map(projArtist)).size < 2; return ps.map(c => { const a = projArtist(c), head = S.side.sort === 'artist' && a !== last ? `<p class="sgrp">${esc(a || 'No artist')}</p>` : ''; last = a; return `${head}
-    <button class="colitem ${S.view === 'collection' && S.colId === c.id ? 'on' : ''}" data-act="col" data-id="${c.id}" data-drop="${c.id}">
-      <span class="mini" style="${pcov(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}" title="Play">${ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', 12)}</i></span><span class="cn"><span class="cn-t">${esc(c.name)}</span><span class="cn-k">${esc([KINDS[c.type], S.side.sort === 'artist' || one ? '' : a].filter(Boolean).join(' · '))}</span></span>
-    </button>`; }).join('') + (sideProjects().length > 6 ? `<button class="colmore" data-act="side-projects">See all ${sideProjects().length}</button>` : ''); })() || `<p class="faint pad small">${S.cols.some(c => !isFolder(c) && !isMine(c)) ? 'No matching projects.' : 'No projects yet.'}</p>`}</div></div>
-  ${(() => { const lp = c => Math.max(0, ...colTracks(c).map(t => t.lastPlayed || 0)), da = S.cols.filter(c => isMine(c) && !isFolder(c) && !c.archived).sort((a, b) => lp(b) - lp(a)).slice(0, 9);
-    return da.length ? `<div class="side-da"><div class="shead"><button class="shead-l" data-act="side-mine" title="All digital albums">Digital albums</button><button class="ico" data-act="side-mine" aria-label="All digital albums" title="All digital albums">${ico('grid', 15)}</button></div><div class="side-tiles">${da.map(c => `<button class="stile ${S.view === 'collection' && S.colId === c.id ? 'on' : ''}" data-act="col" data-id="${c.id}" title="${esc(c.name)} · click to play, double-click or Shift+click to open" style="${pcov(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}">${ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', 14)}</i><i class="sp-open" aria-hidden="true">${ico('expand', 14)}<b>Open</b></i></button>`).join('')}</div></div>` : ''; })()}
+  ${sideSections()}
   <div class="sfoot"><button class="credbtn" data-act="credits" aria-label="Credits" title="Credits">${ico('star', 14)}</button>${window.tpDesktop ? `<button class="credbtn upd" data-act="desk-update" aria-label="Check for updates" title="Check for updates">${ico('update', 15)}</button><button class="sver" data-act="desk-update" title="Version ${esc(tpDesktop.version)}. Check for updates">v${esc(tpDesktop.version)}</button>` : ''}</div>`;
-  const cw = $('#side .colswrap'); if (cw) { const f = () => cw.classList.toggle('more', cw.scrollTop + cw.clientHeight < cw.scrollHeight - 4); f(); cw.onscroll = f; }
+  $$('#side .ssec-body').forEach(cw => { const f = () => cw.classList.toggle('more', cw.scrollTop + cw.clientHeight < cw.scrollHeight - 4); f(); cw.onscroll = f; });
 }
 
 const addedOn = t => { const c = S.view === 'collection' && col(S.colId), ts = (c && c.addedAt && c.addedAt[t.id]) || t.added; return ts ? new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: new Date(ts).getFullYear() === new Date().getFullYear() ? undefined : '2-digit' }) : ''; };
@@ -5169,6 +5197,10 @@ function act(a, el, e) {
     case 'look-bg': { const mid = UI.modal && UI.modal.id; lookSet(mid, L => { L.bg = { ...(L.bg || {}), kind: k }; }); save(); openModal('look', mid); if (k === 'image' && !lookBg(mid).img) act('look-img', { dataset: {} }); break; }
     case 'look-img': { const mid = id || (UI.modal && UI.modal.id), i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = async () => { const f = i.files[0]; if (!f) return; const key = 'bg:' + (mid || 'app'); try { await DB.put(key, f); } catch (e) { return toast("Couldn't save that image"); } if (srcs[key]) URL.revokeObjectURL(srcs[key]); srcs[key] = URL.createObjectURL(f); lookSet(mid, L => { L.bg = { ...(L.bg || {}), kind: 'image', img: key }; }); save(); if (UI.modal && UI.modal.kind === 'look') openModal('look', mid); }; i.click(); break; }
     case 'pref-playcol': S.prefs.playColor = k; save(); refresh(); break;
+    case 'side-secview': { const x = sideSec(); x.view[k] = (x.view[k] || (k === 'albums' ? 'grid' : 'list')) === 'grid' ? 'list' : 'grid'; save(); renderSide(); break; }
+    case 'side-secmove': { const x = sideSec(); x.order = x.order.slice().reverse(); save(); renderSide(); break; }
+    case 'side-sechide': { const x = sideSec(); const other = k === 'projects' ? 'albums' : 'projects'; if (x.hide[other]) break; x.hide[k] = true; save(); renderSide(); toast(SEC_NAME[k] + ' hidden. Right-click ' + SEC_NAME[other] + ' to bring it back.'); break; }
+    case 'side-secshow': { const x = sideSec(); x.hide[k] = false; save(); renderSide(); break; }
     case 'pref-rows': S.prefs.rows = k; save(); applyPrefs(); renderMain(); break;
     case 'pref-theme': S.prefs.modTheme = ''; S.prefs.theme = k; applyPrefs(); if (C3) buildCase(); refresh(); break;
     case 'pref-tog': S.prefs[k] = !S.prefs[k]; el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
@@ -6165,6 +6197,7 @@ function projectMenuInner(c) {
 function onContext(e) {
   if (e.target.closest('input, textarea, select, [contenteditable]')) return;
   const t = e.target; let menu = null;
+  { const sh = t.closest('#side .ssec > .shead'); if (sh) { e.preventDefault(); return sideSecMenu(sh.parentElement.dataset.sec, e.clientX, e.clientY); } }
   if (S.view === 'collection' && t.closest('#main') && !t.closest('.row, .dischead, .flr, input, textarea, select, button, a, .modal, label') && col(S.colId)) {
     e.preventDefault(); const c = col(S.colId), canAdd = !isMine(c) && !isFolder(c) && !c.archived, kind = (lookBg(c.id).kind || '');
     ctxMenu(e.clientX, e.clientY, [{ head: c.name }, ...(canAdd ? [{ label: 'Add a track…', act: 'add-track', id: S.colId, icon: 'plus' }, { label: 'Add audio files…', act: 'add', icon: 'upload' }, { label: 'Convert & download…', act: 'conv-open', id: S.colId, icon: 'link' }, { sep: 1 }] : []),
