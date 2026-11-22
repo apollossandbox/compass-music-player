@@ -672,7 +672,7 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .viewer .vw-list { top: 92px; bottom: auto; max-height: calc(100% - 120px); border-radius: 20px; } .viewer .vw-list.min { overflow: hidden; } .viewer .vw-list.min > :not(header) { display: none; } .viewer .vw-list.min header { padding-bottom: 4px; }
 .vwl-fold svg { transition: transform .2s; } .viewer .vw-list:not(.min) .vwl-fold svg { transform: rotate(180deg); }
 .viewer .vw-list .vwl-t.on { background: rgba(255,255,255,.16); }
-.vw-x { position: absolute; z-index: 5; top: calc(18px + env(safe-area-inset-top, 0px)); left: max(18px, env(safe-area-inset-left, 0px)); display: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); opacity: .55; transition: opacity .2s, background .2s; } .vw-x:hover { opacity: 1; background: rgba(255,255,255,.14); } .viewer.bare .vw-x { display: grid; }
+.vw-xb { position: absolute; z-index: 5; top: calc(18px + env(safe-area-inset-top, 0px)); left: max(18px, env(safe-area-inset-left, 0px)); display: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); opacity: .55; transition: opacity .2s, background .2s; } .vw-xb:hover { opacity: 1; background: rgba(255,255,255,.14); } .viewer.bare .vw-xb { display: grid; }
 .vw-cap { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); display: none; text-align: center; color: #fff; font: 700 13px/1.35 Arial, sans-serif; text-shadow: 0 1px 8px rgba(0,0,0,.6); pointer-events: none; white-space: nowrap; } .vw-cap span { display: block; } .viewer.bare .vw-cap { display: block; }
 .vw-top, .vw-bar, .vw-hint, .vw-list { transition: opacity .3s; } .vw-hint kbd, .vw-unhide kbd { font: inherit; padding: 0 5px; border-radius: 4px; background: rgba(255,255,255,.14); }
 .cdgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 30px 24px; padding: 8px 4px; }
@@ -1211,7 +1211,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
   <aside class="vw-list" id="vwlist" hidden></aside>
   <button class="vw-unhide" data-act="vw-ui" title="Show controls (H)">Show controls <kbd>H</kbd></button>
   <div class="vw-cap" id="vwcap" aria-live="off"></div>
-  <button class="vw-x" data-act="vw-close" title="Close (Esc)" aria-label="Close the CD viewer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <button class="vw-xb" data-act="vw-close" title="Close (Esc)" aria-label="Close the CD viewer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <p class="vw-hint">Drag to rotate · Scroll to zoom · <kbd>?</kbd> Shortcuts</p>
 </section>
 <section class="credits" id="credits" aria-label="Credits" data-act="credits-close" inert><canvas id="crcv"></canvas><div class="cr-inner" id="crinner"></div><p class="cr-hint">Click anywhere to go back</p></section>
