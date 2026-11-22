@@ -1,11 +1,21 @@
 {
-  "version": "1.27.1",
+  "version": "1.28.0",
   "file": "Compass-Setup.exe",
-  "size": 84901009,
-  "sha256": "e7ccf7b334084393a0853af45cd3e5eca5b2fa93051b7c3d492dc8103da3c2e2",
-  "notes": "Families are now a tree: a parent project (say Movie) with its other versions under it. Use Start a family, Add to …’s family, Open family… or Leave family in a project's right-click menu or Edit details. The family window shows each project as a small 3D cover. Drag one onto another to swap places; whatever sits on top is the parent. Add projects from the list. CD Creator: drag a CD onto another to start a family, or to add it to the family one of them is in. CDs without a project make a plain group instead (no parent) that you can rename or ungroup. Edit the CD of any album: albums you didn't make open as your own copy, and the album stays as it is. CD viewer: Open in editor button at the bottom right (or press E). It hides with the other controls. The viewer's play button only shows pause when that CD is the one playing. Library › CDs no longer shows the Case / CD bar. M still switches.",
+  "size": 84902947,
+  "sha256": "af999d3917426975ac3af0ed63eff6cd8393430708ed72f6a0e475f811d9b420",
+  "notes": "CD Player has its own screen in the sidebar: one disc at a time on a backdrop of its colors, with arrows either side of the case (or the arrow keys). Under the case: disc number, title, artist, type, year and tracks, plus Open case, Flip, Reset and Load disc, which takes the disc out and plays it. All discs (or G) shows every disc in a grid; click one to put it in the player. The CDs tab moved out of Library into the CD Player.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.28.0",
+      "d": "2026-11-22",
+      "items": [
+        "CD Player has its own screen in the sidebar: one disc at a time on a backdrop of its colors, with arrows either side of the case (or the arrow keys).",
+        "Under the case: disc number, title, artist, type, year and tracks, plus Open case, Flip, Reset and Load disc, which takes the disc out and plays it.",
+        "All discs (or G) shows every disc in a grid; click one to put it in the player.",
+        "The CDs tab moved out of Library into the CD Player."
+      ]
+    },
     {
       "v": "1.27.1",
       "d": "2026-11-22",
@@ -218,13 +228,6 @@
       "d": "2026-11-21",
       "items": [
         "Cover pop-up tilts in 3D toward your cursor with a soft light, like Spotify’s. Click the dots or use the arrow keys to see the other covers."
-      ]
-    },
-    {
-      "v": "1.17.5",
-      "d": "2026-11-21",
-      "items": [
-        "Intro screen for published albums: in the album’s Store settings, turn on Intro screen and write notes. Opening the album first shows the cover, title, artist, track count and your notes, with an Enter button."
       ]
     }
   ]
