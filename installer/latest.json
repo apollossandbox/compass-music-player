@@ -1,11 +1,19 @@
 {
-  "version": "1.26.2",
+  "version": "1.27.0",
   "file": "Compass-Setup.exe",
-  "size": 84896473,
-  "sha256": "be62d12cc30d31481659790403e19b77aaa82153b608f248b8e68ddee50b148e",
-  "notes": "CD shelf: a project with several CD designs shows up to 5 of its spines. Sort by Number of variants to see 2 spines with the total in big type. The shelf's background is a gradient of the project's main cover. Pick the main cover in Edit details or from Main cover… in the CD's right-click menu. Projects with more than one CD design say \"variants\" in Your CDs.",
+  "size": 84897662,
+  "sha256": "24858157e2391342c99c48bd53d7bee915fd68d9c2510df55f80d465c31ebd07",
+  "notes": "Families: group projects (a deluxe, a sequel, one era) with Add to family › New family… in a project's right-click menu. A family shows as a folder in your projects. CD Creator: New family button. Families sit in Your CDs as a shelf of their CDs; open one to see them. Add or remove a CD from its ··· menu, and rename or ungroup a family from its own menu.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.27.0",
+      "d": "2026-11-22",
+      "items": [
+        "Families: group projects (a deluxe, a sequel, one era) with Add to family › New family… in a project's right-click menu. A family shows as a folder in your projects.",
+        "CD Creator: New family button. Families sit in Your CDs as a shelf of their CDs; open one to see them. Add or remove a CD from its ··· menu, and rename or ungroup a family from its own menu."
+      ]
+    },
     {
       "v": "1.26.2",
       "d": "2026-11-22",
@@ -212,19 +220,6 @@
       "items": [
         "Link project files from any DAW to a song: right-click › Link project › pick the DAW and the file, and say what it’s for (song, instrumental…). Link several; each shows as Open in FL Studio (Song) etc. Unlink from the same menu.",
         "FL Studio templates: new Templates tab. Right-click a template (or the FL Studio icon › Default template) to launch into it every time; Open FL Studio then starts a fresh project from it, so the template is never saved over."
-      ]
-    },
-    {
-      "v": "1.17.3",
-      "d": "2026-11-16",
-      "items": [
-        "Artists: a song imported more than once counts once, so artist song counts are right.",
-        "Play starts at disc 1. Dragging a song moves it into place instead of swapping two songs. Clicking outside the Edit song panel closes it.",
-        "Song lists show the date of the version in use between status and time (projects and folders). Versions have notes. Songs have a Kind: Song, Instrumental, Audio file or SFX.",
-        "Sidebar: hover a project or album cover for a play button; Shift+click an album tile just opens it. Hide the sidebar with the arrow by the logo or Ctrl+B.",
-        "Click a project cover to see it large. Local digital albums can be edited. Import asks for the artist. Project menu: Go to CD Creator, and Export (the whole project with its CD files).",
-        "Windows media overlay shows the song, artist, album and cover. CD viewer song list has playback controls. New CD visualizer button on project pages. Volume slider is finer and more even.",
-        "Updates go back to the installer: Compass checks for a new version, downloads it and installs it. The check now sees new versions right away."
       ]
     }
   ]
