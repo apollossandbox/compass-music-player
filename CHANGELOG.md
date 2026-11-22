@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.32.1 · 2026-11-22
+
+- Settings › Storage tracks your space: a bar for this computer (Compass, data folders, other files, free) and one for your cloud (used of your plan, % and what is left), plus your biggest projects.
+- A heads-up once a day when your disk has under 2 GB free or your cloud is over 90% full.
+
 ## 1.32.0 · 2026-11-22
 
 - Library Albums: the arrow next to Digital albums and Local albums folds that section away, and it stays folded.
