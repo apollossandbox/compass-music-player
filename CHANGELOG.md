@@ -2,6 +2,13 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.34.0 · 2026-11-22
+
+- New default style: Dark Knight. Chrome-glass panels, menus and player bar; tactile buttons that press in, after a Discman (silver keys, gunmetal buttons); recessed switches and fields; the sidebar takes the open project's colors, darkened, and is grey everywhere else.
+- Light theme with Dark Knight is brushed silver chrome with blue liquid-glass keys.
+- Dark Knight overrides project themes, backgrounds and gradients. Turn that off in Settings › Appearance › Override project themes.
+- The old look is still there: Settings › Appearance › Style › Classic (also in Theme & background).
+
 ## 1.33.1 · 2026-11-22
 
 - Cloud projects: each project has a bar showing how much cloud space it takes, with its share of your plan.

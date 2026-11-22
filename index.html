@@ -1363,6 +1363,85 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .ps { scroll-margin-top: 24px; }
 @media (min-width: 901px) { .ps { height: max(520px, calc(100vh - 118px)); } }
 .main[data-cd="page"] { padding-top: 24px; padding-bottom: 90px; }
+
+/* ===== Dark Knight: the default style. Chrome-glass islands, tactile Discman buttons, a sidebar tinted by the open project.
+   Light = brushed silver chrome. Classic (Settings › Appearance › Style) turns all of this off. ===== */
+html[data-skin="dk"] {
+  --bg: #06080c; --panel: #0f131a; --panel2: #161b24; --panel3: #212834; --line: rgba(196,218,255,.10); --line2: rgba(196,218,255,.16);
+  --ink: #eef3fa; --ink2: rgba(232,240,250,.80); --ink3: rgba(222,233,247,.60); --onink: #0b0e13; --field: #090c11; --hover: #1a202a; --sel: #222a36;
+  --accent: #78bcff; --shadow: rgba(0,0,0,.7);
+  --isl: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.025) 40%, rgba(120,170,255,.035)), rgba(15,19,26,.90);
+  --isl-edge: rgba(205,225,255,.15); --isl-hi: rgba(255,255,255,.16); --isl-lo: rgba(0,0,0,.45);
+  /* buttons: gunmetal by default, silver for the main action */
+  --b-bg: linear-gradient(180deg, #414955 0%, #2a3039 50%, #1f242b 51%, #262c34 100%); --b-ink: #eef2f7; --b-edge: #07090c; --b-hi: rgba(255,255,255,.24); --b-drop: rgba(0,0,0,.65);
+  --s-bg: linear-gradient(180deg, #ffffff 0%, #e4e8ed 46%, #c8ced6 54%, #e9edf1 100%); --s-ink: #10141a; --s-edge: #7a828d; --s-ledge: #4d545d;
+  --sb1: #24272d; --sb2: #0d0e11;
+}
+html[data-skin="dk"][data-tone="light"] {
+  --bg: #d9dee4; --panel: #eef1f4; --panel2: #e2e6eb; --panel3: #d3d9e0; --line: rgba(40,55,75,.14); --line2: rgba(40,55,75,.22);
+  --ink: #0d1117; --ink2: rgba(13,17,23,.78); --ink3: rgba(13,17,23,.60); --onink: #ffffff; --field: #f7f9fb; --hover: #e4e8ed; --sel: #d6dce3;
+  --accent: #1f6fd6; --shadow: rgba(30,45,70,.28);
+  --isl: linear-gradient(160deg, rgba(255,255,255,.97), rgba(240,243,247,.92) 46%, rgba(214,220,229,.94));
+  --isl-edge: #b4bcc7; --isl-hi: #ffffff; --isl-lo: rgba(60,75,95,.18);
+  --b-bg: linear-gradient(180deg, #ffffff 0%, #e8ecf0 46%, #cdd3db 54%, #eef1f4 100%); --b-ink: #10141a; --b-edge: #8d95a0; --b-hi: #ffffff; --b-drop: rgba(40,55,80,.35);
+  --s-bg: linear-gradient(180deg, #d7ecff 0%, #74b6f7 46%, #2f83e3 54%, #5aa6f2 100%); --s-ink: #ffffff; --s-edge: #1b5fb8; --s-ledge: #134a92;
+  --sb1: #f2f4f7; --sb2: #c7cdd5;
+}
+html[data-skin="dk"] body { background: radial-gradient(1100px 680px at 88% -12%, rgba(70,130,255,.16), transparent 62%), radial-gradient(900px 620px at -12% 112%, rgba(150,185,255,.10), transparent 60%), linear-gradient(180deg, #080b11, #05070a) fixed; }
+html[data-skin="dk"][data-tone="light"] body { background: repeating-linear-gradient(90deg, rgba(255,255,255,0) 0 2px, rgba(255,255,255,.22) 2px 3px), radial-gradient(1000px 600px at 85% -10%, rgba(255,255,255,.9), transparent 60%), linear-gradient(180deg, #e6e9ed, #cfd5dc) fixed; }
+
+/* islands: cards, panels, menus, the player */
+html[data-skin="dk"] :is(.glass, .box, .modal, .ctx, .pop, .drawer, .eqpop, .share-pop, .fontpop, .upw) { background: var(--isl); border: 1px solid var(--isl-edge); box-shadow: inset 0 1px 0 var(--isl-hi), inset 0 -1px 0 var(--isl-lo), 0 14px 36px -16px var(--shadow); }
+html[data-skin="dk"] :is(.modal, .ctx, .pop, .drawer, .eqpop, .toast, .upw) { -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); }
+html[data-skin="dk"] .modal { border-radius: 22px; }
+html[data-skin="dk"] :is(.search, .sel).box, html[data-skin="dk"] .field, html[data-skin="dk"] input.field, html[data-skin="dk"] textarea.field { background: var(--field); border: 1px solid var(--line); box-shadow: inset 0 2px 4px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.04); }
+html[data-skin="dk"][data-tone="light"] :is(.search, .sel).box, html[data-skin="dk"][data-tone="light"] .field { box-shadow: inset 0 2px 3px rgba(40,55,80,.16), inset 0 -1px 0 #fff; }
+
+/* sidebar: the open project's colors, darkened, under glass; grey (or silver) everywhere else */
+html[data-skin="dk"] .side { background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 22%), linear-gradient(170deg, var(--sb1), var(--sb2)); border-right: 1px solid var(--line2); box-shadow: inset -1px 0 0 rgba(255,255,255,.04); transition: background .6s; }
+html[data-skin="dk"] :is(.navbtn, .colitem).on { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.35), 0 2px 6px -2px rgba(0,0,0,.5); }
+html[data-skin="dk"] :is(.navbtn, .colitem):not(.on):hover { background: rgba(255,255,255,.06); }
+html[data-skin="dk"][data-tone="light"] :is(.navbtn, .colitem).on { background: linear-gradient(180deg, #ffffff, #dde2e8); box-shadow: inset 0 1px 0 #fff, 0 1px 0 #9aa3ae, 0 3px 6px -3px rgba(30,45,70,.45); }
+html[data-skin="dk"][data-tone="light"] :is(.navbtn, .colitem):not(.on):hover { background: rgba(255,255,255,.5); }
+
+/* player bar: chrome glass with a little LCD for the time */
+html[data-skin="dk"] .bar { background: var(--isl); border-top: 1px solid var(--isl-edge); box-shadow: inset 0 1px 0 var(--isl-hi), 0 -10px 30px -18px var(--shadow); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); }
+
+/* tactile buttons, after a Discman: raised, lit from above, they press in */
+html[data-skin="dk"] :is(.btn, .tbtn, .pso-btn, .cdimp-o) { background: var(--b-bg); color: var(--b-ink); border: 1px solid var(--b-edge); border-radius: 999px; box-shadow: inset 0 1px 0 var(--b-hi), inset 0 -1px 0 rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.05), 0 3px 7px -2px var(--b-drop); text-shadow: 0 1px 0 rgba(0,0,0,.35); transition: transform .08s, box-shadow .08s, filter .15s; }
+html[data-skin="dk"][data-tone="light"] :is(.btn, .tbtn, .pso-btn) { text-shadow: 0 1px 0 rgba(255,255,255,.8); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 2px rgba(60,75,95,.14), 0 1px 0 #7f8893, 0 3px 6px -2px var(--b-drop); }
+html[data-skin="dk"] :is(.btn, .tbtn, .pso-btn):hover { filter: brightness(1.12); background: var(--b-bg); }
+html[data-skin="dk"] :is(.btn, .tbtn, .pso-btn):active, html[data-skin="dk"] :is(.btn, .pso-btn).on { transform: translateY(1px); box-shadow: inset 0 2px 5px rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.06); filter: brightness(.96); }
+html[data-skin="dk"] .btn.primary, html[data-skin="dk"] .pso-btn.primary { background: var(--s-bg); color: var(--s-ink); border-color: var(--s-edge); text-shadow: 0 1px 0 rgba(255,255,255,.65); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 2px rgba(0,0,0,.14), 0 2px 0 var(--s-ledge), 0 5px 10px -3px var(--shadow); }
+html[data-skin="dk"][data-tone="light"] .btn.primary, html[data-skin="dk"][data-tone="light"] .pso-btn.primary { text-shadow: 0 1px 0 rgba(0,30,80,.45); }
+html[data-skin="dk"] .btn.primary:hover { background: var(--s-bg); opacity: 1; filter: brightness(1.05); }
+html[data-skin="dk"] .btn.primary:active { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(0,0,0,.25), 0 0 0 var(--s-ledge); }
+/* round buttons: play, and the big play on a project */
+html[data-skin="dk"] :is(.pbtn, .playbig, .pc-play) { background: var(--s-bg); color: var(--s-ink); border: 1px solid var(--s-edge); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -3px 4px rgba(0,0,0,.16), 0 2px 0 var(--s-ledge), 0 6px 14px -4px var(--shadow); transition: transform .08s, box-shadow .08s; }
+html[data-skin="dk"] :is(.pbtn, .playbig):active { transform: translateY(2px); box-shadow: inset 0 2px 5px rgba(0,0,0,.3), 0 0 0 var(--s-ledge); }
+html[data-skin="dk"] :is(.ib, .pso-ib, .vw-ib, .bar .ic) { border-radius: 999px; }
+html[data-skin="dk"] :is(.ib, .pso-ib):hover { background: rgba(255,255,255,.08); }
+
+/* segmented controls: a recessed track with a raised key in it */
+html[data-skin="dk"] .seg { background: var(--field); border: 1px solid var(--line); border-radius: 999px; box-shadow: inset 0 2px 5px rgba(0,0,0,.5), inset 0 -1px 0 rgba(255,255,255,.05); }
+html[data-skin="dk"] .seg > button { border-radius: 999px; }
+html[data-skin="dk"] .seg > button.on { color: var(--s-ink); background: var(--s-bg); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 0 var(--s-ledge), 0 2px 5px -1px rgba(0,0,0,.5); text-shadow: 0 1px 0 rgba(255,255,255,.6); }
+html[data-skin="dk"][data-tone="light"] .seg > button.on { text-shadow: 0 1px 0 rgba(0,30,80,.4); }
+html[data-skin="dk"] .seg > .thumb { display: none; }
+html[data-skin="dk"][data-tone="light"] .seg { box-shadow: inset 0 2px 4px rgba(40,55,80,.18), inset 0 -1px 0 #fff; }
+
+/* switches: a silver key in a slot; on lights the slot blue */
+html[data-skin="dk"] .switch { background: var(--field); border: 1px solid var(--line2); box-shadow: inset 0 2px 4px rgba(0,0,0,.5); }
+html[data-skin="dk"] .switch::after { background: linear-gradient(180deg, #ffffff, #c5ccd5); box-shadow: 0 1px 0 #5d646e, 0 2px 4px rgba(0,0,0,.45); }
+html[data-skin="dk"] .switch[aria-checked="true"] { background: linear-gradient(180deg, #2a7be0, #5fb0ff); border-color: #1d5fb5; box-shadow: inset 0 2px 4px rgba(0,20,60,.45), 0 0 12px -2px rgba(95,176,255,.6); }
+html[data-skin="dk"] .switch[aria-checked="true"]::after { background: linear-gradient(180deg, #ffffff, #d5dbe2); }
+
+/* toasts and little pills read clearly */
+html[data-skin="dk"] .toast { background: var(--isl); color: var(--ink); border: 1px solid var(--isl-edge); box-shadow: inset 0 1px 0 var(--isl-hi), 0 14px 34px -12px var(--shadow); }
+html[data-skin="dk"] a, html[data-skin="dk"] .linkbtn { color: var(--accent); }
+html[data-skin="dk"] .head { border-bottom-color: var(--line2); }
+html[data-skin="dk"] .set-card h2 { color: var(--ink3); }
+html[data-skin="dk"] .colhead, html[data-skin="dk"] .eyebrow { color: var(--ink3); }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2024,7 +2103,7 @@ function projCard(c, n, all, d3) {
 }
 
 function projGradient() {
-  const w = $('#pwash'); if (!w) return; const c = S.view === 'collection' && S.prefs.gradient !== false ? col(S.colId) : null;
+  const w = $('#pwash'); if (!w) return; const c = S.view === 'collection' && S.prefs.gradient !== false && !skinOver() ? col(S.colId) : null; applySkin();
   { const pc = S.view === 'collection' && col(S.colId), pk = pc && (S.prefs.playColor || 'album') === 'album' && pcolors(pc); document.documentElement.style.setProperty('--play', pk && pk[0] ? `color-mix(in srgb, ${pk[0]} 55%, var(--ink))` : 'var(--ink)'); } // the playing song takes the album's color (Settings › Playing song)
   if (!c) { w.classList.remove('show'); return; }
   const k = pcolors(c); w.style.setProperty('--w1', k[0]); w.style.setProperty('--w2', k[1] || k[0]); w.classList.add('show');
@@ -4288,6 +4367,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '1.34.0', d: '2026-11-22', items: ['New default style: Dark Knight. Chrome-glass panels, menus and player bar; tactile buttons that press in, after a Discman (silver keys, gunmetal buttons); recessed switches and fields; the sidebar takes the open project\'s colors, darkened, and is grey everywhere else.', 'Light theme with Dark Knight is brushed silver chrome with blue liquid-glass keys.', 'Dark Knight overrides project themes, backgrounds and gradients. Turn that off in Settings › Appearance › Override project themes.', 'The old look is still there: Settings › Appearance › Style › Classic (also in Theme & background).'] },
   { v: '1.33.1', d: '2026-11-22', items: ['Cloud projects: each project has a bar showing how much cloud space it takes, with its share of your plan.'] },
   { v: '1.33.0', d: '2026-11-22', items: ['Every project\'s name, cover, tracklist and details sync to your cloud whenever you\'re signed in, even with the cloud library off. Songs and files go up only for projects you upload.', 'Settings › Storage › Manage cloud projects: search and filter every project (songs in the cloud, info only, on this computer or not), sort by cloud space, and for each one: Upload songs, Keep on this computer only (takes its songs out of the cloud and frees the space), Download, or Delete.', 'Deleting a project while signed in asks where from: this computer (it stays in your cloud with a download button), the cloud (it stays on this computer), or everywhere.'] },
   { v: '1.32.2', d: '2026-11-22', items: ['Fixed: opening Settings could leave a blank screen on some Windows PCs. Settings now uses two plain columns, and if a page ever can\'t open it says why instead of going blank.'] },
@@ -4889,7 +4969,7 @@ const modOn = id => !!(S.mods && S.mods[id]);
 const modThemes = () => MODS.list.filter(m => modOn(m.id) && !m.error).flatMap(m => (m.themes || []).map((t, i) => ({ ...t, key: m.id + ':' + i })));
 const THEME_VARS = ['bg', 'panel', 'panel2', 'panel3', 'line', 'ink', 'ink2', 'ink3', 'onink', 'field', 'hover', 'sel', 'shadow'];
 /* themes and backgrounds: set for the whole app, or for one project or album while it is open */
-const lookCol = () => S.view === 'collection' && col(S.colId) || null;
+const lookCol = () => !skinOver() && S.view === 'collection' && col(S.colId) || null;
 const lookBg = id => id ? (((col(id) || {}).look || {}).bg || {}) : ((S.prefs.look || {}).bg || {});
 function applyLook() {
   applyModTheme(); const el = $('#appbg'); if (!el) return; const c = lookCol(), cb = c && c.look && c.look.bg && c.look.bg.kind ? c.look.bg : null, b = cb || lookBg(null);
@@ -4932,6 +5012,8 @@ function lookModalHTML(id) {
   const bOpts = [...(id ? [['', 'App']] : []), ['none', 'None'], ...(id ? [['cover', 'Cover art']] : []), ['color', 'Color'], ['image', 'Image']];
   const ps = S.lookPresets || [], presets = id ? `<label class="lab">Presets</label><div class="lk-pre">${ps.map(x => `<span class="lk-chip"><button data-act="look-preset" data-k="${x.id}" title="Use this look">${esc(x.name)}</button><button class="lk-del" data-act="look-pdel" data-k="${x.id}" aria-label="Delete preset ${esc(x.name)}" title="Delete preset">${ico('x', 11)}</button></span>`).join('')}<button class="btn sm" data-act="look-psave">${ico('plus', 13)} Save this look</button></div>` : '';
   return `<h2>Theme & background</h2><p class="faint small" style="margin:0">${id ? `For ${esc(c.name)} while it's open. App uses your app settings.` : 'For the whole app. Projects and albums can set their own from their ··· menu.'}</p>
+    ${id ? '' : `<label class="lab">Style</label>${seg('lk-skin', [['dk', 'Dark Knight'], ['classic', 'Classic']], P.skin || 'dk', 'pref-skin')}`}
+    ${id && skinOver() ? '<p class="faint small" style="margin:8px 0 0">Dark Knight is overriding project themes. Turn that off in Settings › Appearance to use this.</p>' : ''}
     <label class="lab">Theme</label>${seg('lk-theme', tOpts, th.startsWith('mod:') ? '' : th, 'look-theme')}
     ${mods.length ? `<div class="sel box" style="margin-top:6px"><select id="lk-modtheme" aria-label="Custom theme"><option value="">No custom theme</option>${mods.map(t => `<option value="${esc(t.key)}" ${th === 'mod:' + t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>` : ''}
     <label class="lab">Background</label>${seg('lk-bg', bOpts, kind, 'look-bg')}
@@ -4948,12 +5030,21 @@ async function lookClone(L, key) {
   return out;
 }
 function lookSet(id, f) { if (id) { const c = col(id); if (!c) return; c.look = c.look || {}; f(c.look); } else { S.prefs.look = S.prefs.look || {}; f(S.prefs.look); } applyLook(); }
+function applySkin() { // Dark Knight (default) or Classic; tone follows the light/dark theme; the sidebar takes the open project's colors
+  const r = document.documentElement, P = S.prefs || {}, dk = (P.skin || 'dk') === 'dk'; if (dk) r.setAttribute('data-skin', 'dk'); else r.removeAttribute('data-skin');
+  const th = r.getAttribute('data-theme'), light = th ? th === 'light' : matchMedia('(prefers-color-scheme: light)').matches; r.setAttribute('data-tone', light ? 'light' : 'dark');
+  const c = S.view === 'collection' && col(S.colId), k = c && !isFolder(c) ? pcolors(c) : null;
+  if (dk && k && k[0]) { r.style.setProperty('--sb1', `color-mix(in srgb, ${k[0]} ${light ? 30 : 42}%, ${light ? '#eef1f4' : '#07090d'})`); r.style.setProperty('--sb2', `color-mix(in srgb, ${k[1] || k[0]} ${light ? 22 : 26}%, ${light ? '#c3c9d1' : '#040507'})`); }
+  else { r.style.removeProperty('--sb1'); r.style.removeProperty('--sb2'); }
+}
+const skinOver = () => (S.prefs.skin || 'dk') === 'dk' && S.prefs.dkOverride !== false; // Dark Knight overrides project themes and gradients (switchable)
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => applySkin());
 function applyModTheme() {
   const r = document.documentElement, P = S.prefs || {}, lc = lookCol(), lt = lc && lc.look && lc.look.theme;
   const mk = lt ? (lt.startsWith('mod:') ? lt.slice(4) : '') : P.modTheme, base = lt ? (lt.startsWith('mod:') ? '' : lt) : P.theme, t = mk && modThemes().find(x => x.key === mk);
   THEME_VARS.forEach(k => r.style.removeProperty('--' + k));
-  if (!t) { if (base === 'light' || base === 'dark') r.setAttribute('data-theme', base); else r.removeAttribute('data-theme'); return; }
-  r.setAttribute('data-theme', t.base); Object.entries(t.colors || {}).forEach(([k, v]) => { if (THEME_VARS.includes(k)) r.style.setProperty('--' + k, v); });
+  if (!t) { if (base === 'light' || base === 'dark') r.setAttribute('data-theme', base); else r.removeAttribute('data-theme'); return applySkin(); }
+  r.setAttribute('data-theme', t.base); Object.entries(t.colors || {}).forEach(([k, v]) => { if (THEME_VARS.includes(k)) r.style.setProperty('--' + k, v); }); applySkin();
 }
 function modStop(id) { const st = document.getElementById('modcss-' + id); if (st) st.remove(); const f = MODS.frames[id]; if (f) f.remove(); delete MODS.frames[id]; MODS.menu = MODS.menu.filter(x => x.mod !== id); }
 function modStart(m) {
@@ -5329,6 +5420,8 @@ function renderSettings(m) {
     </section>
     <section class="set-card box"><h2>Appearance</h2>
       ${setRow('Background', 'An image or color behind the app. Projects and albums can set their own theme and background from their ··· menu.', `<button class="btn sm" data-act="look-open">${ico('image', 14)} Theme & background…</button>`)}
+      ${setRow('Style', 'Dark Knight: chrome glass, tactile buttons, a sidebar in the open project\'s colors. Light gives the silver chrome version. Classic is the old flat look.', seg('setskin', [['dk', 'Dark Knight'], ['classic', 'Classic']], P.skin || 'dk', 'pref-skin'))}
+      ${(P.skin || 'dk') === 'dk' ? setRow('Override project themes', 'Dark Knight replaces projects\' own themes, backgrounds and gradients. Turn off to let projects use theirs.', sw('dkOverride', P.dkOverride !== false, 'Override project themes')) : ''}
       ${setRow('Theme', '', seg('settheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], P.theme, 'pref-theme'))}
       ${modThemes().length ? setRow('Custom theme', 'From the Themes mod.', `<div class="sel box"><select id="set-modtheme" aria-label="Custom theme"><option value="">None</option>${modThemes().map(t => `<option value="${esc(t.key)}" ${P.modTheme === t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>`) : ''}
       ${window.tpDesktop && tpDesktop.zoom ? setRow('Interface size', 'Auto shrinks the app a little in smaller windows so everything fits like full screen.', seg('setscale', [['auto', 'Auto'], ['0.9', 'Small'], ['1', 'Medium'], ['1.1', 'Large']], String(P.scale || 'auto'), 'pref-scale')) : ''}
@@ -6077,8 +6170,9 @@ function act(a, el, e) {
     case 'side-sechide': { const x = sideSec(); const other = k === 'projects' ? 'albums' : 'projects'; if (x.hide[other]) break; x.hide[k] = true; save(); renderSide(); toast(SEC_NAME[k] + ' hidden. Right-click ' + SEC_NAME[other] + ' to bring it back.'); break; }
     case 'side-secshow': { const x = sideSec(); x.hide[k] = false; save(); renderSide(); break; }
     case 'pref-rows': S.prefs.rows = k; save(); applyPrefs(); renderMain(); break;
+    case 'pref-skin': S.prefs.skin = k; save(); applyPrefs(); applyLook(); projGradient(); if (C3) buildCase(); refresh(); break;
     case 'pref-theme': S.prefs.modTheme = ''; S.prefs.theme = k; applyPrefs(); if (C3) buildCase(); refresh(); break;
-    case 'pref-tog': S.prefs[k] = !S.prefs[k]; el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
+    case 'pref-tog': if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
     case 'backup': backupAll(); break;
     case 'restore': if (!confirmBtn(el, 'Click again, then choose the backup')) break; $('#restorefile').click(); break;
     case 'wipe': if (!confirmBtn(el, 'Click again to erase everything')) break; try { localStorage.removeItem(KEY); } catch (e) { } try { indexedDB.deleteDatabase('glassroom'); } catch (e) { } setTimeout(() => location.reload(), 300); break;
