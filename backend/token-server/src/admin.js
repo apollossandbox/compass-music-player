@@ -23,7 +23,7 @@ pre { background: var(--panel2); border-radius: 10px; padding: 12px; max-height:
 <header><div><h1>Compass Releases</h1><div class="faint small">Albums made here are verified in Compass.</div></div><div id="who"></div></header>
 <section class="card" id="signin"><h2>Sign in</h2><p class="faint">Use the Google account Compass knows as an admin.</p><button class="primary" id="go">Sign in with Google</button><div class="msg bad" id="smsg"></div></section>
 <div id="app" hidden>
-  <section class="card"><header style="margin:0 0 12px"><h2 style="margin:0">Releases</h2><button id="new">New release</button></header><div class="grid" id="rels"></div></section>
+  <section class="card"><header style="margin:0 0 12px"><h2 style="margin:0">Releases</h2><button id="new">New release</button></header><div class="drop" id="zdrop" style="margin-bottom:14px">Drop a Compass .zip here (a project download or a "- disc" export) to make a release from it, or <button id="zpick">choose a zip</button><input type="file" id="zinput" accept=".zip" hidden></div><div class="msg" id="zmsg"></div><div class="grid" id="rels"></div></section>
   <section class="card" id="edit" hidden><h2 id="etitle">New release</h2>
     <div class="row"><label>Release ID (a-z, 0-9, -)<input id="f-id" placeholder="artist-album"></label><label>Title<input id="f-title"></label></div>
     <div class="row3" style="margin-top:12px"><label>Artist<input id="f-artist"></label><label>Price (USD)<input id="f-price" type="number" min="0" step="0.01" value="0"></label><label>Copies (empty = unlimited)<input id="f-size" type="number" min="1" step="1"></label></div>
@@ -37,7 +37,7 @@ pre { background: var(--panel2); border-radius: 10px; padding: 12px; max-height:
   </section>
 </div>
 </main>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 firebase.initializeApp(${JSON.stringify(cfg)});
 const $ = s => document.querySelector(s), auth = firebase.auth(); let cur = null, rels = [], lastCodes = [];
@@ -62,7 +62,46 @@ $('#save').onclick = async () => { const b = { id: $('#f-id').value.trim(), titl
 async function upload(list) { for (const [i, f] of [...list].entries()) { msg('#umsg', 'Uploading ' + (i + 1) + ' of ' + list.length + ': ' + f.name + '…', true);
     try { await api('/v1/admin/upload/' + cur.id + '/' + encodeURIComponent(/^image\\//.test(f.type) ? 'cover.' + (f.name.split('.').pop() || 'jpg') : f.name), { method: 'PUT', body: f, headers: { 'Content-Type': f.type || 'application/octet-stream' } }); } catch (e) { msg('#umsg', f.name + ': ' + e.message); return; } }
   msg('#umsg', 'Uploaded ' + list.length + ' file' + (list.length > 1 ? 's' : ''), true); await refreshCur(); }
-const drop = $('#drop'); drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over'); drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); upload(e.dataTransfer.files); };
+/* a Compass zip becomes a release: project downloads carry project.json; "- disc" exports carry Tracks/, Artwork/ and Tracklist.txt */
+const AUD = /\\.(wav|mp3|flac|m4a|aac|ogg|aiff?)$/i, IMG = /\\.(jpe?g|png|webp)$/i, MIME = { wav: 'audio/wav', mp3: 'audio/mpeg', flac: 'audio/flac', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', aif: 'audio/aiff', aiff: 'audio/aiff', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+const slug = t => String(t).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
+const extOf = n => (n.match(/\\.([a-z0-9]+)$/i) || [, 'bin'])[1].toLowerCase();
+async function zipRelease(file) {
+  msg('#zmsg', 'Reading ' + file.name + '…', true);
+  let z; try { z = await JSZip.loadAsync(file); } catch (e) { return msg('#zmsg', "That isn't a zip Compass can read."); }
+  const all = Object.values(z.files).filter(f => !f.dir && !/(^|\\/)(__MACOSX|3D CD)\\//.test(f.name) && !/(^|\\/)\\._/.test(f.name));
+  const pj = all.find(f => /(^|\\/)project\\.json$/.test(f.name)), base = pj ? pj.name.replace(/project\\.json$/, '') : '';
+  let title = file.name.replace(/\\.zip$/i, '').replace(/ - disc$/i, ''), artist = '', desc = '', songs = [], cover = null;
+  if (pj) {
+    const meta = JSON.parse(await pj.async('string')); title = (meta.project && meta.project.name) || title; artist = meta.artist || ''; desc = (meta.project && meta.project.desc) || '';
+    songs = (meta.tracks || []).map(t => t.file && z.file(base + t.file)).filter(Boolean);
+    const cv = ((meta.project && meta.project.covers) || []).find(c => c.active) || ((meta.project && meta.project.covers) || [])[0]; cover = cv && cv.file && z.file(base + cv.file);
+  } else {
+    const tl = all.find(f => /(^|\\/)Tracklist\\.txt$/i.test(f.name)); if (tl) { const L = (await tl.async('string')).split(/\\r?\\n/); title = L[0] || title; artist = (L[1] || '').split(' · ')[0] || ''; }
+    songs = all.filter(f => AUD.test(f.name) && !/\\/versions\\//i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  }
+  if (!songs.length) songs = all.filter(f => AUD.test(f.name) && !/\\/versions\\//i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  cover = cover || all.find(f => IMG.test(f.name) && /(^|\\/)(artwork\\/)?cover[^/]*$/i.test(f.name)) || all.find(f => IMG.test(f.name));
+  if (!songs.length) return msg('#zmsg', 'No songs found in that zip.');
+  if (!artist) artist = prompt('Who is the artist on ' + title + '?', '') || '';
+  if (!artist) return msg('#zmsg', 'A release needs an artist.');
+  const id = slug(artist + '-' + title), had = rels.some(r => r.id === id);
+  if (had && !confirm(title + ' is already a release. Replace its songs and cover with this zip?')) return msg('#zmsg', '');
+  const old = had ? rels.find(r => r.id === id) : null;
+  await api('/v1/admin/release', { method: 'POST', body: JSON.stringify({ id, title, artist, description: old ? old.description : desc, price: old ? old.price : 0, size: old ? old.size : null, free: old ? !!old.free : false, listed: old ? !!old.listed : false }) });
+  if (old) for (const f of old.files) await api('/v1/admin/file/' + id + '/' + encodeURIComponent(f), { method: 'DELETE' });
+  const up = async (name, entry) => { const ext = extOf(entry.name); const b = await entry.async('blob'); await api('/v1/admin/upload/' + id + '/' + encodeURIComponent(name), { method: 'PUT', body: new Blob([b], { type: MIME[ext] || 'application/octet-stream' }), headers: { 'Content-Type': MIME[ext] || 'application/octet-stream' } }); };
+  try {
+    for (const [i, f] of songs.entries()) { msg('#zmsg', 'Uploading song ' + (i + 1) + ' of ' + songs.length + '…', true); const nm = f.name.split('/').pop(); await up(/^\\d+/.test(nm) ? nm : String(i + 1).padStart(2, '0') + ' ' + nm, f); }
+    if (cover) { msg('#zmsg', 'Uploading the cover…', true); await up('cover.' + extOf(cover.name), cover); }
+  } catch (e) { return msg('#zmsg', 'Upload stopped: ' + e.message); }
+  msg('#zmsg', title + ': ' + songs.length + ' songs' + (cover ? ' and the cover' : '') + ' uploaded. Set the price and Store options below.', true);
+  await load(); openRel(rels.find(r => r.id === id));
+}
+const zd = $('#zdrop'); zd.ondragover = e => { e.preventDefault(); zd.classList.add('over'); }; zd.ondragleave = () => zd.classList.remove('over');
+zd.ondrop = async e => { e.preventDefault(); zd.classList.remove('over'); for (const f of [...e.dataTransfer.files].filter(f => /\\.zip$/i.test(f.name))) await zipRelease(f); };
+$('#zpick').onclick = () => $('#zinput').click(); $('#zinput').onchange = async e => { for (const f of [...e.target.files]) await zipRelease(f); e.target.value = ''; };
+const drop = $('#drop'); drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over'); drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); const fs = [...e.dataTransfer.files], zips = fs.filter(f => /\\.zip$/i.test(f.name)); if (zips.length) zips.reduce((p, f) => p.then(() => zipRelease(f)), Promise.resolve()); const rest = fs.filter(f => !/\\.zip$/i.test(f.name)); if (rest.length) upload(rest); };
 $('#pick').onclick = () => $('#fileinput').click(); $('#fileinput').onchange = e => { upload(e.target.files); e.target.value = ''; };
 $('#mk').onclick = async () => { try { const r = await api('/v1/admin/codes', { method: 'POST', body: JSON.stringify({ release: cur.id, count: +$('#c-n').value, batch: $('#c-batch').value }) }); lastCodes = r.codes; $('#codes').textContent = r.codes.join('\\n'); $('#codes').hidden = $('#dl').hidden = false; } catch (e) { alert(e.message); } };
 $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['code,release,batch\\n' + lastCodes.map(c => c + ',' + cur.id + ',"' + $('#c-batch').value.replace(/"/g, '') + '"').join('\\n')], { type: 'text/csv' })); a.download = cur.id + '-codes.csv'; a.click(); };
