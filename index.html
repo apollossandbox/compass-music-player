@@ -1147,6 +1147,7 @@ img { -webkit-user-drag: none; }
 .cm-t { display: flex; flex-direction: column; min-width: 0; } .cm-t b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cm-t small { font-size: 12px; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cm-n { font-size: 12.5px; color: var(--ink2); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; align-items: flex-end; } .cm-n small { font-size: 11px; color: var(--ink3); }
 .cm-bar { display: block; height: 6px; margin-top: 6px; border-radius: 99px; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; max-width: 340px; } .cm-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #3aa0ff, #7cc4ff); } .cm-a { display: flex; gap: 6px; align-items: center; } .cm-del:hover { color: #e5484d; }
+.pf-head { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; } .pf-head h2 { margin: 0; } .pf-av { width: 64px; height: 64px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 800; background: var(--panel3) center / cover; color: var(--ink); border: 1px solid var(--line2, var(--line)); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 6px 16px -8px var(--shadow); }
 .del-opts .exp-o.danger b { color: #e5484d; } .del-opts { grid-template-columns: 1fr; }
 .modal.xwide { width: min(900px, calc(100% - 32px)); } #cmbox { min-width: 0; } .cm-tools .seg { flex-wrap: wrap; }
 .cap-list { list-style: none; margin: 0; padding: 0; } .cap-list button { display: flex; width: 100%; justify-content: space-between; gap: 10px; padding: 5px 0; background: none; border: 0; color: inherit; font-size: 13px; text-align: left; } .cap-list button:hover span { text-decoration: underline; } .cap-list small { color: var(--ink3); white-space: nowrap; }
@@ -2437,9 +2438,11 @@ function openModal(kind, id, x = {}) {
     const c = col(id), a = Ledger.access(c);
     h = `<h2>Adjust lending time</h2><p class="faint small" style="margin:0">${esc(c.name)} is with ${esc(handleOf(a.loan.to))} until ${new Date(a.loan.until).toLocaleString()}.</p>
     <label class="lab">Give it back in</label>${seg('lnfor', LOAN_TIMES, '604800000', 'ln-for', 'full')}<p class="faint small" style="margin:6px 0 0">Counted from now.</p>`;
+  } else if (kind === 'profile') {
+    h = `<div class="pf">${profileHTML()}</div>`;
   } else if (kind === 'onboard') {
     const P = UI.acctProfile || {}, R = new Set(String(P.roles || '').split(',').filter(Boolean));
-    h = `<h2>Set up your account</h2><p class="faint small" style="margin:-4px 0 12px">Pick the name people find you by, and what you do. You can change these later in Settings.</p>
+    h = `<h2>Set up your account</h2><p class="faint small" style="margin:-4px 0 12px">Pick the name people find you by, and what you do. You can change these later in your profile (your picture, top right).</p>
     <div class="ob-top"><button class="ob-av" data-act="acct-pic" title="Profile picture" style="${P.avatar ? `background-image:url(${P.avatar})` : ''}">${P.avatar ? '' : ico('user', 26)}</button>
     <div><label class="lab" for="ob-name">Username</label><div class="pb-row"><span class="pb-cur">@</span><input class="field" id="ob-name" value="${esc(P.username || '')}" placeholder="yourname" autocomplete="off" style="width:220px" ${P.username ? 'disabled' : ''}></div></div></div>
     <label class="lab" style="margin-top:14px">I am a…</label><div class="ob-roles">${[['listener', 'Listener'], ['artist', 'Artist'], ['producer', 'Producer'], ['manager', 'Manager']].map(([k, l]) => `<label class="ob-role"><input type="checkbox" value="${k}" ${R.has(k) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
@@ -2526,8 +2529,8 @@ function openModal(kind, id, x = {}) {
     <div class="dropzone" id="m-drop">${ico('import', 26)}<b>Drop the .zip here</b><span class="faint small">or loose audio and image files</span><button class="btn sm primary" data-act="zip-pick">Choose files</button></div>
     <p class="faint small" id="m-status" role="status"></p>`;
   }
-  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="close-modal">${kind === 'import' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}</div>`;
-  md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle' || kind === 'family' || kind === 'cloudmgr'); md.classList.toggle('xwide', kind === 'cloudmgr'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
+  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="close-modal">${kind === 'import' || kind === 'profile' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}</div>`;
+  md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle' || kind === 'family' || kind === 'cloudmgr'); md.classList.toggle('xwide', kind === 'cloudmgr' || kind === 'profile'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
   if (kind === 'qr') qrStart();
   if (kind === 'addtrack') setTimeout(() => { const i = $('#at-q'); if (i) i.focus(); }, 60);
   if (kind === 'lend' || kind === 'sell') splitPreview();
@@ -5325,6 +5328,7 @@ function acctNameRows(A) {
 }
 /* account button, top right on every page: picture (or initial); click for your stats. Friends go here later. */
 function acctChip() {
+  if (UI.modal && UI.modal.kind === 'profile' && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.pf input'))) { const pf = $('.pf'); if (pf) pf.innerHTML = profileHTML(); }
   const b = $('#acctchip'); if (!b) return; const A = UI.acct || {}, P = UI.acctProfile || {}, nm = P.username || myArtist() || 'Me';
   b.style.backgroundImage = P.avatar ? `url(${P.avatar})` : ''; b.textContent = P.avatar ? '' : nm.slice(0, 1).toUpperCase(); b.classList.toggle('off', !A.signedIn);
 }
@@ -5335,13 +5339,26 @@ function acctPop() {
   let el = $('#acctpop'); if (el) { el.remove(); return; }
   el = document.createElement('div'); el.id = 'acctpop'; el.className = 'acct-pop';
   el.innerHTML = `<div class="ap-head"><span class="ap-av" style="${P.avatar ? `background-image:url(${P.avatar})` : ''}">${P.avatar ? '' : esc((P.username || myArtist() || 'M').slice(0, 1).toUpperCase())}</span>
-    <div><b>${A.signedIn ? esc(A.name || 'Signed in') : 'Not signed in'}</b><small>${P.username ? '@' + esc(P.username) : A.signedIn ? '<button class="linkbtn" data-act="acct-roles">Choose a username</button>' : 'Sign in from Settings'}${P.roles ? ' · ' + esc(P.roles.split(',').map(x => x[0].toUpperCase() + x.slice(1)).join(', ')) : ''}</small></div></div>
+    <div><b>${A.signedIn ? esc(A.name || 'Signed in') : 'Not signed in'}</b><small>${P.username ? '@' + esc(P.username) : A.signedIn ? '<button class="linkbtn" data-act="acct-roles">Choose a username</button>' : 'Not signed in'}${P.roles ? ' · ' + esc(P.roles.split(',').map(x => x[0].toUpperCase() + x.slice(1)).join(', ')) : ''}</small></div></div>
     <div class="ap-stats">${stat(S.cols.filter(c => !isMine(c) && !isFolder(c)).length, 'projects')}${stat(S.cols.filter(c => isMine(c)).length, 'digital albums')}${stat(ts.length, 'songs')}${stat(plays, 'plays')}${stat(Math.round(secs / 3600 * 10) / 10 + ' h', 'listened')}${stat(S.cols.filter(c => isMine(c) && isVerified(c)).length, 'verified')}</div>
     ${top && top.plays ? `<p class="ap-line">Most played: <b>${esc(dispTitle(top))}</b> · ${top.plays} plays</p>` : ''}${A1 ? `<p class="ap-line">Top artist: <b>${esc(A1.name)}</b></p>` : ''}
     
-    <div class="crow"><button class="btn sm" data-act="ap-stats">All stats</button><button class="btn sm" data-act="ap-settings">${A.signedIn ? 'Account settings' : 'Sign in'}</button></div>`;
+    <div class="crow"><button class="btn sm" data-act="ap-stats">All stats</button><button class="btn sm" data-act="ap-profile">${A.signedIn ? 'Profile' : 'Sign in'}</button></div>`;
   document.body.appendChild(el);
   setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!el.contains(e.target) && e.target.id !== 'acctchip') { el.remove(); document.removeEventListener('pointerdown', off); } }), 0);
+}
+/* app settings keep only the cloud; everything about you lives in your profile (the picture, top right) */
+function cloudCardHTML() { const A = UI.acct; if (!A || !A.available) return '';
+  const L = S.acctLib, prof = setRow('Profile', 'Your username, picture, roles, artist name and account are in your profile.', '<button class="btn sm" data-act="profile-open">Open profile</button>');
+  return `<section class="set-card box" id="cloudcard"><h2>Cloud</h2>${A.signedIn ? cloudRow() + setRow('Library in your account', L ? `${esc(L.counts)} · saved ${new Date(L.at).toLocaleString()}. A list of what you have, not the audio.` : 'Not saved yet.', `<button class="btn sm" data-act="acct-lib">Save now</button>`) : setRow('Cloud library', 'Sign in to keep your projects in the cloud and use them on your phone.', `<button class="btn sm" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`)}${prof}</section>`; }
+function profileHTML() { const A = UI.acct || {}, P = UI.acctProfile || {};
+  const artist = setRow('Main artist name', 'Used when a project has no artist.', `<input class="field" id="set-artist" data-cc="artist" value="${esc(S.concept.artist === 'Artist Name' ? '' : S.concept.artist || '')}" placeholder="${esc(artistOf())}" autocomplete="off">`)
+    + setRow('Verified badge', 'Check mark next to your name.', `<label class="check"><input type="checkbox" data-cc="verified" ${S.concept.verified ? 'checked' : ''}><span>Verified artist</span></label>`);
+  const head = `<div class="pf-head"><button class="pf-av" data-act="${A.signedIn ? 'acct-pic' : 'acct-in'}" title="${A.signedIn ? 'Change your picture' : 'Sign in'}" style="${P.avatar ? `background-image:url(${P.avatar})` : ''}">${P.avatar ? '' : esc((P.username || myArtist() || 'M').slice(0, 1).toUpperCase())}</button>
+    <div><h2>${esc(A.signedIn ? (A.name || 'Your profile') : 'Your profile')}</h2><p class="faint small">${P.username ? '@' + esc(P.username) : A.signedIn ? 'No username yet' : 'Not signed in'}${A.email ? ' · ' + esc(A.email) : ''}</p></div></div>`;
+  if (!A.available) return head + artist;
+  if (!A.signedIn) return head + setRow('Account', 'Sign in to claim a username, back up your profile and use online features.', `<button class="btn sm primary" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`) + artist;
+  return head + acctNameRows(A) + artist + setRow('Account', `${esc(A.name || '')}${A.name && A.email ? ' · ' : ''}${esc(A.email || '')}`, `<div class="crow">${A.photo ? `<img class="acct-pic" src="${esc(A.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<button class="btn sm" data-act="acct-out">Sign out</button></div>`);
 }
 function acctRowHTML() {
   const A = UI.acct; if (!A || !A.available) return '';
@@ -5413,11 +5430,7 @@ function renderSettings(m) {
   const P = S.prefs;
   m.innerHTML = `<header class="head"><div><h1>Settings</h1></div></header>
   <div class="settings"><div class="set-col">
-    <section class="set-card box"><h2>Profile</h2>
-      ${acctRowHTML()}
-      ${setRow('Main artist name', 'Used when a project has no artist.', `<input class="field" id="set-artist" data-cc="artist" value="${esc(S.concept.artist === 'Artist Name' ? '' : S.concept.artist || '')}" placeholder="${esc(artistOf())}" autocomplete="off">`)}
-      ${setRow('Verified badge', 'Check mark next to your name.', `<label class="check"><input type="checkbox" data-cc="verified" ${S.concept.verified ? 'checked' : ''}><span>Verified artist</span></label>`)}
-    </section>
+    ${cloudCardHTML()}
     <section class="set-card box"><h2>Appearance</h2>
       ${setRow('Background', 'An image or color behind the app. Projects and albums can set their own theme and background from their ··· menu.', `<button class="btn sm" data-act="look-open">${ico('image', 14)} Theme & background…</button>`)}
       ${setRow('Style', 'Dark Knight: chrome glass, tactile buttons, a sidebar in the open project\'s colors. Light gives the silver chrome version. Classic is the old flat look.', seg('setskin', [['dk', 'Dark Knight'], ['classic', 'Classic']], P.skin || 'dk', 'pref-skin'))}
@@ -6264,6 +6277,8 @@ function act(a, el, e) {
     case 'acct-lib': acctLibSync(true); break;
     case 'acct-pop': acctPop(); break;
     case 'ap-stats': { const p = $('#acctpop'); if (p) p.remove(); S.view = 'library'; S.libTab = 'stats'; refresh(); break; }
+    case 'ap-profile': { const p = $('#acctpop'); if (p) p.remove(); if (!(UI.acct && UI.acct.signedIn) && UI.acct && UI.acct.available) { acctSignIn(); break; } openModal('profile'); break; }
+    case 'profile-open': openModal('profile'); break;
     case 'ap-settings': { const p = $('#acctpop'); if (p) p.remove(); S.view = 'settings'; refresh(); break; }
     case 'ob-ok': (async () => { const err = m => { const e = $('#ob-err'); if (e) e.textContent = m; }, P = UI.acctProfile || {}, roles = $$('.ob-role input:checked').map(x => x.value);
       if (!roles.length) return err('Pick at least one.'); el.disabled = true;
@@ -6272,7 +6287,7 @@ function act(a, el, e) {
       UI.acctProfile = { ...P, roles: roles.join(',') }; acctChip(); closeModal(); toast('Welcome, @' + P.username); if (S.view === 'settings') renderMain(); })(); break;
     case 'acct-roles': openModal('onboard'); break;
     case 'acct-pic': $('#acctpic').click(); break;
-    case 'acct-name': { const v = ($('#acct-name') || {}).value || ''; tpDesktop.account.username(v, (UI.acctProfile || {}).username).then(r => { if (!r || !r.ok) return toast((r && r.error) || "Couldn't claim that name"); UI.acctProfile = { ...(UI.acctProfile || {}), username: r.username }; toast('You are @' + r.username); renderMain(); }); break; }
+    case 'acct-name': { const v = ($('#acct-name') || {}).value || ''; tpDesktop.account.username(v, (UI.acctProfile || {}).username).then(r => { if (!r || !r.ok) return toast((r && r.error) || "Couldn't claim that name"); UI.acctProfile = { ...(UI.acctProfile || {}), username: r.username }; toast('You are @' + r.username); renderMain(); acctChip(); }); break; }
     case 'trash-more': UI.trashAll = !UI.trashAll; renderMain(); break;
     case 'recover': recoverOffer(false); break;
     case 'mine-f': S.mineF = k; save(); renderMain(); break;
