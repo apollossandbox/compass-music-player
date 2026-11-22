@@ -604,7 +604,7 @@ body.shift-down .stile:hover .sp-open { display: grid; }
 .brand { position: relative; } .side-x { margin-left: auto; opacity: .55; } .side-x:hover { opacity: 1; }
 body.side-off .app { grid-template-columns: minmax(0, 1fr); } body.side-off #side { display: none; } body.side-off .app > :not(#side) { grid-column: 1 / -1; } body.side-off .bar { left: 0; }
 .side-show { display: none; position: fixed; left: 8px; top: 14px; z-index: 60; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink2); place-items: center; cursor: pointer; }
-body.side-off .side-show { display: grid; }
+body.side-off .side-show { display: grid; } body.side-off .app { padding-left: max(46px, env(safe-area-inset-left, 0px)); } /* room for the show-sidebar button */
 .bigcov { cursor: zoom-in; }
 .coverpop { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; align-content: center; gap: 12px; background: rgba(0,0,0,.72); backdrop-filter: blur(8px); cursor: zoom-out; opacity: 0; transition: opacity .2s; }
 .coverpop.open { opacity: 1; } .cp-tilt { position: relative; border-radius: 12px; transition: transform .18s ease-out; transform-style: preserve-3d; will-change: transform; } .coverpop img { display: block; width: min(70vh, 80vw); aspect-ratio: 1; object-fit: cover; border-radius: 12px; box-shadow: 0 50px 100px -30px #000; } .cp-glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: screen; } .cp-dots i { cursor: pointer; padding: 0; }
