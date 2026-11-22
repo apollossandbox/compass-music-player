@@ -1,0 +1,52 @@
+// Local test of the token server with Miniflare (D1 and R2 simulated in memory). Run: npm test
+import { Miniflare } from 'miniflare';
+import { readFileSync } from 'node:fs';
+
+const { privateKey, publicKey } = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+const TOKEN_KEY = JSON.stringify(await crypto.subtle.exportKey('jwk', privateKey));
+const mf = new Miniflare({ modules: true, scriptPath: new URL('../src/index.js', import.meta.url).pathname, compatibilityDate: '2025-06-01',
+  d1Databases: ['DB'], r2Buckets: ['FILES'], bindings: { TOKEN_KEY, DEV_AUTH: '1', FIREBASE_PROJECT: 'compass-b7b11', ADMIN_EMAILS: 'admin@example.com' } });
+const db = await mf.getD1Database('DB');
+for (const st of readFileSync(new URL('../schema.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(st).run();
+await (await mf.getR2Bucket('FILES')).put('releases/movie/01 Movie Intro.wav', 'RIFFdata', { httpMetadata: { contentType: 'audio/wav' } });
+
+let fails = 0; const ok = (name, v) => { console.log((v ? 'PASS ' : 'FAIL ') + name); if (!v) fails++; };
+const call = async (path, { as, body } = {}) => { const r = await mf.dispatchFetch('http://x' + path, { method: body ? 'POST' : 'GET', headers: { ...(as ? { authorization: 'Bearer dev:' + as } : {}), 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { j = t; } return { s: r.status, j }; };
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const pub = await crypto.subtle.importKey('jwk', (await call('/v1/key')).j.key, { name: 'Ed25519' }, false, ['verify']);
+const verify = c => crypto.subtle.verify({ name: 'Ed25519' }, pub, unb64u(c.sig), new TextEncoder().encode(c.payload));
+
+ok('health', (await call('/v1/health')).j.ok === true);
+ok('signed out is refused', (await call('/v1/tokens')).s === 401);
+ok('non-admin cannot make releases', (await call('/v1/admin/release', { as: 'u1:fan@example.com', body: { id: 'movie', title: 'Movie', artist: 'sxteen ways', free: true } })).s === 403);
+ok('admin makes a free release', (await call('/v1/admin/release', { as: 'a1:admin@example.com', body: { id: 'movie', title: 'Movie', artist: 'sxteen ways', free: true, files: ['01 Movie Intro.wav'] } })).j.ok);
+ok('admin makes a 2-copy edition', (await call('/v1/admin/release', { as: 'a1:admin@example.com', body: { id: 'rare', title: 'Rare', artist: 'sxteen ways', size: 2 } })).j.ok);
+
+const c1 = await call('/v1/claim', { as: 'u1:fan@example.com', body: { release: 'movie' } });
+ok('claim a free album', c1.s === 200 && !c1.j.already); if (c1.s !== 200) console.log(c1);
+ok('certificate signature checks out', await verify(c1.j.cert));
+const forged = { ...c1.j.cert, payload: c1.j.cert.payload.slice(0, -2) + 'AA' };
+ok('a changed certificate fails the check', !(await verify(forged)));
+ok('claiming again gives the same token', (await call('/v1/claim', { as: 'u1:fan@example.com', body: { release: 'movie' } })).j.token === c1.j.token);
+ok('paid album cannot be claimed free', (await call('/v1/claim', { as: 'u1:fan@example.com', body: { release: 'rare' } })).s === 402);
+
+const codes = (await call('/v1/admin/codes', { as: 'a1:admin@example.com', body: { release: 'rare', count: 3, batch: 'meet and greet' } })).j.codes;
+ok('admin makes 3 codes', codes && codes.length === 3);
+const r1 = await call('/v1/redeem', { as: 'u2:a@example.com', body: { code: codes[0].toLowerCase().replace(/-/g, ' ') } });
+ok('redeem a code (any case, any spacing)', r1.s === 200 && JSON.parse(atob(r1.j.cert.payload.replace(/-/g, '+').replace(/_/g, '/'))).no === 1);
+ok('same code twice by someone else is refused', (await call('/v1/redeem', { as: 'u3:b@example.com', body: { code: codes[0] } })).s === 409);
+ok('second copy', (await call('/v1/redeem', { as: 'u3:b@example.com', body: { code: codes[1] } })).s === 200);
+const r3 = await call('/v1/redeem', { as: 'u4:c@example.com', body: { code: codes[2] } });
+ok('third copy of a 2-copy edition is sold out', r3.s === 409 && /Sold out/.test(r3.j.error));
+ok('a code that hit a sold-out edition stays unused', !(await db.prepare('SELECT used_by FROM codes WHERE used_by IS NOT NULL').all()).results.some(x => x.used_by === 'u4'));
+ok('wrong code', (await call('/v1/redeem', { as: 'u4:c@example.com', body: { code: 'AAAA-BBBB-CCCC' } })).s === 404);
+
+const list = await call('/v1/tokens', { as: 'u1:fan@example.com' });
+ok('my tokens list', list.j.tokens.length === 1 && list.j.tokens[0].release === 'movie' && await verify(list.j.tokens[0].cert));
+const dl = await mf.dispatchFetch('http://x/v1/files/movie/' + encodeURIComponent('01 Movie Intro.wav'), { headers: { authorization: 'Bearer dev:u1:fan@example.com' } });
+ok('owner downloads a file', dl.status === 200 && (await dl.text()) === 'RIFFdata');
+ok('non-owner cannot download', (await call('/v1/files/movie/' + encodeURIComponent('01 Movie Intro.wav'), { as: 'u9:x@example.com' })).s === 403);
+ok('history kept', (await db.prepare("SELECT COUNT(*) n FROM events WHERE kind = 'mint'").first()).n === 3);
+
+await mf.dispose();
+console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);

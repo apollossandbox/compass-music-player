@@ -42,7 +42,7 @@ const isAdmin = (u, env) => !!u && !!u.email && String(env.ADMIN_EMAILS || '').t
 /* ---------- certificates: the server signs each token; the app checks the signature for the verified seal ---------- */
 let signKey = null;
 async function signer(env) {
-  if (!signKey) { const jwk = JSON.parse(env.TOKEN_KEY); signKey = await crypto.subtle.importKey('jwk', jwk, { name: 'Ed25519' }, false, ['sign']); }
+  if (!signKey) { const { alg, key_ops, ...jwk } = JSON.parse(env.TOKEN_KEY); signKey = await crypto.subtle.importKey('jwk', jwk, { name: 'Ed25519' }, false, ['sign']); }
   return signKey;
 }
 async function certFor(env, tok) {
@@ -97,7 +97,8 @@ async function route(req, env) {
     if (!row) return fail(404, 'That code isn\'t valid');
     if (row.used_by && row.used_by !== user.uid) return fail(409, 'That code was already used');
     if (!row.used_by) { const u = await env.DB.prepare('UPDATE codes SET used_by = ?, used_at = ? WHERE hash = ? AND used_by IS NULL').bind(user.uid, Date.now(), hash).run(); if (!u.meta.changes) return fail(409, 'That code was already used'); }
-    const r = await mint(env, user.uid, row.release, 'card', 'code ' + (row.batch || '')); if (r.error) return fail(409, r.error);
+    const r = await mint(env, user.uid, row.release, 'card', 'code ' + (row.batch || ''));
+    if (r.error) { await env.DB.prepare('UPDATE codes SET used_by = NULL, used_at = NULL WHERE hash = ? AND used_by = ?').bind(hash, user.uid).run(); return fail(409, r.error); } // the code stays usable if minting failed
     return json({ token: r.token.id, release: row.release, already: !!r.already, cert: await certFor(env, r.token) });
   }
   const f = p.match(/^\/v1\/files\/([^/]+)\/(.+)$/);
@@ -130,5 +131,5 @@ async function route(req, env) {
 }
 
 export default {
-  async fetch(req, env) { try { return await route(req, env); } catch (e) { return fail(500, 'Server error'); } },
+  async fetch(req, env) { try { return await route(req, env); } catch (e) { return fail(500, env.DEV_AUTH === '1' ? 'Server error: ' + e.message : 'Server error'); } },
 };
