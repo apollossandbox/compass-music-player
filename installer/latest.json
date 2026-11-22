@@ -1,17 +1,25 @@
 {
-  "version": "1.33.0",
+  "version": "1.33.1",
   "file": "Compass-Setup.exe",
-  "size": 84939977,
-  "sha256": "2f074cda021a5240b4f41affe4691f28229915c173881eda3214015b8f9d99f0",
-  "notes": "Every project's name, cover, tracklist and details sync to your cloud whenever you're signed in, even with the cloud library off. Songs and files go up only for projects you upload. Settings › Storage › Manage cloud projects: search and filter every project (songs in the cloud, info only, on this computer or not), sort by cloud space, and for each one: Upload songs, Keep on this computer only (takes its songs out of the cloud and frees the space), Download, or Delete everywhere.",
+  "size": 84940730,
+  "sha256": "2b1405048618063f2ac147aa350715bdff41a7ba0fe275818d8b8cfc672bb667",
+  "notes": "Cloud projects: each project has a bar showing how much cloud space it takes, with its share of your plan.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.33.1",
+      "d": "2026-11-22",
+      "items": [
+        "Cloud projects: each project has a bar showing how much cloud space it takes, with its share of your plan."
+      ]
+    },
     {
       "v": "1.33.0",
       "d": "2026-11-22",
       "items": [
         "Every project's name, cover, tracklist and details sync to your cloud whenever you're signed in, even with the cloud library off. Songs and files go up only for projects you upload.",
-        "Settings › Storage › Manage cloud projects: search and filter every project (songs in the cloud, info only, on this computer or not), sort by cloud space, and for each one: Upload songs, Keep on this computer only (takes its songs out of the cloud and frees the space), Download, or Delete everywhere."
+        "Settings › Storage › Manage cloud projects: search and filter every project (songs in the cloud, info only, on this computer or not), sort by cloud space, and for each one: Upload songs, Keep on this computer only (takes its songs out of the cloud and frees the space), Download, or Delete.",
+        "Deleting a project while signed in asks where from: this computer (it stays in your cloud with a download button), the cloud (it stays on this computer), or everywhere."
       ]
     },
     {
@@ -193,15 +201,6 @@
         "Usernames you already claimed (for example a reserved name on the developer account) now attach to your profile instead of saying \"taken\".",
         "Cloud library: choose what syncs, Everything or Chosen projects. Mark projects with Keep in the cloud in their ··· menu; projects made on another device or in the web app keep syncing.",
         "Sidebar sections: drag Projects or Digital albums by its name to swap them; a ··· button on each heading has move, hide and layout too."
-      ]
-    },
-    {
-      "v": "1.24.0",
-      "d": "2026-11-22",
-      "items": [
-        "Every verified copy has a number; hover the badge to see \"#N of 100\" or \"#N of ∞\".",
-        "Music Store: covers show again; the page title and banner (release, label, title, line, button) are set from the release site.",
-        "Cloud library: after signing in, Compass asks once to save your projects, digital albums and CD designs to the cloud. Only new files upload, changes sync a minute or so later, and projects or songs added on another device (or the web app) come in. Settings › Cloud library shows usage and the free week, with Sync now and Turn off."
       ]
     }
   ]
