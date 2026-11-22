@@ -1,11 +1,20 @@
 {
-  "version": "1.26.1",
+  "version": "1.26.2",
   "file": "Compass-Setup.exe",
-  "size": 84895614,
-  "sha256": "1b562f132b87cf4f383a50ebb42e7816aec6c68107db61c6fe7a33f6073654bd",
-  "notes": "CD Creator › Your CDs: a project with more than one CD design shows as a shelf of spines. Click it to open the folder with every design, then click one to edit it.",
+  "size": 84896473,
+  "sha256": "be62d12cc30d31481659790403e19b77aaa82153b608f248b8e68ddee50b148e",
+  "notes": "CD shelf: a project with several CD designs shows up to 5 of its spines. Sort by Number of variants to see 2 spines with the total in big type. The shelf's background is a gradient of the project's main cover. Pick the main cover in Edit details or from Main cover… in the CD's right-click menu. Projects with more than one CD design say \"variants\" in Your CDs.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.26.2",
+      "d": "2026-11-22",
+      "items": [
+        "CD shelf: a project with several CD designs shows up to 5 of its spines. Sort by Number of variants to see 2 spines with the total in big type.",
+        "The shelf's background is a gradient of the project's main cover. Pick the main cover in Edit details or from Main cover… in the CD's right-click menu.",
+        "Projects with more than one CD design say \"variants\" in Your CDs."
+      ]
+    },
     {
       "v": "1.26.1",
       "d": "2026-11-22",
@@ -216,13 +225,6 @@
         "Click a project cover to see it large. Local digital albums can be edited. Import asks for the artist. Project menu: Go to CD Creator, and Export (the whole project with its CD files).",
         "Windows media overlay shows the song, artist, album and cover. CD viewer song list has playback controls. New CD visualizer button on project pages. Volume slider is finer and more even.",
         "Updates go back to the installer: Compass checks for a new version, downloads it and installs it. The check now sees new versions right away."
-      ]
-    },
-    {
-      "v": "1.17.2",
-      "d": "2026-11-16",
-      "items": [
-        "Sidebar: Digital albums starts higher, under a shorter Projects list that scrolls."
       ]
     }
   ]
