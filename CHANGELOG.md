@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.24.1 · 2026-11-22
+
+- Usernames you already claimed (for example a reserved name on the developer account) now attach to your profile instead of saying "taken".
+- Cloud library: choose what syncs, Everything or Chosen projects. Mark projects with Keep in the cloud in their ··· menu; projects made on another device or in the web app keep syncing.
+- Sidebar sections: drag Projects or Digital albums by its name to swap them; a ··· button on each heading has move, hide and layout too.
+
 ## 1.24.0 · 2026-11-22
 
 - Every verified copy has a number; hover the badge to see "#N of 100" or "#N of ∞".
