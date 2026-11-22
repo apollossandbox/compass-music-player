@@ -1,11 +1,22 @@
 {
-  "version": "1.30.0",
+  "version": "1.31.0",
   "file": "Compass-Setup.exe",
-  "size": 84913292,
-  "sha256": "9aca688c7fed5bf91b0f4db53e2adb4e6ecec08fd1309ed2fbd321bb259c1176",
-  "notes": "Cloud library fixed: the project list goes up first, so your projects show on other devices right away. Then cover art, then songs, four at a time. Big songs (over about 40 MB) upload in parts, so long WAVs no longer fail. If one file fails the rest keep going, and you're told which ones didn't make it. You choose what syncs: a checklist when you turn the cloud on, or a project's cloud badge. Full sync of your whole data folder is in Settings › Cloud library. The cloud badge fills up as a project uploads, and a small widget at the bottom right shows each song going up with its own bar. CD Player: Simple mode (one disc at a time, with the song list on the right) and Advanced mode (the full viewer with backgrounds). Switch with the button at the bottom left. Load disc plays straight away, and you can search, sort and filter your discs. The song list shows the playing song with bars and a bold title, like the Library. CD Creator moved into the Library (the disc button). The sidebar keeps the CD Player. Albums that aren't from the Store say Local album. Tracklists drop the Time heading but keep the times.",
+  "size": 84914430,
+  "sha256": "a3740eda3368727ca4b320a5ca54a0c4c912a94c258f9d64b50a08f9ff1adbe3",
+  "notes": "Every project's name, cover and tracklist now goes up to your cloud automatically, a few seconds after you change it. Songs and files only go up for the projects you choose. Projects from your other devices show up in your library with their cover and tracklist. A hollow download button on the cover means the songs aren't on this computer yet: click it (or press play) to download them. If the songs aren't in the cloud yet, Compass asks the computer that has them to upload them on its next sync, then downloads them here once they're up. Web app: your profile and username stay saved. It no longer asks you to set up your profile every time you open it. Web app: projects whose songs are only on your computer show a download button. Tap it to ask your computer to upload them.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.31.0",
+      "d": "2026-11-22",
+      "items": [
+        "Every project's name, cover and tracklist now goes up to your cloud automatically, a few seconds after you change it. Songs and files only go up for the projects you choose.",
+        "Projects from your other devices show up in your library with their cover and tracklist. A hollow download button on the cover means the songs aren't on this computer yet: click it (or press play) to download them.",
+        "If the songs aren't in the cloud yet, Compass asks the computer that has them to upload them on its next sync, then downloads them here once they're up.",
+        "Web app: your profile and username stay saved. It no longer asks you to set up your profile every time you open it.",
+        "Web app: projects whose songs are only on your computer show a download button. Tap it to ask your computer to upload them."
+      ]
+    },
     {
       "v": "1.30.0",
       "d": "2026-11-22",
@@ -212,20 +223,6 @@
         "CD viewer opens in the simple view (case, caption, Show controls) with a see-through X to close.",
         "CD viewer controls: a slim glass strip of icons on the left under the title; the songs panel on the right folds up from its own button. Both hide in the simple view.",
         "Auto-rotate: the Compass disc icon turns while it's on; its drop-out has the on/off switch and the case and disc spin speeds."
-      ]
-    },
-    {
-      "v": "1.20.0",
-      "d": "2026-11-21",
-      "items": [
-        "CD Creator: New CD › Choose project… shows your projects as a cover grid, 3 across, and scrolls past 9.",
-        "Window scaling: hiding the sidebar no longer squeezes the page into a thin strip. Smaller windows shrink a little to keep the full-screen layout (Settings › Interface size: Auto, Small, Medium, Large). Discs stack when the window is narrow, and the Library search no longer wraps.",
-        "Link DAW session: choose from the FL Studio projects Compass already found (searchable, newest first), or Open from files.",
-        "Zipped loop packages can be linked to songs too, and open in FL Studio.",
-        "Songs you add are also copied into your data folder: the project's folder, or Songs for loose songs.",
-        "The Windows media overlay shows the album cover.",
-        "Themes and backgrounds: Settings › Background sets an image or color for the whole app. Each project or album can have its own theme and background from its ··· menu.",
-        "Right-click empty space on a project page to change its background, and the font and color of the whole page or just the name, details, tracklist or disc headers."
       ]
     }
   ]

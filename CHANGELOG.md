@@ -2,6 +2,14 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.31.0 · 2026-11-22
+
+- Every project's name, cover and tracklist now goes up to your cloud automatically, a few seconds after you change it. Songs and files only go up for the projects you choose.
+- Projects from your other devices show up in your library with their cover and tracklist. A hollow download button on the cover means the songs aren't on this computer yet: click it (or press play) to download them.
+- If the songs aren't in the cloud yet, Compass asks the computer that has them to upload them on its next sync, then downloads them here once they're up.
+- Web app: your profile and username stay saved. It no longer asks you to set up your profile every time you open it.
+- Web app: projects whose songs are only on your computer show a download button. Tap it to ask your computer to upload them.
+
 ## 1.30.0 · 2026-11-22
 
 - Cloud library fixed: the project list goes up first, so your projects show on other devices right away. Then cover art, then songs, four at a time.
