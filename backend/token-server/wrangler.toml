@@ -10,10 +10,11 @@ ADMIN_EMAILS = "sxteenways@gmail.com"
 [[d1_databases]]
 binding = "DB"
 database_name = "compass-ledger"
-database_id = "set-at-deploy"
+database_id = "46a5a2da-d6e1-43c1-b721-56f90fd912d5"
 
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "compass-files"
+# R2 is added once it is enabled on the account (Cloudflare dashboard > R2):
+# [[r2_buckets]]
+# binding = "FILES"
+# bucket_name = "compass-files"
 
 # Secrets (wrangler secret put): TOKEN_KEY = the Ed25519 private key (JWK) that signs tokens.

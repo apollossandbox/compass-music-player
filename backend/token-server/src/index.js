@@ -104,6 +104,7 @@ async function route(req, env) {
   const f = p.match(/^\/v1\/files\/([^/]+)\/(.+)$/);
   if (f && m === 'GET') {
     const [, release, name] = f.map(decodeURIComponent);
+    if (!env.FILES) return fail(503, 'Downloads are not switched on yet');
     const own = await env.DB.prepare('SELECT id FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, release).first();
     if (!own) return fail(403, 'You don\'t own this album');
     const obj = await env.FILES.get(`releases/${release}/${name}`); if (!obj) return fail(404, 'File not found');
