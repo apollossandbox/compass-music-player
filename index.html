@@ -1136,6 +1136,11 @@ img { -webkit-user-drag: none; }
 .set-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .set-txt b { font-size: 14px; } .set-txt span { font-size: 12px; color: var(--ink3); max-width: 46ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .set-ctl { flex: none; display: flex; align-items: center; gap: 8px; } .set-ctl .field { width: 200px; } .set-ctl .sel { height: 38px; }
 .set-card.danger h2 { color: #e5484d; }
+.cap { padding: 9px 0 10px; border-top: 1px solid var(--line); } .set-card h2 + .cap { border-top: 0; } .cap-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 7px; font-size: 13.5px; }
+.cap-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line); } .cap-bar i { display: block; height: 100%; }
+.cap-me { background: var(--accent, #4c8dff); } .cap-dir { background: #8b6cf0; } .cap-other { background: color-mix(in srgb, var(--ink3) 55%, transparent); } .cap-cloud { background: #3aa0ff; } .cap-full { background: #e5484d; } .cap-free { background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line2, var(--line)); }
+.cap-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font-size: 12px; color: var(--ink2); } .cap-key span { display: inline-flex; align-items: center; gap: 6px; } .cap-key span > i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; } .cap-warn { color: #f5a623; font-weight: 700; }
+.cap-list { list-style: none; margin: 0; padding: 0; } .cap-list button { display: flex; width: 100%; justify-content: space-between; gap: 10px; padding: 5px 0; background: none; border: 0; color: inherit; font-size: 13px; text-align: left; } .cap-list button:hover span { text-decoration: underline; } .cap-list small { color: var(--ink3); white-space: nowrap; }
 .keys { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px 16px; margin: 4px 0 16px; font-size: 13px; }
 .keys dt { font-weight: 700; font-variant-numeric: tabular-nums; } .keys dd { margin: 0; color: var(--ink2); }
 body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0s !important; }
@@ -5107,7 +5112,7 @@ async function cloudSync(loud) {
     UI.cloudFails = fails;
     S.cols.filter(c => c.remote && c.dlWant).forEach(c => setTimeout(() => cloudDownload(c, true), 500)); // asked for earlier: see if it's up there now
     const r = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())); if (!r.ok) throw new Error(r.error);
-    S.cloud.at = Date.now(); S.cloud.info = r.data; const F = UI.cloudFails || [];
+    S.cloud.at = Date.now(); S.cloud.info = r.data; const F = UI.cloudFails || []; if (UI.store) UI.store.at = 0; setTimeout(() => storageCheck(), 500);
     S.cloud.fp = Object.fromEntries(cloudCols().filter(c => !F.length || !colTracks(c).some(t => F.some(f => f[0] === dispTitle(t)))).map(c => [c.id, cloudFp(c)])); save();
     if (F.length) { UI.cloudMsg = `${plural(F.length, 'file')} couldn't upload: ${F[0][1]}`; toast(UI.cloudMsg); upEnd(UI.cloudMsg); }
     else { UI.cloudMsg = null; if (loud) toast(todo.length ? `Saved ${todo.length} file${todo.length > 1 ? 's' : ''} to the cloud` : 'Your library is up to date in the cloud'); }
@@ -5213,6 +5218,37 @@ function acctRowHTML() {
 }
 const setRow = (title, desc, control, show) => { const html = /^</.test(desc || ''), vis = html ? desc : show || ''; /* explanations go in the hover text; only values (usage, a folder) stay on screen */
   return `<div class="set-row" ${desc && !html ? `title="${esc(String(desc))}"` : ''}><div class="set-txt"><b>${title}</b>${vis ? `<span>${vis}</span>` : ''}</div><div class="set-ctl">${control}</div></div>`; };
+/* ---------- storage: this computer and the cloud ---------- */
+const bytes = b => { b = +b || 0; return b >= 1024 ** 4 ? (b / 1024 ** 4).toFixed(2) + ' TB' : b >= 1024 ** 3 ? (b / 1024 ** 3).toFixed(b >= 10 * 1024 ** 3 ? 0 : 1) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(b >= 100 * 1048576 ? 0 : 1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; };
+function storageHTML() {
+  const L = UI.store || {}, d = (L.disks || [])[0], ci = (S.cloud && S.cloud.info) || {}, on = S.cloud && S.cloud.on, mine = L.app || L.est || 0, dirs = Object.values(L.dirs || {}).reduce((a, b) => a + b, 0);
+  const bar = (segs, title) => `<div class="cap-bar" role="img" aria-label="${esc(title)}">${segs.filter(x => x[0] > 0).map(([f, cls, t]) => `<i class="${cls}" style="width:${Math.max(.6, Math.min(100, f * 100)).toFixed(2)}%" title="${esc(t)}"></i>`).join('')}</div>`;
+  const local = d ? `${bar([[mine / d.total, 'cap-me', 'Compass ' + bytes(mine)], [dirs / d.total, 'cap-dir', 'Data folders ' + bytes(dirs)], [Math.max(0, d.total - d.free - mine - dirs) / d.total, 'cap-other', 'Other files ' + bytes(d.total - d.free - mine - dirs)]], 'Disk')}
+      <div class="cap-key"><span><i class="cap-me"></i>Compass ${bytes(mine)}</span>${dirs ? `<span><i class="cap-dir"></i>Data folders ${bytes(dirs)}</span>` : ''}<span class="${d.free < 5 * 1024 ** 3 ? 'cap-warn' : ''}"><i class="cap-free"></i>${bytes(d.free)} free of ${bytes(d.total)}${d.root && d.root !== '/' ? ' (' + esc(d.root.replace(/\\$/, '')) + ')' : ''}</span></div>`
+    : L.est != null ? `<div class="cap-key"><span><i class="cap-me"></i>Compass ${bytes(L.est)}</span>${L.quota ? `<span><i class="cap-free"></i>${bytes(L.quota - L.est)} available</span>` : ''}</div>` : '<div class="cap-key faint">Checking…</div>';
+  const cloud = !on ? `<div class="cap-key faint">Off. Turn on the cloud library below to track it here.</div>`
+    : ci.limit ? `${bar([[(ci.bytes || 0) / ci.limit, (ci.bytes || 0) / ci.limit > .9 ? 'cap-full' : 'cap-cloud', bytes(ci.bytes) + ' used']], 'Cloud')}
+      <div class="cap-key"><span class="${(ci.bytes || 0) / ci.limit > .9 ? 'cap-warn' : ''}"><i class="cap-cloud"></i>${bytes(ci.bytes || 0)} of ${bytes(ci.limit)} (${Math.round((ci.bytes || 0) / ci.limit * 100)}%)</span><span><i class="cap-free"></i>${bytes(Math.max(0, ci.limit - (ci.bytes || 0)))} left</span>${ci.plan ? `<span class="faint">${esc(ci.plan === 'trial' ? 'Free week' + (ci.trialEnds ? ' · ends ' + new Date(ci.trialEnds).toLocaleDateString() : '') : ({ paid: 'Paid plan', free: 'Free plan', supporter: 'Supporter plan' })[ci.plan] || ci.plan.charAt(0).toUpperCase() + ci.plan.slice(1) + ' plan')}</span>` : ''}</div>`
+    : `<div class="cap-key faint">${CLD() ? 'Checking…' : 'Sign in to see your cloud space.'}</div>`;
+  const big = S.cols.filter(c => !isFolder(c) && !c.example && !c.remote).map(c => [c, projBytes(c)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return `<div class="cap"><div class="cap-h"><b>This computer</b><button class="linkbtn" data-act="storage-refresh">Refresh</button></div>${local}</div>
+    <div class="cap"><div class="cap-h"><b>Cloud</b></div>${cloud}</div>
+    ${big.length ? `<div class="cap"><div class="cap-h"><b>Biggest projects</b><span class="faint small">${S.cols.length} projects · ${S.tracks.length} songs</span></div><ol class="cap-list">${big.map(([c, b]) => `<li><button data-act="col" data-id="${c.id}"><span>${esc(c.name)}</span><small>${cloudCols().some(x => x.id === c.id) ? 'in the cloud · ' : ''}${bytes(b)}</small></button></li>`).join('')}</ol></div>` : ''}`;
+}
+async function storageCheck(force) { // fills UI.store; Settings shows it; warns once a day when space runs low
+  if (storageCheck.busy || (!force && UI.store && Date.now() - UI.store.at < 60e3)) { storagePaint(); return; } storageCheck.busy = true;
+  try {
+    const L = { at: Date.now() };
+    if (navigator.storage && navigator.storage.estimate) { try { const e = await navigator.storage.estimate(); L.est = e.usage; L.quota = e.quota; } catch (e) { } }
+    if (window.tpDesktop && tpDesktop.storage) { const base = S.pdirDefault || (tpDesktop.pdir ? await tpDesktop.pdir.def() : null); const r = await tpDesktop.storage([base, ...S.cols.map(c => c.dataDir)].filter(Boolean)); Object.assign(L, r || {}); }
+    UI.store = L; const C = CLD();
+    if (C && S.cloud && S.cloud.on) { const r = await C.json('GET', '/v1/cloud').catch(() => null); if (r && r.ok) { S.cloud.info = { ...(S.cloud.info || {}), ...r.data }; save(); } }
+    const d = (L.disks || [])[0], ci = (S.cloud && S.cloud.info) || {}, day = new Date().toISOString().slice(0, 10); S.capWarn = S.capWarn || {};
+    if (d && d.free < 2 * 1024 ** 3 && S.capWarn.disk !== day) { S.capWarn.disk = day; save(); toast(`Your disk is almost full: ${bytes(d.free)} left. Compass needs room to save songs.`); }
+    if (ci.limit && (ci.bytes || 0) / ci.limit > .9 && S.capWarn.cloud !== day) { S.capWarn.cloud = day; save(); toast(`Your cloud is ${Math.round(ci.bytes / ci.limit * 100)}% full: ${bytes(ci.limit - ci.bytes)} left.`); }
+  } finally { storageCheck.busy = false; } storagePaint();
+}
+function storagePaint() { const el = $('#storecard'); if (el) el.innerHTML = '<h2>Storage</h2>' + storageHTML(); }
 function renderSettings(m) {
   const P = S.prefs;
   m.innerHTML = `<header class="head"><div><h1>Settings</h1></div></header>
@@ -5244,8 +5280,8 @@ function renderSettings(m) {
       ${setRow('Autoplay next song', '', sw('autoNext', P.autoNext, 'Autoplay next song'))}
       ${setRow('Default project type', '', `<div class="sel box"><select id="set-deftype" aria-label="Default project type">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}" ${P.defType === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`)}
     </section>
-    <section class="set-card box"><h2>Backup &amp; storage</h2>
-      ${setRow('Storage used', '<span id="set-usage">Checking…</span>', '')}
+    <section class="set-card box" id="storecard"><h2>Storage</h2>${storageHTML()}</section>
+    <section class="set-card box"><h2>Backup</h2>
       ${setRow('Back up everything', 'Every project, song, cover, CD design and font in one zip.', `<button class="btn sm" data-act="backup">${ico('save', 14)} Back up</button>`)}
       ${window.tpDesktop && tpDesktop.pdir ? setRow('Project data folder', 'Songs you add are copied here, and Download saves each project here in a folder of its own. Projects can choose their own from their ⋯ menu.', '<button class="btn sm" data-act="pdir-default">Change…</button>', esc(S.pdirDefault || 'Documents\\Compass\\Projects')) : ''}
       ${setRow('Restore from a backup', 'Replaces everything in Compass.', `<button class="btn sm" data-act="restore">${ico('upload', 14)} Restore…</button>`)}
@@ -5268,8 +5304,7 @@ function renderSettings(m) {
       ${setRow('Erase everything on this device', 'Every project, song, cover and setting. Back up first.', `<button class="btn sm" data-act="wipe">${ico('trash', 14)} Erase</button>`)}
     </section>
   </div>`;
-  if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => { const u = $('#set-usage'); if (u) u.textContent = `${(e.usage / 1048576).toFixed(1)} MB used · ${S.cols.length} projects · ${S.tracks.length} songs`; }).catch(() => { const u = $('#set-usage'); if (u) u.textContent = `${S.cols.length} projects · ${S.tracks.length} songs`; });
-  else { const u = $('#set-usage'); if (u) u.textContent = `${S.cols.length} projects · ${S.tracks.length} songs`; }
+  storageCheck();
 }
 /* Find an older copy of the library list in this computer's storage files and offer to restore it.
    Audio, covers and fonts are stored separately and are not affected. */
@@ -6190,6 +6225,7 @@ function act(a, el, e) {
     case 'ctx-disc': { const c = col(id); if (!c) break; if (S.ledger && isMine(c) && !Ledger.canExport(c)) { toast(lockMsg(c)); break; } if (isFolder(c)) exportDisc(id, 'music'); else openModal('export', id); break; }
     case 'cd-import': { const c = cdCol(); if (c) openModal('cdimport', c.id); break; }
     case 'cdimp-col': { const c = UI.modal && col(UI.modal.id), o = col(k); if (!c || !o) break; closeModal(); designReplace(c, JSON.parse(JSON.stringify(design(o))), 'Copy of ' + o.name, cdFmt(o)); refresh(); toast(`${o.name}'s case is on ${c.name} now. Your old design is under Designs.`); break; }
+    case 'storage-refresh': UI.store = null; storageCheck(true); break;
     case 'exp-go': { const id2 = UI.modal && UI.modal.id; closeModal(); if (id2) exportDisc(id2, k); break; }
     case 'ctx-replaudio': UI.replFor = id; $('#replaudio').click(); break;
     case 'ctx-addver': S.editId = id; $('#verfile').click(); break;
@@ -7098,7 +7134,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   applyPrefs(); refresh(); renderEq(); document.body.classList.toggle('side-off', !!S.sideOff); { const b = $('.side-show'); if (b) b.innerHTML = ico('chevR', 15); }
   if (!S.tracks.length && !S.cols.length) setTimeout(() => recoverOffer(true), 900);
   setInterval(tick, 250); setInterval(modTick, 500); setInterval(tokenTick, 20000); setTimeout(tokenTick, 1500);
-  modsLoad(); acctLoad(); setTimeout(storeKits, 4000);
+  modsLoad(); acctLoad(); setTimeout(storeKits, 4000); setTimeout(() => storageCheck(), 8000);
   if (window.tpDesktop && tpDesktop.onLiveReady) tpDesktop.onLiveReady(v => { const go = () => { if (S.playing || UI.modal || UI.vw || document.querySelector('.inl-edit')) return setTimeout(go, 5000); save(); tpDesktop.liveReload(); }; toast('Compass ' + v + ' downloaded. It loads when nothing is playing.'); setTimeout(go, 3000); });
   setTimeout(checkWhatsNew, 1200);
   setTimeout(async () => { let n = 0; for (const c of S.cols) for (const cv of c.covers) { if (srcs['thumb:' + cv.id] || cv.noThumb) continue; const b = await DB.get('art:' + cv.id); if (!b) continue; await makeThumb(cv.id, b); if (srcs['thumb:' + cv.id]) n++; else cv.noThumb = true; } if (n) refresh(); }, 1500);
