@@ -2,6 +2,23 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.22.0 · 2026-11-22
+
+- With the sidebar hidden, pages leave room for the show-sidebar button (it no longer covers New CD or page titles).
+- CD Creator › View models shows each album as a 3D jewel case or CD (discs spin on hover). M switches between case and CD.
+- CD player: picking an album starts playing it.
+- CD viewer icons: tap opens the icon's panel; hold does the quick action (hold the Compass disc to switch auto-rotate, hold volume to mute).
+- CD viewer simple view: the close X is on the top left (and no longer overlaps the Close button), and a caption under the case shows the album, artist, song and time.
+- Song lists: songs are grey; the song that's playing takes the album's color (Settings › Playing song: Album color or White); selected songs are white.
+- Song lengths and the Library totals are exact: every song is measured once from its real audio, and the playing song's length is read as it loads.
+- CD viewer videos keep the background you chose, matching the screen (blurred cover and album colors included).
+- 3D album cover view: no zoom (magnifier) cursor.
+- Over a background, a project's header and songs sit on frosted glass panels. On by default; Settings › Frosted panels turns it off, and each project can choose App, On or Off in Theme & background.
+- Text & fonts menu redesigned: a live preview on top, a card per part with a font picker and color swatches (album colors plus presets, or any color). New part: Playing song (its title color, bars and row tint).
+- Themes travel with projects: publishing, deluxe, new version, duplicate, export and import keep the theme and its background image (each copy gets its own image).
+- Theme presets: save a project's look as a named preset in Theme & background and use it on other projects.
+- Only projects you own can be themed; a streaming version can't be changed.
+
 ## 1.21.0 · 2026-11-21
 
 - Digital albums keep their own copy of every song, so a deluxe or new version of the project can't change them. The free Store "Movie" album takes its cover from the real Movie, not the deluxe made from it. Existing albums are repaired on start.
