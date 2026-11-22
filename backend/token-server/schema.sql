@@ -8,8 +8,13 @@ CREATE TABLE IF NOT EXISTS releases (
   free INTEGER NOT NULL DEFAULT 0, -- 1: anyone signed in can claim it
   size INTEGER,                    -- limited edition: how many tokens can exist (NULL = unlimited)
   minted INTEGER NOT NULL DEFAULT 0,
-  files TEXT NOT NULL DEFAULT '[]', -- JSON list of R2 object paths under releases/<id>/
-  created INTEGER NOT NULL
+  files TEXT NOT NULL DEFAULT '[]', -- JSON list of song file names under releases/<id>/ in R2
+  cover TEXT,                      -- cover file name in the same folder
+  price INTEGER NOT NULL DEFAULT 0, -- US cents
+  listed INTEGER NOT NULL DEFAULT 0, -- 1: shown in the Store
+  description TEXT,
+  created INTEGER NOT NULL,
+  updated INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS tokens (

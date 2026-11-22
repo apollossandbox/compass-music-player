@@ -10,6 +10,7 @@
 //   POST /v1/admin/codes {release, count, batch}   make one-time codes, returned once     (admin)
 // Signed in = a Firebase ID token in "Authorization: Bearer ...".
 
+import { adminPage } from './admin.js';
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
 const fail = (status, error) => json({ error }, status);
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -75,14 +76,19 @@ async function route(req, env) {
   if (m === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST' } });
   if (p === '/v1/health') return json({ ok: true });
   if (p === '/v1/key') return json({ alg: 'Ed25519', key: publicKey(env) });
+  if (p === '/admin' || p === '/admin/') return new Response(adminPage({ apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+  // the public Store: listed releases and their covers
+  if (p === '/v1/store' && m === 'GET') { const rows = (await env.DB.prepare('SELECT id, title, artist, free, price, size, minted, cover, description, created, updated FROM releases WHERE listed = 1 ORDER BY created DESC').all()).results; return json({ releases: rows.map(r => ({ ...r, cover: r.cover ? '/v1/store/' + r.id + '/cover' : null })) }); }
+  { const sc = p.match(/^\/v1\/store\/([^/]+)\/cover$/); if (sc && m === 'GET') { const rel = await env.DB.prepare('SELECT cover FROM releases WHERE id = ?').bind(decodeURIComponent(sc[1])).first(); const obj = rel && rel.cover && env.FILES && await env.FILES.get(`releases/${decodeURIComponent(sc[1])}/${rel.cover}`); if (!obj) return fail(404, 'No cover');
+    return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); } }
 
   const user = await firebaseUser(req, env);
   if (!user) return fail(401, 'Sign in first');
-  const body = m === 'POST' ? await req.json().catch(() => ({})) : {};
+  const body = m === 'POST' && !p.startsWith('/v1/admin/upload/') ? await req.json().catch(() => ({})) : {};
 
   if (p === '/v1/tokens' && m === 'GET') {
-    const rows = (await env.DB.prepare('SELECT t.*, r.title, r.artist, r.files FROM tokens t JOIN releases r ON r.id = t.release WHERE t.owner = ? ORDER BY t.minted').bind(user.uid).all()).results;
-    return json({ tokens: await Promise.all(rows.map(async t => ({ id: t.id, release: t.release, title: t.title, artist: t.artist, no: t.no, origin: t.origin, minted: t.minted, files: JSON.parse(t.files || '[]'), cert: await certFor(env, t) }))) });
+    const rows = (await env.DB.prepare('SELECT t.*, r.title, r.artist, r.files, r.cover FROM tokens t JOIN releases r ON r.id = t.release WHERE t.owner = ? ORDER BY t.minted').bind(user.uid).all()).results;
+    return json({ tokens: await Promise.all(rows.map(async t => ({ id: t.id, release: t.release, title: t.title, artist: t.artist, no: t.no, origin: t.origin, minted: t.minted, files: [...(t.cover ? [t.cover] : []), ...JSON.parse(t.files || '[]')], cert: await certFor(env, t) }))) });
   }
   if (p === '/v1/claim' && m === 'POST') {
     const rel = await env.DB.prepare('SELECT * FROM releases WHERE id = ?').bind(String(body.release || '')).first();
@@ -115,9 +121,20 @@ async function route(req, env) {
     if (!isAdmin(user, env)) return fail(403, 'Admins only');
     if (p === '/v1/admin/release' && m === 'POST') {
       const id = String(body.id || '').trim(); if (!/^[a-z0-9-]{3,64}$/.test(id) || !body.title || !body.artist) return fail(400, 'Need id (a-z, 0-9, -), title and artist');
-      await env.DB.prepare('INSERT INTO releases (id, title, artist, free, size, files, created) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET title = excluded.title, artist = excluded.artist, free = excluded.free, size = excluded.size, files = excluded.files')
-        .bind(id, String(body.title), String(body.artist), body.free ? 1 : 0, body.size == null ? null : Math.max(1, body.size | 0), JSON.stringify(body.files || []), Date.now()).run();
+      const now = Date.now(); // files and cover are managed by the upload routes; saving details never drops them
+      await env.DB.prepare('INSERT INTO releases (id, title, artist, free, size, files, price, listed, description, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET title = excluded.title, artist = excluded.artist, free = excluded.free, size = excluded.size, price = excluded.price, listed = excluded.listed, description = excluded.description, updated = excluded.updated')
+        .bind(id, String(body.title).slice(0, 200), String(body.artist).slice(0, 200), body.free ? 1 : 0, body.size == null ? null : Math.max(1, body.size | 0), JSON.stringify(body.files || []), Math.max(0, body.price | 0), body.listed ? 1 : 0, String(body.description || '').slice(0, 2000), now, now).run();
       return json({ ok: true, id });
+    }
+    if (p === '/v1/admin/releases' && m === 'GET') { const rows = (await env.DB.prepare('SELECT * FROM releases ORDER BY created DESC').all()).results; return json({ releases: rows.map(r => ({ ...r, files: JSON.parse(r.files || '[]') })) }); }
+    const up = p.match(/^\/v1\/admin\/(upload|file)\/([^/]+)\/(.+)$/);
+    if (up && ((up[1] === 'upload' && m === 'PUT') || (up[1] === 'file' && m === 'DELETE'))) {
+      if (!env.FILES) return fail(503, 'Storage is not switched on');
+      const id = decodeURIComponent(up[2]), name = decodeURIComponent(up[3]).replace(/[\\/]/g, '_').slice(0, 200), rel = await env.DB.prepare('SELECT * FROM releases WHERE id = ?').bind(id).first(); if (!rel) return fail(404, 'No such release');
+      let files = JSON.parse(rel.files || '[]'), cover = rel.cover; const isCover = /^cover\./i.test(name);
+      if (m === 'PUT') { await env.FILES.put(`releases/${id}/${name}`, await req.arrayBuffer(), { httpMetadata: { contentType: req.headers.get('content-type') || 'application/octet-stream' } }); if (isCover) { if (cover && cover !== name) await env.FILES.delete(`releases/${id}/${cover}`); cover = name; } else if (!files.includes(name)) files = [...files, name].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); }
+      else { await env.FILES.delete(`releases/${id}/${name}`); if (name === cover) cover = null; files = files.filter(f => f !== name); }
+      await env.DB.prepare('UPDATE releases SET files = ?, cover = ?, updated = ? WHERE id = ?').bind(JSON.stringify(files), cover, Date.now(), id).run(); return json({ ok: true, files, cover });
     }
     if (p === '/v1/admin/codes' && m === 'POST') {
       const rel = await env.DB.prepare('SELECT id FROM releases WHERE id = ?').bind(String(body.release || '')).first(); if (!rel) return fail(404, 'No such release');

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const { privateKey, publicKey } = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
 const TOKEN_KEY = JSON.stringify(await crypto.subtle.exportKey('jwk', privateKey));
-const mf = new Miniflare({ modules: true, scriptPath: new URL('../src/index.js', import.meta.url).pathname, compatibilityDate: '2025-06-01',
+const mf = new Miniflare({ modules: true, modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }], scriptPath: new URL('../src/index.js', import.meta.url).pathname, compatibilityDate: '2025-06-01',
   d1Databases: ['DB'], r2Buckets: ['FILES'], bindings: { TOKEN_KEY, DEV_AUTH: '1', FIREBASE_PROJECT: 'compass-b7b11', ADMIN_EMAILS: 'admin@example.com' } });
 const db = await mf.getD1Database('DB');
 for (const st of readFileSync(new URL('../schema.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(st).run();
@@ -48,5 +48,17 @@ ok('owner downloads a file', dl.status === 200 && (await dl.text()) === 'RIFFdat
 ok('non-owner cannot download', (await call('/v1/files/movie/' + encodeURIComponent('01 Movie Intro.wav'), { as: 'u9:x@example.com' })).s === 403);
 ok('history kept', (await db.prepare("SELECT COUNT(*) n FROM events WHERE kind = 'mint'").first()).n === 3);
 
+const put = (path, data, type) => mf.dispatchFetch('http://x' + path, { method: 'PUT', headers: { authorization: 'Bearer dev:a1:admin@example.com', 'content-type': type }, body: data });
+{ const r = await put('/v1/admin/upload/movie/' + encodeURIComponent('02 Bring It Back.wav'), 'RIFF2', 'audio/wav'); ok('admin uploads a song', r.status === 200); if (r.status !== 200) console.log(await r.text()); }
+ok('admin uploads a cover', (await put('/v1/admin/upload/movie/cover.jpg', 'JPEG', 'image/jpeg')).status === 200);
+ok('non-admin cannot upload', (await mf.dispatchFetch('http://x/v1/admin/upload/movie/x.wav', { method: 'PUT', headers: { authorization: 'Bearer dev:u1:fan@example.com' }, body: 'x' })).status === 403);
+await call('/v1/admin/release', { as: 'a1:admin@example.com', body: { id: 'movie', title: 'Movie', artist: 'sxteen ways', free: true, listed: true, price: 0 } });
+const rel = (await call('/v1/admin/releases', { as: 'a1:admin@example.com' })).j.releases.find(r => r.id === 'movie');
+ok('saving details keeps the files', rel.files.length === 2 && rel.cover === 'cover.jpg');
+const store = (await call('/v1/store')).j.releases;
+ok('public Store lists only listed releases', store.length === 1 && store[0].id === 'movie' && store[0].cover === '/v1/store/movie/cover');
+const cv = await mf.dispatchFetch('http://x/v1/store/movie/cover'); ok('cover is public', cv.status === 200 && (await cv.text()) === 'JPEG');
+ok('owner sees cover and songs in the token', (await call('/v1/tokens', { as: 'u1:fan@example.com' })).j.tokens[0].files.join('|') === 'cover.jpg|01 Movie Intro.wav|02 Bring It Back.wav');
+ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text()).includes('Compass Releases'));
 await mf.dispose();
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);
