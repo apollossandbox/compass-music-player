@@ -4092,7 +4092,7 @@ function renderArtistStore(m) {
 const STORE_API = 'https://compass-tokens.compassmusicplayer.workers.dev';
 async function storeLoad(force) {
   if (UI.srvBusy || (UI.srv && !force && Date.now() - UI.srvAt < 60000)) return; UI.srvBusy = true;
-  try { const r = await fetch(STORE_API + '/v1/store'); const j = await r.json(); UI.srv = j.releases || []; UI.srvErr = null; } catch (e) { UI.srvErr = "Couldn't reach the Music Store. Check your connection."; if (!UI.srv) UI.srv = []; }
+  try { const r = await fetch(STORE_API + '/v1/store'); const j = await r.json(); UI.srv = j.releases || []; UI.srvFront = j.front || {}; UI.srvErr = null; } catch (e) { UI.srvErr = "Couldn't reach the Music Store. Check your connection."; if (!UI.srv) UI.srv = []; }
   UI.srvAt = Date.now(); UI.srvBusy = false; if (S.view === 'store') renderMain();
 }
 const srvCover = r => r.cover ? `background:url('${STORE_API + r.cover}') center/cover` : cover(200, 260); // single quotes: this sits inside a double-quoted style attribute
@@ -4115,10 +4115,10 @@ function renderStore(m) {
     return;
   }
   const card = (r, n) => `<div class="scard" style="--n:${n}" data-act="srv-open" data-id="${r.id}" role="button" tabindex="0"><div class="acard-art"><span class="srv-art-i" style="${srvCover(r)}"></span></div><b>${esc(r.title)}</b><span class="faint small">${esc(r.artist)}${(r.songs || []).length ? ' · ' + r.songs.length + ' songs' : ''}</span><span class="sprice">${srvOwned(r) ? seal(13) + ' Owned' : srvPrice(r)}</span></div>`;
-  const hero = R[0];
-  m.innerHTML = `<header class="head"><div><h1>Music Store</h1><p class="faint">New releases from artists on Compass.</p></div></header>
+  const F = UI.srvFront || {}, hero = (F.featured && R.find(r => r.id === F.featured)) || R[0]; // the Store front is set on the release site
+  m.innerHTML = `<header class="head"><div><h1>${esc(F.pageTitle || 'Music Store')}</h1><p class="faint">${esc(F.pageSub || 'New releases from artists on Compass.')}</p></div></header>
     ${UI.srvErr ? `<p class="faint">${UI.srvErr} <button class="linkbtn" data-act="srv-retry">Try again</button></p>` : ''}
-    ${hero ? `<section class="shero" style="${srvCover(hero)}"><div><small>New release</small><h2>${esc(hero.title)}</h2><p>${esc(hero.artist)}</p><div class="crow"><button class="btn primary" data-act="srv-open" data-id="${hero.id}">View album</button></div></div></section>` : ''}
+    ${hero ? `<section class="shero" style="${srvCover(hero)}"><div><small>${esc(F.kicker || 'New release')}</small><h2>${esc(F.title || hero.title)}</h2><p>${esc(F.sub || hero.artist)}</p><div class="crow"><button class="btn primary" data-act="srv-open" data-id="${hero.id}">${esc(F.button || 'View album')}</button></div></div></section>` : ''}
     ${R.length ? `<h3 class="srow-h">Releases</h3><div class="sgrid">${R.map(card).join('')}</div>` : UI.srvErr ? '' : '<div class="empty"><p><b>Nothing in the Store yet</b></p><p class="faint">New albums from artists on Compass show up here.</p></div>'}`;
 }
 /* Store › Resale: collector editions people are selling. Every sale pays the artist 5% and Compass 2.5%. */

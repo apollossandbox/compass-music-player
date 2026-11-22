@@ -79,7 +79,7 @@ async function route(req, env) {
   if (p === '/v1/key') return json({ alg: 'Ed25519', key: publicKey(env) });
   if (p === '/admin' || p === '/admin/') return new Response(adminPage({ apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
   // the public Store: listed releases and their covers
-  if (p === '/v1/store' && m === 'GET') { const rows = (await env.DB.prepare('SELECT id, title, artist, free, price, size, minted, cover, files, description, created, updated FROM releases WHERE listed = 1 ORDER BY created DESC').all()).results; return json({ releases: rows.map(({ files, ...r }) => ({ ...r, songs: JSON.parse(files || '[]'), cover: r.cover ? '/v1/store/' + r.id + '/cover?v=' + (r.updated || 0) : null })) }); }
+  if (p === '/v1/store' && m === 'GET') { const rows = (await env.DB.prepare('SELECT id, title, artist, free, price, size, minted, cover, files, description, created, updated FROM releases WHERE listed = 1 ORDER BY created DESC').all()).results; const fr = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first().catch(() => null); return json({ front: fr ? JSON.parse(fr.value) : {}, releases: rows.map(({ files, ...r }) => ({ ...r, songs: JSON.parse(files || '[]'), cover: r.cover ? '/v1/store/' + r.id + '/cover?v=' + (r.updated || 0) : null })) }); }
   { const sc = p.match(/^\/v1\/store\/([^/]+)\/cover$/); if (sc && m === 'GET') { const rel = await env.DB.prepare('SELECT cover FROM releases WHERE id = ?').bind(decodeURIComponent(sc[1])).first(); const obj = rel && rel.cover && env.FILES && await env.FILES.get(`releases/${decodeURIComponent(sc[1])}/${rel.cover}`); if (!obj) return fail(404, 'No cover');
     return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); } }
 
@@ -127,6 +127,9 @@ async function route(req, env) {
         .bind(id, String(body.title).slice(0, 200), String(body.artist).slice(0, 200), body.free ? 1 : 0, body.size == null ? null : Math.max(1, body.size | 0), JSON.stringify(body.files || []), Math.max(0, body.price | 0), body.listed ? 1 : 0, String(body.description || '').slice(0, 2000), now, now).run();
       return json({ ok: true, id });
     }
+    if (p === '/v1/admin/front' && m === 'GET') { const fr = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first(); return json({ front: fr ? JSON.parse(fr.value) : {} }); }
+    if (p === '/v1/admin/front' && m === 'POST') { const f = {}; for (const k of ['featured', 'kicker', 'title', 'sub', 'pageTitle', 'pageSub', 'button']) f[k] = String(body[k] || '').slice(0, 200);
+      await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('front', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(f)).run(); return json({ ok: true, front: f }); }
     if (p === '/v1/admin/releases' && m === 'GET') { const rows = (await env.DB.prepare('SELECT * FROM releases ORDER BY created DESC').all()).results; return json({ releases: rows.map(r => ({ ...r, files: JSON.parse(r.files || '[]') })) }); }
     const up = p.match(/^\/v1\/admin\/(upload|file)\/([^/]+)\/(.+)$/);
     if (up && ((up[1] === 'upload' && m === 'PUT') || (up[1] === 'file' && m === 'DELETE'))) {

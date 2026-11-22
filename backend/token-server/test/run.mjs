@@ -60,6 +60,8 @@ const store = (await call('/v1/store')).j.releases;
 ok('public Store lists only listed releases', store.length === 1 && store[0].id === 'movie' && store[0].cover.startsWith('/v1/store/movie/cover') && store[0].songs.length === 2);
 const cv = await mf.dispatchFetch('http://x/v1/store/movie/cover'); ok('cover is public', cv.status === 200 && (await cv.text()) === 'JPEG');
 ok('owner sees cover and songs in the token', (await call('/v1/tokens', { as: 'u1:fan@example.com' })).j.tokens[0].files.join('|') === 'cover.jpg|01 Movie Intro.wav|02 Bring It Back.wav');
+await call('/v1/admin/front', { as: 'a1:admin@example.com', body: { featured: 'movie', kicker: 'Out now', title: 'MOVIE' } });
+ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker === 'Out now');
 ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text()).includes('Compass Releases'));
 await mf.dispose();
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);

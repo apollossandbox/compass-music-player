@@ -48,3 +48,6 @@ CREATE TABLE IF NOT EXISTS codes (
   used_at INTEGER,
   created INTEGER NOT NULL
 );
+
+-- site-wide settings, e.g. the Store front (featured release and banner text)
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
