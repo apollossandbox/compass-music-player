@@ -768,12 +768,13 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .a3d .m3 { --w: 150px; --h: 132px; --d: 11px; } .acard:hover .a3d .m3-o, .acard:focus-visible .a3d .m3-o { transform: rotateX(4deg) rotateY(-6deg) translateY(-5px); }
 .a3d .acard-play { right: 8%; bottom: 12%; }
 .shelf { position: absolute; inset: 11% 9%; display: flex; gap: 4%; justify-content: center; align-items: stretch; }
-.shf-sp { position: relative; flex: 0 0 15%; max-width: 34px; border-radius: 3px; overflow: hidden; background: #1b1b1d center/cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), 0 12px 20px -12px rgba(0,0,0,.8); transition: transform .3s var(--ease); transition-delay: calc(var(--i) * 25ms); }
+.shf-sp { position: relative; flex: 0 0 15%; border-radius: 3px; overflow: hidden; background: #1b1b1d center/cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), 0 12px 20px -12px rgba(0,0,0,.8); transition: transform .3s var(--ease); transition-delay: calc(var(--i) * 25ms); }
 .shf-sp::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.6), rgba(0,0,0,.2) 35%, rgba(255,255,255,.16) 55%, rgba(0,0,0,.5)); }
 .shf-sp b { position: absolute; inset: 0; display: grid; place-items: center; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 2px #000; }
 .shf-sp.on { outline: 2px solid #5b8cff; outline-offset: 2px; } .shf-sp.dim::after { content: ''; position: absolute; inset: 0; background: rgba(95,95,99,.74); } .shf-sp.grey { background: #5f5f63; box-shadow: none; } .shf-sp.grey::before { display: none; }
 .cdf-stack .cdf-th { background: linear-gradient(155deg, color-mix(in srgb, var(--g1) 72%, #000), color-mix(in srgb, var(--g2) 42%, #000)); }
-.shf-n { position: absolute; top: 50%; left: 70%; transform: translate(-50%, -50%); font: 900 clamp(44px, 5vw, 72px)/1 Arial, sans-serif; color: #0b0b0c; letter-spacing: -.04em; pointer-events: none; text-shadow: 0 0 1px rgba(255,255,255,.15); }
+.shf-more { position: relative; flex: 0 0 53%; display: flex; justify-content: space-between; } .shf-more .shf-sp { flex: 0 0 28.3%; }
+.shf-n { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font: 900 clamp(44px, 5vw, 72px)/1 Arial, sans-serif; color: #0b0b0c; letter-spacing: -.04em; pointer-events: none; text-shadow: 0 0 1px rgba(255,255,255,.15); }
 .mcov { display: flex; flex-wrap: wrap; gap: 8px; } .mcov-i { width: 54px; height: 54px; border-radius: 8px; background: #222 center/cover; box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; color: #fff; } .mcov-i.on { outline: 2px solid var(--ink); outline-offset: 2px; } .mcov-i.on svg { filter: drop-shadow(0 1px 2px #000); } .cdf-stack:hover .shf-sp { transform: translateY(-5px); } .reduce-motion .shf-sp { transition: none; }
 .cdh-crumbs { display: flex; align-items: center; gap: 6px; } .cdh-crumbs button { color: var(--ink3); font: inherit; } .cdh-crumbs button:hover { color: var(--ink); } .cdh-crumbs svg { color: var(--ink3); }
 .cdf-th .m3c { --w: 140px; --h: 123px; --d: 10px; }
@@ -3016,8 +3017,9 @@ function cdHomeHTML() {
   // up to 5 spines fit. Normally: the designs themselves. Sorted by number of CDs: 2 spines, the rest dimmed or grey, and the total in big type (over 3)
   const shelf = (c, vs) => { const cur = S.cd.designs[c.id], ord = [cur, ...vs.filter(d => d !== cur)], qty = H.sort === 'count';
     const sp = (d, i) => { if (!d) return `<span class="shf-sp grey" style="--i:${i}"></span>`; const u = varUrl(c, d); return `<span class="shf-sp ${i === 0 ? 'on' : ''} ${qty && i > 1 ? 'dim' : ''}" style="--i:${i};${u ? `background-image:url('${u}')` : pcov(c)}"><b>${esc(d === cur ? c.name : d.$.name)}</b></span>`; };
-    const slots = qty ? [0, 1, 2, 3, 4] : ord.slice(0, 5).map((_, i) => i);
-    return `<div class="shelf" aria-hidden="true">${slots.map(i => sp(ord[i], i)).join('')}${qty && vs.length > 3 ? `<b class="shf-n">${vs.length}</b>` : ''}</div>`; };
+    if (!qty) return `<div class="shelf" aria-hidden="true">${ord.slice(0, 5).map((d, i) => sp(d, i)).join('')}</div>`;
+    // the count sits centred on the last three (grey or dimmed) slots
+    return `<div class="shelf" aria-hidden="true">${sp(ord[0], 0)}${sp(ord[1], 1)}<span class="shf-more">${[2, 3, 4].map(i => sp(ord[i], i)).join('')}${vs.length > 3 ? `<b class="shf-n">${vs.length}</b>` : ''}</span></div>`; };
   const stack = (c, n, vs) => { const k = pcolors(c); return `<div class="cdf cdf-stack" role="button" tabindex="0" data-act="cdh-folder" data-id="${c.id}" style="--n:${n}" title="${vs.length} CD designs · open"><div class="cdf-th" style="--g1:${k[0] || '#333'};--g2:${k[1] || k[0] || '#222'}">${shelf(c, vs)}</div>
       <div class="cdf-m"><span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${vs.length} CDs · ${ago(when(c))}</small></span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`; };
   const card = (c, n) => { const vs = !models && cdVars(c); if (vs) return stack(c, n, vs); return `<div class="cdf" role="button" tabindex="0" data-act="${models ? 'cdh-view' : 'cdh-open'}" data-id="${c.id}" style="--n:${n}"><div class="cdf-th">${models ? model3d(c) : ui3d() ? model3d(c, albumArt(c), 'case') : `<span class="cdf-art">${albumArt(c)}</span>`}</div>
