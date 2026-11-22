@@ -329,8 +329,9 @@ app.whenReady().then(() => {
   ipcMain.handle('tp-conv-link', async (e, url) => { try { if (typeof url !== 'string' || !/^https?:\/\/\S+$/i.test(url.trim())) throw new Error('Paste a full link starting with http'); const r = await ytGet(url.trim()); return { ok: true, name: r.name, data: r.data }; } catch (err) { return { ok: false, error: String(err && err.message || err) }; } });
   // project data folders: each project's files saved unzipped, in Documents\Compass\Projects\<name> unless chosen otherwise
   ipcMain.handle('tp-storage', async (e, dirs) => { // how full the disk is, and how much Compass and the data folders take
-    const sizeOf = async d => { let n = 0, files = 0; const walk = async p => { let ents; try { ents = await fs.promises.readdir(p, { withFileTypes: true }); } catch (x) { return; }
-      for (const en of ents) { if (files > 200000) return; const f = path.join(p, en.name); if (en.isDirectory()) await walk(f); else if (en.isFile()) { files++; try { n += (await fs.promises.stat(f)).size; } catch (x) { } } } };
+    const t0 = Date.now(); /* at most a few seconds of counting, so a huge folder never holds things up */
+    const sizeOf = async d => { let n = 0, files = 0; const walk = async p => { if (files > 100000 || Date.now() - t0 > 4000) return; let ents; try { ents = await fs.promises.readdir(p, { withFileTypes: true }); } catch (x) { return; }
+      for (const en of ents) { if (files > 100000 || Date.now() - t0 > 4000) return; const f = path.join(p, en.name); if (en.isDirectory()) await walk(f); else if (en.isFile()) { files++; try { n += (await fs.promises.stat(f)).size; } catch (x) { } } } };
       await walk(d); return n; };
     const ud = app.getPath('userData'), list = [...new Set((Array.isArray(dirs) ? dirs : []).filter(x => typeof x === 'string' && x.length < 400))].slice(0, 30), out = { disks: [], app: 0, dirs: {} };
     for (const d of [ud, ...list]) { try { if (!fs.existsSync(d)) continue; const root = path.parse(path.resolve(d)).root; if (out.disks.some(x => x.root === root)) continue; const st = fs.statfsSync(d); out.disks.push({ root, free: st.bavail * st.bsize, total: st.blocks * st.bsize }); } catch (x) { } }

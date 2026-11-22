@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.32.2 · 2026-11-22
+
+- Fixed: opening Settings could leave a blank screen on some Windows PCs. Settings now uses two plain columns, and if a page ever can't open it says why instead of going blank.
+
 ## 1.32.1 · 2026-11-22
 
 - Settings › Storage tracks your space: a bar for this computer (Compass, data folders, other files, free) and one for your cloud (used of your plan, % and what is left), plus your biggest projects.

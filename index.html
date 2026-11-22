@@ -1129,8 +1129,9 @@ img { -webkit-user-drag: none; }
 @media (max-width: 1100px) { .doc { grid-template-columns: minmax(0, 1fr); } .doc-insp { position: static; } }
 
 /* settings */
-.settings { display: block; columns: 2 440px; column-gap: 14px; max-width: 1180px; } /* two columns when there's room */
-.set-card { padding: 4px 16px 6px; border-radius: 14px; break-inside: avoid; margin-bottom: 14px; display: block; } .set-card h2 { font-size: 13px; font-weight: 800; margin: 12px 0 2px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); }
+.settings { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; max-width: 1180px; } /* two plain columns (CSS multi-column with frosted cards blanks out on some Windows graphics cards) */
+.set-col { flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.set-card { padding: 4px 16px 6px; border-radius: 14px; } .set-card h2 { font-size: 13px; font-weight: 800; margin: 12px 0 2px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; min-height: 40px; border-top: 1px solid var(--line); } .set-row[title] .set-txt b { cursor: help; }
 .set-card h2 + .set-row { border-top: 0; }
 .set-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .set-txt b { font-size: 14px; } .set-txt span { font-size: 12px; color: var(--ink3); max-width: 46ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2004,6 +2005,10 @@ function projGradient() {
   if (!c) { w.classList.remove('show'); return; }
   const k = pcolors(c); w.style.setProperty('--w1', k[0]); w.style.setProperty('--w2', k[1] || k[0]); w.classList.add('show');
 }
+function pageFail(m, what, e) { // a page that can't draw shows why (and tells us) instead of going blank
+  m.innerHTML = `<div class="empty" style="padding:60px 20px"><p><b>${esc(what)} couldn't open</b></p><p class="faint small">${esc(String(e && e.message || e))}</p><p><button class="btn sm" data-act="nav" data-view="library">Back to the Library</button></p></div>`;
+  try { if (window.tpDesktop && tpDesktop.cloud && CLD()) CLD().json('POST', '/v1/log', JSON.stringify({ app: 'desktop ' + APP_VERSION, what: 'page:' + what, detail: String(e && e.stack || e).slice(0, 580) })).catch(() => {}); } catch (x) { }
+}
 function renderMain() {
   acctChip();
   const m = $('#main'); m.dataset.cd = S.view === 'cd' ? 'page' : ''; document.body.dataset.view = S.view;
@@ -2022,7 +2027,7 @@ function renderMain() {
   else if (S.view === 'store') renderStore(m);
   else if (S.view === 'market') renderMarket(m);
   else if (S.view === 'launcher') renderLauncher(m);
-  else if (S.view === 'settings') renderSettings(m);
+  else if (S.view === 'settings') { try { renderSettings(m); } catch (e) { pageFail(m, 'Settings', e); } }
   renderList();
   projGradient();
   if (enter) { m.scrollTop = 0; clearTimeout(renderMain.t); renderMain.t = setTimeout(() => m.classList.remove('enter'), 800); }
@@ -4252,6 +4257,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '1.32.2', d: '2026-11-22', items: ['Fixed: opening Settings could leave a blank screen on some Windows PCs. Settings now uses two plain columns, and if a page ever can\'t open it says why instead of going blank.'] },
   { v: '1.32.1', d: '2026-11-22', items: ['Settings › Storage tracks your space: a bar for this computer (Compass, data folders, other files, free) and one for your cloud (used of your plan, % and what is left), plus your biggest projects.', 'A heads-up once a day when your disk has under 2 GB free or your cloud is over 90% full.'] },
   { v: '1.32.0', d: '2026-11-22', items: ['Library Albums: the arrow next to Digital albums and Local albums folds that section away, and it stays folded.', 'CD Player: Search, Sort and Show are on the All discs screen only, not on the player.', 'Export for release (was Full): songs are numbered and carry their track number, title, artist and album inside the file (WAV, MP3 and FLAC). The zip is named Artist - Album (date) and includes a readme with the license, release.json, cover art and the 3D CD case.', 'Music only export: songs named by title, no numbers.', 'CD Creator: Import replaces the case with a copy from a 3D CD (.glb), an Export for release zip, a kit folder, or another project. The design you had stays under Designs.', 'Every account gets sxteen ways\' Movie as an example disc in the CD Player. Open it in the CD Creator to see how it\'s made or change it.', 'Store albums you own get the artist\'s real CD case, ready to edit in the CD Creator.', 'Settings is compact: two columns, one line per setting. Hover a setting to read what it does.'] },
   { v: '1.31.0', d: '2026-11-22', items: ['Every project\'s name, cover and tracklist now goes up to your cloud automatically, a few seconds after you change it. Songs and files only go up for the projects you choose.', 'Projects from your other devices show up in your library with their cover and tracklist. A hollow download button on the cover means the songs aren\'t on this computer yet: click it (or press play) to download them.', 'If the songs aren\'t in the cloud yet, Compass asks the computer that has them to upload them on its next sync, then downloads them here once they\'re up.', 'Web app: your profile and username stay saved. It no longer asks you to set up your profile every time you open it.', 'Web app: projects whose songs are only on your computer show a download button. Tap it to ask your computer to upload them.'] },
@@ -5253,7 +5259,7 @@ function storagePaint() { const el = $('#storecard'); if (el) el.innerHTML = '<h
 function renderSettings(m) {
   const P = S.prefs;
   m.innerHTML = `<header class="head"><div><h1>Settings</h1></div></header>
-  <div class="settings">
+  <div class="settings"><div class="set-col">
     <section class="set-card box"><h2>Profile</h2>
       ${acctRowHTML()}
       ${setRow('Main artist name', 'Used when a project has no artist.', `<input class="field" id="set-artist" data-cc="artist" value="${esc(S.concept.artist === 'Artist Name' ? '' : S.concept.artist || '')}" placeholder="${esc(artistOf())}" autocomplete="off">`)}
@@ -5281,6 +5287,7 @@ function renderSettings(m) {
       ${setRow('Autoplay next song', '', sw('autoNext', P.autoNext, 'Autoplay next song'))}
       ${setRow('Default project type', '', `<div class="sel box"><select id="set-deftype" aria-label="Default project type">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}" ${P.defType === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`)}
     </section>
+    </div><div class="set-col">
     <section class="set-card box" id="storecard"><h2>Storage</h2>${storageHTML()}</section>
     <section class="set-card box"><h2>Backup</h2>
       ${setRow('Back up everything', 'Every project, song, cover, CD design and font in one zip.', `<button class="btn sm" data-act="backup">${ico('save', 14)} Back up</button>`)}
@@ -5304,7 +5311,7 @@ function renderSettings(m) {
     <section class="set-card box danger"><h2>Erase all data</h2>
       ${setRow('Erase everything on this device', 'Every project, song, cover and setting. Back up first.', `<button class="btn sm" data-act="wipe">${ico('trash', 14)} Erase</button>`)}
     </section>
-  </div>`;
+  </div></div>`;
   storageCheck();
 }
 /* Find an older copy of the library list in this computer's storage files and offer to restore it.
