@@ -31,6 +31,9 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
     const text = await req.text(); if (text.length > 60e6) return fail(413, 'Library list is too big'); try { JSON.parse(text); } catch (e) { return fail(400, 'Not a library list'); }
     const now = Date.now(); await env.FILES.put(base + 'library.json', text, { httpMetadata: { contentType: 'application/json' } }); await env.DB.prepare('UPDATE cloud_users SET library_at = ? WHERE uid = ?').bind(now, user.uid).run(); a.library_at = now; return json({ ok: true, ...info() });
   }
+  // projects another device asked for: the computer that has them uploads them on its next sync
+  if (p === '/v1/cloud/requests' && m === 'GET') { const o = await env.FILES.get(base + 'requests.json'); return json({ requests: o ? JSON.parse(await o.text()) : [] }); }
+  if (p === '/v1/cloud/requests' && m === 'PUT') { const body = await req.json().catch(() => null); const list = Array.isArray(body) ? body.filter(x => x && typeof x.id === 'string').slice(0, 500).map(x => ({ id: x.id.slice(0, 64), at: +x.at || Date.now() })) : []; await env.FILES.put(base + 'requests.json', JSON.stringify(list), { httpMetadata: { contentType: 'application/json' } }); return json({ ok: true, requests: list }); }
   if (p === '/v1/cloud/have' && m === 'POST') {
     const body = await req.json().catch(() => ({})), keys = (body.keys || []).filter(keyOk).slice(0, 5000), have = [];
     for (let i = 0; i < keys.length; i += 100) { const chunk = keys.slice(i, i + 100); const res = await Promise.all(chunk.map(k => env.FILES.head(base + 'files/' + k))); res.forEach((h, j) => { if (h) have.push(chunk[j]); }); }

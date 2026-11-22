@@ -107,6 +107,7 @@ async function route(req, env) {
   if (!user) return fail(401, 'Sign in first');
   const body = m === 'POST' && !p.startsWith('/v1/admin/upload/') && !p.startsWith('/v1/cloud') ? await req.json().catch(() => ({})) : {};
 
+  if (p === '/v1/log' && m === 'POST') { await env.DB.prepare('INSERT INTO client_logs (uid, at, app, what, detail) VALUES (?, ?, ?, ?, ?)').bind(user.uid, Date.now(), String(body.app || '').slice(0, 20), String(body.what || '').slice(0, 80), String(body.detail || '').slice(0, 600)).run().catch(() => {}); return json({ ok: true }); } // errors the apps report
   { const cr = await cloudRoute(req, env, user, p, m, json, fail, streamLink); if (cr) return cr; }
   if (p === '/v1/stream' && m === 'POST') {
     const rel = String(body.release || ''), own = await env.DB.prepare('SELECT id FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, rel).first(); if (!own) return fail(403, "You don't own this album");
