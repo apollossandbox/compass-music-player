@@ -1,4 +1,4 @@
-# Current batch (8/30)
+# Current batch (9/30)
 
 Items land here as they are built and tested; the batch ships at 30.
 
@@ -12,3 +12,4 @@ Last release: 1.21.0 (7 items, shipped early because the owner said "push").
 6. Song lists: songs are grey; the song that's playing is white; selected songs are white.
 7. Song lengths and the Library totals are exact: every song is measured once from its real audio, and the playing song's length is read as it loads.
 8. CD viewer videos keep the background you chose, matching the screen (blurred cover and album colors included).
+9. 3D album cover view: no zoom (magnifier) cursor.
