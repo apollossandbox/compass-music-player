@@ -41,3 +41,9 @@ Status: **paused for research**. Resume in a few weeks. Nothing in this file is 
 - Only an owner can change a theme. A streaming version of a project shows the artist's theme and can't be changed. The app checks this with `canTheme()`; streaming copies will carry `stream: true`.
 - Later: on streaming and digital albums, the theme unlocks for changes only after the listener has played the album all the way through.
 - Later, with sharing: shared project links (edit and listen-only) carry the project's theme.
+
+## Gifts and several copies (UI done in the app, server side comes with Stripe)
+- Buying N copies: Stripe Checkout with quantity N. On payment the server mints 1 token for the buyer (if they don't own it yet) and makes the rest as redeem codes tied to the buyer (codes table, batch = "gift from <uid>").
+- Gift when you already own it: same flow, all N copies become codes.
+- The app lists the buyer's unused gift codes (copy / share), and each code redeems one numbered copy, like card codes.
+- Limited editions: the codes count against the edition when they're made, so a gift can't sell the album out from under the buyer's friend.
