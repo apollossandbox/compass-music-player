@@ -120,10 +120,24 @@ async function claimName(raw, forUid) {
   const j = await r.json().catch(() => ({})); if (r.status === 409) throw new Error('@' + n + ' is taken'); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status); return n;
 }
 async function releaseName(raw) { const r = await fetch(nameUrl(cleanName(raw)), { method: 'DELETE', headers: { Authorization: 'Bearer ' + await idToken() } }); if (!r.ok && r.status !== 404) throw new Error('HTTP ' + r.status); }
+/* album tokens: the Compass token server makes them; each comes with a certificate signed by the server */
+const TOKEN_API = process.env.COMPASS_TOKEN_API || 'https://compass-tokens.compassmusicplayer.workers.dev';
+const TOKEN_PUB = {"kty":"OKP","crv":"Ed25519","x":"T68hSarsZy9wsBWYXAd87LV1vKSNxXrm-6Xgf4qWsb4"};
+let tokKey = null;
+function certOk(c) { try { tokKey = tokKey || require('crypto').createPublicKey({ key: TOKEN_PUB, format: 'jwk' }); return require('crypto').verify(null, Buffer.from(c.payload), tokKey, Buffer.from(c.sig, 'base64url')); } catch (e) { return false; } }
+async function tokApi(path, body, raw) {
+  if (!S) throw new Error('Sign in to use Compass albums'); const r = await fetch(TOKEN_API + path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + await idToken(), 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (raw && r.ok) return r; const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'The server said ' + r.status); return j;
+}
+const withCert = t => ({ ...t, verified: !!(t && t.cert && certOk(t.cert)) });
 function register(ipcMain) {
   loadSession();
   const wrap = f => async (...a) => { try { return { ok: true, ...(await f(...a)) }; } catch (e) { return { ok: false, error: String(e && e.message || e) }; } };
   ipcMain.handle('tp-acct-status', () => status());
+  ipcMain.handle('tp-tok-list', wrap(async () => ({ tokens: ((await tokApi('/v1/tokens')).tokens || []).map(withCert) })));
+  ipcMain.handle('tp-tok-claim', wrap(async (e, release) => withCert(await tokApi('/v1/claim', { release: String(release) }))));
+  ipcMain.handle('tp-tok-redeem', wrap(async (e, code) => withCert(await tokApi('/v1/redeem', { code: String(code) }))));
+  ipcMain.handle('tp-tok-file', wrap(async (e, release, name) => { const r = await tokApi('/v1/files/' + encodeURIComponent(release) + '/' + encodeURIComponent(name), null, true); return { type: r.headers.get('content-type') || '', data: new Uint8Array(await r.arrayBuffer()) }; }));
   ipcMain.handle('tp-acct-signin', wrap(() => signIn(process.env.COMPASS_TEST_OPEN ? u => fetch(u, { redirect: 'follow' }).catch(() => {}) : undefined)));
   ipcMain.handle('tp-acct-signout', () => signOut());
   ipcMain.handle('tp-acct-profile', wrap(async () => ({ profile: await getProfile() })));

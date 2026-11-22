@@ -1822,7 +1822,7 @@ LIBVIEWS.stats = () => {
       <section><h3 class="st-h">Artists</h3>${arts.map((o, i) => row(i, o.name, '', o, `data-act="stat-artist" data-k="${esc(o.name)}" role="button"`)).join('') || '<p class="faint small">Nothing played yet.</p>'}</section>
       <section><h3 class="st-h">Projects</h3>${projs.map((o, i) => row(i, o.c.name, projArtist(o.c), o, `data-act="col" data-id="${o.c.id}" role="button"`)).join('') || '<p class="faint small">Nothing played yet.</p>'}</section></div>`;
 };
-const isVerified = c => ['owned', 'onloan', 'borrowed'].includes(Ledger.access(c).state);
+const isVerified = c => !!(c && c.srvTok) || ['owned', 'onloan', 'borrowed'].includes(Ledger.access(c).state); // srvTok: a token from the Compass server, checked against its signature
 function libMine() {
   const all = S.cols.filter(c => isMine(c) && (S.libQ ? !c.archived : shown(c))), f = S.mineF || 'all', a = libSorted(f === 'verified' ? all.filter(isVerified) : f === 'local' ? all.filter(c => !isVerified(c)) : all);
   return `${S.libQ && !a.length ? libNone() : ''}
@@ -3963,8 +3963,12 @@ function catCol(id) { const e = CATALOG.find(x => 'cat:' + x.id === id); if (!e)
   return { id: 'cat:' + e.id, cat: e, name: e.name, artists: [e.artist], type: e.type, h1: e.h1, h2: e.h2, covers: src ? src.covers : [], cover: src ? src.cover : null, tracks: [], targetDate: e.date, released: true, release: { digital: e.price, cd: null, at: Date.parse(e.date) } }; }
 const spCol = id => col(id) || catCol(id);
 const fileBlob = url => new Promise(res => { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'blob'; x.onload = () => res(x.status === 200 || (x.status === 0 && x.response && x.response.size) ? x.response : null); x.onerror = () => res(null); x.send(); });
-async function storeGet(catId, origin = 'free') {
-  const e = CATALOG.find(x => x.id === catId); if (!e) return null; let c = catOwned(e); if (c) { if (!isVerified(c)) { mintOwn(c, origin); save(); } return c; }
+const TOK = () => UI.tokTest || (window.tpDesktop && tpDesktop.tokens); // UI.tokTest: a stand-in server for tests
+const srvOn = () => !!(TOK() && UI.acct && UI.acct.signedIn);
+const srvTokOf = r => ({ id: r.token || r.id, rel: r.release, cert: r.cert, at: Date.now() });
+async function storeGet(catId, origin = 'free', srv) {
+  if (!srv && srvOn() && origin === 'free') { const r = await TOK().claim(catId); if (r && r.ok && r.verified) srv = r; else if (r && !r.ok) toast(r.error); }
+  const e = CATALOG.find(x => x.id === catId); if (!e) return null; let c = catOwned(e); if (c) { if (srv) c.srvTok = srvTokOf(srv); else if (!isVerified(c)) mintOwn(c, origin); save(); return c; }
   const src = catSrc(e), ids = [];
   for (const [id, title, dur, file] of e.tracks) {
     if (trk(id)) { const nt = await ownTrack(trk(id), { title, dur, status: 'final' }); if (nt) { ids.push(nt.id); continue; } } // this computer already has the audio: the album gets its own copy
@@ -3974,7 +3978,7 @@ async function storeGet(catId, origin = 'free') {
   }
   c = newProject(e.name); Object.assign(c, { artists: [e.artist], type: e.type, mine: true, fromProject: false, released: true, targetDate: e.date, catId: e.id, h1: e.h1, h2: e.h2, tracks: ids, covers: [], cover: null });
   if (src && src.cover) { const b = await DB.get('art:' + src.cover); if (b) { const nid = uid(); await DB.put('art:' + nid, b); srcs['art:' + nid] = URL.createObjectURL(b); await makeThumb(nid, b); c.covers = [{ ...(src.covers.find(x => x.id === src.cover) || {}), id: nid }]; c.cover = nid; } }
-  S.cols.push(c); mintOwn(c, origin); save(); return c;
+  S.cols.push(c); if (srv) c.srvTok = srvTokOf(srv); else mintOwn(c, origin); save(); return c;
 }
 /* ---------- Store page: one release, its images, editions and songs ---------- */
 const SP_PANELS = [['front', 'Front'], ['tray', 'Back'], ['disc', 'Disc'], ['trayIn', 'Back tray']];
@@ -4332,7 +4336,31 @@ function modsSettingsHTML() {
 }
 /* ---------- account (online phase 1): Google sign-in, profile synced to the cloud ---------- */
 UI.acct = null;
-async function acctLoad() { if (!(window.tpDesktop && tpDesktop.account)) return; try { UI.acct = await tpDesktop.account.status(); } catch (e) { UI.acct = null; } if (UI.acct && UI.acct.signedIn && !UI.acctProfile) { try { const r = await tpDesktop.account.profile(); if (r && r.ok) { UI.acctProfile = r.profile || {}; if (!UI.acctProfile.username || !UI.acctProfile.roles) setTimeout(() => { if (!UI.modal) openModal('onboard'); }, 1500); } } catch (e) {} } acctChip(); if (S.view === 'settings') renderMain(); }
+/* tokens on your account: each becomes (or verifies) a digital album here; files come from the server when the album has none */
+async function tokSync() {
+  if (!srvOn() || tokSync.busy) return; tokSync.busy = true;
+  try {
+    const r = await TOK().list(); if (!r || !r.ok) return; let changed = 0;
+    for (const t of r.tokens.filter(t => t.verified)) {
+      const e = CATALOG.find(x => x.id === t.release);
+      let c = S.cols.find(x => x.srvTok && x.srvTok.id === t.id) || S.cols.find(x => !isFolder(x) && (x.catId === t.release || x.srvRel === t.release) && x.tracks.length) || S.cols.find(x => x.catId === t.release || x.srvRel === t.release);
+      if (!c && e) c = await storeGet(e.id, 'free', { token: t.id, release: t.release, cert: t.cert });
+      if (!c) { c = newProject(t.title); Object.assign(c, { artists: [t.artist], mine: true, released: true, srvRel: t.release, covers: [], cover: null, tracks: [] }); S.cols.push(c); }
+      if (!c.srvTok || c.srvTok.id !== t.id) { c.srvTok = srvTokOf(t); changed++; }
+      if (!c.tracks.length && (t.files || []).length) { // download the album
+        toast('Downloading ' + t.title + '…');
+        for (const name of t.files) { const f = await TOK().file(t.release, name); if (!f || !f.ok) continue; const b = new Blob([f.data], { type: f.type });
+          if (/^image\//.test(f.type)) { if (!c.covers.length) await addCover(c, b); continue; }
+          const tr = newTrack(b, name.replace(/^\d+\s*[-.]?\s*/, '').replace(/\.[^.]+$/, ''), t.artist, { status: 'final' }); const id = tr.id; await DB.put(id, b); srcs[id] = URL.createObjectURL(b); tr.dur = await probeDur(srcs[id]); S.tracks.push(tr); c.tracks.push(id); }
+        changed++;
+      }
+      // a leftover empty copy of the same album (the old card placeholder) goes away
+      S.cols.filter(x => x !== c && !x.tracks.length && (x.catId === t.release || x.srvRel === t.release || (t.release === 'sxteen-ways-movie' && x.qrAward === QR_AWARD))).forEach(x => { S.cols = S.cols.filter(y => y !== x); changed++; });
+    }
+    if (changed) { save(); refresh(); }
+  } catch (e) { } finally { tokSync.busy = false; }
+}
+async function acctLoad() { if (!(window.tpDesktop && tpDesktop.account)) return; try { UI.acct = await tpDesktop.account.status(); } catch (e) { UI.acct = null; } if (UI.acct && UI.acct.signedIn && !UI.acctProfile) { try { const r = await tpDesktop.account.profile(); if (r && r.ok) { UI.acctProfile = r.profile || {}; if (!UI.acctProfile.username || !UI.acctProfile.roles) setTimeout(() => { if (!UI.modal) openModal('onboard'); }, 1500); } } catch (e) {} } acctChip(); if (UI.acct && UI.acct.signedIn) tokSync(); if (S.view === 'settings') renderMain(); }
 const myArtist = () => (S.concept.artist && S.concept.artist !== 'Artist Name' ? S.concept.artist.trim() : '');
 async function acctSignIn() {
   toast('Finish signing in in your browser…'); UI.acctBusy = true; if (S.view === 'settings') renderMain();
@@ -4889,7 +4917,15 @@ async function qrPhoto(f) {
   catch (e) { qrMsg("Couldn't open that image."); }
 }
 const QR_AWARD = 'sxteen-ways-movie';
+const srvCode = code => { const m = String(code || '').match(/(?:[?&]code=)?([A-Z0-9]{4}-?[A-Z0-9]{4}-?[A-Z0-9]{4})\b/i); return m ? m[1] : null; };
 async function qrUnlock(code) {
+  const sc = srvCode(code);
+  if (sc) { // a one-time code from a Compass card
+    if (!srvOn()) return qrMsg('Sign in (the account button, top right) to redeem this card.');
+    qrMsg('Checking the card…'); const r = await TOK().redeem(sc); if (!r || !r.ok) { qrMsg((r && r.error) || "Couldn't reach Compass. Try again."); QR.done = false; return; }
+    await tokSync(); const c = S.cols.find(x => x.srvTok && x.srvTok.rel === r.release) || S.cols.find(x => x.catId === r.release); const box = $('#qr-result'); qrMsg(''); const qb = $('.qrbox'); if (qb) qb.hidden = true;
+    if (box) box.innerHTML = `<div class="qr-won"><span class="qr-cov" style="${c ? pcovFull(c) : ''}"></span><div><b>${r.already ? 'Already in your library' : esc((c && c.name) || 'Album') + ' unlocked'}</b><span class="faint small">Verified · in Digital albums</span></div></div>`; refresh(); return;
+  }
   const had = !!catOwned(CATALOG[0]), c = await storeGet(CATALOG[0].id, 'card'); if (!had) { c.qrAward = QR_AWARD; c.unlockedAt = Date.now(); save(); refresh(); }
   const box = $('#qr-result'); qrMsg(''); const qb = $('.qrbox'); if (qb) qb.hidden = true;
   if (box) box.innerHTML = `<div class="qr-won"><span class="qr-cov" style="${pcovFull(c)}"></span><div><b>${had ? 'Already in your library' : 'sxteen ways Movie album unlocked'}</b>
