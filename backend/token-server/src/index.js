@@ -60,15 +60,16 @@ async function mint(env, uid, release, origin, detail) {
   const rel = await env.DB.prepare('SELECT * FROM releases WHERE id = ?').bind(release).first();
   if (!rel) return { error: 'No such release' };
   if (rel.size != null && rel.minted >= rel.size) return { error: 'Sold out' };
-  const tok = { id: 'tok_' + rid(12), release, owner: uid, no: rel.size != null ? rel.minted + 1 : null, origin, minted: Date.now() };
+  const tok = { id: 'tok_' + rid(12), release, owner: uid, no: null, origin, minted: Date.now() };
   // the edition count only moves if it hasn't been reached, so two people can't get the same last copy
   const res = await env.DB.batch([
     env.DB.prepare('UPDATE releases SET minted = minted + 1 WHERE id = ? AND (size IS NULL OR minted < size)').bind(release),
-    env.DB.prepare('INSERT INTO tokens (id, release, owner, no, origin, minted) SELECT ?, ?, ?, ?, ?, ? WHERE changes() > 0').bind(tok.id, tok.release, tok.owner, tok.no, tok.origin, tok.minted),
+    env.DB.prepare('INSERT INTO tokens (id, release, owner, no, origin, minted) SELECT ?, ?, ?, (SELECT minted FROM releases WHERE id = ?), ?, ? WHERE changes() > 0').bind(tok.id, tok.release, tok.owner, tok.release, tok.origin, tok.minted),
     env.DB.prepare("INSERT INTO events (token, kind, to_uid, at, detail) SELECT ?, 'mint', ?, ?, ? WHERE changes() > 0").bind(tok.id, uid, tok.minted, detail || origin),
   ]);
   if (!res[1].meta.changes) return { error: 'Sold out' };
-  return { token: tok };
+  tok.no = (await env.DB.prepare('SELECT no FROM tokens WHERE id = ?').bind(tok.id).first()).no;
+  return { token: tok, size: rel.size };
 }
 
 async function route(req, env) {
@@ -87,8 +88,8 @@ async function route(req, env) {
   const body = m === 'POST' && !p.startsWith('/v1/admin/upload/') ? await req.json().catch(() => ({})) : {};
 
   if (p === '/v1/tokens' && m === 'GET') {
-    const rows = (await env.DB.prepare('SELECT t.*, r.title, r.artist, r.files, r.cover FROM tokens t JOIN releases r ON r.id = t.release WHERE t.owner = ? ORDER BY t.minted').bind(user.uid).all()).results;
-    return json({ tokens: await Promise.all(rows.map(async t => ({ id: t.id, release: t.release, title: t.title, artist: t.artist, no: t.no, origin: t.origin, minted: t.minted, files: [...(t.cover ? [t.cover] : []), ...JSON.parse(t.files || '[]')], cert: await certFor(env, t) }))) });
+    const rows = (await env.DB.prepare('SELECT t.*, r.title, r.artist, r.files, r.cover, r.size FROM tokens t JOIN releases r ON r.id = t.release WHERE t.owner = ? ORDER BY t.minted').bind(user.uid).all()).results;
+    return json({ tokens: await Promise.all(rows.map(async t => ({ id: t.id, release: t.release, title: t.title, artist: t.artist, no: t.no, size: t.size, origin: t.origin, minted: t.minted, files: [...(t.cover ? [t.cover] : []), ...JSON.parse(t.files || '[]')], cert: await certFor(env, t) }))) });
   }
   if (p === '/v1/claim' && m === 'POST') {
     const rel = await env.DB.prepare('SELECT * FROM releases WHERE id = ?').bind(String(body.release || '')).first();

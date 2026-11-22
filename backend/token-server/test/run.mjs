@@ -27,6 +27,7 @@ ok('claim a free album', c1.s === 200 && !c1.j.already); if (c1.s !== 200) conso
 ok('certificate signature checks out', await verify(c1.j.cert));
 const forged = { ...c1.j.cert, payload: c1.j.cert.payload.slice(0, -2) + 'AA' };
 ok('a changed certificate fails the check', !(await verify(forged)));
+ok('unlimited copies are numbered too', JSON.parse(atob(c1.j.cert.payload.replace(/-/g, '+').replace(/_/g, '/'))).no === 1);
 ok('claiming again gives the same token', (await call('/v1/claim', { as: 'u1:fan@example.com', body: { release: 'movie' } })).j.token === c1.j.token);
 ok('paid album cannot be claimed free', (await call('/v1/claim', { as: 'u1:fan@example.com', body: { release: 'rare' } })).s === 402);
 
