@@ -14,7 +14,8 @@ CREATE TABLE IF NOT EXISTS releases (
   listed INTEGER NOT NULL DEFAULT 0, -- 1: shown in the Store
   description TEXT,
   created INTEGER NOT NULL,
-  updated INTEGER
+  updated INTEGER,
+  cdkit TEXT                       -- JSON: the CD design's baked panels (see migrations-006)
 );
 
 CREATE TABLE IF NOT EXISTS tokens (

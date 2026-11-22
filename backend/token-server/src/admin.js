@@ -56,7 +56,7 @@ pre { background: var(--panel2); border-radius: 10px; padding: 12px; max-height:
     <div style="display:flex;gap:18px;margin-top:12px"><label class="check"><input type="checkbox" id="f-free"> Free to claim</label><label class="check"><input type="checkbox" id="f-listed"> Show in the Store</label></div>
     <div style="margin-top:14px;display:flex;gap:10px;align-items:center"><button class="primary" id="save">Save release</button><span class="faint small" id="minted"></span></div><div class="msg" id="emsg"></div>
     <div id="filesbox" hidden><h2 style="margin-top:18px">Songs and cover</h2><div class="drop" id="drop">Drop songs (WAV, MP3, FLAC) and a cover image here, or <button id="pick">choose files</button><input type="file" id="fileinput" multiple hidden></div>
-      <p class="faint small">Songs play in file-name order, so start names with 01, 02… A cover image is saved as the album cover.</p><ul class="files" id="files"></ul><div class="msg" id="umsg"></div></div>
+      <p class="faint small">Songs play in file-name order, so start names with 01, 02… A cover image is saved as the album cover.</p><ul class="files" id="files"></ul><div class="msg" id="umsg"></div><p class="small" id="kitinfo" style="margin-top:12px"></p></div>
     <div id="codesbox" hidden><h2 style="margin-top:18px">Card codes</h2><div class="row3"><label>How many<input id="c-n" type="number" min="1" max="1000" value="25"></label><label>Batch name<input id="c-batch" placeholder="Meet and greet, May 2027"></label><label>&nbsp;<button id="mk">Make codes</button></label></div>
       <p class="faint small">Each code unlocks one verified copy, once. They're shown only now, so download them.</p><pre id="codes" hidden></pre><button id="dl" hidden>Download as CSV</button></div>
   </section>
@@ -80,7 +80,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 function openRel(r) { cur = r || null; $('#edit').hidden = false; $('#etitle').textContent = r ? r.title : 'New release'; $('#f-id').value = r ? r.id : ''; $('#f-id').disabled = !!r;
   $('#f-title').value = r ? r.title : ''; $('#f-artist').value = r ? r.artist : ''; $('#f-price').value = r ? (r.price / 100).toFixed(2) : '0'; $('#f-size').value = r && r.size ? r.size : ''; $('#f-desc').value = r ? r.description || '' : '';
   $('#f-free').checked = !!(r && r.free); $('#f-listed').checked = !!(r && r.listed); $('#minted').textContent = r ? r.minted + ' owned' : ''; $('#filesbox').hidden = $('#codesbox').hidden = !r; $('#codes').hidden = $('#dl').hidden = true; msg('#emsg'); msg('#umsg'); files(); load(); $('#edit').scrollIntoView({ behavior: 'smooth' }); }
-function files() { if (!cur) return; const fs = [...(cur.cover ? [cur.cover] : []), ...cur.files]; $('#files').innerHTML = fs.map(f => '<li><span>' + esc(f) + (f === cur.cover ? ' <span class="faint small">(cover)</span>' : '') + '</span><button data-f="' + esc(f) + '">Remove</button></li>').join('') || '<li class="faint">No files yet.</li>';
+function kitInfo() { const el = $('#kitinfo'); if (!el || !cur) return; let k = null; try { k = JSON.parse(cur.cdkit || 'null'); } catch (e) { }
+  if (k && k.keys && k.keys.length) { el.innerHTML = '<b>CD design included</b> <span class="faint">· ' + k.keys.length + ' panels · the Store shows the real case</span> <button id="kitrm" style="margin-left:8px;padding:3px 9px;font-size:12px">Remove</button>'; $('#kitrm').onclick = async () => { if (!confirm('Take the CD design off ' + cur.title + '? The Store will show a plain case.')) return; await api('/v1/admin/cdkit/' + cur.id, { method: 'DELETE' }); refreshCur(); }; }
+  else el.innerHTML = '<span class="faint">No CD design yet. In the app, Export the album with <b>Full</b> and drop that zip above.</span>'; }
+function files() { if (!cur) return; kitInfo(); const fs = [...(cur.cover ? [cur.cover] : []), ...cur.files]; $('#files').innerHTML = fs.map(f => '<li><span>' + esc(f) + (f === cur.cover ? ' <span class="faint small">(cover)</span>' : '') + '</span><button data-f="' + esc(f) + '">Remove</button></li>').join('') || '<li class="faint">No files yet.</li>';
   document.querySelectorAll('#files button').forEach(b => b.onclick = async () => { await api('/v1/admin/file/' + cur.id + '/' + encodeURIComponent(b.dataset.f), { method: 'DELETE' }); await refreshCur(); }); }
 async function refreshCur() { await load(); cur = rels.find(r => r.id === cur.id); files(); }
 $('#new').onclick = () => openRel(null);
@@ -122,8 +125,13 @@ async function zipRelease(file) {
   try {
     for (const [i, f] of songs.entries()) { msg('#zmsg', 'Uploading song ' + (i + 1) + ' of ' + songs.length + '…', true); const nm = f.name.split('/').pop(); await up(/^\\d+/.test(nm) ? nm : String(i + 1).padStart(2, '0') + ' ' + nm, f); }
     if (cover) { msg('#zmsg', 'Uploading the cover…', true); await up('cover.' + extOf(cover.name), cover); }
+    // the CD design: a Full export from the app carries each panel baked to an image in "3D CD/kit/"
+    var kitN = 0; const kitFiles = Object.values(z.files).filter(f => !f.dir && /(^|\\/)3D CD\\/kit\\/[a-zA-Z]{2,12}\\.png$/.test(f.name)), kj = Object.values(z.files).find(f => /(^|\\/)3D CD\\/kit\\/kit\\.json$/.test(f.name));
+    if (kitFiles.length) { await api('/v1/admin/cdkit/' + id, { method: 'DELETE' }).catch(() => {});
+      for (const [i, f] of kitFiles.entries()) { msg('#zmsg', 'Uploading the CD design: panel ' + (i + 1) + ' of ' + kitFiles.length + '…', true); const key = f.name.split('/').pop().replace(/\\.png$/, ''); await api('/v1/admin/cdkit/' + id + '/' + key, { method: 'PUT', body: new Blob([await f.async('blob')], { type: 'image/png' }), headers: { 'Content-Type': 'image/png' } }); }
+      if (kj) await api('/v1/admin/cdkit/' + id, { method: 'POST', body: await kj.async('string') }); kitN = kitFiles.length; }
   } catch (e) { return msg('#zmsg', 'Upload stopped: ' + e.message); }
-  msg('#zmsg', title + ': ' + songs.length + ' songs' + (cover ? ' and the cover' : '') + ' uploaded. Set the price and Store options below.', true);
+  msg('#zmsg', title + ': ' + songs.length + ' songs' + (cover ? ', the cover' : '') + (kitN ? ' and the CD design' : '') + ' uploaded.' + (kitN ? '' : ' No CD design in this zip: export it from the app with Full to include one.') + ' Set the price and Store options below.', true);
   await load(); openRel(rels.find(r => r.id === id));
 }
 const zd = $('#zdrop'); zd.ondragover = e => { e.preventDefault(); zd.classList.add('over'); }; zd.ondragleave = () => zd.classList.remove('over');

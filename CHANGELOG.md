@@ -2,6 +2,15 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.29.0 · 2026-11-22
+
+- Export asks Music only (every song, the cover art and the tracklist) or Full (adds the CD design kit, the 3D model and print files). Albums can be exported too.
+- Putting an album in the Store is export then import: drop the Full zip on the release site and the Store shows your real CD case.
+- The CD viewer's background is the cover's colors unless you pick another.
+- Sidebar: clicking a project opens it and Shift+click plays it. Albums work the other way round.
+- Make deluxe puts the deluxe in the original's family. New sequel starts its own family, linked to the original's. Turn either off in Settings › Families.
+- Store and CD Player: the case faces front with a gentle sway instead of turning.
+
 ## 1.28.1 · 2026-11-22
 
 - CD viewer: album and artist sit above the case, and the song and its time below it, without quotes or brackets.
