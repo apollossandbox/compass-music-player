@@ -6,6 +6,7 @@ export const mobilePage = cfg => `<!doctype html><html lang="en"><head><meta cha
 :root { --bg: #0b0b0c; --panel: #151517; --panel2: #1e1e21; --line: #2a2a2e; --ink: #f4f4f2; --ink2: #b9b9bd; --ink3: #808086; --ok: #3ccf7a; --safe-b: env(safe-area-inset-bottom, 0px); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.4 Arial, Helvetica, sans-serif; overscroll-behavior: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; } [hidden] { display: none !important; }
+@media (min-width: 900px) { #view { padding-left: max(16px, calc(50vw - 520px)) !important; padding-right: max(16px, calc(50vw - 520px)) !important; } .grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } #mini { left: 50%; right: auto; width: 520px; transform: translateX(-50%); } nav { justify-content: center; grid-template-columns: 160px 160px; } }
 #view { position: fixed; inset: 0 0 calc(64px + var(--safe-b)) 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 120px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; } .top h1 { margin: 0; font-size: 26px; } .ib { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--ink2); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 12px; } .cell b, .row b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; } .cell small, .row small { color: var(--ink3); font-size: 12.5px; }
@@ -62,17 +63,54 @@ async function loadStore() { st.store = (await api('/v1/store')).releases; }
 
 function render() {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === st.tab));
+  if (st.proj) return renderProject(st.proj);
   if (st.open) return renderAlbum();
   if (st.tab === 'store') return renderStore();
   if (!auth.currentUser) { V.innerHTML = '<div class="signin"><h1>Compass</h1><p>Your albums, anywhere.</p><button class="btn" id="si">Sign in with Google</button></div>'; $('#si').onclick = signIn; return; }
   if (!st.mine) { V.innerHTML = '<div class="empty">Loading…</div>'; loadMine().then(render).catch(e => { V.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }); return; }
   const L = st.mine, grid = st.layout === 'grid', seg = '<div class="seg">' + [['albums', 'Digital albums'], ['projects', 'Projects']].map(([k, l]) => '<button data-lib="' + k + '" class="' + (st.lib === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
-  if (st.lib === 'projects') { V.innerHTML = '<div class="top"><h1>Library</h1></div>' + seg + '<div class="empty"><p><b>Your projects will show up here</b></p><p>Projects from the Compass desktop app appear here once cloud sync is on.</p></div>'; return; }
+  if (st.lib === 'projects') return renderProjects(seg);
   V.innerHTML = '<div class="top"><h1>Library</h1><button class="ib" id="lay" aria-label="Show as ' + (grid ? 'a list' : 'a grid') + '">' + (grid ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>') + '</button></div>'
     + seg + (L.length ? '<div class="' + (grid ? 'grid' : 'list') + '">' + L.map(t => '<button class="' + (grid ? 'cell' : 'row') + '" data-open="' + esc(t.release) + '" data-mine="1"><span class="cov" style="background-image:url(\\'' + coverUrl(t.release) + '\\')"></span><span><b>' + esc(t.title) + SEAL + '</b><small>' + esc(t.artist) + '</small></span></button>').join('') + '</div>'
       : '<div class="empty"><p>No albums yet.</p><button class="btn ghost" data-go="store">Open the Store</button></div>');
   $('#lay').onclick = () => { st.layout = grid ? 'list' : 'grid'; localStorage.setItem('layout', st.layout); render(); };
 }
+/* cloud library: the desktop app syncs it; this page reads it, adds songs and makes new projects */
+async function loadCloud() { const [lib, info] = await Promise.all([api('/v1/cloud/library'), api('/v1/cloud')]); st.cloud = lib.empty ? { app: 'Compass', v: 1, cols: [], tracks: [], cd: {} } : lib; st.cinfo = info; st.clinks = st.clinks || {}; }
+const isProj = c => !c.mine && c.type !== 'folder' && !c.archived && !c.cdOnly;
+const tkey = t => (t.ver && (t.versions || []).some(v => v.id === t.ver)) ? t.ver : t.id;
+async function links(keys) { const need = keys.filter(k => k && !st.clinks[k]); if (need.length) { const r = await api('/v1/cloud/links', { keys: need }); Object.assign(st.clinks, r.links); } return st.clinks; }
+function projCov(c) { const k = c.cover ? 'art:' + c.cover : null; return k && st.clinks[k] ? "background-image:url('" + st.clinks[k] + "')" : 'background:linear-gradient(135deg,hsl(' + ((c.h1 || 200) % 360) + ' 45% 35%),hsl(' + ((c.h2 || 260) % 360) + ' 45% 22%))'; }
+function renderProjects(seg) {
+  if (!st.cloud) { V.innerHTML = '<div class="top"><h1>Library</h1></div>' + seg + '<div class="empty">Loading…</div>'; loadCloud().then(() => links(st.cloud.cols.filter(isProj).map(c => c.cover && 'art:' + c.cover))).then(render).catch(e => { V.innerHTML = '<div class="top"><h1>Library</h1></div>' + seg + '<div class="empty">' + esc(e.message) + '</div>'; }); return; }
+  const P = st.cloud.cols.filter(isProj), grid = st.layout === 'grid', i = st.cinfo || {};
+  V.innerHTML = '<div class="top"><h1>Library</h1><button class="ib" id="np" aria-label="New project"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>' + seg
+    + (P.length ? '<div class="' + (grid ? 'grid' : 'list') + '">' + P.map(c => '<button class="' + (grid ? 'cell' : 'row') + '" data-proj="' + esc(c.id) + '"><span class="cov" style="' + projCov(c) + '"></span><span><b>' + esc(c.name) + '</b><small>' + (c.tracks || []).length + ' songs</small></span></button>').join('') + '</div>'
+      : '<div class="empty"><p><b>No projects yet</b></p><p>Make one here, or turn on the cloud library in the Compass desktop app.</p></div>')
+    + (i.limit ? '<p class="faint" style="text-align:center;color:var(--ink3);font-size:12.5px;margin-top:22px">' + (i.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (i.limit / 1024 ** 3).toFixed(0) + ' GB' + (i.trialEnds ? ' · free week ends ' + new Date(i.trialEnds).toLocaleDateString() : '') + '</p>' : '');
+  $('#np').onclick = newProject;
+}
+function renderProject(id) {
+  const c = st.cloud.cols.find(x => x.id === id); if (!c) { st.proj = null; return render(); } const T = (c.tracks || []).map(tid => st.cloud.tracks.find(t => t.id === tid)).filter(Boolean);
+  V.innerHTML = '<button class="back" id="bk">‹ Library</button><div class="alb"><span class="cov" style="' + projCov(c) + '"></span><h2>' + esc(c.name) + '</h2><p>' + T.length + ' songs</p><div class="acts">' + (T.length ? '<button class="btn" id="pl">Play</button>' : '') + '<button class="btn ghost" id="up">Add songs</button></div>'
+    + '<ol class="songs">' + T.map((t, i) => '<li class="' + (Q.rel === 'p:' + id && Q.i === i ? 'on' : '') + '"><button data-ps="' + i + '"><span>' + (i + 1) + '</span><b>' + esc(t.title) + '</b></button></li>').join('') + '</ol><input type="file" id="upf" accept="audio/*" multiple hidden></div>';
+  $('#bk').onclick = () => { st.proj = null; render(); };
+  const play = async i => { const ks = T.map(tkey); await links(ks); Q = { rel: 'p:' + id, t: { title: c.name, artist: '', release: 'p:' + id }, list: T.map(t => ({ n: t.title, url: st.clinks[tkey(t)] })), i: -1 }; playAt(i); };
+  if (T.length) { $('#pl').onclick = () => play(0); V.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => play(+b.dataset.ps)); }
+  $('#up').onclick = () => $('#upf').click(); $('#upf').onchange = e => upload(c.id, [...e.target.files]);
+}
+const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+async function saveCloud() { await fetch('/v1/cloud/library', { method: 'PUT', headers: { Authorization: 'Bearer ' + await auth.currentUser.getIdToken(), 'Content-Type': 'application/json' }, body: JSON.stringify({ ...st.cloud, at: Date.now() }) }).then(r => { if (!r.ok) return r.json().then(j => { throw new Error(j.error || 'Save failed'); }); }); }
+async function newProject() { const name = (prompt('Name your project') || '').trim(); if (!name) return; try { await loadCloud(); const h = Math.floor(Math.random() * 360);
+  st.cloud.cols.push({ id: rid(), name, type: 'album', artists: [], tracks: [], covers: [], cover: null, tags: [], desc: '', created: Date.now(), h1: h, h2: (h + 50) % 360, vis: 'private' }); await saveCloud(); toast('Made ' + name); render(); } catch (e) { toast(e.message); } }
+async function upload(cid, files) {
+  files = files.filter(f => /^audio\\//.test(f.type) || /\\.(wav|mp3|flac|m4a|aac|ogg|aiff?)$/i.test(f.name)); if (!files.length) return toast('Choose audio files');
+  try { await loadCloud(); const c = st.cloud.cols.find(x => x.id === cid); let n = 0;
+    for (const f of files) { toast('Uploading ' + (++n) + ' of ' + files.length + '…'); const id = 'w' + rid(), r = await fetch('/v1/cloud/file/' + id, { method: 'PUT', headers: { Authorization: 'Bearer ' + await auth.currentUser.getIdToken(), 'Content-Type': f.type || 'audio/mpeg' }, body: f });
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Upload failed'); }
+      const dur = await new Promise(res => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => res(isFinite(a.duration) ? a.duration : 0); a.onerror = () => res(0); a.src = URL.createObjectURL(f); setTimeout(() => res(0), 6000); });
+      st.cloud.tracks.push({ id, title: f.name.replace(/\\.[^.]+$/, '').replace(/^\\d+\\s*[-.]?\\s*/, ''), artist: '', features: [], featInTitle: false, status: 'demo', bpm: 0, key: '', dur, h1: 200, h2: 260, tags: '', lyrics: '', added: Date.now(), file: true, versions: [], ver: id, ext: (f.name.split('.').pop() || 'mp3').toLowerCase() }); c.tracks.push(id); }
+    await saveCloud(); st.cinfo = await api('/v1/cloud'); toast('Added ' + files.length + ' song' + (files.length > 1 ? 's' : '')); render(); } catch (e) { toast(e.message); } }
 function renderStore() {
   if (!st.store) { V.innerHTML = '<div class="empty">Loading…</div>'; loadStore().then(render).catch(e => { V.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }); return; }
   V.innerHTML = '<div class="top"><h1>Store</h1></div>' + (st.store.length ? '<div class="grid">' + st.store.map(r => '<button class="cell" data-open="' + esc(r.id) + '"><span class="cov" style="background-image:url(\\'' + coverUrl(r.id) + '\\')"></span><b>' + esc(r.title) + '</b><small>' + esc(r.artist) + ' · ' + (r.free ? 'Free' : '$' + (r.price / 100).toFixed(2)) + '</small></button>').join('') + '</div>' : '<div class="empty">Nothing in the Store yet.</div>');
@@ -119,6 +157,6 @@ function openCD(t) { cdT = t; const c = $('#cd'), u = coverUrl(t.release); c.hid
 // popup sign-in: redirect sign-in breaks on phone browsers that block other sites' storage (Firebase's login page lives on another domain)
 function signIn() { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); auth.signInWithPopup(p).catch(e => { if (/popup-blocked|operation-not-supported/.test(e.code || '')) return auth.signInWithRedirect(p); if (!/popup-closed|cancelled-popup/.test(e.code || '')) toast(e.message); }); }
 auth.getRedirectResult().catch(e => toast(e.message));
-document.addEventListener('click', e => { const lb = e.target.closest('[data-lib]'); if (lb) { st.lib = lb.dataset.lib; localStorage.setItem('lib', st.lib); render(); return; } const g = e.target.closest('[data-go]'); if (g) { st.tab = g.dataset.go; st.open = null; render(); return; } const o = e.target.closest('[data-open]'); if (o) { st.open = o.dataset.open; if (!st.store && !o.dataset.mine) loadStore().then(render); render(); V.scrollTop = 0; } });
-auth.onAuthStateChanged(() => { st.mine = null; render(); });
+document.addEventListener('click', e => { const lb = e.target.closest('[data-lib]'); if (lb) { st.lib = lb.dataset.lib; localStorage.setItem('lib', st.lib); render(); return; } const g = e.target.closest('[data-go]'); if (g) { st.tab = g.dataset.go; st.open = null; st.proj = null; render(); return; } const pj = e.target.closest('[data-proj]'); if (pj) { st.proj = pj.dataset.proj; render(); V.scrollTop = 0; return; } const o = e.target.closest('[data-open]'); if (o) { st.open = o.dataset.open; if (!st.store && !o.dataset.mine) loadStore().then(render); render(); V.scrollTop = 0; } });
+auth.onAuthStateChanged(() => { st.mine = null; st.cloud = null; render(); });
 </script></body></html>`;
