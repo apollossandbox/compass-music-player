@@ -537,6 +537,7 @@ body.frost[data-view="collection"] #main .colhead { margin-top: 16px; padding-to
 body.frost[data-view="collection"] #main #list { padding: 6px 10px 12px; border-radius: 0 0 18px 18px; border-top-color: rgba(255,255,255,.05); }
 body.frost[data-view="collection"] #main #list.discs-on { margin-top: 16px; border-radius: 18px; padding: 12px; }
 body.frost[data-view="collection"] #main .arch-note { border-radius: 0; border-top: 0; border-bottom: 0; box-shadow: none; margin: 0; }
+.lk-pre { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .lk-chip { display: inline-flex; align-items: center; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); } .lk-chip > button:first-child { padding: 5px 4px 5px 12px; font-size: 12.5px; font-weight: 700; } .lk-del { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--ink3); } .lk-del:hover { color: var(--ink); background: var(--hover); }
 .lk-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .lk-row input[type=color] { width: 44px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; } .lk-row input[type=range] { flex: 1; accent-color: var(--ink); }
 .app > .main { position: relative; z-index: 1; }
 @media (max-width: 760px) { .pwash { left: 0; } .covcol { width: 100%; } }
@@ -4250,6 +4251,7 @@ function lookModalHTML(id) {
   const th = id ? ((c.look || {}).theme || '') : (P.modTheme ? 'mod:' + P.modTheme : P.theme || 'system');
   const tOpts = [...(id ? [['', 'App']] : []), ['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], mods = modThemes();
   const bOpts = [...(id ? [['', 'App']] : []), ['none', 'None'], ...(id ? [['cover', 'Cover art']] : []), ['color', 'Color'], ['image', 'Image']];
+  const ps = S.lookPresets || [], presets = id ? `<label class="lab">Presets</label><div class="lk-pre">${ps.map(x => `<span class="lk-chip"><button data-act="look-preset" data-k="${x.id}" title="Use this look">${esc(x.name)}</button><button class="lk-del" data-act="look-pdel" data-k="${x.id}" aria-label="Delete preset ${esc(x.name)}" title="Delete preset">${ico('x', 11)}</button></span>`).join('')}<button class="btn sm" data-act="look-psave">${ico('plus', 13)} Save this look</button></div>` : '';
   return `<h2>Theme & background</h2><p class="faint small" style="margin:0">${id ? `For ${esc(c.name)} while it's open. App uses your app settings.` : 'For the whole app. Projects and albums can set their own from their ··· menu.'}</p>
     <label class="lab">Theme</label>${seg('lk-theme', tOpts, th.startsWith('mod:') ? '' : th, 'look-theme')}
     ${mods.length ? `<div class="sel box" style="margin-top:6px"><select id="lk-modtheme" aria-label="Custom theme"><option value="">No custom theme</option>${mods.map(t => `<option value="${esc(t.key)}" ${th === 'mod:' + t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>` : ''}
@@ -4257,7 +4259,14 @@ function lookModalHTML(id) {
     ${kind === 'color' ? `<div class="lk-row" style="margin-top:6px"><input type="color" id="lk-color" value="${esc(b.color || '#1d1d22')}" aria-label="Background color"><span class="faint small">Pick a color</span></div>` : ''}
     ${kind === 'image' ? `<div class="lk-row" style="margin-top:6px"><button class="btn sm" data-act="look-img">${ico('image', 14)} ${b.img ? 'Change image…' : 'Choose image…'}</button></div>` : ''}
     ${['image', 'cover', 'color'].includes(kind) ? `<label class="lab" for="lk-dim">Dim</label><div class="lk-row"><input type="range" id="lk-dim" min="0" max="90" value="${Math.round((b.dim ?? (kind === 'color' ? 0 : .45)) * 100)}"></div>` : ''}
-    <label class="lab">Frosted panels</label>${seg('lk-frost', [...(id ? [['', 'App']] : []), ['on', 'On'], ['off', 'Off']], id ? ((c.look || {}).frost || '') : (P.frost === false ? 'off' : 'on'), 'look-frost')}<p class="faint small" style="margin:2px 0 0">Glass behind the name and songs when there's a background.</p>`;
+    <label class="lab">Frosted panels</label>${seg('lk-frost', [...(id ? [['', 'App']] : []), ['on', 'On'], ['off', 'Off']], id ? ((c.look || {}).frost || '') : (P.frost === false ? 'off' : 'on'), 'look-frost')}<p class="faint small" style="margin:2px 0 0">Glass behind the name and songs when there's a background.</p>${presets}`;
+}
+/* themes belong to projects you own; a streaming version shows the artist's theme but can't change it */
+const canTheme = c => !!c && !c.stream && !String(c.id).startsWith('cat:');
+async function lookClone(L, key) {
+  if (!L) return null; const out = JSON.parse(JSON.stringify(L));
+  if (out.bg && out.bg.img) { let b = null; try { b = await DB.get(out.bg.img); } catch (e) { } if (b) { await DB.put(key, b); if (srcs[key]) URL.revokeObjectURL(srcs[key]); srcs[key] = URL.createObjectURL(b); out.bg.img = key; } else { delete out.bg.img; if (out.bg.kind === 'image') out.bg.kind = ''; } }
+  return out;
 }
 function lookSet(id, f) { if (id) { const c = col(id); if (!c) return; c.look = c.look || {}; f(c.look); } else { S.prefs.look = S.prefs.look || {}; f(S.prefs.look); } applyLook(); }
 function applyModTheme() {
@@ -4764,6 +4773,7 @@ async function duplicateProject(id, quiet) {
   for (const cv of src.covers) { const b = await DB.get('art:' + cv.id); if (!b) continue; const nid = uid(); await DB.put('art:' + nid, b); srcs['art:' + nid] = URL.createObjectURL(b); await makeThumb(nid, b); c.covers.push({ ...cv, id: nid }); remap['art:' + cv.id] = 'art:' + nid; if (cv.id === src.cover) c.cover = nid; }
   if (cdFmt(src)) (S.cd.fmts = S.cd.fmts || {})[c.id] = cdFmt(src);
   if (S.cd.designs && S.cd.designs[src.id]) { const d = JSON.parse(JSON.stringify(S.cd.designs[src.id])); Object.values(d).forEach(sd => (sd.layers || []).forEach(l => { l.id = uid(); if (remap[l.src]) l.src = remap[l.src]; })); S.cd.designs[c.id] = d; }
+  if (src.look) c.look = await lookClone(src.look, 'bg:' + c.id); // the theme travels with every copy
   S.cols.splice(S.cols.indexOf(src) + 1, 0, c);
   if (quiet) return; toast('Duplicated ' + src.name + ' (same songs)'); refresh();
 }
@@ -4994,6 +5004,7 @@ async function downloadProject(c) {
     meta.tracks.push(mt);
   }
   for (const [i, cv] of c.covers.entries()) { const b = await DB.get('art:' + cv.id); if (b) { const f = (cv.id === c.cover ? 'cover' : 'cover-' + (i + 1)) + '.' + extOf(b, 'jpg'); root.file(f, b); meta.project.covers.push({ ...cv, file: f, active: cv.id === c.cover }); } }
+  if (c.look && c.look.bg && c.look.bg.img) { const b = await DB.get(c.look.bg.img); if (b) { const f = 'background.' + extOf(b, 'jpg'); root.file(f, b); meta.project.look = { ...c.look, bg: { ...c.look.bg, file: f } }; } }
   root.file('project.json', JSON.stringify(meta, null, 2));
   const blob = await z.generateAsync({ type: 'blob', compression: 'STORE' });
   try { await dl.save({ filename: safeName(c.name) + '.zip', data: blob }); toast('Download ready'); } catch (e) { if (e && e.code === 'too_large') toast('This project is too large to save here'); else if (e && e.code !== 'declined') toast('The download could not be saved'); }
@@ -5009,6 +5020,7 @@ async function saveToDataFolder(c) {
     meta.tracks.push(mt);
   }
   for (const [i, cv] of c.covers.entries()) { const b = await DB.get('art:' + cv.id); if (b) { const f = (cv.id === c.cover ? 'cover' : 'cover-' + (i + 1)) + '.' + extOf(b, 'jpg'); await add(f, b); meta.project.covers.push({ ...cv, file: f, active: cv.id === c.cover }); } }
+  if (c.look && c.look.bg && c.look.bg.img) { const b = await DB.get(c.look.bg.img); if (b) { const f = 'background.' + extOf(b, 'jpg'); await add(f, b); meta.project.look = { ...c.look, bg: { ...c.look.bg, file: f } }; } }
   files.push({ name: 'project.json', data: new TextEncoder().encode(JSON.stringify(meta, null, 2)) });
   const r = await tpDesktop.pdir.write(dir, files); if (!r || !r.ok) return toast("Couldn't save: " + ((r && r.error) || 'unknown error'));
   c.savedAt = Date.now(); save(); toast('Saved to ' + dir);
@@ -5019,6 +5031,8 @@ async function restoreProject(ents, metaEnt) {
   const act0 = (meta.project.covers || []).find(cv => cv.active) || (meta.project.covers || [])[0], found = act0 && byPath(act0.file) ? byPath(act0.file).blob : null;
   const chosen = await askName(meta.project.name, meta.tracks.length, 'project.json', found); if (chosen == null) { toast('Import cancelled'); return; }
   const c = newProject(chosen.name); Object.assign(c, { type: meta.project.type, desc: meta.project.desc || '', tags: meta.project.tags || [], viz: meta.project.viz || 'bars', vis: meta.project.vis || 'private', source: meta.project.source, targetDate: meta.project.targetDate || ((meta.timeline || []).find(i => i.kind === 'release' && i.date) || {}).date || null });
+  if (meta.project.look) { const L = JSON.parse(JSON.stringify(meta.project.look)), bf = L.bg && L.bg.file && byPath(L.bg.file); if (L.bg) { delete L.bg.file; delete L.bg.img; }
+    if (bf) { const key = 'bg:' + c.id; await DB.put(key, bf.blob); srcs[key] = URL.createObjectURL(bf.blob); L.bg.img = key; } else if (L.bg && L.bg.kind === 'image') L.bg.kind = ''; c.look = L; }
   for (const mt of meta.tracks) {
     const e = mt.file && byPath(mt.file); const t = newTrack(e ? e.blob : null, mt.title, mt.artist, { features: mt.features || [], featInTitle: !!mt.featInTitle, status: ST[mt.status] ? mt.status : 'demo', bpm: mt.bpm || 0, key: mt.key || '', tags: mt.tags || '', lyrics: mt.lyrics || '', ext: mt.ext });
     if (e) { const u = URL.createObjectURL(e.blob); srcs[t.id] = u; t.dur = await probeDur(u); await DB.put(t.id, e.blob); } else { t.file = false; t.dur = mt.dur || 180; }
@@ -5073,14 +5087,18 @@ function act(a, el, e) {
   if (el.dataset.confirm && !el.dataset.armed) { el.dataset.armed = '1'; el.blur(); el.querySelector('span').textContent = el.dataset.confirm; return; }
   switch (a) {
     case 'pref-scale': S.prefs.scale = k; save(); applyScale(); renderMain(); break;
-    case 'look-text': closeCtx(); if (col(id)) openModal('looktext', id); break;
+    case 'look-text': closeCtx(); if (canTheme(col(id))) openModal('looktext', id); break;
     case 'look-sw': { const mid = UI.modal && UI.modal.id; lookSet(mid, L => { L.text = L.text || {}; L.text[id] = { ...(L.text[id] || {}), color: k }; }); save(); openModal('looktext', mid); break; }
     case 'look-txreset': { const mid = UI.modal && UI.modal.id; lookSet(mid, L => { if (L.text) delete L.text[k]; }); save(); openModal('looktext', mid); break; }
-    case 'look-bgq': { closeCtx(); const c = col(id); if (!c) break; if (k === 'color') { lookSet(id, L => { L.bg = { ...(L.bg || {}), kind: 'color', color: (L.bg || {}).color || '#1d1d22' }; }); save(); openModal('look', id); break; }
+    case 'look-bgq': { closeCtx(); const c = col(id); if (!canTheme(c)) break; if (k === 'color') { lookSet(id, L => { L.bg = { ...(L.bg || {}), kind: 'color', color: (L.bg || {}).color || '#1d1d22' }; }); save(); openModal('look', id); break; }
       if (k === 'image') { act('look-img', { dataset: { id } }); break; } lookSet(id, L => { L.bg = { ...(L.bg || {}), kind: k }; }); save(); break; }
+    case 'look-psave': { const mid = UI.modal && UI.modal.id, c = col(mid); if (!c || !c.look) { toast('Change the theme or background first'); break; }
+      askText('Name this preset', c.name + ' look').then(async n => { if (!n || !n.trim()) return openModal('look', mid); const pid = uid(); const L = await lookClone(c.look, 'bg:preset:' + pid); (S.lookPresets = S.lookPresets || []).push({ id: pid, name: n.trim().slice(0, 40), look: L }); save(); toast('Saved preset ' + n.trim()); openModal('look', mid); }); break; }
+    case 'look-preset': { const mid = UI.modal && UI.modal.id, c = col(mid), pr = (S.lookPresets || []).find(x => x.id === k); if (!c || !pr || !canTheme(c)) break; lookClone(pr.look, 'bg:' + c.id).then(L => { c.look = L; applyLook(); save(); renderMain(); openModal('look', mid); toast('Using ' + pr.name); }); break; }
+    case 'look-pdel': { const pr = (S.lookPresets || []).find(x => x.id === k); if (!pr) break; S.lookPresets = S.lookPresets.filter(x => x !== pr); DB.del('bg:preset:' + pr.id); save(); openModal('look', UI.modal && UI.modal.id); break; }
     case 'look-frost': { const mid = UI.modal && UI.modal.id; if (mid) lookSet(mid, L => { if (k) L.frost = k; else delete L.frost; }); else { S.prefs.frost = k !== 'off'; applyLook(); } save(); renderMain(); openModal('look', mid); break; }
     case 'pref-frost': S.prefs.frost = k !== 'off'; save(); applyLook(); renderMain(); break;
-    case 'look-open': closeCtx(); openModal('look', id || null); break;
+    case 'look-open': closeCtx(); if (id && !canTheme(col(id))) break; openModal('look', id || null); break;
     case 'look-theme': { const mid = UI.modal && UI.modal.id; if (mid) lookSet(mid, L => { L.theme = k; }); else { S.prefs.modTheme = ''; S.prefs.theme = k; applyPrefs(); } save(); refresh(); openModal('look', mid); break; }
     case 'look-bg': { const mid = UI.modal && UI.modal.id; lookSet(mid, L => { L.bg = { ...(L.bg || {}), kind: k }; }); save(); openModal('look', mid); if (k === 'image' && !lookBg(mid).img) act('look-img', { dataset: {} }); break; }
     case 'look-img': { const mid = id || (UI.modal && UI.modal.id), i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = async () => { const f = i.files[0]; if (!f) return; const key = 'bg:' + (mid || 'app'); try { await DB.put(key, f); } catch (e) { return toast("Couldn't save that image"); } if (srcs[key]) URL.revokeObjectURL(srcs[key]); srcs[key] = URL.createObjectURL(f); lookSet(mid, L => { L.bg = { ...(L.bg || {}), kind: 'image', img: key }; }); save(); if (UI.modal && UI.modal.kind === 'look') openModal('look', mid); }; i.click(); break; }
@@ -6054,7 +6072,7 @@ function digitalMenuBase(c) {
     { sep: 1 }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
 }
 function projectMenu(c) { const base = withLook(projectMenuBase(c), c), mi = isFolder(c) ? [] : modItems('project', c.id); return mi.length ? [...base, { sep: 1 }, ...mi] : base; }
-function withLook(items, c) { const it = { label: 'Theme & background…', act: 'look-open', id: c.id, icon: 'image' }, i = items.findIndex(x => x.act === 'proj-edit' || x.act === 'ctx-myver'); const out = [...items]; out.splice(i >= 0 ? i + 1 : 1, 0, it); return out; }
+function withLook(items, c) { if (!canTheme(c)) return items; const it = { label: 'Theme & background…', act: 'look-open', id: c.id, icon: 'image' }, i = items.findIndex(x => x.act === 'proj-edit' || x.act === 'ctx-myver'); const out = [...items]; out.splice(i >= 0 ? i + 1 : 1, 0, it); return out; }
 function projectMenuBase(c) {
   if (isMine(c) && !isFolder(c)) return digitalMenu(c);
   if (!isFolder(c) && !c.archived) return projectMenuInner(c).flatMap((x, i) => i === 0 ? [x, { label: 'Add a track…', act: 'add-track', id: c.id, icon: 'plus' }] : [x]);
@@ -6082,8 +6100,8 @@ function onContext(e) {
   if (S.view === 'collection' && t.closest('#main') && !t.closest('.row, .dischead, .flr, input, textarea, select, button, a, .modal, label') && col(S.colId)) {
     e.preventDefault(); const c = col(S.colId), canAdd = !isMine(c) && !isFolder(c) && !c.archived, kind = (lookBg(c.id).kind || '');
     ctxMenu(e.clientX, e.clientY, [{ head: c.name }, ...(canAdd ? [{ label: 'Add a track…', act: 'add-track', id: S.colId, icon: 'plus' }, { label: 'Add audio files…', act: 'add', icon: 'upload' }, { label: 'Convert & download…', act: 'conv-open', id: S.colId, icon: 'link' }, { sep: 1 }] : []),
-      { label: 'Background', icon: 'image', sub: [['cover', 'Cover art'], ['color', 'Color…'], ['image', 'Image…'], ['none', 'None'], ['', 'App background']].map(([k, l]) => ({ label: l, act: 'look-bgq', id: c.id, k, icon: kind === k ? 'check' : null })) },
-      { label: 'Text & fonts…', act: 'look-text', id: c.id, icon: 'type' }, { label: 'Theme & background…', act: 'look-open', id: c.id, icon: 'eye' }]); return; }
+      ...(canTheme(c) ? [{ label: 'Background', icon: 'image', sub: [['cover', 'Cover art'], ['color', 'Color…'], ['image', 'Image…'], ['none', 'None'], ['', 'App background']].map(([k, l]) => ({ label: l, act: 'look-bgq', id: c.id, k, icon: kind === k ? 'check' : null })) },
+      { label: 'Text & fonts…', act: 'look-text', id: c.id, icon: 'type' }, { label: 'Theme & background…', act: 'look-open', id: c.id, icon: 'eye' }] : [])].filter((x, i, arr) => !(x.sep && (i === arr.length - 1)))); return; }
   { const tile = t.closest('.daw[data-daw]'); if (tile && window.tpDesktop) { e.preventDefault(); const id = tile.dataset.daw, name = (DAWS.find(d => d[0] === id) || [, id])[1];
       const vers = [...(((UI.dawScan || {}).versions || {})[id] || [])], custom = (S.daws || {})[id]; if (custom && !vers.some(v => v.path === custom)) vers.unshift({ label: name + ' (added by you)', path: custom });
       const cur = (S.dawPick || {})[id] || custom || (UI.dawScan || {})[id]; if (id === 'fl' && !Array.isArray(UI.flTpl)) flTplLoad();

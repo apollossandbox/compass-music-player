@@ -1,4 +1,4 @@
-# Current batch (11/30)
+# Current batch (14/30)
 
 Items land here as they are built and tested; the batch ships at 30.
 
@@ -15,3 +15,6 @@ Last release: 1.21.0 (7 items, shipped early because the owner said "push").
 9. 3D album cover view: no zoom (magnifier) cursor.
 10. Over a background, a project's header and songs sit on frosted glass panels. On by default; Settings › Frosted panels turns it off, and each project can choose App, On or Off in Theme & background.
 11. Text & fonts menu redesigned: a live preview on top, a card per part with a font picker and color swatches (album colors plus presets, or any color). New part: Playing song (its title color, bars and row tint).
+12. Themes travel with projects: publishing, deluxe, new version, duplicate, export and import keep the theme and its background image (each copy gets its own image).
+13. Theme presets: save a project's look as a named preset in Theme & background and use it on other projects.
+14. Only projects you own can be themed; a streaming version can't be changed.

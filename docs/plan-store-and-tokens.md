@@ -30,3 +30,10 @@ Status: **paused for research**. Resume in a few weeks. Nothing in this file is 
 - The approval queue: who reviews, and the tools they use.
 - Label verification steps and the takedown process (notice, counter-notice, appeal).
 - Fees, already set: Store 15% (8% for cloud subscribers); Marketplace 25% (3% for subscribers); permanent storage $25 per TB.
+
+## Themes on releases and shared projects (owner's direction, 2026-11-22)
+- A project's theme (theme, background, fonts and colors, frosted panels) is saved with the project and travels with it: publishing to a digital album, deluxe, new version, duplicate, exports and imports. Built.
+- Looks can be saved as presets (Theme & background › Presets) and applied to other projects, then changed. Built.
+- Only an owner can change a theme. A streaming version of a project shows the artist's theme and can't be changed. The app checks this with `canTheme()`; streaming copies will carry `stream: true`.
+- Later: on streaming and digital albums, the theme unlocks for changes only after the listener has played the album all the way through.
+- Later, with sharing: shared project links (edit and listen-only) carry the project's theme.
