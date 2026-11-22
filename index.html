@@ -160,6 +160,7 @@ body[data-rows="comfy"] .discol { gap: 6px; } body[data-rows="roomy"] .discol { 
 .row.playing .rowplay .eqb { display: flex; } .row.playing .rowplay .ic { display: none; } .row.playing:hover .rowplay .eqb { display: none; } .row.playing:hover .rowplay .ic { display: block; }
 .list .row .meta b { color: color-mix(in srgb, var(--ink) 68%, transparent); } .list .row .meta span, .list .row .mono, .list .row .rowplay .num, .list .row .pill { color: var(--ink3); }
 .list .row.live .meta b, .list .row.live .meta span, .list .row.live .mono, .list .row.live .pill { color: var(--ink); }
+.list .row.playing .meta b, .list .row.playing:hover .meta b { color: var(--play); }
 .list .row.picked .meta b, .list .row.picked .meta span, .list .row.picked .mono, .list .row.picked .pill, .list .row.picked .rowplay .num, .list .row.picked .acts { color: var(--ink); }
 .list .row:hover .meta b { color: var(--ink); }
 .title-in[readonly] { pointer-events: none; outline: none; box-shadow: none; border-color: transparent; }
@@ -1724,6 +1725,7 @@ function projCard(c, n, all) {
 
 function projGradient() {
   const w = $('#pwash'); if (!w) return; const c = S.view === 'collection' && S.prefs.gradient !== false ? col(S.colId) : null;
+  { const pc = S.view === 'collection' && col(S.colId), pk = pc && (S.prefs.playColor || 'album') === 'album' && pcolors(pc); document.documentElement.style.setProperty('--play', pk && pk[0] ? `color-mix(in srgb, ${pk[0]} 55%, var(--ink))` : 'var(--ink)'); } // the playing song takes the album's color (Settings › Playing song)
   if (!c) { w.classList.remove('show'); return; }
   const k = pcolors(c); w.style.setProperty('--w1', k[0]); w.style.setProperty('--w2', k[1] || k[0]); w.classList.add('show');
 }
@@ -4353,6 +4355,7 @@ function renderSettings(m) {
       ${setRow('Theme', '', seg('settheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], P.theme, 'pref-theme'))}
       ${modThemes().length ? setRow('Custom theme', 'From the Themes mod.', `<div class="sel box"><select id="set-modtheme" aria-label="Custom theme"><option value="">None</option>${modThemes().map(t => `<option value="${esc(t.key)}" ${P.modTheme === t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>`) : ''}
       ${window.tpDesktop && tpDesktop.zoom ? setRow('Interface size', 'Auto shrinks the app a little in smaller windows so everything fits like full screen.', seg('setscale', [['auto', 'Auto'], ['0.9', 'Small'], ['1', 'Medium'], ['1.1', 'Large']], String(P.scale || 'auto'), 'pref-scale')) : ''}
+      ${setRow('Playing song', 'Color of the song that\'s playing in a list.', seg('setplaycol', [['album', 'Album color'], ['white', 'White']], S.prefs.playColor || 'album', 'pref-playcol'))}
       ${setRow('Song spacing', 'Space between songs in lists.', seg('setrows', [['compact', 'Compact'], ['comfy', 'Comfortable'], ['roomy', 'Spacious']], P.rows || 'compact', 'pref-rows'))}
       ${setRow('Reduce animations', 'Turns off motion effects.', sw('reduceMotion', P.reduceMotion, 'Reduce animations'))}
       ${setRow('Project gradient', 'Cover colors behind the project page.', sw('gradient', P.gradient, 'Project gradient'))}
@@ -5046,6 +5049,7 @@ function act(a, el, e) {
     case 'look-theme': { const mid = UI.modal && UI.modal.id; if (mid) lookSet(mid, L => { L.theme = k; }); else { S.prefs.modTheme = ''; S.prefs.theme = k; applyPrefs(); } save(); refresh(); openModal('look', mid); break; }
     case 'look-bg': { const mid = UI.modal && UI.modal.id; lookSet(mid, L => { L.bg = { ...(L.bg || {}), kind: k }; }); save(); openModal('look', mid); if (k === 'image' && !lookBg(mid).img) act('look-img', { dataset: {} }); break; }
     case 'look-img': { const mid = id || (UI.modal && UI.modal.id), i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = async () => { const f = i.files[0]; if (!f) return; const key = 'bg:' + (mid || 'app'); try { await DB.put(key, f); } catch (e) { return toast("Couldn't save that image"); } if (srcs[key]) URL.revokeObjectURL(srcs[key]); srcs[key] = URL.createObjectURL(f); lookSet(mid, L => { L.bg = { ...(L.bg || {}), kind: 'image', img: key }; }); save(); if (UI.modal && UI.modal.kind === 'look') openModal('look', mid); }; i.click(); break; }
+    case 'pref-playcol': S.prefs.playColor = k; save(); refresh(); break;
     case 'pref-rows': S.prefs.rows = k; save(); applyPrefs(); renderMain(); break;
     case 'pref-theme': S.prefs.modTheme = ''; S.prefs.theme = k; applyPrefs(); if (C3) buildCase(); refresh(); break;
     case 'pref-tog': S.prefs[k] = !S.prefs[k]; el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
