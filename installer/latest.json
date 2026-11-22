@@ -1,11 +1,19 @@
 {
-  "version": "1.32.2",
+  "version": "1.33.0",
   "file": "Compass-Setup.exe",
-  "size": 84938032,
-  "sha256": "558884c242a31dccbf780ec2098e75446f44dbbfb8e316fc70f85caa5a86b87d",
-  "notes": "Fixed: opening Settings could leave a blank screen on some Windows PCs. Settings now uses two plain columns, and if a page ever can't open it says why instead of going blank.",
+  "size": 84939977,
+  "sha256": "2f074cda021a5240b4f41affe4691f28229915c173881eda3214015b8f9d99f0",
+  "notes": "Every project's name, cover, tracklist and details sync to your cloud whenever you're signed in, even with the cloud library off. Songs and files go up only for projects you upload. Settings › Storage › Manage cloud projects: search and filter every project (songs in the cloud, info only, on this computer or not), sort by cloud space, and for each one: Upload songs, Keep on this computer only (takes its songs out of the cloud and frees the space), Download, or Delete everywhere.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.33.0",
+      "d": "2026-11-22",
+      "items": [
+        "Every project's name, cover, tracklist and details sync to your cloud whenever you're signed in, even with the cloud library off. Songs and files go up only for projects you upload.",
+        "Settings › Storage › Manage cloud projects: search and filter every project (songs in the cloud, info only, on this computer or not), sort by cloud space, and for each one: Upload songs, Keep on this computer only (takes its songs out of the cloud and frees the space), Download, or Delete everywhere."
+      ]
+    },
     {
       "v": "1.32.2",
       "d": "2026-11-22",
@@ -194,22 +202,6 @@
         "Every verified copy has a number; hover the badge to see \"#N of 100\" or \"#N of ∞\".",
         "Music Store: covers show again; the page title and banner (release, label, title, line, button) are set from the release site.",
         "Cloud library: after signing in, Compass asks once to save your projects, digital albums and CD designs to the cloud. Only new files upload, changes sync a minute or so later, and projects or songs added on another device (or the web app) come in. Settings › Cloud library shows usage and the free week, with Sync now and Turn off."
-      ]
-    },
-    {
-      "v": "1.23.0",
-      "d": "2026-11-22",
-      "items": [
-        "Signed in, the albums on your Compass account come into Digital albums, verified by the Compass server's signature; their songs and cover download when the album has none. A leftover empty copy (the second \"Movie\") is removed.",
-        "Get on free Store albums and Compass card codes (QR) go through the Compass server when you're signed in; each code works once.",
-        "The verified badge now comes only from the Compass server. Albums from anywhere else (including artists not on Compass) stay Local; they can still be edited, stored and played like any album.",
-        "Sidebar: Projects and Digital albums can swap places, either can be hidden (the other gets the room and shows more), and each can show as a grid or a list. Use the layout button on each heading, or right-click a heading.",
-        "Music Store: shows only the releases published on the Compass release site, with album pages (cover, details, songs). Free albums: Get. Paid albums: buying is coming soon.",
-        "Marketplace: blank until it opens.",
-        "When you get a verified album, a one-time moment plays: the cover flips in, the seal stamps on, and it shows your copy number.",
-        "Account pop-up: if you have no username yet, \"Choose a username\" opens setup.",
-        "Player bar: the verified badge sits next to the song name.",
-        "Projects live in your data folder: opening one that isn't there yet saves it, and the project's download button shows a check. Click it to show the folder, update the copy, save a copy somewhere else, or use another folder."
       ]
     }
   ]
