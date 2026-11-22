@@ -27,6 +27,8 @@ jobs:
           ONLINE_JSON: ${{ secrets.ONLINE_JSON }}
         run: |
           if [ -n "$ONLINE_JSON" ]; then printf '%s' "$ONLINE_JSON" > online.json; else echo "No ONLINE_JSON secret: sign-in will be hidden in this build"; fi
+          # stop the build if the secret was pasted from a masked view (e.g. "AIzaSy••••"): sign-in would ship broken
+          if [ -f online.json ]; then node -e "const c=JSON.parse(require('fs').readFileSync('online.json','utf8'));const bad=[];if(!/^AIza[0-9A-Za-z_-]{35}$/.test(c.firebaseApiKey||''))bad.push('firebaseApiKey');if(!/^[0-9]+-[0-9a-z]+\.apps\.googleusercontent\.com$/.test(c.googleClientId||''))bad.push('googleClientId');if(!/^[a-z0-9-]{4,40}$/.test(c.firebaseProjectId||''))bad.push('firebaseProjectId');if(c.googleClientSecret&&!/^[\x21-\x7e]+$/.test(c.googleClientSecret))bad.push('googleClientSecret');if(bad.length){console.error('ONLINE_JSON secret looks wrong (masked or mistyped): '+bad.join(', ')+'. Paste the real desktop/online.json into the secret.');process.exit(1)}"; fi
       - name: Build
         working-directory: desktop
         run: |
