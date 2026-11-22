@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.26.2 · 2026-11-22
+
+- CD shelf: a project with several CD designs shows up to 5 of its spines. Sort by Number of variants to see 2 spines with the total in big type.
+- The shelf's background is a gradient of the project's main cover. Pick the main cover in Edit details or from Main cover… in the CD's right-click menu.
+- Projects with more than one CD design say "variants" in Your CDs.
+
 ## 1.26.1 · 2026-11-22
 
 - CD Creator › Your CDs: a project with more than one CD design shows as a shelf of spines. Click it to open the folder with every design, then click one to edit it.
