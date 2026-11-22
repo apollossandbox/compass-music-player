@@ -819,7 +819,8 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .set-sub { margin: -4px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
 body[data-view="cdplayer"] #main { background: radial-gradient(120% 85% at 50% 28%, color-mix(in srgb, var(--cpg1, #222) 52%, #000), color-mix(in srgb, var(--cpg2, #111) 24%, #000) 58%, #000); }
 .cp { min-height: 100%; display: flex; flex-direction: column; align-items: center; color: #f2f2f2; padding-bottom: 30px; }
-.cp-top { align-self: stretch; display: flex; align-items: center; gap: 8px; min-height: 34px; padding-right: 52px; } .cp-tog { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: #161616; border: 1px solid #262626; color: #ddd; font-size: 11px; font-weight: 700; letter-spacing: .14em; } .cp-tog:hover { color: #fff; background: #1e1e1e; }
+.cp-top .search.cp-q { width: 200px; } .cp-top .sel, .cp-top .search { background: rgba(255,255,255,.06); }
+.cp-top { align-self: stretch; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 34px; padding-right: 52px; } .cp-tog { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: #161616; border: 1px solid #262626; color: #ddd; font-size: 11px; font-weight: 700; letter-spacing: .14em; } .cp-tog:hover { color: #fff; background: #1e1e1e; }
 .cp-stage { --ch: min(54vh, 520px); position: relative; width: 100%; max-width: 1100px; }
 .cp-3d { position: relative; width: 100%; height: var(--ch); } .cp-3d::before { content: ''; position: absolute; inset: 18%; border-radius: 50%; background: radial-gradient(closest-side, rgba(90,140,255,.12), transparent); filter: blur(20px); }
 .cp-arr { position: absolute; z-index: 2; top: 50%; margin-top: -23px; left: max(0px, calc(50% - var(--ch) * .42 - 70px)); width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--panel2); border: 1px solid var(--line); color: var(--ink); transform: scaleX(-1); transition: background .2s, transform .15s; } .cp-arr:hover:not(:disabled) { background: var(--hover); } .cp-arr { transition: left .5s var(--ease), right .5s var(--ease), background .2s; } .cp-stage.wide .cp-arr { left: max(0px, calc(50% - var(--ch) * .86 - 60px)); } .cp-stage.wide .cp-arr.r { left: auto; right: max(0px, calc(50% - var(--ch) * .86 - 60px)); } .cp-arr.r { transform: none; left: auto; right: max(0px, calc(50% - var(--ch) * .42 - 70px)); }  .cp-arr:disabled { opacity: .3; }
@@ -4429,12 +4430,28 @@ function srvStage(open) {
     document.addEventListener('pointerup', up, true); };
 }
 /* CD Player: one disc at a time, arrows either side of the case, or a grid of every disc */
+/* the discs in the CD Player, searched, filtered and sorted */
+const CP_SORT = [['recent', 'Recent'], ['name', 'Name'], ['artist', 'Artist'], ['year', 'Year'], ['tracks', 'Tracks']], CP_FILT = [['all', 'All discs'], ['proj', 'Projects'], ['digital', 'Digital albums'], ['local', 'Local albums'], ['cd', 'Standalone CDs']];
+function cpList() {
+  const src = c => cdLink(c) || c, q = (UI.cpQ || '').trim().toLowerCase(), f = S.cpF || 'all', so = S.cpSort || 'recent';
+  let L = cdList();
+  if (f === 'proj') L = L.filter(c => !c.cdOnly && !isMine(c)); else if (f === 'digital') L = L.filter(c => isMine(c) && isVerified(c)); else if (f === 'local') L = L.filter(c => isMine(c) && !isVerified(c)); else if (f === 'cd') L = L.filter(c => c.cdOnly);
+  if (q) L = L.filter(c => (c.name + ' ' + projArtist(src(c))).toLowerCase().includes(q));
+  const yr = c => src(c).targetDate || (src(c).created ? new Date(src(c).created).toISOString() : '');
+  const cmp = { recent: (a, b) => (b.created || 0) - (a.created || 0), name: (a, b) => a.name.localeCompare(b.name), artist: (a, b) => (projArtist(src(a)) || '~').localeCompare(projArtist(src(b)) || '~') || a.name.localeCompare(b.name), year: (a, b) => yr(b).localeCompare(yr(a)), tracks: (a, b) => colTracks(src(b)).length - colTracks(src(a)).length }[so];
+  return cmp ? [...L].sort(cmp) : L;
+}
+const cpTools = () => `<label class="search box cp-q">${ico('search', 15)}<input id="cp-q" type="search" placeholder="Search discs" value="${esc(UI.cpQ || '')}" autocomplete="off" aria-label="Search discs"></label>
+  <label class="sel box"><span class="faint">Sort</span><select id="cp-sort" aria-label="Sort discs">${CP_SORT.map(([k, l]) => `<option value="${k}" ${(S.cpSort || 'recent') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+  <label class="sel box"><span class="faint">Show</span><select id="cp-filt" aria-label="Filter discs">${CP_FILT.map(([k, l]) => `<option value="${k}" ${(S.cpF || 'all') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
 function renderCDPlayer(m) {
-  const L = cdList(); if (!L.length) { m.innerHTML = '<section class="cp"><div class="cp-empty"><b>NO DISCS YET</b><p>Make a CD in the CD Creator.</p></div></section>'; return; }
-  UI.cpI = Math.max(0, Math.min(L.length - 1, UI.cpI || 0)); const c = L[UI.cpI], src = cdLink(c) || c, ts = colTracks(src);
+  const L = cpList();
+  if (!L.length) { const any = cdList().length; if (UI.cpOn) { UI.cpOn = false; spLeave(); } m.innerHTML = `<section class="cp"><header class="cp-top"><button class="btn cp-back" data-act="go-cdplayer" aria-label="Back to the Library" title="Back to the Library">${ico('lib', 16)}</button>${any ? cpTools() : ''}<span class="grow"></span></header><div class="cp-empty"><b>${any ? 'NO DISCS MATCH' : 'NO DISCS YET'}</b><p>${any ? '<button class="btn sm" data-act="cp-clear">Show all discs</button>' : 'Make a CD in the CD Creator.'}</p></div></section>`; return; }
+  { const k = UI.cpId ? L.findIndex(x => x.id === UI.cpId) : -1; if (k >= 0) UI.cpI = k; }
+  UI.cpI = Math.max(0, Math.min(L.length - 1, UI.cpI || 0)); UI.cpId = L[UI.cpI].id; const c = L[UI.cpI], src = cdLink(c) || c, ts = colTracks(src);
   const two = n => String(n).padStart(2, '0'), yr = (src.targetDate || '').slice(0, 4) || (src.created ? new Date(src.created).getFullYear() : '');
   const kind = (isMine(src) ? 'Digital ' : '') + (src.type === 'album' ? 'LP' : (KINDS[src.type] || 'Album'));
-  const top = `<header class="cp-top"><button class="btn cp-back" data-act="go-cdplayer" aria-label="Back to the Library" title="Back to the Library">${ico('lib', 16)}</button><span class="grow"></span><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${ico(UI.cpGrid ? 'disc' : 'grid', 15)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
+  const top = `<header class="cp-top"><button class="btn cp-back" data-act="go-cdplayer" aria-label="Back to the Library" title="Back to the Library">${ico('lib', 16)}</button>${cpTools()}<span class="grow"></span><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${ico(UI.cpGrid ? 'disc' : 'grid', 15)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
   if (UI.cpGrid) {
     if (UI.cpOn) { UI.cpOn = false; spLeave(); }
     m.innerHTML = `<section class="cp cp-g">${top}<h2 class="cp-gh">ALL DISCS <span>${L.length}</span></h2><div class="cdgrid m3grid">${L.map((x, n) => { const xs = colTracks(cdLink(x) || x); return `<div class="cdcard ${n === UI.cpI ? 'on' : ''}" role="button" tabindex="0" data-act="cp-pick" data-k="${n}" style="--n:${n}">${model3d(x)}<b>${esc(x.name)}</b><span>${esc(projArtist(cdLink(x) || x) || '')}</span><small>${plural(xs.length, 'track')}</small></div>`; }).join('')}</div></section>`;
@@ -4450,7 +4467,7 @@ function renderCDPlayer(m) {
   { const k = pcolors(src); m.style.setProperty('--cpg1', k[0] || '#222'); m.style.setProperty('--cpg2', k[1] || k[0] || '#111'); } // background: the project's colors
   UI.cpOn = true; spMount3D(c); if (C3) { S.cd.open = !!UI.cpOpen; S.cd.discOut = !!UI.cpDisc; }
 }
-function cpStep(k) { const L = cdList(); if (L.length < 2) return; UI.cpI = ((UI.cpI || 0) + k + L.length) % L.length; UI.cpOpen = UI.cpDisc = false; if (C3) { C3.tx = .06; C3.ty = 0; } UI.swayBase = 0; UI.spT = 0; UI.spHeld = false; renderMain(); }
+function cpStep(k) { const L = cpList(); if (L.length < 2) return; UI.cpI = ((UI.cpI || 0) + k + L.length) % L.length; UI.cpId = L[UI.cpI].id; UI.cpOpen = UI.cpDisc = false; if (C3) { C3.tx = .06; C3.ty = 0; } UI.swayBase = 0; UI.spT = 0; UI.spHeld = false; renderMain(); }
 function renderStore(m) {
   if (!UI.srv) { storeLoad(); m.innerHTML = '<header class="head"><div><h1>Music Store</h1><p class="faint">Loading…</p></div></header>'; return; }
   storeLoad(); const R = UI.srv, open = UI.srvOpen && R.find(r => r.id === UI.srvOpen);
@@ -5775,11 +5792,12 @@ function act(a, el, e) {
     case 'cdh-maincover': openModal('maincover', id); break;
     case 'cp-step': cpStep(+k); break;
     case 'cp-grid': UI.cpGrid = !UI.cpGrid; renderMain(); $('#main').scrollTop = 0; break;
-    case 'cp-pick': UI.cpI = +k; UI.cpGrid = false; UI.cpOpen = UI.cpDisc = false; renderMain(); break;
+    case 'cp-clear': UI.cpQ = ''; S.cpF = 'all'; save(); renderMain(); break;
+    case 'cp-pick': UI.cpI = +k; UI.cpId = (cpList()[+k] || {}).id; UI.cpGrid = false; UI.cpOpen = UI.cpDisc = false; renderMain(); break;
     case 'cp-open': UI.cpOpen = !S.cd.open; S.cd.open = UI.cpOpen; if (!UI.cpOpen) { UI.cpDisc = false; S.cd.discOut = false; } el.innerHTML = ico('expand', 15) + (UI.cpOpen ? ' Close case' : ' Open case'); { const st = $('.cp-stage'); if (st) st.classList.toggle('wide', UI.cpOpen); } break;
     case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'cp-reset': if (C3) { C3.tx = .06; C3.ty = 0; C3.tz = 36; } UI.swayBase = 0; UI.spT = 0; UI.cpOpen = UI.cpDisc = false; S.cd.open = S.cd.discOut = false; UI.spHeld = false; renderMain(); break;
-    case 'cp-load': { const c = cdList()[UI.cpI || 0]; if (!c) break; const src = cdLink(c) || c, ids = colTracks(src).map(t => t.id); if (!ids.length) break;
+    case 'cp-load': { const c = cpList()[UI.cpI || 0]; if (!c) break; const src = cdLink(c) || c, ids = colTracks(src).map(t => t.id); if (!ids.length) break;
       if (S.playing && ids.includes(S.cur)) { toggle(); renderMain(); break; }
       UI.cpDisc = true; S.cd.discOut = true; UI.cpOpen = true; S.cd.open = true; { const st = $('.cp-stage'); if (st) st.classList.add('wide'); } setTimeout(() => { playQueue(ids, false); if (S.view === 'cdplayer') renderMain(); }, 700); break; }
     case 'ctx-editany': cdEditAny(col(id)); break;
@@ -6118,6 +6136,7 @@ document.addEventListener('click', e => {
   act(el.dataset.act, el, e);
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'cp-q') { UI.cpQ = e.target.value; clearTimeout(UI.cpQt); UI.cpQt = setTimeout(() => { renderMain(); const i = $('#cp-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 220); return; }
   if (e.target.id === 'lk-color' || e.target.id === 'lk-dim') { const mid = UI.modal && UI.modal.id, v = e.target.value; lookSet(mid, L => { L.bg = { ...(L.bg || {}), ...(e.target.id === 'lk-color' ? { color: v } : { dim: +v / 100 }) }; }); clearTimeout(applyLook.st); applyLook.st = setTimeout(save, 300); return; }
   if (e.target.dataset && e.target.dataset.lkpart) { const mid = UI.modal && UI.modal.id, { lkpart: pt, lkprop: pr } = e.target.dataset, v = e.target.value; lookSet(mid, L => { L.text = L.text || {}; L.text[pt] = { ...(L.text[pt] || {}), [pr]: v || undefined }; }); const rb = $(`#modal [data-act="look-txreset"][data-k="${pt}"]`); if (rb) rb.disabled = false; { const cc = col(mid), pv = $('#lt-prev'); if (cc && pv) pv.outerHTML = ltPrevHTML(cc); } if (pr === 'color') { const lb = e.target.closest('.lt-custom'); if (lb) { lb.style.setProperty('--sw', v); $$('.lt-sw.on', lb.parentElement).forEach(x => x.classList.remove('on')); lb.classList.add('on'); } } if (pr === 'font') e.target.style.fontFamily = v ? fontStack(v) : ''; clearTimeout(applyLook.st); applyLook.st = setTimeout(save, 300); return; }
   if (e.target.id === 'lk-modtheme') { const mid = UI.modal && UI.modal.id, v = e.target.value; if (mid) lookSet(mid, L => { L.theme = v ? 'mod:' + v : ''; }); else { S.prefs.modTheme = v; applyPrefs(); } save(); refresh(); openModal('look', mid); return; }
@@ -6156,6 +6175,7 @@ document.addEventListener('change', e => {
   if (t.dataset.libsort !== undefined) { S.libSort = t.value; save(); renderMain(); return; }
   if (t.id === 'cd-linksel') { act('cd-link', { dataset: { k: t.value } }); return; }
   if (t.id === 'cd-name') { const c = cdCol(); if (c && c.cdOnly) { c.name = t.value.trim() || 'Untitled CD'; save(); } return; }
+  if (t.id === 'cp-sort' || t.id === 'cp-filt') { if (t.id === 'cp-sort') S.cpSort = t.value; else S.cpF = t.value; save(); renderMain(); return; }
   if (t.id === 'mine-f') { S.mineF = t.value; save(); renderMain(); return; }
   if (t.id === 'set-modtheme') { S.prefs.modTheme = t.value; save(); applyModTheme(); if (C3) buildCase(); refresh(); return; }
   if (t.dataset.modtoggle) { const id = t.dataset.modtoggle; S.mods = { ...(S.mods || {}), [id]: t.checked }; save(); const m = MODS.list.find(x => x.id === id); if (m) { if (t.checked) modStart(m); else modStop(id); } applyModTheme(); if (S.view === 'settings') renderMain(); toast(t.checked ? 'Mod on' : 'Mod off'); return; }
