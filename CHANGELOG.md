@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.24.0 · 2026-11-22
+
+- Every verified copy has a number; hover the badge to see "#N of 100" or "#N of ∞".
+- Music Store: covers show again; the page title and banner (release, label, title, line, button) are set from the release site.
+- Cloud library: after signing in, Compass asks once to save your projects, digital albums and CD designs to the cloud. Only new files upload, changes sync a minute or so later, and projects or songs added on another device (or the web app) come in. Settings › Cloud library shows usage and the free week, with Sync now and Turn off.
+
 ## 1.23.0 · 2026-11-22
 
 - Signed in, the albums on your Compass account come into Digital albums, verified by the Compass server's signature; their songs and cover download when the album has none. A leftover empty copy (the second "Movie") is removed.
