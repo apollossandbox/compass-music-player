@@ -774,7 +774,22 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .shf-sp::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.6), rgba(0,0,0,.2) 35%, rgba(255,255,255,.16) 55%, rgba(0,0,0,.5)); }
 .shf-sp b { position: absolute; inset: 0; display: grid; place-items: center; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 2px #000; }
 .cbadge { width: 28px; height: 28px; margin-left: 8px; border-radius: 50%; display: inline-grid; place-items: center; vertical-align: middle; border: 1.75px solid #fff; background: rgba(0,0,0,.28); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35); transition: transform .15s, opacity .2s; } .cbadge svg { fill: #fff; stroke: #fff; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); } .cbadge:hover { transform: scale(1.08); }
-.cbadge.ok { background: #fff; border-color: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.22), 0 2px 8px rgba(0,0,0,.35); } .cbadge.ok svg { fill: none; stroke: #7a7a80; filter: none; } /* fixed colours, so the badge reads on any theme */ .cbadge.busy { animation: cpulse 1s ease-in-out infinite alternate; } @keyframes cpulse { to { opacity: .35; } } .reduce-motion .cbadge.busy { animation: none; }
+.cbadge.ok { background: #fff; border-color: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.22), 0 2px 8px rgba(0,0,0,.35); } .cbadge.ok svg { fill: none; stroke: #7a7a80; filter: none; } /* fixed colours, so the badge reads on any theme */ .toast:not(.show) { pointer-events: none; } /* a hidden toast used to catch clicks on whatever sat under it */ body.has-upw .toast { bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
+.upw { position: fixed; z-index: 60; right: 18px; bottom: 104px; width: 330px; padding: 12px 14px 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 18px 48px -16px rgba(0,0,0,.6); color: var(--ink); opacity: 0; transform: translateY(10px); transition: opacity .25s, transform .25s; } .upw.in { opacity: 1; transform: none; }
+.upw.pill { width: auto; padding: 0; border-radius: 999px; } .up-pill { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 16px; border-radius: 999px; color: var(--ink); } .up-pill b { font-size: 13px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .up-pill .up-bar { width: 120px; height: 4px; } .up-pill small { font-size: 11.5px; color: var(--ink3); } .upw.out { opacity: 0; transform: translateY(10px); }
+.upw header { display: flex; align-items: center; gap: 8px; } .upw header b { font-size: 13.5px; } .upw header small { color: var(--ink3); font-size: 12px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .upw header .ico { width: 26px; height: 26px; }
+.up-all { display: block; height: 4px; margin: 8px 0 4px; border-radius: 99px; background: var(--panel2); overflow: hidden; } .up-all i { display: block; height: 100%; background: var(--ink); border-radius: inherit; transition: width .3s ease; }
+.upw ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; } .up-r { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 9px; } .up-r small { font-size: 11.5px; color: var(--ink3); min-width: 40px; text-align: right; }
+.up-t { display: grid; gap: 4px; min-width: 0; } .up-t b { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .up-bar { height: 3px; border-radius: 99px; background: var(--panel2); overflow: hidden; } .up-bar i { display: block; height: 100%; background: var(--ink); border-radius: inherit; transition: width .2s linear; }
+.up-r.wait { opacity: .5; } .up-r.done .up-ic { color: #3fb950; } .up-r.err .up-ic { color: #e5484d; } .up-ic { display: grid; place-items: center; }
+.up-spin { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink3); border-top-color: var(--ink); animation: upspin .8s linear infinite; } @keyframes upspin { to { transform: rotate(360deg); } } .reduce-motion .up-spin { animation: none; }
+.cb-wrap { display: inline-flex; align-items: center; gap: 10px; vertical-align: middle; }
+.cbadge.filling svg { fill: none; } .cbadge.filling .cb-fill { transition: transform .45s cubic-bezier(.3,.7,.3,1); } .cbadge.filling .cb-wave { fill: #fff; stroke: none; animation: cbwave 1.4s linear infinite; } .cbadge.filling g[fill="none"] path { fill: none; stroke: #fff; }
+@keyframes cbwave { to { transform: translateX(12px); } } .reduce-motion .cbadge.filling .cb-wave { animation: none; }
+.cb-lab { font-size: 11.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.cprog { display: inline-flex; align-items: center; gap: 8px; min-width: 0; } .cprog-bar { position: relative; width: 140px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.18); box-shadow: 0 0 0 1px rgba(0,0,0,.2); overflow: hidden; flex: none; }
+.cprog-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: #fff; transition: width .3s ease; } .cprog small { font-size: 11.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.cbadge.busy { animation: cpulse 1s ease-in-out infinite alternate; } @keyframes cpulse { to { opacity: .35; } } .reduce-motion .cbadge.busy { animation: none; }
 .shf-sp.on { outline: 2px solid #5b8cff; outline-offset: 2px; } .shf-sp.dim::after { content: ''; position: absolute; inset: 0; background: rgba(95,95,99,.74); } .shf-sp.grey { background: #5f5f63; box-shadow: none; } .shf-sp.grey::before { display: none; }
 .cdf-stack .cdf-th { background: linear-gradient(155deg, color-mix(in srgb, var(--g1) 72%, #000), color-mix(in srgb, var(--g2) 42%, #000)); }
 .shelf.qty { gap: 2.6%; inset: 11% 7%; } .shelf.qty > .shf-sp { flex: 0 0 14%; }
@@ -2100,7 +2115,7 @@ function renderProject(m) {
   m.innerHTML = `<section class="chero">
     <div class="covcol"><div class="covwrap" id="covwrap"><div class="bigcov" style="${pcovFull(c)}"></div></div></div>
     <div class="cinfo">
-      <div class="eyebrow">${isMine(c) ? `<span class="eb-ro">Digital album</span>${ownBadge(c)}` : picker('ctype', '', KINDS, c.type, 'ctype')}${cloudBadge(c)}</div>
+      <div class="eyebrow">${isMine(c) ? `<span class="eb-ro">${isVerified(c) ? 'Digital album' : 'Local album'}</span>${ownBadge(c)}` : picker('ctype', '', KINDS, c.type, 'ctype')}${cloudBadge(c)}</div>
       <div class="trow"><input class="title-in" id="p-name" data-cf="name" value="${esc(c.name)}" aria-label="Project name" ${isFrozen(c) ? 'readonly tabindex="-1"' : ''}></div>
       <p class="pmeta">${projArtist(c) ? `<button class="pm-art" data-act="proj-edit" data-id="${c.id}" title="Edit artists">${esc(projArtist(c))}</button>` : `<button class="pm-art faint" data-act="proj-edit" data-id="${c.id}">Add artist</button>`}<span>${ts.length} ${ts.length === 1 ? 'song' : 'songs'}${ts.length ? ', ' + total(ts) : ''}${c.verified ? `<button class="vbadge" data-act="verified-info" title="This album is verified by its distributors and is an official release. Your digital token is irreplicable and you retain sole ownership of this copy of this release." aria-label="Verified release">${ico('check', 11)}</button>` : ''}</span>${!fol && relText(c) ? `<span>${esc(relText(c))}</span>` : ''}${c.sequelOf && col(c.sequelOf) ? `<span>Sequel to <button data-act="col" data-id="${c.sequelOf}">${esc(col(c.sequelOf).name)}</button></span>` : ''}</p>
       ${ts.length && !fol && !c.released && !isMine(c) ? `<p class="stat"><span><i class="pill st-final"></i>${nF} final</span><span><i class="pill st-demo"></i>${nD} ${nD === 1 ? 'demo' : 'demos'}</span>${nU ? `<span><i class="pill st-unmixed"></i>${nU} unmixed</span>` : ''}</p>` : ''}
@@ -4419,7 +4434,7 @@ function renderCDPlayer(m) {
   UI.cpI = Math.max(0, Math.min(L.length - 1, UI.cpI || 0)); const c = L[UI.cpI], src = cdLink(c) || c, ts = colTracks(src);
   const two = n => String(n).padStart(2, '0'), yr = (src.targetDate || '').slice(0, 4) || (src.created ? new Date(src.created).getFullYear() : '');
   const kind = (isMine(src) ? 'Digital ' : '') + (src.type === 'album' ? 'LP' : (KINDS[src.type] || 'Album'));
-  const top = `<header class="cp-top"><button class="btn on cp-back" data-act="go-cdplayer" aria-pressed="true" aria-label="Close the CD Player" title="CD Player · press to go back">${ico('disc', 16)}</button><span class="grow"></span><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${ico(UI.cpGrid ? 'disc' : 'grid', 15)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
+  const top = `<header class="cp-top"><button class="btn cp-back" data-act="go-cdplayer" aria-label="Back to the Library" title="Back to the Library">${ico('lib', 16)}</button><span class="grow"></span><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${ico(UI.cpGrid ? 'disc' : 'grid', 15)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
   if (UI.cpGrid) {
     if (UI.cpOn) { UI.cpOn = false; spLeave(); }
     m.innerHTML = `<section class="cp cp-g">${top}<h2 class="cp-gh">ALL DISCS <span>${L.length}</span></h2><div class="cdgrid m3grid">${L.map((x, n) => { const xs = colTracks(cdLink(x) || x); return `<div class="cdcard ${n === UI.cpI ? 'on' : ''}" role="button" tabindex="0" data-act="cp-pick" data-k="${n}" style="--n:${n}">${model3d(x)}<b>${esc(x.name)}</b><span>${esc(projArtist(cdLink(x) || x) || '')}</span><small>${plural(xs.length, 'track')}</small></div>`; }).join('')}</div></section>`;
@@ -4830,11 +4845,54 @@ function cloudFp(c) {
 }
 const cloudSynced = c => !!(S.cloud && S.cloud.on && CLD() && cloudCols().includes(c) && (S.cloud.fp || {})[c.id] === cloudFp(c));
 function cloudBadge(c) {
-  if (!c || isFolder(c)) return ''; const ok = cloudSynced(c), busy = cloudSync.busy, kind = isMine(c) ? 'album' : (KINDS[c.type] || 'project').replace(/^(EP|LP)$/, '$1').replace(/^[A-Z][a-z]/, m => m.toLowerCase());
+  if (!c || isFolder(c)) return ''; const ok = cloudSynced(c), busy = cloudSync.busy, pp = busy ? projPct(c) : null, up = pp != null, kind = isMine(c) ? 'album' : (KINDS[c.type] || 'project').replace(/^(EP|LP)$/, '$1').replace(/^[A-Z][a-z]/, m => m.toLowerCase());
   const cloud = '<path d="M6.6 18.5a4.1 4.1 0 0 1-.35-8.19 5.9 5.9 0 0 1 11.3-1.5 4.85 4.85 0 0 1-.45 9.69z"/>';
-  return `<button class="cbadge ${ok ? 'ok' : ''} ${busy ? 'busy' : ''}" data-act="cloud-badge" data-id="${c.id}" title="${busy ? 'Syncing…' : ok ? `This ${kind} is synced to the cloud. Click to see when it last synced and how much space it takes up.` : `This ${kind} is saved to your local drive. Sync now to access it anywhere from the cloud.`}" aria-label="${ok ? 'Synced to the cloud' : 'Sync now'}"><svg viewBox="0 0 24 24" width="16" height="16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${cloud}</svg></button>`;
+  return `<span class="cb-wrap" data-id="${c.id}"><button class="cbadge ${ok && !up ? 'ok' : ''} ${busy && !up ? 'busy' : ''} ${up ? 'filling' : ''}" data-act="cloud-badge" data-id="${c.id}" title="${busy ? 'Syncing…' : ok ? `This ${kind} is synced to the cloud. Click to see when it last synced and how much space it takes up.` : `This ${kind} is saved to your local drive. Sync now to access it anywhere from the cloud.`}" aria-label="${ok ? 'Synced to the cloud' : 'Sync now'}">${up ? cloudFillSvg(c.id, cloud) : `<svg viewBox="0 0 24 24" width="16" height="16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${cloud}</svg>`}</button>${up ? cloudProgLabel(c) : ''}</span>`;
 }
-function cloudBadgePaint() { $$('.cbadge').forEach(b => { const c = col(b.dataset.id); if (c) b.outerHTML = cloudBadge(c); }); }
+const cloudName = k => { const t = S.tracks.find(x => x.id === k || (x.versions || []).some(v => v.id === k)); if (t) return dispTitle(t); if (/^art:/.test(k)) return 'Cover art'; if (/^cdimg:/.test(k)) return 'CD art'; if (/^cdfont:/.test(k)) return 'Font'; return 'File'; };
+function cloudProgHTML() { const P = UI.cloudProg; if (!P) return ''; const pct = Math.min(100, Math.round(P.done / P.total * 100));
+  return `<span class="cprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Uploading to the cloud"><span class="cprog-bar"><i style="width:${pct}%"></i></span><small>${pct}% · ${P.n} of ${P.of}${P.name ? ' · ' + esc(P.name) : ''}</small></span>`; }
+/* upload widget, bottom right: each file as it goes up, with its own bar. A file goes up in one piece, so its bar is
+   estimated from the speed so far and waits at 95% until the cloud confirms it; the bar at the top is exact. */
+const UP = { items: [], t: null, rate: 2e3, min: true }; // min: the compact pill (song + its bar); click it for the list
+function upStart(items) { clearTimeout(UP.hide); UP.items = items.map(x => ({ ...x, st: 'wait', pct: 0 })); UP.done = false; UP.err = null; upPaint(); clearInterval(UP.t); UP.t = setInterval(upTick, 150); }
+function upStep(k, st) { const it = UP.items.find(x => x.k === k); if (!it) return; const now = performance.now();
+  if (st === 'up') { it.st = 'up'; it.t0 = now; it.pct = 0; }
+  if (st === 'done') { if (it.t0 && it.size) { const r = it.size / Math.max(1, now - it.t0); UP.rate = UP.rate * .6 + r * .4; } it.st = 'done'; it.pct = 100; }
+  if (st === 'skip' || st === 'err') it.st = st; upPaint(); }
+function upTick() { const it = UP.items.find(x => x.st === 'up'); if (it) { it.pct = Math.min(95, (performance.now() - it.t0) * UP.rate / Math.max(1, it.size) * 100); upPaint(); } }
+function upEnd(err) { clearInterval(UP.t); if (!UP.items.length) return; if (err) UP.err = err; UP.done = true; upPaint(); clearTimeout(UP.hide); UP.hide = setTimeout(() => { const el = $('#upw'); if (el) { el.classList.add('out'); setTimeout(() => { el.remove(); UP.items = []; document.body.classList.remove('has-upw'); }, 300); } }, err ? 8000 : 3500); }
+function upPaint() {
+  let el = $('#upw'); if (!UP.items.length) { if (el) el.remove(); return; }
+  { const L0 = UP.items, cur0 = L0.findIndex(x => x.st === 'up'), sig = [UP.min, cur0, L0.filter(x => x.st === 'done').length, UP.done, UP.err].join('|');
+    if (el && el.dataset.sig === sig) { // same file going up: just move its bar
+      const it = L0[cur0], pct = it ? Math.round(it.pct) : 0;
+      if (UP.min) { const b = el.querySelector('.up-pill .up-bar i'); if (b && it) b.style.width = pct + '%'; }
+      else { L0.forEach(x => { const r = el.querySelector(`.up-r[data-k="${CSS.escape(x.k)}"]`); if (!r) return; const i = r.querySelector('.up-bar i'), sm = r.querySelector('small'); if (x.st === 'up') { i.style.width = pct + '%'; sm.textContent = pct + '%'; } }); }
+      const a = el.querySelector('.up-all i'); if (a && UI.cloudProg) a.style.width = cloudPct() + '%'; return; }
+    if (el) el.dataset.sig = sig; else UP.sig0 = sig; }
+  if (!el) { el = document.createElement('aside'); el.id = 'upw'; el.className = 'upw'; el.setAttribute('role', 'status'); el.setAttribute('aria-label', 'Uploads'); el.dataset.sig = UP.sig0 || ''; document.body.appendChild(el); document.body.classList.add('has-upw'); requestAnimationFrame(() => el.classList.add('in')); }
+  const L = UP.items, done = L.filter(x => x.st === 'done').length, all = L.length, P = UI.cloudProg, pct = UP.done && !UP.err ? 100 : P ? cloudPct() : Math.round(done / all * 100);
+  const cur = L.findIndex(x => x.st === 'up'), from = Math.max(0, (cur >= 0 ? cur : done) - 1), show = L.slice(from, from + 4);
+  const row = x => `<li class="up-r ${x.st}" data-k="${esc(x.k)}"><span class="up-ic">${x.st === 'done' ? ico('check', 13) : x.st === 'err' ? ico('x', 13) : x.st === 'up' ? '<i class="up-spin"></i>' : ''}</span><span class="up-t"><b>${esc(x.name)}</b><span class="up-bar"><i style="width:${x.st === 'done' ? 100 : Math.round(x.pct)}%"></i></span></span><small>${x.st === 'done' ? 'Done' : x.st === 'up' ? Math.round(x.pct) + '%' : x.st === 'err' ? 'Failed' : x.st === 'skip' ? 'Skipped' : bytesTxt(x.size)}</small></li>`;
+  el.classList.toggle('pill', UP.min);
+  if (UP.min) { const it = L[cur >= 0 ? cur : Math.max(0, done - 1)] || L[0], p2 = UP.done && !UP.err ? 100 : it.st === 'done' ? 100 : Math.round(it.pct);
+    el.innerHTML = `<button class="up-pill" data-act="up-min" title="${UP.err ? esc(UP.err) : 'Uploading to the cloud · ' + done + ' of ' + all + ' · click for the list'}"><b>${UP.err ? 'Upload stopped' : UP.done ? 'All uploaded' : esc(it.name)}</b><span class="up-bar"><i style="width:${p2}%"></i></span><small>${UP.done ? all : done + 1 > all ? all : done + 1}/${all}</small></button>`; return; }
+  el.innerHTML = `<header><b>${UP.err ? 'Upload stopped' : UP.done ? 'All uploaded' : 'Uploading to the cloud'}</b><small>${UP.err ? esc(UP.err) : `${done} of ${all}`}</small><button class="ico" data-act="up-min" aria-label="${UP.min ? 'Show uploads' : 'Fold'}" title="${UP.min ? 'Show uploads' : 'Fold'}">${ico(UP.min ? 'up' : 'down', 14)}</button></header>
+    <span class="up-all"><i style="width:${pct}%"></i></span>${UP.min ? '' : `<ul>${show.map(row).join('')}</ul>${all > from + 4 ? `<p class="faint small">${all - from - 4} more waiting</p>` : ''}`}`;
+}
+const cloudPct = () => { const P = UI.cloudProg; return P ? Math.min(100, Math.round(P.done / P.total * 100)) : 0; }; // the whole upload
+function projKeys(c) { const k = new Set(); colTracks(c).forEach(t => { k.add(t.id); (t.versions || []).forEach(v => k.add(v.id)); }); (c.covers || []).forEach(cv => k.add('art:' + cv.id)); if (c.logo) k.add(c.logo); return k; }
+function projPct(c) { // this project's share of the upload, by size
+  const P = UI.cloudProg; if (!P || !P.sizes) return null; const ks = [...projKeys(c)].filter(k => P.sizes[k] > 0); if (!ks.length) return null;
+  const tot = ks.reduce((a, k) => a + P.sizes[k], 0), dn = ks.reduce((a, k) => a + (P.doneK.has(k) ? P.sizes[k] : 0), 0); return Math.min(100, Math.round(dn / tot * 100)); }
+// the cloud's outline, and inside it a "liquid" that rises with the upload; its surface drifts so it reads as pouring in
+const cloudFillSvg = (id, cloud) => `<svg viewBox="0 0 24 24" width="16" height="16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><defs><clipPath id="cbc-${id}">${cloud}</clipPath></defs><g clip-path="url(#cbc-${id})"><g class="cb-fill" style="transform:translateY(${(1 - (projPct(col(id)) || 0) / 100) * 13.4}px)"><path class="cb-wave" d="M-24 5.2q3-1.4 6 0t6 0 6 0 6 0 6 0 6 0 6 0 6 0V26H-24z"/></g></g><g fill="none">${cloud}</g></svg>`;
+const cloudProgLabel = c => { const p = projPct(c); return p != null ? `<small class="cb-lab" aria-live="polite">${p}%</small>` : ''; }; // this project's progress; the widget names each file
+function cloudBadgePaint() { $$('.cb-wrap').forEach(b => { const c = col(b.dataset.id); if (!c) return;
+  const f = b.querySelector('.cb-fill'), lab = b.querySelector('.cb-lab'); // already filling: move the level (so it animates) instead of redrawing
+  const pp = cloudSync.busy ? projPct(c) : null; if (f && lab && pp != null) { f.style.transform = `translateY(${(1 - pp / 100) * 13.4}px)`; lab.textContent = pp + '%'; return; }
+  b.outerHTML = cloudBadge(c); }); }
 async function cloudSize(c) { // bytes this project's files take up
   const keys = new Set(); colTracks(c).forEach(t => { keys.add(t.id); (t.versions || []).forEach(v => keys.add(v.id)); }); (c.covers || []).forEach(cv => keys.add('art:' + cv.id)); if (c.logo) keys.add(c.logo);
   let n = 0; for (const k of keys) { try { const b = await DB.get(k); if (b) n += b.size || 0; } catch (e) { } } return n;
@@ -4846,12 +4904,17 @@ async function cloudSync(loud) {
     await cloudPull(); // bring in anything added on another device first
     const keys = cloudKeys(), have = new Set(); for (let i = 0; i < keys.length; i += 2000) { const r = await C.json('POST', '/v1/cloud/have', { keys: keys.slice(i, i + 2000) }); if (!r.ok) throw new Error(r.error); r.data.have.forEach(x => have.add(x)); }
     const todo = keys.filter(k => !have.has(k)); let n = 0;
-    for (const k of todo) { const b = await DB.get(k); if (!b) continue; n++; if (loud || todo.length > 3) UI.cloudMsg = `Saving to the cloud · ${n} of ${todo.length}`; cloudPaint();
-      const r = await C.put(k, new Uint8Array(await b.arrayBuffer()), b.type); if (!r.ok) throw new Error(r.error); }
+    const sizes = {}; for (const k of todo) { try { const b = await DB.get(k); sizes[k] = b ? b.size || 0 : 0; } catch (e) { sizes[k] = 0; } }
+    const real = todo.filter(k => sizes[k] > 0);
+    UI.cloudProg = real.length ? { n: 0, of: real.length, done: 0, total: real.reduce((a, k) => a + sizes[k], 0) || 1, name: '', sizes, doneK: new Set() } : null;
+    if (real.length) upStart(real.map(k => ({ k, name: cloudName(k), size: sizes[k] })));
+    for (const k of real) { const b = await DB.get(k); if (!b) { UI.cloudProg.done += sizes[k] || 0; upStep(k, 'skip'); continue; } n++; if (loud || real.length > 3) UI.cloudMsg = `Saving to the cloud · ${n} of ${real.length}`;
+      UI.cloudProg.n = n; UI.cloudProg.name = cloudName(k); cloudPaint(); cloudBadgePaint(); upStep(k, 'up');
+      const r = await C.put(k, new Uint8Array(await b.arrayBuffer()), b.type); if (!r.ok) { upStep(k, 'err'); throw new Error(r.error); } UI.cloudProg.done += b.size || 0; UI.cloudProg.doneK.add(k); upStep(k, 'done'); cloudBadgePaint(); }
     const r = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())); if (!r.ok) throw new Error(r.error);
     S.cloud.at = Date.now(); S.cloud.info = r.data; S.cloud.fp = Object.fromEntries(cloudCols().map(c => [c.id, cloudFp(c)])); save(); UI.cloudMsg = null; if (loud) toast(todo.length ? `Saved ${todo.length} file${todo.length > 1 ? 's' : ''} to the cloud` : 'Your library is up to date in the cloud');
-  } catch (e) { UI.cloudMsg = String(e.message || e); if (loud) toast(UI.cloudMsg); }
-  finally { cloudSync.busy = false; cloudPaint(); cloudBadgePaint(); }
+  } catch (e) { UI.cloudMsg = String(e.message || e); if (loud) toast(UI.cloudMsg); upEnd(UI.cloudMsg); }
+  finally { cloudSync.busy = false; UI.cloudProg = null; upEnd(); cloudPaint(); cloudBadgePaint(); }
 }
 async function cloudPull() { // projects, songs and albums made on another device (or the web app) come into this library
   const C = CLD(); if (!C) return 0; const r = await C.json('GET', '/v1/cloud/library'); if (!r.ok || r.data.empty) return 0; const L = r.data; let added = 0;
@@ -4871,7 +4934,7 @@ const cloudSoon = () => { if (!(S.cloud && S.cloud.on) || !CLD()) return; clearT
 function cloudPaint() { if (S.view === 'settings') { const el = $('#cloudrow'); if (el) el.outerHTML = cloudRow(); } }
 function cloudRow() {
   const c = S.cloud || {}, i = c.info || {}, gb = b => (b / 1024 ** 3).toFixed(b > 1024 ** 3 ? 1 : 2) + ' GB';
-  const desc = !c.on ? 'Off. Turn it on to back up your projects, digital albums and CD designs, and use them in the web app.' : UI.cloudMsg ? esc(UI.cloudMsg) : `${i.limit ? gb(i.bytes || 0) + ' of ' + gb(i.limit) + ' used' : 'On'}${i.trialEnds ? ' · free week ends ' + new Date(i.trialEnds).toLocaleDateString() : ''}${c.at ? ' · synced ' + new Date(c.at).toLocaleString() : ''}`;
+  const desc = !c.on ? 'Off. Turn it on to back up your projects, digital albums and CD designs, and use them in the web app.' : UI.cloudProg ? cloudProgHTML() : UI.cloudMsg ? esc(UI.cloudMsg) : `${i.limit ? gb(i.bytes || 0) + ' of ' + gb(i.limit) + ' used' : 'On'}${i.trialEnds ? ' · free week ends ' + new Date(i.trialEnds).toLocaleDateString() : ''}${c.at ? ' · synced ' + new Date(c.at).toLocaleString() : ''}`;
   const scope = c.on ? setRow('What syncs', cloudPick() ? `${cloudCols().length} chosen project${cloudCols().length === 1 ? '' : 's'}. Choose more from a project's ··· menu (Keep in the cloud).` : 'Your whole library: projects, digital albums and CD designs.', seg('cloudscope', [['all', 'Everything'], ['pick', 'Chosen projects']], cloudPick() ? 'pick' : 'all', 'cloud-scope')) : '';
   return `<div id="cloudrow">${setRow('Cloud library', desc, c.on ? `<div class="crow"><button class="btn sm" data-act="cloud-now">Sync now</button><button class="btn sm" data-act="cloud-off">Turn off</button></div>` : `<button class="btn sm primary" data-act="cloud-on">Turn on</button>`)}${scope}</div>`;
 }
@@ -5800,6 +5863,7 @@ function act(a, el, e) {
     case 'cloud-no': closeModal(); S.cloud = { on: false, asked: true }; save(); toast('You can turn on the cloud library in Settings'); break;
     case 'cloud-off': S.cloud = { ...(S.cloud || {}), on: false }; clearInterval(cloudStart.t); save(); cloudPaint(); toast('Cloud sync is off. Nothing was deleted.'); break;
     case 'cloud-now': cloudSync(true); break;
+    case 'up-min': UP.min = !UP.min; upPaint(); break;
     case 'cloud-badge': { const c = col(id); if (!c || cloudSync.busy) break;
       if (!(UI.acct && UI.acct.signedIn)) { toast('Sign in to keep your projects in the cloud'); acctPop(); break; }
       if (!(S.cloud && S.cloud.on)) { openModal('cloudask'); break; }
