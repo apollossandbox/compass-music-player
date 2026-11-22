@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.26.1 · 2026-11-22
+
+- CD Creator › Your CDs: a project with more than one CD design shows as a shelf of spines. Click it to open the folder with every design, then click one to edit it.
+
 ## 1.26.0 · 2026-11-22
 
 - Store album pages show the CD Creator's 3D case with the album's cover and songs. Tap it to spin it, hold it to turn it any way, and switch Case / Disc out with M.

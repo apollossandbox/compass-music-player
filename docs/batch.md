@@ -2,4 +2,4 @@
 
 Items land here as they are built and tested; the batch ships at 30.
 
-Last release: 1.26.0 (7 items, shipped early because the owner said "push when done").
+Last release: 1.26.1 (the shelf stack the owner asked to add to 1.26.0, shipped right after it).

@@ -767,6 +767,12 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .acard-art.a3d { height: auto; padding-bottom: 0; aspect-ratio: 1; overflow: visible; background: none; box-shadow: none; display: grid; place-items: center; }
 .a3d .m3 { --w: 150px; --h: 132px; --d: 11px; } .acard:hover .a3d .m3-o, .acard:focus-visible .a3d .m3-o { transform: rotateX(4deg) rotateY(-6deg) translateY(-5px); }
 .a3d .acard-play { right: 8%; bottom: 12%; }
+.shelf { position: absolute; inset: 11% 8%; display: flex; gap: 4%; justify-content: center; align-items: stretch; }
+.shf-sp { position: relative; flex: 0 0 15%; max-width: 34px; border-radius: 3px; overflow: hidden; background: #1b1b1d center/cover; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), 0 12px 20px -12px rgba(0,0,0,.8); transition: transform .3s var(--ease); transition-delay: calc(var(--i) * 25ms); }
+.shf-sp::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.6), rgba(0,0,0,.2) 35%, rgba(255,255,255,.16) 55%, rgba(0,0,0,.5)); }
+.shf-sp b { position: absolute; inset: 0; display: grid; place-items: center; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 2px #000; }
+.shf-sp.on { outline: 2px solid #5b8cff; outline-offset: 2px; } .cdf-stack:hover .shf-sp { transform: translateY(-5px); } .reduce-motion .shf-sp { transition: none; }
+.cdh-crumbs { display: flex; align-items: center; gap: 6px; } .cdh-crumbs button { color: var(--ink3); font: inherit; } .cdh-crumbs button:hover { color: var(--ink); } .cdh-crumbs svg { color: var(--ink3); }
 .cdf-th .m3c { --w: 140px; --h: 123px; --d: 10px; }
 .set-sub { margin: -4px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
 .cdl-bar { display: flex; align-items: center; gap: 12px; margin: 0 4px 6px; }
@@ -2984,6 +2990,10 @@ function model3d(c, art = albumArt(c), kind = S.cd.homeModel || 'case') {
   if (kind === 'disc') return `<div class="m3 m3d"><div class="m3-o"><i class="m3-dback"></i><div class="m3-disc"><span class="m3-dart">${art}</span><i class="m3-hub"></i><i class="m3-sheen"></i></div></div></div>`;
   return `<div class="m3 m3c"><div class="m3-o"><div class="m3-f m3-front"><span class="cdj-art">${art}</span><i class="cdj-hinge"></i><i class="cdj-gloss"></i></div><div class="m3-f m3-back"><span class="m3-bart">${art}</span></div><i class="m3-f m3-l"></i><i class="m3-f m3-r"></i><i class="m3-f m3-t"></i><i class="m3-f m3-b"></i></div></div>`;
 }
+/* a project with more than one CD design shows as a shelf of spines; opening it shows each design (a folder) */
+const cdVars = c => S.cd.designs && S.cd.designs[c.id] && ((S.cd.alts || {})[c.id] || []).length ? designSet(c).all : null;
+const varUrl = (c, d) => (d.$.cover && srcs['art:' + d.$.cover]) || artFull(c) || '';
+const varArt = (c, d) => { const u = d.$.cover && srcs['art:' + d.$.cover]; return u ? `<img src="${u}" alt="" draggable="false">` : albumArt(c); };
 function cdHomeHTML() {
   const H = UI.cdh = UI.cdh || { tab: 'files', sort: 'mod', view: 'grid', q: '' }, mod = S.cd.mod || {};
   let a = cdList();
@@ -2992,19 +3002,27 @@ function cdHomeHTML() {
   a.sort(H.sort === 'name' ? (x, y) => x.name.localeCompare(y.name) : H.sort === 'artist' ? (x, y) => (projArtist(x) || '~').localeCompare(projArtist(y) || '~') : (x, y) => when(y) - when(x));
   const ago = t => { if (!t) return 'Not started'; const d = (Date.now() - t) / 1000; return d < 90 ? 'Just now' : d < 3600 ? Math.round(d / 60) + ' minutes ago' : d < 86400 ? Math.round(d / 3600) + ' hours ago' : d < 86400 * 45 ? Math.round(d / 86400) + ' days ago' : Math.round(d / 86400 / 30) + ' months ago'; };
   const models = H.tab === 'models', started = c => !!(S.cd.designs && S.cd.designs[c.id]);
-  const card = (c, n) => `<div class="cdf" role="button" tabindex="0" data-act="${models ? 'cdh-view' : 'cdh-open'}" data-id="${c.id}" style="--n:${n}"><div class="cdf-th">${models ? model3d(c) : ui3d() ? model3d(c, albumArt(c), 'case') : `<span class="cdf-art">${albumArt(c)}</span>`}</div>
-      <div class="cdf-m"><span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${models ? esc(projArtist(c) || 'Jewel case') : ago(when(c))}</small></span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`;
-  const row = c => `<div class="cdr" role="button" tabindex="0" data-act="${models ? 'cdh-view' : 'cdh-open'}" data-id="${c.id}"><span class="cdr-art">${albumArt(c)}</span><b>${esc(c.name)}</b><span>${esc(projArtist(c))}</span><span>${ago(when(c))}</span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div>`;
+  if (H.folder && !models) { const fc = col(H.folder), vs = fc && cdVars(fc); if (!vs) H.folder = null; }
+  const shelf = (c, vs) => { const cur = S.cd.designs[c.id]; return `<div class="shelf" aria-hidden="true">${vs.slice(0, 7).map((d, i) => { const u = varUrl(c, d); return `<span class="shf-sp ${d === cur ? 'on' : ''}" style="--i:${i};${u ? `background-image:url('${u}')` : pcov(c)}"><b>${esc(d.$.name)}</b></span>`; }).join('')}</div>`; };
+  const stack = (c, n, vs) => `<div class="cdf cdf-stack" role="button" tabindex="0" data-act="cdh-folder" data-id="${c.id}" style="--n:${n}" title="${vs.length} CD designs · open"><div class="cdf-th">${shelf(c, vs)}</div>
+      <div class="cdf-m"><span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${vs.length} CDs · ${ago(when(c))}</small></span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`;
+  const card = (c, n) => { const vs = !models && cdVars(c); if (vs) return stack(c, n, vs); return `<div class="cdf" role="button" tabindex="0" data-act="${models ? 'cdh-view' : 'cdh-open'}" data-id="${c.id}" style="--n:${n}"><div class="cdf-th">${models ? model3d(c) : ui3d() ? model3d(c, albumArt(c), 'case') : `<span class="cdf-art">${albumArt(c)}</span>`}</div>
+      <div class="cdf-m"><span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${models ? esc(projArtist(c) || 'Jewel case') : ago(when(c))}</small></span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`; };
+  const row = c => { const vs = !models && cdVars(c); return `<div class="cdr" role="button" tabindex="0" data-act="${models ? 'cdh-view' : vs ? 'cdh-folder' : 'cdh-open'}" data-id="${c.id}"><span class="cdr-art">${albumArt(c)}</span><b>${esc(c.name)}${vs ? ` <small class="faint">· ${vs.length} CDs</small>` : ''}</b><span>${esc(projArtist(c))}</span><span>${ago(when(c))}</span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div>`; };
+  // inside a folder: every CD design of the project
+  const fc = H.folder && !models ? col(H.folder) : null, fvs = fc ? cdVars(fc) : null;
+  const vcard = (d, n) => `<div class="cdf" role="button" tabindex="0" data-act="cdh-variant" data-id="${fc.id}" data-k="${d.$.id}" style="--n:${n}"><div class="cdf-th">${ui3d() ? model3d(fc, varArt(fc, d), 'case') : `<span class="cdf-art">${varArt(fc, d)}</span>`}</div>
+      <div class="cdf-m"><span><b title="${esc(d.$.name)}">${esc(d.$.name)}</b><small>${d === S.cd.designs[fc.id] ? 'Current design' : esc(fc.name)}</small></span></div></div>`;
   return `<div class="cdh">
     <aside class="cdh-side"><button class="btn primary" data-act="cdh-new">New CD</button><button class="btn" data-act="cdh-openmenu">Open…</button><hr>
       <button class="cdh-nav ${!models ? 'on' : ''}" data-act="cdh-tab" data-k="files">${ico('disc', 16)} Your CDs</button><button class="cdh-nav ${models ? 'on' : ''}" data-act="cdh-tab" data-k="models">${ico('cube', 16)} View models</button>
       <button class="cdh-nav" data-act="libtab-cds">${ico('play', 16)} CD player</button></aside>
-    <section class="cdh-main"><header class="cdh-top"><h2>${models ? 'View models' : 'Your CDs'}</h2>${models ? `<div class="seg cdh-mk" title="Switch with M">${[['case', 'Case'], ['disc', 'CD']].map(([k, l]) => `<button class="${(S.cd.homeModel || 'case') === k ? 'on' : ''}" data-act="cdh-model" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">M</span>` : ''}<span class="grow"></span>
+    <section class="cdh-main"><header class="cdh-top">${fc ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${ico('chevR', 14)}<span>${esc(fc.name)}</span></h2>` : `<h2>${models ? 'View models' : 'Your CDs'}</h2>`}${models ? `<div class="seg cdh-mk" title="Switch with M">${[['case', 'Case'], ['disc', 'CD']].map(([k, l]) => `<button class="${(S.cd.homeModel || 'case') === k ? 'on' : ''}" data-act="cdh-model" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">M</span>` : ''}<span class="grow"></span>
       <label class="sel box"><span class="faint">Sort by</span><select id="cdh-sort"><option value="mod" ${H.sort === 'mod' ? 'selected' : ''}>Date modified</option><option value="name" ${H.sort === 'name' ? 'selected' : ''}>Name</option><option value="artist" ${H.sort === 'artist' ? 'selected' : ''}>Artist</option></select></label>
       <div class="seg cdh-vw"><button class="${H.view === 'list' ? 'on' : ''}" data-act="cdh-vw" data-k="list" aria-label="List">${ico('list', 15)}</button><button class="${H.view !== 'list' ? 'on' : ''}" data-act="cdh-vw" data-k="grid" aria-label="Grid">${ico('grid', 15)}</button></div>
       <label class="search box">${ico('search', 15)}<input id="cdh-q" type="search" placeholder="Search" value="${esc(H.q)}"></label></header>
       
-      ${a.length ? (H.view === 'list' && !models ? `<div class="cdr-list">${a.map(row).join('')}</div>` : `<div class="cdf-grid">${a.map(card).join('')}</div>`) : `<div class="empty"><p><b>${S.cols.some(c => !isFolder(c)) ? 'Nothing matches' : 'No projects yet'}</b></p><p class="faint">Make a project to start a CD.</p><div class="crow"><button class="btn primary" data-act="newcol">New project</button></div></div>`}
+      ${fc ? `<div class="cdf-grid">${fvs.map(vcard).join('')}</div>` : a.length ? (H.view === 'list' && !models ? `<div class="cdr-list">${a.map(row).join('')}</div>` : `<div class="cdf-grid">${a.map(card).join('')}</div>`) : `<div class="empty"><p><b>${S.cols.some(c => !isFolder(c)) ? 'Nothing matches' : 'No projects yet'}</b></p><p class="faint">Make a project to start a CD.</p><div class="crow"><button class="btn primary" data-act="newcol">New project</button></div></div>`}
     </section></div>`;
 }
 function renderCD(m) {
@@ -3925,6 +3943,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '1.26.1', d: '2026-11-22', items: ['CD Creator › Your CDs: a project with more than one CD design shows as a shelf of spines. Click it to open the folder with every design, then click one to edit it.'] },
   { v: '1.26.0', d: '2026-11-22', items: ['Store album pages show the CD Creator\'s 3D case with the album\'s cover and songs. Tap it to spin it, hold it to turn it any way, and switch Case / Disc out with M.', 'Library has two big tabs, Projects and Albums, with All songs, Artists, Archive and Stats under them.', 'Albums are split into Digital albums (verified, with the check mark) and Local albums. Use the arrow by a heading to swap their order.', 'Albums and the CD Creator\'s Your CDs show as small 3D cases. Turn this off in Settings › Graphics › 3D.', 'The sidebar just says Albums.', 'The CD Creator sidebar no longer lists open CDs.', 'Clicking Tracklist or Details on a Store album no longer leaves a white box around it.'] },
   { v: '1.25.0', d: '2026-11-22', items: ['Music Store album pages are redone: the case with its disc, price, a big buy button, Tracklist and Details, and more from the artist.', 'Click an artist\'s name in the Store to see everything they have there.', 'Buy several copies at once to gift to friends. If you already own an album, Gift a copy shows with the price.', 'Library › CDs shows every CD as a 3D case or disc. Press M to switch.', 'The ··· button on Projects and Digital albums is gone. Right-click the heading for the same options.', 'Albums taken back by Compass lose the verified badge. Releasing albums and awarding names now happen on the Compass release site, not in the app.'] },
   { v: '1.24.2', d: '2026-11-22', items: ['Fixed account setup and sign-in failing with "API key not valid".'] },
@@ -5420,7 +5439,9 @@ function act(a, el, e) {
     case 'm-cover-clear': if (UI.mCover && UI.mCover.url) URL.revokeObjectURL(UI.mCover.url); UI.mCover = false; refreshCoverPick(); break;
     case 'ctx-cover': UI.coverFor = id; $('#art').click(); break;
     case 'save-now': saveNow(); break;
-    case 'cdh-tab': UI.cdh.tab = k; renderMain(); break;
+    case 'cdh-tab': UI.cdh.tab = k; UI.cdh.folder = null; renderMain(); break;
+    case 'cdh-folder': UI.cdh.folder = id || null; renderMain(); $('#main').scrollTop = 0; break;
+    case 'cdh-variant': { const c = col(id); if (!c) break; switchDesign(c, k, true); S.cd.home = false; cdOpenTab(id); break; }
     case 'cdh-vw': UI.cdh.view = k; renderMain(); break;
     case 'cdh-model': S.cd.homeModel = k; save(); renderMain(); break;
     case 'cdh-open': S.cd.home = false; cdOpenTab(id); break;
