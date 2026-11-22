@@ -99,6 +99,7 @@ async function route(req, env) {
   { const kc = p.match(/^\/v1\/store\/([^/]+)\/cd\/([a-zA-Z]{2,12})$/); if (kc && m === 'GET') { // a baked panel of a release's CD design
     const obj = env.FILES && await env.FILES.get(`releases/${decodeURIComponent(kc[1])}/cd/${kc[2]}.png`); if (!obj) return fail(404, 'No CD design');
     return new Response(obj.body, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); } }
+  if (p === '/v1/store/banner' && m === 'GET') { const obj = env.FILES && await env.FILES.get('store/banner'); if (!obj) return fail(404, 'No banner'); return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); }
   { const sc = p.match(/^\/v1\/store\/([^/]+)\/cover$/); if (sc && m === 'GET') { const rel = await env.DB.prepare('SELECT cover FROM releases WHERE id = ?').bind(decodeURIComponent(sc[1])).first(); const obj = rel && rel.cover && env.FILES && await env.FILES.get(`releases/${decodeURIComponent(sc[1])}/${rel.cover}`); if (!obj) return fail(404, 'No cover');
     return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); } }
 
@@ -152,7 +153,16 @@ async function route(req, env) {
       return json({ ok: true, id });
     }
     if (p === '/v1/admin/front' && m === 'GET') { const fr = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first(); return json({ front: fr ? JSON.parse(fr.value) : {} }); }
-    if (p === '/v1/admin/front' && m === 'POST') { const f = {}; for (const k of ['featured', 'kicker', 'title', 'sub', 'pageTitle', 'pageSub', 'button']) f[k] = String(body[k] || '').slice(0, 200);
+    if (p === '/v1/admin/front/image' && (m === 'PUT' || m === 'DELETE')) { // the Store banner image (3000 x 600 recommended)
+      if (!env.FILES) return fail(503, 'Storage is not switched on');
+      const fr0 = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first(), f0 = fr0 ? JSON.parse(fr0.value) : {};
+      if (m === 'PUT') { const ct = req.headers.get('content-type') || ''; if (!/^image\/(jpeg|png|webp)$/.test(ct)) return fail(400, 'Use a JPG, PNG or WebP image'); const buf = await req.arrayBuffer(); if (buf.byteLength > 6e6) return fail(413, 'Keep the banner under 6 MB');
+        await env.FILES.put('store/banner', buf, { httpMetadata: { contentType: ct } }); f0.image = '/v1/store/banner?v=' + Date.now(); }
+      else { await env.FILES.delete('store/banner'); f0.image = ''; }
+      await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('front', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(f0)).run(); return json({ ok: true, front: f0 }); }
+    if (p === '/v1/admin/front' && m === 'POST') { const fr0 = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first(), f = { image: fr0 ? JSON.parse(fr0.value).image || '' : '' };
+      for (const k of ['featured', 'kicker', 'title', 'sub', 'pageTitle', 'pageSub', 'button']) f[k] = String(body[k] || '').slice(0, 200);
+      f.shade = Math.max(0, Math.min(100, Math.round(+body.shade >= 0 ? +body.shade : 75))); f.align = body.align === 'center' ? 'center' : 'left'; f.ink = body.ink === 'dark' ? 'dark' : 'light';
       await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('front', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(JSON.stringify(f)).run(); return json({ ok: true, front: f }); }
     if (p === '/v1/admin/releases' && m === 'GET') { const rows = (await env.DB.prepare('SELECT * FROM releases ORDER BY created DESC').all()).results; return json({ releases: rows.map(r => ({ ...r, files: JSON.parse(r.files || '[]') })) }); }
     const up = p.match(/^\/v1\/admin\/(upload|file)\/([^/]+)\/(.+)$/);

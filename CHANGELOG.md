@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.29.1 · 2026-11-22
+
+- Faster and lighter: tempo and key analysis runs in the background without freezing the app, songs that failed aren't re-read on every launch, the background no longer keeps the graphics card busy, and 3D views only redraw when something moves.
+- Local albums can't be lent or sold and have no ownership history. You can still share them by link.
+- The Music Store banner can have its own image, darkening, word color and placement, all set from the release site.
+
 ## 1.29.0 · 2026-11-22
 
 - Export asks Music only (every song, the cover art and the tracklist) or Full (adds the CD design kit, the 3D model and print files). Albums can be exported too.

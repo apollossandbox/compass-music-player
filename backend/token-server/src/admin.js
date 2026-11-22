@@ -21,6 +21,17 @@ input, textarea { font: inherit; color: var(--ink); background: var(--panel2); b
 select { font: inherit; color: var(--ink); background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
 .tok { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); } .tok button { padding: 3px 9px; font-size: 12px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; } .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font-weight: 700; font-size: 13px; } .chip button { border: 0; background: none; padding: 0 6px; color: var(--ink3); font-size: 15px; line-height: 1; } .chip button:hover { color: var(--bad); }
+.sf { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; } @media (max-width: 860px) { .sf { grid-template-columns: 1fr; } }
+.sf-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; } .sf-bar select { padding: 6px 9px; } .grow { flex: 1; }
+.sf-scale { position: relative; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); background: #0b0b0c; } .sf-scale.over { outline: 2px dashed var(--ink); }
+.sf-page { position: absolute; left: 0; top: 0; transform-origin: 0 0; padding: 28px 32px 30px; font: 14px/1.5 Arial, sans-serif; color: #f4f4f2; }
+.sf-page h1 { margin: 0; font-size: 28px; } .pv-psub { margin: 2px 0 0; color: #85858b; }
+.pv-hero { position: relative; height: 240px; border-radius: 16px; overflow: hidden; margin: 6px 0 0; display: flex; align-items: flex-end; background: #26262a center/cover; } .pv-shade { position: absolute; inset: 0; }
+.pv-txt { position: relative; z-index: 1; padding: 22px; color: #fff; } .pv-hero.center { justify-content: center; text-align: center; } .pv-hero.dark .pv-txt { color: #111; }
+.pv-txt small { text-transform: uppercase; letter-spacing: .1em; font-weight: 700; opacity: .8; font-size: 12px; } .pv-txt h2 { font-size: 32px; margin: 4px 0; } .pv-txt p { margin: 0 0 12px; opacity: .85; }
+.pv-btn { display: inline-block; padding: 9px 16px; border-radius: 999px; background: #f4f4f2; color: #0b0b0c; font-weight: 700; font-size: 13px; } .pv-hero.dark .pv-btn { background: #111; color: #fff; }
+.pv-safe { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 2px dashed #3ccf7a; pointer-events: none; }
+.sf-spec { font-size: 13px; color: var(--ink2); } .sf-spec h3 { margin: 0 0 6px; color: var(--ink); font-size: 14px; } .sf-spec ul { margin: 0 0 10px; padding-left: 18px; } .sf-spec li { margin-bottom: 6px; } .sf-spec img { width: 100%; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 8px; display: block; }
 .msg { min-height: 20px; margin-top: 8px; } .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); }
 pre { background: var(--panel2); border-radius: 10px; padding: 12px; max-height: 260px; overflow: auto; font-size: 13px; } [hidden] { display: none !important; }
 @media (max-width: 640px) { .row, .row3 { grid-template-columns: 1fr; } }
@@ -29,10 +40,22 @@ pre { background: var(--panel2); border-radius: 10px; padding: 12px; max-height:
 <section class="card" id="signin"><h2>Sign in</h2><p class="faint">Use the Google account Compass knows as an admin.</p><button class="primary" id="go">Sign in with Google</button><div class="msg bad" id="smsg"></div></section>
 <div id="app" hidden>
   <section class="card"><header style="margin:0 0 12px"><h2 style="margin:0">Releases</h2><button id="new">New release</button></header><div class="drop" id="zdrop" style="margin-bottom:14px">Drop a Compass .zip here (a project download or a "- disc" export) to make a release from it, or <button id="zpick">choose a zip</button><input type="file" id="zinput" accept=".zip" hidden></div><div class="msg" id="zmsg"></div><div class="grid" id="rels"></div></section>
-  <section class="card"><h2>Store front</h2><p class="faint small" style="margin-top:-6px">The top of the Music Store in the app. Leave a box empty to use the default.</p>
-    <div class="row"><label>Page title<input id="s-ptitle" placeholder="Music Store"></label><label>Page subtitle<input id="s-psub" placeholder="New releases from artists on Compass."></label></div>
-    <div class="row" style="margin-top:12px"><label>Banner release<select id="s-feat" style="font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px"></select></label><label>Small label<input id="s-kicker" placeholder="New release"></label></div>
+  <section class="card"><h2>Store front</h2><p class="faint small" style="margin-top:-6px">The top of the Music Store in the app. The preview below is drawn the way the app draws it. Leave a box empty to use the default.</p>
+    <div class="sf">
+      <div class="sf-left">
+        <div class="sf-bar"><span class="faint small">Preview at</span><select id="sf-w"><option value="900">Small window (900 px)</option><option value="1300" selected>Typical window (1300 px)</option><option value="1650">Full HD, full screen (1650 px)</option></select><span class="grow"></span><button id="sf-pick">Choose banner image</button><button id="sf-rm" hidden>Remove image</button><input type="file" id="sf-file" accept="image/jpeg,image/png,image/webp" hidden></div>
+        <div class="sf-scale" id="sf-scale"><div class="sf-page" id="sf-page"><h1 id="pv-ptitle"></h1><p class="pv-psub" id="pv-psub"></p><section class="pv-hero" id="pv-hero"><i class="pv-shade" id="pv-shade"></i><div class="pv-txt" id="pv-txt"><small id="pv-kick"></small><h2 id="pv-title"></h2><p id="pv-sub"></p><span class="pv-btn" id="pv-btn"></span></div><span class="pv-safe" id="pv-safe" hidden></span></section></div></div>
+        <label class="check" style="margin-top:8px"><input type="checkbox" id="sf-guides"> Show the safe area on the preview</label>
+        <div class="msg" id="smsg3"></div>
+      </div>
+      <div class="sf-spec"><h3>Banner image</h3>
+        <ul><li><b>3000 × 600 px</b> (5 : 1). JPG, PNG or WebP, under 6 MB.</li><li>Keep faces, logos and text in the art inside the <b>middle 2200 × 440</b>. The left and right edges are cut off in narrow windows; the top and bottom in very wide ones.</li><li>The words sit <b>bottom-left</b> (or centered). Keep the bottom-left <b>1200 × 380</b> calm so they stay readable.</li><li>No image: the banner release's cover is used, cropped the same way.</li></ul>
+        <img id="sf-tplimg" alt="Template: safe area, text zone and example text at their real size and place"><button id="sf-tpl">Download the template (3000 × 600)</button></div>
+    </div>
+    <div class="row" style="margin-top:14px"><label>Page title<input id="s-ptitle" placeholder="Music Store"></label><label>Page subtitle<input id="s-psub" placeholder="New releases from artists on Compass."></label></div>
+    <div class="row" style="margin-top:12px"><label>Banner release (what the button opens)<select id="s-feat" style="font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px"></select></label><label>Small label<input id="s-kicker" placeholder="New release"></label></div>
     <div class="row3" style="margin-top:12px"><label>Banner title<input id="s-title" placeholder="The release's title"></label><label>Banner line<input id="s-sub" placeholder="The artist"></label><label>Button<input id="s-btn" placeholder="View album"></label></div>
+    <div class="row3" style="margin-top:12px"><label>Darkening <span class="faint" id="s-shadev"></span><input id="s-shade" type="range" min="0" max="100" value="75"></label><label>Words<select id="s-ink"><option value="light">White</option><option value="dark">Black</option></select></label><label>Place words<select id="s-align"><option value="left">Bottom left</option><option value="center">Bottom center</option></select></label></div>
     <div style="margin-top:12px"><button class="primary" id="s-save">Save Store front</button></div><div class="msg" id="smsg2"></div></section>
   <section class="card"><h2>Accounts</h2><p class="faint small" style="margin-top:-6px">Find someone to change their username, give or take back albums, and set their cloud plan. Their files stay private: this site never opens them.</p>
     <div class="inline"><input id="a-q" placeholder="@username, account ID or email" autocomplete="off"><button class="primary" id="a-find">Find</button></div><div class="msg" id="amsg"></div>
@@ -73,7 +96,8 @@ auth.onAuthStateChanged(async u => { if (!u) { $('#signin').hidden = false; $('#
   $('#who').innerHTML = '<span class="faint small">' + u.email + '</span> <button id="out">Sign out</button>'; $('#out').onclick = () => auth.signOut();
   try { await load(); $('#signin').hidden = true; $('#app').hidden = false; loadNames(); } catch (e) { msg('#smsg', e.message === 'Admins only' ? 'This account is not a Compass admin.' : e.message); } });
 async function loadFront() { const f = (await api('/v1/admin/front')).front || {}; $('#s-feat').innerHTML = '<option value="">Newest release</option>' + rels.filter(r => r.listed).map(r => '<option value="' + r.id + '"' + (f.featured === r.id ? ' selected' : '') + '>' + esc(r.title) + ' · ' + esc(r.artist) + '</option>').join('');
-  $('#s-ptitle').value = f.pageTitle || ''; $('#s-psub').value = f.pageSub || ''; $('#s-kicker').value = f.kicker || ''; $('#s-title').value = f.title || ''; $('#s-sub').value = f.sub || ''; $('#s-btn').value = f.button || ''; }
+  $('#s-ptitle').value = f.pageTitle || ''; $('#s-psub').value = f.pageSub || ''; $('#s-kicker').value = f.kicker || ''; $('#s-title').value = f.title || ''; $('#s-sub').value = f.sub || ''; $('#s-btn').value = f.button || '';
+  front = f; $('#s-shade').value = f.shade >= 0 ? f.shade : 75; $('#s-ink').value = f.ink || 'light'; $('#s-align').value = f.align || 'left'; requestAnimationFrame(sfPaint); }
 async function load() { rels = (await api('/v1/admin/releases')).releases; loadFront().catch(() => {}); $('#rels').innerHTML = rels.map(r => '<div class="rel' + (cur && cur.id === r.id ? ' on' : '') + '" data-id="' + r.id + '">' + (r.cover ? '<img src="/v1/store/' + r.id + '/cover?v=' + (r.updated || 0) + '" alt="">' : '<div class="ph"></div>') + '<b>' + esc(r.title) + '</b><span class="faint small">' + esc(r.artist) + ' · ' + (r.free ? 'Free' : '$' + (r.price / 100).toFixed(2)) + (r.listed ? '' : ' · hidden') + '</span><span class="faint small">' + r.minted + (r.size ? ' of ' + r.size : '') + ' owned</span></div>').join('') || '<p class="faint">No releases yet.</p>';
   document.querySelectorAll('.rel').forEach(el => el.onclick = () => openRel(rels.find(r => r.id === el.dataset.id))); }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -87,7 +111,7 @@ function files() { if (!cur) return; kitInfo(); const fs = [...(cur.cover ? [cur
   document.querySelectorAll('#files button').forEach(b => b.onclick = async () => { await api('/v1/admin/file/' + cur.id + '/' + encodeURIComponent(b.dataset.f), { method: 'DELETE' }); await refreshCur(); }); }
 async function refreshCur() { await load(); cur = rels.find(r => r.id === cur.id); files(); }
 $('#new').onclick = () => openRel(null);
-$('#s-save').onclick = async () => { try { await api('/v1/admin/front', { method: 'POST', body: JSON.stringify({ featured: $('#s-feat').value, pageTitle: $('#s-ptitle').value.trim(), pageSub: $('#s-psub').value.trim(), kicker: $('#s-kicker').value.trim(), title: $('#s-title').value.trim(), sub: $('#s-sub').value.trim(), button: $('#s-btn').value.trim() }) }); msg('#smsg2', 'Saved. The app shows it within a minute.', true); } catch (e) { msg('#smsg2', e.message); } };
+$('#s-save').onclick = async () => { try { await api('/v1/admin/front', { method: 'POST', body: JSON.stringify({ featured: $('#s-feat').value, pageTitle: $('#s-ptitle').value.trim(), pageSub: $('#s-psub').value.trim(), kicker: $('#s-kicker').value.trim(), title: $('#s-title').value.trim(), sub: $('#s-sub').value.trim(), button: $('#s-btn').value.trim(), shade: +$('#s-shade').value, ink: $('#s-ink').value, align: $('#s-align').value }) }); msg('#smsg2', 'Saved. The app shows it within a minute.', true); } catch (e) { msg('#smsg2', e.message); } };
 $('#save').onclick = async () => { const b = { id: $('#f-id').value.trim(), title: $('#f-title').value.trim(), artist: $('#f-artist').value.trim(), price: Math.round(+$('#f-price').value * 100) || 0, size: $('#f-size').value ? +$('#f-size').value : null, description: $('#f-desc').value.trim(), free: $('#f-free').checked, listed: $('#f-listed').checked };
   try { await api('/v1/admin/release', { method: 'POST', body: JSON.stringify(b) }); msg('#emsg', 'Saved', true); await load(); openRel(rels.find(r => r.id === b.id)); } catch (e) { msg('#emsg', e.message); } };
 async function upload(list) { for (const [i, f] of [...list].entries()) { msg('#umsg', 'Uploading ' + (i + 1) + ' of ' + list.length + ': ' + f.name + '…', true);
@@ -214,4 +238,56 @@ $('#a-rename').onclick = async () => { try { const n = await setName(acct.uid, $
 $('#a-give').onclick = async () => { const rel = $('#a-rel').value; if (!rel) return; try { const r = await api('/v1/admin/grant', { method: 'POST', body: JSON.stringify({ uid: acct.uid, release: rel }) }); msg('#a-tmsg', r.already ? 'They already had it' : 'Given: copy #' + r.no, true); load().then(() => findAcct(acct.uid)); } catch (e) { msg('#a-tmsg', e.message); } };
 $('#a-plan-save').onclick = async () => { const k = $('#a-plan').value, u = $('#a-until').value;
   try { await api('/v1/admin/plan', { method: 'POST', body: JSON.stringify({ uid: acct.uid, plan: k, gb: +$('#a-gb').value, until: k === 'custom' && u ? new Date(u + 'T23:59:59').getTime() : null, note: $('#a-note').value }) }); msg('#a-pmsg', 'Plan saved', true); findAcct(acct.uid); } catch (e) { msg('#a-pmsg', e.message); } };
+
+/* ---------- Store front editor: live preview drawn like the app, banner upload, and a template image ---------- */
+let front = {};
+const sfv = id => $(id).value.trim();
+function sfPaint() {
+  const W = +$('#sf-w').value, box = $('#sf-scale'), page = $('#sf-page'), k = Math.min(1, box.clientWidth / W);
+  page.style.width = W + 'px'; page.style.transform = 'scale(' + k + ')'; box.style.height = Math.ceil(page.offsetHeight * k) + 'px';
+  const listed = rels.filter(r => r.listed), feat = rels.find(r => r.id === $('#s-feat').value) || listed[0] || null, hero = $('#pv-hero');
+  $('#pv-ptitle').textContent = sfv('#s-ptitle') || 'Music Store'; $('#pv-psub').textContent = sfv('#s-psub') || 'New releases from artists on Compass.';
+  $('#pv-kick').textContent = sfv('#s-kicker') || 'New release'; $('#pv-title').textContent = sfv('#s-title') || (feat ? feat.title : 'Album title'); $('#pv-sub').textContent = sfv('#s-sub') || (feat ? feat.artist : 'Artist'); $('#pv-btn').textContent = sfv('#s-btn') || 'View album';
+  const img = front.image ? front.image : feat && feat.cover ? '/v1/store/' + feat.id + '/cover?v=' + (feat.updated || 0) : '';
+  hero.style.backgroundImage = img ? "url('" + img + "')" : 'none';
+  const sh = +$('#s-shade').value / 100, dark = $('#s-ink').value === 'dark'; $('#s-shadev').textContent = Math.round(sh * 100) + '%';
+  $('#pv-shade').style.background = dark ? 'linear-gradient(0deg, rgba(255,255,255,' + sh + '), transparent 70%)' : 'linear-gradient(0deg, rgba(0,0,0,' + sh + '), transparent 70%)';
+  hero.classList.toggle('dark', dark); hero.classList.toggle('center', $('#s-align').value === 'center');
+  // safe area: the middle 2200 x 440 of a 3000 x 600 image, as it lands at this width
+  const hw = hero.clientWidth, hh = 240, sc = Math.max(hw / 3000, hh / 600), g = $('#pv-safe'); g.hidden = !$('#sf-guides').checked; g.style.width = Math.round(2200 * sc) + 'px'; g.style.height = Math.round(440 * sc) + 'px';
+  $('#sf-rm').hidden = !front.image;
+}
+['#s-ptitle', '#s-psub', '#s-kicker', '#s-title', '#s-sub', '#s-btn', '#s-shade'].forEach(id => $(id).addEventListener('input', sfPaint));
+['#s-feat', '#s-ink', '#s-align', '#sf-w', '#sf-guides'].forEach(id => $(id).addEventListener('change', sfPaint));
+addEventListener('resize', () => { if (!$('#app').hidden) sfPaint(); });
+async function sfUpload(file) {
+  if (!file || !/^image\\/(jpeg|png|webp)$/.test(file.type)) return msg('#smsg3', 'Use a JPG, PNG or WebP image.');
+  const dim = await new Promise(r => { const im = new Image(); im.onload = () => r([im.naturalWidth, im.naturalHeight]); im.onerror = () => r([0, 0]); im.src = URL.createObjectURL(file); });
+  const warn = !dim[0] ? '' : dim[0] < 2400 ? ' It is ' + dim[0] + ' × ' + dim[1] + ', so it will look soft on big screens (3000 × 600 is best).' : Math.abs(dim[0] / dim[1] - 5) > .6 ? ' It is ' + dim[0] + ' × ' + dim[1] + ' (not 5 : 1), so more of it gets cropped.' : '';
+  msg('#smsg3', 'Uploading…', true);
+  try { const r = await api('/v1/admin/front/image', { method: 'PUT', body: file, headers: { 'Content-Type': file.type } }); front = r.front; sfPaint(); msg('#smsg3', 'Banner image saved. It shows in the app right away.' + warn, !warn); } catch (e) { msg('#smsg3', e.message); }
+}
+$('#sf-pick').onclick = () => $('#sf-file').click(); $('#sf-file').onchange = e => { sfUpload(e.target.files[0]); e.target.value = ''; };
+$('#sf-rm').onclick = async () => { if (!confirm('Remove the banner image? The banner release cover is used instead.')) return; const r = await api('/v1/admin/front/image', { method: 'DELETE' }); front = r.front; sfPaint(); msg('#smsg3', 'Banner image removed', true); };
+{ const b = $('#sf-scale'); b.ondragover = e => { e.preventDefault(); b.classList.add('over'); }; b.ondragleave = () => b.classList.remove('over'); b.ondrop = e => { e.preventDefault(); b.classList.remove('over'); sfUpload(e.dataTransfer.files[0]); }; }
+/* the template: 3000 x 600 with the safe area, the text zone and example words at their real size and place */
+function sfTemplate() {
+  const c = document.createElement('canvas'); c.width = 3000; c.height = 600; const x = c.getContext('2d'), k = 3000 / 1300;
+  const g = x.createLinearGradient(0, 0, 3000, 600); g.addColorStop(0, '#2b3a55'); g.addColorStop(1, '#5a2a3a'); x.fillStyle = g; x.fillRect(0, 0, 3000, 600);
+  x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, 3000, 600);
+  x.setLineDash([24, 16]); x.lineWidth = 6; x.strokeStyle = '#3ccf7a'; x.strokeRect(400, 80, 2200, 440);
+  x.strokeStyle = '#f5a623'; x.strokeRect(10, 220, 1200, 370); x.setLineDash([]);
+  x.font = 'bold 34px Arial'; x.fillStyle = '#3ccf7a'; x.fillText('SAFE AREA  2200 × 440  (always visible)', 424, 128);
+  x.fillStyle = '#f5a623'; x.fillText('WORDS  1200 × 380  (keep calm)', 34, 262);
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = 'bold 30px Arial'; x.fillText('3000 × 600 px', 2700, 50); x.fillText('cropped in narrow windows', 2560, 580); x.fillText('cropped in narrow windows', 20, 50);
+  const pad = 22 * k, bottom = 600 - pad; x.fillStyle = '#fff';
+  x.font = 'bold ' + Math.round(34 * k) + 'px Arial'; const btnW = x.measureText('View album').width * .42 + 32 * k;
+  x.fillStyle = '#f4f4f2'; const by = bottom - 36 * k; x.beginPath(); x.roundRect ? x.roundRect(pad, by, btnW, 36 * k, 18 * k) : x.rect(pad, by, btnW, 36 * k); x.fill();
+  x.fillStyle = '#0b0b0c'; x.font = 'bold ' + Math.round(13 * k) + 'px Arial'; x.fillText('View album', pad + 16 * k, by + 24 * k);
+  x.fillStyle = 'rgba(255,255,255,.85)'; x.font = Math.round(14 * k) + 'px Arial'; x.fillText('Artist name', pad, by - 18 * k);
+  x.fillStyle = '#fff'; x.font = 'bold ' + Math.round(32 * k) + 'px Arial'; x.fillText('Album title', pad, by - 46 * k);
+  x.fillStyle = 'rgba(255,255,255,.8)'; x.font = 'bold ' + Math.round(12 * k) + 'px Arial'; x.fillText('N E W   R E L E A S E', pad, by - 92 * k);
+  return c;
+}
+{ const c = sfTemplate(); $('#sf-tplimg').src = c.toDataURL('image/jpeg', .85); $('#sf-tpl').onclick = () => c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'compass-store-banner-template-3000x600.png'; a.click(); }, 'image/png'); }
 </script></body></html>`;
