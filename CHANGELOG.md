@@ -2,6 +2,16 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.27.1 · 2026-11-22
+
+- Families are now a tree: a parent project (say Movie) with its other versions under it. Use Start a family, Add to …’s family, Open family… or Leave family in a project's right-click menu or Edit details.
+- The family window shows each project as a small 3D cover. Drag one onto another to swap places; whatever sits on top is the parent. Add projects from the list.
+- CD Creator: drag a CD onto another to start a family, or to add it to the family one of them is in. CDs without a project make a plain group instead (no parent) that you can rename or ungroup.
+- Edit the CD of any album: albums you didn't make open as your own copy, and the album stays as it is.
+- CD viewer: Open in editor button at the bottom right (or press E). It hides with the other controls.
+- The viewer's play button only shows pause when that CD is the one playing.
+- Library › CDs no longer shows the Case / CD bar. M still switches.
+
 ## 1.27.0 · 2026-11-22
 
 - Families: group projects (a deluxe, a sequel, one era) with Add to family › New family… in a project's right-click menu. A family shows as a folder in your projects.

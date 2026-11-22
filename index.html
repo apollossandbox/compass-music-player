@@ -721,10 +721,11 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .vw-spd { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.85); padding: 0 6px; } .vw-spd input { width: 70px; accent-color: #fff; }
 .vw-cd { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.1); } .vw-cd:hover { background: rgba(255,255,255,.2); }
 .vw-unhide { display: none; position: absolute; right: 16px; bottom: 16px; padding: 6px 12px; border-radius: 99px; background: rgba(0,0,0,.4); color: rgba(255,255,255,.8); font-size: 12px; font-weight: 700; z-index: 3; }
-.viewer.bare .vw-top, .viewer.bare .vw-bar, .viewer.bare .vw-hint, .viewer.bare .vw-list { opacity: 0; pointer-events: none; } .viewer.bare .vw-unhide { display: block; opacity: .55; } .viewer.bare .vw-unhide:hover { opacity: 1; }
+.viewer.bare .vw-top, .viewer.bare .vw-bar, .viewer.bare .vw-hint, .viewer.bare .vw-list, .viewer.bare .vw-ed { opacity: 0; pointer-events: none; }
+.vw-ed { position: absolute; z-index: 3; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 13.5px; transition: opacity .3s, transform .2s; } .vw-ed:hover { transform: translateY(-1px); } .viewer.bare .vw-unhide { display: block; opacity: .55; } .viewer.bare .vw-unhide:hover { opacity: 1; }
 /* viewer widgets: liquid glass. Icon strip on the left under the title, songs on the right */
 .viewer .vw-bar { left: max(20px, env(safe-area-inset-left, 0px)); right: auto; top: 92px; bottom: auto; transform: none; width: auto; max-height: calc(100% - 120px); flex-direction: column; align-items: center; flex-wrap: nowrap; justify-content: flex-start; gap: 4px; padding: 8px 6px; overflow: visible; border-radius: 18px; }
-.viewer .vw-bar, .viewer .vw-list { background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04) 45%, rgba(255,255,255,.08)); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.06), 0 18px 50px -18px rgba(0,0,0,.55); color: #fff; }
+.viewer .vw-bar, .viewer .vw-list, .viewer .vw-ed { background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04) 45%, rgba(255,255,255,.08)); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); border: 1px solid rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.06), 0 18px 50px -18px rgba(0,0,0,.55); color: #fff; }
 .viewer .vw-bar .vw-sep { width: 22px; height: 1px; margin: 3px 0; }
 .viewer .vw-bar .vw-ib { width: 36px; height: 36px; border-radius: 11px; } .viewer .vw-bar .vw-ib.on { background: rgba(255,255,255,.9); color: #0a0a0b; } .viewer .vw-bar .vw-ib.play { border-radius: 50%; }
 .vwp-fly { position: relative; }
@@ -778,6 +779,21 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .shf-n { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font: 900 min(86cqh, 92cqw)/.8 'Arial Black', Arial, sans-serif; color: #000; letter-spacing: -.06em; white-space: nowrap; pointer-events: none; }
 .shf-n.d2 { font-size: min(64cqh, 70cqw); } .shf-n.d3 { left: auto; right: 0; transform: translateY(-50%); font-size: min(64cqh, 62cqw); } /* 100+: smaller, flush right, runs over the spines like the owner's example */
 .mcov { display: flex; flex-wrap: wrap; gap: 8px; } .mcov-i { width: 54px; height: 54px; border-radius: 8px; background: #222 center/cover; box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; color: #fff; } .mcov-i.on { outline: 2px solid var(--ink); outline-offset: 2px; } .mcov-i.on svg { filter: drop-shadow(0 1px 2px #000); } .cdf-stack:hover .shf-sp { transform: translateY(-5px); } .reduce-motion .shf-sp { transition: none; }
+.cdf.f-over .cdf-th { outline: 2px dashed var(--ink2); outline-offset: 3px; }
+.ft { display: flex; flex-direction: column; align-items: center; padding: 18px 8px 8px; overflow-x: auto; }
+.ft-root, .ft-kid { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: grab; border-radius: 12px; padding: 6px; } .ft-root b, .ft-kid b { max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; } .ft-root small { color: var(--ink3); font-size: 11.5px; }
+.ft-root::after { content: ''; width: 2px; height: 18px; background: var(--line); margin-top: 4px; } .ft-root.f-over, .ft-kid.f-over { background: var(--hover); outline: 2px dashed var(--ink3); }
+.ft-kids { display: flex; gap: 22px; align-items: flex-start; } .ft-kid { padding-top: 22px; }
+.ft-kid::before { content: ''; position: absolute; top: 0; left: 50%; width: 2px; height: 22px; background: var(--line); } .ft-kid::after { content: ''; position: absolute; top: 0; left: -11px; right: -11px; height: 2px; background: var(--line); } .ft-kid:first-child::after { left: 50%; } .ft-kid:last-child::after { right: 50%; } .ft-kid:only-child::after { display: none; }
+.ft-x { position: absolute; top: 20px; right: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--panel2); color: var(--ink3); opacity: 0; transition: opacity .2s; } .ft-kid:hover .ft-x { opacity: 1; } .ft-x:hover { color: var(--ink); }
+.ft-none { margin: 8px 0 0; } .ft-add { margin-top: 12px; }
+.pend { --s: 90px; --d: 9px; width: var(--s); height: var(--s); perspective: 600px; position: relative; } .pend::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: -12px; height: 10px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); }
+.pend-o { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(10deg) rotateY(-22deg); transition: transform .6s var(--ease); } .ft-root:hover .pend-o, .ft-kid:hover .pend-o { transform: rotateX(4deg) rotateY(12deg) translateY(-3px); }
+.pend-f, .pend-b { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; backface-visibility: hidden; } .pend-f { transform: translateZ(calc(var(--d) / 2)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); } .pend-f > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pend-b { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); background: #151517; }
+.pend-e { position: absolute; display: block; } .pend-l, .pend-r { top: 4px; bottom: 4px; width: var(--d); left: calc(50% - var(--d) / 2); } .pend-l { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); background: #2b2b30; } .pend-r { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); background: #3d3d44; }
+.pend-t, .pend-bt { left: 4px; right: 4px; height: var(--d); top: calc(50% - var(--d) / 2); } .pend-t { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); background: #4a4a52; } .pend-bt { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); background: #1e1e22; }
+.reduce-motion .pend-o { transition: none; }
 .cdf-fam .cdf-m b { display: flex; align-items: center; gap: 5px; } .cdf-fam .cdf-m b svg { flex: none; color: var(--ink3); }
 .cdh-crumbs { display: flex; align-items: center; gap: 6px; } .cdh-crumbs button { color: var(--ink3); font: inherit; } .cdh-crumbs button:hover { color: var(--ink); } .cdh-crumbs svg { color: var(--ink3); }
 .cdf-th .m3c { --w: 140px; --h: 123px; --d: 10px; }
@@ -1308,6 +1324,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
   <div class="vw-cap" id="vwcap" aria-live="off"></div>
   <button class="vw-xb" data-act="vw-close" title="Close (Esc)" aria-label="Close the CD viewer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <p class="vw-hint">Drag to rotate · Scroll to zoom · <kbd>?</kbd> Shortcuts</p>
+  <button class="vw-ed" data-act="vw-edit" title="Open this CD in the CD Creator (E)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg> Open in editor</button>
 </section>
 <section class="credits" id="credits" aria-label="Credits" data-act="credits-close" inert><canvas id="crcv"></canvas><div class="cr-inner" id="crinner"></div><p class="cr-hint">Click anywhere to go back</p></section>
 <button class="side-show" data-act="side-toggle" title="Show sidebar (Ctrl+B)" aria-label="Show sidebar"></button>
@@ -1395,6 +1412,18 @@ let S = {
 let UI = { modal: null, eqOpen: false };
 const trk = id => S.tracks.find(t => t.id === id);
 const col = id => S.cols.find(c => c.id === id) || (S.cds || []).find(c => c.id === id) || (UI.srvTmp && UI.srvTmp.id === id ? UI.srvTmp : undefined);
+/* the CD editor works on any album or project. Yours (a project, or an album you made from one): you edit it.
+   Anything else (Store albums, albums you imported): you get your own copy, a standalone CD linked to the album, and the album stays as it is. */
+const cdOwn = c => !!c && (c.cdOnly || !isMine(c) || (c.fromProject !== false && !c.srvTok));
+function cdEditAny(c) {
+  if (!c) return; if (UI.vw) closeViewer();
+  if (cdOwn(c)) { S.view = 'cd'; S.cd.home = false; cdOpenTab(c.id); return; }
+  let m = (S.cds || []).find(x => x.copyOf === c.id);
+  if (!m) { const D = JSON.parse(JSON.stringify(design(c))); m = newProject(c.name + ' (my version)'); Object.assign(m, { cdOnly: true, tracks: [], linkTo: c.id, copyOf: c.id, artists: [...(c.artists || [])], h1: c.h1, h2: c.h2 });
+    D.$ = { id: uid(), name: 'Design 1', n: 1, cover: null }; S.cds = S.cds || []; S.cds.push(m); S.cd.designs[m.id] = D; (S.cd.fmts = S.cd.fmts || {})[m.id] = cdFmt(c) || 'cd100'; save();
+    toast('This is your own copy of the CD. ' + c.name + ' stays as it is.'); }
+  S.view = 'cd'; S.cd.home = false; cdOpenTab(m.id);
+}
 const cdLink = c => c && c.cdOnly && c.linkTo ? S.cols.find(x => x.id === c.linkTo) : null; // a standalone CD's linked project
 const coverObj = c => c && c.covers && c.covers.find(x => x.id === c.cover);
 const artOf = c => { const cv = coverObj(c); return cv && (srcs['thumb:' + cv.id] || srcs['art:' + cv.id]); };
@@ -1464,7 +1493,7 @@ function normalize() {
   S.docPrefs = { bits: 24, rate: 'orig', align: 'auto', bars: false, acid: true, name: true, target: '', range: 80, ...(S.docPrefs || {}) };
   S.prefs = { theme: 'system', reduceMotion: false, autoNext: true, clickToPlay: true, gradient: true, album3d: true, defType: 'album', ...(S.prefs || {}) };
   if ('wash' in S.prefs) { if (!('gradientSet' in S.prefs)) S.prefs.gradient = S.prefs.wash !== false; delete S.prefs.wash; }
-  S.cd = { colId: null, view: '3d', sheet: 'front', caseType: 'jewel', tray: 'clear', mode: 'orbit', open: false, discOut: false, designs: {}, ...(S.cd || {}) }; srvTmpDrop(); // Store stand-ins are never kept
+  S.cd = { colId: null, view: '3d', sheet: 'front', caseType: 'jewel', tray: 'clear', mode: 'orbit', open: false, discOut: false, designs: {}, ...(S.cd || {}) }; srvTmpDrop(); famMigrate(); // Store stand-ins are never kept; 1.27.0 folder families become trees
   delete S.cd.style; delete S.cd.label; delete S.cd.skip;
   S.tracks.forEach(t => { if (t.artist === 'Artist Name') t.artist = ''; });
   S.cx = { open: false, page: 'album', colId: null, ...(S.cx || {}), open: false };
@@ -1633,19 +1662,37 @@ function intoFolder(id, fid) {
   if (isFolder(c) && (c.kids || []).includes(fid)) return toast("Can't put a folder inside itself");
   f.kids = [...f.kids.filter(x => x !== id), id]; c.parent = fid; save(); refresh(); toast(`${c.name} added to ${f.name}`);
 }
-/* families: a folder project that groups projects (a deluxe, a sequel, variants of one era). Made from a project's menu or the CD Creator. */
-const isFam = f => !!f && isFolder(f) && !f.archived && (f.family || kidsOf(f).length > 0);
-const famList = () => S.cols.filter(isFam);
-async function newFamily(addId) {
-  const name = (await askText('New family', '') || '').trim(); if (!name) return null;
-  const f = newProject(name); f.type = 'folder'; f.kids = []; f.family = true; if (!S.cols.includes(f)) S.cols.push(f);
-  if (addId) intoFolder(addId, f.id); else { save(); refresh(); toast('Family ' + name + ' made. Add projects from their ··· menu.'); }
-  return f;
+/* families: a parent project (say Movie) with its other versions anchored to it (Movie (Deluxe), a sequel…).
+   The parent keeps c.fam = [child ids in order]; each child keeps c.famP = parent id. Order can be changed, and any member can become the parent. */
+const famRoot = c => !c ? null : c.famP && col(c.famP) ? col(c.famP) : Array.isArray(c.fam) ? c : null;
+const famMembers = r => r ? [r, ...(r.fam || []).map(col).filter(Boolean)] : [];
+const famRoots = () => S.cols.filter(c => Array.isArray(c.fam) && !c.famP && !c.archived);
+function famSet(list) { // list[0] becomes the parent, the rest its children in this order
+  list.forEach(m => { Reflect.deleteProperty(m, 'famP'); Reflect.deleteProperty(m, 'fam'); });
+  const [r, ...ks] = list; if (!r) return null; r.fam = ks.map(k => k.id); ks.forEach(k => { k.famP = r.id; }); return r;
 }
+function famLeave(id, quiet) {
+  const c = col(id), r = famRoot(c); if (!r) return; const rest = famMembers(r).filter(m => m !== c);
+  Reflect.deleteProperty(c, 'famP'); Reflect.deleteProperty(c, 'fam'); famSet(rest);
+  if (rest.length === 1 && !rest[0].fam.length) { /* a family of one stays, so it can take new members */ }
+  if (!quiet) { save(); refresh(); toast(c.name + ' left the family'); }
+}
+function famAdd(rootId, id) {
+  const r = famRoot(col(rootId)), c = col(id); if (!r || !c || r === c || famRoot(c) === r) return;
+  const bring = famRoot(c) === c ? famMembers(c) : [c]; // a parent brings its own family along
+  if (famRoot(c) && famRoot(c) !== c) famLeave(c.id, true);
+  famSet([...famMembers(r), ...bring.filter(m => !famMembers(r).includes(m))]); save(); refresh(); toast(c.name + ' joined ' + r.name + '’s family');
+}
+function famStart(id) { const c = col(id); if (!c || famRoot(c)) return; c.fam = []; save(); }
 function famMenu(c) {
-  const fs = famList().filter(f => f.id !== c.id && f.id !== c.parent).slice(0, 10);
-  return [{ head: 'Add to family' }, ...fs.map(f => ({ label: f.name, act: 'ctx-tofold', id: c.id, k: f.id, icon: 'folder' })), { label: 'New family…', act: 'fam-new', id: c.id, icon: 'plus' },
-    ...(c.parent ? [{ label: 'Remove from family', act: 'ctx-unfold', id: c.id, icon: 'back' }] : [])];
+  const r = famRoot(c);
+  if (r) return [{ head: 'Family' }, { label: 'Open family…', act: 'fam-open', id: r.id, icon: 'folder' }, { label: 'Leave family', act: 'fam-leave', id: c.id, icon: 'back' }];
+  return [{ head: 'Family' }, { label: 'Start a family', act: 'fam-start', id: c.id, icon: 'plus' }, ...famRoots().filter(x => x !== c).slice(0, 8).map(x => ({ label: 'Add to ' + x.name + '’s family', act: 'fam-add', id: c.id, k: x.id, icon: 'folder' }))];
+}
+/* the family window: the parent hangs at the top, children hang from a bar below it; drag one onto another to swap places */
+const pendant = (c, s) => `<div class="pend" style="--s:${s}px"><div class="pend-o"><span class="pend-f">${albumArt(c)}</span><i class="pend-b"></i><i class="pend-e pend-l"></i><i class="pend-e pend-r"></i><i class="pend-e pend-t"></i><i class="pend-e pend-bt"></i></div></div>`;
+function famMigrate() { // 1.27.0 kept families as folders; the first project in each becomes the parent
+  for (const f of S.cols.filter(x => x.family && isFolder(x))) { const ks = kidsOf(f); ks.forEach(k => { Reflect.deleteProperty(k, 'parent'); }); if (ks.length) famSet(ks); S.cols = S.cols.filter(x => x !== f); }
 }
 function outOfFolder(id) { const c = col(id); if (!c || !c.parent) return; const f = col(c.parent); if (f) f.kids = f.kids.filter(x => x !== id); delete c.parent; save(); refresh(); toast(c.name + ' removed from the family'); }
 function folderFrom(a, b) {
@@ -1657,7 +1704,7 @@ function folderFrom(a, b) {
 }
 /* recently deleted: projects and songs wait 30 days before they are gone */
 function trashProject(c) {
-  if (!c) return; kidsOf(c).forEach(k => { delete k.parent; }); if (c.parent) { const o = col(c.parent); if (o) o.kids = o.kids.filter(x => x !== c.id); }
+  if (!c) return; if (famRoot(c)) famLeave(c.id, true); kidsOf(c).forEach(k => { delete k.parent; }); if (c.parent) { const o = col(c.parent); if (o) o.kids = o.kids.filter(x => x !== c.id); }
   S.trash.unshift({ kind: 'project', at: Date.now(), c: JSON.parse(JSON.stringify(c)), design: S.cd.designs && S.cd.designs[c.id] ? JSON.parse(JSON.stringify(S.cd.designs[c.id])) : null, alts: S.cd.alts && S.cd.alts[c.id] || null });
   if (S.cd.designs) delete S.cd.designs[c.id]; S.cols = S.cols.filter(x => x !== c);
   if (S.colId === c.id && S.view === 'collection') S.view = 'library'; toast('Deleted ' + c.name + '. Restore it in Settings.'); refresh();
@@ -1753,6 +1800,37 @@ function sideSecMenu(k, x, y) {
     ...(sec.hide[other] ? [] : [{ label: up ? 'Move below ' + SEC_NAME[other] : 'Move above ' + SEC_NAME[other], act: 'side-secmove', k, icon: up ? 'down' : 'up' }]),
     { sep: 1 }, sec.hide[other] ? { label: 'Show ' + SEC_NAME[other], act: 'side-secshow', k: other, icon: 'eye' } : { label: 'Hide ' + SEC_NAME[k], act: 'side-sechide', k, icon: 'eye' }]);
 }
+/* CD Creator › Your CDs: drop a CD on another to group them in a family */
+const cdDropId = el => { const t = el && el.closest && el.closest('.cdh-main .cdf[data-id]'); return t ? t.dataset.id : null; };
+document.addEventListener('dragstart', e => { if (S.view !== 'cd' || (UI.cdh || {}).tab === 'models') return; const id = cdDropId(e.target); if (!id) return; UI.cdDrag = id; e.dataTransfer.setData('text/plain', 'cd'); e.dataTransfer.effectAllowed = 'move'; });
+document.addEventListener('dragover', e => { if (!UI.cdDrag) return; const id = cdDropId(e.target), t = id && e.target.closest('.cdf'); $$('.cdf.f-over').forEach(x => x !== t && x.classList.remove('f-over')); if (t && id !== UI.cdDrag) { e.preventDefault(); t.classList.add('f-over'); } });
+document.addEventListener('drop', e => { if (!UI.cdDrag) return; const a = UI.cdDrag, b = cdDropId(e.target); UI.cdDrag = null; $$('.cdf.f-over').forEach(x => x.classList.remove('f-over')); if (!b || a === b) return; e.preventDefault(); cdGroup(a, b); });
+document.addEventListener('dragend', () => { if (UI.cdDrag) { UI.cdDrag = null; $$('.cdf.f-over').forEach(x => x.classList.remove('f-over')); } });
+const cdGroups = () => (S.cd.groups = S.cd.groups || []);
+const grpOf = id => cdGroups().find(g => g.ids.includes(id));
+function grpAdd(g, id) { const o = grpOf(id); if (o === g) return; if (o) o.ids = o.ids.filter(x => x !== id); g.ids.push(id); S.cd.groups = cdGroups().filter(x => x.ids.length); }
+async function cdGroup(a, b) {
+  if (b.startsWith('grp:')) { const g = cdGroups().find(x => x.id === b.slice(4)), A = col(a.replace(/^(fam|grp):/, '')); if (g && A && !a.startsWith('grp:')) { grpAdd(g, A.id); save(); refresh(); toast(A.name + ' added to ' + g.name); } return; }
+  { const A0 = col(a.replace(/^fam:/, '')), B0 = col(b.replace(/^fam:/, ''));
+    if (A0 && B0 && (A0.cdOnly || B0.cdOnly)) { // a CD with no project can't be in a family: make (or grow) a plain group
+      const g = grpOf(B0.id) || grpOf(A0.id);
+      if (g) { if (await askSure(`Add ${(grpOf(B0.id) ? A0 : B0).name} to ${g.name}?`, 'A group has no parent; its CDs sit side by side.', 'Add to group')) { grpAdd(g, A0.id); grpAdd(g, B0.id); save(); refresh(); } return; }
+      const name = ((await askText('Name the group', '')) || '').trim(); if (!name) return;
+      cdGroups().push({ id: uid(), name, ids: [B0.id, A0.id] }); [A0, B0].forEach(x => { const o = grpOf(x.id); if (o && o.name !== name) o.ids = o.ids.filter(i => i !== x.id); }); save(); refresh(); toast('Group ' + name + ' made'); return; } }
+  const A = col(a.replace(/^fam:/, '')), B = col(b.replace(/^fam:/, '')); if (!A || !B) return;
+  const ra = famRoot(A), rb = famRoot(B);
+  if (rb && ra === rb) return;
+  if (rb) { if (await askSure(`Add ${A.name} to ${rb.name}’s family?`, `${rb.name} stays the parent.`, 'Add to family')) famAdd(rb.id, A.id); return; }
+  if (ra) { if (await askSure(`Add ${B.name} to ${ra.name}’s family?`, `${ra.name} stays the parent.`, 'Add to family')) famAdd(ra.id, B.id); return; }
+  if (await askSure(`Start a family with ${B.name} as the parent?`, `${A.name} joins it. You can change the order or the parent later.`, 'Start family')) { famStart(B.id); famAdd(B.id, A.id); }
+}
+/* family window: pick a project to add; drag a cover onto another to swap */
+document.addEventListener('change', e => { const fa = e.target.dataset && e.target.dataset.famadd; if (fa && e.target.value) { saveDetails(); famAdd(e.target.value, fa); openModal('family', e.target.value); return; } if (e.target.id !== 'ft-add' || !e.target.value || !UI.modal) return; const r = famRoot(col(UI.modal.id)) || col(UI.modal.id); if (!famRoot(r)) famStart(r.id); famAdd(r.id, e.target.value); openModal('family', famRoot(r).id); });
+document.addEventListener('dragstart', e => { const t = e.target.closest && e.target.closest('[data-fslot]'); if (!t) return; UI.fDrag = +t.dataset.fslot; e.dataTransfer.setData('text/plain', 'fam'); e.dataTransfer.effectAllowed = 'move'; });
+document.addEventListener('dragover', e => { if (UI.fDrag == null) return; const t = e.target.closest && e.target.closest('[data-fslot]'); $$('.ft .f-over').forEach(x => x !== t && x.classList.remove('f-over')); if (t && +t.dataset.fslot !== UI.fDrag) { e.preventDefault(); t.classList.add('f-over'); } });
+document.addEventListener('drop', e => { if (UI.fDrag == null) return; const t = e.target.closest && e.target.closest('[data-fslot]'), a = UI.fDrag; UI.fDrag = null; $$('.ft .f-over').forEach(x => x.classList.remove('f-over')); if (!t || !UI.modal) return; e.preventDefault();
+  const b = +t.dataset.fslot, ms = famMembers(famRoot(col(UI.modal.id))); if (a === b || !ms[a] || !ms[b]) return; [ms[a], ms[b]] = [ms[b], ms[a]]; const r = famSet(ms); save(); refresh(); openModal('family', r.id); if (b === 0 || a === 0) toast(r.name + ' is the parent now'); });
+document.addEventListener('dragend', () => { if (UI.fDrag != null) { UI.fDrag = null; $$('.ft .f-over').forEach(x => x.classList.remove('f-over')); } });
 /* drag a section by its name to put it above or below the other */
 document.addEventListener('dragstart', e => { const h = e.target.closest && e.target.closest('[data-secdrag]'); if (!h) return; UI.secDrag = h.dataset.secdrag; e.dataTransfer.setData('text/plain', 'sec:' + UI.secDrag); e.dataTransfer.effectAllowed = 'move'; });
 document.addEventListener('dragover', e => { if (!UI.secDrag) return; const t = e.target.closest && e.target.closest('#side .ssec'); $$('#side .ssec.sec-over').forEach(x => x !== t && x.classList.remove('sec-over')); if (t && t.dataset.sec !== UI.secDrag) { e.preventDefault(); t.classList.add('sec-over'); } });
@@ -1922,7 +2000,6 @@ const cdOk = c => !!c && !isFolder(c) && (!isMine(c) || c.fromProject !== false 
 const cdList = () => [...S.cols.filter(c => cdOk(c) && !c.archived), ...(S.cds || [])];
 /* Library › CDs: every CD as a 3D jewel case or disc (CSS 3D, same models as the CD Creator); M switches */
 LIBVIEWS.cds = () => { const a = cdList(), mk = S.cd.homeModel || 'case'; return a.length ? `
-  <div class="cdl-bar"><div class="seg" title="Switch with M">${[['case', 'Case'], ['disc', 'CD']].map(([k, l]) => `<button class="${mk === k ? 'on' : ''}" data-act="cdh-model" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">Press M to switch · click a CD to play it</span></div>
   <div class="cdgrid m3grid">${a.map((c, n) => { const ts = colTracks(c); return `<div class="cdcard" role="button" tabindex="0" data-act="cdp-view" data-id="${c.id}" style="--n:${n}">${model3d(c)}<b>${esc(c.name)}</b><span>${esc(projArtist(c) || (KINDS[c.type] || ''))}</span><small>${ts.length ? plural(ts.length, 'song') + ' · ' + total(ts) : 'No songs yet'}</small><button class="acard-play" data-act="cdp-play" data-id="${c.id}" aria-label="Play ${esc(c.name)}">${ico('play', 18)}</button></div>`; }).join('')}</div>` : '<p class="faint">No CDs yet. Design one in the CD Creator.</p>'; };
 LIBVIEWS.stats = () => {
   const ts = S.tracks.filter(t => t.plays || t.listened), plays = ts.reduce((a, t) => a + (t.plays || 0), 0), secs = ts.reduce((a, t) => a + (t.listened || 0), 0);
@@ -2085,6 +2162,12 @@ function openModal(kind, id, x = {}) {
     <label class="lab" for="m-name">Name</label><input class="field" id="m-name" value="${esc(x.def)}" placeholder="${esc(x.def)}" autocomplete="off">
     <label class="lab" for="m-artist">Artist</label><input class="field" id="m-artist" value="${esc(myArtist())}" placeholder="Artist name" autocomplete="off">
     ${coverPickHTML(UI.mCoverDef, UI.mCoverHint)}`;
+  } else if (kind === 'family') {
+    const r = famRoot(col(id)) || col(id), ms = famMembers(r), others = S.cols.filter(c => !isFolder(c) && !c.archived && !ms.includes(c)).sort((a, b) => a.name.localeCompare(b.name));
+    h = `<h2>${esc(r.name)} · family</h2><p class="faint small" style="margin:-4px 0 0">Drag a cover onto another to swap places. Whatever sits on top is the parent.</p>
+    <div class="ft"><div class="ft-root" data-fslot="0" draggable="true" title="${esc(r.name)} · parent">${pendant(r, 112)}<b>${esc(r.name)}</b><small>Parent</small></div>
+      ${ms.length > 1 ? `<div class="ft-kids">${ms.slice(1).map((k, i) => `<div class="ft-kid" data-fslot="${i + 1}" draggable="true" title="${esc(k.name)}">${pendant(k, 82)}<b>${esc(k.name)}</b><button class="ft-x" data-act="fam-leave" data-id="${k.id}" aria-label="Take ${esc(k.name)} out of the family" title="Take out of the family">${ico('x', 12)}</button></div>`).join('')}</div>` : '<p class="faint small ft-none">No other projects yet. Add one below.</p>'}</div>
+    <div class="crow ft-add"><div class="sel box wide"><select id="ft-add" aria-label="Add a project"><option value="">Add a project…</option>${others.map(c => `<option value="${c.id}">${esc(c.name)}${projArtist(c) ? ' · ' + esc(projArtist(c)) : ''}${famRoot(c) ? ' (in ' + esc(famRoot(c).name) + '’s family)' : ''}</option>`).join('')}</select></div></div>`;
   } else if (kind === 'maincover') {
     const c = col(id); h = `<h2>Main cover · ${esc(c.name)}</h2>${mainCoverHTML(c) || '<p class="faint">This project has one cover. Add more in Edit details.</p>'}`;
   } else if (kind === 'proj') {
@@ -2093,6 +2176,7 @@ function openModal(kind, id, x = {}) {
     h = `<h2>${x.seqName ? 'New sequel' : x.isNew ? 'New project' : 'Project details'}</h2>${x.seqName && c.sequelOf && col(c.sequelOf) ? `<p class="faint small" style="margin:0">Sequel to ${esc(col(c.sequelOf).name)}</p>` : ''}
     <label class="lab" for="m-pname">Name</label><input class="field" id="m-pname" value="${esc(x.seqName || (x.isNew ? '' : c.name))}" placeholder="${esc(x.isNew ? 'Name your project' : c.name)}" autocomplete="off">
     ${coverPickHTML(UI.mCoverDef, UI.mCoverHint)}${x.isNew ? '' : mainCoverHTML(c)}
+    ${x.isNew || isFolder(c) ? '' : `<label class="lab">Family</label><div class="crow">${famRoot(c) ? `<span class="faint small">${famRoot(c) === c ? 'Parent of ' + plural(c.fam.length, 'project') : 'In ' + esc(famRoot(c).name) + '’s family'}</span><button class="btn sm" data-act="fam-open" data-id="${famRoot(c).id}">Open family…</button>` : `<button class="btn sm" data-act="fam-start" data-id="${c.id}">Start a family</button>${famRoots().length ? `<div class="sel box"><select data-famadd="${c.id}" aria-label="Add to a family"><option value="">Add to a family…</option>${famRoots().map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}</select></div>` : ''}`}</div>`}
     <label class="lab">Artists</label>
     <table class="mtable"><tbody data-list="partist">${arts.map(a => metaRow('partist', a)).join('')}</tbody></table>
     <button class="btn sm" data-act="meta-add" data-k="partist" style="align-self:flex-start">${ico('plus', 13)} Add artist</button>
@@ -2252,8 +2336,8 @@ function openModal(kind, id, x = {}) {
     <div class="dropzone" id="m-drop">${ico('import', 26)}<b>Drop the .zip here</b><span class="faint small">or loose audio and image files</span><button class="btn sm primary" data-act="zip-pick">Choose files</button></div>
     <p class="faint small" id="m-status" role="status"></p>`;
   }
-  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="close-modal">${kind === 'import' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}</div>`;
-  md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
+  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="close-modal">${kind === 'import' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}</div>`;
+  md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle' || kind === 'family'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
   if (kind === 'qr') qrStart();
   if (kind === 'addtrack') setTimeout(() => { const i = $('#at-q'); if (i) i.focus(); }, 60);
   if (kind === 'lend' || kind === 'sell') splitPreview();
@@ -2869,9 +2953,10 @@ function viewerFor(id, opts = {}) {
 }
 function vwStepCD(k) { const L = UI.vwList || [], i = L.indexOf(UI.vwCol || (cdCol() || {}).id), n = L[(i + k + L.length) % L.length]; if (n && L.length > 1) viewerFor(n, { play: UI.vw && UI.vw.playing }); }
 function vwTitle() { const c = cdCol(); if (!c) return; $('#vwtitle').innerHTML = `${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-prevcd" title="Previous CD ([)" aria-label="Previous CD">${ico('chevL', 18)}</button>` : logo(28)}<span>${c.logo && srcs[c.logo] ? `<img class="vw-logo" src="${srcs[c.logo]}" alt="${esc(c.name)}">` : `<b>${esc(c.name)}</b>`}<small>${esc(projArtist(c))}${projArtist(c) ? ' · ' : ''}${colTracks(c).length} songs</small></span>${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-nextcd" title="Next CD (])" aria-label="Next CD">${ico('chevR', 18)}</button>` : ''}`; }
+const vwMine = () => { const c = cdCol(); return !!(S.playing && S.cur && c && c.tracks.includes(S.cur)); }; // the play button only shows pause when this CD is what's playing
 function renderVwList() {
   const el = $('#vwlist'), c = cdCol(); if (!el || !c) return; el.hidden = !(UI.vw && UI.vw.list); if (el.hidden) return; el.classList.toggle('min', !!S.cd.vwlMin);
-  el.innerHTML = `<header><b>${esc(c.name)}</b><span class="vwl-ctl"><button class="ico" data-act="vw-prev" aria-label="Previous song">${ico('prev', 14)}</button><button class="ico" data-act="vw-pp" aria-label="Play or pause">${ico(S.playing ? 'pause' : 'play', 14)}</button><button class="ico" data-act="vw-next" aria-label="Next song">${ico('next', 14)}</button></span><button class="ico vwl-fold" data-act="vw-lfold" aria-expanded="${!S.cd.vwlMin}" aria-label="${S.cd.vwlMin ? 'Show songs' : 'Fold up songs'}" title="${S.cd.vwlMin ? 'Show songs' : 'Fold up'}">${ico('down', 15)}</button></header>${discGroups(c).map(g => `${g.disc ? `<p class="vwl-d">${ico('disc', 13)} ${esc(discLabel(c, g.disc))}</p>` : ''}${g.tracks.map(t => `<button class="vwl-t ${S.cur === t.id ? 'on' : ''}" data-act="vw-track" data-id="${t.id}"><span class="vwl-n">${S.cur === t.id && S.playing ? ico('pause', 12) : colTracks(c).indexOf(t) + 1}</span><span>${esc(dispTitle(t))}</span><em>${fmt(verDur(t))}</em></button>`).join('')}`).join('')}`;
+  el.innerHTML = `<header><b>${esc(c.name)}</b><span class="vwl-ctl"><button class="ico" data-act="vw-prev" aria-label="Previous song">${ico('prev', 14)}</button><button class="ico" data-act="vw-pp" aria-label="Play or pause">${ico(vwMine() ? 'pause' : 'play', 14)}</button><button class="ico" data-act="vw-next" aria-label="Next song">${ico('next', 14)}</button></span><button class="ico vwl-fold" data-act="vw-lfold" aria-expanded="${!S.cd.vwlMin}" aria-label="${S.cd.vwlMin ? 'Show songs' : 'Fold up songs'}" title="${S.cd.vwlMin ? 'Show songs' : 'Fold up'}">${ico('down', 15)}</button></header>${discGroups(c).map(g => `${g.disc ? `<p class="vwl-d">${ico('disc', 13)} ${esc(discLabel(c, g.disc))}</p>` : ''}${g.tracks.map(t => `<button class="vwl-t ${S.cur === t.id ? 'on' : ''}" data-act="vw-track" data-id="${t.id}"><span class="vwl-n">${S.cur === t.id && S.playing ? ico('pause', 12) : colTracks(c).indexOf(t) + 1}</span><span>${esc(dispTitle(t))}</span><em>${fmt(verDur(t))}</em></button>`).join('')}`).join('')}`;
 }
 function storePreview(id) {
   const t = trk(id); if (!t) return; clearTimeout(UI.prevT); playTrack(id, [id]); if (UI.vw) UI.vw.playing = true;
@@ -2933,7 +3018,7 @@ function renderViewerBar() {
   const fly = (key, iconHTML, label, inner, hold, cls = '') => `<div class="vwp-fly ${UI.vwOpen === key ? 'open' : ''}" data-fly="${key}"><button class="vw-ib vwp-trig ${cls}" data-hold="${hold}" title="${label}" aria-label="${label}" aria-expanded="${UI.vwOpen === key}">${iconHTML}</button><div class="vwp-pop">${inner}</div></div>`;
   b.innerHTML = `${ib('vw-mode', 'cube', 'Case', V.mode === 'case', 'data-k="case"')}${ib('vw-mode', 'disc', 'Disc only', V.mode === 'disc', 'data-k="disc"')}
     <span class="vw-sep"></span>${V.mode === 'case' ? ib('vw-open', 'expand', S.cd.open ? 'Close case' : 'Open case', S.cd.open) + ib('vw-disc', 'up', S.cd.discOut ? 'Put disc back' : 'Remove disc', S.cd.discOut) : ib('vw-flip', 'flipx', 'Flip disc') + ib('vw-spin', 'repeat', 'Spin with music', V.spin)}
-    <span class="vw-sep"></span>${ib('vw-prev', 'prev', 'Previous song (←)')}<button class="vw-ib play" data-act="vw-pp" title="Play or pause (Space)" aria-label="Play or pause">${ico(S.playing ? 'pause' : 'play', 16)}</button>${ib('vw-next', 'next', 'Next song (→)')}
+    <span class="vw-sep"></span>${ib('vw-prev', 'prev', 'Previous song (←)')}<button class="vw-ib play" data-act="vw-pp" title="Play or pause (Space)" aria-label="Play or pause">${ico(vwMine() ? 'pause' : 'play', 16)}</button>${ib('vw-next', 'next', 'Next song (→)')}
     ${fly('vol', ico(S.vol > 0 ? 'vol' : 'mute', 16), 'Volume · hold to mute', `<label class="vw-spd"><span>Volume</span><input type="range" min="0" max="1" step="0.01" value="${S.vol}" data-vol aria-label="Volume"></label>`, 'vw-mute')}
     <span class="vw-sep"></span><div class="vwp-fly ${UI.vwOpen === 'rot' ? 'open' : ''}" data-fly="rot"><button class="vw-ib vwp-trig vw-rot ${V.auto ? 'on' : ''}" data-hold="vw-auto" aria-pressed="${!!V.auto}" aria-expanded="${UI.vwOpen === 'rot'}" title="Auto-rotate (A) · hold to switch it on or off" aria-label="Auto-rotate">${logo(18)}</button><div class="vwp-pop"><button class="vwp-tog" data-act="vw-auto" aria-pressed="${!!V.auto}"><span>Auto-rotate</span><i class="vwp-sw ${V.auto ? 'on' : ''}"></i></button>${V.store ? '' : `<label class="vw-spd"><span>Case spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinCase ?? 1}" data-spin="spinCase" aria-label="Case spin speed"></label><label class="vw-spd"><span>Disc spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinDisc ?? 1}" data-spin="spinDisc" aria-label="Disc spin speed"></label>`}</div></div>${ib('vw-reset', 'undo', 'Reset view (R)')}
     <span class="vw-sep"></span>${V.store ? `<button class="vw-ib vw-buy" data-act="store-buy" title="Buy CD${V.store.price != null ? ' · $' + V.store.price.toFixed(2) : ''}" aria-label="Buy CD">${ico('dollar', 16)}</button>` : ib('vw-bgmenu', 'image', 'Background', null, 'aria-haspopup="menu"') + ib('vw-exportmenu', 'save', 'Export', null, 'aria-haspopup="menu"')}
@@ -3023,15 +3108,18 @@ function mainCoverHTML(c) {
 }
 function cdHomeHTML() {
   const H = UI.cdh = UI.cdh || { tab: 'files', sort: 'mod', view: 'grid', q: '' }, mod = S.cd.mod || {};
-  let a = cdList().filter(c => !(c.parent && isFam(col(c.parent))));
+  const famN = r => famMembers(r).filter(k => cdOk(k) && !k.archived).length;
+  let a = cdList().filter(c => (!famRoot(c) || famN(famRoot(c)) < 2) && !(grpOf(c.id) && !H.q));
   if (H.q) a = a.filter(c => (c.name + ' ' + projArtist(c)).toLowerCase().includes(H.q.toLowerCase()));
   const when = c => mod[c.id] || (S.cd.designs && S.cd.designs[c.id] ? c.created : 0) || 0;
   const nCD = c => { const v = (S.cd.designs && S.cd.designs[c.id]) ? ((S.cd.alts || {})[c.id] || []).length + 1 : 0; return v; };
   a.sort(H.sort === 'count' ? (x, y) => nCD(y) - nCD(x) || when(y) - when(x) : H.sort === 'name' ? (x, y) => x.name.localeCompare(y.name) : H.sort === 'artist' ? (x, y) => (projArtist(x) || '~').localeCompare(projArtist(y) || '~') : (x, y) => when(y) - when(x));
   const ago = t => { if (!t) return 'Not started'; const d = (Date.now() - t) / 1000; return d < 90 ? 'Just now' : d < 3600 ? Math.round(d / 60) + ' minutes ago' : d < 86400 ? Math.round(d / 3600) + ' hours ago' : d < 86400 * 45 ? Math.round(d / 86400) + ' days ago' : Math.round(d / 86400 / 30) + ' months ago'; };
   const models = H.tab === 'models', started = c => !!(S.cd.designs && S.cd.designs[c.id]);
-  if (H.folder && !models) { const fc = col(H.folder); if (!fc || !(isFam(fc) || cdVars(fc))) H.folder = null; }
-  const famOpen = H.folder && !models && isFam(col(H.folder)) ? col(H.folder) : null;
+  const gid = H.folder && String(H.folder).startsWith('grp:') ? H.folder.slice(4) : null, grpOpen = gid && !models ? cdGroups().find(g => g.id === gid) : null;
+  const fid = H.folder && String(H.folder).startsWith('fam:') ? H.folder.slice(4) : null;
+  if (H.folder && !models && !grpOpen) { const fc = col(fid || H.folder); if (!fc || !(fid ? famRoot(fc) : cdVars(fc))) H.folder = null; }
+  const famOpen = H.folder && fid && !models ? famRoot(col(fid)) : null;
   // up to 5 spines fit. Normally: the designs themselves. Sorted by number of CDs: 2 spines, the rest dimmed or grey, and the total in big type (over 3)
   // spines: [{ u, name, style }]. Up to 5 fit. Normally the spines themselves; sorted by number: 2 spines, then 4 slots for the rest and the total in big type (over 3)
   const shelfOf = (list, total) => { const qty = H.sort === 'count';
@@ -3039,31 +3127,34 @@ function cdHomeHTML() {
     if (!qty) return `<div class="shelf" aria-hidden="true">${list.slice(0, 5).map(sp).join('')}</div>`;
     return `<div class="shelf qty" aria-hidden="true">${sp(list[0], 0)}${sp(list[1], 1)}<span class="shf-more">${[2, 3, 4, 5].map(i => sp(list[i], i)).join('')}${total > 3 ? `<b class="shf-n d${Math.min(3, String(total).length)}">${total}</b>` : ''}</span></div>`; };
   const shelf = (c, vs) => { const cur = S.cd.designs[c.id]; return shelfOf([cur, ...vs.filter(d => d !== cur)].map(d => ({ u: varUrl(c, d), name: d === cur ? c.name : d.$.name, style: pcov(c) })), vs.length); };
-  const famKids = f => kidsOf(f).filter(k => cdOk(k) && !k.archived);
-  const famShelf = f => { const ks = famKids(f); return shelfOf(ks.map(k => ({ u: artFull(k) || '', name: k.name, style: pcov(k) })), ks.length); };
-  const fam = (f, n) => { const ks = famKids(f), k0 = ks[0], k = k0 ? pcolors(k0) : ['#333', '#222']; return `<div class="cdf cdf-stack cdf-fam" role="button" tabindex="0" data-act="cdh-folder" data-id="${f.id}" style="--n:${n}" title="Family · ${plural(ks.length, 'CD')}"><div class="cdf-th" style="--g1:${k[0] || '#333'};--g2:${k[1] || k[0] || '#222'}">${ks.length ? famShelf(f) : `<div class="shelf">${[0, 1, 2, 3, 4].map(i => `<span class="shf-sp grey" style="--i:${i}"></span>`).join('')}</div>`}</div>
-      <div class="cdf-m"><span><b title="${esc(f.name)}">${ico('folder', 13)} ${esc(f.name)}</b><small>Family · ${plural(ks.length, 'CD')}</small></span><button class="ico" data-act="cdh-fammore" data-id="${f.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`; };
-  const stack = (c, n, vs) => { const k = pcolors(c); return `<div class="cdf cdf-stack" role="button" tabindex="0" data-act="cdh-folder" data-id="${c.id}" style="--n:${n}" title="${vs.length} variants · open"><div class="cdf-th" style="--g1:${k[0] || '#333'};--g2:${k[1] || k[0] || '#222'}">${shelf(c, vs)}</div>
+  const famKids = r => famMembers(r).filter(k => cdOk(k) && !k.archived);
+  const famShelf = r => { const ks = famKids(r); return shelfOf(ks.map(k => ({ u: artFull(k) || '', name: k.name, style: pcov(k) })), ks.length); };
+  const fam = (r, n) => { const ks = famKids(r), k = pcolors(r); return `<div class="cdf cdf-stack cdf-fam" role="button" tabindex="0" draggable="true" data-act="cdh-folder" data-id="fam:${r.id}" style="--n:${n}" title="${esc(r.name)} family · ${plural(ks.length, 'CD')}"><div class="cdf-th" style="--g1:${k[0] || '#333'};--g2:${k[1] || k[0] || '#222'}">${famShelf(r)}</div>
+      <div class="cdf-m"><span><b title="${esc(r.name)}">${ico('folder', 13)} ${esc(r.name)}</b><small>Family · ${plural(ks.length, 'CD')}</small></span><button class="ico" data-act="cdh-more" data-id="${r.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`; };
+  const stack = (c, n, vs) => { const k = pcolors(c); return `<div class="cdf cdf-stack" role="button" tabindex="0" draggable="true" data-act="cdh-folder" data-id="${c.id}" style="--n:${n}" title="${vs.length} variants · open"><div class="cdf-th" style="--g1:${k[0] || '#333'};--g2:${k[1] || k[0] || '#222'}">${shelf(c, vs)}</div>
       <div class="cdf-m"><span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${vs.length} variants · ${ago(when(c))}</small></span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`; };
-  const card = (c, n) => { const vs = !models && cdVars(c); if (vs) return stack(c, n, vs); return `<div class="cdf" role="button" tabindex="0" data-act="${models ? 'cdh-view' : 'cdh-open'}" data-id="${c.id}" style="--n:${n}"><div class="cdf-th">${models ? model3d(c) : ui3d() ? model3d(c, albumArt(c), 'case') : `<span class="cdf-art">${albumArt(c)}</span>`}</div>
+  const card = (c, n) => { const vs = !models && cdVars(c); if (vs) return stack(c, n, vs); return `<div class="cdf" role="button" tabindex="0" ${models ? '' : 'draggable="true"'} data-act="${models ? 'cdh-view' : 'cdh-open'}" data-id="${c.id}" style="--n:${n}"><div class="cdf-th">${models ? model3d(c) : ui3d() ? model3d(c, albumArt(c), 'case') : `<span class="cdf-art">${albumArt(c)}</span>`}</div>
       <div class="cdf-m"><span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${models ? esc(projArtist(c) || 'Jewel case') : ago(when(c))}</small></span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`; };
   const row = c => { const vs = !models && cdVars(c); return `<div class="cdr" role="button" tabindex="0" data-act="${models ? 'cdh-view' : vs ? 'cdh-folder' : 'cdh-open'}" data-id="${c.id}"><span class="cdr-art">${albumArt(c)}</span><b>${esc(c.name)}${vs ? ` <small class="faint">· ${vs.length} variants</small>` : ''}</b><span>${esc(projArtist(c))}</span><span>${ago(when(c))}</span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div>`; };
   // inside a folder: every CD design of the project
-  const fc = H.folder && !models && !famOpen ? col(H.folder) : null, fvs = fc ? cdVars(fc) : null, famUp = fc && fc.parent && isFam(col(fc.parent)) ? col(fc.parent) : null;
-  const fams = models || famOpen || fc || H.q ? [] : famList();
+  const fc = H.folder && !models && !famOpen && !grpOpen ? col(H.folder) : null, fvs = fc ? cdVars(fc) : null, famUp = fc && famRoot(fc) && famN(famRoot(fc)) > 1 ? famRoot(fc) : null;
+  const fams = models || famOpen || fc || grpOpen || H.q ? [] : famRoots().filter(r => famN(r) > 1), grps = models || famOpen || fc || grpOpen || H.q ? [] : cdGroups().filter(g => g.ids.some(col));
+  const grpCD = g => g.ids.map(col).filter(Boolean);
+  const grp = (g, n) => { const ks = grpCD(g), k = ks[0] ? pcolors(ks[0]) : ['#333', '#222']; return `<div class="cdf cdf-stack cdf-fam" role="button" tabindex="0" data-act="cdh-folder" data-id="grp:${g.id}" style="--n:${n}" title="${esc(g.name)} · ${plural(ks.length, 'CD')}"><div class="cdf-th" style="--g1:${k[0] || '#333'};--g2:${k[1] || k[0] || '#222'}">${shelfOf(ks.map(c => ({ u: artFull(c) || '', name: c.name, style: pcov(c) })), ks.length)}</div>
+      <div class="cdf-m"><span><b title="${esc(g.name)}">${ico('folder', 13)} ${esc(g.name)}</b><small>Group · ${plural(ks.length, 'CD')}</small></span><button class="ico" data-act="cdh-grpmore" data-id="${g.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`; };
   const vcard = (d, n) => `<div class="cdf" role="button" tabindex="0" data-act="cdh-variant" data-id="${fc.id}" data-k="${d.$.id}" style="--n:${n}"><div class="cdf-th">${ui3d() ? model3d(fc, varArt(fc, d), 'case') : `<span class="cdf-art">${varArt(fc, d)}</span>`}</div>
       <div class="cdf-m"><span><b title="${esc(d.$.name)}">${esc(d.$.name)}</b><small>${d === S.cd.designs[fc.id] ? 'Current design' : esc(fc.name)}</small></span></div></div>`;
   return `<div class="cdh">
-    <aside class="cdh-side"><button class="btn primary" data-act="cdh-new">New CD</button><button class="btn" data-act="cdh-openmenu">Open…</button><button class="btn" data-act="fam-new">${ico('folder', 15)} New family</button><hr>
+    <aside class="cdh-side"><button class="btn primary" data-act="cdh-new">New CD</button><button class="btn" data-act="cdh-openmenu">Open…</button><hr>
       <button class="cdh-nav ${!models ? 'on' : ''}" data-act="cdh-tab" data-k="files">${ico('disc', 16)} Your CDs</button><button class="cdh-nav ${models ? 'on' : ''}" data-act="cdh-tab" data-k="models">${ico('cube', 16)} View models</button>
       <button class="cdh-nav" data-act="libtab-cds">${ico('play', 16)} CD player</button></aside>
-    <section class="cdh-main"><header class="cdh-top">${famOpen ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${ico('chevR', 14)}<span>${esc(famOpen.name)}</span></h2>` : fc ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${famUp ? `${ico('chevR', 14)}<button data-act="cdh-folder" data-id="${famUp.id}">${esc(famUp.name)}</button>` : ''}${ico('chevR', 14)}<span>${esc(fc.name)}</span></h2>` : `<h2>${models ? 'View models' : 'Your CDs'}</h2>`}${models ? `<div class="seg cdh-mk" title="Switch with M">${[['case', 'Case'], ['disc', 'CD']].map(([k, l]) => `<button class="${(S.cd.homeModel || 'case') === k ? 'on' : ''}" data-act="cdh-model" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">M</span>` : ''}<span class="grow"></span>
+    <section class="cdh-main"><header class="cdh-top">${grpOpen ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${ico('chevR', 14)}<span>${esc(grpOpen.name)}</span></h2>` : famOpen ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${ico('chevR', 14)}<span>${esc(famOpen.name)}</span></h2>` : fc ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${famUp ? `${ico('chevR', 14)}<button data-act="cdh-folder" data-id="fam:${famUp.id}">${esc(famUp.name)}</button>` : ''}${ico('chevR', 14)}<span>${esc(fc.name)}</span></h2>` : `<h2>${models ? 'View models' : 'Your CDs'}</h2>`}${models ? `<div class="seg cdh-mk" title="Switch with M">${[['case', 'Case'], ['disc', 'CD']].map(([k, l]) => `<button class="${(S.cd.homeModel || 'case') === k ? 'on' : ''}" data-act="cdh-model" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">M</span>` : ''}<span class="grow"></span>
       <label class="sel box"><span class="faint">Sort by</span><select id="cdh-sort"><option value="mod" ${H.sort === 'mod' ? 'selected' : ''}>Date modified</option><option value="name" ${H.sort === 'name' ? 'selected' : ''}>Name</option><option value="artist" ${H.sort === 'artist' ? 'selected' : ''}>Artist</option><option value="count" ${H.sort === 'count' ? 'selected' : ''}>Number of variants</option></select></label>
       <div class="seg cdh-vw"><button class="${H.view === 'list' ? 'on' : ''}" data-act="cdh-vw" data-k="list" aria-label="List">${ico('list', 15)}</button><button class="${H.view !== 'list' ? 'on' : ''}" data-act="cdh-vw" data-k="grid" aria-label="Grid">${ico('grid', 15)}</button></div>
       <label class="search box">${ico('search', 15)}<input id="cdh-q" type="search" placeholder="Search" value="${esc(H.q)}"></label></header>
       
-      ${famOpen ? (() => { const ks = famKids(famOpen); return ks.length ? `<div class="cdf-grid">${ks.map(card).join('')}</div>` : `<div class="empty"><p><b>${esc(famOpen.name)} is empty</b></p><p class="faint">Add a CD from its ··· menu › Add to family.</p></div>`; })()
-        : fc ? `<div class="cdf-grid">${fvs.map(vcard).join('')}</div>` : a.length || fams.length ? (H.view === 'list' && !models ? `<div class="cdr-list">${fams.map(f => `<div class="cdr" role="button" tabindex="0" data-act="cdh-folder" data-id="${f.id}"><span class="cdr-art">${ico('folder', 18)}</span><b>${esc(f.name)} <small class="faint">· Family · ${plural(famKids(f).length, 'CD')}</small></b><span></span><span></span><button class="ico" data-act="cdh-fammore" data-id="${f.id}" aria-label="More">${ico('dots', 16)}</button></div>`).join('')}${a.map(row).join('')}</div>` : `<div class="cdf-grid">${fams.map(fam).join('')}${a.map(card).join('')}</div>`) : `<div class="empty"><p><b>${S.cols.some(c => !isFolder(c)) ? 'Nothing matches' : 'No projects yet'}</b></p><p class="faint">Make a project to start a CD.</p><div class="crow"><button class="btn primary" data-act="newcol">New project</button></div></div>`}
+      ${grpOpen ? `<div class="cdf-grid">${grpCD(grpOpen).map(card).join('')}</div>` : famOpen ? (() => { const ks = famKids(famOpen); return ks.length ? `<div class="cdf-grid">${ks.map(card).join('')}</div>` : `<div class="empty"><p><b>${esc(famOpen.name)} is empty</b></p><p class="faint">Drag a CD onto another, or use its ··· menu.</p></div>`; })()
+        : fc ? `<div class="cdf-grid">${fvs.map(vcard).join('')}</div>` : a.length || fams.length || grps.length ? (H.view === 'list' && !models ? `<div class="cdr-list">${fams.map(f => `<div class="cdr" role="button" tabindex="0" data-act="cdh-folder" data-id="fam:${f.id}"><span class="cdr-art">${albumArt(f)}</span><b>${esc(f.name)} <small class="faint">· Family · ${plural(famKids(f).length, 'CD')}</small></b><span></span><span></span><button class="ico" data-act="cdh-more" data-id="${f.id}" aria-label="More">${ico('dots', 16)}</button></div>`).join('')}${a.map(row).join('')}</div>` : `<div class="cdf-grid">${grps.map(grp).join('')}${fams.map(fam).join('')}${a.map(card).join('')}</div>`) : `<div class="empty"><p><b>${S.cols.some(c => !isFolder(c)) ? 'Nothing matches' : 'No projects yet'}</b></p><p class="faint">Make a project to start a CD.</p><div class="crow"><button class="btn primary" data-act="newcol">New project</button></div></div>`}
     </section></div>`;
 }
 function renderCD(m) {
@@ -3984,6 +4075,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '1.27.1', d: '2026-11-22', items: ['Families are now a tree: a parent project (say Movie) with its other versions under it. Use Start a family, Add to …’s family, Open family… or Leave family in a project\'s right-click menu or Edit details.', 'The family window shows each project as a small 3D cover. Drag one onto another to swap places; whatever sits on top is the parent. Add projects from the list.', 'CD Creator: drag a CD onto another to start a family, or to add it to the family one of them is in. CDs without a project make a plain group instead (no parent) that you can rename or ungroup.', 'Edit the CD of any album: albums you didn\'t make open as your own copy, and the album stays as it is.', 'CD viewer: Open in editor button at the bottom right (or press E). It hides with the other controls.', 'The viewer\'s play button only shows pause when that CD is the one playing.', 'Library › CDs no longer shows the Case / CD bar. M still switches.'] },
   { v: '1.27.0', d: '2026-11-22', items: ['Families: group projects (a deluxe, a sequel, one era) with Add to family › New family… in a project\'s right-click menu. A family shows as a folder in your projects.', 'CD Creator: New family button. Families sit in Your CDs as a shelf of their CDs; open one to see them. Add or remove a CD from its ··· menu, and rename or ungroup a family from its own menu.'] },
   { v: '1.26.2', d: '2026-11-22', items: ['CD shelf: a project with several CD designs shows up to 5 of its spines. Sort by Number of variants to see 2 spines with the total in big type.', 'The shelf\'s background is a gradient of the project\'s main cover. Pick the main cover in Edit details or from Main cover… in the CD\'s right-click menu.', 'Projects with more than one CD design say "variants" in Your CDs.'] },
   { v: '1.26.1', d: '2026-11-22', items: ['CD Creator › Your CDs: a project with more than one CD design shows as a shelf of spines. Click it to open the folder with every design, then click one to edit it.'] },
@@ -5416,6 +5508,7 @@ function act(a, el, e) {
   if (a.startsWith('vw-') && UI.vw) {
     const V = UI.vw;
     if (a === 'vw-close') closeViewer();
+    else if (a === 'vw-edit') cdEditAny(cdCol());
     else if (a === 'vw-bgmenu') vwBgMenu(el);
     else if (a === 'vw-mute') { if (S.vol > 0) { S.volPrev = S.vol; S.vol = 0; } else S.vol = S.volPrev || .8; Engine.vol(S.vol); $$('input[type=range][data-vol], #vol').forEach(r => { r.value = S.vol; }); save(); renderBar(); renderViewerBar(); toast(S.vol ? 'Sound on' : 'Muted'); }
     else if (a === 'vw-bg') { S.cd.vwBg = { ...(S.cd.vwBg || {}), kind: el.dataset.k || '' }; save(); vwBg(); }
@@ -5484,9 +5577,11 @@ function act(a, el, e) {
     case 'save-now': saveNow(); break;
     case 'main-cover': { const c = col(id); if (!c || c.cover === k) break; c.cover = k; designForCover(c); save(); $$('.mcov-i').forEach(b => { const on = b.dataset.k === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.innerHTML = on ? ico('check', 14) : ''; }); if (S.view === 'cd') renderMain(); else renderSide(); break; }
     case 'cdh-maincover': openModal('maincover', id); break;
-    case 'cdh-fammore': { const f = col(id); if (!f) break; const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 4, [{ head: f.name }, { label: 'Open', act: 'cdh-folder', id, icon: 'folder' }, { label: 'Rename…', act: 'fam-ren', id, icon: 'edit' }, { sep: 1 }, { label: 'Ungroup', act: 'fam-ungroup', id, icon: 'back' }]); break; }
-    case 'fam-ren': { const f = col(id); if (!f) break; askText('Rename family', f.name).then(v => { v = (v || '').trim(); if (v) { f.name = v; save(); refresh(); } }); break; }
-    case 'fam-ungroup': { const f = col(id); if (!f) break; askSure('Ungroup ' + f.name + '?', 'Its projects stay; only the family goes away.', 'Ungroup').then(ok => { if (!ok) return; kidsOf(f).forEach(k => { delete k.parent; }); f.kids = []; S.cols = S.cols.filter(x => x !== f); if (UI.cdh && UI.cdh.folder === f.id) UI.cdh.folder = null; save(); refresh(); toast('Ungrouped'); }); break; }
+    case 'ctx-editany': cdEditAny(col(id)); break;
+    case 'cdh-grpmore': { const g = cdGroups().find(x => x.id === id); if (!g) break; const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 4, [{ head: g.name }, { label: 'Open', act: 'cdh-folder', id: 'grp:' + g.id, icon: 'folder' }, { label: 'Rename…', act: 'grp-ren', id, icon: 'edit' }, { sep: 1 }, { label: 'Ungroup', act: 'grp-ungroup', id, icon: 'back' }]); break; }
+    case 'grp-ren': { const g = cdGroups().find(x => x.id === id); if (!g) break; askText('Rename group', g.name).then(v => { v = (v || '').trim(); if (v) { g.name = v; save(); refresh(); } }); break; }
+    case 'grp-ungroup': { S.cd.groups = cdGroups().filter(x => x.id !== id); if (UI.cdh && UI.cdh.folder === 'grp:' + id) UI.cdh.folder = null; save(); refresh(); toast('Ungrouped'); break; }
+    case 'grp-out': { const g = grpOf(id); if (g) { g.ids = g.ids.filter(x => x !== id); S.cd.groups = cdGroups().filter(x => x.ids.length > 1); save(); refresh(); } break; }
     case 'cdh-tab': UI.cdh.tab = k; UI.cdh.folder = null; renderMain(); break;
     case 'cdh-folder': UI.cdh.folder = id || null; renderMain(); $('#main').scrollTop = 0; break;
     case 'cdh-variant': { const c = col(id); if (!c) break; switchDesign(c, k, true); S.cd.home = false; cdOpenTab(id); break; }
@@ -5505,7 +5600,7 @@ function act(a, el, e) {
     case 'cd-link': { const c = cdCol(); if (!c || !c.cdOnly) break; if (k) c.linkTo = k; else delete c.linkTo; save(); renderCD($('#main')); if (C3) buildCase(); toast(k ? 'Linked to ' + col(k).name + '. Use Update tracklist to put its songs on the CD.' : 'Unlinked'); break; }
     case 'cd-del': { const c = col(id); if (!c || !c.cdOnly) break; askSure('Delete ' + c.name + '?', 'This CD and its design are deleted. Projects are not affected.', 'Delete').then(ok => { if (!ok) return; S.cds = S.cds.filter(x => x !== c); if (S.cd.designs) delete S.cd.designs[c.id]; S.cd.tabs = (S.cd.tabs || []).filter(x => x !== c.id); S.cd.home = true; save(); refresh(); toast('CD deleted'); }); break; }
     case 'cdh-openmenu': { const r = el.getBoundingClientRect(), a = cdList().filter(c => S.cd.designs && S.cd.designs[c.id]); ctxMenu(r.right + 6, r.top, [{ head: 'Open a CD' }, ...(a.length ? a.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, icon: 'edit' })) : [{ label: 'No CDs started yet', disabled: true }])]); break; }
-    case 'cdh-more': { const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 4, [{ head: (col(id) || {}).name }, { label: 'Edit CD', act: 'cdh-open', id, icon: 'edit' }, { label: 'Main cover…', act: 'cdh-maincover', id, icon: 'image' }, ...(col(id) ? [{ sep: 1 }, ...famMenu(col(id)), { sep: 1 }] : []), { label: 'Open in viewer', act: 'cdh-view', id, icon: 'cube' }, { label: 'Play CD', act: 'cdp-play', id, icon: 'play' }, { sep: 1 }, { label: 'Export video…', act: 'cdh-video', id, icon: 'play' }, { label: 'Export 3D…', act: 'ctx-export3d', id, icon: 'cube' }, { label: 'Export disc…', act: 'ctx-disc', id, icon: 'save' }, ...((col(id) || {}).cdOnly ? [{ sep: 1 }, { label: 'Delete CD', act: 'cd-del', id, icon: 'trash', danger: 1 }] : [])]); break; }
+    case 'cdh-more': { const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 4, [{ head: (col(id) || {}).name }, { label: 'Edit CD', act: 'cdh-open', id, icon: 'edit' }, { label: 'Main cover…', act: 'cdh-maincover', id, icon: 'image' }, ...(col(id) && !col(id).cdOnly ? [{ sep: 1 }, ...famMenu(col(id)), { sep: 1 }] : []), ...(grpOf(id) ? [{ label: 'Remove from ' + grpOf(id).name, act: 'grp-out', id, icon: 'back' }] : []), { label: 'Open in viewer', act: 'cdh-view', id, icon: 'cube' }, { label: 'Play CD', act: 'cdp-play', id, icon: 'play' }, { sep: 1 }, { label: 'Export video…', act: 'cdh-video', id, icon: 'play' }, { label: 'Export 3D…', act: 'ctx-export3d', id, icon: 'cube' }, { label: 'Export disc…', act: 'ctx-disc', id, icon: 'save' }, ...((col(id) || {}).cdOnly ? [{ sep: 1 }, { label: 'Delete CD', act: 'cd-del', id, icon: 'trash', danger: 1 }] : [])]); break; }
     case 'cdh-video': viewerFor(id); setTimeout(exportShowcase, 600); break;
     case 'cd-lstyle': { const L = selLayer(); if (!L) break; UI.lsSnap = JSON.stringify(L); UI.lsSec = UI.lsSec || 'blend'; openModal('lstyle', L.id); break; }
     case 'ls-sec': UI.lsSec = k; { const keep = UI.lsSnap; UI.modal = null; openModal('lstyle', selLayer() && selLayer().id); UI.lsSnap = keep; } break;
@@ -5627,7 +5722,10 @@ function act(a, el, e) {
     case 'ctx-myver': if (S.ledger && col(id) && !Ledger.canExport(col(id))) { toast(lockMsg(col(id))); break; } myVersion(id); break;
     case 'ctx-unfold': outOfFolder(id); break;
     case 'ctx-tofold': intoFolder(id, k); break;
-    case 'fam-new': newFamily(id || null); break;
+    case 'fam-start': famStart(id); openModal('family', id); break;
+    case 'fam-open': { if (UI.modal && UI.modal.kind === 'proj') saveDetails(); openModal('family', id); break; }
+    case 'fam-add': famAdd(k, id); if (UI.modal && UI.modal.kind === 'family') openModal('family', famRoot(col(k)).id); break;
+    case 'fam-leave': { const r = famRoot(col(id)); famLeave(id); if (UI.modal && UI.modal.kind === 'family') { const nr = r && (famRoot(r) || famRoot(col((r.fam || [])[0]))); nr ? openModal('family', nr.id) : closeModal(); } break; }
     case 'ctx-newver': { const c = col(id); if (!c) break; duplicateProject(id, true).then(() => { const n = S.cols[S.cols.indexOf(c) + 1]; if (n && n !== c) { n.archived = false; n.name = c.name.replace(/ \(copy\)$/, '') + ' (new version)'; save(); S.view = 'collection'; S.colId = n.id; S.libTab = 'projects'; refresh(); toast('New version made. The archived one stays as it was.'); } }); break; }
     case 'ctx-arch': { const c = col(id); if (c) { c.archived = !c.archived; toast((c.archived ? 'Archived ' : 'Unarchived ') + c.name); if (c.archived && S.view === 'collection' && S.colId === c.id) S.view = 'library'; save(); refresh(); } break; }
     case 'zip-mine': UI.importMine = true; $('#zipfile').click(); break;
@@ -5898,6 +5996,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'm-ask') { e.preventDefault(); closeModal(e.target.value); return; }
   if (UI.vw && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
     const V = UI.vw, k = e.key, go = a => { e.preventDefault(); act(a, { dataset: {} }, e); };
+    if (k === 'e' || k === 'E') return go('vw-edit');
     if (k === ' ') return go('vw-pp'); if (k === 'ArrowRight') return go('vw-next'); if (k === 'ArrowLeft') return go('vw-prev');
     if (k === '[') return go('vw-prevcd'); if (k === ']') return go('vw-nextcd');
     if (k === 'o' || k === 'O') return go('vw-open'); if (k === 'd' || k === 'D') return go('vw-disc'); if (k === 'a' || k === 'A') return go('vw-auto');
@@ -6464,7 +6563,7 @@ function publishSave() {
 function digitalMenuBase(c) {
   return [{ head: c.name + (projArtist(c) ? ' · ' + projArtist(c) : '') }, { label: 'Make My Version', act: 'ctx-myver', id: c.id, icon: 'copy' },
     ...(isMyArtist(c) ? [{ label: 'Make deluxe', act: 'ctx-deluxe', id: c.id, icon: 'disc' }, { label: 'New sequel…', act: 'ctx-sequel', id: c.id, icon: 'plus' }] : []),
-    ...(cdOk(c) ? [{ sep: 1 }, { label: 'Go to CD Creator', act: 'ctx-editcd', id: c.id, icon: 'disc' }] : []),
+    { sep: 1 }, { label: cdOwn(c) ? 'Go to CD Creator' : 'Edit the CD (your copy)', act: 'ctx-editany', id: c.id, icon: 'disc' },
     { sep: 1 }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
 }
 function projectMenu(c) { const base = withCloud(withLook(projectMenuBase(c), c), c), mi = isFolder(c) ? [] : modItems('project', c.id); return mi.length ? [...base, { sep: 1 }, ...mi] : base; }
