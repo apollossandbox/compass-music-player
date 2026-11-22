@@ -1,11 +1,23 @@
 {
-  "version": "1.24.2",
+  "version": "1.25.0",
   "file": "Compass-Setup.exe",
-  "size": 84891810,
-  "sha256": "b63440bc4f6488b8571cd610001fd907497485000a76ed3a400f381234e37921",
-  "notes": "Fixed account setup and sign-in failing with \"API key not valid\".",
+  "size": 84893157,
+  "sha256": "214cc0036cc34bcf140eb4aad71f11777d46efb8c31b53ea0cc8385cd88ebe4d",
+  "notes": "Music Store album pages are redone: the case with its disc, price, a big buy button, Tracklist and Details, and more from the artist. Click an artist's name in the Store to see everything they have there. Buy several copies at once to gift to friends. If you already own an album, Gift a copy shows with the price. Library › CDs shows every CD as a 3D case or disc. Press M to switch. The ··· button on Projects and Digital albums is gone. Right-click the heading for the same options. Albums taken back by Compass lose the verified badge. Releasing albums and awarding names now happen on the Compass release site, not in the app.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.25.0",
+      "d": "2026-11-22",
+      "items": [
+        "Music Store album pages are redone: the case with its disc, price, a big buy button, Tracklist and Details, and more from the artist.",
+        "Click an artist's name in the Store to see everything they have there.",
+        "Buy several copies at once to gift to friends. If you already own an album, Gift a copy shows with the price.",
+        "Library › CDs shows every CD as a 3D case or disc. Press M to switch.",
+        "The ··· button on Projects and Digital albums is gone. Right-click the heading for the same options.",
+        "Albums taken back by Compass lose the verified badge. Releasing albums and awarding names now happen on the Compass release site, not in the app."
+      ]
+    },
     {
       "v": "1.24.2",
       "d": "2026-11-22",
@@ -206,13 +218,6 @@
       "items": [
         "Updates reload by themselves once they’ve downloaded, waiting until nothing is playing and no window is open.",
         "Sidebar: Digital albums starts halfway down, Projects has the top half."
-      ]
-    },
-    {
-      "v": "1.16.9",
-      "d": "2026-11-16",
-      "items": [
-        "Sidebar: Projects shows up to six; below it, your six most recently played digital albums as cover tiles. Click either heading to open it in the Library."
       ]
     }
   ]
