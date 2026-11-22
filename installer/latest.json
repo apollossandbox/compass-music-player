@@ -1,11 +1,20 @@
 {
-  "version": "1.24.0",
+  "version": "1.24.1",
   "file": "Compass-Setup.exe",
-  "size": 84890816,
-  "sha256": "25b455a142abebf4bab60d5c107632b6de667b5f6ef5fe3492d019ec791a6a48",
-  "notes": "Every verified copy has a number; hover the badge to see \"#N of 100\" or \"#N of ∞\". Music Store: covers show again; the page title and banner (release, label, title, line, button) are set from the release site. Cloud library: after signing in, Compass asks once to save your projects, digital albums and CD designs to the cloud. Only new files upload, changes sync a minute or so later, and projects or songs added on another device (or the web app) come in. Settings › Cloud library shows usage and the free week, with Sync now and Turn off.",
+  "size": 84891677,
+  "sha256": "9ebff60bcbe44a2cddf0d0893e17b7d64f1673cf238e5992b264c880e6e7aaa5",
+  "notes": "Usernames you already claimed (for example a reserved name on the developer account) now attach to your profile instead of saying \"taken\". Cloud library: choose what syncs, Everything or Chosen projects. Mark projects with Keep in the cloud in their ··· menu; projects made on another device or in the web app keep syncing. Sidebar sections: drag Projects or Digital albums by its name to swap them; a ··· button on each heading has move, hide and layout too.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.24.1",
+      "d": "2026-11-22",
+      "items": [
+        "Usernames you already claimed (for example a reserved name on the developer account) now attach to your profile instead of saying \"taken\".",
+        "Cloud library: choose what syncs, Everything or Chosen projects. Mark projects with Keep in the cloud in their ··· menu; projects made on another device or in the web app keep syncing.",
+        "Sidebar sections: drag Projects or Digital albums by its name to swap them; a ··· button on each heading has move, hide and layout too."
+      ]
+    },
     {
       "v": "1.24.0",
       "d": "2026-11-22",
@@ -204,13 +213,6 @@
       "d": "2026-11-16",
       "items": [
         "CD case: the spine column is as thin as a real one, so art in the tray card’s spine window lines up and shows in full."
-      ]
-    },
-    {
-      "v": "1.16.7",
-      "d": "2026-11-16",
-      "items": [
-        "Account button in the top right on every page: your picture; click it for your stats (projects, albums, songs, plays, listening time, most played). Friends will live here later."
       ]
     }
   ]
