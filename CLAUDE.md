@@ -9,3 +9,6 @@
 ## Building
 - The Windows installer is built on GitHub Actions (`.github/workflows/build-windows.yml`); Wine doesn't work in the cloud container. Never ship an installer under 20 MB.
 - `desktop/online.json` (sign-in config) is never committed; the build gets it from the `ONLINE_JSON` secret.
+
+## Placeholders
+- When the owner says "mark as placeholder", add it to `docs/placeholders.md` and put a `PLACEHOLDER before 1.0` comment at that spot in the code. Everything on that list must be fixed before 1.0.
