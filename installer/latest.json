@@ -1,11 +1,25 @@
 {
-  "version": "1.31.0",
+  "version": "1.32.0",
   "file": "Compass-Setup.exe",
-  "size": 84914430,
-  "sha256": "a3740eda3368727ca4b320a5ca54a0c4c912a94c258f9d64b50a08f9ff1adbe3",
-  "notes": "Every project's name, cover and tracklist now goes up to your cloud automatically, a few seconds after you change it. Songs and files only go up for the projects you choose. Projects from your other devices show up in your library with their cover and tracklist. A hollow download button on the cover means the songs aren't on this computer yet: click it (or press play) to download them. If the songs aren't in the cloud yet, Compass asks the computer that has them to upload them on its next sync, then downloads them here once they're up. Web app: your profile and username stay saved. It no longer asks you to set up your profile every time you open it. Web app: projects whose songs are only on your computer show a download button. Tap it to ask your computer to upload them.",
+  "size": 84935769,
+  "sha256": "42c88c60f3817d555672e3482f5cf3049975de8d92aa47dd663fe26b711f8ec1",
+  "notes": "Library Albums: the arrow next to Digital albums and Local albums folds that section away, and it stays folded. CD Player: Search, Sort and Show are on the All discs screen only, not on the player. Export for release (was Full): songs are numbered and carry their track number, title, artist and album inside the file (WAV, MP3 and FLAC). The zip is named Artist - Album (date) and includes a readme with the license, release.json, cover art and the 3D CD case. Music only export: songs named by title, no numbers. CD Creator: Import replaces the case with a copy from a 3D CD (.glb), an Export for release zip, a kit folder, or another project. The design you had stays under Designs. Every account gets sxteen ways' Movie as an example disc in the CD Player. Open it in the CD Creator to see how it's made or change it. Store albums you own get the artist's real CD case, ready to edit in the CD Creator. Settings is compact: two columns, one line per setting. Hover a setting to read what it does.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.32.0",
+      "d": "2026-11-22",
+      "items": [
+        "Library Albums: the arrow next to Digital albums and Local albums folds that section away, and it stays folded.",
+        "CD Player: Search, Sort and Show are on the All discs screen only, not on the player.",
+        "Export for release (was Full): songs are numbered and carry their track number, title, artist and album inside the file (WAV, MP3 and FLAC). The zip is named Artist - Album (date) and includes a readme with the license, release.json, cover art and the 3D CD case.",
+        "Music only export: songs named by title, no numbers.",
+        "CD Creator: Import replaces the case with a copy from a 3D CD (.glb), an Export for release zip, a kit folder, or another project. The design you had stays under Designs.",
+        "Every account gets sxteen ways' Movie as an example disc in the CD Player. Open it in the CD Creator to see how it's made or change it.",
+        "Store albums you own get the artist's real CD case, ready to edit in the CD Creator.",
+        "Settings is compact: two columns, one line per setting. Hover a setting to read what it does."
+      ]
+    },
     {
       "v": "1.31.0",
       "d": "2026-11-22",
@@ -210,19 +224,6 @@
         "Themes travel with projects: publishing, deluxe, new version, duplicate, export and import keep the theme and its background image (each copy gets its own image).",
         "Theme presets: save a project's look as a named preset in Theme & background and use it on other projects.",
         "Only projects you own can be themed; a streaming version can't be changed."
-      ]
-    },
-    {
-      "v": "1.21.0",
-      "d": "2026-11-21",
-      "items": [
-        "Digital albums keep their own copy of every song, so a deluxe or new version of the project can't change them. The free Store \"Movie\" album takes its cover from the real Movie, not the deluxe made from it. Existing albums are repaired on start.",
-        "The song that's playing shows moving bars instead of a number, and its title takes the album's color. No more white play circle.",
-        "Sidebar Digital albums: double-click a tile to open it; holding Shift over a tile shows Open.",
-        "Verified digital albums: the name is no longer an editable field.",
-        "CD viewer opens in the simple view (case, caption, Show controls) with a see-through X to close.",
-        "CD viewer controls: a slim glass strip of icons on the left under the title; the songs panel on the right folds up from its own button. Both hide in the simple view.",
-        "Auto-rotate: the Compass disc icon turns while it's on; its drop-out has the on/off switch and the case and disc spin speeds."
       ]
     }
   ]
