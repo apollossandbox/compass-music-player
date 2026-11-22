@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.24.2 · 2026-11-22
+
+- Fixed account setup and sign-in failing with "API key not valid".
+
 ## 1.24.1 · 2026-11-22
 
 - Usernames you already claimed (for example a reserved name on the developer account) now attach to your profile instead of saying "taken".
