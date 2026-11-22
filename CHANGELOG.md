@@ -2,6 +2,15 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.25.0 · 2026-11-22
+
+- Music Store album pages are redone: the case with its disc, price, a big buy button, Tracklist and Details, and more from the artist.
+- Click an artist's name in the Store to see everything they have there.
+- Buy several copies at once to gift to friends. If you already own an album, Gift a copy shows with the price.
+- Library › CDs shows every CD as a 3D case or disc. Press M to switch.
+- The ··· button on Projects and Digital albums is gone. Right-click the heading for the same options.
+- Albums taken back by Compass lose the verified badge. Releasing albums and awarding names now happen on the Compass release site, not in the app.
+
 ## 1.24.2 · 2026-11-22
 
 - Fixed account setup and sign-in failing with "API key not valid".
