@@ -2370,9 +2370,8 @@ function openModal(kind, id, x = {}) {
   } else if (kind === 'cloudask') {
     h = `<h2>Save your library to the cloud?</h2><p class="faint" style="margin:0">Your projects, digital albums and CD designs back up to your Compass account and sync with the Compass web app on your phone and other computers.</p>
     <ul class="faint small" style="margin:6px 0 0;padding-left:18px"><li>Free for one week with 5 GB.</li><li>Everything stays on this computer too.</li><li>Turn it off any time in Settings.</li></ul>
-    <div class="ca-mode"><label class="ca-o"><input type="radio" name="ca-mode" value="all" ${cloudPick() ? '' : 'checked'}><span><b>Everything</b><small>Every project, album and CD design.</small></span></label>
-      <label class="ca-o"><input type="radio" name="ca-mode" value="pick" ${cloudPick() ? 'checked' : ''}><span><b>Let me choose</b><small>Only the projects and albums you tick.</small></span></label></div>
-    <div class="ca-list" id="ca-list" ${cloudPick() ? '' : 'hidden'}><div class="crow" style="justify-content:space-between"><span class="faint small" id="ca-n"></span><span><button class="linkbtn" data-act="ca-all" data-k="1">All</button> · <button class="linkbtn" data-act="ca-all" data-k="0">None</button></span></div>
+    <p style="margin:12px 0 0"><b>Choose what to upload</b><br><span class="faint small">You can add more later from a project's cloud badge. To sync everything, turn on Full sync in Settings › Cloud library.</span></p>
+    <div class="ca-list" id="ca-list"><div class="crow" style="justify-content:space-between"><span class="faint small" id="ca-n">0 chosen</span><span><button class="linkbtn" data-act="ca-all" data-k="1">All</button> · <button class="linkbtn" data-act="ca-all" data-k="0">None</button></span></div>
       <div class="ca-items">${S.cols.filter(c => !isFolder(c) && !c.archived).map(c => `<label class="ca-i"><input type="checkbox" data-caid="${c.id}" ${c.cloud ? 'checked' : ''}><span class="ca-cov" style="${pcov(c)}"></span><span class="ca-t"><b>${esc(c.name)}</b><small>${esc(isMine(c) ? (isVerified(c) ? 'Digital album' : 'Local album') : KINDS[c.type] || 'Project')} · ${plural(colTracks(c).length, 'song')}</small></span></label>`).join('')}</div></div>
     <p class="small" id="ca-err" style="margin:6px 0 0;color:#e5484d"></p>`;
   } else if (kind === 'looktext') {
@@ -4874,7 +4873,7 @@ function awardNext() {
 function awardClose() { const el = $('#award'); if (!el) return; el.classList.remove('in'); el.classList.add('out'); setTimeout(() => { el.remove(); awardNext(); }, 320); }
 /* ---------- cloud library: projects, songs, covers and CD designs, saved to your Compass account and shared with the web app ---------- */
 const CLD = () => UI.acct && UI.acct.signedIn ? (UI.cloudTest || (window.tpDesktop && tpDesktop.cloud) || null) : null; // UI.cloudTest: a stand-in cloud for tests
-const cloudPick = () => !!(S.cloud && S.cloud.scope === 'pick');
+const cloudPick = () => !(S.cloud && S.cloud.scope === 'all'); // default: only what you choose; Full sync (Settings) sends the whole data folder
 const cloudCols = () => cloudPick() ? S.cols.filter(c => c.cloud) : S.cols;
 const cloudTracks = () => { if (!cloudPick()) return S.tracks; const ids = new Set(cloudCols().flatMap(c => c.tracks || [])); return S.tracks.filter(t => ids.has(t.id)); };
 function cloudKeys() { // every stored file the synced part of the library uses
@@ -4981,12 +4980,12 @@ function cloudStart() {
 }
 const cloudSoon = () => { if (!(S.cloud && S.cloud.on) || !CLD()) return; clearTimeout(cloudSoon.t); cloudSoon.t = setTimeout(() => cloudSync(), 90e3); }; // shortly after changes
 function caCount() { const n = $('#ca-n'); if (n) n.textContent = $$('#ca-list [data-caid]:checked').length + ' chosen'; }
-document.addEventListener('change', e => { if (e.target.name === 'ca-mode') { const l = $('#ca-list'); if (l) l.hidden = e.target.value !== 'pick'; caCount(); } else if (e.target.dataset && e.target.dataset.caid) caCount(); });
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.caid) caCount(); });
 function cloudPaint() { if (S.view === 'settings') { const el = $('#cloudrow'); if (el) el.outerHTML = cloudRow(); } }
 function cloudRow() {
   const c = S.cloud || {}, i = c.info || {}, gb = b => (b / 1024 ** 3).toFixed(b > 1024 ** 3 ? 1 : 2) + ' GB';
   const desc = !c.on ? 'Off. Turn it on to back up your projects, digital albums and CD designs, and use them in the web app.' : UI.cloudProg ? cloudProgHTML() : UI.cloudMsg ? esc(UI.cloudMsg) : `${i.limit ? gb(i.bytes || 0) + ' of ' + gb(i.limit) + ' used' : 'On'}${i.trialEnds ? ' · free week ends ' + new Date(i.trialEnds).toLocaleDateString() : ''}${c.at ? ' · synced ' + new Date(c.at).toLocaleString() : ''}`;
-  const scope = c.on ? setRow('What syncs', cloudPick() ? `${cloudCols().length} chosen project${cloudCols().length === 1 ? '' : 's'}. Choose more from a project's ··· menu (Keep in the cloud).` : 'Your whole library: projects, digital albums and CD designs.', seg('cloudscope', [['all', 'Everything'], ['pick', 'Chosen projects']], cloudPick() ? 'pick' : 'all', 'cloud-scope')) : '';
+  const scope = c.on ? setRow('What syncs', cloudPick() ? `Only what you choose: ${plural(cloudCols().length, 'project')} so far. Add more from a project's cloud badge or ··· menu.` : 'Full sync: your whole data folder (every project, album and CD design) stays in the cloud.', seg('cloudscope', [['pick', 'Chosen'], ['all', 'Full sync']], cloudPick() ? 'pick' : 'all', 'cloud-scope')) : '';
   return `<div id="cloudrow">${setRow('Cloud library', desc, c.on ? `<div class="crow"><button class="btn sm" data-act="cloud-now">Sync now</button><button class="btn sm" data-act="cloud-off">Turn off</button></div>` : `<button class="btn sm primary" data-act="cloud-on">Turn on</button>`)}${scope}</div>`;
 }
 async function acctLoad() { if (!(window.tpDesktop && tpDesktop.account)) return; try { UI.acct = await tpDesktop.account.status(); } catch (e) { UI.acct = null; } if (UI.acct && UI.acct.signedIn && !UI.acctProfile) { try { const r = await tpDesktop.account.profile(); if (r && r.ok) { UI.acctProfile = r.profile || {}; if (!UI.acctProfile.username || !UI.acctProfile.roles) setTimeout(() => { if (!UI.modal) openModal('onboard'); }, 1500); } } catch (e) {} } acctChip(); if (UI.acct && UI.acct.signedIn) { tokSync(); cloudStart(); } if (S.view === 'settings') renderMain(); }
@@ -5925,9 +5924,9 @@ function act(a, el, e) {
     case 'store-tab': UI.storeTab = k; renderMain(); break;
     case 'cloud-on': {
       if (!(UI.modal && UI.modal.kind === 'cloudask')) { openModal('cloudask'); break; } // always ask what to upload first
-      const mode = ($('input[name="ca-mode"]:checked') || {}).value || 'all';
-      if (mode === 'pick') { const ids = new Set($$('#ca-list [data-caid]:checked').map(i => i.dataset.caid)); if (!ids.size) { $('#ca-err').textContent = 'Tick at least one, or choose Everything.'; break; } S.cols.forEach(c => { if (ids.has(c.id)) c.cloud = true; else Reflect.deleteProperty(c, 'cloud'); }); }
-      closeModal(); S.cloud = { ...(S.cloud || {}), on: true, asked: true, scope: mode }; save(); cloudStart(); cloudSync(true); cloudPaint(); renderMain(); break; }
+      const ids = new Set($$('#ca-list [data-caid]:checked').map(i => i.dataset.caid)); S.cols.forEach(c => { if (ids.has(c.id)) c.cloud = true; else Reflect.deleteProperty(c, 'cloud'); });
+      closeModal(); S.cloud = { ...(S.cloud || {}), on: true, asked: true, scope: S.cloud && S.cloud.scope === 'all' ? 'all' : 'pick' }; save(); cloudStart(); cloudSync(true); cloudPaint(); renderMain();
+      if (!ids.size) toast('The cloud is on. Sync a project from its cloud badge whenever you like.'); break; }
     case 'ca-all': $$('#ca-list [data-caid]').forEach(i => { i.checked = k === '1'; }); caCount(); break;
     case 'cloud-no': closeModal(); S.cloud = { on: false, asked: true }; save(); toast('You can turn on the cloud library in Settings'); break;
     case 'cloud-off': S.cloud = { ...(S.cloud || {}), on: false }; clearInterval(cloudStart.t); save(); cloudPaint(); toast('Cloud sync is off. Nothing was deleted.'); break;
@@ -5940,7 +5939,7 @@ function act(a, el, e) {
       /* PLACEHOLDER before 1.0: this status menu gets redone with subscriptions (plan, space left, upgrade) */
       const r = el.getBoundingClientRect(); cloudSize(c).then(n => ctxMenu(r.left, r.bottom + 6, [{ head: 'In the cloud' }, { label: 'Synced ' + (S.cloud.at ? flAgo(S.cloud.at) : 'just now'), icon: 'check', disabled: true }, { label: bytesTxt(n) + ' for this project', icon: 'save', disabled: true }, { sep: 1 }, { label: 'Sync now', act: 'cloud-now', icon: 'update' }, { label: 'Cloud settings…', act: 'nav-settings', icon: 'gear' }])); break; }
     case 'nav-settings': S.view = 'settings'; refresh(); break;
-    case 'cloud-scope': S.cloud = { ...(S.cloud || {}), scope: k }; save(); cloudPaint(); renderMain(); toast(k === 'pick' ? 'Only projects you choose will sync. Choose them from a project’s ··· menu.' : 'Your whole library will sync'); cloudSoon(); break;
+    case 'cloud-scope': S.cloud = { ...(S.cloud || {}), scope: k }; save(); cloudPaint(); renderMain(); toast(k === 'pick' ? 'Only what you choose syncs now. Use a project’s cloud badge to add it.' : 'Full sync: your whole data folder goes to the cloud'); cloudSoon(); break;
     case 'cloud-keep': { const c = col(id); if (!c) break; c.cloud = !c.cloud; save(); toast(c.cloud ? c.name + ' will stay in the cloud' : c.name + ' stops syncing. Copies already in the cloud stay until you remove them.'); cloudSoon(); if (S.view === 'collection') renderMain(); break; }
     case 'aw-close': awardClose(); break;
     case 'aw-open': awardClose(); S.view = 'collection'; S.colId = id; refresh(); break;
