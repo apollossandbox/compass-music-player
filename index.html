@@ -1443,6 +1443,63 @@ html[data-skin="dk"] a, html[data-skin="dk"] .linkbtn { color: var(--accent); }
 html[data-skin="dk"] .head { border-bottom-color: var(--line2); }
 html[data-skin="dk"] .set-card h2 { color: var(--ink3); }
 html[data-skin="dk"] .colhead, html[data-skin="dk"] .eyebrow { color: var(--ink3); }
+
+/* the CD key next to Play: a round tactile button with a plain greyscale disc in it (black on dark, white on light) */
+.cdkey { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none; margin-right: 10px; cursor: pointer;
+  background: linear-gradient(180deg, #3a3f46 0%, #17191d 52%, #0c0d10 100%); border: 1px solid #000; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -2px 3px rgba(0,0,0,.6), 0 2px 0 #000, 0 6px 14px -4px rgba(0,0,0,.7); transition: transform .18s cubic-bezier(.3,1.6,.5,1), box-shadow .12s; }
+.cdkey-disc { width: 34px; height: 34px; border-radius: 50%; position: relative; pointer-events: none;
+  background: radial-gradient(circle, transparent 0 13%, rgba(0,0,0,.55) 13.5% 16%, rgba(255,255,255,.18) 16.5% 28%, transparent 28.5%), conic-gradient(from 20deg, #1c1d20, #5c6068, #1e1f22, #44474d, #18191b, #6a6e75, #1c1d20);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 1px 2px rgba(0,0,0,.6); transition: transform .6s cubic-bezier(.2,.8,.3,1); }
+.cdkey:hover .cdkey-disc { transform: rotate(120deg); }
+[data-tone="light"] .cdkey, :root[data-theme="light"]:not([data-skin]) .cdkey { background: linear-gradient(180deg, #ffffff 0%, #e9ecf0 50%, #cfd4db 100%); border-color: #8d95a0; box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(60,75,95,.18), 0 2px 0 #7f8893, 0 6px 12px -4px rgba(30,45,70,.35); }
+[data-tone="light"] .cdkey-disc, :root[data-theme="light"]:not([data-skin]) .cdkey-disc { background: radial-gradient(circle, transparent 0 13%, rgba(0,0,0,.25) 13.5% 16%, rgba(255,255,255,.7) 16.5% 28%, transparent 28.5%), conic-gradient(from 20deg, #f4f5f7, #a9aeb6, #f7f8fa, #c7cbd1, #eef0f2, #9ea3ab, #f4f5f7); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12), 0 1px 2px rgba(30,45,70,.35); }
+
+/* pressing: every button really goes in and springs back out (a short press still shows) */
+:is(.btn, .tbtn, .pso-btn, .ib, .pso-ib, .ico, .pbtn, .playbig, .cdkey, .navbtn, .colitem, .seg > button, .cp-b, .cp-arr, .cp-mode, .vw-ib, .exp-o, .cdimp-o) { transition: transform .22s cubic-bezier(.3,1.6,.5,1), box-shadow .12s, filter .15s, background .2s, color .2s; }
+.pressed:is(.btn, .tbtn, .pso-btn, .cp-b, .cp-mode, .exp-o, .cdimp-o) { transform: translateY(2px) scale(.985) !important; transition-duration: .06s; }
+.pressed:is(.pbtn, .playbig, .cdkey, .cp-arr) { transform: translateY(2px) scale(.96) !important; transition-duration: .06s; }
+.pressed:is(.ib, .pso-ib, .ico, .vw-ib) { transform: scale(.88) !important; transition-duration: .06s; }
+.pressed:is(.navbtn, .colitem, .seg > button) { transform: scale(.97) !important; transition-duration: .06s; }
+html[data-skin="dk"] .pressed:is(.btn, .tbtn, .pso-btn) { box-shadow: inset 0 2px 5px rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.06) !important; filter: brightness(.94); }
+html[data-skin="dk"] .pressed:is(.pbtn, .playbig, .btn.primary) { box-shadow: inset 0 3px 6px rgba(0,0,0,.3), 0 0 0 transparent !important; }
+.pressed.cdkey { box-shadow: inset 0 3px 6px rgba(0,0,0,.6), 0 0 0 transparent !important; }
+.reduce-motion .pressed { transform: none !important; }
+
+/* lists don't jump in on every switch any more; the choice you made slides instead */
+:is(.acard, .pcard, .lcard, .cdcard, .cdf) { animation: none; }
+.main.enter > * { animation: fadein .18s ease-out both; } @keyframes fadein { from { opacity: .001; } }
+html[data-skin="dk"] .seg > .thumb { display: block; background: var(--s-bg); border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 2px rgba(0,0,0,.12), 0 1px 0 var(--s-ledge), 0 2px 5px -1px rgba(0,0,0,.5); transition: transform .34s cubic-bezier(.3,1.25,.45,1), width .34s cubic-bezier(.3,1.25,.45,1), height .34s, opacity .2s; }
+html[data-skin="dk"] .seg > button.on { background: none; box-shadow: none; }
+html[data-skin="dk"] .snav > .thumb { display: block; border-radius: 10px; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.35), 0 2px 6px -2px rgba(0,0,0,.5); transition: transform .34s cubic-bezier(.3,1.25,.45,1), width .34s, height .34s, opacity .2s; }
+html[data-skin="dk"][data-tone="light"] .snav > .thumb { background: linear-gradient(180deg, #ffffff, #dde2e8); box-shadow: inset 0 1px 0 #fff, 0 1px 0 #9aa3ae, 0 3px 6px -3px rgba(30,45,70,.45); }
+html[data-skin="dk"] .snav > .navbtn.on { background: none; box-shadow: none; }
+.snav { position: relative; } .snav > .navbtn { position: relative; z-index: 1; }
+
+/* the viewer sits in the main area (sidebar and player stay); Full screen (F) takes the whole screen */
+.viewer:not(.vw-full) { left: var(--side, 220px); bottom: var(--barh, 0px); }
+body.side-off .viewer:not(.vw-full) { left: 0; }
+
+/* CD Player follows the theme: the project's colors tint it, over the theme's own background */
+html[data-skin="dk"] body[data-view="cdplayer"] #main { background: radial-gradient(110% 80% at 50% 26%, color-mix(in srgb, var(--cpg1, #222) 30%, #0a0d13), color-mix(in srgb, var(--cpg2, #111) 14%, #07090d) 60%, #05070a); }
+html[data-skin="dk"][data-tone="light"] body[data-view="cdplayer"] #main { background: radial-gradient(110% 80% at 50% 26%, color-mix(in srgb, var(--cpg1, #ccc) 18%, #f4f6f8), color-mix(in srgb, var(--cpg2, #bbb) 10%, #dde2e7) 62%, #cfd5dc); }
+html[data-skin="dk"][data-tone="light"] .cp { color: var(--ink); }
+html[data-skin="dk"][data-tone="light"] .cp-info small, html[data-skin="dk"][data-tone="light"] .cp-info p, html[data-skin="dk"][data-tone="light"] .cp-gh span { color: var(--ink2); }
+html[data-skin="dk"] .cp-isl { background: var(--isl); border: 1px solid var(--isl-edge); color: var(--ink); box-shadow: inset 0 1px 0 var(--isl-hi), 0 14px 36px -16px var(--shadow); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
+html[data-skin="dk"] .cp-isl .vwl-t { color: var(--ink2); } html[data-skin="dk"] .cp-isl .vwl-t.on, html[data-skin="dk"] .cp-isl .vwl-t:hover { color: var(--ink); background: rgba(127,127,127,.12); }
+html[data-skin="dk"] :is(.cp-b, .cp-mode, .cp-arr) { background: var(--b-bg); color: var(--b-ink); border: 1px solid var(--b-edge); box-shadow: inset 0 1px 0 var(--b-hi), inset 0 -1px 0 rgba(0,0,0,.35), 0 3px 7px -2px var(--b-drop); }
+html[data-skin="dk"] .cp-top :is(.sel, .search) { background: var(--field); }
+html[data-skin="dk"] .cp .cdcard.on { background: rgba(127,127,127,.12); }
+
+/* viewer: the eye (show/hide controls) and the X stay put, fade out when you stop moving, and come back when you move the mouse */
+.vw-eye { position: absolute; z-index: 6; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(0,0,0,.38); border: 1px solid rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 6px 16px -6px rgba(0,0,0,.6); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: opacity .35s, transform .22s cubic-bezier(.3,1.6,.5,1); }
+.viewer.bare .vw-eye { color: rgba(255,255,255,.75); }
+.viewer:not(.bare) .vw-ed { right: 72px; }
+.vw-xb { display: grid !important; transition: opacity .35s, transform .22s cubic-bezier(.3,1.6,.5,1); }
+.viewer .vw-top .vw-x { display: none; }
+.viewer.idle .vw-eye, .viewer.idle .vw-xb { opacity: 0; pointer-events: none; }
+.viewer.idle.bare { cursor: none; }
+body:has(#viewer.open) .toast { bottom: calc(170px + env(safe-area-inset-bottom, 0px)); } .vw-eye { z-index: 8; }
+.vw-light .vw-eye, .vw-light .vw-xb { color: #111; background: rgba(255,255,255,.55); border-color: rgba(0,0,0,.12); }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -1463,7 +1520,7 @@ html[data-skin="dk"] .colhead, html[data-skin="dk"] .eyebrow { color: var(--ink3
   <header class="vw-top"><div class="vw-title" id="vwtitle"></div><button class="vw-x" data-act="vw-close" aria-label="Close viewer">Close <kbd>Esc</kbd></button></header>
   <div class="vw-bar" id="vwbar"></div>
   <aside class="vw-list" id="vwlist" hidden></aside>
-  <button class="vw-unhide" data-act="vw-ui" title="Show controls (H)">Show controls <kbd>H</kbd></button>
+  <button class="vw-eye" data-act="vw-ui" title="Show or hide controls (H)" aria-label="Show or hide controls"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <div class="vw-cap vw-capt" id="vwcapt" aria-live="off"></div>
   <div class="vw-cap" id="vwcap" aria-live="off"></div>
   <button class="vw-xb" data-act="vw-close" title="Close (Esc)" aria-label="Close the CD viewer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -1540,6 +1597,7 @@ const ico = (n, sz = 18) => `<svg class="ic" width="${sz}" height="${sz}" viewBo
 /* logo: a plain CD */
 // Compass logo: a tilted disc
 const seal = (sz = 16) => `<svg class="seal" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.08 14.43 A3.0 3.0 0 0 1 18.65 18.65 A3.0 3.0 0 0 1 14.43 21.08 A3.0 3.0 0 0 1 9.57 21.08 A3.0 3.0 0 0 1 5.35 18.65 A3.0 3.0 0 0 1 2.92 14.43 A3.0 3.0 0 0 1 2.92 9.57 A3.0 3.0 0 0 1 5.35 5.35 A3.0 3.0 0 0 1 9.57 2.92 A3.0 3.0 0 0 1 14.43 2.92 A3.0 3.0 0 0 1 18.65 5.35 A3.0 3.0 0 0 1 21.08 9.57 A3.0 3.0 0 0 1 21.08 14.43Z" fill="#2fcf4f"/><path d="M7.9 12.3l2.8 2.8 5.5-5.8" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+Object.assign(IC, { fullscr: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' });
 const logo = (sz, cls = '') => `<svg class="logo ${cls}" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><path d="M50.73 81.62 L49.15 80.91 L47.57 80.14 L46.00 79.31 L44.43 78.42 L42.87 77.47 L41.33 76.47 L39.81 75.41 L38.31 74.30 L36.83 73.13 L35.38 71.92 L33.96 70.67 L32.57 69.37 L31.22 68.04 L29.90 66.67 L28.63 65.26 L27.40 63.82 L26.22 62.35 L25.08 60.86 L24.00 59.35 L22.97 57.82 L22.00 56.27 L21.08 54.70 L20.22 53.13 L19.42 51.55 L18.69 49.97 L18.02 48.39 L17.41 46.81 L16.88 45.24 L16.41 43.68 L16.01 42.13 L15.67 40.60 L15.41 39.09 L15.22 37.59 L15.10 36.13 L15.06 34.69 L15.08 33.29 L15.18 31.91 L15.34 30.58 L15.58 29.28 L15.89 28.03 L16.27 26.83 L16.72 25.67 L17.23 24.56 L17.82 23.50 L18.47 22.49 L19.18 21.55 L19.96 20.66 L20.79 19.83 L21.69 19.06 L22.65 18.36 L23.66 17.72 L24.73 17.15 L25.84 16.64 L27.01 16.21 L28.23 15.84 L29.48 15.54 L30.79 15.31 L32.13 15.16 L33.50 15.07 L34.91 15.06 L36.36 15.12 L37.83 15.25 L39.32 15.45 L40.84 15.72 M49.27 18.38 L50.85 19.09 L52.43 19.86 L54.00 20.69 L55.57 21.58 L57.13 22.53 L58.67 23.53 L60.19 24.59 L61.69 25.70 L63.17 26.87 L64.62 28.08 L66.04 29.33 L67.43 30.63 L68.78 31.96 L70.10 33.33 L71.37 34.74 L72.60 36.18 L73.78 37.65 L74.92 39.14 L76.00 40.65 L77.03 42.18 L78.00 43.73 L78.92 45.30 L79.78 46.87 L80.58 48.45 L81.31 50.03 L81.98 51.61 L82.59 53.19 L83.12 54.76 L83.59 56.32 L83.99 57.87 L84.33 59.40 L84.59 60.91 L84.78 62.41 L84.90 63.87 L84.94 65.31 L84.92 66.71 L84.82 68.09 L84.66 69.42 L84.42 70.72 L84.11 71.97 L83.73 73.17 L83.28 74.33 L82.77 75.44 L82.18 76.50 L81.53 77.51 L80.82 78.45 L80.04 79.34 L79.21 80.17 L78.31 80.94 L77.35 81.64 L76.34 82.28 L75.27 82.85 L74.16 83.36 L72.99 83.79 L71.77 84.16 L70.52 84.46 L69.21 84.69 L67.87 84.84 L66.50 84.93 L65.09 84.94 L63.64 84.88 L62.17 84.75 L60.68 84.55 L59.16 84.28" fill="none" stroke="currentColor" stroke-width="6.6" stroke-linecap="butt"/><ellipse cx="50.00" cy="50.00" rx="4.4" ry="2.9" transform="rotate(45 50.00 50.00)" fill="currentColor"/></svg>`;
 
 /* ---------- state ---------- */
@@ -1912,6 +1970,8 @@ const yearOf = c => { const d = relDate(c); return d ? d.slice(0, 4) : new Date(
 
 /* ---------- sliding thumbs ---------- */
 const slideMemo = {};
+document.addEventListener('pointerdown', e => { if (e.button) return; const b = e.target.closest && e.target.closest('.btn, .tbtn, .pso-btn, .ib, .pso-ib, .ico, .pbtn, .playbig, .cdkey, .navbtn, .colitem, .seg > button, .cp-b, .cp-arr, .cp-mode, .vw-ib, .exp-o, .cdimp-o'); if (!b || b.disabled) return;
+  b.classList.add('pressed'); const t0 = Date.now(), up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); setTimeout(() => b.classList.remove('pressed'), Math.max(0, 110 - (Date.now() - t0))); }; addEventListener('pointerup', up); addEventListener('pointercancel', up); }, true);
 function applySlides() {
   $$('[data-slide]').forEach(box => {
     const th = box.querySelector(':scope > .thumb'); if (!th) return;
@@ -2252,7 +2312,7 @@ function renderProject(m) {
       <p class="pmeta">${projArtist(c) ? `<button class="pm-art" data-act="proj-edit" data-id="${c.id}" title="Edit artists">${esc(projArtist(c))}</button>` : `<button class="pm-art faint" data-act="proj-edit" data-id="${c.id}">Add artist</button>`}<span>${ts.length} ${ts.length === 1 ? 'song' : 'songs'}${ts.length ? ', ' + total(ts) : ''}${c.verified ? `<button class="vbadge" data-act="verified-info" title="This album is verified by its distributors and is an official release. Your digital token is irreplicable and you retain sole ownership of this copy of this release." aria-label="Verified release">${ico('check', 11)}</button>` : ''}</span>${!fol && relText(c) ? `<span>${esc(relText(c))}</span>` : ''}${c.sequelOf && col(c.sequelOf) ? `<span>Sequel to <button data-act="col" data-id="${c.sequelOf}">${esc(col(c.sequelOf).name)}</button></span>` : ''}</p>
       ${ts.length && !fol && !c.released && !isMine(c) ? `<p class="stat"><span><i class="pill st-final"></i>${nF} final</span><span><i class="pill st-demo"></i>${nD} ${nD === 1 ? 'demo' : 'demos'}</span>${nU ? `<span><i class="pill st-unmixed"></i>${nU} unmixed</span>` : ''}</p>` : ''}
       <div class="pact">
-        ${isFolder(c) ? '' : `<button class="ico pa" data-act="cd-vis" data-id="${c.id}" title="CD visualizer" aria-label="CD visualizer">${logo(22)}</button>`}<button class="playbig" data-act="play-col" data-id="${c.id}" aria-label="${playing ? 'Pause' : 'Play'}" title="${playing ? 'Pause' : 'Play'}">${ico(playing ? 'pause' : 'play', 22)}</button>
+        ${isFolder(c) ? '' : `<button class="cdkey" data-act="cd-vis" data-id="${c.id}" title="CD visualizer" aria-label="CD visualizer"><i class="cdkey-disc"></i></button>`}<button class="playbig" data-act="play-col" data-id="${c.id}" aria-label="${playing ? 'Pause' : 'Play'}" title="${playing ? 'Pause' : 'Play'}">${ico(playing ? 'pause' : 'play', 22)}</button>
         ${isFrozen(c) ? '' : `<button class="ico pa" data-act="add" title="Add songs" aria-label="Add songs">${ico('plus', 20)}</button>`}
         ${!isFrozen(c) && !isFolder(c) && !isMine(c) ? (b => b ? `<span class="pub-wrap"><button class="pub-pill off" data-act="publish" data-id="${c.id}" aria-describedby="pub-tip">${ico('upload', 14)} Publish</button><span class="pub-tip" id="pub-tip" role="tooltip">${colTracks(c).length ? `${ico('alert', 14)}<span>Finalize all tracks to publish</span><button class="btn sm" data-act="pub-finalize" data-id="${c.id}">Finalize</button>` : `${ico('alert', 14)}<span>Add songs to publish</span>`}</span></span>` : `<button class="pub-pill" data-act="publish" data-id="${c.id}" title="Publish as a digital album">${ico('upload', 14)} Publish</button>`)(publishBlock(c)) : ''}
         ${isMine(c) && S.ledger && (() => { const a = Ledger.access(c); return a.state === 'owned' && a.tk.tradable && a.r.resale; })() ? `<button class="ico pa" data-act="tok-sell" data-id="${c.id}" title="Sell this album" aria-label="Sell this album">${ico('dollar', 20)}</button>` : ''}
@@ -3135,20 +3195,33 @@ function loop3D() {
       if (isFinite(high)) { const t2 = Math.max(64, Math.round(high - ct.offsetHeight - 18 - h * .03)); if (ct.dataset.top !== String(t2)) { ct.dataset.top = t2; ct.style.top = t2 + 'px'; } } } } }
 }
 /* ---------- CD viewer: the package in its own studio ---------- */
+function vwWake() { const v = $('#viewer'); if (!v) return; v.classList.remove('idle'); clearTimeout(vwWake.t); vwWake.t = setTimeout(() => { if (UI.vw) v.classList.add('idle'); }, 2600); }
+UI.lastInput = Date.now();
+['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, () => { UI.lastInput = Date.now(); if (UI.vw) vwWake(); }, { passive: true, capture: true }));
+setInterval(() => { // nothing touched for a while and music playing: bring up the CD that's playing
+  const P = S.prefs || {}, wait = P.idleCd === undefined ? 60 : +P.idleCd; if (!wait || UI.vw || UI.modal || !S.playing || !S.cur || document.hidden) return;
+  if (Date.now() - UI.lastInput < wait * 1000) return; if (S.view === 'cd' && !S.cd.home) return; // not over someone's CD design work
+  const c = (S.view === 'collection' && col(S.colId) && col(S.colId).tracks.includes(S.cur) && col(S.colId)) || S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)); if (!c || !cdOk(c)) return;
+  viewerFor(c.id); if (UI.vw) { UI.vw.idleOpen = true; UI.vw.playing = true; $('#viewer').classList.add('bare', 'idle'); renderViewerBar(); }
+}, 4000);
+function vwDock() { const b = $('#bar'), v = $('#viewer'); if (!v) return; v.style.setProperty('--barh', (b && !S.sideOff !== undefined && b.offsetHeight ? b.getBoundingClientRect().height : 0) + 'px'); v.classList.toggle('vw-full', !!UI.vwFull); if (C3) C3.w = 0; }
+function vwFullSet(on) { UI.vwFull = !!on; vwDock(); try { if (on && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) { } if (UI.vw) renderViewerBar(); }
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && UI.vwFull) { UI.vwFull = false; vwDock(); if (UI.vw) renderViewerBar(); } });
+addEventListener('resize', () => { if (UI.vw) vwDock(); });
 function openViewer(mode = 'case') {
   const c = cdCol(); if (!c) return toast('Make a project first');
   design(c); const g = init3D(); if (!g) return toast("3D isn't available in this browser");
   UI.vw = { mode, auto: true, spin: true, saved: { tx: C3.tx, ty: C3.ty, tz: C3.tz, open: S.cd.open, disc: S.cd.discOut } }; S.cd.open = false; S.cd.discOut = false; // always starts closed and slowly turning
   C3.tx = 0; C3.ty = 0; C3.tz = mode === 'disc' ? 34 : 42; C3.rx = 0; C3.ry = 0;
   const v = $('#viewer'); $('#vwstage').appendChild(g.r.domElement); C3.w = 0; buildCase();
-  v.inert = false; v.classList.add('open'); renderViewerBar(); vwBg();
+  v.inert = false; vwDock(); v.classList.add('open'); renderViewerBar(); vwBg(); vwWake();
   { const d = design(c), ls = Object.values(d).flatMap(sd => (sd && sd.layers) || []); ls.filter(l => l.type === 'img').forEach(l => getImg(l.src)); waitFonts(ls).then(() => { if (UI.vw) cdPaintTex(); }); }
   vwTitle();
   if (!g.running) { g.running = true; requestAnimationFrame(loop3D); }
 }
 function viewerFor(id, opts = {}) {
   const c = col(id); if (!c) return; UI.vwList = opts.list || UI.vwList || cdList().map(x => x.id);
-  if (UI.vw) { UI.vwCol = id; S.cd.colId = id; buildCase(); vwTitle(); renderVwList(); vwBg(); } else { UI.vwCol = id; S.cd.colId = id; openViewer('case'); UI.vw.list = true; renderVwList(); renderViewerBar(); if (!opts.store) $('#viewer').classList.add('bare'); }
+  if (UI.vw) { UI.vwCol = id; S.cd.colId = id; buildCase(); vwTitle(); renderVwList(); vwBg(); } else { UI.vwCol = id; S.cd.colId = id; openViewer('case'); UI.vw.list = true; renderVwList(); renderViewerBar(); $('#viewer').classList.remove('bare'); }
   if (opts.store) { UI.vw.store = { price: c.release && c.release.cd }; UI.vw.auto = true; UI.vw.list = true; renderViewerBar(); renderVwList(); }
   if (opts.play) { UI.vw.auto = true; UI.vw.playing = true; const ts = colTracks(c); if (ts.length) { if (S.playing && c.tracks.includes(S.cur)) S.queue = ts.map(t => t.id); else playTrack(ts[0].id, ts.map(t => t.id)); } renderViewerBar(); }
   { const d = design(c), ls = Object.values(d).flatMap(sd => (sd && sd.layers) || []); ls.filter(l => l.type === 'img').forEach(l => getImg(l.src)); waitFonts(ls).then(() => { if (UI.vw) cdPaintTex(); }); }
@@ -3168,21 +3241,23 @@ function storePreview(id) {
   toast('Previewing ' + dispTitle(t) + ' (30 seconds)'); if (UI.vw) { renderViewerBar(); renderVwList(); }
 }
 function vwTrack(k) { if (UI.vw && UI.vw.store) { const c = cdCol(), ts = colTracks(c), i = ts.findIndex(t => t.id === S.cur), n = ts[i < 0 ? 0 : (i + k + ts.length) % ts.length]; if (n) storePreview(n.id); return; } const c = cdCol(); if (!c) return; const ts = colTracks(c), i = ts.findIndex(t => t.id === S.cur), n = ts[i < 0 ? 0 : (i + k + ts.length) % ts.length]; if (n) { playTrack(n.id, ts.map(t => t.id)); if (UI.vw) UI.vw.playing = true; renderViewerBar(); renderVwList(); } }
-function vwHelp() { toast('Space play · ←/→ song · [ ] CD · O open · D disc · A spin · -/= speed · R reset · L songs · H hide · V video · Esc close'); }
+function vwHelp() { toast('Space play · ←/→ song · [ ] CD · O open · D disc · A spin · -/= speed · R reset · L songs · H hide · F full screen · V video · Esc close'); }
 function closeViewer() {
   if (UI.vw && UI.vw.fromCp) { S.cpAdv = false; UI.cpId = UI.vwCol || UI.cpId; save(); const b = $('#vwsimple'); if (b) b.hidden = true; setTimeout(() => { if (S.view === 'cdplayer') renderMain(); }, 0); } // back to the simple player
   if (!UI.vw) return; if (UI.vw.store) { clearTimeout(UI.prevT); if (S.playing) toggle(); } const sv = UI.vw.saved; UI.vw = null; UI.vwCol = null; vwEnv(); $('#viewer').classList.remove('bare'); const vl = $('#vwlist'); if (vl) vl.hidden = true;
-  const v = $('#viewer'); v.classList.remove('open'); v.inert = true;
+  const v = $('#viewer'); v.classList.remove('open'); v.inert = true; if (UI.vwFull) vwFullSet(false);
   if (C3) { C3.tx = sv.tx; C3.ty = sv.ty; C3.tz = sv.tz; S.cd.open = sv.open; S.cd.discOut = sv.disc; C3.r.domElement.remove(); C3.w = 0; buildCase(); }
   refresh();
 }
 /* CD viewer background: Dark (default), Light, the album's colours, its cover blurred, any colour, or your own image */
-const VW_BGS = [['', 'Dark'], ['light', 'Light'], ['colors', 'Album colors'], ['cover', 'Blurred cover']];
+const VW_BGS = [['', 'Theme'], ['light', 'Light'], ['colors', 'Album colors'], ['cover', 'Blurred cover']];
 const lightHex = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return false; const n = parseInt(m[1], 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150; };
 const vwBgOf = () => { const B = S.cd.vwBg || {}; return B.kind == null ? { ...B, kind: 'colors' } : B; }; // never picked: the cover's colors
 function vwBg() {
   const el = $('#vwbg'), v = $('#viewer'); if (!el || !v) return; const B = vwBgOf(), c = cdCol(), st = el.style; st.cssText = ''; let light = false;
-  if (B.kind === 'light') { st.background = '#f1f1ee'; light = true; }
+  if (!B.kind) { const r = document.documentElement, dk = r.getAttribute('data-skin') === 'dk', lt = r.getAttribute('data-tone') === 'light' || (!dk && r.getAttribute('data-theme') === 'light'); // Theme: follows the app's style and light/dark
+    if (lt) { st.background = dk ? 'radial-gradient(120% 90% at 50% 18%, #ffffff, #e3e7ec 58%, #c8ced6)' : '#f1f1ee'; light = true; } else if (dk) st.background = 'radial-gradient(120% 90% at 50% 18%, #17202e, #0a0e15 58%, #05070a)'; }
+  else if (B.kind === 'light') { st.background = '#f1f1ee'; light = true; }
   else if (B.kind === 'color' && /^#[0-9a-f]{6}$/i.test(B.color || '')) { st.background = B.color; light = lightHex(B.color); }
   else if (B.kind === 'colors' && c) { const k = pcolors(c); st.background = `radial-gradient(110% 90% at 25% 15%, ${k[0]}, transparent 62%), radial-gradient(110% 90% at 80% 90%, ${k[1] || k[0]}, transparent 62%), #0a0a0b`; }
   else if (B.kind === 'cover' && c && artFull(c)) { st.backgroundImage = `url("${artFull(c)}")`; st.filter = 'blur(46px) brightness(.5) saturate(1.25)'; st.transform = 'scale(1.18)'; }
@@ -3227,7 +3302,7 @@ function renderViewerBar() {
     ${fly('vol', ico(S.vol > 0 ? 'vol' : 'mute', 16), 'Volume · hold to mute', `<label class="vw-spd"><span>Volume</span><input type="range" min="0" max="1" step="0.01" value="${S.vol}" data-vol aria-label="Volume"></label>`, 'vw-mute')}
     <span class="vw-sep"></span><div class="vwp-fly ${UI.vwOpen === 'rot' ? 'open' : ''}" data-fly="rot"><button class="vw-ib vwp-trig vw-rot ${V.auto ? 'on' : ''}" data-hold="vw-auto" aria-pressed="${!!V.auto}" aria-expanded="${UI.vwOpen === 'rot'}" title="Auto-rotate (A) · hold to switch it on or off" aria-label="Auto-rotate">${logo(18)}</button><div class="vwp-pop"><button class="vwp-tog" data-act="vw-auto" aria-pressed="${!!V.auto}"><span>Auto-rotate</span><i class="vwp-sw ${V.auto ? 'on' : ''}"></i></button>${V.store ? '' : `<label class="vw-spd"><span>Case spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinCase ?? 1}" data-spin="spinCase" aria-label="Case spin speed"></label><label class="vw-spd"><span>Disc spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinDisc ?? 1}" data-spin="spinDisc" aria-label="Disc spin speed"></label>`}</div></div>${ib('vw-reset', 'undo', 'Reset view (R)')}
     <span class="vw-sep"></span>${V.store ? `<button class="vw-ib vw-buy" data-act="store-buy" title="Buy CD${V.store.price != null ? ' · $' + V.store.price.toFixed(2) : ''}" aria-label="Buy CD">${ico('dollar', 16)}</button>` : ib('vw-bgmenu', 'image', 'Background', null, 'aria-haspopup="menu"') + ib('vw-exportmenu', 'save', 'Export', null, 'aria-haspopup="menu"')}
-    ${V.list ? '' : ib('vw-list', 'list', 'Songs (L)')}${ib('vw-ui', 'eye', 'Hide controls (H)')}`;
+    ${V.list ? '' : ib('vw-list', 'list', 'Songs (L)')}${ib('vw-full', UI.vwFull ? 'shrink' : 'fullscr', UI.vwFull ? 'Exit full screen (F)' : 'Full screen (F)', UI.vwFull)}`;
   applySlides();
 }
 let cdQueued = false;
@@ -5456,6 +5531,9 @@ function renderSettings(m) {
       ${setRow('Default project type', '', `<div class="sel box"><select id="set-deftype" aria-label="Default project type">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}" ${P.defType === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`)}
     </section>
     </div><div class="set-col">
+    <section class="set-card box"><h2>CD Player</h2>
+      ${setRow('Show the CD when idle', 'When music is playing and you haven\'t touched anything for a while, the CD that\'s playing comes up in the viewer. Move the mouse to bring the buttons back.', seg('setidle', [['0', 'Off'], ['30', '30 s'], ['60', '1 min'], ['120', '2 min'], ['300', '5 min']], String(P.idleCd === undefined ? 60 : P.idleCd), 'pref-idle'))}
+    </section>
     <section class="set-card box" id="storecard"><h2>Storage</h2>${storageHTML()}</section>
     <section class="set-card box"><h2>Backup</h2>
       ${setRow('Back up everything', 'Every project, song, cover, CD design and font in one zip.', `<button class="btn sm" data-act="backup">${ico('save', 14)} Back up</button>`)}
@@ -6153,7 +6231,8 @@ function act(a, el, e) {
     else if (a === 'vw-track') { const c = cdCol(); playTrack(el.dataset.id, colTracks(c).map(t => t.id)); V.playing = true; renderViewerBar(); renderVwList(); }
     else if (a === 'vw-list') { V.list = !V.list; if (V.list) S.cd.vwlMin = false; renderViewerBar(); renderVwList(); }
     else if (a === 'vw-lfold') { S.cd.vwlMin = !S.cd.vwlMin; save(); renderVwList(); }
-    else if (a === 'vw-ui') { $('#viewer').classList.toggle('bare'); }
+    else if (a === 'vw-ui') { $('#viewer').classList.toggle('bare'); vwWake(); }
+    else if (a === 'vw-full') vwFullSet(!UI.vwFull);
     else if (a === 'vw-video') exportShowcase();
     else if (a === 'vw-reset') { C3.tx = 0; C3.ty = Math.round(C3.ry / (Math.PI * 2)) * Math.PI * 2; C3.tz = V.mode === 'disc' ? 34 : 42; renderViewerBar(); }
     return;
@@ -6183,8 +6262,9 @@ function act(a, el, e) {
     case 'side-sechide': { const x = sideSec(); const other = k === 'projects' ? 'albums' : 'projects'; if (x.hide[other]) break; x.hide[k] = true; save(); renderSide(); toast(SEC_NAME[k] + ' hidden. Right-click ' + SEC_NAME[other] + ' to bring it back.'); break; }
     case 'side-secshow': { const x = sideSec(); x.hide[k] = false; save(); renderSide(); break; }
     case 'pref-rows': S.prefs.rows = k; save(); applyPrefs(); renderMain(); break;
-    case 'pref-skin': S.prefs.skin = k; save(); applyPrefs(); applyLook(); projGradient(); if (C3) buildCase(); refresh(); break;
-    case 'pref-theme': S.prefs.modTheme = ''; S.prefs.theme = k; applyPrefs(); if (C3) buildCase(); refresh(); break;
+    case 'pref-idle': S.prefs.idleCd = +k; save(); renderMain(); break;
+    case 'pref-skin': S.prefs.skin = k; save(); applyPrefs(); if (UI.vw) vwBg(); applyLook(); projGradient(); if (C3) buildCase(); refresh(); break;
+    case 'pref-theme': S.prefs.modTheme = ''; S.prefs.theme = k; applyPrefs(); if (UI.vw) vwBg(); if (C3) buildCase(); refresh(); break;
     case 'pref-tog': if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
     case 'backup': backupAll(); break;
     case 'restore': if (!confirmBtn(el, 'Click again, then choose the backup')) break; $('#restorefile').click(); break;
@@ -6271,7 +6351,8 @@ function act(a, el, e) {
     case 'pb-save': publishSave(); break;
     case 'intro-enter': { const el2 = $('#intro'); if (el2) { el2.classList.add('out'); setTimeout(() => el2.remove(), 250); } break; }
     case 'side-projects': S.view = 'library'; S.libTab = 'projects'; refresh(); break;
-    case 'cd-vis': { const c = col(id); if (!c) break; viewerFor(c.id, { play: true }); setTimeout(() => { const v = $('#viewer'); if (v && UI.vw) v.classList.add('bare'); }, 200); break; }
+    case 'vw-full': vwFullSet(!UI.vwFull); break;
+    case 'cd-vis': { const c = col(id); if (!c) break; viewerFor(c.id, { play: true }); break; }
     case 'side-toggle': S.sideOff = !S.sideOff; document.body.classList.toggle('side-off', S.sideOff); save(); break;
     case 'side-mine': S.view = 'library'; S.libTab = 'mine'; refresh(); break;
     case 'acct-lib': acctLibSync(true); break;
@@ -6678,7 +6759,7 @@ document.addEventListener('keydown', e => {
     if (k === ' ') return go('vw-pp'); if (k === 'ArrowRight') return go('vw-next'); if (k === 'ArrowLeft') return go('vw-prev');
     if (k === '[') return go('vw-prevcd'); if (k === ']') return go('vw-nextcd');
     if (k === 'o' || k === 'O') return go('vw-open'); if (k === 'd' || k === 'D') return go('vw-disc'); if (k === 'a' || k === 'A') return go('vw-auto');
-    if (k === 'r' || k === 'R') return go('vw-reset'); if (k === 'l' || k === 'L') return go('vw-list'); if (k === 'h' || k === 'H') return go('vw-ui'); if (k === 'v' || k === 'V') return go('vw-video');
+    if (k === 'r' || k === 'R') return go('vw-reset'); if (k === 'l' || k === 'L') return go('vw-list'); if (k === 'h' || k === 'H') return go('vw-ui'); if (k === 'f' || k === 'F') return go('vw-full'); if (k === 'v' || k === 'V') return go('vw-video');
     if (k === '-' || k === '_' || k === '=' || k === '+') { e.preventDefault(); S.cd.spinCase = Math.max(0, Math.min(4, (S.cd.spinCase ?? 1) + (k === '-' || k === '_' ? -.25 : .25))); S.cd.spinDisc = Math.max(0, Math.min(4, (S.cd.spinDisc ?? 1) + (k === '-' || k === '_' ? -.25 : .25))); if (!V.auto && (k === '=' || k === '+')) V.auto = true; save(); renderViewerBar(); toast('Spin speed ' + S.cd.spinCase + '×'); return; }
     if (k === '?' || k === '/') { e.preventDefault(); return vwHelp(); }
     if (k === 'Escape' && $('#viewer').classList.contains('bare')) { e.preventDefault(); $('#viewer').classList.remove('bare'); return; }
