@@ -4461,6 +4461,19 @@ async function recoverOffer(auto) {
   try { localStorage.setItem(KEY + '.before-restore', localStorage.getItem(KEY) || ''); localStorage.setItem(KEY, best.json); } catch (e) { return toast("Couldn't restore: " + e.message); }
   LOADED = false; location.reload();
 }
+/* saved folders and programs (FL projects, templates, backups, DAWs, data folders). Backups keep them all;
+   restoring on another computer keeps the ones that exist there and clears the rest. */
+async function pathCheck() {
+  if (!(window.tpDesktop && tpDesktop.pathsExist)) return; const list = new Set(), add = x => { if (typeof x === 'string' && x) list.add(x); };
+  (S.flDirs || []).forEach(add); (S.flTplDirs || []).forEach(add); add(S.flBackupDir); add(S.flTemplate); add(S.pdirDefault);
+  Object.values(S.daws || {}).forEach(add); Object.values(S.dawPick || {}).forEach(add); S.cols.forEach(c => add(c.dataDir));
+  const arr = [...list]; if (!arr.length) return; let ok; try { ok = await tpDesktop.pathsExist(arr); } catch (e) { return; } const gone = new Set(arr.filter((x, i) => !ok[i])); if (!gone.size) return;
+  const keep = a => (a || []).filter(x => !gone.has(x)); S.flDirs = keep(S.flDirs); S.flTplDirs = keep(S.flTplDirs);
+  if (gone.has(S.flBackupDir)) delete S.flBackupDir; if (gone.has(S.flTemplate)) delete S.flTemplate; if (gone.has(S.pdirDefault)) delete S.pdirDefault;
+  for (const o of [S.daws, S.dawPick]) if (o) Object.keys(o).forEach(k => { if (gone.has(o[k])) delete o[k]; });
+  S.cols.forEach(c => { if (gone.has(c.dataDir)) delete c.dataDir; });
+  save(); refresh(); toast(`${gone.size} saved folder${gone.size > 1 ? 's' : ''} or program${gone.size > 1 ? 's' : ''} weren't found on this computer, so ${gone.size > 1 ? 'they were' : 'it was'} reset.`);
+}
 async function backupAll() {
   if (!window.JSZip) return toast('Zip support did not load, so backups are unavailable');
   let dl = null; try { dl = await claude.use('downloads'); } catch (e) { } if (!dl) return toast('Saving files is not available in this view');
@@ -4471,6 +4484,8 @@ async function backupAll() {
   S.cols.forEach(c => { if (c.logo) keys.add(c.logo); });
   Object.values(S.cd.designs || {}).forEach(d => Object.values(d).forEach(sd => (sd.layers || []).forEach(l => { if (l.src && l.src.startsWith('cdimg:')) keys.add(l.src); })));
   (S.cd.fonts || []).forEach(f => keys.add('cdfont:' + f.id));
+  S.cols.forEach(c => { const b = c.look && c.look.bg; if (b && b.img) keys.add(b.img); }); (S.lookPresets || []).forEach(p => { const b = p.look && p.look.bg; if (b && b.img) keys.add(b.img); });
+  { const b = S.prefs.look && S.prefs.look.bg; if (b && b.img) keys.add(b.img); } keys.add('vwbg');
   const files = {}; let i = 0;
   for (const k of keys) { const b = await DB.get(k); if (b) { const n = 'files/' + (++i) + '-' + k.replace(/[^\w.-]+/g, '_'); z.file(n, b); files[k] = { n, type: b.type || '' }; } }
   z.file('tamed-player-backup.json', JSON.stringify({ app: 'Compass', kind: 'backup', format: 1, date: new Date().toISOString(), state: { ...S, playing: false, q: '', editId: null, cx: { ...S.cx, open: false } }, files }));
@@ -4484,7 +4499,7 @@ async function restoreAll(file) {
     if (!j) return toast('Not a Compass backup. To import music, drop the zip in the Library.');
     const meta = JSON.parse(await j.async('string')); toast('Restoring…');
     for (const [k, f] of Object.entries(meta.files || {})) { const e = z.file(f.n); if (e) { const b = await e.async('blob'); await DB.put(k, f.type ? new Blob([b], { type: f.type }) : b); } }
-    localStorage.setItem(KEY, JSON.stringify(meta.state)); location.reload();
+    localStorage.setItem(KEY, JSON.stringify(meta.state)); try { localStorage.setItem('compass.pathcheck', '1'); } catch (e) { } location.reload();
   } catch (e) { toast('That backup could not be read'); }
 }
 
@@ -6160,7 +6175,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   if (S.cur && !trk(S.cur)) S.cur = null;
   if (S.cur) Engine.load(trk(S.cur));
   if (S.view === 'collection' && !col(S.colId)) S.view = 'library';
-  verifyMigrate(); ownMigrate(); setTimeout(durAudit, 4000);
+  verifyMigrate(); ownMigrate(); try { if (localStorage.getItem('compass.pathcheck')) { localStorage.removeItem('compass.pathcheck'); setTimeout(pathCheck, 1500); } } catch (e) { } setTimeout(durAudit, 4000);
   applyPrefs(); refresh(); renderEq(); document.body.classList.toggle('side-off', !!S.sideOff); { const b = $('.side-show'); if (b) b.innerHTML = ico('chevR', 15); }
   if (!S.tracks.length && !S.cols.length) setTimeout(() => recoverOffer(true), 900);
   setInterval(tick, 250); setInterval(modTick, 500); setInterval(tokenTick, 20000); setTimeout(tokenTick, 1500);

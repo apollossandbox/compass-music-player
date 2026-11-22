@@ -24,5 +24,7 @@ The owner's direction for the 1.0 release, written down 2026-11-21. Details live
 - **Permanent storage:** $25 per terabyte keeps the music in Compass forever, reachable with or without a subscription.
 
 ## Later
+- **DAWs and plugins in the Marketplace.** Sell DAWs and plugins next to beats and kits. Compass would work as their installer and updater, and set their folders (projects, templates, backups, plugins) automatically, so the Launcher knows where everything is.
+- **FL Studio through Compass (hypothetical).** One idea is a partnership with Image-Line to offer FL Studio this way. Nothing is agreed; it's only a possibility.
 - **Distribution built into the app.** Take a project from ideas and MP3s to a full release without leaving Compass, using the Launcher and the file organization around the user's DAW of choice.
 - **Home screen with social features** as the default page (`plan-home.md`).
