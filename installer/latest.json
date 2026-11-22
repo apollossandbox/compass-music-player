@@ -1,11 +1,20 @@
 {
-  "version": "1.29.0",
+  "version": "1.29.1",
   "file": "Compass-Setup.exe",
-  "size": 84904811,
-  "sha256": "8e8885850d25918cc9ad10ee8839af7d6a19e5e0188d8dfca96fc3415f56753a",
-  "notes": "Export asks Music only (every song, the cover art and the tracklist) or Full (adds the CD design kit, the 3D model and print files). Albums can be exported too. Putting an album in the Store is export then import: drop the Full zip on the release site and the Store shows your real CD case. The CD viewer's background is the cover's colors unless you pick another. Sidebar: clicking a project opens it and Shift+click plays it. Albums work the other way round. Make deluxe puts the deluxe in the original's family. New sequel starts its own family, linked to the original's. Turn either off in Settings › Families. Store and CD Player: the case faces front with a gentle sway instead of turning.",
+  "size": 84906238,
+  "sha256": "9c7acd52d79ba6bf66f6860e8c02ec32b04e43f4686067c899744992ae2e3a04",
+  "notes": "Faster and lighter: tempo and key analysis runs in the background without freezing the app, songs that failed aren't re-read on every launch, the background no longer keeps the graphics card busy, and 3D views only redraw when something moves. Local albums can't be lent or sold and have no ownership history. You can still share them by link. The Music Store banner can have its own image, darkening, word color and placement, all set from the release site.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.29.1",
+      "d": "2026-11-22",
+      "items": [
+        "Faster and lighter: tempo and key analysis runs in the background without freezing the app, songs that failed aren't re-read on every launch, the background no longer keeps the graphics card busy, and 3D views only redraw when something moves.",
+        "Local albums can't be lent or sold and have no ownership history. You can still share them by link.",
+        "The Music Store banner can have its own image, darkening, word color and placement, all set from the release site."
+      ]
+    },
     {
       "v": "1.29.0",
       "d": "2026-11-22",
@@ -227,13 +236,6 @@
       "d": "2026-11-21",
       "items": [
         "CD Creator: New CD › Choose project… lists every project; pick one to open its CD (or start one)."
-      ]
-    },
-    {
-      "v": "1.18.1",
-      "d": "2026-11-21",
-      "items": [
-        "Project data folders: Download saves a project’s songs, versions, covers and project.json, unzipped, into its own folder (Documents › Compass › Projects › name by default). Pick a different folder per project from its ⋯ menu › Data folder, or change the default in Settings › Backup & storage."
       ]
     }
   ]
