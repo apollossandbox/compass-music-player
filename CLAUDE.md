@@ -1,10 +1,8 @@
 # Working on Compass Music Player
 
-## Releasing: batch of 30
-- Collect the owner's bug fixes and feature requests in a running batch. Build and test each one in the real Electron app as it comes in, and commit it locally. Do **not** push after each one.
-- When the batch reaches **30 items**, push them together and run the Windows build (Actions › Build Windows installer). One version and one changelog entry cover the batch.
-- Push early only when the owner says "push", or for a fix that can't wait (crash, data loss, broken updater). Say why.
-- End each reply with the count, e.g. "Batch: 4/30", and keep the list of items in `docs/batch.md`.
+## Releasing (batch mode is off)
+- Build and test each of the owner's fixes and features in the real Electron app, then ship it when it's done: changelog entry, commit, push, and run the Windows build (Actions › Build Windows installer). Several requests finished together can share one version.
+- The owner turned batch mode off on 2026-11-22. If they turn it back on, go back to collecting 30 items in `docs/batch.md` before pushing.
 
 ## Building
 - The Windows installer is built on GitHub Actions (`.github/workflows/build-windows.yml`); Wine doesn't work in the cloud container. Never ship an installer under 20 MB.

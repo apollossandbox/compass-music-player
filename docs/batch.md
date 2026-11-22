@@ -1,5 +1,5 @@
-# Current batch (0/30)
+# Batch mode is off
 
-Items land here as they are built and tested; the batch ships at 30.
+Since 2026-11-22 each change ships when it's done (see CLAUDE.md). This file is only used if the owner turns batch mode back on.
 
-Last release: 1.32.1 (1 item: Settings › Storage tracks disk and cloud capacity; shipped because the owner said "push").
+Last release: 1.32.1.
