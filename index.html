@@ -36,9 +36,9 @@ h1, h2, h3 { font-family: var(--f); margin: 0; text-wrap: balance; }
 /* aurora */
 .bg { position: fixed; inset: 0; overflow: hidden; z-index: 0; }
 .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: var(--blobo); will-change: transform; }
-.b1 { width: 52vw; height: 52vw; left: -12vw; top: -14vw; background: var(--blob1); animation: d1 28s ease-in-out infinite alternate; }
-.b2 { width: 44vw; height: 44vw; right: -10vw; top: 22vh; background: var(--blob2); animation: d2 33s ease-in-out infinite alternate; }
-.b3 { width: 38vw; height: 38vw; left: 30vw; bottom: -20vw; background: var(--blob3); animation: d3 25s ease-in-out infinite alternate; }
+.b1 { width: 52vw; height: 52vw; left: -12vw; top: -14vw; background: var(--blob1); }
+.b2 { width: 44vw; height: 44vw; right: -10vw; top: 22vh; background: var(--blob2); }
+.b3 { width: 38vw; height: 38vw; left: 30vw; bottom: -20vw; background: var(--blob3); } /* static on purpose: a drifting blur under glass panels cost ~30% GPU */
 @keyframes d1 { to { transform: translate(8vw, 10vh) scale(1.1); } }
 @keyframes d2 { to { transform: translate(-9vw, -8vh) scale(.92); } }
 @keyframes d3 { to { transform: translate(-6vw, -12vh) scale(1.15); } }
@@ -56,7 +56,7 @@ h1, h2, h3 { font-family: var(--f); margin: 0; text-wrap: balance; }
 .side { display: flex; flex-direction: column; gap: 4px; padding: 16px 8px 10px; margin-bottom: 16px; overflow: hidden; min-height: 0; }
 .brand { display: flex; align-items: center; gap: 9px; padding: 0 8px 16px; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .logo { flex: none; filter: drop-shadow(0 0 1px rgba(128,128,128,.6)) drop-shadow(0 4px 10px var(--shadow)); }
-.logo .spin { transform-box: view-box; animation: spin 8s linear infinite; }
+.logo .spin { transform-box: view-box; animation: spin 8s linear infinite; animation-play-state: paused; } body.is-playing .logo .spin { animation-play-state: running; }
 @keyframes spin { to { transform: rotate(-360deg); } }
 .snav, .cols { position: relative; display: flex; flex-direction: column; gap: 2px; }
 .navbtn, .colitem { position: relative; z-index: 1; display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 9px; text-align: left; color: var(--ink2); border-radius: 13px; transition: color .25s, background .25s; }
@@ -1618,7 +1618,7 @@ function vwCap() {
   put(el, on ? [dispTitle(t), `${fmt(Engine.pos())}-${fmt(Engine.dur() || verDur(t))}`] : []); // below the case
 }
 function tick() {
-  statTick(); vwCap();
+  statTick(); vwCap(); if (document.body.classList.contains('is-playing') !== !!S.playing) document.body.classList.toggle('is-playing', !!S.playing);
   if (!S.cur) return;
   const p = Engine.pos(), d = Engine.dur() || 1, pct = Math.min(100, p / d * 100);
   $$('.js-fill').forEach(e => e.style.width = pct + '%');
@@ -2115,7 +2115,7 @@ function renderProject(m) {
           ${c.source ? `<a class="btn sm" href="${esc(c.source)}" target="_blank" rel="noopener">${ico('link', 14)} Open on Untitled</a>` : ''}
           <p class="faint small">Link sharing is a preview. Nothing is published.</p>
           <button class="btn sm" data-act="meta-export-all" data-id="${c.id}">${ico('save', 14)} Export song info (.txt)</button>
-          ${isMine(c) && S.ledger && Ledger.access(c).state === 'owned' && Ledger.access(c).r.lend !== false ? `<button class="btn sm" data-act="tok-lend" data-id="${c.id}">${ico('user', 14)} Lend to someone…</button>` : ''}</div></span>
+          ${isMine(c) && isVerified(c) && S.ledger && Ledger.access(c).state === 'owned' && Ledger.access(c).r.lend !== false ? `<button class="btn sm" data-act="tok-lend" data-id="${c.id}">${ico('user', 14)} Lend to someone…</button>` : ''}</div></span>
         <button class="ico pa" data-act="proj-more" data-id="${c.id}" title="More" aria-label="More options">${ico('dots', 22)}</button>
       </div>
     </div></section>
@@ -2867,6 +2867,7 @@ function pick(e) {
   if (u.strip) { const [sx, sy] = trayToStrip(u.strip, x, y); return { sheet: u.sheet, x: sx, y: sy }; } return { sheet: u.sheet, x, y };
 }
 function buildCase() {
+  if (C3) C3.dirty = true;
   const T3 = THREE, root = C3.root; while (root.children.length) root.remove(root.children[0]);
   const slim = S.cd.caseType === 'slim', T = slim ? .52 : 1.04, W = 14.2, H = 12.5;
   const lightUI = !UI.vw && (() => { const m = getComputedStyle(document.body).backgroundColor.match(/\d+/g); return m && (+m[0] + +m[1] + +m[2]) > 450; })();
@@ -2926,12 +2927,12 @@ function buildCase() {
   C3.print.push(bf, bi);
   cdPaintTex();
 }
-function cdPaintTex() { const c = cdCol(); if (!C3 || !c) return; const d = design(c); Object.keys(SHEETS).forEach(k => { if (!d[k] || SHEETS[k].strip) return; const t = C3.tex[k]; paintSheet(t.cv.getContext('2d'), k, d[k], TEXMM, d); t.tex.needsUpdate = true; }); }
+function cdPaintTex() { const c = cdCol(); if (!C3 || !c) return; C3.dirty = true; const d = design(c); Object.keys(SHEETS).forEach(k => { if (!d[k] || SHEETS[k].strip) return; const t = C3.tex[k]; paintSheet(t.cv.getContext('2d'), k, d[k], TEXMM, d); t.tex.needsUpdate = true; }); }
 function loop3D() {
   if (!C3 || !C3.r.domElement.isConnected) { if (C3) C3.running = false; return; }
   requestAnimationFrame(loop3D); if (C3.rec) return;
   const cv = C3.r.domElement, box = cv.parentElement, w = box.clientWidth, h = box.clientHeight;
-  if (w && h && (C3.w !== w || C3.h !== h)) { C3.w = w; C3.h = h; C3.r.setSize(w, h, false); C3.cam.aspect = w / h; C3.cam.updateProjectionMatrix(); C3.offKey = null; }
+  if (w && h && (C3.w !== w || C3.h !== h)) { C3.w = w; C3.h = h; C3.r.setSize(w, h, false); C3.cam.aspect = w / h; C3.cam.updateProjectionMatrix(); C3.offKey = null; C3.dirty = true; }
   { // simple view: the case sits a little smaller, centred, so album/artist fit above it and the song below it
     const vw = UI.vw && document.getElementById('viewer'), bare = vw && vw.classList.contains('bare'), goal = bare ? h * .015 : 0, zg = bare ? .8 : 1;
     C3.zCur = (C3.zCur || 1) + (zg - (C3.zCur || 1)) * .12; if (Math.abs(zg - C3.zCur) < .002) C3.zCur = zg; if (C3.cam.zoom !== C3.zCur) { C3.cam.zoom = C3.zCur; C3.cam.updateProjectionMatrix(); C3.offKey = null; } C3.offCur = (C3.offCur || 0) + (goal - (C3.offCur || 0)) * .12; if (Math.abs(goal - C3.offCur) < .5) C3.offCur = goal;
@@ -2953,7 +2954,12 @@ function loop3D() {
   C3.shadow.scale.set(discOnly ? .55 : S.cd.discOut && !discOnly ? 1.9 : 1, 1, discOnly ? .6 : 1); C3.shadow.position.x = discOnly ? 0 : da * 6;
   const c = col(S.cd.colId), syncing = V && V.spin !== false && S.playing && c && c.tracks.includes(S.cur);
   if (syncing || (V && V.playing && S.playing)) C3.disc.rotation.z -= .04 * (S.cd.spinDisc ?? 1); else if (!V) C3.disc.rotation.z = 0;
-  C3.r.render(C3.scene, C3.cam);
+  { // skip the draw when nothing moved (saves most of the GPU on still screens); a gentle idle sway draws every other frame
+    const sig = [C3.rx, C3.ry, C3.z, C3.lidA, C3.discA, C3.disc.rotation.z, C3.offCur || 0, C3.zCur || 1, C3.root.position.x, C3.root.position.y, C3.root.position.z].map(x => x.toFixed(4)).join() + (C3.scene.background ? 'b' : '') + (C3.studio.visible ? 's' : '') + (C3.scene.environment && C3.scene.environment.uuid || '');
+    const moved = sig !== C3.lastSig; C3.frameN = (C3.frameN || 0) + 1;
+    const slow = moved && !C3.dirty && !C3.orbit && !C3.drag && C3.idleSway && !UI.srvSpin;
+    if (cdActive() || ((moved || C3.dirty) && !(slow && C3.frameN % 2))) { /* the CD Creator editor always draws: selection and tools change without notice */ C3.r.render(C3.scene, C3.cam); C3.lastSig = sig; C3.dirty = false; }
+  }
   if (UI.vw && (C3.capN = (C3.capN || 0) + 1) % 3 === 0) { const cap = document.getElementById('vwcap'); if (cap && cap.offsetParent) { // caption sits just under the case
     const key = (UI.vwCol || '') + ':' + C3.root.children.length; if (C3.capKey !== key) { C3.capKey = key; // measure the case once, facing front, so the caption stays still while it turns
       const rr = C3.root.rotation.clone(), pp = C3.root.position.clone(); C3.root.rotation.set(0, 0, 0); C3.root.position.set(0, 0, 0); C3.root.updateMatrixWorld(true);
@@ -3019,7 +3025,7 @@ function vwBg() {
 }
 function vwEnv() {
   if (!C3 || !C3.pm) return; const B = vwBgOf(), c = cdCol(), T3 = THREE, W = 1024, H = 512, tok = vwEnv.tok = (vwEnv.tok || 0) + 1;
-  const reset = () => { C3.scene.environment = C3.env0; if (C3.envT) { C3.envT.dispose(); C3.envT = null; } };
+  C3.dirty = true; const reset = () => { C3.scene.environment = C3.env0; if (C3.envT) { C3.envT.dispose(); C3.envT = null; } };
   if (!UI.vw || !B.kind) return reset();
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   const done = () => { if (tok !== vwEnv.tok || !UI.vw) return; { const k = document.createElement('canvas'); k.width = W; k.height = H; const kx = k.getContext('2d');
@@ -3741,11 +3747,35 @@ async function analyzeBuffer(buf) {
   if (frames2 > 3 && chroma.some(v => v > 0)) { const k = scores[0]; Object.assign(res, { key: PCN[k.t] + (k.mode === 'min' ? ' minor' : ' major'), keyPc: k.t, mode: k.mode, camelot: CAMELOT[k.mode][k.t], keyConf: Math.max(0, Math.min(1, (k.r - scores[1].r) * 8)) }); }
   return res;
 }
+/* the analysis code itself is copied into a worker, so it runs off the main thread (falls back to the page if workers aren't available) */
+let ANW = null;
+function anWorker() {
+  if (ANW !== null) return ANW;
+  try {
+    const src = ['let S = { docPrefs: {} };', 'const yieldUI = () => Promise.resolve();',
+      'const PCN = ' + JSON.stringify(PCN) + ', CAMELOT = ' + JSON.stringify(CAMELOT) + ', KS_MAJ = ' + JSON.stringify(KS_MAJ) + ', KS_MIN = ' + JSON.stringify(KS_MIN) + ';',
+      'const FFTC = {};', fftT.toString(), magSpec.toString(), foldBpm.toString(), analyzeBuffer.toString(),
+      'onmessage = async e => { const { id, chans, sr, len, range } = e.data; S.docPrefs.range = range; try { const r = await analyzeBuffer({ sampleRate: sr, length: len, numberOfChannels: chans.length, getChannelData: c => chans[c] }); postMessage({ id, r }); } catch (err) { postMessage({ id, err: String((err && err.message) || err) }); } };'].join('\n');
+    ANW = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+  } catch (e) { ANW = false; }
+  return ANW;
+}
+function analyzeOff(buf) {
+  const w = anWorker(); if (!w) return analyzeBuffer(buf);
+  return new Promise((res, rej) => {
+    const id = (analyzeOff.n = (analyzeOff.n || 0) + 1), chans = []; for (let c = 0; c < buf.numberOfChannels; c++) chans.push(buf.getChannelData(c).slice());
+    const done = () => { w.removeEventListener('message', on); w.removeEventListener('error', bad); };
+    const on = e => { if (e.data.id !== id) return; done(); e.data.err ? rej(new Error(e.data.err)) : res(e.data.r); };
+    const bad = e => { e.preventDefault && e.preventDefault(); done(); ANW = false; analyzeBuffer(buf).then(res, rej); }; // worker failed: do it here instead
+    w.addEventListener('message', on); w.addEventListener('error', bad);
+    w.postMessage({ id, chans, sr: buf.sampleRate, len: buf.length, range: S.docPrefs && S.docPrefs.range }, chans.map(a => a.buffer));
+  });
+}
 async function analyzeKey(key) {
   const blob = await DB.get(key); if (!blob) throw new Error('The audio file is missing');
   const ab = await blob.arrayBuffer(), info = sniffAudio(ab, blob), buf = await decodeNative(ab, info.sr);
   DOC.buf = { key, buffer: buf, info };
-  const r = await analyzeBuffer(buf);
+  const r = await analyzeOff(buf);
   return { ...info, ...r, sr: buf.sampleRate, ch: buf.numberOfChannels, dur: buf.duration, size: blob.size, at: Date.now(), v: 2 };
 }
 const keyOf = t => (t.ver && t.ver !== t.id && srcs[t.ver]) ? t.ver : t.id;
@@ -3755,16 +3785,19 @@ function applyAnalysis(k, r) {
   if (r.key && (!t.key || t.keyAuto)) { t.key = r.key; t.keyAuto = true; }
 }
 const AQ = { q: [], busy: false, cur: null };
-function queueAnalysis(keys, force) { (keys || []).forEach(k => { if (k && !AQ.q.includes(k) && (force || !S.an[k] || S.an[k].error || (S.an[k].v || 0) < 2)) AQ.q.push(k); }); runAQ(); }
+// songs that failed retry at most once a day, and missing files only when asked (they used to be re-read on every launch)
+const anRetry = r => !!r && !!r.error && !/missing/i.test(r.error) && Date.now() - (r.at || 0) > 864e5;
+function queueAnalysis(keys, force) { const inQ = new Set(AQ.q); (keys || []).forEach(k => { if (k && !inQ.has(k) && (force || !S.an[k] || anRetry(S.an[k]) || (!S.an[k].error && (S.an[k].v || 0) < 2))) { AQ.q.push(k); inQ.add(k); } }); runAQ(); }
 async function runAQ() {
   if (AQ.busy) return; AQ.busy = true;
   while (AQ.q.length) {
     const k = AQ.cur = AQ.q[0];
     try { const r = await analyzeKey(k); S.an[k] = r; applyAnalysis(k, r); } catch (e) { S.an[k] = { error: (e && e.message) || 'Could not read this file', at: Date.now() }; }
-    AQ.q.shift(); AQ.cur = null; save();
-    // show the new tempo/key, but never while a name is being typed in the list (it would wipe the box), and not for files it couldn't read
-    if ((S.view === 'collection' || S.view === 'library') && !S.an[k].error && !document.querySelector('#main .inl-edit, #list input:focus')) renderList();
-    await new Promise(r => setTimeout(r, 30));
+    AQ.q.shift(); AQ.cur = null; AQ.dirty = true;
+    // save and show the new tempo/key in batches; never redraw while a name is being typed in the list (it would wipe the box)
+    if (!AQ.q.length || Date.now() - (AQ.at || 0) > 1500) { AQ.at = Date.now(); AQ.dirty = false; save();
+      if ((S.view === 'collection' || S.view === 'library') && !document.querySelector('#main .inl-edit, #list input:focus')) renderList(); }
+    await new Promise(r => setTimeout(r, S.playing ? 250 : 40));
   }
   AQ.busy = false;
 }
@@ -4328,10 +4361,10 @@ function spMount3D(c) {
   if (!g.running) { g.running = true; requestAnimationFrame(loop3D); }
   clearInterval(UI.spSpin); UI.spSpin = setInterval(() => { if (!document.getElementById('sp-3d') || !C3) return clearInterval(UI.spSpin);
     const sp = UI.srvSpin; if (sp) { const p = Math.min(1, (performance.now() - sp.t0) / 1300); C3.ty = sp.from + Math.PI * 2 * (1 - Math.pow(1 - p, 3)); if (p >= 1) { UI.srvSpin = null; C3.ty = C3.ry = sp.from; UI.swayBase = sp.from - Math.sin((UI.spT || 0) * 1.1) * .14; } return; }
-    if (!C3.orbit && !UI.spHeld) { UI.spT = (UI.spT || 0) + .016; C3.ty = (UI.swayBase || 0) + Math.sin(UI.spT * 1.1) * .14; C3.tx = .06 + Math.sin(UI.spT * .7) * .03; } }, 16);
+    C3.idleSway = !C3.orbit && !UI.spHeld; if (C3.idleSway) { UI.spT = (UI.spT || 0) + .016; C3.ty = (UI.swayBase || 0) + Math.sin(UI.spT * 1.1) * .14; C3.tx = .06 + Math.sin(UI.spT * .7) * .03; } }, 16);
 }
 function spLeave() {
-  clearInterval(UI.spSpin); UI.srvSpin = null; if (UI.srvTmp) { srvTmpDrop(); UI.srvTmp = null; } const v = UI.spSaved; UI.spSaved = null; if (!v) return;
+  clearInterval(UI.spSpin); if (C3) C3.idleSway = false; UI.srvSpin = null; if (UI.srvTmp) { srvTmpDrop(); UI.srvTmp = null; } const v = UI.spSaved; UI.spSaved = null; if (!v) return;
   S.cd.colId = v.colId; S.cd.open = v.open; S.cd.discOut = v.disc; if (C3) { C3.tx = v.tx; C3.ty = v.ty; C3.tz = v.tz; C3.w = 0; if (C3.r.domElement.isConnected) C3.r.domElement.remove(); buildCase(); }
 }
 function renderArtistStore(m) {
@@ -5907,7 +5940,7 @@ function act(a, el, e) {
     case 'credits-close': closeCredits(); break;
     case 'close-modal': if (UI.modal && UI.modal.kind === 'cloudask') { act('cloud-no', { dataset: {} }); break; } closeModal(); break;
     case 'prov': openModal('prov', id); break;
-    case 'tok-lend': { const c = col(id); if (S.playing && UI.playColId === id) { Engine.pause(); S.playing = false; } openModal('lend', id); break; }
+    case 'tok-lend': { const c = col(id); if (!isVerified(c)) { toast('Local albums can be shared by link, not lent'); break; } if (S.playing && UI.playColId === id) { Engine.pause(); S.playing = false; } openModal('lend', id); break; }
     case 'tok-sell': openModal('sell', id); break;
     case 'tok-unlist': { const a = Ledger.access(col(id)); if (a.tk) { Ledger.unlist(a.tk.id); toast('Removed from sale'); refresh(); if (UI.modal && UI.modal.kind === 'prov') openModal('prov', id); } break; }
     case 'ln-for': { $$('#modal [data-act="ln-for"]').forEach(b => b.classList.toggle('on', b === el)); applySlides(); break; }
@@ -6617,6 +6650,7 @@ function tokenSamples(load) {
   save(); refresh(); toast('Sample tokens loaded. Look in Library › Albums and the Store › Resale tab.');
 }
 function digitalMenu(c) {
+  if (!isVerified(c)) return digitalMenuBase(c); // a local album: no lending, selling or ownership history (sharing by link stays)
   const a = Ledger.access(c);
   if (a.state === 'borrowed' || a.state === 'ended') return [{ head: c.name }, { label: 'Ownership & history…', act: 'prov', id: c.id, icon: 'list' }, ...(a.state === 'borrowed' ? [{ label: 'Return early', act: 'loan-return', id: c.id, icon: 'back' }] : []), { sep: 1 }, { label: 'Remove from library', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
   if (a.state === 'onloan') return [{ head: `${c.name} · with ${handleOf(a.loan.to)}` }, { label: 'Cancel lending', act: 'loan-cancel', id: c.id, icon: 'x' }, { label: 'Adjust lending time…', act: 'loan-adjust', id: c.id, icon: 'time' }, { sep: 1 }, { label: 'Ownership & history…', act: 'prov', id: c.id, icon: 'list' }];
