@@ -1,11 +1,24 @@
 {
-  "version": "1.25.0",
+  "version": "1.26.0",
   "file": "Compass-Setup.exe",
-  "size": 84893157,
-  "sha256": "214cc0036cc34bcf140eb4aad71f11777d46efb8c31b53ea0cc8385cd88ebe4d",
-  "notes": "Music Store album pages are redone: the case with its disc, price, a big buy button, Tracklist and Details, and more from the artist. Click an artist's name in the Store to see everything they have there. Buy several copies at once to gift to friends. If you already own an album, Gift a copy shows with the price. Library › CDs shows every CD as a 3D case or disc. Press M to switch. The ··· button on Projects and Digital albums is gone. Right-click the heading for the same options. Albums taken back by Compass lose the verified badge. Releasing albums and awarding names now happen on the Compass release site, not in the app.",
+  "size": 84894909,
+  "sha256": "e94fc19c9ec8d132a394a8e5747becfa936ae2d54e3a9acfeaa04f4a4f9585ba",
+  "notes": "Store album pages show the CD Creator's 3D case with the album's cover and songs. Tap it to spin it, hold it to turn it any way, and switch Case / Disc out with M. Library has two big tabs, Projects and Albums, with All songs, Artists, Archive and Stats under them. Albums are split into Digital albums (verified, with the check mark) and Local albums. Use the arrow by a heading to swap their order. Albums and the CD Creator's Your CDs show as small 3D cases. Turn this off in Settings › Graphics › 3D. The sidebar just says Albums. The CD Creator sidebar no longer lists open CDs. Clicking Tracklist or Details on a Store album no longer leaves a white box around it.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.26.0",
+      "d": "2026-11-22",
+      "items": [
+        "Store album pages show the CD Creator's 3D case with the album's cover and songs. Tap it to spin it, hold it to turn it any way, and switch Case / Disc out with M.",
+        "Library has two big tabs, Projects and Albums, with All songs, Artists, Archive and Stats under them.",
+        "Albums are split into Digital albums (verified, with the check mark) and Local albums. Use the arrow by a heading to swap their order.",
+        "Albums and the CD Creator's Your CDs show as small 3D cases. Turn this off in Settings › Graphics › 3D.",
+        "The sidebar just says Albums.",
+        "The CD Creator sidebar no longer lists open CDs.",
+        "Clicking Tracklist or Details on a Store album no longer leaves a white box around it."
+      ]
+    },
     {
       "v": "1.25.0",
       "d": "2026-11-22",
@@ -210,14 +223,6 @@
       "d": "2026-11-16",
       "items": [
         "Sidebar: nine most recently played digital albums, starting just above halfway."
-      ]
-    },
-    {
-      "v": "1.17.0",
-      "d": "2026-11-16",
-      "items": [
-        "Updates reload by themselves once they’ve downloaded, waiting until nothing is playing and no window is open.",
-        "Sidebar: Digital albums starts halfway down, Projects has the top half."
       ]
     }
   ]
