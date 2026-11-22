@@ -1145,7 +1145,9 @@ img { -webkit-user-drag: none; }
 .cm-list { max-height: min(56vh, 520px); overflow: auto; margin: 0 -4px; padding: 0 4px; } .cm-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
 .cm-art { width: 40px; height: 40px; border-radius: 6px; overflow: hidden; display: block; } .cm-art img, .cm-art .acard-ph { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cm-t { display: flex; flex-direction: column; min-width: 0; } .cm-t b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cm-t small { font-size: 12px; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cm-n { font-size: 12.5px; color: var(--ink2); font-variant-numeric: tabular-nums; } .cm-a { display: flex; gap: 6px; align-items: center; } .cm-del:hover { color: #e5484d; }
+.cm-n { font-size: 12.5px; color: var(--ink2); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; align-items: flex-end; } .cm-n small { font-size: 11px; color: var(--ink3); }
+.cm-bar { display: block; height: 6px; margin-top: 6px; border-radius: 99px; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; max-width: 340px; } .cm-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #3aa0ff, #7cc4ff); } .cm-a { display: flex; gap: 6px; align-items: center; } .cm-del:hover { color: #e5484d; }
+.del-opts .exp-o.danger b { color: #e5484d; } .del-opts { grid-template-columns: 1fr; }
 .modal.xwide { width: min(900px, calc(100% - 32px)); } #cmbox { min-width: 0; } .cm-tools .seg { flex-wrap: wrap; }
 .cap-list { list-style: none; margin: 0; padding: 0; } .cap-list button { display: flex; width: 100%; justify-content: space-between; gap: 10px; padding: 5px 0; background: none; border: 0; color: inherit; font-size: 13px; text-align: left; } .cap-list button:hover span { text-decoration: underline; } .cap-list small { color: var(--ink3); white-space: nowrap; }
 .keys { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px 16px; margin: 4px 0 16px; font-size: 13px; }
@@ -1769,6 +1771,22 @@ function folderFrom(a, b) {
   save(); refresh(); toast('New folder with ' + B.name + ' and ' + A.name);
 }
 /* recently deleted: projects and songs wait 30 days before they are gone */
+/* deleting a project when you're signed in: from this computer, from the cloud, or everywhere */
+function delAsk(c) { if (!c) return; if (!CLD()) return trashProject(c); openModal('delproj', c.id); }
+async function delDo(c, where) { const C = CLD();
+  try {
+    if (where === 'local') { // the project stays in your cloud list; its songs leave this computer
+      const keys = [...projKeys(c)].filter(k => !/^art:/.test(k)), h = await C.json('POST', '/v1/cloud/have', { keys }), up = new Set((h.ok && h.data.have) || []), lost = keys.filter(k => !up.has(k));
+      if (lost.length && !(await askSure(`${plural(lost.length, 'file')} of ${c.name} aren't in the cloud`, "Deleting it from this computer loses them for good. Its name, cover and tracklist stay in your cloud list. Upload it first if you want to keep the songs.", 'Delete anyway'))) return;
+      const keep = new Set(S.cols.filter(o => o !== c && !o.remote).flatMap(o => [...projKeys(o)]));
+      for (const k of keys) if (!keep.has(k)) { await DB.del(k).catch(() => {}); if (srcs[k]) { URL.revokeObjectURL(srcs[k]); Reflect.deleteProperty(srcs, k); } }
+      c.remote = true; c.inCloud = !lost.length; c.cloud = false; Reflect.deleteProperty(c, 'savedAt'); save(); cloudMeta(); refresh(); toast(`${c.name} is off this computer. It's still in your cloud${lost.length ? ' (name, cover and tracklist)' : ''}: use its download button to bring it back.`);
+    } else if (where === 'cloud') { // this computer keeps it; the cloud forgets it
+      const freed = await cmRemove(c, true); c.cloud = false; c.noCloud = true; c.offList = true; if (S.cloud && S.cloud.fp) Reflect.deleteProperty(S.cloud.fp, c.id); save(); cloudMeta(); refresh(); toast(`${c.name} is out of the cloud (freed ${bytes(freed)}). It's still on this computer.`);
+    } else { const freed = await cmRemove(c, true).catch(() => 0); trashProject(c); save(); cloudMeta(); toast(`Deleted ${c.name} everywhere${freed ? ' (freed ' + bytes(freed) + ' in the cloud)' : ''}. It waits in Recently deleted for 30 days.`); }
+  } catch (e) { toast("Couldn't delete: " + (e.message || e)); }
+  if ($('#cmbox')) { openModal('cloudmgr'); cmLoad(); }
+}
 function trashProject(c) {
   if (!c) return; if (famRoot(c)) famLeave(c.id, true); kidsOf(c).forEach(k => { delete k.parent; }); if (c.parent) { const o = col(c.parent); if (o) o.kids = o.kids.filter(x => x !== c.id); }
   S.trash.unshift({ kind: 'project', at: Date.now(), c: JSON.parse(JSON.stringify(c)), design: S.cd.designs && S.cd.designs[c.id] ? JSON.parse(JSON.stringify(S.cd.designs[c.id])) : null, alts: S.cd.alts && S.cd.alts[c.id] || null });
@@ -2239,6 +2257,11 @@ function openModal(kind, id, x = {}) {
     h = `<h2>Import a CD case</h2><p class="faint small" style="margin:-4px 0 6px">A copy replaces the case on ${esc(c.name)} so you can edit it. The design you have now stays under <b>Designs</b>.</p>
     <div class="exp-opts"><label class="exp-o" role="button" tabindex="0">${ico('import', 22)}<b>From a file</b><span>A 3D CD (.glb), an Export for release (.zip), or kit.json with its panels from a <i>3D CD/kit</i> folder.</span><input type="file" id="cdimp-file" accept=".glb,.zip,.png,.json" multiple hidden></label></div>
     ${others.length ? `<h3 class="cdimp-h">From a project</h3><div class="cdimp-list">${others.map(o => `<button class="cdimp-o" data-act="cdimp-col" data-k="${o.id}"><span class="cdimp-art">${albumArt(o)}</span><b>${esc(o.name)}</b><small>${esc(projArtist(o) || '')}${o.example ? ' · example' : ''}</small></button>`).join('')}</div>` : ''}`;
+  } else if (kind === 'delproj') {
+    const c = col(id); h = `<h2>Delete ${esc(c.name)}</h2><p class="faint small" style="margin:-4px 0 6px">Where from?</p><div class="exp-opts del-opts">
+      ${c.remote ? '' : `<button class="exp-o" data-act="del-local">${ico('disc', 22)}<b>Delete from this computer</b><span>Takes its songs off this computer. It stays in your cloud, with a download button to bring it back.</span></button>`}
+      <button class="exp-o" data-act="del-cloud">${ico('upload', 22)}<b>Delete from the cloud</b><span>Takes it and its files out of your cloud and frees the space.${c.remote ? '' : ' It stays on this computer.'}</span></button>
+      <button class="exp-o danger" data-act="del-all">${ico('trash', 22)}<b>Delete everywhere</b><span>Out of the cloud and off this computer. It waits in Recently deleted for 30 days.</span></button></div>`;
   } else if (kind === 'cloudmgr') {
     h = `<div id="cmbox">${cmHTML()}</div>`;
   } else if (kind === 'export') {
@@ -4265,7 +4288,8 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
-  { v: '1.33.0', d: '2026-11-22', items: ['Every project\'s name, cover, tracklist and details sync to your cloud whenever you\'re signed in, even with the cloud library off. Songs and files go up only for projects you upload.', 'Settings › Storage › Manage cloud projects: search and filter every project (songs in the cloud, info only, on this computer or not), sort by cloud space, and for each one: Upload songs, Keep on this computer only (takes its songs out of the cloud and frees the space), Download, or Delete everywhere.'] },
+  { v: '1.33.1', d: '2026-11-22', items: ['Cloud projects: each project has a bar showing how much cloud space it takes, with its share of your plan.'] },
+  { v: '1.33.0', d: '2026-11-22', items: ['Every project\'s name, cover, tracklist and details sync to your cloud whenever you\'re signed in, even with the cloud library off. Songs and files go up only for projects you upload.', 'Settings › Storage › Manage cloud projects: search and filter every project (songs in the cloud, info only, on this computer or not), sort by cloud space, and for each one: Upload songs, Keep on this computer only (takes its songs out of the cloud and frees the space), Download, or Delete.', 'Deleting a project while signed in asks where from: this computer (it stays in your cloud with a download button), the cloud (it stays on this computer), or everywhere.'] },
   { v: '1.32.2', d: '2026-11-22', items: ['Fixed: opening Settings could leave a blank screen on some Windows PCs. Settings now uses two plain columns, and if a page ever can\'t open it says why instead of going blank.'] },
   { v: '1.32.1', d: '2026-11-22', items: ['Settings › Storage tracks your space: a bar for this computer (Compass, data folders, other files, free) and one for your cloud (used of your plan, % and what is left), plus your biggest projects.', 'A heads-up once a day when your disk has under 2 GB free or your cloud is over 90% full.'] },
   { v: '1.32.0', d: '2026-11-22', items: ['Library Albums: the arrow next to Digital albums and Local albums folds that section away, and it stays folded.', 'CD Player: Search, Sort and Show are on the All discs screen only, not on the player.', 'Export for release (was Full): songs are numbered and carry their track number, title, artist and album inside the file (WAV, MP3 and FLAC). The zip is named Artist - Album (date) and includes a readme with the license, release.json, cover art and the 3D CD case.', 'Music only export: songs named by title, no numbers.', 'CD Creator: Import replaces the case with a copy from a 3D CD (.glb), an Export for release zip, a kit folder, or another project. The design you had stays under Designs.', 'Every account gets sxteen ways\' Movie as an example disc in the CD Player. Open it in the CD Creator to see how it\'s made or change it.', 'Store albums you own get the artist\'s real CD case, ready to edit in the CD Creator.', 'Settings is compact: two columns, one line per setting. Hover a setting to read what it does.'] },
@@ -5014,7 +5038,7 @@ function awardClose() { const el = $('#award'); if (!el) return; el.classList.re
 /* ---------- cloud library: projects, songs, covers and CD designs, saved to your Compass account and shared with the web app ---------- */
 const CLD = () => UI.acct && UI.acct.signedIn ? (UI.cloudTest || (window.tpDesktop && tpDesktop.cloud) || null) : null; // UI.cloudTest: a stand-in cloud for tests
 const cloudPick = () => !(S.cloud && S.cloud.scope === 'all'); // default: only what you choose; Full sync (Settings) sends the whole data folder
-const cloudCols = () => !(S.cloud && S.cloud.on) ? [] : cloudPick() ? S.cols.filter(c => c.cloud) : S.cols.filter(c => !c.noCloud); // projects whose songs and files go up (Keep on this computer only = noCloud)
+const cloudCols = () => !(S.cloud && S.cloud.on) ? [] : cloudPick() ? S.cols.filter(c => c.cloud) : S.cols.filter(c => !c.noCloud && !c.offList); // projects whose songs and files go up (Keep on this computer only = noCloud)
 const cloudTracks = () => { if (!cloudPick()) return S.tracks; const ids = new Set(cloudCols().flatMap(c => c.tracks || [])); return S.tracks.filter(t => ids.has(t.id)); };
 function cloudKeys() { // every stored file the synced part of the library uses
   const k = new Set(), cols = cloudCols(), colIds = new Set(cols.map(c => c.id)); cloudTracks().forEach(t => { k.add(t.id); (t.versions || []).forEach(v => k.add(v.id)); }); cols.forEach(c => { (c.covers || []).forEach(cv => k.add('art:' + cv.id)); if (c.logo) k.add(c.logo); const b = c.look && c.look.bg; if (b && b.img) k.add(b.img); });
@@ -5023,7 +5047,7 @@ function cloudKeys() { // every stored file the synced part of the library uses
   return [...k].filter(x => /^[A-Za-z0-9:_.-]{1,120}$/.test(x));
 }
 const libDoc = () => { const files = new Set(cloudCols().map(c => c.id)); // every project's metadata always goes up; songs and files only for the chosen ones
-  return { app: 'Compass', v: 2, at: Date.now(), cols: S.cols.filter(c => !c.example).map(c => ({ ...c, inCloud: c.remote ? !!c.inCloud : files.has(c.id) })), tracks: S.tracks, cd: { designs: S.cd.designs || {}, fmts: S.cd.fmts || {}, fonts: S.cd.fonts || [] }, lookPresets: S.lookPresets || [] }; };
+  return { app: 'Compass', v: 2, at: Date.now(), cols: S.cols.filter(c => !c.example && !c.offList).map(c => ({ ...c, inCloud: c.remote ? !!c.inCloud : files.has(c.id) })), tracks: S.tracks, cd: { designs: S.cd.designs || {}, fmts: S.cd.fmts || {}, fonts: S.cd.fonts || [] }, lookPresets: S.lookPresets || [] }; };
 /* per-project sync state: a fingerprint of what syncs (details, songs, covers, CD design; not play counts) at the last sync */
 function cloudFp(c) {
   if (!c) return ''; const strip = t => { const { plays, listened, lastPlayed, ...r } = t; return r; };
@@ -5275,6 +5299,7 @@ function cmRows() { const F = (UI.cm && UI.cm.files) || new Map(), up = new Set(
 function cmHTML() { const M = UI.cm || {}, q = (M.q || '').toLowerCase().trim(), ci = (S.cloud && S.cloud.info) || {};
   let rows = cmRows().filter(r => !q || (r.c.name + ' ' + projArtist(r.c)).toLowerCase().includes(q));
   rows = rows.filter(r => M.f === 'songs' ? r.songsUp > 0 : M.f === 'info' ? r.songsUp === 0 : M.f === 'away' ? !r.here : M.f === 'here' ? r.here : true);
+  const top = Math.max(1, ...rows.map(r => r.cloudBytes)); // bars are relative to the biggest project shown
   rows.sort((a, b) => M.sort === 'name' ? a.c.name.localeCompare(b.c.name) : M.sort === 'recent' ? (b.c.created || 0) - (a.c.created || 0) : b.cloudBytes - a.cloudBytes || a.c.name.localeCompare(b.c.name));
   const st = r => r.songsAll && r.songsUp === r.songsAll ? 'All songs in the cloud' : r.songsUp ? `${r.songsUp} of ${r.songsAll} songs in the cloud` : 'Name, cover and tracklist only';
   const acts = r => `${!r.here ? `<button class="btn sm" data-act="cm-dl" data-id="${r.c.id}">${ico('import', 13)} Download</button>` : r.songsUp ? `<button class="btn sm" data-act="cm-local" data-id="${r.c.id}" title="Take the songs and files out of the cloud. The project stays on this computer, and its name, cover and tracklist stay in your list.">Keep on this computer only</button>` : `<button class="btn sm" data-act="cm-up" data-id="${r.c.id}" title="Upload this project's songs and files">${ico('upload', 13)} Upload songs</button>`}<button class="ib cm-del" data-act="cm-del" data-id="${r.c.id}" title="Delete everywhere: from the cloud and from this computer (it waits in Recently deleted for 30 days)" aria-label="Delete ${esc(r.c.name)} everywhere">${ico('trash', 14)}</button>`;
@@ -5283,7 +5308,7 @@ function cmHTML() { const M = UI.cm || {}, q = (M.q || '').toLowerCase().trim(),
       ${seg('cmf', [['all', 'All'], ['songs', 'Songs in cloud'], ['info', 'Info only'], ['here', 'On this computer'], ['away', 'Not on this computer']], M.f || 'all', 'cm-f')}
       <label class="sel box"><span class="faint">Sort</span><select id="cm-sort" aria-label="Sort"><option value="size" ${M.sort === 'size' ? 'selected' : ''}>Cloud space</option><option value="name" ${M.sort === 'name' ? 'selected' : ''}>Name</option><option value="recent" ${M.sort === 'recent' ? 'selected' : ''}>Newest</option></select></label></div>
     ${M.err ? `<p class="cm-err">${esc(M.err)}</p>` : ''}
-    <div class="cm-list">${M.busy && !M.files ? '<p class="faint">Checking your cloud…</p>' : rows.length ? rows.map(r => `<div class="cm-row"><span class="cm-art">${albumArt(r.c)}</span><span class="cm-t"><b>${esc(r.c.name)}</b><small>${esc(projArtist(r.c) || '')}${projArtist(r.c) ? ' · ' : ''}${st(r)}${r.here ? '' : ' · not on this computer'}</small></span><span class="cm-n">${r.cloudBytes ? bytes(r.cloudBytes) : '—'}</span><span class="cm-a">${acts(r)}</span></div>`).join('') : '<p class="faint">No projects match.</p>'}</div>`; }
+    <div class="cm-list">${M.busy && !M.files ? '<p class="faint">Checking your cloud…</p>' : rows.length ? rows.map(r => `<div class="cm-row"><span class="cm-art">${albumArt(r.c)}</span><span class="cm-t"><b>${esc(r.c.name)}</b><small>${esc(projArtist(r.c) || '')}${projArtist(r.c) ? ' · ' : ''}${st(r)}${r.here ? '' : ' · not on this computer'}</small><span class="cm-bar" title="${r.cloudBytes ? bytes(r.cloudBytes) + (ci.limit ? ' · ' + (r.cloudBytes / ci.limit * 100).toFixed(r.cloudBytes / ci.limit < .01 ? 2 : 1) + '% of your cloud' : '') : 'Nothing in the cloud but its name, cover and tracklist'}"><i style="width:${r.cloudBytes ? Math.max(1.5, r.cloudBytes / top * 100).toFixed(1) : 0}%"></i></span></span><span class="cm-n">${r.cloudBytes ? bytes(r.cloudBytes) + (ci.limit ? `<small>${(r.cloudBytes / ci.limit * 100).toFixed(r.cloudBytes / ci.limit < .01 ? 2 : 1)}%</small>` : '') : '—'}</span><span class="cm-a">${acts(r)}</span></div>`).join('') : '<p class="faint">No projects match.</p>'}</div>`; }
 function cmPaint() { const el = $('#cmbox'); if (el) { const q = $('#cm-q'), at = q && document.activeElement === q ? q.selectionStart : null; el.innerHTML = cmHTML(); if (at != null) { const n = $('#cm-q'); n.focus(); n.setSelectionRange(at, at); } } }
 async function cmRemove(c, everywhere) { const C = CLD(); if (!C) return; const F = (UI.cm && UI.cm.files) || new Map();
   const others = new Set(S.cols.filter(o => o !== c && cloudCols().includes(o)).flatMap(o => [...projKeys(o)])); // files another project in the cloud still uses stay
@@ -6273,10 +6298,11 @@ function act(a, el, e) {
     case 'cm-open': UI.cm = UI.cm || { q: '', f: 'all', sort: 'size' }; openModal('cloudmgr'); cmLoad(); break;
     case 'cm-f': UI.cm.f = k; cmPaint(); break;
     case 'cm-dl': { const c = col(id); if (c) cloudDownload(c).then(() => cmPaint()); break; }
-    case 'cm-up': { const c = col(id); if (!c) break; if (!(S.cloud && S.cloud.on)) { S.cloud = { ...(S.cloud || {}), on: true, asked: true, scope: 'pick' }; cloudStart(); } c.cloud = true; Reflect.deleteProperty(c, 'noCloud'); save(); toast('Uploading ' + c.name + '…'); cloudSync(true).then(cmLoad); break; }
+    case 'cm-up': { const c = col(id); if (!c) break; if (!(S.cloud && S.cloud.on)) { S.cloud = { ...(S.cloud || {}), on: true, asked: true, scope: 'pick' }; cloudStart(); } c.cloud = true; Reflect.deleteProperty(c, 'noCloud'); Reflect.deleteProperty(c, 'offList'); save(); toast('Uploading ' + c.name + '…'); cloudSync(true).then(cmLoad); break; }
     case 'cm-local': { const c = col(id); if (!c) break; askSure('Keep ' + c.name + ' on this computer only?', 'Its songs and files come out of the cloud and free up space. The project stays here, and its name, cover and tracklist stay in your list. You can upload it again any time.', 'Remove from cloud').then(async ok => { if (!ok) return;
       try { const freed = await cmRemove(c, false); c.cloud = false; c.noCloud = true; if (S.cloud && S.cloud.fp) Reflect.deleteProperty(S.cloud.fp, c.id); save(); cloudMeta(); toast(`${c.name} is on this computer only. Freed ${bytes(freed)}.`); } catch (e) { toast(e.message); } UI.store && (UI.store.at = 0); openModal('cloudmgr'); cmPaint(); }); break; }
-    case 'cm-del': { const c = col(id); if (!c) break; askSure('Delete ' + c.name + ' everywhere?', 'It comes out of the cloud and off this computer. It waits in Recently deleted for 30 days on this computer.', 'Delete everywhere').then(async ok => { if (!ok) return;
+    case 'cm-del': { const c = col(id); if (c) delAsk(c); break; }
+    case 'cm-del-old': { const c = col(id); if (!c) break; askSure('Delete ' + c.name + ' everywhere?', 'It comes out of the cloud and off this computer. It waits in Recently deleted for 30 days on this computer.', 'Delete everywhere').then(async ok => { if (!ok) return;
       try { const freed = await cmRemove(c, true); trashProject(c); save(); cloudMeta(); toast(`Deleted ${c.name}. Freed ${bytes(freed)} in the cloud.`); } catch (e) { toast(e.message); } openModal('cloudmgr'); cmPaint(); refresh(); }); break; }
     case 'storage-refresh': UI.store = null; storageCheck(true); break;
     case 'exp-go': { const id2 = UI.modal && UI.modal.id; closeModal(); if (id2) exportDisc(id2, k); break; }
@@ -6306,7 +6332,7 @@ function act(a, el, e) {
     case 'pdir-reset': { const c = col(id); if (c) { delete c.dataDir; save(); toast(c.name + ' uses the default folder'); } break; }
     case 'pdir-default': tpDesktop.pdir.pick(S.pdirDefault).then(d => { if (!d) return; S.pdirDefault = d; save(); renderMain(); toast('Projects save to ' + d); }); break;
     case 'ctx-dlproj': { const c = col(id); if (!c) break; if (S.ledger && !Ledger.canExport(c)) { toast(lockMsg(c)); break; } Promise.resolve(downloadProject(c)).then(() => { if (S.view === 'collection') renderMain(); }); break; }
-    case 'ctx-delcol': trashProject(col(id)); break;
+    case 'ctx-delcol': delAsk(col(id)); break;
     case 'nav': closeDrawer(); if (el.dataset.view === 'cd') S.cd.home = true; S.view = el.dataset.view; refresh(); break;
     case 'col': closeDrawer(); S.view = 'collection'; S.colId = id; refresh(); break;
     case 'libtab': S.libTab = k; UI.libArtist = null; S.libQ = ''; refresh(); break;
@@ -6345,7 +6371,8 @@ function act(a, el, e) {
     case 'cover-pick': { const c = col(S.colId); c.cover = id; designForCover(c); refresh(); break; }
     case 'cover-rm': { if (!confirmBtn(el, 'Click again to remove')) break; const c = col(S.colId); DB.del('art:' + c.cover); DB.del('thumb:' + c.cover); delete srcs['art:' + c.cover]; delete srcs['thumb:' + c.cover]; c.covers = c.covers.filter(x => x.id !== c.cover); c.cover = c.covers.length ? c.covers[c.covers.length - 1].id : null; refresh(); break; }
     case 'untag': { const c = col(S.colId); c.tags.splice(+el.dataset.i, 1); refresh(); break; }
-    case 'delcol': { if (!confirmBtn(el, 'Click again to delete the project')) break; trashProject(col(S.colId)); break; }
+    case 'delcol': { if (CLD()) { delAsk(col(S.colId)); break; } if (!confirmBtn(el, 'Click again to delete the project')) break; trashProject(col(S.colId)); break; }
+    case 'del-local': case 'del-cloud': case 'del-all': { const c = UI.modal && col(UI.modal.id); closeModal(); if (c) delDo(c, a === 'del-local' ? 'local' : a === 'del-cloud' ? 'cloud' : 'all'); break; }
     case 'rm': { const c = col(S.colId); c.tracks = c.tracks.filter(x => x !== id); refresh(); break; }
     case 'eq': UI.eqOpen = !UI.eqOpen; $('#eqpop').classList.toggle('open', UI.eqOpen); el.setAttribute('aria-expanded', UI.eqOpen); if (UI.eqOpen) { renderEq(); } break;
     case 'eq-on': S.eq.on = !S.eq.on; if (AC) applyEq(); renderEq(); renderBar(); save(); break;
