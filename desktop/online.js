@@ -117,7 +117,9 @@ async function claimName(raw, forUid) {
   if (!forUid && RESERVED.includes(n) && String(S.email || '').toLowerCase() !== 'sxteenways@gmail.com') throw new Error('@' + n + ' is reserved'); // the developer account may claim reserved names (Firestore rules check this too)
   const base = nameUrl('').replace(/\/$/, ''), url = `${base.slice(0, base.lastIndexOf('/'))}/usernames?documentId=${encodeURIComponent(n)}`;
   const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + await idToken(), 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { uid: { stringValue: forUid || S.uid }, at: { stringValue: new Date().toISOString() } } }) });
-  const j = await r.json().catch(() => ({})); if (r.status === 409) throw new Error('@' + n + ' is taken'); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status); return n;
+  const j = await r.json().catch(() => ({})); if (r.status === 409) { // already yours (claimed earlier)? then it's fine
+    const g = await fetch(nameUrl(n), { headers: { Authorization: 'Bearer ' + await idToken() } }); const d = await g.json().catch(() => ({})); if (d.fields && d.fields.uid && d.fields.uid.stringValue === (forUid || S.uid)) return n; throw new Error('@' + n + ' is taken'); }
+  if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status); return n;
 }
 async function releaseName(raw) { const r = await fetch(nameUrl(cleanName(raw)), { method: 'DELETE', headers: { Authorization: 'Bearer ' + await idToken() } }); if (!r.ok && r.status !== 404) throw new Error('HTTP ' + r.status); }
 /* album tokens: the Compass token server makes them; each comes with a certificate signed by the server */
