@@ -760,6 +760,15 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .cdh-mk { margin-left: 12px; } .cdh-mk button { padding: 0 12px; }
 .cdj-hinge { position: absolute; left: 2%; top: 3%; bottom: 3%; width: 5%; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.15)); }
 .cdj-gloss { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.35), transparent 38%, transparent 70%, rgba(255,255,255,.1)); pointer-events: none; }
+.lib-top { align-items: flex-start; } .lib-tabs { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.seg-big button { font-size: 17px; padding: 9px 22px; }
+.lib-sub { display: flex; gap: 2px; padding-left: 4px; } .lib-sub button { padding: 5px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--ink3); } .lib-sub button:hover { color: var(--ink); background: var(--hover); } .lib-sub button.on { color: var(--ink); background: var(--panel2); }
+.alb-sec + .alb-sec { margin-top: 26px; } .alb-h { display: flex; align-items: center; gap: 8px; margin: 10px 6px 0; font-size: 18px; } .alb-seal { display: inline-flex; color: #1db954; } .alb-n { color: var(--ink3); font-size: 13px; font-weight: 400; } .alb-mv { margin-left: 2px; opacity: .5; } .alb-h:hover .alb-mv { opacity: 1; } .alb-empty { margin: 8px 6px 0; }
+.acard-art.a3d { height: auto; padding-bottom: 0; aspect-ratio: 1; overflow: visible; background: none; box-shadow: none; display: grid; place-items: center; }
+.a3d .m3 { --w: 150px; --h: 132px; --d: 11px; } .acard:hover .a3d .m3-o, .acard:focus-visible .a3d .m3-o { transform: rotateX(4deg) rotateY(-6deg) translateY(-5px); }
+.a3d .acard-play { right: 8%; bottom: 12%; }
+.cdf-th .m3c { --w: 140px; --h: 123px; --d: 10px; }
+.set-sub { margin: -4px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
 .cdl-bar { display: flex; align-items: center; gap: 12px; margin: 0 4px 6px; }
 .m3grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 34px 20px; padding: 14px 4px 24px; }
 .m3grid .cdcard { align-items: center; text-align: center; padding: 18px 10px 14px; border-radius: 16px; transition: background .25s; } .m3grid .cdcard:hover, .m3grid .cdcard:focus-visible { background: rgba(255,255,255,.04); }
@@ -1440,7 +1449,7 @@ function normalize() {
   S.eq = { on: false, preset: 'flat', g: [0, 0, 0, 0, 0], ...(S.eq || {}) };
   S.an = S.an && typeof S.an === 'object' ? S.an : {};
   S.docPrefs = { bits: 24, rate: 'orig', align: 'auto', bars: false, acid: true, name: true, target: '', range: 80, ...(S.docPrefs || {}) };
-  S.prefs = { theme: 'system', reduceMotion: false, autoNext: true, clickToPlay: true, gradient: true, defType: 'album', ...(S.prefs || {}) };
+  S.prefs = { theme: 'system', reduceMotion: false, autoNext: true, clickToPlay: true, gradient: true, album3d: true, defType: 'album', ...(S.prefs || {}) };
   if ('wash' in S.prefs) { if (!('gradientSet' in S.prefs)) S.prefs.gradient = S.prefs.wash !== false; delete S.prefs.wash; }
   S.cd = { colId: null, view: '3d', sheet: 'front', caseType: 'jewel', tray: 'clear', mode: 'orbit', open: false, discOut: false, designs: {}, ...(S.cd || {}) }; srvTmpDrop(); // Store stand-ins are never kept
   delete S.cd.style; delete S.cd.label; delete S.cd.skip;
@@ -1686,9 +1695,9 @@ function settlePick(el, k) { const p = el.closest('.pick'); if (!p) return; $$('
 /* ---------- rendering ---------- */
 function toast(msg) { const e = $('#toast'); e.textContent = msg; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), Math.max(2600, String(msg).length * 55)); }
 
-/* sidebar sections: Projects and Digital albums. Either can move above the other, be hidden (the other gets the room), and show as a grid or a list */
+/* sidebar sections: Projects and Albums. Either can move above the other, be hidden (the other gets the room), and show as a grid or a list */
 const sideSec = () => { const x = S.side.sec = S.side.sec || {}; x.order = x.order && x.order.length === 2 ? x.order : ['projects', 'albums']; x.hide = x.hide || {}; x.view = x.view || {}; return x; };
-const SEC_NAME = { projects: 'Projects', albums: 'Digital albums' };
+const SEC_NAME = { projects: 'Projects', albums: 'Albums' };
 function sideSections() {
   const sec = sideSec(), shown = sec.order.filter(k => !sec.hide[k]), alone = shown.length === 1, on = c => S.view === 'collection' && S.colId === c.id, playIc = (c, n) => ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', n);
   const tile = c => `<button class="stile ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" title="${esc(c.name)} · click to play, double-click or Shift+click to open" style="${pcov(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}">${playIc(c, 14)}</i><i class="sp-open" aria-hidden="true">${ico('expand', 14)}<b>Open</b></i></button>`;
@@ -1704,7 +1713,7 @@ function sideSections() {
         : `<p class="faint pad small">${S.cols.some(c => !isFolder(c) && !isMine(c)) ? 'No matching projects.' : 'No projects yet.'}</p>`;
     } else {
       const lp = c => Math.max(0, ...colTracks(c).map(t => t.lastPlayed || 0)), da = S.cols.filter(c => isMine(c) && !isFolder(c) && !c.archived).sort((a, b) => lp(b) - lp(a)), lim = alone ? 60 : view === 'grid' ? 9 : 6;
-      head = `<div class="shead"><button class="shead-l" data-act="side-mine" draggable="true" data-secdrag="albums" title="All digital albums · drag to move, right-click for options">Digital albums</button>${vbtn}</div>`;
+      head = `<div class="shead"><button class="shead-l" data-act="side-mine" draggable="true" data-secdrag="albums" title="All albums · drag to move, right-click for options">Albums</button>${vbtn}</div>`;
       inner = da.length ? body(k, da, view, lim, da.length > lim ? `<button class="colmore" data-act="side-mine">See all ${da.length}</button>` : '', c => row(c, projArtist(c) || KINDS[c.type] || 'Album', false)) : '<p class="faint pad small">No digital albums yet.</p>';
     }
     return `<div class="ssec ${i === 0 ? 'first' : ''} ${alone ? 'alone' : ''}" data-sec="${k}">${head}<div class="ssec-body">${inner}</div></div>`;
@@ -1753,7 +1762,7 @@ async function exportTracks(ids) {
 }
 function sendTracks(ids, to, move) {
   const c = col(to), from = S.view === 'collection' ? col(S.colId) : null; if (!c) return;
-  if (isMine(c)) return toast("Digital albums can't be changed");
+  if (isMine(c)) return toast("Albums can't be changed");
   if (c.archived) return toast('Archived projects can\'t be changed. Make a new version to edit it.');
   let n = 0; ids.forEach(id => { if (!c.tracks.includes(id)) { c.tracks.push(id); (c.addedAt = c.addedAt || {})[id] = Date.now(); n++; } });
   if (move && from && from !== c && !isMine(from)) from.tracks = from.tracks.filter(x => !ids.includes(x));
@@ -1815,11 +1824,11 @@ const libSorted = a => { const k = S.libSort || 'recent', nm = (x, y) => x.name.
 const libNone = () => S.libQ ? `<p class="faint lib-none">Nothing matches “${esc(S.libQ)}”. <button class="linkbtn" data-act="libq-clear">Clear the search</button></p>` : '';
 function lentOverlay(c) { if (!S.ledger || !isMine(c)) return ''; const a = Ledger.access(c); if (a.state !== 'onloan') return '';
   return `<span class="lent-ov" data-act="loan-menu" data-id="${c.id}" title="Right-click for options"><b>${esc(handleOf(a.loan.to))}</b><small><i data-until="${a.loan.until}">${leftTxt(a.loan.until)}</i> left</small></span>`; }
-function projCard(c, n, all) {
+function projCard(c, n, all, d3) {
   const same = !!all && all.length > 1 && new Set(all.map(projArtist)).size < 2;
   const ts = colTracks(c), k = pcolors(c), year = c.targetDate ? fdate(c.targetDate) : '';
   return `<div class="acard ${isFolder(c) ? 'is-folder' : ''}" role="button" tabindex="0" draggable="true" data-act="col" data-id="${c.id}" style="--n:${n};--glow:${k[0]}" aria-label="Open ${esc(c.name)}">
-    <div class="acard-art">${albumArt(c)}${lentOverlay(c)}<button class="acard-play" data-act="play-col" data-id="${c.id}" aria-label="Play ${esc(c.name)}" title="Play">${ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', 20)}</button></div>
+    <div class="acard-art ${d3 ? 'a3d' : ''}">${d3 ? model3d(c, albumArt(c), 'case') : albumArt(c)}${lentOverlay(c)}<button class="acard-play" data-act="play-col" data-id="${c.id}" aria-label="Play ${esc(c.name)}" title="Play">${ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', 20)}</button></div>
     <div class="acard-t" title="${esc(c.name)}">${esc(c.name)}${isMine(c) && !isFolder(c) && isVerified(c) ? `<span class="vs-tip" title="${esc(copyLabel(c))}">${seal(17)}</span>` : ''}</div>
     <div class="acard-s">${(isFolder(c) ? [isMine(c) ? 'Folder' : 'Folder', kidsOf(c).length ? kidsOf(c).length + ' ' + (kidsOf(c).length === 1 ? 'project' : 'projects') : '', ts.length ? ts.length + (ts.length === 1 ? ' song' : ' songs') : ''] : [isMine(c) ? (S.libTab === 'mine' ? '' : 'Digital album') : KINDS[c.type], same && !isMine(c) ? '' : projArtist(c), ts.length + ' ' + (ts.length === 1 ? 'song' : 'songs'), c.archived ? 'Archived' : isMine(c) && c.targetDate ? String(new Date(c.targetDate + 'T12:00').getFullYear()) : year]).filter(Boolean).map(esc).join(' · ')}</div>${S.ledger && isMine(c) && !isFolder(c) ? ownBadge(c, 'card') : ''}
   </div>`;
@@ -1907,10 +1916,13 @@ LIBVIEWS.stats = () => {
 };
 const isVerified = c => !!(c && c.srvTok); // the badge only comes from the Compass server (a token checked against its signature). Albums from anywhere else stay Local, even in the cloud.
 function libMine() {
-  const all = S.cols.filter(c => isMine(c) && (S.libQ ? !c.archived : shown(c))), f = S.mineF || 'all', a = libSorted(f === 'verified' ? all.filter(isVerified) : f === 'local' ? all.filter(c => !isVerified(c)) : all);
-  return `${S.libQ && !a.length ? libNone() : ''}
-  <div class="pgrid">${a.map(projCard).join('')}<div class="acard acard-new" role="button" tabindex="0" data-act="zip-mine" style="--n:${a.length}" aria-label="Add a digital album"><div class="acard-art"><span class="acard-ph plus">${ico('import', 34)}</span></div><div class="acard-t">Add album</div><div class="acard-s">Drop a .zip</div></div></div>
-`;
+  const all = S.cols.filter(c => isMine(c) && (S.libQ ? !c.archived : shown(c))), d3 = ui3d();
+  const ver = libSorted(all.filter(isVerified)), loc = libSorted(all.filter(c => !isVerified(c))), ord = S.albSec || ['digital', 'local'];
+  const add = n => `<div class="acard acard-new" role="button" tabindex="0" data-act="zip-mine" style="--n:${n}" aria-label="Add an album"><div class="acard-art"><span class="acard-ph plus">${ico('import', 34)}</span></div><div class="acard-t">Add album</div><div class="acard-s">Drop a .zip</div></div>`;
+  const sec = (k, i) => { const dig = k === 'digital', list = dig ? ver : loc, other = dig ? 'Local albums' : 'Digital albums';
+    return `<section class="alb-sec" data-alb="${k}"><h3 class="alb-h" title="${dig ? 'Verified: from the Store or approved releases' : 'Albums you added from files'}">${dig ? `Digital albums <span class="alb-seal">${seal(16)}</span>` : 'Local albums'}<span class="alb-n">${list.length}</span><button class="ico alb-mv" data-act="alb-swap" aria-label="Move ${i ? 'above' : 'below'} ${other}" title="Move ${i ? 'above' : 'below'} ${other}">${ico(i ? 'up' : 'down', 15)}</button></h3>
+      ${list.length || !dig ? `<div class="pgrid ${d3 ? 'alb3d' : ''}">${list.map((c, n) => projCard(c, n, list, d3)).join('')}${dig ? '' : add(list.length)}</div>` : `<p class="faint small alb-empty">${S.libQ ? 'No matches.' : 'Albums from the Store and approved releases show up here with a check mark.'}</p>`}</section>`; };
+  return `${S.libQ && !all.length ? libNone() : ''}${ord.map(sec).join('')}`;
 }
 function libArchived() {
   const a = libSorted(S.cols.filter(c => c.archived));
@@ -1921,7 +1933,7 @@ const projCount = () => S.cols.filter(c => !isMine(c) && !isFolder(c) && !c.arch
 function libSummary() {
   const songsOf = cs => { const ids = new Set(cs.flatMap(c => c.tracks)); return S.tracks.filter(t => ids.has(t.id)); };
   const tab = S.libTab;
-  if (tab === 'mine') { const a = S.cols.filter(c => isMine(c) && !isFolder(c) && !c.archived), ts = songsOf(a); return [plural(a.length, 'digital album'), plural(ts.length, 'song'), ts.length ? total(ts) : ''].filter(Boolean).join(' · '); }
+  if (tab === 'mine') { const a = S.cols.filter(c => isMine(c) && !isFolder(c) && !c.archived), ts = songsOf(a); return [plural(a.length, 'album'), plural(ts.length, 'song'), ts.length ? total(ts) : ''].filter(Boolean).join(' · '); }
   if (tab === 'tracks' || tab === 'stats') return [plural(S.tracks.length, 'song'), S.tracks.length ? total(S.tracks) : ''].filter(Boolean).join(' · ');
   if (tab === 'cds') return plural(cdList().length, 'CD');
   if (tab === 'artists') return plural(artistIndex().length, 'artist');
@@ -1936,10 +1948,9 @@ function renderLibrary(m) {
     <div><h1>Library</h1><p class="faint">${libSummary()}</p></div>
     <div class="hact"><button class="btn ${S.libTab === 'cds' ? 'on' : ''}" data-act="libtab" data-k="cds" aria-label="CD player" title="CD player">${ico('disc', 16)}</button><button class="btn" data-act="qr-scan" aria-label="Scan QR" title="Scan QR">${ico('qr', 16)}</button><button class="btn" data-act="conv-open" title="Convert & download: links, videos, audio">${ico('link', 16)} Convert</button><button class="btn primary" data-act="add">${ico('upload', 16)} Add music</button></div>
   </header>
-  <div class="tools">${seg('libtab', [['projects', 'Projects'], ['mine', 'Digital albums'], ['tracks', 'All songs'], ...LIBTABS_EXTRA], S.libTab, 'libtab')}
+  <div class="tools lib-top"><div class="lib-tabs">${seg('libtab', [['projects', 'Projects'], ['mine', 'Albums']], S.libTab, 'libtab', 'seg-big')}<div class="lib-sub" role="group">${[['tracks', 'All songs'], ...LIBTABS_EXTRA].map(([k, l]) => `<button class="${S.libTab === k ? 'on' : ''}" data-act="libtab" data-k="${k}" aria-pressed="${S.libTab === k}">${l}</button>`).join('')}</div></div>
   ${['projects', 'mine', 'archived'].includes(S.libTab) ? `<div class="lib-tools"><label class="search box">${ico('search', 16)}<input id="libq" type="search" placeholder="${S.libTab === 'mine' ? 'Search albums or artists' : 'Search projects or artists'}" value="${esc(S.libQ || '')}" autocomplete="off" aria-label="Search the library"></label>
-    <label class="sel box"><span class="faint">Sort</span><select data-libsort aria-label="Sort">${[['recent', 'Recent'], ['name', 'Name'], ['artist', 'Artist'], ['year', 'Year']].map(([k, l]) => `<option value="${k}" ${(S.libSort || 'recent') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}
-  ${S.libTab === 'mine' ? (() => { const all = S.cols.filter(c => isMine(c) && shown(c)), nv = all.filter(isVerified).length, f = S.mineF || 'all'; return `<label class="sel box mine-filter" title="Verified: from the Store, the Marketplace or your own releases. Local: files you added."><span class="faint">Filter</span><select id="mine-f" aria-label="Filter digital albums"><option value="all" ${f === 'all' ? 'selected' : ''}>All (${all.length})</option><option value="verified" ${f === 'verified' ? 'selected' : ''}>Verified (${nv})</option><option value="local" ${f === 'local' ? 'selected' : ''}>Local (${all.length - nv})</option></select></label>`; })() : ''}${['projects', 'mine', 'archived'].includes(S.libTab) ? '</div>' : ''}
+    <label class="sel box"><span class="faint">Sort</span><select data-libsort aria-label="Sort">${[['recent', 'Recent'], ['name', 'Name'], ['artist', 'Artist'], ['year', 'Year']].map(([k, l]) => `<option value="${k}" ${(S.libSort || 'recent') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>` : ''}
   ${S.libTab !== 'tracks' ? '' : `<label class="search box">${ico('search', 16)}<input id="q" type="search" placeholder="Search songs" value="${esc(S.q)}" autocomplete="off"></label>
     <label class="sel box"><span class="faint">Sort</span><select id="sort"><option value="added">Recently added</option><option value="title">Title</option><option value="artist">Artist</option><option value="status">Status</option><option value="bpm">Tempo</option></select></label>`}</div>
   ${S.libTab === 'mine' ? libMine() : S.libTab === 'archived' ? libArchived() : LIBVIEWS[S.libTab] ? LIBVIEWS[S.libTab]() : projects ? `${libNone()}<div class="pgrid">${libSorted(S.cols.filter(c => !isMine(c) && (S.libQ ? !c.archived : shown(c)))).map(projCard).join('')}<div class="acard acard-new" role="button" tabindex="0" data-act="newcol" style="--n:${S.cols.length}" aria-label="New project"><div class="acard-art"><span class="acard-ph plus">${ico('plus', 34)}</span></div><div class="acard-t">New project</div></div></div>${S.cols.some(c => c.archived && !isMine(c)) ? `<button class="btn sm lib-arch" data-act="libtab" data-k="archived">Archived (${S.cols.filter(c => c.archived && !isMine(c)).length})</button>` : ''}`
@@ -2968,8 +2979,9 @@ function cdMount() {
 }
 /* CD Creator start screen: your CDs, open one to edit, or just look at the models */
 /* View models: each album as a small 3D jewel case or disc, drawn with CSS 3D so a full grid stays smooth */
-function model3d(c, art = albumArt(c)) {
-  if ((S.cd.homeModel || 'case') === 'disc') return `<div class="m3 m3d"><div class="m3-o"><i class="m3-dback"></i><div class="m3-disc"><span class="m3-dart">${art}</span><i class="m3-hub"></i><i class="m3-sheen"></i></div></div></div>`;
+const ui3d = () => S.prefs.album3d !== false; // Settings › Graphics › 3D
+function model3d(c, art = albumArt(c), kind = S.cd.homeModel || 'case') {
+  if (kind === 'disc') return `<div class="m3 m3d"><div class="m3-o"><i class="m3-dback"></i><div class="m3-disc"><span class="m3-dart">${art}</span><i class="m3-hub"></i><i class="m3-sheen"></i></div></div></div>`;
   return `<div class="m3 m3c"><div class="m3-o"><div class="m3-f m3-front"><span class="cdj-art">${art}</span><i class="cdj-hinge"></i><i class="cdj-gloss"></i></div><div class="m3-f m3-back"><span class="m3-bart">${art}</span></div><i class="m3-f m3-l"></i><i class="m3-f m3-r"></i><i class="m3-f m3-t"></i><i class="m3-f m3-b"></i></div></div>`;
 }
 function cdHomeHTML() {
@@ -2980,13 +2992,13 @@ function cdHomeHTML() {
   a.sort(H.sort === 'name' ? (x, y) => x.name.localeCompare(y.name) : H.sort === 'artist' ? (x, y) => (projArtist(x) || '~').localeCompare(projArtist(y) || '~') : (x, y) => when(y) - when(x));
   const ago = t => { if (!t) return 'Not started'; const d = (Date.now() - t) / 1000; return d < 90 ? 'Just now' : d < 3600 ? Math.round(d / 60) + ' minutes ago' : d < 86400 ? Math.round(d / 3600) + ' hours ago' : d < 86400 * 45 ? Math.round(d / 86400) + ' days ago' : Math.round(d / 86400 / 30) + ' months ago'; };
   const models = H.tab === 'models', started = c => !!(S.cd.designs && S.cd.designs[c.id]);
-  const card = (c, n) => `<div class="cdf" role="button" tabindex="0" data-act="${models ? 'cdh-view' : 'cdh-open'}" data-id="${c.id}" style="--n:${n}"><div class="cdf-th">${models ? model3d(c) : `<span class="cdf-art">${albumArt(c)}</span>`}</div>
+  const card = (c, n) => `<div class="cdf" role="button" tabindex="0" data-act="${models ? 'cdh-view' : 'cdh-open'}" data-id="${c.id}" style="--n:${n}"><div class="cdf-th">${models ? model3d(c) : ui3d() ? model3d(c, albumArt(c), 'case') : `<span class="cdf-art">${albumArt(c)}</span>`}</div>
       <div class="cdf-m"><span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${models ? esc(projArtist(c) || 'Jewel case') : ago(when(c))}</small></span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`;
   const row = c => `<div class="cdr" role="button" tabindex="0" data-act="${models ? 'cdh-view' : 'cdh-open'}" data-id="${c.id}"><span class="cdr-art">${albumArt(c)}</span><b>${esc(c.name)}</b><span>${esc(projArtist(c))}</span><span>${ago(when(c))}</span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div>`;
   return `<div class="cdh">
     <aside class="cdh-side"><button class="btn primary" data-act="cdh-new">New CD</button><button class="btn" data-act="cdh-openmenu">Open…</button><hr>
       <button class="cdh-nav ${!models ? 'on' : ''}" data-act="cdh-tab" data-k="files">${ico('disc', 16)} Your CDs</button><button class="cdh-nav ${models ? 'on' : ''}" data-act="cdh-tab" data-k="models">${ico('cube', 16)} View models</button>
-      <button class="cdh-nav" data-act="libtab-cds">${ico('play', 16)} CD player</button>${(S.cd.tabs || []).length ? `<p class="cdh-lab">Open</p>${S.cd.tabs.map(col).filter(Boolean).map(c => `<button class="cdh-nav" data-act="cdh-open" data-id="${c.id}">${ico('edit', 14)} <span>${esc(c.name)}</span></button>`).join('')}` : ''}</aside>
+      <button class="cdh-nav" data-act="libtab-cds">${ico('play', 16)} CD player</button></aside>
     <section class="cdh-main"><header class="cdh-top"><h2>${models ? 'View models' : 'Your CDs'}</h2>${models ? `<div class="seg cdh-mk" title="Switch with M">${[['case', 'Case'], ['disc', 'CD']].map(([k, l]) => `<button class="${(S.cd.homeModel || 'case') === k ? 'on' : ''}" data-act="cdh-model" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">M</span>` : ''}<span class="grow"></span>
       <label class="sel box"><span class="faint">Sort by</span><select id="cdh-sort"><option value="mod" ${H.sort === 'mod' ? 'selected' : ''}>Date modified</option><option value="name" ${H.sort === 'name' ? 'selected' : ''}>Name</option><option value="artist" ${H.sort === 'artist' ? 'selected' : ''}>Artist</option></select></label>
       <div class="seg cdh-vw"><button class="${H.view === 'list' ? 'on' : ''}" data-act="cdh-vw" data-k="list" aria-label="List">${ico('list', 15)}</button><button class="${H.view !== 'list' ? 'on' : ''}" data-act="cdh-vw" data-k="grid" aria-label="Grid">${ico('grid', 15)}</button></div>
@@ -3913,6 +3925,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '1.26.0', d: '2026-11-22', items: ['Store album pages show the CD Creator\'s 3D case with the album\'s cover and songs. Tap it to spin it, hold it to turn it any way, and switch Case / Disc out with M.', 'Library has two big tabs, Projects and Albums, with All songs, Artists, Archive and Stats under them.', 'Albums are split into Digital albums (verified, with the check mark) and Local albums. Use the arrow by a heading to swap their order.', 'Albums and the CD Creator\'s Your CDs show as small 3D cases. Turn this off in Settings › Graphics › 3D.', 'The sidebar just says Albums.', 'The CD Creator sidebar no longer lists open CDs.', 'Clicking Tracklist or Details on a Store album no longer leaves a white box around it.'] },
   { v: '1.25.0', d: '2026-11-22', items: ['Music Store album pages are redone: the case with its disc, price, a big buy button, Tracklist and Details, and more from the artist.', 'Click an artist\'s name in the Store to see everything they have there.', 'Buy several copies at once to gift to friends. If you already own an album, Gift a copy shows with the price.', 'Library › CDs shows every CD as a 3D case or disc. Press M to switch.', 'The ··· button on Projects and Digital albums is gone. Right-click the heading for the same options.', 'Albums taken back by Compass lose the verified badge. Releasing albums and awarding names now happen on the Compass release site, not in the app.'] },
   { v: '1.24.2', d: '2026-11-22', items: ['Fixed account setup and sign-in failing with "API key not valid".'] },
   { v: '1.24.1', d: '2026-11-22', items: ['Usernames you already claimed (for example a reserved name on the developer account) now attach to your profile instead of saying "taken".', 'Cloud library: choose what syncs, Everything or Chosen projects. Mark projects with Keep in the cloud in their ··· menu; projects made on another device or in the web app keep syncing.', 'Sidebar sections: drag Projects or Digital albums by its name to swap them; a ··· button on each heading has move, hide and layout too.'] },
@@ -4663,6 +4676,9 @@ function renderSettings(m) {
       ${setRow('Reduce animations', 'Turns off motion effects.', sw('reduceMotion', P.reduceMotion, 'Reduce animations'))}
       ${setRow('Project gradient', 'Cover colors behind the project page.', sw('gradient', P.gradient, 'Project gradient'))}
     </section>
+    <section class="set-card box"><h2>Graphics</h2><h3 class="set-sub">3D</h3>
+      ${setRow('3D cases', 'Albums and Your CDs show as small 3D jewel cases. Turn off for flat covers.', sw('album3d', S.prefs.album3d !== false, '3D cases'))}
+    </section>
     <section class="set-card box"><h2>General</h2>
       ${setRow('Autoplay next song', '', sw('autoNext', P.autoNext, 'Autoplay next song'))}
       ${setRow('Default project type', '', `<div class="sel box"><select id="set-deftype" aria-label="Default project type">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}" ${P.defType === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`)}
@@ -5145,7 +5161,7 @@ async function qrUnlock(code) {
   const had = !!catOwned(CATALOG[0]), c = await storeGet(CATALOG[0].id, 'card'); if (!had) { c.qrAward = QR_AWARD; c.unlockedAt = Date.now(); save(); refresh(); }
   const box = $('#qr-result'); qrMsg(''); const qb = $('.qrbox'); if (qb) qb.hidden = true;
   if (box) box.innerHTML = `<div class="qr-won"><span class="qr-cov" style="${pcovFull(c)}"></span><div><b>${had ? 'Already in your library' : 'sxteen ways Movie album unlocked'}</b>
-    <span class="faint small">${had ? 'You unlocked this album before.' : 'Added to Digital albums with its cover art.'}</span>
+    <span class="faint small">${had ? 'You unlocked this album before.' : 'Added to Albums with its cover art.'}</span>
     <div class="crow" style="margin-top:8px"><button class="btn sm primary" data-act="qr-open" data-id="${c.id}">Open album</button><button class="btn sm" data-act="qr-again">Scan another</button></div></div></div>`;
   if (!had) toast('sxteen ways Movie album unlocked');
 }
@@ -5410,6 +5426,7 @@ function act(a, el, e) {
     case 'cdh-open': S.cd.home = false; cdOpenTab(id); break;
     case 'cdh-home': S.cd.home = true; if (S.view !== 'cd') S.view = 'cd'; refresh(); break;
     case 'cdh-view': viewerFor(id, { list: cdList().map(c => c.id) }); break;
+    case 'alb-swap': S.albSec = (S.albSec || ['digital', 'local']).slice().reverse(); save(); renderMain(); break;
     case 'libtab-cds': S.view = 'library'; S.libTab = 'cds'; refresh(); break;
     case 'cdh-new': { const r = el.getBoundingClientRect(), a = cdList().filter(c => !(S.cd.designs && S.cd.designs[c.id])); const ps = S.cols.filter(c => cdOk(c) && !c.archived); ctxMenu(r.right + 6, r.top, [{ label: 'Blank CD', act: 'cdh-blank', icon: 'plus' }, { label: 'Choose project…', icon: 'folder', grid: true, sub: ps.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, cover: pcov(c), has: !!(S.cd.designs && S.cd.designs[c.id]) })) }]); break; }
     case 'cdh-blank': { const c = newProject('Untitled CD'); Object.assign(c, { cdOnly: true, tracks: [] }); S.cds.push(c); save(); act('cdh-open', { dataset: { id: c.id } }); toast('New CD. Link it to a project in Package to fill in its songs.'); break; }
@@ -6335,7 +6352,7 @@ function tokenSamples(load) {
   const wav = new Blob([b], { type: 'audio/wav' }), t = { id: uid(), title: 'loose import', artist: 'Unknown', features: [], status: 'final', dur: 8, added: now, versions: [], file: true, sample: true, ext: 'wav' };
   t.ver = t.id; S.tracks.push(t); DB.put(t.id, wav); srcs[t.id] = URL.createObjectURL(wav);
   const lc = newProject('loose import.mp3'); Object.assign(lc, { type: 'single', mine: true, fromProject: false, sample: true, tracks: [t.id], artists: ['Unknown'] }); S.cols.push(lc);
-  save(); refresh(); toast('Sample tokens loaded. Look in Library › Digital albums and the Store › Resale tab.');
+  save(); refresh(); toast('Sample tokens loaded. Look in Library › Albums and the Store › Resale tab.');
 }
 function digitalMenu(c) {
   const a = Ledger.access(c);

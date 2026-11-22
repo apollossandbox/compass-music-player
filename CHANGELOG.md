@@ -2,6 +2,16 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.26.0 · 2026-11-22
+
+- Store album pages show the CD Creator's 3D case with the album's cover and songs. Tap it to spin it, hold it to turn it any way, and switch Case / Disc out with M.
+- Library has two big tabs, Projects and Albums, with All songs, Artists, Archive and Stats under them.
+- Albums are split into Digital albums (verified, with the check mark) and Local albums. Use the arrow by a heading to swap their order.
+- Albums and the CD Creator's Your CDs show as small 3D cases. Turn this off in Settings › Graphics › 3D.
+- The sidebar just says Albums.
+- The CD Creator sidebar no longer lists open CDs.
+- Clicking Tracklist or Details on a Store album no longer leaves a white box around it.
+
 ## 1.25.0 · 2026-11-22
 
 - Music Store album pages are redone: the case with its disc, price, a big buy button, Tracklist and Details, and more from the artist.
