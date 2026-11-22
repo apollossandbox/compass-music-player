@@ -6,3 +6,4 @@ Anything the owner marks as a placeholder goes here, and in the code as a `PLACE
 |---|---|---|---|
 | 1 | Music Store › album page › Details | Generic rows: format, copies, release date, artist | Real per-release details set on the release site (credits, label, genre, notes) |
 | 2 | Project page › cloud badge › status menu | Last sync time, this project's size, Sync now, Cloud settings | Redo with subscriptions: plan, space used and left, upgrade |
+| 3 | Updater and installers (`desktop/main.js` › `checkForUpdates`, `.github/workflows/build-windows.yml`) | The app checks `installer/latest.json` in the GitHub repo and downloads the whole ~85 MB unsigned NSIS installer for every release; the installer is committed to the repo | A true updater (signed, small background/delta updates, rollback) and true installers (code-signed, real release hosting, other platforms), handled by the **Compass Launcher**, which is in development |

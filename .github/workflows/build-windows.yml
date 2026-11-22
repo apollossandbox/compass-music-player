@@ -36,6 +36,8 @@ jobs:
           echo "VERSION=$VERSION" >> $GITHUB_ENV
           npm pkg set version="$VERSION"
           node make-page.js
+          # PLACEHOLDER before 1.0: one unsigned NSIS installer committed to the repo. 1.0 needs true installers
+          # (code-signed, proper release hosting, per-platform), installed and kept updated by the Compass Launcher. See docs/placeholders.md #3.
           npx electron-builder --win nsis --x64 --publish never -c.win.icon=build/icon.ico
           test -f "dist/Compass-Setup-$VERSION.exe"
           mkdir -p ../installer

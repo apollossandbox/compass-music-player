@@ -68,6 +68,9 @@ function createWindow() {
 
 const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 let checking = false;
+// PLACEHOLDER before 1.0: the updater. Today it reads installer/latest.json from the GitHub repo and runs the whole
+// ~85 MB installer for every release. 1.0 needs a true updater (signed, delta/background updates, rollback), driven by
+// the Compass Launcher that is in development. See docs/placeholders.md #3.
 async function checkForUpdates(manual) {
   if (checking) return; checking = true;
   try {
