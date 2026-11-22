@@ -1,11 +1,24 @@
 {
-  "version": "1.27.0",
+  "version": "1.27.1",
   "file": "Compass-Setup.exe",
-  "size": 84897662,
-  "sha256": "24858157e2391342c99c48bd53d7bee915fd68d9c2510df55f80d465c31ebd07",
-  "notes": "Families: group projects (a deluxe, a sequel, one era) with Add to family › New family… in a project's right-click menu. A family shows as a folder in your projects. CD Creator: New family button. Families sit in Your CDs as a shelf of their CDs; open one to see them. Add or remove a CD from its ··· menu, and rename or ungroup a family from its own menu.",
+  "size": 84901009,
+  "sha256": "e7ccf7b334084393a0853af45cd3e5eca5b2fa93051b7c3d492dc8103da3c2e2",
+  "notes": "Families are now a tree: a parent project (say Movie) with its other versions under it. Use Start a family, Add to …’s family, Open family… or Leave family in a project's right-click menu or Edit details. The family window shows each project as a small 3D cover. Drag one onto another to swap places; whatever sits on top is the parent. Add projects from the list. CD Creator: drag a CD onto another to start a family, or to add it to the family one of them is in. CDs without a project make a plain group instead (no parent) that you can rename or ungroup. Edit the CD of any album: albums you didn't make open as your own copy, and the album stays as it is. CD viewer: Open in editor button at the bottom right (or press E). It hides with the other controls. The viewer's play button only shows pause when that CD is the one playing. Library › CDs no longer shows the Case / CD bar. M still switches.",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.27.1",
+      "d": "2026-11-22",
+      "items": [
+        "Families are now a tree: a parent project (say Movie) with its other versions under it. Use Start a family, Add to …’s family, Open family… or Leave family in a project's right-click menu or Edit details.",
+        "The family window shows each project as a small 3D cover. Drag one onto another to swap places; whatever sits on top is the parent. Add projects from the list.",
+        "CD Creator: drag a CD onto another to start a family, or to add it to the family one of them is in. CDs without a project make a plain group instead (no parent) that you can rename or ungroup.",
+        "Edit the CD of any album: albums you didn't make open as your own copy, and the album stays as it is.",
+        "CD viewer: Open in editor button at the bottom right (or press E). It hides with the other controls.",
+        "The viewer's play button only shows pause when that CD is the one playing.",
+        "Library › CDs no longer shows the Case / CD bar. M still switches."
+      ]
+    },
     {
       "v": "1.27.0",
       "d": "2026-11-22",
@@ -212,14 +225,6 @@
       "d": "2026-11-21",
       "items": [
         "Intro screen for published albums: in the album’s Store settings, turn on Intro screen and write notes. Opening the album first shows the cover, title, artist, track count and your notes, with an Enter button."
-      ]
-    },
-    {
-      "v": "1.17.4",
-      "d": "2026-11-21",
-      "items": [
-        "Link project files from any DAW to a song: right-click › Link project › pick the DAW and the file, and say what it’s for (song, instrumental…). Link several; each shows as Open in FL Studio (Song) etc. Unlink from the same menu.",
-        "FL Studio templates: new Templates tab. Right-click a template (or the FL Studio icon › Default template) to launch into it every time; Open FL Studio then starts a fresh project from it, so the template is never saved over."
       ]
     }
   ]
