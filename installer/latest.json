@@ -1,11 +1,18 @@
 {
-  "version": "1.24.1",
+  "version": "1.24.2",
   "file": "Compass-Setup.exe",
-  "size": 84891677,
-  "sha256": "9ebff60bcbe44a2cddf0d0893e17b7d64f1673cf238e5992b264c880e6e7aaa5",
-  "notes": "Usernames you already claimed (for example a reserved name on the developer account) now attach to your profile instead of saying \"taken\". Cloud library: choose what syncs, Everything or Chosen projects. Mark projects with Keep in the cloud in their ··· menu; projects made on another device or in the web app keep syncing. Sidebar sections: drag Projects or Digital albums by its name to swap them; a ··· button on each heading has move, hide and layout too.",
+  "size": 84891810,
+  "sha256": "b63440bc4f6488b8571cd610001fd907497485000a76ed3a400f381234e37921",
+  "notes": "Fixed account setup and sign-in failing with \"API key not valid\".",
   "date": "2026-11-22",
   "changelog": [
+    {
+      "v": "1.24.2",
+      "d": "2026-11-22",
+      "items": [
+        "Fixed account setup and sign-in failing with \"API key not valid\"."
+      ]
+    },
     {
       "v": "1.24.1",
       "d": "2026-11-22",
@@ -206,13 +213,6 @@
       "d": "2026-11-16",
       "items": [
         "Sidebar: Projects shows up to six; below it, your six most recently played digital albums as cover tiles. Click either heading to open it in the Library."
-      ]
-    },
-    {
-      "v": "1.16.8",
-      "d": "2026-11-16",
-      "items": [
-        "CD case: the spine column is as thin as a real one, so art in the tray card’s spine window lines up and shows in full."
       ]
     }
   ]
