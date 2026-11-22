@@ -1822,7 +1822,7 @@ LIBVIEWS.stats = () => {
       <section><h3 class="st-h">Artists</h3>${arts.map((o, i) => row(i, o.name, '', o, `data-act="stat-artist" data-k="${esc(o.name)}" role="button"`)).join('') || '<p class="faint small">Nothing played yet.</p>'}</section>
       <section><h3 class="st-h">Projects</h3>${projs.map((o, i) => row(i, o.c.name, projArtist(o.c), o, `data-act="col" data-id="${o.c.id}" role="button"`)).join('') || '<p class="faint small">Nothing played yet.</p>'}</section></div>`;
 };
-const isVerified = c => !!(c && c.srvTok) || ['owned', 'onloan', 'borrowed'].includes(Ledger.access(c).state); // srvTok: a token from the Compass server, checked against its signature
+const isVerified = c => !!(c && c.srvTok); // the badge only comes from the Compass server (a token checked against its signature). Albums from anywhere else stay Local, even in the cloud.
 function libMine() {
   const all = S.cols.filter(c => isMine(c) && (S.libQ ? !c.archived : shown(c))), f = S.mineF || 'all', a = libSorted(f === 'verified' ? all.filter(isVerified) : f === 'local' ? all.filter(c => !isVerified(c)) : all);
   return `${S.libQ && !a.length ? libNone() : ''}
@@ -5253,7 +5253,7 @@ function act(a, el, e) {
       if (!P.cards) return saveBlob(base + '.csv', new Blob([P.csv], { type: 'text/csv' }));
       const z = new JSZip(); z.file(base + '.csv', P.csv); z.file(base + ' - cards.html', P.cards); saveBlob(base + '.zip', await z.generateAsync({ type: 'blob', compression: 'DEFLATE' })); }); break; }
     case 'store-tab': UI.storeTab = k; renderMain(); break;
-    case 'store-get': { const e = CATALOG.find(x => 'cat:' + x.id === id); if (!e) break; el.disabled = true; storeGet(e.id).then(c => { if (!c) return; refresh(); toast(`${e.artist} ${e.name} added to Digital albums, verified`); }); break; }
+    case 'store-get': { const e = CATALOG.find(x => 'cat:' + x.id === id); if (!e) break; el.disabled = true; storeGet(e.id).then(c => { if (!c) return; refresh(); toast(`${e.artist} ${e.name} added to Digital albums${isVerified(c) ? ', verified' : '. Sign in to get it verified.'}`); }); break; }
     case 'store-buy': toast('Checkout opens when payments are connected. Nothing was charged.'); break;
     case 'sp-open': UI.spId = id; UI.spArtist = null; UI.spEd = k === 'cd' ? 'cd' : 'digital'; UI.spImg = null; S.view = 'store'; refresh(); $('#main').scrollTop = 0; break;
     case 'sp-back': UI.spId = null; UI.spArtist = null; spLeave(); refresh(); break;
