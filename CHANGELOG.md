@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.29.2 · 2026-11-22
+
+- Cloud badge next to the project type. Sync now (outlined) syncs it; Synced (white, grey cloud) shows when it last synced and how much space it takes. Hover over it to see what it means.
+- No more target release: a project has a release date or none.
+- The data folder check mark is gone from a project's buttons. Its options are in the ··· menu.
+
 ## 1.29.1 · 2026-11-22
 
 - Faster and lighter: tempo and key analysis runs in the background without freezing the app, songs that failed aren't re-read on every launch, the background no longer keeps the graphics card busy, and 3D views only redraw when something moves.
