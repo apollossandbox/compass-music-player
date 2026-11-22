@@ -2,6 +2,17 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.35.0 · 2026-11-22
+
+- Your profile has its own window: click your picture (top right) › Profile for your username, picture, roles, artist name and account. Settings keeps only the cloud.
+- The CD button next to Play is a raised round key with a plain disc in it, black on dark and white on light.
+- Buttons really press in and spring back, even on a quick click. Options slide a key to your choice, and projects and albums no longer jump around when you switch tabs.
+- The CD viewer opens inside the app window (the sidebar and player stay). Full screen is a toggle: its button or F.
+- Advanced view opens with its controls showing. The eye button (bottom right) hides and shows them; the eye and the X fade when you stop moving the mouse and come back when you move it.
+- With music playing and nothing touched for a minute, the CD that's playing comes up in the viewer. Change it in Settings › CD Player › Show the CD when idle.
+- The CD Player and the viewer follow your theme: Dark Knight dark, silver light, or Classic, tinted by the project.
+- Polish from a design review: red delete buttons, focus rings on text fields, windows that sit above everything and keep keyboard focus, Interface size presets that make sense, clearer blue keys in light mode, matching rounded fields and chips, and toasts that don't cover the upload widget.
+
 ## 1.34.0 · 2026-11-22
 
 - New default style: Dark Knight. Chrome-glass panels, menus and player bar; tactile buttons that press in, after a Discman (silver keys, gunmetal buttons); recessed switches and fields; the sidebar takes the open project's colors, darkened, and is grey everywhere else.
