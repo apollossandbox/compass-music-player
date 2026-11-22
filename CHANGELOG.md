@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 1.28.1 · 2026-11-22
+
+- CD viewer: album and artist sit above the case, and the song and its time below it, without quotes or brackets.
+- The viewer's song list header shows the disc that's playing (Disc 1, or its own name).
+- The CD Player button is a toggle: press it again to go back.
+
 ## 1.28.0 · 2026-11-22
 
 - CD Player has its own screen in the sidebar: one disc at a time on a backdrop of its colors, with arrows either side of the case (or the arrow keys).
