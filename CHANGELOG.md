@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.4 · 2026-11-23
+
+- CD viewer: the close button sits on the left; the CD title and its previous/next arrows sit on the right.
+
 ## 2.0.3 · 2026-11-23
 
 - CD Player: right-click Delete works on the disc grid and on the single-disc screen, including CD copies ("my version").
