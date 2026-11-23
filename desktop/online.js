@@ -89,17 +89,29 @@ function status() { const cfg = config(); return { available: !!cfg, signedIn: !
 /* Profile in Firestore: users/<uid> with plain string fields */
 const docUrl = () => `${URLS.firestore}/projects/${encodeURIComponent(config().firebaseProjectId)}/databases/(default)/documents/users/${encodeURIComponent(S.uid)}`;
 const PROFILE_KEYS = ['artist', 'name', 'email', 'photo', 'updated', 'username', 'roles', 'avatar'];
+/* the profile is also kept on this computer, so a failed read never makes Compass think you have no username */
+const profCacheFile = () => path.join(app.getPath('userData'), 'profile-' + (S && S.uid || 'x') + '.json');
+const profCacheRead = () => { try { return JSON.parse(fs.readFileSync(profCacheFile(), 'utf8')); } catch (e) { return null; } };
+const profCacheWrite = p => { try { const { avatar, ...rest } = p || {}; fs.writeFileSync(profCacheFile(), JSON.stringify(rest)); } catch (e) { } };
+async function nameFromList() { // the username list is public: the newest name this account holds
+  const r = await fetch(`${URLS.firestore}/projects/${encodeURIComponent(config().firebaseProjectId)}/databases/(default)/documents:runQuery`, { method: 'POST', headers: { Authorization: 'Bearer ' + await idToken(), 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'usernames' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: S.uid } } } } }) });
+  const j = await r.json().catch(() => []); const names = (Array.isArray(j) ? j : []).filter(x => x.document).map(x => ({ n: x.document.name.split('/').pop(), at: ((x.document.fields || {}).at || {}).stringValue || '' })).sort((a, b) => a.at < b.at ? 1 : -1);
+  return names.length ? names[0].n : null;
+}
 async function getProfile() {
-  const r = await fetch(docUrl(), { headers: { Authorization: 'Bearer ' + await idToken() } });
-  if (r.status === 404) return null; const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status);
-  return Object.fromEntries(Object.entries(j.fields || {}).map(([k, v]) => [k, v.stringValue ?? v.integerValue ?? null]));
+  let r = null; try { r = await fetch(docUrl(), { headers: { Authorization: 'Bearer ' + await idToken() } }); } catch (e) { r = null; }
+  if (r && r.status === 404) { const n = await nameFromList().catch(() => null); return n ? { ...(profCacheRead() || {}), username: n } : null; }
+  const j = r ? await r.json().catch(() => ({})) : {};
+  if (r && r.ok) { const p = Object.fromEntries(Object.entries(j.fields || {}).map(([k, v]) => [k, v.stringValue ?? v.integerValue ?? null])); if (!p.username) { const n = await nameFromList().catch(() => null); if (n) p.username = n; } profCacheWrite(p); return p; }
+  // couldn't read it (offline, or the database rules): use the copy on this computer and the public username list
+  const c = profCacheRead() || {}, n = await nameFromList().catch(() => null); return { ...c, ...(n ? { username: n } : {}), _partial: true };
 }
 async function saveProfile(p) {
   const fields = {}, keys = [];
   for (const k of PROFILE_KEYS) { const v = k === 'updated' ? new Date().toISOString() : k === 'email' ? S.email : k === 'photo' ? S.photo : p && p[k] != null ? String(p[k]).slice(0, k === 'avatar' ? 140000 : 200) : (k === 'name' ? S.name : null); if (v == null) continue; fields[k] = { stringValue: v }; keys.push(k); }
   const q = keys.map(k => 'updateMask.fieldPaths=' + k).join('&');
   const r = await fetch(`${docUrl()}?${q}`, { method: 'PATCH', headers: { Authorization: 'Bearer ' + await idToken(), 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }) });
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status); return true;
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || 'HTTP ' + r.status); profCacheWrite({ ...(profCacheRead() || {}), ...Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v.stringValue])) }); return true;
 }
 
 /* Library list: users/<uid>/library/manifest holds what is in this person's Compass (no audio) as JSON text */

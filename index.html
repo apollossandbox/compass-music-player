@@ -1523,6 +1523,56 @@ html[data-skin="dk"] .chip { background: var(--field); border: 1px solid var(--l
 html[data-skin="dk"] .chip.on { background: var(--s-bg); color: var(--s-ink); border-color: var(--s-edge); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 0 var(--s-ledge); }
 html[data-skin="dk"] .acct-pop { background: var(--isl); border: 1px solid var(--isl-edge); box-shadow: inset 0 1px 0 var(--isl-hi), 0 14px 36px -16px var(--shadow); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); }
 html[data-skin="dk"] .toast { border-radius: 999px; }
+
+/* round 2: no flash between pages, readable greys, a hand on songs, presses everywhere */
+.main.enter > * { animation: none !important; }
+:root { --ink2: rgba(244,244,242,.86); --ink3: rgba(244,244,242,.70); }
+:root[data-theme="light"], :root[data-tone="light"] { --ink2: rgba(17,17,18,.84); --ink3: rgba(17,17,18,.70); }
+html[data-skin="dk"] { --ink2: rgba(232,240,250,.86); --ink3: rgba(222,233,247,.72); }
+html[data-skin="dk"][data-tone="light"] { --ink2: rgba(13,17,23,.84); --ink3: rgba(13,17,23,.72); }
+#list .row, .row, .doc-row { cursor: pointer; }
+html[data-skin="dk"] .seg:not(.slid) > button.on { background: var(--s-bg); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 0 var(--s-ledge); }
+button { transition: transform .22s cubic-bezier(.3,1.6,.5,1); } button.pressed { transform: scale(.95); transition-duration: .06s; }
+
+/* the CD key carries the Compass logo, embossed in the same metal as the key */
+.cdkey { color: #cfd4da; } .cdkey .cdkey-logo { width: 28px; height: 28px; filter: drop-shadow(0 1px 0 rgba(0,0,0,.8)) drop-shadow(0 -1px 0 rgba(255,255,255,.12)); transition: transform .6s cubic-bezier(.2,.8,.3,1); } .cdkey:hover .cdkey-logo { transform: rotate(-30deg); }
+[data-tone="light"] .cdkey, :root[data-theme="light"]:not([data-skin]) .cdkey { color: #3a3f46; } [data-tone="light"] .cdkey .cdkey-logo, :root[data-theme="light"]:not([data-skin]) .cdkey .cdkey-logo { filter: drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 -1px 0 rgba(0,0,0,.18)); }
+
+/* ===== Crystal: liquid glass. The open (or playing) project's colors fill the whole app; everything floats on frosted glass. ===== */
+html[data-crystal] { --cg1: #5b6b8a; --cg2: #2c3346;
+  --bg: transparent; --panel: rgba(18,20,28,.34); --panel2: rgba(255,255,255,.08); --panel3: rgba(255,255,255,.14); --line: rgba(255,255,255,.13); --line2: rgba(255,255,255,.2); --field: rgba(0,0,0,.22); --hover: rgba(255,255,255,.08); --sel: rgba(255,255,255,.16);
+  --isl: linear-gradient(160deg, rgba(255,255,255,.18), rgba(255,255,255,.05) 46%, rgba(255,255,255,.09)); --isl-edge: rgba(255,255,255,.24); --isl-hi: rgba(255,255,255,.4); --isl-lo: rgba(0,0,0,.18);
+  --b-bg: linear-gradient(180deg, rgba(255,255,255,.3), rgba(255,255,255,.1) 52%, rgba(255,255,255,.16)); --b-ink: #fff; --b-edge: rgba(255,255,255,.3); --b-hi: rgba(255,255,255,.6); --b-drop: rgba(0,0,0,.35);
+  --s-bg: linear-gradient(180deg, rgba(255,255,255,.98), rgba(236,241,248,.86)); --s-ink: #0b0e13; --s-edge: rgba(255,255,255,.7); --s-ledge: rgba(0,0,0,.25); --accent: #bfe0ff; }
+html[data-crystal][data-tone="light"] { --panel: rgba(255,255,255,.42); --panel2: rgba(255,255,255,.5); --panel3: rgba(255,255,255,.66); --line: rgba(255,255,255,.55); --line2: rgba(255,255,255,.75); --field: rgba(255,255,255,.45); --hover: rgba(255,255,255,.4); --sel: rgba(255,255,255,.6);
+  --ink: #0a0d12; --ink2: rgba(10,13,18,.82); --ink3: rgba(10,13,18,.66);
+  --isl: linear-gradient(160deg, rgba(255,255,255,.72), rgba(255,255,255,.42) 46%, rgba(255,255,255,.58)); --isl-edge: rgba(255,255,255,.85); --isl-hi: #fff; --isl-lo: rgba(0,0,0,.06);
+  --b-bg: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.5) 52%, rgba(255,255,255,.66)); --b-ink: #0a0d12; --b-edge: rgba(255,255,255,.9); --b-hi: #fff; --b-drop: rgba(20,30,50,.2);
+  --s-bg: linear-gradient(180deg, rgba(20,25,35,.9), rgba(20,25,35,.74)); --s-ink: #fff; --s-edge: rgba(0,0,0,.4); --s-ledge: rgba(0,0,0,.35); --accent: #1a5fbf; }
+html[data-crystal] body { background: radial-gradient(1200px 820px at 12% -5%, color-mix(in srgb, var(--cg1) 80%, transparent), transparent 62%), radial-gradient(1100px 820px at 105% 105%, color-mix(in srgb, var(--cg2) 75%, transparent), transparent 62%), linear-gradient(155deg, color-mix(in srgb, var(--cg1) 48%, #05060a), color-mix(in srgb, var(--cg2) 42%, #030407)) fixed; }
+html[data-crystal][data-tone="light"] body { background: radial-gradient(1200px 820px at 12% -5%, color-mix(in srgb, var(--cg1) 55%, #fff), transparent 62%), radial-gradient(1100px 820px at 105% 105%, color-mix(in srgb, var(--cg2) 45%, #fff), transparent 62%), linear-gradient(155deg, color-mix(in srgb, var(--cg1) 30%, #f4f6fa), color-mix(in srgb, var(--cg2) 26%, #e9edf3)) fixed; }
+html[data-crystal] .side { background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.04)); border-right: 1px solid var(--line2); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: inset -1px 0 0 rgba(255,255,255,.08); }
+html[data-crystal] :is(.box, .glass, .set-card, .acard:hover) { -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); }
+html[data-crystal] :is(.btn, .tbtn, .pso-btn) { -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); text-shadow: none; }
+html[data-crystal] .seg, html[data-crystal] .switch { background: rgba(0,0,0,.18); box-shadow: inset 0 1px 3px rgba(0,0,0,.25); }
+html[data-crystal][data-tone="light"] .seg, html[data-crystal][data-tone="light"] .switch { background: rgba(255,255,255,.4); box-shadow: inset 0 1px 3px rgba(20,30,50,.12); }
+html[data-crystal] .pwash { display: none; }
+html[data-crystal] body[data-view="cdplayer"] #main { background: none; }
+
+/* the Themes window */
+.th-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.th-card { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 16px; background: var(--panel2); border: 1px solid var(--line); } .th-card.on { border-color: var(--accent, var(--ink)); box-shadow: 0 0 0 1px var(--accent, var(--ink)) inset; }
+.th-card b { font-size: 15px; } .th-card small { font-size: 12px; color: var(--ink3); } .th-card p { margin: 2px 0 8px; font-size: 12.5px; color: var(--ink2); line-height: 1.45; min-height: 3em; }
+.th-sw { position: relative; display: grid; grid-template-columns: 2fr 1fr 1fr; height: 70px; border-radius: 12px; overflow: hidden; margin-bottom: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.th-sw i:nth-child(1) { background: linear-gradient(160deg, var(--a), color-mix(in srgb, var(--a) 60%, #000)); } .th-sw i:nth-child(2) { background: linear-gradient(180deg, #fff, var(--b) 50%, color-mix(in srgb, var(--b) 70%, #000)); } .th-sw i:nth-child(3) { background: var(--c); }
+.th-card.locked .th-sw { filter: grayscale(.5) brightness(.7); } .th-sw em { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-style: normal; }
+.th-mods { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.pf-h { display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); } .pf-h .faint { color: var(--ink3); }
+.pf-alb { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; } .pf-a, .pf-t { display: flex; flex-direction: column; gap: 3px; text-align: left; background: none; border: 0; color: inherit; padding: 0; min-width: 0; }
+.pf-cov { display: block; aspect-ratio: 1; border-radius: 8px; overflow: hidden; } .pf-cov img, .pf-cov .acard-ph { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pf-a b, .pf-t b { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pf-a small, .pf-t small { font-size: 11.5px; color: var(--ink3); }
+.pf-th { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; } .pf-t .th-sw { height: 46px; margin: 0 0 4px; width: 100%; } .th-card .th-sw { width: 100%; } .pf-t.on .th-sw { box-shadow: 0 0 0 2px var(--accent, var(--ink)); }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -1620,7 +1670,7 @@ const ico = (n, sz = 18) => `<svg class="ic" width="${sz}" height="${sz}" viewBo
 /* logo: a plain CD */
 // Compass logo: a tilted disc
 const seal = (sz = 16) => `<svg class="seal" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.08 14.43 A3.0 3.0 0 0 1 18.65 18.65 A3.0 3.0 0 0 1 14.43 21.08 A3.0 3.0 0 0 1 9.57 21.08 A3.0 3.0 0 0 1 5.35 18.65 A3.0 3.0 0 0 1 2.92 14.43 A3.0 3.0 0 0 1 2.92 9.57 A3.0 3.0 0 0 1 5.35 5.35 A3.0 3.0 0 0 1 9.57 2.92 A3.0 3.0 0 0 1 14.43 2.92 A3.0 3.0 0 0 1 18.65 5.35 A3.0 3.0 0 0 1 21.08 9.57 A3.0 3.0 0 0 1 21.08 14.43Z" fill="#2fcf4f"/><path d="M7.9 12.3l2.8 2.8 5.5-5.8" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-Object.assign(IC, { fullscr: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' });
+Object.assign(IC, { chart: 'M4 20V11M10 20V5M16 20v-8M21 20H3', fullscr: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' });
 const logo = (sz, cls = '') => `<svg class="logo ${cls}" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><path d="M50.73 81.62 L49.15 80.91 L47.57 80.14 L46.00 79.31 L44.43 78.42 L42.87 77.47 L41.33 76.47 L39.81 75.41 L38.31 74.30 L36.83 73.13 L35.38 71.92 L33.96 70.67 L32.57 69.37 L31.22 68.04 L29.90 66.67 L28.63 65.26 L27.40 63.82 L26.22 62.35 L25.08 60.86 L24.00 59.35 L22.97 57.82 L22.00 56.27 L21.08 54.70 L20.22 53.13 L19.42 51.55 L18.69 49.97 L18.02 48.39 L17.41 46.81 L16.88 45.24 L16.41 43.68 L16.01 42.13 L15.67 40.60 L15.41 39.09 L15.22 37.59 L15.10 36.13 L15.06 34.69 L15.08 33.29 L15.18 31.91 L15.34 30.58 L15.58 29.28 L15.89 28.03 L16.27 26.83 L16.72 25.67 L17.23 24.56 L17.82 23.50 L18.47 22.49 L19.18 21.55 L19.96 20.66 L20.79 19.83 L21.69 19.06 L22.65 18.36 L23.66 17.72 L24.73 17.15 L25.84 16.64 L27.01 16.21 L28.23 15.84 L29.48 15.54 L30.79 15.31 L32.13 15.16 L33.50 15.07 L34.91 15.06 L36.36 15.12 L37.83 15.25 L39.32 15.45 L40.84 15.72 M49.27 18.38 L50.85 19.09 L52.43 19.86 L54.00 20.69 L55.57 21.58 L57.13 22.53 L58.67 23.53 L60.19 24.59 L61.69 25.70 L63.17 26.87 L64.62 28.08 L66.04 29.33 L67.43 30.63 L68.78 31.96 L70.10 33.33 L71.37 34.74 L72.60 36.18 L73.78 37.65 L74.92 39.14 L76.00 40.65 L77.03 42.18 L78.00 43.73 L78.92 45.30 L79.78 46.87 L80.58 48.45 L81.31 50.03 L81.98 51.61 L82.59 53.19 L83.12 54.76 L83.59 56.32 L83.99 57.87 L84.33 59.40 L84.59 60.91 L84.78 62.41 L84.90 63.87 L84.94 65.31 L84.92 66.71 L84.82 68.09 L84.66 69.42 L84.42 70.72 L84.11 71.97 L83.73 73.17 L83.28 74.33 L82.77 75.44 L82.18 76.50 L81.53 77.51 L80.82 78.45 L80.04 79.34 L79.21 80.17 L78.31 80.94 L77.35 81.64 L76.34 82.28 L75.27 82.85 L74.16 83.36 L72.99 83.79 L71.77 84.16 L70.52 84.46 L69.21 84.69 L67.87 84.84 L66.50 84.93 L65.09 84.94 L63.64 84.88 L62.17 84.75 L60.68 84.55 L59.16 84.28" fill="none" stroke="currentColor" stroke-width="6.6" stroke-linecap="butt"/><ellipse cx="50.00" cy="50.00" rx="4.4" ry="2.9" transform="rotate(45 50.00 50.00)" fill="currentColor"/></svg>`;
 
 /* ---------- state ---------- */
@@ -1993,14 +2043,14 @@ const yearOf = c => { const d = relDate(c); return d ? d.slice(0, 4) : new Date(
 
 /* ---------- sliding thumbs ---------- */
 const slideMemo = {};
-document.addEventListener('pointerdown', e => { if (e.button) return; const b = e.target.closest && e.target.closest('.btn, .tbtn, .pso-btn, .ib, .pso-ib, .ico, .pbtn, .playbig, .cdkey, .navbtn, .colitem, .seg > button, .cp-b, .cp-arr, .cp-mode, .vw-ib, .exp-o, .cdimp-o'); if (!b || b.disabled) return;
+document.addEventListener('pointerdown', e => { if (e.button) return; const b = e.target.closest && e.target.closest('button, .btn, .tbtn, .pso-btn, .ib, .pso-ib, .ico, .pbtn, .playbig, .cdkey, .navbtn, .colitem, .seg > button, .cp-b, .cp-arr, .cp-mode, .vw-ib, .exp-o, .cdimp-o, [role="button"]'); if (!b || b.disabled || b.closest('.ps-canvas, .vw-stage')) return;
   b.classList.add('pressed'); const t0 = Date.now(), up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); setTimeout(() => b.classList.remove('pressed'), Math.max(0, 110 - (Date.now() - t0))); }; addEventListener('pointerup', up); addEventListener('pointercancel', up); }, true);
 function applySlides() {
   $$('[data-slide]').forEach(box => {
     const th = box.querySelector(':scope > .thumb'); if (!th) return;
     const on = box.querySelector(':scope > .on'), key = box.dataset.slide;
-    if (!on || !on.offsetWidth) { th.style.opacity = 0; delete slideMemo[key]; return; }
-    const r = { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight };
+    if (!on || !on.offsetWidth) { th.style.opacity = 0; box.classList.remove('slid'); delete slideMemo[key]; return; }
+    const r = { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight }; box.classList.add('slid');
     const set = p => { th.style.transform = `translate(${p.x}px,${p.y}px)`; th.style.width = p.w + 'px'; th.style.height = p.h + 'px'; };
     const prev = slideMemo[key];
     if (prev && (prev.x !== r.x || prev.y !== r.y || prev.w !== r.w || prev.h !== r.h)) {
@@ -2021,7 +2071,7 @@ const sideSec = () => { const x = S.side.sec = S.side.sec || {}; x.order = x.ord
 const SEC_NAME = { projects: 'Projects', albums: 'Albums' };
 function sideSections() {
   const sec = sideSec(), shown = sec.order.filter(k => !sec.hide[k]), alone = shown.length === 1, on = c => S.view === 'collection' && S.colId === c.id, playIc = (c, n) => ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', n);
-  const tile = (c, k) => `<button class="stile ${k === 'projects' ? 'proj' : ''} ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" title="${esc(c.name)} · ${k === 'projects' ? 'click to open, Shift+click to play' : 'click to play, double-click or Shift+click to open'}" style="${pcov(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}">${playIc(c, 14)}</i><i class="sp-open" aria-hidden="true">${ico('expand', 14)}<b>Open</b></i></button>`;
+  const tile = (c, k) => `<button class="stile proj ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${!isMine(c) && !isFolder(c) && !c.archived ? `data-drop="${c.id}"` : ''} title="${esc(c.name)} · click to open, Shift+click to play" style="${pcov(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}">${playIc(c, 14)}</i><i class="sp-open" aria-hidden="true">${ico('expand', 14)}<b>Open</b></i></button>`;
   const row = (c, sub, drop) => `<button class="colitem ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${drop ? `data-drop="${c.id}"` : ''}><span class="mini" style="${pcov(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}" title="Play">${playIc(c, 12)}</i></span><span class="cn"><span class="cn-t">${esc(c.name)}</span><span class="cn-k">${esc(sub)}</span></span></button>`;
   const body = (k, items, view, lim, more, rowOf) => { const list = items.slice(0, lim); return view === 'grid' ? `<div class="side-tiles">${list.map(c => tile(c, k)).join('')}</div>${more}` : `<div class="cols" data-slide="${k === 'projects' ? 'cols' : 'acols'}"><i class="thumb"></i>${list.map(rowOf).join('')}${more}</div>`; };
   const out = shown.map((k, i) => {
@@ -2089,7 +2139,7 @@ function renderSide() {
   <div class="brand">${logo(26)}<span class="brand-t" aria-label="Compass Music Player">Music Player</span><button class="ico side-x" data-act="side-toggle" title="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar">${ico('chevL', 15)}</button></div>
   <nav class="snav" data-slide="nav"><i class="thumb"></i>${nav.map(([v, i, l, n]) => `<button class="navbtn ${S.view === v || (v === 'library' && S.view === 'cd') ? 'on' : ''}" data-act="nav" data-view="${v}">${ico(i)}<span>${l}</span>${n !== undefined ? `<em>${n}</em>` : ''}</button>`).join('')}</nav>
   ${sideSections()}
-  <div class="sfoot"><button class="credbtn" data-act="credits" aria-label="Credits" title="Credits">${ico('star', 14)}</button>${window.tpDesktop ? `<button class="credbtn upd" data-act="desk-update" aria-label="Check for updates" title="Check for updates">${ico('update', 15)}</button><button class="sver" data-act="desk-update" title="Version ${esc(tpDesktop.version)}. Check for updates">v${esc(tpDesktop.version)}</button>` : ''}</div>`;
+  <div class="sfoot"><button class="credbtn" data-act="nav" data-view="settings" aria-label="Settings" title="Settings">${ico('gear', 15)}</button><button class="credbtn" data-act="libtab-go" data-k="stats" aria-label="Stats" title="Stats">${ico('chart', 15)}</button><button class="credbtn" data-act="libtab-go" data-k="archived" aria-label="Archive" title="Archive">${ico('archive', 15)}</button><button class="credbtn" data-act="credits" aria-label="Credits" title="Credits">${ico('star', 14)}</button>${window.tpDesktop ? `<button class="credbtn upd" data-act="desk-update" aria-label="Check for updates" title="Check for updates">${ico('update', 15)}</button><button class="sver" data-act="desk-update" title="Version ${esc(tpDesktop.version)}. Check for updates">v${esc(tpDesktop.version)}</button>` : ''}</div>`;
   $$('#side .ssec-body').forEach(cw => { const f = () => cw.classList.toggle('more', cw.scrollTop + cw.clientHeight < cw.scrollHeight - 4); f(); cw.onscroll = f; });
 }
 
@@ -2120,15 +2170,15 @@ function sendTracks(ids, to, move) {
   if (move && from && from !== c && !isMine(from)) from.tracks = from.tracks.filter(x => !ids.includes(x));
   UI.sel.clear(); save(); refresh(); toast(`${move && from ? 'Moved' : 'Added'} ${ids.length} ${ids.length === 1 ? 'song' : 'songs'} to ${c.name}${n < ids.length ? ` (${ids.length - n} already there)` : ''}`);
 }
-async function dupTracks(ids) {
-  const c = S.view === 'collection' ? col(S.colId) : null; let n = 0;
-  for (const id of ids) { const t = trk(id); if (!t) continue; const b = await DB.get(keyOf(t)); const nt = { ...JSON.parse(JSON.stringify(t)), id: uid(), title: t.title + ' (copy)', versions: [], ver: null, added: Date.now() }; nt.ver = nt.id; if (b) { await DB.put(nt.id, b); srcs[nt.id] = URL.createObjectURL(b); } S.tracks.push(nt); if (c && !isMine(c)) c.tracks.splice(c.tracks.indexOf(id) + 1, 0, nt.id); n++; }
-  UI.sel.clear(); save(); refresh(); toast(`Duplicated ${n} ${n === 1 ? 'song' : 'songs'}`);
+async function dupTracks(ids, to) {
+  const c = to ? col(to) : S.view === 'collection' ? col(S.colId) : null; let n = 0;
+  for (const id of ids) { const t = trk(id); if (!t) continue; const b = await DB.get(keyOf(t)); const nt = { ...JSON.parse(JSON.stringify(t)), id: uid(), title: t.title + ' (copy)', versions: [], ver: null, added: Date.now() }; nt.ver = nt.id; if (b) { await DB.put(nt.id, b); srcs[nt.id] = URL.createObjectURL(b); } S.tracks.push(nt); if (c && !isMine(c)) { const at = c.tracks.indexOf(id); if (at < 0) c.tracks.push(nt.id); else c.tracks.splice(at + 1, 0, nt.id); } n++; }
+  UI.sel.clear(); save(); refresh(); toast(`Duplicated ${n} ${n === 1 ? 'song' : 'songs'}${to && c ? ' into ' + c.name : ''}`);
 }
 const targetsMenu = (ids, act, label) => S.cols.filter(c => !isMine(c) && !c.archived && !(S.view === 'collection' && c.id === S.colId)).slice(0, 14).map(c => ({ label: (label ? label + ' ' : '') + c.name, act, id: c.id, k: ids.join(','), icon: isFolder(c) ? 'folder' : 'disc' }));
 function bulkMenu(ids) {
   const fromMine = S.view === 'collection' && isMine(col(S.colId));
-  return [{ head: ids.length + ' songs selected' }, { label: 'Play', act: 'bulk-play', k: ids.join(','), icon: 'play' }, { label: 'Export ' + ids.length + ' songs', act: 'bulk-export', k: ids.join(','), icon: 'save' }, { label: 'Duplicate', act: 'bulk-dup', k: ids.join(','), icon: 'copy' }, { sep: 1 },
+  return [{ head: ids.length + ' songs selected' }, { label: 'Play', act: 'bulk-play', k: ids.join(','), icon: 'play' }, { label: 'Export ' + ids.length + ' songs', act: 'bulk-export', k: ids.join(','), icon: 'save' }, { label: 'Duplicate', act: 'bulk-dup', k: ids.join(','), icon: 'copy' }, ...(targetsMenu(ids, 'dup-to').length ? [{ label: 'Duplicate to…', icon: 'copy', sub: targetsMenu(ids, 'dup-to') }] : []), { sep: 1 },
     ...(S.view === 'collection' && !fromMine ? [{ label: 'Move', icon: 'move', sub: targetsMenu(ids, 'bulk-move', '') }] : []), { label: 'Add to', icon: 'plus', sub: targetsMenu(ids, 'bulk-copy', '') },
     { label: 'Status', icon: 'list', sub: Object.entries(ST).map(([k, l]) => ({ label: l, act: 'bulk-st', id: k, k: ids.join(','), icon: null })) }, { sep: 1 },
     ...(S.view === 'collection' && !fromMine ? [{ label: 'Remove from project', act: 'bulk-rm', k: ids.join(','), icon: 'x' }] : []), { label: 'Delete ' + ids.length + ' songs', act: 'bulk-del', k: ids.join(','), icon: 'trash', danger: 1 }];
@@ -2137,7 +2187,7 @@ function rowHTML(t, i, inCol) {
   const on = S.cur === t.id, nv = t.versions.length;
   const v = nv ? t.versions.find(x => x.id === t.ver) : null;
   return `<div class="row ${on ? 'playing' : ''} ${on && S.playing ? 'live' : ''} ${UI.sel && UI.sel.has(t.id) ? 'picked' : ''}" draggable="true" data-id="${t.id}" data-row="${inCol ? 'col' : 'lib'}">
-    <button class="rowplay ${inCol ? '' : 'nonum'}" data-act="play" data-id="${t.id}" aria-label="${on && S.playing ? 'Pause' : 'Play'} ${esc(t.title)}">${inCol ? `<span class="num">${i + 1}</span>` : ''}${on ? `<span class="eqb ${S.playing ? '' : 'still'}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>` : ''}${ico(on && S.playing ? 'pause' : 'play', 16)}</button>
+    <button class="rowplay ${inCol ? '' : 'nonum'}" data-act="play" data-id="${t.id}" aria-label="${on && S.playing ? 'Pause' : 'Play'} ${esc(t.title)}">${inCol ? `<span class="num">${i + 1}</span>` : ''}${on && S.playing ? `<span class="eqb" aria-hidden="true"><i></i><i></i><i></i><i></i></span>` : ''}${ico(on && S.playing ? 'pause' : 'play', 16)}</button>
     <span class="meta"><b>${esc(dispTitle(t))}</b><span>${esc([inCol && col(S.colId) && dispArtist(t) === projArtist(col(S.colId)) ? '' : dispArtist(t), t.tags].filter(Boolean).join(' · '))}</span></span>
     <span class="mono hov">${[t.bpm ? t.bpm + ' BPM' : '', t.key ? esc(t.key) : ''].filter(Boolean).join(' · ')}</span>
     <button class="pill st-${t.status}" data-act="cycle-st" data-id="${t.id}" title="Change status">${ST[t.status]}</button>
@@ -2196,7 +2246,7 @@ function pageFail(m, what, e) { // a page that can't draw shows why (and tells u
   m.innerHTML = `<div class="empty" style="padding:60px 20px"><p><b>${esc(what)} couldn't open</b></p><p class="faint small">${esc(String(e && e.message || e))}</p><p><button class="btn sm" data-act="nav" data-view="library">Back to the Library</button></p></div>`;
   try { if (window.tpDesktop && tpDesktop.cloud && CLD()) CLD().json('POST', '/v1/log', JSON.stringify({ app: 'desktop ' + APP_VERSION, what: 'page:' + what, detail: String(e && e.stack || e).slice(0, 580) })).catch(() => {}); } catch (x) { }
 }
-function renderMain() {
+function renderMain() { requestAnimationFrame(applySlides); /* every render places the sliding keys */
   acctChip();
   const m = $('#main'); m.dataset.cd = S.view === 'cd' ? 'page' : ''; document.body.dataset.view = S.view;
   const vkey = S.view + ':' + (S.view === 'collection' ? S.colId : S.view === 'library' ? S.libTab : '');
@@ -2221,7 +2271,7 @@ function renderMain() {
 }
 
 const meVerified = n => !!(S.concept && S.concept.verified) && !!n && (!S.concept.artist || S.concept.artist === 'Artist Name' || n.trim().toLowerCase() === S.concept.artist.trim().toLowerCase());
-const LIBTABS_EXTRA = [['artists', 'Artists'], ['archived', 'Archive'], ['stats', 'Stats']], LIBVIEWS = {};
+const LIBTABS_EXTRA = [['artists', 'Artists']], LIBVIEWS = {};
 /* artists: from the song's artist, else its project's artist, else an "Artist - Title" file name */
 const titleArtist = title => { const m = String(title || '').match(/^(.+?)\s+-\s+(.+)$/); return m && !/^(?:\(?\d{4}\)?\s*)?(?:remaster|remix|live|version|edit|mix|demo|instrumental|acoustic|radio|extended|clean|explicit|sped|slowed|interlude|intro|outro|skit|bonus|prod)/i.test(m[2]) ? m[1].trim() : ''; };
 const songArtists = t => { const a = (t.artist || '').trim() || titleArtist(t.title) || projArtist(S.cols.find(c => !isFolder(c) && c.tracks.includes(t.id) && projArtists(c).length)); return a ? a.split(/\s*(?:,|&|\bx\b|\bfeat\.?|\bft\.?)\s*/i).map(x => x.trim()).filter(Boolean) : ['Unknown artist']; };
@@ -2304,7 +2354,7 @@ function renderLibrary(m) {
   const projects = S.libTab === 'projects';
   m.innerHTML = `<header class="head">
     <div><h1>Library</h1><p class="faint">${libSummary()}</p></div>
-    <div class="hact"><button class="btn" data-act="go-cdcreator" aria-label="CD Creator" title="CD Creator">${ico('disc', 16)}</button><button class="btn" data-act="qr-scan" aria-label="Scan QR" title="Scan QR">${ico('qr', 16)}</button><button class="btn" data-act="conv-open" title="Convert & download: links, videos, audio">${ico('link', 16)} Convert</button><button class="btn primary" data-act="add">${ico('upload', 16)} Add music</button></div>
+    <div class="hact"><button class="btn th-btn" data-act="themes-open" title="Your themes" aria-label="Your themes">${ico('eye', 16)}</button><button class="btn" data-act="go-cdcreator" title="CD Creator">${logo(17)} CD Creator</button><button class="btn" data-act="qr-scan" aria-label="Scan QR" title="Scan QR">${ico('qr', 16)}</button><button class="btn" data-act="conv-open" title="Convert & download: links, videos, audio">${ico('link', 16)} Convert</button><button class="btn primary" data-act="add">${ico('upload', 16)} Add music</button></div>
   </header>
   <div class="tools lib-top"><div class="lib-tabs">${seg('libtab', [['projects', 'Projects'], ['mine', 'Albums']], S.libTab, 'libtab', 'seg-big')}<div class="lib-sub" role="group">${[['tracks', 'All songs'], ...LIBTABS_EXTRA].map(([k, l]) => `<button class="${S.libTab === k ? 'on' : ''}" data-act="libtab" data-k="${k}" aria-pressed="${S.libTab === k}">${l}</button>`).join('')}</div></div>
   ${['projects', 'mine', 'archived'].includes(S.libTab) ? `<div class="lib-tools"><label class="search box">${ico('search', 16)}<input id="libq" type="search" placeholder="${S.libTab === 'mine' ? 'Search albums or artists' : 'Search projects or artists'}" value="${esc(S.libQ || '')}" autocomplete="off" aria-label="Search the library"></label>
@@ -2335,9 +2385,10 @@ function renderProject(m) {
       <p class="pmeta">${projArtist(c) ? `<button class="pm-art" data-act="proj-edit" data-id="${c.id}" title="Edit artists">${esc(projArtist(c))}</button>` : `<button class="pm-art faint" data-act="proj-edit" data-id="${c.id}">Add artist</button>`}<span>${ts.length} ${ts.length === 1 ? 'song' : 'songs'}${ts.length ? ', ' + total(ts) : ''}${c.verified ? `<button class="vbadge" data-act="verified-info" title="This album is verified by its distributors and is an official release. Your digital token is irreplicable and you retain sole ownership of this copy of this release." aria-label="Verified release">${ico('check', 11)}</button>` : ''}</span>${!fol && relText(c) ? `<span>${esc(relText(c))}</span>` : ''}${c.sequelOf && col(c.sequelOf) ? `<span>Sequel to <button data-act="col" data-id="${c.sequelOf}">${esc(col(c.sequelOf).name)}</button></span>` : ''}</p>
       ${ts.length && !fol && !c.released && !isMine(c) ? `<p class="stat"><span><i class="pill st-final"></i>${nF} final</span><span><i class="pill st-demo"></i>${nD} ${nD === 1 ? 'demo' : 'demos'}</span>${nU ? `<span><i class="pill st-unmixed"></i>${nU} unmixed</span>` : ''}</p>` : ''}
       <div class="pact">
-        ${isFolder(c) ? '' : `<button class="cdkey" data-act="cd-vis" data-id="${c.id}" title="CD visualizer" aria-label="CD visualizer"><i class="cdkey-disc"></i></button>`}<button class="playbig" data-act="play-col" data-id="${c.id}" aria-label="${playing ? 'Pause' : 'Play'}" title="${playing ? 'Pause' : 'Play'}">${ico(playing ? 'pause' : 'play', 22)}</button>
+        ${isFolder(c) ? '' : `<button class="cdkey" data-act="cd-vis" data-id="${c.id}" title="CD visualizer" aria-label="CD visualizer">${logo(28, 'cdkey-logo')}</button>`}<button class="playbig" data-act="play-col" data-id="${c.id}" aria-label="${playing ? 'Pause' : 'Play'}" title="${playing ? 'Pause' : 'Play'}">${ico(playing ? 'pause' : 'play', 22)}</button>
         ${isFrozen(c) ? '' : `<button class="ico pa" data-act="add" title="Add songs" aria-label="Add songs">${ico('plus', 20)}</button>`}
         ${!isFrozen(c) && !isFolder(c) && !isMine(c) ? (b => b ? `<span class="pub-wrap"><button class="pub-pill off" data-act="publish" data-id="${c.id}" aria-describedby="pub-tip">${ico('upload', 14)} Publish</button><span class="pub-tip" id="pub-tip" role="tooltip">${colTracks(c).length ? `${ico('alert', 14)}<span>Finalize all tracks to publish</span><button class="btn sm" data-act="pub-finalize" data-id="${c.id}">Finalize</button>` : `${ico('alert', 14)}<span>Add songs to publish</span>`}</span></span>` : `<button class="pub-pill" data-act="publish" data-id="${c.id}" title="Publish as a digital album">${ico('upload', 14)} Publish</button>`)(publishBlock(c)) : ''}
+        ${window.tpDesktop && tpDesktop.pdir && !isFolder(c) && !c.remote ? `<button class="ico pa" data-act="ctx-dlproj" data-id="${c.id}" title="Save to data folder" aria-label="Save to data folder">${ico('save', 20)}</button>` : ''}
         ${isMine(c) && S.ledger && (() => { const a = Ledger.access(c); return a.state === 'owned' && a.tk.tradable && a.r.resale; })() ? `<button class="ico pa" data-act="tok-sell" data-id="${c.id}" title="Sell this album" aria-label="Sell this album">${ico('dollar', 20)}</button>` : ''}
         <span class="pa-share"><button class="ico pa" data-act="share" aria-label="Share" title="Share">${ico('share', 20)}</button>
         <div class="pop glass share-pop" id="sharepop"><b>Share & export</b>
@@ -2426,6 +2477,12 @@ function openModal(kind, id, x = {}) {
       ${c.remote ? '' : `<button class="exp-o" data-act="del-local">${ico('disc', 22)}<b>Delete from this computer</b><span>Takes its songs off this computer. It stays in your cloud, with a download button to bring it back.</span></button>`}
       <button class="exp-o" data-act="del-cloud">${ico('upload', 22)}<b>Delete from the cloud</b><span>Takes it and its files out of your cloud and frees the space.${c.remote ? '' : ' It stays on this computer.'}</span></button>
       <button class="exp-o danger" data-act="del-all">${ico('trash', 22)}<b>Delete everywhere</b><span>Out of the cloud and off this computer. It waits in Recently deleted for 30 days.</span></button></div>`;
+  } else if (kind === 'themes') {
+    const cur = curSkin(), mods = modThemes();
+    h = `<h2>Themes</h2><p class="faint small" style="margin:-4px 0 10px">Your styles, and the ones you can get. Some come with an album; all of them can be shared and gifted.</p><div class="th-grid">${THEMES.map(t => { const own = themeOwned(t.id);
+      return `<div class="th-card ${cur === t.id ? 'on' : ''} ${own ? '' : 'locked'}"><span class="th-sw" style="--a:${t.sw[0]};--b:${t.sw[1]};--c:${t.sw[2]}"><i></i><i></i><i></i>${own ? '' : `<em>${ico('lock', 14)}</em>`}</span><b>${esc(t.name)}</b><small>${esc(own ? (cur === t.id ? 'In use' : t.how === 'Free' ? 'Free' : 'Yours · ' + t.how.toLowerCase()) : t.how)}</small><p>${esc(t.desc)}</p>
+        <div class="crow">${own ? `<button class="btn sm ${cur === t.id ? '' : 'primary'}" data-act="pref-skin" data-k="${t.id}" ${cur === t.id ? 'disabled' : ''}>${cur === t.id ? 'In use' : 'Use'}</button>` : `<button class="btn sm primary" data-act="theme-get" data-k="${t.id}">Get it</button>`}<button class="btn sm" data-act="theme-share" data-k="${t.id}" title="Copy a link to this theme">${ico('link', 13)} Share</button>${t.rel ? `<button class="btn sm" data-act="theme-gift" data-k="${t.id}" title="Gift this theme">${ico('gift', 13)} Gift</button>` : ''}</div></div>`; }).join('')}</div>
+      ${mods.length ? `<h3 class="cdimp-h">From your mods</h3><div class="th-mods">${mods.map(m => `<span class="chip">${esc(m.name || m.key)}</span>`).join('')}</div>` : ''}`;
   } else if (kind === 'cloudmgr') {
     h = `<div id="cmbox">${cmHTML()}</div>`;
   } else if (kind === 'export') {
@@ -2613,8 +2670,8 @@ function openModal(kind, id, x = {}) {
     <div class="dropzone" id="m-drop">${ico('import', 26)}<b>Drop the .zip here</b><span class="faint small">or loose audio and image files</span><button class="btn sm primary" data-act="zip-pick">Choose files</button></div>
     <p class="faint small" id="m-status" role="status"></p>`;
   }
-  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="close-modal">${kind === 'import' || kind === 'profile' || kind === 'cloudmgr' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}</div>`;
-  md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle' || kind === 'family' || kind === 'cloudmgr'); md.classList.toggle('xwide', kind === 'cloudmgr'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
+  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="close-modal">${kind === 'import' || kind === 'profile' || kind === 'cloudmgr' || kind === 'themes' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}</div>`;
+  md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle' || kind === 'family' || kind === 'cloudmgr'); md.classList.toggle('xwide', kind === 'cloudmgr' || kind === 'themes'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
   if (kind === 'qr') qrStart();
   if (kind === 'addtrack') setTimeout(() => { const i = $('#at-q'); if (i) i.focus(); }, 60);
   if (kind === 'lend' || kind === 'sell') splitPreview();
@@ -4774,13 +4831,13 @@ async function storeKits() {
   const kitOf = async rel => (await Promise.all(rel.cdkit.keys.filter(k => SHEETS[k]).map(k => fetch(STORE_API + '/v1/store/' + rel.id + '/cd/' + k + '?v=' + (rel.cdkit.at || 0)).then(r => r.ok ? r.blob() : null).then(b => [k, b]).catch(() => [k, null])))).filter(x => x[1]);
   S.ex = S.ex || {}; const ex = rels.find(r => r.id === EX_REL); let changed = false;
   if (ex && !S.ex.movie) { // once per account: it's an example, delete it and it stays gone
-    const c = { ...newProject(ex.title), id: 'ex-movie', artists: [ex.artist], type: 'album', example: EX_REL, desc: 'An example CD from the Music Store. Open it in the CD Creator to see how it is made, or change it.' };
+    const c = { ...newProject(ex.title), id: 'ex-movie', artists: [ex.artist], type: 'album', example: EX_REL, look: { skin: 'dk' }, desc: 'An example CD from the Music Store. Open it in the CD Creator to see how it is made, or change it.' };
     if (ex.cover) { try { const b = await (await fetch(STORE_API + ex.cover)).blob(); const cid = 'exmovie' + uid(); await DB.put('art:' + cid, b); srcs['art:' + cid] = URL.createObjectURL(b); await makeThumb(cid, b).catch(() => {}); c.covers = [{ id: cid }]; c.cover = cid; } catch (e) { } }
     S.cols.push(c); S.ex.movie = Date.now(); changed = true;
     const lines = (ex.songs || []).map((n, i) => String(i + 1).padStart(2, '0') + '  ' + srvSong(n)).join('\n'); if (lines) { const D = design(c); (D.tray.layers || []).forEach(L => { if (L.tl === 'simple') L.text = L.tlText = lines; }); }
   }
   for (const rel of rels.filter(r => r.cdkit && r.cdkit.keys && r.cdkit.keys.length)) { // a newer CD design from the artist: it becomes the design, yours stays under Designs
-    for (const c of S.cols.filter(x => x.example === rel.id || (x.srvTok && x.srvTok.rel === rel.id))) { if ((c.kitAt || 0) >= (rel.cdkit.at || 1)) continue;
+    for (const c of S.cols.filter(x => x.example === rel.id || (x.srvTok && x.srvTok.rel === rel.id))) { if (rel.theme && !(c.look && c.look.skin)) { c.look = { ...(c.look || {}), skin: rel.theme }; changed = true; } if (rel.id === EX_REL && !(c.look && c.look.skin)) { c.look = { ...(c.look || {}), skin: 'dk' }; changed = true; } if ((c.kitAt || 0) >= (rel.cdkit.at || 1)) continue;
       const panels = await kitOf(rel); if (!panels.length) continue; await kitDesign(c, panels, rel.cdkit, 'From ' + rel.artist); c.kitAt = rel.cdkit.at || 1; changed = true; } }
   if (changed) { save(); refresh(); }
 }
@@ -5115,8 +5172,9 @@ function lookModalHTML(id) {
   const bOpts = [...(id ? [['', 'App']] : []), ['none', 'None'], ...(id ? [['cover', 'Cover art']] : []), ['color', 'Color'], ['image', 'Image']];
   const ps = S.lookPresets || [], presets = id ? `<label class="lab">Presets</label><div class="lk-pre">${ps.map(x => `<span class="lk-chip"><button data-act="look-preset" data-k="${x.id}" title="Use this look">${esc(x.name)}</button><button class="lk-del" data-act="look-pdel" data-k="${x.id}" aria-label="Delete preset ${esc(x.name)}" title="Delete preset">${ico('x', 11)}</button></span>`).join('')}<button class="btn sm" data-act="look-psave">${ico('plus', 13)} Save this look</button></div>` : '';
   return `<h2>Theme & background</h2><p class="faint small" style="margin:0">${id ? `For ${esc(c.name)} while it's open. App uses your app settings.` : 'For the whole app. Projects and albums can set their own from their ··· menu.'}</p>
-    ${id ? '' : `<label class="lab">Style</label>${seg('lk-skin', [['dk', 'Dark Knight'], ['classic', 'Classic']], P.skin || 'dk', 'pref-skin')}`}
-    ${id && skinOver() ? '<p class="faint small" style="margin:8px 0 0">Dark Knight is overriding project themes. Turn that off in Settings › Appearance to use this.</p>' : ''}
+    <label class="lab">Style</label>${id ? seg('lk-pskin', [['', 'App'], ...SKINS()], (c.look || {}).skin || '', 'look-skin') : seg('lk-skin', SKINS(), curSkin(), 'pref-skin')}
+    ${id ? '<p class="faint small" style="margin:4px 0 0">The style travels with the project: it shows for anyone who opens it (when their style isn\'t overriding projects).</p>' : ''}
+    ${id && skinOver() ? '<p class="faint small" style="margin:8px 0 0">Your style is overriding project themes. Turn that off in Settings › Appearance to use this.</p>' : ''}
     <label class="lab">Theme</label>${seg('lk-theme', tOpts, th.startsWith('mod:') ? '' : th, 'look-theme')}
     ${mods.length ? `<div class="sel box" style="margin-top:6px"><select id="lk-modtheme" aria-label="Custom theme"><option value="">No custom theme</option>${mods.map(t => `<option value="${esc(t.key)}" ${th === 'mod:' + t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>` : ''}
     <label class="lab">Background</label>${seg('lk-bg', bOpts, kind, 'look-bg')}
@@ -5133,21 +5191,32 @@ async function lookClone(L, key) {
   return out;
 }
 function lookSet(id, f) { if (id) { const c = col(id); if (!c) return; c.look = c.look || {}; f(c.look); } else { S.prefs.look = S.prefs.look || {}; f(S.prefs.look); } applyLook(); }
-function applySkin() { // Dark Knight (default) or Classic; tone follows the light/dark theme; the sidebar takes the open project's colors
-  const r = document.documentElement, P = S.prefs || {}, dk = (P.skin || 'dk') === 'dk'; if (dk) r.setAttribute('data-skin', 'dk'); else r.removeAttribute('data-skin');
+const THEMES = [ // style items. 'dk' is Movie (it was called Dark Knight)
+  { id: 'crystal', name: 'Crystal', by: 'Compass', how: 'Free', sw: ['#7da2ff', '#e7b6ff', '#1b2236'], desc: 'Liquid glass. The open or playing project\'s colors fill the whole app.' },
+  { id: 'dk', name: 'Movie', by: 'sxteen ways', how: 'Comes with Movie by sxteen ways', rel: 'sxteen-ways-movie', sw: ['#0b0f17', '#c9ced6', '#3a7be0'], desc: 'Chrome glass and tactile Discman buttons; silver chrome in light.' },
+  { id: 'classic', name: 'Classic', by: 'Compass', how: 'Free', sw: ['#131315', '#27272b', '#f4f4f2'], desc: 'The original flat look.' }];
+const themeOwned = id => { const T = THEMES.find(x => x.id === id); if (!T) return false; if (!T.rel) return true; return S.cols.some(c => isMine(c) && isVerified(c) && ((c.srvTok && c.srvTok.rel === T.rel) || (c.name.trim().toLowerCase() === 'movie' && /sxteen ways/i.test(projArtist(c) || '')))) || (S.themeGifts || []).includes(id); };
+const SKINS = () => THEMES.filter(t => themeOwned(t.id)).map(t => [t.id, t.name]);
+const defSkin = () => themeOwned('dk') ? 'dk' : 'crystal';
+const playingCol = () => S.cur ? (S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)) || null) : null;
+function curSkin() { const P = S.prefs || {}, c = S.view === 'collection' && col(S.colId), own = c && c.look && c.look.skin; if (own && !skinOver()) return own; const sk = P.skin || defSkin(); return themeOwned(sk) ? sk : defSkin(); } // a project shows its bundled style; your own style must be one you have // a project can bundle its style; the app's style wins while it overrides projects
+function applySkin() { // Movie (default), Crystal or Classic; tone follows light/dark; Crystal fills the whole app with the open (or playing) project's colors
+  const r = document.documentElement, sk = curSkin(); if (sk === 'classic') r.removeAttribute('data-skin'); else r.setAttribute('data-skin', 'dk'); r.toggleAttribute('data-crystal', sk === 'crystal');
   const th = r.getAttribute('data-theme'), light = th ? th === 'light' : matchMedia('(prefers-color-scheme: light)').matches; r.setAttribute('data-tone', light ? 'light' : 'dark');
-  const c = S.view === 'collection' && col(S.colId), k = c && !isFolder(c) ? pcolors(c) : null;
-  if (dk && k && k[0]) { r.style.setProperty('--sb1', `color-mix(in srgb, ${k[0]} ${light ? 30 : 42}%, ${light ? '#eef1f4' : '#07090d'})`); r.style.setProperty('--sb2', `color-mix(in srgb, ${k[1] || k[0]} ${light ? 22 : 26}%, ${light ? '#c3c9d1' : '#040507'})`); }
-  else { r.style.removeProperty('--sb1'); r.style.removeProperty('--sb2'); }
+  r.style.removeProperty('--sb1'); r.style.removeProperty('--sb2'); // no project tint on the sidebar in any style
+  if (sk === 'crystal') { const c = (S.view === 'collection' && col(S.colId) && !isFolder(col(S.colId)) && col(S.colId)) || playingCol(), k = c ? pcolors(c) : ['#5b6b8a', '#2c3346']; r.style.setProperty('--cg1', k[0] || '#5b6b8a'); r.style.setProperty('--cg2', k[1] || k[0] || '#2c3346'); }
 }
-const skinOver = () => (S.prefs.skin || 'dk') === 'dk' && S.prefs.dkOverride !== false; // Dark Knight overrides project themes and gradients (switchable)
+const skinOver = () => (S.prefs.skin || defSkin()) !== 'classic' && S.prefs.dkOverride !== false; // Movie and Crystal override project themes and gradients (switchable)
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => applySkin());
 function applyModTheme() {
   const r = document.documentElement, P = S.prefs || {}, lc = lookCol(), lt = lc && lc.look && lc.look.theme;
   const mk = lt ? (lt.startsWith('mod:') ? lt.slice(4) : '') : P.modTheme, base = lt ? (lt.startsWith('mod:') ? '' : lt) : P.theme, t = mk && modThemes().find(x => x.key === mk);
   THEME_VARS.forEach(k => r.style.removeProperty('--' + k));
   if (!t) { if (base === 'light' || base === 'dark') r.setAttribute('data-theme', base); else r.removeAttribute('data-theme'); return applySkin(); }
-  r.setAttribute('data-theme', t.base); Object.entries(t.colors || {}).forEach(([k, v]) => { if (THEME_VARS.includes(k)) r.style.setProperty('--' + k, v); }); applySkin();
+  const want = P.theme === 'light' || P.theme === 'dark' ? P.theme : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  const twin = t.base === want ? t : modThemes().find(x => x.key !== t.key && x.base === want && (x.family ? x.family === t.family : x.name && t.name && x.name.replace(/\s*\((light|dark)\)|\s+(light|dark)$/i, '') === t.name.replace(/\s*\((light|dark)\)|\s+(light|dark)$/i, ''))); // its light/dark counterpart
+  const use = twin || t, cols = (use[want] && typeof use[want] === 'object' ? use[want] : null) || use.colors || {};
+  r.setAttribute('data-theme', twin || (use[want] && typeof use[want] === 'object') ? want : t.base); Object.entries(cols).forEach(([k, v]) => { if (THEME_VARS.includes(k)) r.style.setProperty('--' + k, v); }); applySkin();
 }
 function modStop(id) { const st = document.getElementById('modcss-' + id); if (st) st.remove(); const f = MODS.frames[id]; if (f) f.remove(); delete MODS.frames[id]; MODS.menu = MODS.menu.filter(x => x.mod !== id); }
 function modStart(m) {
@@ -5391,13 +5460,13 @@ function cloudRow() {
   const scope = c.on ? setRow('What syncs', cloudPick() ? `Only what you choose: ${plural(cloudCols().length, 'project')} so far. Add more from a project's cloud badge or ··· menu.` : 'Full sync: your whole data folder (every project, album and CD design) stays in the cloud.', seg('cloudscope', [['pick', 'Chosen'], ['all', 'Full sync']], cloudPick() ? 'pick' : 'all', 'cloud-scope')) : '';
   return `<div id="cloudrow">${setRow('Cloud library', desc, c.on ? `<div class="crow"><button class="btn sm" data-act="cloud-now">Sync now</button><button class="btn sm" data-act="cloud-off">Turn off</button></div>` : `<button class="btn sm primary" data-act="cloud-on">Turn on</button>`)}${scope}</div>`;
 }
-async function acctLoad() { if (!(window.tpDesktop && tpDesktop.account)) return; try { UI.acct = await tpDesktop.account.status(); } catch (e) { UI.acct = null; } if (UI.acct && UI.acct.signedIn && !UI.acctProfile) { try { const r = await tpDesktop.account.profile(); if (r && r.ok) { UI.acctProfile = r.profile || {}; if (!UI.acctProfile.username || !UI.acctProfile.roles) setTimeout(() => { if (!UI.modal) openModal('onboard'); }, 1500); } } catch (e) {} } acctChip(); if (UI.acct && UI.acct.signedIn) { tokSync(); cloudStart(); } if (S.view === 'settings') renderMain(); }
+async function acctLoad() { if (!(window.tpDesktop && tpDesktop.account)) return; try { UI.acct = await tpDesktop.account.status(); } catch (e) { UI.acct = null; } if (UI.acct && UI.acct.signedIn && !UI.acctProfile) { try { const r = await tpDesktop.account.profile(); if (r && r.ok) { UI.acctProfile = r.profile || {}; if (!UI.acctProfile._partial && (!UI.acctProfile.username || !UI.acctProfile.roles)) setTimeout(() => { if (!UI.modal) openModal('onboard'); }, 1500); } } catch (e) {} } acctChip(); if (UI.acct && UI.acct.signedIn) { tokSync(); cloudStart(); } if (S.view === 'settings') renderMain(); }
 const myArtist = () => (S.concept.artist && S.concept.artist !== 'Artist Name' ? S.concept.artist.trim() : '');
 async function acctSignIn() {
   toast('Finish signing in in your browser…'); UI.acctBusy = true; if (S.view === 'settings') renderMain();
   const r = await tpDesktop.account.signIn(); UI.acctBusy = false;
   if (!r || !r.ok) { toast("Couldn't sign in: " + ((r && r.error) || 'unknown error')); return acctLoad(); }
-  UI.acctProfile = r.profile || {}; if (!UI.acctProfile.username || !UI.acctProfile.roles) setTimeout(() => openModal('onboard'), 500);
+  UI.acctProfile = r.profile || {}; if (!UI.acctProfile._partial && (!UI.acctProfile.username || !UI.acctProfile.roles)) setTimeout(() => openModal('onboard'), 500);
   const remote = r.profile && r.profile.artist;
   if (remote && !myArtist()) { S.concept.artist = remote; save(); } else if (myArtist() && myArtist() !== remote) acctPush();
   toast('Signed in as ' + (r.name || r.email)); await acctLoad(); acctLibSync(true);
@@ -5452,14 +5521,18 @@ function acctPop() {
 function cloudCardHTML() { const A = UI.acct; if (!A || !A.available) return '';
   const L = S.acctLib, prof = setRow('Profile', 'Your username, picture, roles, artist name and account are in your profile.', '<button class="btn sm" data-act="profile-open">Open profile</button>');
   return `<section class="set-card box" id="cloudcard"><h2>Cloud</h2>${A.signedIn ? cloudRow() + setRow('Library in your account', L ? `${esc(L.counts)} · saved ${new Date(L.at).toLocaleString()}. A list of what you have, not the audio.` : 'Not saved yet.', `<button class="btn sm" data-act="acct-lib">Save now</button>`) : setRow('Cloud library', 'Sign in to keep your projects in the cloud and use them on your phone.', `<button class="btn sm" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`)}${prof}</section>`; }
+function collectionHTML() { // what you own: digital albums (each a numbered copy) and themes
+  const albums = S.cols.filter(c => isMine(c) && isVerified(c)), cur = curSkin();
+  return `<h3 class="pf-h">Digital albums <span class="faint">${albums.length}</span></h3>${albums.length ? `<div class="pf-alb">${albums.map(c => `<button class="pf-a" data-act="col" data-id="${c.id}" title="${esc(c.name)} · ${esc(copyLabel(c))}"><span class="pf-cov">${albumArt(c)}</span><b>${esc(c.name)}</b><small>${esc(copyLabel(c).replace('Verified · ', ''))}</small></button>`).join('')}</div>` : '<p class="faint small">Albums you get from the Music Store show here.</p>'}
+    <h3 class="pf-h">Themes <span class="faint">${THEMES.filter(t => themeOwned(t.id)).length}</span><button class="btn sm" data-act="themes-open" style="margin-left:auto">All themes</button></h3><div class="pf-th">${THEMES.filter(t => themeOwned(t.id)).map(t => `<button class="pf-t ${cur === t.id ? 'on' : ''}" data-act="pref-skin" data-k="${t.id}" title="${esc(t.desc)}"><span class="th-sw" style="--a:${t.sw[0]};--b:${t.sw[1]};--c:${t.sw[2]}"><i></i><i></i><i></i></span><b>${esc(t.name)}</b><small>${cur === t.id ? 'In use' : esc(t.how === 'Free' ? 'Free' : t.how)}</small></button>`).join('')}</div>`; }
 function profileHTML() { const A = UI.acct || {}, P = UI.acctProfile || {};
   const artist = setRow('Main artist name', 'Used when a project has no artist.', `<input class="field" id="set-artist" data-cc="artist" value="${esc(S.concept.artist === 'Artist Name' ? '' : S.concept.artist || '')}" placeholder="${esc(artistOf())}" autocomplete="off">`)
     + setRow('Verified badge', 'Check mark next to your name.', `<label class="check"><input type="checkbox" data-cc="verified" ${S.concept.verified ? 'checked' : ''}><span>Verified artist</span></label>`);
   const head = `<div class="pf-head"><button class="pf-av" data-act="${A.signedIn ? 'acct-pic' : 'acct-in'}" title="${A.signedIn ? 'Change your picture' : 'Sign in'}" style="${P.avatar ? `background-image:url(${P.avatar})` : ''}">${P.avatar ? '' : esc((P.username || myArtist() || 'M').slice(0, 1).toUpperCase())}</button>
     <div><h2>${esc(A.signedIn ? (A.name || 'Your profile') : 'Your profile')}</h2><p class="faint small">${P.username ? '@' + esc(P.username) : A.signedIn ? 'No username yet' : 'Not signed in'}${A.email ? ' · ' + esc(A.email) : ''}</p></div></div>`;
-  if (!A.available) return head + artist;
-  if (!A.signedIn) return head + setRow('Account', 'Sign in to claim a username, back up your profile and use online features.', `<button class="btn sm primary" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`) + artist;
-  return head + acctNameRows(A) + artist + setRow('Account', `${esc(A.name || '')}${A.name && A.email ? ' · ' : ''}${esc(A.email || '')}`, `<div class="crow">${A.photo ? `<img class="acct-pic" src="${esc(A.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<button class="btn sm" data-act="acct-out">Sign out</button></div>`);
+  if (!A.available) return head + artist + collectionHTML();
+  if (!A.signedIn) return head + collectionHTML() + setRow('Account', 'Sign in to claim a username, back up your profile and use online features.', `<button class="btn sm primary" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`) + artist;
+  return head + acctNameRows(A) + artist + collectionHTML() + setRow('Account', `${esc(A.name || '')}${A.name && A.email ? ' · ' : ''}${esc(A.email || '')}`, `<div class="crow">${A.photo ? `<img class="acct-pic" src="${esc(A.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<button class="btn sm" data-act="acct-out">Sign out</button></div>`);
 }
 function acctRowHTML() {
   const A = UI.acct; if (!A || !A.available) return '';
@@ -5534,8 +5607,8 @@ function renderSettings(m) {
     ${cloudCardHTML()}
     <section class="set-card box"><h2>Appearance</h2>
       ${setRow('Background', 'An image or color behind the app. Projects and albums can set their own theme and background from their ··· menu.', `<button class="btn sm" data-act="look-open">${ico('image', 14)} Theme & background…</button>`)}
-      ${setRow('Style', 'Dark Knight: chrome glass, tactile buttons, a sidebar in the open project\'s colors. Light gives the silver chrome version. Classic is the old flat look.', seg('setskin', [['dk', 'Dark Knight'], ['classic', 'Classic']], P.skin || 'dk', 'pref-skin'))}
-      ${(P.skin || 'dk') === 'dk' ? setRow('Override project themes', 'Dark Knight replaces projects\' own themes, backgrounds and gradients. Turn off to let projects use theirs.', sw('dkOverride', P.dkOverride !== false, 'Override project themes')) : ''}
+      ${setRow('Style', 'Movie: chrome glass and tactile buttons (silver chrome in light). Crystal: liquid glass, with the open or playing project\'s colors filling the whole app. Classic: the old flat look.', seg('setskin', SKINS(), curSkin(), 'pref-skin'))}
+      ${curSkin() !== 'classic' ? setRow('Override project themes', 'Your style replaces projects\' own styles, themes, backgrounds and gradients. Turn off to let projects use theirs.', sw('dkOverride', P.dkOverride !== false, 'Override project themes')) : ''}
       ${setRow('Theme', '', seg('settheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], P.theme, 'pref-theme'))}
       ${modThemes().length ? setRow('Custom theme', 'From the Themes mod.', `<div class="sel box"><select id="set-modtheme" aria-label="Custom theme"><option value="">None</option>${modThemes().map(t => `<option value="${esc(t.key)}" ${P.modTheme === t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>`) : ''}
       ${window.tpDesktop && tpDesktop.zoom ? setRow('Interface size', 'Auto shrinks the app a little in smaller windows so everything fits like full screen.', seg('setscale', [['auto', 'Auto'], ['0.9', 'Small'], ['1', 'Medium'], ['1.1', 'Large']], String(P.scale || 'auto'), 'pref-scale')) : ''}
@@ -5642,7 +5715,7 @@ async function restoreAll(file) {
 
 const vbadge = sz => S.concept.verified ? `<i class="vf" style="width:${sz}px;height:${sz}px">${ico('check', Math.round(sz * .6))}</i>` : '';
 /* ---------- player bar & EQ ---------- */
-function renderBar() {
+function renderBar() { if (document.documentElement.hasAttribute('data-crystal') && renderBar.cur !== S.cur) { renderBar.cur = S.cur; applySkin(); }
   const t = trk(S.cur), b = $('#bar');
   b.innerHTML = `
   <div class="now">${t ? `<span class="cov" style="${tcov(t)}"></span><span class="meta"><b class="now-t"><span>${esc(dispTitle(t))}</span>${UI.playColId && col(UI.playColId) && isVerified(col(UI.playColId)) ? `<i class="now-v" title="${esc(copyLabel(col(UI.playColId)))}">${seal(14)}</i>` : ''}</b><span>${esc(dispArtist(t))}</span></span>` : `<span class="cov ghost"></span><span class="meta"><b>Nothing playing</b><span></span></span>`}</div>
@@ -6226,6 +6299,8 @@ async function restoreProject(ents, metaEnt) {
 /* ---------- events ---------- */
 function confirmBtn(el, label) { if (el.dataset.armed) return true; el.dataset.armed = '1'; el.blur(); const old = el.innerHTML; el.classList.add('armed'); el.textContent = label; setTimeout(() => { if (el.isConnected) { delete el.dataset.armed; el.classList.remove('armed'); el.innerHTML = old; } }, 3000); return false; }
 function act(a, el, e) {
+  if (UI.vw && el && el.closest && el.closest('#side') && /^(nav|col|play-col|go-|newcol)/.test(a)) closeViewer(); // leaving the viewer for somewhere else
+  if (el && el.classList && ((el.classList.contains('navbtn') && a === 'nav' && el.dataset.view === S.view && !UI.vw && !(S.view === 'cd' && !S.cd.home)) || (el.parentElement && el.parentElement.classList.contains('seg') && el.classList.contains('on')))) return; // already there
   const id = el.dataset.id, k = el.dataset.k;
   { const ac = S.view === 'collection' && col(S.colId); if (ac && ac.archived && !isMine(ac) && ['add', 'add-track', 'disc-add', 'disc-ren', 'proj-edit', 'ctx-cover', 'cover-rm', 'ctx-rmcover', 'bulk-move', 'ctx-deltrack', 'ver-add', 'conv-open', 'feat-open', 'edit'].includes(a)) return toast("Archived projects can't be changed. Use New version."); }
   if (a.startsWith('cd-') && cdAct(a, el)) return;
@@ -6291,8 +6366,13 @@ function act(a, el, e) {
     case 'side-secshow': { const x = sideSec(); x.hide[k] = false; save(); renderSide(); break; }
     case 'pref-rows': S.prefs.rows = k; save(); applyPrefs(); renderMain(); break;
     case 'pref-idle': S.prefs.idleCd = +k; save(); renderMain(); break;
-    case 'pref-skin': S.prefs.skin = k; save(); applyPrefs(); if (UI.vw) vwBg(); if (UI.modal && UI.modal.kind === 'look') setTimeout(() => openModal('look', UI.modal.id), 0); applyLook(); projGradient(); if (C3) buildCase(); refresh(); break;
-    case 'pref-theme': S.prefs.modTheme = ''; S.prefs.theme = k; applyPrefs(); if (UI.vw) vwBg(); if (C3) buildCase(); refresh(); break;
+    case 'themes-open': openModal('themes'); break;
+    case 'theme-get': { const T = THEMES.find(x => x.id === k); if (!T || !T.rel) break; closeModal(); S.view = 'store'; UI.srvOpen = T.rel; refresh(); toast(`${T.name} comes with ${T.how.replace(/^Comes with /, '')}. Get the digital album to unlock it.`); break; }
+    case 'theme-share': { const T = THEMES.find(x => x.id === k); if (!T) break; const link = STORE_API + '/app' + (T.rel ? '#store/' + T.rel : ''); try { navigator.clipboard.writeText(`The ${T.name} theme for Compass${T.rel ? ' (comes with ' + T.how.replace(/^Comes with /, '') + ')' : ''}: ${link}`); toast('Link copied'); } catch (e) { toast(link); } break; }
+    case 'theme-gift': { const T = THEMES.find(x => x.id === k); if (!T) break; closeModal(); S.view = 'store'; UI.srvOpen = T.rel; refresh(); toast(`Gift ${T.name} by gifting ${T.how.replace(/^Comes with /, '')}: use Gift on the album page.`); break; } // PLACEHOLDER before 1.0: gift a theme on its own (needs theme items on the server)
+    case 'look-skin': { const mid = UI.modal && UI.modal.id, c = mid && col(mid); if (c) { c.look = { ...(c.look || {}), skin: k || undefined }; if (!k) Reflect.deleteProperty(c.look, 'skin'); save(); applyPrefs(); refresh(); openModal('look', mid); } break; }
+    case 'pref-skin': if (!themeOwned(k)) { openModal('themes'); break; } if (UI.modal && (UI.modal.kind === 'profile' || UI.modal.kind === 'themes')) setTimeout(() => openModal(UI.modal.kind), 0); S.prefs.skin = k; save(); applyPrefs(); if (UI.vw) vwBg(); if (UI.modal && UI.modal.kind === 'look') setTimeout(() => openModal('look', UI.modal.id), 0); applyLook(); projGradient(); if (C3) buildCase(); refresh(); break;
+    case 'pref-theme': S.prefs.theme = k; applyPrefs(); if (UI.vw) vwBg(); if (C3) buildCase(); refresh(); break;
     case 'pref-tog': if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
     case 'backup': backupAll(); break;
     case 'restore': if (!confirmBtn(el, 'Click again, then choose the backup')) break; $('#restorefile').click(); break;
@@ -6385,6 +6465,7 @@ function act(a, el, e) {
     case 'side-mine': S.view = 'library'; S.libTab = 'mine'; refresh(); break;
     case 'acct-lib': acctLibSync(true); break;
     case 'acct-pop': acctPop(); break;
+    case 'libtab-go': S.view = 'library'; S.libTab = k; refresh(); break;
     case 'ap-stats': { const p = $('#acctpop'); if (p) p.remove(); S.view = 'library'; S.libTab = 'stats'; refresh(); break; }
     case 'ap-profile': { const p = $('#acctpop'); if (p) p.remove(); if (!(UI.acct && UI.acct.signedIn) && UI.acct && UI.acct.available) { acctSignIn(); break; } openModal('profile'); break; }
     case 'profile-open': openModal('profile'); break;
@@ -6478,6 +6559,7 @@ function act(a, el, e) {
     case 'bulk-play': { const ids = k.split(','); playTrack(ids[0], ids); break; }
     case 'bulk-export': { const pc = S.view === 'collection' && col(S.colId); if (pc && S.ledger && !Ledger.canExport(pc)) { toast(lockMsg(pc)); break; } exportTracks(k.split(',')); break; }
     case 'bulk-dup': dupTracks(k.split(',')); break;
+    case 'dup-to': dupTracks(k.split(','), id); break;
     case 'bulk-move': sendTracks(k.split(','), id, true); break;
     case 'bulk-copy': sendTracks(k.split(','), id, false); break;
     case 'bulk-st': k.split(',').forEach(x => { const t = trk(x); if (t) t.status = id; }); save(); refresh(); break;
@@ -6674,7 +6756,7 @@ document.addEventListener('click', e => {
   { const sp = e.target.closest && e.target.closest('.stile:not(.proj) .sp-play'); if (sp && !e.shiftKey) { clearTimeout(UI.stileT); if (e.detail > 1) return; const id = sp.dataset.id; UI.stileT = setTimeout(() => act('play-col', { dataset: { id } }), 240); return; } } // a double-click opens instead
   { const cv = e.target.closest && e.target.closest('.bigcov'); if (cv) { coverPop(cv); return; } const lb = e.target.closest && e.target.closest('#coverpop'); if (lb) { lb.remove(); return; } }
   if (UI.noClick && Date.now() - UI.noClick < 350) { e.preventDefault(); e.stopPropagation(); return; }
-  { const r = e.target.closest && e.target.closest('#list .row'); if (r && !e.target.closest('button, input, a, select, textarea, [data-act]')) selectRow(r.dataset.id, e); else if (!r && !e.target.closest('#ctx') && UI.sel && UI.sel.size && !e.target.closest('.bar, #modal, #drawer')) { UI.sel.clear(); $$('#list .row.picked').forEach(x => x.classList.remove('picked')); } if (false) { const id = r.dataset.id; if (S.cur === id) toggle(); else playTrack(id, curListIds.length ? curListIds : null); return; } }
+  { const r = e.target.closest && e.target.closest('#list .row'); if (r && !e.target.closest('button, input, a, select, textarea, [data-act]') && !e.shiftKey && !e.ctrlKey && !e.metaKey) { const id = r.dataset.id; selectRow(id, e); if (trk(id)) { if (S.cur !== id) playTrack(id); else if (!S.playing) toggle(); } } else if (r && !e.target.closest('button, input, a, select, textarea, [data-act]')) selectRow(r.dataset.id, e); else if (!r && !e.target.closest('#ctx') && UI.sel && UI.sel.size && !e.target.closest('.bar, #modal, #drawer')) { UI.sel.clear(); $$('#list .row.picked').forEach(x => x.classList.remove('picked')); } if (false) { const id = r.dataset.id; if (S.cur === id) toggle(); else playTrack(id, curListIds.length ? curListIds : null); return; } }
   { const m = $('#ctx'); if (m) { const it = e.target.closest('.ctx-i'); if (it && it.classList.contains('has-sub')) ctxOpenSub(it); else if (!it || !(it.dataset.confirm && !it.dataset.armed)) setTimeout(closeCtx, 0); } }
   if (UI.fontOpen && !e.target.closest('#psfontdrop, [data-act="cd-fontpick"]')) { UI.fontOpen = false; renderFontDrop(); }
   const el = e.target.closest('[data-act]');
@@ -6945,7 +7027,7 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('dblclick', e => {
   { const st = e.target.closest('.stile'); if (st) { clearTimeout(UI.stileT); act('col', { dataset: { id: st.dataset.id } }); return; } }
   { // double-click a song anywhere to play it
-    const r = e.target.closest('#list .row, .doc-row'); if (r && !e.target.closest('input, textarea, select, [data-rename]')) { const id = r.dataset.id; if (id && trk(id)) { if (S.cur !== id || !S.playing) playTrack(id); return; } }
+    const r = e.target.closest('#list .row, .doc-row'); if (r && !e.target.closest('input, textarea, select, [data-rename]')) { const id = r.dataset.id; if (id && trk(id)) { if (S.cur !== id) playTrack(id); return; } }
   }
   const dn = e.target.closest('[data-discname]'); if (dn) return renameDisc(dn.dataset.discname);
   const n = e.target.closest('[data-rename]'); if (n) return startRename(n.dataset.rename); if (true) return; const f = null;
@@ -7107,7 +7189,7 @@ function trackMenuBase(t, inCol) {
     ...(window.tpDesktop && tpDesktop.proj ? [...(t.links || []).map((L, i) => ({ label: `Open in ${dawName(L.daw)}${L.role ? ' (' + L.role + ')' : ''}`, act: 'proj-open', id: t.id, k: String(i), icon: 'play' })),
       { label: 'Link DAW session', icon: 'link', sub: DAWS.map(([k, l]) => ({ label: l, act: 'proj-link', id: t.id, k })) },
       ...((t.links || []).length ? [{ label: 'Unlink project', icon: 'x', sub: t.links.map((L, i) => ({ label: `${dawName(L.daw)}${L.role ? ' (' + L.role + ')' : ''}`, act: 'proj-unlink', id: t.id, k: String(i) })) }] : []), { sep: 1 }] : []),
-    { label: 'Replace audio…', act: 'ctx-replaudio', id: t.id, icon: 'upload' }, { label: 'Add version…', act: 'ctx-addver', id: t.id, icon: 'plus' }, { label: 'Export', act: 'bulk-export', k: t.id, icon: 'save' }, { label: 'Duplicate', act: 'bulk-dup', k: t.id, icon: 'copy' }, { sep: 1 },
+    { label: 'Replace audio…', act: 'ctx-replaudio', id: t.id, icon: 'upload' }, { label: 'Add version…', act: 'ctx-addver', id: t.id, icon: 'plus' }, { label: 'Export', act: 'bulk-export', k: t.id, icon: 'save' }, { label: 'Duplicate', act: 'bulk-dup', k: t.id, icon: 'copy' }, ...(targetsMenu([t.id], 'dup-to').length ? [{ label: 'Duplicate to…', icon: 'copy', sub: targetsMenu([t.id], 'dup-to') }] : []), { sep: 1 },
     ...(inCol && !isMine(col(S.colId)) ? [{ label: 'Move', icon: 'move', sub: targetsMenu([t.id], 'bulk-move', '') }] : []), { label: 'Add to', icon: 'plus', sub: targetsMenu([t.id], 'bulk-copy', '') },
     { label: 'Status', icon: 'list', kbd: ST[t.status] || '', sub: Object.entries(ST).map(([k, l]) => ({ label: l, act: 'set-st', id: t.id, k, icon: t.status === k ? 'check' : null })) }, { sep: 1 },
     ...(inCol ? [{ label: 'Remove from project', act: 'rm', id: t.id, icon: 'x' }] : []),
@@ -7406,7 +7488,7 @@ function onContext(e) {
   else if (t.closest('#list .row')) { const r = t.closest('.row'), tr = trk(r.dataset.id); if (UI.sel.size > 1 && UI.sel.has(r.dataset.id)) menu = bulkMenu([...UI.sel].filter(trk)); else if (tr) { if (!UI.sel.has(tr.id)) selectRow(tr.id, {}); menu = trackMenu(tr, r.dataset.row === 'col'); } }
   else if (t.closest('.chero') && S.view === 'collection') { const c = col(S.colId); if (c) menu = projectMenu(c); }
   else if (t.closest('.cdcard')) { const id = t.closest('.cdcard').dataset.id, c = col(id); if (c) menu = [{ head: c.name }, { label: 'Play CD', act: 'cdp-play', id, icon: 'play' }, { label: 'View Only', act: 'cdp-view', id, icon: 'cube' }, { sep: 1 }, { label: 'Edit CD', act: 'ctx-editcd', id, icon: 'edit' }, { label: 'Open Project', act: 'col', id, icon: 'grid' }]; }
-  else if (t.closest('.acard:not(.acard-new), .colitem, .lcard')) { const n = t.closest('.acard, .colitem, .lcard'), id = (n.dataset.id || (n.querySelector('[data-id]') || {}).dataset?.id); const c = col(id); if (c) menu = projectMenu(c); }
+  else if (t.closest('.acard:not(.acard-new), .colitem, .lcard, .stile')) { const n = t.closest('.acard, .colitem, .lcard, .stile'), id = (n.dataset.id || (n.querySelector('[data-id]') || {}).dataset?.id); const c = col(id); if (c) menu = projectMenu(c); }
   if (!menu) return;
   e.preventDefault(); ctxMenu(e.clientX, e.clientY, menu);
 }
