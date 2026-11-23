@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.1 · 2026-11-23
+
+- Sidebar covers have no hover overlays (no Open box, no play icon). A click opens; Shift+click plays, on tiles and list rows.
+- Text buttons (section labels like ALBUMS, links, Library sub-tabs, See all) stay plain until you hover, then become a raised key.
+
 ## 2.0.0 · 2026-11-23
 
 - Alpha 0: Compass's first alpha.
