@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.3 · 2026-11-23
+
+- CD Player: right-click Delete works on the disc grid and on the single-disc screen, including CD copies ("my version").
+- CD viewer: the tracklist no longer runs under the Open in editor and eye buttons.
+- Sidebar: the Projects and Albums labels fit their text when you hover them.
+
 ## 2.0.2 · 2026-11-23
 
 - CD Creator: clear 3D Save and Exit buttons; Exit takes you back to where you came from.
