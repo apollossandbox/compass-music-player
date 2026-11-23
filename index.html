@@ -1625,6 +1625,8 @@ html[data-flatbtn] .cdkey { background: var(--panel2); border: 1px solid var(--l
 .cov-foot { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .cov-cam { padding: 8px 24px 16px; } .cov-cam video { width: 100%; max-height: 420px; border-radius: 12px; background: #000; object-fit: cover; aspect-ratio: 1; }
 .modal.covm > .crow:last-child { display: none; }
+
+.draw-foot { position: sticky; bottom: -16px; margin-top: 14px; padding: 12px 0 4px; background: linear-gradient(180deg, transparent, var(--panel) 30%); }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2508,7 +2510,12 @@ function saveDetails() {
   }
   closeModal(); refresh();
 }
+const EDIT_KINDS = ['proj', 'meta', 'look', 'looktext'];
+function editTarget(kind, id) { return kind === 'proj' ? col(id) : kind === 'meta' ? trk(id) : kind === 'look' || kind === 'looktext' ? (id ? col(id) : S.prefs) : null; }
+function editSnap(kind, id) { const t = editTarget(kind, id); if (!t) return; const key = kind + ':' + (id || ''); if (UI.editSnap && UI.editSnap.key === key) return; UI.editSnap = { key, kind, id, data: JSON.stringify(t) }; } // the state when the window opened
+function editRevert() { const E = UI.editSnap; if (!E) return false; const t = editTarget(E.kind, E.id); if (!t) return false; const was = JSON.parse(E.data); Object.keys(t).forEach(k => { if (!(k in was)) Reflect.deleteProperty(t, k); }); Object.assign(t, was); save(); applyPrefs(); applyLook(); refresh(); return true; }
 function openModal(kind, id, x = {}) {
+  if (EDIT_KINDS.includes(kind)) editSnap(kind, id); else if (!['confirm', 'ask', 'name'].includes(kind)) UI.editSnap = null;
   { const ap = $('#acctpop'); if (ap) ap.remove(); if (!UI.modal) UI.mReturn = document.activeElement; ['#app', '#bar', '#acctchip'].forEach(q => { const n = $(q); if (n) n.inert = true; }); }
   UI.modal = { kind, id, x }; const md = $('#modal');
   let h = '';
@@ -2735,7 +2742,7 @@ function openModal(kind, id, x = {}) {
     <div class="dropzone" id="m-drop">${ico('import', 26)}<b>Drop the .zip here</b><span class="faint small">or loose audio and image files</span><button class="btn sm primary" data-act="zip-pick">Choose files</button></div>
     <p class="faint small" id="m-status" role="status"></p>`;
   }
-  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="close-modal">${kind === 'import' || kind === 'profile' || kind === 'cloudmgr' || kind === 'themes' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}</div>`;
+  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end">${EDIT_KINDS.includes(kind) && !x.isNew ? '<button class="btn edit-rev" data-act="edit-revert" title="Put everything back the way it was when this window opened">Revert changes</button><span class="grow"></span>' : ''}<button class="btn" data-act="${EDIT_KINDS.includes(kind) && !x.isNew ? 'edit-cancel' : 'close-modal'}">${kind === 'import' || kind === 'profile' || kind === 'cloudmgr' || kind === 'themes' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}${kind === 'look' || kind === 'looktext' ? '<button class="btn primary" data-act="edit-save">Save</button>' : ''}</div>`;
   md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle' || kind === 'family' || kind === 'cloudmgr'); md.classList.toggle('xwide', kind === 'cloudmgr' || kind === 'themes'); md.classList.toggle('covm', kind === 'covers' || kind === 'covcam'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
   if (kind === 'qr') qrStart();
   if (kind === 'addtrack') setTimeout(() => { const i = $('#at-q'); if (i) i.focus(); }, 60);
@@ -3347,7 +3354,7 @@ UI.lastInput = Date.now();
 setInterval(() => { // nothing touched for a while and music playing: bring up the CD that's playing
   const P = S.prefs || {}, wait = P.idleCd === undefined ? 60 : +P.idleCd; if (!wait || UI.vw || UI.modal || !S.playing || !S.cur || document.hidden) return;
   if (Date.now() - UI.lastInput < wait * 1000) return; if (S.view === 'cd' && !S.cd.home) return; // not over someone's CD design work
-  const c = (S.view === 'collection' && col(S.colId) && col(S.colId).tracks.includes(S.cur) && col(S.colId)) || S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)); if (!c || !cdOk(c)) return;
+  const c = (S.view === 'collection' && col(S.colId) && col(S.colId).tracks.includes(S.cur) && col(S.colId)) || S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)); if (!c) return; if (!cdOk(c)) design(c); if (!cdOk(c)) return; // an album without a CD design gets the automatic one
   viewerFor(c.id); if (UI.vw) { UI.vw.idleOpen = true; UI.vw.playing = true; $('#viewer').classList.add('bare', 'idle'); renderViewerBar(); }
 }, 4000);
 function vwDock() { const b = $('#bar'), v = $('#viewer'); if (!v) return; v.style.setProperty('--barh', (b && !S.sideOff !== undefined && b.offsetHeight ? b.getBoundingClientRect().height : 0) + 'px'); v.classList.toggle('vw-full', !!UI.vwFull); if (C3) C3.w = 0; }
@@ -5899,7 +5906,7 @@ const infoName = x => String(x || 'Untitled').replace(/[\\/:*?"<>|]+/g, '').trim
 function exportSongInfo(id) { const t = trk(id); if (t) saveBlob(infoName(dispTitle(t)) + ' - info.txt', new Blob([songInfoText(t) + '\n'], { type: 'text/plain' })); }
 function exportProjectInfo(id) { const c = col(id); if (c) saveBlob(infoName(c.name) + ' - song info.txt', new Blob([projectInfoText(c)], { type: 'text/plain' })); }
 function openDrawer(id) {
-  const t = trk(id); if (!t) return; S.editId = id;
+  const t = trk(id); if (!t) return; if (S.editId !== id || !UI.drawSnap || UI.drawSnap.id !== id) UI.drawSnap = { id, data: JSON.stringify(t) }; S.editId = id;
   const d = $('#drawer');
   d.innerHTML = `<div class="dh"><b>Edit song</b><button class="ico" data-act="close-drawer" aria-label="Close">${ico('x', 18)}</button></div>
   <div class="dcov" style="${tcov(t)}"></div>
@@ -5910,7 +5917,8 @@ function openDrawer(id) {
   <label class="lab">Versions</label><div class="vers" id="d-vers">${versHTML(t)}</div>
   <div class="crow" style="margin-top:6px"><button class="btn sm" data-act="ver-add">${ico('plus', 14)} Add a version</button></div>
   <label class="lab" for="d-lyr">Lyrics</label><textarea class="field" id="d-lyr" data-f="lyrics" rows="5" style="resize:vertical;min-height:96px" placeholder="One line per row.">${esc(t.lyrics || '')}</textarea>
-  <div class="crow"><button class="btn sm" data-act="deltrack">${ico('trash', 14)} Delete song</button></div>`;
+  <div class="crow"><button class="btn sm" data-act="deltrack">${ico('trash', 14)} Delete song</button></div>
+  <div class="crow draw-foot"><button class="btn sm" data-act="draw-revert" title="Put this song back the way it was when you opened it">Revert changes</button><span class="grow"></span><button class="btn sm primary" data-act="draw-save">Save</button></div>`;
   d.inert = false; d.classList.add('open');
 }
 function versHTML(t) {
@@ -5942,7 +5950,8 @@ function mediaMeta(t) {
   if (!mediaMeta.on) { mediaMeta.on = 1; const h = (k, f) => { try { navigator.mediaSession.setActionHandler(k, f); } catch (e) {} };
     h('play', () => { if (!S.playing) toggle(); }); h('pause', () => { if (S.playing) toggle(); }); h('nexttrack', () => act('next', { dataset: {} })); h('previoustrack', () => act('prev', { dataset: {} })); }
 }
-function closeDrawer() { S.editId = null; const d = $('#drawer'); d.classList.remove('open'); d.inert = true; }
+function drawRevert() { const D = UI.drawSnap, t = D && trk(D.id); if (!t) return; const was = JSON.parse(D.data); Object.keys(t).forEach(k => { if (!(k in was)) Reflect.deleteProperty(t, k); }); Object.assign(t, was); save(); refresh(); openDrawer(D.id); toast('Changes reverted'); }
+function closeDrawer() { UI.drawSnap = null; S.editId = null; const d = $('#drawer'); d.classList.remove('open'); d.inert = true; }
 const updPreview = t => { const p = $('#d-prev'); if (p) p.innerHTML = `<b>${esc(dispTitle(t))}</b><span>${esc(dispArtist(t))}</span>`; };
 
 /* ---------- credits ---------- */
@@ -6716,7 +6725,10 @@ function act(a, el, e) {
     case 'ctx-rmcover': { const c = col(id); if (c && c.cover) { DB.del('art:' + c.cover); DB.del('thumb:' + c.cover); delete srcs['art:' + c.cover]; delete srcs['thumb:' + c.cover]; c.covers = c.covers.filter(x => x.id !== c.cover); c.cover = c.covers.length ? c.covers[c.covers.length - 1].id : null; refresh(); toast('Cover removed'); } break; }
     case 'meta-open': openModal('meta', id); break;
     case 'save-retry': save(); if (!$('#savefail')) toast('Saved'); break;
-    case 'modal-save': if (UI.modal) UI.modal.done = true; saveDetails(); break;
+    case 'modal-save': if (UI.modal) UI.modal.done = true; UI.editSnap = null; saveDetails(); break;
+    case 'edit-save': UI.editSnap = null; save(); closeModal(); toast('Saved'); break;
+    case 'edit-revert': { const m = UI.modal; if (editRevert()) { const E = UI.editSnap; UI.editSnap = null; openModal(m.kind, m.id, m.x); editSnap(m.kind, m.id); toast('Changes reverted'); } break; }
+    case 'edit-cancel': { editRevert(); UI.editSnap = null; closeModal(); break; }
     case 'meta-add': { const tb = $(`#modal [data-list="${k}"]`); if (tb) { tb.insertAdjacentHTML('beforeend', metaRow(k)); const ins = tb.querySelectorAll('tr:last-child input'); if (ins[0]) ins[0].focus(); } break; }
     case 'meta-rm': { const tr = el.closest('tr'), tb = tr.parentElement; if (tb.children.length > 1) tr.remove(); else tr.querySelectorAll('input').forEach(i => i.value = ''); break; }
     case 'desk-update': if (window.tpDesktop) { toast('Checking for updates…'); tpDesktop.checkForUpdates(); } break;
@@ -6753,6 +6765,8 @@ function act(a, el, e) {
     case 'edit': openDrawer(id); break;
     case 'row-menu': { const t = trk(id), row = el.closest('.row'), r = el.getBoundingClientRect(); if (t) ctxMenu(r.left, r.bottom + 4, trackMenu(t, !!row && row.dataset.row === 'col')); break; }
     case 'close-drawer': closeDrawer(); break;
+    case 'draw-save': save(); closeDrawer(); toast('Saved'); break;
+    case 'draw-revert': drawRevert(); break;
     case 'pick': { const p = el.closest('.pick'), o = !p.classList.contains('open'); $$('.pick.open').forEach(x => x.classList.remove('open')); p.classList.toggle('open', o); el.setAttribute('aria-expanded', o); $$('.pick-opts button', p).forEach(b => b.tabIndex = o ? 0 : -1); break; }
     case 'status': { const t = trk(S.editId); if (!t) break; t.status = k; settlePick(el, k); renderList(); save(); break; }
     case 'ctype': { const c = col(S.colId); c.type = k; settlePick(el, k); save(); setTimeout(refresh, 180); break; }

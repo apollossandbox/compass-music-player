@@ -53,7 +53,7 @@ async function liveUpdate(info) {
 let win = null;
 function createWindow() {
   win = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 1000, minHeight: 660,
+    width: 1040, height: 860, minWidth: 1000, minHeight: 660, // windowed default: sidebar, a project and its songs, nothing wasted
     title: 'Compass Music Player', backgroundColor: '#0b0b0c', autoHideMenuBar: true, show: false,
     icon: path.join(__dirname, 'app', 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false,
