@@ -1684,6 +1684,8 @@ html[data-flatbtn] :is(.shead-l, .linkbtn, .lib-sub button, .colmore):hover { ba
 
 /* DAW logo before a song's status: the main linked project; click opens it */
 .stw { display: flex; align-items: center; gap: 4px; min-width: 0; } .stw > .pill { flex: 0 1 auto; width: auto; min-width: 0; } .dawb { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 6px; cursor: pointer; transition: background .15s, transform .15s; } .dawb:hover { background: var(--panel3); transform: scale(1.1); }
+
+.cdcard b .cp-seal { display: inline-flex; vertical-align: -2px; margin-left: 5px; } /* verified digital albums: always marked */
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -5128,7 +5130,7 @@ function renderCDPlayer(m) {
   const top = `<header class="cp-top"><button class="btn cp-back" data-act="go-cdplayer" aria-label="Back to the Library" title="Back to the Library">${ico('lib', 16)}</button>${UI.cpGrid ? cpTools() : ''}<span class="grow"></span><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${ico(UI.cpGrid ? 'disc' : 'grid', 15)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
   if (UI.cpGrid) {
     if (UI.cpOn) { UI.cpOn = false; spLeave(); }
-    m.innerHTML = `<section class="cp cp-g">${top}<h2 class="cp-gh">ALL DISCS <span>${L.length}</span></h2><div class="cdgrid m3grid">${L.map((x, n) => { const xs = colTracks(cdLink(x) || x); return `<div class="cdcard ${n === UI.cpI ? 'on' : ''}" role="button" tabindex="0" data-act="cp-pick" data-k="${n}" style="--n:${n}">${model3d(x)}<b>${esc(x.name)}</b><span>${esc(projArtist(cdLink(x) || x) || '')}</span><small>${plural(xs.length, 'track')}</small></div>`; }).join('')}</div></section>`;
+    m.innerHTML = `<section class="cp cp-g">${top}<h2 class="cp-gh">ALL DISCS <span>${L.length}</span></h2><div class="cdgrid m3grid">${L.map((x, n) => { const xs = colTracks(cdLink(x) || x); return `<div class="cdcard ${n === UI.cpI ? 'on' : ''}" role="button" tabindex="0" data-act="cp-pick" data-k="${n}" style="--n:${n}">${model3d(x)}<b>${esc(x.name)}${isMine(x) && isVerified(x) ? `<span class="cp-seal" title="Verified digital album">${seal(15)}</span>` : ''}</b><span>${esc(projArtist(cdLink(x) || x) || '')}</span><small>${plural(xs.length, 'track')}</small></div>`; }).join('')}</div></section>`;
     return;
   }
   m.innerHTML = `<section class="cp ${UI.cpBare ? 'bare' : ''}">${top}
