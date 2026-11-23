@@ -1,11 +1,19 @@
 {
-  "version": "2.0.3",
+  "version": "2.0.4",
   "file": "Compass-Setup.exe",
-  "size": 84964586,
-  "sha256": "191f806fd69a75e51d8845c212f1e92520af852ea74b276dd806876179decf39",
-  "notes": "CD Player: right-click Delete works on the disc grid and on the single-disc screen, including CD copies (\"my version\"). CD viewer: the tracklist no longer runs under the Open in editor and eye buttons. Sidebar: the Projects and Albums labels fit their text when you hover them.",
+  "size": 84964708,
+  "sha256": "cd913a970362018b8bce17b39abdff44663fbbddf978f4a691547d5af94ecd62",
+  "notes": "CD viewer: the close button sits on the left; the CD title and its previous/next arrows sit on the right.",
   "date": "2026-11-23",
   "changelog": [
+    {
+      "v": "2.0.4",
+      "name": "Alpha 4",
+      "d": "2026-11-23",
+      "items": [
+        "CD viewer: the close button sits on the left; the CD title and its previous/next arrows sit on the right."
+      ]
+    },
     {
       "v": "2.0.3",
       "name": "Alpha 3",
@@ -211,14 +219,6 @@
         "CD viewer: Open in editor button at the bottom right (or press E). It hides with the other controls.",
         "The viewer's play button only shows pause when that CD is the one playing.",
         "Library › CDs no longer shows the Case / CD bar. M still switches."
-      ]
-    },
-    {
-      "v": "1.27.0",
-      "d": "2026-11-22",
-      "items": [
-        "Families: group projects (a deluxe, a sequel, one era) with Add to family › New family… in a project's right-click menu. A family shows as a folder in your projects.",
-        "CD Creator: New family button. Families sit in Your CDs as a shelf of their CDs; open one to see them. Add or remove a CD from its ··· menu, and rename or ungroup a family from its own menu."
       ]
     }
   ]
