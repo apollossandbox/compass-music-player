@@ -5,4 +5,4 @@ Items land here as they are built and tested; the batch ships at 30.
 Last release: 2.0.0, shown as Alpha 0.
 
 ## Items
-1. Sidebar tiles: the Open overlay on hover is gone; a click still opens, Shift+click still plays.
+1. Sidebar covers (tiles and rows): no hover overlays (Open or play); a click opens, Shift+click plays.

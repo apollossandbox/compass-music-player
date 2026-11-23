@@ -1654,6 +1654,9 @@ html[data-flatbtn] .cdkey { background: var(--panel2); border: 1px solid var(--l
 .tm-mv { max-width: 120px; height: 28px; border-radius: 8px; background: var(--field); color: var(--ink); border: 1px solid var(--line); font-size: 12px; }
 
 .cov-foot .grow { flex: 1; } .tm-star.def { color: #ffc940; } .tm-star.def svg { fill: currentColor; }
+
+/* sidebar covers: no hover overlays at all. Click opens, Shift+click plays */
+#side .stile .sp-play, #side .stile .sp-open, #side .colitem .sp-play { display: none !important; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -7028,7 +7031,7 @@ addEventListener('keydown', e => { if (e.key === 'Shift') document.body.classLis
 document.addEventListener('pointerdown', e => { const d = $('#drawer'); if (d && d.classList.contains('open') && !e.target.closest('#drawer, #ctx, #ctxsub, #modal, #scrim, .toast, [data-act="edit"], [data-act="row-menu"]')) closeDrawer(); }, true);
 document.addEventListener('click', e => {
   UI.shiftClick = e.shiftKey;
-  { const pt = e.target.closest && e.target.closest('.stile.proj'); if (pt && e.shiftKey) { clearTimeout(UI.stileT); act('play-col', { dataset: { id: pt.dataset.id } }); return; } } // project tiles: Shift+click plays, a plain click opens
+  { const pt = e.target.closest && e.target.closest('.stile, #side .colitem'); if (pt && e.shiftKey) { clearTimeout(UI.stileT); act('play-col', { dataset: { id: pt.dataset.id } }); return; } } // project tiles: Shift+click plays, a plain click opens
   { const sp = e.target.closest && e.target.closest('.stile:not(.proj) .sp-play'); if (sp && !e.shiftKey) { clearTimeout(UI.stileT); if (e.detail > 1) return; const id = sp.dataset.id; UI.stileT = setTimeout(() => act('play-col', { dataset: { id } }), 240); return; } } // a double-click opens instead
   { const cv = e.target.closest && e.target.closest('.bigcov'); if (cv) { coverPop(cv); return; } const lb = e.target.closest && e.target.closest('#coverpop'); if (lb) { lb.remove(); return; } }
   if (UI.noClick && Date.now() - UI.noClick < 350) { e.preventDefault(); e.stopPropagation(); return; }
