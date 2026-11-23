@@ -1,11 +1,29 @@
 {
-  "version": "1.35.0",
+  "version": "2.0.0",
   "file": "Compass-Setup.exe",
-  "size": 84947201,
-  "sha256": "bc42dde8a4e4bcd95468140d762092f0b713f213464ea6e3f7aabe3f3f1742f1",
-  "notes": "Your profile has its own window: click your picture (top right) › Profile for your username, picture, roles, artist name and account. Settings keeps only the cloud. The CD button next to Play is a raised round key with a plain disc in it, black on dark and white on light. Buttons really press in and spring back, even on a quick click. Options slide a key to your choice, and projects and albums no longer jump around when you switch tabs. The CD viewer opens inside the app window (the sidebar and player stay). Full screen is a toggle: its button or F. Advanced view opens with its controls showing. The eye button (bottom right) hides and shows them; the eye and the X fade when you stop moving the mouse and come back when you move it. With music playing and nothing touched for a minute, the CD that's playing comes up in the viewer. Change it in Settings › CD Player › Show the CD when idle. The CD Player and the viewer follow your theme: Dark Knight dark, silver light, or Classic, tinted by the project. Polish from a design review: red delete buttons, focus rings on text fields, windows that sit above everything and keep keyboard focus, Interface size presets that make sense, clearer blue keys in light mode, matching rounded fields and chips, and toasts that don't cover the upload widget.",
-  "date": "2026-11-22",
+  "size": 84962748,
+  "sha256": "a98db1bfa0636ac53de6729c97c5bb846e161317254fa7c1dbce33f3193c484e",
+  "notes": "Alpha 0: Compass's first alpha. Styles are themes you own: Crystal (liquid glass, the project's colors fill the app) and Classic are free; Movie comes with Movie by sxteen ways. Find them in your profile and in the Library's top right. 3D buttons work in every style and can be turned off. Your profile shows your digital albums and themes. Settings keeps only the cloud. Your username no longer resets if the profile can't be read. Sounds: buttons, the disc and the case sound like a CD player (placeholders for now). Turn them off together or by group in Settings › Sounds. Motion instead of flashes: items glide to their new places, pages slide in, windows grow out of what you clicked, buttons press in. Track menu: every version, linked project files (pick which one Open in… opens) and your own folders. Link DAW session lists only DAWs on this computer. Cover window: thumbnails, featured cover, export or delete a cover, upload or take a photo. Right-click any cover to export it or get its CD kit. Music Store: artists with Follow, links to their Compass profile, and click the CD to flip it (keep clicking and it gets dizzy). Save and Revert in editing windows; drag songs onto sidebar projects; Duplicate to another project; split folders; one click plays a song. Storage › Projects shows where each project lives (cloud, this computer, both); a new progress pill for uploads, downloads and exports. Fixes: no flash between pages, sidebar works from the CD Player and viewer, settings slider for interface size and song spacing, CD Creator Back, idle CD on every page.",
+  "date": "2026-11-23",
   "changelog": [
+    {
+      "v": "2.0.0",
+      "name": "Alpha 0",
+      "d": "2026-11-23",
+      "items": [
+        "Alpha 0: Compass's first alpha.",
+        "Styles are themes you own: Crystal (liquid glass, the project's colors fill the app) and Classic are free; Movie comes with Movie by sxteen ways. Find them in your profile and in the Library's top right. 3D buttons work in every style and can be turned off.",
+        "Your profile shows your digital albums and themes. Settings keeps only the cloud. Your username no longer resets if the profile can't be read.",
+        "Sounds: buttons, the disc and the case sound like a CD player (placeholders for now). Turn them off together or by group in Settings › Sounds.",
+        "Motion instead of flashes: items glide to their new places, pages slide in, windows grow out of what you clicked, buttons press in.",
+        "Track menu: every version, linked project files (pick which one Open in… opens) and your own folders. Link DAW session lists only DAWs on this computer.",
+        "Cover window: thumbnails, featured cover, export or delete a cover, upload or take a photo. Right-click any cover to export it or get its CD kit.",
+        "Music Store: artists with Follow, links to their Compass profile, and click the CD to flip it (keep clicking and it gets dizzy).",
+        "Save and Revert in editing windows; drag songs onto sidebar projects; Duplicate to another project; split folders; one click plays a song.",
+        "Storage › Projects shows where each project lives (cloud, this computer, both); a new progress pill for uploads, downloads and exports.",
+        "Fixes: no flash between pages, sidebar works from the CD Player and viewer, settings slider for interface size and song spacing, CD Creator Back, idle CD on every page."
+      ]
+    },
     {
       "v": "1.35.0",
       "d": "2026-11-22",
@@ -197,18 +215,6 @@
         "The sidebar just says Albums.",
         "The CD Creator sidebar no longer lists open CDs.",
         "Clicking Tracklist or Details on a Store album no longer leaves a white box around it."
-      ]
-    },
-    {
-      "v": "1.25.0",
-      "d": "2026-11-22",
-      "items": [
-        "Music Store album pages are redone: the case with its disc, price, a big buy button, Tracklist and Details, and more from the artist.",
-        "Click an artist's name in the Store to see everything they have there.",
-        "Buy several copies at once to gift to friends. If you already own an album, Gift a copy shows with the price.",
-        "Library › CDs shows every CD as a 3D case or disc. Press M to switch.",
-        "The ··· button on Projects and Digital albums is gone. Right-click the heading for the same options.",
-        "Albums taken back by Compass lose the verified badge. Releasing albums and awarding names now happen on the Compass release site, not in the app."
       ]
     }
   ]
