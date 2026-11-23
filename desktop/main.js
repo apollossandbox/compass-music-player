@@ -340,6 +340,8 @@ app.whenReady().then(() => {
     for (const d of [ud, ...list]) { try { if (!fs.existsSync(d)) continue; const root = path.parse(path.resolve(d)).root; if (out.disks.some(x => x.root === root)) continue; const st = fs.statfsSync(d); out.disks.push({ root, free: st.bavail * st.bsize, total: st.blocks * st.bsize }); } catch (x) { } }
     out.app = await sizeOf(ud); for (const d of list) out.dirs[d] = fs.existsSync(d) ? await sizeOf(d) : 0; return out;
   });
+  ipcMain.handle('tp-sounds-dir', () => { const d = path.join(app.getPath('userData'), 'sounds'); try { fs.mkdirSync(d, { recursive: true }); } catch (e) { } return d; }); // sound designer's files: they replace the built-in sounds
+  ipcMain.handle('tp-sounds-open', () => { const d = path.join(app.getPath('userData'), 'sounds'); try { fs.mkdirSync(d, { recursive: true }); } catch (e) { } shell.openPath(d); return d; });
   ipcMain.handle('tp-pdir-default', () => path.join(app.getPath('documents'), 'Compass', 'Projects'));
   ipcMain.handle('tp-pdir-pick', async (e, cur) => { const r = await dialog.showOpenDialog(win, { title: 'Choose a data folder', defaultPath: typeof cur === 'string' && fs.existsSync(cur) ? cur : app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? null : r.filePaths[0]; });
   ipcMain.handle('tp-pdir-write', (e, dir, files) => { try {

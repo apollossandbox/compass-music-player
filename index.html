@@ -2098,7 +2098,71 @@ const yearOf = c => { const d = relDate(c); return d ? d.slice(0, 4) : new Date(
 /* ---------- sliding thumbs ---------- */
 const slideMemo = {};
 document.addEventListener('pointerdown', e => { if (e.button) return; const b = e.target.closest && e.target.closest('button, .btn, .tbtn, .pso-btn, .ib, .pso-ib, .ico, .pbtn, .playbig, .cdkey, .navbtn, .colitem, .seg > button, .cp-b, .cp-arr, .cp-mode, .vw-ib, .exp-o, .cdimp-o, [role="button"]'); if (!b || b.disabled || b.closest('.ps-canvas, .vw-stage')) return;
+  snd(b.classList.contains('switch') ? (b.getAttribute('aria-checked') === 'true' ? 'switch-off' : 'switch-on') : b.matches('.pbtn, .playbig, .vw-ib.play') ? (S.playing ? 'pause' : 'play') : b.matches('[data-act="next"], [data-act="prev"], [data-act="vw-next"], [data-act="vw-prev"]') ? 'skip' : b.matches('.navbtn, .colitem, .stile, .seg > button, .lib-sub button, .cov-th, .psd') ? 'tick' : 'click');
   b.classList.add('pressed'); const t0 = Date.now(), up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); setTimeout(() => b.classList.remove('pressed'), Math.max(0, 110 - (Date.now() - t0))); }; addEventListener('pointerup', up); addEventListener('pointercancel', up); }, true);
+/* ---------- sounds: a CD player you can hear ----------
+   PLACEHOLDER before 1.0: every sound here is synthesized as a stand-in. The sound designer's files replace them:
+   put <file name>.wav in the app's sounds/ folder (see docs/sounds/README.md); a file that exists always wins over the synth. */
+const SOUNDS = [ // id, file name (no extension), group (each group can be switched off), what it is
+  ['click', 'button-press-click', 'buttons', 'Any ordinary button pressed (a small plastic key going down)'],
+  ['tick', 'menu-select-tick', 'buttons', 'Choosing a tab, a sidebar item or one option of a set (lighter than a button)'],
+  ['switch-on', 'switch-on', 'buttons', 'A switch turned on'],
+  ['switch-off', 'switch-off', 'buttons', 'A switch turned off'],
+  ['play', 'play-press', 'transport', 'The Play key on the player'],
+  ['pause', 'pause-press', 'transport', 'The Pause key'],
+  ['skip', 'track-skip', 'transport', 'Next or previous song'],
+  ['tray-open', 'cd-tray-open', 'disc', 'The CD case / lid opening'],
+  ['tray-close', 'cd-tray-close', 'disc', 'The CD case / lid closing'],
+  ['disc-load', 'disc-load-spin-up', 'disc', 'A disc going in and spinning up before it plays'],
+  ['disc-eject', 'disc-eject-spin-down', 'disc', 'A disc spinning down and coming out'],
+  ['error', 'error-beep', 'alerts', 'Something could not be done'],
+  ['done', 'task-done-chime', 'alerts', 'An export, download or upload finished']];
+const SND_GROUPS = [['buttons', 'Buttons'], ['transport', 'Play, pause and skip'], ['disc', 'Disc and case'], ['alerts', 'Alerts']];
+const SND = { ctx: null, files: {}, tried: {}, last: {} };
+function sndSynth(id, ac, t, out) { // the stand-ins. All short, quiet and dry, like plastic keys and a small motor
+  const noise = (dur) => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = ac.createBufferSource(); n.buffer = b; return n; };
+  const env = (g, a, peak, rel, at) => { g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(peak, at + a); g.gain.exponentialRampToValueAtTime(0.0001, at + a + rel); };
+  const click = (at, f, peak, len) => { const n = noise(len + .02), bp = ac.createBiquadFilter(), g = ac.createGain(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 1.4; env(g, .002, peak, len, at); n.connect(bp).connect(g).connect(out); n.start(at); n.stop(at + len + .03);
+    const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f / 18, at); o.frequency.exponentialRampToValueAtTime(f / 40, at + len); env(og, .002, peak * .8, len * 1.4, at); o.connect(og).connect(out); o.start(at); o.stop(at + len * 1.6 + .02); };
+  const motor = (at, dur, f0, f1, peak) => { const o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dur); lp.type = 'lowpass'; lp.frequency.setValueAtTime(400, at); lp.frequency.linearRampToValueAtTime(900, at + dur); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(peak, at + .05); g.gain.setValueAtTime(peak, at + dur - .08); g.gain.exponentialRampToValueAtTime(0.0001, at + dur); o.connect(lp).connect(g).connect(out); o.start(at); o.stop(at + dur + .02);
+    const n = noise(dur), hp = ac.createBiquadFilter(), ng = ac.createGain(); hp.type = 'bandpass'; hp.frequency.value = 2200; hp.Q.value = .7; ng.gain.setValueAtTime(peak * .25, at); ng.gain.exponentialRampToValueAtTime(0.0001, at + dur); n.connect(hp).connect(ng).connect(out); n.start(at); n.stop(at + dur); };
+  const beep = (at, f, len, peak) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = f; env(g, .004, peak, len, at); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; o.connect(lp).connect(g).connect(out); o.start(at); o.stop(at + len + .03); };
+  switch (id) {
+    case 'click': click(t, 2600, .5, .035); break;
+    case 'tick': click(t, 4200, .25, .018); break;
+    case 'switch-on': click(t, 3000, .35, .02); click(t + .045, 3800, .3, .02); break;
+    case 'switch-off': click(t, 3800, .3, .02); click(t + .045, 2600, .35, .025); break;
+    case 'play': click(t, 2200, .55, .04); motor(t + .03, .22, 60, 140, .05); break;
+    case 'pause': click(t, 2000, .55, .045); break;
+    case 'skip': click(t, 2600, .45, .03); click(t + .07, 3400, .2, .015); break;
+    case 'tray-open': click(t, 1800, .4, .03); motor(t + .02, .55, 95, 70, .09); click(t + .58, 1200, .55, .05); break;
+    case 'tray-close': motor(t, .5, 70, 95, .09); click(t + .5, 1400, .6, .06); break;
+    case 'disc-load': click(t, 1600, .5, .05); motor(t + .1, 1.0, 28, 260, .07); for (let i = 0; i < 3; i++) beep(t + .35 + i * .16, 1500 + i * 120, .02, .04); break;
+    case 'disc-eject': motor(t, .8, 260, 30, .07); click(t + .82, 1300, .55, .06); break;
+    case 'error': beep(t, 420, .09, .12); beep(t + .14, 320, .14, .12); break;
+    case 'done': beep(t, 880, .07, .08); beep(t + .09, 1320, .12, .08); break;
+  }
+  return SND_LEN[id] || .3;
+}
+const SND_LEN = { click: .1, tick: .06, 'switch-on': .12, 'switch-off': .12, play: .3, pause: .1, skip: .15, 'tray-open': .7, 'tray-close': .65, 'disc-load': 1.2, 'disc-eject': .95, error: .35, done: .3 }; // seconds
+function sndOn(id) { const P = S.prefs || {}, row = SOUNDS.find(x => x[0] === id); return P.sounds !== false && row && !((P.sndOff || {})[row[2]]); }
+async function sndFile(id) { // the designer's file, if it's there
+  const row = SOUNDS.find(x => x[0] === id); if (!row || SND.tried[id]) return SND.files[id] || null; SND.tried[id] = true;
+  if (SND.dir === undefined) { SND.dir = null; try { if (window.tpDesktop && tpDesktop.sounds) SND.dir = 'file:///' + String(await tpDesktop.sounds.dir()).replace(/\\/g, '/').replace(/^\/+/, '') + '/'; } catch (e) { } }
+  for (const base of [SND.dir, 'sounds/'].filter(Boolean)) for (const ext of ['wav', 'ogg', 'mp3']) { try { const ab = await new Promise(res => { const x = new XMLHttpRequest(); x.open('GET', base + row[1] + '.' + ext); x.responseType = 'arraybuffer'; x.onload = () => res((x.status === 200 || x.status === 0) && x.response && x.response.byteLength ? x.response : null); x.onerror = () => res(null); x.send(); }); if (ab) { SND.files[id] = await SND.ctx.decodeAudioData(ab); return SND.files[id]; } } catch (e) { } } // XHR, because fetch can't read local files
+  return null; }
+function snd(id) { // play a sound (quietly skips if sounds are off, or for that group)
+  if (!sndOn(id)) return; const now = performance.now(); if (now - (SND.last[id] || 0) < 45) return; SND.last[id] = now;
+  try { if (!SND.ctx) SND.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); const ac = SND.ctx; if (ac.state === 'suspended') ac.resume();
+    const out = ac.createGain(); out.gain.value = ((S.prefs || {}).sndVol ?? 60) / 100; out.connect(ac.destination);
+    if (SND.files[id]) { const b = ac.createBufferSource(); b.buffer = SND.files[id]; b.connect(out); b.start(); return; }
+    sndSynth(id, ac, ac.currentTime + .005, out); sndFile(id); } catch (e) { } }
+function sndWav(id) { // render one sound to a WAV file (48 kHz, 16-bit, mono): used to hand the stand-ins to the sound designer
+  const len = SND_LEN[id] || .3;
+  const ac = new OfflineAudioContext(1, Math.ceil((len + .15) * 48000), 48000); sndSynth(id, ac, .01, ac.destination);
+  return ac.startRendering().then(buf => { const d = buf.getChannelData(0), n = d.length, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab), w = (o, t) => [...t].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+    w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 48000, true); v.setUint32(28, 96000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true); return new Blob([ab], { type: 'audio/wav' }); }); }
 function applySlides() {
   $$('[data-slide]').forEach(box => {
     const th = box.querySelector(':scope > .thumb'); if (!th) return;
@@ -3802,8 +3866,8 @@ function cdAct(a, el) {
     case 'cd-eye': { const f = findLayer(id || (L && L.id)); if (f) { f.L.hidden = !f.L.hidden; renderPsLayers(); cdDirty(); save(); } break; }
     case 'cd-dup': if (L) { L.locked && toast('Duplicated. The copy is unlocked.'); const n = { ...JSON.parse(JSON.stringify(L)), id: uid(), x: L.x + 2, y: L.y + 2, locked: false, name: L.name ? L.name + ' copy' : undefined }; const i = sd.layers.indexOf(L); sd.layers.splice(i + 1, 0, n); UI.cdSel = { sheet: key, id: n.id }; renderCdPanel(); cdDirty(); save(); } break;
     case 'cd-down': if (L) { const i = sd.layers.indexOf(L); if (i > 0) { [sd.layers[i], sd.layers[i - 1]] = [sd.layers[i - 1], sd.layers[i]]; renderCdPanel(); cdDirty(); save(); } } break;
-    case 'cd-open': S.cd.open = !S.cd.open; if (!S.cd.open) S.cd.discOut = false; renderPsOpts(); save(); break;
-    case 'cd-disc': S.cd.discOut = !S.cd.discOut; renderPsOpts(); save(); break;
+    case 'cd-open': snd(S.cd.open ? 'tray-close' : 'tray-open'); S.cd.open = !S.cd.open; if (!S.cd.open) S.cd.discOut = false; renderPsOpts(); save(); break;
+    case 'cd-disc': snd(S.cd.discOut ? 'disc-load' : 'disc-eject'); S.cd.discOut = !S.cd.discOut; renderPsOpts(); save(); break;
     case 'cd-fmt': { const c = cdCol(); if (!c) break; (S.cd.fmts = S.cd.fmts || {})[c.id] = k || ''; if (!k) delete S.cd.fmts[c.id]; design(c); save(); if (C3) buildCase(); renderCD($('#main')); toast(k ? 'Template: Printer (CD100)' : 'Template: Classic'); break; }
     case 'cd-sheet': UI.fontOpen = false; S.cd.sheet = k; UI.cdSel = { sheet: k, id: null }; if (S.cd.view === '3d') { if (k === 'inside') S.cd.open = true; if (k === 'trayIn') { S.cd.open = true; S.cd.discOut = true; } const face = { trayIn: [-.3, .35], spineL: [-.15, -1.45], spineR: [-.15, 1.45], front: [0, 0], inside: [-.25, -.4], tray: [-.25, 2.75], disc: [-.5, .2] }[k]; if (C3 && face) { C3.tx = face[0]; C3.ty = face[1] + Math.round((C3.ry - face[1]) / (Math.PI * 2)) * Math.PI * 2; } if (k === 'disc') S.cd.discOut = true; } refresh(); break;
     case 'cd-case': S.cd.caseType = k; if (C3) buildCase(); refresh(); break;
@@ -5408,7 +5472,7 @@ function upStep(k, st) { const it = UP.items.find(x => x.k === k); if (!it) retu
   if (st === 'skip' || st === 'err') it.st = st; upPaint(); }
 function upProg(k, f) { const it = UP.items.find(x => x.k === k); if (it && it.st === 'up') { it.real = true; it.pct = Math.min(99, f * 100); upPaint(); } } // real progress from a big file's parts
 function upTick() { const ups = UP.items.filter(x => x.st === 'up' && !x.real); if (!ups.length) return; const share = UP.rate / ups.length; ups.forEach(it => { it.pct = Math.min(95, (performance.now() - it.t0) * share / Math.max(1, it.size) * 100); }); upPaint(); }
-function upEnd(err) { clearInterval(UP.t); if (!UP.items.length) return; if (err) UP.err = err; UP.done = true; upPaint(); clearTimeout(UP.hide); UP.hide = setTimeout(() => { const el = $('#upw'); if (el) { el.classList.add('out'); setTimeout(() => { el.remove(); UP.items = []; document.body.classList.remove('has-upw'); }, 300); } }, err ? 8000 : 3500); }
+function upEnd(err) { clearInterval(UP.t); if (!UP.items.length) return; if (err) UP.err = err; snd(err ? 'error' : 'done'); UP.done = true; upPaint(); clearTimeout(UP.hide); UP.hide = setTimeout(() => { const el = $('#upw'); if (el) { el.classList.add('out'); setTimeout(() => { el.remove(); UP.items = []; document.body.classList.remove('has-upw'); }, 300); } }, err ? 8000 : 3500); }
 function upPaint() {
   let el = $('#upw'); if (!UP.items.length) { if (el) el.remove(); return; }
   { const L0 = UP.items, cur0 = L0.findIndex(x => x.st === 'up'), sig = [UP.min, cur0, L0.filter(x => x.st === 'done').length, UP.done, UP.err].join('|');
@@ -5526,6 +5590,7 @@ document.addEventListener('change', async e => { if (e.target.id !== 'cdimp-file
   catch (err) { toast(err.message || String(err)); } });
 document.addEventListener('input', e => { const t = e.target;
   if (t.id === 'set-scale') { S.prefs.scale = String(+t.value / 100); const o = $('#set-scale-v'); if (o) o.textContent = t.value + '%'; clearTimeout(UI.scaleT); UI.scaleT = setTimeout(() => { applyScale(); save(); }, 120); }
+  if (t.id === 'set-sndvol') { S.prefs.sndVol = +t.value; save(); clearTimeout(UI.sndT); UI.sndT = setTimeout(() => snd('click'), 120); }
   if (t.id === 'set-rowpad') { S.prefs.rowPad = +t.value; document.body.style.setProperty('--rowpad', t.value + 'px'); document.body.dataset.rows = 'custom'; save(); }
 });
 document.addEventListener('change', e => { if (e.target.id === 'set-scale' || e.target.id === 'set-rowpad') renderMain(); });
@@ -5721,6 +5786,11 @@ function renderSettings(m) {
       ${setRow('Default project type', '', `<div class="sel box"><select id="set-deftype" aria-label="Default project type">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}" ${P.defType === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`)}
     </section>
     </div><div class="set-col">
+    <section class="set-card box"><h2>Sounds</h2>
+      ${setRow('Sounds', 'Buttons, the disc and the case make the sounds of a CD player.', sw('sounds', P.sounds !== false, 'Sounds'))}
+      ${window.tpDesktop && tpDesktop.sounds ? setRow('Custom sounds', 'Put WAV files named like the built-in ones (for example button-press-click.wav) in this folder and they replace them. Restart Compass to hear new ones.', '<button class="btn sm" data-act="snd-folder">Open folder</button>') : ''}
+      ${P.sounds !== false ? SND_GROUPS.map(([g, l]) => setRow(l, '', sw('snd-' + g, !(P.sndOff || {})[g], l))).join('') + setRow('Volume', '', `<input type="range" class="set-rng" id="set-sndvol" min="0" max="100" value="${P.sndVol ?? 60}" aria-label="Sound volume">`) : ''}
+    </section>
     <section class="set-card box"><h2>CD Player</h2>
       ${setRow('Show the CD when idle', 'When music is playing and you haven\'t touched anything for a while, the CD that\'s playing comes up in the viewer. Move the mouse to bring the buttons back.', seg('setidle', [['0', 'Off'], ['30', '30 s'], ['60', '1 min'], ['120', '2 min'], ['300', '5 min']], String(P.idleCd === undefined ? 60 : P.idleCd), 'pref-idle'))}
     </section>
@@ -6411,8 +6481,8 @@ function act(a, el, e) {
     else if (a === 'vw-bgcolor') { const i = document.createElement('input'); i.type = 'color'; i.value = (S.cd.vwBg || {}).color || '#1a2233'; i.style.cssText = 'position:fixed;left:50%;bottom:90px;opacity:0;pointer-events:none'; document.body.appendChild(i);
       i.addEventListener('input', () => { S.cd.vwBg = { ...(S.cd.vwBg || {}), kind: 'color', color: i.value }; vwBg(); }); i.addEventListener('change', () => { save(); i.remove(); }); i.click(); }
     else if (a === 'vw-mode') { V.mode = el.dataset.k; C3.tz = V.mode === 'disc' ? 34 : 42; C3.tx = 0; renderViewerBar(); }
-    else if (a === 'vw-open') { S.cd.open = !S.cd.open; if (!S.cd.open) S.cd.discOut = false; renderViewerBar(); }
-    else if (a === 'vw-disc') { S.cd.discOut = !S.cd.discOut; renderViewerBar(); }
+    else if (a === 'vw-open') { snd(S.cd.open ? 'tray-close' : 'tray-open'); S.cd.open = !S.cd.open; if (!S.cd.open) S.cd.discOut = false; renderViewerBar(); }
+    else if (a === 'vw-disc') { snd(S.cd.discOut ? 'disc-load' : 'disc-eject'); S.cd.discOut = !S.cd.discOut; renderViewerBar(); }
     else if (a === 'vw-flip') { V.auto = false; C3.ty += Math.PI; renderViewerBar(); }
     else if (a === 'vw-spin') { V.spin = !V.spin; renderViewerBar(); }
     else if (a === 'vw-auto') { V.auto = !V.auto; S.cd.vwAuto = V.auto; save(); renderViewerBar(); }
@@ -6460,6 +6530,7 @@ function act(a, el, e) {
     case 'pref-rows': S.prefs.rows = k; Reflect.deleteProperty(S.prefs, 'rowPad'); save(); applyPrefs(); renderMain(); break;
     case 'pref-idle': S.prefs.idleCd = +k; save(); renderMain(); break;
     case 'cdc-back': { const f = UI.cdFrom || { view: 'library' }; S.view = f.view && f.view !== 'cd' ? f.view : 'library'; if (f.colId) S.colId = f.colId; if (S.view === 'collection' && !col(S.colId)) S.view = 'library'; refresh(); break; }
+    case 'snd-folder': if (window.tpDesktop && tpDesktop.sounds) tpDesktop.sounds.open(); break;
     case 'fold-split': openModal('split', id); break;
     case 'cov-open': UI.covSel = null; openModal('covers', id); break;
     case 'cov-pick': UI.covSel = k; openModal('covers', UI.modal.id); break;
@@ -6484,7 +6555,7 @@ function act(a, el, e) {
     case 'look-skin': { const mid = UI.modal && UI.modal.id, c = mid && col(mid); if (c) { c.look = { ...(c.look || {}), skin: k || undefined }; if (!k) Reflect.deleteProperty(c.look, 'skin'); save(); applyPrefs(); refresh(); openModal('look', mid); } break; }
     case 'pref-skin': if (!themeOwned(k)) { openModal('themes'); break; } if (UI.modal && (UI.modal.kind === 'profile' || UI.modal.kind === 'themes')) setTimeout(() => openModal(UI.modal.kind), 0); S.prefs.skin = k; save(); applyPrefs(); if (UI.vw) vwBg(); if (UI.modal && UI.modal.kind === 'look') setTimeout(() => openModal('look', UI.modal.id), 0); applyLook(); projGradient(); if (C3) buildCase(); refresh(); break;
     case 'pref-theme': S.prefs.theme = k; applyPrefs(); if (UI.vw) vwBg(); if (C3) buildCase(); refresh(); break;
-    case 'pref-tog': if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; if (k === 'btn3d' && S.prefs.btn3d === undefined) S.prefs.btn3d = true; S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } if (k === 'btn3d') applySkin(); el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
+    case 'pref-tog': if (k.startsWith('snd-')) { const g = k.slice(4); S.prefs.sndOff = { ...(S.prefs.sndOff || {}), [g]: !(S.prefs.sndOff || {})[g] }; save(); renderMain(); break; } if (k === 'sounds' && S.prefs.sounds === undefined) S.prefs.sounds = true; if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; if (k === 'btn3d' && S.prefs.btn3d === undefined) S.prefs.btn3d = true; S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } if (k === 'btn3d') applySkin(); if (k === 'sounds') renderMain(); el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
     case 'backup': backupAll(); break;
     case 'restore': if (!confirmBtn(el, 'Click again, then choose the backup')) break; $('#restorefile').click(); break;
     case 'wipe': if (!confirmBtn(el, 'Click again to erase everything')) break; try { localStorage.removeItem(KEY); } catch (e) { } try { indexedDB.deleteDatabase('glassroom'); } catch (e) { } setTimeout(() => location.reload(), 300); break;
@@ -6508,10 +6579,10 @@ function act(a, el, e) {
     case 'cp-grid': UI.cpGrid = !UI.cpGrid; renderMain(); $('#main').scrollTop = 0; break;
     case 'cp-clear': UI.cpQ = ''; S.cpF = 'all'; save(); renderMain(); break;
     case 'cp-pick': UI.cpI = +k; UI.cpId = (cpList()[+k] || {}).id; UI.cpGrid = false; UI.cpOpen = UI.cpDisc = false; renderMain(); break;
-    case 'cp-open': UI.cpOpen = !S.cd.open; S.cd.open = UI.cpOpen; if (!UI.cpOpen) { UI.cpDisc = false; S.cd.discOut = false; } el.innerHTML = ico('expand', 15) + (UI.cpOpen ? ' Close case' : ' Open case'); { const st = $('.cp-stage'); if (st) st.classList.toggle('wide', UI.cpOpen); } break;
+    case 'cp-open': snd(S.cd.open ? 'tray-close' : 'tray-open'); UI.cpOpen = !S.cd.open; S.cd.open = UI.cpOpen; if (!UI.cpOpen) { UI.cpDisc = false; S.cd.discOut = false; } el.innerHTML = ico('expand', 15) + (UI.cpOpen ? ' Close case' : ' Open case'); { const st = $('.cp-stage'); if (st) st.classList.toggle('wide', UI.cpOpen); } break;
     case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'cp-reset': if (C3) { C3.tx = .06; C3.ty = 0; C3.tz = 36; } UI.swayBase = 0; UI.spT = 0; UI.cpOpen = UI.cpDisc = false; S.cd.open = S.cd.discOut = false; UI.spHeld = false; renderMain(); break;
-    case 'cp-load': { const c = cpList()[UI.cpI || 0]; if (!c) break; const src = cdLink(c) || c, ids = colTracks(src).map(t => t.id); if (!ids.length) { if (c.example) toast('An example disc: it has no songs here. Get ' + c.name + ' in the Music Store to play it.'); break; }
+    case 'cp-load': { const c = cpList()[UI.cpI || 0]; if (!c) break; snd('disc-load'); const src = cdLink(c) || c, ids = colTracks(src).map(t => t.id); if (!ids.length) { if (c.example) toast('An example disc: it has no songs here. Get ' + c.name + ' in the Music Store to play it.'); break; }
       if (S.playing && ids.includes(S.cur)) { toggle(); renderMain(); break; }
       playQueue(ids, false); // straight away, on the click
       UI.cpDisc = true; UI.cpOpen = true; renderMain(); S.cd.open = true; S.cd.discOut = true; { const st = $('.cp-stage'); if (st) st.classList.add('wide'); }
