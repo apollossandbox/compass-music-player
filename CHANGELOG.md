@@ -2,6 +2,18 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.5 · 2026-11-23
+
+- Songs with a linked project file show a DAW logo after their status (FL Studio for now). Click it to open the main project.
+- Playing a song no longer moves the whole page; only that song's row gives a small nudge.
+- The version reads Alpha v.5.
+- CD Player: verified digital albums always show the verified seal.
+- Small covers (player bar, song rows, sidebar) are crisp instead of blurry.
+- Library covers are 2D by default. Right-click the page for 3D, or right-click one cover to switch just that one.
+- Library: drag projects and albums to another card's edge to reorder them (Custom sort); drag the Digital and Local albums headings to reorder sections.
+- Marketplace: coming soon.
+- Credits open from Settings only.
+
 ## 2.0.4 · 2026-11-23
 
 - CD viewer: the close button sits on the left; the CD title and its previous/next arrows sit on the right.
