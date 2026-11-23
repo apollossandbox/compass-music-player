@@ -1639,6 +1639,12 @@ html[data-flatbtn] .cdkey { background: var(--panel2); border: 1px solid var(--l
 .sart-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 170px); gap: 14px; overflow-x: auto; padding: 4px 2px 12px; margin-bottom: 18px; scrollbar-width: thin; }
 .sart { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 14px 10px; border-radius: 16px; background: var(--panel2); border: 1px solid var(--line); }
 .sart-av { border-radius: 50%; padding: 0; } .sart-av .art-mid, .sart-av > * { width: 88px; height: 88px; border-radius: 50%; } .sart b { font-size: 14px; margin-top: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sart small { font-size: 12px; color: var(--ink3); margin-bottom: 6px; }
+
+/* windows don't flash in: they grow out of what you clicked (see openModal); the old fade-and-drop is off */
+.modal { transition: opacity .2s, visibility 0s .45s; } .modal.open { transition: opacity .2s, visibility 0s; transform: translate(-50%, -50%); }
+
+/* the cloud badge stays quiet in every state until you point at it */
+.cb-wrap, .dlbadge { opacity: .5; transition: opacity .2s; } .cb-wrap:hover, .dlbadge:hover, .cb-wrap:focus-within, .dlbadge.want { opacity: 1; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2109,6 +2115,7 @@ const yearOf = c => { const d = relDate(c); return d ? d.slice(0, 4) : new Date(
 
 /* ---------- sliding thumbs ---------- */
 const slideMemo = {};
+document.addEventListener('pointerdown', e => { UI.lastPt = [e.clientX, e.clientY]; }, true);
 document.addEventListener('pointerdown', e => { if (e.button) return; const b = e.target.closest && e.target.closest('button, .btn, .tbtn, .pso-btn, .ib, .pso-ib, .ico, .pbtn, .playbig, .cdkey, .navbtn, .colitem, .seg > button, .cp-b, .cp-arr, .cp-mode, .vw-ib, .exp-o, .cdimp-o, [role="button"]'); if (!b || b.disabled || b.closest('.ps-canvas, .vw-stage')) return;
   snd(b.classList.contains('switch') ? (b.getAttribute('aria-checked') === 'true' ? 'switch-off' : 'switch-on') : b.matches('.pbtn, .playbig, .vw-ib.play') ? (S.playing ? 'pause' : 'play') : b.matches('[data-act="next"], [data-act="prev"], [data-act="vw-next"], [data-act="vw-prev"]') ? 'skip' : b.matches('.navbtn, .colitem, .stile, .seg > button, .lib-sub button, .cov-th, .psd') ? 'tick' : 'click');
   b.classList.add('pressed'); const t0 = Date.now(), up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); setTimeout(() => b.classList.remove('pressed'), Math.max(0, 110 - (Date.now() - t0))); }; addEventListener('pointerup', up); addEventListener('pointercancel', up); }, true);
@@ -2376,7 +2383,21 @@ function pageFail(m, what, e) { // a page that can't draw shows why (and tells u
   m.innerHTML = `<div class="empty" style="padding:60px 20px"><p><b>${esc(what)} couldn't open</b></p><p class="faint small">${esc(String(e && e.message || e))}</p><p><button class="btn sm" data-act="nav" data-view="library">Back to the Library</button></p></div>`;
   try { if (window.tpDesktop && tpDesktop.cloud && CLD()) CLD().json('POST', '/v1/log', JSON.stringify({ app: 'desktop ' + APP_VERSION, what: 'page:' + what, detail: String(e && e.stack || e).slice(0, 580) })).catch(() => {}); } catch (x) { }
 }
-function renderMain() { requestAnimationFrame(applySlides); if (S.view === 'cd' && renderMain.lastView && renderMain.lastView !== 'cd') UI.cdFrom = { view: renderMain.lastView, colId: renderMain.lastCol }; if (S.view !== 'cd') { renderMain.lastView = S.view; renderMain.lastCol = S.colId; } /* every render places the sliding keys */
+/* ---------- motion: things move to where they're going (no flashes, no shakes) ----------
+   Same page re-drawn (sorting, filtering, adding): each item glides from its old place to its new one.
+   A different page: it slides in from the side you're heading to. A window: it grows out of what you clicked. */
+const FLIP_SEL = '#main .acard[data-id], #main .row[data-id], #main .scard[data-id], #main .cdcard[data-k], #main .pcard[data-id], #main .sart, #main .cm-row, #side .colitem[data-id], #side .stile[data-id]';
+const NAV_ORDER = ['library', 'collection', 'cd', 'launcher', 'cdplayer', 'store', 'market', 'settings'];
+const motionOff = () => document.body.classList.contains('reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flipKey = e => e.dataset.id || e.dataset.k || (e.querySelector('[data-k]') || {}).dataset?.k || e.textContent.slice(0, 40);
+function flipSnap() { if (motionOff()) return null; const m = new Map(), H = innerHeight; for (const e of document.querySelectorAll(FLIP_SEL)) { const r = e.getBoundingClientRect(); if (r.bottom < -200 || r.top > H + 200 || m.size > 400) continue; const k = (e.closest('#side') ? 's:' : 'm:') + flipKey(e); if (!m.has(k)) m.set(k, r); } return m; }
+function flipPlay(snap) { if (!snap || !snap.size) return; for (const e of document.querySelectorAll(FLIP_SEL)) { const k = (e.closest('#side') ? 's:' : 'm:') + flipKey(e), o = snap.get(k); if (!o) continue; const r = e.getBoundingClientRect(), dx = o.left - r.left, dy = o.top - r.top;
+    if (Math.abs(dx) + Math.abs(dy) < 1 || Math.abs(dx) + Math.abs(dy) > 1600) continue; e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' }); } }
+function pageIn(fromView) { if (motionOff()) return; const a = NAV_ORDER.indexOf(fromView), b = NAV_ORDER.indexOf(S.view), dir = a < 0 || b < 0 ? 1 : b >= a ? 1 : -1;
+  for (const ch of $('#main').children) { if (getComputedStyle(ch).position === 'fixed') continue; ch.animate([{ transform: `translateX(${dir * 34}px)`, opacity: .55 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.85,.25,1)' }); } }
+function renderMain() { const vk = S.view + ':' + (S.view === 'collection' ? S.colId : S.view === 'library' ? S.libTab : ''), same = renderMain.last === vk, from = (renderMain.last || '').split(':')[0], snap = same ? flipSnap() : null;
+  renderMainX(); if (snap) requestAnimationFrame(() => flipPlay(snap)); else if (from && from !== S.view || !same) pageIn(from); }
+function renderMainX() { requestAnimationFrame(applySlides); if (S.view === 'cd' && renderMain.lastView && renderMain.lastView !== 'cd') UI.cdFrom = { view: renderMain.lastView, colId: renderMain.lastCol }; if (S.view !== 'cd') { renderMain.lastView = S.view; renderMain.lastCol = S.colId; } /* every render places the sliding keys */
   acctChip();
   const m = $('#main'); m.dataset.cd = S.view === 'cd' ? 'page' : ''; document.body.dataset.view = S.view;
   const vkey = S.view + ':' + (S.view === 'collection' ? S.colId : S.view === 'library' ? S.libTab : '');
@@ -2824,7 +2845,8 @@ function openModal(kind, id, x = {}) {
   if (kind === 'addtrack') setTimeout(() => { const i = $('#at-q'); if (i) i.focus(); }, 60);
   if (kind === 'lend' || kind === 'sell') splitPreview();
   if (kind === 'feat') { fxPaint(); setTimeout(() => { const i = $('#fx-in'); if (i) i.focus(); }, 60); }
-  md.inert = false; $('#scrim').classList.add('open'); requestAnimationFrame(() => { md.classList.add('open'); applySlides(); const f = $('input,select', md); if (f) { f.focus(); if (f.select) f.select(); } });
+  const fresh = !md.classList.contains('open'); md.inert = false; $('#scrim').classList.add('open'); requestAnimationFrame(() => { md.classList.add('open');
+    if (fresh && !motionOff()) { const [x, y] = UI.lastPt || [innerWidth / 2, innerHeight / 2], dx = (x - innerWidth / 2) * .6, dy = (y - innerHeight / 2) * .6; md.animate([{ transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.55)`, opacity: .2 }, { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.25,1.05)' }); } applySlides(); const f = $('input,select', md); if (f) { f.focus(); if (f.select) f.select(); } });
 }
 const askName = (def, count, from, coverBlob, dtype) => new Promise(res => { UI.mCover = null; UI.mCoverDef = coverBlob ? URL.createObjectURL(coverBlob) : ''; UI.mCoverHint = coverBlob ? 'From the download.' : 'No cover in the download.'; UI.nameResolve = res; openModal('name', null, { def, count, from, dtype }); });
 function closeModal(v) { qrStop(); { ['#app', '#bar', '#acctchip'].forEach(q => { const n = $(q); if (n) n.inert = false; }); const rf = UI.mReturn; UI.mReturn = null; setTimeout(() => { if (rf && rf.isConnected && !UI.modal && rf.focus) rf.focus({ preventScroll: true }); }, 0); } { const m = UI.modal; if (m && m.kind === 'proj' && m.x && m.x.isNew && !m.done) { const c = col(m.id); if (c && !c.tracks.length) { S.cols = S.cols.filter(x => x !== c); if (S.colId === c.id) { S.view = 'library'; S.colId = null; } setTimeout(refresh, 0); } } } if (UI.modal && UI.modal.kind === 'lstyle' && UI.lsSnap && !UI.lsKeep) { const f = findLayer(UI.modal.id); if (f) { Object.keys(f.L).forEach(k => delete f.L[k]); Object.assign(f.L, JSON.parse(UI.lsSnap)); cdDirty(); renderCdPanel(); } } UI.lsSnap = null; UI.lsKeep = false; const r = UI.nameResolve; UI.nameResolve = null; if (r) r(v ?? null); setTimeout(() => { UI.mCover = null; UI.mCoverDef = ''; }, 0); UI.modal = null; $('#modal').classList.remove('open'); $('#modal').inert = true; $('#scrim').classList.remove('open'); }
@@ -5082,8 +5104,8 @@ function renderStore(m) {
       : `<div class="srv-row">${qty}<button class="srv-cta" data-act="srv-buy" data-id="${open.id}">Buy${q > 1 ? ' ' + q + ' copies' : ''} · ${tot}</button></div>${q > 1 ? `<p class="srv-fine">One is yours. The other ${q - 1} come as gift codes to send to friends.</p>` : ''}`;
     m.innerHTML = `<nav class="srv-crumbs"><button data-act="srv-back">Music Store</button>${ico('chevR', 12)}<button data-act="srv-artist" data-k="${esc(open.artist)}">${esc(open.artist)}</button>${ico('chevR', 12)}<span>${esc(open.title)}</span></nav>
       <section class="srv-pd">
-        <div class="srv-stagewrap"><div class="srv-stage" id="srv-stage" title="Tap to spin · hold to turn"><div class="sp-3d" id="sp-3d"></div></div>
-          <div class="srv-stagebar"><div class="seg" id="srv-mk" title="Switch with M">${[[0, 'Case'], [1, 'Disc out']].map(([k, l]) => `<button class="${!!UI.srvDisc === !!k ? 'on' : ''}" data-act="srv-disc" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">Tap to spin · hold to turn it any way</span></div></div>
+        <div class="srv-stagewrap"><div class="srv-stage" id="srv-stage" title="Tap to flip · keep tapping to spin · hold to turn"><div class="sp-3d" id="sp-3d"></div></div>
+          <div class="srv-stagebar"><div class="seg" id="srv-mk" title="Switch with M">${[[0, 'Case'], [1, 'Disc out']].map(([k, l]) => `<button class="${!!UI.srvDisc === !!k ? 'on' : ''}" data-act="srv-disc" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">Tap to flip · keep tapping to spin · hold to turn it any way</span></div></div>
         <div class="srv-buy">
           <small class="srv-kind">${open.size ? 'Limited edition · digital album' : 'Digital album'}</small>
           <h1>${esc(open.title)}</h1>
@@ -5483,7 +5505,8 @@ function cloudFp(c) {
   let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36);
 }
 const cloudSynced = c => !!(S.cloud && S.cloud.on && CLD() && cloudCols().includes(c) && (S.cloud.fp || {})[c.id] === cloudFp(c));
-function cloudBadge(c) {
+function cloudBadge(c) { if (isMine(c) && isVerified(c)) return ''; return cloudBadge0(c); } // verified digital albums are reachable anywhere: no badge
+function cloudBadge0(c) {
   if (!c || isFolder(c)) return ''; const ok = cloudSynced(c), busy = cloudSync.busy, pp = busy ? projPct(c) : null, up = pp != null, kind = isMine(c) ? 'album' : (KINDS[c.type] || 'project').replace(/^(EP|LP)$/, '$1').replace(/^[A-Z][a-z]/, m => m.toLowerCase());
   const cloud = '<path d="M6.6 18.5a4.1 4.1 0 0 1-.35-8.19 5.9 5.9 0 0 1 11.3-1.5 4.85 4.85 0 0 1-.45 9.69z"/>';
   return `<span class="cb-wrap" data-id="${c.id}"><button class="cbadge ${ok && !up ? 'ok' : ''} ${busy && !up ? 'busy' : ''} ${up ? 'filling' : ''}" data-act="cloud-badge" data-id="${c.id}" title="${busy ? 'Syncing…' : ok ? `This ${kind} is synced to the cloud. Click to see when it last synced and how much space it takes up.` : `This ${kind} is saved to your local drive. Sync now to access it anywhere from the cloud.`}" aria-label="${ok ? 'Synced to the cloud' : 'Sync now'}">${up ? cloudFillSvg(c.id, cloud) : `<svg viewBox="0 0 24 24" width="16" height="16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${cloud}</svg>`}</button>${up ? cloudProgLabel(c) : ''}</span>`;
@@ -6085,7 +6108,7 @@ function crLoop() {
 function refresh() {
   const sc = $('#main'), y = sc.scrollTop, ae = document.activeElement, fid = ae && ae.id && /INPUT|TEXTAREA/.test(ae.tagName) ? ae.id : null; let sel = null; try { sel = fid ? [ae.selectionStart, ae.selectionEnd] : null; } catch (e) { }
   const fa = !fid && ae && ae !== document.body && ae.dataset && ae.dataset.act && ae.matches(':focus-visible') ? [ae.dataset.act, ae.dataset.k, ae.dataset.id] : null; // a keyboard user's place
-  renderSide(); renderMain(); renderBar();
+  const sideSnap = flipSnap(); renderSide(); if (sideSnap) requestAnimationFrame(() => flipPlay(new Map([...sideSnap].filter(([k]) => k.startsWith('s:'))))); renderMain(); renderBar();
   if (!renderMain.justEntered) sc.scrollTop = y;
   if (fid && document.activeElement !== ae) { const n = document.getElementById(fid); if (n && n !== ae) { n.focus({ preventScroll: true }); try { if (sel && sel[0] != null) n.setSelectionRange(sel[0], sel[1]); } catch (e) { } } }
   if (fa && !document.activeElement.closest('#main, #side, #bar')) { const n = [...document.querySelectorAll(`[data-act="${CSS.escape(fa[0])}"]`)].find(x => (x.dataset.k || '') === (fa[1] || '') && (x.dataset.id || '') === (fa[2] || '')); if (n) n.focus({ preventScroll: true }); }
