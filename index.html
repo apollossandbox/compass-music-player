@@ -1829,7 +1829,17 @@ async function makeThumb(id, blob) {
 const pcovFit = c => artOf(c) ? `background:url(${artOf(c)}) center/cover no-repeat` : cover(c.h1, c.h2);
 const pcov = c => artOf(c) ? `background:url(${artOf(c)}) center/cover` : cover(c.h1, c.h2);
 const ownerCol = t => S.cols.find(c => artOf(c) && c.tracks.includes(t.id));
-const tcov = t => { const p = ownerCol(t); return p ? pcov(p) : cover(t.h1, t.h2); };
+/* small covers (player bar, song rows, sidebar): a crisp 256px copy made with high-quality scaling, so they don't shimmer or smear */
+const miniBusy = new Set();
+function artMini(c) { const big = artOf(c); if (!big) return null; if (srcs['mini:' + big]) return srcs['mini:' + big];
+  if (!miniBusy.has(big)) { miniBusy.add(big); fetch(big).then(r => r.blob()).then(b => createImageBitmap(b)).then(bm => { const k = Math.min(1, 256 / Math.max(bm.width, bm.height)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(bm.width * k)); cv.height = Math.max(1, Math.round(bm.height * k));
+    const x = cv.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; // step down by halves for a clean result
+    let src = bm, w = bm.width, h = bm.height; while (w / 2 > cv.width * 1.01) { const t = document.createElement('canvas'); t.width = Math.round(w / 2); t.height = Math.round(h / 2); const tx = t.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(src, 0, 0, t.width, t.height); src = t; w = t.width; h = t.height; }
+    x.drawImage(src, 0, 0, cv.width, cv.height); bm.close && bm.close(); return new Promise(r => cv.toBlob(r, 'image/png')); })
+    .then(t => { if (!t) return; const u = srcs['mini:' + big] = URL.createObjectURL(t); document.querySelectorAll('.now .cov, .row .cov, .stile, .colitem .mini, .q-row .cov').forEach(e => { if (e.style.backgroundImage.includes(big)) e.style.backgroundImage = `url(${u})`; }); }).catch(() => {}); }
+  return big; }
+const pcovSm = c => { const u = artMini(c); return u ? `background:url(${u}) center/cover` : cover(c.h1, c.h2); };
+const tcov = t => { const p = ownerCol(t); return p ? pcovSm(p) : cover(t.h1, t.h2); };
 const pcolors = c => { const cv = coverObj(c); return cv && cv.colors && artOf(c) ? cv.colors : gray(c.h1, c.h2); };
 const pgrad = c => { const k = pcolors(c); return `linear-gradient(135deg, ${k.join(', ')})`; };
 const feats = t => (t.features || []).map(s => s.trim()).filter(Boolean);
@@ -2256,8 +2266,8 @@ const sideSec = () => { const x = S.side.sec = S.side.sec || {}; x.order = x.ord
 const SEC_NAME = { projects: 'Projects', albums: 'Albums' };
 function sideSections() {
   const sec = sideSec(), shown = sec.order.filter(k => !sec.hide[k]), alone = shown.length === 1, on = c => S.view === 'collection' && S.colId === c.id, playIc = (c, n) => ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', n);
-  const tile = (c, k) => `<button class="stile proj ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${!isMine(c) && !isFolder(c) && !c.archived ? `data-drop="${c.id}"` : ''} title="${esc(c.name)} · click to open, Shift+click to play" style="${pcov(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}">${playIc(c, 14)}</i></button>`;
-  const row = (c, sub, drop) => `<button class="colitem ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${drop ? `data-drop="${c.id}"` : ''}><span class="mini" style="${pcov(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}" title="Play">${playIc(c, 12)}</i></span><span class="cn"><span class="cn-t">${esc(c.name)}</span><span class="cn-k">${esc(sub)}</span></span></button>`;
+  const tile = (c, k) => `<button class="stile proj ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${!isMine(c) && !isFolder(c) && !c.archived ? `data-drop="${c.id}"` : ''} title="${esc(c.name)} · click to open, Shift+click to play" style="${pcovSm(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}">${playIc(c, 14)}</i></button>`;
+  const row = (c, sub, drop) => `<button class="colitem ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${drop ? `data-drop="${c.id}"` : ''}><span class="mini" style="${pcovSm(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}" title="Play">${playIc(c, 12)}</i></span><span class="cn"><span class="cn-t">${esc(c.name)}</span><span class="cn-k">${esc(sub)}</span></span></button>`;
   const body = (k, items, view, lim, more, rowOf) => { const list = items.slice(0, lim); return view === 'grid' ? `<div class="side-tiles">${list.map(c => tile(c, k)).join('')}</div>${more}` : `<div class="cols" data-slide="${k === 'projects' ? 'cols' : 'acols'}"><i class="thumb"></i>${list.map(rowOf).join('')}${more}</div>`; };
   const out = shown.map((k, i) => {
     const view = sec.view[k] || (k === 'albums' ? 'grid' : 'list'), vbtn = `<button class="ico" data-act="side-secview" data-k="${k}" aria-label="Show ${SEC_NAME[k]} as ${view === 'grid' ? 'a list' : 'a grid'}" title="Show as ${view === 'grid' ? 'a list' : 'a grid'}">${ico(view === 'grid' ? 'list' : 'grid', 15)}</button>`;
