@@ -1573,6 +1573,46 @@ html[data-crystal] body[data-view="cdplayer"] #main { background: none; }
 .pf-cov { display: block; aspect-ratio: 1; border-radius: 8px; overflow: hidden; } .pf-cov img, .pf-cov .acard-ph { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pf-a b, .pf-t b { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pf-a small, .pf-t small { font-size: 11.5px; color: var(--ink3); }
 .pf-th { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; } .pf-t .th-sw { height: 46px; margin: 0 0 4px; width: 100%; } .th-card .th-sw { width: 100%; } .pf-t.on .th-sw { box-shadow: 0 0 0 2px var(--accent, var(--ink)); }
+
+.vw-xb { left: auto !important; right: max(18px, env(safe-area-inset-right, 0px)); }
+.psd-back { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px 0 6px; margin-right: 6px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--ink2); background: var(--panel2); border: 1px solid var(--line); } .psd-back:hover { color: var(--ink); background: var(--panel3); }
+
+body[data-rows="custom"] #main .list .row { padding-top: var(--rowpad, 7px); padding-bottom: var(--rowpad, 7px); } body[data-rows="custom"] #main:has(> .chero) .list .row { padding-top: max(2px, calc(var(--rowpad, 7px) - 4px)); padding-bottom: max(2px, calc(var(--rowpad, 7px) - 4px)); }
+.set-slide { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; } .set-slide .set-rng { accent-color: var(--accent, var(--ink)); } .set-slide output { font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.set-slide { flex-direction: row; align-items: center; flex-wrap: wrap; justify-content: flex-end; } .set-slide .set-rng { width: 140px; }
+
+/* 3D buttons in Classic too (Movie and Crystal have their own); and a flat option for every style */
+html[data-btn3d]:not([data-skin]) { --b-bg: linear-gradient(180deg, #3a3a3f 0%, #262629 50%, #1d1d20 51%, #232326 100%); --b-ink: #f2f2f0; --b-edge: #0a0a0b; --b-hi: rgba(255,255,255,.2); --b-drop: rgba(0,0,0,.6);
+  --s-bg: linear-gradient(180deg, #ffffff 0%, #e8e8e6 46%, #cfcfcc 54%, #ececea 100%); --s-ink: #111112; --s-edge: #7e7e7c; --s-ledge: #505050; }
+html[data-btn3d]:not([data-skin])[data-theme="light"] { --b-bg: linear-gradient(180deg, #ffffff 0%, #efefec 46%, #d9d9d5 54%, #f2f2ef 100%); --b-ink: #111112; --b-edge: #9a9a96; --b-hi: #fff; --b-drop: rgba(0,0,0,.25); --s-bg: linear-gradient(180deg, #3d3d42, #1c1c1f); --s-ink: #fff; --s-edge: #000; --s-ledge: #000; }
+html[data-btn3d]:not([data-skin]) :is(.btn, .tbtn, .pso-btn) { background: var(--b-bg); color: var(--b-ink); border: 1px solid var(--b-edge); box-shadow: inset 0 1px 0 var(--b-hi), inset 0 -1px 0 rgba(0,0,0,.3), 0 3px 7px -2px var(--b-drop); }
+html[data-btn3d]:not([data-skin]) .btn.primary, html[data-btn3d]:not([data-skin]) :is(.pbtn, .playbig) { background: var(--s-bg); color: var(--s-ink); border: 1px solid var(--s-edge); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 2px rgba(0,0,0,.14), 0 2px 0 var(--s-ledge), 0 5px 10px -3px rgba(0,0,0,.5); }
+html[data-btn3d]:not([data-skin]) .pressed:is(.btn, .tbtn, .pso-btn) { box-shadow: inset 0 2px 5px rgba(0,0,0,.5) !important; }
+html[data-flatbtn] :is(.btn, .tbtn, .pso-btn, .cp-b, .cp-mode, .cp-arr) { background: var(--panel2) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; box-shadow: none !important; text-shadow: none !important; }
+html[data-flatbtn] :is(.btn.primary, .pbtn, .playbig) { background: var(--ink) !important; color: var(--onink, var(--bg)) !important; border-color: transparent !important; box-shadow: none !important; text-shadow: none !important; }
+html[data-flatbtn] .cdkey { box-shadow: none; } html[data-flatbtn] .seg > .thumb { box-shadow: none !important; }
+
+.ps-proj > summary { cursor: pointer; list-style: none; } .ps-proj > summary::-webkit-details-marker { display: none; } .ps-proj[open] > summary svg { transform: rotate(180deg); }
+.pp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 4px 0 8px; } .pp-key { display: flex; gap: 12px; font-size: 12px; color: var(--ink3); } .pp-key span { display: inline-flex; align-items: center; gap: 5px; }
+.pp-list { max-height: 320px; overflow: auto; } .pp-list button { justify-content: flex-start; align-items: center; } .pp-list button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-ic { display: inline-grid; place-items: center; width: 18px; flex: none; color: var(--ink2); font-style: normal; } .pp-ic.pp-cloud { color: var(--accent, var(--ink2)); }
+
+.split-list { display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow: auto; margin-top: 10px; } .split-i { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 10px; cursor: pointer; } .split-i:hover { background: var(--hover); }
+.split-c { width: 36px; height: 36px; border-radius: 6px; overflow: hidden; flex: none; } .split-c img, .split-c .acard-ph { width: 100%; height: 100%; object-fit: cover; display: block; } .split-i b { font-size: 13.5px; display: block; } .split-i small { font-size: 12px; color: var(--ink3); }
+/* the CD key, flat (2D): a plain disc with the Compass logo, no raised edge */
+html[data-flatbtn] .cdkey { background: var(--panel2); border: 1px solid var(--line); box-shadow: none; color: var(--ink); } html[data-flatbtn] .cdkey .cdkey-logo { filter: none; }
+
+/* progress pill: status, name and what's happening, and a ring */
+.upw.pill { background: var(--isl, var(--panel)); border: 1px solid var(--isl-edge, var(--line)); box-shadow: inset 0 1px 0 var(--isl-hi, transparent), 0 14px 36px -14px var(--shadow); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); display: flex; align-items: center; }
+.up-pill { height: 48px; gap: 10px; padding: 0 8px 0 10px; text-align: left; }
+.up-st { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; color: var(--ink2); } .up-st.ok { color: #2fbf71; } .up-st.err { color: #e5484d; }
+.up-pt { display: flex; flex-direction: column; min-width: 0; max-width: 200px; line-height: 1.25; } .up-pt b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .up-pt small { font-size: 11.5px; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.up-ring { --p: 0; width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent, var(--ink)) calc(var(--p) * 1%), var(--line2, var(--line)) 0); -webkit-mask: radial-gradient(circle, transparent 0 55%, #000 56%); mask: radial-gradient(circle, transparent 0 55%, #000 56%); transition: --p .3s; }
+.up-ring em { display: none; }
+.up-x { width: 26px; height: 26px; margin-right: 8px; border-radius: 50%; display: grid; place-items: center; color: var(--ink3); } .up-x:hover { color: var(--ink); background: var(--hover); }
+.upw:not(.pill) { background: var(--isl, var(--panel)); border-color: var(--isl-edge, var(--line)); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); }
+
+.upw.pill::before, .upw.pill::after { display: none !important; } .upw.pill { padding: 0; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2246,7 +2286,7 @@ function pageFail(m, what, e) { // a page that can't draw shows why (and tells u
   m.innerHTML = `<div class="empty" style="padding:60px 20px"><p><b>${esc(what)} couldn't open</b></p><p class="faint small">${esc(String(e && e.message || e))}</p><p><button class="btn sm" data-act="nav" data-view="library">Back to the Library</button></p></div>`;
   try { if (window.tpDesktop && tpDesktop.cloud && CLD()) CLD().json('POST', '/v1/log', JSON.stringify({ app: 'desktop ' + APP_VERSION, what: 'page:' + what, detail: String(e && e.stack || e).slice(0, 580) })).catch(() => {}); } catch (x) { }
 }
-function renderMain() { requestAnimationFrame(applySlides); /* every render places the sliding keys */
+function renderMain() { requestAnimationFrame(applySlides); if (S.view === 'cd' && renderMain.lastView && renderMain.lastView !== 'cd') UI.cdFrom = { view: renderMain.lastView, colId: renderMain.lastCol }; if (S.view !== 'cd') { renderMain.lastView = S.view; renderMain.lastCol = S.colId; } /* every render places the sliding keys */
   acctChip();
   const m = $('#main'); m.dataset.cd = S.view === 'cd' ? 'page' : ''; document.body.dataset.view = S.view;
   const vkey = S.view + ':' + (S.view === 'collection' ? S.colId : S.view === 'library' ? S.libTab : '');
@@ -2477,6 +2517,11 @@ function openModal(kind, id, x = {}) {
       ${c.remote ? '' : `<button class="exp-o" data-act="del-local">${ico('disc', 22)}<b>Delete from this computer</b><span>Takes its songs off this computer. It stays in your cloud, with a download button to bring it back.</span></button>`}
       <button class="exp-o" data-act="del-cloud">${ico('upload', 22)}<b>Delete from the cloud</b><span>Takes it and its files out of your cloud and frees the space.${c.remote ? '' : ' It stays on this computer.'}</span></button>
       <button class="exp-o danger" data-act="del-all">${ico('trash', 22)}<b>Delete everywhere</b><span>Out of the cloud and off this computer. It waits in Recently deleted for 30 days.</span></button></div>`;
+  } else if (kind === 'split') {
+    const f = col(id), ks = kidsOf(f); h = `<h2>Split ${esc(f.name)}</h2><p class="faint small" style="margin:-4px 0 8px">Pick the projects that go into a new folder. The rest stay in ${esc(f.name)}.</p>
+      <label class="lab" for="split-name">New folder name</label><input class="field" id="split-name" value="${esc(f.name)} (2)" autocomplete="off">
+      <div class="split-list">${ks.map(c => `<label class="split-i"><input type="checkbox" value="${c.id}"><span class="split-c">${albumArt(c)}</span><span><b>${esc(c.name)}</b><small>${esc(KINDS[c.type] || '')}</small></span></label>`).join('')}</div>
+      <div class="crow" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" data-act="fold-split-go">Split</button></div>`;
   } else if (kind === 'themes') {
     const cur = curSkin(), mods = modThemes();
     h = `<h2>Themes</h2><p class="faint small" style="margin:-4px 0 10px">Your styles, and the ones you can get. Some come with an album; all of them can be shared and gifted.</p><div class="th-grid">${THEMES.map(t => { const own = themeOwned(t.id);
@@ -3525,7 +3570,7 @@ function renderCD(m) {
   if (!c) { m.innerHTML = head + `<div class="empty"><p><b>No projects yet</b></p><p class="faint">Make a project to start a CD.</p><div class="crow"><button class="btn primary" data-act="newcol">New project</button></div></div>`; return; }
   m.innerHTML = cdGridHTML(c);
   cdMount();
-  { const d = $('.ps-docs'); if (d && !d.querySelector('.psd-home')) d.insertAdjacentHTML('afterbegin', `<button class="psd-home" data-act="cdh-home" title="All CDs" aria-label="All CDs">${ico('grid', 13)}</button>`); }
+  { const d = $('.ps-docs'); if (d && !d.querySelector('.psd-home')) d.insertAdjacentHTML('afterbegin', `<button class="psd-back" data-act="cdc-back" title="Back"> ${ico('chevL', 13)} Back</button><button class="psd-home" data-act="cdh-home" title="All CDs" aria-label="All CDs">${ico('grid', 13)}</button>`); }
 }
 function renderCdPanel() { if (!$('#ps')) return; renderPsTools(); renderPsOpts(); renderPsProps(); renderPsLayers(); renderPsStatus(); renderFontDrop(); applySlides(); }
 
@@ -3968,8 +4013,8 @@ async function exportDisc(cid, mode = 'full') {
   // the 3D CD with the art built in, and the print files
   if (full) { root.file('README.txt', releaseReadme(c, ts)); root.file('release.json', JSON.stringify({ app: 'Compass', kind: 'release', v: 1, title: c.name, artist: projArtist(c), type: c.type, date: c.targetDate || null, desc: c.desc || '', tracks: ts.map((t, i) => ({ n: i + 1, title: dispTitle(t), artist: dispArtist(t) })) }, null, 1)); }
   if (full && !isFolder(c)) { toast('Building the 3D CD…'); const ok = await addCD3D(c, root.folder('3D CD')); if (!ok) toast("Couldn't add the 3D CD. Everything else is included."); }
-  const blob = await z.generateAsync({ type: 'blob', compression: 'STORE' });
-  const fname = full ? releaseName(c) + '.zip' : `${base} - music.zip`;
+  const fname = full ? releaseName(c) + '.zip' : `${base} - music.zip`, jk = 'exp:' + c.id; upStart([{ k: jk, name: fname, size: 0 }], 'Exporting'); upStep(jk, 'up');
+  const blob = await z.generateAsync({ type: 'blob', compression: 'STORE' }, m => upProg(jk, (m.percent || 0) / 100)); upStep(jk, 'done'); upEnd();
   try { await dl.save({ filename: fname, data: blob }); toast('Saved ' + fname); }
   catch (e) { if (e && e.code === 'too_large') toast('This project is too large to save here'); else if (e && e.code !== 'declined') toast('The export could not be saved'); }
 }
@@ -5102,13 +5147,13 @@ Object.assign(IC, { gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0
 function applyPrefs() {
   const P = S.prefs || {}, r = document.documentElement;
   if (P.theme === 'light' || P.theme === 'dark') r.setAttribute('data-theme', P.theme); else r.removeAttribute('data-theme');
-  document.body.classList.toggle('reduce-motion', !!P.reduceMotion); document.body.dataset.rows = P.rows || 'compact';
+  document.body.classList.toggle('reduce-motion', !!P.reduceMotion); document.body.dataset.rows = P.rowPad != null ? 'custom' : P.rows || 'compact'; if (P.rowPad != null) document.body.style.setProperty('--rowpad', P.rowPad + 'px');
   applyModTheme(); applyScale();
 }
 /* interface size: Auto scales smaller windows down so they keep the full-screen layout */
 function applyScale() {
   const z = window.tpDesktop && tpDesktop.zoom; if (!z) return; const cur = z.get(), p = (S.prefs || {}).scale || 'auto', w = innerWidth * cur;
-  const a = Math.min(1, Math.max(.85, w / 1560)), f = p === 'auto' ? a : a * ({ '0.9': .9, '1': 1, '1.1': 1.12 }[String(p)] || 1); if (Math.abs(f - cur) > .004) z.set(Math.round(f * 1000) / 1000);
+  const a = Math.min(1, Math.max(.85, w / 1560)), f = p === 'auto' ? a : a * ({ '0.9': .9, '1': 1, '1.1': 1.12 }[String(p)] || +p || 1); if (Math.abs(f - cur) > .004) z.set(Math.round(f * 1000) / 1000);
 }
 addEventListener('resize', () => { clearTimeout(applyScale.t); applyScale.t = setTimeout(applyScale, 120); });
 const sw = (k, on, label) => `<button class="switch" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" data-act="pref-tog" data-k="${k}"></button>`;
@@ -5200,7 +5245,7 @@ const SKINS = () => THEMES.filter(t => themeOwned(t.id)).map(t => [t.id, t.name]
 const defSkin = () => themeOwned('dk') ? 'dk' : 'crystal';
 const playingCol = () => S.cur ? (S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)) || null) : null;
 function curSkin() { const P = S.prefs || {}, c = S.view === 'collection' && col(S.colId), own = c && c.look && c.look.skin; if (own && !skinOver()) return own; const sk = P.skin || defSkin(); return themeOwned(sk) ? sk : defSkin(); } // a project shows its bundled style; your own style must be one you have // a project can bundle its style; the app's style wins while it overrides projects
-function applySkin() { // Movie (default), Crystal or Classic; tone follows light/dark; Crystal fills the whole app with the open (or playing) project's colors
+function applySkin() { document.documentElement.toggleAttribute('data-flatbtn', (S.prefs || {}).btn3d === false); document.documentElement.toggleAttribute('data-btn3d', (S.prefs || {}).btn3d !== false); // Movie (default), Crystal or Classic; tone follows light/dark; Crystal fills the whole app with the open (or playing) project's colors
   const r = document.documentElement, sk = curSkin(); if (sk === 'classic') r.removeAttribute('data-skin'); else r.setAttribute('data-skin', 'dk'); r.toggleAttribute('data-crystal', sk === 'crystal');
   const th = r.getAttribute('data-theme'), light = th ? th === 'light' : matchMedia('(prefers-color-scheme: light)').matches; r.setAttribute('data-tone', light ? 'light' : 'dark');
   r.style.removeProperty('--sb1'); r.style.removeProperty('--sb2'); // no project tint on the sidebar in any style
@@ -5329,7 +5374,7 @@ function cloudProgHTML() { const P = UI.cloudProg; if (!P) return ''; const pct 
 /* upload widget, bottom right: each file as it goes up, with its own bar. A file goes up in one piece, so its bar is
    estimated from the speed so far and waits at 95% until the cloud confirms it; the bar at the top is exact. */
 const UP = { items: [], t: null, rate: 2e3, min: true }; // min: the compact pill (song + its bar); click it for the list
-function upStart(items) { clearTimeout(UP.hide); UP.label = ''; UP.items = items.map(x => ({ ...x, st: 'wait', pct: 0 })); UP.done = false; UP.err = null; upPaint(); clearInterval(UP.t); UP.t = setInterval(upTick, 150); }
+function upStart(items, label) { clearTimeout(UP.hide); UP.label = label || ''; UP.items = items.map(x => ({ ...x, st: 'wait', pct: 0 })); UP.done = false; UP.err = null; upPaint(); clearInterval(UP.t); UP.t = setInterval(upTick, 150); }
 function upStep(k, st) { const it = UP.items.find(x => x.k === k); if (!it) return; const now = performance.now();
   if (st === 'up') { it.st = 'up'; it.t0 = now; it.pct = 0; }
   if (st === 'done') { if (it.t0 && it.size) { const r = it.size * Math.max(1, UP.items.filter(x => x.st === 'up').length) / Math.max(1, now - it.t0); UP.rate = UP.rate * .6 + r * .4; } it.st = 'done'; it.pct = 100; }
@@ -5342,7 +5387,7 @@ function upPaint() {
   { const L0 = UP.items, cur0 = L0.findIndex(x => x.st === 'up'), sig = [UP.min, cur0, L0.filter(x => x.st === 'done').length, UP.done, UP.err].join('|');
     if (el && el.dataset.sig === sig) { // same file going up: just move its bar
       const it = L0[cur0], pct = it ? Math.round(it.pct) : 0;
-      if (UP.min) { const b = el.querySelector('.up-pill .up-bar i'); if (b && it) b.style.width = pct + '%'; }
+      if (UP.min) { const g = el.querySelector('.up-ring'); if (g && it) g.style.setProperty('--p', pct); }
       else { L0.forEach(x => { const r = el.querySelector(`.up-r[data-k="${CSS.escape(x.k)}"]`); if (!r) return; const i = r.querySelector('.up-bar i'), sm = r.querySelector('small'); if (x.st === 'up') { i.style.width = Math.round(x.pct) + '%'; sm.textContent = Math.round(x.pct) + '%'; } }); }
       const a = el.querySelector('.up-all i'); if (a && UI.cloudProg) a.style.width = cloudPct() + '%'; return; }
     if (el) el.dataset.sig = sig; else UP.sig0 = sig; }
@@ -5352,8 +5397,9 @@ function upPaint() {
   const row = x => `<li class="up-r ${x.st}" data-k="${esc(x.k)}"><span class="up-ic">${x.st === 'done' ? ico('check', 13) : x.st === 'err' ? ico('x', 13) : x.st === 'up' ? '<i class="up-spin"></i>' : ''}</span><span class="up-t"><b>${esc(x.name)}</b><span class="up-bar"><i style="width:${x.st === 'done' ? 100 : Math.round(x.pct)}%"></i></span></span><small>${x.st === 'done' ? 'Done' : x.st === 'up' ? Math.round(x.pct) + '%' : x.st === 'err' ? 'Failed' : x.st === 'skip' ? 'Skipped' : bytesTxt(x.size)}</small></li>`;
   el.classList.toggle('pill', UP.min);
   if (UP.min) { const it = L[cur >= 0 ? cur : Math.max(0, done - 1)] || L[0], p2 = UP.done && !UP.err ? 100 : it.st === 'done' ? 100 : Math.round(it.pct);
-    el.innerHTML = `<button class="up-pill" data-act="up-min" title="${UP.err ? esc(UP.err) : 'Uploading to the cloud · ' + done + ' of ' + all + ' · click for the list'}"><b>${UP.err ? 'Upload stopped' : UP.done ? 'All uploaded' : esc(it.name)}</b><span class="up-bar"><i style="width:${p2}%"></i></span><small>${UP.done ? all : done + 1 > all ? all : done + 1}/${all}</small></button>`; return; }
-  const dl = UP.label === 'Downloading'; el.innerHTML = `<header><b>${UP.err ? (dl ? 'Download stopped' : 'Upload stopped') : UP.done ? (dl ? 'All downloaded' : 'All uploaded') : dl ? 'Downloading from the cloud' : 'Uploading to the cloud'}</b><small>${UP.err ? esc(UP.err) : `${done} of ${all}`}</small><button class="ico" data-act="up-min" aria-label="${UP.min ? 'Show uploads' : 'Fold'}" title="${UP.min ? 'Show uploads' : 'Fold'}">${ico(UP.min ? 'up' : 'down', 14)}</button></header>
+    const verb = UP.label || 'Uploading', n2 = UP.done ? all : Math.min(all, done + 1);
+    el.innerHTML = `<button class="up-pill" data-act="up-min" title="${UP.err ? esc(UP.err) : verb + ' · ' + n2 + ' of ' + all + ' · click for details'}"><span class="up-st ${UP.err ? 'err' : UP.done ? 'ok' : ''}">${UP.err ? ico('x', 13) : UP.done ? ico('check', 13) : '<i class="up-spin"></i>'}</span><span class="up-pt"><b>${UP.err ? verb + ' stopped' : UP.done ? (all > 1 ? 'All done' : 'Done') : esc(it.name)}</b><small>${UP.done && !UP.err ? esc(all > 1 ? all + ' files' : it.name) : verb + (all > 1 ? ' · ' + n2 + ' of ' + all : '')}</small></span><span class="up-ring" style="--p:${UP.done ? 100 : p2}"><em>${UP.done ? '' : p2 + '%'}</em></span></button>${UP.done ? `<button class="up-x" data-act="up-close" aria-label="Close" title="Close">${ico('x', 12)}</button>` : ''}`; return; }
+  const verb = UP.label || 'Uploading', what = { Uploading: 'Uploading to the cloud', Downloading: 'Downloading from the cloud', Exporting: 'Exporting', Saving: 'Saving' }[verb] || verb; el.innerHTML = `<header><b>${UP.err ? verb + ' stopped' : UP.done ? 'All done' : what}</b><small>${UP.err ? esc(UP.err) : `${done} of ${all}`}</small><button class="ico" data-act="up-min" aria-label="Fold" title="Fold">${ico('down', 14)}</button>${UP.done ? `<button class="ico" data-act="up-close" aria-label="Close" title="Close">${ico('x', 13)}</button>` : ''}</header>
     <span class="up-all"><i style="width:${pct}%"></i></span>${UP.min ? '' : `<ul>${show.map(row).join('')}</ul>${all > from + 4 ? `<p class="faint small">${all - from - 4} more waiting</p>` : ''}`}`;
   { const el = $('#upw'); if (el) document.body.style.setProperty('--upwh', el.offsetHeight + 'px'); } // toasts sit above the upload widget
 }
@@ -5451,6 +5497,11 @@ document.addEventListener('change', async e => { if (e.target.id !== 'cdimp-file
   try { const { panels, meta } = await kitFromFiles(fl); if (!panels.length) throw new Error('No CD panels in that. Pick the .glb, the Export for release zip, or kit.json together with its panels.');
     await kitDesign(c, panels, meta, 'Imported ' + fl[0].name.replace(/\.[^.]+$/, '')); refresh(); toast(`Imported ${plural(panels.length, 'panel')} onto ${c.name}. Your old design is under Designs.`); }
   catch (err) { toast(err.message || String(err)); } });
+document.addEventListener('input', e => { const t = e.target;
+  if (t.id === 'set-scale') { S.prefs.scale = String(+t.value / 100); const o = $('#set-scale-v'); if (o) o.textContent = t.value + '%'; clearTimeout(UI.scaleT); UI.scaleT = setTimeout(() => { applyScale(); save(); }, 120); }
+  if (t.id === 'set-rowpad') { S.prefs.rowPad = +t.value; document.body.style.setProperty('--rowpad', t.value + 'px'); document.body.dataset.rows = 'custom'; save(); }
+});
+document.addEventListener('change', e => { if (e.target.id === 'set-scale' || e.target.id === 'set-rowpad') renderMain(); });
 function caCount() { const n = $('#ca-n'); if (n) n.textContent = $$('#ca-list [data-caid]:checked').length + ' chosen'; }
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.caid) caCount(); });
 function cloudPaint() { if (S.view === 'settings') { const el = $('#cloudrow'); if (el) el.outerHTML = cloudRow(); } }
@@ -5556,8 +5607,20 @@ function storageHTML() {
   const big = S.cols.filter(c => !isFolder(c) && !c.example && !c.remote).map(c => [c, projBytes(c)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
   return `<div class="cap"><div class="cap-h"><b>This computer</b><button class="btn sm" data-act="storage-refresh">Refresh</button></div>${local}</div>
     <div class="cap"><div class="cap-h"><b>Cloud</b>${CLD() ? '<button class="btn sm" data-act="cm-open">Manage cloud projects</button>' : ''}</div>${cloud}</div>
-    ${big.length ? `<div class="cap"><div class="cap-h"><b>Biggest projects</b><span class="faint small">${S.cols.length} projects · ${S.tracks.length} songs</span></div><ol class="cap-list">${big.map(([c, b]) => `<li><button data-act="col" data-id="${c.id}"><span>${esc(c.name)}</span><small>${cloudCols().some(x => x.id === c.id) ? 'in the cloud · ' : ''}${bytes(b)}</small></button></li>`).join('')}</ol></div>` : ''}`;
+    ${projStoreHTML()}`;
 }
+Object.assign(IC, { laptop: 'M4 5h16v10H4zM2 19h20', cloud2: 'M7 18a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9z', both: 'M8 10.5a2.8 2.8 0 0 1-.3-5.6A4 4 0 0 1 15.5 4.6a3 3 0 0 1 .5 5.9zM5 13h14v5H5zM3 21h18' });
+function projStoreHTML() { // every project: where it lives (cloud, this computer, both) and how big it is
+  const up = new Set(cloudCols().map(c => c.id)), F = UI.storeF || 'all';
+  const where = c => c.remote ? 'cloud' : up.has(c.id) ? 'both' : 'local', L = { cloud: ['cloud2', 'In the cloud only'], local: ['laptop', 'On this computer only'], both: ['both', 'Cloud and this computer'] };
+  const all = S.cols.filter(c => !isFolder(c) && !c.example).map(c => [c, projBytes(c), where(c)]), n = k => all.filter(x => x[2] === k).length;
+  const list = all.filter(x => F === 'all' || x[2] === F).sort((a, b) => (a[2] > b[2] ? 1 : a[2] < b[2] ? -1 : 0) || b[1] - a[1]);
+  return `<details class="cap ps-proj" ${UI.storeOpen ? 'open' : ''}><summary class="cap-h"><b>Projects</b><span class="faint small">${all.length} projects · ${S.tracks.length} songs ${ico('down', 12)}</span></summary>
+    <div class="pp-tools"><div class="sel box"><span class="faint">Show</span><select id="store-f" aria-label="Show projects"><option value="all" ${F === 'all' ? 'selected' : ''}>All (${all.length})</option><option value="both" ${F === 'both' ? 'selected' : ''}>Cloud and this computer (${n('both')})</option><option value="local" ${F === 'local' ? 'selected' : ''}>This computer only (${n('local')})</option><option value="cloud" ${F === 'cloud' ? 'selected' : ''}>Cloud only (${n('cloud')})</option></select></div>
+      <span class="pp-key">${['both', 'local', 'cloud'].map(k => `<span title="${L[k][1]}">${ico(L[k][0], 14)}${L[k][1].replace(' only', '')}</span>`).join('')}</span></div>
+    <ol class="cap-list pp-list">${list.map(([c, b, w]) => `<li><button data-act="col" data-id="${c.id}"><i class="pp-ic pp-${w}" title="${L[w][1]}">${ico(L[w][0], 15)}</i><span>${esc(c.name)}</span><small>${b ? bytes(b) : '—'}</small></button></li>`).join('') || '<li class="faint small">None here.</li>'}</ol></details>`; }
+document.addEventListener('change', e => { if (e.target.id === 'store-f') { UI.storeF = e.target.value; UI.storeOpen = true; storagePaint(); } });
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('ps-proj')) UI.storeOpen = e.target.open; }, true);
 async function storageCheck(force) { // fills UI.store; Settings shows it; warns once a day when space runs low
   if (storageCheck.busy || (!force && UI.store && Date.now() - UI.store.at < 60e3)) { storagePaint(); return; } storageCheck.busy = true;
   try {
@@ -5608,13 +5671,14 @@ function renderSettings(m) {
     <section class="set-card box"><h2>Appearance</h2>
       ${setRow('Background', 'An image or color behind the app. Projects and albums can set their own theme and background from their ··· menu.', `<button class="btn sm" data-act="look-open">${ico('image', 14)} Theme & background…</button>`)}
       ${setRow('Style', 'Movie: chrome glass and tactile buttons (silver chrome in light). Crystal: liquid glass, with the open or playing project\'s colors filling the whole app. Classic: the old flat look.', seg('setskin', SKINS(), curSkin(), 'pref-skin'))}
+      ${setRow('3D buttons', 'Raised buttons that press in, in every style. Turn off for flat buttons.', sw('btn3d', P.btn3d !== false, '3D buttons'))}
       ${curSkin() !== 'classic' ? setRow('Override project themes', 'Your style replaces projects\' own styles, themes, backgrounds and gradients. Turn off to let projects use theirs.', sw('dkOverride', P.dkOverride !== false, 'Override project themes')) : ''}
       ${setRow('Theme', '', seg('settheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], P.theme, 'pref-theme'))}
       ${modThemes().length ? setRow('Custom theme', 'From the Themes mod.', `<div class="sel box"><select id="set-modtheme" aria-label="Custom theme"><option value="">None</option>${modThemes().map(t => `<option value="${esc(t.key)}" ${P.modTheme === t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>`) : ''}
-      ${window.tpDesktop && tpDesktop.zoom ? setRow('Interface size', 'Auto shrinks the app a little in smaller windows so everything fits like full screen.', seg('setscale', [['auto', 'Auto'], ['0.9', 'Small'], ['1', 'Medium'], ['1.1', 'Large']], String(P.scale || 'auto'), 'pref-scale')) : ''}
+      ${window.tpDesktop && tpDesktop.zoom ? setRow('Interface size', 'Auto shrinks the app a little in smaller windows so everything fits like full screen.', `<div class="set-slide">${seg('setscale', [['auto', 'Auto'], ['0.9', 'Small'], ['1', 'Medium'], ['1.1', 'Large']], String(P.scale || 'auto'), 'pref-scale')}<input type="range" class="set-rng" id="set-scale" min="75" max="135" step="1" value="${Math.round((({ auto: 1, '0.9': .9, '1': 1, '1.1': 1.12 })[String(P.scale || 'auto')] || +P.scale || 1) * 100)}" aria-label="Interface size" title="Interface size"><output id="set-scale-v">${Math.round((({ auto: 1, '0.9': .9, '1': 1, '1.1': 1.12 })[String(P.scale || 'auto')] || +P.scale || 1) * 100)}%</output></div>`) : ''}
       ${setRow('Frosted panels', 'Glass behind a project\'s name and songs when it has a background. Projects can choose their own.', seg('setfrost', [['on', 'On'], ['off', 'Off']], S.prefs.frost === false ? 'off' : 'on', 'pref-frost'))}
       ${setRow('Playing song', 'Color of the song that\'s playing in a list.', seg('setplaycol', [['album', 'Album color'], ['white', 'White']], S.prefs.playColor || 'album', 'pref-playcol'))}
-      ${setRow('Song spacing', 'Space between songs in lists.', seg('setrows', [['compact', 'Compact'], ['comfy', 'Comfortable'], ['roomy', 'Spacious']], P.rows || 'compact', 'pref-rows'))}
+      ${setRow('Song spacing', 'Space between songs in lists.', `<div class="set-slide">${seg('setrows', [['compact', 'Compact'], ['comfy', 'Comfortable'], ['roomy', 'Spacious']], P.rowPad != null ? '' : P.rows || 'compact', 'pref-rows')}<input type="range" class="set-rng" id="set-rowpad" min="2" max="18" step="1" value="${P.rowPad != null ? P.rowPad : ({ compact: 7, comfy: 10, roomy: 13 })[P.rows || 'compact']}" aria-label="Song spacing" title="Song spacing"></div>`)}
       ${setRow('Reduce animations', 'Turns off motion effects.', sw('reduceMotion', P.reduceMotion, 'Reduce animations'))}
       ${setRow('Project gradient', 'Cover colors behind the project page.', sw('gradient', P.gradient, 'Project gradient'))}
     </section>
@@ -6364,8 +6428,13 @@ function act(a, el, e) {
     case 'side-secmove': { const x = sideSec(); x.order = x.order.slice().reverse(); save(); renderSide(); break; }
     case 'side-sechide': { const x = sideSec(); const other = k === 'projects' ? 'albums' : 'projects'; if (x.hide[other]) break; x.hide[k] = true; save(); renderSide(); toast(SEC_NAME[k] + ' hidden. Right-click ' + SEC_NAME[other] + ' to bring it back.'); break; }
     case 'side-secshow': { const x = sideSec(); x.hide[k] = false; save(); renderSide(); break; }
-    case 'pref-rows': S.prefs.rows = k; save(); applyPrefs(); renderMain(); break;
+    case 'pref-rows': S.prefs.rows = k; Reflect.deleteProperty(S.prefs, 'rowPad'); save(); applyPrefs(); renderMain(); break;
     case 'pref-idle': S.prefs.idleCd = +k; save(); renderMain(); break;
+    case 'cdc-back': { const f = UI.cdFrom || { view: 'library' }; S.view = f.view && f.view !== 'cd' ? f.view : 'library'; if (f.colId) S.colId = f.colId; if (S.view === 'collection' && !col(S.colId)) S.view = 'library'; refresh(); break; }
+    case 'fold-split': openModal('split', id); break;
+    case 'fold-split-go': { const f = UI.modal && col(UI.modal.id); if (!f) break; const pick = [...document.querySelectorAll('.split-list input:checked')].map(x => x.value); if (!pick.length) { toast('Pick at least one project'); break; } if (pick.length === f.kids.length) { toast('Leave at least one project in ' + f.name); break; }
+      const n = newProject(($('#split-name').value || '').trim() || f.name + ' (2)'); n.type = 'folder'; n.kids = []; n.mine = f.mine; n.parent = f.parent; S.cols.push(n); if (f.parent) { const o = col(f.parent); if (o) o.kids.push(n.id); }
+      pick.forEach(pid => { const c = col(pid); if (!c) return; f.kids = f.kids.filter(x => x !== pid); c.parent = n.id; n.kids.push(pid); }); closeModal(); save(); refresh(); toast(`Split ${pick.length} into ${n.name}`); break; }
     case 'themes-open': openModal('themes'); break;
     case 'theme-get': { const T = THEMES.find(x => x.id === k); if (!T || !T.rel) break; closeModal(); S.view = 'store'; UI.srvOpen = T.rel; refresh(); toast(`${T.name} comes with ${T.how.replace(/^Comes with /, '')}. Get the digital album to unlock it.`); break; }
     case 'theme-share': { const T = THEMES.find(x => x.id === k); if (!T) break; const link = STORE_API + '/app' + (T.rel ? '#store/' + T.rel : ''); try { navigator.clipboard.writeText(`The ${T.name} theme for Compass${T.rel ? ' (comes with ' + T.how.replace(/^Comes with /, '') + ')' : ''}: ${link}`); toast('Link copied'); } catch (e) { toast(link); } break; }
@@ -6373,7 +6442,7 @@ function act(a, el, e) {
     case 'look-skin': { const mid = UI.modal && UI.modal.id, c = mid && col(mid); if (c) { c.look = { ...(c.look || {}), skin: k || undefined }; if (!k) Reflect.deleteProperty(c.look, 'skin'); save(); applyPrefs(); refresh(); openModal('look', mid); } break; }
     case 'pref-skin': if (!themeOwned(k)) { openModal('themes'); break; } if (UI.modal && (UI.modal.kind === 'profile' || UI.modal.kind === 'themes')) setTimeout(() => openModal(UI.modal.kind), 0); S.prefs.skin = k; save(); applyPrefs(); if (UI.vw) vwBg(); if (UI.modal && UI.modal.kind === 'look') setTimeout(() => openModal('look', UI.modal.id), 0); applyLook(); projGradient(); if (C3) buildCase(); refresh(); break;
     case 'pref-theme': S.prefs.theme = k; applyPrefs(); if (UI.vw) vwBg(); if (C3) buildCase(); refresh(); break;
-    case 'pref-tog': if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
+    case 'pref-tog': if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; if (k === 'btn3d' && S.prefs.btn3d === undefined) S.prefs.btn3d = true; S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } if (k === 'btn3d') applySkin(); el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
     case 'backup': backupAll(); break;
     case 'restore': if (!confirmBtn(el, 'Click again, then choose the backup')) break; $('#restorefile').click(); break;
     case 'wipe': if (!confirmBtn(el, 'Click again to erase everything')) break; try { localStorage.removeItem(KEY); } catch (e) { } try { indexedDB.deleteDatabase('glassroom'); } catch (e) { } setTimeout(() => location.reload(), 300); break;
@@ -6604,6 +6673,7 @@ function act(a, el, e) {
     case 'cm-del': { const c = col(id); if (c) delAsk(c); break; }
     case 'cm-del-old': { const c = col(id); if (!c) break; askSure('Delete ' + c.name + ' everywhere?', 'It comes out of the cloud and off this computer. It waits in Recently deleted for 30 days on this computer.', 'Delete everywhere').then(async ok => { if (!ok) return;
       try { const freed = await cmRemove(c, true); trashProject(c); save(); cloudMeta(); toast(`Deleted ${c.name}. Freed ${bytes(freed)} in the cloud.`); } catch (e) { toast(e.message); } openModal('cloudmgr'); cmPaint(); refresh(); }); break; }
+    case 'up-close': { const el = $('#upw'); if (el) el.remove(); document.body.classList.remove('has-upw'); UP.items = []; break; }
     case 'storage-refresh': UI.store = null; storageCheck(true); break;
     case 'exp-go': { const id2 = UI.modal && UI.modal.id; closeModal(); if (id2) exportDisc(id2, k); break; }
     case 'ctx-replaudio': UI.replFor = id; $('#replaudio').click(); break;
@@ -7448,7 +7518,7 @@ function projectMenuInner(c) {
   if (c.archived && !isMine(c)) return [{ head: c.name }, { label: 'Open', act: 'col', id: c.id, icon: 'grid' }, { label: 'Play', act: 'play-col', id: c.id, icon: 'play' }, { sep: 1 }, { label: 'New version', act: 'ctx-newver', id: c.id, icon: 'copy' }, { label: 'Unarchive', act: 'ctx-arch', id: c.id, icon: 'save' }, { sep: 1 }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
   return [{ head: c.name + (projArtist(c) ? ' · ' + projArtist(c) : '') }, ...(S.view === 'collection' && S.colId === c.id ? [] : [{ label: 'Open', act: 'col', id: c.id, icon: 'grid' }, { label: 'Play', act: 'play-col', id: c.id, icon: 'play' }, { sep: 1 }]),
     { label: 'Edit details…', act: 'proj-edit', id: c.id, icon: 'edit' }, { sep: 1 },
-    { label: 'Duplicate', act: 'ctx-dupcol', id: c.id, icon: 'copy' }, ...(isFolder(c) ? [] : [{ label: 'Make deluxe', act: 'ctx-deluxe', id: c.id, icon: 'disc' }]), { label: 'New sequel…', act: 'ctx-sequel', id: c.id, icon: 'plus' }, { sep: 1 },
+    ...(isFolder(c) && kidsOf(c).length > 1 ? [{ label: 'Split folder…', act: 'fold-split', id: c.id, icon: 'folder' }] : []), { label: 'Duplicate', act: 'ctx-dupcol', id: c.id, icon: 'copy' }, ...(isFolder(c) ? [] : [{ label: 'Make deluxe', act: 'ctx-deluxe', id: c.id, icon: 'disc' }]), { label: 'New sequel…', act: 'ctx-sequel', id: c.id, icon: 'plus' }, { sep: 1 },
     ...(c.covers.length > 1 ? c.covers.map((cv, i) => ({ label: (cv.id === c.cover ? 'Using cover ' : 'Use cover ') + (i + 1), act: 'ctx-usecover', id: c.id, k: cv.id, icon: cv.id === c.cover ? 'check' : null, disabled: cv.id === c.cover })) : []),
     ...(c.covers.length > 1 ? [{ sep: 1 }] : []),
     ...(isFolder(c) || isMine(c) ? [] : [{ label: 'Go to CD Creator', act: 'ctx-editcd', id: c.id, icon: 'disc' }]),
