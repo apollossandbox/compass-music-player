@@ -1666,6 +1666,8 @@ html[data-flatbtn] :is(.shead-l, .linkbtn, .lib-sub button, .colmore):hover { ba
 
 /* CD Creator: Save and Exit are real (3D) buttons with words on them */
 .cdc-save, .cdc-exit { height: 30px; padding: 0 14px; font-size: 13px; gap: 6px; margin-right: 8px; } .ps-docs .cdc-exit { margin: 0 8px 0 2px; }
+
+.navbtn.nav-dragging { opacity: .4; } .navbtn.nav-before { box-shadow: inset 0 2px 0 var(--accent, var(--ink)); } .navbtn.nav-after { box-shadow: inset 0 -2px 0 var(--accent, var(--ink)); }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2296,10 +2298,11 @@ document.addEventListener('dragover', e => { if (!UI.secDrag) return; const t = 
 document.addEventListener('drop', e => { if (!UI.secDrag) return; const t = e.target.closest && e.target.closest('#side .ssec'); const k = UI.secDrag; UI.secDrag = null; $$('#side .ssec.sec-over').forEach(x => x.classList.remove('sec-over')); if (t && t.dataset.sec !== k) { e.preventDefault(); const x = sideSec(); x.order = x.order.slice().reverse(); save(); renderSide(); } });
 document.addEventListener('dragend', () => { if (UI.secDrag) { UI.secDrag = null; $$('#side .ssec.sec-over').forEach(x => x.classList.remove('sec-over')); } });
 function renderSide() {
-  const nav = [['library', 'lib', 'Library', projCount()], ['launcher', 'cube', 'Launcher'], ['cdplayer', 'play', 'CD Player'], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['settings', 'gear', 'Settings']];
+  const nav0 = [['library', 'lib', 'Library', projCount()], ['cdplayer', 'play', 'CD Player'], ['launcher', 'cube', 'Launcher'], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['settings', 'gear', 'Settings']], ord = S.navOrder || [];
+  const nav = [...nav0].sort((a, b) => { const x = ord.indexOf(a[0]), y = ord.indexOf(b[0]); return (x < 0 ? 99 + nav0.indexOf(a) : x) - (y < 0 ? 99 + nav0.indexOf(b) : y); }); // your order (drag to change)
   $('#side').innerHTML = `
   <div class="brand">${logo(26)}<span class="brand-t" aria-label="Compass Music Player">Music Player</span><button class="ico side-x" data-act="side-toggle" title="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar">${ico('chevL', 15)}</button></div>
-  <nav class="snav" data-slide="nav"><i class="thumb"></i>${nav.map(([v, i, l, n]) => `<button class="navbtn ${S.view === v || (v === 'library' && S.view === 'cd') ? 'on' : ''}" data-act="nav" data-view="${v}">${ico(i)}<span>${l}</span>${n !== undefined ? `<em>${n}</em>` : ''}</button>`).join('')}</nav>
+  <nav class="snav" data-slide="nav"><i class="thumb"></i>${nav.map(([v, i, l, n]) => `<button class="navbtn ${S.view === v || (v === 'library' && S.view === 'cd') ? 'on' : ''}" data-act="nav" data-view="${v}" draggable="true" data-navdrag="${v}">${ico(i)}<span>${l}</span>${n !== undefined ? `<em>${n}</em>` : ''}</button>`).join('')}</nav>
   ${sideSections()}
   <div class="sfoot"><button class="credbtn" data-act="nav" data-view="settings" aria-label="Settings" title="Settings">${ico('gear', 15)}</button><button class="credbtn" data-act="libtab-go" data-k="stats" aria-label="Stats" title="Stats">${ico('chart', 15)}</button><button class="credbtn" data-act="libtab-go" data-k="archived" aria-label="Archive" title="Archive">${ico('archive', 15)}</button><button class="credbtn" data-act="credits" aria-label="Credits" title="Credits">${ico('star', 14)}</button>${window.tpDesktop ? `<button class="credbtn upd" data-act="desk-update" aria-label="Check for updates" title="Check for updates">${ico('update', 15)}</button><button class="sver" data-act="desk-update" title="${esc(verName(tpDesktop.version))} (${esc(tpDesktop.version)}). Check for updates">${esc(verName(tpDesktop.version))}</button>` : ''}</div>`;
   $$('#side .ssec-body').forEach(cw => { const f = () => cw.classList.toggle('more', cw.scrollTop + cw.clientHeight < cw.scrollHeight - 4); f(); cw.onscroll = f; });
@@ -5687,6 +5690,12 @@ document.addEventListener('input', e => { const t = e.target;
 });
 document.addEventListener('change', e => { if (e.target.id === 'set-scale' || e.target.id === 'set-rowpad') renderMain(); });
 document.addEventListener('change', e => { const mv = e.target.dataset && e.target.dataset.tmmv; if (!mv || !UI.modal || UI.modal.kind !== 'trackmenu') return; const t = trk(UI.modal.id); if (!t) return; t.tmIn = { ...(t.tmIn || {}) }; if (e.target.value) t.tmIn[mv] = e.target.value; else Reflect.deleteProperty(t.tmIn, mv); save(); openModal('trackmenu', t.id); });
+/* drag a main menu item to move it */
+document.addEventListener('dragstart', e => { const b = e.target.closest && e.target.closest('[data-navdrag]'); if (!b) return; UI.navDrag = b.dataset.navdrag; e.dataTransfer.setData('text/plain', 'nav:' + UI.navDrag); e.dataTransfer.effectAllowed = 'move'; requestAnimationFrame(() => b.classList.add('nav-dragging')); });
+document.addEventListener('dragover', e => { if (!UI.navDrag) return; const b = e.target.closest && e.target.closest('[data-navdrag]'); if (!b) return; e.preventDefault(); const r = b.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2; $$('.navbtn.nav-before, .navbtn.nav-after').forEach(x => x.classList.remove('nav-before', 'nav-after')); if (b.dataset.navdrag !== UI.navDrag) b.classList.add(after ? 'nav-after' : 'nav-before'); });
+document.addEventListener('drop', e => { if (!UI.navDrag) return; const b = e.target.closest && e.target.closest('[data-navdrag]'); if (!b) return; e.preventDefault(); const from = UI.navDrag, to = b.dataset.navdrag, after = b.classList.contains('nav-after'); UI.navDrag = null;
+  const cur = [...document.querySelectorAll('#side [data-navdrag]')].map(x => x.dataset.navdrag).filter(v => v !== from); if (from !== to) { cur.splice(cur.indexOf(to) + (after ? 1 : 0), 0, from); S.navOrder = cur; save(); refresh(); } });
+document.addEventListener('dragend', () => { if (!UI.navDrag) return; UI.navDrag = null; $$('.nav-dragging, .nav-before, .nav-after').forEach(x => x.classList.remove('nav-dragging', 'nav-before', 'nav-after')); });
 function caCount() { const n = $('#ca-n'); if (n) n.textContent = $$('#ca-list [data-caid]:checked').length + ' chosen'; }
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.caid) caCount(); });
 function cloudPaint() { if (S.view === 'settings') { const el = $('#cloudrow'); if (el) el.outerHTML = cloudRow(); } }
@@ -6651,6 +6660,7 @@ function act(a, el, e) {
     case 'fold-split-go': { const f = UI.modal && col(UI.modal.id); if (!f) break; const pick = [...document.querySelectorAll('.split-list input:checked')].map(x => x.value); if (!pick.length) { toast('Pick at least one project'); break; } if (pick.length === f.kids.length) { toast('Leave at least one project in ' + f.name); break; }
       const n = newProject(($('#split-name').value || '').trim() || f.name + ' (2)'); n.type = 'folder'; n.kids = []; n.mine = f.mine; n.parent = f.parent; S.cols.push(n); if (f.parent) { const o = col(f.parent); if (o) o.kids.push(n.id); }
       pick.forEach(pid => { const c = col(pid); if (!c) return; f.kids = f.kids.filter(x => x !== pid); c.parent = n.id; n.kids.push(pid); }); closeModal(); save(); refresh(); toast(`Split ${pick.length} into ${n.name}`); break; }
+    case 'nav-reset': Reflect.deleteProperty(S, 'navOrder'); save(); refresh(); break;
     case 'themes-open': openModal('themes'); break;
     case 'theme-get': { const T = THEMES.find(x => x.id === k); if (!T || !T.rel) break; closeModal(); S.view = 'store'; UI.srvOpen = T.rel; refresh(); toast(`${T.name} comes with ${T.how.replace(/^Comes with /, '')}. Get the digital album to unlock it.`); break; }
     case 'theme-share': { const T = THEMES.find(x => x.id === k); if (!T) break; const link = STORE_API + '/app' + (T.rel ? '#store/' + T.rel : ''); try { navigator.clipboard.writeText(`The ${T.name} theme for Compass${T.rel ? ' (comes with ' + T.how.replace(/^Comes with /, '') + ')' : ''}: ${link}`); toast('Link copied'); } catch (e) { toast(link); } break; }
@@ -7766,6 +7776,7 @@ function onContext(e) {
   if (e.target.closest('input, textarea, select, [contenteditable]')) return;
   const t = e.target; let menu = null;
   { const cvEl = t.closest('.bigcov, #coverpop'); if (cvEl && S.view === 'collection' && col(S.colId)) { e.preventDefault(); const c = col(S.colId); return ctxMenu(e.clientX, e.clientY, [{ head: c.name + ' cover' }, ...(c.cover ? [{ label: 'Export cover', act: 'cov-export', id: c.id, k: c.cover, icon: 'save' }] : []), { label: 'Get CD kit', act: 'kit-export', id: c.id, icon: 'disc' }, { label: 'Select cover…', act: 'cov-open', id: c.id, icon: 'image' }]); } }
+  { const nb = t.closest('#side .navbtn'); if (nb && S.navOrder) { e.preventDefault(); return ctxMenu(e.clientX, e.clientY, [{ label: 'Reset menu order', act: 'nav-reset', icon: 'undo' }]); } }
   { const sh = t.closest('#side .ssec > .shead'); if (sh) { e.preventDefault(); return sideSecMenu(sh.parentElement.dataset.sec, e.clientX, e.clientY); } }
   if (S.view === 'collection' && t.closest('#main') && !t.closest('.row, .dischead, .flr, input, textarea, select, button, a, .modal, label') && col(S.colId)) {
     e.preventDefault(); const c = col(S.colId), canAdd = !isMine(c) && !isFolder(c) && !c.archived, kind = (lookBg(c.id).kind || '');
