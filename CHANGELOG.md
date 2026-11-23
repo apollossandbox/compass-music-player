@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.6 · 2026-11-23
+
+- Your theme (Movie, Crystal or Classic, light or dark) now carries over to Compass on your phone.
+- Compass on your phone is rebuilt like the desktop Music Player: Library with grid or list, folders, the CD Player, Store, and song and album downloads.
+
 ## 2.0.5 · 2026-11-23
 
 - Songs with a linked project file show a DAW logo after their status (FL Studio for now). Click it to open the main project.
