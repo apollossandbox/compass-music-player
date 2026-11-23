@@ -28,7 +28,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (min-width: 900px) { #view { padding-left: max(16px, calc(50vw - 520px)); padding-right: max(16px, calc(50vw - 520px)); } .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; } #mini { left: 50% !important; width: 560px; transform: translateX(-50%); right: auto !important; } }
 /* ---------- header, chips, sort row ---------- */
 .top { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; } .top h1 { margin: 0; font-size: 21px; font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.logo { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.logo svg { width: 30px; height: 30px; } .logo { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
 .ib { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--ink); background: var(--btn); box-shadow: var(--btnsh); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); flex: none; } .ib:active { transform: scale(.94); }
 .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 12px; padding: 0 16px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; height: 34px; padding: 0 15px; border-radius: 17px; background: var(--btn); box-shadow: var(--btnsh); color: var(--ink2); font-weight: 700; font-size: 13.5px; -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); } .chip.on { background: var(--acc); color: var(--onacc); }
@@ -195,7 +195,7 @@ function cardHTML(x) { const sub = (x.pin ? I.pin : '') + '<span>' + esc(x.sub |
 const findItem = k => { const [kind, ...r] = k.split(':'), id = r.join(':'); return items().find(x => x.kind === kind && x.id === id) || (st.store || []).map(s => ({ kind: 'store', id: s.id, title: s.title, sub: s.artist })).find(x => kind === 'store' && x.id === id); };
 
 /* ---------- screens ---------- */
-const header = (title, extra = '') => '<div class="top"><span class="logo">' + I.mp.replace(/44/g, '30') + '</span><h1>' + esc(title) + '</h1>' + extra + '<button class="ib" data-go="search" aria-label="Search">' + I.search + '</button><button class="ib" data-settings="1" aria-label="Settings">' + I.gear + '</button></div>';
+const header = (title, extra = '') => '<div class="top"><span class="logo">' + I.mp + '</span><h1>' + esc(title) + '</h1>' + extra + '<button class="ib" data-go="search" aria-label="Search">' + I.search + '</button><button class="ib" data-settings="1" aria-label="Settings">' + I.gear + '</button></div>';
 function renderNav() { const t = [['library', I.lib, 'Library'], ['search', I.search.replace('20', '22').replace('20', '22'), 'Search'], ['cd', I.mp, ''], ['store', I.store, 'Store'], ['account', I.user, 'You']];
   $('#nav').innerHTML = t.map(([k, ic, l]) => '<button data-go="' + k + '" class="' + (k === 'cd' ? 'mid' : '') + (st.tab === k && !st.acct || (k === 'account' && st.acct) ? ' on' : '') + '" aria-label="' + (l || 'CD Player') + '">' + ic + (l ? '<span>' + l + '</span>' : '') + '</button>').join(''); }
 function render() { renderNav(); mini();
