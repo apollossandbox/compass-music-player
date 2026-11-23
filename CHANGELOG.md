@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.7 · 2026-11-23
+
+- Album song lists are back on one line each (the menu button had dropped to its own line).
+- A paused song shows its number again.
+- The FL Studio logo on songs is the real FL Studio logo.
+
 ## 2.0.6 · 2026-11-23
 
 - Your theme (Movie, Crystal or Classic, light or dark) now carries over to Compass on your phone.
