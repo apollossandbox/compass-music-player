@@ -1691,6 +1691,11 @@ html[data-flatbtn] :is(.shead-l, .linkbtn, .lib-sub button, .colmore):hover { ba
 .acard.ins-b { box-shadow: -3px 0 0 var(--ink); } .acard.ins-a { box-shadow: 3px 0 0 var(--ink); }
 .alb-sec.ins-b { box-shadow: inset 0 3px 0 var(--ink); } .alb-sec.ins-a { box-shadow: inset 0 -3px 0 var(--ink); }
 .alb-h[draggable="true"] { cursor: grab; } .alb-h[draggable="true"]:active { cursor: grabbing; }
+
+/* Marketplace: coming soon, big and bold, sized to the page */
+.mk-soon { min-height: calc(100vh - 220px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--ink); }
+.mk-soon h1 { margin: 0; font-family: Arial Black, Arial, sans-serif; font-weight: 900; font-size: clamp(40px, 9vw, 150px); line-height: .9; letter-spacing: -.01em; white-space: nowrap; }
+.mk-soon p { margin: .5em 0 0; font-family: Arial Black, Arial, sans-serif; font-weight: 900; font-size: clamp(13px, 2.3vw, 34px); letter-spacing: .01em; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2340,7 +2345,7 @@ function renderSide() {
   <div class="brand">${logo(26)}<span class="brand-t" aria-label="Compass Music Player">Music Player</span><button class="ico side-x" data-act="side-toggle" title="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar">${ico('chevL', 15)}</button></div>
   <nav class="snav" data-slide="nav"><i class="thumb"></i>${nav.map(([v, i, l, n]) => `<button class="navbtn ${S.view === v || (v === 'library' && S.view === 'cd') ? 'on' : ''}" data-act="nav" data-view="${v}" draggable="true" data-navdrag="${v}">${ico(i)}<span>${l}</span>${n !== undefined ? `<em>${n}</em>` : ''}</button>`).join('')}</nav>
   ${sideSections()}
-  <div class="sfoot"><button class="credbtn" data-act="nav" data-view="settings" aria-label="Settings" title="Settings">${ico('gear', 15)}</button><button class="credbtn" data-act="libtab-go" data-k="stats" aria-label="Stats" title="Stats">${ico('chart', 15)}</button><button class="credbtn" data-act="libtab-go" data-k="archived" aria-label="Archive" title="Archive">${ico('archive', 15)}</button><button class="credbtn" data-act="credits" aria-label="Credits" title="Credits">${ico('star', 14)}</button>${window.tpDesktop ? `<button class="credbtn upd" data-act="desk-update" aria-label="Check for updates" title="Check for updates">${ico('update', 15)}</button><button class="sver" data-act="desk-update" title="${esc(verName(tpDesktop.version))} (${esc(tpDesktop.version)}). Check for updates">${esc(verName(tpDesktop.version))}</button>` : ''}</div>`;
+  <div class="sfoot"><button class="credbtn" data-act="nav" data-view="settings" aria-label="Settings" title="Settings">${ico('gear', 15)}</button><button class="credbtn" data-act="libtab-go" data-k="stats" aria-label="Stats" title="Stats">${ico('chart', 15)}</button><button class="credbtn" data-act="libtab-go" data-k="archived" aria-label="Archive" title="Archive">${ico('archive', 15)}</button>${window.tpDesktop ? `<button class="credbtn upd" data-act="desk-update" aria-label="Check for updates" title="Check for updates">${ico('update', 15)}</button><button class="sver" data-act="desk-update" title="${esc(verName(tpDesktop.version))} (${esc(tpDesktop.version)}). Check for updates">${esc(verName(tpDesktop.version))}</button>` : ''}</div>`;
   $$('#side .ssec-body').forEach(cw => { const f = () => cw.classList.toggle('more', cw.scrollTop + cw.clientHeight < cw.scrollHeight - 4); f(); cw.onscroll = f; });
 }
 
@@ -5236,8 +5241,9 @@ function resaleHTML() {
 }
 /* ---------- Marketplace (in progress): beats, kits and loops, laid out like a beat store ---------- */
 function renderMarket(m) {
-  m.innerHTML = `<section class="mk-hero"><h1>Marketplace</h1><p>Beats, kits, loops, plugins and project files from producers.</p></section><div class="empty"><p><b>Coming soon</b></p><p class="faint">The Marketplace opens in a later update.</p></div>`;
+  m.innerHTML = `<section class="mk-soon" aria-label="Marketplace"><h1>COMING SOON</h1><p>(WHENEVER ROBERT STOPS BEING LAZY)</p></section>`;
 }
+
 
 /* ---------- Launcher: find the DAWs on this computer and open them ---------- */
 const dawName = k => (DAWS.find(d => d[0] === k) || [, k])[1];
