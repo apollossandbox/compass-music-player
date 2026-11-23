@@ -2426,7 +2426,7 @@ function projCard(c, n, all, d3) {
   const same = !!all && all.length > 1 && new Set(all.map(projArtist)).size < 2;
   const ts = colTracks(c), k = pcolors(c), year = c.targetDate ? fdate(c.targetDate) : '';
   return `<div class="acard ${isFolder(c) ? 'is-folder' : ''}" role="button" tabindex="0" draggable="true" data-act="col" data-id="${c.id}" style="--n:${n};--glow:${k[0]}" aria-label="Open ${esc(c.name)}">
-    <div class="acard-art ${d3 ? 'a3d' : ''}">${d3 ? model3d(c, albumArt(c), 'case') : albumArt(c)}${lentOverlay(c)}${c.remote ? dlBadge(c) : ''}<button class="acard-play" data-act="play-col" data-id="${c.id}" aria-label="Play ${esc(c.name)}" title="Play">${ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', 20)}</button></div>
+    <div class="acard-art ${(d3 = lib3dFor(c, d3)) ? 'a3d' : ''}">${d3 ? model3d(c, albumArt(c), 'case') : albumArt(c)}${lentOverlay(c)}${c.remote ? dlBadge(c) : ''}<button class="acard-play" data-act="play-col" data-id="${c.id}" aria-label="Play ${esc(c.name)}" title="Play">${ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', 20)}</button></div>
     <div class="acard-t" title="${esc(c.name)}">${esc(c.name)}${isMine(c) && !isFolder(c) && isVerified(c) ? `<span class="vs-tip" title="${esc(copyLabel(c))}">${seal(17)}</span>` : ''}</div>
     <div class="acard-s">${(isFolder(c) ? [isMine(c) ? 'Folder' : 'Folder', kidsOf(c).length ? kidsOf(c).length + ' ' + (kidsOf(c).length === 1 ? 'project' : 'projects') : '', ts.length ? ts.length + (ts.length === 1 ? ' song' : ' songs') : ''] : [isMine(c) ? (S.libTab === 'mine' ? '' : 'Digital album') : KINDS[c.type], same && !isMine(c) ? '' : projArtist(c), ts.length + ' ' + (ts.length === 1 ? 'song' : 'songs'), c.archived ? 'Archived' : isMine(c) && c.targetDate ? String(new Date(c.targetDate + 'T12:00').getFullYear()) : year]).filter(Boolean).map(esc).join(' · ')}</div>${S.ledger && isMine(c) && !isFolder(c) ? ownBadge(c, 'card') : ''}
   </div>`;
@@ -3697,6 +3697,7 @@ function cdMount() {
 /* CD Creator start screen: your CDs, open one to edit, or just look at the models */
 /* View models: each album as a small 3D jewel case or disc, drawn with CSS 3D so a full grid stays smooth */
 const ui3d = () => S.prefs.album3d !== false; // Settings › Graphics › 3D
+const lib3dFor = (c, d3) => { if (S.view !== 'library') return d3; const one = (S.lib3dOne || {})[c.id]; return one != null ? one : !!S.lib3d; }; // Library: 2D unless you choose 3D (all covers, or one)
 function model3d(c, art = albumArt(c), kind = S.cd.homeModel || 'case') {
   if (kind === 'disc') return `<div class="m3 m3d"><div class="m3-o"><i class="m3-dback"></i><div class="m3-disc"><span class="m3-dart">${art}</span><i class="m3-hub"></i><i class="m3-sheen"></i></div></div></div>`;
   return `<div class="m3 m3c"><div class="m3-o"><div class="m3-f m3-front"><span class="cdj-art">${art}</span><i class="cdj-hinge"></i><i class="cdj-gloss"></i></div><div class="m3-f m3-back"><span class="m3-bart">${art}</span></div><i class="m3-f m3-l"></i><i class="m3-f m3-r"></i><i class="m3-f m3-t"></i><i class="m3-f m3-b"></i></div></div>`;
@@ -6696,6 +6697,8 @@ function act(a, el, e) {
       const n = newProject(($('#split-name').value || '').trim() || f.name + ' (2)'); n.type = 'folder'; n.kids = []; n.mine = f.mine; n.parent = f.parent; S.cols.push(n); if (f.parent) { const o = col(f.parent); if (o) o.kids.push(n.id); }
       pick.forEach(pid => { const c = col(pid); if (!c) return; f.kids = f.kids.filter(x => x !== pid); c.parent = n.id; n.kids.push(pid); }); closeModal(); save(); refresh(); toast(`Split ${pick.length} into ${n.name}`); break; }
     case 'nav-reset': Reflect.deleteProperty(S, 'navOrder'); save(); refresh(); break;
+    case 'lib3d-all': S.lib3d = k === '1'; S.lib3dOne = {}; save(); renderMain(); break;
+    case 'lib3d-one': { const c = col(id); if (!c) break; S.lib3dOne = S.lib3dOne || {}; if (k === 'reset') delete S.lib3dOne[id]; else S.lib3dOne[id] = !lib3dFor(c); save(); renderMain(); break; }
     case 'fl-view': S.flView = k; save(); renderMain(); break;
     case 'themes-open': openModal('themes'); break;
     case 'theme-get': { const T = THEMES.find(x => x.id === k); if (!T || !T.rel) break; closeModal(); S.view = 'store'; UI.srvOpen = T.rel; refresh(); toast(`${T.name} comes with ${T.how.replace(/^Comes with /, '')}. Get the digital album to unlock it.`); break; }
@@ -7842,6 +7845,9 @@ function onContext(e) {
   else if (S.view === 'cdplayer' && !UI.cpGrid && t.closest('.cp-stage, .cp-info') && !t.closest('button, a, input, select')) { const id = (cpList()[UI.cpI] || {}).id, c = col(id); if (c) menu = [{ head: c.name }, { label: 'Play CD', act: 'cdp-play', id, icon: 'play' }, { label: 'View Only', act: 'cdp-view', id, icon: 'cube' }, { sep: 1 }, { label: 'Edit CD', act: 'ctx-editcd', id, icon: 'edit' }, ...(c.cdOnly ? [] : [{ label: 'Open Project', act: 'col', id, icon: 'grid' }]), ...cdDelItems(id)]; }
   else if (t.closest('.cdf[data-id]') && col(t.closest('.cdf[data-id]').dataset.id)) { menu = cdCardMenu(t.closest('.cdf[data-id]').dataset.id); }
   else if (t.closest('.acard:not(.acard-new), .colitem, .lcard, .stile')) { const n = t.closest('.acard, .colitem, .lcard, .stile'), id = (n.dataset.id || (n.querySelector('[data-id]') || {}).dataset?.id); const c = col(id); if (c) menu = projectMenu(c); }
+  if (S.view === 'library' && t.closest('#main') && !t.closest('input, textarea, select, .modal')) { const card = t.closest('.acard[data-id]:not(.acard-new)'), c = card && col(card.dataset.id), all = !!S.lib3d;
+    const one = c ? [{ sep: 1 }, { label: lib3dFor(c) ? 'Show this cover in 2D' : 'Show this cover in 3D', act: 'lib3d-one', id: c.id, icon: 'cube' }, ...((S.lib3dOne || {})[c.id] != null ? [{ label: 'Match the other covers', act: 'lib3d-one', id: c.id, k: 'reset', icon: 'undo' }] : [])] : [];
+    if (menu) menu = [...menu, ...one]; else menu = [{ head: 'Library covers' }, { label: 'Show covers in 3D', act: 'lib3d-all', k: '1', icon: all ? 'check' : 'cube' }, { label: 'Show covers in 2D', act: 'lib3d-all', k: '0', icon: all ? 'grid' : 'check' }]; }
   if (!menu) return;
   e.preventDefault(); ctxMenu(e.clientX, e.clientY, menu);
 }
