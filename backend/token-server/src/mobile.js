@@ -1,229 +1,344 @@
-// Compass on the phone (/app): Library, Store, and a CD viewer inside the Library. Sign in with Google; owned albums stream from storage.
-export const mobilePage = cfg => `<!doctype html><html lang="en"><head><meta charset="utf-8">
+// Compass on the phone (/app): the desktop Music Player, laid out for a phone. Listening and downloading only (no uploads, no CD Creator):
+// Library (digital albums, local albums, projects and folders from your cloud library), Search, the CD Player (viewer), Store and your account.
+// Themes follow the desktop: Movie, Crystal or Classic, light or dark, read from your profile (you can change them here too).
+export const mobilePage = cfg => `<!doctype html><html lang="en" data-skin="crystal" data-tone="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Compass</title>
 <style>
-:root { --bg: #0b0b0c; --panel: #151517; --panel2: #1e1e21; --line: #2a2a2e; --ink: #f4f4f2; --ink2: #b9b9bd; --ink3: #808086; --ok: #3ccf7a; --safe-b: env(safe-area-inset-bottom, 0px); }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.4 Arial, Helvetica, sans-serif; overscroll-behavior: none; }
+/* ---------- themes (same names as the desktop) ---------- */
+:root { --safe-b: env(safe-area-inset-bottom, 0px); --ok: #3ccf7a; --r: 16px;
+  --bg: #0b0b0c; --bgimg: none; --panel: #151517; --panel2: #1e1e21; --line: #2a2a2e; --ink: #f4f4f2; --ink2: #b9b9bd; --ink3: #808086; --acc: #f4f4f2; --onacc: #0b0b0c;
+  --btn: #1e1e21; --btnhi: transparent; --btnsh: none; --bar: rgba(11,11,12,.94); --glass: none; }
+html[data-skin="classic"][data-tone="light"] { --bg: #ececea; --panel: #fff; --panel2: #e2e2e0; --line: #d4d4d1; --ink: #121214; --ink2: #45454a; --ink3: #7a7a80; --acc: #121214; --onacc: #fff; --btn: #e2e2e0; --bar: rgba(236,236,234,.94); }
+html[data-skin="crystal"] { --bg: #10152a; --bgimg: radial-gradient(120% 70% at 10% 0%, rgba(125,162,255,.35), transparent 60%), radial-gradient(90% 60% at 100% 30%, rgba(231,182,255,.22), transparent 60%), linear-gradient(180deg, #1b2236, #0b0f1d);
+  --panel: rgba(255,255,255,.07); --panel2: rgba(255,255,255,.11); --line: rgba(255,255,255,.14); --ink: #eef2ff; --ink2: rgba(230,236,255,.8); --ink3: rgba(214,222,250,.6); --acc: #7da2ff; --onacc: #0b1020;
+  --btn: rgba(255,255,255,.12); --btnhi: rgba(255,255,255,.35); --btnsh: 0 8px 24px -12px rgba(0,0,0,.6); --bar: rgba(20,26,46,.72); --glass: blur(22px) saturate(1.5); }
+html[data-skin="crystal"][data-tone="light"] { --bg: #e8edfb; --bgimg: radial-gradient(120% 70% at 10% 0%, rgba(125,162,255,.45), transparent 60%), radial-gradient(90% 60% at 100% 30%, rgba(231,182,255,.45), transparent 60%), linear-gradient(180deg, #eef2fd, #dfe5f7);
+  --panel: rgba(255,255,255,.55); --panel2: rgba(255,255,255,.7); --line: rgba(40,60,110,.14); --ink: #141a2c; --ink2: rgba(20,26,44,.75); --ink3: rgba(20,26,44,.55); --acc: #3d63d8; --onacc: #fff;
+  --btn: rgba(255,255,255,.7); --btnhi: #fff; --bar: rgba(238,242,253,.78); }
+html[data-skin="dk"] { --bg: #0b0f17; --bgimg: radial-gradient(100% 50% at 50% -10%, rgba(120,140,170,.25), transparent 70%), linear-gradient(180deg, #121722, #07090e);
+  --panel: #131821; --panel2: #1b212d; --line: #2a3140; --ink: #e8f0fa; --ink2: rgba(232,240,250,.86); --ink3: rgba(222,233,247,.66); --acc: #c9ced6; --onacc: #0b0f17;
+  --btn: linear-gradient(180deg, #3a4150, #1a1f29); --btnhi: rgba(255,255,255,.28); --btnsh: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.5), 0 3px 8px -3px rgba(0,0,0,.8); --bar: rgba(11,15,23,.92); }
+html[data-skin="dk"][data-tone="light"] { --bg: #d6dbe2; --bgimg: radial-gradient(100% 50% at 50% -10%, rgba(255,255,255,.95), transparent 70%), linear-gradient(180deg, #e6e9ee, #c3c9d2);
+  --panel: #eef0f3; --panel2: #dfe3e9; --line: #b8c0cb; --ink: #10151f; --ink2: #333b48; --ink3: #5d6675; --acc: #10151f; --onacc: #fff;
+  --btn: linear-gradient(180deg, #ffffff, #cfd5dc); --btnhi: #fff; --btnsh: inset 0 1px 0 #fff, 0 1px 0 #9aa3ae, 0 3px 6px -3px rgba(30,45,70,.45); --bar: rgba(214,219,226,.92); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } html, body { margin: 0; height: 100%; background: var(--bg); background-image: var(--bgimg); background-attachment: fixed; color: var(--ink); font: 15px/1.4 Arial, Helvetica, sans-serif; overscroll-behavior: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; } [hidden] { display: none !important; }
-@media (min-width: 900px) { #view { padding-left: max(16px, calc(50vw - 520px)) !important; padding-right: max(16px, calc(50vw - 520px)) !important; } .grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } #mini { left: 50%; right: auto; width: 520px; transform: translateX(-50%); } nav { justify-content: center; grid-template-columns: 160px 160px; } }
-#view { position: fixed; inset: 0 0 calc(64px + var(--safe-b)) 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 120px; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; } .top h1 { margin: 0; font-size: 26px; } .ib { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--ink2); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 12px; } .cell b, .row b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; } .cell small, .row small { color: var(--ink3); font-size: 12.5px; }
-.cov { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 8px; background: var(--panel2) center/cover; margin-bottom: 7px; box-shadow: 0 10px 24px -14px #000; }
-.list { display: flex; flex-direction: column; } .row { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; padding: 6px 0; text-align: left; } .row .cov { margin: 0; border-radius: 6px; }
-.seal { color: var(--ok); vertical-align: -2px; margin-left: 4px; }
-.seg { display: flex; gap: 6px; margin: 0 0 16px; } .seg button { height: 34px; padding: 0 14px; border-radius: 17px; background: var(--panel2); color: var(--ink2); font-weight: 700; font-size: 13.5px; } .seg button.on { background: var(--ink); color: #0b0b0c; }
-.tr { display: flex; align-items: center; gap: 4px; } .acb { display: grid; place-items: center; width: 40px; height: 40px; }
-.av { display: grid; place-items: center; border-radius: 50%; object-fit: cover; background: var(--panel2); color: var(--ink); font-weight: 800; flex: none; }
-.acc-top { display: flex; align-items: center; gap: 16px; margin: 6px 0 22px; } .acc-top h2 { margin: 0; font-size: 22px; } .acc-top p { margin: 2px 0 0; color: var(--ink2); } .acc-top .faint { color: var(--ink3); font-size: 13px; }
-.fld { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink3); } .inrow { display: flex; align-items: center; gap: 4px; height: 46px; padding: 0 14px; border-radius: 12px; background: var(--panel2); color: var(--ink2); font-size: 16px; text-transform: none; letter-spacing: 0; font-weight: 700; }
-.inrow input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink); font: inherit; font-size: 16px; } .lab { margin: 18px 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink3); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; } .chip { height: 38px; padding: 0 16px; border-radius: 19px; background: var(--panel2); color: var(--ink2); font-weight: 700; } .chip.on { background: var(--ink); color: #0b0b0c; }
-.acc-box { margin-top: 18px; padding: 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); } .acc-box p { margin: 4px 0 0; color: var(--ink2); font-size: 13.5px; }
-.msg { min-height: 20px; margin-top: 8px; text-align: center; font-size: 13.5px; } .msg.ok { color: var(--ok); } .msg.bad { color: #ff6b6b; }
-.empty { text-align: center; color: var(--ink2); padding: 60px 10px; } .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 20px; border-radius: 22px; background: var(--ink); color: #0b0b0c; font-weight: 700; } .btn.ghost { background: var(--panel2); color: var(--ink); }
-.alb { text-align: center; } .alb .cov { width: min(72vw, 320px); margin: 6px auto 16px; border-radius: 10px; box-shadow: 0 24px 50px -24px #000; } .alb h2 { margin: 0; font-size: 22px; } .alb p { margin: 4px 0; color: var(--ink2); }
-.acts { display: flex; justify-content: center; gap: 10px; margin: 16px 0 10px; }
-.songs { list-style: none; margin: 10px 0 0; padding: 0; text-align: left; } .songs li button { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; width: 100%; padding: 11px 2px; text-align: left; border-bottom: 1px solid var(--line); }
-.songs li span { color: var(--ink3); text-align: right; } .songs li.on b { color: var(--ok); }
-.back { display: inline-flex; align-items: center; gap: 4px; color: var(--ink2); margin-bottom: 8px; height: 36px; }
-nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(64px + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: 1fr 1fr; background: rgba(11,11,12,.94); border-top: 1px solid var(--line); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); z-index: 5; }
-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; color: var(--ink3); } nav button.on { color: var(--ink); }
-#mini { position: fixed; left: 8px; right: 8px; bottom: calc(70px + var(--safe-b)); z-index: 6; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px 40px; gap: 10px; align-items: center; padding: 8px; border-radius: 12px; background: var(--panel2); box-shadow: 0 10px 30px -10px #000; overflow: hidden; }
-#mini .cov { margin: 0; border-radius: 6px; } #mini b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; } #mini small { font-size: 12px; color: var(--ink3); }
-#mini i { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--ink); }
-#cd { position: fixed; inset: 0; z-index: 20; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; background: radial-gradient(120% 80% at 50% 20%, #26262b, #050506); display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: calc(170px + var(--safe-b)); touch-action: none; }
-#cd .x { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 12px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #fff; display: grid; place-items: center; }
+#view { position: fixed; inset: 0 0 calc(66px + var(--safe-b)) 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 120px; }
+@media (min-width: 900px) { #view { padding-left: max(16px, calc(50vw - 520px)); padding-right: max(16px, calc(50vw - 520px)); } .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; } #mini { left: 50% !important; width: 560px; transform: translateX(-50%); right: auto !important; } }
+/* ---------- header, chips, sort row ---------- */
+.top { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; } .top h1 { margin: 0; font-size: 21px; font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.logo { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.ib { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--ink); background: var(--btn); box-shadow: var(--btnsh); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); flex: none; } .ib:active { transform: scale(.94); }
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 12px; padding: 0 16px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; height: 34px; padding: 0 15px; border-radius: 17px; background: var(--btn); box-shadow: var(--btnsh); color: var(--ink2); font-weight: 700; font-size: 13.5px; -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); } .chip.on { background: var(--acc); color: var(--onacc); }
+.sortrow { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; color: var(--ink2); font-size: 13.5px; font-weight: 700; } .sortrow button { display: inline-flex; align-items: center; gap: 6px; height: 32px; }
+/* ---------- cards ---------- */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; }
+.card { position: relative; min-width: 0; text-align: left; } .card .art { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: var(--r); background: var(--panel2) center/cover; box-shadow: 0 12px 26px -16px rgba(0,0,0,.7); overflow: hidden; }
+.card .meta { display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: start; margin-top: 8px; } .card b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14.5px; line-height: 1.25; }
+.card small, .row small { display: flex; align-items: center; gap: 4px; color: var(--ink3); font-size: 12.5px; margin-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.more { width: 28px; height: 28px; display: grid; place-items: center; color: var(--ink2); border-radius: 8px; }
+.pbtn { position: absolute; right: 8px; bottom: 8px; width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: #fff; background: rgba(30,30,32,.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.aw { position: relative; } .coll { display: grid !important; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; padding: 8px; background: var(--panel) !important; } .coll i { display: block; border-radius: 9px; background: var(--panel2) center/cover; min-height: 0; }
+.list { display: flex; flex-direction: column; gap: 4px; } .row { display: grid; grid-template-columns: 58px minmax(0, 1fr) 28px; gap: 12px; align-items: center; padding: 5px 0; text-align: left; } .row .art { width: 58px; height: 58px; border-radius: 10px; background: var(--panel2) center/cover; overflow: hidden; display: block; } .row .art.coll { padding: 3px; gap: 2px; } .row .art.coll i { border-radius: 3px; } .row b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14.5px; }
+.seal { color: var(--ok); flex: none; vertical-align: -2px; } .pin { flex: none; opacity: .8; }
+.dlb { position: absolute; left: 8px; top: 8px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.45); color: #fff; }
+/* ---------- album / project page ---------- */
+.back { display: inline-flex; align-items: center; gap: 4px; color: var(--ink2); margin-bottom: 8px; height: 36px; font-weight: 700; }
+.alb { text-align: center; } .alb .art { width: min(70vw, 300px); aspect-ratio: 1; margin: 4px auto 16px; border-radius: 18px; background: var(--panel2) center/cover; box-shadow: 0 24px 50px -24px #000; display: block; } .alb h2 { margin: 0; font-size: 22px; } .alb p { margin: 4px 0; color: var(--ink2); }
+.acts { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 16px 0 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 44px; padding: 0 20px; border-radius: 22px; background: var(--acc); color: var(--onacc); font-weight: 700; } .btn.ghost { background: var(--btn); color: var(--ink); box-shadow: var(--btnsh); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); } .btn:active { transform: scale(.97); } .btn[disabled] { opacity: .5; }
+.songs { list-style: none; margin: 10px 0 0; padding: 0; text-align: left; } .songs li { display: grid; grid-template-columns: minmax(0, 1fr) 36px; align-items: center; border-bottom: 1px solid var(--line); }
+.songs li > button:first-child { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 2px; text-align: left; min-width: 0; } .songs li b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.songs li span { color: var(--ink3); text-align: right; } .songs li.on b { color: var(--acc); } .songs li.wait { opacity: .45; } .songs .sdl { width: 36px; height: 36px; display: grid; place-items: center; color: var(--ink3); }
+.upl { color: #f5a623; font-size: 12px; font-weight: 400; white-space: nowrap; }
+/* ---------- sheet (the ⋯ menu, settings) ---------- */
+#sheet { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; } #sheet > div { width: 100%; max-width: 560px; margin: 0 auto; padding: 8px 10px calc(14px + var(--safe-b)); border-radius: 20px 20px 0 0; background: var(--panel); background-color: var(--bg); background-image: var(--bgimg); box-shadow: 0 -10px 40px rgba(0,0,0,.4); max-height: 82vh; overflow-y: auto; animation: up .22s ease-out; }
+@keyframes up { from { transform: translateY(30px); opacity: .4; } }
+#sheet h3 { margin: 10px 8px 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); } #sheet .si { display: flex; align-items: center; gap: 12px; width: 100%; height: 50px; padding: 0 10px; border-radius: 12px; font-weight: 700; text-align: left; } #sheet .si:active { background: var(--panel2); } #sheet .si.on::after { content: '✓'; margin-left: auto; color: var(--acc); }
+#sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 2px auto 6px; }
+.sw { display: inline-flex; gap: 3px; } .sw i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(128,128,128,.4); }
+/* ---------- mini player + bottom tabs ---------- */
+#mini { position: fixed; left: 8px; right: 62px; bottom: calc(72px + var(--safe-b)); z-index: 6; display: grid; grid-template-columns: 44px minmax(0, 1fr) 40px 40px; gap: 8px; align-items: center; height: 54px; padding: 5px 6px 5px 5px; border-radius: 27px; background: var(--bar); box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); border: 1px solid var(--line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); overflow: hidden; }
+#mini .disc { width: 44px; height: 44px; border-radius: 50%; background: var(--panel2) center/cover; position: relative; } #mini .disc::after { content: ''; position: absolute; inset: 40%; border-radius: 50%; background: var(--bar); } #mini.live .disc { animation: spin 6s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+#mini .mt { text-align: left; min-width: 0; } #mini b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; } #mini small { font-size: 12px; color: var(--ink3); display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#mini .ib { width: 40px; height: 40px; border-radius: 50%; background: none; box-shadow: none; } #mini i { position: absolute; left: 22px; right: 22px; bottom: 2px; height: 2px; border-radius: 1px; background: var(--line); } #mini i b { display: block; height: 100%; width: 0; background: var(--acc); border-radius: 1px; }
+#cdkey { position: fixed; right: 8px; bottom: calc(72px + var(--safe-b)); z-index: 6; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: var(--btn); box-shadow: var(--btnsh); color: var(--ink); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(66px + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; background: var(--bar); border-top: 1px solid var(--line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); z-index: 5; }
+nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; font-size: 10.5px; color: var(--ink3); font-weight: 700; } nav button.on { color: var(--ink); } nav .mid svg { width: 40px; height: 40px; }
+/* ---------- CD Player (viewer) ---------- */
+#cd { position: fixed; inset: 0; z-index: 20; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; background: var(--bg); background-image: radial-gradient(120% 80% at 50% 20%, rgba(255,255,255,.08), transparent 70%), var(--bgimg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: calc(180px + var(--safe-b)); touch-action: none; }
+#cd .x { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 12px; } #cd .dsel { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; display: flex; gap: 8px; }
 .case { --w: 300px; --h: 264px; --d: 22px; width: var(--w); height: var(--h); perspective: 1100px; }
 .case .o { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .08s linear; }
-.songs li.wait { opacity: .45; } .cov { position: relative; } .dlb { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.6px solid #fff; color: #fff; background: rgba(0,0,0,.3); font-style: normal; } .cov .dlb { position: absolute; left: 6px; top: 6px; } .dlbtn { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; } .songs .upl { white-space: nowrap; } .dlbtn .dlb { width: 20px; height: 20px; border-color: currentColor; color: currentColor; background: none; } .upl { color: #f5a623; font-size: 12px; margin-left: auto; font-weight: 400; }
 .case .f { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; } .case .front { inset: 0; transform: translateZ(1px); border-radius: 4px; background: linear-gradient(135deg, rgba(255,255,255,.45), rgba(255,255,255,.1)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); overflow: hidden; }
-.case .front .art { position: absolute; top: 3%; bottom: 3%; left: 9%; right: 2.5%; background: #222 center/cover; } .case .front .hinge { position: absolute; left: 2%; top: 2%; bottom: 2%; width: 5%; background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.15)); border-radius: 2px; }
+.case .front .cart { position: absolute; top: 3%; bottom: 3%; left: 9%; right: 2.5%; background: #222 center/cover; } .case .front .hinge { position: absolute; left: 2%; top: 2%; bottom: 2%; width: 5%; background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.15)); border-radius: 2px; }
 .case .front .gloss { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.35), transparent 38%, transparent 70%, rgba(255,255,255,.1)); }
 .case .cback { inset: 0; transform: rotateY(180deg) translateZ(1px); background: #15151a center/cover; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
 .case .cback .bk { position: absolute; inset: 0; padding: 9% 10%; background: linear-gradient(180deg, rgba(10,10,12,.82), rgba(10,10,12,.92)); color: #f2f2f2; font-size: 10px; line-height: 1.45; text-align: left; overflow: hidden; } .case .cback .bk b { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 8px; text-align: center; } .case .cback .bk ol { margin: 0; padding-left: 16px; } .case .cback .bk small { position: absolute; left: 10%; bottom: 6%; font-size: 9px; opacity: .7; } .case .cback.kit .bk { display: none; }
-.case .l, .case .r, .case .t, .case .b { display: none; } .case .l, .case .r { top: 0; height: var(--h); width: var(--d); left: calc(50% - var(--d) / 2); } .case .l { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); background: linear-gradient(90deg, #2a2a2e, #50505a 50%, #2a2a2e); } .case .r { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); background: rgba(220,225,235,.35); }
-.case .t, .case .b { left: 0; width: var(--w); height: var(--d); top: calc(50% - var(--d) / 2); background: rgba(220,225,235,.3); } .case .t { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); } .case .b { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); }
-.cdc { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 22px calc(22px + var(--safe-b)); background: linear-gradient(transparent, rgba(0,0,0,.55)); }
-.cdc input { width: 100%; accent-color: #fff; } .cdt { display: flex; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,.7); margin-top: 2px; }
-.cdb { display: flex; justify-content: center; align-items: center; gap: 34px; margin-top: 8px; } .cdb button { width: 48px; height: 48px; font-size: 20px; color: #fff; } .cdb .pp { width: 64px; height: 64px; border-radius: 50%; background: #fff; color: #0b0b0c; font-size: 22px; }
-.cap.cap-top { margin: 0 0 5vh; } .cap { margin-top: 5vh; min-height: 2.7em; text-align: center; font-weight: 700; font-size: clamp(15px, 4.2vw, 20px); line-height: 1.35; text-shadow: 0 2px 6px rgba(0,0,0,.7), 0 0 18px rgba(255,255,255,.25); } .cap span { display: block; }
-.signin { text-align: center; padding-top: 18vh; } .signin h1 { font-size: 30px; margin: 10px 0 6px; } .signin p { color: var(--ink2); margin: 0 0 22px; }
-.toast { position: fixed; left: 50%; bottom: calc(140px + var(--safe-b)); transform: translateX(-50%); background: var(--ink); color: #0b0b0c; padding: 10px 16px; border-radius: 10px; font-weight: 700; z-index: 30; max-width: 90vw; text-align: center; }
+.cdc { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 22px calc(22px + var(--safe-b)); }
+.cdc input { width: 100%; accent-color: var(--acc); } .cdt { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink3); margin-top: 2px; }
+.cdb { display: flex; justify-content: center; align-items: center; gap: 30px; margin-top: 8px; } .cdb button { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: var(--btn); box-shadow: var(--btnsh); } .cdb .pp { width: 66px; height: 66px; background: var(--acc); color: var(--onacc); }
+.cap.cap-top { margin: 0 0 5vh; } .cap { margin-top: 5vh; min-height: 2.7em; text-align: center; font-weight: 700; font-size: clamp(15px, 4.2vw, 20px); line-height: 1.35; } .cap span { display: block; } .cap span + span { font-weight: 400; color: var(--ink2); font-size: .85em; }
+/* ---------- misc ---------- */
+.empty { text-align: center; color: var(--ink2); padding: 60px 10px; } .faint { color: var(--ink3); }
+.signin { text-align: center; padding-top: 16vh; } .signin h1 { font-size: 30px; margin: 10px 0 6px; } .signin p { color: var(--ink2); margin: 0 0 22px; }
+.search { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; border-radius: 14px; background: var(--btn); box-shadow: var(--btnsh); margin-bottom: 14px; } .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink); font: inherit; font-size: 16px; }
+.av { display: grid; place-items: center; border-radius: 50%; object-fit: cover; background: var(--panel2); color: var(--ink); font-weight: 800; flex: none; }
+.acc-top { display: flex; align-items: center; gap: 16px; margin: 6px 0 22px; } .acc-top h2 { margin: 0; font-size: 22px; } .acc-top p { margin: 2px 0 0; color: var(--ink2); }
+.fld { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink3); } .inrow { display: flex; align-items: center; gap: 4px; height: 46px; padding: 0 14px; border-radius: 12px; background: var(--panel2); color: var(--ink2); font-size: 16px; text-transform: none; letter-spacing: 0; font-weight: 700; }
+.inrow input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink); font: inherit; font-size: 16px; } .lab { margin: 18px 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink3); }
+.rolechips { display: flex; flex-wrap: wrap; gap: 8px; }
+.acc-box { margin-top: 18px; padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); } .acc-box p { margin: 4px 0 0; color: var(--ink2); font-size: 13.5px; }
+.msg { min-height: 20px; margin-top: 8px; text-align: center; font-size: 13.5px; } .msg.ok { color: var(--ok); } .msg.bad { color: #ff6b6b; }
+.toast { position: fixed; left: 50%; bottom: calc(140px + var(--safe-b)); transform: translateX(-50%); background: var(--acc); color: var(--onacc); padding: 10px 16px; border-radius: 12px; font-weight: 700; z-index: 50; max-width: 90vw; text-align: center; }
+.sec-h { margin: 22px 0 10px; font-size: 17px; font-weight: 800; }
 </style></head><body>
 <main id="view"></main>
-<div id="mini" hidden></div>
-<nav id="nav"><button data-go="library" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4v16M9 4v16M14 4l6 16"/></svg>Library</button><button data-go="store"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Store</button></nav>
-<div id="cd" hidden></div>
+<div id="mini" hidden></div><button id="cdkey" aria-label="CD Player" title="CD Player"></button>
+<nav id="nav"></nav>
+<div id="cd" hidden></div><div id="sheet" hidden></div>
 <audio id="audio" preload="metadata"></audio>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 firebase.initializeApp(${JSON.stringify(cfg)});
 const auth = firebase.auth(), $ = s => document.querySelector(s), A = $('#audio'), V = $('#view');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const SEAL = '<svg class="seal" width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#0b0b0c" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const I = { // 2D icons
+  logo: '<svg width="30" height="30" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><circle cx="32" cy="32" r="22"/><path d="M41 23 35.5 35.5 23 41l5.5-12.5z" fill="currentColor" stroke="none"/><circle cx="32" cy="32" r="3" fill="var(--bg)" stroke="none"/></svg>',
+  search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  gear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  pause: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>',
+  next: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l10-7zM17 5h2v14h-2z"/></svg>', prev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L9 12zM5 5h2v14H5z"/></svg>',
+  more: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+  dl: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>',
+  cd: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  lib: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4v16M9 4v16M14 4l6 16"/></svg>',
+  store: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  user: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  grid: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
+  list: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>',
+  sort: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3.5 7.5 7 4l3.5 3.5M17 20V4M13.5 16.5 17 20l3.5-3.5"/></svg>',
+  x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  chevL: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>', chevR: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
+  pin: '<svg class="pin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>',
+  seal: '<svg class="seal" width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#0b0b0c" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' };
 const song = n => n.replace(/\\.[^.]+$/, '').replace(/^\\d+\\s*[-.]?\\s*/, ''), isImg = n => /^cover\\./i.test(n);
-const coverUrl = id => '/v1/store/' + encodeURIComponent(id) + '/cover';
-let st = { tab: 'library', lib: localStorage.getItem('lib') || 'albums', mine: null, store: null, open: null, layout: localStorage.getItem('layout') || 'grid' }, Q = { list: [], i: -1, rel: null };
+const coverUrl = id => '/v1/store/' + encodeURIComponent(id) + '/cover', MOVIE = 'sxteen-ways-movie';
+let st = { tab: 'library', chip: localStorage.getItem('chip') || 'all', sort: localStorage.getItem('sort') || 'recent', layout: localStorage.getItem('layout') || 'grid', mine: null, store: null, cloud: null, open: null, proj: null, folder: null, acct: false, q: '' };
+let Q = { list: [], i: -1, rel: null, t: null };
 const toast = t => { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); };
 async function api(path, body) { const u = auth.currentUser; const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { ...(u ? { Authorization: 'Bearer ' + await u.getIdToken() } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Error ' + r.status); return j; }
-async function loadMine() { st.mine = auth.currentUser ? (await api('/v1/tokens')).tokens : []; }
+async function loadMine() { st.mine = auth.currentUser ? (await api('/v1/tokens')).tokens : []; applyTheme(); }
 async function loadStore() { st.store = (await api('/v1/store')).releases; }
 
+/* ---------- themes: the desktop's Movie, Crystal and Classic, light or dark ---------- */
+const THEMES = [['dk', 'Movie', ['#0b0f17', '#c9ced6', '#3a7be0']], ['crystal', 'Crystal', ['#7da2ff', '#e7b6ff', '#1b2236']], ['classic', 'Classic', ['#131315', '#27272b', '#f4f4f2']]];
+const ownsMovie = () => (st.mine || []).some(t => t.release === MOVIE);
+const themeOk = k => k !== 'dk' || ownsMovie();
+function themePick() { const loc = localStorage.getItem('skin'), pr = (st.prof || {}).skin; for (const k of [loc, pr]) if (k && THEMES.some(t => t[0] === k) && themeOk(k)) return k; return ownsMovie() ? 'dk' : 'crystal'; }
+function tonePick() { const loc = localStorage.getItem('tone'), pr = (st.prof || {}).tone; const k = loc || pr || 'auto'; return k === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : k; }
+function applyTheme() { const r = document.documentElement; r.dataset.skin = themePick(); r.dataset.tone = tonePick(); const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(r).getPropertyValue('--bg').trim() || '#0b0b0c'; }
+matchMedia('(prefers-color-scheme: light)').addEventListener && matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
+applyTheme();
+
+/* ---------- profile (shared with the desktop) ---------- */
 const FS = 'https://firestore.googleapis.com/v1/projects/' + ${JSON.stringify(cfg.projectId)} + '/databases/(default)/documents';
 const ROLES = [['listener', 'Listener'], ['artist', 'Artist'], ['producer', 'Producer'], ['manager', 'Manager']];
 async function fsReq(path, opt = {}) { const r = await fetch(FS + path, { ...opt, headers: { Authorization: 'Bearer ' + await auth.currentUser.getIdToken(), 'Content-Type': 'application/json' } }); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error((j.error && j.error.message) || 'Error ' + r.status); e.status = r.status; throw e; } return j; }
 const profKey = () => 'compass.prof.' + auth.currentUser.uid;
 const profCache = () => { try { return JSON.parse(localStorage.getItem(profKey()) || 'null'); } catch (e) { return null; } };
 const profKeep = p => { try { localStorage.setItem(profKey(), JSON.stringify(p)); } catch (e) { } };
-function report(what, e) { api('/v1/log', { app: 'web', what, detail: String((e && (e.status ? e.status + ' ' : '') + (e.message || e)) || '') }).catch(() => {}); } // so a problem on a phone shows up on the release site
-async function nameFromList() { // the username list is public: find the newest name this account holds
-  const r = await fsReq(':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'usernames' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: auth.currentUser.uid } } } } }) });
-  const names = (Array.isArray(r) ? r : []).filter(x => x.document).map(x => ({ n: x.document.name.split('/').pop(), at: (x.document.fields.at || {}).stringValue || '' })).sort((a, b) => a.at < b.at ? 1 : -1);
-  return names.length ? names[0].n : null; }
+function report(what, e) { api('/v1/log', { app: 'web', what, detail: String((e && (e.status ? e.status + ' ' : '') + (e.message || e)) || '') }).catch(() => {}); }
+async function nameFromList() { const r = await fsReq(':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'usernames' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: auth.currentUser.uid } } } } }) });
+  const names = (Array.isArray(r) ? r : []).filter(x => x.document).map(x => ({ n: x.document.name.split('/').pop(), at: (x.document.fields.at || {}).stringValue || '' })).sort((a, b) => a.at < b.at ? 1 : -1); return names.length ? names[0].n : null; }
 async function loadProfile() { const u = auth.currentUser; st.profErr = null;
-  for (let i = 0; i < 3; i++) {
-    try { const j = await fsReq('/users/' + u.uid); st.prof = Object.fromEntries(Object.entries(j.fields || {}).map(([k, v]) => [k, v.stringValue ?? null])); profKeep(st.prof); return st.prof; }
-    catch (e) { if (e.status === 404) { st.prof = profCache() || {}; break; } st.profErr = e; if (i < 2) await new Promise(r => setTimeout(r, 700 * (i + 1))); }
-  }
-  if (st.profErr) { report('profile-read', st.profErr); st.prof = profCache() || {}; } // couldn't read it: use the copy kept on this phone
+  for (let i = 0; i < 3; i++) { try { const j = await fsReq('/users/' + u.uid); st.prof = Object.fromEntries(Object.entries(j.fields || {}).map(([k, v]) => [k, v.stringValue ?? null])); profKeep(st.prof); break; } catch (e) { if (e.status === 404) { st.prof = profCache() || {}; break; } st.profErr = e; if (i < 2) await new Promise(r => setTimeout(r, 700 * (i + 1))); } }
+  if (st.profErr) { report('profile-read', st.profErr); st.prof = profCache() || {}; }
   if (!st.prof.username) { try { const n = await nameFromList(); if (n) { st.prof = { ...st.prof, username: n }; profKeep(st.prof); } } catch (e) { report('profile-name', e); } }
-  return st.prof; }
-let saveProfile = async function (p) { const u = auth.currentUser, f = { ...p, name: p.name || u.displayName || '', email: u.email || '', photo: u.photoURL || '', updated: new Date().toISOString() }, keys = Object.keys(f).filter(k => f[k] != null);
-  await fsReq('/users/' + u.uid + '?' + keys.map(k => 'updateMask.fieldPaths=' + k).join('&'), { method: 'PATCH', body: JSON.stringify({ fields: Object.fromEntries(keys.map(k => [k, { stringValue: String(f[k]).slice(0, 200) }])) }) }).catch(e => { report('profile-save', e); throw e; }); Object.assign(st.prof, f); }
-const _save = saveProfile; saveProfile = async p => { await _save(p); profKeep(st.prof); };
+  applyTheme(); return st.prof; }
+async function saveProfile(p) { const u = auth.currentUser, f = { ...p, name: p.name || u.displayName || '', email: u.email || '', photo: u.photoURL || '', updated: new Date().toISOString() }, keys = Object.keys(f).filter(k => f[k] != null);
+  await fsReq('/users/' + u.uid + '?' + keys.map(k => 'updateMask.fieldPaths=' + k).join('&'), { method: 'PATCH', body: JSON.stringify({ fields: Object.fromEntries(keys.map(k => [k, { stringValue: String(f[k]).slice(0, 200) }])) }) }).catch(e => { report('profile-save', e); throw e; }); Object.assign(st.prof, f); profKeep(st.prof); }
 async function claimName(raw) { const n = String(raw || '').trim().replace(/^@+/, '').toLowerCase(); if (!/^[a-z0-9_.]{2,20}$/.test(n)) throw new Error('Use 2 to 20 letters, numbers, _ or .'); if (n === st.prof.username) return n;
   try { await fsReq('/usernames?documentId=' + encodeURIComponent(n), { method: 'POST', body: JSON.stringify({ fields: { uid: { stringValue: auth.currentUser.uid }, at: { stringValue: new Date().toISOString() } } }) }); }
-  catch (e) { if (e.status === 409) { let mine = false; try { const d = await fsReq('/usernames/' + encodeURIComponent(n)); mine = d.fields && d.fields.uid && d.fields.uid.stringValue === auth.currentUser.uid; } catch (x) { } if (!mine) throw new Error('@' + n + ' is taken'); } else throw new Error(e.status === 403 ? '@' + n + ' is reserved' : e.message); } // already yours (claimed earlier): just put it on the profile
+  catch (e) { if (e.status === 409) { let mine = false; try { const d = await fsReq('/usernames/' + encodeURIComponent(n)); mine = d.fields && d.fields.uid && d.fields.uid.stringValue === auth.currentUser.uid; } catch (x) { } if (!mine) throw new Error('@' + n + ' is taken'); } else throw new Error(e.status === 403 ? '@' + n + ' is reserved' : e.message); }
   const old = st.prof.username; await saveProfile({ username: n }); if (old) fsReq('/usernames/' + encodeURIComponent(old), { method: 'DELETE' }).catch(() => {}); return n; }
-const avatar = (sz = 34) => { const u = auth.currentUser; if (!u) return '<span class="av" style="width:' + sz + 'px;height:' + sz + 'px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>';
+const avatar = (sz = 34) => { const u = auth.currentUser; if (!u) return '<span class="av" style="width:' + sz + 'px;height:' + sz + 'px">' + I.user + '</span>';
   return u.photoURL ? '<img class="av" src="' + esc(u.photoURL) + '" alt="" referrerpolicy="no-referrer" style="width:' + sz + 'px;height:' + sz + 'px">' : '<span class="av" style="width:' + sz + 'px;height:' + sz + 'px">' + esc((u.displayName || u.email || '?')[0].toUpperCase()) + '</span>'; };
-const acctBtn = () => '<button class="acb" data-acct="1" aria-label="Your account">' + avatar(32) + '</button>';
-function renderAccount() {
-  const u = auth.currentUser; if (!u) { V.innerHTML = '<button class="back" id="bk">‹ Back</button><div class="signin" style="padding-top:8vh"><h1>Your account</h1><p>Sign in to keep your albums and projects in one place.</p><button class="btn" id="si">Sign in with Google</button></div>'; $('#si').onclick = signIn; $('#bk').onclick = () => { st.acct = false; render(); }; return; }
-  if (!st.prof) { V.innerHTML = '<div class="empty">Loading…</div>'; loadProfile().then(render); return; }
-  const P = st.prof, roles = (P.roles || '').split(',').filter(Boolean), i = st.cinfo || {};
-  V.innerHTML = '<button class="back" id="bk">‹ Back</button><div class="acc"><div class="acc-top">' + avatar(72) + '<div><h2>' + esc(P.name || u.displayName || 'You') + '</h2><p>' + (P.username ? '@' + esc(P.username) : 'No username yet') + '</p><p class="faint">' + esc(u.email || '') + '</p></div></div>'
-    + '<label class="fld">Username<span class="inrow"><span>@</span><input id="un" value="' + esc(P.username || '') + '" placeholder="yourname" autocomplete="off" autocapitalize="none"></span></label>'
-    + '<p class="lab">I am a</p><div class="chips">' + ROLES.map(([k, l]) => '<button class="chip' + (roles.includes(k) ? ' on' : '') + '" data-role="' + k + '">' + l + '</button>').join('') + '</div>'
-    + '<button class="btn" id="psave" style="width:100%;margin-top:18px">Save</button><div class="msg" id="pmsg"></div>'
-    + (i.limit ? '<div class="acc-box"><b>Cloud library</b><p>' + (i.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (i.limit / 1024 ** 3).toFixed(0) + ' GB used' + (i.trialEnds ? ' · free week ends ' + new Date(i.trialEnds).toLocaleDateString() : '') + '</p></div>' : '')
-    + '<button class="btn ghost" id="out" style="width:100%;margin-top:18px">Sign out</button></div>';
-  $('#bk').onclick = () => { st.acct = false; render(); }; $('#out').onclick = () => auth.signOut().then(() => { st.acct = false; st.prof = null; render(); });
-  V.querySelectorAll('[data-role]').forEach(b => b.onclick = () => b.classList.toggle('on'));
-  $('#psave').onclick = async () => { const m = $('#pmsg'); m.textContent = 'Saving…'; m.className = 'msg'; try { await claimName($('#un').value); await saveProfile({ roles: [...V.querySelectorAll('[data-role].on')].map(b => b.dataset.role).join(',') }); m.textContent = 'Saved'; m.className = 'msg ok'; setTimeout(render, 600); } catch (e) { m.textContent = e.message; m.className = 'msg bad'; } };
-  if (!st.cinfo) api('/v1/cloud').then(x => { st.cinfo = x; if (st.acct) render(); }).catch(() => {});
-}
-function render() {
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.go === st.tab));
+
+/* ---------- cloud library (the desktop syncs it; the phone reads it) ---------- */
+async function loadCloud() { const [lib, info] = await Promise.all([api('/v1/cloud/library'), api('/v1/cloud')]); st.cloud = lib.empty ? { cols: [], tracks: [] } : lib; st.cinfo = info; st.clinks = st.clinks || {};
+  await links(st.cloud.cols.map(c => c.cover && 'art:' + c.cover).filter(Boolean)).catch(() => {}); }
+const tkey = t => (t.ver && (t.versions || []).some(v => v.id === t.ver)) ? t.ver : t.id;
+async function links(keys) { st.clinks = st.clinks || {}; const need = keys.filter(k => k && !st.clinks[k]); if (need.length) { const r = await api('/v1/cloud/links', { keys: need }); Object.assign(st.clinks, r.links); } return st.clinks; }
+const colArt = c => { const k = c && c.cover ? 'art:' + c.cover : null; return k && (st.clinks || {})[k] ? "background-image:url('" + st.clinks[k] + "')" : c ? 'background:linear-gradient(135deg,hsl(' + ((c.h1 || 200) % 360) + ' 45% 35%),hsl(' + ((c.h2 || 260) % 360) + ' 45% 22%))' : ''; };
+const colOf = id => (st.cloud && st.cloud.cols || []).find(c => c.id === id);
+const colTracks = c => (c.tracks || []).map(id => st.cloud.tracks.find(t => t.id === id)).filter(Boolean);
+const verified = c => !!(c.srvTok || c.verified);
+
+/* everything in your Library, as cards: digital albums (owned copies), local albums, projects and folders */
+function items() { const out = [], cols = (st.cloud && st.cloud.cols) || [], inFolder = new Set(cols.filter(c => c.type === 'folder').flatMap(f => f.kids || []));
+  for (const t of st.mine || []) out.push({ kind: 'dig', id: t.release, title: t.title, sub: t.artist, art: "background-image:url('" + coverUrl(t.release) + "')", seal: 1, when: t.minted || 0, grp: 'albums' });
+  for (const c of cols) { if (c.archived || c.cdOnly || c.example || (c.mine && verified(c)) || (inFolder.has(c.id) && !st.folder)) continue; if (st.folder && !(colOf(st.folder).kids || []).includes(c.id)) continue;
+    if (c.type === 'folder') { const ks = (c.kids || []).map(colOf).filter(Boolean); out.push({ kind: 'folder', id: c.id, title: c.name, sub: ks.length + (ks.length === 1 ? ' item' : ' items'), kids: ks, pin: c.pinned, when: c.created || 0, grp: 'projects' }); continue; }
+    const n = (c.tracks || []).length; out.push({ kind: 'col', id: c.id, title: c.name, sub: (c.artists && c.artists[0]) || (c.mine ? 'Album' : n + (n === 1 ? ' song' : ' songs')), art: colArt(c), pin: c.pinned, when: c.created || 0, grp: c.mine ? 'albums' : 'projects', off: c.inCloud === false }); }
+  if (st.folder) return out.filter(x => x.kind !== 'dig');
+  return out; }
+const sorted = L => { const by = st.sort; return [...L].sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (by === 'name' ? a.title.localeCompare(b.title) : by === 'artist' ? (a.sub || '').localeCompare(b.sub || '') : (b.when || 0) - (a.when || 0))); };
+function artHTML(x, cls) { if (x.kind === 'folder') { const k = x.kids.slice(0, 4); while (k.length < 4) k.push(null); return '<span class="' + cls + ' coll">' + k.map(c => '<i style="' + (c ? colArt(c) : '') + '"></i>').join('') + '</span>'; } return '<span class="' + cls + '" style="' + x.art + '">' + (x.off ? '<i class="dlb" title="On your computer, not in the cloud yet">' + I.dl + '</i>' : '') + '</span>'; }
+function cardHTML(x) { const sub = (x.pin ? I.pin : '') + '<span>' + esc(x.sub || '') + '</span>', key = 'data-k="' + x.kind + ':' + esc(x.id) + '"';
+  if (st.layout === 'list') return '<div class="row"><button ' + key + ' data-open="1" style="display:contents">' + artHTML(x, 'art') + '<span style="min-width:0;text-align:left"><b>' + esc(x.title) + (x.seal ? ' ' + I.seal : '') + '</b><small>' + sub + '</small></span></button><button class="more" ' + key + ' data-more="1" aria-label="More">' + I.more + '</button></div>';
+  return '<div class="card"><div class="aw"><button ' + key + ' data-open="1" style="display:block;width:100%">' + artHTML(x, 'art') + '</button>' + (x.kind !== 'folder' ? '<button class="pbtn" ' + key + ' data-playk="1" aria-label="Play ' + esc(x.title) + '">' + I.play + '</button>' : '') + '</div><div class="meta"><button ' + key + ' data-open="1" style="text-align:left;min-width:0"><b>' + esc(x.title) + (x.seal ? ' ' + I.seal : '') + '</b><small>' + sub + '</small></button><button class="more" ' + key + ' data-more="1" aria-label="More">' + I.more + '</button></div></div>'; }
+const findItem = k => { const [kind, ...r] = k.split(':'), id = r.join(':'); return items().find(x => x.kind === kind && x.id === id) || (st.store || []).map(s => ({ kind: 'store', id: s.id, title: s.title, sub: s.artist })).find(x => kind === 'store' && x.id === id); };
+
+/* ---------- screens ---------- */
+const header = (title, extra = '') => '<div class="top"><span class="logo">' + I.logo + '</span><h1>' + esc(title) + '</h1>' + extra + '<button class="ib" data-go="search" aria-label="Search">' + I.search + '</button><button class="ib" data-settings="1" aria-label="Settings">' + I.gear + '</button></div>';
+function renderNav() { const t = [['library', I.lib, 'Library'], ['search', I.search.replace('20', '22').replace('20', '22'), 'Search'], ['cd', I.logo, ''], ['store', I.store, 'Store'], ['account', I.user, 'You']];
+  $('#nav').innerHTML = t.map(([k, ic, l]) => '<button data-go="' + k + '" class="' + (k === 'cd' ? 'mid' : '') + (st.tab === k && !st.acct || (k === 'account' && st.acct) ? ' on' : '') + '" aria-label="' + (l || 'CD Player') + '">' + ic + (l ? '<span>' + l + '</span>' : '') + '</button>').join(''); }
+function render() { renderNav(); mini();
   if (st.acct) return renderAccount();
   if (st.proj) return renderProject(st.proj);
   if (st.open) return renderAlbum();
   if (st.tab === 'store') return renderStore();
-  if (!auth.currentUser) { V.innerHTML = '<div class="signin"><h1>Compass</h1><p>Your albums, anywhere.</p><button class="btn" id="si">Sign in with Google</button></div>'; $('#si').onclick = signIn; return; }
-  if (!st.mine) { V.innerHTML = '<div class="empty">Loading…</div>'; loadMine().then(render).catch(e => { V.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }); return; }
-  const L = st.mine, grid = st.layout === 'grid', seg = '<div class="seg">' + [['albums', 'Digital albums'], ['projects', 'Projects']].map(([k, l]) => '<button data-lib="' + k + '" class="' + (st.lib === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
-  if (st.lib === 'projects') return renderProjects(seg);
-  V.innerHTML = '<div class="top"><h1>Library</h1><span class="tr"><button class="ib" id="lay" aria-label="Show as ' + (grid ? 'a list' : 'a grid') + '">' + (grid ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>') + '</button>' + acctBtn() + '</span></div>'
-    + seg + (L.length ? '<div class="' + (grid ? 'grid' : 'list') + '">' + L.map(t => '<button class="' + (grid ? 'cell' : 'row') + '" data-open="' + esc(t.release) + '" data-mine="1"><span class="cov" style="background-image:url(\\'' + coverUrl(t.release) + '\\')"></span><span><b>' + esc(t.title) + SEAL + '</b><small>' + esc(t.artist) + '</small></span></button>').join('') + '</div>'
-      : '<div class="empty"><p>No albums yet.</p><button class="btn ghost" data-go="store">Open the Store</button></div>');
-  $('#lay').onclick = () => { st.layout = grid ? 'list' : 'grid'; localStorage.setItem('layout', st.layout); render(); };
-}
-/* cloud library: the desktop app syncs it; this page reads it, adds songs and makes new projects */
-async function loadCloud() { const [lib, info] = await Promise.all([api('/v1/cloud/library'), api('/v1/cloud')]); st.cloud = lib.empty ? { app: 'Compass', v: 1, cols: [], tracks: [], cd: {} } : lib; st.cinfo = info; st.clinks = st.clinks || {}; }
-const isProj = c => !c.mine && c.type !== 'folder' && !c.archived && !c.cdOnly;
-const tkey = t => (t.ver && (t.versions || []).some(v => v.id === t.ver)) ? t.ver : t.id;
-async function links(keys) { const need = keys.filter(k => k && !st.clinks[k]); if (need.length) { const r = await api('/v1/cloud/links', { keys: need }); Object.assign(st.clinks, r.links); } return st.clinks; }
-function projCov(c) { const k = c.cover ? 'art:' + c.cover : null; return k && st.clinks[k] ? "background-image:url('" + st.clinks[k] + "')" : 'background:linear-gradient(135deg,hsl(' + ((c.h1 || 200) % 360) + ' 45% 35%),hsl(' + ((c.h2 || 260) % 360) + ' 45% 22%))'; }
-function renderProjects(seg) {
-  if (!st.cloud) { V.innerHTML = '<div class="top"><h1>Library</h1>' + acctBtn() + '</div>' + seg + '<div class="empty">Loading…</div>'; loadCloud().then(() => links(st.cloud.cols.filter(isProj).map(c => c.cover && 'art:' + c.cover))).then(render).catch(e => { V.innerHTML = '<div class="top"><h1>Library</h1></div>' + seg + '<div class="empty">' + esc(e.message) + '</div>'; }); return; }
-  const P = st.cloud.cols.filter(isProj), grid = st.layout === 'grid', i = st.cinfo || {};
-  V.innerHTML = '<div class="top"><h1>Library</h1><span class="tr"><button class="ib" id="np" aria-label="New project"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>' + acctBtn() + '</span></div>' + seg
-    + (P.length ? '<div class="' + (grid ? 'grid' : 'list') + '">' + P.map(c => '<button class="' + (grid ? 'cell' : 'row') + '" data-proj="' + esc(c.id) + '"><span class="cov" style="' + projCov(c) + '">' + (c.inCloud === false ? '<i class="dlb" title="On your computer, not in the cloud yet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v10M7.5 10.5 12 15l4.5-4.5M6 19h12"/></svg></i>' : '') + '</span><span><b>' + esc(c.name) + '</b><small>' + (c.tracks || []).length + ((c.tracks || []).length === 1 ? ' song' : ' songs') + '</small></span></button>').join('') + '</div>'
-      : '<div class="empty"><p><b>No projects yet</b></p><p>Make one here, or turn on the cloud library in the Compass desktop app.</p></div>')
-    + (i.limit ? '<p class="faint" style="text-align:center;color:var(--ink3);font-size:12.5px;margin-top:22px">' + (i.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (i.limit / 1024 ** 3).toFixed(0) + ' GB' + (i.trialEnds ? ' · free week ends ' + new Date(i.trialEnds).toLocaleDateString() : '') + '</p>' : '');
-  $('#np').onclick = newProject;
-}
+  if (st.tab === 'search') return renderSearch();
+  if (!auth.currentUser) { V.innerHTML = header('Music Player') + '<div class="signin"><h1>Compass</h1><p>Your albums and projects, anywhere.</p><button class="btn" id="si">Sign in with Google</button></div>'; $('#si').onclick = signIn; return; }
+  if (!st.mine || !st.cloud) { V.innerHTML = header('Music Player') + '<div class="empty">Loading…</div>'; Promise.all([st.mine ? 0 : loadMine(), st.cloud ? 0 : loadCloud().catch(e => { report('cloud-read', e); st.cloud = { cols: [], tracks: [] }; })]).then(render).catch(e => { V.innerHTML = header('Music Player') + '<div class="empty">' + esc(e.message) + '</div>'; }); return; }
+  renderLibrary(); }
+function renderLibrary() {
+  const f = st.folder && colOf(st.folder), all = items(), chips = [['all', 'All'], ['projects', 'Projects'], ['albums', 'Albums'], ['digital', 'Digital']];
+  let L = all; if (st.chip === 'projects') L = all.filter(x => x.grp === 'projects'); else if (st.chip === 'albums') L = all.filter(x => x.grp === 'albums'); else if (st.chip === 'digital') L = all.filter(x => x.kind === 'dig');
+  L = sorted(L); const sortName = { recent: 'Recents', name: 'Name', artist: 'Artist' }[st.sort];
+  V.innerHTML = (f ? '<button class="back" data-up="1">' + I.chevL + ' Library</button>' + '<div class="top"><h1>' + esc(f.name) + '</h1></div>' : header('Music Player'))
+    + (f ? '' : '<div class="chips">' + chips.map(([k, l]) => '<button class="chip' + (st.chip === k ? ' on' : '') + '" data-chip="' + k + '">' + l + '</button>').join('') + '</div>')
+    + '<div class="sortrow"><button data-sort="1">' + I.sort + ' ' + sortName + '</button><button data-layout="1" aria-label="Show as ' + (st.layout === 'grid' ? 'a list' : 'a grid') + '">' + (st.layout === 'grid' ? I.list : I.grid) + '</button></div>'
+    + (L.length ? '<div class="' + (st.layout === 'grid' ? 'grid' : 'list') + '">' + L.map(cardHTML).join('') + '</div>' : '<div class="empty"><p><b>Nothing here yet</b></p><p>Albums you get from the Store and the projects in your cloud library show up here. Turn on the cloud library in the Compass desktop app to see your projects.</p></div>')
+    + (st.cinfo && st.cinfo.limit && !f ? '<p class="faint" style="text-align:center;font-size:12.5px;margin-top:22px">Cloud: ' + (st.cinfo.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (st.cinfo.limit / 1024 ** 3).toFixed(0) + ' GB</p>' : ''); }
+function renderSearch() { const q = st.q.trim().toLowerCase(), L = q ? items().filter(x => (x.title + ' ' + (x.sub || '')).toLowerCase().includes(q)) : [], S = q && st.store ? st.store.filter(r => (r.title + ' ' + r.artist).toLowerCase().includes(q)) : [];
+  if (!st.store) loadStore().then(() => st.tab === 'search' && render()).catch(() => {}); if (auth.currentUser && (!st.mine || !st.cloud)) { Promise.all([st.mine ? 0 : loadMine(), st.cloud ? 0 : loadCloud().catch(() => { st.cloud = { cols: [], tracks: [] }; })]).then(() => st.tab === 'search' && render()); }
+  V.innerHTML = header('Search') + '<label class="search">' + I.search + '<input id="sq" type="search" placeholder="Albums, projects, artists" value="' + esc(st.q) + '" autocomplete="off"></label>'
+    + (q ? (L.length ? '<p class="sec-h">Your Library</p><div class="list">' + L.map(x => cardHTML({ ...x })).join('') + '</div>' : '') + (S.length ? '<p class="sec-h">Store</p><div class="list">' + S.map(r => '<div class="row"><button data-store="' + esc(r.id) + '" style="display:contents"><span class="art" style="background-image:url(\\'' + coverUrl(r.id) + '\\')"></span><span style="min-width:0;text-align:left"><b>' + esc(r.title) + '</b><small>' + esc(r.artist) + '</small></span></button><span></span></div>').join('') + '</div>' : '') + (!L.length && !S.length ? '<div class="empty">No matches.</div>' : '') : '<div class="empty faint">Search your Library and the Store.</div>');
+  const inp = $('#sq'); inp.oninput = () => { st.q = inp.value; const p = inp.selectionStart; render(); const n = $('#sq'); n.focus(); try { n.setSelectionRange(p, p); } catch (e) { } }; if (!q) inp.focus(); }
+const lay = st.layout;
+function renderStore() {
+  if (!st.store) { V.innerHTML = header('Store') + '<div class="empty">Loading…</div>'; loadStore().then(render).catch(e => { V.innerHTML = header('Store') + '<div class="empty">' + esc(e.message) + '</div>'; }); return; }
+  const byArtist = {}; for (const r of st.store) (byArtist[r.artist] = byArtist[r.artist] || []).push(r);
+  V.innerHTML = header('Store') + (st.store.length ? Object.entries(byArtist).map(([a, rs]) => '<p class="sec-h">' + esc(a) + '</p><div class="grid">' + rs.map(r => '<div class="card"><button data-store="' + esc(r.id) + '" style="display:block;width:100%"><span class="art" style="background-image:url(\\'' + coverUrl(r.id) + '\\')"></span></button><div class="meta"><button data-store="' + esc(r.id) + '" style="text-align:left;min-width:0"><b>' + esc(r.title) + ((st.mine || []).some(t => t.release === r.id) ? ' ' + I.seal : '') + '</b><small>' + (r.free ? 'Free' : '$' + (r.price / 100).toFixed(2)) + '</small></button></div></div>').join('') + '</div>').join('') : '<div class="empty">Nothing in the Store yet.</div>'); }
+function renderAlbum() {
+  const id = st.open, own = (st.mine || []).find(t => t.release === id), rel = (st.store || []).find(r => r.id === id);
+  if (!own && !rel && !st.store) { loadStore().then(render); V.innerHTML = '<div class="empty">Loading…</div>'; return; }
+  const title = own ? own.title : rel ? rel.title : '', artist = own ? own.artist : rel ? rel.artist : '', songs = own ? own.files.filter(n => !isImg(n)) : rel ? (rel.songs || []) : [];
+  V.innerHTML = '<button class="back" data-back="1">' + I.chevL + ' ' + (st.tab === 'store' ? 'Store' : st.tab === 'search' ? 'Search' : 'Library') + '</button><div class="alb"><span class="art" style="background-image:url(\\'' + coverUrl(id) + '\\')"></span><h2>' + esc(title) + '</h2><p>' + esc(artist) + '</p>'
+    + (own ? '<p style="color:var(--ok)">' + I.seal + ' Verified digital album' + (own.no ? ' · #' + own.no + ' of ' + (own.size || '∞') : '') + '</p>' : '')
+    + '<div class="acts">' + (own ? '<button class="btn" id="pl">' + I.play + ' Play</button><button class="btn ghost" id="cdv">' + I.cd + ' CD</button><button class="btn ghost" id="dla">' + I.dl + ' Download</button>' : rel && rel.free ? '<button class="btn" id="get">' + (auth.currentUser ? 'Get · Free' : 'Sign in to get it') + '</button>' : rel ? '<button class="btn ghost" disabled>$' + (rel.price / 100).toFixed(2) + ' · coming soon</button>' : '') + '</div>'
+    + '<ol class="songs">' + songs.map((n, i) => '<li class="' + (Q.rel === id && Q.i === i ? 'on' : '') + '"><button data-song="' + i + '"' + (own ? '' : ' disabled') + '><span>' + (i + 1) + '</span><b>' + esc(song(n)) + '</b><span></span></button>' + (own ? '<button class="sdl" data-sdl="' + i + '" aria-label="Download ' + esc(song(n)) + '">' + I.dl + '</button>' : '<span></span>') + '</li>').join('') + '</ol></div>';
+  if (own) { $('#pl').onclick = () => playAlbum(own, 0); $('#cdv').onclick = () => openCD(discFor('dig:' + id)); $('#dla').onclick = () => downloadAlbum(own); V.querySelectorAll('[data-song]').forEach(b => b.onclick = () => playAlbum(own, +b.dataset.song)); V.querySelectorAll('[data-sdl]').forEach(b => b.onclick = () => downloadDigital(own, [songs[+b.dataset.sdl]])); }
+  const g = $('#get'); if (g) g.onclick = async () => { if (!auth.currentUser) return signIn(); g.disabled = true; try { await api('/v1/claim', { release: id }); st.mine = null; await loadMine(); toast('Added to your Library'); render(); } catch (e) { g.disabled = false; toast(e.message); } }; }
 function renderProject(id) {
-  const c = st.cloud.cols.find(x => x.id === id); if (!c) { st.proj = null; return render(); } const T = (c.tracks || []).map(tid => st.cloud.tracks.find(t => t.id === tid)).filter(Boolean);
+  const c = colOf(id); if (!c) { st.proj = null; return render(); } const T = colTracks(c);
   st.have = st.have || {}; const known = T.every(t => tkey(t) in st.have);
   if (!known || (st.haveAt || 0) < Date.now() - 5000) { const ks = T.map(tkey); api('/v1/cloud/have', { keys: ks }).then(r => { const h = new Set(r.have || []); ks.forEach(k => { st.have[k] = h.has(k); }); st.haveAt = Date.now(); if (st.proj === id) renderProject(id); }).catch(() => {}); }
   const ready = t => st.have[tkey(t)] !== false, missing = T.filter(t => !ready(t)).length, off = c.inCloud === false; st.asked = st.asked || {};
-  clearTimeout(st.haveT); if (missing) st.haveT = setTimeout(() => { if (st.proj === id) { st.haveAt = 0; renderProject(id); } }, 5000); // still uploading from a computer: look again
+  clearTimeout(st.haveT); if (missing) st.haveT = setTimeout(() => { if (st.proj === id) { st.haveAt = 0; renderProject(id); } }, 5000);
+  V.innerHTML = '<button class="back" data-back="1">' + I.chevL + ' ' + (st.folder ? esc((colOf(st.folder) || {}).name || 'Folder') : 'Library') + '</button><div class="alb"><span class="art" style="' + colArt(c) + '"></span><h2>' + esc(c.name) + '</h2><p>' + esc((c.artists && c.artists[0]) || '') + (c.artists && c.artists[0] ? ' · ' : '') + T.length + (T.length === 1 ? ' song' : ' songs') + (missing ? ' · <span class="upl">' + (off ? (st.asked[id] ? 'waiting for your computer' : missing + ' on your computer only') : missing + ' still uploading') + '</span>' : '') + '</p>'
+    + '<div class="acts">' + (T.length > missing ? '<button class="btn" id="pl">' + I.play + ' Play</button><button class="btn ghost" id="cdv">' + I.cd + ' CD</button><button class="btn ghost" id="dla">' + I.dl + ' Download</button>' : '') + (off && missing ? '<button class="btn ghost" id="ask">' + (st.asked[id] ? 'Requested' : 'Get it from my computer') + '</button>' : '') + '</div>'
+    + '<ol class="songs">' + T.map((t, i) => '<li class="' + (Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t) ? 'on' : '') + (ready(t) ? '' : ' wait') + '"><button data-ps="' + i + '" ' + (ready(t) ? '' : 'disabled') + '><span>' + (i + 1) + '</span><b>' + esc(t.title) + '</b>' + (ready(t) ? '<span></span>' : '<small class="upl">' + (off ? 'On your computer' : 'Uploading…') + '</small>') + '</button>' + (ready(t) ? '<button class="sdl" data-pdl="' + i + '" aria-label="Download ' + esc(t.title) + '">' + I.dl + '</button>' : '<span></span>') + '</li>').join('') + '</ol></div>';
+  if ($('#pl')) { $('#pl').onclick = () => playCol(c, Math.max(0, T.findIndex(ready))); $('#cdv').onclick = () => openCD(discFor('col:' + id)); $('#dla').onclick = () => downloadCol(c, T.filter(ready)); }
+  V.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => playCol(c, +b.dataset.ps)); V.querySelectorAll('[data-pdl]').forEach(b => b.onclick = () => downloadCol(c, [T[+b.dataset.pdl]]));
+  if ($('#ask')) $('#ask').onclick = async () => { // the songs are only on a computer: ask it to send them to the cloud on its next sync
+    try { const u = auth.currentUser, h = { Authorization: 'Bearer ' + await u.getIdToken(), 'Content-Type': 'application/json' }; const q = await (await fetch('/v1/cloud/requests', { headers: h })).json(); const list = (q.requests || []).filter(x => x.id !== id); list.push({ id, at: Date.now() });
+      const r = await fetch('/v1/cloud/requests', { method: 'PUT', headers: h, body: JSON.stringify(list) }); if (!r.ok) throw new Error('Error ' + r.status); st.asked[id] = true; toast('Asked your computer to send ' + c.name + ' to the cloud.'); renderProject(id); } catch (e) { report('download-ask', e); toast("Couldn't ask: " + (e.message || e)); } }; }
+function renderAccount() {
+  const u = auth.currentUser; if (!u) { V.innerHTML = header('You') + '<div class="signin" style="padding-top:8vh"><h1>Your account</h1><p>Sign in to see your albums and projects.</p><button class="btn" id="si">Sign in with Google</button></div>'; $('#si').onclick = signIn; return; }
+  if (!st.prof) { V.innerHTML = header('You') + '<div class="empty">Loading…</div>'; loadProfile().then(render); return; }
+  const P = st.prof, roles = (P.roles || '').split(',').filter(Boolean), i = st.cinfo || {};
+  V.innerHTML = header('You') + '<div class="acc-top">' + avatar(72) + '<div><h2>' + esc(P.name || u.displayName || 'You') + '</h2><p>' + (P.username ? '@' + esc(P.username) : 'No username yet') + '</p><p class="faint">' + esc(u.email || '') + '</p></div></div>'
+    + '<label class="fld">Username<span class="inrow"><span>@</span><input id="un" value="' + esc(P.username || '') + '" placeholder="yourname" autocomplete="off" autocapitalize="none"></span></label>'
+    + '<p class="lab">I am a</p><div class="rolechips">' + ROLES.map(([k, l]) => '<button class="chip' + (roles.includes(k) ? ' on' : '') + '" data-role="' + k + '">' + l + '</button>').join('') + '</div>'
+    + '<button class="btn" id="psave" style="width:100%;margin-top:18px">Save</button><div class="msg" id="pmsg"></div>'
+    + '<div class="acc-box"><b>Theme</b><p>' + esc((THEMES.find(t => t[0] === themePick()) || [])[1] || '') + ' · ' + (tonePick() === 'light' ? 'Light' : 'Dark') + '. It follows the Compass desktop app; change it here for this phone.</p><button class="btn ghost" data-settings="1" style="margin-top:10px">Change theme</button></div>'
+    + (i.limit ? '<div class="acc-box"><b>Cloud library</b><p>' + (i.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (i.limit / 1024 ** 3).toFixed(0) + ' GB used</p></div>' : '')
+    + '<button class="btn ghost" id="out" style="width:100%;margin-top:18px">Sign out</button>';
+  $('#out').onclick = () => auth.signOut().then(() => { st.acct = false; st.prof = null; render(); });
+  V.querySelectorAll('[data-role]').forEach(b => b.onclick = () => b.classList.toggle('on'));
+  $('#psave').onclick = async () => { const m = $('#pmsg'); m.textContent = 'Saving…'; m.className = 'msg'; try { await claimName($('#un').value); await saveProfile({ roles: [...V.querySelectorAll('[data-role].on')].map(b => b.dataset.role).join(',') }); m.textContent = 'Saved'; m.className = 'msg ok'; setTimeout(render, 600); } catch (e) { m.textContent = e.message; m.className = 'msg bad'; } };
+  if (!st.cinfo) api('/v1/cloud').then(x => { st.cinfo = x; if (st.acct) render(); }).catch(() => {}); }
 
-  V.innerHTML = '<button class="back" id="bk">‹ Library</button><div class="alb"><span class="cov" style="' + projCov(c) + '"></span><h2>' + esc(c.name) + '</h2><p>' + T.length + (T.length === 1 ? ' song' : ' songs') + (missing ? ' · <span class="upl">' + (off ? (st.asked[id] ? 'waiting for your computer' : missing + ' on your computer only') : missing + ' still uploading') + '</span>' : '') + '</p><div class="acts">' + (off && missing ? '<button class="btn ghost dlbtn" id="dl"><i class="dlb"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v10M7.5 10.5 12 15l4.5-4.5M6 19h12"/></svg></i>' + (st.asked[id] ? 'Requested' : 'Download') + '</button>' : '') + (T.length > missing ? '<button class="btn" id="pl">Play</button>' : '') + '<button class="btn ghost" id="up">Add songs</button></div>'
-    + '<ol class="songs">' + T.map((t, i) => '<li class="' + (Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t) ? 'on' : '') + (ready(t) ? '' : ' wait') + '"><button data-ps="' + i + '" ' + (ready(t) ? '' : 'disabled') + '><span>' + (i + 1) + '</span><b>' + esc(t.title) + '</b>' + (ready(t) ? '' : '<small class="upl">' + (off ? 'Not uploaded' : 'Uploading…') + '</small>') + '</button></li>').join('') + '</ol><input type="file" id="upf" accept="audio/*" multiple hidden></div>';
-  $('#bk').onclick = () => { st.proj = null; render(); };
-  const play = async i => { const R = T.filter(ready), ks = R.map(tkey); await links(ks); Q = { rel: 'p:' + id, t: { title: c.name, artist: '', release: 'p:' + id }, list: R.map(t => ({ n: t.title, k: tkey(t), url: st.clinks[tkey(t)] })), i: -1 }; playAt(Math.max(0, R.indexOf(T[i]))); }; // only songs that are in the cloud yet
-  if ($('#pl')) $('#pl').onclick = () => play(Math.max(0, T.findIndex(ready))); if (T.length) { V.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => play(+b.dataset.ps)); }
-  $('#up').onclick = () => $('#upf').click(); $('#upf').onchange = e => upload(c.id, [...e.target.files]);
-  if ($('#dl')) $('#dl').onclick = async () => { // the songs are only on a computer: ask it to upload them on its next sync
-    try { const u = auth.currentUser, h = { Authorization: 'Bearer ' + await u.getIdToken(), 'Content-Type': 'application/json' };
-      const q = await (await fetch('/v1/cloud/requests', { headers: h })).json(); const list = (q.requests || []).filter(x => x.id !== id); list.push({ id, at: Date.now() });
-      const r = await fetch('/v1/cloud/requests', { method: 'PUT', headers: h, body: JSON.stringify(list) }); if (!r.ok) throw new Error('Error ' + r.status);
-      st.asked[id] = true; toast('Asked your computer to upload ' + c.name + '. It plays here once it is in the cloud.'); renderProject(id); }
-    catch (e) { report('download-ask', e); toast("Couldn't ask: " + (e.message || e)); } };
-}
-const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-async function saveCloud() { await fetch('/v1/cloud/library', { method: 'PUT', headers: { Authorization: 'Bearer ' + await auth.currentUser.getIdToken(), 'Content-Type': 'application/json' }, body: JSON.stringify({ ...st.cloud, at: Date.now() }) }).then(r => { if (!r.ok) return r.json().then(j => { throw new Error(j.error || 'Save failed'); }); }); }
-async function newProject() { const name = (prompt('Name your project') || '').trim(); if (!name) return; try { await loadCloud(); const h = Math.floor(Math.random() * 360);
-  st.cloud.cols.push({ id: rid(), name, type: 'album', artists: [], tracks: [], covers: [], cover: null, tags: [], desc: '', created: Date.now(), h1: h, h2: (h + 50) % 360, vis: 'private' }); await saveCloud(); toast('Made ' + name); render(); } catch (e) { toast(e.message); } }
-async function upload(cid, files) {
-  files = files.filter(f => /^audio\\//.test(f.type) || /\\.(wav|mp3|flac|m4a|aac|ogg|aiff?)$/i.test(f.name)); if (!files.length) return toast('Choose audio files');
-  try { await loadCloud(); const c = st.cloud.cols.find(x => x.id === cid); let n = 0;
-    for (const f of files) { toast('Uploading ' + (++n) + ' of ' + files.length + '…'); const id = 'w' + rid(), r = await fetch('/v1/cloud/file/' + id, { method: 'PUT', headers: { Authorization: 'Bearer ' + await auth.currentUser.getIdToken(), 'Content-Type': f.type || 'audio/mpeg' }, body: f });
-      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Upload failed'); }
-      const dur = await new Promise(res => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => res(isFinite(a.duration) ? a.duration : 0); a.onerror = () => res(0); a.src = URL.createObjectURL(f); setTimeout(() => res(0), 6000); });
-      st.cloud.tracks.push({ id, title: f.name.replace(/\\.[^.]+$/, '').replace(/^\\d+\\s*[-.]?\\s*/, ''), artist: '', features: [], featInTitle: false, status: 'demo', bpm: 0, key: '', dur, h1: 200, h2: 260, tags: '', lyrics: '', added: Date.now(), file: true, versions: [], ver: id, ext: (f.name.split('.').pop() || 'mp3').toLowerCase() }); c.tracks.push(id); }
-    await saveCloud(); st.cinfo = await api('/v1/cloud'); toast('Added ' + files.length + ' song' + (files.length > 1 ? 's' : '')); render(); } catch (e) { toast(e.message); } }
-function renderStore() {
-  if (!st.store) { V.innerHTML = '<div class="empty">Loading…</div>'; loadStore().then(render).catch(e => { V.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }); return; }
-  V.innerHTML = '<div class="top"><h1>Store</h1>' + acctBtn() + '</div>' + (st.store.length ? '<div class="grid">' + st.store.map(r => '<button class="cell" data-open="' + esc(r.id) + '"><span class="cov" style="background-image:url(\\'' + coverUrl(r.id) + '\\')"></span><b>' + esc(r.title) + '</b><small>' + esc(r.artist) + ' · ' + (r.free ? 'Free' : '$' + (r.price / 100).toFixed(2)) + '</small></button>').join('') + '</div>' : '<div class="empty">Nothing in the Store yet.</div>');
-}
-function renderAlbum() {
-  const id = st.open, own = (st.mine || []).find(t => t.release === id), rel = (st.store || []).find(r => r.id === id);
-  const title = own ? own.title : rel ? rel.title : '', artist = own ? own.artist : rel ? rel.artist : '', songs = own ? own.files.filter(n => !isImg(n)) : rel ? (rel.songs || []) : [];
-  V.innerHTML = '<button class="back" id="bk">‹ ' + (st.tab === 'store' ? 'Store' : 'Library') + '</button><div class="alb"><span class="cov" style="background-image:url(\\'' + coverUrl(id) + '\\')"></span><h2>' + esc(title) + '</h2><p>' + esc(artist) + '</p>'
-    + (own ? '<p style="color:var(--ok)">' + SEAL + ' Verified' + (own.no ? ' · #' + own.no + ' of ' + (own.size || '∞') : '') + '</p>' : '')
-    + '<div class="acts">' + (own ? '<button class="btn" id="pl">Play</button><button class="btn ghost" id="cdv">View CD</button>' : rel && rel.free ? '<button class="btn" id="get">' + (auth.currentUser ? 'Get · Free' : 'Sign in to get it') + '</button>' : rel ? '<button class="btn ghost" disabled>$' + (rel.price / 100).toFixed(2) + ' · coming soon</button>' : '') + '</div>'
-    + '<ol class="songs">' + songs.map((n, i) => '<li class="' + (Q.rel === id && Q.i === i ? 'on' : '') + '"><button data-song="' + i + '"' + (own ? '' : ' disabled') + '><span>' + (i + 1) + '</span><b>' + esc(song(n)) + '</b></button></li>').join('') + '</ol></div>';
-  $('#bk').onclick = () => { st.open = null; render(); };
-  if (own) { $('#pl').onclick = () => playAlbum(own, 0); $('#cdv').onclick = () => openCD(own); V.querySelectorAll('[data-song]').forEach(b => b.onclick = () => playAlbum(own, +b.dataset.song)); }
-  const g = $('#get'); if (g) g.onclick = async () => { if (!auth.currentUser) return signIn(); g.disabled = true; try { await api('/v1/claim', { release: id }); st.mine = null; await loadMine(); toast('Added to your Library'); render(); } catch (e) { g.disabled = false; toast(e.message); } };
-}
-/* playback: signed links from the server, good for a few hours */
-async function playAlbum(t, i) {
-  if (Q.rel !== t.release) { const r = await api('/v1/stream', { release: t.release }); Q = { rel: t.release, t, list: t.files.filter(n => !isImg(n)).map(n => ({ n, url: r.urls[n] })), i: -1 }; }
-  playAt(i);
-}
-function playAt(i) { if (i < 0 || i >= Q.list.length) return; Q.i = i; A.src = Q.list[i].url; A.play().catch(() => {}); mini(); if (st.open) renderAlbum();
-  if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: song(Q.list[i].n), artist: Q.t.artist, album: Q.t.title, artwork: [{ src: location.origin + coverUrl(Q.rel), sizes: '512x512' }] }); navigator.mediaSession.setActionHandler('nexttrack', () => playAt(Q.i + 1)); navigator.mediaSession.setActionHandler('previoustrack', () => playAt(Q.i - 1)); } }
-function mini() { const m = $('#mini'); if (Q.i < 0) return (m.hidden = true); m.hidden = false; m.innerHTML = '<span class="cov" style="background-image:url(\\'' + coverUrl(Q.rel) + '\\')"></span><button id="mt" style="text-align:left;min-width:0"><b>' + esc(song(Q.list[Q.i].n)) + '</b><small>' + esc(Q.t.artist) + '</small></button><button class="ib" id="mp" aria-label="Play or pause">' + (A.paused ? '▶' : '❚❚') + '</button><button class="ib" id="mn" aria-label="Next song">⏭</button><i id="mbar"></i>';
-  $('#mp').onclick = () => A.paused ? A.play() : A.pause(); $('#mn').onclick = () => playAt(Q.i + 1); $('#mt').onclick = () => { st.open = Q.rel; st.tab = 'library'; render(); }; }
-function cdSync() { const pp = $('#cdpp'); if (!pp) return; const on = cdT && Q.rel === cdT.release && Q.i >= 0; pp.textContent = on && !A.paused ? '❚❚' : '▶'; const sk = $('#cdseek'); if (sk && document.activeElement !== sk) sk.value = on && A.duration ? A.currentTime / A.duration * 1000 : 0; $('#cdt0').textContent = on ? fmt(A.currentTime) : '0:00'; $('#cdt1').textContent = on && A.duration ? fmt(A.duration) : '0:00'; }
+/* ---------- sheets: the ⋯ menu, sort, settings ---------- */
+function sheet(title, rows) { const s = $('#sheet'); s.hidden = false; s.innerHTML = '<div><div class="grab"></div>' + (title ? '<h3>' + esc(title) + '</h3>' : '') + rows.map((r, i) => r.head ? '<h3>' + esc(r.head) + '</h3>' : '<button class="si' + (r.on ? ' on' : '') + '" data-si="' + i + '"' + (r.disabled ? ' disabled style="opacity:.45"' : '') + '>' + (r.icon || '') + '<span>' + esc(r.label) + '</span>' + (r.right || '') + '</button>').join('') + '</div>';
+  s.onclick = e => { const b = e.target.closest('[data-si]'); if (b) { const r = rows[+b.dataset.si]; s.hidden = true; if (r.run) r.run(); return; } if (e.target === s) s.hidden = true; }; }
+function moreSheet(k) { const x = findItem(k); if (!x) return; const rows = [];
+  if (x.kind === 'folder') { rows.push({ label: 'Open', icon: I.lib, run: () => { st.folder = x.id; render(); } }); }
+  else { rows.push({ label: 'Play', icon: I.play, run: () => playItem(x) }, { label: 'Open CD Player', icon: I.cd, run: () => openCD(discFor(k)) }, { label: 'Download', icon: I.dl, run: () => x.kind === 'dig' ? downloadAlbum(st.mine.find(t => t.release === x.id)) : downloadCol(colOf(x.id)) }, { label: 'Open', icon: I.lib, run: () => openItem(x) }); }
+  sheet(x.title, rows); }
+function settingsSheet() { const sk = themePick(), loc = localStorage.getItem('tone') || (st.prof || {}).tone || 'auto';
+  sheet('Settings', [{ head: 'Theme' }, ...THEMES.map(([k, l, sw]) => ({ label: l + (themeOk(k) ? '' : ' (comes with Movie by sxteen ways)'), on: sk === k, disabled: !themeOk(k), icon: '<span class="sw">' + sw.map(c => '<i style="background:' + c + '"></i>').join('') + '</span>', run: () => { localStorage.setItem('skin', k); applyTheme(); render(); } })),
+    { head: 'Light or dark' }, ...[['auto', 'Match this phone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => ({ label: l, on: loc === k, run: () => { localStorage.setItem('tone', k); applyTheme(); render(); } })),
+    { label: 'Use my desktop theme', icon: I.logo.replace(/30/g, '20'), run: () => { localStorage.removeItem('skin'); localStorage.removeItem('tone'); applyTheme(); render(); toast('Following your desktop theme'); } },
+    { head: 'Account' }, { label: auth.currentUser ? 'Your account' : 'Sign in', icon: I.user, run: () => { if (!auth.currentUser) return signIn(); st.acct = true; render(); } }]); }
+
+/* ---------- playback ---------- */
+function openItem(x) { if (x.kind === 'dig') { st.open = x.id; st.proj = null; } else if (x.kind === 'folder') { st.folder = x.id; } else if (x.kind === 'col') { st.proj = x.id; st.open = null; } render(); V.scrollTop = 0; }
+function playItem(x) { if (x.kind === 'dig') { const t = st.mine.find(m => m.release === x.id); if (t) playAlbum(t, 0); } else if (x.kind === 'col') { const c = colOf(x.id); if (c) playCol(c, 0); } }
+async function playAlbum(t, i) { try { if (Q.rel !== t.release) { const r = await api('/v1/stream', { release: t.release }); Q = { rel: t.release, t: { title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(t.release) + "')", cover: location.origin + coverUrl(t.release) }, list: t.files.filter(n => !isImg(n)).map(n => ({ n: song(n), url: r.urls[n], file: n })), i: -1 }; } playAt(i); } catch (e) { toast(e.message); } }
+async function playCol(c, i) { try { const T = colTracks(c), have = st.have || {}, R = T.filter(t => have[tkey(t)] !== false); if (!R.length) return toast('These songs are not in the cloud yet'); await links(R.map(tkey));
+  Q = { rel: 'p:' + c.id, t: { title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), cover: (st.clinks || {})['art:' + c.cover] || '' }, list: R.map(t => ({ n: t.title, k: tkey(t), url: st.clinks[tkey(t)], ext: t.ext })), i: -1 }; playAt(Math.max(0, R.indexOf(T[i]))); } catch (e) { toast(e.message); } }
+function playAt(i) { if (i < 0 || i >= Q.list.length) return; Q.i = i; A.src = Q.list[i].url; A.play().catch(() => {}); mini(); if (st.open || st.proj) render(); cdRefresh();
+  if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: Q.list[i].n, artist: Q.t.artist, album: Q.t.title, artwork: Q.t.cover ? [{ src: Q.t.cover, sizes: '512x512' }] : [] }); navigator.mediaSession.setActionHandler('nexttrack', () => playAt(Q.i + 1)); navigator.mediaSession.setActionHandler('previoustrack', () => playAt(Q.i - 1)); } }
+function mini() { const m = $('#mini'); if (Q.i < 0 || !Q.list[Q.i]) { m.hidden = true; return; } m.hidden = false; m.classList.toggle('live', !A.paused);
+  m.innerHTML = '<span class="disc" style="' + Q.t.art + '"></span><button class="mt" id="mt"><b>' + esc(Q.list[Q.i].n) + '</b><small>' + esc([Q.t.title, Q.t.artist].filter(Boolean).join(' · ')) + '</small></button><button class="ib" id="mp" aria-label="Play or pause">' + (A.paused ? I.play : I.pause) + '</button><button class="ib" id="mn" aria-label="Next song">' + I.next + '</button><i><b id="mbar"></b></i>';
+  $('#mp').onclick = () => A.paused ? A.play() : A.pause(); $('#mn').onclick = () => playAt(Q.i + 1); $('#mt').onclick = () => openCD(Q.rel && Q.rel.startsWith('p:') ? discFor('col:' + Q.rel.slice(2)) : discFor('dig:' + Q.rel)); }
 A.onplay = A.onpause = () => { mini(); cdSync(); }; A.onended = () => playAt(Q.i + 1); A.ontimeupdate = () => { const b = $('#mbar'); if (b && A.duration) b.style.width = (A.currentTime / A.duration * 100) + '%'; const c = $('#cdcap'); if (c) c.innerHTML = cap(); cdSync(); };
-/* CD viewer: a jewel case you turn with your finger */
-const fmt = s => { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-function capTop() { const t = cdT; return t ? '<span>' + esc(t.title) + '</span><span>' + esc(t.artist) + '</span>' : ''; }
-function cap() { const t = cdT; if (!t) return ''; const on = Q.rel === t.release && Q.i >= 0; return on ? '<span>' + esc(song(Q.list[Q.i].n)) + '</span><span>' + fmt(A.currentTime) + '-' + fmt(A.duration) + '</span>' : ''; }
-let cdT = null;
-function openCD(t) { cdT = t; const c = $('#cd'), u = coverUrl(t.release); c.hidden = false;
-  c.innerHTML = '<button class="x" aria-label="Close">✕</button><div class="cap cap-top">' + capTop() + '</div><div class="case"><div class="o" id="co"><div class="f front"><span class="art" style="background-image:url(\\'' + u + '\\')"></span><i class="hinge"></i><i class="gloss"></i></div><div class="f cback" id="cdback" style="background-image:url(\\'' + u + '\\')"><div class="bk"><b>' + esc(t.title) + '</b><ol>' + (t.files || []).filter(n => !isImg(n)).map(n => '<li>' + esc(song(n)) + '</li>').join('') + '</ol><small>' + esc(t.artist) + '</small></div></div></div></div><div class="cap" id="cdcap">' + cap() + '</div><div class="cdc"><input type="range" id="cdseek" min="0" max="1000" value="0" aria-label="Position in the song"><div class="cdt"><span id="cdt0">0:00</span><span id="cdt1">0:00</span></div><div class="cdb"><button aria-label="Previous song" id="cdprev">⏮</button><button aria-label="Play or pause" id="cdpp" class="pp">▶</button><button aria-label="Next song" id="cdnext">⏭</button></div></div>';
-  { const im = new Image(); im.onload = () => { const b = $('#cdback'); if (b) { b.style.backgroundImage = "url('" + im.src + "')"; b.classList.add('kit'); } }; im.src = '/v1/store/' + encodeURIComponent(t.release) + '/cd/tray'; } // the album's real CD back, when its release has one
-  $('#cdprev').onclick = () => (A.currentTime > 3 ? (A.currentTime = 0) : playAt(Q.i - 1)); $('#cdnext').onclick = () => playAt(Q.i + 1);
-  $('#cdpp').onclick = () => { if (Q.rel !== t.release || Q.i < 0) return playAlbum(t, 0); A.paused ? A.play() : A.pause(); };
-  const sk = $('#cdseek'); sk.oninput = () => { if (A.duration) A.currentTime = sk.value / 1000 * A.duration; }; cdSync();
-  const size = () => { const w = Math.round(Math.min(innerWidth * .74, 340, innerHeight * .4)), cs = c.querySelector('.case'); if (cs) { cs.style.setProperty('--w', w + 'px'); cs.style.setProperty('--h', Math.round(w * .88) + 'px'); cs.style.setProperty('--d', Math.round(w * .075) + 'px'); } }; size(); onresize = size; // plain pixels: some phone browsers drop 3D transforms built from min()
-  let rx = -6, ry = -22, sx, sy, dragging = false, spin = true; const o = $('#co'), set = () => { o.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; }; set();
-  const tick = () => { if (c.hidden) return; if (spin && !dragging) { ry += .25; set(); } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
-  c.onpointerdown = e => { if (e.target.closest('.x')) return; dragging = true; spin = false; sx = e.clientX; sy = e.clientY; c.setPointerCapture(e.pointerId); };
-  c.onpointermove = e => { if (!dragging) return; ry += (e.clientX - sx) * .5; rx = Math.max(-40, Math.min(40, rx - (e.clientY - sy) * .4)); sx = e.clientX; sy = e.clientY; set(); };
-  c.onpointerup = () => { dragging = false; }; c.querySelector('.x').onclick = () => { c.hidden = true; c.innerHTML = ''; cdT = null; }; }
 
-// popup sign-in: redirect sign-in breaks on phone browsers that block other sites' storage (Firebase's login page lives on another domain)
+/* ---------- downloads: save songs to this phone ---------- */
+async function saveFile(url, name) { const r = await fetch(url); if (!r.ok) throw new Error('Download failed (' + r.status + ')'); const b = await r.blob(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+async function downloadDigital(t, files) { if (!t) return; try { const r = await api('/v1/stream', { release: t.release }), L = (files || t.files.filter(n => !isImg(n))); let n = 0; for (const f of L) { toast('Downloading ' + (++n) + ' of ' + L.length + '…'); await saveFile(r.urls[f], f); } toast('Downloaded ' + L.length + (L.length === 1 ? ' song' : ' songs')); } catch (e) { toast(e.message); } }
+const downloadAlbum = t => downloadDigital(t);
+async function downloadCol(c, T) { if (!c) return; try { T = T || colTracks(c).filter(t => (st.have || {})[tkey(t)] !== false); if (!T.length) return toast('These songs are not in the cloud yet'); await links(T.map(tkey)); let n = 0;
+  for (const t of T) { toast('Downloading ' + (++n) + ' of ' + T.length + '…'); await saveFile(st.clinks[tkey(t)], (t.title || 'song').replace(/[\\\\/:*?"<>|]/g, '') + '.' + (t.ext || 'mp3')); } toast('Downloaded ' + T.length + (T.length === 1 ? ' song' : ' songs')); } catch (e) { toast(e.message); } }
+
+/* ---------- CD Player: a jewel case you turn with your finger; arrows go through your discs ---------- */
+const fmt = s => { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function discs() { return sorted(items().filter(x => x.kind !== 'folder')).map(x => discFor(x.kind + ':' + x.id)).filter(Boolean); }
+function discFor(k) { const [kind, ...r] = String(k).split(':'), id = r.join(':');
+  if (kind === 'dig') { const t = (st.mine || []).find(m => m.release === id); if (!t) return null; return { key: 'dig:' + id, rel: id, title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(id) + "')", songs: t.files.filter(n => !isImg(n)).map(song), back: '/v1/store/' + encodeURIComponent(id) + '/cd/tray', play: i => playAlbum(t, i) }; }
+  const c = colOf(id); if (!c) return null; return { key: 'col:' + id, rel: 'p:' + id, title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), songs: colTracks(c).map(t => t.title), back: null, play: i => playCol(c, i) }; }
+let cdD = null;
+function capTop() { return cdD ? '<span>' + esc(cdD.title) + '</span><span>' + esc(cdD.artist) + '</span>' : ''; }
+function cap() { if (!cdD) return ''; const on = Q.rel === cdD.rel && Q.i >= 0; return on ? '<span>' + esc(Q.list[Q.i].n) + '</span><span>' + fmt(A.currentTime) + ' – ' + fmt(A.duration) + '</span>' : ''; }
+function cdSync() { const pp = $('#cdpp'); if (!pp || !cdD) return; const on = Q.rel === cdD.rel && Q.i >= 0; pp.innerHTML = on && !A.paused ? I.pause : I.play; const sk = $('#cdseek'); if (sk && document.activeElement !== sk) sk.value = on && A.duration ? A.currentTime / A.duration * 1000 : 0; $('#cdt0').textContent = on ? fmt(A.currentTime) : '0:00'; $('#cdt1').textContent = on && A.duration ? fmt(A.duration) : '0:00'; }
+function cdRefresh() { if (cdD && !$('#cd').hidden) { const c = $('#cdcap'); if (c) c.innerHTML = cap(); cdSync(); } }
+function openCD(d) { if (!d) { const L = discs(); d = (Q.rel && L.find(x => x.rel === Q.rel)) || L[0]; } if (!d) return toast('No discs yet. Albums and projects show up here.'); cdD = d; const c = $('#cd'); c.hidden = false; const L = discs(), at = L.findIndex(x => x.key === d.key);
+  c.innerHTML = '<button class="ib x" aria-label="Close">' + I.x + '</button>' + (L.length > 1 ? '<div class="dsel"><button class="ib" id="dprev" aria-label="Previous disc">' + I.chevL + '</button><button class="ib" id="dnext" aria-label="Next disc">' + I.chevR + '</button></div>' : '') + '<div class="cap cap-top">' + capTop() + '</div><div class="case"><div class="o" id="co"><div class="f front"><span class="cart" style="' + d.art + '"></span><i class="hinge"></i><i class="gloss"></i></div><div class="f cback" id="cdback" style="' + d.art + '"><div class="bk"><b>' + esc(d.title) + '</b><ol>' + d.songs.map(n => '<li>' + esc(n) + '</li>').join('') + '</ol><small>' + esc(d.artist) + '</small></div></div></div></div><div class="cap" id="cdcap">' + cap() + '</div><div class="cdc"><input type="range" id="cdseek" min="0" max="1000" value="0" aria-label="Position in the song"><div class="cdt"><span id="cdt0">0:00</span><span id="cdt1">0:00</span></div><div class="cdb"><button aria-label="Previous song" id="cdprev">' + I.prev + '</button><button aria-label="Play or pause" id="cdpp" class="pp">' + I.play + '</button><button aria-label="Next song" id="cdnext">' + I.next + '</button></div></div>';
+  if (d.back) { const im = new Image(); im.onload = () => { const b = $('#cdback'); if (b) { b.style.backgroundImage = "url('" + im.src + "')"; b.classList.add('kit'); } }; im.src = d.back; }
+  if ($('#dprev')) { $('#dprev').onclick = () => openCD(L[(at - 1 + L.length) % L.length]); $('#dnext').onclick = () => openCD(L[(at + 1) % L.length]); }
+  $('#cdprev').onclick = () => (A.currentTime > 3 ? (A.currentTime = 0) : playAt(Q.i - 1)); $('#cdnext').onclick = () => playAt(Q.i + 1);
+  $('#cdpp').onclick = () => { if (Q.rel !== d.rel || Q.i < 0) return d.play(0); A.paused ? A.play() : A.pause(); };
+  const sk = $('#cdseek'); sk.oninput = () => { if (A.duration && Q.rel === d.rel) A.currentTime = sk.value / 1000 * A.duration; }; cdSync();
+  const size = () => { const w = Math.round(Math.min(innerWidth * .74, 340, innerHeight * .4)), cs = c.querySelector('.case'); if (cs) { cs.style.setProperty('--w', w + 'px'); cs.style.setProperty('--h', Math.round(w * .88) + 'px'); cs.style.setProperty('--d', Math.round(w * .075) + 'px'); } }; size(); onresize = size;
+  let rx = -6, ry = -22, sx, sy, dragging = false, spin = true; const o = $('#co'), set = () => { o.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; }; set();
+  const tick = () => { if (c.hidden || cdD !== d) return; if (spin && !dragging) { ry += .25; set(); } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  c.onpointerdown = e => { if (e.target.closest('button, input')) return; dragging = true; spin = false; sx = e.clientX; sy = e.clientY; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if (!dragging) return; ry += (e.clientX - sx) * .5; rx = Math.max(-40, Math.min(40, rx - (e.clientY - sy) * .4)); sx = e.clientX; sy = e.clientY; set(); };
+  c.onpointerup = () => { dragging = false; }; c.querySelector('.x').onclick = () => { c.hidden = true; c.innerHTML = ''; cdD = null; renderNav(); }; }
+
+/* ---------- sign-in and taps ---------- */
 function signIn() { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); auth.signInWithPopup(p).catch(e => { if (/popup-blocked|operation-not-supported/.test(e.code || '')) return auth.signInWithRedirect(p); if (!/popup-closed|cancelled-popup/.test(e.code || '')) toast(e.message); }); }
 auth.getRedirectResult().catch(e => toast(e.message));
-document.addEventListener('click', e => { if (e.target.closest('[data-acct]')) { st.acct = true; st.open = null; st.proj = null; render(); V.scrollTop = 0; return; } const lb = e.target.closest('[data-lib]'); if (lb) { st.lib = lb.dataset.lib; localStorage.setItem('lib', st.lib); render(); return; } const g = e.target.closest('[data-go]'); if (g) { st.tab = g.dataset.go; st.open = null; st.proj = null; st.acct = false; render(); return; } const pj = e.target.closest('[data-proj]'); if (pj) { st.proj = pj.dataset.proj; render(); V.scrollTop = 0; return; } const o = e.target.closest('[data-open]'); if (o) { st.open = o.dataset.open; if (!st.store && !o.dataset.mine) loadStore().then(render); render(); V.scrollTop = 0; } });
-auth.onAuthStateChanged(u => { st.mine = null; st.cloud = null; st.prof = null; render(); if (u) loadProfile().then(p => { const k = 'compass.askedName.' + u.uid; let asked = false; try { asked = !!localStorage.getItem(k); } catch (e) { } if (!p.username && !st.profErr && !asked) { try { localStorage.setItem(k, '1'); } catch (e) { } st.acct = true; render(); } }); });
+$('#cdkey').innerHTML = I.cd; $('#cdkey').onclick = () => openCD();
+document.addEventListener('click', e => { const t = e.target;
+  const g = t.closest('[data-go]'); if (g) { const k = g.dataset.go; if (k === 'cd') return openCD(); if (k === 'account') { st.acct = true; } else { st.tab = k; st.acct = false; } st.open = null; st.proj = null; if (k !== 'library') st.folder = null; render(); V.scrollTop = 0; return; }
+  if (t.closest('[data-settings]')) return settingsSheet();
+  const ch = t.closest('[data-chip]'); if (ch) { st.chip = ch.dataset.chip; localStorage.setItem('chip', st.chip); render(); return; }
+  if (t.closest('[data-layout]')) { st.layout = st.layout === 'grid' ? 'list' : 'grid'; localStorage.setItem('layout', st.layout); render(); return; }
+  if (t.closest('[data-sort]')) return sheet('Sort by', [['recent', 'Recents'], ['name', 'Name'], ['artist', 'Artist']].map(([k, l]) => ({ label: l, on: st.sort === k, run: () => { st.sort = k; localStorage.setItem('sort', k); render(); } })));
+  if (t.closest('[data-up]')) { st.folder = null; render(); return; }
+  if (t.closest('[data-back]')) { if (st.open) st.open = null; else st.proj = null; render(); return; }
+  const mo = t.closest('[data-more]'); if (mo) return moreSheet(mo.dataset.k);
+  const pk = t.closest('[data-playk]'); if (pk) { const x = findItem(pk.dataset.k); if (x) playItem(x); return; }
+  const op = t.closest('[data-open]'); if (op) { const x = findItem(op.dataset.k); if (x) openItem(x); return; }
+  const so = t.closest('[data-store]'); if (so) { st.open = so.dataset.store; render(); V.scrollTop = 0; return; } });
+auth.onAuthStateChanged(u => { st.mine = null; st.cloud = null; st.prof = null; st.folder = null; render(); if (u) loadProfile().then(p => { render(); const k = 'compass.askedName.' + u.uid; let asked = false; try { asked = !!localStorage.getItem(k); } catch (e) { } if (!p.username && !st.profErr && !asked) { try { localStorage.setItem(k, '1'); } catch (e) { } st.acct = true; render(); } }); });
+render();
 </script></body></html>`;

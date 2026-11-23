@@ -5481,6 +5481,7 @@ function curSkin() { const P = S.prefs || {}, c = S.view === 'collection' && col
 function applySkin() { document.documentElement.toggleAttribute('data-flatbtn', (S.prefs || {}).btn3d === false); document.documentElement.toggleAttribute('data-btn3d', (S.prefs || {}).btn3d !== false); // Movie (default), Crystal or Classic; tone follows light/dark; Crystal fills the whole app with the open (or playing) project's colors
   const r = document.documentElement, sk = curSkin(); if (sk === 'classic') r.removeAttribute('data-skin'); else r.setAttribute('data-skin', 'dk'); r.toggleAttribute('data-crystal', sk === 'crystal');
   const th = r.getAttribute('data-theme'), light = th ? th === 'light' : matchMedia('(prefers-color-scheme: light)').matches; r.setAttribute('data-tone', light ? 'light' : 'dark');
+  if (UI.acct && UI.acct.signedIn) setTimeout(themePush, 0);
   r.style.removeProperty('--sb1'); r.style.removeProperty('--sb2'); // no project tint on the sidebar in any style
   if (sk === 'crystal') { const c = (S.view === 'collection' && col(S.colId) && !isFolder(col(S.colId)) && col(S.colId)) || playingCol(), k = c ? pcolors(c) : ['#5b6b8a', '#2c3346']; r.style.setProperty('--cg1', k[0] || '#5b6b8a'); r.style.setProperty('--cg2', k[1] || k[0] || '#2c3346'); }
 }
@@ -5765,7 +5766,9 @@ async function acctSignIn() {
   toast('Signed in as ' + (r.name || r.email)); await acctLoad(); acctLibSync(true);
 }
 let acctT = 0;
-function acctPush() { clearTimeout(acctT); acctT = setTimeout(async () => { if (!(UI.acct && UI.acct.signedIn)) return; const r = await tpDesktop.account.save({ artist: myArtist() }); if (r && !r.ok) toast("Couldn't save your profile online: " + r.error); }, 900); }
+function acctPush() { clearTimeout(acctT); acctT = setTimeout(async () => { if (!(UI.acct && UI.acct.signedIn)) return; const r = await tpDesktop.account.save({ artist: myArtist(), ...themeOut() }); if (r && !r.ok) toast("Couldn't save your profile online: " + r.error); }, 900); }
+const themeOut = () => { const r = document.documentElement; return { skin: (S.prefs || {}).skin || curSkin(), tone: r.getAttribute('data-theme') || 'auto' }; }; // the phone (/app) reads these to match your theme
+function themePush() { const t = JSON.stringify(themeOut()); if (t === UI.themeSent) return; UI.themeSent = t; acctPush(); }
 /* the library list, saved to the account: what this computer's Compass holds (no audio) */
 function libManifest() {
   const songs = S.tracks.map(t => ({ id: t.id, title: t.title, artist: t.artist || '', dur: Math.round(verDur(t) || 0), size: t.size || 0, status: t.status, versions: t.versions.length }));

@@ -88,7 +88,7 @@ function status() { const cfg = config(); return { available: !!cfg, signedIn: !
 
 /* Profile in Firestore: users/<uid> with plain string fields */
 const docUrl = () => `${URLS.firestore}/projects/${encodeURIComponent(config().firebaseProjectId)}/databases/(default)/documents/users/${encodeURIComponent(S.uid)}`;
-const PROFILE_KEYS = ['artist', 'name', 'email', 'photo', 'updated', 'username', 'roles', 'avatar'];
+const PROFILE_KEYS = ['artist', 'name', 'email', 'photo', 'updated', 'username', 'roles', 'avatar', 'skin', 'tone'];
 /* the profile is also kept on this computer, so a failed read never makes Compass think you have no username */
 const profCacheFile = () => path.join(app.getPath('userData'), 'profile-' + (S && S.uid || 'x') + '.json');
 const profCacheRead = () => { try { return JSON.parse(fs.readFileSync(profCacheFile(), 'utf8')); } catch (e) { return null; } };
