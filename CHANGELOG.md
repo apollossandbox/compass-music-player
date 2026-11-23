@@ -2,6 +2,16 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.2 · 2026-11-23
+
+- CD Creator: clear 3D Save and Exit buttons; Exit takes you back to where you came from.
+- Disband any folder: families, project folders (projects move up a level) and CD groups.
+- CD copies (… my version) show the original album's cover instead of a blank case.
+- Right-click any CD in the CD Player or CD Creator; delete any CD that isn't a verified digital album, including copies made from one.
+- Main menu: CD Player sits above Launcher; drag items to reorder (right-click to reset).
+- Launcher: project files as a grid or a list.
+- The version in the sidebar stays on one line.
+
 ## 2.0.1 · 2026-11-23
 
 - Sidebar covers have no hover overlays (no Open box, no play icon). A click opens; Shift+click plays, on tiles and list rows.
