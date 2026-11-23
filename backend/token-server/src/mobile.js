@@ -60,11 +60,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 2px auto 6px; }
 .sw { display: inline-flex; gap: 3px; } .sw i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(128,128,128,.4); }
 /* ---------- mini player + bottom tabs ---------- */
-#mini { position: fixed; left: 8px; right: 62px; bottom: calc(72px + var(--safe-b)); z-index: 6; display: grid; grid-template-columns: 44px minmax(0, 1fr) 40px 40px; gap: 8px; align-items: center; height: 54px; padding: 5px 6px 5px 5px; border-radius: 27px; background: var(--bar); box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); border: 1px solid var(--line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); overflow: hidden; }
+#mini { position: fixed; left: 8px; right: 8px; bottom: calc(72px + var(--safe-b)); z-index: 6; display: grid; grid-template-columns: 44px minmax(0, 1fr) 40px 40px; gap: 8px; align-items: center; height: 54px; padding: 5px 6px 5px 5px; border-radius: 27px; background: var(--bar); box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); border: 1px solid var(--line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); overflow: hidden; }
 #mini .disc { width: 44px; height: 44px; border-radius: 50%; background: var(--panel2) center/cover; position: relative; } #mini .disc::after { content: ''; position: absolute; inset: 40%; border-radius: 50%; background: var(--bar); } #mini.live .disc { animation: spin 6s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
 #mini .mt { text-align: left; min-width: 0; } #mini b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; } #mini small { font-size: 12px; color: var(--ink3); display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #mini .ib { width: 40px; height: 40px; border-radius: 50%; background: none; box-shadow: none; } #mini i { position: absolute; left: 22px; right: 22px; bottom: 2px; height: 2px; border-radius: 1px; background: var(--line); } #mini i b { display: block; height: 100%; width: 0; background: var(--acc); border-radius: 1px; }
-#cdkey { position: fixed; right: 8px; bottom: calc(72px + var(--safe-b)); z-index: 6; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: var(--btn); box-shadow: var(--btnsh); color: var(--ink); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(66px + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; background: var(--bar); border-top: 1px solid var(--line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); z-index: 5; }
 nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; font-size: 10.5px; color: var(--ink3); font-weight: 700; } nav button.on { color: var(--ink); } nav .mid svg { width: 44px; height: 44px; }
 /* ---------- CD Player (viewer) ---------- */
@@ -96,7 +95,7 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
 .sec-h { margin: 22px 0 10px; font-size: 17px; font-weight: 800; }
 </style></head><body>
 <main id="view"></main>
-<div id="mini" hidden></div><button id="cdkey" aria-label="CD Player" title="CD Player"></button>
+<div id="mini" hidden></div>
 <nav id="nav"></nav>
 <div id="cd" hidden></div><div id="sheet" hidden></div>
 <audio id="audio" preload="metadata"></audio>
@@ -327,7 +326,6 @@ function openCD(d) { if (!d) { const L = discs(); d = (Q.rel && L.find(x => x.re
 /* ---------- sign-in and taps ---------- */
 function signIn() { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); auth.signInWithPopup(p).catch(e => { if (/popup-blocked|operation-not-supported/.test(e.code || '')) return auth.signInWithRedirect(p); if (!/popup-closed|cancelled-popup/.test(e.code || '')) toast(e.message); }); }
 auth.getRedirectResult().catch(e => toast(e.message));
-$('#cdkey').innerHTML = I.cd; $('#cdkey').onclick = () => openCD();
 document.addEventListener('click', e => { const t = e.target;
   const g = t.closest('[data-go]'); if (g) { const k = g.dataset.go; if (k === 'cd') return openCD(); if (k === 'account') { st.acct = true; } else { st.tab = k; st.acct = false; } st.open = null; st.proj = null; if (k !== 'library') st.folder = null; render(); V.scrollTop = 0; return; }
   if (t.closest('[data-settings]')) return settingsSheet();
