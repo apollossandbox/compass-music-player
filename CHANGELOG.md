@@ -2,6 +2,20 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.0 · 2026-11-23
+
+- Alpha 0: Compass's first alpha.
+- Styles are themes you own: Crystal (liquid glass, the project's colors fill the app) and Classic are free; Movie comes with Movie by sxteen ways. Find them in your profile and in the Library's top right. 3D buttons work in every style and can be turned off.
+- Your profile shows your digital albums and themes. Settings keeps only the cloud. Your username no longer resets if the profile can't be read.
+- Sounds: buttons, the disc and the case sound like a CD player (placeholders for now). Turn them off together or by group in Settings › Sounds.
+- Motion instead of flashes: items glide to their new places, pages slide in, windows grow out of what you clicked, buttons press in.
+- Track menu: every version, linked project files (pick which one Open in… opens) and your own folders. Link DAW session lists only DAWs on this computer.
+- Cover window: thumbnails, featured cover, export or delete a cover, upload or take a photo. Right-click any cover to export it or get its CD kit.
+- Music Store: artists with Follow, links to their Compass profile, and click the CD to flip it (keep clicking and it gets dizzy).
+- Save and Revert in editing windows; drag songs onto sidebar projects; Duplicate to another project; split folders; one click plays a song.
+- Storage › Projects shows where each project lives (cloud, this computer, both); a new progress pill for uploads, downloads and exports.
+- Fixes: no flash between pages, sidebar works from the CD Player and viewer, settings slider for interface size and song spacing, CD Creator Back, idle CD on every page.
+
 ## 1.35.0 · 2026-11-22
 
 - Your profile has its own window: click your picture (top right) › Profile for your username, picture, roles, artist name and account. Settings keeps only the cloud.

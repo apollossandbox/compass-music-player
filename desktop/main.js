@@ -27,6 +27,7 @@ function liveCurrent() {
   return null;
 }
 const appVersion = () => (liveCurrent() || {}).version || app.getVersion();
+const verName = v => { const x = /^2\.0\.(\d+)$/.exec(String(v || '')); return x ? 'Alpha ' + x[1] : v; }; // 2.0.x is shown as Alpha x
 const indexPath = () => { const c = liveCurrent(); return c ? path.join(liveRoot(), c.dir, 'index.html') : path.join(__dirname, 'app', 'index.html'); };
 function liveCleanup() { if (!liveCurrent()) { try { fs.rmSync(liveRoot(), { recursive: true, force: true }); } catch (e) {} } } // stale after an installer update
 async function liveUpdate(info) {
@@ -81,13 +82,13 @@ async function checkForUpdates(manual) {
     const info = await r.json();
     const showLog = () => { if (win) win.webContents.send('tp-changelog', { changelog: Array.isArray(info.changelog) ? info.changelog : [], since: app.getVersion() }); };
     if (!info.version || !newer(info.version, appVersion())) {
-      if (manual) { const { response } = await dialog.showMessageBox(win, { type: 'info', buttons: ['OK', "What's new"], defaultId: 0, cancelId: 0, message: 'Compass is up to date', detail: 'You have version ' + appVersion() + '.' }); if (response === 1) showLog(); }
+      if (manual) { const { response } = await dialog.showMessageBox(win, { type: 'info', buttons: ['OK', "What's new"], defaultId: 0, cancelId: 0, message: 'Compass is up to date', detail: 'You have ' + verName(appVersion()) + '.' }); if (response === 1) showLog(); }
       return;
     }
     const { response } = await dialog.showMessageBox(win, {
       type: 'info', buttons: ['Download and install', "What's new", 'Later'], defaultId: 0, cancelId: 2,
-      message: `Compass ${info.version} is available`,
-      detail: `You have ${appVersion()}.${info.notes ? '\n\n' + info.notes : ''}\n\nYour projects are kept.`
+      message: `Compass ${verName(info.version)} is available`,
+      detail: `You have ${verName(appVersion())}.${info.notes ? '\n\n' + info.notes : ''}\n\nYour projects are kept.`
     });
     if (response === 1) { showLog(); return; }
     if (response !== 0) return;
