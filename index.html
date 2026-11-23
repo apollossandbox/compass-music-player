@@ -1574,7 +1574,8 @@ html[data-crystal] body[data-view="cdplayer"] #main { background: none; }
 .pf-a b, .pf-t b { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pf-a small, .pf-t small { font-size: 11.5px; color: var(--ink3); }
 .pf-th { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; } .pf-t .th-sw { height: 46px; margin: 0 0 4px; width: 100%; } .th-card .th-sw { width: 100%; } .pf-t.on .th-sw { box-shadow: 0 0 0 2px var(--accent, var(--ink)); }
 
-.vw-xb { left: auto !important; right: max(18px, env(safe-area-inset-right, 0px)); }
+.vw-xb { right: auto !important; left: max(18px, env(safe-area-inset-left, 0px)) !important; } /* close on the left; the CD title and its arrows on the right */
+.viewer .vw-top { justify-content: flex-end; } .viewer .vw-title { text-align: right; } .viewer .vw-title span { align-items: flex-end; }
 .psd-back { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px 0 6px; margin-right: 6px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--ink2); background: var(--panel2); border: 1px solid var(--line); } .psd-back:hover { color: var(--ink); background: var(--panel3); }
 
 body[data-rows="custom"] #main .list .row { padding-top: var(--rowpad, 7px); padding-bottom: var(--rowpad, 7px); } body[data-rows="custom"] #main:has(> .chero) .list .row { padding-top: max(2px, calc(var(--rowpad, 7px) - 4px)); padding-bottom: max(2px, calc(var(--rowpad, 7px) - 4px)); }
