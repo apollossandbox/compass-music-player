@@ -1,11 +1,21 @@
 {
-  "version": "2.0.2",
+  "version": "2.0.3",
   "file": "Compass-Setup.exe",
-  "size": 84964337,
-  "sha256": "bddd3b84ec7d12e2d5386b0c50d49e3cfeb6056046eddb5a1a2f620433f75daa",
-  "notes": "CD Creator: clear 3D Save and Exit buttons; Exit takes you back to where you came from. Disband any folder: families, project folders (projects move up a level) and CD groups. CD copies (… my version) show the original album's cover instead of a blank case. Right-click any CD in the CD Player or CD Creator; delete any CD that isn't a verified digital album, including copies made from one. Main menu: CD Player sits above Launcher; drag items to reorder (right-click to reset). Launcher: project files as a grid or a list. The version in the sidebar stays on one line.",
+  "size": 84964586,
+  "sha256": "191f806fd69a75e51d8845c212f1e92520af852ea74b276dd806876179decf39",
+  "notes": "CD Player: right-click Delete works on the disc grid and on the single-disc screen, including CD copies (\"my version\"). CD viewer: the tracklist no longer runs under the Open in editor and eye buttons. Sidebar: the Projects and Albums labels fit their text when you hover them.",
   "date": "2026-11-23",
   "changelog": [
+    {
+      "v": "2.0.3",
+      "name": "Alpha 3",
+      "d": "2026-11-23",
+      "items": [
+        "CD Player: right-click Delete works on the disc grid and on the single-disc screen, including CD copies (\"my version\").",
+        "CD viewer: the tracklist no longer runs under the Open in editor and eye buttons.",
+        "Sidebar: the Projects and Albums labels fit their text when you hover them."
+      ]
+    },
     {
       "v": "2.0.2",
       "name": "Alpha 2",
@@ -209,15 +219,6 @@
       "items": [
         "Families: group projects (a deluxe, a sequel, one era) with Add to family › New family… in a project's right-click menu. A family shows as a folder in your projects.",
         "CD Creator: New family button. Families sit in Your CDs as a shelf of their CDs; open one to see them. Add or remove a CD from its ··· menu, and rename or ungroup a family from its own menu."
-      ]
-    },
-    {
-      "v": "1.26.2",
-      "d": "2026-11-22",
-      "items": [
-        "CD shelf: a project with several CD designs shows up to 5 of its spines. Sort by Number of variants to see 2 spines with the total in big type.",
-        "The shelf's background is a gradient of the project's main cover. Pick the main cover in Edit details or from Main cover… in the CD's right-click menu.",
-        "Projects with more than one CD design say \"variants\" in Your CDs."
       ]
     }
   ]
