@@ -1,11 +1,21 @@
 {
-  "version": "2.0.6",
+  "version": "2.0.7",
   "file": "Compass-Setup.exe",
-  "size": 84967138,
-  "sha256": "74a596f3e9c51342a66b75738a30df0192abba8e1f61ac3439f0d93961cdf1fa",
-  "notes": "Your theme (Movie, Crystal or Classic, light or dark) now carries over to Compass on your phone. Compass on your phone is rebuilt like the desktop Music Player: Library with grid or list, folders, the CD Player, Store, and song and album downloads.",
+  "size": 84970778,
+  "sha256": "a87aef5ad682c38ed3b5638ae0c1b111c7c53ff81ed6f92ee7938359a345b8ef",
+  "notes": "Album song lists are back on one line each (the menu button had dropped to its own line). A paused song shows its number again. The FL Studio logo on songs is the real FL Studio logo.",
   "date": "2026-11-23",
   "changelog": [
+    {
+      "v": "2.0.7",
+      "name": "Alpha v.7",
+      "d": "2026-11-23",
+      "items": [
+        "Album song lists are back on one line each (the menu button had dropped to its own line).",
+        "A paused song shows its number again.",
+        "The FL Studio logo on songs is the real FL Studio logo."
+      ]
+    },
     {
       "v": "2.0.6",
       "name": "Alpha v.6",
@@ -212,15 +222,6 @@
         "Sidebar: clicking a project opens it and Shift+click plays it. Albums work the other way round.",
         "Make deluxe puts the deluxe in the original's family. New sequel starts its own family, linked to the original's. Turn either off in Settings › Families.",
         "Store and CD Player: the case faces front with a gentle sway instead of turning."
-      ]
-    },
-    {
-      "v": "1.28.1",
-      "d": "2026-11-22",
-      "items": [
-        "CD viewer: album and artist sit above the case, and the song and its time below it, without quotes or brackets.",
-        "The viewer's song list header shows the disc that's playing (Disc 1, or its own name).",
-        "The CD Player button is a toggle: press it again to go back."
       ]
     }
   ]
