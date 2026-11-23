@@ -1941,7 +1941,7 @@ const Engine = {
   seek(x) { audio.currentTime = x; },
   vol(v) { audio.volume = Math.min(1, Math.max(0, v)) ** 2; } // perceptual: half the slider sounds about half as loud
 };
-function playTrack(id, queue) {
+function playTrack(id, queue) { UI.playAt = Date.now(); UI.playNudge = id; // starting a song: only that row moves, and only a little
   const t = trk(id); if (!t) return;
   // which album this play belongs to: the album page you're on, or the album the queue came from
   const ctx = S.view === 'collection' && col(S.colId) && col(S.colId).tracks.includes(id) ? col(S.colId) : UI.playColId && col(UI.playColId) && col(UI.playColId).tracks.includes(id) ? col(UI.playColId) : null;
@@ -2438,7 +2438,8 @@ const NAV_ORDER = ['library', 'collection', 'cd', 'launcher', 'cdplayer', 'store
 const motionOff = () => document.body.classList.contains('reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flipKey = e => e.dataset.id || e.dataset.k || (e.querySelector('[data-k]') || {}).dataset?.k || e.textContent.slice(0, 40);
 function flipSnap() { if (motionOff()) return null; const m = new Map(), H = innerHeight; for (const e of document.querySelectorAll(FLIP_SEL)) { const r = e.getBoundingClientRect(); if (r.bottom < -200 || r.top > H + 200 || m.size > 400) continue; const k = (e.closest('#side') ? 's:' : 'm:') + flipKey(e); if (!m.has(k)) m.set(k, r); } return m; }
-function flipPlay(snap) { if (!snap || !snap.size) return; for (const e of document.querySelectorAll(FLIP_SEL)) { const k = (e.closest('#side') ? 's:' : 'm:') + flipKey(e), o = snap.get(k); if (!o) continue; const r = e.getBoundingClientRect(), dx = o.left - r.left, dy = o.top - r.top;
+function flipPlay(snap) { if (!snap || !snap.size) return;
+  if (Date.now() - (UI.playAt || 0) < 600) { const id = UI.playNudge; UI.playNudge = null; const r = id && document.querySelector(`#main .row[data-id="${id}"]`); if (r) r.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(2px)' }, { transform: 'translateX(-1.5px)' }, { transform: 'translateX(1px)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); return; } for (const e of document.querySelectorAll(FLIP_SEL)) { const k = (e.closest('#side') ? 's:' : 'm:') + flipKey(e), o = snap.get(k); if (!o) continue; const r = e.getBoundingClientRect(), dx = o.left - r.left, dy = o.top - r.top;
     if (Math.abs(dx) + Math.abs(dy) < 1 || Math.abs(dx) + Math.abs(dy) > 1600) continue; e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' }); } }
 function pageIn(fromView) { if (motionOff()) return; const a = NAV_ORDER.indexOf(fromView), b = NAV_ORDER.indexOf(S.view), dir = a < 0 || b < 0 ? 1 : b >= a ? 1 : -1;
   for (const ch of $('#main').children) { if (getComputedStyle(ch).position === 'fixed') continue; ch.animate([{ transform: `translateX(${dir * 34}px)`, opacity: .55 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.85,.25,1)' }); } }
@@ -4888,7 +4889,7 @@ const CHANGELOG = [
   { v: '1.0.0', d: '2026-11-09', items: ['First Windows release.'] }
 ];
 const APP_VERSION = (window.tpDesktop && tpDesktop.version) || CHANGELOG[0].v;
-const verName = v => { const m = /^2\.0\.(\d+)$/.exec(String(v || '')); return m ? 'Alpha ' + m[1] : 'v' + v; }; // what people see: 2.0.0 is Alpha 0, 2.0.1 Alpha 1, ...
+const verName = v => { const m = /^2\.0\.(\d+)$/.exec(String(v || '')); return m ? 'Alpha v.' + m[1] : 'v' + v; }; // what people see: 2.0.0 is Alpha v.0, 2.0.1 Alpha v.1, ...
 const cmpVer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 function changelogHTML(list, since) {
   return list.map(e => `<section class="clog-v ${since && cmpVer(e.v, since) > 0 ? 'new' : ''}"><header><b>${esc(e.name || verName(e.v))}</b>${e.v === APP_VERSION ? '<span class="clog-tag">Installed</span>' : since && cmpVer(e.v, since) > 0 && cmpVer(e.v, APP_VERSION) > 0 ? '<span class="clog-tag up">Available</span>' : ''}<small>${e.d ? fdate(e.d) : ''}</small></header><ul>${e.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></section>`).join('');
