@@ -1627,6 +1627,18 @@ html[data-flatbtn] .cdkey { background: var(--panel2); border: 1px solid var(--l
 .modal.covm > .crow:last-child { display: none; }
 
 .draw-foot { position: sticky; bottom: -16px; margin-top: 14px; padding: 12px 0 4px; background: linear-gradient(180deg, transparent, var(--panel) 30%); }
+
+/* the store CD after too many spins: stars circling over the case, Looney Tunes style */
+#srv-stage { position: relative; } #srv-stage.woozy canvas { animation: woozy 1.1s ease-in-out 3; } @keyframes woozy { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg) translateX(-6px); } 75% { transform: rotate(4deg) translateX(6px); } }
+.dizzy { position: absolute; left: 50%; top: 14%; width: 0; height: 0; pointer-events: none; z-index: 3; transition: opacity .5s; } .dizzy.out { opacity: 0; }
+.dz-orbit { position: absolute; left: 0; top: 0; transform: scaleY(.32); }
+.dz-orbit i { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; display: grid; place-items: center; font-style: normal; font-size: 24px; color: #ffd84a; text-shadow: 0 0 6px rgba(255,216,74,.7), 0 2px 0 #b88a00; animation: dzorbit 1.1s linear infinite; animation-delay: calc(var(--i) * -.22s); }
+@keyframes dzorbit { from { transform: rotate(0deg) translateX(min(22vh, 190px)) rotate(0deg) scaleY(3.1); } to { transform: rotate(360deg) translateX(min(22vh, 190px)) rotate(-360deg) scaleY(3.1); } }
+.reduce-motion .dz-orbit i, .reduce-motion #srv-stage.woozy canvas { animation: none; }
+
+.sart-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 170px); gap: 14px; overflow-x: auto; padding: 4px 2px 12px; margin-bottom: 18px; scrollbar-width: thin; }
+.sart { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 14px 10px; border-radius: 16px; background: var(--panel2); border: 1px solid var(--line); }
+.sart-av { border-radius: 50%; padding: 0; } .sart-av .art-mid, .sart-av > * { width: 88px; height: 88px; border-radius: 50%; } .sart b { font-size: 14px; margin-top: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sart small { font-size: 12px; color: var(--ink3); margin-bottom: 6px; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -4884,7 +4896,7 @@ function spMount3D(c) {
   box.appendChild(g.r.domElement); C3.w = 0; if (fresh) { C3.tx = .06; C3.ty = 0; C3.tz = 36; UI.swayBase = 0; UI.spT = 0; } buildCase(); cdPaintTex(); // faces front; a gentle sway shows it can move
   if (!g.running) { g.running = true; requestAnimationFrame(loop3D); }
   clearInterval(UI.spSpin); UI.spSpin = setInterval(() => { if (!document.getElementById('sp-3d') || !C3) return clearInterval(UI.spSpin);
-    const sp = UI.srvSpin; if (sp) { const p = Math.min(1, (performance.now() - sp.t0) / 1300); C3.ty = sp.from + Math.PI * 2 * (1 - Math.pow(1 - p, 3)); if (p >= 1) { UI.srvSpin = null; C3.ty = C3.ry = sp.from; UI.swayBase = sp.from - Math.sin((UI.spT || 0) * 1.1) * .14; } return; }
+    const sp = UI.srvSpin; if (sp) { const p = Math.min(1, (performance.now() - sp.t0) / (sp.dur || 1300)), to = sp.to ?? sp.from + Math.PI * 2; C3.ty = sp.from + (to - sp.from) * (1 - Math.pow(1 - p, 3)); if (p >= 1) { UI.srvSpin = null; C3.ty = C3.ry = to; UI.swayBase = to - Math.sin((UI.spT || 0) * 1.1) * .14; } return; }
     C3.idleSway = !C3.orbit && !UI.spHeld; if (C3.idleSway) { UI.spT = (UI.spT || 0) + .016; C3.ty = (UI.swayBase || 0) + Math.sin(UI.spT * 1.1) * .14; C3.tx = .06 + Math.sin(UI.spT * .7) * .03; } }, 16);
 }
 function spLeave() {
@@ -4965,7 +4977,7 @@ const EX_REL = 'sxteen-ways-movie';
 async function storeKits() {
   let rels; try { const r = await fetch(STORE_API + '/v1/store'); if (!r.ok) return; rels = (await r.json()).releases || []; } catch (e) { return; }
   const kitOf = async rel => (await Promise.all(rel.cdkit.keys.filter(k => SHEETS[k]).map(k => fetch(STORE_API + '/v1/store/' + rel.id + '/cd/' + k + '?v=' + (rel.cdkit.at || 0)).then(r => r.ok ? r.blob() : null).then(b => [k, b]).catch(() => [k, null])))).filter(x => x[1]);
-  S.ex = S.ex || {}; const ex = rels.find(r => r.id === EX_REL); let changed = false;
+  S.ex = S.ex || {}; const ex = rels.find(r => r.id === EX_REL); let changed = false; { const th = Object.fromEntries(rels.filter(r => r.theme).map(r => [r.id, r.theme])); if (JSON.stringify(th) !== JSON.stringify(S.relThemes || {})) { S.relThemes = th; changed = true; } } // which album unlocks which theme
   if (ex && !S.ex.movie) { // once per account: it's an example, delete it and it stays gone
     const c = { ...newProject(ex.title), id: 'ex-movie', artists: [ex.artist], type: 'album', example: EX_REL, look: { skin: 'dk' }, desc: 'An example CD from the Music Store. Open it in the CD Creator to see how it is made, or change it.' };
     if (ex.cover) { try { const b = await (await fetch(STORE_API + ex.cover)).blob(); const cid = 'exmovie' + uid(); await DB.put('art:' + cid, b); srcs['art:' + cid] = URL.createObjectURL(b); await makeThumb(cid, b).catch(() => {}); c.covers = [{ id: cid }]; c.cover = cid; } catch (e) { } }
@@ -4978,12 +4990,29 @@ async function storeKits() {
   if (changed) { save(); refresh(); }
 }
 function srvTmpDrop(id) { const gone = k => k.startsWith('srv:') && (!id || k === id); for (const k of Object.keys(S.cd.designs || {})) if (gone(k)) Reflect.deleteProperty(S.cd.designs, k); for (const k of Object.keys(S.cd.fmts || {})) if (gone(k)) Reflect.deleteProperty(S.cd.fmts, k); }
+const sameArt = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+const isFollowing = name => (S.follows || []).some(f => sameArt(f.name, name));
+const followBtn = (name, user) => `<button class="btn sm ${isFollowing(name) ? '' : 'primary'}" data-act="art-follow" data-k="${esc(name)}" data-id="${esc(user || '')}">${isFollowing(name) ? ico('check', 13) + ' Following' : ico('plus', 13) + ' Follow'}</button>`;
+function srvArtistsHTML(R) { // every artist with something in the Store, with Follow
+  const by = new Map(); R.forEach(r => { const k = String(r.artist || '').trim().toLowerCase(); if (!k) return; const a = by.get(k) || { name: r.artist, user: null, n: 0, cover: r }; a.n++; if (r.artist_user) a.user = r.artist_user; by.set(k, a); });
+  const A = [...by.values()].sort((a, b) => (isFollowing(b.name) - isFollowing(a.name)) || b.n - a.n); if (!A.length) return '';
+  return `<h3 class="srow-h">Artists</h3><div class="sart-row">${A.map(a => `<div class="sart"><button class="sart-av" data-act="srv-artist" data-k="${esc(a.name)}" title="${esc(a.name)}">${artAv(a.name, 'art-mid')}</button><b>${esc(a.name)}</b><small>${a.user ? '@' + esc(a.user) + ' · ' : ''}${plural(a.n, 'release')}</small>${followBtn(a.name, a.user)}</div>`).join('')}</div>`; }
+function srvTap(st) { // one click flips the case over; keep clicking and it spins, faster, until it's dizzy
+  const now = performance.now(), cur = UI.srvSpin ? (UI.srvSpin.to ?? C3.ty) : C3.ty, base = Math.round(cur / Math.PI) * Math.PI;
+  UI.srvTaps = (UI.srvTaps || []).filter(t => now - t < 1200); UI.srvTaps.push(now);
+  if (UI.srvTaps.length < 3) { UI.srvSpins = 0; UI.srvSpin = { from: C3.ty, to: base + Math.PI, t0: now, dur: 650 }; snd('tick'); return; }
+  UI.srvSpins = (UI.srvSpins || 0) + 1; UI.srvSpin = { from: C3.ty, to: base + Math.PI * 2 * Math.min(3, 1 + UI.srvSpins / 2), t0: now, dur: 900 };
+  if (UI.srvSpins >= 5 && !st.querySelector('.dizzy')) { // seeing stars
+    st.classList.add('woozy'); const d = document.createElement('div'); d.className = 'dizzy'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<div class="dz-orbit">' + ['★', '✦', '★', '✦', '★'].map((x, i) => `<i style="--i:${i}">${x}</i>`).join('') + '</div>'; st.appendChild(d);
+    UI.srvTaps = []; UI.srvSpins = 0; setTimeout(() => { d.classList.add('out'); st.classList.remove('woozy'); setTimeout(() => d.remove(), 600); }, 3200); }
+}
 function srvStage(open) {
   const st = $('#srv-stage'); if (!st) return; const own = srvOwned(open), c = own && cdOk(own) ? own : srvTmp(open);
   spMount3D(c); if (!C3) return; S.cd.discOut = !!UI.srvDisc;
-  // tap: one full spin. Hold: turn it freely (the canvas handles the drag)
+  // tap: flip it over (front/back). Tap again and again: it spins, then gets dizzy. Hold: turn it freely (the canvas handles the drag)
   st.onpointerdown = e => { if (e.button) return; const x0 = e.clientX, y0 = e.clientY, t0 = Date.now(); UI.srvSpin = null;
-    const up = ev => { document.removeEventListener('pointerup', up, true); if (Date.now() - t0 < 260 && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) { UI.srvSpin = { from: C3.ty, t0: performance.now() }; UI.spHeld = false; } };
+    const up = ev => { document.removeEventListener('pointerup', up, true); if (Date.now() - t0 < 260 && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) { srvTap(st); UI.spHeld = false; } };
     document.addEventListener('pointerup', up, true); };
 }
 /* CD Player: one disc at a time, arrows either side of the case, or a grid of every disc */
@@ -5040,7 +5069,6 @@ function renderStore(m) {
   if (!UI.srv) { storeLoad(); m.innerHTML = '<header class="head"><div><h1>Music Store</h1><p class="faint">Loading…</p></div></header>'; return; }
   storeLoad(); const R = UI.srv, open = UI.srvOpen && R.find(r => r.id === UI.srvOpen);
   const card = (r, n) => `<div class="scard" style="--n:${n}" data-act="srv-open" data-id="${r.id}" role="button" tabindex="0"><div class="acard-art"><span class="srv-art-i" style="${srvCover(r)}"></span></div><b>${esc(r.title)}</b><span class="faint small">${esc(r.artist)}${(r.songs || []).length ? ' · ' + plural(r.songs.length, 'song') : ''}</span><span class="sprice">${srvOwned(r) ? seal(13) + ' Owned' : srvPrice(r)}</span></div>`;
-  const sameArt = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
   if (open) { // product page: the case with its disc on the left, buying on the right
     const own = srvOwned(open), songs = open.songs || [], soldOut = open.size && open.minted >= open.size, left = open.size ? Math.max(0, open.size - open.minted) : null;
     const more = R.filter(r => r.id !== open.id && sameArt(r.artist, open.artist)).slice(0, 4);
@@ -5074,7 +5102,7 @@ function renderStore(m) {
   if (UI.srvArtist) { // the artist's page: everything they have in the Store
     const A = UI.srvArtist, rel = R.filter(r => sameArt(r.artist, A)), name = (rel[0] && rel[0].artist) || A;
     m.innerHTML = `<nav class="srv-crumbs"><button data-act="srv-back">Music Store</button>${ico('chevR', 12)}<span>${esc(name)}</span></nav>
-      <header class="srv-ah">${artAv(name, 'art-big')}<div><small class="faint">Artist</small><h1>${esc(name)}</h1><p class="faint">${plural(rel.length, 'release')} in the Store</p></div></header>
+      <header class="srv-ah">${artAv(name, 'art-big')}<div><small class="faint">Artist</small><h1>${esc(name)}</h1><p class="faint">${(u => u ? '@' + esc(u) + ' · ' : '')((rel.find(r => r.artist_user) || {}).artist_user)}${plural(rel.length, 'release')} in the Store</p><div class="crow" style="margin-top:10px">${followBtn(name, (rel.find(r => r.artist_user) || {}).artist_user)}${(rel.find(r => r.artist_user) || {}).artist_user ? `<button class="btn sm" data-act="art-profile" data-k="${esc(rel.find(r => r.artist_user).artist_user)}">${ico('user', 13)} Compass profile</button>` : ''}</div></div></header>
       ${rel.length ? `<div class="sgrid">${rel.map(card).join('')}</div>` : '<p class="faint">Nothing from this artist in the Store right now.</p>'}`;
     return;
   }
@@ -5082,6 +5110,7 @@ function renderStore(m) {
   m.innerHTML = `<header class="head"><div><h1>${esc(F.pageTitle || 'Music Store')}</h1><p class="faint">${esc(F.pageSub || 'New releases from artists on Compass.')}</p></div></header>
     ${UI.srvErr ? `<p class="faint">${UI.srvErr} <button class="linkbtn" data-act="srv-retry">Try again</button></p>` : ''}
     ${hero ? `<section class="shero ${F.ink === 'dark' ? 'dark' : ''} ${F.align === 'center' ? 'center' : ''}" style="${F.image ? `background:url('${STORE_API + F.image}') center/cover` : srvCover(hero)};--shade:${F.shade >= 0 ? F.shade / 100 : .75}"><div><small>${esc(F.kicker || 'New release')}</small><h2>${esc(F.title || hero.title)}</h2><p>${esc(F.sub || hero.artist)}</p><div class="crow"><button class="btn primary" data-act="srv-open" data-id="${hero.id}">${esc(F.button || 'View album')}</button></div></div></section>` : ''}
+    ${srvArtistsHTML(R)}
     ${R.length ? `<h3 class="srow-h">Releases</h3><div class="sgrid">${R.map(card).join('')}</div>` : UI.srvErr ? '' : '<div class="empty"><p><b>Nothing in the Store yet</b></p><p class="faint">New albums from artists on Compass show up here.</p></div>'}`;
 }
 /* Store › Resale: collector editions people are selling. Every sale pays the artist 5% and Compass 2.5%. */
@@ -5331,7 +5360,7 @@ const THEMES = [ // style items. 'dk' is Movie (it was called Dark Knight)
   { id: 'crystal', name: 'Crystal', by: 'Compass', how: 'Free', sw: ['#7da2ff', '#e7b6ff', '#1b2236'], desc: 'Liquid glass. The open or playing project\'s colors fill the whole app.' },
   { id: 'dk', name: 'Movie', by: 'sxteen ways', how: 'Comes with Movie by sxteen ways', rel: 'sxteen-ways-movie', sw: ['#0b0f17', '#c9ced6', '#3a7be0'], desc: 'Chrome glass and tactile Discman buttons; silver chrome in light.' },
   { id: 'classic', name: 'Classic', by: 'Compass', how: 'Free', sw: ['#131315', '#27272b', '#f4f4f2'], desc: 'The original flat look.' }];
-const themeOwned = id => { const T = THEMES.find(x => x.id === id); if (!T) return false; if (!T.rel) return true; return S.cols.some(c => isMine(c) && isVerified(c) && ((c.srvTok && c.srvTok.rel === T.rel) || (c.name.trim().toLowerCase() === 'movie' && /sxteen ways/i.test(projArtist(c) || '')))) || (S.themeGifts || []).includes(id); };
+const themeOwned = id => { const T = THEMES.find(x => x.id === id); if (!T) return false; if (!T.rel) return true; if (S.cols.some(c => isMine(c) && isVerified(c) && c.srvTok && (S.relThemes || {})[c.srvTok.rel] === id)) return true; return S.cols.some(c => isMine(c) && isVerified(c) && ((c.srvTok && c.srvTok.rel === T.rel) || (c.name.trim().toLowerCase() === 'movie' && /sxteen ways/i.test(projArtist(c) || '')))) || (S.themeGifts || []).includes(id); };
 const SKINS = () => THEMES.filter(t => themeOwned(t.id)).map(t => [t.id, t.name]);
 const defSkin = () => themeOwned('dk') ? 'dk' : 'crystal';
 const playingCol = () => S.cur ? (S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)) || null) : null;
@@ -6698,6 +6727,8 @@ function act(a, el, e) {
     case 'srv-disc': UI.srvDisc = k === '1'; S.cd.discOut = UI.srvDisc; $$('#srv-mk button').forEach(b => b.classList.toggle('on', (b.dataset.k === '1') === UI.srvDisc)); break;
     case 'srv-open': if (UI.srvOpen !== id) spLeave(); UI.srvQty = 1; UI.srvOpen = id; S.view = 'store'; refresh(); $('#main').scrollTop = 0; break;
     case 'srv-back': spLeave(); UI.srvOpen = null; UI.srvArtist = null; renderMain(); $('#main').scrollTop = 0; break;
+    case 'art-follow': { const name = k, user = id || null; S.follows = S.follows || []; if (isFollowing(name)) { S.follows = S.follows.filter(f => !sameArt(f.name, name)); toast('Unfollowed ' + name); } else { S.follows.push({ name, user, at: Date.now() }); toast('Following ' + name + (user ? ' (@' + user + ')' : '')); } save(); renderMain(); break; } // PLACEHOLDER before 1.0: following lives on this device until public profiles sync it
+    case 'art-profile': { const u = k; if (!u) break; const url = STORE_API + '/app#@' + encodeURIComponent(u); try { window.open(url, '_blank', 'noopener'); } catch (e) { } toast('Opening @' + u + '’s Compass profile'); break; }
     case 'srv-artist': if (k) { spLeave(); UI.srvArtist = k; UI.srvOpen = null; S.view = 'store'; refresh(); $('#main').scrollTop = 0; } break;
     case 'srv-retry': storeLoad(true); break;
     case 'srv-get': { if (!srvOn()) { acctPop(); break; } el.disabled = true; TOK().claim(id).then(async r => { if (!r || !r.ok) { el.disabled = false; return toast((r && r.error) || "Couldn't get that album. Try again."); } await tokSync(); renderMain(); }); break; }
