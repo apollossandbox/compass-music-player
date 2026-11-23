@@ -1,11 +1,27 @@
 {
-  "version": "2.0.4",
+  "version": "2.0.5",
   "file": "Compass-Setup.exe",
-  "size": 84964708,
-  "sha256": "cd913a970362018b8bce17b39abdff44663fbbddf978f4a691547d5af94ecd62",
-  "notes": "CD viewer: the close button sits on the left; the CD title and its previous/next arrows sit on the right.",
+  "size": 84966716,
+  "sha256": "a5acba05ccfda49712a675d5a6041e3a8939fd2f1faaf6e7f08c4806b381a214",
+  "notes": "Songs with a linked project file show a DAW logo after their status (FL Studio for now). Click it to open the main project. Playing a song no longer moves the whole page; only that song's row gives a small nudge. The version reads Alpha v.5. CD Player: verified digital albums always show the verified seal. Small covers (player bar, song rows, sidebar) are crisp instead of blurry. Library covers are 2D by default. Right-click the page for 3D, or right-click one cover to switch just that one. Library: drag projects and albums to another card's edge to reorder them (Custom sort); drag the Digital and Local albums headings to reorder sections. Marketplace: coming soon. Credits open from Settings only.",
   "date": "2026-11-23",
   "changelog": [
+    {
+      "v": "2.0.5",
+      "name": "Alpha v.5",
+      "d": "2026-11-23",
+      "items": [
+        "Songs with a linked project file show a DAW logo after their status (FL Studio for now). Click it to open the main project.",
+        "Playing a song no longer moves the whole page; only that song's row gives a small nudge.",
+        "The version reads Alpha v.5.",
+        "CD Player: verified digital albums always show the verified seal.",
+        "Small covers (player bar, song rows, sidebar) are crisp instead of blurry.",
+        "Library covers are 2D by default. Right-click the page for 3D, or right-click one cover to switch just that one.",
+        "Library: drag projects and albums to another card's edge to reorder them (Custom sort); drag the Digital and Local albums headings to reorder sections.",
+        "Marketplace: coming soon.",
+        "Credits open from Settings only."
+      ]
+    },
     {
       "v": "2.0.4",
       "name": "Alpha 4",
@@ -206,19 +222,6 @@
         "Under the case: disc number, title, artist, type, year and tracks, plus Open case, Flip, Reset and Load disc, which takes the disc out and plays it.",
         "All discs (or G) shows every disc in a grid; click one to put it in the player.",
         "The CDs tab moved out of Library into the CD Player."
-      ]
-    },
-    {
-      "v": "1.27.1",
-      "d": "2026-11-22",
-      "items": [
-        "Families are now a tree: a parent project (say Movie) with its other versions under it. Use Start a family, Add to …’s family, Open family… or Leave family in a project's right-click menu or Edit details.",
-        "The family window shows each project as a small 3D cover. Drag one onto another to swap places; whatever sits on top is the parent. Add projects from the list.",
-        "CD Creator: drag a CD onto another to start a family, or to add it to the family one of them is in. CDs without a project make a plain group instead (no parent) that you can rename or ungroup.",
-        "Edit the CD of any album: albums you didn't make open as your own copy, and the album stays as it is.",
-        "CD viewer: Open in editor button at the bottom right (or press E). It hides with the other controls.",
-        "The viewer's play button only shows pause when that CD is the one playing.",
-        "Library › CDs no longer shows the Case / CD bar. M still switches."
       ]
     }
   ]
