@@ -1,4 +1,4 @@
-# Compass
+# Compass (OUT DATED)
 
 Music organizer with a project library, a 3D CD package creator (clear jewel case, booklet, tray card, spines, disc) with 300 dpi print files, target release dates, an EQ, and a full-screen concept streaming player.
 
