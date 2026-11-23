@@ -1668,6 +1668,15 @@ html[data-flatbtn] :is(.shead-l, .linkbtn, .lib-sub button, .colmore):hover { ba
 .cdc-save, .cdc-exit { height: 30px; padding: 0 14px; font-size: 13px; gap: 6px; margin-right: 8px; } .ps-docs .cdc-exit { margin: 0 8px 0 2px; }
 
 .navbtn.nav-dragging { opacity: .4; } .navbtn.nav-before { box-shadow: inset 0 2px 0 var(--accent, var(--ink)); } .navbtn.nav-after { box-shadow: inset 0 -2px 0 var(--accent, var(--ink)); }
+
+/* project files as a grid: a card per file (DAW icon, name, where, when) */
+.flrows.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.flrows.grid .flr { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); text-align: left; min-width: 0; height: auto; }
+.flrows.grid .flr:hover { background: var(--panel3); } .flrows.grid .flr-ic { width: 100%; height: 86px; display: grid; place-items: center; border-radius: 10px; background: var(--field); margin-bottom: 4px; position: relative; } .flrows.grid .flr-ic img, .flrows.grid .flr-ic svg { width: 44px; height: 44px; }
+.flrows.grid .flr-n { font-weight: 700; font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .flrows.grid .flr-f, .flrows.grid .flr-t, .flrows.grid .flr-s { font-size: 11.5px; color: var(--ink3); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flrows.grid .flr-go { display: none; } .l-recent-h { display: flex; align-items: center; gap: 10px; }
+
+.sfoot .sver { white-space: nowrap; flex: none; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -5258,7 +5267,7 @@ function flAllListHTML() {
   const r = flFiltered(), pages = Math.max(1, Math.ceil(r.length / FL_PER)); UI.flPage = Math.min(Math.max(1, UI.flPage || 1), pages);
   if (!r.length) return `<p class="faint fl-note">Nothing matches. <button class="linkbtn" data-act="fl-clear">Clear the search</button></p>`;
   const from = (UI.flPage - 1) * FL_PER, part = r.slice(from, from + FL_PER), exe = flExe(), icon = exe && UI.dawIcons[exe];
-  return `<div class="flrows" role="list">${part.map(p => `<button class="flr" role="listitem" data-act="${flTab() === 'tpl' ? 'fl-tpl-new' : 'fl-proj'}" data-k="${esc(p.path)}" title="${esc(p.path)}">
+  return `<div class="flrows ${S.flView === 'grid' ? 'grid' : ''}" role="list">${part.map(p => `<button class="flr" role="listitem" data-act="${flTab() === 'tpl' ? 'fl-tpl-new' : 'fl-proj'}" data-k="${esc(p.path)}" title="${esc(p.path)}">
       <span class="flr-ic">${icon ? `<img src="${icon}" alt="" draggable="false">` : ico('disc', 18)}${/\.zip$/i.test(p.path) ? '<i class="flp-zip">ZIP</i>' : flVerTag(p)}</span>
       <span class="flr-n">${esc(p.name)}${S.flTemplate === p.path ? ' <small class="faint">· Default</small>' : ''}</span><span class="flr-f">${esc(flWhere(p))}</span>
       <span class="flr-t">${p.how === 'opened' ? 'Opened' : 'Saved'} ${flAgo(p.time)}</span><span class="flr-s">${flSize(p.size)}</span>
@@ -5297,7 +5306,7 @@ function renderFlScreen(m) {
   m.innerHTML = `<header class="fl-head"><button class="fl-back" data-act="fl-back">${ico('chevL', 14)} Launcher</button>
       <div class="fl-titlerow"><span class="fl-logo">${icon ? `<img src="${icon}" alt="" draggable="false">` : ico('disc', 24)}</span><h1>FL Studio</h1>
         <span class="grow"></span><button class="btn" data-act="fl-pick" title="Open any .flp or zipped loop package">${ico('folder', 15)} Open file…</button><button class="btn primary" data-act="daw-open" data-k="fl">${ico('play', 14)} Open FL Studio</button></div></header>
-    <div class="fl-bar">${flTabsHTML()}<span class="grow"></span>${flToolsHTML()}<button class="btn sm" data-act="fl-folders" title="${flTab() === 'tpl' ? 'Where Compass looks for templates' : 'Where Compass looks for projects and backups'}">${ico('folder', 14)} Folders</button></div>
+    <div class="fl-bar">${flTabsHTML()}<span class="grow"></span>${seg('flview', [['list', 'List'], ['grid', 'Grid']], S.flView === 'grid' ? 'grid' : 'list', 'fl-view')}${flToolsHTML()}<button class="btn sm" data-act="fl-folders" title="${flTab() === 'tpl' ? 'Where Compass looks for templates' : 'Where Compass looks for projects and backups'}">${ico('folder', 14)} Folders</button></div>
     <div id="fl-all-list">${flAllListHTML()}</div>`;
 }
 async function renderLauncher(m) {
@@ -5321,10 +5330,10 @@ function launcherRecentHTML(flPath) {
   if (!UI.lRecent) { UI.lRecent = 'busy'; tpDesktop.flp.recent(S.flDirs || [], S.flOpened || [], 9).then(r => { UI.lRecent = r || []; if (S.view === 'launcher' && !UI.flScreen) renderMain(); }).catch(() => { UI.lRecent = []; }); }
   const R = UI.lRecent, icon = UI.dawIcons[flPath];
   const rows = R === 'busy' ? '<p class="faint fl-note">Looking for projects…</p>' : !R.length ? '<p class="faint fl-note">No recent FL Studio projects yet.</p>'
-    : `<div class="flrows" role="list">${R.map(p => `<button class="flr" role="listitem" data-act="fl-proj" data-k="${esc(p.path)}" title="${esc(p.path)}">
+    : `<div class="flrows ${S.flView === 'grid' ? 'grid' : ''}" role="list">${R.map(p => `<button class="flr" role="listitem" data-act="fl-proj" data-k="${esc(p.path)}" title="${esc(p.path)}">
       <span class="flr-ic">${icon ? `<img src="${icon}" alt="" draggable="false">` : ico('disc', 18)}${flVerTag(p)}</span><span class="flr-n">${esc(p.name)}</span><span class="flr-f">${esc(flWhere(p))}</span>
       <span class="flr-t">${p.how === 'opened' ? 'Opened' : 'Saved'} ${flAgo(p.time)}</span><span class="flr-s"></span><span class="flr-go">${ico('play', 12)}</span></button>`).join('')}</div>`;
-  return `<section class="l-recent"><div class="l-recent-h"><h2>Recent projects</h2><button class="linkbtn" data-act="fl-screen">See all</button></div>${rows}</section>`;
+  return `<section class="l-recent"><div class="l-recent-h"><h2>Recent projects</h2><span class="grow"></span>${seg('flview2', [['list', 'List'], ['grid', 'Grid']], S.flView === 'grid' ? 'grid' : 'list', 'fl-view')}<button class="linkbtn" data-act="fl-screen">See all</button></div>${rows}</section>`;
 }
 
 /* ---------- settings ---------- */
@@ -6661,6 +6670,7 @@ function act(a, el, e) {
       const n = newProject(($('#split-name').value || '').trim() || f.name + ' (2)'); n.type = 'folder'; n.kids = []; n.mine = f.mine; n.parent = f.parent; S.cols.push(n); if (f.parent) { const o = col(f.parent); if (o) o.kids.push(n.id); }
       pick.forEach(pid => { const c = col(pid); if (!c) return; f.kids = f.kids.filter(x => x !== pid); c.parent = n.id; n.kids.push(pid); }); closeModal(); save(); refresh(); toast(`Split ${pick.length} into ${n.name}`); break; }
     case 'nav-reset': Reflect.deleteProperty(S, 'navOrder'); save(); refresh(); break;
+    case 'fl-view': S.flView = k; save(); renderMain(); break;
     case 'themes-open': openModal('themes'); break;
     case 'theme-get': { const T = THEMES.find(x => x.id === k); if (!T || !T.rel) break; closeModal(); S.view = 'store'; UI.srvOpen = T.rel; refresh(); toast(`${T.name} comes with ${T.how.replace(/^Comes with /, '')}. Get the digital album to unlock it.`); break; }
     case 'theme-share': { const T = THEMES.find(x => x.id === k); if (!T) break; const link = STORE_API + '/app' + (T.rel ? '#store/' + T.rel : ''); try { navigator.clipboard.writeText(`The ${T.name} theme for Compass${T.rel ? ' (comes with ' + T.how.replace(/^Comes with /, '') + ')' : ''}: ${link}`); toast('Link copied'); } catch (e) { toast(link); } break; }
