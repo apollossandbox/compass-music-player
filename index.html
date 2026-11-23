@@ -1681,6 +1681,9 @@ html[data-flatbtn] :is(.shead-l, .linkbtn, .lib-sub button, .colmore):hover { ba
 
 /* section labels (Projects, Albums): the 3D hover pill hugs the text; the icons sit at the right */
 .ssec > .shead .shead-l { flex: 0 1 auto !important; width: auto; max-width: 100%; margin-right: auto !important; }
+
+/* DAW logo before a song's status: the main linked project; click opens it */
+.stw { display: flex; align-items: center; gap: 4px; min-width: 0; } .stw > .pill { flex: 0 1 auto; width: auto; min-width: 0; } .dawb { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 6px; cursor: pointer; transition: background .15s, transform .15s; } .dawb:hover { background: var(--panel3); transform: scale(1.1); }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -1747,6 +1750,9 @@ const AUD = /\.(mp3|wav|m4a|aac|flac|ogg|opus|aif|aiff)$/i;
 const cover = (a, b) => { const l1 = 30 + (a % 45), l2 = 8 + (b % 22); return `background:linear-gradient(135deg,hsl(0 0% ${l1}%),hsl(0 0% ${l2}%))`; };
 const gray = (a, b) => [`hsl(0 0% ${30 + (a % 45)}%)`, `hsl(0 0% ${8 + (b % 22)}%)`];
 const ST = { demo: 'Demo', unmixed: 'Unmixed', final: 'Final' };
+const DAW_SVG = { fl: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 7.2c-.4-2.3.6-4.4 2.9-5.2-.2 2.3-1.2 3.9-2.9 5.2z" fill="#7cc242"/><path d="M12 7c-2.8-1.6-6.6-.4-7.6 3.2-1 3.8.9 8.3 3.6 10.6 1.4 1.2 2.6 1.3 4 .5 1.4.8 2.6.7 4-.5 2.7-2.3 4.6-6.8 3.6-10.6C18.6 6.6 14.8 5.4 12 7z" fill="#f7941d"/><path d="M8.2 10.2c.9-1.3 2.4-1.6 3.4-1" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>' };
+const mainLink = t => { const L = t.links || []; return L.length ? [L[t.linkDef] ? t.linkDef : 0, L[t.linkDef] || L[0]] : null; };
+const dawBadge = t => { const m = mainLink(t); if (!m || !DAW_SVG[m[1].daw]) return ''; const [i, L] = m; return `<button class="dawb" data-act="proj-open" data-id="${t.id}" data-k="${i}" title="Open ${esc(L.path.split(/[\\/]/).pop())} in ${esc(dawName(L.daw))}" aria-label="Open the project file">${DAW_SVG[L.daw]}</button>`; };
 const KINDS = { album: 'Album', ep: 'EP', mixtape: 'Mixtape', single: 'Single', folder: 'Folder' };
 const isFolder = c => !!c && c.type === 'folder';
 const VIZ = { off: 'Off', bars: 'Bars', wave: 'Wave', orb: 'Orb', pulse: 'Pulse' };
@@ -2368,7 +2374,7 @@ function rowHTML(t, i, inCol) {
     <button class="rowplay ${inCol ? '' : 'nonum'}" data-act="play" data-id="${t.id}" aria-label="${on && S.playing ? 'Pause' : 'Play'} ${esc(t.title)}">${inCol ? `<span class="num">${i + 1}</span>` : ''}${on && S.playing ? `<span class="eqb" aria-hidden="true"><i></i><i></i><i></i><i></i></span>` : ''}${ico(on && S.playing ? 'pause' : 'play', 16)}</button>
     <span class="meta"><b>${esc(dispTitle(t))}</b><span>${esc([inCol && col(S.colId) && dispArtist(t) === projArtist(col(S.colId)) ? '' : dispArtist(t), t.tags].filter(Boolean).join(' · '))}</span></span>
     <span class="mono hov">${[t.bpm ? t.bpm + ' BPM' : '', t.key ? esc(t.key) : ''].filter(Boolean).join(' · ')}</span>
-    <button class="pill st-${t.status}" data-act="cycle-st" data-id="${t.id}" title="Change status">${ST[t.status]}</button>
+    <span class="stw"><button class="pill st-${t.status}" data-act="cycle-st" data-id="${t.id}" title="Change status">${ST[t.status]}</button>${dawBadge(t)}</span>
     <span class="c-add mono" title="${t.ver !== t.id ? 'Date of this version' : inCol ? 'Added to this project' : 'Added'}">${(v => v && v.added ? new Date(v.added).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : addedOn(t))(t.versions.find(x => x.id === t.ver))}</span>
     <span class="mono c-dur">${fmt(verDur(t))}</span>
     <span class="acts"><button class="ico" data-act="row-menu" data-id="${t.id}" aria-label="More options for ${esc(t.title)}" title="More">${ico('dots', 18)}</button></span>
