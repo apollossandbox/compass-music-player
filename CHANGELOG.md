@@ -4,6 +4,8 @@ Every Compass release, newest first. The app shows the same list under Settings 
 
 ## 2.0.61 · 2026-11-25
 
+- Web (wide): the project page uses the desktop layout: compact header, discs side by side, no column headers, + Add disc.
+- Web and phone: songs show their DAW project (e.g. FL Studio); opening it asks you to get the desktop app.
 - Share a whole project (default), just some discs, or a custom ordered playlist of songs; each gets its own link.
 - Shared links: controls, then the timeline with total time; on iPad, foldables and computers the song list sits beside the player; on phones swipe or tap the dots to switch between cover and songs.
 
