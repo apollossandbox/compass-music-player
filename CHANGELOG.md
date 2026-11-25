@@ -2,6 +2,15 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.14 · 2026-11-25
+
+- Settings › Experimental build: get test versions early. Off by default.
+- Small fixes now install by themselves in the background and load when nothing is playing.
+- Library covers: 2D or 3D is set per page. Hold Shift when you right-click to apply to every page.
+- Changing a setting no longer makes the whole page jump. Only the button you pressed moves.
+- Light mode: the CD Player song list and track numbers are readable.
+- Button sounds stay quiet while music plays.
+
 ## 2.0.13 · 2026-11-25
 
 - Updates install inside the app: Update and restart downloads the new version, installs it without the setup wizard and reopens Compass by itself.

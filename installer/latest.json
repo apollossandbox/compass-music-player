@@ -1,11 +1,94 @@
 {
-  "version": "2.0.13",
+  "version": "2.0.14",
+  "installerVersion": "2.0.14",
+  "live": {
+    "shell": "bcef62a5c3cef90a",
+    "files": [
+      {
+        "p": "icon.png",
+        "sha256": "3c220dca23bcfc72fdd443f4be4217a49f77506c7c0571d70adab790053050b9",
+        "size": 42558
+      },
+      {
+        "p": "index.html",
+        "sha256": "b100abaee2fa80dd9d05da1bcc85c2849f25b428b09deac847c88d10f3c03047",
+        "size": 1133717
+      },
+      {
+        "p": "lib/GLTFExporter.js",
+        "sha256": "2c8c81862540a82e9dfdc5b28fcceb673ede3789175fbac69604569388a54649",
+        "size": 60096
+      },
+      {
+        "p": "lib/GLTFLoader.js",
+        "sha256": "430707158b6a8a61e7b185f07166eef12607f2016a7d2b99463e17fafe5dc561",
+        "size": 100179
+      },
+      {
+        "p": "lib/jsQR.js",
+        "sha256": "aec81b459d4e3856885fca04b497474227396ab793daedf402fd80f7b9fcc337",
+        "size": 266986
+      },
+      {
+        "p": "lib/jszip.min.js",
+        "sha256": "f12f367798e35ee2d9993dba6167fc61ddb52fb89880f5a99fbb606335188410",
+        "size": 97642
+      },
+      {
+        "p": "lib/lame.min.js",
+        "sha256": "53b4daef2fa4ce99ef2df225de7f1ffea68d71f829415843228415cbba841cd0",
+        "size": 156350
+      },
+      {
+        "p": "lib/mp4-muxer.js",
+        "sha256": "34f642ab75f816f3ac6d18ef90796b5ae0522875abc75e0389acb3d72dc73f3d",
+        "size": 74698
+      },
+      {
+        "p": "lib/qrcode.js",
+        "sha256": "4b6133cbb5a13ecdc26cfa897d0daf7bb9b08232032cdd381e82f2baf3653b5f",
+        "size": 58991
+      },
+      {
+        "p": "lib/three.min.js",
+        "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9",
+        "size": 603451
+      },
+      {
+        "p": "sounds/README.txt",
+        "sha256": "e2ad7ab275efa976c4a2ea248b84942f8c9ddcc531699380618f5e2eee688f69",
+        "size": 163
+      },
+      {
+        "p": "store/sxteen-ways-movie/01 Movie Intro.wav",
+        "sha256": "cdcbd582552494f701e8bf857c446774365c23f26a3dd40527fd18ed7d1c28f5",
+        "size": 1940668
+      },
+      {
+        "p": "store/sxteen-ways-movie/12 Movie Outro.wav",
+        "sha256": "aaaa40e5dbdfccd9fa40572681f9634b7eef5b5d34c299c8a76527368ea1282a",
+        "size": 4369844
+      }
+    ]
+  },
   "file": "Compass-Setup.exe",
-  "size": 84976500,
-  "sha256": "c31cc6bbf6379dc25b3d83d625f5def7a94657ee8ffbf4cf5e7730d2962e6921",
-  "notes": "Updates install inside the app: Update and restart downloads the new version, installs it without the setup wizard and reopens Compass by itself. Verified digital albums are read-only everywhere: details, songs, statuses, discs and the CD. Make My Version gives you your own copy to change. 3D buttons are off by default; turn them on in Settings. The CD viewer that comes up by itself stays closed for the rest of that listening session once you close it. Editing a project's theme turns Override project themes off, so you see your change. Every card's menu has Open and Play, albums included. Launcher: the project grid shows round FL Studio icons like an app grid. CD Creator: Delete design asks and works; light-mode CD viewer text is readable. Phone layout of the app: bottom tabs, mini player, long-press menus, centred covers.",
+  "size": 84977754,
+  "sha256": "dafadd8c023baed23688f794b72e18e10bdf8065e021175017bec6c448f2b08e",
+  "notes": "Settings › Experimental build: get test versions early. Off by default. Small fixes now install by themselves in the background and load when nothing is playing. Library covers: 2D or 3D is set per page. Hold Shift when you right-click to apply to every page. Changing a setting no longer makes the whole page jump. Only the button you pressed moves. Light mode: the CD Player song list and track numbers are readable. Button sounds stay quiet while music plays.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.14",
+      "d": "2026-11-25",
+      "items": [
+        "Settings › Experimental build: get test versions early. Off by default.",
+        "Small fixes now install by themselves in the background and load when nothing is playing.",
+        "Library covers: 2D or 3D is set per page. Hold Shift when you right-click to apply to every page.",
+        "Changing a setting no longer makes the whole page jump. Only the button you pressed moves.",
+        "Light mode: the CD Player song list and track numbers are readable.",
+        "Button sounds stay quiet while music plays."
+      ]
+    },
     {
       "v": "2.0.13",
       "d": "2026-11-25",
@@ -202,14 +285,6 @@
       "d": "2026-11-22",
       "items": [
         "Fixed: opening Settings could leave a blank screen on some Windows PCs. Settings now uses two plain columns, and if a page ever can't open it says why instead of going blank."
-      ]
-    },
-    {
-      "v": "1.32.1",
-      "d": "2026-11-22",
-      "items": [
-        "Settings › Storage tracks your space: a bar for this computer (Compass, data folders, other files, free) and one for your cloud (used of your plan, % and what is left), plus your biggest projects.",
-        "A heads-up once a day when your disk has under 2 GB free or your cloud is over 90% full."
       ]
     }
   ]
