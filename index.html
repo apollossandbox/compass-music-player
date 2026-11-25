@@ -1777,6 +1777,16 @@ html[data-form="phone"] .cp-stage { min-height: 0 !important; height: min(52vh, 
 .viewer.vw-light .vw-list .vwl-t span:first-child, .viewer.vw-light .vw-list .vwl-t span:last-child, .viewer.vw-light .vw-list header .ico { color: rgba(18,22,29,.62) !important; }
 .viewer.vw-light .vw-list .vwl-t.on span:nth-child(2) { color: #000 !important; }
 .viewer.vw-light .vw-bar, .viewer.vw-light .vw-list, .viewer.vw-light .vw-ed { background: rgba(255,255,255,.72) !important; border-color: rgba(0,0,0,.12) !important; }
+
+/* phone covers: centred; tap = the cover alone, as large as fits, with a shadow; hold = cover menu (select, upload, export) */
+html[data-form="phone"] .bigcov { display: block; align-self: center !important; justify-self: center !important; margin-left: auto !important; margin-right: auto !important; box-shadow: 0 24px 50px -24px #000; }
+html[data-form="phone"] .chero > :first-child:has(.bigcov), html[data-form="phone"] .covcol { width: 100% !important; display: flex; justify-content: center; }
+html[data-form="phone"] .coverpop { background: color-mix(in srgb, var(--bg) 70%, transparent) !important; }
+html[data-form="phone"] .coverpop img { width: min(94vw, 82vh) !important; height: auto !important; max-width: none !important; border-radius: 10px; box-shadow: 0 30px 80px -20px #000; }
+html[data-form="phone"] .bigcov, html[data-form="phone"] .acard-art { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+.viewer.ro .vw-ed[data-act="vw-edit"] { display: none !important; } /* verified albums: nothing to edit */
+.list.ro-ver .pill { pointer-events: none; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -1901,6 +1911,9 @@ const col = id => S.cols.find(c => c.id === id) || (S.cds || []).find(c => c.id 
    Anything else (Store albums, albums you imported): you get your own copy, a standalone CD linked to the album, and the album stays as it is. */
 const cdOwn = c => !!c && (c.cdOnly || !isMine(c) || (c.fromProject !== false && !c.srvTok));
 /* verified digital albums (and CD copies of them) can't be edited in the CD Creator; Make My Version can */
+const isVerifiedRO = c => !!c && isMine(c) && isVerified(c) && !c.cdOnly;
+const RO_COL_ACTS = new Set(['proj-edit', 'add-track', 'disc-add', 'cov-open', 'look-open']);
+const RO_TRK_ACTS = new Set(['edit', 'set-st', 'cycle-st', 'ctx-addver', 'ctx-replaudio', 'ctx-deltrack', 'rm', 'bulk-dup', 'meta-open-edit']);
 const CD_EDIT_ACTS = new Set(['ctx-editcd', 'ctx-editany', 'cdh-open', 'cdh-variant', 'cdh-vdel', 'cdh-vuse', 'cdh-maincover']);
 const cdNoEdit = c => !!c && ((isMine(c) && isVerified(c) && !c.cdOnly) || (c.cdOnly && (s => s && isMine(s) && isVerified(s))(col(c.linkTo || c.copyOf))));
 function cdEditAny(c) {
@@ -3662,7 +3675,7 @@ function viewerFor(id, opts = {}) {
   { const d = design(c), ls = Object.values(d).flatMap(sd => (sd && sd.layers) || []); ls.filter(l => l.type === 'img').forEach(l => getImg(l.src)); waitFonts(ls).then(() => { if (UI.vw) cdPaintTex(); }); }
 }
 function vwStepCD(k) { const L = UI.vwList || [], i = L.indexOf(UI.vwCol || (cdCol() || {}).id), n = L[(i + k + L.length) % L.length]; if (n && L.length > 1) viewerFor(n, { play: UI.vw && UI.vw.playing }); }
-function vwTitle() { const c = cdCol(); if (!c) return; $('#vwtitle').innerHTML = `${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-prevcd" title="Previous CD ([)" aria-label="Previous CD">${ico('chevL', 18)}</button>` : logo(28)}<span>${c.logo && srcs[c.logo] ? `<img class="vw-logo" src="${srcs[c.logo]}" alt="${esc(c.name)}">` : `<b>${esc(c.name)}</b>`}<small>${esc(projArtist(c))}${projArtist(c) ? ' · ' : ''}${colTracks(c).length} songs</small></span>${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-nextcd" title="Next CD (])" aria-label="Next CD">${ico('chevR', 18)}</button>` : ''}`; }
+function vwTitle() { const c = cdCol(); if (!c) return; { const v = $('#viewer'); if (v) v.classList.toggle('ro', cdNoEdit(c)); } $('#vwtitle').innerHTML = `${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-prevcd" title="Previous CD ([)" aria-label="Previous CD">${ico('chevL', 18)}</button>` : logo(28)}<span>${c.logo && srcs[c.logo] ? `<img class="vw-logo" src="${srcs[c.logo]}" alt="${esc(c.name)}">` : `<b>${esc(c.name)}</b>`}<small>${esc(projArtist(c))}${projArtist(c) ? ' · ' : ''}${colTracks(c).length} songs</small></span>${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-nextcd" title="Next CD (])" aria-label="Next CD">${ico('chevR', 18)}</button>` : ''}`; }
 const vwMine = () => { const c = cdCol(); return !!(S.playing && S.cur && c && c.tracks.includes(S.cur)); }; // the play button only shows pause when this CD is what's playing
 function renderVwList() {
   const el = $('#vwlist'), c = cdCol(); if (!el || !c) return; el.hidden = !(UI.vw && UI.vw.list); if (el.hidden) return; el.classList.toggle('min', !!S.cd.vwlMin);
@@ -4881,6 +4894,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.13', d: '2026-11-25', items: ['Verified digital albums are read-only everywhere: details, songs, statuses, discs and the CD. Make My Version gives you your own copy to change.', '3D buttons are off by default; turn them on in Settings.', 'The CD viewer that comes up by itself stays closed for the rest of that listening session once you close it.', 'Editing a project\'s theme turns Override project themes off, so you see your change.', 'Every card\'s menu has Open and Play, albums included.', 'Launcher: the project grid shows round FL Studio icons like an app grid.', 'CD Creator: Delete design asks and works; light-mode CD viewer text is readable.', 'Phone layout of the app: bottom tabs, mini player, long-press menus, centred covers.'] },
   { v: '2.0.12', d: '2026-11-25', items: ['Your CDs: right-click a design to open it, use it as the CD\'s design, or delete it.', 'Verified digital albums can\'t be edited in the CD Creator; you\'re offered Make My Version instead.', 'CD viewer: the Simple button is back to its normal size.'] },
   { v: '2.0.11', d: '2026-11-25', items: ['The window title and update messages also show plain version numbers.'] },
   { v: '2.0.10', d: '2026-11-25', items: ['Versions show as plain numbers again (v2.0.10) instead of Alpha names.'] },
@@ -6743,6 +6757,8 @@ function act(a, el, e) {
   if (el && el.classList && ((el.classList.contains('navbtn') && a === 'nav' && el.dataset.view === S.view && !UI.vw && !(S.view === 'cd' && !S.cd.home)) || (el.parentElement && el.parentElement.classList.contains('seg') && el.classList.contains('on')))) return; // already there
   const id = el.dataset.id, k = el.dataset.k;
   { const ac = S.view === 'collection' && col(S.colId); if (ac && ac.archived && !isMine(ac) && ['add', 'add-track', 'disc-add', 'disc-ren', 'proj-edit', 'ctx-cover', 'cover-rm', 'ctx-rmcover', 'bulk-move', 'ctx-deltrack', 'ver-add', 'conv-open', 'feat-open', 'edit'].includes(a)) return toast("Archived projects can't be changed. Use New version."); }
+  { const roCol = RO_COL_ACTS.has(a) ? col(id) : RO_TRK_ACTS.has(a) ? (trk(id) && ownerCol(trk(id))) || (S.view === 'collection' && col(S.colId)) : null;
+    if (roCol && isVerifiedRO(roCol)) { askSure(roCol.name + ' is a verified digital album', 'Its songs, details and CD can\u2019t be changed. Make My Version gives you your own project from it to change.', 'Make My Version').then(ok => { if (ok) act('ctx-myver', { dataset: { id: roCol.id } }); }); return; } }
   if (CD_EDIT_ACTS.has(a) && cdNoEdit(col(id))) { const c = col(id), src = c.cdOnly ? col(c.linkTo || c.copyOf) || c : c; askSure('Make your own version to edit the CD?', src.name + ' is a verified digital album, so its CD can\u2019t be changed. Make My Version gives you your own project from it, with a CD you can edit.', 'Make My Version').then(ok => { if (ok) act('ctx-myver', { dataset: { id: src.id } }); }); return; }
   if (a.startsWith('cd-') && cdAct(a, el)) return;
   if (a === 'vw-open-case' || a === 'vw-open-disc') return openViewer(a === 'vw-open-disc' ? 'disc' : 'case');
@@ -7688,7 +7704,7 @@ function dawLinkItems(tid) { const here = dawsHere(), missing = DAWS.filter(d =>
     { sep: 1 }, { label: 'Don’t see your DAW? Add it here', act: 'daw-add-go', icon: 'plus' }]; }
 function cdCardMenu(id) { return [{ head: (col(id) || {}).name }, { label: 'Edit CD', act: 'cdh-open', id, icon: 'edit' }, { label: 'Main cover…', act: 'cdh-maincover', id, icon: 'image' }, ...(col(id) && !col(id).cdOnly ? [{ sep: 1 }, ...famMenu(col(id)), { sep: 1 }] : []), ...(grpOf(id) ? [{ label: 'Remove from ' + grpOf(id).name, act: 'grp-out', id, icon: 'back' }] : []), { label: 'Open in viewer', act: 'cdh-view', id, icon: 'cube' }, { label: 'Play CD', act: 'cdp-play', id, icon: 'play' }, { sep: 1 }, { label: 'Export video…', act: 'cdh-video', id, icon: 'video' }, { label: 'Export 3D…', act: 'ctx-export3d', id, icon: 'cube' }, { label: 'Export disc…', act: 'ctx-disc', id, icon: 'save' }, ...cdDelItems(id)]; }
 const cdDelItems = id => { const c = col(id); if (!c || (!c.cdOnly && isMine(c) && isVerified(c))) return []; /* alternates and copies are always yours to delete */ return [{ sep: 1 }, c.cdOnly ? { label: 'Delete CD', act: 'cdx-del', id, icon: 'trash', danger: 1 } : { label: isMine(c) ? 'Delete album…' : 'Delete project…', act: 'ctx-delcol', id, icon: 'trash', danger: 1 }]; }; // verified digital albums can't be deleted here
-function trackMenu(t, inCol) { const base = trackMenuBase(t, inCol), mi = modItems('song', t.id); return mi.length ? [...base, { sep: 1 }, ...mi] : base; }
+function trackMenu(t, inCol) { const base = trackMenuBase(t, inCol).filter(x => !(isVerifiedRO(ownerCol(t)) && x && (RO_TRK_ACTS.has(x.act) || x.act === 'proj-open' || x.label === 'Status' || /^(Move|Duplicate|Link DAW)/.test(x.label || '')))), mi = modItems('song', t.id); return mi.length ? [...base, { sep: 1 }, ...mi] : base; }
 function trackMenuBase(t, inCol) {
   const on = S.cur === t.id && S.playing;
   return [{ head: dispTitle(t) }, { label: on ? 'Pause' : 'Play', act: 'play', id: t.id, icon: on ? 'pause' : 'play' }, { sep: 1 },

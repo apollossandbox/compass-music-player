@@ -789,8 +789,8 @@
    "feature": "proj-theme",
    "title": "Editing a project theme while override is on should turn override off",
    "severity": "medium",
-   "status": "open",
-   "fixedIn": "",
+   "status": "fixed",
+   "fixedIn": "2.0.13",
    "note": "",
    "found": "Nov 25"
   },
@@ -799,8 +799,8 @@
    "feature": "cdp-idle",
    "title": "Closing the visualizer should keep it closed this listening session",
    "severity": "medium",
-   "status": "open",
-   "fixedIn": "",
+   "status": "fixed",
+   "fixedIn": "2.0.13",
    "note": "",
    "found": "Nov 25"
   },
@@ -1069,8 +1069,8 @@
    "feature": "lib-menus",
    "title": "Album menus have no Open or Play",
    "severity": "low",
-   "status": "open",
-   "fixedIn": "",
+   "status": "fixed",
+   "fixedIn": "2.0.13",
    "note": "",
    "found": "Nov 25"
   },
@@ -1111,6 +1111,356 @@
    "severity": "medium",
    "status": "fixed",
    "fixedIn": "2.0.12",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b068",
+   "feature": "proj-details",
+   "title": "Verified albums could be renamed and edited",
+   "severity": "high",
+   "status": "fixed",
+   "fixedIn": "2.0.13",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b069",
+   "feature": "song-menu",
+   "title": "Song menus on verified albums allowed editing",
+   "severity": "high",
+   "status": "fixed",
+   "fixedIn": "2.0.13",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b070",
+   "feature": "vw-bars",
+   "title": "Open in editor showed for verified albums",
+   "severity": "high",
+   "status": "fixed",
+   "fixedIn": "2.0.13",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b071",
+   "feature": "cdc-editor",
+   "title": "Delete design in the editor never deleted",
+   "severity": "high",
+   "status": "fixed",
+   "fixedIn": "2.0.13",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b072",
+   "feature": "cdc-home",
+   "title": "Use as the CD’s design changed verified albums",
+   "severity": "high",
+   "status": "fixed",
+   "fixedIn": "2.0.13",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b073",
+   "feature": "vw-bars",
+   "title": "Light-mode viewer tracklist was white on white",
+   "severity": "medium",
+   "status": "fixed",
+   "fixedIn": "2.0.13",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b074",
+   "feature": "set-appearance",
+   "title": "3D buttons everywhere by default",
+   "severity": "medium",
+   "status": "fixed",
+   "fixedIn": "2.0.13",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b075",
+   "feature": "lau-files",
+   "title": "Launcher grid looked like boxes; FL logo missing",
+   "severity": "low",
+   "status": "fixed",
+   "fixedIn": "2.0.13",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b076",
+   "feature": "cdp-single",
+   "title": "View Only plays the music like Play CD",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b077",
+   "feature": "cdp-single",
+   "title": "Pause then Load disc restarts from track 1",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b078",
+   "feature": "cdp-grid",
+   "title": "Example \"Movie\" disc shows as a 0-track project",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b079",
+   "feature": "cdp-single",
+   "title": "Back button says Library but goes where you came from",
+   "severity": "low",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b080",
+   "feature": "cdp-single",
+   "title": "Hidden controls (H) stay hidden after leaving",
+   "severity": "low",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b081",
+   "feature": "vw-bars",
+   "title": "Closing the viewer drops you on the project’s Tracks tab",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b082",
+   "feature": "vw-export",
+   "title": "No picture option in the viewer export menu",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b083",
+   "feature": "vw-bars",
+   "title": "Tracklist covers the CD at small window sizes",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b084",
+   "feature": "vw-export",
+   "title": "Video and 3D model exports show no progress",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "check on real hardware",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b085",
+   "feature": "lau-files",
+   "title": "Five ways to open the same FL Studio screen",
+   "severity": "low",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b086",
+   "feature": "lau-files",
+   "title": "FL Studio screen toolbar jumps between tabs",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b087",
+   "feature": "store-front",
+   "title": "Offline Store shows an old header",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b088",
+   "feature": "store-album",
+   "title": "Gift copies message grammar",
+   "severity": "low",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b089",
+   "feature": "lau-files",
+   "title": "Escape doesn’t go back on the FL Studio screen or Store album",
+   "severity": "low",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b090",
+   "feature": "proj-header",
+   "title": "Project header and ⋯ menu repeat Add and Save",
+   "severity": "low",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b091",
+   "feature": "song-select",
+   "title": "First click of a shift-selection starts playing",
+   "severity": "low",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b092",
+   "feature": "set-appearance",
+   "title": "Interface size and Song spacing labels are covered",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b093",
+   "feature": "ph-play",
+   "title": "Phone Now Playing hides the title on small phones",
+   "severity": "high",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b094",
+   "feature": "ph-play",
+   "title": "Phone Now Playing cut off in landscape",
+   "severity": "high",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b095",
+   "feature": "ph-account",
+   "title": "Classic light grey text too faint on phone",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b096",
+   "feature": "play-motion",
+   "title": "Changing a setting re-draws and snaps buttons",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b097",
+   "feature": "side-nav",
+   "title": "Clicking the same menu button twice snaps",
+   "severity": "low",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b098",
+   "feature": "proj-rows",
+   "title": "Opening a project should highlight no song",
+   "severity": "low",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b099",
+   "feature": "side-nav",
+   "title": "Top-left arrow shows a black box",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b100",
+   "feature": "cdc-nav",
+   "title": "Exit in the CD editor should go back to the viewer",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b101",
+   "feature": "vw-bars",
+   "title": "Remove the play section from the CD viewer",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
+   "note": "",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b102",
+   "feature": "set-themes",
+   "title": "Text colour should follow a custom theme’s brightness",
+   "severity": "medium",
+   "status": "open",
+   "fixedIn": "",
    "note": "",
    "found": "Nov 25"
   }

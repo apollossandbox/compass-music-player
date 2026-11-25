@@ -2,6 +2,17 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.13 · 2026-11-25
+
+- Verified digital albums are read-only everywhere: details, songs, statuses, discs and the CD. Make My Version gives you your own copy to change.
+- 3D buttons are off by default; turn them on in Settings.
+- The CD viewer that comes up by itself stays closed for the rest of that listening session once you close it.
+- Editing a project's theme turns Override project themes off, so you see your change.
+- Every card's menu has Open and Play, albums included.
+- Launcher: the project grid shows round FL Studio icons like an app grid.
+- CD Creator: Delete design asks and works; light-mode CD viewer text is readable.
+- Phone layout of the app: bottom tabs, mini player, long-press menus, centred covers.
+
 ## 2.0.12 · 2026-11-25
 
 - Your CDs: right-click a design to open it, use it as the CD's design, or delete it.
