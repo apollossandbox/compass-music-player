@@ -2,6 +2,14 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.42 · 2026-11-25
+
+- Folders: a short ⋯ menu (Open, Rename, Change icon…, Share…, Disband folder, Delete folder…), and + New folder in the Library.
+- Folder icons: pick a colour with an emoji or symbol, upload a picture, or keep the grid of project covers. They show on the Library card, the sidebar and the folder page.
+- Share a whole folder with one link: the page lists its projects and plays each in order.
+- Delete folder asks whether to keep the projects or move everything to the trash.
+- Folders made or changed on the web app come into this computer.
+
 ## 2.0.41 · 2026-11-25
 
 - CD Creator: quick buttons under the case jump to a part: Panel, Panel back, Back tray, Under tray, Disc (the 3D case turns to it).
