@@ -286,8 +286,41 @@ ok("you can't add people to a DM", (await alice.call(`/v1/msg/chats/${dm}/member
   ok("eve can't save a file from a chat she isn't in", (await eve.call(`/v1/msg/chats/${chat}/save`, { body: { ref: ref.j.ref } })).s === 404);
   await db.prepare("UPDATE cloud_users SET bytes = limit_bytes WHERE uid = 'dave'").run().catch(() => {}); await db.prepare("UPDATE cloud_users SET bytes = 999999999999 WHERE uid = 'dave'").run();
   ok('a full cloud refuses the save (downloading stays free)', (await dave.call(`/v1/msg/chats/${chat}/save`, { body: { ref: ref.j.ref, as: 'again' } })).s === 413 && (await dave.call(`/v1/msg/chats/${chat}/ref/${ref.j.ref}`)).s === 200);
+  { /* bh-stream: a cloud song plays from its MP3 streaming copy when there is one; ?dl=1 always gives the original, as a download */
+    const H = { authorization: 'Bearer dev:' + dave.as }, get = (q, h = {}) => mf.dispatchFetch(`http://x/v1/msg/chats/${chat}/ref/${ref.j.ref}${q}`, { headers: { ...H, ...h } });
+    const p0 = await get(''); ok('chat play: the original while there is no copy, not as an attachment', p0.status === 200 && (await p0.arrayBuffer()).byteLength === 4000 && !p0.headers.get('content-disposition'));
+    await R2.put('users/carol/files/s:song1', new Uint8Array(1200).fill(7), { httpMetadata: { contentType: 'audio/mpeg' } });
+    const p1 = await get(''); ok('chat play: the MP3 copy once it exists', p1.status === 200 && p1.headers.get('content-type') === 'audio/mpeg' && (await p1.arrayBuffer()).byteLength === 1200 && p1.headers.get('x-content-type-options') === 'nosniff' && /sandbox/.test(p1.headers.get('content-security-policy')));
+    const p2 = await get('', { range: 'bytes=0-99' }); ok('chat play: the copy seeks (Range)', p2.status === 206 && p2.headers.get('content-range') === 'bytes 0-99/1200' && (await p2.arrayBuffer()).byteLength === 100);
+    const d = await get('?dl=1'); ok('chat download: always the original, as an attachment with its name', d.status === 200 && (await d.arrayBuffer()).byteLength === 4000 && /attachment; filename\*=UTF-8''Song%201\.mp3/.test(d.headers.get('content-disposition') || ''));
+    ok("chat download: a non-member can't get the original either", (await eve.call(`/v1/msg/chats/${chat}/ref/${ref.j.ref}?dl=1`)).s === 404);
+    await R2.delete('users/carol/files/s:song1'); }
   await R2.delete('users/carol/files/song1'); ok('if the sender removes it from their cloud, the link says so', (await dave.call(`/v1/msg/chats/${chat}/ref/${ref.j.ref}`)).s === 410);
 }
+
+/* ---------- previews (bh-stream): an encrypted attachment can carry an encrypted MP3 preview; clients play the preview, download the original ---------- */
+{ const R2 = await mf.getR2Bucket('FILES'), chat = cd.j.chat.id, { msgCleanup } = await import('../src/messages.js');
+  const { blob } = await E.encryptAttachment(E.randomBytes(5000)), small = (await E.encryptAttachment(E.randomBytes(800))).blob;
+  const o = await carol.call(`/v1/msg/chats/${chat}/att`, { method: 'PUT', raw: blob });
+  const pv = await carol.call(`/v1/msg/chats/${chat}/att?previewOf=${o.j.att}`, { method: 'PUT', raw: small });
+  ok('upload a preview of an attachment', pv.s === 200 && pv.j.previewOf === o.j.att && pv.j.att !== o.j.att && pv.j.size === small.length);
+  ok('the preview expires with the original', pv.j.expires === o.j.expires);
+  const g = await mf.dispatchFetch(`http://x/v1/msg/chats/${chat}/att/${o.j.att}`, { headers: { authorization: 'Bearer dev:' + dave.as } }); await g.arrayBuffer();
+  ok('the original names its preview (x-preview)', g.status === 200 && g.headers.get('x-preview') === pv.j.att && /x-preview/.test(g.headers.get('access-control-expose-headers') || ''));
+  const gp = await dave.call(`/v1/msg/chats/${chat}/att/${pv.j.att}`); ok('a member gets the preview', gp.s === 200 && gp.j.length === small.length);
+  ok("a non-member can't get the preview", (await eve.call(`/v1/msg/chats/${chat}/att/${pv.j.att}`)).s === 404);
+  ok('one preview per attachment', (await carol.call(`/v1/msg/chats/${chat}/att?previewOf=${o.j.att}`, { method: 'PUT', raw: small })).s === 409);
+  ok("a preview can't have its own preview", (await carol.call(`/v1/msg/chats/${chat}/att?previewOf=${pv.j.att}`, { method: 'PUT', raw: small })).s === 400);
+  ok("only the sender of an attachment can add its preview", (await dave.call(`/v1/msg/chats/${chat}/att?previewOf=${o.j.att}`, { method: 'PUT', raw: small })).s === 404);
+  ok('a preview of an unknown attachment is refused', (await carol.call(`/v1/msg/chats/${chat}/att?previewOf=AAAAAAAAAAAAAAAAAAAAAAAA`, { method: 'PUT', raw: small })).s === 404 && (await carol.call(`/v1/msg/chats/${chat}/att?previewOf=bad!`, { method: 'PUT', raw: small })).s === 400);
+  const s = await carol.send(chat, { text: 'a song', att: { id: o.j.att }, preview: { id: pv.j.att } }, { atts: [o.j.att] }); ok('send the original in a message', s.s === 200);
+  const mid = (await dave.fetch(chat)).j.messages.at(-1).id;
+  ok('delete for everyone removes the original and its preview', (await carol.call(`/v1/msg/chats/${chat}/messages/${mid}/delete`, { body: {} })).s === 200
+    && (await dave.call(`/v1/msg/chats/${chat}/att/${o.j.att}`)).s === 404 && (await dave.call(`/v1/msg/chats/${chat}/att/${pv.j.att}`)).s === 404 && !(await R2.get(`msg/${chat}/${pv.j.att}`)));
+  const o2 = await carol.call(`/v1/msg/chats/${chat}/att`, { method: 'PUT', raw: blob }), p2 = await carol.call(`/v1/msg/chats/${chat}/att?previewOf=${o2.j.att}`, { method: 'PUT', raw: small });
+  await db.prepare('UPDATE msg_blobs SET expires = ? WHERE key IN (?, ?)').bind(Date.now() - 1000, `msg/${chat}/${o2.j.att}`, `msg/${chat}/${p2.j.att}`).run();
+  ok('no preview for an expired attachment', (await carol.call(`/v1/msg/chats/${chat}/att?previewOf=${o2.j.att}`, { method: 'PUT', raw: small })).s === 410);
+  await msgCleanup({ DB: db, FILES: R2 }); ok('after the week both go together', !(await R2.get(`msg/${chat}/${o2.j.att}`)) && !(await R2.get(`msg/${chat}/${p2.j.att}`))); }
 
 /* ---------- report ---------- */
 { const r = await dave.call('/v1/msg/report', { body: { chatId: cd.j.chat.id, reason: 'spam', messages: [{ id: 'm1', sender: 'carol', at: 1, text: 'buy now' }] } });

@@ -126,7 +126,8 @@ CREATE TABLE IF NOT EXISTS key_backups (uid TEXT PRIMARY KEY, blob TEXT NOT NULL
 -- allow = everyone|following|nobody
 CREATE TABLE IF NOT EXISTS msg_settings (uid TEXT PRIMARY KEY, allow TEXT NOT NULL DEFAULT 'everyone');
 -- encrypted attachments in R2 under msg/<chatId>/<random>
-CREATE TABLE IF NOT EXISTS msg_blobs (key TEXT PRIMARY KEY, chat_id TEXT NOT NULL, uid TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL, expires INTEGER);
+-- 014: preview = the att id of an encrypted MP3 preview of this attachment (bh-stream); it expires with it
+CREATE TABLE IF NOT EXISTS msg_blobs (key TEXT PRIMARY KEY, chat_id TEXT NOT NULL, uid TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL, expires INTEGER, preview TEXT);
 CREATE INDEX IF NOT EXISTS msg_blobs_exp ON msg_blobs(expires);
 -- 012: a file already in the sender's cloud, shared in a chat by reference (never expires while the file is there)
 CREATE TABLE IF NOT EXISTS msg_refs (id TEXT PRIMARY KEY, chat_id TEXT NOT NULL, uid TEXT NOT NULL, file_key TEXT NOT NULL, name TEXT, size INTEGER NOT NULL, created INTEGER NOT NULL);

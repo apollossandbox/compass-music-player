@@ -1,6 +1,9 @@
 // Compass on the phone (/app): the desktop Music Player, laid out for a phone. Listening and downloading only (no uploads, no CD Creator):
 // Library (digital albums, local albums, projects and folders from your cloud library), Search, the CD Player (viewer), Store and your account.
 // Themes follow the desktop: Movie, Crystal or Classic, light or dark, read from your profile (you can change them here too).
+// Playing (bh-stream): songs play from their MP3 streaming copy (s:<key>) when the desktop has made one (plinks); downloads and
+// zips always get the original, and an MP3 original is saved as a WAV made in the browser (src/wav.js).
+import { wavBytes, mp3Rate, toWav } from './wav.js';
 export const mobilePage = cfg => `<!doctype html><html lang="en" data-skin="crystal" data-tone="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Compass</title>
@@ -381,6 +384,10 @@ button.dsw-vmain { text-align: left; color: var(--ink); cursor: pointer; } .dsw-
 <audio id="audio" preload="metadata"></audio>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
+/* bh-stream: WAV downloads (src/wav.js) */
+${wavBytes.toString()}
+${mp3Rate.toString()}
+${toWav.toString()}
 firebase.initializeApp(${JSON.stringify(cfg)});
 const auth = firebase.auth(), $ = s => document.querySelector(s), A = $('#audio'), V = $('#view');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -454,6 +461,9 @@ async function loadCloud() { const [lib, info] = await Promise.all([api('/v1/clo
   await links(st.cloud.cols.flatMap(c => [c.cover && 'art:' + c.cover, c.icon && c.icon.kind === 'cover' && 'art:' + c.icon.id]).filter(Boolean)).catch(() => {}); } /* bh-folders: folder icons too */
 const tkey = t => (t.ver && (t.versions || []).some(v => v.id === t.ver)) ? t.ver : t.id;
 async function links(keys, fresh) { st.clinks = st.clinks || {}; st.clinkAt = st.clinkAt || {}; const old = Date.now() - 5 * 3600e3; /* cloud links last 6 hours: older ones are fetched again */ const need = keys.filter(k => k && (fresh || !st.clinks[k] || (st.clinkAt[k] || 0) < old)); if (need.length) { const r = await api('/v1/cloud/links', { keys: need }); Object.assign(st.clinks, r.links); const now = Date.now(); for (const k of Object.keys(r.links || {})) st.clinkAt[k] = now; } return st.clinks; }
+/* bh-stream: links for playing. Each song's MP3 streaming copy when there is one, else the original (phones can't play 32-bit WAV) */
+async function plinks(keys, fresh) { st.plinks = st.plinks || {}; st.plinkAt = st.plinkAt || {}; const old = Date.now() - 5 * 3600e3, need = keys.filter(k => k && (fresh || !st.plinks[k] || (st.plinkAt[k] || 0) < old));
+  if (need.length) { const r = await api('/v1/cloud/links', { keys: need, play: true }); Object.assign(st.plinks, r.links); const now = Date.now(); for (const k of Object.keys(r.links || {})) st.plinkAt[k] = now; } return st.plinks; }
 const colArt = c => { const k = c && c.cover ? 'art:' + c.cover : null; return k && (st.clinks || {})[k] ? "background-image:url('" + st.clinks[k] + "')" : c ? 'background:linear-gradient(135deg,hsl(' + ((c.h1 || 200) % 360) + ' 45% 35%),hsl(' + ((c.h2 || 260) % 360) + ' 45% 22%))' : ''; };
 const colOf = id => (st.cloud && st.cloud.cols || []).find(c => c.id === id);
 const colTracks = c => { const T = (c.tracks || []).map(id => st.cloud.tracks.find(t => t.id === id)).filter(Boolean), D = Array.isArray(c.discs) ? c.discs : []; if (D.length < 2) return T;
@@ -688,8 +698,8 @@ async function dswAct(a, b) { const c = DSW.c, t = DSW.t; if (!c || !t) return;
   if (a === 'share') return openShareW('track', t.id, c.id); if (a === 'copylink') return dswCopyLink(t, c);
   if (a === 'export') return downloadCol(c, [t]);
   if (a === 'play') { if (dswOn()) return A.paused ? A.play() : A.pause(); return playCol(c, colTracks(c).indexOf(t)); }
-  if (a === 'queue') { if (Q.i < 0 || !Q.list[Q.i]) { toast('Playing ' + t.title); return playCol(c, colTracks(c).indexOf(t)); } try { await links([tkey(t)]); } catch (e) { return toast(e.message); } const n = DSW.qadd && DSW.qadd.i === Q.i ? DSW.qadd.n : 0;
-    Q.list.splice(Q.i + 1 + n, 0, { n: t.title, k: tkey(t), url: st.clinks[tkey(t)], ext: t.ext }); DSW.qadd = { i: Q.i, n: n + 1 }; toast('Added ' + t.title + ' to the queue'); return dswOpen(c, t, DSW.screen); }
+  if (a === 'queue') { if (Q.i < 0 || !Q.list[Q.i]) { toast('Playing ' + t.title); return playCol(c, colTracks(c).indexOf(t)); } try { await plinks([tkey(t)]); } catch (e) { return toast(e.message); } const n = DSW.qadd && DSW.qadd.i === Q.i ? DSW.qadd.n : 0;
+    Q.list.splice(Q.i + 1 + n, 0, { n: t.title, k: tkey(t), url: st.plinks[tkey(t)], ext: t.ext }); DSW.qadd = { i: Q.i, n: n + 1 }; toast('Added ' + t.title + ' to the queue'); return dswOpen(c, t, DSW.screen); }
   if (!dswCan() && a !== 'vmenu') return;
   if (a === 'tools') { const T = colTracks(c), here = edDiscOf(c, t.id), rows = [{ label: 'Rename', icon: EI.pen, run: () => { dswClose(); edRename(c, t.id); } }];
     if ((c.discs || []).length > 1) edGroups(c, T, true).filter(g => g.id !== here).forEach(g => rows.push({ label: 'Move to ' + g.name, icon: I.cd, run: () => { edMoveDisc(c, t.id, g.id); dswRe(); } }));
@@ -700,7 +710,7 @@ async function dswAct(a, b) { const c = DSW.c, t = DSW.t; if (!c || !t) return;
   if (a === 'vadd') { const f = $('#dsw-file'); if (f) f.click(); return; }
   if (a === 'vmenu') { const v = dswVers(t).find(o => o.id === b.dataset.v); if (!v) return; const ed = dswCan() && !v.orig, rows = [];
     if (ed) rows.push({ label: 'Rename', icon: EI.pen, run: () => { DSW.ren = v.id; DSW.edit = null; dswOpen(c, t, 'info'); } });
-    rows.push({ label: 'Export version', icon: I.dl, run: async () => { try { await links([v.id]); if (!st.clinks[v.id]) throw new Error('This version is not in the cloud yet'); toast('Downloading…'); await saveFile(st.clinks[v.id], (t.title + (v.orig ? '' : ' - ' + v.name)).replace(/[:*?"<>|/]/g, '') + '.' + (v.ext || t.ext || 'mp3')); toast('Downloaded'); } catch (e) { toast(e.message || 'Download failed'); } } });
+    rows.push({ label: 'Export version', icon: I.dl, run: async () => { try { await links([v.id]); if (!st.clinks[v.id]) throw new Error('This version is not in the cloud yet'); toast('Downloading…'); await saveSong(v.id, (t.title + (v.orig ? '' : ' - ' + v.name)).replace(/[:*?"<>|/]/g, ''), v.ext || t.ext || 'mp3'); toast('Downloaded'); } catch (e) { toast(e.message || 'Download failed'); } } });
     if (ed) rows.push({ label: 'Delete version', icon: EI.trash, run: () => sheet('Delete ' + v.name + '?', [{ label: 'Delete version', icon: EI.trash, run: () => { edOp({ op: 'deleteVersion', trackId: t.id, versionId: v.id }); toast('Version deleted'); dswOpen(c, t, 'info'); if (st.proj) renderProject(st.proj); } }, { label: 'Cancel', icon: I.x, run: () => {} }]) });
     return sheet(v.orig ? 'Original' : v.name, rows); } }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && DSW.t && $('#sheet').hidden && !/^dsw-/.test((e.target && e.target.id) || '')) dswClose(); });
@@ -775,8 +785,8 @@ document.addEventListener('click', function (e) { const b = e.target.closest && 
 function openItem(x) { if (x.kind === 'dig') { st.open = x.id; st.proj = null; } else if (x.kind === 'folder') { st.folder = x.id; } else if (x.kind === 'col') { st.proj = x.id; st.open = null; } render(); V.scrollTop = 0; }
 function playItem(x) { if (x.kind === 'dig') { const t = st.mine.find(m => m.release === x.id); if (t) playAlbum(t, 0); } else if (x.kind === 'col') { const c = colOf(x.id); if (c) playCol(c, 0); } else if (x.kind === 'folder') { const f = colOf(x.id); if (f) playFolder(f); } }
 async function playAlbum(t, i) { try { if (Q.rel !== t.release) { const r = await api('/v1/stream', { release: t.release }); Q = { rel: t.release, t: { title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(t.release) + "')", cover: location.origin + coverUrl(t.release) }, list: t.files.filter(n => !isImg(n)).map(n => ({ n: song(n), url: r.urls[n], file: n })), i: -1 }; } playAt(i); } catch (e) { toast(e.message); } }
-async function playCol(c, i) { try { { const T0 = colTracks(c); if (Q.rel === 'p:' + c.id && T0[i]) { const j = Q.list.findIndex(x => x.k === tkey(T0[i])); if (j >= 0) return playAt(j); } } /* same project: no network trip, instant */ const T = colTracks(c), have = st.have || {}, R = T.filter(t => have[tkey(t)] !== false); if (!R.length) return toast('These songs are not in the cloud yet'); await links(R.map(tkey));
-  Q = { rel: 'p:' + c.id, t: { title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), cover: (st.clinks || {})['art:' + c.cover] || '' }, list: R.map(t => ({ n: t.title, k: tkey(t), url: st.clinks[tkey(t)], ext: t.ext })), i: -1 }; playAt(Math.max(0, R.indexOf(T[i]))); } catch (e) { toast(e.message); } }
+async function playCol(c, i) { try { { const T0 = colTracks(c); if (Q.rel === 'p:' + c.id && T0[i]) { const j = Q.list.findIndex(x => x.k === tkey(T0[i])); if (j >= 0) return playAt(j); } } /* same project: no network trip, instant */ const T = colTracks(c), have = st.have || {}, R = T.filter(t => have[tkey(t)] !== false); if (!R.length) return toast('These songs are not in the cloud yet'); await plinks(R.map(tkey));
+  Q = { rel: 'p:' + c.id, t: { title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), cover: (st.clinks || {})['art:' + c.cover] || '' }, list: R.map(t => ({ n: t.title, k: tkey(t), url: st.plinks[tkey(t)], ext: t.ext })), i: -1 }; playAt(Math.max(0, R.indexOf(T[i]))); } catch (e) { toast(e.message); } }
 /* like Spotify / Apple Music: tapping the song that's playing starts it over at once (no reload); the page never rebuilds, only the playing row's highlight moves */
 /* the Compass disc mark as a mask, filled with polished silver (the song's CD in the Details sheet) */
 const cmarkMask = () => cmarkMask.v || (cmarkMask.v = "url('data:image/svg+xml," + encodeURIComponent(I.mp.replace(/<svg [^>]*?viewBox/, '<svg xmlns="http://www.w3.org/2000/svg" viewBox').replace(/currentColor/g, '#000').replace(/stroke-width="[0-9.]+"/, 'stroke-width="9.5"')) + "')");
@@ -802,7 +812,7 @@ function npPaint(full) { const n = $('#np'); if (n.hidden || Q.i < 0 || !Q.list[
     $('#npx').onclick = () => { n.hidden = true; n.innerHTML = ''; }; $('#npcd').onclick = () => { n.hidden = true; n.innerHTML = ''; openCD(curDisc()); };
     $('#npprev').onclick = () => (A.currentTime > 3 ? (A.currentTime = 0) : playAt(Q.i - 1)); $('#npnext').onclick = () => playAt(Q.i + 1); $('#nppp').onclick = () => A.paused ? A.play() : A.pause();
     const sk = $('#npseek'); sk.oninput = () => { if (A.duration) { A.currentTime = sk.value / 1000 * A.duration; $('#np0').textContent = fmt(A.currentTime); } };
-    $('#npdl').onclick = () => { const it = Q.list[Q.i]; saveFile(it.url, it.file ? it.file.split(/[\\/]/).pop() : (it.n || 'song').replace(/[\\/:*?"<>|]/g, '') + '.' + (it.ext || 'mp3')).then(() => toast('Downloaded')).catch(e => toast(e.message)); }; }
+    $('#npdl').onclick = () => { const it = Q.list[Q.i]; if (it.k) return saveSong(it.k, safeName(it.n || 'song'), it.ext).then(() => toast('Downloaded')).catch(e => toast(e.message)); /* bh-stream: the original, never the streaming copy */ saveFile(it.url, it.file ? it.file.split(/[\\/]/).pop() : (it.n || 'song').replace(/[\\/:*?"<>|]/g, '') + '.' + (it.ext || 'mp3')).then(() => toast('Downloaded')).catch(e => toast(e.message)); }; }
   $('#npn').textContent = Q.list[Q.i].n; $('#npa').textContent = [Q.t.artist, Q.t.title].filter(Boolean).join(' · '); $('#nppp').innerHTML = A.paused ? I.play : I.pause;
   const sk = $('#npseek'); if (document.activeElement !== sk) sk.value = d ? t / d * 1000 : 0; if (document.activeElement !== sk) $('#np0').textContent = fmt(t); $('#np1').textContent = d ? '-' + fmt(d - t) : '0:00'; }
 A.onplay = A.onpause = () => { mini(); cdSync(); npPaint(); markPlaying(); }; A.onloadedmetadata = () => npPaint(); A.onended = () => playAt(Q.i + 1); A.ontimeupdate = () => { const b = $('#mring'); if (b && A.duration) b.style.setProperty('--p', (A.currentTime / A.duration * 100).toFixed(2)); const c = $('#cdcap'); if (c) c.innerHTML = cap(); cdSync(); npPaint();
@@ -810,6 +820,13 @@ A.onplay = A.onpause = () => { mini(); cdSync(); npPaint(); markPlaying(); }; A.
 
 /* ---------- downloads: save songs to this phone ---------- */
 async function saveFile(url, name) { const r = await fetch(url); if (!r.ok) throw new Error('Download failed (' + r.status + ')'); const b = await r.blob(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+/* bh-stream: a song from your cloud downloads as its original file; an MP3 original is turned into a WAV here first
+   (toWav, from src/wav.js). One toast shows the progress of a big file. */
+const ptoast = t => { let e = document.getElementById('ptoast'); if (!e) { e = document.createElement('div'); e.id = 'ptoast'; e.className = 'toast'; document.body.appendChild(e); } e.textContent = t; clearTimeout(ptoast.t); ptoast.t = setTimeout(() => e.remove(), 2600); };
+async function songData(key, base, ext) { await links([key]); const url = st.clinks[key]; if (!url) throw new Error('This song is not in the cloud yet'); let last = -1;
+  const x = await toWav(url, f => { const p = Math.round(f * 100); if (p >= last + 5 && (f < 1 || last >= 0)) { last = p; ptoast('Getting ' + base + ' ready… ' + p + '%'); } });
+  return { blob: x.blob, name: base + '.' + (x.wav ? 'wav' : ext || 'mp3') }; }
+async function saveSong(key, base, ext) { const x = await songData(key, base, ext), a = document.createElement('a'); a.href = URL.createObjectURL(x.blob); a.download = x.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 /* ---------- zip: a whole project or album downloads as one .zip (stored as is: audio is already compressed) ---------- */
 const CRCT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRCT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
@@ -823,13 +840,14 @@ function zipBlob(files) { const enc = new TextEncoder(), parts = [], cen = [], d
   const cs = cen.reduce((a, x) => a + x.byteLength, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
   return new Blob([...parts, ...cen, e], { type: 'application/zip' }); }
 async function zipDownload(zipName, items) { const out = []; let n = 0;
-  for (const it of items) { toast('Getting ' + (++n) + ' of ' + items.length + '…'); const r = await fetch(it.url); if (!r.ok) throw new Error('Download failed (' + r.status + ')'); out.push({ name: it.name, data: new Uint8Array(await r.arrayBuffer()) }); }
+  for (const it of items) { toast('Getting ' + (++n) + ' of ' + items.length + '…'); if (it.key) { const x = await songData(it.key, it.base, it.ext); out.push({ name: x.name, data: new Uint8Array(await x.blob.arrayBuffer()) }); continue; } /* bh-stream: cloud songs, MP3s as WAV */
+    const r = await fetch(it.url); if (!r.ok) throw new Error('Download failed (' + r.status + ')'); out.push({ name: it.name, data: new Uint8Array(await r.arrayBuffer()) }); }
   toast('Making ' + zipName + '…'); const b = zipBlob(out), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = zipName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('Downloaded ' + zipName); }
 const pad2 = i => String(i + 1).padStart(2, '0');
 async function downloadDigital(t, files) { if (!t) return; try { const r = await api('/v1/stream', { release: t.release }), L = (files || t.files.filter(n => !isImg(n))); let n = 0; if (!files && L.length > 1) { const all = [...L, ...t.files.filter(isImg)].filter(f => r.urls[f]); return await zipDownload(safeName((t.artist ? t.artist + ' - ' : '') + (t.title || 'Album')) + '.zip', all.map(f => ({ name: f, url: r.urls[f] }))); } /* the whole album: one zip; one song: just that file */ for (const f of L) { toast('Downloading ' + (++n) + ' of ' + L.length + '…'); await saveFile(r.urls[f], f); } toast('Downloaded ' + L.length + (L.length === 1 ? ' song' : ' songs')); } catch (e) { toast(e.message); } }
 const downloadAlbum = t => downloadDigital(t);
-async function downloadCol(c, T) { if (!c) return; try { T = T || colTracks(c).filter(t => (st.have || {})[tkey(t)] !== false); if (!T.length) return toast('These songs are not in the cloud yet'); await links(T.map(tkey)); let n = 0; if (T.length > 1) return await zipDownload(safeName(c.name || 'Project') + '.zip', T.map((t, i) => ({ name: pad2(i) + ' ' + safeName(t.title || 'song') + '.' + (t.ext || 'mp3'), url: st.clinks[tkey(t)] }))); /* the whole project: one zip */
-  for (const t of T) { toast('Downloading ' + (++n) + ' of ' + T.length + '…'); await saveFile(st.clinks[tkey(t)], (t.title || 'song').replace(/[\\\\/:*?"<>|]/g, '') + '.' + (t.ext || 'mp3')); } toast('Downloaded ' + T.length + (T.length === 1 ? ' song' : ' songs')); } catch (e) { toast(e.message); } }
+async function downloadCol(c, T) { if (!c) return; try { T = T || colTracks(c).filter(t => (st.have || {})[tkey(t)] !== false); if (!T.length) return toast('These songs are not in the cloud yet'); await links(T.map(tkey)); let n = 0; if (T.length > 1) return await zipDownload(safeName(c.name || 'Project') + '.zip', T.map((t, i) => ({ key: tkey(t), base: pad2(i) + ' ' + safeName(t.title || 'song'), ext: t.ext || 'mp3' }))); /* the whole project: one zip (MP3s as WAV, bh-stream) */
+  for (const t of T) { toast('Downloading ' + (++n) + ' of ' + T.length + '…'); await saveSong(tkey(t), (t.title || 'song').replace(/[\\\\/:*?"<>|]/g, ''), t.ext || 'mp3'); } toast('Downloaded ' + T.length + (T.length === 1 ? ' song' : ' songs')); } catch (e) { toast(e.message); } }
 
 /* ---------- CD Player: a jewel case you turn with your finger; arrows go through your discs ---------- */
 const fmt = s => { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -1322,7 +1340,7 @@ function fHero(f) { const can = fCan(f), n = fKids(f).length;
     + '<div class="fh-acts"><button class="rplay" data-fplay="' + esc(f.id) + '" aria-label="Play" title="Play"' + (fSongs(f) ? '' : ' disabled') + '>' + I.play.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '</button><button class="rkey" data-fshuf="' + esc(f.id) + '" aria-label="Shuffle" title="Shuffle"' + (fSongs(f) ? '' : ' disabled') + '>' + EI.shuffle + '</button>'
     + (f.mine ? '' : '<button class="rkey" data-fshare="' + esc(f.id) + '" aria-label="Share" title="Share">' + I.share + '</button>') + '<button class="rkey" data-fmore="' + esc(f.id) + '" aria-label="More" title="More">' + I.more + '</button></div></div>' + (can ? '<div class="fout" data-fout="' + esc(f.id) + '">' + I.chevL + ' Drop here to move it out of ' + esc(f.name) + '</div>' : '') + '</div>' + (n ? '' : '<div class="empty"><p><b>This folder is empty</b></p><p>' + (can ? 'Drag projects onto it in your Library.' : 'Add projects to it in Compass Music Player.') + '</p></div>'); }
 async function playFolder(f, shuf) { const P = fProjects(f), T = P.flatMap(c => colTracks(c)), have = st.have || {}, R = T.filter(t => have[tkey(t)] !== false); if (!R.length) return toast('Nothing in this folder is in the cloud yet');
-  try { await links(R.map(tkey)); const L = R.map(t => ({ n: t.title, k: tkey(t), url: st.clinks[tkey(t)], ext: t.ext })); if (shuf) for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), k = L[i]; L[i] = L[j]; L[j] = k; }
+  try { await plinks(R.map(tkey)); const L = R.map(t => ({ n: t.title, k: tkey(t), url: st.plinks[tkey(t)], ext: t.ext })); if (shuf) for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), k = L[i]; L[i] = L[j]; L[j] = k; }
     Q = { rel: 'f:' + f.id, t: { title: f.name, artist: '', art: P[0] ? colArt(P[0]) : '', cover: '' }, list: L, i: -1 }; playAt(0); } catch (e) { toast(e.message); } }
 /* ---------- the folder ⋯ menu: short, in Untitled's order ---------- */
 function fMenu(f) { const can = fCan(f), rows = [], up = f.parent && colOf(f.parent);

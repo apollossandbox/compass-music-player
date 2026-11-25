@@ -502,5 +502,46 @@ ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text())
   await bad({ op: 'moveIntoFolder', colId: 'pc1' }, 'a move with no folder'); await bad({ op: 'disbandFolder' }, 'a disband with no folder');
   ok("someone else can't see your folder edits", (await J(await go(undefined, 'fe2:g@example.com'))).j.ops.length === 0);
 }
+{ // streaming copies (bh-stream): songs play from a small MP3 the desktop uploads as s:<key>; downloads always get the original
+  const O = 'st1:owner@example.com', X = 'st2:other@example.com', H = as => ({ authorization: 'Bearer dev:' + as });
+  const req = (path, { as, method = 'GET', body, headers } = {}) => mf.dispatchFetch('http://x' + path, { method, headers: { ...(as ? H(as) : {}), ...(body ? { 'content-type': 'application/json' } : {}), ...(headers || {}) }, body: body ? JSON.stringify(body) : undefined });
+  const J = async (path, o) => { const r = await req(path, o); const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { j = t; } return { s: r.status, j, r }; };
+  const up = (k, data, type, as = O) => mf.dispatchFetch('http://x/v1/cloud/file/' + encodeURIComponent(k), { method: 'PUT', headers: { ...H(as), 'content-type': type }, body: data });
+  const bytes = async () => (await J('/v1/cloud', { as: O })).j.bytes;
+  ok('owner uploads a float WAV and an MP3', (await up('flt1', 'RIFF-float-wav-original', 'audio/wav')).status === 200 && (await up('mp31', 'ID3-mp3-original', 'audio/mpeg')).status === 200);
+  const sh = (await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'project', ref: 'sp1', title: 'Stream test', items: [{ id: 'a', title: 'Float', key: 'flt1', ext: 'wav' }, { id: 'b', title: 'Mp3', key: 'mp31' }], allowDownload: true } })).j.share;
+  await J('/v1/shares/' + sh.id, { as: O, method: 'PATCH', body: { allowDownload: true } });
+  { const a = await req('/s/' + sh.id + '/a/0'); ok('no copy yet: the original plays, and is not kept (the copy may come soon)', a.status === 200 && (await a.text()) === 'RIFF-float-wav-original' && a.headers.get('content-type') === 'audio/wav' && a.headers.get('cache-control') === 'no-cache'); }
+  { const a = await req('/s/' + sh.id + '/a/1'); ok('an MP3 original plays as is and can be kept', a.status === 200 && (await a.text()) === 'ID3-mp3-original' && /max-age=/.test(a.headers.get('cache-control'))); }
+  const b0 = await bytes(); ok('owner uploads the streaming copy', (await up('s:flt1', 'MP3-stream-copy', 'audio/mpeg')).status === 200);
+  ok('the copy counts toward cloud storage', (await bytes()) === b0 + 'MP3-stream-copy'.length);
+  { const a = await req('/s/' + sh.id + '/a/0'); ok('the link now plays the MP3 copy', a.status === 200 && (await a.text()) === 'MP3-stream-copy' && a.headers.get('content-type') === 'audio/mpeg' && a.headers.get('accept-ranges') === 'bytes');
+    ok('the copy keeps the safety headers', a.headers.get('x-content-type-options') === 'nosniff' && /sandbox/.test(a.headers.get('content-security-policy')));
+    const r = await req('/s/' + sh.id + '/a/0', { headers: { range: 'bytes=4-9' } }); ok('the copy seeks (Range)', r.status === 206 && (await r.text()) === 'stream' && r.headers.get('content-range') === 'bytes 4-9/15'); }
+  { const d = await req('/s/' + sh.id + '/d/0'); ok('download always gives the original', d.status === 200 && (await d.text()) === 'RIFF-float-wav-original' && /Float\.wav/.test(d.headers.get('content-disposition'))); }
+  { const pg = await (await req('/s/' + sh.id)).text(); ok('the share page can turn MP3 downloads into WAV and explains a song still being prepared', pg.includes('function wavBytes') && pg.includes('function toWav') && pg.includes('still being prepared for phones')); }
+  { const l = (await J('/v1/cloud/links', { as: O, method: 'POST', body: { keys: ['flt1', 'mp31'], play: true } })).j; ok('play links: the copy when there is one', l.stream.join() === 'flt1' && !!l.links.flt1 && !!l.links.mp31);
+    ok('play links: the copy plays, the MP3 original as is', (await (await req(l.links.flt1)).text()) === 'MP3-stream-copy' && (await (await req(l.links.mp31)).text()) === 'ID3-mp3-original');
+    const d = (await J('/v1/cloud/links', { as: O, method: 'POST', body: { keys: ['flt1'] } })).j; ok('download links: always the original', (await (await req(d.links.flt1)).text()) === 'RIFF-float-wav-original' && !(d.stream || []).length); }
+  ok('have tells which copies exist', (await J('/v1/cloud/have', { as: O, method: 'POST', body: { keys: ['flt1', 's:flt1', 's:mp31'] } })).j.have.join() === 'flt1,s:flt1');
+  ok("someone else's copies stay theirs", (await J('/v1/cloud/have', { as: X, method: 'POST', body: { keys: ['s:flt1'] } })).j.have.length === 0);
+  ok('a copy of a 120-character key is a valid name', (await up('s:' + 'k'.repeat(120), 'x', 'audio/mpeg')).status === 200 && (await up('s:s:' + 'k'.repeat(120), 'x', 'audio/mpeg')).status === 400);
+  { const b1 = await bytes(); await J('/v1/cloud/file/flt1', { as: O, method: 'DELETE' }); ok('deleting a song deletes its copy too', !(await J('/v1/cloud/have', { as: O, method: 'POST', body: { keys: ['flt1', 's:flt1'] } })).j.have.length && (await bytes()) === b1 - 'RIFF-float-wav-original'.length - 'MP3-stream-copy'.length); }
+  { await up('flt2', 'RIFF-two', 'audio/wav'); await up('s:flt2', 'MP3-two', 'audio/mpeg'); const r = (await J('/v1/cloud/remove', { as: O, method: 'POST', body: { keys: ['flt2'] } })).j;
+    ok('removing a song from the cloud removes its copy', r.freed === 'RIFF-two'.length + 'MP3-two'.length && !(await J('/v1/cloud/have', { as: O, method: 'POST', body: { keys: ['s:flt2'] } })).j.have.length); }
+}
+{ // the WAV writer and MP3 reader the share page and phone app use for downloads (src/wav.js)
+  const { wavBytes, mp3Rate } = await import('../src/wav.js');
+  const L = new Float32Array([0, 1, -1, .5, 2]), R = new Float32Array([0, -.5, .25, -2, NaN]), w = wavBytes([L, R], 44100), v = new DataView(w.buffer), str = (o, n) => String.fromCharCode(...w.subarray(o, o + n));
+  ok('WAV: RIFF/WAVE/fmt/data chunks', str(0, 4) === 'RIFF' && str(8, 4) === 'WAVE' && str(12, 4) === 'fmt ' && str(36, 4) === 'data');
+  ok('WAV: header fields (PCM, 2 ch, 44.1 kHz, 16-bit)', v.getUint32(16, true) === 16 && v.getUint16(20, true) === 1 && v.getUint16(22, true) === 2 && v.getUint32(24, true) === 44100 && v.getUint32(28, true) === 44100 * 4 && v.getUint16(32, true) === 4 && v.getUint16(34, true) === 16);
+  ok('WAV: length (44 + frames × channels × 2) and sizes', w.length === 44 + 5 * 2 * 2 && v.getUint32(4, true) === w.length - 8 && v.getUint32(40, true) === 20);
+  ok('WAV: samples interleaved and clipped', [0, 0, 32767, -16384, -32768, 8191, 16383, -32768, 32767, 0].every((x, i) => v.getInt16(44 + i * 2, true) === x));
+  const m = wavBytes([new Float32Array(3)], 22050); ok('WAV: mono keeps its rate and channel count', new DataView(m.buffer).getUint16(22, true) === 1 && new DataView(m.buffer).getUint32(24, true) === 22050 && m.length === 50);
+  const frame = (b1, b2) => [0xFF, b1, b2, 0x00]; const id3 = [0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 5, 1, 2, 3, 4, 5];
+  ok('MP3 rate: MPEG-1 44.1 kHz and 48 kHz', mp3Rate(new Uint8Array([...frame(0xFB, 0x90), 0, 0])) === 44100 && mp3Rate(new Uint8Array([...frame(0xFB, 0x94), 0, 0])) === 48000);
+  ok('MP3 rate: after an ID3 tag; MPEG-2 22.05 kHz', mp3Rate(new Uint8Array([...id3, ...frame(0xFB, 0x90), 0, 0])) === 44100 && mp3Rate(new Uint8Array([...frame(0xF3, 0x80), 0, 0])) === 22050);
+  ok('MP3 rate: not an MP3 (WAV, ADTS AAC, FLAC) is 0', mp3Rate(new TextEncoder().encode('RIFF....WAVEfmt ')) === 0 && mp3Rate(new Uint8Array([0xFF, 0xF1, 0x50, 0x80, 0, 0])) === 0 && mp3Rate(new TextEncoder().encode('fLaC\u0000\u0000\u0000"')) === 0);
+}
 await mf.dispose();
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);
