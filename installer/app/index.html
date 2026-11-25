@@ -2141,8 +2141,9 @@ function playTrack(id, queue) { UI.playAt = Date.now(); UI.playNudge = id; // st
   UI.playSeq = (UI.playSeq || 0) + 1; STAT.got = 0;
   if (!verSrc(t)) { toast('This song has no audio yet'); }
   if (queue) S.queue = queue;
-  const changed = S.cur !== id; S.cur = id; Engine.load(t); Engine.play(); S.playing = true; playPaint(); if (changed && !motionOff()) { const r = document.querySelector(`#main .row[data-id="${CSS.escape(id)}"]`); if (r) r.animate([{ transform: 'none' }, { transform: 'translateX(2px)' }, { transform: 'translateX(-1px)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }); } // only the song you played moves, a little
+  const changed = S.cur !== id; S.cur = id; Engine.load(t); Engine.play(); S.playing = true; playPaint(); if (changed) nudgeRow(id); // only the song you played moves, a little
 }
+function nudgeRow(id) { if (motionOff()) return; const r = document.querySelector(`#main .row[data-id="${CSS.escape(id)}"]`); if (r) r.animate([{ transform: 'none' }, { transform: 'translateX(2px)' }, { transform: 'translateX(-1px)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }); } /* the one song that just started moves a little; nothing else */
 function playQueue(ids, shuffleIt) {
   if (!ids.length) return toast('Nothing to play yet');
   let q = [...ids]; if (shuffleIt) q.sort(() => Math.random() - 0.5);
@@ -2162,10 +2163,10 @@ function step(d) {
 }
 function onEnd() {
   if (S.rep === 'one') { Engine.seek(0); Engine.play(); return; }
-  if (S.prefs.autoNext === false) { S.playing = false; refresh(); return; }
+  if (S.prefs.autoNext === false) { S.playing = false; playPaint(); return; }
   const id = nextId(), o = otherPlayer(), t = id && trk(id);
-  if (t && o.dataset.tid === id && o.dataset.src === verSrc(t)) { audio = o; audio.volume = S.vol; audio.currentTime = 0; audio.play().catch(() => { }); S.cur = id; S.playing = true; refresh(); swapAnim(); clearTimeout(Engine.pt); Engine.pt = setTimeout(preloadNext, 1200); return; }
-  if (!id) { S.playing = false; Engine.pause(); refresh(); return; } // end of the album or queue
+  if (t && o.dataset.tid === id && o.dataset.src === verSrc(t)) { audio = o; audio.volume = S.vol; audio.currentTime = 0; audio.play().catch(() => { }); S.cur = id; S.playing = true; playPaint(); nudgeRow(id); clearTimeout(Engine.pt); Engine.pt = setTimeout(preloadNext, 1200); return; }
+  if (!id) { S.playing = false; Engine.pause(); playPaint(); return; } // end of the album or queue
   step(1);
 }
 const STAT = { t: Date.now(), dirty: 0 };
@@ -4975,6 +4976,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.24', d: '2026-11-25', items: ['When a song ends, only the next song moves. The page no longer redraws and shakes.'] },
   { v: '2.0.23', d: '2026-11-25', items: ['Credits moved to a small link at the very end of Settings.'] },
   { v: '2.0.22', d: '2026-11-25', items: ['All discs has no Library button: it is a page, and the sidebar takes you to the Library. The single-disc player keeps its button.'] },
   { v: '2.0.21', d: '2026-11-25', items: ['The CD Player button opens All discs.'] },
