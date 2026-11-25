@@ -90,6 +90,7 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
 /* ---------- CD Player (viewer) ---------- */
 #cd { position: fixed; inset: 0; z-index: 20; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; background: var(--bg); background-image: radial-gradient(120% 80% at 50% 20%, rgba(255,255,255,.08), transparent 70%), var(--bgimg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: calc(180px + var(--safe-b)); touch-action: none; }
 #cd .x { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 12px; } #cd .dsel { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; display: flex; gap: 8px; }
+.cd3d { display: block; touch-action: none; filter: drop-shadow(0 30px 40px rgba(0,0,0,.55)); }
 .case { --w: 300px; --h: 264px; --d: 22px; width: var(--w); height: var(--h); perspective: 1100px; }
 .case .o { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .08s linear; }
 .case .f { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; } .case .front { inset: 0; transform: translateZ(1px); border-radius: 4px; background: linear-gradient(135deg, rgba(255,255,255,.45), rgba(255,255,255,.1)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); overflow: hidden; }
@@ -350,9 +351,39 @@ async function downloadCol(c, T) { if (!c) return; try { T = T || colTracks(c).f
 const fmt = s => { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function discs() { return sorted(items().filter(x => x.kind !== 'folder')).map(x => discFor(x.kind + ':' + x.id)).filter(Boolean); }
 function discFor(k) { const [kind, ...r] = String(k).split(':'), id = r.join(':');
-  if (kind === 'dig') { const t = (st.mine || []).find(m => m.release === id); if (!t) return null; return { key: 'dig:' + id, rel: id, title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(id) + "')", songs: t.files.filter(n => !isImg(n)).map(song), back: '/v1/store/' + encodeURIComponent(id) + '/cd/tray', play: i => playAlbum(t, i) }; }
+  if (kind === 'dig') { const t = (st.mine || []).find(m => m.release === id); if (!t) return null; return { key: 'dig:' + id, rel: id, title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(id) + "')", songs: t.files.filter(n => !isImg(n)).map(song), back: '/v1/store/' + encodeURIComponent(id) + '/cd/tray', model: (() => { const r = (st.store || []).find(x => x.id === id); return !st.store || (r && r.cdkit && r.cdkit.model) || !r ? '/v1/store/' + encodeURIComponent(id) + '/cd/model' : null; })(), play: i => playAlbum(t, i) }; }
   const c = colOf(id); if (!c) return null; return { key: 'col:' + id, rel: 'p:' + id, title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), songs: colTracks(c).map(t => t.title), back: null, play: i => playCol(c, i) }; }
 let cdD = null;
+/* ---------- the real 3D CD: the release's .glb (made by Export for release in the desktop app), drawn with three.js.
+   Sized and sharpened per device: phones and low-memory devices get a lower pixel ratio and smaller textures.
+   Loaded models stay in memory, so going back to a disc is instant. Without a model, the simple case is shown. ---------- */
+const cdRot = { rx: 0, ry: 0, n: 0 }, MODELS = new Map();
+let threeP = null;
+function loadScript(src) { return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.crossOrigin = 'anonymous'; sc.onload = res; sc.onerror = () => rej(new Error('3D library did not load')); document.head.appendChild(sc); }); }
+const loadThree = () => threeP = threeP || loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js').then(() => loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js')).catch(e => { threeP = null; throw e; });
+function devQ() { const mem = navigator.deviceMemory || 4, phone = matchMedia('(pointer: coarse)').matches, small = Math.min(innerWidth, innerHeight) < 500;
+  return { dpr: Math.min(devicePixelRatio || 1, mem < 4 ? 1.5 : 2), aa: !(phone && mem < 4), tex: mem < 4 ? 1024 : phone || small ? 1536 : 2048 }; }
+function shrinkTextures(root, max) { const seen = new Set(); root.traverse(o => { const ms = o.material ? [].concat(o.material) : []; for (const m of ms) for (const k of ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap']) { const t = m[k], im = t && t.image; if (!im || seen.has(t)) continue; seen.add(t); const w = im.width || 0, h = im.height || 0; if (Math.max(w, h) <= max) continue; const r = max / Math.max(w, h), cv = document.createElement('canvas'); cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); t.image = cv; t.needsUpdate = true; } }); }
+async function cd3d(c, d) {
+  const q = devQ(); let entry = MODELS.get(d.model);
+  try {
+    await loadThree();
+    if (!entry) { const g = await new Promise((res, rej) => new THREE.GLTFLoader().load(d.model, res, undefined, rej)); shrinkTextures(g.scene, q.tex); entry = { scene: g.scene }; MODELS.set(d.model, entry); if (MODELS.size > 6) MODELS.delete(MODELS.keys().next().value); }
+  } catch (e) { return; } // no model or no 3D: keep the simple case
+  if (c.hidden || cdD !== d) return;
+  const box = c.querySelector('.case'); if (!box) return;
+  const cv = document.createElement('canvas'); cv.className = 'cd3d'; box.replaceWith(cv);
+  const R = new THREE.WebGLRenderer({ canvas: cv, antialias: q.aa, alpha: true, powerPreference: 'low-power' }); R.setPixelRatio(q.dpr); R.outputEncoding = THREE.sRGBEncoding;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .01, 100), pivot = new THREE.Group(), obj = entry.scene;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x30343c, 1.15)); const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(2, 3, 4); scene.add(key); const rim = new THREE.DirectionalLight(0xffffff, .5); rim.position.set(-3, 1, -2); scene.add(rim);
+  const bb = new THREE.Box3().setFromObject(obj), size = bb.getSize(new THREE.Vector3()), mid = bb.getCenter(new THREE.Vector3());
+  obj.position.sub(mid); pivot.add(obj); scene.add(pivot);
+  const fit = () => { const w = Math.round(Math.min(innerWidth * .86, innerWidth >= 900 ? 560 : 420, innerHeight * .5)); cv.style.width = cv.style.height = w + 'px'; R.setSize(w, w, false); cam.aspect = 1; const r = Math.max(size.x, size.y, size.z) * .62; cam.position.set(0, 0, r / Math.tan(cam.fov * Math.PI / 360) * 1.05); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); last = -1; };
+  let last = -1; fit(); addEventListener('resize', fit);
+  const loop = () => { if (c.hidden || cdD !== d || !cv.isConnected) { removeEventListener('resize', fit); pivot.remove(obj); R.dispose(); return; } // closed: free the GPU, keep the model in memory
+    if (cdRot.n !== last) { last = cdRot.n; pivot.rotation.set(cdRot.rx * Math.PI / 180, cdRot.ry * Math.PI / 180, 0); R.render(scene, cam); } requestAnimationFrame(loop); }; // draws only when it turns
+  requestAnimationFrame(loop);
+}
 function capTop() { return cdD ? '<span>' + esc(cdD.title) + '</span><span>' + esc(cdD.artist) + '</span>' : ''; }
 function cap() { if (!cdD) return ''; const on = Q.rel === cdD.rel && Q.i >= 0; return on ? '<span>' + esc(Q.list[Q.i].n) + '</span><span>' + fmt(A.currentTime) + ' – ' + fmt(A.duration) + '</span>' : ''; }
 function cdSync() { const pp = $('#cdpp'); if (!pp || !cdD) return; const on = Q.rel === cdD.rel && Q.i >= 0; pp.innerHTML = on && !A.paused ? I.pause : I.play; const sk = $('#cdseek'); if (sk && document.activeElement !== sk) sk.value = on && A.duration ? A.currentTime / A.duration * 1000 : 0; $('#cdt0').textContent = on ? fmt(A.currentTime) : '0:00'; $('#cdt1').textContent = on && A.duration ? fmt(A.duration) : '0:00'; }
@@ -365,7 +396,7 @@ function openCD(d) { if (!d) { const L = discs(); d = (Q.rel && L.find(x => x.re
   $('#cdpp').onclick = () => { if (Q.rel !== d.rel || Q.i < 0) return d.play(0); A.paused ? A.play() : A.pause(); };
   const sk = $('#cdseek'); sk.oninput = () => { if (A.duration && Q.rel === d.rel) A.currentTime = sk.value / 1000 * A.duration; }; cdSync();
   const size = () => { const w = Math.round(Math.min(innerWidth * .74, 340, innerHeight * .4)), cs = c.querySelector('.case'); if (cs) { cs.style.setProperty('--w', w + 'px'); cs.style.setProperty('--h', Math.round(w * .88) + 'px'); cs.style.setProperty('--d', Math.round(w * .075) + 'px'); } }; size(); onresize = size;
-  let rx = -6, ry = -22, sx, sy, dragging = false, spin = true; const o = $('#co'), set = () => { o.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; }; set();
+  let rx = -6, ry = -22, sx, sy, dragging = false, spin = true; const o = $('#co'), set = () => { o.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; cdRot.rx = rx; cdRot.ry = ry; cdRot.n++; }; set(); if (d.model) cd3d(c, d);
   const tick = () => { if (c.hidden || cdD !== d) return; if (spin && !dragging) { ry += .25; set(); } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
   c.onpointerdown = e => { if (e.target.closest('button, input')) return; dragging = true; spin = false; sx = e.clientX; sy = e.clientY; c.setPointerCapture(e.pointerId); };
   c.onpointermove = e => { if (!dragging) return; ry += (e.clientX - sx) * .5; rx = Math.max(-40, Math.min(40, rx - (e.clientY - sy) * .4)); sx = e.clientX; sy = e.clientY; set(); };
