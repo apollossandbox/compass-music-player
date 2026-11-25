@@ -1,8 +1,8 @@
 {
-  "version": "2.0.58",
-  "installerVersion": "2.0.58",
+  "version": "2.0.59",
+  "installerVersion": "2.0.59",
   "live": {
-    "shell": "05cb3128384d1dac",
+    "shell": "f20bdd86da3b301a",
     "files": [
       {
         "p": "icon.png",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "8d61e45f0c529e9e928fce39e696a28107a6934ea0d05124d3baf0890dd6224c",
-        "size": 1476625
+        "sha256": "af970540ae2aa3468ee3ea9491b9d5c186cf9ca8b00d8ef9bc274aa5c91f9c84",
+        "size": 1476826
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -105,15 +105,22 @@
         "size": 4369844
       }
     ],
-    "installerShell": "05cb3128384d1dac",
-    "shellSrc": "05cb3128384d1dac"
+    "installerShell": "f20bdd86da3b301a",
+    "shellSrc": "f20bdd86da3b301a"
   },
   "file": "Compass-Setup.exe",
-  "size": 85106571,
-  "sha256": "c63f9e01b85a2be57e357e668ce5ad82a77199ab5e28974598bc89e4d9892ee9",
-  "notes": "Security: Compass Music Player only opens DAWs it found or that you picked, only writes project files into folders you chose, and ignores network paths from the cloud. Security: draft releases stay private; library and big uploads count toward storage correctly; share links with downloads off only stream the phone copy; reports, plays, logs and code redeeming are protected against abuse.",
+  "size": 85108430,
+  "sha256": "896ec4026b101febeb62e896cecd6dd5214ccc85792ec563913942681b39cb87",
+  "notes": "Fixes Compass Music Player 2.0.58 not starting (\"Cannot find module ./guard\"): the missing file is now in the installer, and the build checks for this.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.59",
+      "d": "2026-11-25",
+      "items": [
+        "Fixes Compass Music Player 2.0.58 not starting (\"Cannot find module ./guard\"): the missing file is now in the installer, and the build checks for this."
+      ]
+    },
     {
       "v": "2.0.58",
       "d": "2026-11-25",
@@ -286,14 +293,6 @@
       "items": [
         "See all in the sidebar works while the CD viewer is open (it closes the viewer and opens the list).",
         "The sidebar's cover grids grow with the window: as many rows as fit, up to 18 per section, and a short Projects list gives its room to Albums."
-      ]
-    },
-    {
-      "v": "2.0.39",
-      "d": "2026-11-25",
-      "items": [
-        "The song's Details sheet has a Track menu row (versions, audio folders, DAW project files) right under Open in FL Studio.",
-        "The song menu says Open in FL Studio without the (Song) label."
       ]
     }
   ]
