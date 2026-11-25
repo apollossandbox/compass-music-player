@@ -2665,7 +2665,7 @@ async function dupTracks(ids, to) {
   for (const id of ids) { const t = trk(id); if (!t) continue; const b = await DB.get(keyOf(t)); const nt = { ...JSON.parse(JSON.stringify(t)), id: uid(), title: t.title + ' (copy)', versions: [], ver: null, added: Date.now() }; nt.ver = nt.id; if (b) { await DB.put(nt.id, b); srcs[nt.id] = URL.createObjectURL(b); } S.tracks.push(nt); if (c && !isMine(c)) { const at = c.tracks.indexOf(id); if (at < 0) c.tracks.push(nt.id); else c.tracks.splice(at + 1, 0, nt.id); } n++; }
   UI.sel.clear(); save(); refresh(); toast(`Duplicated ${n} ${n === 1 ? 'song' : 'songs'}${to && c ? ' into ' + c.name : ''}`);
 }
-const targetsMenu = (ids, act, label) => S.cols.filter(c => !isMine(c) && !c.archived && !(S.view === 'collection' && c.id === S.colId)).slice(0, 14).map(c => ({ label: (label ? label + ' ' : '') + c.name, act, id: c.id, k: ids.join(','), icon: isFolder(c) ? 'folder' : 'disc' }));
+const targetsMenu = (ids, act, label) => S.cols.filter(c => !isMine(c) && !c.archived && !c.example && !(S.view === 'collection' && c.id === S.colId)).slice(0, 14).map(c => ({ label: (label ? label + ' ' : '') + c.name, act, id: c.id, k: ids.join(','), icon: isFolder(c) ? 'folder' : 'disc' }));
 function bulkMenu(ids) {
   const fromMine = S.view === 'collection' && isMine(col(S.colId));
   return [{ head: ids.length + ' songs selected' }, { label: 'Play', act: 'bulk-play', k: ids.join(','), icon: 'play' }, { label: 'Export ' + ids.length + ' songs', act: 'bulk-export', k: ids.join(','), icon: 'save' }, { label: 'Duplicate', act: 'bulk-dup', k: ids.join(','), icon: 'copy' }, ...(targetsMenu(ids, 'dup-to').length ? [{ label: 'Duplicate to…', icon: 'copy', sub: targetsMenu(ids, 'dup-to') }] : []), { sep: 1 },
