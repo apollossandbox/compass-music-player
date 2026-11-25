@@ -2,6 +2,14 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.56 · 2026-11-25
+
+- Five new styles, each in dark and light: Visualizer, Night Shift, Aluminum, Glass Red and Space Cadet.
+- CD Creator button on the All discs page (bottom right) and in the CD viewer toolbar.
+- CD Creator: Panel closes the case (press it again to close it too); the mouse wheel resizes the selected picture under the pointer and zooms anywhere else.
+- Print sheets use the CD100 template for every design.
+- The cover viewer pages with the mouse wheel, Page Up/Down and arrow keys, without setting off Soundboard keys.
+
 ## 2.0.55 · 2026-11-25
 
 - Covers load instantly: Compass Music Player keeps small display copies in memory and never shows a picture loading. Exports still use the full-quality originals.
