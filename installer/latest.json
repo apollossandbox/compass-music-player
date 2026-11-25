@@ -1,5 +1,5 @@
 {
-  "version": "2.0.29",
+  "version": "2.0.30",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "0faf3cfc16ac92d3",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "4396034d2a36613094c6b4e92f5e10318321e8369addb554999208e37aca5b6b",
-        "size": 1172090
+        "sha256": "0df605656c4b57118bb654fadb1ac44f4c5d4e03e1c2fc4ccc40ae4afb6f070f",
+        "size": 1176177
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -109,9 +109,23 @@
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "Switching pages is smoother: the Library and project pages stay built in memory and come back instantly when nothing changed, scroll position included. The sidebar no longer rebuilds on every page switch; only its highlight moves. Small covers are saved on this computer, so after a restart the Library shows them right away instead of decoding full-size covers first. The local database keeps one connection open instead of opening a new one for every file at startup.",
+  "notes": "The CD Player's disc screen no longer has a Library button; All discs is the way back. Its icon is now three Compass discs stacked. All discs no longer puts a grey box on a disc card. The CD key on a project opens the clean view (just the case, the close button and the eye). The eye shows the full toolbar. Light studio: the viewer's toolbar, arrows, caption and eye button are dark and readable. Menus, dialogs and side panels no longer show light seams around their borders (no glass blur stacked inside glass). The search box sits flat inside its pill, with no inner box. Sync now also sends your 3D cases to the cloud, with a 'Sending 3D cases' bar, so the phone shows the same cases as the desktop. Phone and web: a project's Download, CD and Play are round keys like the desktop app (the CD key has the Compass logo).",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.30",
+      "d": "2026-11-25",
+      "items": [
+        "The CD Player's disc screen no longer has a Library button; All discs is the way back. Its icon is now three Compass discs stacked.",
+        "All discs no longer puts a grey box on a disc card.",
+        "The CD key on a project opens the clean view (just the case, the close button and the eye). The eye shows the full toolbar.",
+        "Light studio: the viewer's toolbar, arrows, caption and eye button are dark and readable.",
+        "Menus, dialogs and side panels no longer show light seams around their borders (no glass blur stacked inside glass).",
+        "The search box sits flat inside its pill, with no inner box.",
+        "Sync now also sends your 3D cases to the cloud, with a 'Sending 3D cases' bar, so the phone shows the same cases as the desktop.",
+        "Phone and web: a project's Download, CD and Play are round keys like the desktop app (the CD key has the Compass logo)."
+      ]
+    },
     {
       "v": "2.0.29",
       "d": "2026-11-25",
@@ -285,13 +299,6 @@
       "d": "2026-11-25",
       "items": [
         "The window title and update messages also show plain version numbers."
-      ]
-    },
-    {
-      "v": "2.0.10",
-      "d": "2026-11-25",
-      "items": [
-        "Versions show as plain numbers again (v2.0.10) instead of Alpha names."
       ]
     }
   ]

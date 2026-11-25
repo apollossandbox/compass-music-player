@@ -854,7 +854,7 @@ body[data-view="cdplayer"] #main { background: radial-gradient(120% 85% at 50% 2
 .cp-btns { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
 .cp-b { height: 38px; padding: 0 22px; border-radius: 999px; background: #181818; border: 1px solid #2a2a2a; color: #eee; font-size: 11px; font-weight: 700; letter-spacing: .16em; box-shadow: 0 6px 18px -10px rgba(0,0,0,.9); display: inline-flex; align-items: center; gap: 10px; transition: background .2s; } .cp-b:hover:not(:disabled) { background: #222; } .cp-b:disabled { opacity: .4; }
 .cp-load { margin-top: 4px; min-width: 150px; justify-content: center; } .cp-btns .btn, .cp-load { display: inline-flex; align-items: center; gap: 8px; }
-.cp-g { align-items: stretch; } .cp-gh { margin: 4px 6px 0; font-size: 13px; letter-spacing: .2em; } .cp-gh span { color: #888; margin-left: 6px; } .cp .cdcard.on { background: rgba(255,255,255,.06); } .cp .cdcard b { letter-spacing: .04em; }
+.cp-g { align-items: stretch; } .cp-gh { margin: 4px 6px 0; font-size: 13px; letter-spacing: .2em; } .cp-gh span { color: #888; margin-left: 6px; } .cp .cdcard b { letter-spacing: .04em; }
 .cp-empty { margin-top: 20vh; text-align: center; letter-spacing: .16em; font-size: 12px; } .cp-empty p { color: #999; }
 .vwl-t .vwl-eq { display: flex; } .vwl-t.on, .vwl-t.on:hover { background: transparent; } .vwl-t.on span:nth-child(2) { color: #fff; font-weight: 800; } .vw-list .vwl-t:not(.on) span:nth-child(2) { color: rgba(255,255,255,.78); }
 .cdl-bar { display: flex; align-items: center; gap: 12px; margin: 0 4px 6px; }
@@ -1498,7 +1498,7 @@ html[data-skin="dk"] .cp-isl { background: var(--isl); border: 1px solid var(--i
 html[data-skin="dk"] .cp-isl .vwl-t { color: var(--ink2); } html[data-skin="dk"] .cp-isl .vwl-t.on, html[data-skin="dk"] .cp-isl .vwl-t:hover { color: var(--ink); background: rgba(127,127,127,.12); }
 html[data-skin="dk"] :is(.cp-b, .cp-mode, .cp-arr) { background: var(--b-bg); color: var(--b-ink); border: 1px solid var(--b-edge); box-shadow: inset 0 1px 0 var(--b-hi), inset 0 -1px 0 rgba(0,0,0,.35), 0 3px 7px -2px var(--b-drop); }
 html[data-skin="dk"] .cp-top :is(.sel, .search) { background: var(--field); }
-html[data-skin="dk"] .cp .cdcard.on { background: rgba(127,127,127,.12); }
+
 
 /* viewer: the eye (show/hide controls) and the X stay put, fade out when you stop moving, and come back when you move the mouse */
 .vw-eye { position: absolute; z-index: 6; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(0,0,0,.38); border: 1px solid rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 6px 16px -6px rgba(0,0,0,.6); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); transition: opacity .35s, transform .22s cubic-bezier(.3,1.6,.5,1); }
@@ -1878,7 +1878,7 @@ html[data-theme="light"] { --d-btn: 0 1px 1px rgba(20,30,45,.12), 0 2px 6px -2px
 :where(.acard-art, .bigcov, .cov, .tcov, .srv-cover, .cp-cov, .art-al .art-alc) { box-shadow: 0 2px 4px rgba(0,0,0,.25), 0 14px 30px -14px rgba(0,0,0,.75); }
 :where(.bar) { box-shadow: 0 -1px 0 var(--line), 0 -14px 34px -20px rgba(0,0,0,.7); }
 :where(#side, .side) { box-shadow: 1px 0 0 var(--line), 10px 0 30px -24px rgba(0,0,0,.8); }
-:where(.seg, .field, input[type="search"], .search) { box-shadow: var(--d-in); }
+:where(.seg, .search, .field:not(.search .field):not(.search *)) { box-shadow: var(--d-in); } :where(.search) :where(input, .field) { box-shadow: none !important; background: transparent !important; border: 0 !important; } /* the pill is the field: no box inside the box */
 :where(.switch) { box-shadow: var(--d-in); }
 :where(.switch)::after { box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 2px 5px -1px rgba(0,0,0,.35); }
 :where(.seg > .thumb) { box-shadow: var(--d-btn); }
@@ -1909,6 +1909,16 @@ html[data-flatbtn] .snav > .thumb { box-shadow: var(--d-btn) !important; }
 .credbtn.upd.hot { color: var(--accent, #78bcff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #78bcff) 45%, transparent); } /* an update is waiting */
 
 .viewer.vw-light .vw-bar .vw-ib:not(.on):not(.play) { color: #12161d !important; } .viewer.vw-light .vw-bar .vw-sep { background: rgba(18,22,29,.18) !important; } .viewer.vw-light .vw-bar { background: rgba(255,255,255,.82) !important; box-shadow: 0 2px 4px rgba(20,30,45,.1), 0 14px 30px -14px rgba(20,30,45,.35) !important; } /* light studio: the toolbar's icons are dark and readable */
+/* light studio: every viewer control is dark and readable, the caption has a soft light halo, not a dark smudge */
+.viewer.vw-light .vw-bar .vw-ib:not(.play) { color: #12161d !important; opacity: 1 !important; } .viewer.vw-light .vw-bar .vw-ib.on:not(.play) { background: rgba(18,22,29,.1) !important; }
+.viewer.vw-light .vw-bar .vw-ib.play { background: #12161d !important; color: #fff !important; }
+.viewer.vw-light .vw-cap { color: #12161d !important; text-shadow: 0 1px 0 rgba(255,255,255,.9), 0 0 18px rgba(255,255,255,.8) !important; }
+.viewer.vw-light .vw-eye, .viewer.vw-light .vw-xb { color: #12161d !important; background: rgba(255,255,255,.85) !important; border: 1px solid rgba(18,22,29,.14) !important; opacity: 1 !important; }
+.viewer.vw-light .vw-top :is(button, .ib, .vw-ib) { color: #12161d !important; opacity: 1 !important; }
+
+/* blur inside blur smears at rounded edges: only the panel itself is frosted, never the things inside it (dialogs, menus, drawers, popovers, sidebar, player bar, viewer panels) */
+:is(#modal, .modal, .ctx, #ctx, .drawer, .pop, .eqpop, .upw, .side, .bar, .viewer, .cp-isl, .vw-list, .vw-bar, .toast, .set-card, .box, .glass) :is(*, *::before, *::after) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:is(#modal, .modal, .ctx, .drawer, .pop, .eqpop) :where(.box, .glass, .set-card, .exp-o, .pcard, .acard) { box-shadow: none; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2026,6 +2036,9 @@ const ico = (n, sz = 18) => `<svg class="ic" width="${sz}" height="${sz}" viewBo
 // Compass logo: a tilted disc
 const seal = (sz = 16) => `<svg class="seal" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.08 14.43 A3.0 3.0 0 0 1 18.65 18.65 A3.0 3.0 0 0 1 14.43 21.08 A3.0 3.0 0 0 1 9.57 21.08 A3.0 3.0 0 0 1 5.35 18.65 A3.0 3.0 0 0 1 2.92 14.43 A3.0 3.0 0 0 1 2.92 9.57 A3.0 3.0 0 0 1 5.35 5.35 A3.0 3.0 0 0 1 9.57 2.92 A3.0 3.0 0 0 1 14.43 2.92 A3.0 3.0 0 0 1 18.65 5.35 A3.0 3.0 0 0 1 21.08 9.57 A3.0 3.0 0 0 1 21.08 14.43Z" fill="#2fcf4f"/><path d="M7.9 12.3l2.8 2.8 5.5-5.8" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 Object.assign(IC, { camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z', chart: 'M4 20V11M10 20V5M16 20v-8M21 20H3', fullscr: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' });
+let dsN = 0; /* three Compass discs stacked, back to front; each front disc cuts a gap out of the ones behind it */
+const discStack = (sz, cls = '') => { const id = 'dsk' + (++dsN), g = logo(100).replace(/^<svg[^>]*>|<\/svg>$/g, ''), P = [[0, 0], [18, 14], [36, 28]];
+  return `<svg class="dstack ${cls}" width="${sz}" height="${sz}" viewBox="-2 -6 144 144" aria-hidden="true"><defs>${P.map((p, i) => `<mask id="${id}m${i}" maskUnits="userSpaceOnUse" x="-50" y="-50" width="300" height="300"><rect x="-50" y="-50" width="300" height="300" fill="#fff"/>${P.slice(i + 1).map(q => `<circle cx="${q[0] + 50}" cy="${q[1] + 50}" r="56" fill="#000"/>`).join('')}</mask>`).join('')}</defs>${P.map((p, i) => `<g mask="url(#${id}m${i})"><g transform="translate(${p[0]} ${p[1]})"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="8"/><g transform="translate(50 50) scale(.6) translate(-50 -50)">${g}</g></g></g>`).join('')}</svg>`; };
 const logo = (sz, cls = '') => `<svg class="logo ${cls}" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"><path d="M50.73 81.62 L49.15 80.91 L47.57 80.14 L46.00 79.31 L44.43 78.42 L42.87 77.47 L41.33 76.47 L39.81 75.41 L38.31 74.30 L36.83 73.13 L35.38 71.92 L33.96 70.67 L32.57 69.37 L31.22 68.04 L29.90 66.67 L28.63 65.26 L27.40 63.82 L26.22 62.35 L25.08 60.86 L24.00 59.35 L22.97 57.82 L22.00 56.27 L21.08 54.70 L20.22 53.13 L19.42 51.55 L18.69 49.97 L18.02 48.39 L17.41 46.81 L16.88 45.24 L16.41 43.68 L16.01 42.13 L15.67 40.60 L15.41 39.09 L15.22 37.59 L15.10 36.13 L15.06 34.69 L15.08 33.29 L15.18 31.91 L15.34 30.58 L15.58 29.28 L15.89 28.03 L16.27 26.83 L16.72 25.67 L17.23 24.56 L17.82 23.50 L18.47 22.49 L19.18 21.55 L19.96 20.66 L20.79 19.83 L21.69 19.06 L22.65 18.36 L23.66 17.72 L24.73 17.15 L25.84 16.64 L27.01 16.21 L28.23 15.84 L29.48 15.54 L30.79 15.31 L32.13 15.16 L33.50 15.07 L34.91 15.06 L36.36 15.12 L37.83 15.25 L39.32 15.45 L40.84 15.72 M49.27 18.38 L50.85 19.09 L52.43 19.86 L54.00 20.69 L55.57 21.58 L57.13 22.53 L58.67 23.53 L60.19 24.59 L61.69 25.70 L63.17 26.87 L64.62 28.08 L66.04 29.33 L67.43 30.63 L68.78 31.96 L70.10 33.33 L71.37 34.74 L72.60 36.18 L73.78 37.65 L74.92 39.14 L76.00 40.65 L77.03 42.18 L78.00 43.73 L78.92 45.30 L79.78 46.87 L80.58 48.45 L81.31 50.03 L81.98 51.61 L82.59 53.19 L83.12 54.76 L83.59 56.32 L83.99 57.87 L84.33 59.40 L84.59 60.91 L84.78 62.41 L84.90 63.87 L84.94 65.31 L84.92 66.71 L84.82 68.09 L84.66 69.42 L84.42 70.72 L84.11 71.97 L83.73 73.17 L83.28 74.33 L82.77 75.44 L82.18 76.50 L81.53 77.51 L80.82 78.45 L80.04 79.34 L79.21 80.17 L78.31 80.94 L77.35 81.64 L76.34 82.28 L75.27 82.85 L74.16 83.36 L72.99 83.79 L71.77 84.16 L70.52 84.46 L69.21 84.69 L67.87 84.84 L66.50 84.93 L65.09 84.94 L63.64 84.88 L62.17 84.75 L60.68 84.55 L59.16 84.28" fill="none" stroke="currentColor" stroke-width="6.6" stroke-linecap="butt"/><ellipse cx="50.00" cy="50.00" rx="4.4" ry="2.9" transform="rotate(45 50.00 50.00)" fill="currentColor"/></svg>`;
 
 /* ---------- state ---------- */
@@ -5099,6 +5112,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.30', d: '2026-11-25', items: ['The CD Player\'s disc screen no longer has a Library button; All discs is the way back. Its icon is now three Compass discs stacked.', 'All discs no longer puts a grey box on a disc card.', 'The CD key on a project opens the clean view (just the case, the close button and the eye). The eye shows the full toolbar.', 'Light studio: the viewer\'s toolbar, arrows, caption and eye button are dark and readable.', 'Menus, dialogs and side panels no longer show light seams around their borders (no glass blur stacked inside glass).', 'The search box sits flat inside its pill, with no inner box.', 'Sync now also sends your 3D cases to the cloud, with a \'Sending 3D cases\' bar, so the phone shows the same cases as the desktop.', 'Phone and web: a project\'s Download, CD and Play are round keys like the desktop app (the CD key has the Compass logo).'] },
   { v: '2.0.29', d: '2026-11-25', items: ['Switching pages is smoother: the Library and project pages stay built in memory and come back instantly when nothing changed, scroll position included.', 'The sidebar no longer rebuilds on every page switch; only its highlight moves.', 'Small covers are saved on this computer, so after a restart the Library shows them right away instead of decoding full-size covers first.', 'The local database keeps one connection open instead of opening a new one for every file at startup.'] },
   { v: '2.0.28', d: '2026-11-25', items: ['The CD Player button opens the playing song\'s CD while music plays, otherwise every disc.', 'Light mode: the CD viewer\'s toolbar icons are dark and readable.'] },
   { v: '2.0.27', d: '2026-11-25', items: ['Pressing a button moves only that button: page redraws no longer pop the cards or slide the highlights.', 'Covers are made in small sizes in the background and kept in memory: pages open faster and use far less memory.', 'CD Player: play and pause no longer rebuild the 3D case; the idle sway uses half the power.', 'Album colors blend smoothly when you switch albums.', 'The selected menu item has the 3D look in every style.', 'Light mode: the 3D studio in the CD viewer and CD Player is light too.', 'Update button: a menu with Check for updates (Install new update when one is waiting), recent downloads and uploads, and every update installed in the background.', 'The Archive button is gone; archived projects are at the end of the Library.', 'CD cases go to the cloud at startup and a few seconds after you change a design, so the phone shows the real case.', 'Security: the soundboard runs at its own private address and can\'t reach the app; saved files can\'t be programs; folder buttons only open folders; only installed or chosen programs start; the cloud bridge only talks to Compass\'s server; soundboard hotkeys need a modifier, F-key or numpad key.'] },
@@ -5493,10 +5507,10 @@ function renderCDPlayer(m) {
   UI.cpI = Math.max(0, Math.min(L.length - 1, UI.cpI || 0)); UI.cpId = L[UI.cpI].id; const c = L[UI.cpI], src = cdLink(c) || c, ts = colTracks(src);
   const two = n => String(n).padStart(2, '0'), yr = (src.targetDate || '').slice(0, 4) || (src.created ? new Date(src.created).getFullYear() : '');
   const kind = (isMine(src) ? 'Digital ' : '') + (src.type === 'album' ? 'LP' : (KINDS[src.type] || 'Album'));
-  const top = `<header class="cp-top">${UI.cpGrid ? '' : `<button class="btn cp-back" data-act="go-cdplayer" aria-label="Back to the Library" title="Back to the Library">${ico('lib', 16)}</button>`}${UI.cpGrid ? cpTools() : ''}<span class="grow"></span><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${ico(UI.cpGrid ? 'disc' : 'grid', 15)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
+  const top = `<header class="cp-top">${UI.cpGrid ? cpTools() : ''}<span class="grow"></span><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${UI.cpGrid ? ico('disc', 15) : discStack(19)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
   if (UI.cpGrid) {
     if (UI.cpOn) { UI.cpOn = false; spLeave(); }
-    m.innerHTML = `<section class="cp cp-g">${top}<h2 class="cp-gh">ALL DISCS <span>${L.length}</span></h2><div class="cdgrid m3grid">${L.map((x, n) => { const xs = colTracks(cdLink(x) || x); return `<div class="cdcard ${n === UI.cpI ? 'on' : ''}" role="button" tabindex="0" data-act="cp-pick" data-k="${n}" style="--n:${n}">${model3d(x)}<b>${esc(x.name)}${isMine(x) && isVerified(x) ? `<span class="cp-seal" title="Verified digital album">${seal(15)}</span>` : ''}</b><span>${esc(projArtist(cdLink(x) || x) || '')}</span><small>${plural(xs.length, 'track')}</small></div>`; }).join('')}</div></section>`;
+    m.innerHTML = `<section class="cp cp-g">${top}<h2 class="cp-gh">ALL DISCS <span>${L.length}</span></h2><div class="cdgrid m3grid">${L.map((x, n) => { const xs = colTracks(cdLink(x) || x); return `<div class="cdcard" role="button" tabindex="0" data-act="cp-pick" data-k="${n}" style="--n:${n}">${model3d(x)}<b>${esc(x.name)}${isMine(x) && isVerified(x) ? `<span class="cp-seal" title="Verified digital album">${seal(15)}</span>` : ''}</b><span>${esc(projArtist(cdLink(x) || x) || '')}</span><small>${plural(xs.length, 'track')}</small></div>`; }).join('')}</div></section>`;
     return;
   }
   m.innerHTML = `<section class="cp ${UI.cpBare ? 'bare' : ''}">${top}
@@ -6061,7 +6075,7 @@ async function cloudSync(loud) {
     const r = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())); if (!r.ok) throw new Error(r.error);
     S.cloud.at = Date.now(); S.cloud.info = r.data; const F = UI.cloudFails || []; if (UI.store) UI.store.at = 0; setTimeout(() => storageCheck(), 500);
     S.cloud.fp = Object.fromEntries(cloudCols().filter(c => !F.length || !colTracks(c).some(t => F.some(f => f[0] === dispTitle(t)))).map(c => [c.id, cloudFp(c)])); save();
-    setTimeout(() => cloud3D(C), 1500); // then each project's 3D case for the phone, quietly
+    setTimeout(() => cloud3D(C, loud), loud ? 300 : 1500); // then each project's 3D case for the phone (shown when you pressed Sync now)
     if (F.length) { UI.cloudMsg = `${plural(F.length, 'file')} couldn't upload: ${F[0][1]}`; toast(UI.cloudMsg); upEnd(UI.cloudMsg); }
     else { UI.cloudMsg = null; if (loud) toast(todo.length ? `Saved ${todo.length} file${todo.length > 1 ? 's' : ''} to the cloud` : 'Your library is up to date in the cloud'); }
   } catch (e) { UI.cloudMsg = String(e.message || e); if (loud) toast(UI.cloudMsg); upEnd(UI.cloudMsg); }
@@ -6070,16 +6084,19 @@ async function cloudSync(loud) {
 /* every synced project's 3D case, exactly as the CD editor shows it, goes to the cloud as cd3d:<id> so the phone shows the real case.
    Rebuilt only when the design, cover or name changed; one at a time, at phone texture size. */
 const fp3d = c => { const t = JSON.stringify([c.name, (c.covers || []).map(x => x.id), c.cover || null, S.cd.designs && S.cd.designs[c.id] || null, S.cd.caseType || 'jewel']); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
-async function cloud3D(C) {
-  if (cloud3D.busy || !C || !C.put) return; cloud3D.busy = true; S.cloud.fp3d = S.cloud.fp3d || {};
-  try { for (const c of cloudCols().filter(c => !isFolder(c) && !c.remote && !c.archived)) {
-      const f = fp3d(c); if (S.cloud.fp3d[c.id] === f) continue;
+async function cloud3D(C, loud) {
+  if (cloud3D.busy || !C || !C.put) return; S.cloud.fp3d = S.cloud.fp3d || {};
+  const todo = cloudCols().filter(c => !isFolder(c) && !c.remote && !c.archived && S.cloud.fp3d[c.id] !== fp3d(c)); if (!todo.length) { if (loud) toast('Every 3D case is in the cloud'); return; }
+  cloud3D.busy = true; const shown = loud || todo.length > 0; if (shown && !cloudSync.busy) upStart(todo.map(c => ({ k: 'cd3d:' + c.id, name: c.name + ' · 3D case', size: 1 })), 'Sending 3D cases'); // you see each case go up
+  let sent = 0;
+  try { for (const c of todo) {
+      const f = fp3d(c); if (S.cloud.fp3d[c.id] === f) continue; upStep('cd3d:' + c.id, 'up');
       await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 2000 })); // never while you're doing something
       if (UI.vw || S.view === 'cd' || S.view === 'cdplayer' || C3 && C3.rec) { cloud3DSoon(); break; } // the 3D view is in use: try again in a moment
-      const glb = await caseGLB(c, 1024, true); if (!glb) continue;
-      const r = await C.put('cd3d:' + c.id, new Uint8Array(glb), 'model/gltf-binary').catch(e => ({ ok: false }));
-      if (r && r.ok) { S.cloud.fp3d[c.id] = f; save(); }
-    } } finally { cloud3D.busy = false; }
+      const glb = await caseGLB(c, 1024, true); if (!glb) { upStep('cd3d:' + c.id, 'err'); continue; }
+      const r = await C.put('cd3d:' + c.id, new Uint8Array(glb), 'model/gltf-binary').catch(e => ({ ok: false, error: String(e.message || e) }));
+      if (r && r.ok) { S.cloud.fp3d[c.id] = f; sent++; upStep('cd3d:' + c.id, 'done'); save(); } else upStep('cd3d:' + c.id, 'err');
+    } } finally { cloud3D.busy = false; if (UP.label === 'Sending 3D cases') upEnd(sent < todo.length && !(UI.vw || S.view === 'cd' || S.view === 'cdplayer') ? (todo.length - sent) + ' case' + (todo.length - sent === 1 ? '' : 's') + " didn't send. Sync again to retry." : null); }
 }
 setTimeout(() => { const C = typeof CLD === 'function' && CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 20000); // at startup, quietly
 function cloud3DSoon() { clearTimeout(cloud3DSoon.t); cloud3DSoon.t = setTimeout(() => { const C = CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 8000); }
@@ -7233,7 +7250,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'intro-enter': { const el2 = $('#intro'); if (el2) { el2.classList.add('out'); setTimeout(() => el2.remove(), 250); } break; }
     case 'side-projects': S.view = 'library'; S.libTab = 'projects'; refresh(); break;
     case 'vw-full': vwFullSet(!UI.vwFull); break;
-    case 'cd-vis': { const c = col(id); if (!c) break; viewerFor(c.id); break; } // a viewer: it shows the CD and never starts playback; songs play only from a play button
+    case 'cd-vis': { const c = col(id); if (!c) break; viewerFor(c.id); const v = $('#viewer'); if (v) v.classList.add('bare'); break; } /* the CD key opens the clean view; the eye shows the full toolbar */ // a viewer: it shows the CD and never starts playback; songs play only from a play button
     case 'side-toggle': S.sideOff = !S.sideOff; document.body.classList.toggle('side-off', S.sideOff); save(); break;
     case 'side-mine': S.view = 'library'; S.libTab = 'mine'; refresh(); break;
     case 'acct-lib': acctLibSync(true); break;
