@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.47 · 2026-11-25
+
+- Soundboard: Keys work everywhere is now called Global Keybinds.
+- Soundboard trimmer moves like FL Studio's playlist: the wheel scrolls, Ctrl+wheel zooms at the mouse, drag the time ruler to zoom and scroll, right-drag pans, double-click the ruler or press F to fit the whole sound. The overview strip works as a scrollbar.
+- Shared links play in a Now Playing card: cover, ±10 seconds, volume, time left, and AirPlay on iPhone.
+
 ## 2.0.46 · 2026-11-25
 
 - Soundboard: looks and follows the app's style, light and dark, live.
