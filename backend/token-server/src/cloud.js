@@ -38,6 +38,7 @@ function cleanOp(x) {
       if ('artists' in f) { if (!Array.isArray(f.artists)) return 'Bad artists'; out.artists = f.artists.filter(a => typeof a === 'string' && a.trim()).slice(0, 10).map(a => a.trim().slice(0, 100)); }
       if ('type' in f) { if (!KINDS.includes(f.type)) return 'Bad type'; out.type = f.type; }
       if ('targetDate' in f) { if (f.targetDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(f.targetDate)) return 'Bad release date'; out.targetDate = f.targetDate; }
+      if ('cutsHidden' in f) out.cutsHidden = !!f.cutsHidden; /* bh-addlib: this project's undesignated drawer handle is hidden */
       if ('desc' in f) out.desc = str(f.desc, 2000);
       if ('meta' in f) { if (!f.meta || typeof f.meta !== 'object') return 'Bad meta'; out.meta = Object.fromEntries(PMETA.filter(k => typeof f.meta[k] === 'string').map(k => [k, f.meta[k].trim().slice(0, 120)])); }
       if (!Object.keys(out).length) return 'Nothing to change'; o.fields = out; return o; }
@@ -66,9 +67,38 @@ function cleanOp(x) {
       o.version = { id: v.id, name: str(v.name, 120).trim() || 'New version', ext: /^[a-z0-9]{1,5}$/.test(v.ext || '') ? v.ext : 'mp3', dur: Math.max(0, Math.min(864e2, +v.dur || 0)), size: Math.max(0, +v.size || 0), added: +v.added || Date.now() }; return o; }
     case 'setActiveVersion': return need('trackId', 'versionId') || o; // versionId === trackId means the original
     case 'renameVersion': return need('trackId', 'versionId') || named('name', 120) || (o.name ? o : 'A version needs a name');
+    /* add to library (bh-addlib): a song copied from someone's share link. Its files are already copied into this cloud (under
+       track.id, s:<track.id>). colId: into that project (cuts: its undesignated drawer, else disc or the first disc); no colId: Songs only. */
+    case 'importTrack': return cleanImport(x, o);
+    /* the undesignated drawer (bh-addlib): songs made for a project that aren't on its tracklist, kept in c.cuts */
+    case 'moveToCuts': return need('colId', 'trackId') || o;
+    case 'moveFromCuts': { const e = need('colId', 'trackId'); if (e) return e; if (x.disc != null) { if (!IDV.test(x.disc)) return 'Bad disc'; o.disc = x.disc; } return o; }
     case 'deleteVersion': return need('trackId', 'versionId') || (o.versionId === o.trackId ? 'The original can’t be deleted' : o);
     default: return 'Unknown change: ' + String(x.op).slice(0, 30);
   }
+}
+const FILEKEY = /^[A-Za-z0-9_-]{1,60}$/, DAWS = ['fl', 'ableton', 'logic', 'studioone', 'reaper', 'cubase', 'bitwig', 'protools', 'reason', 'garageband'];
+function cleanImport(x, o) {
+  if (x.colId != null) { if (!IDV.test(x.colId)) return 'Bad colId'; o.colId = x.colId; if (x.disc != null) { if (!IDV.test(x.disc)) return 'Bad disc'; o.disc = x.disc; } if (x.cuts) o.cuts = true; }
+  const t = x.track; if (!t || typeof t !== 'object' || !IDV.test(t.id || '')) return 'Bad song';
+  const tr = { id: t.id, title: str(t.title).trim() || 'Untitled', artist: str(t.artist).trim(), ext: /^[a-z0-9]{1,5}$/.test(t.ext || '') ? t.ext : 'mp3', dur: Math.max(0, Math.min(864e2, +t.dur || 0)), size: Math.max(0, +t.size || 0), added: +t.added || Date.now() };
+  const b = +t.bpm; if (b > 0 && b <= 400) tr.bpm = Math.round(b * 100) / 100; if (t.key) tr.key = str(t.key, 12); if (TSTAT.includes(t.status)) tr.status = t.status;
+  if (typeof t.lyrics === 'string' && t.lyrics) tr.lyrics = t.lyrics.slice(0, 20000);
+  if (Array.isArray(t.features)) tr.features = t.features.filter(a => typeof a === 'string' && a.trim()).slice(0, 10).map(a => a.trim().slice(0, 100));
+  if (Array.isArray(t.credits)) tr.credits = t.credits.filter(c => c && typeof c.role === 'string' && typeof c.name === 'string' && c.name.trim()).slice(0, 40).map(c => ({ role: c.role.trim().slice(0, 60), name: c.name.trim().slice(0, 100) }));
+  if (t.meta && typeof t.meta === 'object') { tr.meta = Object.fromEntries(TMETA.filter(k => typeof t.meta[k] === 'string' && t.meta[k]).map(k => [k, t.meta[k].trim().slice(0, 120)])); if (t.meta.explicit) tr.meta.explicit = true; }
+  /* Launcher / DAW links: names only (the sharer's paths mean nothing here); blob: a DAW project file copied into this cloud as daw:<blob> (not 'file': the desktop drops path-like keys) */
+  if (Array.isArray(t.daw)) tr.daw = t.daw.filter(L => L && typeof L.name === 'string' && L.name.trim()).slice(0, 20).map(L => ({ name: L.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().slice(0, 120) || 'project', ...(typeof L.blob === 'string' && FILEKEY.test(L.blob) ? { blob: L.blob } : {}), ...(DAWS.includes(L.app) ? { app: L.app } : {}), ...(typeof L.role === 'string' && L.role.trim() ? { role: L.role.trim().slice(0, 40) } : {}), ...(typeof L.size === 'number' ? { size: Math.max(0, L.size) } : {}) }));
+  if (Number.isInteger(t.dawDef) && t.dawDef >= 0 && t.dawDef < 20) tr.dawDef = t.dawDef;
+  const f = t.from; if (f && typeof f === 'object') tr.from = { share: /^[A-Za-z0-9_-]{10,12}$/.test(f.share || '') ? f.share : '', title: str(f.title).trim(), artist: str(f.artist).trim(), at: +f.at || Date.now() };
+  o.track = tr; return o;
+}
+/* the server adds edits too (bh-addlib: Add to library from a share link). Same checks as ones the web app sends. */
+export async function appendEdits(env, uid, ops) {
+  const clean = []; for (const x of ops) { const c = cleanOp(x); if (typeof c === 'string') return { error: [400, c] }; clean.push(c); }
+  return editsRW(env, `users/${uid}/edits.json`, d => { const have = new Set(d.ops.map(o => o.id)), add = clean.filter(o => !have.has(o.id));
+    if (d.ops.length + add.length > EDITS_MAX) return { error: [409, 'Too many changes are waiting for Compass Music Player on your computer. Open it to sync, then try again.'] };
+    const now = Date.now(); add.forEach(o => { o.at = now; d.ops.push(o); }); return { added: add.length }; }, uid);
 }
 /* ===== folders (bh-folders) ==========================================================================================
    newFolder {col: {id, name, created, h1, h2}, from?: [colId, colId]}  an empty folder, or (from) the one made by dropping a project on another
