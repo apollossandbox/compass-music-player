@@ -1,6 +1,6 @@
 // Compass on the phone (/app): the desktop Music Player, laid out for a phone. Listening and downloading only (no uploads, no CD Creator):
 // Library (digital albums, local albums, projects and folders from your cloud library), Search, the CD Player (viewer), Store and your account.
-// Themes follow the desktop: Movie, Crystal or Classic, light or dark, read from your profile (you can change them here too).
+// Themes follow the desktop (Movie, Crystal, Chrome, Visualizer, Night Shift, Aluminum, Glass Red, Space Cadet or Classic), light or dark, read from your profile (you can change them here too).
 // Playing (bh-stream): songs play from their MP3 streaming copy (s:<key>) when the desktop has made one (plinks); downloads and
 // zips always get the original, and an MP3 original is saved as a WAV made in the browser (src/wav.js).
 import { wavBytes, mp3Rate, toWav } from './wav.js';
@@ -441,6 +441,65 @@ html[data-skin="chrome"] .rkey.cdk::before { content: ''; width: 30px; height: 3
 /* a project without a cover: the silver disc on a brushed plate */
 html[data-skin="chrome"] [style*="linear-gradient(135deg,hsl("] { --csd-fr: #2a3038; --csd-fr2: #12151a; background: radial-gradient(circle closest-side, var(--csd-fr) 0 10.6%, rgba(0,0,0,.4) 10.8% 11.6%, transparent 11.8% 73%, rgba(0,0,0,.25) 76.4%, rgba(0,0,0,.55) 77.6%, var(--csd-fr) 78.2%, var(--csd-fr2) 100%), var(--csd-mark, none) center / 52% 52% no-repeat, repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.08) 0 1px, rgba(0,0,0,.05) 1px 2px), conic-gradient(from 22deg, #f6f8fb, #98a1ad 11%, #fdfeff 23%, #b3bbc6 36%, #eef1f5 49%, #8b94a0 61%, #f8fafc 74%, #a6afba 87%, #f6f8fb) !important; }
 html[data-skin="chrome"][data-tone="light"] [style*="linear-gradient(135deg,hsl("] { --csd-fr: #eef1f4; --csd-fr2: #c3c9d1; }
+/* ---------- Visualizer, Night Shift, Aluminum, Glass Red and Space Cadet: the desktop's five newer styles, light or dark.
+   Play and pause keys carry the style's accent; every other key keeps the style's own material ---------- */
+html[data-skin="visualizer"] { --bg: #04070d; --bgimg: radial-gradient(130% 50% at 50% 112%, rgba(20,150,220,.26), transparent 62%), radial-gradient(100% 45% at 85% -10%, rgba(60,120,255,.16), transparent 60%), linear-gradient(180deg, #08101e, #020409);
+  --panel: #0a111c; --panel2: #121c2b; --line: #1d2c40; --ink: #eef7ff; --ink2: rgba(226,242,255,.86); --ink3: rgba(214,236,255,.74); --acc: #d6ebf8; --onacc: #03111d;
+  --btn: linear-gradient(180deg, #4a5d7a 0%, #24324a 48%, #0f1828 52%, #17243a 100%); --btnhi: rgba(190,230,255,.42); --btnsh: inset 0 1px 0 rgba(190,230,255,.42), 0 0 0 1px rgba(0,0,0,.4), 0 3px 8px -3px rgba(0,0,0,.8); --bar: rgba(8,14,24,.94);
+  --play: #5fdcff; --pk-bg: radial-gradient(64% 36% at 50% 17%, rgba(255,255,255,.9), rgba(255,255,255,.22) 64%, rgba(255,255,255,0) 100%), radial-gradient(circle at 50% 82%, rgba(140,245,255,.85), rgba(60,220,255,0) 55%), radial-gradient(circle at 50% 46%, #3cc6f0 0%, #137fc0 50%, #08427a 82%, #052a50 100%);
+  --pk-ink: #fff; --pk-sh: inset 0 -4px 7px rgba(0,20,50,.5), inset 0 1px 2px rgba(220,250,255,.6), 0 0 0 2px #0b1524, 0 0 0 3px rgba(120,220,255,.45), 0 0 16px 1px rgba(70,210,255,.38), 0 6px 14px -4px rgba(0,0,0,.6); }
+html[data-skin="visualizer"][data-tone="light"] { --bg: #dfe8f1; --bgimg: radial-gradient(130% 50% at 50% 112%, rgba(40,170,230,.22), transparent 62%), linear-gradient(180deg, #edf3f9, #d2dde8);
+  --panel: #f4f8fc; --panel2: #e2ebf4; --line: #b4c6d8; --ink: #06121e; --ink2: #22364a; --ink3: #45596d; --acc: #1c2b44; --onacc: #fff;
+  --btn: linear-gradient(180deg, #ffffff 0%, #eaf3fa 48%, #cfe0ee 52%, #e8f2fa 100%); --btnhi: #fff; --btnsh: inset 0 1px 0 #fff, 0 1px 0 #7f98b0, 0 3px 6px -3px rgba(20,60,100,.4); --bar: rgba(236,243,249,.94);
+  --play: #0a64a0; --pk-sh: inset 0 -4px 7px rgba(0,20,50,.45), inset 0 1px 2px rgba(220,250,255,.6), 0 0 0 2px #8aa5bd, 0 0 0 3px rgba(255,255,255,.9), 0 6px 14px -4px rgba(10,40,80,.45); }
+html[data-skin="nightshift"] { --bg: #121212; --bgimg: linear-gradient(180deg, #262626 0, #121212 340px, #121212);
+  --panel: #181818; --panel2: #262626; --line: #2c2c2c; --ink: #ffffff; --ink2: rgba(255,255,255,.84); --ink3: rgba(255,255,255,.72); --acc: #ffffff; --onacc: #000;
+  --btn: #2a2a2a; --btnhi: transparent; --btnsh: none; --bar: rgba(0,0,0,.96);
+  --play: #1ed760; --pk-bg: #1ed760; --pk-ink: #000; --pk-sh: 0 8px 20px -8px rgba(0,0,0,.7); }
+html[data-skin="nightshift"][data-tone="light"] { --bg: #ffffff; --bgimg: linear-gradient(180deg, #ececec 0, #ffffff 340px, #ffffff);
+  --panel: #f6f6f6; --panel2: #ececec; --line: #dcdcdc; --ink: #000; --ink2: #333; --ink3: #555; --acc: #000; --onacc: #fff;
+  --btn: #ececec; --bar: rgba(255,255,255,.96); --play: #0a7a35; --pk-sh: 0 6px 16px -8px rgba(0,0,0,.4); }
+html[data-skin="aluminum"] { --bg: #1b1d20; --bgimg: linear-gradient(180deg, #24272b, #17191b);
+  --panel: #25282c; --panel2: #2f3237; --line: #3a3e44; --ink: #f4f5f7; --ink2: rgba(244,245,247,.86); --ink3: rgba(244,245,247,.74); --acc: #e6e6e6; --onacc: #111;
+  --btn: linear-gradient(180deg, #62666d 0%, #474b51 48%, #35383d 52%, #404449 100%); --btnhi: rgba(255,255,255,.3); --btnsh: inset 0 1px 0 rgba(255,255,255,.3), 0 0 0 1px #0f1012, 0 3px 6px -3px rgba(0,0,0,.7);
+  --bar: rgba(52,55,60,.96); --play: #86b6ff;
+  --pk-bg: radial-gradient(62% 34% at 50% 18%, rgba(255,255,255,.95), rgba(255,255,255,.3) 65%, rgba(255,255,255,0) 100%), radial-gradient(circle at 50% 52%, #93a8c2 0%, #5f7695 55%, #3c5172 100%); --pk-ink: #fff;
+  --pk-sh: inset 0 -3px 6px rgba(10,25,50,.45), inset 0 1px 1px rgba(255,255,255,.8), 0 0 0 2px #8c9299, 0 0 0 3px rgba(0,0,0,.45), 0 4px 10px -4px rgba(0,0,0,.6); }
+html[data-skin="aluminum"][data-tone="light"] { --bg: #f4f5f7; --bgimg: linear-gradient(180deg, #fbfbfc, #eceef1);
+  --panel: #ffffff; --panel2: #eef1f5; --line: #cfd4db; --ink: #000; --ink2: #2b2f35; --ink3: #4d535b; --acc: #4f555c; --onacc: #fff;
+  --btn: linear-gradient(180deg, #ffffff 0%, #f1f1f1 48%, #dcdcdc 52%, #ebebeb 100%); --btnhi: #fff; --btnsh: inset 0 1px 0 #fff, 0 0 0 1px #9a9a9a, 0 2px 4px -2px rgba(0,0,0,.35); --bar: rgba(220,220,220,.96);
+  --play: #1b5bc4; --pk-sh: inset 0 -3px 6px rgba(10,25,50,.4), inset 0 1px 1px rgba(255,255,255,.85), 0 0 0 2px #a3a9b1, 0 0 0 3px rgba(0,0,0,.2), 0 4px 10px -4px rgba(0,0,0,.4); }
+html[data-skin="glassred"] { --bg: #1c1c1e; --bgimg: linear-gradient(180deg, #252527, #1c1c1e 360px, #1c1c1e);
+  --panel: #2c2c2e; --panel2: #3a3a3c; --line: #3d3d40; --ink: #f5f5f7; --ink2: rgba(245,245,247,.85); --ink3: rgba(245,245,247,.72); --acc: #f5f5f7; --onacc: #1d1d1f;
+  --btn: rgba(255,255,255,.12); --btnhi: transparent; --btnsh: none; --bar: rgba(30,30,32,.74); --glass: blur(24px) saturate(1.8);
+  --play: #ff4f6a; --pk-bg: #fa2d48; --pk-ink: #fff; --pk-sh: 0 8px 20px -8px rgba(250,45,72,.6); }
+html[data-skin="glassred"][data-tone="light"] { --bg: #ffffff; --bgimg: none;
+  --panel: #ffffff; --panel2: #f2f2f7; --line: #e0e0e5; --ink: #1d1d1f; --ink2: #3f3f44; --ink3: #5e5e64; --acc: #1d1d1f; --onacc: #fff;
+  --btn: rgba(0,0,0,.06); --bar: rgba(250,250,252,.78); --play: #d6153a; --pk-sh: 0 6px 16px -6px rgba(250,45,72,.55); }
+html[data-skin="cadet"] { --bg: #0b0a12; --bgimg: radial-gradient(1.4px 1.4px at 12% 22%, rgba(255,255,255,.7), transparent) 0 0 / 300px 260px, radial-gradient(1px 1px at 70% 64%, rgba(220,210,255,.6), transparent) 0 0 / 220px 200px, radial-gradient(120% 50% at 100% -10%, rgba(130,90,255,.22), transparent 60%), linear-gradient(180deg, #110f1c, #07060c);
+  --panel: #17151f; --panel2: #221f2f; --line: #302b45; --ink: #f5f3ff; --ink2: rgba(245,243,255,.86); --ink3: rgba(240,236,255,.74); --acc: #eef0f5; --onacc: #0e0b1a;
+  --btn: linear-gradient(180deg, #45405c 0%, #2c283e 52%, #211e30 100%); --btnhi: rgba(255,255,255,.26); --btnsh: inset 0 1px 0 rgba(255,255,255,.26), 0 0 0 1px #06050c, 0 3px 8px -3px rgba(0,0,0,.8); --bar: rgba(22,19,32,.95);
+  --play: #b6f24e; --pk-bg: radial-gradient(60% 34% at 50% 18%, rgba(255,255,255,.88), rgba(255,255,255,.2) 65%, rgba(255,255,255,0) 100%), radial-gradient(circle at 50% 52%, #ccf766 0%, #96df22 55%, #62ab0e 100%); --pk-ink: #10210a;
+  --pk-sh: inset 0 -4px 7px rgba(30,70,0,.45), inset 0 1px 2px rgba(255,255,255,.7), 0 0 0 3px #8a5cff, 0 0 0 4px rgba(10,5,30,.55), 0 6px 14px -4px rgba(0,0,0,.6); }
+html[data-skin="cadet"][data-tone="light"] { --bg: #eceef4; --bgimg: radial-gradient(120% 50% at 100% -10%, rgba(140,100,255,.16), transparent 60%), radial-gradient(110% 50% at -10% 110%, rgba(150,230,40,.14), transparent 60%), linear-gradient(180deg, #f5f6fa, #e5e7ef);
+  --panel: #ffffff; --panel2: #eef0f5; --line: #cfd2dd; --ink: #0e0b1a; --ink2: #2c2840; --ink3: #4b4763; --acc: #18152b; --onacc: #fff;
+  --btn: linear-gradient(180deg, #ffffff 0%, #f3f4f8 55%, #dfe2ea 100%); --btnhi: #fff; --btnsh: inset 0 1px 0 #fff, 0 0 0 1px #a6abbb, 0 3px 6px -3px rgba(40,30,80,.35); --bar: rgba(255,255,255,.95);
+  --play: #5a2ed0; --pk-sh: inset 0 -4px 7px rgba(30,70,0,.4), inset 0 1px 2px rgba(255,255,255,.75), 0 0 0 3px #7a4cf0, 0 0 0 4px rgba(255,255,255,.9), 0 6px 14px -4px rgba(40,30,80,.45); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) :is(#dsw, .pw, #cvm) { --hl: var(--play); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) .rkey { color: var(--ink); background: var(--btn); box-shadow: var(--btnsh); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) :is(.rplay, .pbtn, #mini #mp, #np .npb .pp, .cdb .pp) { border-radius: 50%; color: var(--pk-ink); background: var(--pk-bg); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--pk-sh); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) #mini #mp { width: 38px; height: 38px; box-shadow: none; }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) :is(.rplay, .pbtn, #mini #mp, #np .npb .pp, .cdb .pp):active:not(:disabled) { filter: brightness(.92); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) #mini .ring { background: conic-gradient(var(--play) calc(var(--p) * 1%), color-mix(in srgb, var(--ink) 16%, transparent) 0); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) :is(#np input[type=range], .cdc input) { accent-color: var(--play); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) nav button.on { color: var(--play); }
+html[data-skin="glassred"] :is(nav, #mini) { -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
+html[data-skin="cadet"] nav { border-top: 3px solid #7a4cf0; box-shadow: inset 0 1px 0 #b6f24e; } html[data-skin="cadet"][data-tone="light"] nav { box-shadow: inset 0 1px 0 #9be22d; }
+html[data-skin="aluminum"] nav { background: repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, rgba(0,0,0,.04) 1px 2px, rgba(255,255,255,0) 2px 4px), linear-gradient(180deg, #55585e, #2a2c30); border-top-color: #0a0b0c; }
+html[data-skin="aluminum"][data-tone="light"] nav { background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 1px, rgba(0,0,0,.03) 1px 2px, rgba(255,255,255,0) 2px 4px), linear-gradient(180deg, #eeeeee, #bebebe); border-top-color: #7d7d7d; }
+html[data-skin="aluminum"] .songs li:nth-child(even):not(.on) { background: rgba(255,255,255,.04); } html[data-skin="aluminum"][data-tone="light"] .songs li:nth-child(even):not(.on) { background: #edf3fd; }
+html[data-skin="visualizer"] nav { background: linear-gradient(180deg, rgba(170,225,255,.14) 0%, rgba(170,225,255,.04) 48%, rgba(0,0,0,0) 50%), rgba(8,14,24,.95); }
+html[data-skin="visualizer"][data-tone="light"] nav { background: linear-gradient(180deg, #ffffff 0%, #eef5fb 48%, #d9e6f1 52%, #e9f1f8 100%); }
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
@@ -488,8 +547,8 @@ const sealedT = t => !!t && t.redeemed === null; /* a copy nobody has opened yet
 async function loadMine() { st.mine = auth.currentUser ? (await api('/v1/tokens')).tokens : []; applyTheme(); }
 async function loadStore() { st.store = (await api('/v1/store')).releases; }
 
-/* ---------- themes: the desktop's Movie, Crystal, Chrome and Classic, light or dark ---------- */
-const THEMES = [['dk', 'Movie', ['#0b0f17', '#c9ced6', '#3a7be0']], ['crystal', 'Crystal', ['#7da2ff', '#e7b6ff', '#1b2236']], ['chrome', 'Chrome', ['#3a414b', '#c9d0d8', '#e0241b']], ['classic', 'Classic', ['#131315', '#27272b', '#f4f4f2']]];
+/* ---------- themes: the desktop's Movie, Crystal, Chrome, Visualizer, Night Shift, Aluminum, Glass Red, Space Cadet and Classic, light or dark ---------- */
+const THEMES = [['dk', 'Movie', ['#0b0f17', '#c9ced6', '#3a7be0']], ['crystal', 'Crystal', ['#7da2ff', '#e7b6ff', '#1b2236']], ['chrome', 'Chrome', ['#3a414b', '#c9d0d8', '#e0241b']], ['visualizer', 'Visualizer', ['#0a1424', '#2fb6e6', '#cfe6f5']], ['nightshift', 'Night Shift', ['#121212', '#2a2a2a', '#1ed760']], ['aluminum', 'Aluminum', ['#d4d4d4', '#3d80df', '#f5f7ec']], ['glassred', 'Glass Red', ['#f5f5f7', '#fa2d48', '#1c1c1e']], ['cadet', 'Space Cadet', ['#f4f5f9', '#8a5cff', '#a6ea34']], ['classic', 'Classic', ['#131315', '#27272b', '#f4f4f2']]];
 const ownsMovie = () => (st.mine || []).some(t => t.release === MOVIE);
 const themeOk = k => k !== 'dk' || ownsMovie();
 function themePick() { const loc = localStorage.getItem('skin'), pr = (st.prof || {}).skin; for (const k of [loc, pr]) if (k && THEMES.some(t => t[0] === k) && themeOk(k)) return k; return ownsMovie() ? 'dk' : 'crystal'; }

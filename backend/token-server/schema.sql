@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   verified INTEGER NOT NULL DEFAULT 0,     -- verified artist seal, set from /admin
   roles TEXT NOT NULL DEFAULT '',          -- comma list: listener, artist, producer, manager
   artist TEXT NOT NULL DEFAULT '',         -- artist name
-  skin TEXT,                               -- crystal, dk, chrome, classic
+  skin TEXT,                               -- crystal, dk, chrome, visualizer, nightshift, aluminum, glassred, cadet, classic
   tone TEXT,                               -- light, dark
   show_collection INTEGER NOT NULL DEFAULT 1, -- 1: anyone who can see the profile sees the albums owned; 0: the count only
   updated INTEGER
