@@ -1,6 +1,6 @@
 {
-  "version": "2.0.14",
-  "installerVersion": "2.0.14",
+  "version": "2.0.15",
+  "installerVersion": "2.0.15",
   "live": {
     "shell": "bcef62a5c3cef90a",
     "files": [
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "b100abaee2fa80dd9d05da1bcc85c2849f25b428b09deac847c88d10f3c03047",
-        "size": 1133717
+        "sha256": "54b90c15f3275500be540ef5f7dd7e536c70775c6ec7db1f4d98180d90261794",
+        "size": 1140021
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -72,11 +72,19 @@
     ]
   },
   "file": "Compass-Setup.exe",
-  "size": 84977754,
-  "sha256": "dafadd8c023baed23688f794b72e18e10bdf8065e021175017bec6c448f2b08e",
-  "notes": "Settings › Experimental build: get test versions early. Off by default. Small fixes now install by themselves in the background and load when nothing is playing. Library covers: 2D or 3D is set per page. Hold Shift when you right-click to apply to every page. Changing a setting no longer makes the whole page jump. Only the button you pressed moves. Light mode: the CD Player song list and track numbers are readable. Button sounds stay quiet while music plays.",
+  "size": 84978977,
+  "sha256": "669e65545c05aa64e0bf593a46313873c2422b6604297703b82f94127b7e710e",
+  "notes": "Stats is now Wrapped: minutes listened, top song, top artist and top project in four bold panels. The Library button always opens the library, even when Stats or Archive is open.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.15",
+      "d": "2026-11-25",
+      "items": [
+        "Stats is now Wrapped: minutes listened, top song, top artist and top project in four bold panels.",
+        "The Library button always opens the library, even when Stats or Archive is open."
+      ]
+    },
     {
       "v": "2.0.14",
       "d": "2026-11-25",
@@ -278,13 +286,6 @@
         "Every project's name, cover, tracklist and details sync to your cloud whenever you're signed in, even with the cloud library off. Songs and files go up only for projects you upload.",
         "Settings › Storage › Manage cloud projects: search and filter every project (songs in the cloud, info only, on this computer or not), sort by cloud space, and for each one: Upload songs, Keep on this computer only (takes its songs out of the cloud and frees the space), Download, or Delete.",
         "Deleting a project while signed in asks where from: this computer (it stays in your cloud with a download button), the cloud (it stays on this computer), or everywhere."
-      ]
-    },
-    {
-      "v": "1.32.2",
-      "d": "2026-11-22",
-      "items": [
-        "Fixed: opening Settings could leave a blank screen on some Windows PCs. Settings now uses two plain columns, and if a page ever can't open it says why instead of going blank."
       ]
     }
   ]
