@@ -32,7 +32,7 @@ function liveCleanup() { if (!liveCurrent()) { try { fs.rmSync(liveRoot(), { rec
 async function liveUpdate(info) {
   const L = info.live, dirName = 'v' + info.version, root = liveRoot(), tmp = path.join(root, dirName + '.part'), dest = path.join(root, dirName), base = new URL('app/', feedFor()).toString();
   if (!/^[\d.]+$/.test(info.version) || !Array.isArray(L.files) || !L.files.some(f => f.p === 'index.html')) throw new Error('The update file is incomplete.');
-  fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true }); ui('start', 'Music Player ' + info.version);
+  fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true }); ui('start', 'Compass Music Player ' + info.version);
   const cur = liveCurrent(), have = [path.join(__dirname, 'app'), ...(cur ? [path.join(root, cur.dir)] : [])], total = L.files.reduce((n, f) => n + (f.size || 0), 0); let got = 0;
   try {
     for (const f of L.files) {
@@ -45,13 +45,13 @@ async function liveUpdate(info) {
         if (!buf) { r = await net.fetch(base + rel + '?v=' + info.version + '&t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('Download failed for ' + f.p + ' (' + r.status + ').'); buf = Buffer.from(await r.arrayBuffer()); }
         if (sha(buf) !== f.sha256) throw new Error('A downloaded file did not match (' + f.p + '). Try again in a few minutes.'); }
       const out = path.join(tmp, ...f.p.split('/')); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, buf);
-      got += f.size || 0; if (win && total) { win.setProgressBar(got / total); ui('prog', 'Music Player ' + info.version, got / total); }
+      got += f.size || 0; if (win && total) { win.setProgressBar(got / total); ui('prog', 'Compass Music Player ' + info.version, got / total); }
     }
-  } catch (e) { fs.rmSync(tmp, { recursive: true, force: true }); ui('err', 'Music Player ' + info.version, String(e && e.message || e)); throw e; } finally { if (win) win.setProgressBar(-1); }
+  } catch (e) { fs.rmSync(tmp, { recursive: true, force: true }); ui('err', 'Compass Music Player ' + info.version, String(e && e.message || e)); throw e; } finally { if (win) win.setProgressBar(-1); }
   fs.rmSync(dest, { recursive: true, force: true }); fs.renameSync(tmp, dest);
   fs.writeFileSync(path.join(root, 'current.json'), JSON.stringify({ version: info.version, shell: SHELL, dir: dirName }));
   for (const n of fs.readdirSync(root)) if (n !== dirName && n !== 'current.json') fs.rmSync(path.join(root, n), { recursive: true, force: true });
-  ui('done', 'Music Player ' + info.version); if (win) win.webContents.send('tp-live-ready', info.version); // the page reloads itself once nothing is playing
+  ui('done', 'Compass Music Player ' + info.version); if (win) win.webContents.send('tp-live-ready', info.version); // the page reloads itself once nothing is playing
 }
 
 let win = null;
@@ -99,12 +99,12 @@ async function checkForUpdates(manual, exp, quiet) {
     if (quiet) return;
     const showLog = () => { if (win) win.webContents.send('tp-changelog', { changelog: Array.isArray(info.changelog) ? info.changelog : [], since: app.getVersion() }); };
     if (!info.version || !newer(info.version, appVersion())) {
-      if (manual) { const { response } = await dialog.showMessageBox(win, { type: 'info', buttons: ['OK', "What's new"], defaultId: 0, cancelId: 0, message: 'Music Player is up to date', detail: 'You have ' + verName(appVersion()) + '.' }); if (response === 1) showLog(); }
+      if (manual) { const { response } = await dialog.showMessageBox(win, { type: 'info', buttons: ['OK', "What's new"], defaultId: 0, cancelId: 0, message: 'Compass Music Player is up to date', detail: 'You have ' + verName(appVersion()) + '.' }); if (response === 1) showLog(); }
       return;
     }
     const { response } = await dialog.showMessageBox(win, {
       type: 'info', buttons: ['Update and restart', "What's new", 'Later'], defaultId: 0, cancelId: 2,
-      message: `Music Player ${verName(info.version)}${expBuild ? ' (experimental build)' : ''} is available`,
+      message: `Compass Music Player ${verName(info.version)}${expBuild ? ' (experimental build)' : ''} is available`,
       detail: `You have ${verName(appVersion())}.${info.notes ? '\n\n' + info.notes : ''}\n\nMusic Player downloads the update, installs it and restarts by itself. Your projects are kept.`
     });
     if (response === 1) { showLog(); return; }
@@ -115,12 +115,12 @@ async function checkForUpdates(manual, exp, quiet) {
     if (!res.ok) throw new Error('Download failed (' + res.status + ').');
     const total = +res.headers.get('content-length') || 0, reader = res.body.getReader(), chunks = []; let got = 0;
     const say = t => { if (win && !win.isDestroyed()) win.webContents.executeJavaScript(`typeof toast === 'function' && toast(${JSON.stringify(t)})`).catch(() => {}); };
-    let shown = -1; ui('start', 'Music Player ' + info.version);
-    for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(Buffer.from(value)); got += value.length; if (total && win) { win.setProgressBar(got / total); const pc = Math.floor(got / total * 10) * 10; if (pc !== shown) { shown = pc; ui('prog', 'Music Player ' + info.version, got / total); } } }
+    let shown = -1; ui('start', 'Compass Music Player ' + info.version);
+    for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(Buffer.from(value)); got += value.length; if (total && win) { win.setProgressBar(got / total); const pc = Math.floor(got / total * 10) * 10; if (pc !== shown) { shown = pc; ui('prog', 'Compass Music Player ' + info.version, got / total); } } }
     if (win) win.setProgressBar(-1);
     fs.writeFileSync(dest, Buffer.concat(chunks));
     if (total && got !== total) throw new Error('The download was cut short. Try again.');
-    ui('done', 'Music Player ' + info.version); say('Installing the update. Music Player restarts by itself in a moment…');
+    ui('done', 'Compass Music Player ' + info.version); say('Installing the update. Compass Music Player restarts by itself in a moment…');
     // install in place, no setup wizard: /S = silent, --updated = keep settings, --force-run = start Compass again when done
     spawn(dest, ['--updated', '/S', '--force-run'], { detached: true, stdio: 'ignore' }).unref();
     setTimeout(() => app.quit(), 1500);
@@ -399,7 +399,7 @@ app.whenReady().then(() => {
     const zipped = /\.zip$/i.test(file); if (zipped && !zipHasFlp(file)) return { ok: false, error: 'That zip has no FL Studio project in it' };
     if (!zipped) exe = flExeFor(file, exe);
     if (typeof exe === 'string' && /\.(exe|app)$/i.test(exe) && fs.existsSync(exe)) { try { require('child_process').spawn(exe, [file], { detached: true, stdio: 'ignore', cwd: path.dirname(exe) }).unref(); return { ok: true }; } catch (err) {} }
-    if (zipped) return { ok: false, error: "Music Player can't find FL Studio. Use Add DAW in the Launcher, then try again." }; // Windows would open the zip in Explorer instead
+    if (zipped) return { ok: false, error: "Compass Music Player can't find FL Studio. Use Add DAW in the Launcher, then try again." }; // Windows would open the zip in Explorer instead
     const err = await shell.openPath(file); return err ? { ok: false, error: err } : { ok: true };
   }
   ipcMain.handle('tp-paths-exist', (e, list) => (Array.isArray(list) ? list : []).slice(0, 2000).map(f => { try { return typeof f === 'string' && path.isAbsolute(f) && fs.existsSync(f); } catch (err) { return false; } }));
@@ -450,7 +450,7 @@ app.whenReady().then(() => {
   ipcMain.handle('tp-live-reload', () => { if (win && liveCurrent()) win.loadFile(indexPath()); });
   createWindow();
   setTimeout(() => checkForUpdates(false), 6000);
-  setInterval(() => checkForUpdates(false, undefined, true), 30 * 60 * 1000); // hotfixes arrive while Music Player is open; installer updates wait for the next start or a manual check
+  setInterval(() => checkForUpdates(false, undefined, true), 30 * 60 * 1000); // hotfixes arrive while Compass Music Player is open; installer updates wait for the next start or a manual check
 });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => app.quit());

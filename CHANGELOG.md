@@ -2,9 +2,13 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.21 · 2026-11-25
+
+- The CD Player button opens All discs.
+
 ## 2.0.20 · 2026-11-25
 
-- The app is called Music Player everywhere it talks about itself. Compass is the company.
+- The app calls itself Compass Music Player, never just Compass.
 
 ## 2.0.19 · 2026-11-25
 
@@ -92,8 +96,8 @@ Every Compass release, newest first. The app shows the same list under Settings 
 
 ## 2.0.6 · 2026-11-23
 
-- Your theme (Movie, Crystal or Classic, light or dark) now carries over to Music Player on your phone.
-- Music Player on your phone is rebuilt like the desktop Music Player: Library with grid or list, folders, the CD Player, Store, and song and album downloads.
+- Your theme (Movie, Crystal or Classic, light or dark) now carries over to Compass Music Player on your phone.
+- Compass Music Player on your phone is rebuilt like the desktop Music Player: Library with grid or list, folders, the CD Player, Store, and song and album downloads.
 
 ## 2.0.5 · 2026-11-23
 
@@ -198,7 +202,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 
 - Every project's name, cover and tracklist now goes up to your cloud automatically, a few seconds after you change it. Songs and files only go up for the projects you choose.
 - Projects from your other devices show up in your library with their cover and tracklist. A hollow download button on the cover means the songs aren't on this computer yet: click it (or press play) to download them.
-- If the songs aren't in the cloud yet, Music Player asks the computer that has them to upload them on its next sync, then downloads them here once they're up.
+- If the songs aren't in the cloud yet, Compass Music Player asks the computer that has them to upload them on its next sync, then downloads them here once they're up.
 - Web app: your profile and username stay saved. It no longer asks you to set up your profile every time you open it.
 - Web app: projects whose songs are only on your computer show a download button. Tap it to ask your computer to upload them.
 
@@ -289,7 +293,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Buy several copies at once to gift to friends. If you already own an album, Gift a copy shows with the price.
 - Library › CDs shows every CD as a 3D case or disc. Press M to switch.
 - The ··· button on Projects and Digital albums is gone. Right-click the heading for the same options.
-- Albums taken back by Music Player lose the verified badge. Releasing albums and awarding names now happen on the Compass release site, not in the app.
+- Albums taken back by Compass Music Player lose the verified badge. Releasing albums and awarding names now happen on the Compass release site, not in the app.
 
 ## 1.24.2 · 2026-11-22
 
@@ -305,7 +309,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 
 - Every verified copy has a number; hover the badge to see "#N of 100" or "#N of ∞".
 - Music Store: covers show again; the page title and banner (release, label, title, line, button) are set from the release site.
-- Cloud library: after signing in, Music Player asks once to save your projects, digital albums and CD designs to the cloud. Only new files upload, changes sync a minute or so later, and projects or songs added on another device (or the web app) come in. Settings › Cloud library shows usage and the free week, with Sync now and Turn off.
+- Cloud library: after signing in, Compass Music Player asks once to save your projects, digital albums and CD designs to the cloud. Only new files upload, changes sync a minute or so later, and projects or songs added on another device (or the web app) come in. Settings › Cloud library shows usage and the free week, with Sync now and Turn off.
 
 ## 1.23.0 · 2026-11-22
 
@@ -357,7 +361,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 
 - CD Creator: New CD › Choose project… shows your projects as a cover grid, 3 across, and scrolls past 9.
 - Window scaling: hiding the sidebar no longer squeezes the page into a thin strip. Smaller windows shrink a little to keep the full-screen layout (Settings › Interface size: Auto, Small, Medium, Large). Discs stack when the window is narrow, and the Library search no longer wraps.
-- Link DAW session: choose from the FL Studio projects Music Player already found (searchable, newest first), or Open from files.
+- Link DAW session: choose from the FL Studio projects Compass Music Player already found (searchable, newest first), or Open from files.
 - Zipped loop packages can be linked to songs too, and open in FL Studio.
 - Songs you add are also copied into your data folder: the project's folder, or Songs for loose songs.
 - The Windows media overlay shows the album cover.
@@ -421,7 +425,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Sidebar: hover a project or album cover for a play button; Shift+click an album tile just opens it. Hide the sidebar with the arrow by the logo or Ctrl+B.
 - Click a project cover to see it large. Local digital albums can be edited. Import asks for the artist. Project menu: Go to CD Creator, and Export (the whole project with its CD files).
 - Windows media overlay shows the song, artist, album and cover. CD viewer song list has playback controls. New CD visualizer button on project pages. Volume slider is finer and more even.
-- Updates go back to the installer: Music Player checks for a new version, downloads it and installs it. The check now sees new versions right away.
+- Updates go back to the installer: Compass Music Player checks for a new version, downloads it and installs it. The check now sees new versions right away.
 
 ## 1.17.2 · 2026-11-16
 
@@ -471,7 +475,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 
 ## 1.16.1 · 2026-11-16
 
-- Accounts: once you sign in, Music Player saves a list of your library to your account (every project, digital album and song, and which albums are verified; not the audio). It updates a minute after you change something. Settings › Profile shows when it last saved.
+- Accounts: once you sign in, Compass Music Player saves a list of your library to your account (every project, digital album and song, and which albums are verified; not the audio). It updates a minute after you change something. Settings › Profile shows when it last saved.
 
 ## 1.16.0 · 2026-11-16
 
@@ -491,11 +495,11 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Themes mod: Settings › Mods › Themes › Get, then pick a theme under Appearance. Add your own in its mod.json.
 - Library: search and sort (Recent, Name, Artist, Year) for Projects, Digital albums and Archive, plus a Filter menu (All, Verified, Local) for digital albums. Cards: the verified seal sits right after the name, long names wrap to two lines, and digital albums show artist · songs · year.
 - CD Creator: removed the green “CD started” check on CD cards, so it isn’t mistaken for the verified seal.
-- Updates: most updates now install inside Music Player in the background and load with Reload, no installer. Releases that change the Windows side still use the installer.
+- Updates: most updates now install inside Compass Music Player in the background and load with Reload, no installer. Releases that change the Windows side still use the installer.
 
 ## 1.15.1 · 2026-11-16
 
-- Fix: 1.15.0 could empty your library list the first time it started. If yours is empty, Music Player offers to restore the copy from before the update (your audio and covers were never touched). Settings › Backup › Find an older copy does the same any time.
+- Fix: 1.15.0 could empty your library list the first time it started. If yours is empty, Compass Music Player offers to restore the copy from before the update (your audio and covers were never touched). Settings › Backup › Find an older copy does the same any time.
 
 ## 1.15.0 · 2026-11-16
 
@@ -516,7 +520,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 ## 1.13.9 · 2026-11-16
 
 - Store pages: right-clicking the CD case no longer opens the CD Creator’s editing menu.
-- Convert: YouTube links work again. Music Player gives the link tool its own built-in JavaScript runtime (YouTube now requires one), keeps the tool up to date weekly, and shows the real error instead of a warning.
+- Convert: YouTube links work again. Compass Music Player gives the link tool its own built-in JavaScript runtime (YouTube now requires one), keeps the tool up to date weekly, and shows the real error instead of a warning.
 
 ## 1.13.8 · 2026-11-16
 
@@ -592,7 +596,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 
 ## 1.11.5 · 2026-11-15
 
-- Logo: the W is gone. Music Player is the disc on its own, in the app and as the Windows icon.
+- Logo: the W is gone. Compass Music Player is the disc on its own, in the app and as the Windows icon.
 
 ## 1.11.4 · 2026-11-15
 

@@ -8,7 +8,7 @@
 - The owner can turn batch mode off ("batch mode off"): then each change ships when it's done.
 
 ## Naming
-- The app is **Music Player**; **Compass** is the company. When text means the app ("Music Player is up to date", "Restart Music Player"), say Music Player. Company things keep Compass: Compass account, server, profile, tokens, logo.
+- The app is **Compass Music Player** (Compass is the company). When text means the app ("Compass Music Player is up to date"), use the full name, never plain "Compass". Company things keep Compass: Compass account, server, profile, tokens, logo.
 - Hotfixes (Actions › Hotfix) only reach installs whose shell (main.js, preload.js, online.js) matches. A change to those files needs the full installer build.
 
 ## Building
