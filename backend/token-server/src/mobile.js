@@ -392,7 +392,8 @@ const tkey = t => (t.ver && (t.versions || []).some(v => v.id === t.ver)) ? t.ve
 async function links(keys, fresh) { st.clinks = st.clinks || {}; st.clinkAt = st.clinkAt || {}; const old = Date.now() - 5 * 3600e3; /* cloud links last 6 hours: older ones are fetched again */ const need = keys.filter(k => k && (fresh || !st.clinks[k] || (st.clinkAt[k] || 0) < old)); if (need.length) { const r = await api('/v1/cloud/links', { keys: need }); Object.assign(st.clinks, r.links); const now = Date.now(); for (const k of Object.keys(r.links || {})) st.clinkAt[k] = now; } return st.clinks; }
 const colArt = c => { const k = c && c.cover ? 'art:' + c.cover : null; return k && (st.clinks || {})[k] ? "background-image:url('" + st.clinks[k] + "')" : c ? 'background:linear-gradient(135deg,hsl(' + ((c.h1 || 200) % 360) + ' 45% 35%),hsl(' + ((c.h2 || 260) % 360) + ' 45% 22%))' : ''; };
 const colOf = id => (st.cloud && st.cloud.cols || []).find(c => c.id === id);
-const colTracks = c => (c.tracks || []).map(id => st.cloud.tracks.find(t => t.id === id)).filter(Boolean);
+const colTracks = c => { const T = (c.tracks || []).map(id => st.cloud.tracks.find(t => t.id === id)).filter(Boolean), D = Array.isArray(c.discs) ? c.discs : []; if (D.length < 2) return T;
+  const of = c.discOf || {}, disc = id => Math.max(0, D.findIndex(x => x.id === of[id])); return T.map((t, i) => [disc(t.id), i, t]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); }; /* songs in disc order (Disc 1, then Bonus, then Demos), the order the page shows and Play plays */
 const verified = c => !!(c.srvTok || c.verified);
 function discGroups(c, T) { const D = Array.isArray(c.discs) ? c.discs : []; if (D.length < 2) return [{ name: '', list: T }]; const of = c.discOf || {}, first = D[0].id;
   return D.map((d, i) => ({ name: d.name || 'Disc ' + (i + 1), list: T.filter(t => (D.some(x => x.id === of[t.id]) ? of[t.id] : first) === d.id) })).filter(g => g.list.length); }
