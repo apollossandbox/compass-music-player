@@ -2,6 +2,13 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.29 · 2026-11-25
+
+- Switching pages is smoother: the Library and project pages stay built in memory and come back instantly when nothing changed, scroll position included.
+- The sidebar no longer rebuilds on every page switch; only its highlight moves.
+- Small covers are saved on this computer, so after a restart the Library shows them right away instead of decoding full-size covers first.
+- The local database keeps one connection open instead of opening a new one for every file at startup.
+
 ## 2.0.28 · 2026-11-25
 
 - The CD Player button opens the playing song's CD while music plays, otherwise every disc.
