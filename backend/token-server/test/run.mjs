@@ -264,6 +264,25 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
     ok('block: unblock', (await go('DELETE', '/v1/block/bob', { as: P1 })).j.blocked === false && (await go('GET', '/v1/u/alice', { as: P2 })).s === 200 && (await prof('alice', P2)).following === null && (await prof('bob', P1)).blocked === false);
     await go('POST', '/v1/follow/alice', { as: P2 }); }
 
+  // people search (GET /v1/users/search)
+  { const s = async (q, as) => { const r = await go('GET', '/v1/users/search?q=' + encodeURIComponent(q), { as }); return r.s === 200 ? r.j.users.map(x => x.handle) : ['status ' + r.s]; };
+    ok('search: by @handle prefix, any case', (await s('AL')).includes('alice') && (await s('@ali')).includes('alice') && !(await s('ali')).includes('bob') && !(await s('lice')).includes('alice'));
+    ok('search: by name, or a word of the name', (await s('alice k')).includes('alice') && (await s('k')).includes('alice'));
+    ok('search: the exact handle comes first', (await s('fan_f3'))[0] === 'fan_f3' && (await s('fan_f')).length === 4);
+    ok('search: % and _ are not wildcards', !(await s('%')).length && !(await s('fan%')).length && !(await s('f_n')).length && !(await s('_')).length);
+    ok('search: nothing typed finds nobody', !(await s('')).length && !(await s('   ')).length && !(await s('@')).length);
+    await put('p9:nohandle@example.com', { name: 'Nohandle Person' }); ok('search: profiles without a username are left out', !(await s('nohandle')).length);
+    const sb = (await go('GET', '/v1/users/search?q=bob', { as: P1 })).j.users[0], sa = (await go('GET', '/v1/users/search?q=bob')).j.users[0];
+    ok('search: cards only, with how you relate when signed in', sb.handle === 'bob' && 'following' in sb && sb.followsYou === true && sb.me === false && !('uid' in sb) && !('location' in sb) && !('birth' in sb));
+    ok('search: works signed out', sa.handle === 'bob' && !('following' in sa) && !('me' in sa));
+    ok('search: you are marked', (await go('GET', '/v1/users/search?q=bob', { as: P2 })).j.users[0].me === true);
+    await go('POST', '/v1/block/bob', { as: P1 });
+    ok('search: blocked people are left out, both ways', !(await s('bob', P1)).includes('bob') && !(await s('alice', P2)).includes('alice') && (await s('bob', P3)).includes('bob') && (await s('bob')).includes('bob'));
+    await go('DELETE', '/v1/block/bob', { as: P1 }); await go('POST', '/v1/follow/alice', { as: P2 });
+    for (let i = 0; i < 22; i++) await setH('m' + i + ':m' + i + '@example.com', 'many' + String(i).padStart(2, '0'));
+    ok('search: 20 at most', (await s('many')).length === 20 && (await s('many21'))[0] === 'many21');
+    ok('search: only GET', (await go('POST', '/v1/users/search?q=bob', { as: P1, body: {} })).s === 405); }
+
   // releases tab
   { await call('/v1/admin/release', { as: A, body: { id: 'alice-ep', title: 'Alice EP', artist: 'Alice K', listed: true, artistUser: '@Alice' } });
     await call('/v1/admin/release', { as: A, body: { id: 'alice-draft', title: 'Draft', artist: 'Alice K', artistUser: 'alice' } });
@@ -335,6 +354,7 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
 }
 ok('an app can report an error', (await call('/v1/log', { as: 'u1:fan@example.com', body: { app: 'web', what: 'profile', detail: 'test' } })).s === 200);
 ok('phone app page loads', (await (await mf.dispatchFetch('http://x/app')).text()).includes('Your albums and projects, anywhere'));
+ok('profile links open the phone app', (await Promise.all(['/app/@alice', '/app/u/alice', '/app/@alice/'].map(async u => { const r = await mf.dispatchFetch('http://x' + u); return r.status === 200 && (await r.text()).includes('Your albums and projects, anywhere'); }))).every(Boolean) && (await mf.dispatchFetch('http://x/app/other/page')).status !== 200);
 ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text()).includes('Compass Releases'));
 await mf.dispose();
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);

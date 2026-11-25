@@ -14,6 +14,7 @@
 //   POST   /v1/follow/:handle, DELETE /v1/follow/:handle       follow (pending for a private profile) / unfollow or cancel
 //   GET    /v1/me/requests, POST /v1/me/requests/:uid {action: approve|deny}   follow requests to your private profile
 //   GET    /v1/me/blocks, POST /v1/block/:handle, DELETE /v1/block/:handle
+//   GET    /v1/users/search?q=               people whose @handle or name starts with q (20 at most; blocked either way left out) (optional)
 //   POST   /v1/admin/profile/verified {handle, verified}   POST /v1/admin/profile/rename {handle|uid, to}   (admin)
 //   POST   /v1/admin/profiles/reset {confirm: "RESET"}   empties profiles, follows, blocks and pub/ pictures; nothing else (admin)
 // Helpers for other modules (messaging): getProfileByHandle, getProfile, isFollowing, isBlocked, relation.
@@ -111,7 +112,7 @@ const FIELDS = {
 
 export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin }) {
   const url = new URL(req.url), p = url.pathname, m = req.method;
-  const mine = /^\/v1\/(me\/(profile|handle|avatar|banner|requests|blocks)(\/|$)|handles\/|u\/|follow\/|block\/|pub\/|admin\/(profile|profiles)\/)/.test(p);
+  const mine = /^\/v1\/(me\/(profile|handle|avatar|banner|requests|blocks)(\/|$)|handles\/|u\/|users\/search$|follow\/|block\/|pub\/|admin\/(profile|profiles)\/)/.test(p);
   if (!mine) return null;
   const DB = env.DB;
   const bad = (error, field, status = 400) => json(field ? { error, field } : { error }, status);
@@ -217,6 +218,19 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
     if (viewer) Object.assign(out, { me: self, followsYou: !!r.followsYou, following: self ? null : r.following || null, blocked: !!r.blocked });
     return json({ profile: out });
   } }
+
+  /* ---------- people search: @handle or name (or a word of it) starting with q ---------- */
+  if (p === '/v1/users/search') {
+    if (m !== 'GET') return fail(405, 'Not allowed');
+    const u = await who(), viewer = u ? u.uid : '', q = String(url.searchParams.get('q') || '').trim().replace(/^@+/, '').toLowerCase().slice(0, 50);
+    if (!q || CTRL.test(q)) return json({ users: [] });
+    const like = q.replace(/[\\%_]/g, c => '\\' + c);
+    const rows = (await DB.prepare(`SELECT p.*, (SELECT state FROM follows WHERE follower = ?1 AND followee = p.uid) rel_following, EXISTS(SELECT 1 FROM follows WHERE follower = p.uid AND followee = ?1 AND state = 'ok') rel_follows_you
+      FROM profiles p WHERE p.handle IS NOT NULL AND (p.handle LIKE ?2 ESCAPE '\\' OR p.name LIKE ?2 ESCAPE '\\' OR p.name LIKE ?3 ESCAPE '\\')
+      AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.uid = ?1 AND b.blocked = p.uid) OR (b.uid = p.uid AND b.blocked = ?1))
+      ORDER BY p.handle = ?4 DESC, p.handle LIKE ?2 ESCAPE '\\' DESC, p.verified DESC, (SELECT COUNT(*) FROM follows WHERE followee = p.uid AND state = 'ok') DESC, p.handle LIMIT 20`).bind(viewer, like + '%', '% ' + like + '%', q).all()).results;
+    return json({ users: rows.map(x => ({ ...cardOf(x), ...(viewer ? { following: x.uid === viewer ? null : x.rel_following || null, followsYou: !!x.rel_follows_you, me: x.uid === viewer } : {}) })) });
+  }
 
   /* ---------- everything below needs sign-in ---------- */
   { const n = await need(); if (n) return n; }
