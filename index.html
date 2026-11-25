@@ -1048,6 +1048,17 @@ body[data-view="cdplayer"] #main { background: radial-gradient(120% 85% at 50% 2
 /* while a 3D case is being made, its cover stands in (never a blank or frozen frame); then the case fades in */
 .c3-ph { position: absolute; left: 50%; top: 50%; height: 68%; width: auto; max-width: 90%; aspect-ratio: 1; object-fit: cover; transform: translate(-50%, -50%); border-radius: 2px; box-shadow: 0 22px 44px -18px rgba(0,0,0,.65); opacity: 0; transition: opacity .2s; pointer-events: none; }
 .c3-wait > .c3-ph { opacity: 1; } .vw-stage > .c3-ph { height: 56%; } canvas.cd3d { transition: opacity .2s; } .c3-wait > canvas.cd3d { opacity: 0; }
+/* 3D off (Settings › Graphics): the flat jewel case, the booklet front in a thin clear case, sized to fit whatever box the 3D had */
+.c3-flat { position: absolute; inset: 0; container-type: size; display: grid; place-items: center; pointer-events: none; }
+.c3f-case { position: relative; width: min(80cqw, 62cqh * 1.136); aspect-ratio: 142 / 125; border-radius: 3px; background: linear-gradient(135deg, rgba(255,255,255,.2), rgba(255,255,255,.05) 45%, rgba(255,255,255,.12)); box-shadow: 0 24px 48px -16px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.35); }
+.vw-stage .c3f-case { width: min(66cqw, 54cqh * 1.136); }
+.c3f-art { position: absolute; top: 3.4%; bottom: 3.4%; right: 2.6%; aspect-ratio: 1; overflow: hidden; background: #0f131a; }
+.c3f-art > img, .c3f-art > canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+.c3f-hinge { position: absolute; left: 0; top: 0; bottom: 0; width: 10%; border-right: 1px solid rgba(255,255,255,.3); background: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.06) 55%, rgba(255,255,255,.18)); border-radius: 3px 0 0 3px; }
+.c3f-gloss { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(112deg, rgba(255,255,255,.26), rgba(255,255,255,0) 34%); }
+.viewer.flat .vw-hint { display: none; } .viewer.flat #vwcapt { top: 7%; } .viewer.flat #vwcap { top: auto; bottom: 13%; }
+/* minimized or hidden: every CSS animation holds where it is and carries on from there on the way back; fades and slides that start meanwhile just land (nobody sees them) */
+html.gfx-frozen *, html.gfx-frozen *::before, html.gfx-frozen *::after { animation-play-state: paused !important; transition: none !important; }
 .sp-dial { display: flex; gap: 8px; margin-top: 10px; } .sp-dial button { width: 56px; height: 56px; padding: 0; border-radius: 8px; overflow: hidden; border: 2px solid transparent; background: var(--panel); cursor: pointer; opacity: .7; } .sp-dial button.on { border-color: var(--ink); opacity: 1; } .sp-dial img { width: 100%; height: 100%; object-fit: cover; }
 .sp-hint { text-align: center; margin: 8px 0 0; }
 .sp-info h1 { font-size: clamp(28px, 3.2vw, 44px); line-height: 1.05; margin: 0; letter-spacing: -.02em; }
@@ -2429,6 +2440,7 @@ function vwCap() {
   put(el, on ? [dispTitle(t), `${fmt(Engine.pos())} / ${fmt(Engine.dur() || verDur(t))}`] : []); // below the case
 }
 function tick() {
+  if (GFX.off) { statTick(); return; } /* minimized or hidden: listening stats only; the clocks and bars catch up on the way back */
   if (!S.playing && tick.still && !UI.vw && S.view !== 'cdplayer') return; tick.still = !S.playing; /* paused: one last update, then nothing until it plays */
   statTick(); vwCap(); if (S.view === 'cdplayer' && (UI.cpCur !== S.cur || UI.cpPlay !== S.playing)) { UI.cpCur = S.cur; UI.cpPlay = S.playing; cpIslPaint(); const b = $('[data-act="cp-load"]'); const c = cpList()[UI.cpI || 0]; if (b && c) { const on = S.playing && colTracks(cdLink(c) || c).some(t => t.id === S.cur); b.innerHTML = ico(on ? 'pause' : 'play', 15) + (on ? ' Pause' : ' Load disc'); } } if (document.body.classList.contains('is-playing') !== !!S.playing) document.body.classList.toggle('is-playing', !!S.playing);
   if (!S.cur) return;
@@ -3952,48 +3964,102 @@ function move2D(e) {
   cdDirty(); syncProps();
 }
 
+/* ---------- frozen while minimized or hidden ----------
+   While Compass Music Player is minimized or hidden, nothing is drawn: the 3D loops and its background build stop, CSS animations
+   pause, the clocks, progress bars and upload bars stop painting, the song waveform stops, and the soundboard's frame stops drawing.
+   Music, media keys, saving and syncing carry on. On the way back everything picks up where it was, and the clocks catch up at once.
+   The page's own visibility covers most computers; the desktop shell also says when the window is minimized (some computers keep
+   the page "visible" then). */
+const GFX = { off: false, vis: false, min: false, hooks: [], wait: [] };
+const gfxOn = f => GFX.hooks.push(f); /* f(frozen) runs on each change */
+const gfxWait = () => GFX.off ? new Promise(r => GFX.wait.push(r)) : Promise.resolve(); /* background graphics work waits here while frozen */
+function gfxSet(k, v) { GFX[k] = !!v; const f = GFX.vis || GFX.min; if (f === GFX.off) return; GFX.off = f;
+  document.documentElement.classList.toggle('gfx-frozen', f); for (const h of GFX.hooks) { try { h(f); } catch (e) { } }
+  if (!f) GFX.wait.splice(0).forEach(r => r()); }
+document.addEventListener('visibilitychange', () => gfxSet('vis', document.visibilityState === 'hidden'));
+if (window.tpDesktop && tpDesktop.onHidden) tpDesktop.onHidden(h => gfxSet('min', h));
+gfxOn(f => { if (f || !C3) return; C3.dirty = true; C3.lastStep = 0; C3.lastF = 0; UI.spLast = 0; /* no catch-up jump */ if (!C3.running && C3.r.domElement.isConnected) { C3.running = true; requestAnimationFrame(loop3D); } });
+gfxOn(f => { if (f) return; tick.still = false; tick(); if (typeof upPaint === 'function' && UP.items && UP.items.length) upPaint(); tokenTick.paint && tokenTick.paint(); if (UI.modal && UI.modal.kind === 'details') dsLoop(); if (crRun && crLoop.frame) { const fr = crLoop.frame; crLoop.frame = null; requestAnimationFrame(fr); } });
+gfxOn(f => { if (f) saveFlush(); }); /* minimized: unsaved changes are written now, as when the page hides */
+gfxOn(f => { if (window.CompassPlugins && CompassPlugins.soundboard && CompassPlugins.soundboard.paused) CompassPlugins.soundboard.paused(f); });
+
 /* 3D */
 let C3 = null;
-/* 3D quality, video-game style. Best looking: the full studio look. Smooth (for weak or software graphics): no edge smoothing, sharpness 1, half-size art,
-   plain glossy plastic instead of clear-coat glass with reflections, 30 frames a second. Auto (the default) picks from the graphics card's name and the
-   processor, and steps down by itself if the 3D can't keep up. Settings › Graphics › 3D quality can force either one. */
+/* 3D quality, video-game style (Settings › Graphics › 3D quality): Off, Low, Medium, High, Ultra, or Auto (the default), which picks Low or High
+   from the graphics card's name and the processor and steps down a level by itself if the 3D can't keep up. Each level sets the renderer's knobs:
+   pr sharpness (pixel ratio: at most this, and at least prMin, so Ultra draws finer than the screen on a plain monitor), aa edge smoothing,
+   tex art size (× TEXMM), env reflections (0 none, 1 the studio, 2 a finer studio), glass clear-coat glass (else plain glossy material; Low lights
+   plastic with the lamps only), fps frame cap (0: the screen's rate), aniso texture filtering, soft softer shadow.
+   Off: no WebGL at all. Every 3D view shows the flat jewel case instead and the 3D-only controls hide. */
+const C3Q = {
+  low: { pr: 1, aa: false, tex: .5, env: 0, glass: false, fps: 30, aniso: 1 }, /* the old Smooth */
+  medium: { pr: 1.5, aa: true, tex: .75, env: 1, glass: false, fps: 60, aniso: 4 },
+  high: { pr: 2, aa: true, tex: 1, env: 1, glass: true, fps: 0, aniso: 16 }, /* the old Best looking */
+  ultra: { pr: 2, prMin: 1.5, aa: true, tex: 1.5, env: 2, glass: true, fps: 0, aniso: 16, soft: true }
+};
+const C3_LEVELS = ['off', 'low', 'medium', 'high', 'ultra'], C3_NAMES = { auto: 'Auto', off: 'Off', low: 'Low', medium: 'Medium', high: 'High', ultra: 'Ultra' };
+function c3Pref() { const p = (S.prefs || {}).cdPerf; return p === 'smooth' ? 'low' : p === 'best' ? 'high' : C3_LEVELS.includes(p) ? p : 'auto'; } /* Smooth and Best looking carry over */
+const c3Off = () => c3Pref() === 'off';
+const c3Why = () => c3Off() ? '3D is off. Turn it on in Settings › Graphics › 3D quality.' : "3D isn't available in this browser";
+const c3K = q => C3Q[q] || C3Q.high;
 function c3Gpu() { if (c3Gpu.v != null) return c3Gpu.v; c3Gpu.v = ''; try { const x = document.createElement('canvas').getContext('webgl'); if (x) { const e = x.getExtension('WEBGL_debug_renderer_info'); c3Gpu.v = String((e ? x.getParameter(e.UNMASKED_RENDERER_WEBGL) : x.getParameter(x.RENDERER)) || ''); const lc = x.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } } catch (e) { } return c3Gpu.v; }
-function c3Tier() { const p = (S.prefs || {}).cdPerf || 'auto'; if (p === 'best') return 'high'; if (p === 'smooth' || UI.c3Slow) return 'low';
+function c3Tier() { const p = c3Pref(); if (p !== 'auto') return p; if (UI.c3Slow) return UI.c3Slow; /* Auto already stepped down this session */
   return /swiftshader|llvmpipe|softpipe|software|basic render|mesa offscreen|gdi generic/i.test(c3Gpu()) || (navigator.hardwareConcurrency || 8) <= 2 ? 'low' : 'high'; }
-const c3PR = q => q === 'high' ? Math.min(2, devicePixelRatio || 1) : Math.min(1, devicePixelRatio || 1);
-/* the 3D frees everything (graphics context included) and is made again at the new quality the next time it shows */
-function c3Reset() { if (!C3) return; const c = C3; C3 = null; try { c.r.domElement.remove(); c.r.dispose(); c.r.forceContextLoss(); } catch (e) { } }
-/* the 3D couldn't keep up at Best looking (Auto only): step down in place (sharpness, art size, materials, frame rate); edge smoothing stays until the next start */
-function c3StepDown() { if (!C3 || C3.q === 'low') return; UI.c3Slow = true; const r = C3.r; C3.q = 'low'; r.setPixelRatio(c3PR('low')); C3.w = 0; C3.texmm = TEXMM / 2; C3.warm = false;
-  Object.values(C3.tex).forEach(t => t.tex.dispose()); C3.tex = texSetNew(r, C3.texmm); C3.texSigCur = null; C3.texShown = null;
+const c3PR = q => { const k = c3K(q), d = devicePixelRatio || 1; return Math.min(k.pr, Math.max(k.prMin || 0, d)); };
+/* the 3D frees everything (graphics context included, and a background build that is part way) and is made again at the new quality the next time it shows */
+function c3Reset() { { const it = init3D.it; init3D.it = null; if (it) try { it.return(); } catch (e) { } } if (!C3) return; const c = C3; C3 = null; try { c.r.domElement.remove(); c.r.dispose(); c.r.forceContextLoss(); } catch (e) { } }
+/* the 3D couldn't keep up (Auto only): step down a level in place (sharpness, art size, materials, reflections, frame rate); edge smoothing stays until the next start */
+function c3StepDown() { const to = { ultra: 'high', high: 'medium', medium: 'low' }[C3 && C3.q]; if (!to) return; UI.c3Slow = to; const r = C3.r, K = c3K(to); C3.q = to; C3.k = K; r.setPixelRatio(c3PR(to)); C3.w = 0; C3.texmm = TEXMM * K.tex; C3.warm = false;
+  Object.values(C3.tex).forEach(t => t.tex.dispose()); C3.tex = texSetNew(r, C3.texmm, K.aniso); C3.texSigCur = null; C3.texShown = null;
   for (const v of C3.cases.values()) { const g = new Set(), m = new Set(); v.kids.forEach(o => o.traverse(x => { if (x.geometry) g.add(x.geometry); if (x.material) m.add(x.material); })); g.forEach(x => x.dispose()); m.forEach(x => x.dispose()); } C3.cases.clear();
-  C3.scene.environment = null; buildCase(); }
+  if (!K.env) { C3.scene.environment = null; C3.env0 = null; } buildCase(); }
+/* 3D off: a 3D view shows the flat jewel case instead: the cover at once, then the booklet front as printed, in a thin clear case. No WebGL. */
+function c3Flat(box, c) {
+  if (!box || !c) return; box.querySelectorAll(':scope > canvas.cd3d, :scope > .c3-ph').forEach(x => x.remove()); box.classList.remove('c3-wait');
+  let el = box.querySelector(':scope > .c3-flat'); if (!el) { el = document.createElement('div'); el.className = 'c3-flat'; el.innerHTML = '<div class="c3f-case"><div class="c3f-art"></div><i class="c3f-hinge"></i><i class="c3f-gloss"></i></div>'; box.appendChild(el); }
+  const art = el.querySelector('.c3f-art'); if (el.dataset.id === c.id && art.firstChild) return; el.dataset.id = c.id;
+  const u = artFull(c) || artOf(c); art.innerHTML = u ? `<img src="${esc(u)}" alt="" draggable="false">` : '';
+  const paint = () => { if (!el.isConnected || el.dataset.id !== c.id) return; const d = design(c), sh = SHEETS.front, p = 6; if (!d || !d.front) return;
+    const cv = document.createElement('canvas'); cv.width = Math.round(sh.w * p); cv.height = Math.round(sh.h * p); const x = cv.getContext('2d');
+    try { x.translate(-BLEED * p, -BLEED * p); paintSheet(x, 'front', d.front, p, d); x.setTransform(1, 0, 0, 1, 0, 0); if (spBlank(x, cv)) return; } catch (e) { return; } art.replaceChildren(cv); };
+  cdCheap(c).then(paint, paint); /* pictures and fonts first, so it is painted once */
+}
+/* a quality change while the 3D is on screen: it is made again in place at the new quality, or swapped for the flat case (Off) */
+function c3Remount() {
+  const keep = C3 && { tx: C3.tx, ty: C3.ty, tz: C3.tz, rx: C3.rx, ry: C3.ry, z: C3.z }; c3Reset();
+  if (UI.vw) { const c = cdCol(), st = $('#vwstage'), v = $('#viewer'); if (!c || !st) return;
+    if (c3Off()) { UI.vw.flat = true; v.classList.add('flat'); c3Flat(st, c); }
+    else { const g = init3D(); if (!g) return; UI.vw.flat = false; v.classList.remove('flat'); st.querySelectorAll(':scope > .c3-flat').forEach(x => x.remove()); if (keep) Object.assign(C3, keep); st.appendChild(g.r.domElement); C3.w = 0; buildCase(); cdPaintTex(); vwBg(); g.running = true; requestAnimationFrame(loop3D); }
+    renderViewerBar(); return; }
+  renderMain();
+}
 function uvRemap(g, u0, u1, v0, v1) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + (u1 - u0) * uv.getX(i), v0 + (v1 - v0) * uv.getY(i)); uv.needsUpdate = true; return g; }
 /* the 3D is made in small steps (graphics context, reflections, studio pictures, art canvases, case model): a background build runs them in idle moments;
    anything that needs the 3D right now finishes the remaining steps at once */
 function init3D() {
-  if (C3) return C3; if (!window.THREE) return null;
+  if (C3) return C3; if (!window.THREE || c3Off()) return null; /* 3D off: no graphics context at all */
   const it = init3D.it || (init3D.it = c3Make()); try { while (!it.next().done); } catch (e) { C3 = null; } finally { init3D.it = null; } return C3;
 }
-function* c3Make() {
-  {
-    const q = c3Tier(), T3 = THREE, r = new T3.WebGLRenderer({ antialias: q === 'high', alpha: true, preserveDrawingBuffer: true });
+function* c3Make() { let r = null;
+  try {
+    const q = c3Tier(), K = c3K(q), T3 = THREE; r = new T3.WebGLRenderer({ antialias: K.aa, alpha: true, preserveDrawingBuffer: true });
     r.debug.checkShaderErrors = false; /* no waiting on the graphics driver after each shader */
     r.setPixelRatio(c3PR(q)); r.outputEncoding = T3.sRGBEncoding; r.toneMapping = T3.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
     yield;
     const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(28, 1, .1, 300);
-    const pm = new T3.PMREMGenerator(r), es = new T3.Scene(), sg = new T3.SphereGeometry(30, 32, 16), cols = [], pos = sg.attributes.position;
+    const pm = new T3.PMREMGenerator(r), es = new T3.Scene(), sg = new T3.SphereGeometry(30, K.env > 1 ? 64 : 32, K.env > 1 ? 32 : 16), cols = [], pos = sg.attributes.position;
     for (let i = 0; i < pos.count; i++) { const k = .12 + .75 * Math.max(0, pos.getY(i) / 30); cols.push(k, k, k * 1.03); }
     sg.setAttribute('color', new T3.Float32BufferAttribute(cols, 3)); es.add(new T3.Mesh(sg, new T3.MeshBasicMaterial({ vertexColors: true, side: T3.BackSide })));
     [[16, 7, -10, 14, 14], [5, 20, 18, 2, 8], [14, 3, 0, -9, 18]].forEach(([w, h, x, y, z]) => { const m = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: 0xffffff, side: T3.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); });
-    scene.environment = q === 'high' ? pm.fromScene(es, .03).texture : null; /* Smooth: no reflections to make or sample */
+    scene.environment = K.env ? pm.fromScene(es, K.env > 1 ? .02 : .03).texture : null; /* Low: no reflections to make or sample */
     yield;
     scene.add(new T3.HemisphereLight(0xffffff, 0x333338, .55)); const dl = new T3.DirectionalLight(0xffffff, .9); dl.position.set(6, 10, 14); scene.add(dl);
     const root = new T3.Group(); scene.add(root);
     const grad = (w, h, paint) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; paint(cv.getContext('2d'), w, h); const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; return t; };
     const bgTex = grad(1024, 1024, (x, w, h) => { const g = x.createRadialGradient(w / 2, h * .42, 0, w / 2, h * .42, w * .75); g.addColorStop(0, '#4a4a50'); g.addColorStop(.45, '#232326'); g.addColorStop(1, '#0a0a0b'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
     const floorTex = grad(512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(70,70,76,1)'); g.addColorStop(.55, 'rgba(36,36,40,.9)'); g.addColorStop(1, 'rgba(12,12,13,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
-    const shadowTex = grad(256, 256, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(.6, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+    const shadowTex = K.soft ? grad(512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); [[0, .7], [.2, .58], [.42, .36], [.65, .16], [.85, .05], [1, 0]].forEach(([o, a]) => g.addColorStop(o, `rgba(0,0,0,${a})`)); x.fillStyle = g; x.fillRect(0, 0, w, h); }) /* Ultra: a wider, softer shadow */
+      : grad(256, 256, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(.6, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
     /* light mode: a light studio (soft white backdrop and floor), so the case sits in the same light as the app */
     yield;
     const bgTexL = grad(1024, 1024, (x, w, h) => { const g = x.createRadialGradient(w / 2, h * .42, 0, w / 2, h * .42, w * .75); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#e9ecf0'); g.addColorStop(1, '#c9cfd7'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
@@ -4001,12 +4067,12 @@ function* c3Make() {
     yield;
     const studio = new T3.Group(); studio.visible = false; scene.add(studio);
     const floor = new T3.Mesh(new T3.PlaneGeometry(90, 90), new T3.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = -6.6; studio.add(floor);
-    const shadow = new T3.Mesh(new T3.PlaneGeometry(24, 9), new T3.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = -6.55; studio.add(shadow);
+    const shadow = new T3.Mesh(new T3.PlaneGeometry(K.soft ? 28 : 24, K.soft ? 11 : 9), new T3.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = -6.55; studio.add(shadow);
     const rim = new T3.DirectionalLight(0xdfe8ff, .7); rim.position.set(-12, 6, -10); studio.add(rim);
     const key = new T3.SpotLight(0xffffff, .9, 0, .5, .6); key.position.set(10, 22, 18); studio.add(key);
-    const texmm = q === 'high' ? TEXMM : TEXMM / 2, tex = texSetNew(r, texmm);
+    const texmm = TEXMM * K.tex, tex = texSetNew(r, texmm, K.aniso);
     yield;
-    C3 = { q, texmm, r, scene, cam, root, tex, cases: new Map(), studio, shadow, bgTex, bgTexD: bgTex, bgTexL, floorTexD: floorTex, floorTexL, floor, pm, env0: scene.environment, rx: 0, ry: 0, tx: 0, ty: 0, z: 44, tz: 44, lidA: 0, discA: 0, ray: new T3.Raycaster(), ndc: new T3.Vector2(), print: [], occ: [] };
+    C3 = { q, k: K, texmm, r, scene, cam, root, tex, cases: new Map(), studio, shadow, bgTex, bgTexD: bgTex, bgTexL, floorTexD: floorTex, floorTexL, floor, pm, env0: scene.environment, rx: 0, ry: 0, tx: 0, ty: 0, z: 44, tz: 44, lidA: 0, discA: 0, ray: new T3.Raycaster(), ndc: new T3.Vector2(), print: [], occ: [] };
     const cv = r.domElement; cv.className = 'cd3d';
     cv.addEventListener('pointerdown', e => {
       if (e.button === 2) return;
@@ -4033,7 +4099,7 @@ function* c3Make() {
     cv.addEventListener('dblclick', e => { if (UI.vw) { UI.vw.auto = UI.vw.auto === false; renderViewerBar(); e.stopPropagation(); } else if (S.view === 'cdplayer' || S.view === 'store') { UI.spHeld = !UI.spHeld; e.stopPropagation(); } }); // double-click: spin on or off
     cv.addEventListener('wheel', e => { e.preventDefault(); const L = selLayer(); if (!UI.vw && !S.cd.lock && (S.cd.tool || 'move') === 'move' && L && !L.locked) { L.w = Math.max(3, L.w * (e.deltaY < 0 ? 1.04 : 1 / 1.04)); cdDirty(); syncProps(); save(); } else { C3.tz = Math.max(20, Math.min(80, C3.tz + e.deltaY * .03)); renderPsStatus(); } }, { passive: false });
     UI.texLazy = true; try { buildCase(); } finally { UI.texLazy = false; } /* the art is painted when the case is shown (or by a background build), a sheet at a time */
-  }
+  } finally { if (r && !(C3 && C3.r === r)) try { r.dispose(); r.forceContextLoss(); } catch (e) { } } /* a build stopped part way (3D turned off, quality changed) frees its graphics context */
 }
 function pick(e) {
   const r = C3.r.domElement.getBoundingClientRect();
@@ -4052,8 +4118,8 @@ function buildCase() {
   const lightUI = !UI.vw && (() => { const m = getComputedStyle(document.body).backgroundColor.match(/\d+/g); return m && (+m[0] + +m[1] + +m[2]) > 450; })();
   /* a case is built once per shape (jewel or slim, tray, light or dark page, template) and kept, like a game keeps its models: another disc only swaps the art */
   const ck = [slim, S.cd.tray === 'black', !!lightUI, cdFmt(cdCol()) === 'cd100', C3.q].join(), hit = C3.cases.get(ck);
-  /* Smooth: glossy plastic lit by the lamps (one cheap light pass) instead of clear-coat glass that samples reflections */
-  const lo = C3.q === 'low', glass = o => lo ? new T3.MeshPhongMaterial({ color: o.color, transparent: true, opacity: Math.min(1, o.opacity * 1.5), side: o.side, depthWrite: false, shininess: 110, specular: 0x8a8a8a }) : new T3.MeshPhysicalMaterial(o);
+  /* Low: glossy plastic lit by the lamps (one cheap light pass) instead of clear-coat glass that samples reflections. Medium: plain glossy glass that reflects the studio (no clear coat) */
+  const K = C3.k || c3K(C3.q), lo = !K.env, glass = o => lo ? new T3.MeshPhongMaterial({ color: o.color, transparent: true, opacity: Math.min(1, o.opacity * 1.5), side: o.side, depthWrite: false, shininess: 110, specular: 0x8a8a8a }) : K.glass ? new T3.MeshPhysicalMaterial(o) : new T3.MeshStandardMaterial((({ clearcoat, clearcoatRoughness, ...m }) => m)(o));
   if (hit) { C3.cases.delete(ck); C3.cases.set(ck, hit); hit.kids.forEach(o => root.add(o)); Object.assign(C3, hit.refs); C3.print = hit.refs.print.slice(); C3.occ = hit.refs.occ.slice(); C3.disc.rotation.z = 0; texBind(); cdPaintTex(); return; }
   const panelMats = [];
   const clear = glass({ color: lightUI ? 0xc9d2dc : 0xf2f7ff, metalness: 0, roughness: .04, transparent: true, opacity: lightUI ? .1 : .06, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.1, side: T3.DoubleSide, depthWrite: false });
@@ -4116,7 +4182,7 @@ function buildCase() {
 }
 /* the art on the case. One CD is resident on the graphics card at a time: one set of five sheet canvases and their textures (about 12 MB of canvas and 16 MB of texture with mipmaps).
    Another disc repaints the same canvases and re-sends the same textures, so nothing piles up. The discs around it keep only cheap things: their pictures decoded and their fonts loaded. */
-function texSetNew(r, mm) { const T3 = THREE, set = {}; Object.keys(SHEETS).filter(k => !SHEETS[k].strip).forEach(k => { const sh = SHEETS[k], cv = document.createElement('canvas'); cv.width = Math.round((sh.w + 2 * BLEED) * mm); cv.height = Math.round((sh.h + 2 * BLEED) * mm); const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; t.anisotropy = r.capabilities.getMaxAnisotropy(); set[k] = { cv, tex: t }; }); return set; }
+function texSetNew(r, mm, an) { const T3 = THREE, set = {}; Object.keys(SHEETS).filter(k => !SHEETS[k].strip).forEach(k => { const sh = SHEETS[k], cv = document.createElement('canvas'); cv.width = Math.round((sh.w + 2 * BLEED) * mm); cv.height = Math.round((sh.h + 2 * BLEED) * mm); const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; t.anisotropy = Math.min(an || 16, r.capabilities.getMaxAnisotropy()); set[k] = { cv, tex: t }; }); return set; }
 /* what the painted art depends on: the disc, its design, the template, which pictures have loaded and which fonts are ready */
 UI.fontGens = {}; document.fonts && document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', e => (e.fontfaces || []).forEach(f => { const k = String(f.family || '').replace(/["']/g, ''); UI.fontGens[k] = (UI.fontGens[k] || 0) + 1; })); /* a font finished loading: discs using it repaint */
 function texSig(c, d) { const im = []; Object.keys(SHEETS).forEach(k => { const sd = d[k]; if (sd && sd.layers) sd.layers.forEach(L => { if (L.type === 'img') im.push(srcs[L.src] ? srcs[L.src] + (getImg(L.src) ? '+' : '-') : ''); else if (L.type === 'text') im.push(L.font + ':' + (UI.fontGens[L.font] || 0)); }); });
@@ -4128,7 +4194,7 @@ function cdPaintTex(now) { const c = cdCol(); if (!C3 || !c) return; C3.dirty = 
   if (C3.texSigCur === sig && !cdActive()) { if (C3.stage && C3.stage.id !== c.id) { C3.stage = null; C3.building = false; if (cv.parentNode) cv.parentNode.classList.remove('c3-wait'); } return; } /* this disc's art is already on the graphics card: nothing to paint or send (the CD Creator always repaints) */
   if (!now && !cdActive() && !UI.cdForce && cv.isConnected) { if (!(C3.stage && C3.stage.sig === sig && C3.stage.box === cv.parentNode)) c3Stage(c, cv.parentNode, C3.texShown !== c.id, sig); return; }
   C3.stage = null; C3.building = false; C3.texSigCur = sig; C3.texShown = c.id; texPaint(c, d); }
-const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); /* just after a frame is on screen */
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))).then(gfxWait); /* just after a frame is on screen */
 /* a disc coming on screen: its cover stands in (no blank or frozen frame) while the case gets ready a small step per frame (shaders, then each sheet painted and sent), then the case fades in.
    The same disc getting a picture or font later is repainted in place, a sheet per frame. */
 async function c3Stage(c, box, hide, sig) {
@@ -4153,10 +4219,10 @@ async function cdCheap(c) { if (!c) return; const d = S.cd.designs && S.cd.desig
 const cdFor = c => { if (!c || isFolder(c)) return null; const L = cdList(); return L.find(x => x.id === c.id) || L.find(x => (x.linkTo || x.copyOf) === c.id) || null; };
 /* background build: opening a project page, picking a song or a song starting gets that CD ready while nothing else is happening, a step per idle moment (shaders, case model, each painted sheet sent to the graphics card, the viewer's lighting), so the CD Player and the viewer show it at once.
    The newest request wins; a build never touches the 3D while it is on screen. */
-function cdPrepare(c) { const cd = cdFor(c); if (!cd || !window.THREE) return; const job = cdPrepare.job = { id: cd.id }; clearTimeout(cdPrepare.t); cdPrepare.t = setTimeout(() => cdPrepRun(cd, job).catch(() => { }), 400); }
+function cdPrepare(c) { const cd = cdFor(c); if (!cd || !window.THREE || c3Off()) return; const job = cdPrepare.job = { id: cd.id }; clearTimeout(cdPrepare.t); cdPrepare.t = setTimeout(() => cdPrepRun(cd, job).catch(() => { }), 400); }
 async function cdPrepRun(cd, job) {
-  const live = () => job === cdPrepare.job && !(C3 && C3.r.domElement.isConnected) && !UI.vw && !UI.cdForce && !(C3 && C3.rec); /* an export or the 3D on screen comes first */
-  const step = async f => { await idleWait(); if (!live()) return false; UI.cdForce = cd.id; UI.texLazy = true; try { f(); } finally { UI.cdForce = null; UI.texLazy = false; } return live(); };
+  const live = () => job === cdPrepare.job && !c3Off() && !(C3 && C3.r.domElement.isConnected) && !UI.vw && !UI.cdForce && !(C3 && C3.rec); /* an export or the 3D on screen comes first */
+  const step = async f => { await idleWait(); await gfxWait(); if (!live()) return false; UI.cdForce = cd.id; UI.texLazy = true; try { f(); } finally { UI.cdForce = null; UI.texLazy = false; } return live(); };
   await cdCheap(cd); if (!live() || !(S.cd.designs && S.cd.designs[cd.id])) return; /* a project with no CD design yet keeps only the cheap part: making its design is left to the CD Player */
   if (C3 && C3.texSigCur === texSig(cd, design(cd))) return; /* already built */
   if (!C3) { const it = init3D.it || (init3D.it = c3Make()); let done = false; while (!done) { if (!(await step(() => { try { done = it.next().done; } catch (e) { done = true; C3 = null; } if (done && init3D.it === it) init3D.it = null; }))) return; } } if (!C3) return;
@@ -4174,15 +4240,15 @@ async function c3Warm(wait, ok) { if (!C3) return false; if (C3.warm) return tru
   while (i < jobs.length) { await wait(); if (!ok()) return false; const t0 = performance.now(); do { try { c3WarmOne(...jobs[i]); } catch (e) { } i++; } while (i < jobs.length && performance.now() - t0 < 6); }
   for (const t of [C3.bgTexD, C3.bgTexL, C3.floorTexD, C3.floorTexL, C3.irTex]) { if (!t) continue; await wait(); if (!ok()) return false; C3.r.initTexture(t); }
   C3.warm = true; return true; }
-const warm3D = () => C3 && c3Warm(idleWait, () => !!C3);
+const warm3D = () => C3 && c3Warm(() => idleWait().then(gfxWait), () => !!C3);
 function vwPrefetch() { clearTimeout(vwPrefetch.t); vwPrefetch.t = setTimeout(async () => { if (!C3 || !UI.vw) return; await idleWait(); warm3D(); const L = UI.vwList || [], n = L.length, i = L.indexOf(UI.vwCol); if (i < 0 || n < 2) return;
   for (const id of [...new Set([L[(i + 1) % n], L[(i - 1 + n) % n]])]) { if (!UI.vw) return; const c = col(id); if (c && id !== UI.vwCol) await cdCheap(c); } }, 350); }
 function cpPrefetch() { clearTimeout(cpPrefetch.t); cpPrefetch.t = setTimeout(async () => { if (!C3 || S.view !== 'cdplayer' || UI.vw) return; await idleWait(); warm3D(); const L = cpList(), n = L.length, i = UI.cpI || 0; if (!n) return;
   if (UI.cpGrid) return; for (const c of [...new Set([L[(i + 1) % n], L[(i - 1 + n) % n]])]) { if (S.view !== 'cdplayer' || UI.vw) return; if (c && c.id !== (cdCol() || {}).id) await cdCheap(c); } }, 350); }
 function loop3D() {
-  if (!C3 || !C3.r.domElement.isConnected) { if (C3) C3.running = false; return; }
+  if (!C3 || !C3.r.domElement.isConnected || GFX.off) { if (C3) C3.running = false; return; } /* minimized or hidden: the loop stops; gfxSet starts it again where it was */
   requestAnimationFrame(loop3D); if (C3.rec || C3.building) return;
-  { const now = performance.now(); if ((C3.idleSway && !UI.srvSpin && !C3.orbit && !UI.vw && now - (C3.lastF || 0) < 33) || (C3.q === 'low' && now - (C3.lastF || 0) < 30)) return; C3.lastF = now; if (UI.spStep) UI.spStep(); } /* idle sway: 30 frames a second is plenty */
+  { const now = performance.now(), cap = C3.k && C3.k.fps ? 1000 / C3.k.fps - 3 : 0; if ((C3.idleSway && !UI.srvSpin && !C3.orbit && !UI.vw && now - (C3.lastF || 0) < 33) || (cap && now - (C3.lastF || 0) < cap)) return; C3.lastF = now; if (UI.spStep) UI.spStep(); } /* idle sway: 30 frames a second is plenty */
   /* moves follow real time, video-game style: a slow or skipped frame catches up instead of the spin slowing down (at 60 fps nothing changes; the 30 fps idle sway keeps its own pace) */
   const tN = performance.now(), gap = tN - (C3.lastStep || tN - 16.67), F = C3.idleSway && !UI.srvSpin && !C3.orbit && !UI.vw || gap > 250 ? 1 : Math.min(4, Math.max(.25, gap / 16.67)), lerp = f => F === 1 ? f : 1 - Math.pow(1 - f, F); C3.lastStep = tN;
   const cv = C3.r.domElement, box = cv.parentElement, w = box.clientWidth, h = box.clientHeight;
@@ -4226,8 +4292,8 @@ function loop3D() {
     const ct = document.getElementById('vwcapt'); if (ct) { const u = C3.capV.set(C3.root.position.x, C3.root.position.y + (C3.capHigh || 6), C3.root.position.z).project(C3.cam), high = (1 - u.y) / 2 * h;
       if (isFinite(high)) { const t2 = Math.max(64, Math.round(high - ct.offsetHeight - 18 - h * .03)); if (ct.dataset.top !== String(t2)) { ct.dataset.top = t2; ct.style.top = t2 + 'px'; } } } } }
 }
-/* Auto: if the case keeps moving but frames come well under the expected rate for 2 seconds, step down to Smooth (once; it never steps back up by itself) */
-function c3Pace() { if (C3.q !== 'high' || ((S.prefs || {}).cdPerf || 'auto') !== 'auto') return; const V = UI.vw; if (!(V && (V.auto || (V.spin !== false && S.playing)))) { C3.pace = null; return; } /* only judged while the viewer turns the case every frame */ const n = performance.now(), Q = C3.pace || (C3.pace = { t0: n, last: n, sum: 0, k: 0 }), gap = n - Q.last; Q.last = n;
+/* Auto: if the case keeps moving but frames come well under the expected rate for 2 seconds, step down a level (High, then Medium, then Low; it never steps back up by itself) */
+function c3Pace() { if (C3.q === 'low' || c3Pref() !== 'auto') return; const V = UI.vw; if (!(V && (V.auto || (V.spin !== false && S.playing)))) { C3.pace = null; return; } /* only judged while the viewer turns the case every frame */ const n = performance.now(), Q = C3.pace || (C3.pace = { t0: n, last: n, sum: 0, k: 0 }), gap = n - Q.last; Q.last = n;
   if (gap > 250 || document.hidden) { Q.t0 = n; Q.sum = Q.k = 0; return; } Q.sum += gap; Q.k++;
   if (n - Q.t0 > 2000) { if (Q.k >= 12 && Q.sum / Q.k > 28) c3StepDown(); Q.t0 = n; Q.sum = Q.k = 0; } } /* under about 35 frames a second */
 /* ---------- CD viewer: the package in its own studio ---------- */
@@ -4235,7 +4301,7 @@ function vwWake() { const v = $('#viewer'); if (!v) return; v.classList.remove('
 UI.lastInput = Date.now();
 ['pointermove', 'pointerdown', 'keydown', 'wheel'].forEach(ev => addEventListener(ev, () => { UI.lastInput = Date.now(); if (UI.vw) vwWake(); }, { passive: true, capture: true }));
 setInterval(() => { // nothing touched for a while and music playing: bring up the CD that's playing
-  const P = S.prefs || {}, wait = P.idleCd === undefined ? 60 : +P.idleCd; if (!wait || UI.vw || UI.modal || !S.playing || !S.cur || document.hidden) return;
+  const P = S.prefs || {}, wait = P.idleCd === undefined ? 60 : +P.idleCd; if (!wait || UI.vw || UI.modal || !S.playing || !S.cur || document.hidden || GFX.off) return;
   if (Date.now() - UI.lastInput < wait * 1000) return; if (S.view === 'cd' && !S.cd.home) return; // not over someone's CD design work
   const c = (S.view === 'collection' && col(S.colId) && col(S.colId).tracks.includes(S.cur) && col(S.colId)) || S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)); if (!c) return; if (UI.idleNo === c.id) return; /* you closed it while this project played: not again this listening session */ if (!cdOk(c)) design(c); if (!cdOk(c)) return; // an album without a CD design gets the automatic one
   viewerFor(c.id); if (UI.vw) { UI.vw.idleOpen = true; UI.vw.playing = true; $('#viewer').classList.add('bare', 'idle'); renderViewerBar(); }
@@ -4246,7 +4312,11 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 addEventListener('resize', () => { if (UI.vw) vwDock(); });
 function openViewer(mode = 'case') {
   const c = cdCol(); if (!c) return toast('Make a project first');
-  design(c); const g = init3D(); if (!g) return toast("3D isn't available in this browser");
+  design(c);
+  if (c3Off()) { /* 3D off: the flat case on the studio background; songs, backgrounds and full screen still work */
+    UI.vw = { mode: 'case', flat: true, auto: false, spin: false, saved: null }; const v = $('#viewer'); v.classList.add('flat'); ['vwcap', 'vwcapt'].forEach(k => { const e = $('#' + k); if (e) { e.style.top = ''; delete e.dataset.top; } });
+    c3Flat($('#vwstage'), c); v.inert = false; vwDock(); v.classList.add('open'); renderViewerBar(); vwBg(); vwWake(); vwTitle(); return; }
+  const g = init3D(); if (!g) return toast(c3Why());
   UI.vw = { mode, auto: true, spin: true, saved: { tx: C3.tx, ty: C3.ty, tz: C3.tz, open: S.cd.open, disc: S.cd.discOut } }; S.cd.open = false; S.cd.discOut = false; // always starts closed and slowly turning
   C3.tx = 0; C3.ty = 0; C3.tz = mode === 'disc' ? 34 : 42; C3.rx = 0; C3.ry = 0;
   const v = $('#viewer'); $('#vwstage').appendChild(g.r.domElement); C3.w = 0; buildCase();
@@ -4257,7 +4327,7 @@ function openViewer(mode = 'case') {
 }
 function viewerFor(id, opts = {}) {
   const c = col(id); if (!c) return; UI.vwList = opts.list || UI.vwList || cdList().map(x => x.id);
-  if (UI.vw) { UI.vwCol = id; S.cd.colId = id; buildCase(); vwTitle(); renderVwList(); vwBg(); } else { UI.vwCol = id; S.cd.colId = id; openViewer('case'); UI.vw.list = true; renderVwList(); renderViewerBar(); $('#viewer').classList.remove('bare'); }
+  if (UI.vw) { UI.vwCol = id; S.cd.colId = id; if (UI.vw.flat) c3Flat($('#vwstage'), c); else buildCase(); vwTitle(); renderVwList(); vwBg(); } else { UI.vwCol = id; S.cd.colId = id; openViewer('case'); UI.vw.list = true; renderVwList(); renderViewerBar(); $('#viewer').classList.remove('bare'); }
   if (opts.store) { UI.vw.store = { price: c.release && c.release.cd }; UI.vw.auto = true; UI.vw.list = true; renderViewerBar(); renderVwList(); }
   if (opts.play) { UI.vw.auto = true; UI.vw.playing = true; const ts = colTracks(c); if (ts.length) { if (S.cur && ts.some(t => t.id === S.cur)) { S.queue = ts.map(t => t.id); if (!S.playing) toggle(); } else playTrack(ts[0].id, ts.map(t => t.id)); } renderViewerBar(); }
   { const d = design(c), ls = Object.values(d).flatMap(sd => (sd && sd.layers) || []); ls.filter(l => l.type === 'img').forEach(l => getImg(l.src)); waitFonts(ls).then(() => { if (UI.vw) cdPaintTex(); }); }
@@ -4281,9 +4351,9 @@ function vwTrack(k) { if (UI.vw && UI.vw.store) { const c = cdCol(), ts = colTra
 function vwHelp() { toast('Space play · ←/→ song · [ ] CD · O open · D disc · A spin · -/= speed · R reset · L songs · H hide · F full screen · V video · Esc close'); }
 function closeViewer() { if (UI.vw && UI.vw.idleOpen) UI.idleNo = UI.vwCol || (UI.vw && UI.vw.colId) || UI.idleNo; /* closed the CD that came up by itself */
   if (UI.vw && UI.vw.fromCp) { S.cpAdv = false; UI.cpId = UI.vwCol || UI.cpId; save(); const b = $('#vwsimple'); if (b) b.hidden = true; setTimeout(() => { if (S.view === 'cdplayer') renderMain(); }, 0); } // back to the simple player
-  if (!UI.vw) return; if (UI.vw.store) { clearTimeout(UI.prevT); if (S.playing && S.cur && S.cur === UI.vw.prevId) toggle(); } /* stop a preview, never music you were already playing */ const sv = UI.vw.saved; UI.vw = null; UI.vwCol = null; vwEnv(); $('#viewer').classList.remove('bare'); const vl = $('#vwlist'); if (vl) vl.hidden = true;
+  if (!UI.vw) return; if (UI.vw.store) { clearTimeout(UI.prevT); if (S.playing && S.cur && S.cur === UI.vw.prevId) toggle(); } /* stop a preview, never music you were already playing */ const sv = UI.vw.saved; UI.vw = null; UI.vwCol = null; vwEnv(); $('#viewer').classList.remove('bare', 'flat'); $$('#vwstage > .c3-flat').forEach(x => x.remove()); const vl = $('#vwlist'); if (vl) vl.hidden = true;
   const v = $('#viewer'); v.classList.remove('open'); v.inert = true; if (UI.vwFull) vwFullSet(false);
-  if (C3) { C3.tx = sv.tx; C3.ty = sv.ty; C3.tz = sv.tz; S.cd.open = sv.open; S.cd.discOut = sv.disc; C3.r.domElement.remove(); C3.w = 0; UI.texLazy = true; try { buildCase(); } finally { UI.texLazy = false; } } /* art is painted when a case next shows */
+  if (C3 && sv) { C3.tx = sv.tx; C3.ty = sv.ty; C3.tz = sv.tz; S.cd.open = sv.open; S.cd.discOut = sv.disc; C3.r.domElement.remove(); C3.w = 0; UI.texLazy = true; try { buildCase(); } finally { UI.texLazy = false; } } /* art is painted when a case next shows */
   refresh();
 }
 /* CD viewer background: Dark (default), Light, the album's colours, its cover blurred, any colour, or your own image */
@@ -4305,10 +4375,10 @@ function vwBg() { studioTone();
 }
 function vwEnv(prep) { /* prep: a background build makes the lighting for a disc that isn't on screen yet */
   if (!C3 || !C3.pm) return; const B = vwBgOf(), c = cdCol(), T3 = THREE, W = 1024, H = 512, tok = prep ? 0 : vwEnv.tok = (vwEnv.tok || 0) + 1;
-  if (prep && (!['light', 'color', 'colors'].includes(B.kind) || C3.q === 'low')) return; /* pictures load later: made when the viewer opens */
+  if (prep && (!['light', 'color', 'colors'].includes(B.kind) || !C3.k.env)) return; /* pictures load later: made when the viewer opens */
   if (!prep) C3.dirty = true; const reset = () => { if (prep) return; C3.scene.environment = C3.env0; C3.envT = null; }; /* the made lighting stays kept below */
   if (!prep && (!UI.vw || !B.kind)) return reset();
-  if (C3.q === 'low') { C3.scene.environment = null; C3.envT = null; return; } /* Smooth: nothing reflects */
+  if (!C3.k.env) { C3.scene.environment = null; C3.envT = null; return; } /* Low: nothing reflects */
   /* the studio lighting made from a background is kept for the last few backgrounds, so stepping between discs (or reopening the viewer) doesn't rebuild it */
   const E = C3.envs || (C3.envs = new Map()), ek = B.kind + '|' + (B.kind === 'colors' && c ? pcolors(c).join() : B.kind === 'cover' && c ? artFull(c) || '' : B.kind === 'image' ? srcs.vwbg || '' : B.kind === 'color' ? B.color || '' : ''), hit = E.get(ek);
   if (hit) { if (!prep) { C3.envT = hit.env; C3.scene.environment = hit.env; C3.bgCustom = hit.bg; } return; }
@@ -4342,6 +4412,10 @@ function renderViewerBar() {
   const ib = (act, icon, label, on, extra = '') => `<button class="vw-ib ${on ? 'on' : ''}" data-act="${act}" title="${label}" aria-label="${label}" ${on != null ? `aria-pressed="${!!on}"` : ''} ${extra}>${ico(icon, 16)}</button>`;
   /* tap opens the icon's panel; holding does its quick action (hold Auto-rotate to switch it, hold Volume to mute) */
   const fly = (key, iconHTML, label, inner, hold, cls = '') => `<div class="vwp-fly ${UI.vwOpen === key ? 'open' : ''}" data-fly="${key}"><button class="vw-ib vwp-trig ${cls}" data-hold="${hold}" title="${label}" aria-label="${label}" aria-expanded="${UI.vwOpen === key}">${iconHTML}</button><div class="vwp-pop">${inner}</div></div>`;
+  if (V.flat) { b.innerHTML = `${ib('vw-prev', 'prev', 'Previous song (←)')}<button class="vw-ib play" data-act="vw-pp" title="Play or pause (Space)" aria-label="Play or pause">${ico(vwMine() ? 'pause' : 'play', 16)}</button>${ib('vw-next', 'next', 'Next song (→)')}
+    ${fly('vol', ico(S.vol > 0 ? 'vol' : 'mute', 16), 'Volume · hold to mute', `<label class="vw-spd"><span>Volume</span><input type="range" min="0" max="1" step="0.01" value="${S.vol}" data-vol aria-label="Volume"></label>`, 'vw-mute')}
+    <span class="vw-sep"></span>${V.store ? `<button class="vw-ib vw-buy" data-act="store-buy" title="Buy CD${V.store.price != null ? ' · $' + V.store.price.toFixed(2) : ''}" aria-label="Buy CD">${ico('dollar', 16)}</button>` : ib('vw-bgmenu', 'image', 'Background', null, 'aria-haspopup="menu"')}
+    ${V.list ? '' : ib('vw-list', 'list', 'Songs (L)')}${ib('vw-full', UI.vwFull ? 'shrink' : 'fullscr', UI.vwFull ? 'Exit full screen (F)' : 'Full screen (F)', UI.vwFull)}`; applySlides(); return; } /* 3D off: no case, disc, spin or 3D export controls */
   b.innerHTML = `${ib('vw-mode', 'cube', 'Case', V.mode === 'case', 'data-k="case"')}${ib('vw-mode', 'disc', 'Disc only', V.mode === 'disc', 'data-k="disc"')}
     <span class="vw-sep"></span>${V.mode === 'case' ? ib('vw-open', 'expand', S.cd.open ? 'Close case' : 'Open case', S.cd.open) + ib('vw-disc', 'up', S.cd.discOut ? 'Put disc back' : 'Remove disc', S.cd.discOut) : ib('vw-flip', 'flipx', 'Flip disc') + ib('vw-spin', 'repeat', 'Spin with music', V.spin)}
     <span class="vw-sep"></span>${ib('vw-prev', 'prev', 'Previous song (←)')}<button class="vw-ib play" data-act="vw-pp" title="Play or pause (Space)" aria-label="Play or pause">${ico(vwMine() ? 'pause' : 'play', 16)}</button>${ib('vw-next', 'next', 'Next song (→)')}
@@ -4392,13 +4466,14 @@ function findLayer(id) { const d = design(cdCol()); for (const k of Object.keys(
 
 function cdGridHTML(c) {
   design(c); if (!sheetKeys().includes(S.cd.sheet)) S.cd.sheet = 'front';
+  if (c3Off() && S.cd.view === '3d') { S.cd.view = '2d'; UI.cd3dWas = true; } /* 3D off: the print sheet; the 3D case comes back with the 3D */
   if (!S.cd.tool) S.cd.tool = 'move';
   const three = S.cd.view === '3d';
   return `<div class="ps ${UI.psFull ? 'full' : ''} ${S.cd.lock ? 'locked' : ''}" id="ps">
     <div class="ps-opts" id="psopts"></div>
     <div class="ps-tools" id="pstools"></div>
     <div class="ps-docs" role="tablist">${cdTabs(c).map(id => { const x = col(id); return `<button class="psd ${id === c.id ? 'on' : ''}" role="tab" aria-selected="${id === c.id}" data-act="cd-tab" data-id="${id}" title="${esc(x.name)}">${ico('disc', 13)}<span>${esc(x.name)}</span>${cdTabs(c).length > 1 ? `<i class="psd-close" data-act="cd-tabx" data-id="${id}" role="button" aria-label="Close ${esc(x.name)}" title="Close">${ico('x', 11)}</i>` : ''}</button>`; }).join('')}${cdList().some(x => !cdTabs(c).includes(x.id)) ? `<button class="psd-add" data-act="cd-tabadd" title="Open project" aria-label="Open project">${ico('plus', 13)}</button>` : ''}
-      <span class="grow"></span><div class="psd-view">${seg('cdv', [['3d', '3D case'], ['2d', 'Print sheet']], three ? '3d' : '2d', 'cd-view')}</div><button class="psd-v" data-act="vw-open-case" title="Full-screen viewer (case or disc only)">${ico('cube', 13)} Viewer</button><button class="psd-x" data-act="cd-full" title="${UI.psFull ? 'Exit full screen (Esc)' : 'Full screen'}" aria-label="${UI.psFull ? 'Exit full screen' : 'Full screen'}">${ico(UI.psFull ? 'shrink' : 'expand', 14)}</button></div>
+      <span class="grow"></span><div class="psd-view">${seg('cdv', c3Off() ? [['2d', 'Print sheet']] : [['3d', '3D case'], ['2d', 'Print sheet']], three ? '3d' : '2d', 'cd-view')}</div><button class="psd-v" data-act="vw-open-case" title="Full-screen viewer (case or disc only)">${ico('cube', 13)} Viewer</button><button class="psd-x" data-act="cd-full" title="${UI.psFull ? 'Exit full screen (Esc)' : 'Full screen'}" aria-label="${UI.psFull ? 'Exit full screen' : 'Full screen'}">${ico(UI.psFull ? 'shrink' : 'expand', 14)}</button></div>
     <div class="ps-canvas" id="cdview"><div class="ps-faces" id="psfaces" role="toolbar" aria-label="Case parts"></div>${three ? '' : '<div class="ps-scroll" id="psscroll"><canvas id="cd2d"></canvas></div>'}</div>
     <div class="ps-status" id="psstatus"></div>
     <aside class="ps-dock">
@@ -4412,7 +4487,7 @@ function cdMount() {
   if (three) {
     const g = init3D();
     if (g && !UI.vw) { v.appendChild(g.r.domElement); cdPaintTex(); if (!g.running) { g.running = true; requestAnimationFrame(loop3D); } }
-    else v.innerHTML = `<div class="ps-empty"><b>3D isn't available in this browser</b><span>Use the print sheet instead.</span><button class="pso-btn" data-act="cd-view" data-k="2d">Open print sheet</button></div>`;
+    else v.innerHTML = `<div class="ps-empty"><b>${esc(c3Why())}</b><span>Use the print sheet instead.</span><button class="pso-btn" data-act="cd-view" data-k="2d">Open print sheet</button></div>`;
   } else requestAnimationFrame(draw2D);
   renderCdPanel();
   if (UI.canDl == null && window.claude && claude.use) claude.use('downloads').then(d => { UI.canDl = !!d; renderPsOpts(); }).catch(() => { UI.canDl = false; });
@@ -4665,7 +4740,7 @@ function cdAct(a, el) {
   const c = cdCol(), k = el.dataset.k, id = el.dataset.id, L = selLayer(), key = S.cd.sheet;
   const sd = c ? design(c)[key] : null, sh = SHEETS[key];
   switch (a) {
-    case 'cd-view': S.cd.view = k; refresh(); break;
+    case 'cd-view': if (k === '3d' && c3Off()) { toast(c3Why()); break; } S.cd.view = k; refresh(); break;
     case 'cd-tab': if (id !== c.id) cdOpenTab(id); break;
     case 'cd-dsg': switchDesign(c, k); break;
     case 'cd-dsg-step': { const { D, all } = designSet(c), i = all.indexOf(D), nx = all[(i + (+k) + all.length) % all.length]; switchDesign(c, nx.$.id); toast(nx.$.name); break; }
@@ -4782,7 +4857,7 @@ function showcasePose(t) {
 }
 async function exportShowcase() {
   if (UI.recBusy) return; const c = cdCol(); if (!c) return toast('Make a project first');
-  if (!UI.vw) openViewer('case'); if (!C3) return; UI.recBusy = true;
+  if (c3Off()) return toast(c3Why()); if (!UI.vw) openViewer('case'); if (!C3) return; UI.recBusy = true;
   const d = design(c), ls = Object.values(d).flatMap(sd => (sd && sd.layers) || []); await waitFonts(ls); await Promise.all(ls.filter(l => l.type === 'img' && srcs[l.src]).map(l => { getImg(l.src); const im = imgCache[l.src]; return im && im.decode ? im.decode().catch(() => { }) : null; })); cdPaintTex(true);
   const W = 1280, H = 720, FPS = 30, N = FPS * 8, r = C3.r, keep = { pr: r.getPixelRatio(), aspect: C3.cam.aspect };
   C3.rec = true; C3.cam.clearViewOffset(); C3.offKey = null; r.setPixelRatio(1); r.setSize(W, H, false); C3.cam.aspect = W / H; C3.cam.updateProjectionMatrix();
@@ -4816,7 +4891,7 @@ async function addCD3D(c, root) { UI.cdForce = c.id; try { return await addCD3Dx
 /* the case exactly as the CD editor shows it, as a .glb (art baked in). maxTex: texture size (smaller for phones) */
 async function caseGLB(c, maxTex, quiet) { UI.cdForce = c.id; try { return await caseGLBx(c, maxTex, quiet); } finally { UI.cdForce = null; if (C3 && C3.r.domElement.isConnected) buildCase(); } }
 async function caseGLBx(c, maxTex, quiet) {
-  const g = init3D(); if (!g) { if (!quiet) toast("3D isn't available in this browser"); return null; }
+  const g = init3D(); if (!g) { if (!quiet) toast(c3Why()); return null; }
   if (!(await loadGLTFExporter())) { if (!quiet) toast("Couldn't load the 3D exporter. Check your connection."); return null; }
   const d = design(c), layers = Object.values(d).flatMap(sd => sd.layers || []);
   await waitFonts(layers);
@@ -5766,8 +5841,9 @@ function renderStorePage(m) {
 }
 function spMount3D(c) { studioTone();
   const box = $('#sp-3d'); if (!box) return; design(c);
-  if (!C3 && window.THREE && box.closest('.cp-3d')) { const u = artOf(c) || artFull(c); if (u && !box.querySelector('.c3-ph')) { const ph = document.createElement('img'); ph.className = 'c3-ph'; ph.alt = ''; ph.draggable = false; ph.src = lod(u, 420); box.appendChild(ph); } box.classList.add('c3-wait');
-    nextFrame().then(() => { if (!box.isConnected || C3) return; spMount3D(c); if (C3 && UI.cpOn) { S.cd.open = !!UI.cpOpen; S.cd.discOut = !!UI.cpDisc; } }); return; } /* the cover is on screen this frame; the 3D is made after it */
+  if (c3Off()) { UI.spStep = null; return c3Flat(box, c); } /* 3D off: the flat jewel case */
+  if (!C3 && window.THREE && box.closest('.cp-3d') && !spMount3D.now) { const u = artOf(c) || artFull(c); if (u && !box.querySelector('.c3-ph')) { const ph = document.createElement('img'); ph.className = 'c3-ph'; ph.alt = ''; ph.draggable = false; ph.src = lod(u, 420); box.appendChild(ph); } box.classList.add('c3-wait');
+    nextFrame().then(() => { if (!box.isConnected || (C3 && C3.r.domElement.parentNode === box)) return; spMount3D.now = true; try { spMount3D(c); } finally { spMount3D.now = false; } /* now it is made (or the background build's is put here) */ if (C3 && UI.cpOn) { S.cd.open = !!UI.cpOpen; S.cd.discOut = !!UI.cpDisc; } }); return; } /* the cover is on screen this frame; the 3D is made after it */
   const g = init3D(); if (!g) { box.innerHTML = `<img src="${artFull(c) || ''}" alt="">`; return; }
   if (!UI.spSaved) UI.spSaved = { tx: C3.tx, ty: C3.ty, tz: C3.tz, open: S.cd.open, disc: S.cd.discOut, colId: S.cd.colId };
   const fresh = UI.spSaved.at !== c.id; UI.spSaved.at = c.id; S.cd.colId = c.id; S.cd.open = false; S.cd.discOut = false;
@@ -5928,7 +6004,7 @@ function renderCDPlayer(m) {
     <div class="cp-info"><small>DISC ${two(UI.cpI + 1)} / ${two(L.length)} · ${(S.cd.caseType || 'jewel') === 'jewel' ? 'JEWEL CASE' : String(S.cd.caseType).toUpperCase()}</small>
       <h1>${esc(c.name)}</h1>
       <p>${[projArtist(src), c.example && !ts.length ? 'Example disc' : kind, yr, c.example && !ts.length ? '' : plural(ts.length, 'track'), src.release && src.release.digital === 0 ? 'Free' : ''].filter(Boolean).map(esc).join(' · ')}</p>
-      <div class="cp-btns"><button class="btn" data-act="cp-open">${ico('expand', 15)} ${S.cd.open ? 'Close case' : 'Open case'}</button><button class="btn" data-act="cp-flip">${ico('flip', 15)} Flip</button><button class="btn" data-act="cp-reset">${ico('undo', 15)} Reset</button></div>
+      ${c3Off() ? '' : `<div class="cp-btns"><button class="btn" data-act="cp-open">${ico('expand', 15)} ${S.cd.open ? 'Close case' : 'Open case'}</button><button class="btn" data-act="cp-flip">${ico('flip', 15)} Flip</button><button class="btn" data-act="cp-reset">${ico('undo', 15)} Reset</button></div>`}
       <aside class="cp-isl ${S.cd.cpIslMin ? 'min' : ''}" id="cp-isl" aria-label="Songs">${cpIslHTML(src)}</aside>
       <button class="cp-mode" data-act="cp-adv" title="The full viewer: backgrounds, recording and more">${ico('cube', 15)} Advanced</button>
       <button class="btn primary cp-load" data-act="cp-load" ${ts.length || c.example ? '' : 'disabled'}>${ico(S.playing && ts.some(t => t.id === S.cur) ? 'pause' : 'play', 15)} ${S.playing && ts.some(t => t.id === S.cur) ? 'Pause' : 'Load disc'}</button></div></section>`;
@@ -5967,8 +6043,8 @@ function renderStore(m) {
       : `<div class="srv-row">${qty}<button class="srv-cta" data-act="srv-buy" data-id="${open.id}">Buy${q > 1 ? ' ' + q + ' copies' : ''} · ${tot}</button></div>${q > 1 ? `<p class="srv-fine">One is yours. ${q > 2 ? 'The other ' + (q - 1) + ' come as gift codes' : 'The other one comes as a gift code'} to send to friends.</p>` : ''}`;
     m.innerHTML = `<nav class="srv-crumbs"><button data-act="srv-back">Music Store</button>${ico('chevR', 12)}<button data-act="srv-artist" data-k="${esc(open.artist)}">${esc(open.artist)}</button>${ico('chevR', 12)}<span>${esc(open.title)}</span></nav>
       <section class="srv-pd">
-        <div class="srv-stagewrap"><div class="srv-stage" id="srv-stage" title="Tap to flip · keep tapping to spin · hold to turn"><div class="sp-3d" id="sp-3d"></div></div>
-          <div class="srv-stagebar"><div class="seg" id="srv-mk" title="Switch with M">${[[0, 'Case'], [1, 'Disc out']].map(([k, l]) => `<button class="${!!UI.srvDisc === !!k ? 'on' : ''}" data-act="srv-disc" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">Tap to flip · keep tapping to spin · hold to turn it any way</span></div></div>
+        <div class="srv-stagewrap"><div class="srv-stage" id="srv-stage" ${c3Off() ? '' : 'title="Tap to flip · keep tapping to spin · hold to turn"'}><div class="sp-3d" id="sp-3d"></div></div>
+          <div class="srv-stagebar" ${c3Off() ? 'hidden' : ''}><div class="seg" id="srv-mk" title="Switch with M">${[[0, 'Case'], [1, 'Disc out']].map(([k, l]) => `<button class="${!!UI.srvDisc === !!k ? 'on' : ''}" data-act="srv-disc" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">Tap to flip · keep tapping to spin · hold to turn it any way</span></div></div>
         <div class="srv-buy">
           <small class="srv-kind">${open.size ? 'Limited edition · digital album' : 'Digital album'}</small>
           <h1>${esc(open.title)}</h1>
@@ -6399,8 +6475,8 @@ function upStep(k, st) { const it = UP.items.find(x => x.k === k); if (!it) retu
   if (st === 'up') { it.st = 'up'; it.t0 = now; it.pct = 0; }
   if (st === 'done') { if (it.t0 && it.size) { const r = it.size * Math.max(1, UP.items.filter(x => x.st === 'up').length) / Math.max(1, now - it.t0); UP.rate = UP.rate * .6 + r * .4; } it.st = 'done'; it.pct = 100; }
   if (st === 'skip' || st === 'err') it.st = st; upPaint(); }
-function upProg(k, f) { const it = UP.items.find(x => x.k === k); if (it && it.st === 'up') { it.real = true; it.pct = Math.min(99, f * 100); upPaint(); } } // real progress from a big file's parts
-function upTick() { const ups = UP.items.filter(x => x.st === 'up' && !x.real); if (!ups.length) return; const share = UP.rate / ups.length; ups.forEach(it => { it.pct = Math.min(95, (performance.now() - it.t0) * share / Math.max(1, it.size) * 100); }); upPaint(); }
+function upProg(k, f) { const it = UP.items.find(x => x.k === k); if (it && it.st === 'up') { it.real = true; it.pct = Math.min(99, f * 100); if (!GFX.off) upPaint(); } } // real progress from a big file's parts
+function upTick() { if (GFX.off) return; /* minimized or hidden: the bar is painted on the way back */ const ups = UP.items.filter(x => x.st === 'up' && !x.real); if (!ups.length) return; const share = UP.rate / ups.length; ups.forEach(it => { it.pct = Math.min(95, (performance.now() - it.t0) * share / Math.max(1, it.size) * 100); }); upPaint(); }
 function upEnd(err) { clearInterval(UP.t); if (!UP.items.length) return; if (!UP.done) { const L = UP.items, verb = UP.label || 'Uploading'; S.xferLog = [{ verb: verb.replace(/ing\b/, 'ed').replace(/^Downloaded update$/, 'Update downloaded'), name: (L[0] && L[0].name) || '', n: L.length, at: Date.now(), err: err ? String(err).slice(0, 80) : null }, ...(S.xferLog || [])].slice(0, 30); saveSoon(); } if (err) UP.err = err; snd(err ? 'error' : 'done'); UP.done = true; upPaint(); clearTimeout(UP.hide); UP.hide = setTimeout(() => { const el = $('#upw'); if (el) { el.classList.add('out'); setTimeout(() => { el.remove(); UP.items = []; document.body.classList.remove('has-upw'); }, 300); } }, err ? 8000 : 3500); }
 function upPaint() {
   let el = $('#upw'); if (!UP.items.length) { if (el) el.remove(); return; }
@@ -6626,12 +6702,13 @@ async function cloudSync(loud) {
 const fp3d = c => { const t = JSON.stringify([c.name, (c.covers || []).map(x => x.id), c.cover || null, S.cd.designs && S.cd.designs[c.id] || null, S.cd.caseType || 'jewel']); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
 async function cloud3D(C, loud) {
   if (cloud3D.busy || !C || !C.put) return; S.cloud.fp3d = S.cloud.fp3d || {};
+  if (c3Off()) { if (loud) toast('3D cases go to the cloud while 3D is on (Settings › Graphics)'); return; } /* 3D off: no graphics context to make them; they go when it is back on */
   const todo = cloudCols().filter(c => !isFolder(c) && !c.remote && !c.archived && S.cloud.fp3d[c.id] !== fp3d(c)); if (!todo.length) { if (loud) toast('Every 3D case is in the cloud'); return; }
   cloud3D.busy = true; const shown = loud || todo.length > 0; if (shown && !cloudSync.busy) upStart(todo.map(c => ({ k: 'cd3d:' + c.id, name: c.name + ' · 3D case', size: 1 })), 'Sending 3D cases'); // you see each case go up
   let sent = 0;
   try { for (const c of todo) {
       const f = fp3d(c); if (S.cloud.fp3d[c.id] === f) continue; upStep('cd3d:' + c.id, 'up');
-      await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 2000 })); // never while you're doing something
+      await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 2000 })); await gfxWait(); /* never while you're doing something, minimized or hidden */
       if (UI.vw || S.view === 'cd' || S.view === 'cdplayer' || C3 && C3.rec) { cloud3DSoon(); break; } // the 3D view is in use: try again in a moment
       const glb = await caseGLB(c, 1024, true); if (!glb) { upStep('cd3d:' + c.id, 'err'); continue; }
       const r = await C.put('cd3d:' + c.id, new Uint8Array(glb), 'model/gltf-binary').catch(e => ({ ok: false, error: String(e.message || e) }));
@@ -6868,6 +6945,10 @@ function acctRowHTML() {
   if (!A.signedIn) return setRow('Account', 'Sign in to back up your profile and use online features.', `<button class="btn sm" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`);
   const L = S.acctLib; return acctNameRows(A) + cloudRow() + setRow('Library in your account', L ? `${esc(L.counts)} · saved ${new Date(L.at).toLocaleString()}. A list of what you have, not the audio.` : 'Not saved yet.', `<button class="btn sm" data-act="acct-lib">Save now</button>`) + setRow('Account', `${esc(A.name || '')}${A.name && A.email ? ' · ' : ''}${esc(A.email || '')}`, `<div class="crow">${A.photo ? `<img class="acct-pic" src="${esc(A.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<button class="btn sm" data-act="acct-out">Sign out</button></div>`);
 }
+/* Settings › Graphics › Graphics card (desktop): Fast (default) or Power saving, applied at the next start, with a restart button when it differs */
+function gpuCtl() { const G = UI.gpu; if (!G) { if (!gpuCtl.asked && window.tpDesktop && tpDesktop.gpu) { gpuCtl.asked = true; tpDesktop.gpu.get().then(g => { if (g) { UI.gpu = g; gpuPaint(); } }).catch(() => { }); } }
+  const cur = G ? G.pref : 'fast'; return seg('setgpu', [['fast', 'Fast'], ['saving', 'Power saving']], cur, 'pref-gpu') + (G && G.pref !== G.atStart ? `<button class="btn sm" data-act="gpu-restart" title="Restart Compass Music Player to switch graphics card">${ico('repeat', 14)} Restart to apply</button>` : ''); }
+function gpuPaint() { const el = $('#set-gpu'); if (el) { el.innerHTML = gpuCtl(); applySlides(); } }
 const setRow = (title, desc, control, show) => { const html = /^</.test(desc || ''), vis = html ? desc : show || ''; /* explanations go in the hover text; only values (usage, a folder) stay on screen */
   return `<div class="set-row" ${desc && !html ? `title="${esc(String(desc))}"` : ''}><div class="set-txt"><b>${title}</b>${vis ? `<span>${vis}</span>` : ''}</div><div class="set-ctl">${control}</div></div>`; };
 /* ---------- storage: this computer and the cloud ---------- */
@@ -6962,7 +7043,8 @@ function renderSettings(m) {
     </section>
     <section class="set-card box"><h2>Graphics</h2>
       ${setRow('3D cases', 'Albums and Your CDs show as small 3D jewel cases. Turn off for flat covers.', sw('album3d', S.prefs.album3d !== false, '3D cases'))}
-      ${setRow('3D quality', 'The CD Player and the CD viewer. Auto picks for your computer and switches to Smooth if the 3D gets choppy. Smooth: simpler glass and art, 30 frames a second, for any computer. Best looking: the full studio look.', seg('setcdperf', [['auto', 'Auto'], ['smooth', 'Smooth'], ['best', 'Best looking']], S.prefs.cdPerf || 'auto', 'pref-cdperf'))}
+      ${setRow('3D quality', 'The CD Player, the CD viewer, the Store and the CD Creator\'s 3D case. Auto picks for your computer and steps down if the 3D gets choppy. Off: no 3D at all, flat covers instead, frees the graphics card. Low: simple glass and art, 30 frames a second, for any computer. Medium: reflections and smooth edges. High: the full studio look. Ultra: sharper than the screen, bigger art and softer shadows, for strong graphics cards. Changes apply right away.', seg('setcdperf', ['auto', ...C3_LEVELS].map(k => [k, C3_NAMES[k]]), c3Pref(), 'pref-cdperf'), c3Pref() === 'auto' ? 'Auto is using ' + C3_NAMES[c3Tier()] + ' on this computer.' : c3Off() ? 'Flat covers everywhere. No 3D.' : '')}
+      ${window.tpDesktop && tpDesktop.gpu ? setRow('Graphics card', 'Fast uses the stronger graphics card on laptops that have two. Power saving uses the built-in one: longer battery and a cooler laptop. Computers with one graphics card are not affected. Applies the next time Compass Music Player starts.', `<div class="set-gpu" id="set-gpu">${gpuCtl()}</div>`, 'Applies when Compass Music Player restarts.') : ''}
     </section>
     <section class="set-card box"><h2>Families</h2>
       ${setRow('Deluxe joins the family', 'Make deluxe puts the deluxe under the original in its family (and starts one if needed).', sw('famDeluxe', S.prefs.famDeluxe !== false, 'Deluxe joins the family'))}
@@ -7229,7 +7311,7 @@ function crLoop() {
   const N = 900, R = Math.hypot(W, H) / 2, P = Array.from({ length: N }, () => ({ a: Math.random() * 7, r: Math.random() * R + 60, s: Math.random() * 1.6 + .2 }));
   const t0 = performance.now();
   (function frame(now) {
-    if (!crRun) return;
+    if (!crRun) return; if (GFX.off) { crLoop.frame = frame; return; } /* minimized or hidden: resumes on the way back */
     const k = Math.min(1, (now - t0) / 2200);
     x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(0, 0, W, H);
     x.save(); x.translate(W / 2, H / 2 - 40);
@@ -7462,7 +7544,7 @@ async function qrStart(deviceId) {
   qrMsg('Looking for a QR code…');
   const cur = QR.stream.getVideoTracks()[0], curId = cur && cur.getSettings ? cur.getSettings().deviceId : '';
   qrFillCams(await qrCams(), deviceId || curId); // names show up once the camera is allowed
-  QR.timer = setInterval(() => { if (!QR.busy && v.videoWidth) qrRead(v, v.videoWidth, v.videoHeight); }, 220);
+  QR.timer = setInterval(() => { if (!QR.busy && !GFX.off && v.videoWidth) qrRead(v, v.videoWidth, v.videoHeight); }, 220);
 }
 async function qrDecode(src, w, h) {
   if ('BarcodeDetector' in window) { try { const r = await new BarcodeDetector({ formats: ['qr_code'] }).detect(src); if (r.length) return r[0].rawValue || '(code)'; } catch (e) {} }
@@ -7690,7 +7772,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
   if (a.startsWith('doc-')) { docAct(a, el); return; }
   if (a.startsWith('shr-')) { shrAct(a, el); return; } /* link sharing */
   if (a.startsWith('vw-') && UI.vw) {
-    const V = UI.vw;
+    const V = UI.vw; if (V.flat && /^vw-(mode|open|disc|flip|spin|auto|reset|export|exportmenu|video)$/.test(a)) return; /* 3D off: these move or export the 3D case */
     if (a === 'vw-close') closeViewer();
     else if (a === 'vw-edit') { const c = cdCol(); if (cdNoEdit(c)) act('ctx-editany', { dataset: { id: c.id } }); else cdEditAny(c); }
     else if (a === 'vw-simple') { closeViewer(); }
@@ -7738,7 +7820,10 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'look-pdel': { const pr = (S.lookPresets || []).find(x => x.id === k); if (!pr) break; S.lookPresets = S.lookPresets.filter(x => x !== pr); DB.del('bg:preset:' + pr.id); save(); openModal('look', UI.modal && UI.modal.id); break; }
     case 'look-frost': { const mid = UI.modal && UI.modal.id; if (mid) lookSet(mid, L => { if (k) L.frost = k; else delete L.frost; }); else { S.prefs.frost = k !== 'off'; applyLook(); } save(); renderMain(); openModal('look', mid); break; }
     case 'pref-frost': S.prefs.frost = k !== 'off'; save(); applyLook(); renderMain(); break;
-    case 'pref-cdperf': S.prefs.cdPerf = k; UI.c3Slow = false; save(); if (!(C3 && C3.r.domElement.isConnected)) c3Reset(); renderMain(); break; /* made again at the new quality the next time the 3D shows */
+    case 'pref-cdperf': { if (!['auto', ...C3_LEVELS].includes(k)) break; const was = c3Off(); S.prefs.cdPerf = k; UI.c3Slow = false; save(); if (was && !c3Off() && UI.cd3dWas) { S.cd.view = '3d'; UI.cd3dWas = false; }
+      if (UI.vw || (C3 && C3.r.domElement.isConnected)) c3Remount(); else { c3Reset(); renderMain(); } break; } /* the graphics context and its memory are freed at once; the 3D is made again at the new quality where it shows (Off: never) */
+    case 'pref-gpu': if (!(window.tpDesktop && tpDesktop.gpu) || !['fast', 'saving'].includes(k)) break; tpDesktop.gpu.set(k).then(g => { if (g) { UI.gpu = g; gpuPaint(); if (g.pref !== g.atStart) toast('Restart Compass Music Player to switch graphics card'); } }).catch(() => toast("Couldn't save the graphics card setting")); break;
+    case 'gpu-restart': if (window.tpDesktop && tpDesktop.relaunch) { saveFlush(); save(); tpDesktop.relaunch(); } break; /* everything is saved first */
     case 'look-open': closeCtx(); if (id && !canTheme(col(id))) break; openModal('look', id || null); break;
     case 'look-theme': { const mid = UI.modal && UI.modal.id; if (mid) lookSet(mid, L => { L.theme = k; }); else { S.prefs.modTheme = ''; S.prefs.theme = k; applyPrefs(); } save(); refresh(); openModal('look', mid); break; }
     case 'look-bg': { const mid = UI.modal && UI.modal.id; lookSet(mid, L => { L.bg = { ...(L.bg || {}), kind: k }; }); save(); openModal('look', mid); if (k === 'image' && !lookBg(mid).img) act('look-img', { dataset: {} }); break; }
@@ -8318,7 +8403,7 @@ document.addEventListener('keydown', e => {
     if (k === '[') return go('vw-prevcd'); if (k === ']') return go('vw-nextcd');
     if (k === 'o' || k === 'O') return go('vw-open'); if (k === 'd' || k === 'D') return go('vw-disc'); if (k === 'a' || k === 'A') return go('vw-auto');
     if (k === 'r' || k === 'R') return go('vw-reset'); if (k === 'l' || k === 'L') return go('vw-list'); if (k === 'h' || k === 'H') return go('vw-ui'); if (k === 'f' || k === 'F') return go('vw-full'); if (k === 'v' || k === 'V') return go('vw-video');
-    if (k === '-' || k === '_' || k === '=' || k === '+') { e.preventDefault(); S.cd.spinCase = Math.max(0, Math.min(4, (S.cd.spinCase ?? 1) + (k === '-' || k === '_' ? -.25 : .25))); S.cd.spinDisc = Math.max(0, Math.min(4, (S.cd.spinDisc ?? 1) + (k === '-' || k === '_' ? -.25 : .25))); if (!V.auto && (k === '=' || k === '+')) V.auto = true; save(); renderViewerBar(); toast('Spin speed ' + S.cd.spinCase + '×'); return; }
+    if (!V.flat && (k === '-' || k === '_' || k === '=' || k === '+')) { e.preventDefault(); S.cd.spinCase = Math.max(0, Math.min(4, (S.cd.spinCase ?? 1) + (k === '-' || k === '_' ? -.25 : .25))); S.cd.spinDisc = Math.max(0, Math.min(4, (S.cd.spinDisc ?? 1) + (k === '-' || k === '_' ? -.25 : .25))); if (!V.auto && (k === '=' || k === '+')) V.auto = true; save(); renderViewerBar(); toast('Spin speed ' + S.cd.spinCase + '×'); return; }
     if (k === '?' || k === '/') { e.preventDefault(); return vwHelp(); }
     if (k === 'Escape' && $('#viewer').classList.contains('bare')) { e.preventDefault(); $('#viewer').classList.remove('bare'); return; }
   }
@@ -8864,7 +8949,7 @@ function dsDraw(cv) {
   for (let i = 0; i < N; i++) { const bh = Math.max(2 * dpr, P[i] * h * .92), bx = i * bw; x.fillStyle = (i + .5) / N <= prog ? on : base; x.fillRect(bx + gap / 2, (h - bh) / 2, Math.max(1, bw - gap), bh); }
   if (cur) { x.fillStyle = on; x.fillRect(Math.min(w - 2 * dpr, prog * w), 0, 2 * dpr, h); }
 }
-function dsLoop() { if (DS.raf) return; const tick = () => { const M = UI.modal; if (!M || M.kind !== 'details') { DS.raf = 0; return; } const t = trk(M.id);
+function dsLoop() { if (DS.raf) return; const tick = () => { const M = UI.modal; if (!M || M.kind !== 'details' || GFX.off) { DS.raf = 0; return; } /* minimized or hidden: stops; started again on the way back */ const t = trk(M.id);
   if (t) { const p = S.cur === t.id ? Math.round(Engine.pos() * 8) : -1, pl = S.cur === t.id && S.playing; if (p !== DS.lastP) { DS.lastP = p; $$('#modal canvas[data-dswave]').forEach(dsDraw); }
     if (pl !== DS.lastPl) { DS.lastPl = pl; const b = $('#modal .ds-play'); if (b) { b.innerHTML = ico(pl ? 'pause' : 'play', 20); b.setAttribute('aria-label', pl ? 'Pause' : 'Play'); } const dc = $('#modal .ds-disc'); if (dc) dc.classList.toggle('on', pl); } }
   DS.raf = requestAnimationFrame(tick); }; DS.raf = requestAnimationFrame(tick); }
@@ -9078,9 +9163,10 @@ const lockMsg = c => { const a = Ledger.access(c); return a.state === 'onloan' ?
 /* every 20 s: hand back loans that ran out, and keep the countdowns current */
 function tokenTick() {
   if (!S.ledger) return; const n = Ledger.sweep();
-  $$('[data-until]').forEach(el => { el.textContent = leftTxt(+el.dataset.until); });
+  if (!GFX.off) tokenTick.paint(); /* minimized or hidden: the loans still end on time; their countdowns are painted on the way back */
   if (n) { const pc = UI.playColId && col(UI.playColId); if (S.playing && pc && !Ledger.canPlay(pc)) { Engine.pause(); S.playing = false; toast(lockMsg(pc)); } refresh(); }
 }
+tokenTick.paint = () => $$('[data-until]').forEach(el => { el.textContent = leftTxt(+el.dataset.until); });
 function provHTML(c) {
   const a = Ledger.access(c); if (!a.tk && !a.r) return '<p class="faint">No token for this album.</p>'; const tk = a.tk || LG().tokens[a.loan && a.loan.token], r = a.r;
   const ev = e => {

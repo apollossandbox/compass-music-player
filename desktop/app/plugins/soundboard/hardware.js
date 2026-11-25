@@ -336,7 +336,7 @@ window.hardware = (() => {
   let loopOn = false;
   let stopped = false;
   function loop() {
-    if (stopped || !onDial() || !window.sbVisible) { loopOn = false; return; } // hidden or off: no frames drawn
+    if (stopped || !onDial() || !window.sbVisible || window.sbPaused) { loopOn = false; return; } // hidden, off, or Compass minimized: no frames drawn
     // VU
     [[mon, 0, '#vuHp'], [str, 1, '#vuSt']].forEach(([o, i, sel]) => {
       const v = o.enabled ? meter(o.an) : 0;
@@ -365,6 +365,7 @@ window.hardware = (() => {
     requestAnimationFrame(loop);
   }
 
+  window.addEventListener('sb-resume', () => { if (!stopped && onDial() && window.sbVisible && !loopOn) { loopOn = true; requestAnimationFrame(loop); } }); // Compass is back: the Dial Board draws again
   async function show(tab) {
     if (!built) build();
     if (tab === 'dial') {
