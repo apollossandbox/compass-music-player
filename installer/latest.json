@@ -1,5 +1,5 @@
 {
-  "version": "2.0.47",
+  "version": "2.0.48",
   "installerVersion": "2.0.46",
   "live": {
     "shell": "8e0aa528e99268d9",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "c7d1dbf8e912cb200958a211ba6831dfe2f7a912124efc7ea452a3a895031092",
-        "size": 1312216
+        "sha256": "dd782d2825876cbc695de7c88c0702a42719664955908354334704caeb4d4ec9",
+        "size": 1327517
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -66,13 +66,13 @@
       },
       {
         "p": "plugins/soundboard/bridge.js",
-        "sha256": "2fb02a5a7ea0ec6b6447fbb37fee5b38ea8dd8c908ff41063700b95a40f56a2d",
-        "size": 6380
+        "sha256": "ca3996996a1908a5fc895fb08e48943ee8792e10c5a74e61e930297d8f2369ed",
+        "size": 6398
       },
       {
         "p": "plugins/soundboard/compass.css",
-        "sha256": "2e039398b94c120d1c7c130507a39d7aeefb04690002bd0e22d0622c21c2c948",
-        "size": 13463
+        "sha256": "064e5e7ae45826e525a07e093a295663af2b85cd984b49c8e48c9cd1bfe0a25d",
+        "size": 13650
       },
       {
         "p": "plugins/soundboard/hardware.js",
@@ -111,9 +111,18 @@
   "file": "Compass-Setup.exe",
   "size": 85071229,
   "sha256": "7789227477de1d5abae0830a3a8171fdbf825a0105d9fb00271e8592f0ff92a2",
-  "notes": "Soundboard: Keys work everywhere is now called Global Keybinds. Soundboard trimmer moves like FL Studio's playlist: the wheel scrolls, Ctrl+wheel zooms at the mouse, drag the time ruler to zoom and scroll, right-drag pans, double-click the ruler or press F to fit the whole sound. The overview strip works as a scrollbar. Shared links play in a Now Playing card: cover, ±10 seconds, volume, time left, and AirPlay on iPhone.",
+  "notes": "New Chrome style (Settings › Style): polished chrome in dark and light, with the Compass Silver disc. In Chrome, play and pause keys are clear red plastic like an alarm light, and glow while a song plays. Every other button stays chrome. Phone and web: the playing song lifts, shows moving bars and nudges when it starts. Tapping it again starts it over; tapping a paused song resumes it, like the desktop.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.48",
+      "d": "2026-11-25",
+      "items": [
+        "New Chrome style (Settings › Style): polished chrome in dark and light, with the Compass Silver disc.",
+        "In Chrome, play and pause keys are clear red plastic like an alarm light, and glow while a song plays. Every other button stays chrome.",
+        "Phone and web: the playing song lifts, shows moving bars and nudges when it starts. Tapping it again starts it over; tapping a paused song resumes it, like the desktop."
+      ]
+    },
     {
       "v": "2.0.47",
       "d": "2026-11-25",
@@ -296,14 +305,6 @@
         "The sidebar no longer rebuilds on every page switch; only its highlight moves.",
         "Small covers are saved on this computer, so after a restart the Library shows them right away instead of decoding full-size covers first.",
         "The local database keeps one connection open instead of opening a new one for every file at startup."
-      ]
-    },
-    {
-      "v": "2.0.28",
-      "d": "2026-11-25",
-      "items": [
-        "The CD Player button opens the playing song's CD while music plays, otherwise every disc.",
-        "Light mode: the CD viewer's toolbar icons are dark and readable."
       ]
     }
   ]
