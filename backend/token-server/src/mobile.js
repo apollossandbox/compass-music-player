@@ -539,6 +539,10 @@ html[data-skin="visualizer"][data-tone="light"] nav { background: linear-gradien
 .pw.simple .pw-discs { grid-template-columns: 1fr !important; } .pw.simple .pw-st, .pw.simple .pw-adddisc { display: none !important; } .pw.simple .pw-dk { width: auto !important; } .pw.simple .pw-l { width: 100% !important; max-width: 400px; } .pw.simple .pw-l .pw-cov { width: 100% !important; max-width: 400px; border-radius: 14px; }
 .pw.simple .pw-row { grid-template-columns: 34px minmax(0, 1fr) 36px !important; row-gap: 0 !important; min-height: 58px; } .pw.simple .pw-n { grid-row: 1 / span 2; } .pw.simple .pw-tt { grid-column: 2; grid-row: 1; } .pw.simple .pw-tt small, .pw.simple .pw-len { display: none !important; }
 .pw.simple .pw-d { display: block !important; grid-column: 2; grid-row: 2; font-size: 13px !important; color: var(--ink3) !important; } .pw.simple .pw-row > .more { grid-column: 3; grid-row: 1 / span 2; } .pw.simple .pw-disc { border-bottom: 0 !important; margin-top: 14px; }
+
+/* the cover is just the picture (owner: no case strip or shine); "Change cover" only while pointing at it; no cloud badge (everything here is in the cloud) */
+.pw-cov::before, .pw-cov::after { content: none !important; display: none !important; } .pw-cov { border-radius: 10px !important; }
+.pw-cov.can span { visibility: hidden; } .pw-cov.can:hover span, .pw-cov.can:focus-visible span { visibility: visible; } .pw-cloud { display: none !important; }
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
