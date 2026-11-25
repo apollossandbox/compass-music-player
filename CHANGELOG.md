@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.39 · 2026-11-25
+
+- The song's Details sheet has a Track menu row (versions, audio folders, DAW project files) right under Open in FL Studio.
+- The song menu says Open in FL Studio without the (Song) label.
+
 ## 2.0.38 · 2026-11-25
 
 - Open in FL Studio (and every other DAW) shows the DAW's own icon instead of a play arrow, in the song menu and the song's Details sheet.
