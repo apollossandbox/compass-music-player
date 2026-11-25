@@ -1,5 +1,5 @@
 {
-  "version": "2.0.50",
+  "version": "2.0.51",
   "installerVersion": "2.0.46",
   "live": {
     "shell": "8e0aa528e99268d9",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "05551f4a3bb0d38e669098137558b7ed8df288598b2954a3a58ea8103fa84152",
-        "size": 1338549
+        "sha256": "4c6641e68f65440400fbb8e77f4777a357c20600d029c184c81498a44de7b699",
+        "size": 1338800
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,16 @@
   "file": "Compass-Setup.exe",
   "size": 85071229,
   "sha256": "7789227477de1d5abae0830a3a8171fdbf825a0105d9fb00271e8592f0ff92a2",
-  "notes": "Chrome style: the playing song shows red bars instead of a red key (red keys are only for play and pause), and its title is bright and easy to read. Phone and web: the album or project page's big key shows Pause while that music plays. Phone and web: Now Playing's CD button is the CD pill, like the album page.",
+  "notes": "Verified albums read Verified Digital Album #1; limited editions add the size (#1 of 500), unlimited ones show no ∞.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.51",
+      "d": "2026-11-25",
+      "items": [
+        "Verified albums read Verified Digital Album #1; limited editions add the size (#1 of 500), unlimited ones show no ∞."
+      ]
+    },
     {
       "v": "2.0.50",
       "d": "2026-11-25",
@@ -292,14 +299,6 @@
         "With the sidebar tucked away, the album's colour reaches the left edge of the window (no dark strip).",
         "Switching pages is calm: cards fade in quickly instead of bouncing up, on desktop and web.",
         "The Cover window no longer shows a shadow box around its close button and buttons."
-      ]
-    },
-    {
-      "v": "2.0.31",
-      "d": "2026-11-25",
-      "items": [
-        "Clicking the song that is playing starts it over from the top, with its start animation. A paused song resumes.",
-        "Phone and web: the menu on a project no longer has an Open row (tap the project to open it); the menu icons line up."
       ]
     }
   ]
