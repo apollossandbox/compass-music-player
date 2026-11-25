@@ -4949,6 +4949,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.17', d: '2026-11-25', items: ['Updates show a Downloading update bar, like uploads.', 'Fixed: "A downloaded file did not match" when updating right after a release.'] },
   { v: '2.0.16', d: '2026-11-25', items: ['Library covers menu: hold Shift for global.'] },
   { v: '2.0.15', d: '2026-11-25', items: ['Stats is now Wrapped: minutes listened, top song, top artist and top project in four bold panels.', 'The Library button always opens the library, even when Stats or Archive is open.'] },
   { v: '2.0.14', d: '2026-11-25', items: ['Settings › Experimental build: get test versions early. Off by default.', 'Small fixes now install by themselves in the background and load when nothing is playing.', 'Library covers: 2D or 3D is set per page. Hold Shift when you right-click to apply to every page.', 'Changing a setting no longer makes the whole page jump. Only the button you pressed moves.', 'Light mode: the CD Player song list and track numbers are readable.', 'Button sounds stay quiet while music plays.'] },
@@ -5823,6 +5824,13 @@ function upPaint() {
   const verb = UP.label || 'Uploading', what = { Uploading: 'Uploading to the cloud', Downloading: 'Downloading from the cloud', Exporting: 'Exporting', Saving: 'Saving' }[verb] || verb; el.innerHTML = `<header><b>${UP.err ? verb + ' stopped' : UP.done ? 'All done' : what}</b><small>${UP.err ? esc(UP.err) : `${done} of ${all}`}</small><button class="ico" data-act="up-min" aria-label="Fold" title="Fold">${ico('down', 14)}</button>${UP.done ? `<button class="ico" data-act="up-close" aria-label="Close" title="Close">${ico('x', 13)}</button>` : ''}</header>
     <span class="up-all"><i style="width:${pct}%"></i></span>${UP.min ? '' : `<ul>${show.map(row).join('')}</ul>${all > from + 4 ? `<p class="faint small">${all - from - 4} more waiting</p>` : ''}`}`;
   { const el = $('#upw'); if (el) document.body.style.setProperty('--upwh', el.offsetHeight + 'px'); } // toasts sit above the upload widget
+}
+function updProg(ph, name, x) { /* update download, shown in the same widget as uploads */
+  if (ph === 'start') { upStart([{ k: 'upd', name, size: 1 }], 'Downloading update'); upStep('upd', 'up'); return; }
+  if (!UP.items.some(it => it.k === 'upd')) { upStart([{ k: 'upd', name, size: 1 }], 'Downloading update'); upStep('upd', 'up'); }
+  if (ph === 'prog') upProg('upd', x || 0);
+  if (ph === 'done') { upStep('upd', 'done'); upEnd(); }
+  if (ph === 'err') { upStep('upd', 'err'); upEnd(x || 'The update could not download'); }
 }
 const cloudPct = () => { const P = UI.cloudProg; return P ? Math.min(100, Math.round(P.done / P.total * 100)) : 0; }; // the whole upload
 function projKeys(c) { const k = new Set(); colTracks(c).forEach(t => { k.add(t.id); (t.versions || []).forEach(v => k.add(v.id)); }); (c.covers || []).forEach(cv => k.add('art:' + cv.id)); if (c.logo) k.add(c.logo); return k; }

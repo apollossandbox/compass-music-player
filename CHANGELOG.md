@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.17 · 2026-11-25
+
+- Updates show a Downloading update bar, like uploads.
+- Fixed: "A downloaded file did not match" when updating right after a release.
+
 ## 2.0.16 · 2026-11-25
 
 - Library covers menu: hold Shift for global.

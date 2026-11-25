@@ -32,22 +32,26 @@ function liveCleanup() { if (!liveCurrent()) { try { fs.rmSync(liveRoot(), { rec
 async function liveUpdate(info) {
   const L = info.live, dirName = 'v' + info.version, root = liveRoot(), tmp = path.join(root, dirName + '.part'), dest = path.join(root, dirName), base = new URL('app/', feedFor()).toString();
   if (!/^[\d.]+$/.test(info.version) || !Array.isArray(L.files) || !L.files.some(f => f.p === 'index.html')) throw new Error('The update file is incomplete.');
-  fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
+  fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true }); ui('start', 'Compass ' + info.version);
   const cur = liveCurrent(), have = [path.join(__dirname, 'app'), ...(cur ? [path.join(root, cur.dir)] : [])], total = L.files.reduce((n, f) => n + (f.size || 0), 0); let got = 0;
   try {
     for (const f of L.files) {
       if (typeof f.p !== 'string' || !/^[\w .()\-]+(\/[\w .()\-]+)*$/.test(f.p) || f.p.split('/').includes('..') || !/^[0-9a-f]{64}$/.test(f.sha256)) throw new Error('The update file lists a bad path.');
       let buf = null; for (const d of have) { try { const b = fs.readFileSync(path.join(d, f.p)); if (sha(b) === f.sha256) { buf = b; break; } } catch (e) {} } // unchanged files are copied, not downloaded
-      if (!buf) { const r = await net.fetch(base + f.p.split('/').map(encodeURIComponent).join('/') + '?v=' + info.version, { cache: 'no-store' }); if (!r.ok) throw new Error('Download failed for ' + f.p + ' (' + r.status + ').');
-        buf = Buffer.from(await r.arrayBuffer()); if (sha(buf) !== f.sha256) throw new Error('A downloaded file did not match (' + f.p + '). Try again in a few minutes.'); }
+      if (!buf) { const rel = f.p.split('/').map(encodeURIComponent).join('/');
+        // GitHub's API first: the raw address can serve a cached older copy for a few minutes after a release
+        let r = await net.fetch('https://api.github.com/repos/apollossandbox/compass-music-player/contents/installer/app/' + rel + '?ref=' + (expBuild ? 'testing' : 'main'), { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw', 'User-Agent': 'Compass' } }).catch(() => null);
+        if (r && r.ok) { buf = Buffer.from(await r.arrayBuffer()); if (sha(buf) !== f.sha256) buf = null; }
+        if (!buf) { r = await net.fetch(base + rel + '?v=' + info.version + '&t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('Download failed for ' + f.p + ' (' + r.status + ').'); buf = Buffer.from(await r.arrayBuffer()); }
+        if (sha(buf) !== f.sha256) throw new Error('A downloaded file did not match (' + f.p + '). Try again in a few minutes.'); }
       const out = path.join(tmp, ...f.p.split('/')); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, buf);
-      got += f.size || 0; if (win && total) win.setProgressBar(got / total);
+      got += f.size || 0; if (win && total) { win.setProgressBar(got / total); ui('prog', 'Compass ' + info.version, got / total); }
     }
-  } catch (e) { fs.rmSync(tmp, { recursive: true, force: true }); throw e; } finally { if (win) win.setProgressBar(-1); }
+  } catch (e) { fs.rmSync(tmp, { recursive: true, force: true }); ui('err', 'Compass ' + info.version, String(e && e.message || e)); throw e; } finally { if (win) win.setProgressBar(-1); }
   fs.rmSync(dest, { recursive: true, force: true }); fs.renameSync(tmp, dest);
   fs.writeFileSync(path.join(root, 'current.json'), JSON.stringify({ version: info.version, shell: SHELL, dir: dirName }));
   for (const n of fs.readdirSync(root)) if (n !== dirName && n !== 'current.json') fs.rmSync(path.join(root, n), { recursive: true, force: true });
-  if (win) win.webContents.send('tp-live-ready', info.version); // the page reloads itself once nothing is playing
+  ui('done', 'Compass ' + info.version); if (win) win.webContents.send('tp-live-ready', info.version); // the page reloads itself once nothing is playing
 }
 
 let win = null;
@@ -73,6 +77,7 @@ let checking = false;
 // the Compass Launcher that is in development. See docs/placeholders.md #3.
 let expBuild = false; // Settings › Experimental build: read the testing branch's installer instead of main
 const feedFor = () => expBuild ? FEED.replace('/main/', '/testing/') : FEED;
+const ui = (...a) => { if (win && !win.isDestroyed()) win.webContents.executeJavaScript(`typeof updProg === 'function' && updProg(${a.map(x => JSON.stringify(x)).join(',')})`).catch(() => {}); }; // the page's download bar, like the upload one
 const say0 = t => { if (win && !win.isDestroyed()) win.webContents.executeJavaScript(`typeof toast === 'function' && toast(${JSON.stringify(t)})`).catch(() => {}); };
 async function checkForUpdates(manual, exp, quiet) {
   if (typeof exp === 'boolean') expBuild = exp;
@@ -110,12 +115,12 @@ async function checkForUpdates(manual, exp, quiet) {
     if (!res.ok) throw new Error('Download failed (' + res.status + ').');
     const total = +res.headers.get('content-length') || 0, reader = res.body.getReader(), chunks = []; let got = 0;
     const say = t => { if (win && !win.isDestroyed()) win.webContents.executeJavaScript(`typeof toast === 'function' && toast(${JSON.stringify(t)})`).catch(() => {}); };
-    let shown = -1; say('Downloading the update…');
-    for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(Buffer.from(value)); got += value.length; if (total && win) { win.setProgressBar(got / total); const pc = Math.floor(got / total * 10) * 10; if (pc !== shown) { shown = pc; say('Downloading the update… ' + pc + '%'); } } }
+    let shown = -1; ui('start', 'Compass ' + info.version);
+    for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(Buffer.from(value)); got += value.length; if (total && win) { win.setProgressBar(got / total); const pc = Math.floor(got / total * 10) * 10; if (pc !== shown) { shown = pc; ui('prog', 'Compass ' + info.version, got / total); } } }
     if (win) win.setProgressBar(-1);
     fs.writeFileSync(dest, Buffer.concat(chunks));
     if (total && got !== total) throw new Error('The download was cut short. Try again.');
-    say('Installing the update. Compass restarts by itself in a moment…');
+    ui('done', 'Compass ' + info.version); say('Installing the update. Compass restarts by itself in a moment…');
     // install in place, no setup wizard: /S = silent, --updated = keep settings, --force-run = start Compass again when done
     spawn(dest, ['--updated', '/S', '--force-run'], { detached: true, stdio: 'ignore' }).unref();
     setTimeout(() => app.quit(), 1500);
