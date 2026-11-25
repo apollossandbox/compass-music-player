@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.23 · 2026-11-25
+
+- Credits moved to a small link at the very end of Settings.
+
 ## 2.0.22 · 2026-11-25
 
 - All discs has no Library button: it is a page, and the sidebar takes you to the Library. The single-disc player keeps its button.
@@ -831,7 +835,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 
 ## 1.2.2 · 2026-11-09
 
-- Credits: sxteen ways, trulytamed and all of KGB.
+- Credits: sxteen ways and trulytamed.
 
 ## 1.2.1 · 2026-11-09
 
