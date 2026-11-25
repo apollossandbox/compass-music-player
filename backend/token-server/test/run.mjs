@@ -333,6 +333,36 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
     ok('reset: admin gets @sxteenways again, others start fresh', (await go('GET', '/v1/me/profile', { as: A })).j.profile.handle === 'sxteenways' && (await go('GET', '/v1/me/profile', { as: P1 })).j.profile.handle === null && (await go('GET', '/v1/handles/alice')).j.available); }
   ok('profiles: wrong method is refused', (await go('PATCH', '/v1/me/profile', { as: P1 })).s === 405 && (await go('POST', '/v1/u/alice')).s === 405 && (await go('GET', '/v1/follow/alice', { as: P1 })).s === 405);
 }
+{ // edits made in the web app: an operation log the desktop applies, then acks
+  const go = (path, body, who = 'e1:e@example.com') => mf.dispatchFetch('http://x' + path, { method: body === undefined ? 'GET' : 'POST', headers: who ? { authorization: 'Bearer dev:' + who, 'content-type': 'application/json' } : { 'content-type': 'application/json' }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
+  const J = async r => ({ s: r.status, j: await r.json().catch(() => ({})) });
+  ok('edits need sign-in', (await go('/v1/cloud/edits', undefined, null)).status === 401 && (await go('/v1/cloud/edits', { ops: [] }, null)).status === 401);
+  ok('edits start empty', (await J(await go('/v1/cloud/edits'))).j.ops.length === 0);
+  const ops = [{ id: 'op000001', op: 'newProject', col: { id: 'pw1', name: 'Web Project', type: 'ep', artists: ['me'], h1: 10, h2: 80, junk: 'x' } },
+    { id: 'op000002', op: 'addTrack', colId: 'pw1', track: { id: 'tw1', title: 'First', ext: 'wav', dur: 12.5, size: 99, evil: '<x>' } },
+    { id: 'op000003', op: 'renameTrack', trackId: 'tw1', title: '  Renamed  ' }, { id: 'op000004', op: 'reorder', colId: 'pw1', order: ['tw1'] },
+    { id: 'op000005', op: 'addDisc', colId: 'pw1', discId: 'dw2', firstId: 'dw1', name: 'Bonus' }, { id: 'op000006', op: 'moveTrackDisc', colId: 'pw1', trackId: 'tw1', discId: 'dw2' },
+    { id: 'op000007', op: 'setProjectMeta', colId: 'pw1', fields: { type: 'album', targetDate: '2026-12-01', meta: { label: 'Indie', bad: 1 } } }, { id: 'op000008', op: 'setCover', colId: 'pw1', coverId: 'cv1' }, { id: 'op000012', op: 'addCover', colId: 'pw1', coverId: 'cv2' }, { id: 'op000013', op: 'removeCover', colId: 'pw1', coverId: 'cv2' }];
+  const a = await J(await go('/v1/cloud/edits', { ops })); ok('the web app adds edits', a.s === 200 && a.j.added === 10 && a.j.waiting === 10);
+  const back = (await J(await go('/v1/cloud/edits'))).j.ops; ok('edits read back in order with a time', back.map(o => o.id).join() === ops.map(o => o.id).join() && back.every(o => o.at > 0));
+  ok('only known fields are kept', !('junk' in back[0].col) && !('evil' in back[1].track) && back[1].track.ext === 'wav' && back[2].title === 'Renamed' && !('bad' in back[6].fields.meta) && back[6].fields.meta.label === 'Indie');
+  ok('the same edit sent twice counts once', (await J(await go('/v1/cloud/edits', { ops: [ops[0]] }))).j.added === 0);
+  ok("someone else can't see your edits", (await J(await go('/v1/cloud/edits', undefined, 'e2:f@example.com'))).j.ops.length === 0);
+  const bad = async (o, why) => ok('refused: ' + why, (await go('/v1/cloud/edits', { ops: [o] })).status === 400);
+  await bad({ id: 'op9', op: 'renameProject', colId: 'pw1', name: 'x' }, 'short op id'); await bad({ id: 'op000009', op: 'explode', colId: 'pw1' }, 'unknown op');
+  await bad({ id: 'op000009', op: 'renameProject', colId: '../x', name: 'x' }, 'bad project id'); await bad({ id: 'op000009', op: 'renameProject', colId: 'pw1', name: '   ' }, 'empty name');
+  await bad({ id: 'op000009', op: 'reorder', colId: 'pw1', order: 'tw1' }, 'order not a list'); await bad({ id: 'op000009', op: 'setProjectMeta', colId: 'pw1', fields: { type: 'folder' } }, 'folder type');
+  await bad({ id: 'op000009', op: 'addTrack', colId: 'pw1', track: { id: 'a b' } }, 'bad song id'); await bad({ id: 'op000009', op: 'setTrackMeta', trackId: 'tw1', fields: { bpm: 9999 } }, 'bad tempo');
+  ok('refused: not JSON', (await go('/v1/cloud/edits', '{nope')).status === 400); ok('refused: no ops', (await go('/v1/cloud/edits', { ops: [] })).status === 400);
+  ok('refused: too many at once', (await go('/v1/cloud/edits', { ops: Array.from({ length: 201 }, (_, i) => ({ id: 'opbulk' + i, op: 'deleteProject', colId: 'x' })) })).status === 400);
+  ok('refused: a huge request', (await go('/v1/cloud/edits', { ops: [{ id: 'op000010', op: 'setTrackMeta', trackId: 'tw1', fields: { lyrics: 'x'.repeat(600e3) } }] })).status === 413);
+  ok('long text is cut to size', (await J(await go('/v1/cloud/edits', { ops: [{ id: 'op000011', op: 'setTrackMeta', trackId: 'tw1', fields: { lyrics: 'y'.repeat(30000), status: 'final' } }] }))).s === 200 && (await J(await go('/v1/cloud/edits'))).j.ops.find(o => o.id === 'op000011').fields.lyrics.length === 20000);
+  const ack = await J(await go('/v1/cloud/edits/ack', { ids: ['op000001', 'op000002', 'nope!', 'op999999'] })); ok('the desktop acks what it applied', ack.s === 200 && ack.j.removed === 2 && ack.j.waiting === 9);
+  ok('acked edits are gone, the rest wait', (await J(await go('/v1/cloud/edits'))).j.ops.map(o => o.id).join() === 'op000003,op000004,op000005,op000006,op000007,op000008,op000012,op000013,op000011');
+  ok("ack needs sign-in", (await go('/v1/cloud/edits/ack', { ids: ['op000003'] }, null)).status === 401);
+  { let added = 9, s = 200; for (let b = 0; s === 200 && b < 12; b++) { const r = await J(await go('/v1/cloud/edits', { ops: Array.from({ length: 200 }, (_, i) => ({ id: 'opcap' + b + '_' + i, op: 'renameProject', colId: 'pw1', name: 'n' + i })) })); s = r.s; if (s === 200) added = r.j.waiting; }
+    ok('the log is capped (2000 waiting)', s === 409 && added <= 2000 && (await J(await go('/v1/cloud/edits'))).j.ops.length === added);
+    ok('a full log still takes acks', (await J(await go('/v1/cloud/edits/ack', { ids: (await J(await go('/v1/cloud/edits'))).j.ops.map(o => o.id) }))).j.waiting === 0); } }
 ok('an app can report an error', (await call('/v1/log', { as: 'u1:fan@example.com', body: { app: 'web', what: 'profile', detail: 'test' } })).s === 200);
 ok('phone app page loads', (await (await mf.dispatchFetch('http://x/app')).text()).includes('Your albums and projects, anywhere'));
 ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text()).includes('Compass Releases'));
