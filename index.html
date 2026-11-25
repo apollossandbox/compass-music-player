@@ -1873,7 +1873,7 @@ html[data-theme="light"] { --d-btn: 0 1px 1px rgba(20,30,45,.12), 0 2px 6px -2px
   --d-3: 0 2px 6px rgba(20,30,45,.12), 0 26px 60px -22px rgba(20,30,45,.4);
   --d-in: inset 0 1px 3px rgba(20,30,45,.18), inset 0 0 0 1px rgba(20,30,45,.06); }
 :where(.set-card, .box, .pcard, .stat-card, .fl-card, .srv-card, .wr-p) { box-shadow: var(--d-2); }
-:where(#ctx, .ctx, .menu, #modal .m, .modal > div, .eqpop, .pop, .toast, .upw) { box-shadow: var(--d-3); }
+:where(#ctx, .ctx, .menu, #modal .m, .eqpop, .pop, .toast, .upw) { box-shadow: var(--d-3); } /* not .modal > div: those are the dialog's own rows, and the deep shadow drew a box behind each */
 :where(.acard-art, .bigcov, .cov, .tcov, .srv-cover, .cp-cov, .art-al .art-alc) { box-shadow: 0 2px 4px rgba(0,0,0,.25), 0 14px 30px -14px rgba(0,0,0,.75); }
 :where(.bar) { box-shadow: 0 -1px 0 var(--line), 0 -14px 34px -20px rgba(0,0,0,.7); }
 :where(#side, .side) { box-shadow: 1px 0 0 var(--line), 10px 0 30px -24px rgba(0,0,0,.8); }
