@@ -1,5 +1,5 @@
 {
-  "version": "2.0.39",
+  "version": "2.0.40",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "1d58c0dd6475ba64",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "0284608ead3df88ea3ea3265f84cede095d03a393f67ea8efc781be40dbad975",
-        "size": 1245691
+        "sha256": "5165b474a28cbfbc89d1ae64f6e96127c0bb78c691e673847b2237673e106a24",
+        "size": 1247175
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,17 @@
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "The song's Details sheet has a Track menu row (versions, audio folders, DAW project files) right under Open in FL Studio. The song menu says Open in FL Studio without the (Song) label.",
+  "notes": "See all in the sidebar works while the CD viewer is open (it closes the viewer and opens the list). The sidebar's cover grids grow with the window: as many rows as fit, up to 18 per section, and a short Projects list gives its room to Albums.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.40",
+      "d": "2026-11-25",
+      "items": [
+        "See all in the sidebar works while the CD viewer is open (it closes the viewer and opens the list).",
+        "The sidebar's cover grids grow with the window: as many rows as fit, up to 18 per section, and a short Projects list gives its room to Albums."
+      ]
+    },
     {
       "v": "2.0.39",
       "d": "2026-11-25",
@@ -299,13 +307,6 @@
       "d": "2026-11-25",
       "items": [
         "The CD Player button opens All discs."
-      ]
-    },
-    {
-      "v": "2.0.20",
-      "d": "2026-11-25",
-      "items": [
-        "The app calls itself Compass Music Player, never just Compass."
       ]
     }
   ]
