@@ -1,8 +1,8 @@
 {
-  "version": "2.0.15",
+  "version": "2.0.16",
   "installerVersion": "2.0.15",
   "live": {
-    "shell": "bcef62a5c3cef90a",
+    "shell": "5be8dcaac217543a",
     "files": [
       {
         "p": "icon.png",
@@ -11,53 +11,53 @@
       },
       {
         "p": "index.html",
-        "sha256": "54b90c15f3275500be540ef5f7dd7e536c70775c6ec7db1f4d98180d90261794",
-        "size": 1140021
+        "sha256": "0b359933c8884259a461104e6e7f3b690b2bcb5af6ef1e50b04bdf6bb29f7671",
+        "size": 1131958
       },
       {
         "p": "lib/GLTFExporter.js",
-        "sha256": "2c8c81862540a82e9dfdc5b28fcceb673ede3789175fbac69604569388a54649",
-        "size": 60096
+        "sha256": "a228cae09518e5034600a1aec65c3b3453f706f8943e542721c63c5e5727499c",
+        "size": 57871
       },
       {
         "p": "lib/GLTFLoader.js",
-        "sha256": "430707158b6a8a61e7b185f07166eef12607f2016a7d2b99463e17fafe5dc561",
-        "size": 100179
+        "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6",
+        "size": 96550
       },
       {
         "p": "lib/jsQR.js",
-        "sha256": "aec81b459d4e3856885fca04b497474227396ab793daedf402fd80f7b9fcc337",
-        "size": 266986
+        "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+        "size": 256885
       },
       {
         "p": "lib/jszip.min.js",
-        "sha256": "f12f367798e35ee2d9993dba6167fc61ddb52fb89880f5a99fbb606335188410",
-        "size": 97642
+        "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
+        "size": 97630
       },
       {
         "p": "lib/lame.min.js",
-        "sha256": "53b4daef2fa4ce99ef2df225de7f1ffea68d71f829415843228415cbba841cd0",
-        "size": 156350
+        "sha256": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4",
+        "size": 156043
       },
       {
         "p": "lib/mp4-muxer.js",
-        "sha256": "34f642ab75f816f3ac6d18ef90796b5ae0522875abc75e0389acb3d72dc73f3d",
-        "size": 74698
+        "sha256": "bba88082053511b898c921e71a865478821a674d779ba0c7028c78c921fecaf6",
+        "size": 72829
       },
       {
         "p": "lib/qrcode.js",
-        "sha256": "4b6133cbb5a13ecdc26cfa897d0daf7bb9b08232032cdd381e82f2baf3653b5f",
-        "size": 58991
+        "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
+        "size": 56694
       },
       {
         "p": "lib/three.min.js",
-        "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9",
-        "size": 603451
+        "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+        "size": 603445
       },
       {
         "p": "sounds/README.txt",
-        "sha256": "e2ad7ab275efa976c4a2ea248b84942f8c9ddcc531699380618f5e2eee688f69",
-        "size": 163
+        "sha256": "faba4df6a0916d1cf79220798291b240e0fd91de1b0cbe992bd098a3bba80299",
+        "size": 162
       },
       {
         "p": "store/sxteen-ways-movie/01 Movie Intro.wav",
@@ -74,9 +74,16 @@
   "file": "Compass-Setup.exe",
   "size": 84978977,
   "sha256": "669e65545c05aa64e0bf593a46313873c2422b6604297703b82f94127b7e710e",
-  "notes": "Stats is now Wrapped: minutes listened, top song, top artist and top project in four bold panels. The Library button always opens the library, even when Stats or Archive is open.",
+  "notes": "Library covers menu: hold Shift for global.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.16",
+      "d": "2026-11-25",
+      "items": [
+        "Library covers menu: hold Shift for global."
+      ]
+    },
     {
       "v": "2.0.15",
       "d": "2026-11-25",
@@ -277,15 +284,6 @@
       "d": "2026-11-22",
       "items": [
         "Cloud projects: each project has a bar showing how much cloud space it takes, with its share of your plan."
-      ]
-    },
-    {
-      "v": "1.33.0",
-      "d": "2026-11-22",
-      "items": [
-        "Every project's name, cover, tracklist and details sync to your cloud whenever you're signed in, even with the cloud library off. Songs and files go up only for projects you upload.",
-        "Settings › Storage › Manage cloud projects: search and filter every project (songs in the cloud, info only, on this computer or not), sort by cloud space, and for each one: Upload songs, Keep on this computer only (takes its songs out of the cloud and frees the space), Download, or Delete.",
-        "Deleting a project while signed in asks where from: this computer (it stays in your cloud with a download button), the cloud (it stays on this computer), or everywhere."
       ]
     }
   ]
