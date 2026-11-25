@@ -881,7 +881,11 @@ function nudgeRow(el) { if (!el || !el.animate || matchMedia('(prefers-reduced-m
 const pageLive = () => Q.i >= 0 && !!Q.list[Q.i] && ((st.open && Q.rel === st.open) || (st.proj && Q.rel === 'p:' + st.proj));
 function paintPl() { const b = $('#pl'); if (!b) return; const on = pageLive() && !A.paused; if (b.dataset.on === String(on)) return; b.dataset.on = String(on);
   b.innerHTML = (on ? I.pause : I.play).replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"'); b.setAttribute('aria-label', on ? 'Pause' : 'Play'); b.title = on ? 'Pause' : 'Play'; }
-function markPlaying(nudge) { const on = Q.i >= 0 && Q.list[Q.i]; V.querySelectorAll('.songs li.on, .pw-row.on').forEach(x => x.classList.remove('on', 'paused')); if (!on) return; let el = null;
+/* Library cards: the play key shows Pause while that album or project plays */
+const cardRel = k => { const i = k.indexOf(':'), kind = k.slice(0, i), id = k.slice(i + 1); return kind === 'dig' ? id : kind === 'folder' ? 'f:' + id : 'p:' + id; };
+function paintCards() { document.querySelectorAll('[data-playk]').forEach(b => { const on = Q.i >= 0 && !A.paused && cardRel(b.dataset.k) === Q.rel; if (b.dataset.on === String(on)) return; b.dataset.on = String(on); b.innerHTML = on ? I.pause : I.play; b.setAttribute('aria-label', (on ? 'Pause ' : 'Play ') + (b.getAttribute('aria-label') || '').replace(/^(Play|Pause) /, '')); }); }
+new MutationObserver(() => { if (document.querySelector('[data-playk]:not([data-on])')) paintCards(); }).observe(document.body, { childList: true, subtree: true });
+function markPlaying(nudge) { paintCards(); const on = Q.i >= 0 && Q.list[Q.i]; V.querySelectorAll('.songs li.on, .pw-row.on').forEach(x => x.classList.remove('on', 'paused')); if (!on) return; let el = null;
   if (st.open && Q.rel === st.open) { const b = V.querySelector('.songs [data-song="' + Q.i + '"]'); el = b && b.closest('li'); }
   else if (st.proj && Q.rel === 'p:' + st.proj) { const c = colOf(st.proj), T = c ? colTracks(c) : [], j = T.findIndex(t => tkey(t) === on.k); if (j >= 0) { const b = V.querySelector('.songs [data-ps="' + j + '"]'); el = (b && b.closest('li')) || V.querySelector('.pw-row[data-tid="' + CSS.escape(T[j].id) + '"]'); } }
   if (el) { el.classList.add('on'); el.classList.toggle('paused', A.paused); if (nudge) nudgeRow(el); } paintPl(); }
@@ -1561,7 +1565,7 @@ document.addEventListener('click', e => { const t = e.target;
   if (t.closest('[data-up]')) { st.folder = null; render(); return; }
   if (t.closest('[data-back]')) { if (st.open) st.open = null; else st.proj = null; render(); return; }
   const mo = t.closest('[data-more]'); if (mo) return moreSheet(mo.dataset.k);
-  const pk = t.closest('[data-playk]'); if (pk) { const x = findItem(pk.dataset.k); if (x) playItem(x); return; }
+  const pk = t.closest('[data-playk]'); if (pk) { if (cardRel(pk.dataset.k) === Q.rel && Q.i >= 0) { A.paused ? A.play() : A.pause(); return; } const x = findItem(pk.dataset.k); if (x) playItem(x); return; }
   const op = t.closest('[data-open]'); if (op) { const x = findItem(op.dataset.k); if (x) openItem(x); return; }
   const so = t.closest('[data-store]'); if (so) { st.open = so.dataset.store; render(); V.scrollTop = 0; return; } });
 auth.onAuthStateChanged(u => { st.mine = null; st.cloud = null; st.prof = null; st.folder = null; render(); if (u) loadProfile().then(p => { render(); const k = 'compass.askedName.' + u.uid; let asked = false; try { asked = !!localStorage.getItem(k); } catch (e) { } if (!p.username && !st.profErr && !asked) { try { localStorage.setItem(k, '1'); } catch (e) { } st.acct = true; render(); } }); });
