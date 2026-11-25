@@ -158,35 +158,63 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
 .toast { position: fixed; left: 50%; bottom: calc(140px + var(--safe-b)); transform: translateX(-50%); background: var(--acc); color: var(--onacc); padding: 10px 16px; border-radius: 12px; font-weight: 700; z-index: 50; max-width: 90vw; text-align: center; }
 .sec-h { margin: 22px 0 10px; font-size: 17px; font-weight: 800; }
 /* ---------- Song Details sheet (bh-details): the ⋯ on a project song ---------- */
-#dsw { position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
+/* Compass's own look, the same as the desktop (bh-restyle): the song on a spinning mini CD with its waveform on a glass strip,
+   the rows as one menu with chrome keys for icons, and the versions as a timeline */
+#dsw { position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; --hl: var(--acc); }
+html[data-skin="dk"] #dsw { --hl: #78bcff; } html[data-skin="dk"][data-tone="light"] #dsw { --hl: #1f6fd6; }
 .dsw-box { position: relative; width: 100%; max-height: calc(100% - 28px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; border-radius: 22px 22px 0 0; background: var(--panel); background-color: var(--bg); background-image: var(--bgimg); box-shadow: 0 -10px 40px rgba(0,0,0,.45); padding-bottom: var(--safe-b); }
 .dsw-box.dsw-in { animation: up .22s ease-out; }
-.dsw-l { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 58px 22px 22px; text-align: center; border-bottom: 1px solid var(--line); }
+.dsw-l { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 56px 22px 22px; text-align: center; border-bottom: 1px solid var(--line); background: radial-gradient(70% 46% at 50% 30%, color-mix(in srgb, var(--hl) 14%, transparent), transparent 72%); }
 .dsw-x { position: absolute; left: 14px; top: 14px; }
+/* the mini CD: a silver Compass disc that turns while this song plays (the shadow stays on the still holder) */
+.dsw-cd { position: relative; flex: none; width: 132px; height: 132px; margin: 0 0 8px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.22), 0 18px 32px -16px rgba(0,0,0,.7); }
+.dsw-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; color: #161c25; animation: dswSpin 3.6s linear infinite paused;
+  background: radial-gradient(circle, transparent 0 8%, rgba(0,0,0,.3) 8.5% 9.5%, rgba(255,255,255,.7) 10% 15.5%, rgba(0,0,0,.16) 16% 16.6%, transparent 17% 33%, rgba(0,0,0,.14) 33.4% 34%, transparent 34.5% 97.5%, rgba(0,0,0,.28) 98%),
+    conic-gradient(from 25deg, #dfe5ec, #98a1ad, #f6f8fb, #b2bac5, #e9edf2, #8b94a0, #f2f5f8, #a8b1bc, #dfe5ec); }
+.dsw-disc::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 200deg, rgba(255,110,190,.3), rgba(110,190,255,.3), rgba(130,255,180,.24), rgba(255,225,110,.26), rgba(255,110,190,.3)); mix-blend-mode: soft-light; -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 35%); mask: radial-gradient(circle, transparent 0 34%, #000 35%); }
+.dsw-disc svg { position: absolute; left: 50%; top: 50%; width: 56%; height: 56%; transform: translate(-50%, -50%); opacity: .82; }
+.dsw-disc.on { animation-play-state: running; } @keyframes dswSpin { to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { .dsw-disc { animation: none; } }
 .dsw-title { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
 .dsw-meta { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink2); }
-.dsw-wave { display: block; width: 100%; height: 86px; margin: 10px 0 0; color: var(--ink3); --on: var(--acc); touch-action: none; cursor: pointer; }
-.dsw-file { margin: 0; max-width: 100%; font: 13.5px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the waveform on a see-through glass strip: an edge and a sheen, no shadow and no blur of its own */
+.dsw-strip { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 8px; padding: 11px 13px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.13); }
+html[data-tone="light"] .dsw-strip { background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.38)); border-color: rgba(20,30,45,.14); }
+.dsw-wave { display: block; width: 100%; height: 76px; margin: 0; color: var(--ink3); --on: var(--hl); touch-action: none; cursor: pointer; }
+.dsw-file { margin: 0; max-width: 100%; font: 13.5px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dsw-more { height: 38px; padding: 0 18px; font-size: 14px; margin-top: 4px; }
-.dsw-r { display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 22px; }
+.dsw-r { display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 22px; }
 .dsw-h { margin: 4px 4px 0; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
-.dsw-card { border-radius: 14px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
-.dsw-row, .dsw-share > button:first-child { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 16px; text-align: left; font-size: 16px; font-weight: 700; color: var(--ink); }
-.dsw-row + .dsw-row { border-top: 1px solid var(--line); } .dsw-row:active { background: var(--panel2); }
-.dsw-row > svg, .dsw-share > button:first-child > svg { flex: none; color: var(--ink2); } .dsw-row > span, .dsw-share span { flex: 1; min-width: 0; }
-.dsw-row > small { font-size: 14px; font-weight: 600; color: var(--ink2); } .dsw-row > svg:last-child:not(:first-child) { color: var(--ink3); }
-.dsw-share { padding: 0 10px 0 0; } .dsw-share > button:first-child { padding-right: 6px; } .dsw-share .btn { height: 36px; padding: 0 14px; font-size: 13.5px; flex: none; }
+/* one menu, grouped by thin rules */
+.dsw-menu { display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.dsw-grp { display: flex; flex-direction: column; gap: 2px; } .dsw-grp + .dsw-grp { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.dsw-row, .dsw-share > button:first-child { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 50px; padding: 0 12px 0 8px; border-radius: 9px; text-align: left; font-size: 16px; font-weight: 700; color: var(--ink); }
+.dsw-row:active, .dsw-share > button:first-child:active { background: var(--panel2); }
+.dsw-row > span:not(.dsw-ik), .dsw-share > button:first-child > span:not(.dsw-ik) { flex: 1; min-width: 0; }
+.dsw-row > small { font-size: 14px; font-weight: 700; color: var(--ink2); } .dsw-row > svg { flex: none; color: var(--ink3); }
+/* icons sit on small chrome keys */
+.dsw-ik { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 9px; color: var(--ink); background: var(--btn); box-shadow: inset 0 1px 0 var(--btnhi), 0 0 0 1px var(--line); }
+html[data-skin="dk"] .dsw-ik { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.5), 0 0 0 1px #07090c; } html[data-skin="dk"][data-tone="light"] .dsw-ik { box-shadow: inset 0 1px 0 #fff, 0 0 0 1px #9aa3ae; }
+.dsw-ik svg { width: 17px; height: 17px; }
+.dsw-row.dsw-share { gap: 8px; padding: 0 6px 0 0; } .dsw-share .btn { height: 36px; padding: 0 14px; font-size: 13.5px; flex: none; }
 .dsw-s { display: flex; flex-direction: column; gap: 14px; padding: 14px 18px calc(22px + var(--safe-b)); }
 .dsw-top { display: flex; justify-content: space-between; } .dsw-sub { margin: -6px 0 0; font-size: 15px; color: var(--ink2); }
-.dsw-chips { display: flex; flex-wrap: wrap; gap: 10px; } .dsw-chip { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px; background: var(--btn); box-shadow: var(--btnsh); font-size: 15px; font-weight: 700; color: var(--ink); }
-.dsw-tech { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; min-height: 21px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--ink2); }
-.dsw-player { display: flex; align-items: center; gap: 16px; } .dsw-player .dsw-wave { flex: 1; min-width: 0; height: 64px; margin: 0; } .dsw-play { flex: none; width: 56px; height: 56px; } .dsw-play:disabled { opacity: .45; }
-.dsw-vlist { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
-.dsw-ver { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 16px; min-height: 66px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
-.dsw-ver.on { border: 2px solid var(--acc); }
-.dsw-vtag { position: absolute; left: 14px; top: 0; transform: translateY(-50%); padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; line-height: 17px; color: var(--onacc); background: var(--acc); }
-.dsw-vmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 13px 0 11px; } .dsw-vmain b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 15px/1.35 ui-monospace, Menlo, Consolas, monospace; } .dsw-vmain small { font-size: 13.5px; color: var(--ink2); }
+/* Key and BPM: square chrome keys, not pills */
+.dsw-chips { display: flex; flex-wrap: wrap; gap: 10px; } .dsw-chip { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 10px; background: var(--btn); box-shadow: inset 0 1px 0 var(--btnhi), 0 0 0 1px var(--line); font-size: 15px; font-weight: 700; color: var(--ink); }
+html[data-skin="dk"] .dsw-chip { box-shadow: var(--btnsh); }
+.dsw-tech { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0; min-height: 21px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--ink2); } .dsw-tech span + span::before { content: '•'; padding: 0 9px; color: var(--ink3); }
+.dsw-player { display: flex; align-items: center; gap: 16px; } .dsw-player .dsw-strip { flex: 1; min-width: 0; margin: 0; padding: 8px 12px; } .dsw-player .dsw-wave { height: 56px; } .dsw-play { flex: none; width: 56px; height: 56px; } .dsw-play:disabled { opacity: .45; }
+/* versions: a timeline, newest on top; the active one has a lit dot and an accent badge */
+.dsw-vlist { position: relative; display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
+.dsw-vlist::before { content: ''; position: absolute; left: 17px; top: 32px; bottom: 32px; width: 2px; border-radius: 1px; background: var(--line); }
+.dsw-ver { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 40px; min-height: 64px; border-radius: 12px; }
+.dsw-ver::before { content: ''; position: absolute; left: 13px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--ink3); }
+.dsw-ver.on { background: color-mix(in srgb, var(--hl) 10%, transparent); }
+.dsw-ver.on::before { left: 11px; width: 14px; height: 14px; margin-top: -7px; background: var(--hl); box-shadow: 0 0 0 4px color-mix(in srgb, var(--hl) 28%, transparent); }
+.dsw-vn { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dsw-vtag { flex: none; padding: 1px 8px; border-radius: 6px; font: 800 11.5px/17px Arial, sans-serif; letter-spacing: .03em; white-space: nowrap; color: var(--hl); background: color-mix(in srgb, var(--hl) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hl) 50%, transparent); }
+.dsw-vmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 12px 0 11px; } .dsw-vmain b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 15px/1.35 ui-monospace, Menlo, Consolas, monospace; } .dsw-vmain small { font-size: 13.5px; color: var(--ink2); }
 .dsw-vm { background: none; box-shadow: none; color: var(--ink); }
+#dsw :is(.ib, .btn, .rplay), #cvm :is(.ib, .btn) { -webkit-backdrop-filter: none; backdrop-filter: none; } /* the sheet is solid: no blur inside it (a see-through key with its own blur shows a ghost box) */
 .dsw-foot { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; } .dsw-wide { width: 100%; height: 50px; font-size: 16px; }
 .dsw-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .dsw-stat { display: flex; flex-direction: column; gap: 2px; padding: 15px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); } .dsw-stat b { font-size: 23px; } .dsw-stat span { font-size: 14px; font-weight: 600; color: var(--ink2); }
 .dsw-note { padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -195,71 +223,106 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
   #dsw { left: var(--side); align-items: center; }
   .dsw-box { width: min(900px, calc(100% - 48px)); max-height: calc(100% - 48px); border-radius: 22px; padding-bottom: 0; } .dsw-box.dsw-s { width: min(580px, calc(100% - 48px)); padding: 16px 24px 24px; }
   .dsw-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 560px; }
-  .dsw-l { justify-content: center; padding: 72px 32px 40px; border-bottom: 0; border-right: 1px solid var(--line); } .dsw-wave { height: 104px; }
-  .dsw-r { padding: 24px; background: color-mix(in srgb, var(--panel2) 45%, transparent); } .dsw-row:hover { background: var(--panel2); }
+  .dsw-l { justify-content: center; padding: 64px 30px 34px; border-bottom: 0; border-right: 1px solid var(--line); } .dsw-cd { width: 172px; height: 172px; margin-bottom: 10px; } .dsw-strip { margin-top: 10px; } .dsw-l .dsw-wave { height: 84px; }
+  .dsw-r { padding: 22px 22px 26px; background: color-mix(in srgb, var(--panel2) 40%, transparent); } .dsw-row:hover, .dsw-share > button:first-child:hover { background: var(--panel2); } .dsw-row.dsw-share:hover { background: none; }
+  .dsw-ver:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } .dsw-ver.on:hover { background: color-mix(in srgb, var(--hl) 14%, transparent); }
 }
-button.dsw-chip { gap: 8px; } button.dsw-chip svg { color: var(--ink3); } .dsw-chipin { gap: 6px; padding-right: 4px; } .dsw-chipin input { width: 104px; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 700 15px Arial, sans-serif; }
-button.dsw-vmain { text-align: left; color: var(--ink); cursor: pointer; } .dsw-vmain input { height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 700 15px ui-monospace, Menlo, Consolas, monospace; }
-.dsw-bar { display: block; height: 5px; margin-top: 6px; border-radius: 3px; background: var(--line); overflow: hidden; } .dsw-bar i { display: block; height: 100%; background: var(--acc); transition: width .2s; }
-.dsw-upc { border-style: dashed; } #dsw.dsw-drop .dsw-vlist { outline: 2px dashed var(--acc); outline-offset: 6px; border-radius: 14px; }
+button.dsw-chip { gap: 8px; } button.dsw-chip svg { color: inherit; opacity: .7; } .dsw-chipin { gap: 6px; padding-right: 5px; } .dsw-chipin input { width: 104px; height: 30px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 700 15px Arial, sans-serif; }
+button.dsw-vmain { text-align: left; color: var(--ink); cursor: pointer; } .dsw-vmain input { min-width: 0; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 700 15px ui-monospace, Menlo, Consolas, monospace; }
+.dsw-bar { display: block; height: 5px; margin-top: 6px; border-radius: 3px; background: var(--line); overflow: hidden; } .dsw-bar i { display: block; height: 100%; background: var(--hl); transition: width .2s; }
+.dsw-upc { box-shadow: inset 0 0 0 1px var(--line); } .dsw-upc::before { background: none; box-shadow: inset 0 0 0 2px var(--ink3); } #dsw.dsw-drop .dsw-vlist { outline: 2px dashed var(--hl); outline-offset: 6px; border-radius: 14px; }
 .dsw-foot .btn[disabled] { opacity: .5; } body:has(> #dsw:not([hidden])) > .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top, 0px)); } /* toasts above the sheet, not over its buttons */
 .albsec + .albsec { margin-top: 26px; } .albsec-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; padding: 4px 2px; font-size: 18px; color: var(--ink); background: none; border: 0; } .albsec-h b { font-weight: 800; } .albsec-h .seal { display: inline-grid; width: 18px; height: 18px; } .albsec-h .seal svg { width: 18px; height: 18px; } .albsec-h .n { color: var(--ink3); font-size: 14px; font-weight: 700; } .albsec-h .chev { display: inline-grid; color: var(--ink3); transform: rotate(90deg); transition: transform .2s; } .albsec-h .chev svg { width: 16px; height: 16px; } .albsec-h[aria-expanded="false"] .chev { transform: rotate(-90deg); }
-/* ---------- web editing + project page on wide screens (desktop browsers): laid out like Untitled, in Compass's look ---------- */
+/* ---------- web editing + project page on wide screens (desktop browsers): Compass's own project page, like the desktop app's (bh-restyle):
+   a hero with a colour wash from the project's colours, the cover as a CD in its jewel case, PROJECT · type, the title, a meta line,
+   the round keys (Play, CD, Download, Shuffle, Share, ⋯), a dashed drop zone, then a track table (#, Title, Status, Date, Length) ---------- */
 @media (min-width: 900px) {
-  .pw { max-width: 1000px; margin: 0 auto; }
-  .pw-top { display: flex; align-items: center; gap: 10px; margin: 0 0 28px; } .pw-top .grow { flex: 1; } #edst { font-size: 13.5px; margin-right: 6px; }
+  .pw { position: relative; max-width: 1100px; margin: 0 auto; --hl: var(--acc); }
+  html[data-skin="dk"] .pw { --hl: #78bcff; } html[data-skin="dk"][data-tone="light"] .pw { --hl: #1f6fd6; }
+  .pw > :not(.pw-wash) { position: relative; z-index: 1; }
+  .pw-wash { position: fixed; z-index: 0; top: 0; left: var(--side); right: 0; height: 640px; pointer-events: none; background: radial-gradient(110% 80% at 16% -12%, color-mix(in srgb, var(--w1) 40%, transparent), transparent 66%), radial-gradient(80% 70% at 94% -4%, color-mix(in srgb, var(--w2) 28%, transparent), transparent 62%); }
+  html[data-tone="light"] .pw-wash { opacity: .7; }
+  .pw-top { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; } .pw-top .grow { flex: 1; } #edst { font-size: 13.5px; margin-right: 6px; }
   .rb { width: 44px; height: 44px; border-radius: 50%; } .rb svg { width: 20px; height: 20px; } .rb[disabled] { opacity: .45; cursor: default; }
   .pw-q { display: flex; align-items: center; gap: 8px; width: 300px; height: 44px; padding: 0 16px; border-radius: 22px; background: var(--btn); box-shadow: var(--btnsh); color: var(--ink2); }
   .pw-q input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink); font: inherit; font-size: 16px; }
-  .pw-body { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 52px; align-items: start; }
-  .pw-cov { position: sticky; top: 8px; display: block; width: 100%; aspect-ratio: 1; border-radius: 18px; background: var(--panel2) center/cover; box-shadow: 0 34px 70px -34px rgba(0,0,0,.8), 0 10px 24px -14px rgba(0,0,0,.55); overflow: hidden; }
-  .pw-cov.can { cursor: pointer; } .pw-cov.can span { position: absolute; inset: auto 0 0 0; padding: 14px; font-weight: 800; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.55)); opacity: 0; transition: opacity .15s; text-align: center; } .pw-cov.can:hover span, .pw-cov.can:focus-visible span { opacity: 1; }
-  .pw-head { display: flex; align-items: flex-start; gap: 16px; } .pw-t { flex: 1; min-width: 0; }
-  .pw-title { display: block; width: 100%; margin: 0 0 0 -8px; padding: 2px 8px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 800 36px/1.15 Arial, Helvetica, sans-serif; overflow-wrap: anywhere; }
-  input.pw-title { text-overflow: ellipsis; } input.pw-title:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } input.pw-title:focus { outline: 2px solid var(--acc); background: var(--panel); }
-  .pw-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 8px 0 0; color: var(--ink3); font-size: 16px; } .pw-sub .upl { font-size: 14px; }
-  .pw-art { width: auto; min-width: 7ch; max-width: 100%; margin-left: -6px; padding: 3px 6px; border: 0; border-radius: 8px; background: none; color: var(--ink2); font: inherit; font-weight: 700; field-sizing: content; }
-  .pw-art::placeholder { color: var(--ink3); } .pw-art:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } .pw-art:focus { outline: 2px solid var(--acc); background: var(--panel); }
-  .pw-acts { display: flex; align-items: center; gap: 14px; flex: none; padding-top: 2px; } .rplay.pw-play { width: 64px; height: 64px; } .rplay.pw-play svg { width: 24px; height: 24px; } .rplay[disabled] { opacity: .5; }
+  .pw-hero { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 52px; align-items: end; padding: 4px 0 28px; }
+  /* the cover as a CD in its case: the disc peeks out on the right, the case has a hinge on the left and a glare across */
+  .pw-l { position: relative; width: 232px; }
+  .pw-l::before { content: ''; position: absolute; z-index: 0; top: 6%; right: -17%; width: 88%; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.25);
+    background: radial-gradient(circle, color-mix(in srgb, var(--bg) 100%, transparent) 0 8%, rgba(0,0,0,.3) 8.5% 9.5%, rgba(255,255,255,.7) 10% 15.5%, transparent 16% 33%, rgba(0,0,0,.14) 33.4% 34%, transparent 34.5% 97.5%, rgba(0,0,0,.28) 98%), conic-gradient(from 25deg, #dfe5ec, #98a1ad, #f6f8fb, #b2bac5, #e9edf2, #8b94a0, #f2f5f8, #a8b1bc, #dfe5ec); }
+  .pw-cov { position: relative; z-index: 1; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 4px; background: var(--panel2) center/cover; box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 28px 50px -26px rgba(0,0,0,.85); overflow: hidden; }
+  html[data-tone="light"] .pw-cov { box-shadow: 0 0 0 1px rgba(20,30,45,.16), 0 28px 50px -28px rgba(30,45,70,.6); }
+  .pw-cov::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 9%; background: linear-gradient(90deg, rgba(255,255,255,.36), rgba(255,255,255,.1) 60%, rgba(0,0,0,.2)); border-right: 1px solid rgba(255,255,255,.3); pointer-events: none; }
+  .pw-cov::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 36%, rgba(255,255,255,.14) 46%, transparent 58%); pointer-events: none; }
+  .pw-cov.can { cursor: pointer; } .pw-cov.can span { position: absolute; z-index: 1; inset: auto 0 0 0; padding: 14px; font-weight: 800; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.6)); opacity: 0; transition: opacity .15s; text-align: center; } .pw-cov.can:hover span, .pw-cov.can:focus-visible span { opacity: 1; }
+  .pw-r { min-width: 0; padding-bottom: 2px; }
+  .pw-kick { margin: 0 0 8px; color: var(--ink2); font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .pw-title { display: block; width: 100%; margin: 0 0 0 -8px; padding: 2px 8px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 800 clamp(38px, 4vw, 54px)/1.08 Arial, Helvetica, sans-serif; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  input.pw-title { text-overflow: ellipsis; } input.pw-title:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } input.pw-title:focus { outline: 2px solid var(--hl); background: var(--panel); }
+  .pw-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 10px 0 0; color: var(--ink2); font-size: 16px; } .pw-sub .upl { font-size: 14px; }
+  .pw-art { width: auto; min-width: 7ch; max-width: 100%; margin-left: -6px; padding: 3px 6px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-weight: 700; field-sizing: content; }
+  .pw-art::placeholder { color: var(--ink3); } .pw-art:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } .pw-art:focus { outline: 2px solid var(--hl); background: var(--panel); }
+  .pw-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 22px; } .rplay.pw-play { width: 60px; height: 60px; } .rplay.pw-play svg { width: 24px; height: 24px; } .rplay[disabled], .rkey[disabled] { opacity: .45; cursor: default; }
+  .pw-acts .rkey { width: 46px; height: 46px; } .pw-acts .rkey svg { width: 20px; height: 20px; } .pw-acts .rkey.cdk { width: auto; height: 46px; } .pw-acts .rkey.cdk svg { width: 24px; height: 24px; }
   .pw-ask { margin-top: 16px; }
-  .pw-add { display: flex; align-items: center; gap: 10px; width: 100%; height: 54px; margin: 26px 0 10px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink2); font-weight: 700; font-size: 16px; text-align: left; -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); }
-  .pw-add:hover { background: var(--panel2); color: var(--ink); } .pw-add svg { width: 20px; height: 20px; }
-  .pw-list { list-style: none; margin: 4px 0 0; padding: 0; } .pw-head + .pw-list, .pw-head + .pw-disc { margin-top: 26px; }
-  .pw-row { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 24px 36px; align-items: center; gap: 12px; min-height: 64px; padding: 8px 8px 8px 6px; border-radius: 14px; }
-  .pw-row:hover, .pw-row:focus-within { background: color-mix(in srgb, var(--ink) 7%, transparent); }
-  .pw-n { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--ink3); font-size: 15.5px; font-variant-numeric: tabular-nums; }
+  /* Add tracks: a dashed drop zone with a round key, like the desktop's add and drop places */
+  .pw-add { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 74px; margin: 0 0 22px; padding: 12px 18px; border-radius: 16px; border: 2px dashed color-mix(in srgb, var(--ink) 24%, transparent); background: color-mix(in srgb, var(--panel) 55%, transparent); color: var(--ink); text-align: left; }
+  .pw-add:hover, .pw-add:focus-visible { border-color: var(--hl); background: color-mix(in srgb, var(--hl) 9%, transparent); outline: 0; }
+  .pw-add .rkey { width: 44px; height: 44px; flex: none; } .pw-add .rkey svg { width: 20px; height: 20px; } .pw-add b { display: block; font-size: 16.5px; } .pw-add small { display: block; margin-top: 2px; color: var(--ink2); font-size: 14px; }
+  /* the track table: the desktop's columns */
+  .pw-th, .pw-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 120px 104px 64px 40px; gap: 12px; align-items: center; }
+  .pw-th { margin: 0 0 4px; padding: 0 8px 9px 6px; border-bottom: 1px solid var(--line); color: var(--ink2); font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; } .pw-th > :first-child { text-align: center; } .pw-th .r { text-align: right; }
+  .pw-list { list-style: none; margin: 0; padding: 0; }
+  .pw-row { position: relative; min-height: 60px; padding: 6px 8px 6px 6px; border-radius: 10px; }
+  .pw-row:hover, .pw-row:focus-within { background: color-mix(in srgb, var(--ink) 6%, transparent); } .pw-row.on { background: color-mix(in srgb, var(--hl) 11%, transparent); }
+  .pw-n { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--ink2); font-size: 15.5px; font-variant-numeric: tabular-nums; }
   .pw-n .pi, .pw-n .eq { display: none; } .pw-row:hover .pw-n:not([disabled]) .nn { display: none; } .pw-row:hover .pw-n:not([disabled]) .pi { display: grid; color: var(--ink); }
-  .pw-row.on .pw-n .nn { display: none; } .pw-row.on:not(:hover) .pw-n .eq { display: flex; } .pw-row.on .pw-tt b { color: var(--acc); }
-  .pw-n .eq { align-items: flex-end; gap: 2px; height: 16px; } .pw-n .eq i { width: 3px; height: 100%; border-radius: 1px; background: var(--acc); animation: pweq .9s ease-in-out infinite; transform-origin: bottom; } .pw-n .eq i:nth-child(2) { animation-delay: -.3s; } .pw-n .eq i:nth-child(3) { animation-delay: -.6s; }
+  .pw-row.on .pw-n .nn { display: none; } .pw-row.on:not(:hover) .pw-n .eq { display: flex; } .pw-row.on .pw-tt b { color: var(--hl); }
+  .pw-n .eq { align-items: flex-end; gap: 2px; height: 16px; } .pw-n .eq i { width: 3px; height: 100%; border-radius: 1px; background: var(--hl); animation: pweq .9s ease-in-out infinite; transform-origin: bottom; } .pw-n .eq i:nth-child(2) { animation-delay: -.3s; } .pw-n .eq i:nth-child(3) { animation-delay: -.6s; }
   .pw-row.paused .pw-n .eq i { animation-play-state: paused; } @keyframes pweq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
-  .pw-tt { min-width: 0; cursor: default; } .pw-tt b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 16.5px; font-weight: 700; } .pw-tt small { display: block; margin-top: 2px; color: var(--ink3); font-size: 14px; }
-  .pw-tt input { width: 100%; margin: -4px 0 -4px -6px; padding: 3px 6px; border: 0; border-radius: 8px; outline: 2px solid var(--acc); background: var(--panel); color: var(--ink); font: 700 16.5px Arial, Helvetica, sans-serif; }
-  .pw-glb { display: grid; place-items: center; color: var(--ink3); } .pw-row .more { width: 36px; height: 36px; border-radius: 50%; } .pw-row .more:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+  .pw-tt { min-width: 0; cursor: default; } .pw-tl { display: flex; align-items: center; gap: 8px; min-width: 0; } .pw-tt b { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 16.5px; font-weight: 700; } .pw-tt small { display: block; min-height: 18px; margin-top: 2px; color: var(--ink2); font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pw-tt input { width: 100%; margin: -4px 0 -4px -6px; padding: 3px 6px; border: 0; border-radius: 8px; outline: 2px solid var(--hl); background: var(--panel); color: var(--ink); font: 700 16.5px Arial, Helvetica, sans-serif; }
+  .pw-glb { display: grid; place-items: center; flex: none; color: var(--ink2); }
+  .pw-st { justify-self: start; display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px 0 9px; border-radius: 8px; color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+  .pw-st::before { content: ''; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink2); } .pw-st.s-unmixed::before { border-color: #f5a623; background: conic-gradient(#f5a623 0 50%, transparent 0); } .pw-st.s-final::before { border-color: var(--ok); background: var(--ok); }
+  .pw-d, .pw-len { color: var(--ink2); font-size: 14.5px; font-variant-numeric: tabular-nums; white-space: nowrap; } .pw-len { text-align: right; }
+  .pw-row .more { width: 36px; height: 36px; border-radius: 50%; } .pw-row .more:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
   .pw-row.wait { opacity: .55; } .pw-row[draggable="true"] { cursor: grab; } .pw-row.drag { opacity: .35; }
-  .pw-row.drop-b::before, .pw-row.drop-a::after { content: ''; position: absolute; left: 8px; right: 8px; height: 3px; border-radius: 2px; background: var(--acc); } .pw-row.drop-b::before { top: -2px; } .pw-row.drop-a::after { bottom: -2px; }
-  .pw-bar { display: block; height: 6px; margin-top: 7px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; } .pw-bar i { display: block; height: 100%; border-radius: 3px; background: var(--acc); transition: width .2s; }
-  .pw-row.up .pw-tt small { font-variant-numeric: tabular-nums; } .pw-row.bad .pw-tt small { color: #ff6b6b; font-weight: 700; } .pw-spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--ink) 20%, transparent); border-top-color: var(--acc); animation: spin .8s linear infinite; }
-  .pw-disc { display: flex; align-items: center; gap: 8px; margin: 26px 8px 4px; color: var(--ink3); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; border-radius: 10px; }
-  .pw-disc button { letter-spacing: inherit; text-transform: inherit; padding: 4px 6px; margin-left: -6px; border-radius: 8px; } .pw-disc button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
-  .pw-disc input { width: 240px; padding: 4px 6px; border: 0; border-radius: 8px; outline: 2px solid var(--acc); background: var(--panel); color: var(--ink); font: 800 13px Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
-  .pw-disc.drop { background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--ink); } .pw-disc + .pw-list:empty::after { content: 'Drag songs here'; display: block; padding: 14px; color: var(--ink3); font-size: 14px; }
+  .pw-row.drop-b::before, .pw-row.drop-a::after { content: ''; position: absolute; left: 8px; right: 8px; height: 3px; border-radius: 2px; background: var(--hl); } .pw-row.drop-b::before { top: -2px; } .pw-row.drop-a::after { bottom: -2px; }
+  .pw-bar { display: block; height: 6px; margin-top: 7px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; } .pw-bar i { display: block; height: 100%; border-radius: 3px; background: var(--hl); transition: width .2s; }
+  .pw-row.up .pw-tt small { font-variant-numeric: tabular-nums; } .pw-row.bad .pw-tt small { color: #ff6b6b; font-weight: 700; } .pw-spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--ink) 20%, transparent); border-top-color: var(--hl); animation: spin .8s linear infinite; }
+  /* disc headers carry the Compass disc, like the desktop's */
+  .pw-disc { display: flex; align-items: center; gap: 10px; margin: 24px 0 4px; padding: 6px 8px 8px; border-bottom: 1px solid var(--line); border-radius: 10px 10px 0 0; color: var(--ink); font-size: 15.5px; font-weight: 800; }
+  .pw-th + .pw-disc { margin-top: 6px; } .pw-disc > svg { width: 22px; height: 22px; flex: none; color: var(--ink2); }
+  .pw-disc button { padding: 4px 6px; margin-left: -6px; border-radius: 8px; font-weight: 800; } .pw-disc button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+  .pw-disc input { width: 240px; padding: 4px 6px; border: 0; border-radius: 8px; outline: 2px solid var(--hl); background: var(--panel); color: var(--ink); font: 800 15.5px Arial, sans-serif; }
+  .pw-disc.drop { background: color-mix(in srgb, var(--hl) 18%, transparent); color: var(--ink); } .pw-disc + .pw-list:empty::after { content: 'Drag songs here'; display: block; padding: 14px; color: var(--ink2); font-size: 14px; }
   .pw-empty { margin-top: 8px; padding: 34px 16px; border-radius: 14px; border: 2px dashed var(--line); text-align: center; color: var(--ink2); font-size: 16px; }
-  .pw-warn { display: flex; align-items: center; gap: 12px; margin: -12px 0 22px; padding: 12px 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, #ff6b6b 55%, transparent); background: color-mix(in srgb, #ff6b6b 14%, var(--bg)); font-weight: 700; font-size: 15.5px; } .pw-warn span { flex: 1; }
+  .pw-warn { display: flex; align-items: center; gap: 12px; margin: 0 0 22px; padding: 12px 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, #ff6b6b 55%, transparent); background: color-mix(in srgb, #ff6b6b 14%, var(--bg)); font-weight: 700; font-size: 15.5px; } .pw-warn span { flex: 1; }
   .pw-new { height: 42px; padding: 0 18px; font-size: 15px; } .pw-new svg { width: 18px; height: 18px; }
   #eddrop { position: fixed; inset: 14px 14px 14px calc(var(--side) + 14px); z-index: 30; display: grid; place-items: center; border: 3px dashed var(--acc); border-radius: 24px; background: color-mix(in srgb, var(--bg) 78%, transparent); color: var(--ink); font-size: 24px; font-weight: 800; pointer-events: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-  /* Cover window */
-  #cvm { position: fixed; inset: 0 0 0 var(--side); z-index: 45; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.55); }
-  .cvm-box { width: min(880px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 24px 22px; border-radius: 22px; border: 1px solid var(--line); background-color: var(--bg); background-image: var(--bgimg); box-shadow: 0 40px 90px -30px #000; } #cvm.in .cvm-box { animation: up .2s ease-out; }
+  /* Cover window (bh-restyle): the preview in a clear jewel case, the project's covers on a filmstrip along the bottom */
+  #cvm { position: fixed; inset: 0 0 0 var(--side); z-index: 45; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.55); --hl: var(--acc); }
+  html[data-skin="dk"] #cvm { --hl: #78bcff; } html[data-skin="dk"][data-tone="light"] #cvm { --hl: #1f6fd6; }
+  .cvm-box { width: min(760px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 24px 22px; border-radius: 22px; border: 1px solid var(--line); background-color: var(--bg); background-image: var(--bgimg); box-shadow: 0 40px 90px -30px #000; } #cvm.in .cvm-box { animation: up .2s ease-out; }
   .cvm-h { display: flex; align-items: center; gap: 12px; } .cvm-h h2 { flex: 1; margin: 0; font-size: 22px; }
-  .cvm-main { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 22px; margin-top: 14px; }
-  .cvm-strip { display: flex; flex-direction: column; gap: 12px; max-height: 500px; overflow-y: auto; padding: 5px; }
-  .cvm-th { flex: none; width: 76px; height: 76px; border-radius: 12px; background: var(--panel2) center/cover; box-shadow: 0 0 0 1px var(--line); } .cvm-th:hover { box-shadow: 0 0 0 2px var(--ink3); } .cvm-th.on { box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(0,0,0,.35); }
-  .cvm-c { min-width: 0; min-height: 520px; text-align: center; position: relative; }
-  .cvm-pv { width: min(440px, 100%); aspect-ratio: 1; margin: 0 auto; border-radius: 16px; background: var(--panel2) center/cover; box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); overflow: hidden; } .cvm-pv video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-  .cvm-cap { margin: 12px 0 0; color: var(--ink3); font-size: 15px; } .cvm-cap button { color: var(--ink2); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .cvm-main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "c" "strip"; gap: 16px; margin-top: 10px; }
+  .cvm-strip { grid-area: strip; display: flex; gap: 12px; min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 18px 14px; border-radius: 8px; scrollbar-width: thin;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 7px, transparent 7px 16px) 10px 5px / calc(100% - 20px) 5px no-repeat, repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 7px, transparent 7px 16px) 10px calc(100% - 5px) / calc(100% - 20px) 5px no-repeat, linear-gradient(180deg, #161a21, #0b0e13); }
+  html[data-tone="light"] .cvm-strip { background: repeating-linear-gradient(90deg, rgba(255,255,255,.95) 0 7px, transparent 7px 16px) 10px 5px / calc(100% - 20px) 5px no-repeat, repeating-linear-gradient(90deg, rgba(255,255,255,.95) 0 7px, transparent 7px 16px) 10px calc(100% - 5px) / calc(100% - 20px) 5px no-repeat, linear-gradient(180deg, #c3cad3, #aeb6c1); }
+  .cvm-th { flex: none; width: 72px; height: 72px; border-radius: 3px; background: #222 center/cover; opacity: .72; } .cvm-th:hover { opacity: .95; } .cvm-th.on { opacity: 1; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--hl); }
+  .cvm-c { grid-area: c; min-width: 0; min-height: 420px; text-align: center; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .cvm-jc { position: relative; display: block; width: min(372px, 100%); padding: 10px 10px 10px 32px; border-radius: 6px; border: 1px solid rgba(255,255,255,.3); background: linear-gradient(135deg, rgba(255,255,255,.3), rgba(255,255,255,.05) 42%, rgba(255,255,255,.13)), #1a1f27; box-shadow: 0 24px 44px -22px rgba(0,0,0,.8); }
+  html[data-tone="light"] .cvm-jc { border-color: rgba(20,30,45,.2); background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(255,255,255,.35) 42%, rgba(255,255,255,.7)), #dde2e8; box-shadow: 0 24px 44px -24px rgba(30,45,70,.55); }
+  .cvm-jc::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 34%, rgba(255,255,255,.16) 44%, transparent 56%); }
+  .cvm-hinge { position: absolute; left: 8px; top: 9px; bottom: 9px; width: 14px; border-radius: 3px; background: repeating-linear-gradient(180deg, rgba(255,255,255,.42) 0 2px, rgba(255,255,255,.08) 2px 6px); }
+  html[data-tone="light"] .cvm-hinge { background: repeating-linear-gradient(180deg, rgba(20,30,45,.3) 0 2px, rgba(20,30,45,.06) 2px 6px); }
+  .cvm-pv { width: 100%; aspect-ratio: 1; border-radius: 1px; background: #222 center/cover; overflow: hidden; } .cvm-pv video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .cvm-cap { margin: 14px 0 0; color: var(--ink2); font-size: 15px; } .cvm-cap button { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .cvm-opt { position: absolute; left: 50%; transform: translateX(-50%); bottom: 64px; z-index: 2; min-width: 220px; padding: 6px; border-radius: 14px; border: 1px solid var(--line); background-color: var(--bg); background-image: var(--bgimg); box-shadow: 0 18px 40px -12px #000; text-align: left; }
-  .cvm-opt button { display: block; width: 100%; padding: 11px 12px; border-radius: 10px; font-weight: 700; font-size: 15px; } .cvm-opt button:hover { background: var(--panel2); } .cvm-opt button[disabled] { opacity: .4; }
-  .cvm-feat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: min(440px, 100%); margin: 0 auto; } .cvm-feat button { aspect-ratio: 1; border-radius: 12px; background: var(--panel2) center/cover; box-shadow: 0 0 0 1px var(--line); } .cvm-feat button:hover { box-shadow: 0 0 0 3px var(--acc); }
+  .cvm-opt button { display: block; width: 100%; text-align: left; padding: 11px 12px; border-radius: 10px; font-weight: 700; font-size: 15px; } .cvm-opt button:hover { background: var(--panel2); } .cvm-opt button[disabled] { opacity: .4; }
+  .cvm-feat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: min(440px, 100%); margin: 0 auto; } .cvm-feat button { aspect-ratio: 1; border-radius: 4px; background: var(--panel2) center/cover; box-shadow: 0 0 0 1px var(--line); } .cvm-feat button:hover { box-shadow: 0 0 0 3px var(--hl); }
   .cvm-err { min-height: 20px; margin: 8px 0 0; color: #ff6b6b; font-weight: 700; }
   .cvm-foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; } .cvm-foot .grow { flex: 1; } .cvm-foot .btn svg { width: 18px; height: 18px; } .cvm-foot .btn.on { background: var(--acc); color: var(--onacc); }
   .cvm-done { min-width: 110px; background: linear-gradient(180deg, #ffffff, #dfe3e8) !important; color: #0b0d11 !important; box-shadow: inset 0 -2px 0 rgba(0,0,0,.08), 0 6px 16px -8px rgba(0,0,0,.6); }
@@ -538,15 +601,15 @@ const dswTech = t => { const f = DSW.info[tkey(t)] || {}, v = dswCur(t); return 
 const DSW_KEY = /^([A-Ga-g]) *(#|b|♯|♭)? *([Mm]aj(?:or)?|MAJ(?:OR)?|[Mm]in(?:or)?|MIN(?:OR)?|m|M)?$/;
 function dswKeyClean(v) { v = String(v || '').trim(); if (!v) return ''; const m = DSW_KEY.exec(v); if (!m) return null; const acc = m[2] === '♯' ? '#' : m[2] === '♭' ? 'b' : m[2] || ''; return m[1].toUpperCase() + acc + (m[3] === 'm' || /^min/i.test(m[3] || '') ? ' minor' : ' major'); }
 function dswMain(c, t) {
-  const row = (k, icon, label, small, more, cls) => '<button class="dsw-row' + (cls ? ' ' + cls : '') + '" data-dsw="' + k + '">' + icon + '<span>' + esc(label) + '</span>' + (small ? '<small>' + esc(small) + '</small>' : '') + (more ? DSWI.chev : '') + '</button>';
-  const card = rows => rows.filter(Boolean).length ? '<div class="dsw-card">' + rows.filter(Boolean).join('') + '</div>' : '';
+  const row = (k, icon, label, small, more, cls) => '<button class="dsw-row' + (cls ? ' ' + cls : '') + '" data-dsw="' + k + '"><span class="dsw-ik">' + icon + '</span><span>' + esc(label) + '</span>' + (small ? '<small>' + esc(small) + '</small>' : '') + (more ? DSWI.chev : '') + '</button>';
+  const card = rows => rows.filter(Boolean).length ? '<div class="dsw-grp">' + rows.filter(Boolean).join('') + '</div>' : '';
   const ready = dswReady(t), can = dswCan(), qOk = ready && !dswOn(), cur = dswCur(t), meta = [cur.dur || t.dur ? dswLen(cur.dur || t.dur) : '', dswKey(t.key), t.bpm ? t.bpm + ' BPM' : ''].filter(Boolean).join(' • ');
-  return '<div class="dsw-main"><section class="dsw-l"><button class="ib dsw-x" data-dsw="close" aria-label="Close">' + I.x + '</button><h2 class="dsw-title">' + esc(t.title) + '</h2><p class="dsw-meta">' + esc(meta) + '</p>'
-    + '<canvas class="dsw-wave" aria-label="Waveform"></canvas><p class="dsw-file">' + esc(ready ? (cur.orig ? 'Original' : cur.name) + ' · ' + String(cur.ext || t.ext || 'mp3').toUpperCase() : 'Still on your computer') + '</p>'
-    + '<button class="btn ghost dsw-more" data-dsw="info">More info</button></section><section class="dsw-r"><h3 class="dsw-h">Details</h3>'
-    + (ready && typeof openShareW === 'function' ? '<div class="dsw-card"><div class="dsw-row dsw-share"><button data-dsw="share">' + DSWI.share + '<span>Share</span></button><button class="btn ghost" data-dsw="copylink">' + DSWI.link + ' Copy link</button></div></div>' : '')
+  return '<div class="dsw-main"><section class="dsw-l"><button class="ib dsw-x" data-dsw="close" aria-label="Close">' + I.x + '</button><span class="dsw-cd" aria-hidden="true"><span class="dsw-disc' + (dswOn() && !A.paused ? ' on' : '') + '">' + I.mp + '</span></span><h2 class="dsw-title">' + esc(t.title) + '</h2><p class="dsw-meta">' + esc(meta) + '</p>'
+    + '<div class="dsw-strip"><canvas class="dsw-wave" aria-label="Waveform"></canvas><p class="dsw-file">' + esc(ready ? (cur.orig ? 'Original' : cur.name) + ' · ' + String(cur.ext || t.ext || 'mp3').toUpperCase() : 'Still on your computer') + '</p></div>'
+    + '<button class="btn ghost dsw-more" data-dsw="info">More info</button></section><section class="dsw-r"><h3 class="dsw-h">Details</h3><div class="dsw-menu">'
+    + (ready && typeof openShareW === 'function' ? '<div class="dsw-grp"><div class="dsw-row dsw-share"><button data-dsw="share"><span class="dsw-ik">' + DSWI.share + '</span><span>Share</span></button><button class="btn ghost" data-dsw="copylink">' + DSWI.link + ' Copy link</button></div></div>' : '')
     + card([row('insights', DSWI.chart, 'Insights', (t.plays || 0) + ((t.plays || 0) === 1 ? ' play' : ' plays'), 1), cur.note ? row('notes', DSWI.note, 'Notes', '1 note', 1) : '', qOk ? row('queue', DSWI.queue, 'Add to queue') : ''])
-    + card([ready ? row('export', DSWI.dl, 'Export') : '']) + card([can ? row('tools', DSWI.tools, 'More tools', '', 1) : '']) + card([can ? row('remove', DSWI.x, 'Remove from project') : '']) + '</section></div>';
+    + card([ready ? row('export', DSWI.dl, 'Export') : '']) + card([can ? row('tools', DSWI.tools, 'More tools', '', 1) : '']) + card([can ? row('remove', DSWI.x, 'Remove from project') : '']) + '</div></section></div>';
 }
 function dswSub(c, t, sc) {
   const top = '<div class="dsw-top"><button class="ib" data-dsw="back" aria-label="Back">' + I.chevL + '</button><button class="ib" data-dsw="close" aria-label="Close">' + I.x + '</button></div>', done = '<div class="dsw-foot"><button class="btn dsw-wide" data-dsw="' + (sc === 'info' ? 'close' : 'back') + '">Done</button></div>';
@@ -559,12 +622,13 @@ function dswSub(c, t, sc) {
     : can ? '<button class="dsw-chip" data-dsw="chip" data-k="' + k + '" title="Change">' + label + ': ' + esc(val || '–') + DSWI.pen + '</button>' : '<span class="dsw-chip">' + label + ': ' + esc(val || '–') + '</span>';
   const U = DSW.up && DSW.up.tid === t.id ? DSW.up : null;
   const vcard = v => { const act = v.id === cur.id, name = esc(v.orig ? 'Original' : v.name || 'Version'), sub = esc([dswWhen(v.added), v.dur ? fmt(v.dur) : ''].filter(Boolean).join(' · '));
-    return '<div class="dsw-ver' + (act ? ' on' : '') + '">' + (act ? '<span class="dsw-vtag">Active Version</span>' : '')
-      + (DSW.ren === v.id ? '<span class="dsw-vmain"><input id="dsw-vname" value="' + esc(v.name) + '" maxlength="120" aria-label="Version name" autocomplete="off" spellcheck="false"><small>' + sub + '</small></span>'
-        : can ? '<button class="dsw-vmain" data-dsw="vset" data-v="' + esc(v.id) + '"' + (act ? ' aria-current="true"' : '') + ' title="' + (act ? 'Active version' : 'Make this the active version') + '"><b>' + name + '</b><small>' + sub + '</small></button>' : '<span class="dsw-vmain"><b>' + name + '</b><small>' + sub + '</small></span>')
+    const tag = act ? '<span class="dsw-vtag">Active Version</span>' : ''; /* a timeline: the active version has a lit dot and a small accent badge */
+    return '<div class="dsw-ver' + (act ? ' on' : '') + '">'
+      + (DSW.ren === v.id ? '<span class="dsw-vmain"><span class="dsw-vn"><input id="dsw-vname" value="' + esc(v.name) + '" maxlength="120" aria-label="Version name" autocomplete="off" spellcheck="false">' + tag + '</span><small>' + sub + '</small></span>'
+        : can ? '<button class="dsw-vmain" data-dsw="vset" data-v="' + esc(v.id) + '"' + (act ? ' aria-current="true"' : '') + ' title="' + (act ? 'Active version' : 'Make this the active version') + '"><span class="dsw-vn"><b>' + name + '</b>' + tag + '</span><small>' + sub + '</small></button>' : '<span class="dsw-vmain"><span class="dsw-vn"><b>' + name + '</b>' + tag + '</span><small>' + sub + '</small></span>')
       + '<button class="ib dsw-vm" data-dsw="vmenu" data-v="' + esc(v.id) + '" aria-label="Options for ' + name + '">' + I.more + '</button></div>'; };
   return top + '<h2 class="dsw-title">' + esc(t.title) + '</h2><div class="dsw-chips">' + chip('key', 'Key', dswKey(t.key)) + chip('bpm', 'BPM', t.bpm ? String(t.bpm) : '') + '</div>'
-    + '<p class="dsw-tech">' + dswTech(t) + '</p><div class="dsw-player"><button class="rplay dsw-play" data-dsw="play" aria-label="' + (on ? 'Pause' : 'Play') + '"' + (dswReady(t) ? '' : ' disabled') + '>' + (on ? I.pause : I.play).replace(/width="16" height="16"/, 'width="22" height="22"') + '</button><canvas class="dsw-wave" aria-label="Waveform"></canvas></div>'
+    + '<p class="dsw-tech">' + dswTech(t) + '</p><div class="dsw-player"><button class="rplay dsw-play" data-dsw="play" aria-label="' + (on ? 'Pause' : 'Play') + '"' + (dswReady(t) ? '' : ' disabled') + '>' + (on ? I.pause : I.play).replace(/width="16" height="16"/, 'width="22" height="22"') + '</button><div class="dsw-strip"><canvas class="dsw-wave" aria-label="Waveform"></canvas></div></div>'
     + '<h3 class="dsw-h">Versions</h3><div class="dsw-vlist">' + (U ? '<div class="dsw-ver dsw-upc"><span class="dsw-vmain"><b>' + esc(U.name) + '</b><small id="dswup">' + esc(dswUpTxt(U)) + '</small><i class="dsw-bar"><i style="width:' + Math.round(U.pct * 100) + '%"></i></i></span></div>' : '') + dswVers(t).slice().reverse().map(vcard).join('') + '</div>'
     + '<div class="dsw-foot">' + (can ? '<button class="btn ghost dsw-wide" data-dsw="vadd"' + (U ? ' disabled' : '') + '>' + DSWI.plus + ' Add new version</button><input type="file" id="dsw-file" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus,.aif,.aiff" hidden>' : '') + '<button class="btn dsw-wide" data-dsw="close">Done</button></div>';
 }
@@ -615,7 +679,7 @@ function dswDraw() { if (!DSW.t) return; const P = DSW.pk[tkey(DSW.t)], on = dsw
     const N = P.length, bw = w / N, gap = Math.max(1, bw * .28); for (let i = 0; i < N; i++) { const bh = Math.max(2 * dpr, P[i] * h * .92); x.fillStyle = (i + .5) / N <= prog ? hi : base; x.fillRect(i * bw + gap / 2, (h - bh) / 2, Math.max(1, bw - gap), bh); }
     if (on) { x.fillStyle = hi; x.fillRect(Math.min(w - 2 * dpr, prog * w), 0, 2 * dpr, h); } }); }
 function dswLoop() { if (DSW.raf) return; let last = ''; const tick = () => { if (!DSW.t || $('#dsw').hidden) { DSW.raf = 0; return; } const on = dswOn(), k = on + ':' + Math.round((A.currentTime || 0) * 8) + ':' + A.paused;
-  if (k !== last) { last = k; dswDraw(); const b = $('#dsw .dsw-play'); if (b) { const pl = on && !A.paused; if (b.dataset.pl !== String(pl)) { b.dataset.pl = String(pl); b.innerHTML = (pl ? I.pause : I.play).replace(/width="16" height="16"/, 'width="22" height="22"'); b.setAttribute('aria-label', pl ? 'Pause' : 'Play'); } } }
+  if (k !== last) { last = k; dswDraw(); const b = $('#dsw .dsw-play'); if (b) { const pl = on && !A.paused; if (b.dataset.pl !== String(pl)) { b.dataset.pl = String(pl); b.innerHTML = (pl ? I.pause : I.play).replace(/width="16" height="16"/, 'width="22" height="22"'); b.setAttribute('aria-label', pl ? 'Pause' : 'Play'); } } const dc = $('#dsw .dsw-disc'); if (dc) dc.classList.toggle('on', on && !A.paused); }
   DSW.raf = requestAnimationFrame(tick); }; DSW.raf = requestAnimationFrame(tick); }
 async function dswCopyLink(t, c) { try { const r = await shwApi('GET', '/v1/shares?ref=' + encodeURIComponent(t.id) + '&kind=track'); if (r.share && !r.share.disabled) return shwCopy(r.share.url); } catch (e) { } openShareW('track', t.id, c.id); }
 async function dswAct(a, b) { const c = DSW.c, t = DSW.t; if (!c || !t) return;
@@ -1054,30 +1118,39 @@ function renderProjectWide(id) {
   const ups = Object.values(ED.ups).filter(u => u.colId === id).sort((x, y) => x.seq - y.seq), secs = T.reduce((s, t) => s + (+t.dur || 0), 0), artist = (c.artists && c.artists[0]) || '';
   const on = t => Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t);
   const sub = [can ? '<input class="pw-art" data-ed="artist" value="' + esc(artist) + '" placeholder="Add artist" aria-label="Artist" maxlength="100" size="' + Math.max(9, artist.length + 1) + '">' : artist ? '<span>' + esc(artist) + '</span>' : '', '<span>' + T.length + (T.length === 1 ? ' track' : ' tracks') + '</span>', secs ? '<span>' + edDurTxt(secs) + '</span>' : '', missing ? '<span class="upl">' + (off ? (st.asked[id] ? 'waiting for your computer' : missing + ' on your computer only') : missing + ' still uploading') + '</span>' : ''].filter(Boolean).join('<span aria-hidden="true">·</span>');
-  const row = (t, n) => { const i = T.indexOf(t), ok = ready(t), pub = t.vis === 'public' || t.vis === 'link' || t.shared === true;
+  const ST = { demo: 'Demo', unmixed: 'Unmixed', final: 'Final' }, len = t => { const d = (dswCur(t) || {}).dur || t.dur; return d ? fmt(d) : ''; }; /* the desktop's columns: #, Title (with artist), Status, Date, Length */
+  const row = (t, n) => { const i = T.indexOf(t), ok = ready(t), pub = t.vis === 'public' || t.vis === 'link' || t.shared === true, s = ST[t.status] ? t.status : 'demo';
     return '<li class="pw-row' + (on(t) ? ' on' + (A.paused ? ' paused' : '') : '') + (ok ? '' : ' wait') + '" data-tid="' + esc(t.id) + '"' + (can ? ' draggable="true"' : '') + '><button class="pw-n" data-pwplay="' + i + '"' + (ok ? '' : ' disabled') + ' aria-label="Play ' + esc(t.title) + '"><span class="nn">' + n + '</span><span class="pi">' + I.play + '</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>'
-      + '<div class="pw-tt" data-pwt="' + i + '"><b>' + esc(t.title) + '</b><small>' + (ok ? edDay(t.added) : off ? 'On your computer' : 'Uploading…') + '</small></div>' + (pub ? '<span class="pw-glb" title="Shared">' + EI.globe + '</span>' : '<span></span>')
+      + '<div class="pw-tt" data-pwt="' + i + '"><span class="pw-tl"><b>' + esc(t.title) + '</b>' + (pub ? '<span class="pw-glb" title="Shared">' + EI.globe + '</span>' : '') + '</span><small>' + esc(ok ? t.artist || artist : off ? 'On your computer' : 'Uploading…') + '</small></div>'
+      + '<span class="pw-st s-' + s + '">' + ST[s] + '</span><span class="pw-d">' + edDay(t.added) + '</span><span class="pw-len">' + len(t) + '</span>'
       + '<button class="more" data-pwmore="' + esc(t.id) + '" aria-label="More for ' + esc(t.title) + '">' + I.more + '</button></li>'; };
-  const uprow = u => '<li class="pw-row up' + (u.state === 'err' ? ' bad' : '') + '" data-up="' + u.id + '"><span class="pw-n">' + (u.state === 'err' ? '!' : u.state === 'ready' ? '' : '<i class="pw-spin"></i>') + '</span><div class="pw-tt"><b>' + esc(u.name) + '</b>' + (u.state === 'err' ? '<small>' + esc(u.err) + '</small>' : '<span class="pw-bar"><i style="width:' + Math.round(u.pct * 100) + '%"></i></span><small>' + edUpTxt(u) + '</small>') + '</div><span></span><button class="more" data-upx="' + u.id + '" aria-label="' + (u.state === 'err' ? 'Remove' : 'Cancel upload of') + ' ' + esc(u.name) + '">' + I.x + '</button></li>';
-  const G = edGroups(c, T, can), multi = G.length > 1 || (c.discs || []).length > 1, big = I.play.replace('width="16" height="16"', 'width="24" height="24"');
-  V.innerHTML = '<div class="pw" data-id="' + esc(id) + '"><div class="pw-top"><button class="ib rb" data-back="1" aria-label="Back to ' + esc(st.folder ? ((colOf(st.folder) || {}).name || 'folder') : 'Library') + '">' + I.chevL + '</button><span class="grow"></span><small class="faint" id="edst" aria-live="polite"></small>'
+  const uprow = u => '<li class="pw-row up' + (u.state === 'err' ? ' bad' : '') + '" data-up="' + u.id + '"><span class="pw-n">' + (u.state === 'err' ? '!' : u.state === 'ready' ? '' : '<i class="pw-spin"></i>') + '</span><div class="pw-tt"><b>' + esc(u.name) + '</b>' + (u.state === 'err' ? '<small>' + esc(u.err) + '</small>' : '<span class="pw-bar"><i style="width:' + Math.round(u.pct * 100) + '%"></i></span><small>' + edUpTxt(u) + '</small>') + '</div><span></span><span></span><span></span><button class="more" data-upx="' + u.id + '" aria-label="' + (u.state === 'err' ? 'Remove' : 'Cancel upload of') + ' ' + esc(u.name) + '">' + I.x + '</button></li>';
+  const G = edGroups(c, T, can), multi = G.length > 1 || (c.discs || []).length > 1, big = I.play.replace('width="16" height="16"', 'width="24" height="24"'), has = T.length > missing, sz = s => s.replace(/width="\\d+" height="\\d+"/, 'width="20" height="20"');
+  V.innerHTML = '<div class="pw" data-id="' + esc(id) + '"><div class="pw-wash" aria-hidden="true" style="--w1:hsl(' + ((c.h1 || 200) % 360) + ' 70% 55%);--w2:hsl(' + ((c.h2 || 260) % 360) + ' 70% 50%)"></div>'
+    + '<div class="pw-top"><button class="ib rb" data-back="1" aria-label="Back to ' + esc(st.folder ? ((colOf(st.folder) || {}).name || 'folder') : 'Library') + '">' + I.chevL + '</button><span class="grow"></span><small class="faint" id="edst" aria-live="polite"></small>'
     + '<label class="pw-q"' + (ED.search ? '' : ' hidden') + '>' + I.search + '<input id="pwq" type="search" placeholder="Search this project" value="' + esc(ED.search) + '" aria-label="Search this project"></label>'
-    + (typeof openShare === 'function' ? '<button class="ib rb" id="pwshare" aria-label="Share" title="Share">' + EI.link + '</button>' : '')
-    + '<button class="ib rb" id="pwsearch" aria-label="Search tracks" title="Search tracks">' + I.search + '</button><button class="ib rb" id="pwmenu" aria-label="Project menu" title="More">' + I.more + '</button></div>'
+    + '<button class="ib rb" id="pwsearch" aria-label="Search tracks" title="Search tracks">' + I.search + '</button></div>'
     + (ED.warn ? '<div class="pw-warn" role="alert"><span>' + esc(ED.warn) + '</span><button class="btn ghost" id="pwwarnx">OK</button></div>' : '')
-    + '<div class="pw-body"><div class="pw-l">' + (can ? '<button class="pw-cov can" id="pwcov" style="' + colArt(c) + '" aria-label="Change cover"><span>Change cover</span></button>' : '<div class="pw-cov" style="' + colArt(c) + '"></div>') + '</div>'
-    + '<div class="pw-r"><div class="pw-head"><div class="pw-t">' + (can ? '<input class="pw-title" data-ed="title" value="' + esc(c.name) + '" aria-label="Project name" maxlength="200">' : '<h1 class="pw-title">' + esc(c.name) + '</h1>') + '<p class="pw-sub">' + sub + '</p></div>'
-    + '<div class="pw-acts"><button class="ib rb" id="pwshuf" aria-label="Shuffle" title="Shuffle"' + (T.length > missing ? '' : ' disabled') + '>' + EI.shuffle + '</button><button class="rplay pw-play" id="pwplay" aria-label="Play" title="Play"' + (T.length > missing ? '' : ' disabled') + '>' + (Q.rel === 'p:' + id && Q.i >= 0 && !A.paused ? I.pause.replace('width="16" height="16"', 'width="24" height="24"') : big) + '</button></div></div>'
-    + (off && missing ? '<button class="btn ghost pw-ask" id="ask">' + (st.asked[id] ? 'Requested' : 'Get it from my computer') + '</button>' : '')
-    + (can ? '<button class="pw-add" id="pwadd">' + EI.plus + '<span>Add tracks</span></button>' : '')
-    + G.map(g => (multi && g.id ? '<div class="pw-disc" data-disc="' + g.id + '">' + (can ? '<button data-discren="' + g.id + '" title="Rename">' + esc(g.name) + '</button>' : '<span>' + esc(g.name) + '</span>') + '</div>' : '') + '<ol class="pw-list" data-disc="' + (g.id || '') + '">' + g.list.map((t, n) => row(t, n + 1)).join('') + '</ol>').join('')
+    + '<section class="pw-hero"><div class="pw-l">' + (can ? '<button class="pw-cov can" id="pwcov" style="' + colArt(c) + '" aria-label="Change cover"><span>Change cover</span></button>' : '<div class="pw-cov" style="' + colArt(c) + '"></div>') + '</div>'
+    + '<div class="pw-r"><p class="pw-kick">Project · ' + esc(TYPES[c.type] || 'Album') + '</p>' + (can ? '<input class="pw-title" data-ed="title" value="' + esc(c.name) + '" aria-label="Project name" maxlength="200">' : '<h1 class="pw-title">' + esc(c.name) + '</h1>') + '<p class="pw-sub">' + sub + '</p>'
+    + '<div class="pw-acts"><button class="rplay pw-play" id="pwplay" aria-label="Play" title="Play"' + (has ? '' : ' disabled') + '>' + (Q.rel === 'p:' + id && Q.i >= 0 && !A.paused ? I.pause.replace('width="16" height="16"', 'width="24" height="24"') : big) + '</button>'
+    + '<button class="rkey cdk" id="pwcd" aria-label="CD Player" title="CD Player"' + (has ? '' : ' disabled') + '>' + I.mp.replace(/width="\\d+" height="\\d+"/, 'width="24" height="24"') + '<span>CD</span></button>'
+    + '<button class="rkey" id="pwdl" aria-label="Download" title="Download"' + (has ? '' : ' disabled') + '>' + sz(I.dl) + '</button>'
+    + '<button class="rkey" id="pwshuf" aria-label="Shuffle" title="Shuffle"' + (has ? '' : ' disabled') + '>' + EI.shuffle + '</button>'
+    + (typeof openShare === 'function' ? '<button class="rkey" id="pwshare" aria-label="Share" title="Share">' + EI.link + '</button>' : has ? shwBtn('project', id, id, 'rkey', 'Share') : '')
+    + '<button class="rkey" id="pwmenu" aria-label="Project menu" title="More">' + sz(I.more) + '</button></div>'
+    + (off && missing ? '<button class="btn ghost pw-ask" id="ask">' + (st.asked[id] ? 'Requested' : 'Get it from my computer') + '</button>' : '') + '</div></section>'
+    + (can ? '<button class="pw-add" id="pwadd"><span class="rkey" aria-hidden="true">' + EI.plus + '</span><span><b>Add tracks</b><small>Or drop audio files anywhere on this page</small></span></button>' : '')
+    + (T.length ? '<div class="pw-th" aria-hidden="true"><span>#</span><span>Title</span><span>Status</span><span>Date</span><span class="r">Length</span><span></span></div>' : '')
+    + G.map(g => (multi && g.id ? '<div class="pw-disc" data-disc="' + g.id + '">' + I.mp.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + (can ? '<button data-discren="' + g.id + '" title="Rename">' + esc(g.name) + '</button>' : '<span>' + esc(g.name) + '</span>') + '</div>' : '') + '<ol class="pw-list" data-disc="' + (g.id || '') + '">' + g.list.map((t, n) => row(t, n + 1)).join('') + '</ol>').join('')
     + (ups.length ? '<ol class="pw-list">' + ups.map(uprow).join('') + '</ol>' : '')
     + (!T.length && !ups.length ? '<div class="pw-empty">' + (can ? 'Drag audio files here, or use <b>Add tracks</b>.' : 'No songs yet.') + '</div>' : '')
-    + '</div></div>' + (can ? '<input type="file" id="pwfile" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus,.aif,.aiff" multiple hidden>' : '') + '</div>';
+    + (can ? '<input type="file" id="pwfile" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus,.aif,.aiff" multiple hidden>' : '') + '</div>';
   edStatus(); edFilter();
   const firstOk = () => Math.max(0, T.findIndex(ready));
   $('#pwplay').onclick = () => { if (Q.rel === 'p:' + id && Q.i >= 0) return A.paused ? A.play() : A.pause(); playCol(c, firstOk()); };
   $('#pwshuf').onclick = () => edShuffle(c); $('#pwmenu').onclick = () => edProjMenu(c);
+  $('#pwcd').onclick = () => openCD(discFor('col:' + id)); $('#pwdl').onclick = () => downloadCol(c, T.filter(ready)); /* the phone page's CD and Download keys */
   if ($('#pwshare')) $('#pwshare').onclick = () => openShare('project', id);
   $('#pwsearch').onclick = () => { const l = V.querySelector('.pw-q'); l.hidden = !l.hidden; if (l.hidden) { ED.search = ''; $('#pwq').value = ''; edFilter(); } else $('#pwq').focus(); };
   $('#pwq').oninput = e => { ED.search = e.target.value; edFilter(); }; $('#pwq').onkeydown = e => { if (e.key === 'Escape') $('#pwsearch').click(); };
@@ -1151,7 +1224,7 @@ function cvPaint() { const m = $('#cvm'); if (!m || m.hidden) return; const cur 
   m.innerHTML = '<div class="cvm-box" role="dialog" aria-modal="true" aria-labelledby="cvmh"><div class="cvm-h"><h2 id="cvmh">Cover</h2><button class="ib rb" id="cvx" aria-label="Close">' + I.x + '</button></div>'
     + '<div class="cvm-main"><div class="cvm-strip" role="listbox" aria-label="Covers">' + CV.items.map((x, i) => vis(x, i) ? '<button class="cvm-th' + (i === CV.sel && !CV.feat ? ' on' : '') + '" data-cvi="' + i + '" role="option" aria-selected="' + (i === CV.sel) + '" aria-label="' + (x.kind === 'grad' ? 'Colour cover' : 'Cover ' + (i + 1)) + '" style="' + cvStyle(x) + '"></button>' : '').join('') + '</div>'
     + '<div class="cvm-c">' + (CV.feat ? '<div class="cvm-feat">' + others.map(x => '<button data-cvo="' + esc(x.cover) + '" aria-label="Cover of ' + esc(x.name) + '" style="background-image:url(&quot;' + st.clinks['art:' + x.cover] + '&quot;)"></button>').join('') + PRESETS.map((p, i) => '<button data-cvp="' + i + '" aria-label="Colour cover ' + (i + 1) + '" style="background:linear-gradient(135deg,' + p[0] + ',' + p[1] + ')"></button>').join('') + '</div>'
-      : CV.cam ? '<div class="cvm-pv"><video id="cvvid" autoplay playsinline muted></video></div>' : '<div class="cvm-pv" style="' + cvStyle(cur) + '"></div>')
+      : '<div class="cvm-jc">' + (CV.cam ? '<div class="cvm-pv"><video id="cvvid" autoplay playsinline muted></video></div>' : '<div class="cvm-pv" style="' + cvStyle(cur) + '"></div>') + '<i class="cvm-hinge" aria-hidden="true"></i></div>')
     + '<p class="cvm-cap">' + esc(cap) + (CV.feat || CV.cam ? '' : ' · <button id="cvopt" aria-haspopup="menu" aria-expanded="' + CV.opt + '">Options</button>') + '</p>'
     + (CV.opt ? '<div class="cvm-opt" role="menu"><button role="menuitem" data-cvop="set">Set as cover</button><button role="menuitem" data-cvop="dl">Download</button><button role="menuitem" data-cvop="rm"' + (cur && cur.kind === 'grad' ? ' disabled' : '') + '>Remove from list</button></div>' : '')
     + '<p class="cvm-err" id="cverr" role="alert"></p></div></div>'
