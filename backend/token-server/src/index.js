@@ -14,6 +14,7 @@ import { adminPage } from './admin.js';
 import { account as cloudAccount, limitOf, canUpload, TRIAL_MS } from './cloud.js';
 import { mobilePage } from './mobile.js';
 import { cloudRoute } from './cloud.js';
+import { msgRoute, ChatRoom } from './messages.js';
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
 const fail = (status, error) => json({ error }, status);
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -103,6 +104,7 @@ async function route(req, env) {
   { const sc = p.match(/^\/v1\/store\/([^/]+)\/cover$/); if (sc && m === 'GET') { const rel = await env.DB.prepare('SELECT cover FROM releases WHERE id = ?').bind(decodeURIComponent(sc[1])).first(); const obj = rel && rel.cover && env.FILES && await env.FILES.get(`releases/${decodeURIComponent(sc[1])}/${rel.cover}`); if (!obj) return fail(404, 'No cover');
     return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); } }
 
+  { const mr = await msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fail }); if (mr) return mr; } // encrypted messages (src/messages.js); checks sign-in itself
   const user = await firebaseUser(req, env);
   if (!user) return fail(401, 'Sign in first');
   const body = m === 'POST' && !p.startsWith('/v1/admin/upload/') && !p.startsWith('/v1/cloud') ? await req.json().catch(() => ({})) : {};
@@ -234,3 +236,4 @@ async function route(req, env) {
 export default {
   async fetch(req, env) { try { return await route(req, env); } catch (e) { return fail(500, env.DEV_AUTH === '1' ? 'Server error: ' + e.message : 'Server error'); } },
 };
+export { ChatRoom }; // Durable Object: live events for one chat
