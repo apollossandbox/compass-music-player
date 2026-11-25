@@ -1,11 +1,26 @@
 {
-  "version": "2.0.7",
+  "version": "2.0.8",
   "file": "Compass-Setup.exe",
-  "size": 84970778,
-  "sha256": "a87aef5ad682c38ed3b5638ae0c1b111c7c53ff81ed6f92ee7938359a345b8ef",
-  "notes": "Album song lists are back on one line each (the menu button had dropped to its own line). A paused song shows its number again. The FL Studio logo on songs is the real FL Studio logo.",
-  "date": "2026-11-23",
+  "size": 84971620,
+  "sha256": "f90961d82b26e37df8199873b7d68dd6e9f7e0c63e6522c908db68611d79f039",
+  "notes": "Playing a song no longer shakes the screen: only the song you play gives a small nudge; nothing else moves. Your username stays the same every time (reserved names are never shown as yours). A release date still ahead reads Releases, not Released. CD viewer: the time reads 0:00 / 4:20; a click keeps the CD spinning, dragging stops it, double-click turns the spin on or off. Cover window: Featured is now Cover art. The Store no longer shows an Artists row. Your albums no longer show Add disc. The FL Studio logo shows in the Track Menu and the Launcher, and appears as soon as you link a project file.",
+  "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.8",
+      "name": "Alpha v.8",
+      "d": "2026-11-25",
+      "items": [
+        "Playing a song no longer shakes the screen: only the song you play gives a small nudge; nothing else moves.",
+        "Your username stays the same every time (reserved names are never shown as yours).",
+        "A release date still ahead reads Releases, not Released.",
+        "CD viewer: the time reads 0:00 / 4:20; a click keeps the CD spinning, dragging stops it, double-click turns the spin on or off.",
+        "Cover window: Featured is now Cover art.",
+        "The Store no longer shows an Artists row.",
+        "Your albums no longer show Add disc.",
+        "The FL Studio logo shows in the Track Menu and the Launcher, and appears as soon as you link a project file."
+      ]
+    },
     {
       "v": "2.0.7",
       "name": "Alpha v.7",
@@ -210,18 +225,6 @@
         "Faster and lighter: tempo and key analysis runs in the background without freezing the app, songs that failed aren't re-read on every launch, the background no longer keeps the graphics card busy, and 3D views only redraw when something moves.",
         "Local albums can't be lent or sold and have no ownership history. You can still share them by link.",
         "The Music Store banner can have its own image, darkening, word color and placement, all set from the release site."
-      ]
-    },
-    {
-      "v": "1.29.0",
-      "d": "2026-11-22",
-      "items": [
-        "Export asks Music only (every song, the cover art and the tracklist) or Full (adds the CD design kit, the 3D model and print files). Albums can be exported too.",
-        "Putting an album in the Store is export then import: drop the Full zip on the release site and the Store shows your real CD case.",
-        "The CD viewer's background is the cover's colors unless you pick another.",
-        "Sidebar: clicking a project opens it and Shift+click plays it. Albums work the other way round.",
-        "Make deluxe puts the deluxe in the original's family. New sequel starts its own family, linked to the original's. Turn either off in Settings › Families.",
-        "Store and CD Player: the case faces front with a gentle sway instead of turning."
       ]
     }
   ]
