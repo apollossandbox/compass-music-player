@@ -1,7 +1,7 @@
 // Compass online, phase 1: Google sign-in and a profile saved in Firebase.
 //
 // How sign-in works (the way Google requires for desktop apps):
-//   1. Compass opens the system browser at Google's sign-in page (OAuth 2.0 with PKCE).
+//   1. Music Player opens the system browser at Google's sign-in page (OAuth 2.0 with PKCE).
 //   2. Google redirects back to a one-time local address (http://127.0.0.1:<random port>) that Compass listens on.
 //   3. Compass trades the code for a Google ID token, then signs in to Firebase Authentication with it.
 //   4. The Firebase refresh token is kept encrypted with the operating system's key store (safeStorage).

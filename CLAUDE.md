@@ -7,6 +7,10 @@
 - End each reply with the count, e.g. "Batch: 4/30", and keep the list of items in `docs/batch.md`.
 - The owner can turn batch mode off ("batch mode off"): then each change ships when it's done.
 
+## Naming
+- The app is **Music Player**; **Compass** is the company. When text means the app ("Music Player is up to date", "Restart Music Player"), say Music Player. Company things keep Compass: Compass account, server, profile, tokens, logo.
+- Hotfixes (Actions › Hotfix) only reach installs whose shell (main.js, preload.js, online.js) matches. A change to those files needs the full installer build.
+
 ## Building
 - The Windows installer is built on GitHub Actions (`.github/workflows/build-windows.yml`); Wine doesn't work in the cloud container. Never ship an installer under 20 MB.
 - `desktop/online.json` (sign-in config) is never committed; the build gets it from the `ONLINE_JSON` secret.

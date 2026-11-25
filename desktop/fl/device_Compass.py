@@ -7,7 +7,7 @@ Compass link for FL Studio.
 Compass's Audio Doctor sends a short MIDI message through a virtual MIDI
 port (for example a loopMIDI port called "Tamed Link"). This script reads it
 and sets the project tempo, rewinds to bar 1 and opens the playlist, so the WAV
-you drag in from Compass lands on the grid.
+you drag in from Music Player lands on the grid.
 
 Messages (SysEx, manufacturer 0x7D, then "TP"):
   F0 7D 54 50 01 b0 b1 b2 b3 F7   set tempo, value = BPM x 1000 in four 7-bit bytes
@@ -52,7 +52,7 @@ def OnSysEx(event):
             device.midiOutSysex(bytes(HEAD + (0x03, 0xF7)))
         except Exception:
             pass
-        _hint("Compass is connected")
+        _hint("Music Player is connected")
     elif cmd == 0x05:
         try:
             if transport.isPlaying():
