@@ -189,20 +189,20 @@ window.hardware = (() => {
     $('#drumTune').addEventListener('input', (e) => { s().drumTune = +e.target.value; $('#drumTuneV').textContent = (e.target.value > 0 ? '+' : '') + e.target.value + ' st'; save(); });
 
     window.addEventListener('keydown', (e) => {
-      if (!onDrum() || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (!window.sbVisible || !onDrum() || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
       if (document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) return;
       const i = DRUM_KEYS.indexOf(e.code);
       if (i >= 0) { e.preventDefault(); hit(i); }
     });
     window.addEventListener('keydown', (e) => { // Space = panic on this tab
-      if ((onDial() || onDrum()) && e.code === 'Space' && !/INPUT|SELECT|BUTTON/.test(document.activeElement?.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); engine.stopAll(); }
+      if (window.sbVisible && (onDial() || onDrum()) && e.code === 'Space' && !/INPUT|SELECT|BUTTON/.test(document.activeElement?.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); engine.stopAll(); }
     });
     // number keys / numpad drive the dial keys, each source can be switched off
     const DIAL = {};
     for (let n = 1; n <= 9; n++) { DIAL['Digit' + n] = [n - 1, 'num']; DIAL['Numpad' + n] = [n - 1, 'pad']; }
     Object.assign(DIAL, { Digit0: [10, 'num'], Numpad0: [10, 'pad'], NumpadMultiply: [9, 'pad'], NumpadDecimal: [11, 'pad'] });
     window.addEventListener('keydown', (e) => {
-      if (!onDial() || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (!window.sbVisible || !onDial() || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
       if (document.querySelector('dialog[open]') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) return;
       let m = DIAL[e.code];
       if (!m) return;
@@ -333,8 +333,9 @@ window.hardware = (() => {
   }
 
   let loopOn = false;
+  let stopped = false;
   function loop() {
-    if (!onDial()) { loopOn = false; return; }
+    if (stopped || !onDial() || !window.sbVisible) { loopOn = false; return; } // hidden or off: no frames drawn
     // VU
     [[mon, 0, '#vuHp'], [str, 1, '#vuSt']].forEach(([o, i, sel]) => {
       const v = o.enabled ? meter(o.an) : 0;
@@ -379,6 +380,7 @@ window.hardware = (() => {
 
   return {
     show, syncMixer,
+    stop() { stopped = true; },
     refresh() { if (built && onDial()) { renderKeys(); syncMixer(); } },
   };
 })();

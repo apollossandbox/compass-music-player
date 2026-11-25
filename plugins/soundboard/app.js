@@ -56,6 +56,14 @@ const mon = new Output('monitor');
 const str = new Output('stream');
 const outputs = [mon, str];
 const voices = new Map(); // voiceId -> voice
+/* both outputs on one physical device: play once. "Default" and the same device picked by name are the same speaker. */
+let devGroups = new Map();
+function sameDevice(a, b) {
+  a = a || 'default'; b = b || 'default';
+  if (a === b) return true;
+  const ga = devGroups.get(a), gb = devGroups.get(b);
+  return !!(ga && gb && ga === gb);
+}
 let micStream = null, micSource = null;
 
 const pauser = { paused: false, at: 0 };
@@ -89,7 +97,7 @@ const engine = {
   },
   play(sound, buffer, opts = {}) {
     const s = state.settings;
-    const targets = opts.monitorOnly ? [mon] : outputs.filter((o) => o.enabled && !(o === str && mon.enabled && (state.settings.strDev || 'default') === (state.settings.monDev || 'default')));
+    const targets = opts.monitorOnly ? [mon] : outputs.filter((o) => o.enabled && !(o === str && mon.enabled && sameDevice(state.settings.monDev, state.settings.strDev)));
     if (!targets.length) { setStatus('Both outputs are off. Open Audio to turn one on.'); return null; }
     if (pauser.paused) unpauseSync();
     // a sound never stacks on itself: pressing it again restarts it.
@@ -180,6 +188,7 @@ const engine = {
 
   async applyDevices() {
     const s = state.settings;
+    try { devGroups = new Map((await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audiooutput').map((d) => [d.deviceId, d.groupId])); } catch (e) {}
     mon.enabled = s.monOn; str.enabled = s.strOn;
     await Promise.all([mon.setDevice(s.monDev), str.setDevice(s.strDev)]);
     await engine.setMic();
@@ -538,7 +547,7 @@ const editor = (() => {
     setStatus(`Saved “${sound.name}”.`);
   });
   $('#edDelete').addEventListener('click', async () => {
-    if (!confirm(`Delete “${sound.name}” from Compass Soundboard?`)) return;
+    if (!(await sbHost.confirm('Delete “' + sound.name + '”?', 'It is removed from this preset. Other presets that use it keep it.', 'Delete'))) return;
     const s = sound;
     stopPreview(); engine.stopSound(s.id);
     state.sounds = state.sounds.filter((x) => x.id !== s.id);
@@ -712,7 +721,7 @@ async function replaceAudio(s) {
 }
 
 async function deleteSoundWithConfirm(s) {
-  if (!confirm('Delete “' + s.name + '” from Compass Soundboard?')) return;
+  if (!(await sbHost.confirm('Delete “' + s.name + '”?', 'It is removed from this preset. Other presets that use it keep it.', 'Delete'))) return;
   engine.stopSound(s.id);
   state.sounds = state.sounds.filter((x) => x.id !== s.id);
   buffers.delete(s.id);
@@ -747,7 +756,8 @@ function rebindSound(s) {
 }
 
 /* =========================== presets =========================== */
-function askName(title, value) {
+function askName(title, value) { return sbHost.ask(title, value); }
+function askNameLocal(title, value) {
   const dlg = $('#nameDlg'), inp = $('#nameInp');
   $('#nameTitle').textContent = title; inp.value = value || '';
   $('#nameCancel').onclick = () => dlg.close();
@@ -790,9 +800,9 @@ function presetMenu(e) {
     ['Export preset…', '', async () => { cur.sounds = state.sounds; const ok = await dris.exportPreset(cur); if (ok) setStatus('Exported “' + cur.name + '”.'); }],
     ['Import preset…', '', async () => { const p = await dris.importPreset(); if (p) addPreset(p); }],
     null,
-    ['Delete preset', '', () => {
+    ['Delete preset', '', async () => {
       if (state.presets.length < 2) return setStatus('You need at least one preset.');
-      if (!confirm('Delete preset “' + cur.name + '”? Sounds used only by it are removed.')) return;
+      if (!(await sbHost.confirm('Delete preset “' + cur.name + '”?', 'Sounds used only by this preset are removed.', 'Delete'))) return;
       const gone = state.sounds;
       state.presets = state.presets.filter((p) => p !== cur);
       state.active = state.presets[0].id; state.sounds = activePreset().sounds;
@@ -834,8 +844,8 @@ function initTopbar() {
   window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('drop', async (e) => {
     e.preventDefault(); depth = 0; $('#dropHint').classList.add('hidden');
-    const paths = [...e.dataTransfer.files].map((f) => dris.pathForFile(f)).filter(Boolean);
-    if (paths.length) await ingest(await dris.importPaths(paths));
+    const files = [...e.dataTransfer.files];
+    if (files.length) await ingest(await dris.importFiles(files));
   });
 }
 
@@ -862,7 +872,7 @@ async function init() {
     if (!cable) {
       mm.checked = false;
       setStatus('No virtual cable found. Install the free VB-Cable (vb-audio.com/Cable), restart, then tick this again.');
-      window.open('https://vb-audio.com/Cable/');
+      dris.openCable('https://vb-audio.com/Cable/');
       return;
     }
     s.strDev = cable.deviceId; s.strOn = true; s.micOn = true;
@@ -879,34 +889,21 @@ async function init() {
   await engine.applyDevices();
   render();
   await syncHotkeys();
-  setStatus(state.sounds.length ? 'Ready. Click a pad to play it. Esc stops everything.' : 'Welcome to Compass Soundboard!');
+  setStatus(state.sounds.length ? 'Ready. Click a sound to play it. Esc stops everything.' : 'Your board is empty. Add sounds or drop audio files here.');
 }
 init();
 
-/* =========================== updates =========================== */
-(() => {
-  const btn = $('#updBtn');
-  let mode = 'check', silent = true;
-  drisUpdate.version().then((v) => { btn.dataset.v = v; btn.textContent = 'v' + v + ' · Check for updates'; });
-  const label = (t, hot = false) => { btn.textContent = t; btn.classList.toggle('hot', hot); };
-  drisUpdate.onStatus((m) => {
-    const quiet = silent && ['checking', 'none', 'dev', 'portable', 'error'].includes(m.state);
-    if (m.state === 'checking') { mode = 'busy'; if (!quiet) label('Checking…'); }
-    else if (m.state === 'none') { mode = 'check'; label('v' + btn.dataset.v + ' · Up to date'); if (!quiet) setStatus('You have the latest version.'); }
-    else if (m.state === 'available') { mode = 'download'; label('Update to v' + m.version, true); setStatus('Version ' + m.version + ' is available. Click the update link at the bottom to download it.'); }
-    else if (m.state === 'downloading') { mode = 'busy'; label('Downloading ' + m.percent + '%', true); }
-    else if (m.state === 'ready') { mode = 'install'; label('Restart to install v' + m.version, true); setStatus('Update downloaded. Restart to finish installing.'); }
-    else if (m.state === 'portable') { mode = 'releases'; label('Portable build: open downloads page'); if (!quiet) setStatus('The portable version cannot self-update. Download the new one from the releases page.'); }
-    else if (m.state === 'dev') { mode = 'check'; if (!quiet) setStatus('Updates only work in the installed app.'); }
-    else if (m.state === 'error') { mode = 'check'; label('v' + btn.dataset.v + ' · Check for updates'); if (!quiet) setStatus('Update check failed: ' + m.message); }
-    if (m.state !== 'checking' && m.state !== 'available') silent = true; // only clicks are loud
-  });
-  btn.addEventListener('click', () => {
-    silent = false;
-    if (mode === 'check') drisUpdate.check();
-    else if (mode === 'download') drisUpdate.download();
-    else if (mode === 'install') drisUpdate.install();
-    else if (mode === 'releases') drisUpdate.openReleases();
-  });
-  setTimeout(() => drisUpdate.check(), 6000); // quiet check shortly after launch
-})();
+/* =========================== plug-in shutdown ===========================
+   Compass turns the plug-in off: stop every sound, release the mic and keys, close the audio contexts. */
+sbHost.on('unmount', async () => {
+  try { engine.stopAll(); } catch (e) {}
+  try { if (micSource) micSource.disconnect(); } catch (e) {}
+  if (micStream) micStream.getTracks().forEach((t) => t.stop());
+  micStream = null; micSource = null;
+  try { window.hardware?.stop?.(); } catch (e) {}
+  try { await dris.pauseHotkeys(); } catch (e) {}
+  clearTimeout(saveTimer);
+  try { await dris.saveLibrary({ presets: state.presets, active: state.active, settings: state.settings }); } catch (e) {}
+  await Promise.all(outputs.map((o) => o.ctx.close().catch(() => {})));
+  window.parent.postMessage({ ns: 'sb', note: 'unmounted' }, '*');
+});
