@@ -18,6 +18,43 @@ const verify = c => crypto.subtle.verify({ name: 'Ed25519' }, pub, unb64u(c.sig)
 
 ok('health', (await call('/v1/health')).j.ok === true);
 ok('signed out is refused', (await call('/v1/tokens')).s === 401);
+{ // Notes: free for every signed-in user, merged by note id and `updated`, capped at 2 MB, outside the cloud quota
+  const go = (as, m, body) => mf.dispatchFetch('http://x/v1/notes', { method: m, headers: as ? { authorization: 'Bearer dev:' + as, 'content-type': 'application/json' } : {}, body: body == null ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
+  const T0 = Date.now(), N = (id, updated, x = {}) => ({ id, kind: 'project', ref: 'p1', title: 'Note ' + id, body: '<p>Hi</p>', created: T0, updated: T0 + updated, ...x });
+  ok('notes: signed out is refused', (await go(null, 'GET')).status === 401 && (await go(null, 'PUT', { notes: [] })).status === 401);
+  ok('notes: a bad token is refused', (await mf.dispatchFetch('http://x/v1/notes', { headers: { authorization: 'Bearer nope' } })).status === 401);
+  const g0 = await (await go('n1:n@example.com', 'GET')).json(); ok('notes: empty at first', Array.isArray(g0.notes) && g0.notes.length === 0);
+  const p1 = await go('n1:n@example.com', 'PUT', { notes: [N('a', 2000), N('b', 2000, { kind: 'track', ref: 't1', folder: 'f1', links: ['a'], junk: 'x' })] });
+  const j1 = await p1.json(); ok('notes: save', p1.status === 200 && j1.notes.length === 2);
+  ok('notes: unknown fields dropped, folder and links kept', !('junk' in j1.notes.find(n => n.id === 'b')) && j1.notes.find(n => n.id === 'b').folder === 'f1' && j1.notes.find(n => n.id === 'b').links.join() === 'a');
+  // a second device sends an older copy of a and a new note c: a keeps the newer text, c is added, b stays
+  const j2 = await (await go('n1:n@example.com', 'PUT', { notes: [N('a', 1500, { title: 'old' }), N('c', 2500)] })).json();
+  ok('notes: merge keeps the newest of each note', j2.notes.length === 3 && j2.notes.find(n => n.id === 'a').title === 'Note a');
+  const j3 = await (await go('n1:n@example.com', 'PUT', { notes: [N('a', 3000, { title: 'new' })] })).json();
+  ok('notes: a newer edit wins', j3.notes.find(n => n.id === 'a').title === 'new' && j3.notes.length === 3);
+  const j4 = await (await go('n1:n@example.com', 'PUT', { notes: [], gone: { b: T0 + 2600 } })).json();
+  ok('notes: a deletion removes the note everywhere', !j4.notes.some(n => n.id === 'b') && j4.gone.b === T0 + 2600);
+  const j5 = await (await go('n1:n@example.com', 'PUT', { notes: [N('b', 2100)] })).json();
+  ok('notes: an older copy does not bring a deleted note back', !j5.notes.some(n => n.id === 'b'));
+  ok('notes: read back', (await (await go('n1:n@example.com', 'GET')).json()).notes.map(n => n.id).sort().join() === 'a,c');
+  ok("notes: someone else can't see them", (await (await go('n2:m@example.com', 'GET')).json()).notes.length === 0);
+  ok('notes: not a notes document', (await go('n1:n@example.com', 'PUT', 'nope')).status === 400 && (await go('n1:n@example.com', 'PUT', { x: 1 })).status === 400);
+  ok('notes: bad notes are skipped', (await (await go('n1:n@example.com', 'PUT', { notes: [{ id: '../x', kind: 'project', ref: 'p', updated: 9 }, { id: 'd', kind: 'Project!', ref: 'p', updated: 9 }, { id: 'e', kind: 'track', ref: '', updated: 9 }] })).json()).notes.length === 2);
+  const huge = 'x'.repeat(2 * 1024 * 1024 + 10), r413 = await go('n1:n@example.com', 'PUT', { notes: [N('big', 4000, { body: huge })] });
+  ok('notes: over 2 MB is refused', r413.status === 413 && /2 MB/.test((await r413.json()).error));
+  ok('notes: a refused save changes nothing', (await (await go('n1:n@example.com', 'GET')).json()).notes.length === 2);
+  const many = Array.from({ length: 6 }, (_, i) => N('m' + i, 5000 + i, { body: 'y'.repeat(380000) })), rm = await go('n1:n@example.com', 'PUT', { notes: many.slice(0, 5) });
+  ok('notes: just under the cap is fine', rm.status === 200);
+  const rm2 = await go('n1:n@example.com', 'PUT', { notes: many.slice(5) }); ok('notes: the merged document is capped too', rm2.status === 413);
+  const R2 = await mf.getR2Bucket('FILES'); ok('notes: stored at users/<uid>/notes.json', !!(await R2.head('users/n1/notes.json')));
+  ok('notes: no cloud account or quota is touched', !(await db.prepare("SELECT uid FROM cloud_users WHERE uid = 'n1'").first()));
+  // a cloud user whose trial ended (uploads stopped) still saves notes, and their usage doesn't move
+  await db.prepare('INSERT INTO cloud_users (uid, bytes, trial_start, plan) VALUES (?, ?, ?, ?)').bind('n3', 123, Date.now() - 30 * 864e5, 'trial').run();
+  const info = async () => (await mf.dispatchFetch('http://x/v1/cloud', { headers: { authorization: 'Bearer dev:n3:o@example.com' } })).json();
+  const before = await info(), pn = await go('n3:o@example.com', 'PUT', { notes: [N('z', 7000, { body: 'z'.repeat(100000) })] }), after = await info();
+  ok('notes: saved when the cloud plan has ended', !before.canUpload && pn.status === 200);
+  ok("notes: don't count against the cloud quota", before.bytes === 123 && after.bytes === 123);
+  ok('notes: only GET and PUT', (await go('n1:n@example.com', 'DELETE')).status === 405); }
 ok('non-admin cannot make releases', (await call('/v1/admin/release', { as: 'u1:fan@example.com', body: { id: 'movie', title: 'Movie', artist: 'sxteen ways', free: true } })).s === 403);
 ok('admin makes a free release', (await call('/v1/admin/release', { as: 'a1:admin@example.com', body: { id: 'movie', title: 'Movie', artist: 'sxteen ways', free: true, files: ['01 Movie Intro.wav'] } })).j.ok);
 ok('admin makes a 2-copy edition', (await call('/v1/admin/release', { as: 'a1:admin@example.com', body: { id: 'rare', title: 'Rare', artist: 'sxteen ways', size: 2 } })).j.ok);

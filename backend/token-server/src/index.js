@@ -14,6 +14,7 @@ import { adminPage } from './admin.js';
 import { account as cloudAccount, limitOf, canUpload, TRIAL_MS } from './cloud.js';
 import { mobilePage } from './mobile.js';
 import { cloudRoute } from './cloud.js';
+import { notesRoute } from './notes.js'; // notes for projects and songs: GET/PUT /v1/notes (free, outside the cloud quota)
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
 const fail = (status, error) => json({ error }, status);
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -108,6 +109,7 @@ async function route(req, env) {
   const body = m === 'POST' && !p.startsWith('/v1/admin/upload/') && !p.startsWith('/v1/cloud') ? await req.json().catch(() => ({})) : {};
 
   if (p === '/v1/log' && m === 'POST') { await env.DB.prepare('INSERT INTO client_logs (uid, at, app, what, detail) VALUES (?, ?, ?, ?, ?)').bind(user.uid, Date.now(), String(body.app || '').slice(0, 20), String(body.what || '').slice(0, 80), String(body.detail || '').slice(0, 600)).run().catch(() => {}); return json({ ok: true }); } // errors the apps report
+  { const nr = await notesRoute(req, env, user, p, m, json, fail); if (nr) return nr; }
   { const cr = await cloudRoute(req, env, user, p, m, json, fail, streamLink); if (cr) return cr; }
   if (p === '/v1/stream' && m === 'POST') {
     const rel = String(body.release || ''), own = await env.DB.prepare('SELECT id FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, rel).first(); if (!own) return fail(403, "You don't own this album");

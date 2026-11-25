@@ -1918,6 +1918,83 @@ html[data-flatbtn] .snav > .thumb { box-shadow: var(--d-btn) !important; }
 /* blur inside blur smears at rounded edges: only the panel itself is frosted, never the things inside it (dialogs, menus, drawers, popovers, sidebar, player bar, viewer panels) */
 :is(#modal, .modal, .ctx, #ctx, .drawer, .pop, .eqpop, .upw, .side, .bar, .viewer, .cp-isl, .vw-list, .vw-bar, .toast, .set-card, .box, .glass) :is(*, *::before, *::after) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 :is(#modal, .modal, .ctx, .drawer, .pop, .eqpop) :where(.box, .glass, .set-card, .exp-o, .pcard, .acard) { box-shadow: none; }
+/* ===== NOTES (bh-notes): notes for projects and songs; panel, list and editor. Uses the app's theme colors and buttons ===== */
+.nt-scrim { position: fixed; inset: 0; z-index: 80; background: var(--scrim); opacity: 0; transition: opacity .25s; }
+.nt-scrim.open { opacity: 1; }
+#ntp.drawer { z-index: 81; top: 16px; right: 16px; bottom: 16px; width: min(1040px, calc(100vw - 32px)); padding: 0; gap: 0; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--line); }
+#ntp.drawer::after { display: none; }
+#ntp .nt-h { display: flex; align-items: center; gap: 12px; padding: 18px 18px 14px 22px; border-bottom: 1px solid var(--line); flex: none; }
+#ntp .nt-h .nt-hic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); color: var(--ink); flex: none; }
+#ntp .nt-h .nt-ht { flex: 1; min-width: 0; }
+#ntp .nt-h small { display: block; font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ink2); }
+#ntp .nt-h h2 { font-size: 22px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ntp .nt-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); }
+#ntp .nt-side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+#ntp .nt-tools { display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 10px; flex: none; }
+#ntp .nt-tools .search { max-width: none; flex: none; height: 42px; font-size: 15px; }
+#ntp .nt-tools .seg { align-self: stretch; display: flex; } #ntp .nt-tools .seg > button { flex: 1; font-size: 13.5px; }
+#ntp .nt-list { list-style: none; margin: 0; padding: 4px 10px 16px; overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+#ntp .nt-card { display: block; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); color: var(--ink); transition: background .15s, border-color .15s; }
+#ntp .nt-card:hover { background: var(--panel3, var(--panel2)); }
+#ntp .nt-card.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; }
+#ntp .nt-card b { display: block; font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ntp .nt-card span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; color: var(--ink2); margin-top: 3px; min-height: 1.2em; }
+#ntp .nt-card small { display: block; font-size: 12.5px; color: var(--ink2); margin-top: 6px; font-weight: 700; }
+#ntp .nt-none { padding: 18px 8px; text-align: center; color: var(--ink2); font-size: 15px; }
+#ntp .nt-none b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
+#ntp .nt-sync { flex: none; padding: 10px 16px 14px; font-size: 13px; color: var(--ink2); display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
+#ntp .nt-sync i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink3); flex: none; } #ntp .nt-sync.ok i { background: #3ccf7a; } #ntp .nt-sync.err i { background: #ff6b6b; }
+#ntp .nt-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#ntp .nt-edtop { display: flex; align-items: center; gap: 8px; padding: 14px 22px 4px; flex: none; }
+#ntp .nt-back { display: none; }
+#ntp .nt-title { flex: 1; min-width: 0; font-size: 26px; font-weight: 800; background: none; border: 0; outline: 0; color: var(--ink); padding: 6px 0; }
+#ntp .nt-title::placeholder { color: var(--ink3); }
+#ntp .nt-tb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 18px 10px; border-bottom: 1px solid var(--line); flex: none; }
+#ntp .nt-tb .ico { width: 38px; height: 38px; border-radius: 10px; color: var(--ink); font: 800 15px/1 Arial, sans-serif; }
+#ntp .nt-tb .ico.on { background: var(--sel); box-shadow: inset 0 0 0 1px var(--line); }
+#ntp .nt-tb .ico:disabled { opacity: .35; cursor: default; }
+#ntp .nt-tb .nt-sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+#ntp .nt-linkbar { display: flex; gap: 8px; align-items: center; padding: 10px 18px; border-bottom: 1px solid var(--line); flex: none; }
+#ntp .nt-linkbar input { flex: 1; min-width: 0; font-size: 15px; height: 40px; }
+#ntp .nt-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 26px 40px; outline: 0; font-size: 17px; line-height: 1.6; color: var(--ink); word-wrap: break-word; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; cursor: text; }
+#ntp .nt-main { position: relative; } #ntp .nt-body.empty::before { content: attr(data-ph); position: absolute; margin-top: 2px; color: var(--ink3); pointer-events: none; }
+#ntp .nt-body > :first-child { margin-top: 0; }
+#ntp .nt-body p { margin: 0 0 .5em; }
+#ntp .nt-body h2 { font-size: 24px; font-weight: 800; margin: .8em 0 .35em; line-height: 1.25; }
+#ntp .nt-body h3 { font-size: 19px; font-weight: 800; margin: .7em 0 .3em; line-height: 1.3; }
+#ntp .nt-body ul, #ntp .nt-body ol { margin: 0 0 .6em; padding-left: 1.6em; }
+#ntp .nt-body li { margin: .15em 0; }
+#ntp .nt-body blockquote { margin: .4em 0 .8em; padding: .3em 0 .3em 16px; border-left: 4px solid var(--ink2); color: var(--ink2); }
+#ntp .nt-body blockquote + blockquote { margin-top: -.8em; padding-top: 0; }
+#ntp .nt-body a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; cursor: pointer; }
+#ntp .nt-body ul[data-chk] { list-style: none; padding-left: 4px; }
+#ntp .nt-body ul[data-chk] > li { position: relative; padding-left: 34px; }
+#ntp .nt-body ul[data-chk] > li::before { content: ''; position: absolute; left: 2px; top: .22em; width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--ink2); background: var(--field); cursor: pointer; box-sizing: border-box; }
+#ntp .nt-body ul[data-chk] > li[data-done]::before { background: var(--ink); border-color: var(--ink); }
+#ntp .nt-body ul[data-chk] > li[data-done]::after { content: ''; position: absolute; left: 9px; top: calc(.22em + 3px); width: 5px; height: 10px; border: solid var(--onink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); pointer-events: none; }
+#ntp .nt-body ul[data-chk] > li[data-done] { color: var(--ink2); text-decoration: line-through; }
+#ntp .nt-foot { display: flex; align-items: center; gap: 14px; padding: 10px 20px 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink2); font-weight: 700; flex: none; }
+#ntp .nt-foot .nt-saved { display: inline-flex; align-items: center; gap: 6px; }
+#ntp .nt-foot .nt-saved.busy { color: var(--ink3); }
+#ntp .nt-empty { flex: 1; display: grid; place-items: center; text-align: center; padding: 30px; color: var(--ink2); font-size: 16px; }
+#ntp .nt-empty b { display: block; font-size: 20px; color: var(--ink); margin: 10px 0 6px; }
+#ntp .btn.nt-del.armed { background: #c62828; border-color: #c62828; color: #fff; }
+/* one column (narrow windows and the phone layout): the list, then the note */
+@media (max-width: 820px) {
+  #ntp.drawer { top: 8px; right: 8px; bottom: 8px; width: calc(100vw - 16px); }
+  #ntp .nt-cols { grid-template-columns: minmax(0, 1fr); }
+  #ntp .nt-side { border-right: 0; }
+  #ntp.nt-ed-on .nt-side, #ntp:not(.nt-ed-on) .nt-main { display: none; }
+  #ntp .nt-back { display: grid; }
+  #ntp .nt-edtop { padding: 10px 14px 2px; } #ntp .nt-tb { padding: 4px 10px 8px; } #ntp .nt-body { padding: 14px 18px 40px; }
+}
+html[data-form="phone"] #ntp.drawer { top: 0; right: 0; bottom: 0; width: 100vw; border-radius: 0; }
+html[data-form="phone"] #ntp .nt-cols { grid-template-columns: minmax(0, 1fr); }
+html[data-form="phone"] #ntp.nt-ed-on .nt-side, html[data-form="phone"] #ntp:not(.nt-ed-on) .nt-main { display: none; }
+html[data-form="phone"] #ntp .nt-back { display: grid; }
+/* project page: count on the Notes button */
+.nt-pa { position: relative; } .nt-pa .nt-n { position: absolute; top: -2px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--ink); color: var(--onink); font: 800 11px/18px Arial, sans-serif; text-align: center; }
+/* ===== end NOTES ===== */
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2915,6 +2992,7 @@ function renderProject(m) {
         ${!isFrozen(c) && !isFolder(c) && !isMine(c) ? (b => b ? `<span class="pub-wrap"><button class="pub-pill off" data-act="publish" data-id="${c.id}" aria-describedby="pub-tip">${ico('upload', 14)} Publish</button><span class="pub-tip" id="pub-tip" role="tooltip">${colTracks(c).length ? `${ico('alert', 14)}<span>Finalize all tracks to publish</span><button class="btn sm" data-act="pub-finalize" data-id="${c.id}">Finalize</button>` : `${ico('alert', 14)}<span>Add songs to publish</span>`}</span></span>` : `<button class="pub-pill" data-act="publish" data-id="${c.id}" title="Publish as a digital album">${ico('upload', 14)} Publish</button>`)(publishBlock(c)) : ''}
         ${window.tpDesktop && tpDesktop.pdir && !isFolder(c) && !c.remote ? `<button class="ico pa" data-act="ctx-dlproj" data-id="${c.id}" title="Save to data folder" aria-label="Save to data folder">${ico('save', 20)}</button>` : ''}
         ${isMine(c) && S.ledger && (() => { const a = Ledger.access(c); return a.state === 'owned' && a.tk.tradable && a.r.resale; })() ? `<button class="ico pa" data-act="tok-sell" data-id="${c.id}" title="Sell this album" aria-label="Sell this album">${ico('dollar', 20)}</button>` : ''}
+        ${(n => `<button class="ico pa nt-pa" data-act="notes-open" data-id="${c.id}" data-k="project" title="Notes" aria-label="Notes${n ? ' (' + n + ')' : ''}">${ico('ntNote', 20)}${n ? `<i class="nt-n">${n}</i>` : ''}</button>`)(typeof notesCount === 'function' ? notesCount('project', c.id) : 0)}<!-- notes (bh-notes) -->
         <span class="pa-share"><button class="ico pa" data-act="share" aria-label="Share" title="Share">${ico('share', 20)}</button>
         <div class="pop glass share-pop" id="sharepop"><b>Share & export</b>
           ${seg('vis', [['private', 'Private'], ['link', 'Link only'], ['public', 'Public']], c.vis, 'vis', 'full')}
@@ -7105,6 +7183,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'snd-folder': if (window.tpDesktop && tpDesktop.sounds) tpDesktop.sounds.open(); break;
     case 'fold-split': openModal('split', id); break;
     case 'tm-open': closeCtx(); openModal('trackmenu', id); break;
+    case 'notes-open': closeCtx(); openNotes(k === 'track' ? 'track' : 'project', id); break; /* notes (bh-notes) */
     case 'tm-ver': { const keep = S.editId; S.editId = id; act('ver-set', { dataset: { id: k } }); S.editId = keep; openModal('trackmenu', id); break; }
     case 'tm-def': { const t = trk(id); if (!t) break; t.linkDef = +k; save(); openModal('trackmenu', id); toast('Opens ' + t.links[+k].path.split(/[\\/]/).pop() + ' by default'); break; }
     case 'tm-link': { const r = el.getBoundingClientRect(), items = dawLinkItems(id); ctxMenu(r.left, r.top - 8 - 36 * (items.length + 1), [{ head: 'Link a project file' }, ...items]); break; }
@@ -8067,7 +8146,7 @@ function trackMenu(t, inCol) { const base = trackMenuBase(t, inCol).filter(x => 
 function trackMenuBase(t, inCol) {
   const on = S.cur === t.id && S.playing;
   return [{ head: dispTitle(t) }, { label: on ? 'Pause' : 'Play', act: 'play', id: t.id, icon: on ? 'pause' : 'play' }, { sep: 1 },
-    { label: 'Edit song', act: 'edit', id: t.id, icon: 'edit' }, { label: 'Details & credits…', act: 'meta-open', id: t.id, icon: 'list' }, { sep: 1 },
+    { label: 'Edit song', act: 'edit', id: t.id, icon: 'edit' }, { label: 'Details & credits…', act: 'meta-open', id: t.id, icon: 'list' }, { label: 'Notes…', act: 'notes-open', id: t.id, k: 'track', icon: 'ntNote', kbd: typeof notesCount === 'function' && notesCount('track', t.id) ? plural(notesCount('track', t.id), 'note') : '' }, { sep: 1 },
     ...(window.tpDesktop && tpDesktop.proj ? [...((t.links || []).length ? [(L => ({ label: `Open in ${dawName(L.daw)}${L.role ? ' (' + L.role + ')' : ''}`, act: 'proj-open', id: t.id, k: String(t.links.indexOf(L)), icon: 'play' }))(t.links[t.linkDef] || t.links[0])] : []),
       { label: 'Track menu…', act: 'tm-open', id: t.id, icon: 'folder', kbd: [(t.versions || []).length ? plural(t.versions.length + 1, 'version') : '', (t.links || []).length ? plural(t.links.length, 'project file') : ''].filter(Boolean).join(' · ') },
       { label: 'Link DAW session', icon: 'link', sub: dawLinkItems(t.id) }, { sep: 1 }] : [{ label: 'Track menu…', act: 'tm-open', id: t.id, icon: 'folder' }, { sep: 1 }]),
@@ -8432,4 +8511,344 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   setTimeout(() => queueAnalysis(S.tracks.map(keyOf)), 2500);
   setTimeout(async () => { let n = 0; for (const t of S.tracks) { if (t.size) continue; const b = await DB.get(keyOf(t)); if (b) { t.size = b.size; n++; } } if (n) save(); }, 3000);
 })();
+/* ===================== NOTES (bh-notes) =====================
+   Notes for projects and songs, modelled on untitled.stream's notes: a list per project or song (sort, search), and an
+   editor with simple formatting (headings, bold, italic, lists, checklists, links, quotes), word count, autosave and undo.
+   Data: S.notes = { v, by: { 'project:<id>' | 'track:<id>': [note] }, gone: { noteId: deletedAt }, sort }.
+   A note is { id, kind, ref, title, body, created, updated } and may later carry folder (a folder id) and links (note
+   ids), so note folders and a main note that links others can be added without changing the format.
+   body is HTML, but only what ntClean lets through (a short list of tags, safe links); anything read from storage or the
+   cloud goes through ntClean before it is put on the page.
+   Cloud: free for every signed-in user (GET/PUT /v1/notes, outside the cloud plan); merged by note id, newest wins.
+   For other code: openNotes(kind, id), notesFor(kind, id), notesCount(kind, id). */
+const NT = { kind: null, ref: null, id: null, q: '', hist: [], hi: -1, t: 0, dirty: false, mute: false, lastRec: 0, syncing: false, pullAt: 0, cloudT: 0, err: null, txt: new Map() };
+Object.assign(IC, {
+  ntNote: 'M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9.5 12.5h6M9.5 16.5h4',
+  ntUndo: 'M9 15 4 10l5-5M4 10h10.5a5.5 5.5 0 0 1 0 11H11',
+  ntRedo: 'M15 15l5-5-5-5M20 10H9.5a5.5 5.5 0 0 0 0 11H13',
+  ntUl: 'M9.5 6H20M9.5 12H20M9.5 18H20M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  ntOl: 'M10 6h10M10 12h10M10 18h10M4 4.5h1.5V9M4 9h3M4 14.6c.5-.8 2.9-.9 2.9.6 0 1.3-2.9 2-2.9 3.3h3',
+  ntChk: 'M3.5 4.5h5v5h-5zM3.5 14.5h5v5h-5zM12 7h8.5M12 17h8.5M4.8 16.8l1.3 1.3 2.4-2.9'
+});
+function ntStore() { /* S.notes, made on first use; per-song notes from older versions move in once */
+  let N = S.notes; if (!N || typeof N !== 'object' || !N.by || typeof N.by !== 'object') N = S.notes = { v: 1, by: {}, gone: {} };
+  if (!N.gone || typeof N.gone !== 'object') N.gone = {};
+  if (!N.mig) { N.mig = 1; ntMigrate(N); }
+  return N;
+}
+function ntMigrate(N) {
+  /* the Track menu kept a note per version of a song (v.note), and older libraries had free-text notes on songs or projects
+     (t.notes / c.notes). Each becomes a note here; version notes also stay on their versions, where the version list shows them. */
+  const now = Date.now(), add = (kind, ref, title, body) => { const n = { id: ntId(), kind, ref, title, body: ntClean(body), created: now, updated: now }; (N.by[kind + ':' + ref] = N.by[kind + ':' + ref] || []).push(n); };
+  const para = s => String(s).split(/\n+/).map(l => '<p>' + esc(l) + '</p>').join('');
+  (S.tracks || []).forEach(t => {
+    const vs = [{ name: 'Original', note: t.note }, ...(t.versions || [])].filter(v => typeof v.note === 'string' && v.note.trim());
+    if (vs.length) add('track', t.id, 'Version notes', '<ul>' + vs.map(v => '<li><b>' + esc(v.name || 'Version') + ':</b> ' + esc(v.note.trim()) + '</li>').join('') + '</ul>');
+    if (typeof t.notes === 'string' && t.notes.trim()) add('track', t.id, 'Notes', para(t.notes));
+  });
+  (S.cols || []).forEach(c => { if (typeof c.notes === 'string' && c.notes.trim()) add('project', c.id, 'Notes', para(c.notes)); });
+}
+const ntId = () => 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const ntKey = (kind, ref) => kind + ':' + ref;
+const ntList = (kind, ref) => ntStore().by[ntKey(kind, ref)] || [];
+const ntAll = () => Object.values(ntStore().by).flat();
+const ntFind = id => ntAll().find(n => n.id === id) || null;
+function ntOwnerName(kind, ref) { if (kind === 'track') { const t = trk(ref); return t ? dispTitle(t) : 'Song'; } const c = col(ref); return c ? c.name : 'Project'; }
+
+/* ---- sanitising: the only HTML a note keeps ---- */
+const NT_DROP = /^(SCRIPT|STYLE|TEMPLATE|IFRAME|FRAME|OBJECT|EMBED|NOSCRIPT|SVG|MATH|HEAD|TITLE|META|LINK|BASE|BUTTON|INPUT|SELECT|TEXTAREA|OPTION|IMG|PICTURE|VIDEO|AUDIO|SOURCE|CANVAS|FORM)$/;
+const NT_BLOCKS = /^(P|DIV|H1|H2|H3|H4|H5|H6|BLOCKQUOTE|UL|OL|LI|PRE|SECTION|ARTICLE|HEADER|FOOTER|TABLE|TR)$/;
+function ntHref(h) {
+  h = String(h || '').trim(); if (!h || h.length > 2000 || /[\s"'<>`]/.test(h)) return '';
+  if (/^(https?:\/\/|mailto:)/i.test(h)) return h;
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(h)) return 'https://' + h;
+  return '';
+}
+function ntClean(html) {
+  const doc = new DOMParser().parseFromString('<!doctype html><body>' + String(html || '').slice(0, 600000), 'text/html');
+  const inl = n => { const s = n.getAttribute && (n.getAttribute('style') || ''); return { b: /font-weight\s*:\s*(bold|[6-9]00)/i.test(s), i: /font-style\s*:\s*italic/i.test(s) }; };
+  /* flat: content that can't hold blocks (a list item, a quote, a heading); blocks inside become line breaks */
+  const flat = node => { let o = ''; node.childNodes.forEach(n => {
+    if (n.nodeType === 3) { o += esc(n.nodeValue); return; } if (n.nodeType !== 1) return; const T = n.tagName; if (NT_DROP.test(T)) return;
+    if (T === 'BR') { o += '<br>'; return; }
+    if (T === 'UL' || T === 'OL') { o += list(n); return; }
+    if (T === 'B' || T === 'STRONG') { const x = flat(n); if (x) o += '<b>' + x + '</b>'; return; }
+    if (T === 'I' || T === 'EM') { const x = flat(n); if (x) o += '<i>' + x + '</i>'; return; }
+    if (T === 'A') { const h = ntHref(n.getAttribute('href')), x = flat(n); o += h && x ? '<a href="' + esc(h) + '">' + x + '</a>' : x; return; }
+    if (NT_BLOCKS.test(T)) { const x = flat(n); if (x) o += (o && !/<br>$/.test(o) ? '<br>' : '') + x; return; }
+    let x = flat(n); const st = inl(n); if (st.b && x) x = '<b>' + x + '</b>'; if (st.i && x) x = '<i>' + x + '</i>'; o += x; });
+    return o; };
+  const list = n => { const T = n.tagName === 'OL' ? 'ol' : 'ul', chk = T === 'ul' && n.hasAttribute('data-chk'); let o = '';
+    n.childNodes.forEach(k => { if (k.nodeType === 1 && k.tagName === 'LI') { const x = flat(k).replace(/(<br>)+$/, ''); o += '<li' + (chk && k.hasAttribute('data-done') ? ' data-done="1"' : '') + '>' + (x || '<br>') + '</li>'; }
+      else if (k.nodeType === 1 && (k.tagName === 'UL' || k.tagName === 'OL')) o += list(k); /* Chrome nests an indented list straight inside the list */
+      else { const x = k.nodeType === 3 ? esc(k.nodeValue).trim() : k.nodeType === 1 && !NT_DROP.test(k.tagName) ? flat(k) : ''; if (x) o += '<li>' + x + '</li>'; } });
+    return '<' + T + (chk ? ' data-chk="1"' : '') + '>' + o + '</' + T + '>'; };
+  let out = '', run = '';
+  const endRun = () => { if (run.replace(/<br>/g, '').trim() || /<br>/.test(run)) out += '<p>' + run.replace(/^(<br>)|(<br>)$/g, '') + '</p>'; run = ''; };
+  doc.body.childNodes.forEach(n => {
+    if (n.nodeType === 3) { run += esc(n.nodeValue); return; } if (n.nodeType !== 1) return; const T = n.tagName; if (NT_DROP.test(T)) return;
+    const blk = { P: 'p', DIV: 'p', PRE: 'p', SECTION: 'p', ARTICLE: 'p', HEADER: 'p', FOOTER: 'p', H1: 'h2', H2: 'h2', H3: 'h3', H4: 'h3', H5: 'h3', H6: 'h3', BLOCKQUOTE: 'blockquote' }[T];
+    if (T === 'UL' || T === 'OL') { endRun(); out += list(n); return; }
+    if (blk) { endRun(); const kids = [...n.children]; /* a block that holds other blocks (pasted pages): clean its insides as a page of their own */
+      if (blk === 'p' && kids.some(k => /^(P|DIV|UL|OL|H[1-6]|BLOCKQUOTE|TABLE)$/.test(k.tagName))) { out += ntClean(n.innerHTML); return; }
+      const x = flat(n).replace(/(<br>)+$/, ''); out += '<' + blk + '>' + (x || '<br>') + '</' + blk + '>'; return; }
+    if (T === 'TABLE') { endRun(); n.querySelectorAll('tr').forEach(r => { const x = [...r.children].map(flat).filter(Boolean).join(' · '); if (x) out += '<p>' + x + '</p>'; }); return; }
+    run += flat({ childNodes: [n] });
+  });
+  endRun();
+  return out.slice(0, 400000);
+}
+function ntText(n) { /* plain text of a note (search, preview, word count), remembered until the note changes */
+  const k = n.id + ':' + n.updated + ':' + (n.body || '').length, c = NT.txt.get(n.id); if (c && c.k === k) return c.t;
+  const t = String(n.body || '').replace(/<br>|<\/(p|h2|h3|li|blockquote)>/g, '\n').replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#39);/g, (m, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e]).replace(/ /g, ' ');
+  NT.txt.set(n.id, { k, t }); return t;
+}
+const ntWords = s => (String(s).trim().match(/\S+/g) || []).length;
+function ntWhen(t) { if (!t) return ''; const d = new Date(t), now = new Date(), day = 864e5, sameDay = d.toDateString() === now.toDateString();
+  if (Date.now() - t < 60e3) return 'Just now'; if (sameDay) return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  if (new Date(Date.now() - day).toDateString() === d.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) }); }
+
+/* ---- the panel ---- */
+function ntOpen(kind, ref) {
+  kind = kind === 'track' || kind === 'song' ? 'track' : 'project'; if (kind === 'track' ? !trk(ref) : !col(ref)) return toast('That ' + (kind === 'track' ? 'song' : 'project') + ' is gone');
+  if (NT.kind) ntLeave(); ntStore(); closeCtx && closeCtx();
+  Object.assign(NT, { kind, ref, id: null, q: '', back: document.activeElement });
+  let sc = $('#nt-scrim'), p = $('#ntp');
+  if (!sc) { sc = document.createElement('div'); sc.id = 'nt-scrim'; sc.className = 'nt-scrim'; sc.addEventListener('click', ntClose); document.body.appendChild(sc); }
+  if (!p) { p = document.createElement('aside'); p.id = 'ntp'; p.className = 'drawer glass'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); document.body.appendChild(p); ntWire(p); }
+  p.setAttribute('aria-label', (kind === 'track' ? 'Song' : 'Project') + ' notes');
+  p.innerHTML = `<header class="nt-h"><span class="nt-hic">${ico('ntNote', 22)}</span><div class="nt-ht"><small>${kind === 'track' ? 'Song notes' : 'Project notes'}</small><h2>${esc(ntOwnerName(kind, ref))}</h2></div>
+    <button class="btn primary" data-nt="new">${ico('plus', 16)} New note</button><button class="ico" data-nt="close" aria-label="Close notes" title="Close (Esc)">${ico('x', 18)}</button></header>
+    <div class="nt-cols"><section class="nt-side" aria-label="Notes list"><div class="nt-tools"><label class="search box">${ico('search', 16)}<input id="nt-q" type="search" placeholder="Search notes" autocomplete="off" aria-label="Search notes"></label>
+      <div class="seg" data-slide="ntsort" role="group" aria-label="Sort notes"><i class="thumb"></i>${[['updated', 'Updated'], ['created', 'Created'], ['title', 'Title']].map(([k, l]) => `<button data-nt="sort" data-k="${k}" class="${ntSort() === k ? 'on' : ''}" aria-pressed="${ntSort() === k}">${l}</button>`).join('')}</div></div>
+      <ul class="nt-list" id="nt-list"></ul><p class="nt-sync" id="nt-sync"></p></section>
+      <section class="nt-main" id="nt-main" aria-label="Note"></section></div>`;
+  p.inert = false; requestAnimationFrame(() => { sc.classList.add('open'); p.classList.add('open'); applySlides(); });
+  ntPaintList(); const L = ntSorted(); if (L.length && !matchMedia('(max-width: 820px)').matches && document.documentElement.dataset.form !== 'phone') ntEdit(L[0].id); else ntPaintMain();
+  setTimeout(() => { const q = $('#nt-q'); if (q && !NT.id) q.focus(); }, 60);
+  ntSync(true);
+}
+function ntClose() {
+  const p = $('#ntp'); if (!p || !NT.kind) return; ntLeave(); NT.kind = null; NT.ref = null;
+  p.classList.remove('open'); p.inert = true; const sc = $('#nt-scrim'); if (sc) sc.classList.remove('open');
+  setTimeout(() => { if (!NT.kind) { if (sc) sc.remove(); p.innerHTML = ''; } }, 450);
+  if (typeof refresh === 'function') refresh(); const b = NT.back; NT.back = null; if (b && b.isConnected && b.focus) b.focus({ preventScroll: true });
+}
+const ntSort = () => ['updated', 'created', 'title'].includes(ntStore().sort) ? ntStore().sort : 'updated';
+function ntSorted() {
+  const s = ntSort(), q = NT.q.trim().toLowerCase();
+  let L = ntList(NT.kind, NT.ref).slice(); if (q) L = L.filter(n => (n.title + '\n' + ntText(n)).toLowerCase().includes(q));
+  return L.sort((a, b) => s === 'title' ? (a.title || '').localeCompare(b.title || '', undefined, { numeric: true, sensitivity: 'base' }) || b.updated - a.updated : s === 'created' ? b.created - a.created : b.updated - a.updated);
+}
+function ntPaintList() {
+  const ul = $('#nt-list'); if (!ul) return; const L = ntSorted(), all = ntList(NT.kind, NT.ref).length, s = ntSort();
+  ul.innerHTML = L.length ? L.map(n => { const first = ntText(n).split('\n').map(x => x.trim()).filter(Boolean), title = n.title || first[0] || 'New note', pv = n.title ? first[0] : first[1];
+    return `<li><button class="nt-card ${n.id === NT.id ? 'on' : ''}" data-nt="pick" data-k="${esc(n.id)}" aria-current="${n.id === NT.id}"><b>${esc(title)}</b><span>${esc(pv || 'No more text')}</span><small>${s === 'created' ? 'Created ' + ntWhen(n.created) : 'Edited ' + ntWhen(n.updated)}</small></button></li>`; }).join('')
+    : `<li class="nt-none">${all ? `<b>No matches</b>No notes here have “${esc(NT.q.trim())}”.` : `<b>No notes yet</b>Lyrics ideas, mix notes, to-dos: start with New note.`}</li>`;
+  ntPaintSync();
+}
+function ntPaintSync() {
+  const el = $('#nt-sync'); if (!el) return; const C = CLD(), N = ntStore();
+  el.className = 'nt-sync ' + (!C ? '' : NT.err ? 'err' : 'ok');
+  el.innerHTML = '<i></i>' + esc(!C ? (window.tpDesktop && tpDesktop.account ? 'Saved on this computer. Sign in to sync notes to the cloud (free).' : 'Saved on this computer.') : NT.err ? 'Not synced: ' + NT.err : NT.syncing ? 'Syncing…' : N.syncAt ? 'Synced to your Compass account (free)' : 'Syncing to your Compass account (free)');
+}
+function ntPaintMain() {
+  const m = $('#nt-main'), p = $('#ntp'); if (!m) return; const n = NT.id && ntFind(NT.id);
+  p.classList.toggle('nt-ed-on', !!n);
+  if (!n) { m.innerHTML = `<div class="nt-empty"><div>${ico('ntNote', 40)}<b>${ntList(NT.kind, NT.ref).length ? 'Pick a note' : 'No notes yet'}</b>${ntList(NT.kind, NT.ref).length ? 'Choose a note on the left, or start a new one.' : 'Notes stay with this ' + (NT.kind === 'track' ? 'song' : 'project') + ' and sync to your Compass account for free.'}<p style="margin-top:16px"><button class="btn primary" data-nt="new">${ico('plus', 16)} New note</button></p></div></div>`; return; }
+  const B = (c, label, icon, key) => `<button class="ico" data-nf="${c}" aria-label="${label}" title="${label}${key ? ' (' + MOD + key + ')' : ''}">${icon}</button>`;
+  m.innerHTML = `<div class="nt-edtop"><button class="ico nt-back" data-nt="back" aria-label="All notes" title="All notes">${ico('chevL', 20)}</button><input class="nt-title" id="nt-title" maxlength="300" placeholder="Title" aria-label="Note title" autocomplete="off"></div>
+    <div class="nt-tb" role="toolbar" aria-label="Formatting">${B('undo', 'Undo', ico('ntUndo', 18), 'Z')}${B('redo', 'Redo', ico('ntRedo', 18), 'Shift+Z')}<span class="nt-sep"></span>
+      ${B('h2', 'Heading', 'H1')}${B('h3', 'Subheading', 'H2')}<span class="nt-sep"></span>${B('bold', 'Bold', '<b>B</b>', 'B')}${B('italic', 'Italic', '<i style="font-family:Georgia,serif">I</i>', 'I')}<span class="nt-sep"></span>
+      ${B('ul', 'Bulleted list', ico('ntUl', 19))}${B('ol', 'Numbered list', ico('ntOl', 19))}${B('chk', 'Checklist', ico('ntChk', 19))}<span class="nt-sep"></span>${B('link', 'Link', ico('link', 18), 'K')}${B('quote', 'Quote', ico('quote', 18))}</div>
+    <div class="nt-linkbar" id="nt-linkbar" hidden><input class="field" id="nt-url" placeholder="Paste or type a web address" aria-label="Link address" autocomplete="off"><button class="btn sm primary" data-nt="link-ok">Add link</button><button class="btn sm" data-nt="link-x">Cancel</button></div>
+    <div class="nt-body" id="nt-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" spellcheck="true" data-ph="Start writing…"></div>
+    <footer class="nt-foot"><span id="nt-wc"></span><span class="nt-saved" id="nt-saved">${ico('check', 14)} Saved</span><span class="grow"></span><button class="btn sm nt-del" data-nt="del">${ico('trash', 14)} Delete note</button></footer>`;
+  $('#nt-title').value = n.title || ''; const ed = $('#nt-body'); ed.innerHTML = ntClean(n.body) || '<p><br></p>'; /* sanitised before it touches the page */
+  try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { } ntPh();
+  NT.hist = [{ h: ed.innerHTML, c: 0 }]; NT.hi = 0; NT.lastRec = 0; ntWc(); ntToolState();
+}
+function ntEdit(id) { if (NT.id && NT.id !== id) ntLeave(); NT.id = id; ntPaintMain(); ntPaintList(); }
+function ntNew() {
+  ntLeave(); const now = Date.now(), n = { id: ntId(), kind: NT.kind, ref: NT.ref, title: '', body: '', created: now, updated: now }, N = ntStore(), k = ntKey(NT.kind, NT.ref);
+  (N.by[k] = N.by[k] || []).push(n); NT.q = ''; const q = $('#nt-q'); if (q) q.value = ''; NT.id = n.id; NT.fresh = n.id; ntPaintMain(); ntPaintList(); const t = $('#nt-title'); if (t) t.focus();
+}
+function ntLeave() { /* leaving a note: save it, and drop it if it was never written in */
+  ntCommit(); const n = NT.id && ntFind(NT.id);
+  if (n && !n.title.trim() && !ntText(n).trim() && NT.fresh === n.id) ntRemove(n, true);
+  NT.fresh = null; if (!n || !ntFind(n.id)) NT.id = null;
+}
+function ntRemove(n, quiet) {
+  const N = ntStore(), k = ntKey(n.kind, n.ref); N.by[k] = (N.by[k] || []).filter(x => x.id !== n.id); if (!N.by[k].length) delete N.by[k];
+  if (!quiet) { N.gone[n.id] = Date.now(); ntCloudSoon(); } NT.txt.delete(n.id); save();
+}
+function ntEd() { return $('#nt-body'); }
+function ntChanged(kind) { /* any edit: remember it for undo, and save a moment later */
+  if (NT.mute) return; const ed = ntEd(); if (!ed) return; const now = Date.now(), h = ed.innerHTML;
+  if (kind !== 'title') { const cur = NT.hist[NT.hi]; if (!cur || cur.h !== h) { const c = ntCaret(); if (kind === 'text' && now - NT.lastRec < 900 && NT.hi > 0 && NT.hist[NT.hi].typing) NT.hist[NT.hi] = { h, c, typing: true }; else { NT.hist = NT.hist.slice(0, NT.hi + 1); NT.hist.push({ h, c, typing: kind === 'text' }); if (NT.hist.length > 300) NT.hist.shift(); NT.hi = NT.hist.length - 1; } } NT.lastRec = now; }
+  NT.dirty = true; const s = $('#nt-saved'); if (s) { s.classList.add('busy'); s.textContent = 'Saving…'; }
+  clearTimeout(NT.t); NT.t = setTimeout(ntCommit, 450); ntWc(); ntPh(); ntToolState();
+}
+function ntCommit() {
+  clearTimeout(NT.t); if (!NT.dirty) return; NT.dirty = false; const n = NT.id && ntFind(NT.id), ed = ntEd(), ti = $('#nt-title'); if (!n || !ed) return;
+  const body = ntClean(ed.innerHTML), title = (ti ? ti.value : n.title).slice(0, 300);
+  if (body !== n.body || title !== n.title) { n.body = body; n.title = title; n.updated = Date.now(); NT.fresh = null; save(); ntCloudSoon(); ntPaintList(); }
+  const s = $('#nt-saved'); if (s) { s.classList.remove('busy'); s.innerHTML = ico('check', 14) + ' Saved'; }
+}
+function ntPh() { const ed = ntEd(); if (ed) ed.classList.toggle('empty', !ed.textContent.trim() && !ed.querySelector('li, h2, h3, blockquote, a')); } /* the "Start writing…" hint */
+function ntWc() { const ed = ntEd(), w = $('#nt-wc'); if (!ed || !w) return; const n = ntWords(ed.innerText || ''); w.textContent = n + (n === 1 ? ' word' : ' words'); }
+/* caret as a character count, so undo can put it back */
+function ntCaret() { const ed = ntEd(), s = getSelection(); if (!ed || !s.rangeCount || !ed.contains(s.anchorNode)) return 0; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.anchorNode, s.anchorOffset); return r.toString().length; }
+function ntCaretSet(pos) { const ed = ntEd(); if (!ed) return; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n, left = pos;
+  while ((n = w.nextNode())) { if (left <= n.nodeValue.length) { const r = document.createRange(); r.setStart(n, left); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; } left -= n.nodeValue.length; }
+  const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+function ntUndo(redo) { const ed = ntEd(); if (!ed) return; const to = NT.hi + (redo ? 1 : -1); if (to < 0 || to >= NT.hist.length) return; NT.hi = to; NT.lastRec = 0;
+  const e = NT.hist[to]; ed.innerHTML = ntClean(e.h) || "<p><br></p>"; ed.focus(); ntCaretSet(e.c || 0); NT.dirty = true; clearTimeout(NT.t); NT.t = setTimeout(ntCommit, 450); ntWc(); ntPh(); ntToolState(); }
+const NT_BAD = ':is(p, h2, h3, li, blockquote) > :is(p, h2, h3, blockquote, div), :is(p, h2, h3, blockquote) > :is(ul, ol)';
+function ntNorm() { /* Chrome's list and heading commands can leave a list inside a paragraph (or a paragraph in a list item): lift such blocks back out, keeping the caret */
+  const ed = ntEd(); if (!ed || !ed.querySelector(NT_BAD)) return; const s = getSelection(); let mk = null;
+  if (s.rangeCount && ed.contains(s.anchorNode)) { mk = document.createElement('span'); mk.id = 'nt-mk'; const r = s.getRangeAt(0).cloneRange(); r.collapse(true); r.insertNode(mk); }
+  let el, guard = 0;
+  while ((el = ed.querySelector(NT_BAD)) && guard++ < 300) {
+    const par = el.parentNode, inLi = par.tagName === 'LI', tag = par.tagName.toLowerCase(), out = []; let run = null;
+    [...par.childNodes].forEach(k => { const blk = k.nodeType === 1 && /^(UL|OL|BLOCKQUOTE|P|H2|H3|DIV)$/.test(k.tagName);
+      if (blk && !(inLi && /^(UL|OL)$/.test(k.tagName))) { run = null; if (inLi && k.tagName !== 'UL' && k.tagName !== 'OL') { const li = document.createElement('li'); while (k.firstChild) li.appendChild(k.firstChild); out.push(li); } else out.push(k); }
+      else { if (!run) { run = document.createElement(tag); out.push(run); } run.appendChild(k); } });
+    const keep = out.filter(x => !(x.tagName && x.tagName.toLowerCase() === tag && x.parentNode !== ed && !x.textContent.trim() && !x.querySelector('br, #nt-mk')));
+    if (inLi) { par.replaceWith(...keep); } else par.replaceWith(...(keep.length ? keep : [document.createElement('p')]));
+  }
+  if (mk && mk.isConnected) { const r = document.createRange(); r.setStartBefore(mk); r.collapse(true); const p = mk.parentNode; mk.remove(); if (p && !p.textContent && !p.querySelector('br')) p.appendChild(document.createElement('br')); s.removeAllRanges(); s.addRange(r); } else if (mk) mk.remove();
+}
+function ntBlock() { const s = getSelection(), ed = ntEd(); if (!ed || !s.rangeCount) return null; let n = s.anchorNode; while (n && n !== ed) { if (n.nodeType === 1 && /^(P|H2|H3|BLOCKQUOTE|LI|DIV)$/.test(n.tagName)) return n; n = n.parentNode; } return null; }
+function ntListAt() { const s = getSelection(), ed = ntEd(); if (!ed || !s.rangeCount) return null; let n = s.anchorNode; while (n && n !== ed) { if (n.nodeType === 1 && (n.tagName === 'UL' || n.tagName === 'OL')) return n; n = n.parentNode; } return null; }
+function ntInEd() { const s = getSelection(), ed = ntEd(); return !!(ed && s.rangeCount && ed.contains(s.anchorNode)); }
+function ntToolState() {
+  const tb = $('#ntp .nt-tb'); if (!tb) return; const inEd = ntInEd(), b = inEd ? ntBlock() : null, L = inEd ? ntListAt() : null, bt = b && b.tagName;
+  const on = { bold: inEd && document.queryCommandState('bold'), italic: inEd && document.queryCommandState('italic'), h2: bt === 'H2', h3: bt === 'H3', quote: !!(b && b.closest('blockquote')), ul: !!(L && L.tagName === 'UL' && !L.hasAttribute('data-chk')), ol: !!(L && L.tagName === 'OL'), chk: !!(L && L.hasAttribute('data-chk')), link: inEd && !!(getSelection().anchorNode && getSelection().anchorNode.parentElement && getSelection().anchorNode.parentElement.closest('a')) };
+  tb.querySelectorAll('[data-nf]').forEach(x => { const k = x.dataset.nf; if (k in on) { x.classList.toggle('on', !!on[k]); x.setAttribute('aria-pressed', String(!!on[k])); } });
+  const u = tb.querySelector('[data-nf="undo"]'), r = tb.querySelector('[data-nf="redo"]'); if (u) u.disabled = NT.hi <= 0; if (r) r.disabled = NT.hi >= NT.hist.length - 1;
+}
+function ntFmt(c) {
+  const ed = ntEd(); if (!ed) return; if (c === 'undo' || c === 'redo') return ntUndo(c === 'redo');
+  if (c === 'link') return ntLinkAsk();
+  if (!ntInEd()) { ed.focus(); ntCaretSet(1e9); }
+  document.execCommand('defaultParagraphSeparator', false, 'p'); NT.mute = true;
+  try {
+    if (c === 'bold' || c === 'italic') document.execCommand(c);
+    else if (c === 'h2' || c === 'h3' || c === 'quote') { const b = ntBlock(), want = c === 'quote' ? 'blockquote' : c, now = b && (c === 'quote' ? (b.closest('blockquote') ? 'blockquote' : '') : b.tagName.toLowerCase()); document.execCommand('formatBlock', false, now === want ? 'p' : want); }
+    else if (c === 'ul' || c === 'ol' || c === 'chk') {
+      const L = ntListAt(), chk = L && L.hasAttribute('data-chk');
+      if (c === 'chk' && L && L.tagName === 'UL' && !chk) L.setAttribute('data-chk', '1');
+      else if (c === 'ul' && chk) L.removeAttribute('data-chk');
+      else { document.execCommand(c === 'ol' ? 'insertOrderedList' : 'insertUnorderedList'); if (c === 'chk' && !chk) { const L2 = ntListAt(); if (L2 && L2.tagName === 'UL') L2.setAttribute('data-chk', '1'); } }
+    }
+    ntNorm();
+  } finally { NT.mute = false; }
+  ntChanged('fmt');
+}
+function ntLinkAsk() { const bar = $('#nt-linkbar'), s = getSelection(); if (!bar) return; NT.linkRange = ntInEd() && s.rangeCount ? s.getRangeAt(0).cloneRange() : null;
+  const a = s.anchorNode && s.anchorNode.parentElement && s.anchorNode.parentElement.closest('#nt-body a'); bar.hidden = false; const u = $('#nt-url'); u.value = a ? a.getAttribute('href') : ''; u.focus(); u.select(); }
+function ntLinkDo(ok) {
+  const bar = $('#nt-linkbar'), u = $('#nt-url'), ed = ntEd(); if (!bar || !ed) return; bar.hidden = true; const href = ok ? ntHref(u.value) : '', r = NT.linkRange; NT.linkRange = null;
+  if (ok && u.value.trim() && !href) { toast('That isn’t a web address. Links start with https:// or mailto:'); return; }
+  ed.focus(); const s = getSelection(); s.removeAllRanges(); if (r) s.addRange(r); else ntCaretSet(1e9); if (!href) return;
+  NT.mute = true; try { if (s.isCollapsed) { const a = s.anchorNode && s.anchorNode.parentElement && s.anchorNode.parentElement.closest('#nt-body a'); if (a) a.setAttribute('href', href);
+      else { const x = document.createElement('a'), sp = document.createTextNode('\u00a0'), rg = s.getRangeAt(0); x.href = href; x.textContent = u.value.trim().replace(/^mailto:/, ''); rg.insertNode(sp); rg.insertNode(x); rg.setStartAfter(sp); rg.collapse(true); s.removeAllRanges(); s.addRange(rg); } }
+    else document.execCommand('createLink', false, href); } finally { NT.mute = false; }
+  ntChanged('fmt');
+}
+function ntAutoFmt() { /* typing "- ", "1. ", "[] ", "# ", "## " or "> " at the start of a line formats it, as in most note apps */
+  const s = getSelection(); if (!s.isCollapsed || !s.anchorNode || s.anchorNode.nodeType !== 3) return false; const b = ntBlock(); if (!b || b.tagName === 'LI') return false;
+  const r = document.createRange(); r.selectNodeContents(b); r.setEnd(s.anchorNode, s.anchorOffset); const pre = r.toString().replace(/ /g, ' ');
+  const m = { '- ': 'ul', '* ': 'ul', '1. ': 'ol', '[] ': 'chk', '[ ] ': 'chk', '# ': 'h2', '## ': 'h3', '> ': 'quote' }[pre]; if (!m) return false;
+  NT.mute = true; try { r.deleteContents(); if (!b.textContent) b.innerHTML = '<br>'; const c = document.createRange(); c.setStart(b, 0); c.collapse(true); s.removeAllRanges(); s.addRange(c); } finally { NT.mute = false; } ntFmt(m); return true;
+}
+function ntWire(p) {
+  p.addEventListener('keydown', e => {
+    e.stopPropagation(); /* the app's shortcuts (space plays, Ctrl+B hides the sidebar…) stay out of notes */
+    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if (e.key === 'Escape') { e.preventDefault(); if ($('#nt-linkbar') && !$('#nt-linkbar').hidden) return ntLinkDo(false); return ntClose(); }
+    if (e.target.id === 'nt-url' && e.key === 'Enter') { e.preventDefault(); return ntLinkDo(true); }
+    if (e.target.id === 'nt-title' && e.key === 'Enter') { e.preventDefault(); const ed = ntEd(); if (ed) { ed.focus(); ntCaretSet(0); } return; }
+    if (e.target.id !== 'nt-body') return;
+    if (mod && k === 'z') { e.preventDefault(); return ntUndo(e.shiftKey); } if (mod && k === 'y') { e.preventDefault(); return ntUndo(true); }
+    if (mod && k === 'k') { e.preventDefault(); return ntLinkAsk(); }
+    if (mod && (k === 'b' || k === 'i')) { e.preventDefault(); return ntFmt(k === 'b' ? 'bold' : 'italic'); }
+    if (e.key === 'Tab' && ntListAt()) { e.preventDefault(); NT.mute = true; try { document.execCommand(e.shiftKey ? 'outdent' : 'indent'); } finally { NT.mute = false; } return ntChanged('fmt'); }
+  });
+  p.addEventListener('mousedown', e => { if (e.target.closest('[data-nf]')) e.preventDefault(); }); /* toolbar buttons keep the text selected */
+  p.addEventListener('click', e => {
+    const f = e.target.closest('[data-nf]'); if (f) return ntFmt(f.dataset.nf);
+    const b = e.target.closest('[data-nt]');
+    if (b) { const a = b.dataset.nt, k = b.dataset.k;
+      if (a === 'close') return ntClose(); if (a === 'new') return ntNew(); if (a === 'pick') return ntEdit(k);
+      if (a === 'back') { ntLeave(); NT.id = null; ntPaintMain(); ntPaintList(); return; }
+      if (a === 'sort') { ntStore().sort = k; save(); b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); applySlides(); return ntPaintList(); }
+      if (a === 'link-ok' || a === 'link-x') return ntLinkDo(a === 'link-ok');
+      if (a === 'del') { if (!b.classList.contains('armed')) { b.classList.add('armed'); b.innerHTML = ico('trash', 14) + ' Click again to delete'; clearTimeout(NT.delT); NT.delT = setTimeout(() => { if (b.isConnected) { b.classList.remove('armed'); b.innerHTML = ico('trash', 14) + ' Delete note'; } }, 3000); return; }
+        const n = ntFind(NT.id); if (!n) return; NT.dirty = false; clearTimeout(NT.t); ntRemove(n); NT.id = null; const L = ntSorted(); toast('Note deleted'); if (L.length && !matchMedia('(max-width: 820px)').matches && document.documentElement.dataset.form !== 'phone') ntEdit(L[0].id); else { ntPaintMain(); ntPaintList(); } return; }
+      return; }
+    const ed = e.target.closest('#nt-body'); if (!ed) return;
+    const li = e.target.closest('ul[data-chk] > li'); /* the box at the start of a checklist line ticks it */
+    if (li && e.target === li && e.clientX - li.getBoundingClientRect().left < 30) { e.preventDefault(); if (li.hasAttribute('data-done')) li.removeAttribute('data-done'); else li.setAttribute('data-done', '1'); return ntChanged('fmt'); }
+    const a = e.target.closest('a[href]'); if (a && (e.ctrlKey || e.metaKey)) { e.preventDefault(); const h = ntHref(a.getAttribute('href')); if (h) window.open(h, '_blank', 'noopener'); }
+  });
+  p.addEventListener('input', e => {
+    if (e.target.id === 'nt-q') { NT.q = e.target.value; return ntPaintList(); }
+    if (e.target.id === 'nt-title') return ntChanged('title');
+    if (e.target.id !== 'nt-body') return;
+    { const s = getSelection(), ed = ntEd(); if (s.anchorNode && s.anchorNode.nodeType === 3 && s.anchorNode.parentNode === ed) { NT.mute = true; try { document.execCommand('formatBlock', false, 'p'); } finally { NT.mute = false; } } } /* text typed straight into the note goes in a paragraph */
+    if (e.inputType === 'insertText' && e.data === ' ' && ntAutoFmt()) return;
+    if (e.inputType === 'insertParagraph') { const b = ntBlock(); if (b && b.tagName === 'LI' && b.hasAttribute('data-done') && !b.textContent.trim()) b.removeAttribute('data-done'); /* a new checklist line starts unticked */ ntNorm(); }
+    ntChanged(e.inputType === 'insertText' || e.inputType === 'deleteContentBackward' || e.inputType === 'deleteContentForward' ? 'text' : 'other');
+  });
+  p.addEventListener('beforeinput', e => { if (e.target.id !== 'nt-body') return; if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') { e.preventDefault(); ntUndo(e.inputType === 'historyRedo'); } else if (e.inputType === 'insertFromDrop') e.preventDefault();
+    else if (e.inputType === 'insertParagraph') { const b = ntBlock(), q = b && (b.tagName === 'BLOCKQUOTE' ? b : null); /* Enter on an empty quote line ends the quote */
+      if (q && !q.textContent.trim()) { e.preventDefault(); const np = document.createElement('p'); np.appendChild(document.createElement('br')); q.replaceWith(np); const r = document.createRange(); r.setStart(np, 0); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); ntChanged('fmt'); } } });
+  p.addEventListener('paste', e => { if (e.target.closest && !e.target.closest('#nt-body')) return; e.preventDefault(); const d = e.clipboardData, h = d.getData('text/html'), t = d.getData('text/plain');
+    if (!h) { if (t) document.execCommand('insertText', false, t); return; }
+    let c = ntClean(h); const one = c.match(/^<p>((?:(?!<\/?p>).)*)<\/p>$/); if (one) c = one[1]; /* one line pastes into the line, not as a new paragraph */
+    const s = getSelection(); if (!s.rangeCount || !c) return; const r = s.getRangeAt(0); r.deleteContents(); const tp = document.createElement('template'); tp.innerHTML = c; /* inert, and already cleaned */
+    const last = tp.content.lastChild; r.insertNode(tp.content); if (last) { r.setStartAfter(last); r.collapse(true); s.removeAllRanges(); s.addRange(r); } ntNorm(); ntChanged('other'); });
+  p.addEventListener('focusout', e => { if (e.target.id === 'nt-body' || e.target.id === 'nt-title') ntCommit(); });
+}
+document.addEventListener('selectionchange', () => { if (NT.kind && NT.id) ntToolState(); });
+document.addEventListener('keydown', e => { if (NT.kind && e.key === 'Escape' && !(e.target.closest && e.target.closest('#ntp'))) { e.preventDefault(); e.stopImmediatePropagation(); ntClose(); } }, true); /* Esc closes notes first, wherever the focus is */
+
+/* ---- cloud: free for every signed-in user; merged by note id, newest wins ---- */
+function ntOut(n) { const o = { id: n.id, kind: n.kind, ref: n.ref, title: n.title || '', body: n.body || '', created: n.created, updated: n.updated }; if (n.folder) o.folder = n.folder; if (Array.isArray(n.links) && n.links.length) o.links = n.links; return o; }
+function ntMergeIn(d) { /* fold the cloud's notes into this computer's; returns true when this computer has something the cloud doesn't */
+  const N = ntStore(), mine = new Map(ntAll().map(n => [n.id, n])), theirs = new Map(), ID = /^[A-Za-z0-9_-]{1,40}$/; let changed = false, ahead = false;
+  Object.entries(d.gone && typeof d.gone === 'object' ? d.gone : {}).forEach(([id, at]) => { if (!ID.test(id) || !(at > 0)) return; if (!(N.gone[id] >= at)) N.gone[id] = at; });
+  (Array.isArray(d.notes) ? d.notes : []).forEach(r => {
+    if (!r || !ID.test(r.id || '') || !/^[a-z]{1,16}$/.test(r.kind || '') || typeof r.ref !== 'string' || !r.ref) return; theirs.set(r.id, r);
+    const m = mine.get(r.id); if (m && m.updated >= r.updated) { if (m.updated > r.updated) ahead = true; return; }
+    if (N.gone[r.id] >= r.updated) return;
+    const n = { id: r.id, kind: r.kind, ref: r.ref.slice(0, 120), title: String(r.title || '').slice(0, 300), body: String(r.body || ''), created: +r.created || +r.updated || Date.now(), updated: +r.updated || Date.now() };
+    if (typeof r.folder === 'string') n.folder = r.folder; if (Array.isArray(r.links)) n.links = r.links.filter(x => typeof x === 'string').slice(0, 200);
+    if (NT.id === n.id && NT.dirty) { ahead = true; return; } /* being typed in right now: this computer's copy will be newer */
+    if (m) { const k = ntKey(m.kind, m.ref); N.by[k] = (N.by[k] || []).filter(x => x.id !== m.id); if (!N.by[k].length) delete N.by[k]; }
+    (N.by[ntKey(n.kind, n.ref)] = N.by[ntKey(n.kind, n.ref)] || []).push(n); changed = true; if (NT.id === n.id) NT.reload = true;
+  });
+  ntAll().forEach(n => { if (N.gone[n.id] >= n.updated) { ntRemove(n, true); changed = true; if (NT.id === n.id) { NT.id = null; NT.reload = true; } } else if (!theirs.has(n.id)) ahead = true; });
+  Object.keys(N.gone).forEach(id => { if (!(d.gone && d.gone[id] >= N.gone[id])) ahead = true; if (N.gone[id] < Date.now() - 90 * 864e5) delete N.gone[id]; });
+  if (changed) { save(); if (NT.kind) { if (NT.reload) { NT.reload = false; ntPaintMain(); } ntPaintList(); } }
+  return ahead;
+}
+async function ntSync(pull) {
+  const C = CLD(); if (!C || !C.json) { ntPaintSync(); return; } if (NT.syncing) { NT.again = true; return; } NT.syncing = true; ntPaintSync();
+  try {
+    ntCommit(); let r, push = !!NT.cloudDirty;
+    if (pull || !push) { r = await C.json('GET', '/v1/notes'); if (!r || !r.ok) throw new Error((r && r.error) || 'no answer'); NT.pullAt = Date.now(); if (ntMergeIn(r.data || {})) push = true; }
+    if (push) { NT.cloudDirty = false; const N = ntStore(); r = await C.json('PUT', '/v1/notes', JSON.stringify({ v: 1, notes: ntAll().map(ntOut), gone: N.gone })); if (!r || !r.ok) { NT.cloudDirty = true; throw new Error((r && r.error) || 'no answer'); } ntMergeIn(r.data || {}); }
+    ntStore().syncAt = Date.now(); NT.err = null;
+  } catch (e) { NT.err = String(e && e.message || e).slice(0, 120); } finally { NT.syncing = false; ntPaintSync(); if (NT.again) { NT.again = false; setTimeout(() => ntSync(), 500); } }
+}
+function ntCloudSoon() { NT.cloudDirty = true; clearTimeout(NT.cloudT); NT.cloudT = setTimeout(() => ntSync(), 2500); }
+setInterval(() => { if (!CLD() || NT.syncing || NT.dirty) return; if (NT.cloudDirty || Date.now() - NT.pullAt > (NT.kind ? 30e3 : 180e3)) ntSync(); }, 15000); /* pulls other devices' notes now and then */
+window.openNotes = (kind, id) => ntOpen(kind, id);
+window.notesFor = (kind, id) => ntList(kind === 'song' ? 'track' : kind, id).map(n => ({ ...n }));
+window.notesCount = (kind, id) => ntList(kind === 'song' ? 'track' : kind, id).length;
+/* ===================== end NOTES ===================== */
 </script>
