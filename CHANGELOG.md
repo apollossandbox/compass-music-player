@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.34 · 2026-11-25
+
+- Edits you make on the web app (new projects, added songs, renames, reorders, discs, covers, deletes) come into this computer on the next sync. Songs added on the web download in the background.
+
 ## 2.0.33 · 2026-11-25
 
 - CD Player: Pause then Load disc carries on where you paused instead of starting from track 1.
