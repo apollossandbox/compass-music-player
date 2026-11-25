@@ -7680,6 +7680,7 @@ document.addEventListener('keydown', e => {
     if (UI.eqOpen) { UI.eqOpen = false; return $('#eqpop').classList.remove('open'); }
     if ($('.pick.open, #sharepop.open')) { $$('.pick.open, #sharepop.open').forEach(p => p.classList.remove('open')); return; }
     if (S.editId) return closeDrawer();
+    if (!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { const back = S.view === 'store' && UI.spId ? 'sp-back' : S.view === 'store' && (UI.srvOpen || UI.srvArtist) ? 'srv-back' : S.view === 'launcher' && UI.flScreen ? 'fl-back' : ''; if (back) { e.preventDefault(); return act(back, { dataset: {} }); } } /* Escape goes back from a Store album or artist and from the FL Studio screen */
   }
   if (UI.vw) { if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); toggle(); } return; }
   if (cdActive() && !S.cd.lock && !UI.vw && (e.ctrlKey || e.metaKey) && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
