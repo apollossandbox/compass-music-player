@@ -1,8 +1,8 @@
 {
-  "version": "2.0.21",
+  "version": "2.0.22",
   "installerVersion": "2.0.21",
   "live": {
-    "shell": "105321f25446e13c",
+    "shell": "089d52584b59e22a",
     "files": [
       {
         "p": "icon.png",
@@ -11,53 +11,53 @@
       },
       {
         "p": "index.html",
-        "sha256": "7ba9b9b5e2c1acf006ebc339c7812ea1de67d7ccf75ff97bc26a35d8e18315e9",
-        "size": 1143030
+        "sha256": "de2b91cf2d020a1d6e5199230650d1d016699e590b84e95e25e4f4902a10f6dc",
+        "size": 1134930
       },
       {
         "p": "lib/GLTFExporter.js",
-        "sha256": "2c8c81862540a82e9dfdc5b28fcceb673ede3789175fbac69604569388a54649",
-        "size": 60096
+        "sha256": "a228cae09518e5034600a1aec65c3b3453f706f8943e542721c63c5e5727499c",
+        "size": 57871
       },
       {
         "p": "lib/GLTFLoader.js",
-        "sha256": "430707158b6a8a61e7b185f07166eef12607f2016a7d2b99463e17fafe5dc561",
-        "size": 100179
+        "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6",
+        "size": 96550
       },
       {
         "p": "lib/jsQR.js",
-        "sha256": "aec81b459d4e3856885fca04b497474227396ab793daedf402fd80f7b9fcc337",
-        "size": 266986
+        "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+        "size": 256885
       },
       {
         "p": "lib/jszip.min.js",
-        "sha256": "f12f367798e35ee2d9993dba6167fc61ddb52fb89880f5a99fbb606335188410",
-        "size": 97642
+        "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
+        "size": 97630
       },
       {
         "p": "lib/lame.min.js",
-        "sha256": "53b4daef2fa4ce99ef2df225de7f1ffea68d71f829415843228415cbba841cd0",
-        "size": 156350
+        "sha256": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4",
+        "size": 156043
       },
       {
         "p": "lib/mp4-muxer.js",
-        "sha256": "34f642ab75f816f3ac6d18ef90796b5ae0522875abc75e0389acb3d72dc73f3d",
-        "size": 74698
+        "sha256": "bba88082053511b898c921e71a865478821a674d779ba0c7028c78c921fecaf6",
+        "size": 72829
       },
       {
         "p": "lib/qrcode.js",
-        "sha256": "4b6133cbb5a13ecdc26cfa897d0daf7bb9b08232032cdd381e82f2baf3653b5f",
-        "size": 58991
+        "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
+        "size": 56694
       },
       {
         "p": "lib/three.min.js",
-        "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9",
-        "size": 603451
+        "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+        "size": 603445
       },
       {
         "p": "sounds/README.txt",
-        "sha256": "e2ad7ab275efa976c4a2ea248b84942f8c9ddcc531699380618f5e2eee688f69",
-        "size": 163
+        "sha256": "faba4df6a0916d1cf79220798291b240e0fd91de1b0cbe992bd098a3bba80299",
+        "size": 162
       },
       {
         "p": "store/sxteen-ways-movie/01 Movie Intro.wav",
@@ -74,9 +74,16 @@
   "file": "Compass-Setup.exe",
   "size": 84979754,
   "sha256": "65dcbd45d82adba42109ea57df76e97d5cec309fdbf250f5eb4d254553fb8d02",
-  "notes": "The CD Player button opens All discs.",
+  "notes": "All discs has no Library button: it is a page, and the sidebar takes you to the Library. The single-disc player keeps its button.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.22",
+      "d": "2026-11-25",
+      "items": [
+        "All discs has no Library button: it is a page, and the sidebar takes you to the Library. The single-disc player keeps its button."
+      ]
+    },
     {
       "v": "2.0.21",
       "d": "2026-11-25",
@@ -251,19 +258,6 @@
         "CD Player: right-click Delete works on the disc grid and on the single-disc screen, including CD copies (\"my version\").",
         "CD viewer: the tracklist no longer runs under the Open in editor and eye buttons.",
         "Sidebar: the Projects and Albums labels fit their text when you hover them."
-      ]
-    },
-    {
-      "v": "2.0.2",
-      "d": "2026-11-23",
-      "items": [
-        "CD Creator: clear 3D Save and Exit buttons; Exit takes you back to where you came from.",
-        "Disband any folder: families, project folders (projects move up a level) and CD groups.",
-        "CD copies (… my version) show the original album's cover instead of a blank case.",
-        "Right-click any CD in the CD Player or CD Creator; delete any CD that isn't a verified digital album, including copies made from one.",
-        "Main menu: CD Player sits above Launcher; drag items to reorder (right-click to reset).",
-        "Launcher: project files as a grid or a list.",
-        "The version in the sidebar stays on one line."
       ]
     }
   ]

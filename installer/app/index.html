@@ -4974,6 +4974,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.22', d: '2026-11-25', items: ['All discs has no Library button: it is a page, and the sidebar takes you to the Library. The single-disc player keeps its button.'] },
   { v: '2.0.21', d: '2026-11-25', items: ['The CD Player button opens All discs.'] },
   { v: '2.0.20', d: '2026-11-25', items: ['The app calls itself Compass Music Player, never just Compass.'] },
   { v: '2.0.19', d: '2026-11-25', items: ['Hidden sidebar: the button is gone. Click the left edge of the window (or Ctrl+B) to bring it back.'] },
@@ -5355,12 +5356,12 @@ const cpTools = () => `<label class="search box cp-q">${ico('search', 15)}<input
   <label class="sel box"><span class="faint">Show</span><select id="cp-filt" aria-label="Filter discs">${CP_FILT.map(([k, l]) => `<option value="${k}" ${(S.cpF || 'all') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
 function renderCDPlayer(m) {
   const L = cpList();
-  if (!L.length) { const any = cdList().length; if (UI.cpOn) { UI.cpOn = false; spLeave(); } m.innerHTML = `<section class="cp"><header class="cp-top"><button class="btn cp-back" data-act="go-cdplayer" aria-label="Back to the Library" title="Back to the Library">${ico('lib', 16)}</button>${any ? cpTools() : ''}<span class="grow"></span></header><div class="cp-empty"><b>${any ? 'NO DISCS MATCH' : 'NO DISCS YET'}</b><p>${any ? '<button class="btn sm" data-act="cp-clear">Show all discs</button>' : 'Make a CD in the CD Creator.'}</p></div></section>`; return; }
+  if (!L.length) { const any = cdList().length; if (UI.cpOn) { UI.cpOn = false; spLeave(); } m.innerHTML = `<section class="cp"><header class="cp-top">${any ? cpTools() : ''}<span class="grow"></span></header><div class="cp-empty"><b>${any ? 'NO DISCS MATCH' : 'NO DISCS YET'}</b><p>${any ? '<button class="btn sm" data-act="cp-clear">Show all discs</button>' : 'Make a CD in the CD Creator.'}</p></div></section>`; return; }
   { const k = UI.cpId ? L.findIndex(x => x.id === UI.cpId) : -1; if (k >= 0) UI.cpI = k; }
   UI.cpI = Math.max(0, Math.min(L.length - 1, UI.cpI || 0)); UI.cpId = L[UI.cpI].id; const c = L[UI.cpI], src = cdLink(c) || c, ts = colTracks(src);
   const two = n => String(n).padStart(2, '0'), yr = (src.targetDate || '').slice(0, 4) || (src.created ? new Date(src.created).getFullYear() : '');
   const kind = (isMine(src) ? 'Digital ' : '') + (src.type === 'album' ? 'LP' : (KINDS[src.type] || 'Album'));
-  const top = `<header class="cp-top"><button class="btn cp-back" data-act="go-cdplayer" aria-label="Back to the Library" title="Back to the Library">${ico('lib', 16)}</button>${UI.cpGrid ? cpTools() : ''}<span class="grow"></span><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${ico(UI.cpGrid ? 'disc' : 'grid', 15)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
+  const top = `<header class="cp-top">${UI.cpGrid ? '' : `<button class="btn cp-back" data-act="go-cdplayer" aria-label="Back to the Library" title="Back to the Library">${ico('lib', 16)}</button>`}${UI.cpGrid ? cpTools() : ''}<span class="grow"></span><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${ico(UI.cpGrid ? 'disc' : 'grid', 15)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
   if (UI.cpGrid) {
     if (UI.cpOn) { UI.cpOn = false; spLeave(); }
     m.innerHTML = `<section class="cp cp-g">${top}<h2 class="cp-gh">ALL DISCS <span>${L.length}</span></h2><div class="cdgrid m3grid">${L.map((x, n) => { const xs = colTracks(cdLink(x) || x); return `<div class="cdcard ${n === UI.cpI ? 'on' : ''}" role="button" tabindex="0" data-act="cp-pick" data-k="${n}" style="--n:${n}">${model3d(x)}<b>${esc(x.name)}${isMine(x) && isVerified(x) ? `<span class="cp-seal" title="Verified digital album">${seal(15)}</span>` : ''}</b><span>${esc(projArtist(cdLink(x) || x) || '')}</span><small>${plural(xs.length, 'track')}</small></div>`; }).join('')}</div></section>`;
