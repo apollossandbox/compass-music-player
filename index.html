@@ -7063,7 +7063,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     else if (a === 'vw-spin') { V.spin = !V.spin; renderViewerBar(); }
     else if (a === 'vw-auto') { V.auto = !V.auto; S.cd.vwAuto = V.auto; save(); renderViewerBar(); }
     else if (a === 'vw-export') exportCD3D();
-    else if (a === 'vw-exportmenu') { const r = el.getBoundingClientRect(); ctxMenu(r.left, r.top - 130, [{ head: 'Export' }, { label: 'Showcase video', act: 'vw-video', icon: 'play', kbd: 'V' }, { label: '3D model (.glb) + print files', act: 'vw-export', icon: 'cube' }]); }
+    else if (a === 'vw-exportmenu') { const r = el.getBoundingClientRect(); ctxMenu(r.left, r.top - 166, [{ head: 'Export' }, { label: 'Picture of this view (PNG)', act: 'cd-snap', icon: 'image' }, { label: 'Showcase video', act: 'vw-video', icon: 'play', kbd: 'V' }, { label: '3D model (.glb) + print files', act: 'vw-export', icon: 'cube' }]); }
     else if (a === 'vw-prevcd') vwStepCD(-1);
     else if (a === 'vw-nextcd') vwStepCD(1);
     else if (a === 'vw-prev') vwTrack(-1);
