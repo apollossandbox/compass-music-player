@@ -1,5 +1,5 @@
 {
-  "version": "2.0.36",
+  "version": "2.0.37",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "1d58c0dd6475ba64",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "df1ffdb72ef2dac8e660f8467f09a380ff2b588c6c9e2fa16366784a9b256182",
-        "size": 1243442
+        "sha256": "6c56ce3cddc4558e9c73f76085a643c38b8fae1bf96e08edccaacf1bd68ed50b",
+        "size": 1244526
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,17 @@
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "The ⋯ on a song opens its Details sheet: share, insights, notes, replace audio, add to queue, your DAW, export, move, duplicate, more tools. More info shows the song's versions: tap one to make it active, add a new version, rename, export or delete versions, and edit Key and BPM. The song right-click menu is shorter: Play, Open in FL Studio (or Link DAW session), Add to queue, then Details…, then Export, Move, Duplicate, Add to, Status, then Remove and Delete. New: Add to queue plays a song right after the one that's playing. Versions added on the web app come into this computer and download in the background.",
+  "notes": "Clicking the song that's playing (the row, its title or its play button) starts it over instantly, without reloading it. The full-size cover window tilts only a little, and only while the cursor is on the cover; move off it and the cover sits flat and still.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.37",
+      "d": "2026-11-25",
+      "items": [
+        "Clicking the song that's playing (the row, its title or its play button) starts it over instantly, without reloading it.",
+        "The full-size cover window tilts only a little, and only while the cursor is on the cover; move off it and the cover sits flat and still."
+      ]
+    },
     {
       "v": "2.0.36",
       "d": "2026-11-25",
@@ -297,14 +305,6 @@
       "d": "2026-11-25",
       "items": [
         "Upload and update bar: the check mark and percent sit inside the ring."
-      ]
-    },
-    {
-      "v": "2.0.17",
-      "d": "2026-11-25",
-      "items": [
-        "Updates show a Downloading update bar, like uploads.",
-        "Fixed: \"A downloaded file did not match\" when updating right after a release."
       ]
     }
   ]
