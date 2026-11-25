@@ -96,7 +96,7 @@ const FIELDS = {
     if (v === null || v === '') return { value: null };
     const m = typeof v === 'string' && v.match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return { error: 'Birth date must be YYYY-MM-DD' };
     const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
-    if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3] || +m[1] < 1900 || d.getTime() > Date.now()) return { error: 'That birth date isn\'t possible' };
+    if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3] || +m[1] < 1900 || d.getTime() > Date.now()) return { error: 'That birth date is not valid' };
     return { value: v };
   },
   birth_vis: v => VIS.includes(v) ? { value: v } : { error: 'Birth date visibility must be one of: ' + VIS.join(', ') },
@@ -118,7 +118,7 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
   let me; const who = async () => me === undefined ? (me = await signedIn()) : me;
   const need = async () => { const u = await who(); return u ? null : fail(401, 'Sign in first'); };
   const body = async () => { // a JSON object, size-capped
-    const b = await readCapped(req, MAX_JSON); if (!b) return { err: fail(413, 'That request is too big') };
+    const b = await readCapped(req, MAX_JSON); if (!b) return { err: fail(413, 'The request is too large') };
     if (!b.length) return { v: {} };
     let v; try { v = JSON.parse(new TextDecoder().decode(b)); } catch (e) { return { err: fail(400, 'Send JSON') }; }
     return v && typeof v === 'object' && !Array.isArray(v) ? { v } : { err: fail(400, 'Send a JSON object') };
@@ -253,13 +253,13 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
   }
   { const pk = p.match(/^\/v1\/me\/(avatar|banner)$/); if (pk) {
     const kind = PICS[pk[1]], col = pk[1];
-    if (!env.FILES) return fail(503, 'Storage is not switched on');
+    if (!env.FILES) return fail(503, 'Storage is not enabled');
     const row = await ensure(u);
     if (m === 'POST' || m === 'PUT') {
       const ct = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase(); if (ct && ct !== 'image/webp') return fail(415, 'Use a WebP picture');
       const b = await readCapped(req, kind.max); if (!b) return fail(413, `Keep the ${col === 'avatar' ? 'picture' : 'header'} under ${kind.max / 1024} KB`);
-      const sz = webpSize(b); if (!sz) return fail(415, 'Use a WebP picture'); if (sz.animated) return fail(415, 'Moving pictures aren\'t supported');
-      const r = sz.w / sz.h; if (sz.w < kind.w[0] || sz.w > kind.w[1] || r < kind.ratio * 0.95 || r > kind.ratio * 1.05) return fail(400, col === 'avatar' ? 'The picture should be about 400 x 400' : 'The header should be about 1500 x 500');
+      const sz = webpSize(b); if (!sz) return fail(415, 'Use a WebP picture'); if (sz.animated) return fail(415, 'Animated images are not supported');
+      const r = sz.w / sz.h; if (sz.w < kind.w[0] || sz.w > kind.w[1] || r < kind.ratio * 0.95 || r > kind.ratio * 1.05) return fail(400, col === 'avatar' ? 'The picture should be approximately 400 × 400 pixels' : 'The header should be approximately 1500 × 500 pixels');
       const key = `pub/${kind.dir}/${u.uid}/${rand()}.webp`;
       await env.FILES.put(key, b, { httpMetadata: { contentType: 'image/webp', cacheControl: 'public, max-age=31536000, immutable' } });
       await DB.prepare(`UPDATE profiles SET ${col} = ?, updated = ? WHERE uid = ?`).bind(key, Date.now(), u.uid).run();

@@ -63,27 +63,27 @@ export class Hub {
   limited(id, n = 40, ms = 10e3) { const now = this.io.now(), r = this.rate[id] && now - this.rate[id].at < ms ? this.rate[id] : (this.rate[id] = { at: now, n: 0 }); return ++r.n > n; }
   touch(id) { const d = this.devices[id]; if (!d) return false; const was = this.online(id); d.seen = this.io.now(); delete d.gone; if (!was) this.bump(); return true; }
   register(b) {
-    const d = cleanDevice(b); if (!d) return { error: [400, 'Bad device'] }; if (this.limited('reg:' + d.id, 10, 60e3)) return { error: [429, 'Slow down a little'] };
+    const d = cleanDevice(b); if (!d) return { error: [400, 'Bad device'] }; if (this.limited('reg:' + d.id, 10, 60e3)) return { error: [429, 'Too many requests. Wait a moment and try again.'] };
     const now = this.io.now(), list = Object.values(this.devices);
     if (!this.devices[d.id] && list.length >= MAX_DEVICES) { const old = list.filter(x => !this.online(x.id, now)).sort((a, b) => (a.seen || 0) - (b.seen || 0))[0]; if (!old) return { error: [429, 'Too many devices are online'] }; delete this.devices[old.id]; delete this.q[old.id]; if (this.active === old.id) this.active = null; }
     this.devices[d.id] = { ...(this.devices[d.id] || {}), ...d, seen: now }; delete this.devices[d.id].gone; this.bump(); return { ok: this.snapshot(d.id) };
   }
   bye(id) { const d = this.devices[id]; if (!d) return { error: [404, 'Register this device first'] }; d.seen = 0; d.gone = true; this.bump(); /* gone until it registers or asks again (a poll still waiting doesn't count) */ return { ok: { ok: true } }; }
   setState(id, s, claim) {
-    if (!this.devices[id]) return { error: [404, 'Register this device first'] }; if (this.limited(id)) return { error: [429, 'Slow down a little'] };
+    if (!this.devices[id]) return { error: [404, 'Register this device first'] }; if (this.limited(id)) return { error: [429, 'Too many requests. Wait a moment and try again.'] };
     const st = cleanState(s); if (!st) return { error: [400, 'Bad state'] }; this.devices[id].seen = this.io.now();
     // the active device reports freely; another device takes over only when the person started playback there (claim)
     if (this.active !== id && !(claim && !st.paused)) return { ok: { ok: true, active: this.active, taken: false } };
     this.active = id; this.state = { ...st, device: id, updatedAt: this.io.now() }; this.bump(); return { ok: { ok: true, active: id, taken: true } };
   }
   command(from, to, cmd, a) {
-    if (!this.devices[from]) return { error: [404, 'Register this device first'] }; if (this.limited(from)) return { error: [429, 'Slow down a little'] };
+    if (!this.devices[from]) return { error: [404, 'Register this device first'] }; if (this.limited(from)) return { error: [429, 'Too many requests. Wait a moment and try again.'] };
     if (!CMDS.includes(cmd)) return { error: [400, 'Unknown command'] }; const T = this.devices[to]; if (!T || to === from) return { error: [404, 'No such device'] };
     const args = cleanArgs(cmd, a); if (!args) return { error: [400, 'Bad command'] };
-    if (PLAY_CMDS.has(cmd) && !T.canPlay) return { error: [400, "That device can't play music"] };
+    if (PLAY_CMDS.has(cmd) && !T.canPlay) return { error: [400, "This device cannot play music"] };
     if ((cmd === 'daw-open' || cmd === 'file-req') && T.kind !== 'desktop') return { error: [400, 'Only the desktop app can do that'] };
-    if (cmd === 'daw-open' && !T.canOpenDaw) return { error: [400, "That computer can't open projects"] };
-    if (!this.online(to)) return { error: [409, 'That device is offline'] };
+    if (cmd === 'daw-open' && !T.canOpenDaw) return { error: [400, "This computer cannot open projects"] };
+    if (!this.online(to)) return { error: [409, 'This device is offline'] };
     const now = this.io.now(); this.devices[from].seen = now;
     const ev = { t: 'cmd', id: crypto.randomUUID(), from, fromName: this.devices[from].name, cmd, args, at: now };
     if (this.io.sockets(to) > 0) this.io.push(to, () => ev);
@@ -159,19 +159,19 @@ export async function hubRoute(req, env, p, m, { firebaseUser, json, fail, strea
   if (p === '/v1/hub/ws' && q('t')) { const tk = await env.DB.prepare('DELETE FROM ws_tickets WHERE ticket = ? AND expires > ? RETURNING uid, chat_id, device').bind(String(q('t')).slice(0, 100), Date.now()).first();
     if (!tk || tk.chat_id !== 'hub' || tk.device !== q('device')) return fail(401, 'Sign in first'); uid = tk.uid; }
   else { const u = await firebaseUser(req, env); if (!u) return fail(401, 'Sign in first'); uid = u.uid; }
-  if (!env.HUBS) return fail(503, 'Connect is not switched on');
+  if (!env.HUBS) return fail(503, 'Connect is not enabled');
   const hub = env.HUBS.get(env.HUBS.idFromName('u:' + uid)), to = (path, dev, init) => hub.fetch(new Request(`https://hub${path}?device=${encodeURIComponent(dev || '')}` + (init && init.qs || ''), init));
   const devOk = d => typeof d === 'string' && ID.test(d);
 
   if (relayPut) { if (m !== 'PUT') return fail(405, 'Use PUT');
-    const key = decodeURIComponent(relayPut[1]); if (!TID.test(key)) return fail(400, 'Bad file name'); if (!env.FILES) return fail(503, 'Cloud storage is not switched on');
+    const key = decodeURIComponent(relayPut[1]); if (!TID.test(key)) return fail(400, 'Invalid file name'); if (!env.FILES) return fail(503, 'Cloud storage is not enabled');
     if (await hit(env, uid + ':relay', 120, 3600e3)) return slowDown(json);
-    const len = +(req.headers.get('content-length') || 0); if (len > RELAY_MAX) return fail(413, 'That file is too big to send from your computer');
-    const buf = await req.arrayBuffer(); if (buf.byteLength > RELAY_MAX) return fail(413, 'That file is too big to send from your computer'); if (!buf.byteLength) return fail(400, 'Empty file');
+    const len = +(req.headers.get('content-length') || 0); if (len > RELAY_MAX) return fail(413, 'This file is too large to send from your computer');
+    const buf = await req.arrayBuffer(); if (buf.byteLength > RELAY_MAX) return fail(413, 'This file is too large to send from your computer'); if (!buf.byteLength) return fail(400, 'Empty file');
     const type = String(req.headers.get('content-type') || 'application/octet-stream'); await env.FILES.put(relayKey(uid, key), buf, { httpMetadata: { contentType: /^(audio|image)\/[a-z0-9.+-]{1,40}$/i.test(type) ? type : 'application/octet-stream' } });
     return json({ ok: true, key, size: buf.byteLength, expires: Date.now() + RELAY_TTL }); }
-  if (p === '/v1/hub/relay-link' && m === 'POST') { const b = await req.json().catch(() => ({})), key = String(b.key || ''); if (!TID.test(key)) return fail(400, 'Bad file name');
-    const h = env.FILES && await env.FILES.head(relayKey(uid, key)); if (!h || Date.now() - +h.uploaded > RELAY_TTL) return fail(404, 'Not sent yet');
+  if (p === '/v1/hub/relay-link' && m === 'POST') { const b = await req.json().catch(() => ({})), key = String(b.key || ''); if (!TID.test(key)) return fail(400, 'Invalid file name');
+    const h = env.FILES && await env.FILES.head(relayKey(uid, key)); if (!h || Date.now() - +h.uploaded > RELAY_TTL) return fail(404, 'This file has not been sent');
     return json({ url: await streamLink(env, '~' + uid, key, uid), size: h.size, type: h.httpMetadata && h.httpMetadata.contentType || '' }); }
 
   if (p === '/v1/hub/ws-ticket' && m === 'POST') { const b = await req.json().catch(() => ({})), d = String(b.device || ''); if (!devOk(d)) return fail(400, 'Bad device');

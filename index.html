@@ -2557,7 +2557,7 @@ html[data-look="cadet"][data-skin][data-tone] .switch::after { background: linea
   <button class="vw-ed vw-md" id="vwsimple" data-act="vw-simple" hidden title="Back to the simple CD Player"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg> Simple</button>
   <button class="vw-ed" data-act="vw-edit" title="Open this CD in the CD Creator (E)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg> Open in editor</button>
 </section>
-<section class="credits" id="credits" aria-label="Credits" data-act="credits-close" inert><canvas id="crcv"></canvas><div class="cr-inner" id="crinner"></div><p class="cr-hint">Click anywhere to go back</p></section>
+<section class="credits" id="credits" aria-label="Credits" data-act="credits-close" inert><canvas id="crcv"></canvas><div class="cr-inner" id="crinner"></div><p class="cr-hint">Click anywhere to return</p></section>
 <button class="side-show" data-act="side-toggle" title="Show sidebar (Ctrl+B)" aria-label="Show sidebar"></button>
 <button class="acct-chip" id="acctchip" data-act="acct-pop" aria-label="Account" title="Account"></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -3017,7 +3017,7 @@ function playTrack(id, queue) { UI.playAt = Date.now(); UI.playNudge = id; // st
   if (ctx && S.ledger && !Ledger.canPlay(ctx)) { toast(lockMsg(ctx)); return; }
   UI.playColId = ctx ? ctx.id : null;
   UI.playSeq = (UI.playSeq || 0) + 1; STAT.got = 0;
-  if (!verSrc(t)) { toast('This song has no audio yet'); }
+  if (!verSrc(t)) { toast('This song has no audio'); }
   if (queue) { S.queue = queue; const o = ctx && colTracks(ctx).map(x => x.id); UI.qCol = o && o.length === queue.length && o.every((x, i) => x === queue[i]) ? { id: ctx.id, ids: o } : null; } /* a project's own order: the queue follows that project's tracklist from now on */
   const changed = S.cur !== id; S.cur = id; Engine.load(t); Engine.play(); S.playing = true; playPaint(); if (changed) nudgeRow(id); // only the song you played moves, a little
   if (changed) cdPrepare(playingCol()); /* its CD is made ready in the background */
@@ -3035,7 +3035,7 @@ function syncQueue() {
   S.queue = S.cur ? q : now; Q.ids = now; if (S.view === 'collection' && S.colId === c.id) curListIds = now; if (typeof preloadNext === 'function') preloadNext();
 }
 function playQueue(ids, shuffleIt) {
-  if (!ids.length) return toast('Nothing to play yet');
+  if (!ids.length) return toast('Nothing to play');
   let q = [...ids]; if (shuffleIt) q.sort(() => Math.random() - 0.5);
   playTrack(q[0], q);
 }
@@ -3108,7 +3108,7 @@ async function hubCmd(ev) { const a = ev.args || {}, from = ev.fromName || 'your
     case 'next': case 'prev': if (S.cur) { HUB.local++; try { step(ev.cmd === 'next' ? 1 : -1); } finally { HUB.local--; } } break;
     case 'volume': S.vol = a.volume; Engine.vol(S.vol); $$('input[type=range][data-vol], #vol').forEach(r => { r.value = S.vol; }); save(); hubPush(false); break;
     case 'daw-open': { const t = trk(a.trackId), m = t && mainLink(t); if (!t) return toast(from + ' asked to open a song that is not on this computer');
-      if (isVerifiedRO(ownerCol(t))) return toast("Store albums don't have project files"); if (!m) return toast(dispTitle(t) + ' has no linked project to open');
+      if (isVerifiedRO(ownerCol(t))) return toast("Store albums do not have project files"); if (!m) return toast(dispTitle(t) + ' has no linked project to open');
       toast('Opening ' + dispTitle(t) + ' for ' + from); act('proj-open', { dataset: { id: t.id, k: String(m[0]) } }); break; } // the Launcher's own path: tp-proj-open checks the file and the DAW
     case 'file-req': HUB.files = HUB.files.then(() => hubSendFile(ev)).catch(() => {}); break;
   } }
@@ -3120,7 +3120,7 @@ function hubFileOk(key) { if (typeof key !== 'string' || !/^[A-Za-z0-9:_.-]{1,12
   return ''; }
 async function hubSendFile(ev) { const key = (ev.args || {}).key, reply = (ok, error) => hubSend(ev.from, 'file-ready', { key, ok, error: error || '' }).catch(() => {});
   const why = hubFileOk(key); if (why) return reply(false, why); const C = CLD(); if (!C) return;
-  let b = null; try { b = await DB.get(key); } catch (e) { } if (!b || !b.size) return reply(false, 'That file is missing on this computer'); if (b.size > 95 * 1024 * 1024) return reply(false, 'That file is too big to send (over 95 MB)');
+  let b = null; try { b = await DB.get(key); } catch (e) { } if (!b || !b.size) return reply(false, 'That file is missing on this computer'); if (b.size > 95 * 1024 * 1024) return reply(false, 'This file is too large to send (over 95 MB)');
   let r; try { r = await C.put('relay~' + key, new Uint8Array(await b.arrayBuffer()), b.type || 'application/octet-stream'); } catch (e) { r = { ok: false, error: String(e.message || e) }; }
   reply(!!(r && r.ok), r && r.ok ? '' : (r && r.error) || "Couldn't send it"); }
 /* while another device is the player: these send it commands instead (true = sent) */
@@ -3133,11 +3133,11 @@ function hubCtl(cmd, args) { const R = hubRemote(); if (!R || HUB.local) return 
 function hubMenu(el) { const s = HUB.snap, R = hubRemote(), others = ((s && s.devices) || []).filter(d => !d.self && d.online && d.canPlay);
   const items = [{ head: 'Play on' }, { label: 'This computer' + (R ? '' : ' · playing here'), act: 'hub-here', icon: R ? 'list' : 'check' },
     ...others.map(d => ({ label: d.name + (R && R.d.id === d.id ? (R.s.paused ? ' · paused' : ' · playing') : ''), act: 'hub-to', id: d.id, icon: 'devices' }))];
-  if (!others.length) items.push({ label: HUB.on ? 'No other devices are on. Open Compass Music Player on your phone or in a browser.' : 'Sign in to play on your other devices', disabled: true });
+  if (!others.length) items.push({ label: HUB.on ? 'No other devices are online. Open Compass Music Player on your phone or in a browser.' : 'Sign in to play on your other devices', disabled: true });
   const r = el.getBoundingClientRect(); ctxMenu(r.right - 260, r.top - 12 - items.length * 40, items); }
 async function hubTo(id) { const d = hubDev(id), R = hubRemote(); if (!d || (R && R.d.id === id)) return; let args;
   if (R) args = { colId: R.s.colId, trackIds: R.s.trackIds, index: R.s.index, position: hubPos(R.s), paused: false };
-  else { const s = hubState(); if (!s) return toast('Play something first, then move it to ' + d.name); args = { colId: s.colId, trackIds: s.trackIds, index: s.index, position: s.position, paused: false, volume: s.volume }; }
+  else { const s = hubState(); if (!s) return toast('Start playback first, then move it to ' + d.name); args = { colId: s.colId, trackIds: s.trackIds, index: s.index, position: s.position, paused: false, volume: s.volume }; }
   try { await hubSend(id, 'transfer', args); if (!R && S.playing) { Engine.pause(); S.playing = false; playPaint(); } toast('Playing on ' + d.name); } catch (e) { toast(e.message); } }
 async function hubHere() { const R = hubRemote(); if (!R) return; const ids = (R.s.trackIds || []).filter(id => trk(id)); if (!ids.length) return toast('That song is not on this computer');
   await hubCmd({ cmd: 'play', args: { colId: R.s.colId, trackIds: R.s.trackIds, index: R.s.index, position: hubPos(R.s), paused: false } }); hubSend(R.d.id, 'pause').catch(() => {}); }
@@ -3286,7 +3286,7 @@ function famMigrate() { // 1.27.0 kept families as folders; the first project in
 function outOfFolder(id, quiet) { const c = col(id); if (!c || !c.parent) return; const f = col(c.parent); if (f) f.kids = f.kids.filter(x => x !== id); delete c.parent; save(); refresh(); if (!quiet) toast(c.name + ' moved out of ' + (f ? f.name : 'the folder')); }
 function folderFrom(a, b, o = {}) { /* o: {id, name, created} for a folder made in the web app; quiet: no toasts */
   const A = col(a), B = col(b), toast = o.quiet ? () => {} : window.toast; if (!A || !B) return; if (isFolder(B)) return intoFolder(a, b, o.quiet);
-  if (!!isMine(A) !== !!isMine(B)) return toast("An album and a project can't share a folder");
+  if (!!isMine(A) !== !!isMine(B)) return toast("An album and a project cannot share a folder");
   for (let p = B, n = 0; p && n < 50; p = p.parent && col(p.parent), n++) if (p.id === a) return toast("Can't put a folder inside itself");
   const f = newProject(o.name || 'New folder'); if (o.id) f.id = o.id; if (o.created) f.created = o.created; f.type = 'folder'; f.kids = []; f.mine = isMine(B); f.parent = B.parent;
   S.cols.splice(S.cols.indexOf(B), 0, f); if (B.parent) { const o = col(B.parent); if (o) o.kids = o.kids.map(x => x === b ? f.id : x); delete B.parent; }
@@ -3420,7 +3420,7 @@ async function delDo(c, where) { const C = CLD();
   try {
     if (where === 'local') { // the project stays in your cloud list; its songs leave this computer
       const keys = [...projKeys(c)].filter(k => !/^art:/.test(k)), h = await C.json('POST', '/v1/cloud/have', { keys }), up = new Set((h.ok && h.data.have) || []), lost = keys.filter(k => !up.has(k));
-      if (lost.length && !(await askSure(`${plural(lost.length, 'file')} of ${c.name} aren't in the cloud`, "Deleting it from this computer loses them for good. Its name, cover and tracklist stay in your cloud list. Upload it first if you want to keep the songs.", 'Delete anyway'))) return;
+      if (lost.length && !(await askSure(`${plural(lost.length, 'file')} of ${c.name} aren't in the cloud`, "Deleting it from this computer removes them permanently. Its name, cover and tracklist remain in your cloud list. Upload it first to keep the songs.", 'Delete anyway'))) return;
       const keep = new Set(S.cols.filter(o => o !== c && !o.remote).flatMap(o => [...projKeys(o)]));
       for (const k of keys) if (!keep.has(k)) { await DB.del(k).catch(() => {}); if (srcs[k]) { URL.revokeObjectURL(srcs[k]); Reflect.deleteProperty(srcs, k); } }
       c.remote = true; c.inCloud = !lost.length; c.cloud = false; Reflect.deleteProperty(c, 'savedAt'); save(); cloudMeta(); refresh(); toast(`${c.name} is off this computer. It's still in your cloud${lost.length ? ' (name, cover and tracklist)' : ''}: use its download button to bring it back.`);
@@ -3626,11 +3626,11 @@ function sideSections() {
       const ps = [...(S.side.sort === 'artist' ? [] : sideFolders()), ...sideProjects()], lim = alone ? 60 : view === 'grid' ? sideFit(ps.length, sideAlbumCount())[0] : 6, one = ps.length > 1 && new Set(ps.slice(0, lim).filter(c => !isFolder(c)).map(projArtist)).size < 2; let last = null;
       head = `<div class="shead"><button class="shead-l" data-act="side-projects" draggable="true" data-secdrag="projects" title="All projects · drag to move, right-click for options">Projects</button>${vbtn}<button class="ico ${S.side.sort !== 'custom' || S.side.type !== 'all' || S.side.rel !== 'all' ? 'on' : ''}" data-act="side-menu" aria-label="Sort and filter projects" title="Sort and filter">${ico('eq', 15)}</button><button class="ico" data-act="newcol" aria-label="New project" title="New project">${ico('plus', 16)}</button></div>`;
       inner = ps.length ? body(k, ps, view, lim, ps.length > lim ? `<button class="colmore" data-act="side-projects">See all ${ps.length}</button>` : '', c => { const a = projArtist(c), grp = S.side.sort === 'artist' && a !== last ? `<p class="sgrp">${esc(a || 'No artist')}</p>` : ''; last = a; return grp + row(c, [KINDS[c.type], S.side.sort === 'artist' || one ? '' : a].filter(Boolean).join(' · '), true); })
-        : `<p class="faint pad small">${S.cols.some(c => !isFolder(c) && !isMine(c)) ? 'No matching projects.' : 'No projects yet.'}</p>`;
+        : `<p class="faint pad small">${S.cols.some(c => !isFolder(c) && !isMine(c)) ? 'No matching projects.' : 'No projects.'}</p>`;
     } else {
       const lp = c => Math.max(0, ...colTracks(c).map(t => t.lastPlayed || 0)), da = S.cols.filter(c => isMine(c) && !isFolder(c) && !c.archived).sort((a, b) => lp(b) - lp(a)), lim = alone ? 60 : view === 'grid' ? sideFit(sideProjects().length, da.length)[1] : 6;
       head = `<div class="shead"><button class="shead-l" data-act="side-mine" draggable="true" data-secdrag="albums" title="All albums · drag to move, right-click for options">Albums</button>${vbtn}</div>`;
-      inner = da.length ? body(k, da, view, lim, da.length > lim ? `<button class="colmore" data-act="side-mine">See all ${da.length}</button>` : '', c => row(c, projArtist(c) || KINDS[c.type] || 'Album', false)) : '<p class="faint pad small">No digital albums yet.</p>';
+      inner = da.length ? body(k, da, view, lim, da.length > lim ? `<button class="colmore" data-act="side-mine">See all ${da.length}</button>` : '', c => row(c, projArtist(c) || KINDS[c.type] || 'Album', false)) : '<p class="faint pad small">No digital albums.</p>';
     }
     return `<div class="ssec ${i === 0 ? 'first' : ''} ${alone ? 'alone' : ''}" data-sec="${k}">${head}<div class="ssec-body">${inner}</div></div>`;
   });
@@ -3720,7 +3720,7 @@ async function exportTracks(ids) {
 function sendTracks(ids, to, move) {
   const c = col(to), from = S.view === 'collection' ? col(S.colId) : null; if (!c) return;
   if (isMine(c)) return toast("Albums can't be changed");
-  if (c.archived) return toast('Archived projects can\'t be changed. Make a new version to edit it.');
+  if (c.archived) return toast('Archived projects cannot be changed. Create a new version to edit it.');
   let n = 0; ids.forEach(id => { if (!c.tracks.includes(id)) { c.tracks.push(id); (c.addedAt = c.addedAt || {})[id] = Date.now(); n++; } });
   if (move && from && from !== c && !isMine(from)) from.tracks = from.tracks.filter(x => !ids.includes(x));
   UI.sel.clear(); save(); refresh(); toast(`${move && from ? 'Moved' : 'Added'} ${ids.length} ${ids.length === 1 ? 'song' : 'songs'} to ${c.name}${n < ids.length ? ` (${ids.length - n} already there)` : ''}`);
@@ -3787,9 +3787,9 @@ function renderList() {
     if (first < rows.length) { let at = first; const more = () => { if (el.dataset.gen !== gen) return; const n = Math.min(rows.length, at + 60); el.insertAdjacentHTML('beforeend', rows.slice(at, n).join('') + (n === rows.length ? tail : '')); at = n; if (at < rows.length) setTimeout(more, 0); }; setTimeout(more, 0); } /* a later redraw of this list stops the batches */
     return; }
   if (pc && isFolder(pc)) { el.innerHTML = ''; return; }
-  if (pc && cutsShown(pc) && cutIds(pc).length) { el.innerHTML = `<div class="empty"><p><b>No songs on the tracklist yet</b></p></div>` + cutsHTML(pc); return; } /* bh-addlib */
+  if (pc && cutsShown(pc) && cutIds(pc).length) { el.innerHTML = `<div class="empty"><p><b>No songs on the tracklist</b></p></div>` + cutsHTML(pc); return; } /* bh-addlib */
   const filtered = S.tracks.length > 0;
-  el.innerHTML = `<div class="empty"><p><b>${inCol ? 'No songs yet' : filtered ? 'No matches' : 'Your library is empty'}</b></p><p class="faint">${inCol ? 'Add audio files, or drag songs onto this project in the sidebar.' : filtered ? 'Try another search or filter.' : 'Drag audio files here or click Add music.'}</p>${filtered && !inCol ? (S.libQ ? '<div class="crow"><button class="btn" data-act="libq-clear">Clear search</button></div>' : '') : `<div class="crow"><button class="btn primary" data-act="add">${inCol ? 'Add songs' : 'Add music'}</button></div>`}</div>`;
+  el.innerHTML = `<div class="empty"><p><b>${inCol ? 'No songs' : filtered ? 'No matches' : 'Your library is empty'}</b></p><p class="faint">${inCol ? 'Add audio files, or drag songs onto this project in the sidebar.' : filtered ? 'Try another search or filter.' : 'Drag audio files here or click Add music.'}</p>${filtered && !inCol ? (S.libQ ? '<div class="crow"><button class="btn" data-act="libq-clear">Clear search</button></div>' : '') : `<div class="crow"><button class="btn primary" data-act="add">${inCol ? 'Add songs' : 'Add music'}</button></div>`}</div>`;
 }
 
 const albumArt = c => isFolder(c) ? folderFace(c, 210) /* bh-folders: its icon or its projects' covers */ : artOf(c) ? `<img src="${lod(artOf(c), 210)}"${lodAttr(artOf(c), 210)} alt="" draggable="false">` : isFolder(c) && kidsOf(c).length ? folderArt(c) : `<span class="acard-ph" style="${cover(c.h1, c.h2)}"></span>${isMine(c) ? `<span class="acard-disc">${ico('disc', 44)}</span>` : ''}`;
@@ -3904,7 +3904,7 @@ const cdOk = c => !!c && !isFolder(c) && (!isMine(c) || c.fromProject !== false 
 const cdList = () => [...S.cols.filter(c => cdOk(c) && !c.archived), ...(S.cds || [])];
 /* Library › CDs: every CD as a 3D jewel case or disc (CSS 3D, same models as the CD Creator); M switches */
 LIBVIEWS.cds = () => { const a = cdList(), mk = S.cd.homeModel || 'case'; return a.length ? `
-  <div class="cdgrid m3grid">${a.map((c, n) => { const ts = colTracks(c); return `<div class="cdcard" role="button" tabindex="0" data-act="cdp-view" data-id="${c.id}" style="--n:${n}">${model3d(c)}<b>${esc(c.name)}</b><span>${esc(projArtist(c) || (KINDS[c.type] || ''))}</span><small>${ts.length ? plural(ts.length, 'song') + ' · ' + total(ts) : 'No songs yet'}</small><button class="acard-play" data-act="cdp-play" data-id="${c.id}" aria-label="Play ${esc(c.name)}">${ico('play', 18)}</button></div>`; }).join('')}</div>` : '<p class="faint">No CDs yet. Design one in the CD Creator.</p>'; };
+  <div class="cdgrid m3grid">${a.map((c, n) => { const ts = colTracks(c); return `<div class="cdcard" role="button" tabindex="0" data-act="cdp-view" data-id="${c.id}" style="--n:${n}">${model3d(c)}<b>${esc(c.name)}</b><span>${esc(projArtist(c) || (KINDS[c.type] || ''))}</span><small>${ts.length ? plural(ts.length, 'song') + ' · ' + total(ts) : 'No songs'}</small><button class="acard-play" data-act="cdp-play" data-id="${c.id}" aria-label="Play ${esc(c.name)}">${ico('play', 18)}</button></div>`; }).join('')}</div>` : '<p class="faint">No CDs. Design one in the CD Creator.</p>'; };
 LIBVIEWS.stats = () => {
   const ts = S.tracks.filter(t => t.plays || t.listened), plays = ts.reduce((a, t) => a + (t.plays || 0), 0), secs = ts.reduce((a, t) => a + (t.listened || 0), 0);
   const hm = x => { x = Math.round(x); const h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60); return h ? `${h}h ${m}m` : m ? `${m}m` : `${x}s`; };
@@ -3960,7 +3960,7 @@ function libMine() {
   const add = n => `<div class="acard acard-new" role="button" tabindex="0" data-act="zip-mine" style="--n:${n}" aria-label="Add an album"><div class="acard-art"><span class="acard-ph plus">${ico('import', 34)}</span></div><div class="acard-t">Add album</div><div class="acard-s">Drop a .zip</div></div>`;
   const sec = (k, i) => { const dig = k === 'digital', list = dig ? ver : loc, shut = !!(S.albShut || {})[k] && !S.libQ; // folded sections stay folded (a search opens them)
     return `<section class="alb-sec" data-alb="${k}"><h3 class="alb-h" draggable="true" data-albdrag="${k}" title="${dig ? 'Verified: from the Store or approved releases' : 'Albums you added from files'}">${dig ? `Digital albums <span class="alb-seal">${seal(16)}</span>` : 'Local albums'}<span class="alb-n">${list.length}</span><button class="ico alb-mv" data-act="alb-fold" data-k="${k}" aria-expanded="${!shut}" aria-label="${shut ? 'Show' : 'Hide'} ${dig ? 'digital' : 'local'} albums" title="${shut ? 'Show' : 'Hide'} ${dig ? 'digital' : 'local'} albums">${ico(shut ? 'down' : 'up', 15)}</button></h3>
-      ${shut ? '' : list.length || !dig ? `<div class="pgrid ${d3 ? 'alb3d' : ''}">${list.map((c, n) => projCard(c, n, list, d3)).join('')}${dig ? '' : add(list.length)}</div>` : `<p class="faint small alb-empty">${S.libQ ? 'No matches.' : 'Albums from the Store and approved releases show up here with a check mark.'}</p>`}</section>`; };
+      ${shut ? '' : list.length || !dig ? `<div class="pgrid ${d3 ? 'alb3d' : ''}">${list.map((c, n) => projCard(c, n, list, d3)).join('')}${dig ? '' : add(list.length)}</div>` : `<p class="faint small alb-empty">${S.libQ ? 'No matches.' : 'Albums from the Store and approved releases appear here with a check mark.'}</p>`}</section>`; };
   return `${S.libQ && !all.length ? libNone() : ''}${ord.map(sec).join('')}`;
 }
 function libArchived() {
@@ -4150,7 +4150,7 @@ function openModal(kind, id, x = {}) {
     const c = col(id), cs = c.covers || [], sel = cs.find(x => x.id === UI.covSel) || cs.find(x => x.id === c.cover) || cs[0]; UI.covSel = sel && sel.id;
     h = `<div class="cov-head"><h2>Cover</h2><button class="ib cov-x" data-act="close-modal" aria-label="Close">${ico('x', 16)}</button></div>
       <div class="cov-body"><div class="cov-strip">${cs.map(cv => `<button class="cov-th ${sel && cv.id === sel.id ? 'on' : ''}" data-act="cov-pick" data-k="${cv.id}" title="${cv.id === c.cover ? 'Cover art' : 'Show this cover'}"><img src="${lod(srcs['thumb:' + cv.id] || srcs['art:' + cv.id] || '', 64)}"${lodAttr(srcs['thumb:' + cv.id] || srcs['art:' + cv.id], 64)} alt="">${cv.id === c.cover ? `<i>${ico('star', 10)}</i>` : ''}</button>`).join('')}</div>
-        <div class="cov-main">${sel ? `<span class="cov-jc"><img src="${lod(srcs['art:' + sel.id] || '', 480)}"${lodAttr(srcs['art:' + sel.id], 480)} alt="${esc(c.name)} cover"><i class="cov-hinge" aria-hidden="true"></i></span><p class="cov-meta">${sel.added ? 'Added ' + new Date(sel.added).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Cover ' + (cs.indexOf(sel) + 1)}${sel.id === c.cover ? ' · Cover art' : ''} · <button class="linkbtn" data-act="cov-opts" data-k="${sel.id}">Options</button></p>` : '<p class="faint">No cover yet. Upload one or take a photo.</p>'}</div></div>
+        <div class="cov-main">${sel ? `<span class="cov-jc"><img src="${lod(srcs['art:' + sel.id] || '', 480)}"${lodAttr(srcs['art:' + sel.id], 480)} alt="${esc(c.name)} cover"><i class="cov-hinge" aria-hidden="true"></i></span><p class="cov-meta">${sel.added ? 'Added ' + new Date(sel.added).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Cover ' + (cs.indexOf(sel) + 1)}${sel.id === c.cover ? ' · Cover art' : ''} · <button class="linkbtn" data-act="cov-opts" data-k="${sel.id}">Options</button></p>` : '<p class="faint">No cover. Upload one or take a photo.</p>'}</div></div>
       <div class="cov-foot"><button class="btn" data-act="cov-up">${ico('image', 15)} Upload</button><button class="btn" data-act="cov-cam">${ico('camera', 15)} Camera</button>${sel ? `<button class="btn" data-act="cov-feat" ${sel.id === c.cover ? 'disabled' : ''}>${ico('star', 15)} ${sel.id === c.cover ? 'Cover art' : 'Use as cover art'}</button>` : ''}<span class="grow"></span><button class="btn primary" data-act="close-modal">Done</button></div>`;
   } else if (kind === 'covcam') {
     h = `<div class="cov-head"><h2>Take a cover photo</h2><button class="ib cov-x" data-act="cov-cam-x" aria-label="Close">${ico('x', 16)}</button></div><div class="cov-cam"><video id="cov-video" autoplay playsinline muted></video></div><div class="cov-foot"><span class="faint small" id="cov-cam-msg">Square photos work best.</span><span class="grow"></span><button class="btn primary" data-act="cov-snap">${ico('camera', 15)} Take photo</button></div>`;
@@ -4174,10 +4174,10 @@ function openModal(kind, id, x = {}) {
   } else if (kind === 'family') {
     const r = famRoot(col(id)) || col(id), ms = famMembers(r), others = S.cols.filter(c => !isFolder(c) && !c.archived && !ms.includes(c)).sort((a, b) => a.name.localeCompare(b.name));
     const relUp = r.famRel && col(r.famRel) ? famRoot(col(r.famRel)) || col(r.famRel) : null, relDown = S.cols.filter(x => x.famRel && (x.famRel === r.id || ms.some(m => m.id === x.famRel)) && x !== r);
-    h = `<h2>${esc(r.name)} · family</h2><p class="faint small" style="margin:-4px 0 0">Drag a cover onto another to swap places. Whatever sits on top is the parent.</p>
+    h = `<h2>${esc(r.name)} · family</h2><p class="faint small" style="margin:-4px 0 0">Drag a cover onto another to swap places. The cover on top becomes the parent.</p>
     ${relUp || relDown.length ? `<div class="ft-rel">${relUp ? `<span class="faint small">Sequel to</span><button class="btn sm" data-act="fam-open" data-id="${relUp.id}">${esc(relUp.name)}’s family</button>` : ''}${relDown.length ? `<span class="faint small">Sequels</span>${relDown.map(x => `<button class="btn sm" data-act="fam-open" data-id="${(famRoot(x) || x).id}">${esc(x.name)}</button>`).join('')}` : ''}${relUp ? `<button class="ico" data-act="fam-unrel" data-id="${r.id}" title="Not related" aria-label="Not related">${ico('x', 12)}</button>` : ''}</div>` : ''}
     <div class="ft"><div class="ft-root" data-fslot="0" draggable="true" title="${esc(r.name)} · parent">${pendant(r, 112)}<b>${esc(r.name)}</b><small>Parent</small></div>
-      ${ms.length > 1 ? `<div class="ft-kids">${ms.slice(1).map((k, i) => `<div class="ft-kid" data-fslot="${i + 1}" draggable="true" title="${esc(k.name)}">${pendant(k, 82)}<b>${esc(k.name)}</b><button class="ft-x" data-act="fam-leave" data-id="${k.id}" aria-label="Take ${esc(k.name)} out of the family" title="Take out of the family">${ico('x', 12)}</button></div>`).join('')}</div>` : '<p class="faint small ft-none">No other projects yet. Add one below.</p>'}</div>
+      ${ms.length > 1 ? `<div class="ft-kids">${ms.slice(1).map((k, i) => `<div class="ft-kid" data-fslot="${i + 1}" draggable="true" title="${esc(k.name)}">${pendant(k, 82)}<b>${esc(k.name)}</b><button class="ft-x" data-act="fam-leave" data-id="${k.id}" aria-label="Take ${esc(k.name)} out of the family" title="Take out of the family">${ico('x', 12)}</button></div>`).join('')}</div>` : '<p class="faint small ft-none">No other projects. Add one below.</p>'}</div>
     <div class="crow ft-add"><div class="sel box wide"><select id="ft-add" aria-label="Add a project"><option value="">Add a project…</option>${others.map(c => `<option value="${c.id}">${esc(c.name)}${projArtist(c) ? ' · ' + esc(projArtist(c)) : ''}${famRoot(c) ? ' (in ' + esc(famRoot(c).name) + '’s family)' : ''}</option>`).join('')}</select></div></div>`;
   } else if (kind === 'maincover') {
     const c = col(id); h = `<h2>Main cover · ${esc(c.name)}</h2>${mainCoverHTML(c) || '<p class="faint">This project has one cover. Add more in Edit details.</p>'}`;
@@ -4238,7 +4238,7 @@ function openModal(kind, id, x = {}) {
     <label class="lab">Format</label>${seg('relfmt', [['digital', 'Digital only'], ['cd', 'CD only'], ['both', 'Digital and CD']], fmt, 'rel-fmt', 'full')}
     <div class="two"><div id="rel-dig" class="${fmt === 'cd' ? 'hide-folder' : ''}"><label class="lab" for="rel-pd">Digital price (USD)</label><input class="field" id="rel-pd" type="number" min="0" step=".01" value="${R.digital ?? (n <= 1 ? .99 : n <= 6 ? 4.99 : 9.99)}"></div>
       <div id="rel-cd" class="${fmt === 'digital' ? 'hide-folder' : ''}"><label class="lab" for="rel-pc">CD price (USD)</label><input class="field" id="rel-pc" type="number" min="0" step=".01" value="${R.cd ?? 14.99}"></div></div>
-    ${!isMine(c) && !(S.cd.designs && S.cd.designs[c.id]) ? `<p class="faint small" id="rel-cdnote">No CD design yet, so the CD uses the cover.</p>` : ''}
+    ${!isMine(c) && !(S.cd.designs && S.cd.designs[c.id]) ? `<p class="faint small" id="rel-cdnote">No CD design. The CD uses the cover.</p>` : ''}
     <label class="lab">Edition</label>${seg('reled', [['open', 'Open (unlimited)'], ['collector', 'Collector (numbered)']], R.edition || 'open', 'rel-ed', 'full')}
     <div id="rel-colbox" class="${R.edition === 'collector' ? '' : 'hide-folder'}"><div class="two"><div><label class="lab" for="rel-size">How many</label><input class="field" id="rel-size" type="number" min="1" step="1" value="${R.size || 500}"></div>
       <div><label class="lab">Owners can</label><label class="check"><input type="checkbox" id="rel-trade" ${R.tradable !== false ? 'checked' : ''}><span>Resell it (5% to you)</span></label></div></div></div>
@@ -4254,10 +4254,10 @@ function openModal(kind, id, x = {}) {
     const c = col(id); h = `<h2>${esc(c.name)}</h2>${provHTML(c)}`;
   } else if (kind === 'lend') {
     const c = col(id);
-    h = `<h2>Lend ${esc(c.name)}</h2><p class="faint small" style="margin:0">They can play it until it comes back. You can't play it while it's out.</p>
+    h = `<h2>Lend ${esc(c.name)}</h2><p class="faint small" style="margin:0">They can play it until it is returned. You cannot play it while it is on loan.</p>
     <label class="lab" for="ln-who">Lend to</label><input class="field" id="ln-who" placeholder="@name" autocomplete="off">
     <label class="lab">For</label>${seg('lnfor', LOAN_TIMES, '604800000', 'ln-for', 'full')}
-    <p class="faint small" style="margin:8px 0 0">While it's lent, it stays in your library with who has it and how long is left. You can take it back any time.</p>`;
+    <p class="faint small" style="margin:8px 0 0">While on loan, it stays in your library with the borrower and time remaining. You can take it back at any time.</p>`;
   } else if (kind === 'loanadj') {
     const c = col(id), a = Ledger.access(c);
     h = `<h2>Adjust lending time</h2><p class="faint small" style="margin:0">${esc(c.name)} is with ${esc(handleOf(a.loan.to))} until ${new Date(a.loan.until).toLocaleString()}.</p>
@@ -4266,7 +4266,7 @@ function openModal(kind, id, x = {}) {
     h = `<div class="pf">${profileHTML()}</div>`;
   } else if (kind === 'onboard') {
     const P = UI.acctProfile || {}, R = new Set(String(P.roles || '').split(',').filter(Boolean));
-    h = `<h2>Set up your account</h2><p class="faint small" style="margin:-4px 0 12px">Pick the name people find you by, and what you do. You can change these later in your profile (your picture, top right).</p>
+    h = `<h2>Set up your account</h2><p class="faint small" style="margin:-4px 0 12px">Choose the name people find you by and your roles. You can change these later in your profile (your picture, top right).</p>
     <div class="ob-top"><button class="ob-av" data-act="acct-pic" title="Profile picture" style="${P.avatar ? `background-image:url(${P.avatar})` : ''}">${P.avatar ? '' : ico('user', 26)}</button>
     <div><label class="lab" for="ob-name">Username</label><div class="pb-row"><span class="pb-cur">@</span><input class="field" id="ob-name" value="${esc(P.username || '')}" placeholder="yourname" autocomplete="off" style="width:220px" ${P.username ? 'disabled' : ''}></div></div></div>
     <label class="lab" style="margin-top:14px">I am a…</label><div class="ob-roles">${[['listener', 'Listener'], ['artist', 'Artist'], ['producer', 'Producer'], ['manager', 'Manager']].map(([k, l]) => `<label class="ob-role"><input type="checkbox" value="${k}" ${R.has(k) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
@@ -4291,7 +4291,7 @@ function openModal(kind, id, x = {}) {
     <details class="mdet" ${R.wholesale ? 'open' : ''}><summary>Wholesale</summary>
       <label class="check"><input type="checkbox" id="pb-ws" ${R.wholesale ? 'checked' : ''}><span>Sell code packs to vendors (redeemable on Compass)</span></label>
       <div id="pb-wsbox" class="pb-ws ${R.wholesale ? '' : 'hide-folder'}">${[500, 1500, 5000, 10000].map(q => `<label><span>${q.toLocaleString()} codes</span><span class="pb-cur">$</span><input class="field" data-ws="${q}" type="number" min="0" step=".01" value="${W[q] ?? ''}" placeholder="per album"></label>`).join('')}</div>
-      <p class="faint small" style="margin:4px 0 0">Each code must cost less than the Store price, and bigger packs can't cost more per code.</p></details>
+      <p class="faint small" style="margin:4px 0 0">Each code must cost less than the Store price, and larger packs cannot cost more per code.</p></details>
     <p class="faint small" id="pb-err" role="alert" style="margin:6px 0 0;color:#e5484d"></p>`;
   } else if (kind === 'sell') {
     const c = col(id), a = Ledger.access(c);
@@ -4325,8 +4325,8 @@ function openModal(kind, id, x = {}) {
   } else if (kind === 'confirm') {
     h = `<h2>${esc(x.title)}</h2>${x.text ? `<p class="faint small" style="margin:0">${esc(x.text)}</p>` : ''}`;
   } else if (kind === 'cloudask') {
-    h = `<h2>Save your library to the cloud?</h2><p class="faint" style="margin:0">Your projects, digital albums and CD designs back up to your Compass account and sync with the Compass web app on your phone and other computers.</p>
-    <ul class="faint small" style="margin:6px 0 0;padding-left:18px"><li>Free for one week with 5 GB.</li><li>Everything stays on this computer too.</li><li>Turn it off any time in Settings.</li></ul>
+    h = `<h2>Save your library to the cloud?</h2><p class="faint" style="margin:0">Your projects, digital albums and CD designs are backed up to your Compass account and synced with Compass Music Player on your phone and other computers.</p>
+    <ul class="faint small" style="margin:6px 0 0;padding-left:18px"><li>Free for one week with 5 GB.</li><li>Everything stays on this computer too.</li><li>You can turn this off at any time in Settings.</li></ul>
     <p style="margin:12px 0 0"><b>Choose what to upload</b><br><span class="faint small">You can add more later from a project's cloud badge. To sync everything, turn on Full sync in Settings › Cloud library.</span></p>
     <div class="ca-list" id="ca-list"><div class="crow" style="justify-content:space-between"><span class="faint small" id="ca-n">0 chosen</span><span><button class="linkbtn" data-act="ca-all" data-k="1">All</button> · <button class="linkbtn" data-act="ca-all" data-k="0">None</button></span></div>
       <div class="ca-items">${S.cols.filter(c => !isFolder(c) && !c.archived).map(c => `<label class="ca-i"><input type="checkbox" data-caid="${c.id}" ${c.cloud ? 'checked' : ''}><span class="ca-cov" style="${pcov(c, 34)}"${covAt(c, 34)}></span><span class="ca-t"><b>${esc(c.name)}</b><small>${esc(isMine(c) ? (isVerified(c) ? 'Digital album' : 'Local album') : KINDS[c.type] || 'Project')} · ${plural(colTracks(c).length, 'song')}</small></span></label>`).join('')}</div></div>
@@ -4346,7 +4346,7 @@ function openModal(kind, id, x = {}) {
     <div id="qr-result"></div>`;
   } else if (kind === 'import') {
     h = `<h2>Import from Untitled</h2>
-    <p class="faint">Browsers can't read untitled.stream pages directly, so this takes two steps. The link is saved on the project.</p>
+    <p class="faint">Browsers cannot read untitled.stream pages directly, so this requires two steps. The link is saved on the project.</p>
     <label class="lab" for="m-link">Untitled link</label><input class="field" id="m-link" placeholder="https://untitled.stream/library/project/…" value="${esc(UI.importLink || '')}">
     <ol class="steps"><li>Paste the link and open it. On Untitled, press <b>Download</b> (the project has to allow downloads).</li><li>Drop the downloaded .zip here. Compass Music Player reads the cover art, track names, track order, project name and artist from the files.</li></ol>
     <div class="crow"><a class="btn sm" id="m-open" href="${esc(UI.importLink || 'https://untitled.stream')}" target="_blank" rel="noopener">${ico('link', 14)} Open link</a></div>
@@ -5496,14 +5496,14 @@ function cdHomeHTML() {
       <label class="search box">${ico('search', 15)}<input id="cdh-q" type="search" placeholder="Search" value="${esc(H.q)}"></label></header>
       
       ${grpOpen ? `<div class="cdf-grid">${grpCD(grpOpen).map(card).join('')}</div>` : famOpen ? (() => { const ks = famKids(famOpen); return ks.length ? `<div class="cdf-grid">${ks.map(card).join('')}</div>` : `<div class="empty"><p><b>${esc(famOpen.name)} is empty</b></p><p class="faint">Drag a CD onto another, or use its ··· menu.</p></div>`; })()
-        : fc ? `<div class="cdf-grid">${fvs.map(vcard).join('')}</div>` : a.length || fams.length || grps.length ? (H.view === 'list' && !models ? `<div class="cdr-list">${fams.map(f => `<div class="cdr" role="button" tabindex="0" data-act="cdh-folder" data-id="fam:${f.id}"><span class="cdr-art">${albumArt(f)}</span><b>${esc(f.name)} <small class="faint">· Family · ${plural(famKids(f).length, 'CD')}</small></b><span></span><span></span><button class="ico" data-act="cdh-more" data-id="${f.id}" aria-label="More">${ico('dots', 16)}</button></div>`).join('')}${a.map(row).join('')}</div>` : `<div class="cdf-grid">${grps.map(grp).join('')}${fams.map(fam).join('')}${a.map(card).join('')}</div>`) : `<div class="empty"><p><b>${S.cols.some(c => !isFolder(c)) ? 'Nothing matches' : 'No projects yet'}</b></p><p class="faint">Make a project to start a CD.</p><div class="crow"><button class="btn primary" data-act="newcol">New project</button></div></div>`}
+        : fc ? `<div class="cdf-grid">${fvs.map(vcard).join('')}</div>` : a.length || fams.length || grps.length ? (H.view === 'list' && !models ? `<div class="cdr-list">${fams.map(f => `<div class="cdr" role="button" tabindex="0" data-act="cdh-folder" data-id="fam:${f.id}"><span class="cdr-art">${albumArt(f)}</span><b>${esc(f.name)} <small class="faint">· Family · ${plural(famKids(f).length, 'CD')}</small></b><span></span><span></span><button class="ico" data-act="cdh-more" data-id="${f.id}" aria-label="More">${ico('dots', 16)}</button></div>`).join('')}${a.map(row).join('')}</div>` : `<div class="cdf-grid">${grps.map(grp).join('')}${fams.map(fam).join('')}${a.map(card).join('')}</div>`) : `<div class="empty"><p><b>${S.cols.some(c => !isFolder(c)) ? 'Nothing matches' : 'No projects'}</b></p><p class="faint">Make a project to start a CD.</p><div class="crow"><button class="btn primary" data-act="newcol">New project</button></div></div>`}
     </section></div>`;
 }
 function renderCD(m) {
   if (S.cd.home !== false && !cdInProject()) { m.innerHTML = cdHomeHTML(); return; }
   const c = cdCol();
   const head = `<header class="head"><div><h1>CD Creator</h1></div></header>`;
-  if (!c) { m.innerHTML = head + `<div class="empty"><p><b>No projects yet</b></p><p class="faint">Make a project to start a CD.</p><div class="crow"><button class="btn primary" data-act="newcol">New project</button></div></div>`; return; }
+  if (!c) { m.innerHTML = head + `<div class="empty"><p><b>No projects</b></p><p class="faint">Make a project to start a CD.</p><div class="crow"><button class="btn primary" data-act="newcol">New project</button></div></div>`; return; }
   m.innerHTML = cdGridHTML(c);
   cdMount();
   { const d = $('.ps-docs'); if (d && !d.querySelector('.psd-home')) d.insertAdjacentHTML('afterbegin', `<button class="btn sm cdc-exit" data-act="cdc-back" title="Leave the CD Creator (your work is saved)">${ico('x', 13)} Exit</button><button class="psd-home" data-act="cdh-home" title="All CDs" aria-label="All CDs">${ico('grid', 13)}</button>`); }
@@ -5513,7 +5513,7 @@ function cdAssets(c) { if (!c) return []; const out = [], seen = new Set(), add 
   add(c.logo, 'Project logo'); (c.covers || []).forEach((cv, i) => add('art:' + cv.id, c.covers.length > 1 ? 'Cover ' + (i + 1) : 'Project cover'));
   S.cols.forEach(x => { if (x !== c && x.logo && A && projArtist(x) === A) add(x.logo, x.name + ' logo'); }); if (A) add('artist:pic:' + A, A + ' (artist)'); return out; }
 function renderPsDrawer() { const el = $('#psdrawer'), c = cdCol(); if (!el || !c) return; const L = cdAssets(c);
-  el.innerHTML = L.length ? L.map(x => `<button class="ps-asset" draggable="true" data-act="cd-asset" data-src="${esc(x.src)}" data-name="${esc(x.name)}" title="Add ${esc(x.name)} to this sheet"><img src="${srcs[x.src]}" alt="" draggable="false"><span>${esc(x.name)}</span></button>`).join('') : '<p class="faint">No logo or covers yet. Add a project logo in Edit details.</p>'; }
+  el.innerHTML = L.length ? L.map(x => `<button class="ps-asset" draggable="true" data-act="cd-asset" data-src="${esc(x.src)}" data-name="${esc(x.name)}" title="Add ${esc(x.name)} to this sheet"><img src="${srcs[x.src]}" alt="" draggable="false"><span>${esc(x.name)}</span></button>`).join('') : '<p class="faint">No logo or covers. Add a project logo in Edit details.</p>'; }
 function cdAddAsset(src, name) { const sh = SHEETS[S.cd.sheet]; if (!sh || !srcs[src]) return; if (S.cd.lock) return toast('The CD design is locked'); imgAR(srcs[src]).then(ar => addLayer({ type: 'img', src, name, ar, w: Math.min(sh.w * .6, sh.h * .6 * ar) })); }
 document.addEventListener('dragstart', e => { const a = e.target.closest && e.target.closest('.ps-asset'); if (!a) return; UI.psAsset = { src: a.dataset.src, name: a.dataset.name }; e.dataTransfer.setData('text/plain', 'asset'); e.dataTransfer.effectAllowed = 'copy'; });
 document.addEventListener('dragend', () => { setTimeout(() => { UI.psAsset = null; }, 0); });
@@ -5744,7 +5744,7 @@ function cdAct(a, el) {
     case 'cd-addtext': addLayer({ type: 'text', text: c.name, size: 6, lh: 1.3, ls: 0, italic: false, caps: false, color: sd.bg === '#ffffff' || sd.bg === 'silver' || sd.bg === '#f4f4f2' ? '#111111' : '#ffffff', font: key === 'disc' && sd.bg === 'silver' ? 'Permanent Marker' : 'Archivo', align: 'center', weight: 700, w: sh.w * .8 }); break;
     case 'cd-fontpick': UI.fontOpen = !(UI.fontOpen && UI.fontFrom === el.dataset.from); UI.fontFrom = el.dataset.from; renderFontDrop(); if (UI.fontOpen) { [...FONT_LIB].forEach(linkFont); const q = $('#font-q'); if (q) q.focus(); } break;
     case 'cd-fontcat': UI.fontCat = k; $$('.pso-cats button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); openFontList(); break;
-    case 'cd-fontlocal': UI.localAsked = true; (async () => { try { const fl = await window.queryLocalFonts(); const names = [...new Set(fl.map(f => f.family))]; S.cd.localNames = [...new Set([...(S.cd.localNames || []), ...names])]; LOCAL.names = null; save(); toast(`Found ${names.length} installed fonts`); } catch (e) { toast("Couldn't read installed fonts. Search by exact name instead."); } openFontList(); })(); break;
+    case 'cd-fontlocal': UI.localAsked = true; (async () => { try { const fl = await window.queryLocalFonts(); const names = [...new Set(fl.map(f => f.family))]; S.cd.localNames = [...new Set([...(S.cd.localNames || []), ...names])]; LOCAL.names = null; save(); toast(`Found ${names.length} installed fonts`); } catch (e) { toast("Could not read installed fonts. Search by exact name instead."); } openFontList(); })(); break;
     case 'cd-font': if (L && L.locked) { lockedToast(); break; } if (L && !fontEntry(k)) { S.cd.localNames = [...new Set([...(S.cd.localNames || []), k])]; LOCAL.names = null; } if (L) { sameKind(L, l => { if (l !== L) { fixText(l); l.font = k; } }); fixText(L); L.font = k; const ws = fontWeights(fontEntry(k)); if (!ws.includes(L.weight)) L.weight = ws.reduce((a, b) => Math.abs(b - L.weight) < Math.abs(a - L.weight) ? b : a); UI.fontOpen = false; renderCdPanel(); cdDirty(); save(); } break;
     case 'cd-fontup': $('#cdfont').click(); break;
     case 'cd-tog': if (L && L.locked) { lockedToast(); break; } if (L) { const nv = !L[k]; sameKind(L, l => { l[k] = nv; }); renderPsOpts(); renderPsProps(); cdDirty(); save(); } break;
@@ -5763,7 +5763,7 @@ function cdAct(a, el) {
   return true;
 }
 async function cdPrint() {
-  const c = cdCol(); if (!c) return; if (!window.JSZip) return toast("Couldn't load zip support. Print files unavailable.");
+  const c = cdCol(); if (!c) return; if (!window.JSZip) return toast("Could not load zip support. Print files are unavailable.");
   let dl = null; try { dl = await claude.use('downloads'); } catch (e) { } if (!dl) return toast('Saving files is not available in this view');
   toast('Rendering print files…');
   const d = design(c), z = new JSZip();
@@ -5820,7 +5820,7 @@ async function exportShowcase() {
   try { blob = await encodeMP4(N, FPS, W, H, draw, p => toast(`Rendering video… ${Math.round(p * 100)}%`)); if (!blob) blob = await recordRealtime(N, FPS, draw); }
   catch (e) { try { blob = await recordRealtime(N, FPS, draw); } catch (e2) { blob = null; } }
   finally { C3.rec = false; UI.recBusy = false; r.setPixelRatio(keep.pr); C3.w = 0; C3.cam.aspect = keep.aspect; C3.cam.updateProjectionMatrix(); }
-  if (!blob) return toast("This browser can't export video. Use Compass for Windows.");
+  if (!blob) return toast("This browser cannot export video. Use Compass Music Player for Windows.");
   const ext = /mp4/.test(blob.type) ? 'mp4' : 'webm', name = `${safeName(c.name)} - CD showcase.${ext}`; UI.lastVideo = { ms: performance.now() - t0, type: blob.type, size: blob.size };
   if (window.tpDesktop && tpDesktop.saveToDownloads) { const fp = await tpDesktop.saveToDownloads(name, await blob.arrayBuffer()); toast(fp ? 'Saved to Downloads: ' + name : 'The video could not be saved'); return; }
   let dl = null; try { dl = await claude.use('downloads'); } catch (e) { } if (!dl) return toast('Saving files is not available in this view');
@@ -5846,7 +5846,7 @@ async function addCD3D(c, root) { UI.cdForce = c.id; try { return await addCD3Dx
 async function caseGLB(c, maxTex, quiet) { UI.cdForce = c.id; try { return await caseGLBx(c, maxTex, quiet); } finally { UI.cdForce = null; if (C3 && C3.r.domElement.isConnected) buildCase(); } }
 async function caseGLBx(c, maxTex, quiet) {
   const g = init3D(); if (!g) { if (!quiet) toast(c3Why()); return null; }
-  if (!(await loadGLTFExporter())) { if (!quiet) toast("Couldn't load the 3D exporter. Check your connection."); return null; }
+  if (!(await loadGLTFExporter())) { if (!quiet) toast("Could not load the 3D exporter. Check your connection."); return null; }
   const d = design(c), layers = Object.values(d).flatMap(sd => sd.layers || []);
   await waitFonts(layers);
   await Promise.all(layers.filter(l => l.type === 'img' && srcs[l.src]).map(l => { getImg(l.src); const im = imgCache[l.src]; return im && im.decode ? im.decode().catch(() => { }) : null; }));
@@ -6267,7 +6267,7 @@ function renderDoctor(m) {
 function renderDocList() {
   const el = $('#doclist'); if (!el) return;
   const ts = docTracks().sort((a, b) => (b.added || 0) - (a.added || 0));
-  if (!ts.length) { el.innerHTML = `<p class="faint small" style="padding:16px">No audio yet. Drop files above or choose <b>Upload audio</b>.</p>`; return; }
+  if (!ts.length) { el.innerHTML = `<p class="faint small" style="padding:16px">No audio. Drop files above or choose <b>Upload audio</b>.</p>`; return; }
   if (!DOC.sel || !ts.some(t => keyOf(t) === DOC.sel)) DOC.sel = keyOf(ts[0]);
   el.innerHTML = ts.map(t => {
     const k = keyOf(t), an = S.an[k], busy = AQ.cur === k, queued = AQ.q.includes(k) && !busy, projs = S.cols.filter(c => c.tracks.includes(t.id));
@@ -6365,7 +6365,7 @@ async function docAct(a, el) {
     case 'doc-preview': if (t) docPreview(t); break;
     case 'doc-wav': if (t) { if (!an || an.error) return toast('Analyze the file first'); toast('Exporting WAV…'); try { const { blob, name } = await makeWav(t); await saveBlob(name, blob); } catch (e) { toast('The WAV could not be made'); } } break;
     case 'doc-allwav': {
-      if (!window.JSZip) return toast('Zip support did not load'); const ts = docTracks().filter(x => S.an[keyOf(x)] && !S.an[keyOf(x)].error); if (!ts.length) return toast('Nothing analyzed yet');
+      if (!window.JSZip) return toast('Zip support did not load'); const ts = docTracks().filter(x => S.an[keyOf(x)] && !S.an[keyOf(x)].error); if (!ts.length) return toast('No files analyzed');
       let dl = null; try { dl = await claude.use('downloads'); } catch (e) { } if (!dl) return toast('Saving files is not available in this view');
       const z = new JSZip(); let n = 0; for (const tr of ts) { toast(`Converting ${++n} of ${ts.length}…`); try { const { blob, name } = await makeWav(tr); z.file(name, blob); } catch (e) { } await yieldUI(); }
       try { await dl.save({ filename: `compass-wav-${today()}.zip`, data: await z.generateAsync({ type: 'blob' }) }); toast(`Saved ${n} WAV files`); } catch (e) { if (e && e.code !== 'declined') toast('The zip could not be saved'); }
@@ -6487,7 +6487,7 @@ function flTempo(bpm) { const v = Math.round(bpm * 1000); return flSend(1, [(v >
 function flIn(e) { const d = e.data; if (d && d[0] === 0xF0 && d[1] === 0x7D && d[2] === 0x54 && d[3] === 0x50 && d[4] === 3) { FL.pong = Date.now(); FL.msg = 'Connected to FL Studio.'; renderFlBox(); } }
 async function renderFlBox() {
   const el = $('#flbox'); if (!el) return;
-  if (!window.tpDesktop || !tpDesktop.fl) { el.innerHTML = `<p class="faint small di-note">Needs the Compass app for Windows. Sets FL's tempo to this song so you can drag the WAV onto the playlist.</p><div class="crow"><button class="btn" data-act="doc-fl-download">${ico('save', 14)} Download FL Studio plugin</button></div>`; return; }
+  if (!window.tpDesktop || !tpDesktop.fl) { el.innerHTML = `<p class="faint small di-note">Requires Compass Music Player for Windows. Sets FL's tempo to this song so you can drag the WAV onto the playlist.</p><div class="crow"><button class="btn" data-act="doc-fl-download">${ico('save', 14)} Download FL Studio plugin</button></div>`; return; }
   if (FL.want) await flMidi(); if (!FL.status) { try { FL.status = await tpDesktop.fl.status(); } catch (e) { FL.status = {}; } }
   if (!$('#flbox')) return;
   const t = S.tracks.find(x => keyOf(x) === DOC.sel), an = t && S.an[keyOf(t)], port = flPort(), outs = flOuts();
@@ -6807,7 +6807,7 @@ function renderStorePage(m) {
         <div class="sp-buy"><b class="sp-price">${usd(price)}</b>${have && ed !== 'cd' ? `<button class="btn" data-act="col" data-id="${mineC.id}">${seal(16)} In your library</button>` : `<button class="btn primary" data-act="${c.cat ? 'store-get' : 'store-buy'}" data-id="${c.id}">${ed === 'cd' ? 'Buy CD' : price ? 'Buy' : 'Get'}</button>`}</div>
         <p class="faint small sp-fine">${[stock, ed === 'digital' && R.cd != null && R.cdUpgrade != null ? `Own the digital? Add the CD for ${usd(R.cdUpgrade)}` : ''].filter(Boolean).join(' · ')}</p>
         <div class="sp-tracks">${ts.map((t, i) => `<button class="sp-tr ${S.cur === t.id && S.playing ? 'on' : ''}" data-act="sp-prev" data-id="${t.id}" ${trk(t.id) ? '' : 'disabled'}><span>${i + 1}</span><b>${esc(dispTitle(t))}</b><i>${fmt(verDur(t))}</i>${ico(S.cur === t.id && S.playing ? 'pause' : 'play', 12)}</button>`).join('')}</div>
-        <p class="faint small sp-fine">${c.cat && c.cat.tracks.some(([id]) => !trk(id)) ? 'Free. Get it to listen.' : 'Click a song for a 30-second preview.'}</p>
+        <p class="faint small sp-fine">${c.cat && c.cat.tracks.some(([id]) => !trk(id)) ? 'Free. Add it to listen.' : 'Click a song for a 30-second preview.'}</p>
       </div></div>`;
   if (ed === 'cd') spMount3D(c);
 }
@@ -6833,7 +6833,7 @@ function renderArtistStore(m) {
   const A = UI.spArtist, rel = [...S.cols, ...CATALOG.map(e => catCol('cat:' + e.id))].filter(c => c.release && !c.release.delisted && !c.archived && projArtists(c).some(a => a.toLowerCase() === A.toLowerCase()));
   m.innerHTML = `<button class="fl-back" data-act="sp-back">${ico('chevL', 14)} Music Store</button>
     <header class="sa-head">${artAv(A, 'art-big')}<div><small class="faint">Artist</small><h1>${esc(A)}</h1><p class="faint">${plural(rel.length, 'release')}</p></div></header>
-    <div class="sgrid">${rel.map((c, n) => `<div class="scard" style="--n:${n}" data-act="sp-open" data-id="${c.id}" role="button" tabindex="0"><div class="acard-art">${albumArt(c)}</div><b>${esc(c.name)}</b><span>${KINDS[c.type] || 'Album'}</span><em>${usd(c.release.digital ?? c.release.cd)}</em></div>`).join('') || '<p class="faint">Nothing in the Store yet.</p>'}</div>`;
+    <div class="sgrid">${rel.map((c, n) => `<div class="scard" style="--n:${n}" data-act="sp-open" data-id="${c.id}" role="button" tabindex="0"><div class="acard-art">${albumArt(c)}</div><b>${esc(c.name)}</b><span>${KINDS[c.type] || 'Album'}</span><em>${usd(c.release.digital ?? c.release.cd)}</em></div>`).join('') || '<p class="faint">The Store is empty.</p>'}</div>`;
 }
 /* Music Store: everything here comes from the Compass release site (the token server's public Store list) */
 const STORE_API = 'https://compass-tokens.compassmusicplayer.workers.dev';
@@ -7025,7 +7025,7 @@ function renderStore(m) {
           <div class="srv-price">${open.free ? 'Free' : usd((open.price || 0) / 100) + ' <small>USD</small>'}</div>
           <p class="srv-fine">${seal(13)} Verified copy, numbered${open.size ? ` · ${left} of ${open.size} left` : ''}</p>
           ${btn}
-          <details class="srv-acc" open><summary>Tracklist<span class="faint small">${plural(songs.length, 'song')}</span>${ico('chevD', 16)}</summary>${songs.length ? `<ol class="srv-songs">${songs.map(n => `<li>${esc(srvSong(n))}</li>`).join('')}</ol>` : '<p class="faint small">Songs are on the way.</p>'}</details>
+          <details class="srv-acc" open><summary>Tracklist<span class="faint small">${plural(songs.length, 'song')}</span>${ico('chevD', 16)}</summary>${songs.length ? `<ol class="srv-songs">${songs.map(n => `<li>${esc(srvSong(n))}</li>`).join('')}</ol>` : '<p class="faint small">Songs are being added.</p>'}</details>
           <!-- PLACEHOLDER before 1.0: Details is generic for now (format, copies, date, artist); real per-release details (credits, label, genre, notes) come from the release site -->
           <details class="srv-acc"><summary>Details${ico('chevD', 16)}</summary>${open.description ? `<p>${esc(open.description)}</p>` : ''}<dl class="srv-dl"><dt>Format</dt><dd>Digital album, downloads to your library</dd><dt>Copies</dt><dd>${open.size ? open.size.toLocaleString() + ' numbered copies' : 'Unlimited, each one numbered'}</dd>${open.created ? `<dt>Released</dt><dd>${new Date(open.created).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</dd>` : ''}<dt>Artist</dt><dd>${esc(open.artist)}</dd></dl></details>
         </div>
@@ -7037,7 +7037,7 @@ function renderStore(m) {
     const A = UI.srvArtist, rel = R.filter(r => sameArt(r.artist, A)), name = (rel[0] && rel[0].artist) || A;
     m.innerHTML = `<nav class="srv-crumbs"><button data-act="srv-back">Music Store</button>${ico('chevR', 12)}<span>${esc(name)}</span></nav>
       <header class="srv-ah">${artAv(name, 'art-big')}<div><small class="faint">Artist</small><h1>${esc(name)}</h1><p class="faint">${(u => u ? '@' + esc(u) + ' · ' : '')((rel.find(r => r.artist_user) || {}).artist_user)}${plural(rel.length, 'release')} in the Store</p><div class="crow" style="margin-top:10px">${followBtn(name, (rel.find(r => r.artist_user) || {}).artist_user)}${(rel.find(r => r.artist_user) || {}).artist_user ? `<button class="btn sm" data-act="art-profile" data-k="${esc(rel.find(r => r.artist_user).artist_user)}">${ico('user', 13)} Compass profile</button>` : ''}</div></div></header>
-      ${rel.length ? `<div class="sgrid">${rel.map(card).join('')}</div>` : '<p class="faint">Nothing from this artist in the Store right now.</p>'}`;
+      ${rel.length ? `<div class="sgrid">${rel.map(card).join('')}</div>` : '<p class="faint">No releases from this artist in the Store.</p>'}`;
     return;
   }
   const F = UI.srvFront || {}, hero = (F.featured && R.find(r => r.id === F.featured)) || R[0]; // the Store front is set on the release site
@@ -7045,14 +7045,14 @@ function renderStore(m) {
     ${UI.srvErr ? `<p class="faint">${UI.srvErr} <button class="linkbtn" data-act="srv-retry">Try again</button></p>` : ''}
     ${hero ? `<section class="shero ${F.ink === 'dark' ? 'dark' : ''} ${F.align === 'center' ? 'center' : ''}" style="${F.image ? `background:url('${STORE_API + F.image}') center/cover` : srvCover(hero)};--shade:${F.shade >= 0 ? F.shade / 100 : .75}"><div><small>${esc(F.kicker || 'New release')}</small><h2>${esc(F.title || hero.title)}</h2><p>${esc(F.sub || hero.artist)}</p><div class="crow"><button class="btn primary" data-act="srv-open" data-id="${hero.id}">${esc(F.button || 'View album')}</button></div></div></section>` : ''}
     
-    ${R.length ? `<h3 class="srow-h">Releases</h3><div class="sgrid">${R.map(card).join('')}</div>` : UI.srvErr ? '' : '<div class="empty"><p><b>Nothing in the Store yet</b></p><p class="faint">New albums from artists on Compass Music Player show up here.</p></div>'}`;
+    ${R.length ? `<h3 class="srow-h">Releases</h3><div class="sgrid">${R.map(card).join('')}</div>` : UI.srvErr ? '' : '<div class="empty"><p><b>The Store is empty</b></p><p class="faint">New albums from artists on Compass Music Player appear here.</p></div>'}`;
 }
 /* Store › Resale: collector editions people are selling. Every sale pays the artist 5% and Compass 2.5%. */
 function wholesaleHTML() {
   const W = S.cols.filter(c => c.release && c.release.wholesale && !c.release.delisted && !c.archived);
   return `<h3 class="srow-h" style="margin-top:28px">Wholesale</h3><p class="faint small" style="margin:-4px 0 10px">Code packs for shops and vendors. Each code redeems one copy on Compass.</p>
   ${W.length ? `<div class="ws-list">${W.map(c => `<div class="ws-row"><span class="ws-cov">${albumArt(c)}</span><span class="ws-t"><b>${esc(c.name)}</b><small>${esc(projArtist(c))} · Store ${usd(c.release.digital)}</small></span>
-    <span class="ws-tiers">${Object.entries(c.release.wholesale).map(([q, v]) => `<button class="btn sm" data-act="ws-buy" data-id="${c.id}" data-k="${q}" ${c.release.size && c.release.size - (c.release.sold || 0) < +q ? `disabled title="Only ${c.release.size - (c.release.sold || 0)} copies left"` : `title="${(+q).toLocaleString()} codes at ${usd(v)} each"`}>${(+q).toLocaleString()} · ${usd(v)}/ea</button>`).join('')}</span></div>`).join('')}</div>` : '<p class="faint">No wholesale packs yet. Artists turn it on when they publish.</p>'}`;
+    <span class="ws-tiers">${Object.entries(c.release.wholesale).map(([q, v]) => `<button class="btn sm" data-act="ws-buy" data-id="${c.id}" data-k="${q}" ${c.release.size && c.release.size - (c.release.sold || 0) < +q ? `disabled title="Only ${c.release.size - (c.release.sold || 0)} copies left"` : `title="${(+q).toLocaleString()} codes at ${usd(v)} each"`}>${(+q).toLocaleString()} · ${usd(v)}/ea</button>`).join('')}</span></div>`).join('')}</div>` : '<p class="faint">No wholesale packs. Artists can enable wholesale when they publish.</p>'}`;
 }
 function resaleHTML() {
   const L = Object.values(LG().listings).filter(l => l.status === 'ACTIVE').map(l => { const tk = LG().tokens[l.token], r = tk && LG().releases[tk.rel]; return tk && r && !r.delisted ? { l, tk, r } : null; }).filter(Boolean);
@@ -7060,7 +7060,7 @@ function resaleHTML() {
       <b>${esc(r.title)}</b><span class="obadge sm ok">${ico('check', 11)}<span>${edLabel(tk, r)}</span></span><span class="faint small">Sold by ${esc(handleOf(l.seller))}</span>
       <div class="crow"><b class="rprice">${money(l.price)}</b>${l.seller === ME() ? `<button class="btn sm" data-act="res-unlist" data-k="${l.id}">Remove</button>` : `<button class="btn sm primary" data-act="res-buy" data-k="${l.id}">Buy</button>`}</div></div>`; };
   return `<h3 class="srow-h">Second-hand albums</h3><p class="faint small" style="margin:-4px 0 10px">Albums people are reselling. Every sale pays the artist.</p>
-    ${L.length ? `<div class="sgrid">${L.map(card).join('')}</div>` : '<p class="faint">Nothing for resale right now. Open an album you own and choose Sell.</p>'}`;
+    ${L.length ? `<div class="sgrid">${L.map(card).join('')}</div>` : '<p class="faint">No albums for resale. Open an album you own and choose Sell.</p>'}`;
 }
 /* ---------- Marketplace (in progress): beats, kits and loops, laid out like a beat store ---------- */
 function renderMarket(m) {
@@ -7117,13 +7117,13 @@ function flPager(page, pages) {
   return `<nav class="flpg" aria-label="Pages"><button class="flpg-n" data-act="fl-page" data-k="${page - 1}" ${page <= 1 ? 'disabled' : ''} aria-label="Previous page">${ico('chevL', 14)}</button>${out}<button class="flpg-n" data-act="fl-page" data-k="${page + 1}" ${page >= pages ? 'disabled' : ''} aria-label="Next page">${ico('chevR', 14)}</button></nav>`;
 }
 const FL_EMPTY = {
-  recent: 'No recent projects yet. Open one from All projects and it shows up here.',
-  flp: 'No .flp files in your project folders yet. Use Folders to add the one you save to.',
-  zip: 'No zipped loop packages yet. FL Studio makes them with File › Export › Project data files. Compass Music Player looks in your project folders and Downloads.',
+  recent: 'No recent projects. Projects you open from All projects appear here.',
+  flp: 'No .flp files in your project folders. Use Folders to add the folder you save to.',
+  zip: 'No zipped loop packages. FL Studio makes them with File › Export › Project data files. Compass Music Player looks in your project folders and Downloads.',
   backup: 'No backups found. FL Studio saves them in Projects › Backup. Use Folders › Set backup folder if yours are somewhere else.'
 };
 function flAllListHTML() {
-  const A = flList(), tab = flTab(); if (A === 'busy' || !A) return '<p class="faint fl-note">Looking through your folders…</p>';
+  const A = flList(), tab = flTab(); if (A === 'busy' || !A) return '<p class="faint fl-note">Searching your folders…</p>';
   if (!A.length) return `<p class="faint fl-note">${FL_EMPTY[tab]}</p>`;
   const r = flFiltered(), pages = Math.max(1, Math.ceil(r.length / FL_PER)); UI.flPage = Math.min(Math.max(1, UI.flPage || 1), pages);
   if (!r.length) return `<p class="faint fl-note">Nothing matches. <button class="linkbtn" data-act="fl-clear">Clear the search</button></p>`;
@@ -7181,7 +7181,7 @@ async function renderLauncher(m) {
   const macOnly = ['logic', 'garageband'], onMac = /Mac/i.test(navigator.platform || navigator.userAgent);
   const all = DAWS.filter(([id]) => onMac || !macOnly.includes(id)).map(([id, n]) => ({ id, n, path: found(id) })), list = desk ? all.filter(d => d.path) : all, missing = all.filter(d => !d.path);
   if (desk && tpDesktop.daw.icon) list.filter(d => d.path && !(d.path in UI.dawIcons)).forEach(d => { UI.dawIcons[d.path] = null; tpDesktop.daw.icon(d.path).then(u => { if (u) { UI.dawIcons[d.path] = u; launcherLater(); } }); });
-  m.innerHTML = `<header class="head"><div><h1>Launcher</h1><p class="faint">${desk ? (UI.dawScan === 'busy' ? 'Scanning for DAWs…' : (list.length ? `${list.length} found on this computer` : 'No DAWs found. Use Add DAW to find yours.')) : 'Opening DAWs needs the Compass app for Windows.'}</p></div>
+  m.innerHTML = `<header class="head"><div><h1>Launcher</h1><p class="faint">${desk ? (UI.dawScan === 'busy' ? 'Scanning for DAWs…' : (list.length ? `${list.length} found on this computer` : 'No DAWs found. Use Add DAW to find yours.')) : 'Opening DAWs requires Compass Music Player for Windows.'}</p></div>
     ${desk ? `<div class="hact"><button class="btn" data-act="daw-rescan">${ico('repeat', 15)} Scan again</button></div>` : ''}</header>
     <div class="dawgrid">${list.map(d => `<div class="daw ${d.path ? 'ok' : ''} ${d.id === 'fl' && d.path && desk && tpDesktop.flp ? 'daw-fl' : ''}" data-daw="${d.id}" ${d.id === 'fl' && d.path && desk && tpDesktop.flp ? 'data-act="fl-screen" role="button" tabindex="0" title="Recent FL Studio projects"' : ''}>${dawTile(d.id, d.path)}<b>${esc(d.n)}</b><small title="${esc((S.dawPick || {})[d.id] || d.path || '')}">${d.path ? esc((((UI.dawScan || {}).versions || {})[d.id] || []).length > 1 ? (((S.dawPick || {})[d.id] || d.path).split(/[\\/]/).slice(-2, -1)[0] + ' · right-click for others') : d.path.split(/[\\/]/).pop()) : 'Not found'}</small>
       <div class="crow">${d.path ? `<button class="btn sm primary" data-act="daw-open" data-k="${d.id}" ${desk ? '' : 'disabled'}>${ico('play', 13)} Open</button>` : ''}${d.id === 'fl' && d.path && desk && tpDesktop.flp ? `<button class="btn sm daw-proj" data-act="fl-screen" title="FL Studio projects" aria-label="FL Studio projects">${ico('folder', 14)}</button>` : ''}${desk ? `<button class="btn sm" data-act="daw-forget" data-k="${d.id}" title="Remove from Launcher" aria-label="Remove from Launcher">${ico('x', 13)}</button>` : ''}</div></div>`).join('')}
@@ -7300,7 +7300,7 @@ async function lookClone(L, key) {
   if (out.bg && out.bg.img) { let b = null; try { b = await DB.get(out.bg.img); } catch (e) { } if (b) { await DB.put(key, b); if (srcs[key]) URL.revokeObjectURL(srcs[key]); srcs[key] = URL.createObjectURL(b); out.bg.img = key; } else { delete out.bg.img; if (out.bg.kind === 'image') out.bg.kind = ''; } }
   return out;
 }
-function lookSet(id, f) { if (id) { const c = col(id); if (!c) return; c.look = c.look || {}; f(c.look); if (skinOver()) { S.prefs.dkOverride = false; applySkin(); toast('Project themes are on again, so you can see this change'); } } /* editing a project's theme turns the override off */ else { S.prefs.look = S.prefs.look || {}; f(S.prefs.look); } applyLook(); }
+function lookSet(id, f) { if (id) { const c = col(id); if (!c) return; c.look = c.look || {}; f(c.look); if (skinOver()) { S.prefs.dkOverride = false; applySkin(); toast('Project themes have been turned back on to show this change'); } } /* editing a project's theme turns the override off */ else { S.prefs.look = S.prefs.look || {}; f(S.prefs.look); } applyLook(); }
 const THEMES = [ // style items. 'dk' is Movie (it was called Dark Knight)
   { id: 'crystal', name: 'Crystal', by: 'Compass', how: 'Free', sw: ['#7da2ff', '#e7b6ff', '#1b2236'], desc: 'Liquid glass. The open or playing project\'s colors fill the whole app.' },
   { id: 'dk', name: 'Movie', by: 'sxteen ways', how: 'Comes with Movie by sxteen ways', rel: 'sxteen-ways-movie', sw: ['#0b0f17', '#c9ced6', '#3a7be0'], desc: 'Chrome glass and tactile Discman buttons; silver chrome in light.' },
@@ -7376,7 +7376,7 @@ function modsSettingsHTML() {
   return `<section class="set-card box"><h2>Mods</h2>
       ${setRow('Mods folder', 'Put each mod in its own folder. Mods are off until you turn them on. They can change how Compass Music Player looks and add menu items, but never the Music Store or Marketplace. Only turn on mods you trust.', `<div class="crow"><button class="btn sm" data-act="mods-folder">${ico('folder', 14)} Open folder</button><button class="btn sm" data-act="mods-reload">${ico('repeat', 14)} Reload</button></div>`)}
       ${MODS.list.some(m => m.id === 'compass-themes') ? '' : setRow('Themes', 'Extra color themes, and a file to make your own. Made by Compass.', `<button class="btn sm" data-act="mod-get" data-k="themes">${ico('save', 14)} Get</button>`)}
-      ${rows || '<p class="faint small" style="margin:6px 0 0">No mods yet. Open the folder to get an example mod.</p>'}</section>`;
+      ${rows || '<p class="faint small" style="margin:6px 0 0">No mods installed. Open the folder to get an example mod.</p>'}</section>`;
 }
 /* ---------- account (online phase 1): Google sign-in, profile synced to the cloud ---------- */
 UI.acct = null;
@@ -7635,7 +7635,7 @@ function shrSelPaint(X, I) { /* the Discs / Custom part of the window */
       <ol class="shr-pk" id="shr-pkl" aria-label="Songs (drag to reorder)">${P.order.map((id, k) => { const t = by.get(id), on = P.on.has(id); return `<li class="${on ? 'on' : ''}" draggable="true" data-id="${esc(id)}"><span class="grip" aria-hidden="true" title="Drag to reorder">⠿</span><button class="pk" role="checkbox" aria-checked="${on}" data-act="shr-pt" data-id="${esc(id)}">${box(on)}<b>${esc(t.title)}</b><small>${t.dur ? fmt(t.dur) : ''}</small></button><button class="btn sm mv" data-act="shr-mv" data-id="${esc(id)}" data-k="-1" aria-label="Move ${esc(t.title)} up" ${k ? '' : 'disabled'}>${ico('up', 13)}</button><button class="btn sm mv" data-act="shr-mv" data-id="${esc(id)}" data-k="1" aria-label="Move ${esc(t.title)} down" ${k < P.order.length - 1 ? '' : 'disabled'}>${ico('down', 13)}</button></li>`; }).join('')}</ol>
       <p class="faint shr-hint">The link keeps these songs in this order. Songs you take out of the project drop out of it.</p>`; }
   if (need) h += `<div class="shr-note">${ico('upload', 18)}<span>${need === 1 ? '1 of these songs isn’t' : plural(need, 'song') + ' of these aren’t'} in your cloud yet. Links play from your cloud, so ${need > 1 ? 'they upload' : 'it uploads'} first.</span></div>`;
-  h += `<button class="btn primary shr-big" data-act="shr-mksel" ${busy || !sel ? 'disabled' : ''}>${busy ? spin : ico(need ? 'upload' : 'link', 16)} ${busy === 'up' ? 'Uploading…' : busy ? 'Making the link…' : need ? 'Upload and share' : sel ? 'Create link for ' + plural(want.length, 'song') : X.mode === 'discs' ? 'Pick a disc' : 'Pick songs'}</button>`;
+  h += `<button class="btn primary shr-big" data-act="shr-mksel" ${busy || !sel ? 'disabled' : ''}>${busy ? spin : ico(need ? 'upload' : 'link', 16)} ${busy === 'up' ? 'Uploading…' : busy ? 'Creating link…' : need ? 'Upload and share' : sel ? 'Create link for ' + plural(want.length, 'song') : X.mode === 'discs' ? 'Pick a disc' : 'Pick songs'}</button>`;
   return h;
 }
 function shrLinksPaint(X, I) { const L = (X.links || []).filter(s => s.sel); if (!L.length) return ''; const busy = X.busy ? 'disabled' : '';
@@ -7679,7 +7679,7 @@ async function shrUpload(keys) { /* the same upload widget and helpers as cloud 
   const fails = [...lost]; let why = ''; shrUpload.busy = true; /* bh-stream: copies wait until this is done */
   for (const k of real) { upStep(k, 'up'); let r; try { const b = await DB.get(k), data = new Uint8Array(await b.arrayBuffer()); r = b.size > 40e6 && C.big ? await C.big(k, data, b.type) : await C.put(k, data, b.type); } catch (e) { r = { ok: false, error: String(e.message || e) }; }
     if (r && r.ok) { upStep(k, 'done'); strmQueue([k]); if (r.data && S.cloud) S.cloud.info = { ...(S.cloud.info || {}), ...r.data }; } else { upStep(k, 'err'); fails.push(k); why = (r && r.error) || 'Upload failed'; if (/full|ended|plan/i.test(why)) break; } }
-  shrUpload.busy = false; upEnd(fails.length ? why || "Some files couldn't upload" : null); return fails;
+  shrUpload.busy = false; upEnd(fails.length ? why || "Some files could not be uploaded" : null); return fails;
 }
 async function shrMake() { /* upload what's missing, then make (or refresh) the link and copy it */
   const X = UI.shr, C = CLD(); if (!X || !C || X.busy) return; const I = shrInfo(X.kind, X.id); if (!I) return;
@@ -7708,18 +7708,18 @@ function shrAct(a, el) {
     if (P && a === 'shr-pall') { if (P.on.size === I.items.length) P.on.clear(); else I.items.forEach(i => P.on.add(i.id)); return shrPaint(); }
     if (P && a === 'shr-mv') { const i = P.order.indexOf(el.dataset.id), j = i + +el.dataset.k; if (i < 0 || j < 0 || j >= P.order.length) return; P.order.splice(j, 0, P.order.splice(i, 1)[0]); shrPaint(); const b = $(`#shr-pkl [data-act="shr-mv"][data-id="${CSS.escape(el.dataset.id)}"][data-k="${el.dataset.k}"]`); if (b && !b.disabled) b.focus(); return; } }
   if ((a === 'shr-lcopy' || a === 'shr-loff' || a === 'shr-lon') && C) { const L = (X.links || []).find(s => s.id === el.dataset.id); if (!L) return; if (a === 'shr-lcopy') return shrCopy(L.url);
-    X.busy = 'set'; shrPaint(); return (a === 'shr-loff' ? C.json('DELETE', '/v1/shares/' + L.id) : C.json('PUT', '/v1/shares/' + L.id, { disabled: false })).then(r => { if (!r.ok) throw new Error(r.error); Object.assign(L, r.data.share); toast(a === 'shr-loff' ? 'Link turned off. Nobody can open it now.' : 'The link works again'); })
+    X.busy = 'set'; shrPaint(); return (a === 'shr-loff' ? C.json('DELETE', '/v1/shares/' + L.id) : C.json('PUT', '/v1/shares/' + L.id, { disabled: false })).then(r => { if (!r.ok) throw new Error(r.error); Object.assign(L, r.data.share); toast(a === 'shr-loff' ? 'Link turned off. It can no longer be opened.' : 'Link turned on.'); })
       .catch(e => { X.err = String(e.message || e); }).finally(() => { X.busy = ''; if (UI.shr === X) shrPaint(); }); }
   if (!X.share || !C) return;
   if (a === 'shr-copy') return shrCopy(X.share.url);
-  if (a === 'shr-vis') return shrSet({ requireAccount: el.dataset.k === 'signed' }, el.dataset.k === 'signed' ? 'Only people signed in can listen now' : 'Anyone with the link can listen now');
-  if (a === 'shr-dl') return shrSet({ allowDownload: !X.share.allowDownload }, X.share.allowDownload ? 'Downloads are off' : 'Listeners can download now');
+  if (a === 'shr-vis') return shrSet({ requireAccount: el.dataset.k === 'signed' }, el.dataset.k === 'signed' ? 'Only signed-in users can listen.' : 'Anyone with the link can listen.');
+  if (a === 'shr-dl') return shrSet({ allowDownload: !X.share.allowDownload }, X.share.allowDownload ? 'Downloads are off' : 'Listeners can download.');
   if (a === 'shr-add') return shrSet({ allowAdd: !X.share.allowAdd }, X.share.allowAdd ? 'People can’t add it to their library now' : 'Signed-in listeners can add it to their library'); /* bh-addlib */
-  if (a === 'shr-on') return shrSet({ disabled: false }, 'The link works again');
+  if (a === 'shr-on') return shrSet({ disabled: false }, 'Link turned on.');
   if (a === 'shr-off' || a === 'shr-reset') { /* two clicks: the first one asks */
     if (X.arm !== a) { X.arm = a; clearTimeout(X.armT); X.armT = setTimeout(() => { if (X.arm === a) { X.arm = ''; shrPaint(); } }, 4000); return shrPaint(); }
     X.arm = ''; X.busy = 'set'; shrPaint();
-    (a === 'shr-off' ? C.json('DELETE', '/v1/shares/' + X.share.id) : C.json('POST', '/v1/shares/' + X.share.id + '/reset')).then(r => { if (!r.ok) throw new Error(r.error); X.share = r.data.share; toast(a === 'shr-off' ? 'Link turned off. Nobody can open it now.' : 'New link made. The old one no longer works.'); })
+    (a === 'shr-off' ? C.json('DELETE', '/v1/shares/' + X.share.id) : C.json('POST', '/v1/shares/' + X.share.id + '/reset')).then(r => { if (!r.ok) throw new Error(r.error); X.share = r.data.share; toast(a === 'shr-off' ? 'Link turned off. It can no longer be opened.' : 'New link created. The previous link no longer works.'); })
       .catch(e => { X.err = String(e.message || e); }).finally(() => { X.busy = ''; if (UI.shr === X) shrPaint(); });
   }
 }
@@ -7727,7 +7727,7 @@ function shrPaint() {
   const box = shrOpen(); if (!box) return; const X = UI.shr, I = shrInfo(X.kind, X.id); if (!I) return; const s = X.share, C = CLD();
   const covSt = I.cover && srcs[I.cover] ? `background-image:url(${srcs[I.cover]})` : I.c ? pcov(I.c) : '';
   const n = I.items.length, sub = [X.kind === 'folder' ? `Folder · ${plural((I.groups || []).length, 'project')} · ${plural(n, 'song')}` : X.kind === 'project' ? `${esc(I.what)} · ${plural(n, 'song')}` : 'Song', I.artist ? esc(I.artist) : ''].filter(Boolean).join(' · ');
-  let audioNeed = (X.need || []).filter(k => I.items.some(i => i.key === k)).length, upTxt = audioNeed ? (n === 1 ? 'This song isn’t in your cloud yet.' : audioNeed === n ? `These ${n} songs aren’t in your cloud yet.` : `${plural(audioNeed, 'song')} of ${n} aren’t in your cloud yet.`) : 'The cover isn’t in your cloud yet.';
+  let audioNeed = (X.need || []).filter(k => I.items.some(i => i.key === k)).length, upTxt = audioNeed ? (n === 1 ? 'This song has not been uploaded to your cloud.' : audioNeed === n ? `These ${n} songs aren’t in your cloud yet.` : `${plural(audioNeed, 'song')} of ${n} aren’t in your cloud yet.`) : 'The cover isn’t in your cloud yet.';
   const busy = X.busy, spin = '<i class="up-spin"></i>';
   if (X.kind === 'folder' && audioNeed) { const gs = (I.groups || []).filter((g, k) => I.items.some(i => i.g === k && X.need.includes(i.key))); upTxt = gs.length === 1 ? `${gs[0].title} isn’t in your cloud yet.` : `${plural(gs.length, 'project')} aren’t in your cloud yet: ${gs.slice(0, 3).map(g => g.title).join(', ')}${gs.length > 3 ? '…' : ''}.`; } /* bh-folders */
   let h = `<header class="shr-head">${X.kind === 'folder' ? `<span class="shr-cov fbox">${folderFace(I.c, 80)}</span>` : `<span class="shr-cov" style="${covSt}"></span>`}<div><h2>Share ${X.kind === 'folder' ? 'folder' : X.kind === 'project' ? 'project' : 'song'}</h2><p class="shr-t">${esc(I.title)}</p><p class="faint">${sub}</p></div></header>`;
@@ -7736,20 +7736,20 @@ function shrPaint() {
   if (!C) h += `<p class="shr-p">Sign in to your Compass account to make a link. Links play from your cloud library.</p><button class="btn primary shr-big" data-act="shr-signin">${ico('user', 16)} Sign in</button>`;
   else if (s === undefined || X.need === null) h += X.err ? `<p class="shr-err" role="alert">${ico('alert', 16)} ${esc(X.err)}</p><button class="btn" data-act="shr-retry">${ico('repeat', 15)} Try again</button>` : `<p class="shr-p faint">${spin} Checking your cloud…</p>`;
   else if (X.kind === 'project' && X.mode !== 'whole') h += shrSelPaint(X, I);
-  else if (!s) h += `<p class="shr-p">Anyone with the link can listen in any browser, on any phone or computer. No app needed.</p>
+  else if (!s) h += `<p class="shr-p">Anyone with the link can listen in any browser, on any phone or computer. No app is required.</p>
       ${X.need.length ? `<div class="shr-note">${ico('upload', 18)}<span>${esc(upTxt)} Links play from your cloud, so ${audioNeed > 1 ? 'they upload' : 'it uploads'} first.</span></div>` : ''}
-      <button class="btn primary shr-big" data-act="shr-make" ${busy ? 'disabled' : ''}>${busy ? spin : ico(X.need.length ? 'upload' : 'link', 16)} ${busy === 'up' ? 'Uploading…' : busy ? 'Making the link…' : X.need.length ? 'Upload and share' : 'Create link'}</button>`;
+      <button class="btn primary shr-big" data-act="shr-make" ${busy ? 'disabled' : ''}>${busy ? spin : ico(X.need.length ? 'upload' : 'link', 16)} ${busy === 'up' ? 'Uploading…' : busy ? 'Creating link…' : X.need.length ? 'Upload and share' : 'Create link'}</button>`;
   else {
     h += `<label class="lab">Link</label><div class="link box shr-link ${s.disabled ? 'off' : ''}">${ico(s.disabled ? 'lock' : 'link', 18)}<code title="${esc(s.url)}">${esc(s.url.replace(/^https?:\/\//, ''))}</code><button class="btn primary" data-act="shr-copy" ${s.disabled ? 'disabled' : ''}>${ico('copy', 15)} Copy link</button></div>
       ${s.disabled ? `<div class="shr-note warn">${ico('lock', 18)}<span><b>This link is off.</b> Anyone who opens it sees “This link is off”.</span><button class="btn sm" data-act="shr-on" ${busy ? 'disabled' : ''}>Turn on</button></div>` : ''}
       <label class="lab">Who has access</label>${seg('shr-vis', [['anyone', `${ico('link', 14)} Anyone with the link`], ['signed', `${ico('user', 14)} Only people signed in`]], s.requireAccount ? 'signed' : 'anyone', 'shr-vis', 'full shr-seg')}
-      <p class="faint shr-hint">${s.requireAccount ? 'Listeners sign in with a Compass account before they can play.' : 'No sign-in needed. Anyone you send it to can play it.'}</p>
+      <p class="faint shr-hint">${s.requireAccount ? 'Listeners sign in with a Compass account before they can play.' : 'No sign-in required. Anyone with the link can play it.'}</p>
       <div class="shr-row"><span><b>Allow downloads</b><small class="faint">Listeners can save the ${n === 1 ? 'audio file' : 'audio files'}.</small></span><button class="switch" role="switch" aria-checked="${!!s.allowDownload}" aria-label="Allow downloads" data-act="shr-dl" ${busy ? 'disabled' : ''}></button></div>
       <div class="shr-row"><span><b>Let people add to their library</b><small class="faint">Signed-in listeners can copy ${n === 1 ? 'the song' : 'the songs'} (with details and DAW file names) into their own Compass Music Player.</small></span><button class="switch" role="switch" aria-checked="${!!s.allowAdd}" aria-label="Let people add to their library" data-act="shr-add" ${busy ? 'disabled' : ''}></button></div>
       <div class="shr-row"><span><b>${plural(s.plays || 0, 'play')}</b><small class="faint">Since the link was made${s.created ? ' on ' + new Date(s.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''}.</small></span>${s.disabled ? '' : `<a class="btn sm" href="${esc(s.url)}" target="_blank" rel="noopener">${ico('link', 14)} Open page</a>`}</div>
       ${X.need.length ? `<div class="shr-note">${ico('upload', 18)}<span>${esc(upTxt)} The link plays what’s in the cloud.</span><button class="btn sm" data-act="shr-make" ${busy ? 'disabled' : ''}>${busy === 'up' ? spin + ' Uploading…' : 'Upload'}</button></div>` : ''}
       <div class="shr-danger"><button class="btn ${X.arm === 'shr-reset' ? 'armed' : ''}" data-act="shr-reset" ${busy ? 'disabled' : ''}>${ico('repeat', 15)} ${X.arm === 'shr-reset' ? 'Click again to reset' : 'Reset link'}</button>${s.disabled ? '' : `<button class="btn shr-offb ${X.arm === 'shr-off' ? 'armed' : ''}" data-act="shr-off" ${busy ? 'disabled' : ''}>${ico('x', 15)} ${X.arm === 'shr-off' ? 'Click again to turn off' : 'Disable link'}</button>`}</div>
-      <p class="faint small shr-hint">Reset makes a new link and the old one stops working. Disable turns the link off until you turn it back on.</p>`;
+      <p class="faint small shr-hint">Reset creates a new link and disables the previous one. Disable turns the link off until you turn it back on.</p>`;
   }
   if (X.err && s !== undefined && X.need !== null) h += `<p class="shr-err" role="alert">${ico('alert', 16)} ${esc(X.err)}</p>`;
   if (loaded && X.kind === 'project') h += shrLinksPaint(X, I);
@@ -7844,8 +7844,8 @@ async function strmMp3(buf, onF) { /* an AudioBuffer (44.1 kHz) → MP3 bytes */
   return strmEncode(L, R, STRM.KBPS, buf.sampleRate, onF, () => idleWait(), 1152 * 4);
 }
 async function strmMake(k, onF) { /* the MP3 copy of song k, or null when it doesn't need one (an MP3 already) */
-  const b = await DB.get(k); if (!b) return null; if (await strmIsMp3(b)) { STRM.no.add(k); return null; } if (b.size > 2e9) throw new Error('Too big to prepare for phones');
-  let buf; try { buf = await decodeNative(await b.arrayBuffer(), STRM.RATE); } catch (e) { STRM.no.add(k); throw Object.assign(new Error("This file can't be read here"), { skip: true }); } onF(.05); /* the existing WebAudio decode, resampled to 44.1 kHz; a file it can't read is left as it is */
+  const b = await DB.get(k); if (!b) return null; if (await strmIsMp3(b)) { STRM.no.add(k); return null; } if (b.size > 2e9) throw new Error('Too large to prepare for phones');
+  let buf; try { buf = await decodeNative(await b.arrayBuffer(), STRM.RATE); } catch (e) { STRM.no.add(k); throw Object.assign(new Error("This file cannot be read here"), { skip: true }); } onF(.05); /* the existing WebAudio decode, resampled to 44.1 kHz; a file it can't read is left as it is */
   return new Blob([await strmMp3(buf, f => onF(.05 + f * .85))], { type: 'audio/mpeg' });
 }
 function strmQueue(keys) { const add = (keys || []).filter(k => strmIsSong(k) && !STRM.no.has(k) && !STRM.q.includes(k)); if (!add.length) return; STRM.q.push(...add); setTimeout(strmRun, 1500); }
@@ -7891,7 +7891,7 @@ async function cloud3D(C, loud) {
       const glb = await caseGLB(c, 1024, true); if (!glb) { upStep('cd3d:' + c.id, 'err'); continue; }
       const r = await C.put('cd3d:' + c.id, new Uint8Array(glb), 'model/gltf-binary').catch(e => ({ ok: false, error: String(e.message || e) }));
       if (r && r.ok) { S.cloud.fp3d[c.id] = f; sent++; upStep('cd3d:' + c.id, 'done'); save(); } else upStep('cd3d:' + c.id, 'err');
-    } } finally { cloud3D.busy = false; if (UP.label === 'Sending 3D cases') upEnd(sent < todo.length && !(UI.vw || S.view === 'cd' || S.view === 'cdplayer') ? (todo.length - sent) + ' case' + (todo.length - sent === 1 ? '' : 's') + " didn't send. Sync again to retry." : null); }
+    } } finally { cloud3D.busy = false; if (UP.label === 'Sending 3D cases') upEnd(sent < todo.length && !(UI.vw || S.view === 'cd' || S.view === 'cdplayer') ? (todo.length - sent) + ' case' + (todo.length - sent === 1 ? '' : 's') + " was not sent. Sync again to retry." : null); }
 }
 setTimeout(() => { const C = typeof CLD === 'function' && CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 20000); // at startup, quietly
 function cloud3DSoon() { clearTimeout(cloud3DSoon.t); cloud3DSoon.t = setTimeout(() => { const C = CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 8000); }
@@ -8048,7 +8048,7 @@ async function cloudMeta() { // name, tracklist, cover and details of every proj
   } catch (e) { } finally { cloudMeta.busy = false; }
 }
 document.addEventListener('change', async e => { if (e.target.id !== 'cdimp-file' || !e.target.files.length) return; const c = UI.modal && col(UI.modal.id); if (!c) return; const fl = [...e.target.files]; closeModal(); toast('Reading the CD…');
-  try { const { panels, meta } = await kitFromFiles(fl); if (!panels.length) throw new Error('No CD panels in that. Pick the .glb, the Export for release zip, or kit.json together with its panels.');
+  try { const { panels, meta } = await kitFromFiles(fl); if (!panels.length) throw new Error('No CD panels found. Select the .glb, the Export for release zip, or kit.json together with its panels.');
     await kitDesign(c, panels, meta, 'Imported ' + fl[0].name.replace(/\.[^.]+$/, '')); refresh(); toast(`Imported ${plural(panels.length, 'panel')} onto ${c.name}. Your old design is under Designs.`); }
   catch (err) { toast(err.message || String(err)); } });
 document.addEventListener('input', e => { const t = e.target;
@@ -8074,7 +8074,7 @@ document.addEventListener('change', e => { if (e.target.dataset && e.target.data
 function cloudPaint() { if (S.view === 'settings') { const el = $('#cloudrow'); if (el) el.outerHTML = cloudRow(); } }
 function cloudRow() {
   const c = S.cloud || {}, i = c.info || {}, gb = b => (b / 1024 ** 3).toFixed(b > 1024 ** 3 ? 1 : 2) + ' GB';
-  const desc = !c.on ? 'Names, covers and tracklists sync while you\'re signed in. Turn this on to upload songs too.' : UI.cloudProg ? cloudProgHTML() : UI.cloudMsg ? esc(UI.cloudMsg) : `${i.limit ? gb(i.bytes || 0) + ' of ' + gb(i.limit) + ' used' : 'On'}${i.trialEnds ? ' · free week ends ' + new Date(i.trialEnds).toLocaleDateString() : ''}${c.at ? ' · synced ' + new Date(c.at).toLocaleString() : ''}`;
+  const desc = !c.on ? 'Names, covers and tracklists sync while you are signed in. Turn this on to also upload songs.' : UI.cloudProg ? cloudProgHTML() : UI.cloudMsg ? esc(UI.cloudMsg) : `${i.limit ? gb(i.bytes || 0) + ' of ' + gb(i.limit) + ' used' : 'On'}${i.trialEnds ? ' · free week ends ' + new Date(i.trialEnds).toLocaleDateString() : ''}${c.at ? ' · synced ' + new Date(c.at).toLocaleString() : ''}`;
   const scope = c.on ? setRow('What syncs', cloudPick() ? `Only what you choose: ${plural(cloudCols().length, 'project')} so far. Add more from a project's cloud badge or ··· menu.` : 'Full sync: your whole data folder (every project, album and CD design) stays in the cloud.', seg('cloudscope', [['pick', 'Chosen'], ['all', 'Full sync']], cloudPick() ? 'pick' : 'all', 'cloud-scope')) : '';
   return `<div id="cloudrow">${setRow('Cloud library', desc, c.on ? `<div class="crow"><button class="btn sm" data-act="cloud-now">Sync now</button><button class="btn sm" data-act="cloud-off">Turn off</button></div>` : `<button class="btn sm primary" data-act="cloud-on">Turn on</button>`)}${scope}</div>`;
 }
@@ -8105,7 +8105,7 @@ let acctLibT = 0;
 function acctLibSync(now) {
   clearTimeout(acctLibT); if (!(UI.acct && UI.acct.signedIn && tpDesktop.account.library)) return;
   acctLibT = setTimeout(async () => { const m = libManifest(), c = `${m.albums.filter(a => !a.digital).length} projects · ${m.albums.filter(a => a.digital).length} digital albums · ${m.songs.length} songs`;
-    const r = await tpDesktop.account.library(JSON.stringify(m), c, APP_VERSION); if (r && r.ok) { S.acctLib = { at: r.at, counts: c }; save.inLib = true; save(); save.inLib = false; } else if (now) toast("Couldn't save your library list: " + ((r && r.error) || 'unknown error'));
+    const r = await tpDesktop.account.library(JSON.stringify(m), c, APP_VERSION); if (r && r.ok) { S.acctLib = { at: r.at, counts: c }; save.inLib = true; save(); save.inLib = false; } else if (now) toast("Could not save your library list: " + ((r && r.error) || 'unknown error'));
     if (now && r && r.ok) toast('Library list saved to your account'); if (S.view === 'settings') renderMain(); }, now ? 0 : 60000);
 }
 /* usernames: picked once you sign in; reserved ones are held and awarded on the Compass release site */
@@ -8115,7 +8115,7 @@ function acctNameRows(A) {
     `<div class="crow"><input class="field" id="acct-name" placeholder="${u ? 'New username' : 'username'}" autocomplete="off" style="width:160px"><button class="btn sm ${u ? '' : 'primary'}" data-act="acct-name">${u ? 'Change' : 'Claim'}</button></div>`);
   h += setRow('Profile picture', '', `<div class="crow">${P.avatar ? `<img class="acct-pic" src="${P.avatar}" alt="">` : ''}<button class="btn sm" data-act="acct-pic">${P.avatar ? 'Change' : 'Add'}</button></div>`);
   h += setRow('Roles', P.roles ? esc(P.roles.split(',').map(x => x[0].toUpperCase() + x.slice(1)).join(', ')) : 'Not set.', '<button class="btn sm" data-act="acct-roles">Edit</button>');
-  h += setRow('Account ID', 'Give this to the developer if you were promised a reserved name.', `<code class="faint small" style="user-select:all">${esc(A.uid || '')}</code>`);
+  h += setRow('Account ID', 'Provide this to the developer if a reserved name was promised to you.', `<code class="faint small" style="user-select:all">${esc(A.uid || '')}</code>`);
   return h;
 }
 /* account button, top right on every page: picture (or initial); click for your stats. Friends go here later. */
@@ -8142,16 +8142,16 @@ function acctPop() {
 /* app settings keep only the cloud; everything about you lives in your profile (the picture, top right) */
 function cloudCardHTML() { const A = UI.acct; if (!A || !A.available) return '';
   const L = S.acctLib, prof = setRow('Profile', 'Your username, picture, roles, artist name and account are in your profile.', '<button class="btn sm" data-act="profile-open">Open profile</button>');
-  return `<section class="set-card box" id="cloudcard"><h2>Cloud</h2>${A.signedIn ? cloudRow() + setRow('Library in your account', L ? `${esc(L.counts)} · saved ${new Date(L.at).toLocaleString()}. A list of what you have, not the audio.` : 'Not saved yet.', `<button class="btn sm" data-act="acct-lib">Save now</button>`) : setRow('Cloud library', 'Sign in to keep your projects in the cloud and use them on your phone.', `<button class="btn sm" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`)}${prof}</section>`; }
+  return `<section class="set-card box" id="cloudcard"><h2>Cloud</h2>${A.signedIn ? cloudRow() + setRow('Library in your account', L ? `${esc(L.counts)} · saved ${new Date(L.at).toLocaleString()}. A list of what you have, not the audio.` : 'Not saved.', `<button class="btn sm" data-act="acct-lib">Save now</button>`) : setRow('Cloud library', 'Sign in to keep your projects in the cloud and use them on your phone.', `<button class="btn sm" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`)}${prof}</section>`; }
 function collectionHTML() { // what you own: digital albums (each a numbered copy) and themes
   const albums = S.cols.filter(c => isMine(c) && isVerified(c)), cur = curSkin();
-  return `<h3 class="pf-h">Digital albums <span class="faint">${albums.length}</span></h3>${albums.length ? `<div class="pf-alb">${albums.map(c => `<button class="pf-a" data-act="col" data-id="${c.id}" title="${esc(c.name)} · ${esc(copyLabel(c))}"><span class="pf-cov">${albumArt(c)}</span><b>${esc(c.name)}</b><small>${esc(copyLabel(c).replace('Verified · ', ''))}</small></button>`).join('')}</div>` : '<p class="faint small">Albums you get from the Music Store show here.</p>'}
+  return `<h3 class="pf-h">Digital albums <span class="faint">${albums.length}</span></h3>${albums.length ? `<div class="pf-alb">${albums.map(c => `<button class="pf-a" data-act="col" data-id="${c.id}" title="${esc(c.name)} · ${esc(copyLabel(c))}"><span class="pf-cov">${albumArt(c)}</span><b>${esc(c.name)}</b><small>${esc(copyLabel(c).replace('Verified · ', ''))}</small></button>`).join('')}</div>` : '<p class="faint small">Albums from the Music Store appear here.</p>'}
     <h3 class="pf-h">Themes <span class="faint">${THEMES.filter(t => themeOwned(t.id)).length}</span><button class="btn sm" data-act="themes-open" style="margin-left:auto">All themes</button></h3><div class="pf-th">${THEMES.filter(t => themeOwned(t.id)).map(t => `<button class="pf-t ${cur === t.id ? 'on' : ''}" data-act="pref-skin" data-k="${t.id}" title="${esc(t.desc)}"><span class="th-sw" style="--a:${t.sw[0]};--b:${t.sw[1]};--c:${t.sw[2]}"><i></i><i></i><i></i></span><b>${esc(t.name)}</b><small>${cur === t.id ? 'In use' : esc(t.how === 'Free' ? 'Free' : t.how)}</small></button>`).join('')}</div>`; }
 function profileHTML() { const A = UI.acct || {}, P = UI.acctProfile || {};
   const artist = setRow('Main artist name', 'Used when a project has no artist.', `<input class="field" id="set-artist" data-cc="artist" value="${esc(S.concept.artist === 'Artist Name' ? '' : S.concept.artist || '')}" placeholder="${esc(artistOf())}" autocomplete="off">`)
     + setRow('Verified badge', 'Check mark next to your name.', `<label class="check"><input type="checkbox" data-cc="verified" ${S.concept.verified ? 'checked' : ''}><span>Verified artist</span></label>`);
   const head = `<div class="pf-head"><button class="pf-av" data-act="${A.signedIn ? 'acct-pic' : 'acct-in'}" title="${A.signedIn ? 'Change your picture' : 'Sign in'}" style="${P.avatar ? `background-image:url(${P.avatar})` : ''}">${P.avatar ? '' : esc((P.username || myArtist() || 'M').slice(0, 1).toUpperCase())}</button>
-    <div><h2>${esc(A.signedIn ? (A.name || 'Your profile') : 'Your profile')}</h2><p class="faint small">${P.username ? '@' + esc(P.username) : A.signedIn ? 'No username yet' : 'Not signed in'}${A.email ? ' · ' + esc(A.email) : ''}</p></div></div>`;
+    <div><h2>${esc(A.signedIn ? (A.name || 'Your profile') : 'Your profile')}</h2><p class="faint small">${P.username ? '@' + esc(P.username) : A.signedIn ? 'No username' : 'Not signed in'}${A.email ? ' · ' + esc(A.email) : ''}</p></div></div>`;
   if (!A.available) return head + artist + collectionHTML();
   if (!A.signedIn) return head + collectionHTML() + setRow('Account', 'Sign in to claim a username, back up your profile and use online features.', `<button class="btn sm primary" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`) + artist;
   return head + acctNameRows(A) + artist + collectionHTML() + setRow('Account', `${esc(A.name || '')}${A.name && A.email ? ' · ' : ''}${esc(A.email || '')}`, `<div class="crow">${A.photo ? `<img class="acct-pic" src="${esc(A.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<button class="btn sm" data-act="acct-out">Sign out</button></div>`);
@@ -8159,7 +8159,7 @@ function profileHTML() { const A = UI.acct || {}, P = UI.acctProfile || {};
 function acctRowHTML() {
   const A = UI.acct; if (!A || !A.available) return '';
   if (!A.signedIn) return setRow('Account', 'Sign in to back up your profile and use online features.', `<button class="btn sm" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`);
-  const L = S.acctLib; return acctNameRows(A) + cloudRow() + setRow('Library in your account', L ? `${esc(L.counts)} · saved ${new Date(L.at).toLocaleString()}. A list of what you have, not the audio.` : 'Not saved yet.', `<button class="btn sm" data-act="acct-lib">Save now</button>`) + setRow('Account', `${esc(A.name || '')}${A.name && A.email ? ' · ' : ''}${esc(A.email || '')}`, `<div class="crow">${A.photo ? `<img class="acct-pic" src="${esc(A.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<button class="btn sm" data-act="acct-out">Sign out</button></div>`);
+  const L = S.acctLib; return acctNameRows(A) + cloudRow() + setRow('Library in your account', L ? `${esc(L.counts)} · saved ${new Date(L.at).toLocaleString()}. A list of what you have, not the audio.` : 'Not saved.', `<button class="btn sm" data-act="acct-lib">Save now</button>`) + setRow('Account', `${esc(A.name || '')}${A.name && A.email ? ' · ' : ''}${esc(A.email || '')}`, `<div class="crow">${A.photo ? `<img class="acct-pic" src="${esc(A.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<button class="btn sm" data-act="acct-out">Sign out</button></div>`);
 }
 /* Settings › Graphics › Graphics card (desktop): Fast (default) or Power saving, applied at the next start, with a restart button when it differs */
 function gpuCtl() { const G = UI.gpu; if (!G) { if (!gpuCtl.asked && window.tpDesktop && tpDesktop.gpu) { gpuCtl.asked = true; tpDesktop.gpu.get().then(g => { if (g) { UI.gpu = g; gpuPaint(); } }).catch(() => { }); } }
@@ -8211,7 +8211,7 @@ async function storageCheck(force) { // fills UI.store; Settings shows it; warns
 }
 /* the cloud manager: every project, what of it is in the cloud, and what to do about it */
 async function cmLoad() { const C = CLD(); if (!C) return; UI.cm = UI.cm || { q: '', f: 'all', sort: 'size' }; UI.cm.busy = true; cmPaint();
-  try { const r = await C.json('GET', '/v1/cloud/files'); if (!r.ok) throw new Error(r.error || 'The cloud didn\'t answer'); UI.cm.files = new Map(r.data.files); if (S.cloud) S.cloud.info = { ...(S.cloud.info || {}), ...r.data }; UI.cm.err = null; }
+  try { const r = await C.json('GET', '/v1/cloud/files'); if (!r.ok) throw new Error(r.error || 'The cloud did not respond'); UI.cm.files = new Map(r.data.files); if (S.cloud) S.cloud.info = { ...(S.cloud.info || {}), ...r.data }; UI.cm.err = null; }
   catch (e) { UI.cm.err = e.message || String(e); } UI.cm.busy = false; cmPaint(); }
 function cmRows() { const F = (UI.cm && UI.cm.files) || new Map(), up = new Set(cloudCols().map(c => c.id));
   return S.cols.filter(c => !isFolder(c) && !c.example).map(c => { const keys = [...projKeys(c)], songKeys = keys.filter(k => !/^art:/.test(k)), inc = songKeys.filter(k => F.has(k));
@@ -8222,7 +8222,7 @@ function cmHTML() { const M = UI.cm || {}, q = (M.q || '').toLowerCase().trim(),
   const top = Math.max(1, ...rows.map(r => r.cloudBytes)); // bars are relative to the biggest project shown
   rows.sort((a, b) => M.sort === 'name' ? a.c.name.localeCompare(b.c.name) : M.sort === 'recent' ? (b.c.created || 0) - (a.c.created || 0) : b.cloudBytes - a.cloudBytes || a.c.name.localeCompare(b.c.name));
   const st = r => r.songsAll && r.songsUp === r.songsAll ? 'All songs in the cloud' : r.songsUp ? `${r.songsUp} of ${r.songsAll} songs in the cloud` : 'Name, cover and tracklist only';
-  const acts = r => `${!r.here ? `<button class="btn sm" data-act="cm-dl" data-id="${r.c.id}">${ico('import', 13)} Download</button>` : r.songsUp ? `<button class="btn sm" data-act="cm-local" data-id="${r.c.id}" title="Take the songs and files out of the cloud. The project stays on this computer, and its name, cover and tracklist stay in your list.">Keep on this computer only</button>` : `<button class="btn sm" data-act="cm-up" data-id="${r.c.id}" title="Upload this project's songs and files">${ico('upload', 13)} Upload songs</button>`}<button class="ib cm-del" data-act="cm-del" data-id="${r.c.id}" title="Delete everywhere: from the cloud and from this computer (it waits in Recently deleted for 30 days)" aria-label="Delete ${esc(r.c.name)} everywhere">${ico('trash', 14)}</button>`;
+  const acts = r => `${!r.here ? `<button class="btn sm" data-act="cm-dl" data-id="${r.c.id}">${ico('import', 13)} Download</button>` : r.songsUp ? `<button class="btn sm" data-act="cm-local" data-id="${r.c.id}" title="Removes the songs and files from the cloud. The project stays on this computer, and its name, cover and tracklist stay in your list.">Keep on this computer only</button>` : `<button class="btn sm" data-act="cm-up" data-id="${r.c.id}" title="Upload this project's songs and files">${ico('upload', 13)} Upload songs</button>`}<button class="ib cm-del" data-act="cm-del" data-id="${r.c.id}" title="Delete everywhere: from the cloud and from this computer (it waits in Recently deleted for 30 days)" aria-label="Delete ${esc(r.c.name)} everywhere">${ico('trash', 14)}</button>`;
   return `<h2>Cloud projects</h2><p class="faint small" style="margin:-4px 0 10px">${ci.limit ? `${bytes(ci.bytes || 0)} of ${bytes(ci.limit)} used. ` : ''}Every project's name, cover and tracklist is listed. Songs and files go up only for the ones you upload.</p>
     <div class="cm-tools"><label class="search box">${ico('search', 15)}<input id="cm-q" type="search" placeholder="Search projects" value="${esc(M.q || '')}" autocomplete="off" aria-label="Search projects"></label>
       ${seg('cmf', [['all', 'All'], ['songs', 'Songs in cloud'], ['info', 'Info only'], ['here', 'On this computer'], ['away', 'Not on this computer']], M.f || 'all', 'cm-f')}
@@ -8252,7 +8252,7 @@ function renderSettings(m) {
       ${modThemes().length ? setRow('Custom theme', 'From the Themes mod.', `<div class="sel box"><select id="set-modtheme" aria-label="Custom theme"><option value="">None</option>${modThemes().map(t => `<option value="${esc(t.key)}" ${P.modTheme === t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>`) : ''}
       ${window.tpDesktop && tpDesktop.zoom ? setRow('Interface size', 'Auto shrinks the app a little in smaller windows so everything fits like full screen.', `<div class="set-slide">${seg('setscale', [['auto', 'Auto'], ['0.9', 'Small'], ['1', 'Medium'], ['1.1', 'Large']], String(P.scale || 'auto'), 'pref-scale')}<input type="range" class="set-rng" id="set-scale" min="75" max="135" step="1" value="${Math.round((({ auto: 1, '0.9': .9, '1': 1, '1.1': 1.12 })[String(P.scale || 'auto')] || +P.scale || 1) * 100)}" aria-label="Interface size" title="Interface size"><output id="set-scale-v">${Math.round((({ auto: 1, '0.9': .9, '1': 1, '1.1': 1.12 })[String(P.scale || 'auto')] || +P.scale || 1) * 100)}%</output></div>`) : ''}
       ${setRow('Frosted panels', 'Glass behind a project\'s name and songs when it has a background. Projects can choose their own.', seg('setfrost', [['on', 'On'], ['off', 'Off']], S.prefs.frost === false ? 'off' : 'on', 'pref-frost'))}
-      ${setRow('Playing song', 'Color of the song that\'s playing in a list.', seg('setplaycol', [['album', 'Album color'], ['white', 'White']], S.prefs.playColor || 'album', 'pref-playcol'))}
+      ${setRow('Playing song', 'Color of the playing song in a list.', seg('setplaycol', [['album', 'Album color'], ['white', 'White']], S.prefs.playColor || 'album', 'pref-playcol'))}
       ${setRow('Song spacing', 'Space between songs in lists.', `<div class="set-slide">${seg('setrows', [['compact', 'Compact'], ['comfy', 'Comfortable'], ['roomy', 'Spacious']], P.rowPad != null ? '' : P.rows || 'compact', 'pref-rows')}<input type="range" class="set-rng" id="set-rowpad" min="2" max="18" step="1" value="${P.rowPad != null ? P.rowPad : ({ compact: 7, comfy: 10, roomy: 13 })[P.rows || 'compact']}" aria-label="Song spacing" title="Song spacing"></div>`)}
       ${setRow('Reduce animations', 'Turns off motion effects.', sw('reduceMotion', P.reduceMotion, 'Reduce animations'))}
       ${setRow('Project gradient', 'Cover colors behind the project page.', sw('gradient', P.gradient, 'Project gradient'))}
@@ -8278,13 +8278,13 @@ function renderSettings(m) {
       ${P.sounds !== false ? SND_GROUPS.map(([g, l]) => setRow(l, '', sw('snd-' + g, !(P.sndOff || {})[g], l))).join('') + setRow('Volume', '', `<input type="range" class="set-rng" id="set-sndvol" min="0" max="100" value="${P.sndVol ?? 60}" aria-label="Sound volume">`) : ''}
     </section>
     <section class="set-card box"><h2>CD Player</h2>
-      ${setRow('Show the CD when idle', 'When music is playing and you haven\'t touched anything for a while, the CD that\'s playing comes up in the viewer. Move the mouse to bring the buttons back.', seg('setidle', [['0', 'Off'], ['30', '30 s'], ['60', '1 min'], ['120', '2 min'], ['300', '5 min']], String(P.idleCd === undefined ? 60 : P.idleCd), 'pref-idle'))}
+      ${setRow('Show the CD when idle', 'When music is playing and the app is idle for a while, the playing CD appears in the viewer. Move the mouse to show the controls again.', seg('setidle', [['0', 'Off'], ['30', '30 s'], ['60', '1 min'], ['120', '2 min'], ['300', '5 min']], String(P.idleCd === undefined ? 60 : P.idleCd), 'pref-idle'))}
     </section>
     <section class="set-card box" id="storecard"><h2>Storage</h2>${storageHTML()}</section>
     <section class="set-card box"><h2>Backup</h2>
       ${setRow('Back up everything', 'Every project, song, cover, CD design and font in one zip.', `<button class="btn sm" data-act="backup">${ico('save', 14)} Back up</button>`)}
       ${window.tpDesktop && tpDesktop.pdir ? setRow('Project data folder', 'Songs you add are copied here, and Download saves each project here in a folder of its own. Projects can choose their own from their ⋯ menu.', '<button class="btn sm" data-act="pdir-default">Change…</button>', esc(S.pdirDefault || 'Documents\\Compass\\Projects')) : ''}
-      ${setRow('Restore from a backup', 'Replaces everything in Compass.', `<button class="btn sm" data-act="restore">${ico('upload', 14)} Restore…</button>`)}
+      ${setRow('Restore from a backup', 'Replaces everything in Compass Music Player.', `<button class="btn sm" data-act="restore">${ico('upload', 14)} Restore…</button>`)}
       ${window.tpDesktop && tpDesktop.recover ? setRow('Find an older copy', 'Looks for an earlier version of your library list on this computer, if songs or projects went missing.', `<button class="btn sm" data-act="recover">Find…</button>`) : ''}
     </section>
     <section class="set-card box"><h2>Keyboard shortcuts</h2>
@@ -8297,7 +8297,7 @@ function renderSettings(m) {
     ${pluginsSettingsHTML()}
     <section class="set-card box"><h2>About</h2>
       ${setRow('Compass Music Player ' + esc(verName(APP_VERSION)), 'Made by sxteen ways and trulytamed.', `<div class="crow">${window.tpDesktop ? `<button class="btn sm" data-act="desk-update" title="Updates install over this version. Your projects are kept.">${ico('repeat', 14)} Check for updates</button>` : ''}<button class="btn sm" data-act="changelog">${ico('list', 14)} What's new</button></div>`)}
-      ${window.tpDesktop ? setRow('Experimental build', 'Get test versions before everyone else. They may have bugs. Your projects are kept either way.', sw('expBuild', S.prefs.expBuild, 'Experimental build')) : ''}
+      ${window.tpDesktop ? setRow('Experimental build', 'Receive test versions early. They may contain bugs. Your projects are kept in either case.', sw('expBuild', S.prefs.expBuild, 'Experimental build')) : ''}
     </section>
     <section class="set-card box"><h2>Recently deleted</h2><p class="faint small" style="margin:0 0 8px">Kept for 30 days.</p>
       ${S.trash.length ? S.trash.slice(0, UI.trashAll ? Infinity : 5).map((x, i) => setRow(esc(x.kind === 'project' ? x.c.name : x.t.title), `${x.kind === 'project' ? (KINDS[x.c.type] || 'Project') : 'Song'} · deleted ${new Date(x.at).toLocaleDateString()} · ${Math.max(0, 30 - Math.floor((Date.now() - x.at) / DAY))} days left`, `<div class="crow"><button class="btn sm" data-act="trash-restore" data-k="${i}">Restore</button><button class="btn sm" data-act="trash-purge" data-k="${i}">Delete now</button></div>`)).join('') + `<div class="crow" style="margin-top:8px">${S.trash.length > 5 ? `<button class="btn sm" data-act="trash-more">${UI.trashAll ? 'Show fewer' : `Show all ${S.trash.length}`}</button>` : ''}<button class="btn sm" data-act="trash-empty">${ico('trash', 13)} Delete all</button></div>` : '<p class="faint small">Nothing deleted.</p>'}
@@ -8356,7 +8356,7 @@ async function restoreAll(file) {
   if (!window.JSZip) return toast('Zip support did not load, so backups are unavailable');
   try {
     const z = await JSZip.loadAsync(file), j = z.file('tamed-player-backup.json');
-    if (!j) return toast('Not a Compass backup. To import music, drop the zip in the Library.');
+    if (!j) return toast('Not a Compass Music Player backup. To import music, drop the zip in the Library.');
     const meta = JSON.parse(await j.async('string')); toast('Restoring…');
     for (const [k, f] of Object.entries(meta.files || {})) { const e = z.file(f.n); if (e) { const b = await e.async('blob'); await DB.put(k, f.type ? new Blob([b], { type: f.type }) : b); } }
     localStorage.setItem(KEY, JSON.stringify(meta.state)); try { localStorage.setItem('compass.pathcheck', '1'); } catch (e) { } location.reload();
@@ -8636,12 +8636,12 @@ async function convRun() {
   const url = ($('#cv-url') || {}).value ? $('#cv-url').value.trim() : '', files = UI.convFiles || [], jobs = [];
   if (url) jobs.push({ link: url }); files.forEach(f => jobs.push({ file: f }));
   if (!jobs.length) return toast('Paste a link or choose a file first');
-  if (url && !(window.tpDesktop && tpDesktop.conv)) return toast('Links need the Compass app for Windows');
+  if (url && !(window.tpDesktop && tpDesktop.conv)) return toast('Links require Compass Music Player for Windows');
   const btn = $('#modal [data-act="cv-ok"]'); if (btn) btn.disabled = true; UI.convBusy = true; let done = 0, last = null;
   for (const j of jobs) {
     try {
       let ab, name;
-      if (j.link) { st('Downloading from the link… (the first time also fetches the download tool)'); const r = await tpDesktop.conv.link(j.link); if (!r || !r.ok) throw new Error((r && r.error) || 'Download failed'); ab = r.data.buffer.slice(r.data.byteOffset, r.data.byteOffset + r.data.byteLength); name = r.name; }
+      if (j.link) { st('Downloading from the link… (the download tool is fetched the first time)'); const r = await tpDesktop.conv.link(j.link); if (!r || !r.ok) throw new Error((r && r.error) || 'Download failed'); ab = r.data.buffer.slice(r.data.byteOffset, r.data.byteOffset + r.data.byteLength); name = r.name; }
       else { ab = await j.file.arrayBuffer(); name = j.file.name; }
       st(`Reading ${convTitle(name)}…`); const buf = await decodeAny(ab).catch(() => { throw new Error(`${convTitle(name)} has no audio Compass Music Player can read`); });
       st(`Making ${fmt.toUpperCase()}…`); const out = fmt === 'wav' ? encWav(buf) : await encMp3(buf, p => st(`Making MP3… ${Math.round(p * 100)}%`)), title = convTitle(name);
@@ -8742,7 +8742,7 @@ function qrFillCams(cams, curId) {
 }
 function qrFail(e, cams) {
   const n = e && e.name || '', win = !!(window.tpDesktop && tpDesktop.openCameraSettings), box = $('#qr-result');
-  const why = n === 'NotAllowedError' || n === 'SecurityError' ? 'Windows blocked the camera for Compass.'
+  const why = n === 'NotAllowedError' || n === 'SecurityError' ? 'Windows blocked the camera for Compass Music Player.'
     : n === 'NotReadableError' || n === 'AbortError' || n === 'TrackStartError' ? 'The camera is busy or blocked. Close apps that use it (Zoom, Discord, OBS, Teams) and check Windows camera privacy.'
     : !cams.length ? 'Windows reports no cameras. Check the camera is plugged in and turned on, and that Windows camera privacy allows desktop apps.'
     : "Couldn't start the camera.";
@@ -8778,7 +8778,7 @@ async function qrDecode(src, w, h) {
 async function qrRead(src, w, h) { QR.busy = true; let code = null; try { code = await qrDecode(src, w, h); } catch (e) {} QR.busy = false; if (code && !QR.done) { QR.done = true; qrStop(); qrUnlock(code); } return code; }
 async function qrPhoto(f) {
   if (!f) return; qrStop(); qrMsg('Reading the photo…');
-  try { const bm = await createImageBitmap(f); const code = await qrRead(bm, bm.width, bm.height); if (!code) qrMsg('No QR code found in that photo. Try a sharper one.'); }
+  try { const bm = await createImageBitmap(f); const code = await qrRead(bm, bm.width, bm.height); if (!code) qrMsg('No QR code found in this photo. Try a sharper photo.'); }
   catch (e) { qrMsg("Couldn't open that image."); }
 }
 const QR_AWARD = 'sxteen-ways-movie';
@@ -8874,7 +8874,7 @@ async function importFiles(files) {
     } else ents.push({ name: f.name, path: f.webkitRelativePath || f.name, blob: f });
   }
   const metaEnt = ents.find(e => e.name === 'project.json');
-  if (metaEnt) { try { return await restoreProject(ents, metaEnt); } catch (e) { toast("Couldn't read the project file. Importing the audio only."); } }
+  if (metaEnt) { try { return await restoreProject(ents, metaEnt); } catch (e) { toast("Could not read the project file. Importing the audio only."); } }
   const auds = ents.filter(e => AUD.test(e.name)), imgs = ents.filter(e => /\.(jpe?g|png|webp|gif)$/i.test(e.name));
   if (!auds.length) { st(''); return toast('No audio found in that download'); }
   st(`Reading ${auds.length} track${auds.length > 1 ? 's' : ''}…`);
@@ -9109,7 +9109,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'plug-tog': plugToggle(k, el); break;
     case 'sb-window': sbPopOut(); break;
     case 'sb-popin': sbPopIn(); break;
-    case 'pref-tog': if (k.startsWith('snd-')) { const g = k.slice(4); S.prefs.sndOff = { ...(S.prefs.sndOff || {}), [g]: !(S.prefs.sndOff || {})[g] }; save(); renderMain(); break; } if (k === 'sounds' && S.prefs.sounds === undefined) S.prefs.sounds = true; if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; if (k === 'cutsDrawer' && S.prefs.cutsDrawer === undefined) S.prefs.cutsDrawer = true; if (k === 'cutsDrawer') setTimeout(refresh, 0); if (k === 'btn3d' && S.prefs.btn3d == null) S.prefs.btn3d = btn3dOn(); S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } if (k === 'btn3d') applySkin(); if (k === 'expBuild' && window.tpDesktop) { tpDesktop.expBuild && tpDesktop.expBuild(S.prefs.expBuild); toast(S.prefs.expBuild ? 'Experimental builds on. Check for updates to get the newest test version.' : 'Back on stable builds. You get the next stable version when it comes out.'); } if (k === 'sounds') renderMain(); el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
+    case 'pref-tog': if (k.startsWith('snd-')) { const g = k.slice(4); S.prefs.sndOff = { ...(S.prefs.sndOff || {}), [g]: !(S.prefs.sndOff || {})[g] }; save(); renderMain(); break; } if (k === 'sounds' && S.prefs.sounds === undefined) S.prefs.sounds = true; if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; if (k === 'cutsDrawer' && S.prefs.cutsDrawer === undefined) S.prefs.cutsDrawer = true; if (k === 'cutsDrawer') setTimeout(refresh, 0); if (k === 'btn3d' && S.prefs.btn3d == null) S.prefs.btn3d = btn3dOn(); S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } if (k === 'btn3d') applySkin(); if (k === 'expBuild' && window.tpDesktop) { tpDesktop.expBuild && tpDesktop.expBuild(S.prefs.expBuild); toast(S.prefs.expBuild ? 'Experimental builds on. Check for updates to get the newest test version.' : 'Back on stable builds. You will receive the next stable version when it is released.'); } if (k === 'sounds') renderMain(); el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
     case 'backup': backupAll(); break;
     case 'restore': if (!confirmBtn(el, 'Click again, then choose the backup')) break; $('#restorefile').click(); break;
     case 'wipe': if (!confirmBtn(el, 'Click again to erase everything')) break; try { localStorage.removeItem(KEY); } catch (e) { } try { indexedDB.deleteDatabase('glassroom'); } catch (e) { } setTimeout(() => location.reload(), 300); break;
@@ -9172,7 +9172,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
         ...(c.cover ? [{ label: D.$.cover === c.cover ? 'Linked to cover ' + (ci + 1) : 'Link to cover ' + (ci + 1), act: 'cd-dsg-link', icon: D.$.cover === c.cover ? 'check' : 'link' }] : []), ...(all.length > 1 ? [{ sep: 1 }, { label: 'Delete design', act: 'cd-dsg-del', icon: 'trash', danger: 1 }] : [])]); break; }
     case 'cd-link': { const c = cdCol(); if (!c || !c.cdOnly) break; if (k) c.linkTo = k; else delete c.linkTo; save(); renderCD($('#main')); if (C3) buildCase(); toast(k ? 'Linked to ' + col(k).name + '. Use Update tracklist to put its songs on the CD.' : 'Unlinked'); break; }
     case 'cdx-del': { const c = col(id); if (!c || !c.cdOnly) break; askSure('Delete ' + c.name + '?', 'This CD and its design are deleted. Projects are not affected.', 'Delete').then(ok => { if (!ok) return; /* CDs and copies ("my version") can live in either list */ S.cds = (S.cds || []).filter(x => x !== c); S.cols = S.cols.filter(x => x !== c); if (S.cd.designs) delete S.cd.designs[c.id]; if (S.cd.alts) { delete S.cd.alts[c.id]; Object.keys(S.cd.alts).forEach(k => { if (Array.isArray(S.cd.alts[k])) S.cd.alts[k] = S.cd.alts[k].filter(x => x !== c.id && (x || {}).id !== c.id); }); } if (UI.cpId === c.id) UI.cpId = null; if (S.view === 'collection' && S.colId === c.id) S.view = 'cdplayer'; S.cd.tabs = (S.cd.tabs || []).filter(x => x !== c.id); S.cd.home = true; save(); refresh(); toast('CD deleted'); }); break; }
-    case 'cdh-openmenu': { const r = el.getBoundingClientRect(), a = cdList().filter(c => S.cd.designs && S.cd.designs[c.id]); ctxMenu(r.right + 6, r.top, [{ head: 'Open a CD' }, ...(a.length ? a.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, icon: 'edit' })) : [{ label: 'No CDs started yet', disabled: true }])]); break; }
+    case 'cdh-openmenu': { const r = el.getBoundingClientRect(), a = cdList().filter(c => S.cd.designs && S.cd.designs[c.id]); ctxMenu(r.right + 6, r.top, [{ head: 'Open a CD' }, ...(a.length ? a.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, icon: 'edit' })) : [{ label: 'No CDs started', disabled: true }])]); break; }
     case 'cdh-more': { const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 4, cdCardMenu(id)); break; }
     case 'cdh-video': viewerFor(id); setTimeout(exportShowcase, 600); break;
     case 'cd-lstyle': { const L = selLayer(); if (!L) break; UI.lsSnap = JSON.stringify(L); UI.lsSec = UI.lsSec || 'blend'; openModal('lstyle', L.id); break; }
@@ -9189,7 +9189,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'cdp-view': viewerFor(id, { list: cdList().map(c => c.id) }); break; /* View Only: the CD, no music */
     case 'cdp-play': viewerFor(id, { list: cdList().map(c => c.id), play: true }); break;
     case 'cuts-tog': UI.cutsOpen = { ...(UI.cutsOpen || {}), [id]: !(UI.cutsOpen || {})[id] }; renderList(); break; /* bh-addlib: the undesignated drawer */
-    case 'cuts-in': { const c = col(S.colId); if (!c || isFrozen(c) || !cutsMove(c, id, false)) break; save(); refresh(); toast(cutsShown(c) ? 'Moved to undesignated' : 'Moved to undesignated (drawer hidden — show it in project settings)'); break; }
+    case 'cuts-in': { const c = col(S.colId); if (!c || isFrozen(c) || !cutsMove(c, id, false)) break; save(); refresh(); toast(cutsShown(c) ? 'Moved to undesignated' : 'Moved to undesignated. The drawer is hidden; show it in project settings.'); break; }
     case 'cuts-out': { const c = col(S.colId); if (!c || isFrozen(c) || !cutsMove(c, id, true, k)) break; save(); refresh(); toast('Moved to the tracklist'); break; }
     case 'cuts-rm': { const c = col(S.colId); if (!c) break; c.cuts = (c.cuts || []).filter(x => x !== id); save(); refresh(); break; }
     case 'cuts-hide1': { const c = col(id); if (!c) break; c.cutsHidden = true; save(); refresh(); toast('Undesignated drawer hidden in ' + c.name + '. Turn it back on in Project details.'); break; }
@@ -9243,7 +9243,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
       if (!(UI.modal && UI.modal.kind === 'cloudask')) { openModal('cloudask'); break; } // always ask what to upload first
       const ids = new Set($$('#ca-list [data-caid]:checked').map(i => i.dataset.caid)); S.cols.forEach(c => { if (ids.has(c.id)) c.cloud = true; else Reflect.deleteProperty(c, 'cloud'); });
       closeModal(); S.cloud = { ...(S.cloud || {}), on: true, asked: true, scope: S.cloud && S.cloud.scope === 'all' ? 'all' : 'pick' }; save(); cloudStart(); cloudSync(true); cloudPaint(); renderMain();
-      if (!ids.size) toast('The cloud is on. Sync a project from its cloud badge whenever you like.'); break; }
+      if (!ids.size) toast('The cloud library is on. Sync a project at any time from its cloud badge.'); break; }
     case 'ca-all': $$('#ca-list [data-caid]').forEach(i => { i.checked = k === '1'; }); caCount(); break;
     case 'cloud-no': closeModal(); S.cloud = { on: false, asked: true }; save(); toast('You can turn on the cloud library in Settings'); break;
     case 'cloud-off': S.cloud = { ...(S.cloud || {}), on: false }; clearInterval(cloudStart.t); save(); cloudPaint(); toast('Cloud sync is off. Nothing was deleted.'); break;
@@ -9263,7 +9263,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'aw-open': awardClose(); S.view = 'collection'; S.colId = id; refresh(); if (isSealed(col(id))) unsealCol(col(id)); break; /* its key says Open album: a sealed one is opened */
     case 'unseal': if (col(id)) unsealCol(col(id)); break;
     case 'srv-qty': UI.srvQty = Math.max(1, (UI.srvQty || 1) + (+k || 0)); renderMain(); break;
-    case 'srv-buy': case 'srv-gift': toast('Checkout opens when payments are connected. Nothing was charged.'); break;
+    case 'srv-buy': case 'srv-gift': toast('Checkout will be available when payments are connected. You have not been charged.'); break;
     case 'srv-disc': UI.srvDisc = k === '1'; S.cd.discOut = UI.srvDisc; $$('#srv-mk button').forEach(b => b.classList.toggle('on', (b.dataset.k === '1') === UI.srvDisc)); break;
     case 'srv-open': if (UI.srvOpen !== id) spLeave(); UI.srvQty = 1; UI.srvOpen = id; S.view = 'store'; refresh(); $('#main').scrollTop = 0; break;
     case 'srv-back': spLeave(); UI.srvOpen = null; UI.srvArtist = null; renderMain(); $('#main').scrollTop = 0; break;
@@ -9273,7 +9273,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'srv-retry': storeLoad(true); break;
     case 'srv-get': { if (!srvOn()) { acctPop(); break; } el.disabled = true; TOK().claim(id).then(async r => { if (!r || !r.ok) { el.disabled = false; return toast((r && r.error) || "Couldn't get that album. Try again."); } await tokSync(); const c = S.cols.find(x => x.srvTok && x.srvTok.rel === id); if (c && isSealed(c)) { S.view = 'collection'; S.colId = c.id; UI.sealFocus = { id: c.id, at: Date.now() }; refresh(); return; } /* got it: land on it, sealed, with Open album */ renderMain(); }); break; }
     case 'store-get': { const e = CATALOG.find(x => 'cat:' + x.id === id); if (!e) break; el.disabled = true; storeGet(e.id).then(c => { if (!c) return; if (isSealed(c)) { S.view = 'collection'; S.colId = c.id; UI.sealFocus = { id: c.id, at: Date.now() }; } refresh(); toast(`${e.artist} ${e.name} added to Digital albums${isSealed(c) ? '. Open it to play.' : isVerified(c) ? ', verified' : '. Sign in to get it verified.'}`); }); break; }
-    case 'store-buy': toast('Checkout opens when payments are connected. Nothing was charged.'); break;
+    case 'store-buy': toast('Checkout will be available when payments are connected. You have not been charged.'); break;
     case 'sp-open': UI.spId = id; UI.spArtist = null; UI.spEd = k === 'cd' ? 'cd' : 'digital'; UI.spImg = null; S.view = 'store'; refresh(); $('#main').scrollTop = 0; break;
     case 'sp-back': UI.spId = null; UI.spArtist = null; spLeave(); refresh(); break;
     case 'sp-img': UI.spImg = k; renderMain(); break;
@@ -9362,7 +9362,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'cm-f': UI.cm.f = k; cmPaint(); break;
     case 'cm-dl': { const c = col(id); if (c) cloudDownload(c).then(() => cmPaint()); break; }
     case 'cm-up': { const c = col(id); if (!c) break; if (!(S.cloud && S.cloud.on)) { S.cloud = { ...(S.cloud || {}), on: true, asked: true, scope: 'pick' }; cloudStart(); } c.cloud = true; Reflect.deleteProperty(c, 'noCloud'); Reflect.deleteProperty(c, 'offList'); save(); toast('Uploading ' + c.name + '…'); cloudSync(true).then(cmLoad); break; }
-    case 'cm-local': { const c = col(id); if (!c) break; askSure('Keep ' + c.name + ' on this computer only?', 'Its songs and files come out of the cloud and free up space. The project stays here, and its name, cover and tracklist stay in your list. You can upload it again any time.', 'Remove from cloud').then(async ok => { if (!ok) return;
+    case 'cm-local': { const c = col(id); if (!c) break; askSure('Keep ' + c.name + ' on this computer only?', 'Its songs and files come out of the cloud and free up space. The project stays here, and its name, cover and tracklist stay in your list. You can upload it again at any time.', 'Remove from cloud').then(async ok => { if (!ok) return;
       try { const freed = await cmRemove(c, false); c.cloud = false; c.noCloud = true; if (S.cloud && S.cloud.fp) Reflect.deleteProperty(S.cloud.fp, c.id); save(); cloudMeta(); toast(`${c.name} is on this computer only. Freed ${bytes(freed)}.`); } catch (e) { toast(e.message); } UI.store && (UI.store.at = 0); openModal('cloudmgr'); cmPaint(); }); break; }
     case 'cm-del': { const c = col(id); if (c) delAsk(c); break; }
     case 'cm-del-old': { const c = col(id); if (!c) break; askSure('Delete ' + c.name + ' everywhere?', 'It comes out of the cloud and off this computer. It waits in Recently deleted for 30 days on this computer.', 'Delete everywhere').then(async ok => { if (!ok) return;
@@ -9395,7 +9395,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'ctx-export3d': exportCD3D(id); break;
     case 'pdir-open': { const c = col(id); if (c) projDir(c).then(d => tpDesktop.pdir.open(d)); break; }
     case 'pdir-pick': { const c = col(id); if (!c) break; projDir(c).then(cur => tpDesktop.pdir.pick(cur)).then(d => { if (!d) return; c.dataDir = d; save(); saveToDataFolder(c).then(() => renderMain()); }); break; }
-    case 'proj-dlmenu': { const c = col(id); if (!c) break; const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 6, [{ head: c.savedAt ? 'In your data folder' : 'Not in your data folder yet' },
+    case 'proj-dlmenu': { const c = col(id); if (!c) break; const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 6, [{ head: c.savedAt ? 'In your data folder' : 'Not in your data folder' },
       ...(c.savedAt ? [{ label: 'Show in folder', act: 'pdir-open', id: c.id, icon: 'folder' }] : []), { label: c.savedAt ? 'Update the copy in the data folder' : 'Save to the data folder', act: 'ctx-dlproj', id: c.id, icon: 'update' },
       { label: 'Save a copy somewhere else…', act: 'proj-copyto', id: c.id, icon: 'copy' }, { label: 'Use another folder for this project…', act: 'pdir-pick', id: c.id, icon: 'folder' }]); break; }
     case 'proj-copyto': { const c = col(id); if (!c) break; projDir(c).then(cur => tpDesktop.pdir.pick(cur)).then(d => { if (!d) return; saveToDataFolder(c, { dir: d.replace(/[\\/]+$/, '') + (d.includes('\\') ? '\\' : '/') + safeName(c.name) }); }); break; }
@@ -9424,7 +9424,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'sdir': S.songDir = k || null; save(); refresh(); break;
     case 'sdir-new': askText('New song folder', 'Folder').then(n => { n = (n || '').trim(); if (!n) return; const f = { id: uid(), name: n.slice(0, 60), ids: [...(UI.sel && UI.sel.size ? UI.sel : [])].filter(trk) }; songDirs().push(f); S.songDir = f.id; save(); refresh(); toast('Made ' + f.name + (f.ids.length ? ' with ' + plural(f.ids.length, 'song') : '. Drag songs onto it.')); }); break;
     case 'sdir-ren': { const f = songDirs().find(x => x.id === k); if (f) askText('Rename folder', f.name).then(n => { n = (n || '').trim(); if (n) { f.name = n.slice(0, 60); save(); refresh(); } }); break; }
-    case 'sdir-del': { const f = songDirs().find(x => x.id === k); if (f) askSure('Delete ' + f.name + '?', 'The folder goes away. Its songs stay in All songs.', 'Delete folder').then(ok => { if (!ok) return; S.songDirs = songDirs().filter(x => x !== f); S.songDir = null; save(); refresh(); }); break; }
+    case 'sdir-del': { const f = songDirs().find(x => x.id === k); if (f) askSure('Delete ' + f.name + '?', 'The folder is removed. Its songs remain in All songs.', 'Delete folder').then(ok => { if (!ok) return; S.songDirs = songDirs().filter(x => x !== f); S.songDir = null; save(); refresh(); }); break; }
     case 'sdir-add': { const f = songDirs().find(x => x.id === id), ids = String(k).split(',').filter(trk); if (!f) break; let n = 0; ids.forEach(x => { if (!f.ids.includes(x)) { f.ids.push(x); n++; } }); save(); refresh(); toast(n ? `Added ${plural(n, 'song')} to ${f.name}` : 'Already in ' + f.name); break; }
     case 'sdir-out': { const f = songDirs().find(x => x.id === S.songDir); if (f) { f.ids = f.ids.filter(x => x !== id); save(); refresh(); toast('Removed from ' + f.name); } break; }
     case 'sdir-newwith': askText('New song folder', 'Folder').then(n => { n = (n || '').trim(); if (!n) return; songDirs().push({ id: uid(), name: n.slice(0, 60), ids: String(k).split(',').filter(trk) }); save(); refresh(); toast('Made ' + n); }); break;
@@ -10025,9 +10025,9 @@ async function updMenu(x, y) {
     UI.updAvail ? { label: 'Install new update (' + verName(UI.updAvail) + ')', act: 'upd-check', icon: 'download' } : { label: 'Check for updates', act: 'upd-check', icon: 'repeat' },
     { sep: 1 }, { head: 'Recent downloads and uploads' },
     ...(PH.length ? [{ label: 'Phone copies ready · ' + PH.reduce((n, x) => n + (x.n || 1), 0) + ' songs · ' + agoShort(PH[0].at), act: 'xfer-show', icon: 'download' }] : []), /* background phone copies: one quiet line, not one per batch */
-    ...(X.length || PH.length ? X.map(x => ({ label: (x.err ? '✕ ' : '') + x.verb + ': ' + cut(x.name) + (x.n > 1 ? ' +' + (x.n - 1) : '') + ' · ' + agoShort(x.at), act: 'xfer-show', icon: /^Up/.test(x.verb) ? 'upload' : 'download' })) : [{ label: 'Nothing yet', act: 'xfer-show', icon: 'list' }]),
+    ...(X.length || PH.length ? X.map(x => ({ label: (x.err ? '✕ ' : '') + x.verb + ': ' + cut(x.name) + (x.n > 1 ? ' +' + (x.n - 1) : '') + ' · ' + agoShort(x.at), act: 'xfer-show', icon: /^Up/.test(x.verb) ? 'upload' : 'download' })) : [{ label: 'None', act: 'xfer-show', icon: 'list' }]),
     { sep: 1 },
-    { label: 'Background updates' + (U.length ? ' (' + U.length + ')' : ''), icon: 'update', sub: U.length ? U.map(u => ({ label: verName(u.v) + ' · ' + (u.fix ? 'fix, installed by itself' : 'installed') + ' · ' + agoShort(u.at), act: 'upd-log', icon: u.fix ? 'check' : 'download' })) : [{ label: 'None yet', act: 'upd-log', icon: 'list' }] },
+    { label: 'Background updates' + (U.length ? ' (' + U.length + ')' : ''), icon: 'update', sub: U.length ? U.map(u => ({ label: verName(u.v) + ' · ' + (u.fix ? 'fix, installed by itself' : 'installed') + ' · ' + agoShort(u.at), act: 'upd-log', icon: u.fix ? 'check' : 'download' })) : [{ label: 'None', act: 'upd-log', icon: 'list' }] },
     { label: "What's new", act: 'upd-log', icon: 'list' }];
   ctxMenu(x, y - 8, items); const m = $('#ctx'); if (m) m.style.top = Math.max(8, y - m.offsetHeight - 8) + 'px'; // opens upward from the button
 }
@@ -10104,7 +10104,7 @@ function dawsHere() { // the DAWs this computer has (found by the scan, or added
   const sc = typeof UI.dawScan === 'object' && UI.dawScan || {}, mine = S.daws || {}; return DAWS.filter(([k]) => sc[k] || mine[k]); }
 function dawLinkItems(tid) { const here = dawsHere(), missing = DAWS.filter(d => !here.includes(d));
   return [...(here.length ? here.map(([k, l]) => ({ label: l, act: 'proj-link', id: tid, k, icon: 'link' })) : [{ label: UI.dawScan === 'busy' ? 'Looking for your DAWs…' : 'No DAWs found on this computer', disabled: true }]),
-    { sep: 1 }, { label: 'Don’t see your DAW? Add it here', act: 'daw-add-go', icon: 'plus' }]; }
+    { sep: 1 }, { label: 'DAW not listed? Add it here', act: 'daw-add-go', icon: 'plus' }]; }
 function cdCardMenu(id) { return [{ head: (col(id) || {}).name }, { label: 'Edit CD', act: 'cdh-open', id, icon: 'edit' }, { label: 'Main cover…', act: 'cdh-maincover', id, icon: 'image' }, ...(col(id) && !col(id).cdOnly ? [{ sep: 1 }, ...famMenu(col(id)), { sep: 1 }] : []), ...(grpOf(id) ? [{ label: 'Remove from ' + grpOf(id).name, act: 'grp-out', id, icon: 'back' }] : []), { label: 'Open in viewer', act: 'cdh-view', id, icon: 'cube' }, { label: 'Play CD', act: 'cdp-play', id, icon: 'play' }, { sep: 1 }, { label: 'Export video…', act: 'cdh-video', id, icon: 'video' }, { label: 'Export 3D…', act: 'ctx-export3d', id, icon: 'cube' }, { label: 'Export disc…', act: 'ctx-disc', id, icon: 'save' }, ...cdDelItems(id)]; }
 const cdDelItems = id => { const c = col(id); if (!c || (!c.cdOnly && isMine(c) && isVerified(c))) return []; /* alternates and copies are always yours to delete */ return [{ sep: 1 }, c.cdOnly ? { label: 'Delete CD', act: 'cdx-del', id, icon: 'trash', danger: 1 } : { label: isMine(c) ? 'Delete album…' : 'Delete project…', act: 'ctx-delcol', id, icon: 'trash', danger: 1 }]; }; // verified digital albums can't be deleted here
 function trackMenu(t, inCol) { const base = trackMenuBase(t, inCol).filter(x => !(isVerifiedRO(ownerCol(t)) && x && (RO_TRK_ACTS.has(x.act) || x.act === 'proj-open' || x.label === 'Status' || /^(Move|Duplicate|Link DAW)/.test(x.label || '')))), mi = modItems('song', t.id); return mi.length ? [...base, { sep: 1 }, ...mi] : base; }
@@ -10174,7 +10174,7 @@ function dsHTML(id, x) {
   if (sc === 'insights') { const p = t.plays || 0, s = t.listened || 0, hm = v => { v = Math.round(v); const h = Math.floor(v / 3600), m = Math.floor(v % 3600 / 60); return h ? `${h}h ${m}m` : m ? `${m}m` : `${v}s`; }, ps = S.cols.filter(o => !isFolder(o) && o.tracks.includes(t.id));
     const tile = (v, l) => `<div class="ds-stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
     return `<div class="ds ds-s">${top}<h2 class="ds-title">Insights</h2><p class="ds-sub">${esc(dispTitle(t))} · your plays on this computer</p>
-      <div class="ds-stats">${tile(String(p), p === 1 ? 'play' : 'plays')}${tile(s ? hm(s) : '–', 'time listened')}${tile(p ? hm(s / p) : '–', 'average per play')}${tile(t.lastPlayed ? new Date(t.lastPlayed).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Not yet', 'last played')}${tile(t.added ? new Date(t.added).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '–', 'added')}${tile(String(ps.length), ps.length === 1 ? 'project' : 'projects')}</div>
+      <div class="ds-stats">${tile(String(p), p === 1 ? 'play' : 'plays')}${tile(s ? hm(s) : '–', 'time listened')}${tile(p ? hm(s / p) : '–', 'average per play')}${tile(t.lastPlayed ? new Date(t.lastPlayed).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Never', 'last played')}${tile(t.added ? new Date(t.added).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '–', 'added')}${tile(String(ps.length), ps.length === 1 ? 'project' : 'projects')}</div>
       <div class="ds-foot"><button class="btn primary ds-wide" data-act="ds-back" data-id="${t.id}">Done</button></div></div>`; }
   if (sc === 'notes') { const v = dsCur(t);
     return `<div class="ds ds-s">${top}<h2 class="ds-title">Notes</h2><p class="ds-sub">For ${esc(v.orig ? 'the original' : v.name)}. Each version keeps its own notes.</p>
@@ -10341,9 +10341,9 @@ const Ledger = {
     const tk = LG().tokens[tokenId], r = tk && LG().releases[tk.rel];
     if (!tk || tk.owner !== ME()) throw new Error("You don't own this token");
     if (tk.custody.holder !== ME() || tk.custody.loan) throw new Error('This token is already on loan');
-    if (r.lend === false) throw new Error("The artist doesn't allow lending this album");
+    if (r.lend === false) throw new Error("The artist does not allow lending this album");
     if (Object.values(LG().listings).some(x => x.token === tokenId && x.status === 'ACTIVE')) throw new Error('Remove it from sale before lending it');
-    const to = uidOfHandle(handle); if (!to) throw new Error('Type who to lend it to, like @name'); if (to === ME()) throw new Error("You can't lend it to yourself");
+    const to = uidOfHandle(handle); if (!to) throw new Error('Enter who to lend it to, for example @name'); if (to === ME()) throw new Error("You can't lend it to yourself");
     if (![864e5, 6048e5, 2592e6].includes(+ms)) throw new Error('Pick 24 hours, 7 days or 30 days');
     priceCents = Math.max(0, Math.round(+priceCents || 0)); if (priceCents && priceCents < MIN_RESALE) throw new Error('Paid loans start at $1.00');
     const now = Date.now(), loan = { id: lgId('loan'), token: tokenId, from: ME(), to, at: now, until: now + +ms, price: priceCents, status: 'ACTIVE' };
@@ -10367,8 +10367,8 @@ const Ledger = {
     if (!tk || tk.owner !== ME()) throw new Error("You don't own this token");
     if (r.edition !== 'collector') throw new Error("Open editions can't be resold. Only numbered collector editions can.");
     if (!tk.tradable) throw new Error('This edition is soulbound: it stays with its first owner');
-    if (!r.resale) throw new Error("The artist doesn't allow resale of this album");
-    if (tk.custody.loan) throw new Error("It's on loan. Wait until it comes back");
+    if (!r.resale) throw new Error("The artist does not allow resale of this album");
+    if (tk.custody.loan) throw new Error("It is on loan. Wait until it is returned");
     if (priceCents < MIN_RESALE) throw new Error('Resale starts at $1.00 so the artist always gets paid');
     Object.values(LG().listings).forEach(x => { if (x.token === tokenId && x.status === 'ACTIVE') x.status = 'CANCELLED'; });
     const l = { id: lgId('lst'), token: tokenId, seller: ME(), price: priceCents, at: Date.now(), status: 'ACTIVE' }; LG().listings[l.id] = l; save(); return l;
@@ -10377,8 +10377,8 @@ const Ledger = {
   buy(listingId) {
     const l = LG().listings[listingId], tk = l && LG().tokens[l.token], r = tk && LG().releases[tk.rel];
     if (!l || l.status !== 'ACTIVE') throw new Error('This listing is gone');
-    if (l.seller === ME()) throw new Error("That's your own listing");
-    if (!tk.tradable || !r.resale) throw new Error("This token can't be resold");
+    if (l.seller === ME()) throw new Error("This is your own listing");
+    if (!tk.tradable || !r.resale) throw new Error("This token cannot be resold");
     if (tk.custody.loan) throw new Error("It's out on loan right now");
     if (tk.owner !== l.seller) throw new Error('The seller no longer owns it');
     if (l.price < MIN_RESALE) throw new Error('Price is below the minimum');
@@ -10457,14 +10457,14 @@ function provHTML(c) {
       <dt>Transfers</dt><dd>${tk && tk.tradable ? 'Tradable' : 'Soulbound (never transfers)'}</dd><dt>Artist allows</dt><dd>${[r.lend !== false && 'lending', r.resale && 'resale'].filter(Boolean).join(' and ') || 'neither lending nor resale'}</dd>
       ${r.delisted ? '<dt>Store</dt><dd>No longer sold. You keep it.</dd>' : ''}</dl>
     <h3 class="mh">History</h3><ol class="prov-tl">${tk ? tk.chain.slice().reverse().map(e => `<li><span>${ev(e)}</span><time>${new Date(e.at).toLocaleDateString()}</time></li>`).join('') : ''}</ol>
-    <p class="faint small" style="margin:8px 0 0">Phase A: this history is kept on this computer. Once the Compass server is live it is signed there and can't be edited.</p>`;
+    <p class="faint small" style="margin:8px 0 0">Phase A: this history is stored on this computer. Once the Compass server is live, it will be signed there and cannot be edited.</p>`;
 }
 /* sample tokens (Settings › Ownership): built from your own projects, removable in one click */
 function tokenSamples(load) {
   if (!load) { const ids = new Set(S.cols.filter(c => c.sample).map(c => c.id)); S.cols = S.cols.filter(c => !ids.has(c.id)); S.tracks.filter(t => t.sample).forEach(t => { DB.del(t.id); delete srcs[t.id]; }); S.tracks = S.tracks.filter(t => !t.sample); const G = LG(), gone = new Set(Object.keys(G.releases).filter(k => G.releases[k].sample)); gone.forEach(k => delete G.releases[k]); Object.keys(G.tokens).forEach(k => { if (gone.has(G.tokens[k].rel)) delete G.tokens[k]; }); Object.keys(G.loans).forEach(k => { if (!G.tokens[G.loans[k].token]) delete G.loans[k]; }); Object.keys(G.listings || {}).forEach(k => { const l = G.listings[k]; if (!l || !G.tokens[l.token]) delete G.listings[k]; }); save(); refresh(); return toast('Sample tokens removed'); }
   if (S.cols.some(c => c.sample)) return toast('Sample tokens are already loaded');
   const srcs0 = S.cols.filter(c => !isMine(c) && !isFolder(c) && !c.archived && c.tracks.length), pick = (names, i) => srcs0.find(c => names.includes(c.name.toLowerCase())) || srcs0[i % Math.max(1, srcs0.length)];
-  if (!srcs0.length) return toast('Make a project with songs first, then load the samples');
+  if (!srcs0.length) return toast('Create a project with songs first, then load the samples');
   const D = 864e5, now = Date.now(), G = LG(); Object.assign(G.users, { kidhazel: { handle: '@kidhazel' }, vvscruz: { handle: '@vvscruz' }, mayaroze: { handle: '@mayaroze' }, studio: { handle: '@compass' } });
   const mk = (key, names, i, rel, tokenOwner, chain, extra = {}) => { const src = pick(names, i); const r = { id: 'rel_' + key, title: src.name, srcId: src.id, artistUid: 'studio', sample: true, lend: true, resale: false, delisted: false, edition: 'open', size: null, ...rel };
     G.releases[r.id] = r; const c = tokenOwner === ME() || extra.borrowed ? albumForRelease(r) : null; if (c) c.sample = true;

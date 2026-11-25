@@ -45,15 +45,15 @@ function applyToLib(L, ops) {
 export async function addRoute(req, env, s, user, items, { json, fail }) {
   const m = req.method;
   if (s.disabled) return fail(410, 'This link is off');
-  if (!s.allow_add) return fail(403, "The person who shared this hasn't let people add it to their library");
-  if (s.uid === user.uid) return fail(400, 'This is your own link: it’s already in your library');
+  if (!s.allow_add) return fail(403, "The owner of this link does not allow adding it to a library");
+  if (s.uid === user.uid) return fail(400, 'This is your link. It is already in your library.');
   if (!items.length) return fail(400, 'Nothing to add');
   const V = await visitorLib(env, user.uid);
   if (m === 'GET') return json({ kind: s.kind, title: s.title, artist: s.artist || '', count: items.length, projects: V.cols.filter(editable).map(c => ({ id: c.id, name: c.name || 'Untitled project', type: c.type || 'album', songs: (c.tracks || []).length, discs: (c.discs || []).length })) });
   if (m !== 'POST') return fail(405, 'Not allowed');
   const body = await req.json().catch(() => ({})) || {}, mode = body.mode;
-  if (!MODES.includes(mode)) return fail(400, 'Say how to add it: as a single, to a project, or to your songs');
-  let pick = items.map((x, i) => i); if (Array.isArray(body.n)) { pick = [...new Set(body.n.filter(i => Number.isInteger(i) && i >= 0 && i < items.length))]; if (!pick.length) return fail(400, 'Pick songs on this link'); }
+  if (!MODES.includes(mode)) return fail(400, 'Specify how to add it: as a single, to a project or to Songs');
+  let pick = items.map((x, i) => i); if (Array.isArray(body.n)) { pick = [...new Set(body.n.filter(i => Number.isInteger(i) && i >= 0 && i < items.length))]; if (!pick.length) return fail(400, 'Select songs from this link'); }
   if (mode === 'single' && pick.length !== 1) return fail(400, 'A single is one song: pick one');
   if (mode === 'album' && s.kind === 'track') return fail(400, 'This link is one song: add it as a single');
   let target = null; if (mode === 'project') { if (!IDV.test(body.colId || '')) return fail(400, 'Pick one of your projects'); target = V.cols.find(c => c.id === body.colId); if (!target) return fail(404, "That project isn't in your library"); if (!editable(target)) return fail(400, "Songs can't be added to that project"); }
@@ -75,7 +75,7 @@ export async function addRoute(req, env, s, user, items, { json, fail }) {
   const coverId = s.cover_key ? await nid('cover') : null; if (coverId && mode !== 'songs' && mode !== 'project') copies.push([s.cover_key, 'art:' + coverId]);
   /* measure: what's there to copy, and what isn't copied already (asking again after a part-done add) */
   const heads = await Promise.all(copies.map(([f]) => env.FILES.head(src + f))), there = await Promise.all(copies.map(([, t]) => env.FILES.head(dst + t)));
-  if (!heads[0] && tracks.length) return fail(404, 'This song is not in the cloud any more');
+  if (!heads[0] && tracks.length) return fail(404, 'This song is no longer in the cloud');
   const todo = copies.map((c, j) => ({ c, h: heads[j] })).filter((x, j) => x.h && !there[j]), need = todo.reduce((n, x) => n + x.h.size, 0);
   const lim = limitOf(a); if (!(await take(env, user.uid, need, lim))) return fail(413, `Not enough room in your cloud: this needs ${mb(need)} and you have ${mb(Math.max(0, lim - a.bytes))} free.`);
   let moved = 0; try { for (const x of todo) { const o = await env.FILES.get(src + x.c[0]); if (!o) continue; await env.FILES.put(dst + x.c[1], o.body, { httpMetadata: o.httpMetadata }); moved += x.h.size; } }
