@@ -2168,6 +2168,22 @@ html[data-chrome] .acard-ph:not(.plus) ~ .acard-disc { display: none; }
 /* on a disc model the placeholder is the whole silver disc: no hub plate, no rainbow */
 html[data-chrome] .m3-dart .acard-ph:not(.plus) { background: var(--csd-mark, none) center / 66% 66% no-repeat, radial-gradient(circle closest-side, transparent 0 94%, rgba(0,0,0,.22) 97%, rgba(0,0,0,.42) 100%), repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.08) 0 1px, rgba(0,0,0,.05) 1px 2px), conic-gradient(from 22deg, #f6f8fb, #98a1ad 11%, #fdfeff 23%, #b3bbc6 36%, #eef1f5 49%, #8b94a0 61%, #f8fafc 74%, #a6afba 87%, #f6f8fb) !important; }
 html[data-chrome] .m3-disc:has(.acard-ph:not(.plus)) :is(.m3-hub, .m3-sheen) { display: none; }
+/* ---------- sealed digital albums: a new copy arrives wrapped; its owner clicks Open album once (that is when the sale counts) ---------- */
+.sealwrap { position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; background: linear-gradient(125deg, rgba(255,255,255,.2) 0%, rgba(255,255,255,0) 26%, rgba(255,255,255,0) 58%, rgba(255,255,255,.13) 72%, rgba(255,255,255,0) 86%), linear-gradient(180deg, rgba(6,8,12,.42), rgba(6,8,12,.62)); box-shadow: inset 0 0 0 1px rgba(238,243,250,.26), inset 0 1px 0 rgba(255,255,255,.35); transition: opacity .6s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.sealwrap::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 15%; margin-top: -7.5%; background: linear-gradient(180deg, #fbfcfd 0%, #e2e7ec 46%, #b9c1cb 52%, #dfe4e9 100%); box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 -1px 0 rgba(255,255,255,.5), 0 6px 14px -6px rgba(0,0,0,.6); opacity: .92; } /* the silver band round the case */
+.sealtag { position: absolute; left: 8px; top: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 12px; background: rgba(6,8,12,.84); color: #eef3fa; border: 1px solid rgba(120,188,255,.55); font: 700 12px/1 Arial, sans-serif; letter-spacing: .02em; white-space: nowrap; box-shadow: 0 4px 10px -4px rgba(0,0,0,.7); }
+.sealtag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #78bcff; box-shadow: 0 0 6px #78bcff; }
+.acard-art.sealed .acard-play { display: none; } .sealart { position: absolute; inset: 0; z-index: 0; } .sealtxt { color: #78bcff; font-weight: 700; } html[data-tone="light"] .sealtxt { color: #1f6fd6; }
+.sealpg { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 18px 0 40px; }
+.sealpg .covwrap { width: min(300px, 70vw); margin-bottom: 14px; } .sealpg .bigcov { position: relative; overflow: hidden; cursor: default; } .sealpg h1 { margin: 0; font-size: 30px; line-height: 1.15; } .sealpg .sp-by { margin: 0; font-size: 17px; color: var(--ink2); } .sealpg .sp-st { margin: 2px 0 10px; font-size: 15.5px; color: var(--ink2); }
+.openkey { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 240px; height: 58px; padding: 0 32px; border-radius: 29px; color: #0b0f17; font: 700 19px/1 Arial, sans-serif; letter-spacing: .01em; cursor: pointer;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f4f7 22%, #d4dae1 48%, #b7bfc9 51%, #dbe0e6 80%, #f7f9fb 100%); border: 1px solid #6f7884; box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(0,0,0,.18), 0 0 0 1px rgba(0,0,0,.35), 0 10px 24px -10px rgba(0,0,0,.8); transition: transform .15s ease, filter .15s ease; }
+.openkey .ic { width: 22px; height: 22px; } .openkey:hover:not(:disabled) { filter: brightness(1.04); } .openkey:active:not(:disabled) { transform: scale(.97); filter: brightness(.94); } .openkey:disabled { opacity: .7; cursor: default; } .openkey:focus-visible { outline: 3px solid #78bcff; outline-offset: 3px; }
+.sealpg .sp-note { max-width: 420px; margin: 14px 0 0; font-size: 15.5px; line-height: 1.45; color: var(--ink2); }
+.sealpg.opening .sealwrap { opacity: 0; transform: scale(1.06); } .sealpg.opening :is(.openkey, .sp-note, .sp-st) { opacity: 0; transition: opacity .35s ease; }
+#main.sealin :is(.chero .pact, #list) { animation: sealIn .5s ease-out both; } #main.sealin #list { animation-delay: .1s; } @keyframes sealIn { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .sealwrap, .sealpg.opening :is(.openkey, .sp-note, .sp-st) { transition: none !important; } .sealpg.opening .sealwrap { transform: none; } #main.sealin :is(.chero .pact, #list) { animation: none; } }
+body.reduce-motion .sealwrap { transition: none !important; } body.reduce-motion #main.sealin :is(.chero .pact, #list) { animation: none; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2497,6 +2513,7 @@ const Engine = {
 };
 function playTrack(id, queue) { UI.playAt = Date.now(); UI.playNudge = id; // starting a song: only that row moves, and only a little
   const t = trk(id); if (!t) return;
+  { const sc = sealedHit(id); if (sc) return sealedGo(sc); } // a sealed album's songs play once it is opened
   // which album this play belongs to: the album page you're on, or the album the queue came from
   const ctx = S.view === 'collection' && col(S.colId) && col(S.colId).tracks.includes(id) ? col(S.colId) : UI.playColId && col(UI.playColId) && col(UI.playColId).tracks.includes(id) ? col(UI.playColId) : null;
   if (ctx && S.ledger && !Ledger.canPlay(ctx)) { toast(lockMsg(ctx)); return; }
@@ -3124,9 +3141,9 @@ function projCard(c, n, all, d3) {
   const same = !!all && all.length > 1 && new Set(all.map(projArtist)).size < 2;
   const ts = isFolder(c) ? folderSongs(c) : colTracks(c), k = pcolors(c), year = c.targetDate ? fdate(c.targetDate) : '';
   return `<div class="acard ${isFolder(c) ? 'is-folder' : ''}" role="button" tabindex="0" draggable="true" data-act="col" data-id="${c.id}" style="--n:${n};--glow:${k[0]}" aria-label="Open ${esc(c.name)}">
-    <div class="acard-art ${(d3 = lib3dFor(c, d3)) ? 'a3d' : ''}">${d3 ? model3d(c, albumArt(c), 'case') : albumArt(c)}${lentOverlay(c)}${c.remote ? dlBadge(c) : ''}<button class="acard-play" data-act="play-col" data-id="${c.id}" aria-label="Play ${esc(c.name)}" title="Play">${ico(S.playing && ts.some(t => t.id === S.cur) ? 'pause' : 'play', 20)}</button></div>
+    <div class="acard-art ${(d3 = !isSealed(c) && lib3dFor(c, d3)) ? 'a3d' : ''}${isSealed(c) ? ' sealed' : ''}">${d3 ? model3d(c, albumArt(c), 'case') : albumArt(c)}${isSealed(c) ? (sealArt(c) ? `<span class="sealart" style="background:url('${sealArt(c)}') center/cover"></span>` : '') + '<i class="sealwrap"></i><i class="sealtag">New · Sealed</i>' : ''}${lentOverlay(c)}${c.remote ? dlBadge(c) : ''}<button class="acard-play" data-act="play-col" data-id="${c.id}" aria-label="Play ${esc(c.name)}" title="Play">${ico(S.playing && ts.some(t => t.id === S.cur) ? 'pause' : 'play', 20)}</button></div>
     <div class="acard-t" title="${esc(c.name)}">${esc(c.name)}${isMine(c) && !isFolder(c) && isVerified(c) ? `<span class="vs-tip" title="${esc(copyLabel(c))}">${seal(17)}</span>` : ''}</div>
-    <div class="acard-s">${(isFolder(c) ? [isMine(c) ? 'Folder' : 'Folder', kidsOf(c).length ? kidsOf(c).length + ' ' + (kidsOf(c).length === 1 ? 'project' : 'projects') : '', ts.length ? ts.length + (ts.length === 1 ? ' song' : ' songs') : ''] : [isMine(c) ? (S.libTab === 'mine' ? '' : 'Digital album') : KINDS[c.type], same && !isMine(c) ? '' : projArtist(c), ts.length + ' ' + (ts.length === 1 ? 'song' : 'songs'), c.archived ? 'Archived' : isMine(c) && c.targetDate ? String(new Date(c.targetDate + 'T12:00').getFullYear()) : year]).filter(Boolean).map(esc).join(' · ')}</div>${S.ledger && isMine(c) && !isFolder(c) ? ownBadge(c, 'card') : ''}
+    <div class="acard-s">${(isFolder(c) ? [isMine(c) ? 'Folder' : 'Folder', kidsOf(c).length ? kidsOf(c).length + ' ' + (kidsOf(c).length === 1 ? 'project' : 'projects') : '', ts.length ? ts.length + (ts.length === 1 ? ' song' : ' songs') : ''] : [isMine(c) ? (S.libTab === 'mine' ? '' : 'Digital album') : KINDS[c.type], same && !isMine(c) ? '' : projArtist(c), isSealed(c) && !ts.length ? (c.srvTok.songs ? plural(c.srvTok.songs, 'song') : 'Sealed') : ts.length + ' ' + (ts.length === 1 ? 'song' : 'songs'), c.archived ? 'Archived' : isMine(c) && c.targetDate ? String(new Date(c.targetDate + 'T12:00').getFullYear()) : year]).filter(Boolean).map(esc).join(' · ')}</div>${S.ledger && isMine(c) && !isFolder(c) ? ownBadge(c, 'card') : ''}
   </div>`;
 }
 
@@ -3253,6 +3270,27 @@ LIBVIEWS.stats = () => {
     </div>`;
 };
 const isVerified = c => !!(c && c.srvTok); // the badge only comes from the Compass server (a token checked against its signature). Albums from anywhere else stay Local, even in the cloud.
+/* sealed: a new copy its owner hasn't opened yet. Chart services count a sale made on a store's own site only once the buyer opens (redeems) it,
+   so a new album arrives wrapped, with one key, Open album; nothing plays, exports or downloads until then (the server refuses its files too) */
+const isSealed = c => !!(c && c.srvTok && c.srvTok.sealed);
+const sealedHit = id => { if (!id) return null; const c = col(id); if (c) return isSealed(c) ? c : null; return S.cols.find(x => isSealed(x) && (x.tracks || []).includes(id)) || null; }; // a sealed album, or the sealed album a song is in
+const SEAL_ACTS = new Set(['play', 'play-col', 'bulk-play', 'disc-play', 'cd-vis', 'cdp-play', 'cdp-view', 'ctx-dlproj', 'ctx-disc', 'ctx-export3d', 'ctx-myver', 'ctx-dlaudio', 'bulk-export', 'exp-go', 'share', 'tok-sell']);
+function sealedGo(c) { toast('Open ' + c.name + ' first'); if (UI.vw) closeViewer(); S.view = 'collection'; S.colId = c.id; refresh(); }
+const sealArt = c => c && c.srvTok && c.srvTok.rel && !artOf(c) ? STORE_API + '/v1/store/' + encodeURIComponent(c.srvTok.rel) + '/cover' : null; // a Store album's songs and cover come after it is opened: until then the Store's cover shows
+function renderSealed(m, c) { const t = c.srvTok, n = colTracks(c).length || t.songs || 0, cov = artFull(c), sa = !cov && sealArt(c);
+  m.innerHTML = `<section class="sealpg" aria-label="${esc(c.name)}, sealed"><div class="covwrap"><div class="bigcov" style="${cov ? `background:url(${lod(cov, 340)}) center/cover` : sa ? `background:url('${sa}') center/cover, ${pcovFull(c).replace(/^background:/, '')}` : pcovFull(c)}"${cov ? lodAttr(cov, 340) : ''}><i class="sealwrap"></i></div></div>
+    <h1>${esc(c.name)}</h1>${projArtist(c) ? `<p class="sp-by">${esc(projArtist(c))}</p>` : ''}<p class="sp-st"><span class="sealtxt">New · Sealed</span>${t.no ? ` · #${t.no}${t.size ? ` of ${t.size}` : ''}` : ''}</p>
+    <button class="openkey" id="unseal" data-act="unseal" data-id="${c.id}">${ico('unlock', 22)}<span>Open album</span></button>
+    <p class="sp-note">${n ? plural(n, 'song') + ' inside. ' : ''}Open it once to play and download it on all your devices.</p></section>`;
+  if (UI.sealFocus && UI.sealFocus.id === c.id && Date.now() - UI.sealFocus.at < 4000) { requestAnimationFrame(() => { const k = $('#unseal'); if (k) k.focus(); }); } } /* just got it: Open album is the next key */
+/* the owner opens it: the Compass server records it (the moment the sale counts), then the wrap comes off and the songs come in */
+async function unsealCol(c) { if (!isSealed(c)) return; const b = $('#unseal'); if (b) { b.disabled = true; b.lastChild.textContent = 'Opening…'; }
+  let r; try { if (UI.tokTest && UI.tokTest.open) r = await UI.tokTest.open(c.srvTok.id); else { const cl = window.tpDesktop && tpDesktop.cloud; if (!cl || !srvOn()) throw new Error('Sign in to open this album'); const x = await cl.json('POST', '/v1/tokens/' + encodeURIComponent(c.srvTok.id) + '/redeem', {}); if (!x || !x.ok) throw new Error((x && x.error) || "Couldn't reach Compass"); r = x.data; } }
+  catch (e) { if (b) { b.disabled = false; b.lastChild.textContent = 'Open album'; } return toast("Couldn't open it: " + (e.message || e)); }
+  c.srvTok.sealed = false; c.srvTok.redeemed = (r && r.redeemed) || Date.now(); save();
+  const pg = S.view === 'collection' && S.colId === c.id && $('.sealpg'), calm = motionOff(); if (pg && !calm) { pg.classList.add('opening'); await new Promise(res => setTimeout(res, 720)); }
+  refresh(); const m = $('#main'); if (m && S.view === 'collection' && S.colId === c.id && !calm) { m.classList.add('sealin'); setTimeout(() => m.classList.remove('sealin'), 900); }
+  toast(c.name + ' is open'); if (!c.tracks.length) tokSync(); } // a Store album with no songs here downloads them now
 function libMine() {
   const all = S.cols.filter(c => isMine(c) && (S.libQ ? !c.archived : shown(c))), d3 = ui3d();
   const ver = libSorted(all.filter(isVerified)), loc = libSorted(all.filter(c => !isVerified(c))), ord = S.albSec || ['digital', 'local'];
@@ -3305,6 +3343,7 @@ function introHTML(c) {
 }
 function renderProject(m) {
   const c = col(S.colId); if (!c) { S.view = 'library'; return renderLibrary(m); }
+  if (isSealed(c)) return renderSealed(m, c); /* sealed: the wrapped cover and Open album; songs, Play and Share come once it is opened */
   const ts = isFolder(c) ? folderSongs(c) : colTracks(c), link = `compass.fm/${slug(S.concept.artist)}/${slug(c.name)}`;
   const nF = ts.filter(t => t.status === 'final').length, nD = ts.filter(t => t.status === 'demo').length, nU = ts.filter(t => t.status === 'unmixed').length;
   const fol = isFolder(c), playing = S.playing && ts.some(t => t.id === S.cur), dig = isMine(c);
@@ -5686,6 +5725,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.53', d: '2026-11-25', items: ['Albums you get from the Store arrive sealed: tap Open album once to unlock them on all your devices. Albums you already own stay open.'] },
   { v: '2.0.52', d: '2026-11-25', items: ['Settings › Graphics: choose Fast or Power saving graphics card (Fast by default).', '3D quality: Auto, Off, Low, Medium, High or Ultra. Off turns all 3D off and shows flat cases.', 'All graphics freeze while Compass Music Player is minimized or hidden; music keeps playing.', 'Phone: ⋯ at the top of a project to choose, upload or download its cover, or download the project.'] },
   { v: '2.0.51', d: '2026-11-25', items: ['Verified albums read Verified Digital Album #1; limited editions add the size (#1 of 500), unlimited ones show no ∞.'] },
   { v: '2.0.50', d: '2026-11-25', items: ['Chrome style: the playing song shows red bars instead of a red key (red keys are only for play and pause), and its title is bright and easy to read.', 'Phone and web: the album or project page\'s big key shows Pause while that music plays.', 'Phone and web: Now Playing\'s CD button is the CD pill, like the album page.'] },
@@ -5901,7 +5941,7 @@ const spCol = id => col(id) || catCol(id);
 const fileBlob = url => new Promise(res => { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'blob'; x.onload = () => res(x.status === 200 || (x.status === 0 && x.response && x.response.size) ? x.response : null); x.onerror = () => res(null); x.send(); });
 const TOK = () => UI.tokTest || (window.tpDesktop && tpDesktop.tokens); // UI.tokTest: a stand-in server for tests
 const srvOn = () => !!(TOK() && UI.acct && UI.acct.signedIn);
-const srvTokOf = r => ({ id: r.token || r.id, rel: r.release, cert: r.cert, no: r.no ?? null, size: r.size ?? null, at: Date.now() });
+const srvTokOf = r => ({ id: r.token || r.id, rel: r.release, cert: r.cert, no: r.no ?? null, size: r.size ?? null, at: Date.now(), sealed: r.redeemed === null, redeemed: r.redeemed ?? null, songs: (r.files || []).filter(f => !/\.(jpe?g|png|webp|gif)$/i.test(f)).length || null }); // sealed only when the server says so (redeemed: null)
 const copyLabel = c => { const t = c && c.srvTok; return t ? 'Verified Digital Album' + (t.no ? ` #${t.no}` + (t.size ? ` of ${t.size}` : '') : '') : ''; }; // e.g. Verified Digital Album #12 of 500; unlimited editions show just #12
 async function storeGet(catId, origin = 'free', srv) {
   if (!srv && srvOn() && origin === 'free') { const r = await TOK().claim(catId); if (r && r.ok && r.verified) srv = r; else if (r && !r.ok) toast(r.error); }
@@ -6152,7 +6192,7 @@ function renderStore(m) {
     // several copies at once: one is yours, the rest come as gift codes for friends. Owners see Gift with the price.
     const max = left == null ? 50 : Math.max(1, left), q = Math.min(UI.srvQty || 1, max), each = (open.price || 0) / 100, tot = usd(each * q);
     const qty = `<div class="srv-qty" role="group" aria-label="How many"><button data-act="srv-qty" data-k="-1" aria-label="One less" ${q <= 1 ? 'disabled' : ''}>${ico('minus', 14)}</button><span aria-live="polite">${q}</span><button data-act="srv-qty" data-k="1" aria-label="One more" ${q >= max ? 'disabled' : ''}>${ico('plus', 14)}</button></div>`;
-    const btn = own ? `<button class="srv-cta ghost" data-act="col" data-id="${own.id}" title="${esc(copyLabel(own))}">${seal(16)} In your library</button>`
+    const btn = own ? `<button class="srv-cta ghost" data-act="col" data-id="${own.id}" title="${esc(copyLabel(own))}">${seal(16)} In your library${isSealed(own) ? ' · <span class="sealtxt">Sealed</span>' : ''}</button>`
         + (open.free ? '<p class="srv-fine">It’s free, so friends can get their own copy here.</p>' : soldOut ? '' : `<div class="srv-row">${qty}<button class="srv-cta srv-gift" data-act="srv-gift" data-id="${open.id}">${ico('gift', 16)} Gift ${q > 1 ? q + ' copies' : 'a copy'} · ${tot}</button></div><p class="srv-fine">Each gift is a code your friend redeems in Compass Music Player.</p>`)
       : soldOut ? '<button class="srv-cta" disabled>Sold out</button>'
       : open.free ? `<button class="srv-cta" data-act="srv-get" data-id="${open.id}">${srvOn() ? 'Get it free' : 'Sign in to get it'}</button>`
@@ -6526,9 +6566,9 @@ async function tokSync() {
       let c = S.cols.find(x => x.srvTok && x.srvTok.id === t.id) || S.cols.find(x => !isFolder(x) && (x.catId === t.release || x.srvRel === t.release) && x.tracks.length) || S.cols.find(x => x.catId === t.release || x.srvRel === t.release);
       if (!c && e) c = await storeGet(e.id, 'free', { token: t.id, release: t.release, cert: t.cert });
       if (!c) { c = newProject(t.title); Object.assign(c, { artists: [t.artist], mine: true, released: true, srvRel: t.release, covers: [], cover: null, tracks: [] }); S.cols.push(c); }
-      if (!c.srvTok || c.srvTok.id !== t.id || c.srvTok.no !== (t.no ?? null) || c.srvTok.size !== (t.size ?? null)) { c.srvTok = srvTokOf(t); changed++; }
+      if (!c.srvTok || c.srvTok.id !== t.id || c.srvTok.no !== (t.no ?? null) || c.srvTok.size !== (t.size ?? null) || !!c.srvTok.sealed !== (t.redeemed === null)) { c.srvTok = srvTokOf(t); changed++; }
       if (!(S.awardSeen || {})[t.id]) (tokSync.won = tokSync.won || []).push([c.id, t]);
-      if (!c.tracks.length && (t.files || []).length) { // download the album
+      if (!c.tracks.length && (t.files || []).length && t.redeemed !== null) { // download the album (a sealed one waits until it is opened)
         toast('Downloading ' + t.title + '…');
         for (const name of t.files) { const f = await TOK().file(t.release, name); if (!f || !f.ok) continue; const b = new Blob([f.data], { type: f.type });
           if (/^image\//.test(f.type)) { if (!c.covers.length) await addCover(c, b); continue; }
@@ -7962,6 +8002,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
   if (el && el.classList && ((el.classList.contains('navbtn') && a === 'nav' && el.dataset.view === S.view && !UI.vw && !(S.view === 'cd' && !S.cd.home) && !(S.view === 'library' && SIDE_TABS.has(S.libTab)) && !(S.view === 'cdplayer' && !UI.cpGrid)) || (el.parentElement && el.parentElement.classList.contains('seg') && el.classList.contains('on')))) return; // already there
   const id = el.dataset.id, k = el.dataset.k;
   { const ac = S.view === 'collection' && col(S.colId); if (ac && ac.archived && !isMine(ac) && ['add', 'add-track', 'disc-add', 'disc-ren', 'proj-edit', 'ctx-cover', 'cover-rm', 'ctx-rmcover', 'bulk-move', 'ctx-deltrack', 'ver-add', 'conv-open', 'feat-open', 'edit'].includes(a)) return toast("Archived projects can't be changed. Use New version."); }
+  if (SEAL_ACTS.has(a)) { const sc = sealedHit(id) || (!col(id) && !trk(id) && S.view === 'collection' && isSealed(col(S.colId)) ? col(S.colId) : null) || (a === 'exp-go' && UI.modal && sealedHit(UI.modal.id)); if (sc) return sealedGo(sc); } // sealed: its page, with Open album
   { const roCol = RO_COL_ACTS.has(a) ? col(id) : RO_TRK_ACTS.has(a) ? (trk(id) && ownerCol(trk(id))) || (S.view === 'collection' && col(S.colId)) : null;
     if (roCol && isVerifiedRO(roCol)) { askSure(roCol.name + ' is a verified digital album', 'Its songs, details and CD can\u2019t be changed. Make My Version gives you your own project from it to change.', 'Make My Version').then(ok => { if (ok) act('ctx-myver', { dataset: { id: roCol.id } }); }); return; } }
   if (CD_EDIT_ACTS.has(a) && cdNoEdit(col(id))) { const c = col(id), src = c.cdOnly ? col(c.linkTo || c.copyOf) || c : c; askSure('Make your own version to edit the CD?', src.name + ' is a verified digital album, so its CD can\u2019t be changed. Make My Version gives you your own project from it, with a CD you can edit.', 'Make My Version').then(ok => { if (ok) act('ctx-myver', { dataset: { id: src.id } }); }); return; }
@@ -8220,7 +8261,8 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'cloud-scope': S.cloud = { ...(S.cloud || {}), scope: k }; save(); cloudPaint(); renderMain(); toast(k === 'pick' ? 'Only what you choose syncs now. Use a project’s cloud badge to add it.' : 'Full sync: your whole data folder goes to the cloud'); cloudSoon(); break;
     case 'cloud-keep': { const c = col(id); if (!c) break; c.cloud = !c.cloud; save(); toast(c.cloud ? c.name + ' will stay in the cloud' : c.name + ' stops syncing. Copies already in the cloud stay until you remove them.'); cloudSoon(); if (S.view === 'collection') renderMain(); break; }
     case 'aw-close': awardClose(); break;
-    case 'aw-open': awardClose(); S.view = 'collection'; S.colId = id; refresh(); break;
+    case 'aw-open': awardClose(); S.view = 'collection'; S.colId = id; refresh(); if (isSealed(col(id))) unsealCol(col(id)); break; /* its key says Open album: a sealed one is opened */
+    case 'unseal': if (col(id)) unsealCol(col(id)); break;
     case 'srv-qty': UI.srvQty = Math.max(1, (UI.srvQty || 1) + (+k || 0)); renderMain(); break;
     case 'srv-buy': case 'srv-gift': toast('Checkout opens when payments are connected. Nothing was charged.'); break;
     case 'srv-disc': UI.srvDisc = k === '1'; S.cd.discOut = UI.srvDisc; $$('#srv-mk button').forEach(b => b.classList.toggle('on', (b.dataset.k === '1') === UI.srvDisc)); break;
@@ -8230,8 +8272,8 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'art-profile': { const u = k; if (!u) break; const url = STORE_API + '/app#@' + encodeURIComponent(u); try { window.open(url, '_blank', 'noopener'); } catch (e) { } toast('Opening @' + u + '’s Compass profile'); break; }
     case 'srv-artist': if (k) { spLeave(); UI.srvArtist = k; UI.srvOpen = null; S.view = 'store'; refresh(); $('#main').scrollTop = 0; } break;
     case 'srv-retry': storeLoad(true); break;
-    case 'srv-get': { if (!srvOn()) { acctPop(); break; } el.disabled = true; TOK().claim(id).then(async r => { if (!r || !r.ok) { el.disabled = false; return toast((r && r.error) || "Couldn't get that album. Try again."); } await tokSync(); renderMain(); }); break; }
-    case 'store-get': { const e = CATALOG.find(x => 'cat:' + x.id === id); if (!e) break; el.disabled = true; storeGet(e.id).then(c => { if (!c) return; refresh(); toast(`${e.artist} ${e.name} added to Digital albums${isVerified(c) ? ', verified' : '. Sign in to get it verified.'}`); }); break; }
+    case 'srv-get': { if (!srvOn()) { acctPop(); break; } el.disabled = true; TOK().claim(id).then(async r => { if (!r || !r.ok) { el.disabled = false; return toast((r && r.error) || "Couldn't get that album. Try again."); } await tokSync(); const c = S.cols.find(x => x.srvTok && x.srvTok.rel === id); if (c && isSealed(c)) { S.view = 'collection'; S.colId = c.id; UI.sealFocus = { id: c.id, at: Date.now() }; refresh(); return; } /* got it: land on it, sealed, with Open album */ renderMain(); }); break; }
+    case 'store-get': { const e = CATALOG.find(x => 'cat:' + x.id === id); if (!e) break; el.disabled = true; storeGet(e.id).then(c => { if (!c) return; if (isSealed(c)) { S.view = 'collection'; S.colId = c.id; UI.sealFocus = { id: c.id, at: Date.now() }; } refresh(); toast(`${e.artist} ${e.name} added to Digital albums${isSealed(c) ? '. Open it to play.' : isVerified(c) ? ', verified' : '. Sign in to get it verified.'}`); }); break; }
     case 'store-buy': toast('Checkout opens when payments are connected. Nothing was charged.'); break;
     case 'sp-open': UI.spId = id; UI.spArtist = null; UI.spEd = k === 'cd' ? 'cd' : 'digital'; UI.spImg = null; S.view = 'store'; refresh(); $('#main').scrollTop = 0; break;
     case 'sp-back': UI.spId = null; UI.spArtist = null; spLeave(); refresh(); break;

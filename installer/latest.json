@@ -1,5 +1,5 @@
 {
-  "version": "2.0.52",
+  "version": "2.0.53",
   "installerVersion": "2.0.52",
   "live": {
     "shell": "4c72557841197fa7",
@@ -11,88 +11,88 @@
       },
       {
         "p": "index.html",
-        "sha256": "fd95d6d5d97b4fe2be3111001ef4ba5b055ca7d4433be3c025c62fa9dde98dd6",
-        "size": 1363035
+        "sha256": "400464923ef1cee1fc59108f08910f86eb07dab8bf89987dc27e55c647611018",
+        "size": 1363139
       },
       {
         "p": "lib/GLTFExporter.js",
-        "sha256": "2c8c81862540a82e9dfdc5b28fcceb673ede3789175fbac69604569388a54649",
-        "size": 60096
+        "sha256": "a228cae09518e5034600a1aec65c3b3453f706f8943e542721c63c5e5727499c",
+        "size": 57871
       },
       {
         "p": "lib/GLTFLoader.js",
-        "sha256": "430707158b6a8a61e7b185f07166eef12607f2016a7d2b99463e17fafe5dc561",
-        "size": 100179
+        "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6",
+        "size": 96550
       },
       {
         "p": "lib/jsQR.js",
-        "sha256": "aec81b459d4e3856885fca04b497474227396ab793daedf402fd80f7b9fcc337",
-        "size": 266986
+        "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+        "size": 256885
       },
       {
         "p": "lib/jszip.min.js",
-        "sha256": "f12f367798e35ee2d9993dba6167fc61ddb52fb89880f5a99fbb606335188410",
-        "size": 97642
+        "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
+        "size": 97630
       },
       {
         "p": "lib/lame.min.js",
-        "sha256": "53b4daef2fa4ce99ef2df225de7f1ffea68d71f829415843228415cbba841cd0",
-        "size": 156350
+        "sha256": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4",
+        "size": 156043
       },
       {
         "p": "lib/mp4-muxer.js",
-        "sha256": "34f642ab75f816f3ac6d18ef90796b5ae0522875abc75e0389acb3d72dc73f3d",
-        "size": 74698
+        "sha256": "bba88082053511b898c921e71a865478821a674d779ba0c7028c78c921fecaf6",
+        "size": 72829
       },
       {
         "p": "lib/qrcode.js",
-        "sha256": "4b6133cbb5a13ecdc26cfa897d0daf7bb9b08232032cdd381e82f2baf3653b5f",
-        "size": 58991
+        "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
+        "size": 56694
       },
       {
         "p": "lib/three.min.js",
-        "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9",
-        "size": 603451
+        "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+        "size": 603445
       },
       {
         "p": "plugins/host.js",
-        "sha256": "f8345e677eb0382b00a86de44a86062131e9f9ae2efc6979fb24e43a430b97c4",
-        "size": 6998
+        "sha256": "398023f96b595f40436c2dae22b15cc34be82247bb3c6049a0440e824eace7f4",
+        "size": 6902
       },
       {
         "p": "plugins/soundboard/app.js",
-        "sha256": "7c129793a8173e05eeb578db3421759489e6e685480cf20574b84067d37dbdbb",
-        "size": 79594
+        "sha256": "e348a228317dd5b58dcdabfc29de83cc944c736d7954c4c9edc797a4b7eb0ee8",
+        "size": 78270
       },
       {
         "p": "plugins/soundboard/bridge.js",
-        "sha256": "f253658ccf88e869835bff95ad16e1701d773c6f0001dd35d4a38c3698493aff",
-        "size": 6854
+        "sha256": "2ae70c1d3737b774cc7a9c89378cdd6ce2a06c7e0a761e44fd90aaec7051e8bb",
+        "size": 6766
       },
       {
         "p": "plugins/soundboard/compass.css",
-        "sha256": "02f5b0a19a48e730fc91d8b94688bfd7bbc53b718a6deff49a5023c42176b252",
-        "size": 13998
+        "sha256": "c157a926fb5c7c870252351dccdfcadc1fb58fd40103c02e09ff219d8a77f1c4",
+        "size": 13835
       },
       {
         "p": "plugins/soundboard/hardware.js",
-        "sha256": "79a15b6d5997f7f73efd0e38fd40c8919d55e5e6a7aa5074ec6d9058a23bc04a",
-        "size": 22036
+        "sha256": "61d9129c07fc3f14ba03a0aba57866ce5def727fbd25926e47e6481d9b2af1aa",
+        "size": 21648
       },
       {
         "p": "plugins/soundboard/index.html",
-        "sha256": "1619bc2585589cceee7b0e34c659b1ff9c294ee52916aaa03d7848c51ac724f0",
-        "size": 11008
+        "sha256": "5ecdc7b5809a05eb9f84bee92c6178238b25649bc762ae106e739506d4de85b2",
+        "size": 10820
       },
       {
         "p": "plugins/soundboard/styles.css",
-        "sha256": "54f4946a5ff5253e205716de97e16b48a52a8121e4a3f5c65df89fef27d95a9f",
-        "size": 28070
+        "sha256": "fee25e5704121201e1f348c50e035ac7955fbc1a928202e27c1b63d6291dccec",
+        "size": 27779
       },
       {
         "p": "sounds/README.txt",
-        "sha256": "e2ad7ab275efa976c4a2ea248b84942f8c9ddcc531699380618f5e2eee688f69",
-        "size": 163
+        "sha256": "faba4df6a0916d1cf79220798291b240e0fd91de1b0cbe992bd098a3bba80299",
+        "size": 162
       },
       {
         "p": "store/sxteen-ways-movie/01 Movie Intro.wav",
@@ -111,9 +111,16 @@
   "file": "Compass-Setup.exe",
   "size": 85082401,
   "sha256": "dd84b9b70727a1dbac5a9b7720d54345df364f90105f76b49aeb72d3c75b1faf",
-  "notes": "Settings › Graphics: choose Fast or Power saving graphics card (Fast by default). 3D quality: Auto, Off, Low, Medium, High or Ultra. Off turns all 3D off and shows flat cases. All graphics freeze while Compass Music Player is minimized or hidden; music keeps playing. Phone: ⋯ at the top of a project to choose, upload or download its cover, or download the project.",
+  "notes": "Albums you get from the Store arrive sealed: tap Open album once to unlock them on all your devices. Albums you already own stay open.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.53",
+      "d": "2026-11-25",
+      "items": [
+        "Albums you get from the Store arrive sealed: tap Open album once to unlock them on all your devices. Albums you already own stay open."
+      ]
+    },
     {
       "v": "2.0.52",
       "d": "2026-11-25",
@@ -281,25 +288,6 @@
       "d": "2026-11-25",
       "items": [
         "Edits you make on the web app (new projects, added songs, renames, reorders, discs, covers, deletes) come into this computer on the next sync. Songs added on the web download in the background."
-      ]
-    },
-    {
-      "v": "2.0.33",
-      "d": "2026-11-25",
-      "items": [
-        "CD Player: Pause then Load disc carries on where you paused instead of starting from track 1.",
-        "View Only opens the CD without playing the music.",
-        "The example Movie disc no longer shows as a 0-track project anywhere (CD Player, Artists, Move/Add to menus).",
-        "Hidden controls (H) come back when you leave the CD Player; the tracklist no longer covers the CD in small windows.",
-        "Exit in the CD editor goes back to the viewer; closing the Store CD viewer no longer pauses your music.",
-        "The album Play button resumes a paused album instead of restarting it; Pause no longer rebuilds the CD Player panel.",
-        "The viewer's export menu has a Picture option.",
-        "Folders show their real song count and play all their projects.",
-        "Opening a project no longer highlights a song picked earlier; cancelling New project or New sequel keeps you where you were.",
-        "Dialogs no longer draw boxes behind their rows.",
-        "Light mode: switches that are on look on, and the low-space warning is readable.",
-        "Escape goes back on the Store album and artist pages and the FL Studio screen; the offline Store shows the right header.",
-        "Wording fixes: gift copies message, and the storage legend says Compass Music Player."
       ]
     }
   ]
