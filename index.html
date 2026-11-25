@@ -2317,52 +2317,219 @@ const cdLink = c => c && c.cdOnly && c.linkTo ? S.cols.find(x => x.id === c.link
 const coverObj = c => c && c.covers && c.covers.find(x => x.id === c.cover);
 const artOf = c => { const cv = coverObj(c), u = cv && (srcs['thumb:' + cv.id] || srcs['art:' + cv.id]); if (u) return u; const src = c && (c.copyOf || c.linkTo) && !(c.covers || []).length ? col(c.copyOf || c.linkTo) : null; return src && src !== c ? artOf(src) : u; }; // a CD copy with no cover of its own shows the original's
 const artFull = c => { const cv = coverObj(c); return cv && srcs['art:' + cv.id]; };
-/* ---------- cover levels of detail (video-game style): every cover gets 128/256/512 px copies, made one at a time when idle and kept in memory.
-   A tile asks for the size it is shown at; until its copy is ready it shows the next best one, then swaps in place. Nothing is decoded at full size for a thumbnail. ---------- */
-const LOD = { q: [], busy: false, done: new Map(), dec: new Map(), fail: new Set(), idOf: new Map() };
-/* small covers are saved on disk too: after a restart they are ready before any page shows, so nothing decodes full size or swaps in late */
-function lodRegister(id) { for (const k of ['art:', 'thumb:']) if (srcs[k + id]) LOD.idOf.set(srcs[k + id], id); }
-function lodKnown(id, b, blob) { const u = URL.createObjectURL(blob); for (const k of ['art:', 'thumb:']) if (srcs[k + id]) LOD.done.set(b + ':' + srcs[k + id], u); if (LOD.dec.size < 160) { const im = new Image(); im.src = u; im.decode().then(() => LOD.dec.set(u, im)).catch(() => {}); } }
+/* ---------- display images: everything the app shows is a display copy (webp at one fixed quality, 128/256/512/1024 px), decoded ahead and kept in memory, so no picture is ever seen loading.
+   The original file stays untouched in storage for export, the CD Creator and print sheets, and uploads (artFull and the art: files). All limits are here. ---------- */
+const IMG_CFG = {
+  sizes: [128, 256, 512, 1024], q: .9, /* one quality for every copy */
+  make: [128, 256, 512], /* made ahead for every cover; 1024 only when something big asks for it */
+  maxSmall: 500, maxLarge: 30, maxMB: 150, /* in memory at once: 128/256 copies, 512/1024 copies, and the decoded total */
+  bootMs: 300, /* the first screen waits this long at most for its pictures */
+  urgent: 4, idle: 2, workers: 2, /* jobs at once: for what is on screen, in idle time, and copy-making threads */
+  keepUrls: 400 /* Store and other web pictures kept on disk; the oldest go first */
+};
+const IMG = { mem: new Map(), meta: {}, ids: new Map(), noId: new Set(), live: new Set(), jobs: new Map(), q: [], run: 0, idleT: 0, gen: new Map(), bytes: 0, nS: 0, nL: 0, type: 'image/webp', ready: false };
+const LOD = { idOf: IMG.ids }; /* older name */
+const imgB = px => { const need = (px || 200) * Math.min(2, devicePixelRatio || 1); return IMG_CFG.sizes.find(s => s >= need) || IMG_CFG.sizes[IMG_CFG.sizes.length - 1]; };
+const imgOk = big => !!big && typeof big === 'string' && !big.startsWith('data:');
+/* a picture's identity: a cover id for covers (copies saved under it), 'u:' + address for web pictures (saved too), 'b:' + address for anything else (memory only) */
+function imgId(big) {
+  let id = IMG.ids.get(big); if (id) return id;
+  if (!/^blob:/.test(big)) { id = 'u:' + big; IMG.ids.set(big, id); return id; }
+  if (!IMG.noId.has(big)) { IMG.noId.add(big); for (const k in srcs) { const m = /^(art|thumb):([^:]+)$/.exec(k); if (m && typeof srcs[k] === 'string' && !IMG.ids.has(srcs[k])) IMG.ids.set(srcs[k], m[2]); } id = IMG.ids.get(big); if (id) return id; }
+  return 'b:' + big;
+}
+function lodRegister(id) { for (const k of ['art:', 'thumb:']) if (srcs[k + id]) { IMG.ids.set(srcs[k + id], id); IMG.noId.delete(srcs[k + id]); } }
+const imgKeep = id => !id.startsWith('b:');
+/* the colour a picture shows as before its copy is ready (first run only): its average colour, saved with the copies */
+function imgColor(id) { const m = IMG.meta[id]; if (m && m.c) return m.c; for (const c of S.cols) for (const cv of c.covers || []) if (cv.id === id && cv.colors) return cv.colors[2] || cv.colors[0]; return '#808080'; }
+const imgFill = id => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="${imgColor(id)}"/></svg>`).replace(/[()']/g, ch => '%' + ch.charCodeAt(0).toString(16));
+function imgHit(id, b) { const k = b + ':' + id, e = IMG.mem.get(k); if (e) { IMG.mem.delete(k); IMG.mem.set(k, e); } return e; } /* used: newest in line */
+function imgAlt(id, b) { for (const o of [b * 2, b * 4, b * 8, b / 2, b / 4, b / 8]) { const e = IMG.mem.get(o + ':' + id); if (e) return e; } return null; } /* the next best copy that is already decoded */
+/* the address to show a picture at a size: its decoded copy, else the next best decoded copy, else its colour. Never the full-size original. */
 function lod(big, cssPx) {
-  if (!big || typeof big !== 'string') return big; const need = (cssPx || 200) * Math.min(2, devicePixelRatio || 1), b = need <= 128 ? 128 : need <= 256 ? 256 : need <= 512 ? 512 : 0; if (!b) return big;
-  const k = b + ':' + big, u = LOD.done.get(k); if (u) return u;
-  if (!LOD.fail.has(big) && !LOD.q.some(x => x.k === k)) { LOD.q.push({ k, big, b }); lodRun(); }
-  for (const o of [b * 2, b * 4, b / 2]) { const u2 = LOD.done.get(o + ':' + big); if (u2) return u2; } return big;
+  if (!imgOk(big)) return big; const b = imgB(cssPx), id = imgId(big), e = imgHit(id, b); if (e) return e.u;
+  imgWant(id, big, b, 1); const a = imgAlt(id, b); return a ? a.u : imgFill(id);
 }
-const lodAttr = (big, cssPx) => { const need = (cssPx || 200) * Math.min(2, devicePixelRatio || 1), b = need <= 128 ? 128 : need <= 256 ? 256 : need <= 512 ? 512 : 0; return b && big ? ` data-lodb="${b}" data-lodbig="${esc(big)}"` : ''; };
-function lodRun() {
-  if (LOD.busy || !LOD.q.length) return; LOD.busy = true; const it = LOD.q.shift();
-  (window.requestIdleCallback || (f => setTimeout(f, 30)))(async () => {
-    try {
-      const bl = await (await fetch(it.big)).blob(), bm = await createImageBitmap(bl, { resizeWidth: it.b, resizeHeight: it.b, resizeQuality: 'high' });
-      const cv = document.createElement('canvas'); cv.width = bm.width; cv.height = bm.height; cv.getContext('2d').drawImage(bm, 0, 0); bm.close && bm.close();
-      const out = await new Promise(r => cv.toBlob(r, 'image/webp', .9)); if (!out) throw new Error('no blob');
-      const u = URL.createObjectURL(out); LOD.done.set(it.k, u); { const cid = LOD.idOf.get(it.big); if (cid) { DB.put('lod' + it.b + ':' + cid, out); lodKnown(cid, it.b, out); } } /* kept for the next launch */
-      const im = new Image(); im.src = u; im.decode().then(() => { LOD.dec.set(u, im); if (LOD.dec.size > 160) LOD.dec.delete(LOD.dec.keys().next().value); }).catch(() => {}); // kept decoded: no decode when the page comes back
-      for (const e of document.querySelectorAll(`[data-lodb="${it.b}"]`)) { if (e.dataset.lodbig !== it.big) continue; if (e.tagName === 'IMG') e.src = u; else e.style.backgroundImage = `url("${u}")`; }
-    } catch (e) { LOD.fail.add(it.big); }
-    LOD.busy = false; lodRun(); }, { timeout: 800 });
+/* marks the element: what it wants (data-lodb), whose picture (data-lodbig), what it shows now (data-lods); data-lodp = still waiting for its copy */
+const lodAttr = (big, cssPx) => { if (!imgOk(big)) return ''; const b = imgB(cssPx), id = imgId(big), e = IMG.mem.get(b + ':' + id), a = !e && imgAlt(id, b); if (!e) imgScanSoon(); return ` data-lodb="${b}" data-lodbig="${esc(big)}" data-lods="${e ? b : a ? a.b : 'f'}"${e ? '' : ' data-lodp="1"'}`; };
+/* the same for an element made in code (3D stand-ins) */
+function lodEl(el, big, cssPx) { if (!imgOk(big)) { el.removeAttribute('src'); return; } const b = imgB(cssPx), id = imgId(big), u = lod(big, cssPx), e = IMG.mem.get(b + ':' + id), a = !e && imgAlt(id, b);
+  Object.assign(el.dataset, { lodb: b, lodbig: big, lods: e ? b : a ? a.b : 'f' }); if (e) el.removeAttribute('data-lodp'); else { el.dataset.lodp = '1'; imgScanSoon(); } if (el.tagName === 'IMG') { if (el.getAttribute('src') !== u) el.src = u; } else el.style.backgroundImage = `url("${u}")`; }
+/* ask for a copy: from memory, else from storage, else made from the original. pri 2 = on screen now, 1 = on the page, 0 = warming in idle time */
+function imgWant(id, big, b, pri = 1, makeOnly) {
+  const k = b + ':' + id; if (!makeOnly) { const e = IMG.mem.get(k); if (e) return Promise.resolve(e); } else if (IMG.meta[id] && IMG.meta[id].s.includes(b)) return Promise.resolve(null);
+  let j = IMG.jobs.get(k); if (j) { if (pri > j.pri) j.pri = pri; if (!makeOnly) j.makeOnly = false; }
+  else { j = { k, id, big, b, pri, makeOnly: !!makeOnly }; j.p = new Promise(r => { j.done = r; }); IMG.jobs.set(k, j); IMG.q.push(j); }
+  imgPump(); return j.p;
 }
-const pcovFull = c => artFull(c) ? `background:url(${artFull(c)}) center/cover` : cover(c.h1, c.h2);
+function imgNext(min) { let best = -1; for (let i = 0; i < IMG.q.length; i++) if (IMG.q[i].pri >= min && (best < 0 || IMG.q[i].pri > IMG.q[best].pri)) best = i; return best < 0 ? null : IMG.q.splice(best, 1)[0]; }
+function imgPump() {
+  while (IMG.run < IMG_CFG.urgent) { const j = imgNext(2); if (!j) break; imgStart(j); } /* on screen: now */
+  if (IMG.idleT || !IMG.q.length || !IMG.ready) return; /* the rest: a few per idle slice, never in the way of a frame */
+  IMG.idleT = (window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 10 }), 40)))(d => { IMG.idleT = 0; let n = 0;
+    while (n < IMG_CFG.idle && IMG.run < IMG_CFG.idle && d.timeRemaining() > 4) { const j = imgNext(0); if (!j) break; imgStart(j); n++; }
+    if (IMG.q.length && !IMG.idleT) IMG.idleT = setTimeout(() => { IMG.idleT = 0; imgPump(); }, 60); }, { timeout: 1500 });
+}
+async function imgStart(j) {
+  IMG.run++; let e = null;
+  try { const bl = await imgCopy(j.id, j.big, j.b); if (bl && !j.makeOnly) { e = IMG.mem.get(j.k) || await imgDecode(j, bl); if (e) imgPaint(e); } } catch (x) { }
+  IMG.jobs.delete(j.k); j.done(e); IMG.run--; imgPump();
+}
+async function imgDecode(j, blob) {
+  const u = URL.createObjectURL(blob), im = new Image(); im.src = u;
+  try { await im.decode(); } catch (x) { URL.revokeObjectURL(u); return null; }
+  if (IMG.mem.has(j.k)) { URL.revokeObjectURL(u); return IMG.mem.get(j.k); }
+  const e = { k: j.k, id: j.id, b: j.b, u, im, bytes: im.naturalWidth * im.naturalHeight * 4 + blob.size };
+  IMG.mem.set(j.k, e); IMG.live.add(u); IMG.bytes += e.bytes; if (e.b >= 512) IMG.nL++; else IMG.nS++; imgTrimSoon(); return e;
+}
+/* the copy's file: saved one, else made now (all the usual sizes from one read of the original) */
+async function imgCopy(id, big, b) {
+  const m = IMG.meta[id]; if (imgKeep(id) && m && m.s.includes(b)) { const x = await DB.get('img' + b + ':' + id); if (x) return x; m.s = m.s.filter(s => s !== b); }
+  const p = (IMG.gen.get(id) || Promise.resolve()).then(() => imgMake(id, big, b)), w = p.catch(() => null); IMG.gen.set(id, w); w.then(() => { if (IMG.gen.get(id) === w) IMG.gen.delete(id); });
+  return p;
+}
+async function imgMake(id, big, b) {
+  const keep = imgKeep(id), m = IMG.meta[id];
+  if (keep && m && m.s.includes(b)) { const x = await DB.get('img' + b + ':' + id); if (x) return x; }
+  const sizes = [...new Set([...(m || !keep ? [] : IMG_CFG.make), b])].filter(s => !(m && m.s.includes(s)) || s === b).sort((x, y) => y - x);
+  let src = !id.includes(':') ? await DB.get('art:' + id) : null; if (!src) src = await (await fetch(big)).blob(); /* covers: the original from storage */
+  const r = await imgWork(src, sizes); if (!r) return null; const out = {};
+  for (const o of r.out) { out[o.b] = o.blob; if (keep) await DB.put('img' + o.b + ':' + id, o.blob); }
+  if (keep) { const m2 = IMG.meta[id] || {}; IMG.meta[id] = { s: [...new Set([...(m2.s || []), ...r.out.map(o => o.b)])], c: r.c, w: r.W, h: r.H, at: Date.now() }; imgMetaSave(); if (!id.includes(':')) { DB.del('lod256:' + id); DB.del('lod512:' + id); } } /* older copies go */
+  return out[b] || null;
+}
+/* making copies runs off the main thread: decode the original once, step down through the sizes with high-quality scaling, encode each at the one quality */
+async function imgScale(blob, sizes, q, type) {
+  const bm = await createImageBitmap(blob), W = bm.width, H = bm.height, out = []; let from = bm;
+  for (const b of sizes) { let k = Math.min(1, b / Math.min(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k)); const L = Math.max(w, h); if (L > 2 * b) { w = Math.max(1, Math.round(w * 2 * b / L)); h = Math.max(1, Math.round(h * 2 * b / L)); }
+    const r = w === from.width && h === from.height ? from : await createImageBitmap(from, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' });
+    const cv = new OffscreenCanvas(w, h); cv.getContext('2d').drawImage(r, 0, 0); out.push({ b, w, h, blob: await cv.convertToBlob({ type, quality: q }) });
+    if (from !== bm && from !== r) from.close(); from = r; }
+  const t = new OffscreenCanvas(16, 16), x = t.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(from, 0, 0, 16, 16); const d = x.getImageData(0, 0, 16, 16).data; let R = 0, G = 0, B = 0; for (let i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; }
+  if (from !== bm) from.close(); bm.close(); const hx = v => Math.round(v / 256).toString(16).padStart(2, '0');
+  return { W, H, out, c: '#' + hx(R) + hx(G) + hx(B) };
+}
+function imgWork(blob, sizes) {
+  if (IMG.pool === undefined) { IMG.pool = null; try { const src = `const imgScale = ${imgScale.toString()};\nonmessage = async ev => { const { n, blob, sizes, q, type } = ev.data; try { postMessage({ n, r: await imgScale(blob, sizes, q, type) }); } catch (e) { postMessage({ n, err: String(e) }); } };`, u = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    IMG.pool = Array.from({ length: IMG_CFG.workers }, () => { const w = new Worker(u); w.busy = 0; w.cb = new Map(); w.onmessage = ev => { const f = w.cb.get(ev.data.n); w.cb.delete(ev.data.n); w.busy--; if (f) f(ev.data); }; w.onerror = () => { for (const f of w.cb.values()) f({}); w.cb.clear(); IMG.pool = null; }; return w; }); } catch (e) { IMG.pool = null; } }
+  if (!IMG.pool) return imgScale(blob, sizes, IMG_CFG.q, IMG.type).catch(() => null); /* no worker: same steps here */
+  const w = IMG.pool.reduce((a, x) => x.busy < a.busy ? x : a), n = (IMG.n = (IMG.n || 0) + 1);
+  return new Promise(res => { w.busy++; w.cb.set(n, d => res(d.r || null)); w.postMessage({ n, blob, sizes, q: IMG_CFG.q, type: IMG.type }); });
+}
+function imgMetaSave() { clearTimeout(imgMetaSave.t); imgMetaSave.t = setTimeout(() => {
+  const u = Object.keys(IMG.meta).filter(k => k.startsWith('u:')).sort((a, b) => IMG.meta[a].at - IMG.meta[b].at); /* web pictures: only the newest are kept */
+  for (const k of u.slice(0, Math.max(0, u.length - IMG_CFG.keepUrls))) imgDrop(k);
+  DB.put('imgmeta', IMG.meta); }, 1500); }
+/* a cover deleted: its copies go too */
+function imgDrop(id) { const m = IMG.meta[id]; for (const b of IMG_CFG.sizes) { if (m && m.s.includes(b)) DB.del('img' + b + ':' + id); const e = IMG.mem.get(b + ':' + id); if (e) imgEvict(e); } if (!id.includes(':')) { DB.del('lod256:' + id); DB.del('lod512:' + id); } if (m) { Reflect.deleteProperty(IMG.meta, id); imgMetaSave(); } }
+/* a copy is ready: everything on screen waiting for it shows it now (a colour stand-in fades over in 110 ms; a smaller or larger copy just sharpens) */
+function imgPaint(e) {
+  for (const el of document.querySelectorAll('[data-lodp]')) {
+    if (imgId(el.dataset.lodbig) !== e.id) continue; const want = +el.dataset.lodb, was = el.dataset.lods;
+    if (e.b !== want && was !== 'f') continue;
+    if (el.tagName === 'IMG') el.src = e.u; else el.style.backgroundImage = `url("${e.u}")`; el.dataset.lods = e.b;
+    if (e.b === want) el.removeAttribute('data-lodp');
+    if (was === 'f' && el.isConnected && !motionOff()) el.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 110, easing: 'ease-out' });
+  }
+}
+/* waiting elements: only those on screen or a screen away ask now; the others wait until they come near */
+function imgScanSoon() { if (IMG.scanP) return; IMG.scanP = true; Promise.resolve().then(() => { IMG.scanP = false; imgScan(document); }); }
+function imgScan(root) {
+  if (!IMG.io) IMG.io = new IntersectionObserver(es => { for (const x of es) { if (!x.isIntersecting) continue; const el = x.target; IMG.io.unobserve(el); el.removeAttribute('data-lodo'); if (el.dataset.lodp) imgWant(imgId(el.dataset.lodbig), el.dataset.lodbig, +el.dataset.lodb, 2); } }, { rootMargin: '100% 25%' });
+  if ((IMG.ioN || 0) > 1500) { IMG.io.disconnect(); IMG.ioN = 0; document.querySelectorAll('[data-lodo]').forEach(el => el.removeAttribute('data-lodo')); root = document; } /* pages come and go: start over now and then so it doesn't hold on to old ones */
+  for (const el of root.querySelectorAll('[data-lodp]:not([data-lodo])')) { el.dataset.lodo = '1'; IMG.io.observe(el); IMG.ioN = (IMG.ioN || 0) + 1; }
+}
+/* a kept page coming back: anything that changed while it was away is put right before it shows */
+function lodRefresh(root) {
+  for (const el of root.querySelectorAll('[data-lodb]')) { const big = el.dataset.lodbig, b = +el.dataset.lodb, id = imgId(big), cur = el.tagName === 'IMG' ? el.getAttribute('src') || '' : ((el.style.backgroundImage || '').match(/url\("?([^")]*)"?\)/) || [])[1] || '';
+    const e = imgHit(id, b); if (e) { if (cur !== e.u) { if (el.tagName === 'IMG') el.src = e.u; else el.style.backgroundImage = `url("${e.u}")`; } el.dataset.lods = b; el.removeAttribute('data-lodp'); continue; }
+    if (cur.startsWith('data:image/svg') || (!cur.startsWith('data:') && !IMG.live.has(cur))) { const a = imgAlt(id, b), u = a ? a.u : imgFill(id); if (el.tagName === 'IMG') el.src = u; else el.style.backgroundImage = `url("${u}")`; el.dataset.lods = a ? a.b : 'f'; }
+    el.dataset.lodp = '1'; el.removeAttribute('data-lodo'); }
+  imgScan(root);
+}
+/* over the limits: the least recently used copies go (address revoked, decoded picture dropped). Copies on screen or on a kept page stay. */
+function imgTrimSoon() { if (IMG.trimT) return; IMG.trimT = setTimeout(() => { IMG.trimT = 0; imgTrim(); }, 250); }
+function imgTrim() {
+  const C = IMG_CFG, over = () => IMG.nS > C.maxSmall || IMG.nL > C.maxLarge || IMG.bytes > C.maxMB * 1048576; if (!over()) return;
+  const pin = new Set(), add = el => { const id = imgId(el.dataset.lodbig); pin.add(el.dataset.lods + ':' + id); pin.add(el.dataset.lodb + ':' + id); };
+  document.querySelectorAll('[data-lodb]').forEach(add); if (typeof PAGES !== 'undefined') for (const p of PAGES.values()) p.f.querySelectorAll('[data-lodb]').forEach(add);
+  for (const e of [...IMG.mem.values()]) { if (!over()) break; if (pin.has(e.k)) continue; if ((e.b >= 512 && IMG.nL > C.maxLarge) || (e.b < 512 && IMG.nS > C.maxSmall) || IMG.bytes > C.maxMB * 1048576) imgEvict(e); }
+}
+function imgEvict(e) { if (IMG.mem.get(e.k) !== e) return; IMG.mem.delete(e.k); IMG.live.delete(e.u); URL.revokeObjectURL(e.u); e.im.src = ''; IMG.bytes -= e.bytes; if (e.b >= 512) IMG.nL--; else IMG.nS--; }
+/* warming: copies for what a page will show, decoded before it shows */
+const imgW = (big, px, pri) => imgOk(big) ? imgWant(imgId(big), big, imgB(px), pri) : null;
+const imgRoom = () => IMG.nS < IMG_CFG.maxSmall * .85 && IMG.bytes < IMG_CFG.maxMB * 1048576 * .75;
+function imgViewItems(v) { /* the pictures a page shows first, in order: { c: project or u: address, px: size shown } */
+  const out = [];
+  try {
+    if (v === 'library') libSorted(S.cols.filter(c => !isMine(c) && !c.example && shown(c))).slice(0, 40).forEach(c => isFolder(c) ? kidsOf(c).slice(-4).forEach(k => out.push({ c: k, px: 105 })) : out.push({ c, px: 210 }));
+    else if (v === 'cdplayer') cpList().slice(0, 40).forEach(c => out.push({ c, px: 210 }));
+    else if (v === 'store') (UI.srv || []).slice(0, 40).forEach(r => r.cover && out.push({ u: STORE_API + r.cover, px: 200 }));
+    else if (v === 'side') S.cols.filter(c => !c.archived && !isFolder(c)).slice(0, 80).forEach(c => out.push({ c, px: 60 }));
+    else if (v === 'collection') { const c = col(S.colId); if (c && !isFolder(c)) out.push({ c, px: 340, full: 1 }, { c, px: 60 }); }
+  } catch (e) { }
+  return out;
+}
+const imgViewList = v => imgViewItems(v).map(x => [x.u || (x.full && artFull(x.c)) || artOf(x.c), x.px]).filter(x => imgOk(x[0]));
+/* a project's cover id (a CD copy without its own cover shows the original's), known before any file is read */
+const imgCid = c => { const cv = coverObj(c); if (cv) return cv.id; const src = c && (c.copyOf || c.linkTo) && !(c.covers || []).length ? col(c.copyOf || c.linkTo) : null; return src && src !== c ? imgCid(src) : null; };
+/* several saved copies in one storage read */
+async function imgGetMany(keys) { try { const d = await DB.open(); return await new Promise(res => { const t = d.transaction('files'), st = t.objectStore('files'), out = keys.map(() => null); keys.forEach((k, i) => { const q = st.get(k); q.onsuccess = () => { out[i] = q.result || null; }; }); t.oncomplete = () => res(out); t.onerror = t.onabort = () => res(out); }); } catch (e) { return keys.map(() => null); } }
+/* start-up, before any file is read: the copies the first screen and the sidebar need are read in one go and decoded alongside the rest of start-up */
+function imgEarly() {
+  const want = new Map(), add = x => { const id = x.c && imgCid(x.c), b = imgB(x.px), m = id && IMG.meta[id]; if (m && m.s.includes(b) && !IMG.mem.has(b + ':' + id)) want.set(b + ':' + id, { k: b + ':' + id, id, b }); };
+  imgViewItems(S.view === 'cd' ? 'cdplayer' : S.view).slice(0, 30).forEach(add); imgViewItems('side').slice(0, 30).forEach(add);
+  const list = [...want.values()]; if (!list.length) return Promise.resolve();
+  return imgGetMany(list.map(x => 'img' + x.b + ':' + x.id)).then(bl => Promise.all(list.map((x, i) => bl[i] && imgDecode(x, bl[i]))));
+}
+function imgWarmView(v, pri = 2) { if (v === 'store' && !UI.srv) { if (!IMG.srvWait) { IMG.srvWait = true; storeLoad().finally(() => { IMG.srvWait = false; if (UI.srv) imgWarmView('store', pri); }); } return []; } return imgViewList(v).map(([u, px]) => imgW(u, px, pri)); }
+/* pointer over a link or card: its page's pictures start decoding before the click lands */
+function imgHover(ev) {
+  if (!(ev.target instanceof Element)) return; if (ev.target.closest('.bigcov') && S.view === 'collection') { const c = col(S.colId); if (c) imgW(artFull(c), 1024, 2); } /* the full-size cover window opens on the 1024 copy */
+  const t = ev.target.closest('[data-act]'); if (!t || t === IMG.hov) return; IMG.hov = t; const a = t.dataset.act, c = t.dataset.id && col(t.dataset.id);
+  if (a === 'nav') imgWarmView(t.dataset.view === 'cd' ? 'cdplayer' : t.dataset.view, 2);
+  else if ((a === 'col' || a === 'cdh-open' || a === 'sp-open') && c && !isFolder(c)) { imgW(artFull(c) || artOf(c), 340, 2); imgW(artOf(c), 60, 2); }
+  else if (a === 'cp-pick' || a === 'cp-step') { const L = cpList(), i = a === 'cp-pick' ? +t.dataset.k : ((UI.cpI || 0) + (+t.dataset.k || 0) + L.length) % (L.length || 1); [L[i], L[i - 1], L[i + 1]].forEach(x => x && imgW(artOf(x) || artFull(x), 420, 2)); }
+  else if (a === 'srv-open') { const r = (UI.srv || []).find(x => x.id === t.dataset.id); if (r && r.cover) imgW(STORE_API + r.cover, 200, 2); }
+}
+document.addEventListener('pointerover', imgHover, { passive: true, capture: true }); document.addEventListener('pointerdown', imgHover, { passive: true, capture: true });
+/* start-up: saved copies' list first; after the first screen, the rest warms in idle time (most recent first) and covers without copies get them */
+async function imgBoot() { const m = await DB.get('imgmeta'); if (m && typeof m === 'object') IMG.meta = m; try { const c = document.createElement('canvas'); c.width = c.height = 2; const t = await new Promise(r => c.toBlob(b => r(b && b.type), 'image/avif', IMG_CFG.q)); if (t === 'image/avif') IMG.type = t; } catch (e) { } }
+async function imgFirstScreen() { /* before the first page shows: what is on screen is decoded (a short wait at most) */
+  const js = [IMG.early], W = innerWidth, H = innerHeight;
+  for (const el of document.querySelectorAll('[data-lodp]')) { const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > H || r.right < 0 || r.left > W) continue; js.push(imgWant(imgId(el.dataset.lodbig), el.dataset.lodbig, +el.dataset.lodb, 2).then(e => e || imgAlt(imgId(el.dataset.lodbig), +el.dataset.lodb))); }
+  await Promise.race([Promise.all(js), new Promise(r => setTimeout(r, IMG_CFG.bootMs))]);
+  for (const el of document.querySelectorAll('[data-lodp]')) { const id = imgId(el.dataset.lodbig), e = IMG.mem.get(el.dataset.lodb + ':' + id) || (el.dataset.lods === 'f' && imgAlt(id, +el.dataset.lodb)); if (e) imgPaint(e); } /* copies read early: on the page now */
+}
+function imgWarmAll() {
+  IMG.ready = true; const seen = new Set(), list = [];
+  const push = (u, px) => { if (!imgOk(u)) return; const k = imgB(px) + ':' + imgId(u); if (seen.has(k)) return; seen.add(k); list.push([u, px]); };
+  imgViewList(S.view === 'cd' ? 'cdplayer' : S.view).forEach(x => push(...x)); imgViewList('side').forEach(x => push(...x)); imgViewList('library').forEach(x => push(...x));
+  (S.queue || []).slice(0, 30).map(trk).filter(Boolean).map(ownerCol).forEach(c => c && push(artOf(c), 60)); /* what is playing next */
+  S.cols.filter(c => isMine(c) && !c.archived).forEach(c => push(artOf(c), 210)); /* digital albums */
+  imgViewList('cdplayer').forEach(x => push(...x)); S.cols.filter(c => !c.archived).forEach(c => push(artOf(c), 210));
+  S.cols.filter(c => !c.archived && !isFolder(c)).slice(0, 6).forEach(c => push(artFull(c), 340)); /* the newest projects' page covers */
+  let i = 0; const step = () => { while (i < list.length && imgRoom()) { const [u, px] = list[i++]; imgW(u, px, 0); if (i % 6 === 0) return setTimeout(step, 30); } imgMigrate(); setTimeout(() => imgWarmView('store', 0), 3000); /* the Store's covers too, once its list is in */ }; step();
+}
+function imgMigrate() { /* covers from before this version get their copies, a few per idle slice */
+  for (const c of S.cols) for (const cv of c.covers || []) { const u = srcs['art:' + cv.id]; if (u && !(IMG.meta[cv.id] && IMG.meta[cv.id].s.length)) { lodRegister(cv.id); imgWant(cv.id, u, 256, 0, true); } }
+}
+const pcovFull = (c, px = 400) => artFull(c) ? `background:url(${lod(artFull(c), px)}) center/cover` : cover(c.h1, c.h2);
+const covAt = (c, px, full) => lodAttr(full ? artFull(c) : artOf(c), px); /* goes next to style="${pcov(c)}" so the copy can swap in and stay in memory */
 async function makeThumb(id, blob) {
-  try { const bm = await createImageBitmap(blob), k = 720 / Math.max(bm.width, bm.height); if (k >= 1) { bm.close(); return; }
+  try { const bm = await createImageBitmap(blob), k = 720 / Math.max(bm.width, bm.height); if (k >= 1) { bm.close(); lodRegister(id); return; }
     const cv = document.createElement('canvas'); cv.width = Math.round(bm.width * k); cv.height = Math.round(bm.height * k); cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height); bm.close();
     const t = await new Promise(r => cv.toBlob(r, 'image/jpeg', .88)); if (!t) return; await DB.put('thumb:' + id, t); srcs['thumb:' + id] = URL.createObjectURL(t); lodRegister(id); } catch (e) {}
 }
-const pcovFit = c => artOf(c) ? `background:url(${artOf(c)}) center/cover no-repeat` : cover(c.h1, c.h2);
-const pcov = c => artOf(c) ? `background:url(${artOf(c)}) center/cover` : cover(c.h1, c.h2);
+const pcovFit = (c, px = 200) => artOf(c) ? `background:url(${lod(artOf(c), px)}) center/cover no-repeat` : cover(c.h1, c.h2);
+const pcov = (c, px = 120) => artOf(c) ? `background:url(${lod(artOf(c), px)}) center/cover` : cover(c.h1, c.h2);
+const imgNow = (big, px) => { if (!imgOk(big)) return big; const id = imgId(big), b = imgB(px), e = imgHit(id, b) || imgAlt(id, b); if (!e) imgW(big, px, 1); return e ? e.u : big; };
 const ownerCol = t => S.cols.find(c => artOf(c) && c.tracks.includes(t.id));
-/* small covers (player bar, song rows, sidebar): a crisp 256px copy made with high-quality scaling, so they don't shimmer or smear */
-const miniBusy = new Set();
-function artMini(c) { const big = artOf(c); if (!big) return null; if (srcs['mini:' + big]) return srcs['mini:' + big];
-  if (!miniBusy.has(big)) { miniBusy.add(big); fetch(big).then(r => r.blob()).then(b => createImageBitmap(b)).then(bm => { const k = Math.min(1, 256 / Math.max(bm.width, bm.height)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(bm.width * k)); cv.height = Math.max(1, Math.round(bm.height * k));
-    const x = cv.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; // step down by halves for a clean result
-    let src = bm, w = bm.width, h = bm.height; while (w / 2 > cv.width * 1.01) { const t = document.createElement('canvas'); t.width = Math.round(w / 2); t.height = Math.round(h / 2); const tx = t.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(src, 0, 0, t.width, t.height); src = t; w = t.width; h = t.height; }
-    x.drawImage(src, 0, 0, cv.width, cv.height); bm.close && bm.close(); return new Promise(r => cv.toBlob(r, 'image/png')); })
-    .then(t => { if (!t) return; const u = srcs['mini:' + big] = URL.createObjectURL(t); document.querySelectorAll('.now .cov, .row .cov, .stile, .colitem .mini, .q-row .cov').forEach(e => { if (e.style.backgroundImage.includes(big)) e.style.backgroundImage = `url(${u})`; }); }).catch(() => {}); }
-  return big; }
-const pcovSm = c => { const u = artMini(c); return u ? `background:url(${u}) center/cover` : cover(c.h1, c.h2); };
+/* small covers (player bar, song rows, sidebar): the 128 px display copy */
+const pcovSm = c => { const u = artOf(c); return u ? `background:url(${lod(u, 60)}) center/cover` : cover(c.h1, c.h2); };
+const pcovSmA = c => lodAttr(artOf(c), 60);
 const tcov = t => { const p = ownerCol(t); return p ? pcovSm(p) : cover(t.h1, t.h2); };
+const tcovA = t => { const p = ownerCol(t); return p ? pcovSmA(p) : ''; };
 const pcolors = c => { const cv = coverObj(c); return cv && cv.colors && artOf(c) ? cv.colors : gray(c.h1, c.h2); };
 const pgrad = c => { const k = pcolors(c); return `linear-gradient(135deg, ${k.join(', ')})`; };
 const feats = t => (t.features || []).map(s => s.trim()).filter(Boolean);
@@ -2443,7 +2610,7 @@ const DB = {
   open() { return this._db = this._db || new Promise((res, rej) => { const r = indexedDB.open('glassroom', 1); /* one connection for the session, not one per read */ r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => { r.result.onclose = () => { this._db = null; }; res(r.result); }; r.onerror = () => { this._db = null; rej(r.error); }; }); },
   async put(id, blob) { try { const d = await this.open(); return await new Promise((res, rej) => { const t = d.transaction('files', 'readwrite'); t.objectStore('files').put(blob, id); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (e) { return null; } },
   async get(id) { try { const d = await this.open(); return await new Promise((res, rej) => { const q = d.transaction('files').objectStore('files').get(id); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch (e) { return null; } },
-  async del(id) { try { const d = await this.open(); d.transaction('files', 'readwrite').objectStore('files').delete(id); } catch (e) { } }
+  async del(id) { try { const d = await this.open(); d.transaction('files', 'readwrite').objectStore('files').delete(id); } catch (e) { } if (/^art:[^:]+$/.test(id)) imgDrop(id.slice(4)); }
 };
 
 /* ---------- audio engine + EQ + analyser ---------- */
@@ -2605,7 +2772,7 @@ function sideMenu(x, y) {
     { sep: 1 }, { head: 'Type' }, ...[['all', 'All types'], ...Object.entries(KINDS).filter(([k]) => k !== 'folder')].map(([k, l]) => ck(P.type === k, l, 'side-type', k)),
     { sep: 1 }, { head: 'Release' }, ...[['all', 'Any release'], ['released', 'Released'], ['upcoming', 'Upcoming'], ['nodate', 'No date']].map(([k, l]) => ck(P.rel === k, l, 'side-rel', k))]);
 }
-function folderArt(f) { const ks = kidsOf(f).slice(-4).reverse(); if (!ks.length) return ''; return `<span class="fgrid n${ks.length}">${ks.map(k => artOf(k) ? `<img src="${artOf(k)}" alt="" draggable="false">` : `<span style="${cover(k.h1, k.h2)}"></span>`).join('')}</span>`; }
+function folderArt(f) { const ks = kidsOf(f).slice(-4).reverse(); if (!ks.length) return ''; return `<span class="fgrid n${ks.length}">${ks.map(k => artOf(k) ? `<img src="${lod(artOf(k), 105)}"${lodAttr(artOf(k), 105)} alt="" draggable="false">` : `<span style="${cover(k.h1, k.h2)}"></span>`).join('')}</span>`; }
 /* move a project into a folder; dropping a project on another project makes a new folder with both */
 function intoFolder(id, fid, quiet) { /* quiet: no toasts (edits from the web app) */
   const c = col(id), f = col(fid), say = quiet ? () => {} : toast; if (!c || !f || c === f || !isFolder(f)) return;
@@ -2679,7 +2846,7 @@ function ficonSVG(ic) { /* the same drawing as the web app and the share page: a
 }
 function folderFace(f, px) { /* what a folder looks like anywhere: its icon, else its projects' covers, else an empty folder */
   const ic = f && f.icon;
-  if (ic && ic.kind === 'cover') { const u = srcs['thumb:' + ic.id] || srcs['art:' + ic.id]; if (u) return `<img class="fface" src="${u}" alt="" draggable="false">`; }
+  if (ic && ic.kind === 'cover') { const u = srcs['thumb:' + ic.id] || srcs['art:' + ic.id]; if (u) return `<img class="fface" src="${lod(u, px || 210)}"${lodAttr(u, px || 210)} alt="" draggable="false">`; }
   if (ic && (ic.kind === 'emoji' || ic.kind === 'glyph')) return ficonSVG(ic);
   return kidsOf(f).length ? folderArt(f) : `<span class="fface fempty">${fglyph('folder', 40)}</span>`;
 }
@@ -2727,7 +2894,7 @@ function ficonHTML(id) {
       <div class="fic-opts"><p class="lab">Colour</p><div class="fic-cols" role="radiogroup" aria-label="Colour">${FCOLORS.map(c => { const on = !!(ic && ic.color === c); return `<button class="fic-col ${on ? 'on' : ''}" data-act="fic-color" data-k="${c}" role="radio" aria-checked="${on}" aria-label="Colour ${c}" style="--c:${c}"></button>`; }).join('')}</div>
         <p class="lab">Emoji</p><div class="fic-emo">${FEMOJI.map(e => `<button class="fic-e ${sym === 'e:' + e ? 'on' : ''}" data-act="fic-emoji" data-k="${e}" aria-label="${e}">${e}</button>`).join('')}<input class="field fic-in" id="fic-type" data-nofocus maxlength="8" placeholder="Type one" aria-label="Type an emoji" autocomplete="off"></div>
         <p class="lab">Symbol</p><div class="fic-gl">${Object.keys(FPATHS).map(g => `<button class="fic-g ${sym === 'g:' + g ? 'on' : ''}" data-act="fic-glyph" data-k="${g}" aria-label="${g}" title="${g[0].toUpperCase() + g.slice(1)}">${fglyph(g, 22)}</button>`).join('')}</div>
-        ${pics.length ? `<p class="lab">Pictures</p><div class="fic-pics">${pics.map(i => `<button class="fic-p ${ic && ic.kind === 'cover' && ic.id === i ? 'on' : ''}" data-act="fic-pic" data-k="${i}" aria-label="Use this picture"><img src="${srcs['thumb:' + i] || srcs['art:' + i]}" alt=""></button>`).join('')}</div>` : ''}</div></div>
+        ${pics.length ? `<p class="lab">Pictures</p><div class="fic-pics">${pics.map(i => `<button class="fic-p ${ic && ic.kind === 'cover' && ic.id === i ? 'on' : ''}" data-act="fic-pic" data-k="${i}" aria-label="Use this picture"><img src="${lod(srcs['thumb:' + i] || srcs['art:' + i], 64)}"${lodAttr(srcs['thumb:' + i] || srcs['art:' + i], 64)} alt=""></button>`).join('')}</div>` : ''}</div></div>
     <div class="cov-foot"><button class="btn" data-act="fic-up">${ico('image', 15)} Upload picture</button><button class="btn" data-act="fic-def" ${ic ? '' : 'disabled'}>${ico('grid', 15)} Use project covers</button><span class="grow"></span><button class="btn primary" data-act="close-modal">Done</button></div><input type="file" id="fic-file" accept="image/*" hidden>`;
 }
 function ficonSet(id, icon) { const f = col(id); if (!f) return; if (icon) f.icon = icon; else Reflect.deleteProperty(f, 'icon'); if (icon && icon.color) UI.ficColor = icon.color; save(); refresh(); if (UI.modal && UI.modal.kind === 'ficon' && UI.modal.id === id) openModal('ficon', id); }
@@ -2937,8 +3104,8 @@ const sideSec = () => { const x = S.side.sec = S.side.sec || {}; x.order = x.ord
 const SEC_NAME = { projects: 'Projects', albums: 'Albums' };
 function sideSections() {
   const sec = sideSec(), shown = sec.order.filter(k => !sec.hide[k]), alone = shown.length === 1, on = c => S.view === 'collection' && S.colId === c.id, playIc = (c, n) => ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', n);
-  const tile = (c, k) => isFolder(c) ? `<button class="stile proj fmini ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" title="${esc(c.name)} · folder">${folderFace(c, 60)}</button>` /* bh-folders */ : `<button class="stile proj ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${!isMine(c) && !isFolder(c) && !c.archived ? `data-drop="${c.id}"` : ''} title="${esc(c.name)} · click to open, Shift+click to play" style="${pcovSm(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}">${playIc(c, 14)}</i></button>`;
-  const row = (c, sub, drop) => isFolder(c) ? `<button class="colitem ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}"><span class="mini fmini">${folderFace(c, 24)}</span><span class="cn"><span class="cn-t">${esc(c.name)}</span><span class="cn-k">${esc('Folder · ' + folderSub(c))}</span></span></button>` /* bh-folders */ : `<button class="colitem ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${drop ? `data-drop="${c.id}"` : ''}><span class="mini" style="${pcovSm(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}" title="Play">${playIc(c, 12)}</i></span><span class="cn"><span class="cn-t">${esc(c.name)}</span><span class="cn-k">${esc(sub)}</span></span></button>`;
+  const tile = (c, k) => isFolder(c) ? `<button class="stile proj fmini ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" title="${esc(c.name)} · folder">${folderFace(c, 60)}</button>` /* bh-folders */ : `<button class="stile proj ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${!isMine(c) && !isFolder(c) && !c.archived ? `data-drop="${c.id}"` : ''} title="${esc(c.name)} · click to open, Shift+click to play" style="${pcovSm(c)}"${pcovSmA(c)}><i class="sp-play" data-act="play-col" data-id="${c.id}">${playIc(c, 14)}</i></button>`;
+  const row = (c, sub, drop) => isFolder(c) ? `<button class="colitem ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}"><span class="mini fmini">${folderFace(c, 24)}</span><span class="cn"><span class="cn-t">${esc(c.name)}</span><span class="cn-k">${esc('Folder · ' + folderSub(c))}</span></span></button>` /* bh-folders */ : `<button class="colitem ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${drop ? `data-drop="${c.id}"` : ''}><span class="mini" style="${pcovSm(c)}"${pcovSmA(c)}><i class="sp-play" data-act="play-col" data-id="${c.id}" title="Play">${playIc(c, 12)}</i></span><span class="cn"><span class="cn-t">${esc(c.name)}</span><span class="cn-k">${esc(sub)}</span></span></button>`;
   const body = (k, items, view, lim, more, rowOf) => { const list = items.slice(0, lim); return view === 'grid' ? `<div class="side-tiles">${list.map(c => tile(c, k)).join('')}</div>${more}` : `<div class="cols" data-slide="${k === 'projects' ? 'cols' : 'acols'}"><i class="thumb"></i>${list.map(rowOf).join('')}${more}</div>`; };
   const out = shown.map((k, i) => {
     const view = sec.view[k] || (k === 'albums' ? 'grid' : 'list'), vbtn = `<button class="ico" data-act="side-secview" data-k="${k}" aria-label="Show ${SEC_NAME[k]} as ${view === 'grid' ? 'a list' : 'a grid'}" title="Show as ${view === 'grid' ? 'a list' : 'a grid'}">${ico(view === 'grid' ? 'list' : 'grid', 15)}</button>`;
@@ -3097,7 +3264,7 @@ function renderList() {
   el.innerHTML = `<div class="empty"><p><b>${inCol ? 'No songs yet' : filtered ? 'No matches' : 'Your library is empty'}</b></p><p class="faint">${inCol ? 'Add audio files, or drag songs onto this project in the sidebar.' : filtered ? 'Try another search or filter.' : 'Drag audio files here or click Add music.'}</p>${filtered && !inCol ? (S.libQ ? '<div class="crow"><button class="btn" data-act="libq-clear">Clear search</button></div>' : '') : `<div class="crow"><button class="btn primary" data-act="add">${inCol ? 'Add songs' : 'Add music'}</button></div>`}</div>`;
 }
 
-const albumArt = c => isFolder(c) ? folderFace(c, 210) /* bh-folders: its icon or its projects' covers */ : artOf(c) ? `<img src="${lod(artOf(c), 210)}"${lodAttr(artOf(c), 210)} alt="" draggable="false" loading="lazy" decoding="async">` : isFolder(c) && kidsOf(c).length ? folderArt(c) : `<span class="acard-ph" style="${cover(c.h1, c.h2)}"></span>${isMine(c) ? `<span class="acard-disc">${ico('disc', 44)}</span>` : ''}`;
+const albumArt = c => isFolder(c) ? folderFace(c, 210) /* bh-folders: its icon or its projects' covers */ : artOf(c) ? `<img src="${lod(artOf(c), 210)}"${lodAttr(artOf(c), 210)} alt="" draggable="false">` : isFolder(c) && kidsOf(c).length ? folderArt(c) : `<span class="acard-ph" style="${cover(c.h1, c.h2)}"></span>${isMine(c) ? `<span class="acard-disc">${ico('disc', 44)}</span>` : ''}`;
 const libYear = c => c.targetDate || '';
 const libSorted = a => { { const q = (S.libQ || '').trim().toLowerCase(); if (q) a = a.filter(c => (c.name + ' ' + projArtist(c)).toLowerCase().includes(q)); } if ((S.libSort || 'recent') === 'custom') { const o = S.libOrder || [], at = c => { const i = o.indexOf(c.id); if (i >= 0) return i; const k = isFolder(c) ? (c.kids || []).map(x => o.indexOf(x)).filter(x => x >= 0) : []; return k.length ? Math.min(...k) - .5 : 1e6 + S.cols.indexOf(c); }; return [...a].sort((x, y) => at(x) - at(y)); } const k = S.libSort || 'recent', nm = (x, y) => x.name.localeCompare(y.name, undefined, { numeric: true, sensitivity: 'base' }), yr = (x, y) => libYear(y).localeCompare(libYear(x));
   const q = (S.libQ || '').trim().toLowerCase(); if (q) a = a.filter(c => (c.name + ' ' + projArtist(c)).toLowerCase().includes(q));
@@ -3141,7 +3308,6 @@ function pageIn(fromView) { if (motionOff()) return; const a = NAV_ORDER.indexOf
 function renderMain() { const vk = S.view + ':' + (S.view === 'collection' ? S.colId : S.view === 'library' ? S.libTab : ''), same = renderMain.last === vk, from = (renderMain.last || '').split(':')[0], snap = same ? flipSnap() : null; if (same) calmRedraw();
   renderMainX(); if (snap) requestAnimationFrame(() => flipPlay(snap)); else if (from && from !== S.view || !same) pageIn(from); }
 const PAGES = new Map();
-function lodRefresh(root) { for (const e of root.querySelectorAll('[data-lodb]')) { const u = LOD.done.get(e.dataset.lodb + ':' + e.dataset.lodbig); if (!u) continue; if (e.tagName === 'IMG') { if (e.src !== u) e.src = u; } else if (!e.style.backgroundImage.includes(u)) e.style.backgroundImage = `url("${u}")`; } } // small covers that finished while the page was away
 function playSync(root) { for (const r of root.querySelectorAll('.row[data-id]')) { const on = r.dataset.id === S.cur; if (r.classList.contains('playing') !== on || r.classList.contains('live') !== (on && S.playing)) { playPaint(); return; } } } // a kept page shows what's playing now
 function renderMainX() { requestAnimationFrame(applySlides); if (S.view === 'cd' && renderMain.lastView && renderMain.lastView !== 'cd') UI.cdFrom = { view: renderMain.lastView, colId: renderMain.lastCol }; if (S.view !== 'cd') { renderMain.lastView = S.view; renderMain.lastCol = S.colId; } /* every render places the sliding keys */
   acctChip();
@@ -3189,7 +3355,7 @@ const artCover = (name, kind) => { const k = ((S.artists || {})[name] || {})[kin
 const artistPic = name => srcs['artist:pic:' + name] || artCover(name, 'pic');
 const artHue = n => [...n].reduce((h, c) => h + c.charCodeAt(0), 0) % 360;
 const artCol = (name, k) => ((S.artists || {})[name] || {})[k] || '';
-const artAv = (name, cls = 'art-av') => { const p = artistPic(name), c = artCol(name, 'picColor'); return `<span class="${cls}" style="${p ? `background-image:url(${p})` : c ? `background:${c}` : `--h:${artHue(name)}`}">${p ? '' : esc(name.slice(0, 1).toUpperCase())}</span>`; };
+const artAv = (name, cls = 'art-av') => { const p = artistPic(name), c = artCol(name, 'picColor'), px = cls === 'art-big' ? 160 : 60; return `<span class="${cls}" style="${p ? `background-image:url(${lod(p, px)})` : c ? `background:${c}` : `--h:${artHue(name)}`}"${p ? lodAttr(p, px) : ''}>${p ? '' : esc(name.slice(0, 1).toUpperCase())}</span>`; };
 const artistSongs = name => uniqSongs(S.tracks).filter(t => songArtists(t).some(a => a.toLowerCase() === name.toLowerCase()));
 LIBVIEWS.artists = () => {
   const A = artistIndex(); if (!A.length) return '<p class="faint">No songs yet.</p>';
@@ -3222,7 +3388,7 @@ LIBVIEWS.stats = () => {
   const sub = o => by === 'plays' ? hm(o.s) : `${o.p} ${o.p === 1 ? 'play' : 'plays'}`;
   const row = (i, title, who, o, attrs) => `<div class="st-row" ${attrs}><span class="st-n">${i + 1}</span><span class="st-m"><b>${esc(title)}</b><small>${esc(who)}</small></span><span class="st-v"><b>${val(o)}</b><small>${sub(o)}</small></span></div>`;
   /* Wrapped-style: four bold panels, each a category with its #1 big and the rest of the top 5 below */
-  const art = c => c && artOf(c) ? `<img src="${artOf(c)}" alt="" draggable="false" loading="lazy">` : `<span class="wr-ph">${ico('music', 40)}</span>`;
+  const art = c => c && artOf(c) ? `<img src="${lod(artOf(c), 200)}"${lodAttr(artOf(c), 200)} alt="" draggable="false">` : `<span class="wr-ph">${ico('music', 40)}</span>`;
   const list5 = (xs, title, who, attrs) => xs.slice(1, 5).map((o, i) => `<div class="wr-li" ${attrs(o)} role="button"><span class="wr-n">${i + 2}</span><span class="wr-lm"><b>${esc(title(o))}</b>${who(o) ? `<small>${esc(who(o))}</small>` : ''}</span><span class="wr-lv">${val(o)}</span></div>`).join('');
   const none = '<p class="wr-none">Play something and it shows up here.</p>';
   const s0 = songs[0], a0 = arts[0], p0 = projs[0], mins = Math.round(secs / 60);
@@ -3285,7 +3451,7 @@ function renderLibrary(m) {
 /* intro screen: cover, title, artist and the publisher's notes, once per visit, with Enter */
 function introHTML(c) {
   const ts = colTracks(c), links = t => esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => `<a href="${u}" target="_blank" rel="noopener">${a}</a>`).replace(/\n/g, '<br>');
-  return `<div class="intro" id="intro" style="--k:${pcolors(c)[0]}"><div class="in-card"><span class="in-cov" style="${pcovFull(c)}"></span><small>${plural(ts.length, 'track')} · ${total(ts)}</small><h1>${esc(c.name)}</h1><p class="in-art">${esc(projArtist(c))}</p>
+  return `<div class="intro" id="intro" style="--k:${pcolors(c)[0]}"><div class="in-card"><span class="in-cov" style="${pcovFull(c, 220)}"${covAt(c, 220, 1)}></span><small>${plural(ts.length, 'track')} · ${total(ts)}</small><h1>${esc(c.name)}</h1><p class="in-art">${esc(projArtist(c))}</p>
     ${c.intro.notes ? `<p class="in-notes">${links(c.intro.notes)}</p>` : ''}<button class="btn primary" data-act="intro-enter">Enter ${ico('chevR', 14)}</button></div></div>`;
 }
 function renderProject(m) {
@@ -3415,8 +3581,8 @@ function openModal(kind, id, x = {}) {
   } else if (kind === 'covers') {
     const c = col(id), cs = c.covers || [], sel = cs.find(x => x.id === UI.covSel) || cs.find(x => x.id === c.cover) || cs[0]; UI.covSel = sel && sel.id;
     h = `<div class="cov-head"><h2>Cover</h2><button class="ib cov-x" data-act="close-modal" aria-label="Close">${ico('x', 16)}</button></div>
-      <div class="cov-body"><div class="cov-strip">${cs.map(cv => `<button class="cov-th ${sel && cv.id === sel.id ? 'on' : ''}" data-act="cov-pick" data-k="${cv.id}" title="${cv.id === c.cover ? 'Cover art' : 'Show this cover'}"><img src="${srcs['thumb:' + cv.id] || srcs['art:' + cv.id] || ''}" alt="">${cv.id === c.cover ? `<i>${ico('star', 10)}</i>` : ''}</button>`).join('')}</div>
-        <div class="cov-main">${sel ? `<span class="cov-jc"><img src="${srcs['art:' + sel.id] || ''}" alt="${esc(c.name)} cover"><i class="cov-hinge" aria-hidden="true"></i></span><p class="cov-meta">${sel.added ? 'Added ' + new Date(sel.added).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Cover ' + (cs.indexOf(sel) + 1)}${sel.id === c.cover ? ' · Cover art' : ''} · <button class="linkbtn" data-act="cov-opts" data-k="${sel.id}">Options</button></p>` : '<p class="faint">No cover yet. Upload one or take a photo.</p>'}</div></div>
+      <div class="cov-body"><div class="cov-strip">${cs.map(cv => `<button class="cov-th ${sel && cv.id === sel.id ? 'on' : ''}" data-act="cov-pick" data-k="${cv.id}" title="${cv.id === c.cover ? 'Cover art' : 'Show this cover'}"><img src="${lod(srcs['thumb:' + cv.id] || srcs['art:' + cv.id] || '', 64)}"${lodAttr(srcs['thumb:' + cv.id] || srcs['art:' + cv.id], 64)} alt="">${cv.id === c.cover ? `<i>${ico('star', 10)}</i>` : ''}</button>`).join('')}</div>
+        <div class="cov-main">${sel ? `<span class="cov-jc"><img src="${lod(srcs['art:' + sel.id] || '', 480)}"${lodAttr(srcs['art:' + sel.id], 480)} alt="${esc(c.name)} cover"><i class="cov-hinge" aria-hidden="true"></i></span><p class="cov-meta">${sel.added ? 'Added ' + new Date(sel.added).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Cover ' + (cs.indexOf(sel) + 1)}${sel.id === c.cover ? ' · Cover art' : ''} · <button class="linkbtn" data-act="cov-opts" data-k="${sel.id}">Options</button></p>` : '<p class="faint">No cover yet. Upload one or take a photo.</p>'}</div></div>
       <div class="cov-foot"><button class="btn" data-act="cov-up">${ico('image', 15)} Upload</button><button class="btn" data-act="cov-cam">${ico('camera', 15)} Camera</button>${sel ? `<button class="btn" data-act="cov-feat" ${sel.id === c.cover ? 'disabled' : ''}>${ico('star', 15)} ${sel.id === c.cover ? 'Cover art' : 'Use as cover art'}</button>` : ''}<span class="grow"></span><button class="btn primary" data-act="close-modal">Done</button></div>`;
   } else if (kind === 'covcam') {
     h = `<div class="cov-head"><h2>Take a cover photo</h2><button class="ib cov-x" data-act="cov-cam-x" aria-label="Close">${ico('x', 16)}</button></div><div class="cov-cam"><video id="cov-video" autoplay playsinline muted></video></div><div class="cov-foot"><span class="faint small" id="cov-cam-msg">Square photos work best.</span><span class="grow"></span><button class="btn primary" data-act="cov-snap">${ico('camera', 15)} Take photo</button></div>`;
@@ -3567,7 +3733,7 @@ function openModal(kind, id, x = {}) {
     const name = x.name, al = S.cols.filter(c => !isFolder(c) && projArtists(c).some(a => a.toLowerCase() === name.toLowerCase()));
     const covs = al.flatMap(c => (c.covers || []).map(cv => ({ c, key: 'art:' + cv.id }))).filter(o => srcs[o.key]);
     h = `<h2>Use a project cover</h2><p class="faint small" style="margin:0">${esc(name)}</p>
-    <div class="artcov-grid">${covs.map(o => `<div class="artcov"><img src="${srcs[o.key]}" alt=""><b>${esc(o.c.name)}</b><div class="crow"><button class="btn sm" data-act="art-usecov" data-k="pic|${o.key}|${esc(name)}">Picture</button><button class="btn sm" data-act="art-usecov" data-k="bg|${o.key}|${esc(name)}">Header</button></div></div>`).join('') || '<p class="faint">None of their projects has a cover yet.</p>'}</div>`;
+    <div class="artcov-grid">${covs.map(o => `<div class="artcov"><img src="${lod(srcs[o.key], 160)}"${lodAttr(srcs[o.key], 160)} alt=""><b>${esc(o.c.name)}</b><div class="crow"><button class="btn sm" data-act="art-usecov" data-k="pic|${o.key}|${esc(name)}">Picture</button><button class="btn sm" data-act="art-usecov" data-k="bg|${o.key}|${esc(name)}">Header</button></div></div>`).join('') || '<p class="faint">None of their projects has a cover yet.</p>'}</div>`;
   } else if (kind === 'conv') {
     const desk = !!(window.tpDesktop && tpDesktop.conv); UI.convFiles = [];
     h = `<h2>Convert & download</h2><p class="faint small" style="margin:0">Turn a link, a video or an audio file into an MP3 or WAV. Only download music you have the rights to.</p>
@@ -3594,7 +3760,7 @@ function openModal(kind, id, x = {}) {
     <ul class="faint small" style="margin:6px 0 0;padding-left:18px"><li>Free for one week with 5 GB.</li><li>Everything stays on this computer too.</li><li>Turn it off any time in Settings.</li></ul>
     <p style="margin:12px 0 0"><b>Choose what to upload</b><br><span class="faint small">You can add more later from a project's cloud badge. To sync everything, turn on Full sync in Settings › Cloud library.</span></p>
     <div class="ca-list" id="ca-list"><div class="crow" style="justify-content:space-between"><span class="faint small" id="ca-n">0 chosen</span><span><button class="linkbtn" data-act="ca-all" data-k="1">All</button> · <button class="linkbtn" data-act="ca-all" data-k="0">None</button></span></div>
-      <div class="ca-items">${S.cols.filter(c => !isFolder(c) && !c.archived).map(c => `<label class="ca-i"><input type="checkbox" data-caid="${c.id}" ${c.cloud ? 'checked' : ''}><span class="ca-cov" style="${pcov(c)}"></span><span class="ca-t"><b>${esc(c.name)}</b><small>${esc(isMine(c) ? (isVerified(c) ? 'Digital album' : 'Local album') : KINDS[c.type] || 'Project')} · ${plural(colTracks(c).length, 'song')}</small></span></label>`).join('')}</div></div>
+      <div class="ca-items">${S.cols.filter(c => !isFolder(c) && !c.archived).map(c => `<label class="ca-i"><input type="checkbox" data-caid="${c.id}" ${c.cloud ? 'checked' : ''}><span class="ca-cov" style="${pcov(c, 34)}"${covAt(c, 34)}></span><span class="ca-t"><b>${esc(c.name)}</b><small>${esc(isMine(c) ? (isVerified(c) ? 'Digital album' : 'Local album') : KINDS[c.type] || 'Project')} · ${plural(colTracks(c).length, 'song')}</small></span></label>`).join('')}</div></div>
     <p class="small" id="ca-err" style="margin:6px 0 0;color:#e5484d"></p>`;
   } else if (kind === 'looktext') {
     h = lookTextHTML(id);
@@ -4113,7 +4279,7 @@ function c3Flat(box, c) {
   if (!box || !c) return; box.querySelectorAll(':scope > canvas.cd3d, :scope > .c3-ph').forEach(x => x.remove()); box.classList.remove('c3-wait');
   let el = box.querySelector(':scope > .c3-flat'); if (!el) { el = document.createElement('div'); el.className = 'c3-flat'; el.innerHTML = '<div class="c3f-case"><div class="c3f-art"></div><i class="c3f-hinge"></i><i class="c3f-gloss"></i></div>'; box.appendChild(el); }
   const art = el.querySelector('.c3f-art'); if (el.dataset.id === c.id && art.firstChild) return; el.dataset.id = c.id;
-  const u = artFull(c) || artOf(c); art.innerHTML = u ? `<img src="${esc(u)}" alt="" draggable="false">` : '';
+  const u = artFull(c) || artOf(c); art.innerHTML = u ? `<img src="${lod(u, 420)}"${lodAttr(u, 420)} alt="" draggable="false">` : '';
   const paint = () => { if (!el.isConnected || el.dataset.id !== c.id) return; const d = design(c), sh = SHEETS.front, p = 6; if (!d || !d.front) return;
     const cv = document.createElement('canvas'); cv.width = Math.round(sh.w * p); cv.height = Math.round(sh.h * p); const x = cv.getContext('2d');
     try { x.translate(-BLEED * p, -BLEED * p); paintSheet(x, 'front', d.front, p, d); x.setTransform(1, 0, 0, 1, 0, 0); if (spBlank(x, cv)) return; } catch (e) { return; } art.replaceChildren(cv); };
@@ -4294,7 +4460,7 @@ const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(
    The same disc getting a picture or font later is repainted in place, a sheet per frame. */
 async function c3Stage(c, box, hide, sig) {
   const job = C3.stage = { id: c.id, sig, box }, cv = C3.r.domElement; C3.building = !!hide;
-  if (hide) { const u = artOf(c) || artFull(c); let ph = box.querySelector(':scope > .c3-ph'); if (u) { if (!ph) { ph = document.createElement('img'); ph.className = 'c3-ph'; ph.alt = ''; ph.draggable = false; box.appendChild(ph); } ph.src = lod(u, 420); } else if (ph) ph.removeAttribute('src'); box.classList.add('c3-wait'); }
+  if (hide) { const u = artOf(c) || artFull(c); let ph = box.querySelector(':scope > .c3-ph'); if (u) { if (!ph) { ph = document.createElement('img'); ph.className = 'c3-ph'; ph.alt = ''; ph.draggable = false; box.appendChild(ph); } lodEl(ph, u, 420); } else if (ph) ph.removeAttribute('src'); box.classList.add('c3-wait'); }
   const ok = () => C3 && C3.stage === job && cv.parentNode === box && box.isConnected;
   try {
     await Promise.race([cdCheap(c), new Promise(r => setTimeout(r, 1500))]); if (!ok()) return; /* pictures decoded and fonts loaded first (off the main thread), so painting never waits on them */
@@ -4464,7 +4630,7 @@ function vwBg() { studioTone();
   else if (B.kind === 'light') { st.background = '#f1f1ee'; light = true; }
   else if (B.kind === 'color' && /^#[0-9a-f]{6}$/i.test(B.color || '')) { st.background = B.color; light = lightHex(B.color); }
   else if (B.kind === 'colors' && c) { const k = pcolors(c); st.background = `radial-gradient(110% 90% at 25% 15%, ${k[0]}, transparent 62%), radial-gradient(110% 90% at 80% 90%, ${k[1] || k[0]}, transparent 62%), #0a0a0b`; }
-  else if (B.kind === 'cover' && c && artFull(c)) { st.backgroundImage = `url("${artFull(c)}")`; st.filter = 'blur(46px) brightness(.5) saturate(1.25)'; st.transform = 'scale(1.18)'; }
+  else if (B.kind === 'cover' && c && artFull(c)) { st.backgroundImage = `url("${imgNow(artFull(c), 256)}")`; st.filter = 'blur(46px) brightness(.5) saturate(1.25)'; st.transform = 'scale(1.18)'; }
   else if (B.kind === 'image' && srcs.vwbg) st.backgroundImage = `url("${srcs.vwbg}")`;
   v.classList.toggle('vw-light', light); vwEnv();
 }
@@ -4491,7 +4657,7 @@ function vwEnv(prep) { /* prep: a background build makes the lighting for a disc
   if (B.kind === 'light') { x.fillStyle = '#f1f1ee'; x.fillRect(0, 0, W, H); done(); }
   else if (B.kind === 'color' && /^#[0-9a-f]{6}$/i.test(B.color || '')) { x.fillStyle = B.color; x.fillRect(0, 0, W, H); done(); }
   else if (B.kind === 'colors' && c) { const k = pcolors(c), g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, k[0]); g.addColorStop(1, k[1] || k[0]); x.fillStyle = g; x.fillRect(0, 0, W, H); done(); }
-  else if (B.kind === 'cover' && c && artFull(c)) img(artFull(c));
+  else if (B.kind === 'cover' && c && artFull(c)) img(imgNow(artFull(c), 512));
   else if (B.kind === 'image' && srcs.vwbg) img(srcs.vwbg);
   else reset();
 }
@@ -4599,10 +4765,10 @@ function model3d(c, art = albumArt(c), kind = S.cd.homeModel || 'case') {
 /* a project with more than one CD design shows as a shelf of spines; opening it shows each design (a folder) */
 const cdVars = c => S.cd.designs && S.cd.designs[c.id] && ((S.cd.alts || {})[c.id] || []).length ? designSet(c).all : null;
 const varUrl = (c, d) => (d.$.cover && srcs['art:' + d.$.cover]) || artFull(c) || '';
-const varArt = (c, d) => { const u = d.$.cover && srcs['art:' + d.$.cover]; return u ? `<img src="${u}" alt="" draggable="false">` : albumArt(c); };
+const varArt = (c, d) => { const u = d.$.cover && srcs['art:' + d.$.cover]; return u ? `<img src="${lod(u, 210)}"${lodAttr(u, 210)} alt="" draggable="false">` : albumArt(c); };
 function mainCoverHTML(c) {
   if (!c || c.covers.length < 2) return '';
-  return `<label class="lab">Main cover</label><div class="mcov" role="group" aria-label="Main cover">${c.covers.map((cv, i) => { const on = cv.id === c.cover, u = srcs['thumb:' + cv.id] || srcs['art:' + cv.id] || ''; return `<button class="mcov-i ${on ? 'on' : ''}" data-act="main-cover" data-id="${c.id}" data-k="${cv.id}" aria-pressed="${on}" title="Cover ${i + 1}${on ? ' · main' : ''}" style="background-image:url('${u}')">${on ? ico('check', 14) : ''}</button>`; }).join('')}</div><p class="faint small" style="margin:4px 0 0">The album, its CD shelf and the shelf's background use the main cover.</p>`;
+  return `<label class="lab">Main cover</label><div class="mcov" role="group" aria-label="Main cover">${c.covers.map((cv, i) => { const on = cv.id === c.cover, u = srcs['thumb:' + cv.id] || srcs['art:' + cv.id] || ''; return `<button class="mcov-i ${on ? 'on' : ''}" data-act="main-cover" data-id="${c.id}" data-k="${cv.id}" aria-pressed="${on}" title="Cover ${i + 1}${on ? ' · main' : ''}" style="background-image:url('${lod(u, 54)}')"${lodAttr(u, 54)}>${on ? ico('check', 14) : ''}</button>`; }).join('')}</div><p class="faint small" style="margin:4px 0 0">The album, its CD shelf and the shelf's background use the main cover.</p>`;
 }
 function cdHomeHTML() {
   const H = UI.cdh = UI.cdh || { tab: 'files', sort: 'mod', view: 'grid', q: '' }, mod = S.cd.mod || {};
@@ -4621,7 +4787,7 @@ function cdHomeHTML() {
   // up to 5 spines fit. Normally: the designs themselves. Sorted by number of CDs: 2 spines, the rest dimmed or grey, and the total in big type (over 3)
   // spines: [{ u, name, style }]. Up to 5 fit. Normally the spines themselves; sorted by number: 2 spines, then 4 slots for the rest and the total in big type (over 3)
   const shelfOf = (list, total) => { const qty = H.sort === 'count';
-    const sp = (x, i) => !x ? `<span class="shf-sp grey" style="--i:${i}"></span>` : `<span class="shf-sp ${i === 0 ? 'on' : ''} ${qty && i > 1 ? 'dim' : ''}" style="--i:${i};${x.u ? `background-image:url('${x.u}')` : x.style}"><b>${esc(x.name)}</b></span>`;
+    const sp = (x, i) => !x ? `<span class="shf-sp grey" style="--i:${i}"></span>` : `<span class="shf-sp ${i === 0 ? 'on' : ''} ${qty && i > 1 ? 'dim' : ''}" style="--i:${i};${x.u ? `background-image:url('${lod(x.u, 120)}')` : x.style}"${x.u ? lodAttr(x.u, 120) : ''}><b>${esc(x.name)}</b></span>`;
     if (!qty) return `<div class="shelf" aria-hidden="true">${list.slice(0, 5).map(sp).join('')}</div>`;
     return `<div class="shelf qty" aria-hidden="true">${sp(list[0], 0)}${sp(list[1], 1)}<span class="shf-more">${[2, 3, 4, 5].map(i => sp(list[i], i)).join('')}${total > 3 ? `<b class="shf-n d${Math.min(3, String(total).length)}">${total}</b>` : ''}</span></div>`; };
   const shelf = (c, vs) => { const cur = S.cd.designs[c.id]; return shelfOf([cur, ...vs.filter(d => d !== cur)].map(d => ({ u: varUrl(c, d), name: d === cur ? c.name : d.$.name, style: pcov(c) })), vs.length); };
@@ -4701,7 +4867,7 @@ function renderPsProps() {
         <span class="psp-lab">Background</span>
         <div class="swatches">${[...new Set(bgs)].map(b => `<button class="sw ${sd.bg === b ? 'on' : ''}" style="--c:${bgCss(b)}" data-act="cd-bg" data-k="${b}" aria-label="${b === 'silver' ? 'Unprinted silver' : b === 'none' ? 'None (tray card shows through)' : 'Color ' + b}" title="${b === 'none' ? 'None (tray card shows through)' : b === 'silver' ? 'Unprinted silver' : b}"></button>`).join('')}<label class="sw" style="--c:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);overflow:hidden" title="Custom color"><input type="color" id="cd-bg" value="${sd.bg === 'silver' || sd.bg === 'none' ? '#cccccc' : toHex(sd.bg)}" style="opacity:0;width:100%;height:100%;cursor:pointer" aria-label="Custom background color"></label></div></div>
       ${(() => { const { D, all } = designSet(c); return `<div class="psp-sec"><h4>Designs</h4>
-        <div class="dsg-list">${all.map(x => { const cv = x.$.cover && c.covers.find(k => k.id === x.$.cover), cn = cv ? c.covers.indexOf(cv) + 1 : 0; return `<button class="dsg ${x === D ? 'on' : ''}" data-act="cd-dsg" data-k="${x.$.id}" title="${x.$.cover ? 'Linked to cover ' + cn : 'Not linked to a cover'}">${cv && srcs['art:' + cv.id] ? `<i class="dsg-cv" style="background-image:url(${srcs['art:' + cv.id]})"></i>` : `<i class="dsg-cv none">${ico('disc', 12)}</i>`}<span>${esc(x.$.name)}</span>${x.$.cover ? `<small>Cover ${cn || '?'}</small>` : ''}</button>`; }).join('')}</div>
+        <div class="dsg-list">${all.map(x => { const cv = x.$.cover && c.covers.find(k => k.id === x.$.cover), cn = cv ? c.covers.indexOf(cv) + 1 : 0; return `<button class="dsg ${x === D ? 'on' : ''}" data-act="cd-dsg" data-k="${x.$.id}" title="${x.$.cover ? 'Linked to cover ' + cn : 'Not linked to a cover'}">${cv && srcs['art:' + cv.id] ? `<i class="dsg-cv" style="background-image:url(${lod(srcs['art:' + cv.id], 40)})"${lodAttr(srcs['art:' + cv.id], 40)}></i>` : `<i class="dsg-cv none">${ico('disc', 12)}</i>`}<span>${esc(x.$.name)}</span>${x.$.cover ? `<small>Cover ${cn || '?'}</small>` : ''}</button>`; }).join('')}</div>
         <div class="crow"><button class="pso-btn" data-act="cd-dsg-menu" aria-haspopup="menu">${ico('dots', 13)} Design options</button></div>
         </div>`; })()}
       <div class="psp-sec"><h4>Package</h4>
@@ -4742,7 +4908,7 @@ function renderPsLayers() {
     return `<div class="psg ${open ? 'open' : ''}"><button class="psg-h ${open ? 'cur' : ''}" data-act="cd-sheet" data-k="${k}" aria-expanded="${open}"><span class="chev">${ico(open ? 'down' : 'chevR', 12)}</span>${ico('folder', 14)}<span class="nm">${SHEETS[k].name}</span></button>
       ${open ? `<div class="psg-b">${[...sd.layers].reverse().map(l => `<div class="psl ${sel === l.id || UI.cdMulti.has(l.id) ? 'on' : ''} ${l.hidden ? 'hid' : ''}" draggable="true" data-psl="${l.id}">
           <button class="eye" data-act="cd-eye" data-id="${l.id}" aria-label="${l.hidden ? 'Show' : 'Hide'} ${esc(layerName(l))}" title="${l.hidden ? 'Show' : 'Hide'}">${l.hidden ? '' : ico('eye', 14)}</button>
-          <button class="psl-m" data-act="cd-sel" data-id="${l.id}"><span class="th ${l.type}" style="${l.type === 'img' && srcs[l.src] ? `background-image:url(${srcs[l.src]})` : ''}">${l.type === 'text' ? 'T' : ''}</span><span class="nm" data-rename="${l.id}" title="Double-click to rename">${esc(layerName(l))}</span></button><button class="lk ${l.locked ? 'on' : ''}" data-act="cd-lockl" data-id="${l.id}" aria-label="${l.locked ? 'Unlock' : 'Lock'} ${esc(layerName(l))}" title="${l.locked ? 'Unlock layer' : 'Lock layer'}">${ico(l.locked ? 'lock' : 'unlock', 12)}</button></div>`).join('')}
+          <button class="psl-m" data-act="cd-sel" data-id="${l.id}"><span class="th ${l.type}" style="${l.type === 'img' && srcs[l.src] ? `background-image:url(${lod(srcs[l.src], 40)})` : ''}"${l.type === 'img' && srcs[l.src] ? lodAttr(srcs[l.src], 40) : ''}>${l.type === 'text' ? 'T' : ''}</span><span class="nm" data-rename="${l.id}" title="Double-click to rename">${esc(layerName(l))}</span></button><button class="lk ${l.locked ? 'on' : ''}" data-act="cd-lockl" data-id="${l.id}" aria-label="${l.locked ? 'Unlock' : 'Lock'} ${esc(layerName(l))}" title="${l.locked ? 'Unlock layer' : 'Lock layer'}">${ico(l.locked ? 'lock' : 'unlock', 12)}</button></div>`).join('')}
         <div class="psl psbg ${sel ? '' : 'on'}"><span class="eye">${ico('eye', 14)}</span><button class="psl-m" data-act="cd-bgsel" data-k="${k}"><span class="th" style="background:${bgCss(sd.bg)}"></span><span class="nm">Background</span>${ico('lock', 12)}</button></div></div>` : ''}</div>`;
   }).join('');
   const has = !!sel;
@@ -5924,8 +6090,8 @@ function renderStorePage(m) {
   const stock = R.size ? `${Math.max(0, R.size - (R.sold || 0))} of ${R.size} left` : '';
   m.innerHTML = `<button class="fl-back" data-act="sp-back">${ico('chevL', 14)} Music Store</button>
     <div class="sp">
-      <div class="sp-media"><div class="sp-main" id="sp-main">${ed === 'cd' ? '<div class="sp-3d" id="sp-3d"></div>' : cur ? `<img src="${cur[2]}" alt="${esc(cur[1])}">` : `<span class="acard-ph" style="${cover(c.h1, c.h2)}"></span>`}</div>
-        ${ed === 'cd' ? '<p class="faint small sp-hint">Drag to turn the case.</p>' : imgs.length > 1 ? `<div class="sp-dial" role="tablist">${imgs.map(([k, l, u]) => `<button class="${cur && cur[0] === k ? 'on' : ''}" data-act="sp-img" data-k="${k}" title="${l}" aria-label="${l}"><img src="${u}" alt=""></button>`).join('')}</div>` : ''}</div>
+      <div class="sp-media"><div class="sp-main" id="sp-main">${ed === 'cd' ? '<div class="sp-3d" id="sp-3d"></div>' : cur ? `<img src="${lod(cur[2], 520)}"${lodAttr(cur[2], 520)} alt="${esc(cur[1])}">` : `<span class="acard-ph" style="${cover(c.h1, c.h2)}"></span>`}</div>
+        ${ed === 'cd' ? '<p class="faint small sp-hint">Drag to turn the case.</p>' : imgs.length > 1 ? `<div class="sp-dial" role="tablist">${imgs.map(([k, l, u]) => `<button class="${cur && cur[0] === k ? 'on' : ''}" data-act="sp-img" data-k="${k}" title="${l}" aria-label="${l}"><img src="${lod(u, 60)}"${lodAttr(u, 60)} alt=""></button>`).join('')}</div>` : ''}</div>
       <div class="sp-info">
         <h1>${esc(c.name)}</h1>
         <button class="sp-artist" data-act="sp-artist" data-k="${esc(A)}">${esc(A || 'Unknown artist')}</button>
@@ -5943,9 +6109,9 @@ function renderStorePage(m) {
 function spMount3D(c) { studioTone();
   const box = $('#sp-3d'); if (!box) return; design(c);
   if (c3Off()) { UI.spStep = null; return c3Flat(box, c); } /* 3D off: the flat jewel case */
-  if (!C3 && window.THREE && box.closest('.cp-3d') && !spMount3D.now) { const u = artOf(c) || artFull(c); if (u && !box.querySelector('.c3-ph')) { const ph = document.createElement('img'); ph.className = 'c3-ph'; ph.alt = ''; ph.draggable = false; ph.src = lod(u, 420); box.appendChild(ph); } box.classList.add('c3-wait');
+  if (!C3 && window.THREE && box.closest('.cp-3d') && !spMount3D.now) { const u = artOf(c) || artFull(c); if (u && !box.querySelector('.c3-ph')) { const ph = document.createElement('img'); ph.className = 'c3-ph'; ph.alt = ''; ph.draggable = false; lodEl(ph, u, 420); box.appendChild(ph); } box.classList.add('c3-wait');
     nextFrame().then(() => { if (!box.isConnected || (C3 && C3.r.domElement.parentNode === box)) return; spMount3D.now = true; try { spMount3D(c); } finally { spMount3D.now = false; } /* now it is made (or the background build's is put here) */ if (C3 && UI.cpOn) { S.cd.open = !!UI.cpOpen; S.cd.discOut = !!UI.cpDisc; } }); return; } /* the cover is on screen this frame; the 3D is made after it */
-  const g = init3D(); if (!g) { box.innerHTML = `<img src="${artFull(c) || ''}" alt="">`; return; }
+  const g = init3D(); if (!g) { box.innerHTML = `<img src="${lod(artFull(c) || '', 420)}"${lodAttr(artFull(c), 420)} alt="">`; return; }
   if (!UI.spSaved) UI.spSaved = { tx: C3.tx, ty: C3.ty, tz: C3.tz, open: S.cd.open, disc: S.cd.discOut, colId: S.cd.colId };
   const fresh = UI.spSaved.at !== c.id; UI.spSaved.at = c.id; S.cd.colId = c.id; S.cd.open = false; S.cd.discOut = false;
   if (g.r.domElement.parentNode !== box) { box.appendChild(g.r.domElement); C3.w = 0; } if (fresh) { C3.tx = .06; C3.ty = 0; C3.tz = 36; UI.swayBase = 0; UI.spT = 0; } buildCase(); cdPaintTex(); // faces front; a gentle sway shows it can move
@@ -5970,7 +6136,7 @@ const srvFrontSaved = () => { try { return JSON.parse(localStorage.getItem('comp
 async function storeLoad(force) {
   if (UI.srvBusy || (UI.srv && !force && Date.now() - UI.srvAt < 60000)) return; UI.srvBusy = true;
   try { const r = await fetch(STORE_API + '/v1/store'); const j = await r.json(); UI.srv = j.releases || []; UI.srvFront = j.front || {}; UI.srvErr = null; try { localStorage.setItem('compass.storeFront', JSON.stringify(UI.srvFront)); } catch (e) {} } catch (e) { UI.srvErr = "Couldn't reach the Music Store. Check your connection."; if (!UI.srv) UI.srv = []; if (!UI.srvFront) UI.srvFront = srvFrontSaved(); }
-  UI.srvAt = Date.now(); UI.srvBusy = false; if (S.view === 'store') renderMain();
+  UI.srvAt = Date.now(); UI.srvBusy = false; if (S.view === 'store' && !UI.srvErr) await Promise.race([Promise.all(imgWarmView('store', 2)), new Promise(r => setTimeout(r, 400))]); /* the first covers decoded before the cards show */ if (S.view === 'store') renderMain();
 }
 const srvCover = (r, px) => r.cover ? `background:url('${lod(STORE_API + r.cover, px || 200)}') center/cover` : cover(200, 260); // single quotes: this sits inside a double-quoted style attribute; the smaller copy shows from the next draw
 const srvOwned = r => S.cols.find(c => c.srvTok && c.srvTok.rel === r.id);
@@ -6115,7 +6281,7 @@ function renderCDPlayer(m) {
       { const a = od.querySelector('.cp-stage'), b = nw.querySelector('.cp-stage'); if (a && b && a.className !== b.className) a.className = b.className; } }
     else m.innerHTML = html; }
   { const k = pcolors(src); m.style.setProperty('--cpg1', k[0] || '#222'); m.style.setProperty('--cpg2', k[1] || k[0] || '#111'); } // background: the project's colors
-  UI.cpOn = true; spMount3D(c); if (C3) { S.cd.open = !!UI.cpOpen; S.cd.discOut = !!UI.cpDisc; } cpPrefetch();
+  UI.cpOn = true; spMount3D(c); if (C3) { S.cd.open = !!UI.cpOpen; S.cd.discOut = !!UI.cpDisc; } cpPrefetch(); [L[UI.cpI - 1], L[UI.cpI + 1]].forEach(x => x && imgW(artOf(x) || artFull(x), 420, 1)); /* the discs either side: their stand-in covers ready */
   UI.cpCur = S.cur; UI.cpPlay = S.playing;
   if (S.cpAdv && !UI.vw) setTimeout(() => { if (S.view === 'cdplayer' && S.cpAdv && !UI.vw && !UI.cpGrid) act('cp-adv', { dataset: {} }); }, 0); // you last used the advanced player
 }
@@ -6130,7 +6296,7 @@ function cpStep(k) { const L = cpList(); if (L.length < 2) return; UI.cpI = ((UI
 function renderStore(m) {
   if (!UI.srv) { storeLoad(); m.innerHTML = `<header class="head"><div><h1>${esc(srvFrontSaved().pageTitle || 'Music Store')}</h1><p class="faint">Loading…</p></div></header>`; return; }
   storeLoad(); const R = UI.srv, open = UI.srvOpen && R.find(r => r.id === UI.srvOpen);
-  const card = (r, n) => `<div class="scard" style="--n:${n}" data-act="srv-open" data-id="${r.id}" role="button" tabindex="0"><div class="acard-art"><span class="srv-art-i" style="${srvCover(r)}"></span></div><b>${esc(r.title)}</b><span class="faint small">${esc(r.artist)}${(r.songs || []).length ? ' · ' + plural(r.songs.length, 'song') : ''}</span><span class="sprice">${srvOwned(r) ? seal(13) + ' Owned' : srvPrice(r)}</span></div>`;
+  const card = (r, n) => `<div class="scard" style="--n:${n}" data-act="srv-open" data-id="${r.id}" role="button" tabindex="0"><div class="acard-art"><span class="srv-art-i" style="${srvCover(r)}"${r.cover ? lodAttr(STORE_API + r.cover, 200) : ''}></span></div><b>${esc(r.title)}</b><span class="faint small">${esc(r.artist)}${(r.songs || []).length ? ' · ' + plural(r.songs.length, 'song') : ''}</span><span class="sprice">${srvOwned(r) ? seal(13) + ' Owned' : srvPrice(r)}</span></div>`;
   if (open) { // product page: the case with its disc on the left, buying on the right
     const own = srvOwned(open), songs = open.songs || [], soldOut = open.size && open.minted >= open.size, left = open.size ? Math.max(0, open.size - open.minted) : null;
     const more = R.filter(r => r.id !== open.id && sameArt(r.artist, open.artist)).slice(0, 4);
@@ -6374,7 +6540,7 @@ function applyLook() {
   let bg = ''; const kind = b.kind || 'none';
   if (kind === 'color' && b.color) bg = b.color;
   else if (kind === 'image' && b.img) { if (srcs[b.img]) bg = `url(${srcs[b.img]})`; else { DB.get(b.img).then(x => { if (x && !srcs[b.img]) { srcs[b.img] = URL.createObjectURL(x); applyLook(); } }); } }
-  else if (kind === 'cover' && c && artFull(c)) bg = `url(${artFull(c)})`;
+  else if (kind === 'cover' && c && artFull(c)) bg = `url(${imgNow(artFull(c), 1024)})`;
   el.classList.toggle('on', !!bg); el.classList.toggle('cover', kind === 'cover'); document.body.classList.toggle('has-bg', !!bg && !!cb); document.body.classList.toggle('bg-on', !!bg); { const pf = c && c.look && c.look.frost; document.body.classList.toggle('frost', !!bg && (pf ? pf === 'on' : S.prefs.frost !== false)); }
   el.innerHTML = bg ? '<i></i>' : ''; el.style.setProperty('--abg', bg && !bg.startsWith('url') ? 'none' : bg || 'none'); el.style.backgroundColor = kind === 'color' ? b.color : '';
   el.style.setProperty('--dim', String(b.dim ?? (kind === 'color' ? 0 : .45)));
@@ -6390,7 +6556,7 @@ const lookFonts = () => [...new Set([...FONT_LIB.map(f => f.n), ...(S.cd.fonts |
 function ltStyle(tx, k) { const v = tx[k] || {}, all = tx.all || {}, f = safeFont(v.font || all.font), c = safeColor(v.color || all.color); return `${f ? `font-family:${esc(fontStack(f))};` : ''}${c ? `color:${esc(c)};` : ''}`; }
 function ltPrevHTML(c) {
   const tx = (c.look || {}).text || {}, ts = colTracks(c), pv = tx.playing || {}, pc = pv.color || 'var(--play)';
-  return `<div class="lt-prev" id="lt-prev"><span class="lt-pc" style="${pcov(c)}"></span><div class="lt-pi"><small style="${ltStyle(tx, 'meta')}">${esc(KINDS[c.type] || 'Album').toUpperCase()}</small><b class="lt-pt" style="${ltStyle(tx, 'title')}">${esc(c.name)}</b><span style="${ltStyle(tx, 'meta')}">${esc(projArtist(c) || 'Artist')} · ${ts.length} songs</span></div>
+  return `<div class="lt-prev" id="lt-prev"><span class="lt-pc" style="${pcov(c, 64)}"${covAt(c, 64)}></span><div class="lt-pi"><small style="${ltStyle(tx, 'meta')}">${esc(KINDS[c.type] || 'Album').toUpperCase()}</small><b class="lt-pt" style="${ltStyle(tx, 'title')}">${esc(c.name)}</b><span style="${ltStyle(tx, 'meta')}">${esc(projArtist(c) || 'Artist')} · ${ts.length} songs</span></div>
     <div class="lt-pl"><p class="lt-pd" style="${ltStyle(tx, 'discs')}">Disc 1</p>${ts.slice(0, 2).map((t, i) => i === 1
       ? `<p class="lt-pr on" style="background:color-mix(in srgb, ${esc(pc)} 14%, transparent)"><i class="lt-bars" style="--pc:${esc(pc)}"><i></i><i></i><i></i></i><b style="${ltStyle(tx, 'tracks')}${pv.font ? `font-family:${esc(fontStack(pv.font))};` : ''}color:${esc(pc)}">${esc(dispTitle(t))}</b></p>`
       : `<p class="lt-pr"><span style="${ltStyle(tx, 'tracks')}">${i + 1}</span><b style="${ltStyle(tx, 'tracks')}">${esc(dispTitle(t))}</b></p>`).join('') || '<p class="lt-pr faint">No songs yet</p>'}</div></div>`;
@@ -6533,7 +6699,7 @@ function awardNext() {
   if ($('#award') || !(tokSync.won || []).length) return; const [cid, t] = tokSync.won.shift(), c = col(cid); (S.awardSeen = S.awardSeen || {})[t.id] = Date.now(); save(); if (!c) return awardNext();
   const el = document.createElement('div'); el.id = 'award'; el.className = 'award'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Verified album added');
   el.innerHTML = `<div class="aw-burst">${Array.from({ length: 18 }, (_, i) => `<i style="--a:${i * 20}deg;--d:${(i % 3) * 60}ms"></i>`).join('')}</div>
-    <div class="aw-card"><span class="aw-cov" style="${pcovFull(c)}"><span class="aw-seal">${seal(64)}</span><i class="aw-shine"></i></span>
+    <div class="aw-card"><span class="aw-cov" style="${pcovFull(c, 300)}"${covAt(c, 300, 1)}><span class="aw-seal">${seal(64)}</span><i class="aw-shine"></i></span>
       <small class="aw-k">${t.origin === 'card' ? 'Unlocked with a card' : 'Added to your library'}</small><h2>${esc(c.name)}</h2><p>${esc(projArtist(c) || t.artist || '')}</p>
       <p class="aw-v">${seal(16)} Verified Digital Album${t.no ? ` #${t.no}${t.size ? ` of ${t.size}` : ''}` : ''}</p><div class="crow" style="justify-content:center"><button class="btn primary" data-act="aw-open" data-id="${c.id}">Open album</button><button class="btn" data-act="aw-close">Close</button></div></div>`;
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('in'));
@@ -7334,7 +7500,7 @@ const vbadge = sz => S.concept.verified ? `<i class="vf" style="width:${sz}px;he
 function renderBar() { if (document.documentElement.hasAttribute('data-crystal') && renderBar.cur !== S.cur) { renderBar.cur = S.cur; applySkin(); }
   const t = trk(S.cur), b = $('#bar');
   b.innerHTML = `
-  <div class="now">${t ? `<span class="cov" style="${tcov(t)}"></span><span class="meta"><b class="now-t"><span>${esc(dispTitle(t))}</span>${UI.playColId && col(UI.playColId) && isVerified(col(UI.playColId)) ? `<i class="now-v" title="${esc(copyLabel(col(UI.playColId)))}">${seal(14)}</i>` : ''}</b><span>${esc(dispArtist(t))}</span></span>` : `<span class="cov ghost"></span><span class="meta"><b>Nothing playing</b><span></span></span>`}</div>
+  <div class="now">${t ? `<span class="cov" style="${tcov(t)}"${tcovA(t)}></span><span class="meta"><b class="now-t"><span>${esc(dispTitle(t))}</span>${UI.playColId && col(UI.playColId) && isVerified(col(UI.playColId)) ? `<i class="now-v" title="${esc(copyLabel(col(UI.playColId)))}">${seal(14)}</i>` : ''}</b><span>${esc(dispArtist(t))}</span></span>` : `<span class="cov ghost"></span><span class="meta"><b>Nothing playing</b><span></span></span>`}</div>
   <div class="ctr">
     <div class="btns">
       <button class="ico rep ${S.rep ? 'lit' : ''}" data-act="rep" aria-label="${S.rep === 'one' ? 'Repeat this song' : S.rep === 'all' ? 'Repeat album' : 'Repeat off'}" title="${S.rep === 'one' ? 'Repeat this song' : S.rep === 'all' ? 'Repeat album' : 'Repeat off'}" aria-pressed="${!!S.rep}">${ico('repeat', 18)}${S.rep === 'one' ? '<i class="rep1">1</i>' : ''}</button>
@@ -7434,7 +7600,7 @@ function openDrawer(id) {
   const t = trk(id); if (!t) return; if (S.editId !== id || !UI.drawSnap || UI.drawSnap.id !== id) UI.drawSnap = { id, data: JSON.stringify(t) }; S.editId = id;
   const d = $('#drawer');
   d.innerHTML = `<div class="dh"><b>Edit song</b><button class="ico" data-act="close-drawer" aria-label="Close">${ico('x', 18)}</button></div>
-  <div class="dcov" style="${tcov(t)}"></div>
+  <div class="dcov" style="${tcov(t)}"${tcovA(t)}></div>
   <label class="lab" for="d-title">Title</label><input class="field" id="d-title" data-f="title" value="${esc(t.title)}">
   <label class="lab" for="d-artist">Main artist</label><input class="field" id="d-artist" data-f="artist" value="${esc(t.artist)}" placeholder="${esc(artistOf())} (project artist)">
   <div class="crow" style="margin-top:8px"><button class="btn sm" data-act="meta-open" data-id="${t.id}">${ico('list', 14)} Details & credits</button><button class="btn sm" data-act="feat-open" data-id="${t.id}" title="${esc(feats(t).join(', ') || 'Add featured artists')}">${ico('user', 14)} Features${feats(t).length ? ' · ' + feats(t).length : ''}</button><button class="btn sm" data-act="meta-export" data-id="${t.id}" title="Save this song's info as a text file">${ico('save', 14)} Export info</button></div>
@@ -7454,10 +7620,10 @@ function coverPop(from) {
   const c = S.view === 'collection' && col(S.colId), url = c && artFull(c); if (!url) return; let el = $('#coverpop'); if (el) el.remove();
   const cs = (c.covers || []).filter(cv => srcs['art:' + cv.id]); let i = Math.max(0, cs.findIndex(cv => cv.id === c.cover));
   el = document.createElement('div'); el.id = 'coverpop'; el.className = 'coverpop';
-  el.innerHTML = `<div class="cp-tilt"><img src="${url}" alt="${esc(c.name)} cover"><i class="cp-glare"></i></div>${cs.length > 1 ? `<div class="cp-dots">${cs.map((cv, n) => `<i class="${n === i ? 'on' : ''}" data-n="${n}"></i>`).join('')}</div>` : ''}<span>Click anywhere to close</span>`;
+  el.innerHTML = `<div class="cp-tilt"><img src="${lod(url, 1024)}"${lodAttr(url, 1024)} alt="${esc(c.name)} cover"><i class="cp-glare"></i></div>${cs.length > 1 ? `<div class="cp-dots">${cs.map((cv, n) => `<i class="${n === i ? 'on' : ''}" data-n="${n}"></i>`).join('')}</div>` : ''}<span>Click anywhere to close</span>`;
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('open'));
   const tilt = el.querySelector('.cp-tilt'), img = tilt.querySelector('img'), glare = tilt.querySelector('.cp-glare');
-  const show = n => { i = (n + cs.length) % cs.length; img.src = srcs['art:' + cs[i].id]; el.querySelectorAll('.cp-dots i').forEach((d, k) => d.classList.toggle('on', k === i)); };
+  const show = n => { i = (n + cs.length) % cs.length; lodEl(img, srcs['art:' + cs[i].id], 1024); el.querySelectorAll('.cp-dots i').forEach((d, k) => d.classList.toggle('on', k === i)); };
   // tilts toward the cursor, with a soft light following it
   el.addEventListener('pointermove', e => { const r = tilt.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5, cx = Math.max(-.5, Math.min(.5, x)), cy = Math.max(-.5, Math.min(.5, y));
     if (Math.abs(x) > .5 || Math.abs(y) > .5) { tilt.style.transform = ''; glare.style.background = ''; return; } /* off the cover: it sits flat and still */
@@ -7750,11 +7916,11 @@ async function qrUnlock(code) {
     if (!srvOn()) return qrMsg('Sign in (the account button, top right) to redeem this card.');
     qrMsg('Checking the card…'); const r = await TOK().redeem(sc); if (!r || !r.ok) { qrMsg((r && r.error) || "Couldn't reach Compass. Try again."); QR.done = false; return; }
     await tokSync(); const c = S.cols.find(x => x.srvTok && x.srvTok.rel === r.release) || S.cols.find(x => x.catId === r.release); const box = $('#qr-result'); qrMsg(''); const qb = $('.qrbox'); if (qb) qb.hidden = true;
-    if (box) box.innerHTML = `<div class="qr-won"><span class="qr-cov" style="${c ? pcovFull(c) : ''}"></span><div><b>${r.already ? 'Already in your library' : esc((c && c.name) || 'Album') + ' unlocked'}</b><span class="faint small">Verified · in Digital albums</span></div></div>`; refresh(); return;
+    if (box) box.innerHTML = `<div class="qr-won"><span class="qr-cov" style="${c ? pcovFull(c, 84) : ''}"${c ? covAt(c, 84, 1) : ''}></span><div><b>${r.already ? 'Already in your library' : esc((c && c.name) || 'Album') + ' unlocked'}</b><span class="faint small">Verified · in Digital albums</span></div></div>`; refresh(); return;
   }
   const had = !!catOwned(CATALOG[0]), c = await storeGet(CATALOG[0].id, 'card'); if (!had) { c.qrAward = QR_AWARD; c.unlockedAt = Date.now(); save(); refresh(); }
   const box = $('#qr-result'); qrMsg(''); const qb = $('.qrbox'); if (qb) qb.hidden = true;
-  if (box) box.innerHTML = `<div class="qr-won"><span class="qr-cov" style="${pcovFull(c)}"></span><div><b>${had ? 'Already in your library' : 'sxteen ways Movie album unlocked'}</b>
+  if (box) box.innerHTML = `<div class="qr-won"><span class="qr-cov" style="${pcovFull(c, 84)}"${covAt(c, 84, 1)}></span><div><b>${had ? 'Already in your library' : 'sxteen ways Movie album unlocked'}</b>
     <span class="faint small">${had ? 'You unlocked this album before.' : 'Added to Albums with its cover art.'}</span>
     <div class="crow" style="margin-top:8px"><button class="btn sm primary" data-act="qr-open" data-id="${c.id}">Open album</button><button class="btn sm" data-act="qr-again">Scan another</button></div></div></div>`;
   if (!had) toast('sxteen ways Movie album unlocked');
@@ -8118,7 +8284,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'alb-fold': { const k = el.dataset.k; S.albShut = { ...(S.albShut || {}), [k]: !(S.albShut || {})[k] }; save(); renderMain(); break; }
     case 'go-cdcreator': S.view = 'cd'; S.cd.home = true; if (UI.cdh) UI.cdh.folder = null; refresh(); break;
     case 'libtab-cds': case 'go-cdplayer': if (S.view === 'cdplayer') { S.view = UI.cpFrom && UI.cpFrom !== 'cdplayer' ? UI.cpFrom : 'library'; } else { UI.cpFrom = S.view; S.view = 'cdplayer'; UI.cpGrid = false; } refresh(); break;
-    case 'cdh-new': { const r = el.getBoundingClientRect(), a = cdList().filter(c => !(S.cd.designs && S.cd.designs[c.id])); const ps = S.cols.filter(c => cdOk(c) && !c.archived); ctxMenu(r.right + 6, r.top, [{ label: 'Blank CD', act: 'cdh-blank', icon: 'plus' }, { label: 'Choose project…', icon: 'folder', grid: true, sub: ps.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, cover: pcov(c), has: !!(S.cd.designs && S.cd.designs[c.id]) })) }]); break; }
+    case 'cdh-new': { const r = el.getBoundingClientRect(), a = cdList().filter(c => !(S.cd.designs && S.cd.designs[c.id])); const ps = S.cols.filter(c => cdOk(c) && !c.archived); ctxMenu(r.right + 6, r.top, [{ label: 'Blank CD', act: 'cdh-blank', icon: 'plus' }, { label: 'Choose project…', icon: 'folder', grid: true, sub: ps.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, cover: pcov(c, 60), covAt: covAt(c, 60), has: !!(S.cd.designs && S.cd.designs[c.id]) })) }]); break; }
     case 'cdh-blank': { const c = newProject('Untitled CD'); Object.assign(c, { cdOnly: true, tracks: [] }); S.cds.push(c); save(); act('cdh-open', { dataset: { id: c.id } }); toast('New CD. Link it to a project in Package to fill in its songs.'); break; }
     case 'cd-dsg-menu': { const c = cdCol(); if (!c) break; const { D, all } = designSet(c), ci = c.covers.findIndex(x => x.id === c.cover), r = el.getBoundingClientRect();
       ctxMenu(r.left, r.bottom + 4, [{ label: 'New design', act: 'cd-dsg-new', icon: 'plus' }, { label: 'Duplicate', act: 'cd-dsg-dup', icon: 'copy' }, { label: 'Rename…', act: 'cd-dsg-ren', icon: 'edit' },
@@ -8954,7 +9120,7 @@ function ctxMenu(x, y, items) {
 function ctxItemHTML(it, i) {
   if (it.sep) return '<div class="ctx-sep" role="separator"></div>'; if (it.head) return `<div class="ctx-head">${esc(it.head)}</div>`;
   const icon = it.svg ? `<i class="daw-i" style="--s:14px">${it.svg}</i>` : it.icon ? ico(it.icon, 14) : '<span class="ctx-ic"></span>', kbd = it.kbd ? `<kbd>${esc(it.kbd)}</kbd>` : '';
-  if (it.cover != null) return `<button role="menuitem" class="ctx-i ctx-tile" data-act="${it.act}" data-id="${esc(it.id)}" title="${esc(it.label)}${it.has ? '' : ' · start a CD'}"><span class="ctx-cov" style="${it.cover}">${it.has ? '' : `<i>${ico('plus', 12)}</i>`}</span><span class="ctx-tn">${esc(it.label)}</span></button>`;
+  if (it.cover != null) return `<button role="menuitem" class="ctx-i ctx-tile" data-act="${it.act}" data-id="${esc(it.id)}" title="${esc(it.label)}${it.has ? '' : ' · start a CD'}"><span class="ctx-cov" style="${it.cover}"${it.covAt || ''}>${it.has ? '' : `<i>${ico('plus', 12)}</i>`}</span><span class="ctx-tn">${esc(it.label)}</span></button>`;
   if (it.sub) return `<button role="menuitem" aria-haspopup="menu" class="ctx-i has-sub" data-sub="${i}" ${it.sub.length ? '' : 'disabled'}>${icon}<span>${esc(it.label)}</span>${kbd}${ico('chevR', 12)}</button>`;
   return `<button role="menuitem" class="ctx-i ${it.danger ? 'danger' : ''}" data-act="${it.act}" ${it.k != null ? `data-k="${esc(it.k)}"` : ''} ${it.id ? `data-id="${esc(it.id)}"` : ''} ${it.confirm ? `data-confirm="${esc(it.confirm)}"` : ''} ${it.disabled ? 'disabled' : ''}>${icon}<span>${esc(it.label)}</span>${kbd}</button>`;
 }
@@ -9537,10 +9703,10 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
 
 /* ---------- boot ---------- */
 (async function boot() {
-  load();
+  load(); await imgBoot(); IMG.early = imgEarly().catch(() => { });
   for (const t of S.tracks) { if (t.file) { const b = await DB.get(t.id); if (b) srcs[t.id] = URL.createObjectURL(b); else t.file = false; } for (const v of t.versions) { const b = await DB.get(v.id); if (b) srcs[v.id] = URL.createObjectURL(b); } if (t.ver !== t.id && !srcs[t.ver]) t.ver = t.id; }
   for (const c of S.cols) if (c.logo) { const b = await DB.get(c.logo); if (b) srcs[c.logo] = URL.createObjectURL(b); }
-  for (const c of S.cols) for (const cv of c.covers) { const b = await DB.get('art:' + cv.id); if (b) { srcs['art:' + cv.id] = URL.createObjectURL(b); const th = await DB.get('thumb:' + cv.id); if (th) srcs['thumb:' + cv.id] = URL.createObjectURL(th); lodRegister(cv.id); for (const lb of [256, 512]) { const l = await DB.get('lod' + lb + ':' + cv.id); if (l) lodKnown(cv.id, lb, l); } if (!cv.colors) cv.colors = await extractColors(srcs['art:' + cv.id]); } }
+  for (const c of S.cols) for (const cv of c.covers) { const b = await DB.get('art:' + cv.id); if (b) { srcs['art:' + cv.id] = URL.createObjectURL(b); const th = await DB.get('thumb:' + cv.id); if (th) srcs['thumb:' + cv.id] = URL.createObjectURL(th); lodRegister(cv.id); if (!cv.colors) cv.colors = await extractColors(srcs['art:' + cv.id]); } }
   await loadCustomFonts();
   { const b = await DB.get('vwbg'); if (b) srcs.vwbg = URL.createObjectURL(b); }
   for (const [n, a] of Object.entries(S.artists || {})) for (const k of ['pic', 'bg']) if (a[k]) { const b = await DB.get('artist:' + k + ':' + n); if (b) srcs['artist:' + k + ':' + n] = URL.createObjectURL(b); }
@@ -9550,7 +9716,9 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   if (S.cur) Engine.load(trk(S.cur));
   if (S.view === 'collection' && !col(S.colId)) S.view = 'library';
   verifyMigrate(); ownMigrate(); try { if (localStorage.getItem('compass.pathcheck')) { localStorage.removeItem('compass.pathcheck'); setTimeout(pathCheck, 1500); } } catch (e) { } setTimeout(durAudit, 4000);
-  applyPrefs(); refresh(); renderEq(); if (plugOn('soundboard')) setTimeout(() => plugStart('soundboard'), 1200); /* on: start quietly after Compass is up, so its hotkeys work everywhere */ document.body.classList.toggle('side-off', !!S.sideOff); { const b = $('.side-show'); if (b) b.innerHTML = ico('chevR', 15); }
+  applyPrefs(); const vis = document.documentElement.style; vis.visibility = 'hidden'; refresh(); renderEq();
+  imgFirstScreen().catch(() => { }).finally(() => { vis.visibility = ''; (window.requestIdleCallback || setTimeout)(imgWarmAll, { timeout: 2000 }); }); /* the first screen shows with its pictures already decoded; then the rest warms */
+  if (plugOn('soundboard')) setTimeout(() => plugStart('soundboard'), 1200); /* on: start quietly after Compass is up, so its hotkeys work everywhere */ document.body.classList.toggle('side-off', !!S.sideOff); { const b = $('.side-show'); if (b) b.innerHTML = ico('chevR', 15); }
   if (!S.tracks.length && !S.cols.length) setTimeout(() => recoverOffer(true), 900);
   setInterval(tick, 250); setInterval(modTick, 500); setInterval(tokenTick, 20000); setTimeout(tokenTick, 1500);
   modsLoad(); acctLoad(); setTimeout(storeKits, 4000); setTimeout(() => storageCheck(), 8000);
