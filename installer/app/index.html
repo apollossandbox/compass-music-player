@@ -1842,6 +1842,7 @@ html.noanim *:not(.anim-ok, .anim-ok > .thumb), html.noanim *:not(.anim-ok)::bef
 /* hidden sidebar comes back from the left edge: no button */
 .side-show { left: 0 !important; top: 0 !important; bottom: 0; width: 10px !important; height: auto !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; cursor: e-resize; }
 .side-show:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--accent, #78bcff) 35%, transparent), transparent) !important; }
+.set-credits { text-align: center; margin: 22px 0 8px; } .set-credits .linkbtn { background: none; border: 0; color: var(--ink3, var(--ink2)); font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } .set-credits .linkbtn:hover { color: var(--ink); }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -4904,9 +4905,9 @@ Install
 4. Open FL Studio > Options > MIDI settings. Under Input, pick "Tamed Link", set Controller type to "Compass" and enable it.
    For the Test button to work, also pick it under Output with the same Port number.
 5. In Compass: Audio Editor > Send to FL Studio > Set up > pick the port > Test.
-   FL Studio's hint bar says "Compass Music Player is connected".
+   FL Studio's hint bar says "Compass is connected".
 
-Made by sxteen ways, trulytamed and all of KGB.
+Made by sxteen ways and trulytamed.
 `;
 async function flDownload() {
   if (!window.JSZip) return toast('Zip support did not load');
@@ -4974,6 +4975,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.23', d: '2026-11-25', items: ['Credits moved to a small link at the very end of Settings.'] },
   { v: '2.0.22', d: '2026-11-25', items: ['All discs has no Library button: it is a page, and the sidebar takes you to the Library. The single-disc player keeps its button.'] },
   { v: '2.0.21', d: '2026-11-25', items: ['The CD Player button opens All discs.'] },
   { v: '2.0.20', d: '2026-11-25', items: ['The app calls itself Compass Music Player, never just Compass.'] },
@@ -5108,7 +5110,7 @@ const CHANGELOG = [
   { v: '1.2.5', d: '2026-11-09', items: ['Changelog in Settings, after updates, and when checking for updates.'] },
   { v: '1.2.4', d: '2026-11-09', items: ['Both CD spines now face the front cover, like a real jewel case.'] },
   { v: '1.2.3', d: '2026-11-09', items: ['CD viewer and 3D export match the editor colors.', 'Fixed: late-loading art not showing in the viewer.'] },
-  { v: '1.2.2', d: '2026-11-09', items: ['Credits: sxteen ways, trulytamed and all of KGB.'] },
+  { v: '1.2.2', d: '2026-11-09', items: ['Credits: sxteen ways and trulytamed.'] },
   { v: '1.2.1', d: '2026-11-09', items: ['Better contrast for grey text; no tiny text.'] },
   { v: '1.2.0', d: '2026-11-09', items: ['Cleaner project page: cover, title, one info line and one row of actions.', 'Folder projects for loose songs and collaborators.', 'Released or target release date.', 'Drag projects in the sidebar into any order; type shown under the name.', 'Export Disc: artwork, 3D CD, tracks and tracklist in one zip.', 'Replace audio or images and add versions from right-click menus. Double-click a song to play. Ctrl+S saves.', 'CD creator: project tabs, several designs per project linked to covers, installed fonts work without importing, Shift+drag to stretch, spines editable on the tray card.', 'CD viewer opens still and facing front. Arial throughout.'] },
   { v: '1.1.1', d: '2026-11-09', items: ['Download the FL Studio plugin from Audio Doctor or Settings.'] },
@@ -6186,7 +6188,7 @@ function renderSettings(m) {
     </section>
     ${modsSettingsHTML()}
     <section class="set-card box"><h2>About</h2>
-      ${setRow('Compass Music Player ' + esc(verName(APP_VERSION)), 'Made by sxteen ways, trulytamed and all of KGB.', `<div class="crow">${window.tpDesktop ? `<button class="btn sm" data-act="desk-update" title="Updates install over this version. Your projects are kept.">${ico('repeat', 14)} Check for updates</button>` : ''}<button class="btn sm" data-act="changelog">${ico('list', 14)} What's new</button><button class="btn sm" data-act="credits">${ico('star', 14)} Credits</button></div>`)}
+      ${setRow('Compass Music Player ' + esc(verName(APP_VERSION)), 'Made by sxteen ways and trulytamed.', `<div class="crow">${window.tpDesktop ? `<button class="btn sm" data-act="desk-update" title="Updates install over this version. Your projects are kept.">${ico('repeat', 14)} Check for updates</button>` : ''}<button class="btn sm" data-act="changelog">${ico('list', 14)} What's new</button></div>`)}
       ${window.tpDesktop ? setRow('Experimental build', 'Get test versions before everyone else. They may have bugs. Your projects are kept either way.', sw('expBuild', S.prefs.expBuild, 'Experimental build')) : ''}
     </section>
     <section class="set-card box"><h2>Recently deleted</h2><p class="faint small" style="margin:0 0 8px">Kept for 30 days.</p>
@@ -6195,6 +6197,7 @@ function renderSettings(m) {
     <section class="set-card box danger"><h2>Erase all data</h2>
       ${setRow('Erase everything on this device', 'Every project, song, cover and setting. Back up first.', `<button class="btn sm" data-act="wipe">${ico('trash', 14)} Erase</button>`)}
     </section>
+    <p class="set-credits"><button class="linkbtn" data-act="credits">Credits</button></p>
   </div></div>`;
   storageCheck();
 }
@@ -6406,7 +6409,7 @@ const updPreview = t => { const p = $('#d-prev'); if (p) p.innerHTML = `<b>${esc
 let crRun = false;
 function openCredits() {
   const el = $('#credits');
-  $('#crinner').innerHTML = `<div class="cr-logo">${logo(132)}</div><p class="cr-line cr-k" style="--d:0">Compass Music Player was made by</p><p class="cr-line cr-name" style="--d:1">sxteen ways</p><p class="cr-line cr-name" style="--d:2">trulytamed</p><p class="cr-line cr-name sm" style="--d:3">&amp; all of KGB</p>`;
+  $('#crinner').innerHTML = `<div class="cr-logo">${logo(132)}</div><p class="cr-line cr-k" style="--d:0">Compass Music Player was made by</p><p class="cr-line cr-name" style="--d:1">sxteen ways</p><p class="cr-line cr-name" style="--d:2">trulytamed</p>`;
   el.inert = false; el.classList.add('open'); crRun = true; crLoop();
 }
 function closeCredits() { const el = $('#credits'); el.classList.remove('open'); el.inert = true; crRun = false; }

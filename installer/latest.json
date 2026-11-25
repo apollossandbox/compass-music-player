@@ -1,5 +1,5 @@
 {
-  "version": "2.0.22",
+  "version": "2.0.23",
   "installerVersion": "2.0.21",
   "live": {
     "shell": "089d52584b59e22a",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "de2b91cf2d020a1d6e5199230650d1d016699e590b84e95e25e4f4902a10f6dc",
-        "size": 1134930
+        "sha256": "4ecd3d9e0e009389a12161e8e06fa5c027c7b176501e493f7a4ba41c1a9e41cc",
+        "size": 1135224
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -74,9 +74,16 @@
   "file": "Compass-Setup.exe",
   "size": 84979754,
   "sha256": "65dcbd45d82adba42109ea57df76e97d5cec309fdbf250f5eb4d254553fb8d02",
-  "notes": "All discs has no Library button: it is a page, and the sidebar takes you to the Library. The single-disc player keeps its button.",
+  "notes": "Credits moved to a small link at the very end of Settings.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.23",
+      "d": "2026-11-25",
+      "items": [
+        "Credits moved to a small link at the very end of Settings."
+      ]
+    },
     {
       "v": "2.0.22",
       "d": "2026-11-25",
@@ -249,15 +256,6 @@
       "d": "2026-11-23",
       "items": [
         "CD viewer: the close button sits on the left; the CD title and its previous/next arrows sit on the right."
-      ]
-    },
-    {
-      "v": "2.0.3",
-      "d": "2026-11-23",
-      "items": [
-        "CD Player: right-click Delete works on the disc grid and on the single-disc screen, including CD copies (\"my version\").",
-        "CD viewer: the tracklist no longer runs under the Open in editor and eye buttons.",
-        "Sidebar: the Projects and Albums labels fit their text when you hover them."
       ]
     }
   ]
