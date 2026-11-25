@@ -7,3 +7,4 @@ desktop/online.json
 backend/token-server/node_modules/
 backend/token-server/.wrangler/
 backend/token-server/.dev.vars
+desktop/*.png
