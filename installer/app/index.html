@@ -105,7 +105,7 @@ body.side-sorting .colitem:not(.dragging) { transition: transform .22s var(--eas
 .main { overflow-y: auto; min-width: 0; padding: 12px 6px 140px 0; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
 .main.enter > * { animation: rise .55s var(--ease2) both; }
 .main.enter > *:nth-child(2) { animation-delay: .04s; } .main.enter > *:nth-child(3) { animation-delay: .08s; } .main.enter > *:nth-child(n+4) { animation-delay: .12s; }
-@keyframes rise { from { opacity: .001; transform: translateY(14px); } }
+@keyframes rise { from { opacity: .001; transform: translateY(4px); } }
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
 .hact { display: flex; gap: 8px; flex-wrap: wrap; }
 h1 { font-size: 36px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin-bottom: 6px; }
@@ -195,7 +195,7 @@ button.pill:hover { background: var(--hover); color: var(--ink); } button.pill:a
 /* library grid */
 .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 44px 34px; padding: 18px 6px 10px; }
 .pcard { position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; animation: pop .6s var(--ease) both; animation-delay: calc(var(--n) * 40ms); }
-@keyframes pop { from { opacity: .001; transform: translateY(18px) scale(.96); } }
+@keyframes pop { from { opacity: .001; transform: translateY(4px); } }
 .pc-open { display: flex; flex-direction: column; gap: 12px; text-align: left; min-width: 0; }
 .pc-ring { position: relative; display: block; padding: 2.5px; border-radius: 24px; background: var(--g); box-shadow: 0 0 34px -10px var(--glow), 0 18px 40px -22px var(--shadow); transition: transform .5s var(--ease), box-shadow .4s; }
 .pc-art { display: block; aspect-ratio: 1; max-width: 100%; border-radius: 21.5px; background-color: var(--field); }
@@ -1487,7 +1487,9 @@ html[data-skin="dk"] .snav > .navbtn.on { background: none; box-shadow: none; }
 
 /* the viewer sits in the main area (sidebar and player stay); Full screen (F) takes the whole screen */
 .viewer:not(.vw-full) { left: var(--side, 220px); bottom: var(--barh, 0px); }
-body.side-off .viewer:not(.vw-full) { left: 0; }
+body.side-off .viewer:not(.vw-full) { left: 0; } body.side-off .pwash { left: 0; }
+#main.enter :is(.acard, .pcard, .lcard, .cdcard, .cdf, .tag, .scard, .flp, .row, .wr-p) { animation: fadein .16s ease-out both !important; animation-delay: 0s !important; } /* switching pages: a calm fade, no bounce or shake */
+:is(.cov-head, .cov-foot, .tm-head) { box-shadow: none !important; } /* window header/footer strips are see-through: a shadow on them shows as a ghost box */ /* sidebar tucked away: the album's colour wash reaches the window's left edge */
 
 /* CD Player follows the theme: the project's colors tint it, over the theme's own background */
 html[data-skin="dk"] body[data-view="cdplayer"] #main { background: radial-gradient(110% 80% at 50% 26%, color-mix(in srgb, var(--cpg1, #222) 30%, #0a0d13), color-mix(in srgb, var(--cpg2, #111) 14%, #07090d) 60%, #05070a); }
@@ -5112,6 +5114,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.32', d: '2026-11-25', items: ['With the sidebar tucked away, the album\'s colour reaches the left edge of the window (no dark strip).', 'Switching pages is calm: cards fade in quickly instead of bouncing up, on desktop and web.', 'The Cover window no longer shows a shadow box around its close button and buttons.'] },
   { v: '2.0.31', d: '2026-11-25', items: ['Clicking the song that is playing starts it over from the top, with its start animation. A paused song resumes.', 'Phone and web: the menu on a project no longer has an Open row (tap the project to open it); the menu icons line up.'] },
   { v: '2.0.30', d: '2026-11-25', items: ['The CD Player\'s disc screen no longer has a Library button; All discs is the way back. Its icon is now three Compass discs stacked.', 'All discs no longer puts a grey box on a disc card.', 'The CD key on a project opens the clean view (just the case, the close button and the eye). The eye shows the full toolbar.', 'Light studio: the viewer\'s toolbar, arrows, caption and eye button are dark and readable.', 'Menus, dialogs and side panels no longer show light seams around their borders (no glass blur stacked inside glass).', 'The search box sits flat inside its pill, with no inner box.', 'Sync now also sends your 3D cases to the cloud, with a \'Sending 3D cases\' bar, so the phone shows the same cases as the desktop.', 'Phone and web: a project\'s Download, CD and Play are round keys like the desktop app (the CD key has the Compass logo).'] },
   { v: '2.0.29', d: '2026-11-25', items: ['Switching pages is smoother: the Library and project pages stay built in memory and come back instantly when nothing changed, scroll position included.', 'The sidebar no longer rebuilds on every page switch; only its highlight moves.', 'Small covers are saved on this computer, so after a restart the Library shows them right away instead of decoding full-size covers first.', 'The local database keeps one connection open instead of opening a new one for every file at startup.'] },

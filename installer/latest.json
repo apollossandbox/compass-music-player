@@ -1,5 +1,5 @@
 {
-  "version": "2.0.31",
+  "version": "2.0.32",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "1d58c0dd6475ba64",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "edd879d1e1c819d399b92a3e05f477b1f41f14de9b28fd2042ac0f6c5ca502c8",
-        "size": 1176606
+        "sha256": "2538eabe11f44994a55eb7e119b7036d9e708e2b79de3e25573fce0c77d61e7b",
+        "size": 1177426
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,18 @@
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "Clicking the song that is playing starts it over from the top, with its start animation. A paused song resumes. Phone and web: the menu on a project no longer has an Open row (tap the project to open it); the menu icons line up.",
+  "notes": "With the sidebar tucked away, the album's colour reaches the left edge of the window (no dark strip). Switching pages is calm: cards fade in quickly instead of bouncing up, on desktop and web. The Cover window no longer shows a shadow box around its close button and buttons.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.32",
+      "d": "2026-11-25",
+      "items": [
+        "With the sidebar tucked away, the album's colour reaches the left edge of the window (no dark strip).",
+        "Switching pages is calm: cards fade in quickly instead of bouncing up, on desktop and web.",
+        "The Cover window no longer shows a shadow box around its close button and buttons."
+      ]
+    },
     {
       "v": "2.0.31",
       "d": "2026-11-25",
@@ -293,15 +302,6 @@
         "Launcher: the project grid shows round FL Studio icons like an app grid.",
         "CD Creator: Delete design asks and works; light-mode CD viewer text is readable.",
         "Phone layout of the app: bottom tabs, mini player, long-press menus, centred covers."
-      ]
-    },
-    {
-      "v": "2.0.12",
-      "d": "2026-11-25",
-      "items": [
-        "Your CDs: right-click a design to open it, use it as the CD's design, or delete it.",
-        "Verified digital albums can't be edited in the CD Creator; you're offered Make My Version instead.",
-        "CD viewer: the Simple button is back to its normal size."
       ]
     }
   ]
