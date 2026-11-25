@@ -2,6 +2,15 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.57 · 2026-11-25
+
+- Vinyl: CD Creator › Template › Vinyl makes a 12 in LP design (sleeve front, back, spine, inner sleeve, side A and B labels) with print files, a 3D sleeve and record, and a CD | Vinyl switch in the CD Player. The record spins while its songs play.
+- Track menu: Rename and Edit are back, right after Details.
+- The playing queue follows the project right away when songs are added, moved, reordered or removed.
+- Duplicate songs are merged automatically, and deleting an album takes its own songs with it, so they can't pile up again.
+- All songs: List or Grid, song folders, Most played and Length sorts, and Delete songs in no project.
+- Faster page switching: pages you come back to are reused instead of rebuilt, and the Crystal colour fade no longer redraws the whole app.
+
 ## 2.0.56 · 2026-11-25
 
 - Five new styles, each in dark and light: Visualizer, Night Shift, Aluminum, Glass Red and Space Cadet.
