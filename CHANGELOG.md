@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.61 · 2026-11-25
+
+- Share a whole project (default), just some discs, or a custom ordered playlist of songs; each gets its own link.
+- Shared links: controls, then the timeline with total time; on iPad, foldables and computers the song list sits beside the player; on phones swipe or tap the dots to switch between cover and songs.
+
 ## 2.0.60 · 2026-11-25
 
 - Shared links: Compass logo, song title with project and artist under it, shuffle / previous / play / next / repeat, Share and Export buttons, and disc names in the song list.
