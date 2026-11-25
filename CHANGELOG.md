@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.64 · 2026-11-25
+
+- Updates finish quietly: the download progress closes on its own and a single notice says the update is ready.
+
 ## 2.0.63 · 2026-11-25
 
 - Play on your other devices, like Spotify: the devices button (player bar, phone mini player, Now Playing) moves playback between your computer and phone, and either one can control the other.

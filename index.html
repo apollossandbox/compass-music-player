@@ -6530,6 +6530,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.64', d: '2026-11-25', items: ['Updates finish quietly: the download progress closes on its own and a single notice says the update is ready.'] },
   { v: '2.0.63', d: '2026-11-25', items: ['Play on your other devices, like Spotify: the devices button (player bar, phone mini player, Now Playing) moves playback between your computer and phone, and either one can control the other.', 'From your phone, Open in FL Studio opens the project on your computer when it\'s on.', 'Projects can stay on your computer: New project, Import and Publish ask Sync to cloud or Keep on this computer. Your phone can still play and download those songs while your computer is on.', 'Shared links can let people Add to library: as a single, into one of their projects, or to their songs, with the song\'s details and DAW info.', 'Projects have an Undesignated drawer for cuts at the bottom of the tracklist; hide it per project or everywhere.'] },
   { v: '2.0.62', d: '2026-11-25', items: ['Project logo: upload it in the project\'s details (desktop) or the project menu (web), with a logo editor (trim, rotate, size, white or black, remove background).', 'Shared links show the project logo with the artist name under it above the song list.', 'CD Creator: a Content drawer with the project\'s logo, covers and artist picture; click or drag one onto the CD.'] },
   { v: '2.0.61', d: '2026-11-25', items: ['Web (wide): the project page uses the desktop layout: compact header, discs side by side, no column headers, + Add disc.', 'Web and phone: songs show their DAW project (e.g. FL Studio); opening it asks you to get the desktop app.', 'Share a whole project (default), just some discs, or a custom ordered playlist of songs; each gets its own link.', 'Shared links: controls, then the timeline with total time; on iPad, foldables and computers the song list sits beside the player; on phones swipe or tap the dots to switch between cover and songs.'] },
@@ -7485,7 +7486,7 @@ function updProg(ph, name, x) { name = String(name || '').replace(/^Compass (?!M
   if (ph === 'start') { upStart([{ k: 'upd', name, size: 1 }], 'Downloading update'); upStep('upd', 'up'); return; }
   if (!UP.items.some(it => it.k === 'upd')) { upStart([{ k: 'upd', name, size: 1 }], 'Downloading update'); upStep('upd', 'up'); }
   if (ph === 'prog') upProg('upd', x || 0);
-  if (ph === 'done') { upStep('upd', 'done'); upEnd(); }
+  if (ph === 'done') { upStep('upd', 'done'); upEnd(); clearTimeout(UP.hide); const el = $('#upw'); if (el) { el.classList.add('out'); setTimeout(() => { el.remove(); UP.items = []; document.body.classList.remove('has-upw'); }, 300); } } /* an update finishes quietly: no "Done" pill, just the one ready notice */
   if (ph === 'err') { upStep('upd', 'err'); upEnd(x || 'The update could not download'); }
 }
 const cloudPct = () => { const P = UI.cloudProg; return P ? Math.min(100, Math.round(P.done / P.total * 100)) : 0; }; // the whole upload
@@ -10649,7 +10650,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   setInterval(tick, 250); setInterval(modTick, 500); setInterval(tokenTick, 20000); setTimeout(tokenTick, 1500);
   modsLoad(); acctLoad(); setTimeout(storeKits, 4000); setTimeout(() => storageCheck(), 8000);
   if (window.tpDesktop) { const was = S.lastVer, now = APP_VERSION; if (was && was !== now) { S.updLog = [{ v: now, from: was, at: Date.now(), fix: !!S.pendingFix && S.pendingFix === now }, ...(S.updLog || [])].slice(0, 40); S.pendingFix = null; } S.lastVer = now; saveSoon(); }
-  if (window.tpDesktop && tpDesktop.onLiveReady) tpDesktop.onLiveReady(v => { S.pendingFix = String(v); saveSoon(); const go = () => { if (S.playing || UI.modal || UI.vw || document.querySelector('.inl-edit')) return setTimeout(go, 5000); save(); tpDesktop.liveReload(); }; toast('Compass Music Player ' + v + ' downloaded. It loads when nothing is playing.'); setTimeout(go, 3000); });
+  if (window.tpDesktop && tpDesktop.onLiveReady) tpDesktop.onLiveReady(v => { S.pendingFix = String(v); saveSoon(); const go = () => { if (S.playing || UI.modal || UI.vw || document.querySelector('.inl-edit')) return setTimeout(go, 5000); save(); tpDesktop.liveReload(); }; toast('Update ready: Compass Music Player ' + v + '. It will be applied when playback stops.'); setTimeout(go, 3000); });
   setTimeout(checkWhatsNew, 1200);
   setTimeout(async () => { let n = 0; for (const c of S.cols) for (const cv of c.covers) { if (srcs['thumb:' + cv.id] || cv.noThumb) continue; const b = await DB.get('art:' + cv.id); if (!b) continue; await makeThumb(cv.id, b); if (srcs['thumb:' + cv.id]) n++; else cv.noThumb = true; } if (n) refresh(); }, 1500);
   setTimeout(() => queueAnalysis(S.tracks.map(keyOf)), 2500);
