@@ -1,8 +1,8 @@
 {
-  "version": "2.0.25",
+  "version": "2.0.26",
   "installerVersion": "2.0.25",
   "live": {
-    "shell": "855cdca1aeb5cf88",
+    "shell": "bd7ef1cd7f3443e6",
     "files": [
       {
         "p": "icon.png",
@@ -11,88 +11,88 @@
       },
       {
         "p": "index.html",
-        "sha256": "5ab83297de3cee5fe791d8bba4522c6ce63265588cc081036b906061deec5f24",
-        "size": 1151510
+        "sha256": "0afa425ab5faa8e7b5b1c553ca527b7e4fcfae5e0fafeeda9de16dac9fd906de",
+        "size": 1153580
       },
       {
         "p": "lib/GLTFExporter.js",
-        "sha256": "2c8c81862540a82e9dfdc5b28fcceb673ede3789175fbac69604569388a54649",
-        "size": 60096
+        "sha256": "a228cae09518e5034600a1aec65c3b3453f706f8943e542721c63c5e5727499c",
+        "size": 57871
       },
       {
         "p": "lib/GLTFLoader.js",
-        "sha256": "430707158b6a8a61e7b185f07166eef12607f2016a7d2b99463e17fafe5dc561",
-        "size": 100179
+        "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6",
+        "size": 96550
       },
       {
         "p": "lib/jsQR.js",
-        "sha256": "aec81b459d4e3856885fca04b497474227396ab793daedf402fd80f7b9fcc337",
-        "size": 266986
+        "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+        "size": 256885
       },
       {
         "p": "lib/jszip.min.js",
-        "sha256": "f12f367798e35ee2d9993dba6167fc61ddb52fb89880f5a99fbb606335188410",
-        "size": 97642
+        "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
+        "size": 97630
       },
       {
         "p": "lib/lame.min.js",
-        "sha256": "53b4daef2fa4ce99ef2df225de7f1ffea68d71f829415843228415cbba841cd0",
-        "size": 156350
+        "sha256": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4",
+        "size": 156043
       },
       {
         "p": "lib/mp4-muxer.js",
-        "sha256": "34f642ab75f816f3ac6d18ef90796b5ae0522875abc75e0389acb3d72dc73f3d",
-        "size": 74698
+        "sha256": "bba88082053511b898c921e71a865478821a674d779ba0c7028c78c921fecaf6",
+        "size": 72829
       },
       {
         "p": "lib/qrcode.js",
-        "sha256": "4b6133cbb5a13ecdc26cfa897d0daf7bb9b08232032cdd381e82f2baf3653b5f",
-        "size": 58991
+        "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
+        "size": 56694
       },
       {
         "p": "lib/three.min.js",
-        "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9",
-        "size": 603451
+        "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+        "size": 603445
       },
       {
         "p": "plugins/host.js",
-        "sha256": "8edb99b6218d440f06486413b428153ee4714cf522518972058c167ca7211a1c",
-        "size": 3479
+        "sha256": "d662c0165f1fbe1fcebef262acff3506b79981135f0c399a2a0648377281f726",
+        "size": 3413
       },
       {
         "p": "plugins/soundboard/app.js",
-        "sha256": "243abf187d46c0ff9bd58bb3b19dbd273fb321a650e846976d9943261867974c",
-        "size": 42447
+        "sha256": "2c69c369f0426db97d62097731e3ef2f22c3d4e7c0bd8959f708942a212d4ef9",
+        "size": 41537
       },
       {
         "p": "plugins/soundboard/bridge.js",
-        "sha256": "f9cd86126dff649c374f0673a4681261bba4777835270a37fde12044824c0108",
-        "size": 3435
+        "sha256": "a9ecd198a5fd78940314c10d7ea0fafabbd7ccce86bfab0b1cd800a04e74c8dc",
+        "size": 3385
       },
       {
         "p": "plugins/soundboard/compass.css",
-        "sha256": "281e1cf9d7b179561602a2a794ba657046d785995e1d4f815118a15ba7fa334a",
-        "size": 3641
+        "sha256": "2c0466ba0c105002ea4d4b10f3657e19aa75257041d7ff84add41c50d03d0214",
+        "size": 3593
       },
       {
         "p": "plugins/soundboard/hardware.js",
-        "sha256": "4ef7caf375fb7b04734115c2501b26fae85f38ce994f58ea7bb24714a79ea244",
-        "size": 21793
+        "sha256": "0244435f8a6ca7f1e1cbb242f009b7662b359eee4c285c95c5f3e8214b49a698",
+        "size": 21406
       },
       {
         "p": "plugins/soundboard/index.html",
-        "sha256": "cc7cf971567e329dd9b567e07599418203a437155fbc84b56274735675d5d8a5",
-        "size": 7411
+        "sha256": "af07e557869b874758f8b4595ecedf30758b406a450e63e6b56b3f40d9c85886",
+        "size": 7268
       },
       {
         "p": "plugins/soundboard/styles.css",
-        "sha256": "54f4946a5ff5253e205716de97e16b48a52a8121e4a3f5c65df89fef27d95a9f",
-        "size": 28070
+        "sha256": "fee25e5704121201e1f348c50e035ac7955fbc1a928202e27c1b63d6291dccec",
+        "size": 27779
       },
       {
         "p": "sounds/README.txt",
-        "sha256": "e2ad7ab275efa976c4a2ea248b84942f8c9ddcc531699380618f5e2eee688f69",
-        "size": 163
+        "sha256": "faba4df6a0916d1cf79220798291b240e0fd91de1b0cbe992bd098a3bba80299",
+        "size": 162
       },
       {
         "p": "store/sxteen-ways-movie/01 Movie Intro.wav",
@@ -109,9 +109,23 @@
   "file": "Compass-Setup.exe",
   "size": 85013671,
   "sha256": "b2586cc21f6b2ccdf5c574edf9daff95684097fd263bdd009d0075f6ef023572",
-  "notes": "Plug-ins: a new Plug-ins section in Settings. Official plug-ins are bundled with the app and off until you turn them on. Compass Soundboard is the first official plug-in: round glossy sound buttons, trim editor, global hotkeys, presets (.compasspreset files from the standalone app work), Dial Board and Drum Pad. Turn it on in Settings › Plug-ins; it appears in the sidebar as Soundboard. The soundboard keeps its sounds, presets and keys when you turn it off. Turning it off stops its sounds and releases its keys and the microphone straight away. If you used the standalone Compass Soundboard app, turning the plug-in on offers to copy your library in. The original is left as it is. In the browser version the plug-in is listed with \"Available in the desktop app\". Phone app: song progress is a ring around the cover in the mini player.",
+  "notes": "Your projects' real 3D cases (exactly as the CD editor shows them) go to your cloud, so the phone shows them. They update when you change a design. Buttons: 3D by default (Crystal and Movie; Classic starts flat). The app starts in Crystal. Every button sinks a little when pressed, mouse or touch, in 2D and 3D. Panels, covers, menus and the player bar have soft shadows for depth. Redrawing a page no longer slides every button around; only reordering does. Launcher opens smoothly: scan results, icons and recent projects arrive in one quiet update after the page has opened. CD viewer: song title and artist stay readable on the dark studio in light mode. Background profile saves never show an error message. Security: song tempo and links from imported projects can't carry code; project colors and fonts are checked.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.26",
+      "d": "2026-11-25",
+      "items": [
+        "Your projects' real 3D cases (exactly as the CD editor shows them) go to your cloud, so the phone shows them. They update when you change a design.",
+        "Buttons: 3D by default (Crystal and Movie; Classic starts flat). The app starts in Crystal.",
+        "Every button sinks a little when pressed, mouse or touch, in 2D and 3D. Panels, covers, menus and the player bar have soft shadows for depth.",
+        "Redrawing a page no longer slides every button around; only reordering does.",
+        "Launcher opens smoothly: scan results, icons and recent projects arrive in one quiet update after the page has opened.",
+        "CD viewer: song title and artist stay readable on the dark studio in light mode.",
+        "Background profile saves never show an error message.",
+        "Security: song tempo and links from imported projects can't carry code; project colors and fonts are checked."
+      ]
+    },
     {
       "v": "2.0.25",
       "d": "2026-11-25",
@@ -280,14 +294,6 @@
         "Album song lists are back on one line each (the menu button had dropped to its own line).",
         "A paused song shows its number again.",
         "The FL Studio logo on songs is the real FL Studio logo."
-      ]
-    },
-    {
-      "v": "2.0.6",
-      "d": "2026-11-23",
-      "items": [
-        "Your theme (Movie, Crystal or Classic, light or dark) now carries over to Compass Music Player on your phone.",
-        "Compass Music Player on your phone is rebuilt like the desktop Music Player: Library with grid or list, folders, the CD Player, Store, and song and album downloads."
       ]
     }
   ]
