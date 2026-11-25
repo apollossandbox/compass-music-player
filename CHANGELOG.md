@@ -2,6 +2,22 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.33 · 2026-11-25
+
+- CD Player: Pause then Load disc carries on where you paused instead of starting from track 1.
+- View Only opens the CD without playing the music.
+- The example Movie disc no longer shows as a 0-track project anywhere (CD Player, Artists, Move/Add to menus).
+- Hidden controls (H) come back when you leave the CD Player; the tracklist no longer covers the CD in small windows.
+- Exit in the CD editor goes back to the viewer; closing the Store CD viewer no longer pauses your music.
+- The album Play button resumes a paused album instead of restarting it; Pause no longer rebuilds the CD Player panel.
+- The viewer's export menu has a Picture option.
+- Folders show their real song count and play all their projects.
+- Opening a project no longer highlights a song picked earlier; cancelling New project or New sequel keeps you where you were.
+- Dialogs no longer draw boxes behind their rows.
+- Light mode: switches that are on look on, and the low-space warning is readable.
+- Escape goes back on the Store album and artist pages and the FL Studio screen; the offline Store shows the right header.
+- Wording fixes: gift copies message, and the storage legend says Compass Music Player.
+
 ## 2.0.32 · 2026-11-25
 
 - With the sidebar tucked away, the album's colour reaches the left edge of the window (no dark strip).
