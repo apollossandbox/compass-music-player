@@ -379,9 +379,25 @@ A.onplay = A.onpause = () => { mini(); cdSync(); npPaint(); }; A.onloadedmetadat
 
 /* ---------- downloads: save songs to this phone ---------- */
 async function saveFile(url, name) { const r = await fetch(url); if (!r.ok) throw new Error('Download failed (' + r.status + ')'); const b = await r.blob(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
-async function downloadDigital(t, files) { if (!t) return; try { const r = await api('/v1/stream', { release: t.release }), L = (files || t.files.filter(n => !isImg(n))); let n = 0; for (const f of L) { toast('Downloading ' + (++n) + ' of ' + L.length + '…'); await saveFile(r.urls[f], f); } toast('Downloaded ' + L.length + (L.length === 1 ? ' song' : ' songs')); } catch (e) { toast(e.message); } }
+/* ---------- zip: a whole project or album downloads as one .zip (stored as is: audio is already compressed) ---------- */
+const CRCT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRCT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+const safeName = x => String(x || 'file').replace(/[\\\\/:*?"<>|]/g, '').trim() || 'file';
+function zipBlob(files) { const enc = new TextEncoder(), parts = [], cen = [], d = new Date(); let off = 0;
+  const dd = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), dt = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  for (const f of files) { const nm = enc.encode(f.name), crc = crc32(f.data), n = f.data.length, h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, n, true); h.setUint32(22, n, true); h.setUint16(26, nm.length, true); parts.push(h, nm, f.data);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, n, true); c.setUint32(24, n, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true); cen.push(c, nm);
+    off += 30 + nm.length + n; if (off > 4e9) throw new Error('Too big for one zip. Download the songs one by one.'); }
+  const cs = cen.reduce((a, x) => a + x.byteLength, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, e], { type: 'application/zip' }); }
+async function zipDownload(zipName, items) { const out = []; let n = 0;
+  for (const it of items) { toast('Getting ' + (++n) + ' of ' + items.length + '…'); const r = await fetch(it.url); if (!r.ok) throw new Error('Download failed (' + r.status + ')'); out.push({ name: it.name, data: new Uint8Array(await r.arrayBuffer()) }); }
+  toast('Making ' + zipName + '…'); const b = zipBlob(out), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = zipName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('Downloaded ' + zipName); }
+const pad2 = i => String(i + 1).padStart(2, '0');
+async function downloadDigital(t, files) { if (!t) return; try { const r = await api('/v1/stream', { release: t.release }), L = (files || t.files.filter(n => !isImg(n))); let n = 0; if (!files && L.length > 1) { const all = [...L, ...t.files.filter(isImg)].filter(f => r.urls[f]); return await zipDownload(safeName((t.artist ? t.artist + ' - ' : '') + (t.title || 'Album')) + '.zip', all.map(f => ({ name: f, url: r.urls[f] }))); } /* the whole album: one zip; one song: just that file */ for (const f of L) { toast('Downloading ' + (++n) + ' of ' + L.length + '…'); await saveFile(r.urls[f], f); } toast('Downloaded ' + L.length + (L.length === 1 ? ' song' : ' songs')); } catch (e) { toast(e.message); } }
 const downloadAlbum = t => downloadDigital(t);
-async function downloadCol(c, T) { if (!c) return; try { T = T || colTracks(c).filter(t => (st.have || {})[tkey(t)] !== false); if (!T.length) return toast('These songs are not in the cloud yet'); await links(T.map(tkey)); let n = 0;
+async function downloadCol(c, T) { if (!c) return; try { T = T || colTracks(c).filter(t => (st.have || {})[tkey(t)] !== false); if (!T.length) return toast('These songs are not in the cloud yet'); await links(T.map(tkey)); let n = 0; if (T.length > 1) return await zipDownload(safeName(c.name || 'Project') + '.zip', T.map((t, i) => ({ name: pad2(i) + ' ' + safeName(t.title || 'song') + '.' + (t.ext || 'mp3'), url: st.clinks[tkey(t)] }))); /* the whole project: one zip */
   for (const t of T) { toast('Downloading ' + (++n) + ' of ' + T.length + '…'); await saveFile(st.clinks[tkey(t)], (t.title || 'song').replace(/[\\\\/:*?"<>|]/g, '') + '.' + (t.ext || 'mp3')); } toast('Downloaded ' + T.length + (T.length === 1 ? ' song' : ' songs')); } catch (e) { toast(e.message); } }
 
 /* ---------- CD Player: a jewel case you turn with your finger; arrows go through your discs ---------- */
