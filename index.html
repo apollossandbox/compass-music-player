@@ -2135,7 +2135,7 @@ const pendant = (c, s) => `<div class="pend" style="--s:${s}px"><div class="pend
 function famMigrate() { // 1.27.0 kept families as folders; the first project in each becomes the parent
   for (const f of S.cols.filter(x => x.family && isFolder(x))) { const ks = kidsOf(f); ks.forEach(k => { Reflect.deleteProperty(k, 'parent'); }); if (ks.length) famSet(ks); S.cols = S.cols.filter(x => x !== f); }
 }
-function outOfFolder(id) { const c = col(id); if (!c || !c.parent) return; const f = col(c.parent); if (f) f.kids = f.kids.filter(x => x !== id); delete c.parent; save(); refresh(); toast(c.name + ' removed from the family'); }
+function outOfFolder(id) { const c = col(id); if (!c || !c.parent) return; const f = col(c.parent); if (f) f.kids = f.kids.filter(x => x !== id); delete c.parent; save(); refresh(); toast(c.name + ' moved out of ' + (f ? f.name : 'the folder')); }
 function folderFrom(a, b) {
   const A = col(a), B = col(b); if (!A || !B) return; if (isFolder(B)) return intoFolder(a, b);
   if (!!isMine(A) !== !!isMine(B)) return toast("An album and a project can't share a folder");
@@ -2451,7 +2451,7 @@ function renderList() {
 
 const albumArt = c => artOf(c) ? `<img src="${artOf(c)}" alt="" draggable="false" loading="lazy" decoding="async">` : isFolder(c) && kidsOf(c).length ? folderArt(c) : `<span class="acard-ph" style="${cover(c.h1, c.h2)}"></span>${isMine(c) ? `<span class="acard-disc">${ico('disc', 44)}</span>` : ''}`;
 const libYear = c => c.targetDate || '';
-const libSorted = a => { { const q = (S.libQ || '').trim().toLowerCase(); if (q) a = a.filter(c => (c.name + ' ' + projArtist(c)).toLowerCase().includes(q)); } if ((S.libSort || 'recent') === 'custom') { const o = S.libOrder || [], at = c => { const i = o.indexOf(c.id); return i < 0 ? 1e9 - (c.created || 0) / 1e4 : i; }; return [...a].sort((x, y) => at(x) - at(y)); } const k = S.libSort || 'recent', nm = (x, y) => x.name.localeCompare(y.name, undefined, { numeric: true, sensitivity: 'base' }), yr = (x, y) => libYear(y).localeCompare(libYear(x));
+const libSorted = a => { { const q = (S.libQ || '').trim().toLowerCase(); if (q) a = a.filter(c => (c.name + ' ' + projArtist(c)).toLowerCase().includes(q)); } if ((S.libSort || 'recent') === 'custom') { const o = S.libOrder || [], at = c => { const i = o.indexOf(c.id); if (i >= 0) return i; const k = isFolder(c) ? (c.kids || []).map(x => o.indexOf(x)).filter(x => x >= 0) : []; return k.length ? Math.min(...k) - .5 : 1e6 + S.cols.indexOf(c); }; return [...a].sort((x, y) => at(x) - at(y)); } const k = S.libSort || 'recent', nm = (x, y) => x.name.localeCompare(y.name, undefined, { numeric: true, sensitivity: 'base' }), yr = (x, y) => libYear(y).localeCompare(libYear(x));
   const q = (S.libQ || '').trim().toLowerCase(); if (q) a = a.filter(c => (c.name + ' ' + projArtist(c)).toLowerCase().includes(q));
   return k === 'recent' ? a : [...a].sort(k === 'name' ? nm : k === 'year' ? (x, y) => yr(x, y) || nm(x, y) : (x, y) => (projArtist(x) || '~').localeCompare(projArtist(y) || '~', undefined, { sensitivity: 'base' }) || yr(x, y) || nm(x, y)); };
 const libNone = () => S.libQ ? `<p class="faint lib-none">Nothing matches “${esc(S.libQ)}”. <button class="linkbtn" data-act="libq-clear">Clear the search</button></p>` : '';
@@ -2591,7 +2591,7 @@ function libSummary() {
   if (tab === 'cds') return plural(cdList().length, 'CD');
   if (tab === 'artists') return plural(artistIndex().length, 'artist');
   if (tab === 'archived') return plural(S.cols.filter(c => c.archived).length, 'archived project');
-  const a = S.cols.filter(c => !isMine(c) && !isFolder(c) && !c.archived), f = S.cols.filter(c => isFolder(c) && !isMine(c) && !c.archived).length, ts = songsOf(a);
+  const a = S.cols.filter(c => !isMine(c) && !isFolder(c) && !c.archived && !c.example), f = S.cols.filter(c => isFolder(c) && !isMine(c) && !c.archived).length, ts = songsOf(a);
   return [plural(a.length, 'project'), f ? plural(f, 'folder') : '', plural(ts.length, 'song'), ts.length ? total(ts) : ''].filter(Boolean).join(' · ');
 }
 function renderLibrary(m) {
@@ -6840,7 +6840,7 @@ function act(a, el, e) {
     case 'intro-enter': { const el2 = $('#intro'); if (el2) { el2.classList.add('out'); setTimeout(() => el2.remove(), 250); } break; }
     case 'side-projects': S.view = 'library'; S.libTab = 'projects'; refresh(); break;
     case 'vw-full': vwFullSet(!UI.vwFull); break;
-    case 'cd-vis': { const c = col(id); if (!c) break; viewerFor(c.id, { play: true }); break; }
+    case 'cd-vis': { const c = col(id); if (!c) break; viewerFor(c.id); break; } // a viewer: it shows the CD and never starts playback; songs play only from a play button
     case 'side-toggle': S.sideOff = !S.sideOff; document.body.classList.toggle('side-off', S.sideOff); save(); break;
     case 'side-mine': S.view = 'library'; S.libTab = 'mine'; refresh(); break;
     case 'acct-lib': acctLibSync(true); break;
@@ -7843,7 +7843,8 @@ function digitalMenuBase(c) {
     { sep: 1 }, { label: cdOwn(c) ? 'Go to CD Creator' : 'Edit the CD (your copy)', act: 'ctx-editany', id: c.id, icon: 'disc' },
     { sep: 1 }, { label: 'Export as .zip…', act: 'ctx-disc', id: c.id, icon: 'save' }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
 }
-function projectMenu(c) { const base = withCloud(withLook(projectMenuBase(c), c), c), mi = isFolder(c) ? [] : modItems('project', c.id); return compactMenu((mi.length ? [...base, { sep: 1 }, ...mi] : base).filter(x => !(isFolder(c) && x && FOLDER_NO.has(x.act))), c); }
+function projectMenu(c) { const base = withCloud(withLook(projectMenuBase(c), c), c), mi = isFolder(c) ? [] : modItems('project', c.id); const out = c.parent && col(c.parent) ? [...base, { label: 'Move out of ' + col(c.parent).name, act: 'ctx-unfold', id: c.id, icon: 'back' }] : base;
+  return compactMenu((mi.length ? [...out, { sep: 1 }, ...mi] : out).filter(x => !(isFolder(c) && x && FOLDER_NO.has(x.act))), c); }
 /* the project ⋯ / right-click menu, compact: the everyday actions stay on top, the rest is grouped into a few submenus */
 const MENU_TOP = new Set(['col', 'play-col', 'add-track', 'ctx-dupcol', 'ctx-deluxe', 'ctx-sequel', 'ctx-delcol', 'ctx-newver']);
 const MENU_GROUPS = [
@@ -7851,7 +7852,7 @@ const MENU_GROUPS = [
   ['Cover & CD', 'disc', ['cov-export', 'kit-export', 'ctx-editcd']],
   ['Export & files', 'save', ['ctx-disc', 'ctx-dlproj', 'pdir-open', 'pdir-pick', 'pdir-reset', 'cloud-keep']],
   ['Release', 'upload', ['publish', 'ctx-myver', 'ctx-arch']],
-  ['Family & folder', 'folder', ['fam-start', 'fam-add', 'fam-open', 'fam-leave', 'fam-disband', 'fold-split', 'fold-disband']]];
+  ['Family & folder', 'folder', ['ctx-unfold', 'fam-start', 'fam-add', 'fam-open', 'fam-leave', 'fam-disband', 'fold-split', 'fold-disband']]];
 const FOLDER_NO = new Set(['ctx-sequel', 'ctx-deluxe', 'ctx-myver', 'ctx-newver', 'fam-start', 'fam-add', 'fam-open', 'fam-leave', 'fam-disband', 'publish', 'add-track']);
 function compactMenu(items, c) {
   const flat = []; for (const it of items) { if (it && it.sub && !it.act && /^Data folder/.test(it.label || '')) it.sub.filter(Boolean).forEach(x => flat.push({ ...x, label: 'Data folder: ' + x.label })); else flat.push(it); } // no submenu inside a submenu
@@ -7863,7 +7864,7 @@ function compactMenu(items, c) {
   return [...head, ...top, ...(used.length ? [{ sep: 1 }, ...used] : []), ...(danger.length ? [{ sep: 1 }, ...danger] : [])];
 }
 function withCloud(items, c) { if (!(S.cloud && S.cloud.on) || isFolder(c)) return items; const it = { label: cloudPick() ? (c.cloud ? 'Keep in the cloud ✓' : 'Keep in the cloud') : 'In the cloud (everything syncs)', act: 'cloud-keep', id: c.id, icon: 'upload', disabled: !cloudPick() }; return [...items, { sep: 1 }, it]; }
-function withLook(items, c) { if (!canTheme(c)) return items; const it = { label: 'Theme & background…', act: 'look-open', id: c.id, icon: 'image' }, i = items.findIndex(x => x.act === 'proj-edit' || x.act === 'ctx-myver'); const out = [...items]; out.splice(i >= 0 ? i + 1 : 1, 0, it); return out; }
+function withLook(items, c) { if (!canTheme(c) || c.archived) return items; const it = { label: 'Theme & background…', act: 'look-open', id: c.id, icon: 'image' }, i = items.findIndex(x => x.act === 'proj-edit' || x.act === 'ctx-myver'); const out = [...items]; out.splice(i >= 0 ? i + 1 : 1, 0, it); return out; }
 function projectMenuBase(c) {
   if (isMine(c) && !isFolder(c)) return digitalMenu(c);
   if (!isFolder(c) && !c.archived) return projectMenuInner(c).flatMap((x, i) => i === 0 ? [x, { label: 'Add a track…', act: 'add-track', id: c.id, icon: 'plus' }] : [x]);
@@ -7890,7 +7891,7 @@ function onContext(e) {
   { const cvEl = t.closest('.bigcov, #coverpop'); if (cvEl && S.view === 'collection' && col(S.colId)) { e.preventDefault(); const c = col(S.colId); return ctxMenu(e.clientX, e.clientY, [{ head: c.name + ' cover' }, ...(c.cover ? [{ label: 'Export cover', act: 'cov-export', id: c.id, k: c.cover, icon: 'save' }] : []), { label: 'Get CD kit', act: 'kit-export', id: c.id, icon: 'disc' }, { label: 'Select cover…', act: 'cov-open', id: c.id, icon: 'image' }]); } }
   { const nb = t.closest('#side .navbtn'); if (nb && S.navOrder) { e.preventDefault(); return ctxMenu(e.clientX, e.clientY, [{ label: 'Reset menu order', act: 'nav-reset', icon: 'undo' }]); } }
   { const sh = t.closest('#side .ssec > .shead'); if (sh) { e.preventDefault(); return sideSecMenu(sh.parentElement.dataset.sec, e.clientX, e.clientY); } }
-  if (S.view === 'collection' && t.closest('#main') && !t.closest('.row, .dischead, .flr, input, textarea, select, button, a, .modal, label') && col(S.colId)) {
+  if (S.view === 'collection' && t.closest('#main') && !t.closest('.acard, .row, .dischead, .flr, input, textarea, select, button, a, .modal, label') && col(S.colId)) {
     e.preventDefault(); const c = col(S.colId), canAdd = !isMine(c) && !isFolder(c) && !c.archived, kind = (lookBg(c.id).kind || '');
     ctxMenu(e.clientX, e.clientY, [{ head: c.name }, ...(canAdd ? [{ label: 'Add a track…', act: 'add-track', id: S.colId, icon: 'plus' }, { label: 'Add audio files…', act: 'add', icon: 'upload' }, { label: 'Convert & download…', act: 'conv-open', id: S.colId, icon: 'link' }, { sep: 1 }] : []),
       ...(canTheme(c) ? [{ label: 'Background', icon: 'image', sub: [['cover', 'Cover art'], ['color', 'Color…'], ['image', 'Image…'], ['none', 'None'], ['', 'App background']].map(([k, l]) => ({ label: l, act: 'look-bgq', id: c.id, k, icon: kind === k ? 'check' : null })) },

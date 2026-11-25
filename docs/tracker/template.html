@@ -1,0 +1,121 @@
+<title>Compass Bug Tracker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a bug board for one app's owner
+   IDEA a patch bay: every feature is a channel strip, its level shows open bugs, green shows patched
+   PICTURE the section-by-section strip chart, one row per feature, open (red) vs fixed (green) bars
+   COLOUR white / near-black ground, ink, signal green for fixed, red for open, amber for in progress
+   TYPE Space Grotesk 700 display + Inter text
+   LAYOUT laptop: title + four figures in one row, chart left (wide), bug list right; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0b10);--ink:light-dark(#0b0b10,#eef0f4);--ink2:light-dark(#4a4d57,#b3b7c2);--line:light-dark(#e4e6ea,#24262e);--panel:light-dark(#f5f6f8,#14151b);--ok:light-dark(#00a862,#2fd38a);--bad:light-dark(#e0322b,#ff5c55);--wip:light-dark(#c98500,#f2b33d);--track:light-dark(#eceef1,#1d1f27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1{font:700 clamp(30px,4vw,46px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--ink2);margin:0 0 18px;max-width:70ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:18px}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fig b{display:block;font:700 30px/1.1 'Space Grotesk',sans-serif}
+.fig span{color:var(--ink2);font-size:13px}
+.fig.open b{color:var(--bad)}.fig.fixed b{color:var(--ok)}.fig.wip b{color:var(--wip)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.bar button,.bar select,.bar input{font:inherit;font-size:14px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.bar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar input{flex:1 1 180px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.sec{margin:0 0 14px}
+.sec h2{font:700 15px/1.3 'Space Grotesk',sans-serif;margin:10px 0 6px;display:flex;justify-content:space-between;gap:8px}
+.sec h2 small{color:var(--ink2);font:600 12.5px Inter,sans-serif}
+.strip{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 6px;border-radius:8px;cursor:pointer;width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left}
+.strip:hover,.strip.on{background:var(--panel)}
+.strip .n{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meter{display:flex;height:12px;border-radius:6px;background:var(--track);overflow:hidden}
+.meter i{display:block;height:100%}.meter .o{background:var(--bad)}.meter .w{background:var(--wip)}.meter .f{background:var(--ok)}
+.strip .c{font-size:12.5px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:5.5em;text-align:right}
+.strip .c b{color:var(--bad)}
+@media(max-width:600px){.strip{grid-template-columns:minmax(0,1fr) auto}.strip .meter{grid-column:1/-1;order:3}}
+.list{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;max-height:calc(100vh - 24px);overflow:auto}
+.list h3{font:700 18px/1.2 'Space Grotesk',sans-serif;margin:0 0 4px}
+.list .hint{color:var(--ink2);font-size:13px;margin:0 0 10px}
+.bug{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:6px}
+.dot.open{background:var(--bad)}.dot.wip{background:var(--wip)}.dot.fixed{background:var(--ok)}
+.bug .t{font-weight:600}
+.bug .m{grid-column:2;color:var(--ink2);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.bug .m .sev{font-weight:700}.sev.high{color:var(--bad)}.sev.medium{color:var(--wip)}
+.bug .note{grid-column:2;font-size:13.5px;color:var(--ink2)}
+.bug select{grid-column:2;justify-self:start;font:inherit;font-size:13px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.empty{color:var(--ink2);padding:24px 0;text-align:center}
+.status{color:var(--ink2);font-size:13px;margin:0 0 10px}
+</style>
+
+<div class="band">
+  <h1>Compass bug tracker</h1>
+  <p class="sub">Every feature of Compass Music Player, desktop and phone, with the bugs found in each. Red is open, amber is being fixed, green is fixed. Pick a feature to see its bugs.</p>
+  <div class="figs">
+    <div class="fig open"><b id="fOpen">–</b><span>open bugs</span></div>
+    <div class="fig wip"><b id="fWip">–</b><span>being fixed</span></div>
+    <div class="fig fixed"><b id="fFixed">–</b><span>fixed</span></div>
+    <div class="fig"><b id="fFeat">–</b><span>features tracked</span></div>
+  </div>
+  <div class="bar">
+    <button id="vAll" class="on" type="button">All features</button>
+    <button id="vBuggy" type="button">With open bugs</button>
+    <select id="sec" aria-label="Section"><option value="">Every section</option></select>
+    <input id="q" type="search" placeholder="Search bugs and features" aria-label="Search">
+  </div>
+  <p class="status" id="status">Loading…</p>
+  <div class="grid">
+    <div id="chart"></div>
+    <aside class="list" aria-live="polite">
+      <h3 id="lTitle">All bugs</h3>
+      <p class="hint" id="lHint">Open bugs first. Pick a feature on the left to narrow the list.</p>
+      <div id="bugs"></div>
+    </aside>
+  </div>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const SEV = { high: 0, medium: 1, low: 2 }, ST = { open: 0, wip: 1, fixed: 2 };
+let F = [], B = [], pick = null, onlyBuggy = false, canWrite = false, db = null;
+function counts(fid) { const L = B.filter(b => b.feature === fid); return { o: L.filter(b => b.status === 'open').length, w: L.filter(b => b.status === 'wip').length, f: L.filter(b => b.status === 'fixed').length, n: L.length }; }
+function render() {
+  const q = $('#q').value.trim().toLowerCase(), sec = $('#sec').value;
+  $('#fOpen').textContent = B.filter(b => b.status === 'open').length; $('#fWip').textContent = B.filter(b => b.status === 'wip').length;
+  $('#fFixed').textContent = B.filter(b => b.status === 'fixed').length; $('#fFeat').textContent = F.length;
+  const secs = [...new Set(F.map(f => f.section))];
+  const sel = $('#sec'); if (sel.options.length !== secs.length + 1) { sel.innerHTML = '<option value="">Every section</option>' + secs.map(s => '<option>' + esc(s) + '</option>').join(''); sel.value = sec; }
+  const maxN = Math.max(1, ...F.map(f => counts(f.id).n));
+  const match = f => !q || (f.name + ' ' + f.section).toLowerCase().includes(q) || B.some(b => b.feature === f.id && (b.title + ' ' + (b.note || '')).toLowerCase().includes(q));
+  const html = secs.filter(s => !sec || s === sec).map(s => {
+    const fs = F.filter(f => f.section === s && match(f) && (!onlyBuggy || counts(f.id).o + counts(f.id).w > 0)).sort((a, b) => (a.order || 0) - (b.order || 0));
+    if (!fs.length) return '';
+    const so = fs.reduce((t, f) => t + counts(f.id).o, 0);
+    return '<div class="sec"><h2>' + esc(s) + '<small>' + (so ? so + ' open' : 'no open bugs') + '</small></h2>' + fs.map(f => { const c = counts(f.id), wd = v => (v / maxN * 100).toFixed(1) + '%';
+      return '<button type="button" class="strip' + (pick === f.id ? ' on' : '') + '" data-f="' + esc(f.id) + '"><span class="n" title="' + esc(f.name) + '">' + esc(f.name) + '</span><span class="meter" aria-hidden="true"><i class="o" style="width:' + wd(c.o) + '"></i><i class="w" style="width:' + wd(c.w) + '"></i><i class="f" style="width:' + wd(c.f) + '"></i></span><span class="c">' + (c.n ? (c.o ? '<b>' + c.o + ' open</b> · ' : '') + c.f + ' fixed' : 'no bugs') + '</span></button>'; }).join('') + '</div>';
+  }).join('');
+  $('#chart').innerHTML = html || '<p class="empty">' + (F.length ? 'Nothing matches.' : 'No features yet.') + '</p>';
+  const pf = F.find(f => f.id === pick);
+  $('#lTitle').textContent = pf ? pf.name : 'All bugs'; $('#lHint').textContent = pf ? pf.section + (pf.about ? ' · ' + pf.about : '') : 'Open bugs first. Pick a feature on the left to narrow the list.';
+  const L = B.filter(b => (!pick || b.feature === pick) && (!q || (b.title + ' ' + (b.note || '')).toLowerCase().includes(q) || pick)).sort((a, b) => (ST[a.status] - ST[b.status]) || (SEV[a.severity] - SEV[b.severity]) || String(b.found || '').localeCompare(String(a.found || '')));
+  $('#bugs').innerHTML = L.length ? L.map(b => { const f = F.find(x => x.id === b.feature);
+    return '<div class="bug"><span class="dot ' + esc(b.status) + '"></span><span class="t">' + esc(b.title) + '</span><span class="m"><span class="sev ' + esc(b.severity) + '">' + esc(b.severity || 'low') + '</span>' + (pick ? '' : '<span>' + esc(f ? f.name : b.feature) + '</span>') + '<span>' + (b.status === 'fixed' ? 'fixed' + (b.fixedIn ? ' in ' + esc(b.fixedIn) : '') : b.status === 'wip' ? 'being fixed' : 'open') + '</span>' + (b.found ? '<span>found ' + esc(b.found) + '</span>' : '') + '</span>' + (b.note ? '<span class="note">' + esc(b.note) + '</span>' : '') +
+      (canWrite ? '<select data-b="' + esc(b.id) + '" aria-label="Status"><option value="open"' + (b.status === 'open' ? ' selected' : '') + '>Open</option><option value="wip"' + (b.status === 'wip' ? ' selected' : '') + '>Being fixed</option><option value="fixed"' + (b.status === 'fixed' ? ' selected' : '') + '>Fixed</option></select>' : '') + '</div>'; }).join('') : '<p class="empty">' + (pick ? 'No bugs found in this feature yet.' : 'No bugs yet.') + '</p>';
+}
+$('#chart').addEventListener('click', e => { const s = e.target.closest('[data-f]'); if (!s) return; pick = pick === s.dataset.f ? null : s.dataset.f; render(); });
+if (0) $('#bugs').addEventListener('change', async e => { const s = e.target.closest('[data-b]'); if (!s || !db) return; try { await db.collection('bugs').doc(s.dataset.b).update({ status: s.value }); } catch (x) { $('#status').textContent = 'Could not save that change.'; } });
+$('#vAll').onclick = () => { onlyBuggy = false; $('#vAll').classList.add('on'); $('#vBuggy').classList.remove('on'); render(); };
+$('#vBuggy').onclick = () => { onlyBuggy = true; $('#vBuggy').classList.add('on'); $('#vAll').classList.remove('on'); render(); };
+$('#sec').onchange = render; $('#q').oninput = render;
+render();
+{ const D = JSON.parse(document.getElementById('data').textContent); F = D.features; B = D.bugs; $('#status').textContent = 'Last updated ' + D.updated + '. Claude updates this file as fixes ship.'; render(); }
+}
+</script>
