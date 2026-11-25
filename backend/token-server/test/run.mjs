@@ -19,7 +19,7 @@ const verify = c => crypto.subtle.verify({ name: 'Ed25519' }, pub, unb64u(c.sig)
 ok('health', (await call('/v1/health')).j.ok === true);
 ok('signed out is refused', (await call('/v1/tokens')).s === 401);
 ok('non-admin cannot make releases', (await call('/v1/admin/release', { as: 'u1:fan@example.com', body: { id: 'movie', title: 'Movie', artist: 'sxteen ways', free: true } })).s === 403);
-ok('admin makes a free release', (await call('/v1/admin/release', { as: 'a1:admin@example.com', body: { id: 'movie', title: 'Movie', artist: 'sxteen ways', free: true, files: ['01 Movie Intro.wav'] } })).j.ok);
+ok('admin makes a free release', (await call('/v1/admin/release', { as: 'a1:admin@example.com', body: { id: 'movie', title: 'Movie', artist: 'sxteen ways', free: true, listed: true, files: ['01 Movie Intro.wav'] } })).j.ok);
 ok('admin makes a 2-copy edition', (await call('/v1/admin/release', { as: 'a1:admin@example.com', body: { id: 'rare', title: 'Rare', artist: 'sxteen ways', size: 2 } })).j.ok);
 
 const c1 = await call('/v1/claim', { as: 'u1:fan@example.com', body: { release: 'movie' } });
@@ -29,7 +29,10 @@ const forged = { ...c1.j.cert, payload: c1.j.cert.payload.slice(0, -2) + 'AA' };
 ok('a changed certificate fails the check', !(await verify(forged)));
 ok('unlimited copies are numbered too', JSON.parse(atob(c1.j.cert.payload.replace(/-/g, '+').replace(/_/g, '/'))).no === 1);
 ok('claiming again gives the same token', (await call('/v1/claim', { as: 'u1:fan@example.com', body: { release: 'movie' } })).j.token === c1.j.token);
+ok('a draft album cannot be claimed', (await call('/v1/claim', { as: 'u1:fan@example.com', body: { release: 'rare' } })).s === 404);
+await call('/v1/admin/release', { as: 'a1:admin@example.com', body: { id: 'rare', title: 'Rare', artist: 'sxteen ways', size: 2, listed: true } });
 ok('paid album cannot be claimed free', (await call('/v1/claim', { as: 'u1:fan@example.com', body: { release: 'rare' } })).s === 402);
+await call('/v1/admin/release', { as: 'a1:admin@example.com', body: { id: 'rare', title: 'Rare', artist: 'sxteen ways', size: 2 } });
 
 const codes = (await call('/v1/admin/codes', { as: 'a1:admin@example.com', body: { release: 'rare', count: 3, batch: 'meet and greet' } })).j.codes;
 ok('admin makes 3 codes', codes && codes.length === 3);
@@ -79,8 +82,8 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
   ok("someone else can't read it", (await mf.dispatchFetch('http://x/v1/cloud/file/song1', { headers: { authorization: 'Bearer dev:c2:d@example.com' } })).status === 404);
   { // a big file in parts
     const st = await (await go('/v1/cloud/mpu', { method: 'POST', body: JSON.stringify({ key: 'big1', size: 6 * 1024 * 1024 + 3, type: 'audio/wav' }) })).json(); ok('big upload starts', !!st.id);
-    const p1 = await (await go('/v1/cloud/mpu/1?key=big1&id=' + encodeURIComponent(st.id), { method: 'PUT', body: new Uint8Array(5 * 1024 * 1024).fill(7) })).json();
-    const p2 = await (await go('/v1/cloud/mpu/2?key=big1&id=' + encodeURIComponent(st.id), { method: 'PUT', body: new Uint8Array(1024 * 1024 + 3).fill(9) })).json();
+    const p1 = await (await go('/v1/cloud/mpu/1?key=big1&id=' + encodeURIComponent(st.id), { method: 'PUT', body: new Uint8Array(5 * 1024 * 1024).fill(7), headers: { 'content-length': String(5 * 1024 * 1024) } })).json();
+    const p2 = await (await go('/v1/cloud/mpu/2?key=big1&id=' + encodeURIComponent(st.id), { method: 'PUT', body: new Uint8Array(1024 * 1024 + 3).fill(9), headers: { 'content-length': String(1024 * 1024 + 3) } })).json();
     const dn = await go('/v1/cloud/mpu/done', { method: 'POST', body: JSON.stringify({ key: 'big1', id: st.id, parts: [p1, p2] }) }); ok('big upload finishes and counts', dn.status === 200 && (await dn.json()).bytes === 8 + 6 * 1024 * 1024 + 3);
     const back = await go('/v1/cloud/file/big1'); ok('big file reads back whole', back.status === 200 && (await back.arrayBuffer()).byteLength === 6 * 1024 * 1024 + 3);
     ok('a big file over the limit is refused', (await go('/v1/cloud/mpu', { method: 'POST', body: JSON.stringify({ key: 'big2', size: 6 * 1024 ** 3 }) })).status === 413); }
@@ -118,7 +121,7 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
   const img = await mf.dispatchFetch('http://x/v1/store/movie/cd/front'); ok('Store serves a panel', img.status === 200 && (await img.text()) === 'PNGFRONT');
   ok('admin can take the design off', (await mf.dispatchFetch('http://x/v1/admin/cdkit/movie', { method: 'DELETE', headers: { authorization: 'Bearer dev:a1:admin@example.com' } })).status === 200 && !(await call('/v1/store')).j.releases.find(r => r.id === 'movie').cdkit); }
 ok('an app can report an error', (await call('/v1/log', { as: 'u1:fan@example.com', body: { app: 'web', what: 'profile', detail: 'test' } })).s === 200);
-ok('phone app page loads', (await (await mf.dispatchFetch('http://x/app')).text()).includes('Your albums, anywhere'));
+ok('phone app page loads', (await (await mf.dispatchFetch('http://x/app')).text()).includes('Your albums and projects, anywhere'));
 ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text()).includes('Compass Releases'));
 await mf.dispose();
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);
