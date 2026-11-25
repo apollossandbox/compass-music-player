@@ -42,5 +42,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add installer/latest.json installer/app desktop/app
           git commit -m "Hotfix $VERSION (page files only)" || exit 0
-          git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"
+          git checkout -- . 2>/dev/null || true; git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"

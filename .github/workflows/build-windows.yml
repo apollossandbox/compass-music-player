@@ -56,5 +56,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add installer/Compass-Setup.exe installer/latest.json installer/app desktop/package.json CHANGELOG.md
           git commit -m "Windows installer $VERSION (built on GitHub Actions)" || exit 0
-          git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"  # a newer build wins over an older one that finished first
+          git checkout -- . 2>/dev/null || true; git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME}"  # a newer build wins over an older one that finished first
           git push origin "HEAD:${GITHUB_REF_NAME}"
