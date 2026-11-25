@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.37 · 2026-11-25
+
+- Clicking the song that's playing (the row, its title or its play button) starts it over instantly, without reloading it.
+- The full-size cover window tilts only a little, and only while the cursor is on the cover; move off it and the cover sits flat and still.
+
 ## 2.0.36 · 2026-11-25
 
 - The ⋯ on a song opens its Details sheet: share, insights, notes, replace audio, add to queue, your DAW, export, move, duplicate, more tools.

@@ -75,11 +75,14 @@ html[data-tone="light"] .rkey { color: #2b3038; background: linear-gradient(180d
 #mini .ib { width: 40px; height: 40px; border-radius: 50%; background: none; box-shadow: none; } #mini .ring { --p: 0; width: 44px; height: 44px; border-radius: 50%; padding: 2.5px; background: conic-gradient(var(--ink) calc(var(--p) * 1%), color-mix(in srgb, var(--ink) 16%, transparent) 0); } #mini .ring .disc { width: 39px; height: 39px; display: block; } /* song progress: a ring around the cover */
 nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(66px + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; background: var(--bar); border-top: 1px solid var(--line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); z-index: 5; }
 nav > :is([data-go="search"], [data-go="account"]) { display: none; } /* phones: search and your profile live in the top bar; the bottom bar is Library, the disc in the middle, Store */
-.top .me-btn { width: 38px; height: 38px; padding: 0; overflow: hidden; border-radius: 50%; background: none !important; box-shadow: 0 0 0 1px var(--line) !important; border: 0 !important; } .me-btn .av, .me-btn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.side-x { display: none; } .top .me-btn { width: 38px; height: 38px; padding: 0; overflow: hidden; border-radius: 50%; background: none !important; box-shadow: 0 0 0 1px var(--line) !important; border: 0 !important; } .me-btn .av, .me-btn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; font-size: 10.5px; color: var(--ink3); font-weight: 700; } nav button.on { color: var(--ink); } nav .mid svg { width: 44px; height: 44px; } nav .mid span { display: none; }
 /* ---------- wide screens (the web app on a computer): the bottom bar becomes a sidebar ---------- */
 @media (min-width: 900px) {
-  :root { --side: 232px; }
+  :root { --side: 232px; } html.side-off { --side: 0px; } html.side-off nav { display: none !important; }
+  html #cd { left: var(--side); } /* the CD Player keeps the sidebar next to it, like the desktop app */
+  .side-x { position: fixed; z-index: 40; top: 18px; left: calc(var(--side) - 46px); width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: var(--ink3); background: none; border: 0; cursor: pointer; } .side-x:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  html.side-off .side-x { left: 12px; top: 50%; transform: translateY(-50%); width: 26px; height: 56px; border-radius: 0 10px 10px 0; background: var(--panel); box-shadow: 0 6px 18px -8px rgba(0,0,0,.5); }
   nav > :is([data-go="search"], [data-go="account"]) { display: flex !important; } nav { top: 0; bottom: 0; right: auto; width: var(--side); height: auto; padding: 22px 14px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; border-top: 0; border-right: 1px solid var(--line); }
   nav button { flex-direction: row; justify-content: flex-start; gap: 14px; height: 48px; padding: 0 14px; border-radius: 12px; font-size: 15px; color: var(--ink2); }
   nav button svg { width: 22px; height: 22px; flex: none; }
@@ -279,7 +282,7 @@ button.dsw-vmain { text-align: left; color: var(--ink); cursor: pointer; } .dsw-
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
-<nav id="nav"></nav>
+<nav id="nav"></nav><button class="side-x" id="sidex" type="button"></button>
 <div id="np" hidden></div><div id="cd" hidden></div><div id="sheet" hidden></div>
 <audio id="audio" preload="metadata"></audio>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -387,6 +390,10 @@ document.addEventListener('pointerdown', e => { const b = e.target.closest && e.
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(cdHoldT), true));
 function renderNav() { const t = [['search', I.search.replace('20', '22').replace('20', '22'), 'Search'], ['library', I.lib, 'Library'], ['cd', I.mp, ''], ['store', I.store, 'Store'], ['account', I.user, 'You']];
   $('#nav').innerHTML = t.map(([k, ic, l]) => '<button data-go="' + k + '" class="' + (k === 'cd' ? 'mid' : '') + (st.tab === k && !st.acct || (k === 'account' && st.acct) ? ' on' : '') + '" aria-label="' + (l || 'CD Player') + '">' + ic + '<span>' + (l || 'CD Player') + '</span></button>').join(''); }
+/* computer screens: hide or show the sidebar (remembered), like the desktop app's arrow */
+(function sideToggle() { const b = document.getElementById('sidex'); if (!b) return; const paint = () => { const off = document.documentElement.classList.contains('side-off'); b.innerHTML = off ? I.chevR : I.chevL; b.setAttribute('aria-label', off ? 'Show sidebar' : 'Hide sidebar'); b.title = off ? 'Show sidebar' : 'Hide sidebar'; };
+  let off = false; try { off = localStorage.getItem('sideOff') === '1'; } catch (e) {} document.documentElement.classList.toggle('side-off', off); paint();
+  b.onclick = () => { const now = !document.documentElement.classList.contains('side-off'); document.documentElement.classList.toggle('side-off', now); try { localStorage.setItem('sideOff', now ? '1' : '0'); } catch (e) {} paint(); dispatchEvent(new Event('resize')); }; })();
 function render() { renderNav(); mini();
   if (st.acct) return renderAccount();
   if (st.proj) return renderProject(st.proj);
@@ -667,9 +674,15 @@ document.addEventListener('click', function (e) { const b = e.target.closest && 
 function openItem(x) { if (x.kind === 'dig') { st.open = x.id; st.proj = null; } else if (x.kind === 'folder') { st.folder = x.id; } else if (x.kind === 'col') { st.proj = x.id; st.open = null; } render(); V.scrollTop = 0; }
 function playItem(x) { if (x.kind === 'dig') { const t = st.mine.find(m => m.release === x.id); if (t) playAlbum(t, 0); } else if (x.kind === 'col') { const c = colOf(x.id); if (c) playCol(c, 0); } }
 async function playAlbum(t, i) { try { if (Q.rel !== t.release) { const r = await api('/v1/stream', { release: t.release }); Q = { rel: t.release, t: { title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(t.release) + "')", cover: location.origin + coverUrl(t.release) }, list: t.files.filter(n => !isImg(n)).map(n => ({ n: song(n), url: r.urls[n], file: n })), i: -1 }; } playAt(i); } catch (e) { toast(e.message); } }
-async function playCol(c, i) { try { const T = colTracks(c), have = st.have || {}, R = T.filter(t => have[tkey(t)] !== false); if (!R.length) return toast('These songs are not in the cloud yet'); await links(R.map(tkey));
+async function playCol(c, i) { try { { const T0 = colTracks(c); if (Q.rel === 'p:' + c.id && T0[i]) { const j = Q.list.findIndex(x => x.k === tkey(T0[i])); if (j >= 0) return playAt(j); } } /* same project: no network trip, instant */ const T = colTracks(c), have = st.have || {}, R = T.filter(t => have[tkey(t)] !== false); if (!R.length) return toast('These songs are not in the cloud yet'); await links(R.map(tkey));
   Q = { rel: 'p:' + c.id, t: { title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), cover: (st.clinks || {})['art:' + c.cover] || '' }, list: R.map(t => ({ n: t.title, k: tkey(t), url: st.clinks[tkey(t)], ext: t.ext })), i: -1 }; playAt(Math.max(0, R.indexOf(T[i]))); } catch (e) { toast(e.message); } }
-function playAt(i) { if (i < 0 || i >= Q.list.length) return; Q.i = i; A.src = Q.list[i].url; A.play().catch(() => {}); mini(); if (st.open || st.proj) render(); cdRefresh();
+/* like Spotify / Apple Music: tapping the song that's playing starts it over at once (no reload); the page never rebuilds, only the playing row's highlight moves */
+function markPlaying() { const on = Q.i >= 0 && Q.list[Q.i]; V.querySelectorAll('.songs li.on, .pw-row.on').forEach(x => x.classList.remove('on', 'paused')); if (!on) return; let el = null;
+  if (st.open && Q.rel === st.open) { const b = V.querySelector('.songs [data-song="' + Q.i + '"]'); el = b && b.closest('li'); }
+  else if (st.proj && Q.rel === 'p:' + st.proj) { const c = colOf(st.proj), T = c ? colTracks(c) : [], j = T.findIndex(t => tkey(t) === on.k); if (j >= 0) { const b = V.querySelector('.songs [data-ps="' + j + '"]'); el = (b && b.closest('li')) || V.querySelector('.pw-row[data-tid="' + CSS.escape(T[j].id) + '"]'); } }
+  if (el) { el.classList.add('on'); el.classList.toggle('paused', A.paused); } }
+function restartNow() { A.currentTime = 0; if (A.paused) A.play().catch(() => {}); mini(); markPlaying(); cdRefresh(); }
+function playAt(i) { if (i < 0 || i >= Q.list.length) return; if (i === Q.i && A.src && A.readyState > 0) return restartNow(); Q.i = i; A.src = Q.list[i].url; A.play().catch(() => {}); mini(); if (st.open || st.proj) markPlaying(); cdRefresh();
   if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: Q.list[i].n, artist: Q.t.artist, album: Q.t.title, artwork: Q.t.cover ? [{ src: Q.t.cover, sizes: '512x512' }] : [] }); navigator.mediaSession.setActionHandler('nexttrack', () => playAt(Q.i + 1)); navigator.mediaSession.setActionHandler('previoustrack', () => playAt(Q.i - 1));
     const H = (k, f) => { try { navigator.mediaSession.setActionHandler(k, f); } catch (e) { } }; H('play', () => A.play()); H('pause', () => A.pause());
     H('seekto', d => { if (d && d.seekTime != null) A.currentTime = d.seekTime; }); H('seekbackward', d => { A.currentTime = Math.max(0, A.currentTime - ((d && d.seekOffset) || 10)); }); H('seekforward', d => { A.currentTime = Math.min(A.duration || 0, A.currentTime + ((d && d.seekOffset) || 10)); }); } if (!$('#np').hidden) npPaint(true); }
@@ -689,7 +702,7 @@ function npPaint(full) { const n = $('#np'); if (n.hidden || Q.i < 0 || !Q.list[
     $('#npdl').onclick = () => { const it = Q.list[Q.i]; saveFile(it.url, it.file ? it.file.split(/[\\/]/).pop() : (it.n || 'song').replace(/[\\/:*?"<>|]/g, '') + '.' + (it.ext || 'mp3')).then(() => toast('Downloaded')).catch(e => toast(e.message)); }; }
   $('#npn').textContent = Q.list[Q.i].n; $('#npa').textContent = [Q.t.artist, Q.t.title].filter(Boolean).join(' · '); $('#nppp').innerHTML = A.paused ? I.play : I.pause;
   const sk = $('#npseek'); if (document.activeElement !== sk) sk.value = d ? t / d * 1000 : 0; if (document.activeElement !== sk) $('#np0').textContent = fmt(t); $('#np1').textContent = d ? '-' + fmt(d - t) : '0:00'; }
-A.onplay = A.onpause = () => { mini(); cdSync(); npPaint(); }; A.onloadedmetadata = () => npPaint(); A.onended = () => playAt(Q.i + 1); A.ontimeupdate = () => { const b = $('#mring'); if (b && A.duration) b.style.setProperty('--p', (A.currentTime / A.duration * 100).toFixed(2)); const c = $('#cdcap'); if (c) c.innerHTML = cap(); cdSync(); npPaint();
+A.onplay = A.onpause = () => { mini(); cdSync(); npPaint(); markPlaying(); }; A.onloadedmetadata = () => npPaint(); A.onended = () => playAt(Q.i + 1); A.ontimeupdate = () => { const b = $('#mring'); if (b && A.duration) b.style.setProperty('--p', (A.currentTime / A.duration * 100).toFixed(2)); const c = $('#cdcap'); if (c) c.innerHTML = cap(); cdSync(); npPaint();
   if ('mediaSession' in navigator && navigator.mediaSession.setPositionState && A.duration && isFinite(A.duration)) { try { navigator.mediaSession.setPositionState({ duration: A.duration, position: Math.min(A.currentTime, A.duration), playbackRate: A.playbackRate || 1 }); } catch (e) { } } };
 
 /* ---------- downloads: save songs to this phone ---------- */
