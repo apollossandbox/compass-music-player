@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.48 · 2026-11-25
+
+- New Chrome style (Settings › Style): polished chrome in dark and light, with the Compass Silver disc.
+- In Chrome, play and pause keys are clear red plastic like an alarm light, and glow while a song plays. Every other button stays chrome.
+- Phone and web: the playing song lifts, shows moving bars and nudges when it starts. Tapping it again starts it over; tapping a paused song resumes it, like the desktop.
+
 ## 2.0.47 · 2026-11-25
 
 - Soundboard: Keys work everywhere is now called Global Keybinds.
