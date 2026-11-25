@@ -44,7 +44,7 @@
     readSound: ipc('sounds:read'), copySound: ipc('sounds:copy'), deleteSound: ipc('sounds:delete'), openSoundsFolder: ipc('sounds:openFolder'),
     exportPreset: ipc('preset:export'), importPreset: ipc('preset:import'),
     setHotkeys: ipc('hotkeys:set'), pauseHotkeys: ipc('hotkeys:pause'),
-    setBinds: ipc('binds:set'), // the board's keys, so Compass can play them from its other pages ("Keys work everywhere")
+    setBinds: ipc('binds:set'), // the board's keys, so Compass can play them from its other pages ("Global Keybinds")
     importScan: ipc('import:scan'), importRun: ipc('import:run'), importPick: ipc('import:pick'), // the standalone app's library
     onHotkey: (cb) => listen('hotkey', cb),
     openCable: ipc('openExternal'),
