@@ -2018,7 +2018,7 @@ function vwCap() {
   const et = document.getElementById('vwcapt'), k = pcolors(c)[0], glow = k ? `color-mix(in srgb, ${k} 70%, transparent)` : '';
   const put = (e, lines) => { if (!e) return; const h = lines.filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(''); if (e.innerHTML !== h) { e.innerHTML = h; e.style.setProperty('--capglow', glow); } };
   put(et, [c.name, projArtist(c)]); // above the case
-  put(el, on ? [dispTitle(t), `${fmt(Engine.pos())}-${fmt(Engine.dur() || verDur(t))}`] : []); // below the case
+  put(el, on ? [dispTitle(t), `${fmt(Engine.pos())} / ${fmt(Engine.dur() || verDur(t))}`] : []); // below the case
 }
 function tick() {
   statTick(); vwCap(); if (S.view === 'cdplayer' && (UI.cpCur !== S.cur || UI.cpPlay !== S.playing)) { UI.cpCur = S.cur; UI.cpPlay = S.playing; cpIslPaint(); const b = $('[data-act="cp-load"]'); const c = cpList()[UI.cpI || 0]; if (b && c) { const on = S.playing && colTracks(cdLink(c) || c).some(t => t.id === S.cur); b.innerHTML = ico(on ? 'pause' : 'play', 15) + (on ? ' Pause' : ' Load disc'); } } if (document.body.classList.contains('is-playing') !== !!S.playing) document.body.classList.toggle('is-playing', !!S.playing);
@@ -2188,7 +2188,8 @@ async function myVersion(id) {
 const totalSec = a => a.reduce((s, t) => s + verDur(t), 0);
 const total = a => { const s = Math.round(totalSec(a)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h} hr ${m} min` : `${m} min ${x} sec`; };
 const relDate = c => c.targetDate || null;
-const relText = c => c.targetDate && c.released ? 'Released ' + fdate(c.targetDate) : ''; // no target release: only a real release date shows
+const relWord = d => (new Date(d + (String(d).length <= 10 ? 'T12:00' : '')) > Date.now() ? 'Releases ' : 'Released '); // a date still ahead reads Releases
+const relText = c => c.targetDate && c.released ? relWord(c.targetDate) + fdate(c.targetDate) : ''; // no target release: only a real release date shows
 function orderedProjects() {
   const has = S.cols.some(c => c.targetDate);
   return S.cols.filter(c => !isFolder(c) && !isMine(c)).sort((a, b) => {
@@ -2428,7 +2429,7 @@ function renderList() {
   const arr = inCol ? colTracks(col(S.colId)) : visibleTracks();
   curListIds = arr.map(t => t.id);
   const pc = inCol && col(S.colId), ro = pc && isFrozen(pc);
-  const addBtn = pc && !ro && !isFolder(pc) ? `<button class="disc-add" data-act="disc-add">${ico('plus', 15)} Add disc</button>` : '';
+  const addBtn = pc && !ro && !isFolder(pc) && !isMine(pc) ? `<button class="disc-add" data-act="disc-add">${ico('plus', 15)} Add disc</button>` : '';
   if (arr.length && pc && hasDiscs(pc)) {
     let n = 0; el.classList.add('discs-on'); el.innerHTML = discGroups(pc).map(g => { const per = pc.discNum !== 'all'; if (per) n = 0;
       return `<section class="discol" data-disc="${g.disc.id}"><div class="dischead" ${ro ? '' : 'draggable="true"'} data-disc="${g.disc.id}">${ico('disc', 18)}<b ${ro ? '' : `data-discname="${g.disc.id}" title="Double-click to rename"`}>${esc(discLabel(pc, g.disc))}</b><small>${g.tracks.length} ${g.tracks.length === 1 ? 'song' : 'songs'}${g.tracks.length ? ' · ' + total(g.tracks) : ''}</small>${ro ? '' : `<button class="ico" data-act="disc-menu" data-k="${g.disc.id}" aria-label="Disc options">${ico('dots', 16)}</button>`}</div>`
@@ -2735,9 +2736,9 @@ function openModal(kind, id, x = {}) {
   } else if (kind === 'covers') {
     const c = col(id), cs = c.covers || [], sel = cs.find(x => x.id === UI.covSel) || cs.find(x => x.id === c.cover) || cs[0]; UI.covSel = sel && sel.id;
     h = `<div class="cov-head"><h2>Cover</h2><button class="ib cov-x" data-act="close-modal" aria-label="Close">${ico('x', 16)}</button></div>
-      <div class="cov-body"><div class="cov-strip">${cs.map(cv => `<button class="cov-th ${sel && cv.id === sel.id ? 'on' : ''}" data-act="cov-pick" data-k="${cv.id}" title="${cv.id === c.cover ? 'Featured cover' : 'Show this cover'}"><img src="${srcs['thumb:' + cv.id] || srcs['art:' + cv.id] || ''}" alt="">${cv.id === c.cover ? `<i>${ico('star', 10)}</i>` : ''}</button>`).join('')}</div>
-        <div class="cov-main">${sel ? `<img src="${srcs['art:' + sel.id] || ''}" alt="${esc(c.name)} cover"><p class="cov-meta">${sel.added ? 'Added ' + new Date(sel.added).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Cover ' + (cs.indexOf(sel) + 1)}${sel.id === c.cover ? ' · Featured' : ''} · <button class="linkbtn" data-act="cov-opts" data-k="${sel.id}">Options</button></p>` : '<p class="faint">No cover yet. Upload one or take a photo.</p>'}</div></div>
-      <div class="cov-foot"><button class="btn" data-act="cov-up">${ico('image', 15)} Upload</button><button class="btn" data-act="cov-cam">${ico('camera', 15)} Camera</button>${sel ? `<button class="btn" data-act="cov-feat" ${sel.id === c.cover ? 'disabled' : ''}>${ico('star', 15)} ${sel.id === c.cover ? 'Featured' : 'Make featured'}</button>` : ''}<span class="grow"></span><button class="btn primary" data-act="close-modal">Done</button></div>`;
+      <div class="cov-body"><div class="cov-strip">${cs.map(cv => `<button class="cov-th ${sel && cv.id === sel.id ? 'on' : ''}" data-act="cov-pick" data-k="${cv.id}" title="${cv.id === c.cover ? 'Cover art' : 'Show this cover'}"><img src="${srcs['thumb:' + cv.id] || srcs['art:' + cv.id] || ''}" alt="">${cv.id === c.cover ? `<i>${ico('star', 10)}</i>` : ''}</button>`).join('')}</div>
+        <div class="cov-main">${sel ? `<img src="${srcs['art:' + sel.id] || ''}" alt="${esc(c.name)} cover"><p class="cov-meta">${sel.added ? 'Added ' + new Date(sel.added).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Cover ' + (cs.indexOf(sel) + 1)}${sel.id === c.cover ? ' · Cover art' : ''} · <button class="linkbtn" data-act="cov-opts" data-k="${sel.id}">Options</button></p>` : '<p class="faint">No cover yet. Upload one or take a photo.</p>'}</div></div>
+      <div class="cov-foot"><button class="btn" data-act="cov-up">${ico('image', 15)} Upload</button><button class="btn" data-act="cov-cam">${ico('camera', 15)} Camera</button>${sel ? `<button class="btn" data-act="cov-feat" ${sel.id === c.cover ? 'disabled' : ''}>${ico('star', 15)} ${sel.id === c.cover ? 'Cover art' : 'Use as cover art'}</button>` : ''}<span class="grow"></span><button class="btn primary" data-act="close-modal">Done</button></div>`;
   } else if (kind === 'covcam') {
     h = `<div class="cov-head"><h2>Take a cover photo</h2><button class="ib cov-x" data-act="cov-cam-x" aria-label="Close">${ico('x', 16)}</button></div><div class="cov-cam"><video id="cov-video" autoplay playsinline muted></video></div><div class="cov-foot"><span class="faint small" id="cov-cam-msg">Square photos work best.</span><span class="grow"></span><button class="btn primary" data-act="cov-snap">${ico('camera', 15)} Take photo</button></div>`;
   } else if (kind === 'split') {
@@ -3409,7 +3410,7 @@ function init3D() {
     cv.addEventListener('pointerdown', e => {
       if (e.button === 2) return;
       cv.setPointerCapture(e.pointerId);
-      if (UI.vw || S.cd.lock || S.view === 'store' || S.view === 'cdplayer') { if (S.view === 'store' || S.view === 'cdplayer') UI.spHeld = true; C3.orbit = { x: e.clientX, y: e.clientY }; cv.style.cursor = 'grabbing'; if (UI.vw) { UI.vw.auto = false; renderViewerBar(); } return; }
+      if (UI.vw || S.cd.lock || S.view === 'store' || S.view === 'cdplayer') { C3.orbit = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, held: false }; cv.style.cursor = 'grabbing'; return; }
       const tool = S.cd.tool || 'move';
       if (tool === 'text') { const hp = pick(e); if (hp) cdPlaceText(hp.sheet, hp.x, hp.y); return; }
       const h = tool === 'move' ? pick(e) : null;
@@ -3422,11 +3423,13 @@ function init3D() {
     });
     cv.addEventListener('pointermove', e => {
       if (C3.drag) { const h = pick(e); if (h && h.sheet === C3.drag.sheet) { C3.drag.L.x += h.x - C3.drag.x; C3.drag.L.y += h.y - C3.drag.y; C3.drag.x = h.x; C3.drag.y = h.y; cdDirty(); syncProps(); } }
-      else if (C3.orbit) { C3.ty += (e.clientX - C3.orbit.x) * .008; C3.tx = UI.vw ? Math.max(-.35, Math.min(.5, C3.tx + (e.clientY - C3.orbit.y) * .006)) : S.view === 'store' || S.view === 'cdplayer' ? C3.tx + (e.clientY - C3.orbit.y) * .008 : Math.max(-1.45, Math.min(1.45, C3.tx + (e.clientY - C3.orbit.y) * .008)); C3.orbit = { x: e.clientX, y: e.clientY }; }
+      else if (C3.orbit && C3.orbit.x0 != null && !C3.orbit.held && Math.hypot(e.clientX - C3.orbit.x0, e.clientY - C3.orbit.y0) <= 5) { /* a click, not a turn yet: the spin carries on */ }
+      else if (C3.orbit) { if (C3.orbit.x0 != null && !C3.orbit.held) { C3.orbit.held = true; if (S.view === 'store' || S.view === 'cdplayer') UI.spHeld = true; if (UI.vw && UI.vw.auto !== false) { UI.vw.auto = false; renderViewerBar(); } } /* turning it by hand stops the spin */ C3.ty += (e.clientX - C3.orbit.x) * .008; C3.tx = UI.vw ? Math.max(-.35, Math.min(.5, C3.tx + (e.clientY - C3.orbit.y) * .006)) : S.view === 'store' || S.view === 'cdplayer' ? C3.tx + (e.clientY - C3.orbit.y) * .008 : Math.max(-1.45, Math.min(1.45, C3.tx + (e.clientY - C3.orbit.y) * .008)); C3.orbit = { x: e.clientX, y: e.clientY }; }
       else if (!UI.vw && !S.cd.lock && (S.cd.tool || 'move') === 'move') { const h = pick(e); cv.style.cursor = h && hitLayer(design(cdCol())[h.sheet], h.x, h.y) ? 'move' : 'grab'; }
     });
     const end = () => { if (C3.drag) save(); C3.drag = C3.orbit = null; cv.style.cursor = ''; };
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    cv.addEventListener('dblclick', e => { if (UI.vw) { UI.vw.auto = UI.vw.auto === false; renderViewerBar(); e.stopPropagation(); } else if (S.view === 'cdplayer' || S.view === 'store') { UI.spHeld = !UI.spHeld; e.stopPropagation(); } }); // double-click: spin on or off
     cv.addEventListener('wheel', e => { e.preventDefault(); const L = selLayer(); if (!UI.vw && !S.cd.lock && (S.cd.tool || 'move') === 'move' && L && !L.locked) { L.w = Math.max(3, L.w * (e.deltaY < 0 ? 1.04 : 1 / 1.04)); cdDirty(); syncProps(); save(); } else { C3.tz = Math.max(20, Math.min(80, C3.tz + e.deltaY * .03)); renderPsStatus(); } }, { passive: false });
     buildCase(); return C3;
   } catch (e) { C3 = null; return null; }
@@ -4233,7 +4236,7 @@ async function exportDisc(cid, mode = 'full') {
     lines.push(`${n}. ${dispTitle(t)}  ${fmt(dur || 0)}${bits.length ? '  (' + bits.join(', ') + ')' : ''}${t.meta && t.meta.isrc ? '  ISRC ' + t.meta.isrc : ''}`);
     (t.credits || []).forEach(cr => lines.push(`      ${cr.role}: ${cr.name}`));
   }
-  const rel = isFolder(c) || !c.targetDate || !c.released ? '' : 'Released ' + fdate(c.targetDate);
+  const rel = isFolder(c) || !c.targetDate || !c.released ? '' : relWord(c.targetDate) + fdate(c.targetDate);
   root.file('Tracklist.txt', `${c.name}\n${projArtist(c)} · ${KINDS[c.type]}${rel ? ' · ' + rel : ''}\n\n${lines.join('\n')}\n\n${ts.length} ${ts.length === 1 ? 'song' : 'songs'} · ${total(ts)}\n\nMade with Compass\n`.replace(/\n/g, '\r\n'));
   // the 3D CD with the art built in, and the print files
   if (full) { root.file('README.txt', releaseReadme(c, ts)); root.file('release.json', JSON.stringify({ app: 'Compass', kind: 'release', v: 1, title: c.name, artist: projArtist(c), type: c.type, date: c.targetDate || null, desc: c.desc || '', tracks: ts.map((t, i) => ({ n: i + 1, title: dispTitle(t), artist: dispArtist(t) })) }, null, 1)); }
@@ -5241,7 +5244,7 @@ function renderStore(m) {
   m.innerHTML = `<header class="head"><div><h1>${esc(F.pageTitle || 'Music Store')}</h1><p class="faint">${esc(F.pageSub || 'New releases from artists on Compass.')}</p></div></header>
     ${UI.srvErr ? `<p class="faint">${UI.srvErr} <button class="linkbtn" data-act="srv-retry">Try again</button></p>` : ''}
     ${hero ? `<section class="shero ${F.ink === 'dark' ? 'dark' : ''} ${F.align === 'center' ? 'center' : ''}" style="${F.image ? `background:url('${STORE_API + F.image}') center/cover` : srvCover(hero)};--shade:${F.shade >= 0 ? F.shade / 100 : .75}"><div><small>${esc(F.kicker || 'New release')}</small><h2>${esc(F.title || hero.title)}</h2><p>${esc(F.sub || hero.artist)}</p><div class="crow"><button class="btn primary" data-act="srv-open" data-id="${hero.id}">${esc(F.button || 'View album')}</button></div></div></section>` : ''}
-    ${srvArtistsHTML(R)}
+    
     ${R.length ? `<h3 class="srow-h">Releases</h3><div class="sgrid">${R.map(card).join('')}</div>` : UI.srvErr ? '' : '<div class="empty"><p><b>Nothing in the Store yet</b></p><p class="faint">New albums from artists on Compass show up here.</p></div>'}`;
 }
 /* Store › Resale: collector editions people are selling. Every sale pays the artist 5% and Compass 2.5%. */
@@ -5270,7 +5273,7 @@ const dawName = k => (DAWS.find(d => d[0] === k) || [, k])[1];
 const DAWS = [['fl', 'FL Studio'], ['ableton', 'Ableton Live'], ['logic', 'Logic Pro'], ['studioone', 'Studio One'], ['reaper', 'REAPER'], ['cubase', 'Cubase'], ['bitwig', 'Bitwig Studio'], ['protools', 'Pro Tools'], ['reason', 'Reason'], ['garageband', 'GarageBand']];
 const DAWLOOK = { fl: ['FL', '#ff8a00', '#2b2b2b'], ableton: ['Live', '#111111', '#f2f2f2'], logic: ['Lp', '#3a3a3c', '#e8e8ea'], studioone: ['S1', '#0a5ad4', '#ffffff'], reaper: ['R', '#2f6f50', '#ffffff'], cubase: ['Cu', '#c4122f', '#ffffff'], bitwig: ['Bw', '#ff5a00', '#1b1b1b'], protools: ['Pt', '#6a1fd8', '#ffffff'], reason: ['Rs', '#d81f26', '#ffffff'], garageband: ['Gb', '#f79400', '#ffffff'] };
 UI.dawIcons = UI.dawIcons || {};
-const dawTile = (id, path) => { const ic = path && UI.dawIcons[path]; if (ic) return `<span class="daw-i img"><img src="${ic}" alt="" draggable="false"></span>`; const [t, bg, fg] = DAWLOOK[id] || ['?', '#444', '#fff']; return `<span class="daw-i" style="--b:${bg};--f:${fg}">${t}</span>`; };
+const dawTile = (id, path) => { const ic = path && UI.dawIcons[path]; if (ic) return `<span class="daw-i img"><img src="${ic}" alt="" draggable="false"></span>`; if (typeof DAW_SVG !== 'undefined' && DAW_SVG[id]) return `<span class="daw-i img">${DAW_SVG[id]}</span>`; const [t, bg, fg] = DAWLOOK[id] || ['?', '#444', '#fff']; return `<span class="daw-i" style="--b:${bg};--f:${fg}">${t}</span>`; };
 const flExe = () => (S.dawPick || {}).fl || (S.daws || {}).fl || (UI.dawScan && UI.dawScan !== 'busy' && UI.dawScan.fl) || '';
 const flVerTag = p => p.ver ? `<i class="flr-ver" title="Saved in FL Studio ${p.ver >= 24 ? 2000 + p.ver : p.ver}">V. ${p.ver}</i>` : '';
 const flAgo = t => { const d = (Date.now() - t) / 864e5; return d < 1 / 24 ? 'just now' : d < 1 ? Math.round(d * 24) + ' h ago' : d < 2 ? 'yesterday' : d < 30 ? Math.round(d) + ' days ago' : new Date(t).toLocaleDateString(); };
@@ -7476,7 +7479,7 @@ const plAll = () => [...(Array.isArray(UI.flAll) ? UI.flAll : []), ...(Array.isA
 function plPaint() { const l = $('#pl-list'); if (l) l.innerHTML = plRows(($('#pl-q') || {}).value); }
 async function linkProj(tr, daw, f) {
   const role = await askText('What is this project for?', (tr.links || []).length ? 'Instrumental' : 'Song'); if (role == null) return;
-  tr.links = [...(tr.links || []), { daw, path: f, role: role.trim().slice(0, 40), at: Date.now() }]; save(); toast(`Linked ${f.split(/[\\/]/).pop()} to ${dispTitle(tr)}`);
+  tr.links = [...(tr.links || []), { daw, path: f, role: role.trim().slice(0, 40), at: Date.now() }]; save(); refresh(); if (UI.modal && UI.modal.kind === 'trackmenu') openModal('trackmenu', tr.id); // the DAW logo shows at once toast(`Linked ${f.split(/[\\/]/).pop()} to ${dispTitle(tr)}`);
 }
 function askText(title, value) { return new Promise(res => { openModal('ask', null, { title, value }); UI.nameResolve = res; }); }
 function startRename(id) {
