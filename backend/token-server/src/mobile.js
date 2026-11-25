@@ -587,8 +587,8 @@ let Q = { list: [], i: -1, rel: null, t: null };
 const toast = t => { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); };
 async function api(path, body) { const u = auth.currentUser; const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { ...(u ? { Authorization: 'Bearer ' + await u.getIdToken() } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || 'Error ' + r.status); e.sealed = !!j.sealed; throw e; } return j; }
 const sealedT = t => !!t && t.redeemed === null; /* a copy nobody has opened yet (an older server sends no redeemed at all: open) */
-async function loadMine() { st.mine = auth.currentUser ? (await api('/v1/tokens')).tokens : []; applyTheme(); dcWarmSoon(); }
-async function loadStore() { st.store = (await api('/v1/store')).releases; }
+async function loadMine() { st.mine = auth.currentUser ? (await api('/v1/tokens')).tokens : []; applyTheme(); dcWarmSoon(); if (!st.store) loadStore().catch(() => {}); /* the Store's covers are made ahead too */ }
+async function loadStore() { st.store = (await api('/v1/store')).releases; dcWarmSoon(); }
 
 /* ---------- themes: the desktop's Movie, Crystal, Chrome, Visualizer, Night Shift, Aluminum, Glass Red, Space Cadet and Classic, light or dark ---------- */
 const THEMES = [['dk', 'Movie', ['#0b0f17', '#c9ced6', '#3a7be0']], ['crystal', 'Crystal', ['#7da2ff', '#e7b6ff', '#1b2236']], ['chrome', 'Chrome', ['#3a414b', '#c9d0d8', '#e0241b']], ['visualizer', 'Visualizer', ['#0a1424', '#2fb6e6', '#cfe6f5']], ['nightshift', 'Night Shift', ['#121212', '#2a2a2a', '#1ed760']], ['aluminum', 'Aluminum', ['#d4d4d4', '#3d80df', '#f5f7ec']], ['glassred', 'Glass Red', ['#f5f5f7', '#fa2d48', '#1c1c1e']], ['cadet', 'Space Cadet', ['#f4f5f9', '#8a5cff', '#a6ea34']], ['classic', 'Classic', ['#131315', '#27272b', '#f4f4f2']]];
@@ -679,11 +679,11 @@ function dcWarm() { const L = st.clinks || {}, us = Object.keys(L).filter(k => k
   let i = 0; const next = () => { if (i >= us.length) return; const u = us[i++], id = dcId(u); Promise.all([256, 512].map(px => dcGet(id, u, px).catch(() => {}))).then(() => (window.requestIdleCallback || setTimeout)(next)); }; next(); next(); } /* every cover is made and decoded ahead, so pages open with their pictures already there */
 function dcEl(el) {
   let u = dcUrlOf(el); if (u && u[0] === '/' && u[1] !== '/') u = location.origin + u; /* Store covers are same-site paths; unlisted ones need the owner's sign-in */ if (!/^https?:/.test(u) || el.dataset.dcno === u) return; /* already a copy, or the copy failed: the original stays */
-  el.style.backgroundImage = 'none'; /* first, before measuring: the full file never starts loading for display */
   const id = dcId(u), px = dcPx(el), k = px + '|' + id, e = DC.mem.get(k); el.dataset.dck = k;
   if (e) { DC.mem.delete(k); DC.mem.set(k, e); el.style.backgroundImage = 'url("' + e.url + '")'; return; } /* decoded already: shows in this frame */
-  dcGet(id, u, px).then(x => { if (el.dataset.dck !== k) return; el.style.backgroundImage = 'url("' + x.url + '")'; })
-    .catch(() => { if (el.dataset.dck !== k) return; el.dataset.dcno = u; el.style.backgroundImage = 'url("' + u + '")'; });
+  /* no copy yet: the original stays on screen (never a blank); the copy replaces it once ready */
+  dcGet(id, u, px).then(x => { if (el.dataset.dck !== k || !el.isConnected) return; el.style.backgroundImage = 'url("' + x.url + '")'; })
+    .catch(() => { if (el.dataset.dck !== k) return; el.dataset.dcno = u; });
 }
 const dcScan = n => { if (!(n instanceof Element)) return; if (n.style && n.style.backgroundImage) dcEl(n); n.querySelectorAll('[style*="background-image"]').forEach(dcEl); };
 /* runs before the browser draws what was just put on the page, so originals are swapped out before they load */
@@ -700,8 +700,11 @@ const header = (title, extra = '') => '<div class="top"><span class="logo">' + I
 let cdHeld = false, cdHoldT = 0;
 document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('nav [data-go="cd"]'); if (!b) return; cdHeld = false; clearTimeout(cdHoldT); cdHoldT = setTimeout(() => { cdHeld = true; if (navigator.vibrate) navigator.vibrate(12); openDiscs(); }, 450); }, true);
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(cdHoldT), true));
+const cdShown = () => { const c = document.getElementById('cd'); return !!c && !c.hidden; };
+const navAt = () => cdShown() ? 'cd' : st.acct ? 'account' : st.tab; /* exactly one sidebar item is lit: the CD Player while it is open (All discs or a disc), else the page */
+function cdHide() { const c = $('#cd'); if (!c || c.hidden) return; c.hidden = true; c.innerHTML = ''; c.classList.remove('grid-on'); c.onclick = null; cdD = null; }
 function renderNav() { const t = [['search', I.search.replace('20', '22').replace('20', '22'), 'Search'], ['library', I.lib, 'Library'], ['cd', I.mp, ''], ['store', I.store, 'Store'], ['account', I.user, 'You']];
-  $('#nav').innerHTML = t.map(([k, ic, l]) => '<button data-go="' + k + '" class="' + (k === 'cd' ? 'mid' : '') + (st.tab === k && !st.acct || (k === 'account' && st.acct) ? ' on' : '') + '" aria-label="' + (l || 'CD Player') + '">' + ic + '<span>' + (l || 'CD Player') + '</span></button>').join(''); }
+  $('#nav').innerHTML = t.map(([k, ic, l]) => '<button data-go="' + k + '" class="' + (k === 'cd' ? 'mid' : '') + (k === navAt() ? ' on' : '') + '" aria-label="' + (l || 'CD Player') + '">' + ic + '<span>' + (l || 'CD Player') + '</span></button>').join(''); }
 /* computer screens: hide or show the sidebar (remembered), like the desktop app's arrow */
 (function sideToggle() { const b = document.getElementById('sidex'); if (!b) return; const paint = () => { const off = document.documentElement.classList.contains('side-off'); b.innerHTML = off ? I.chevR : I.chevL; b.setAttribute('aria-label', off ? 'Show sidebar' : 'Hide sidebar'); b.title = off ? 'Show sidebar' : 'Hide sidebar'; };
   let off = false; try { off = localStorage.getItem('sideOff') === '1'; } catch (e) {} document.documentElement.classList.toggle('side-off', off); paint();
@@ -1290,7 +1293,7 @@ function cdSync() { const pp = $('#cdpp'); if (!pp || !cdD) return; const on = Q
 function cdRefresh() { if (cdD && !$('#cd').hidden) { const c = $('#cdcap'); if (c) c.innerHTML = cap(); cdSync(); } }
 /* ---------- All discs: every disc, searchable and sorted, like the desktop CD Player ---------- */
 const cdG = { q: '', sort: localStorage.getItem('cdsort') || 'recent', f: 'all' };
-function openDiscs() { cdD = null; const c = $('#cd'); c.hidden = false; c.classList.add('grid-on'); c.onpointerdown = c.onpointermove = c.onpointerup = null; onresize = null;
+function openDiscs() { cdD = null; const c = $('#cd'); c.hidden = false; c.classList.add('grid-on'); renderNav(); c.onpointerdown = c.onpointermove = c.onpointerup = null; onresize = null;
   c.innerHTML = '<div class="cdg-top"><button class="ib x" aria-label="Close">' + I.x + '</button><b class="cdg-h">All discs</b><span class="grow"></span></div>'
     + '<div class="cdg-tools"><input id="cdgq" type="search" placeholder="Search discs" value="' + esc(cdG.q) + '" autocomplete="off"><select id="cdgs" aria-label="Sort">' + [['recent', 'Recent'], ['name', 'Name'], ['artist', 'Artist']].map(([k, l]) => '<option value="' + k + '"' + (cdG.sort === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>'
     + '<div class="chips cdg-f">' + [['all', 'All discs'], ['projects', 'Projects'], ['albums', 'Albums']].map(([k, l]) => '<button class="chip' + (cdG.f === k ? ' on' : '') + '" data-cdf="' + k + '">' + l + '</button>').join('') + '</div><div class="cdg" id="cdg"></div>';
@@ -1305,7 +1308,7 @@ function openDiscs() { cdD = null; const c = $('#cd'); c.hidden = false; c.class
     const k = e.target.closest('[data-cdk]'); if (k) { const d = discFor(k.dataset.cdk); if (d) openCD(d, true); return; }
     if (e.target.closest('.x')) { c.hidden = true; c.innerHTML = ''; c.classList.remove('grid-on'); c.onclick = null; renderNav(); } };
 }
-function openCD(d, fromGrid) { const c0 = $('#cd'); c0.classList.remove('grid-on'); c0.onclick = null; if (!d) { const L = discs(); d = (Q.rel && L.find(x => x.rel === Q.rel)) || L[0]; } if (!d) return toast('No discs yet. Albums and projects show up here.'); cdD = d; const c = $('#cd'); c.hidden = false; const L = discs(), at = L.findIndex(x => x.key === d.key);
+function openCD(d, fromGrid) { const c0 = $('#cd'); c0.classList.remove('grid-on'); c0.onclick = null; if (!d) { const L = discs(); d = (Q.rel && L.find(x => x.rel === Q.rel)) || L[0]; } if (!d) return toast('No discs yet. Albums and projects show up here.'); cdD = d; const c = $('#cd'); c.hidden = false; renderNav(); const L = discs(), at = L.findIndex(x => x.key === d.key);
   c.innerHTML = '<div class="cdtop-l"><button class="ib x" aria-label="Close">' + I.x + '</button><button class="ib cdall" id="cdall" aria-label="All discs" title="All discs">' + I.grid + '</button></div>' + (L.length > 1 ? '<div class="dsel"><button class="ib" id="dprev" aria-label="Previous disc">' + I.chevL + '</button><button class="ib" id="dnext" aria-label="Next disc">' + I.chevR + '</button></div>' : '') + '<div class="cap cap-top">' + capTop() + '</div><div class="case"><div class="o" id="co"><div class="f front"><span class="cart" style="' + d.art + '"></span><i class="hinge"></i><i class="gloss"></i></div><div class="f cback" id="cdback" style="' + d.art + '"><div class="bk"><b>' + esc(d.title) + '</b><ol>' + d.songs.map(n => '<li>' + esc(n) + '</li>').join('') + '</ol><small>' + esc(d.artist) + '</small></div></div></div></div><div class="cap" id="cdcap">' + cap() + '</div><div class="cdtools"><button class="btn ghost sm" id="cdopen">Open case</button><button class="btn ghost sm" id="cddisc" hidden>Disc</button><button class="btn ghost sm" id="cdflip">Flip</button><button class="btn ghost sm" id="cdreset">Reset</button><button class="btn ghost sm" id="cdsongs">Songs</button></div><div class="cdlist" id="cdlist" hidden><ol>' + d.songs.map((n, i) => '<li><button data-cdi="' + i + '"><span>' + (i + 1) + '</span>' + esc(n) + '</button></li>').join('') + '</ol></div><div class="cdc"><input type="range" id="cdseek" min="0" max="1000" value="0" aria-label="Position in the song"><div class="cdt"><span id="cdt0">0:00</span><span id="cdt1">0:00</span></div><div class="cdb"><button aria-label="Previous song" id="cdprev">' + I.prev + '</button><button aria-label="Play or pause" id="cdpp" class="pp">' + I.play + '</button><button aria-label="Next song" id="cdnext">' + I.next + '</button></div></div>';
   if (d.back) { const im = new Image(); im.onload = () => { const b = $('#cdback'); if (b) { b.style.backgroundImage = "url('" + im.src + "')"; b.classList.add('kit'); } }; im.src = d.back; }
   if ($('#dprev')) { $('#dprev').onclick = () => openCD(L[(at - 1 + L.length) % L.length]); $('#dnext').onclick = () => openCD(L[(at + 1) % L.length]); }
@@ -1805,7 +1808,7 @@ if (WIDE.addEventListener) WIDE.addEventListener('change', () => { if (!WIDE.mat
 function signIn() { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); auth.signInWithPopup(p).catch(e => { if (/popup-blocked|operation-not-supported/.test(e.code || '')) return auth.signInWithRedirect(p); if (!/popup-closed|cancelled-popup/.test(e.code || '')) toast(e.message); }); }
 auth.getRedirectResult().catch(e => toast(e.message));
 document.addEventListener('click', e => { const t = e.target;
-  const g = t.closest('[data-go]'); if (g) { const k = g.dataset.go; if (k === 'cd') { if (cdHeld) { cdHeld = false; return; } return Q.i >= 0 && Q.list[Q.i] && !A.paused ? openCD() : openDiscs(); } /* playing (not paused): that song's CD; otherwise every disc */ if (k === 'account') { st.acct = true; } else { st.tab = k; st.acct = false; } st.open = null; st.proj = null; if (k !== 'library') st.folder = null; render(); V.scrollTop = 0; return; }
+  const g = t.closest('[data-go]'); if (g) { const k = g.dataset.go; if (k === 'cd') { if (cdHeld) { cdHeld = false; return; } return Q.i >= 0 && Q.list[Q.i] && !A.paused ? openCD() : openDiscs(); } /* playing (not paused): that song's CD; otherwise every disc */ cdHide(); if (k === 'account') { st.acct = true; } else { st.tab = k; st.acct = false; } st.open = null; st.proj = null; if (k !== 'library') st.folder = null; render(); V.scrollTop = 0; return; }
   if (t.closest('[data-settings]')) return settingsSheet();
   const ch = t.closest('[data-chip]'); if (ch) { st.chip = ch.dataset.chip; localStorage.setItem('chip', st.chip); render(); return; }
   { const h = t.closest('[data-albsec]'); if (h) { const k = 'albsec.' + h.dataset.albsec; localStorage.setItem(k, localStorage.getItem(k) === '0' ? '1' : '0'); render(); return; } }
