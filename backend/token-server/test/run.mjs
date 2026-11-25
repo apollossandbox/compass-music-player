@@ -366,5 +366,71 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
 ok('an app can report an error', (await call('/v1/log', { as: 'u1:fan@example.com', body: { app: 'web', what: 'profile', detail: 'test' } })).s === 200);
 ok('phone app page loads', (await (await mf.dispatchFetch('http://x/app')).text()).includes('Your albums and projects, anywhere'));
 ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text()).includes('Compass Releases'));
+{ // link sharing: a song or a project gets a link that plays in any browser
+  const O = 'sh1:owner@example.com', X = 'sh2:other@example.com', H = as => ({ authorization: 'Bearer dev:' + as });
+  const req = (path, { as, method = 'GET', body, headers } = {}) => mf.dispatchFetch('http://x' + path, { method, headers: { ...(as ? H(as) : {}), ...(body ? { 'content-type': 'application/json' } : {}), ...(headers || {}) }, body: body ? JSON.stringify(body) : undefined });
+  const J = async (path, o) => { const r = await req(path, o); const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { j = t; } return { s: r.status, j, r }; };
+  const up = (k, data, type) => mf.dispatchFetch('http://x/v1/cloud/file/' + encodeURIComponent(k), { method: 'PUT', headers: { ...H(O), 'content-type': type }, body: data });
+  ok('owner uploads songs and a cover', (await up('trkA', '0123456789', 'audio/mpeg')).status === 200 && (await up('trkB', 'RIFFsecond', 'audio/wav')).status === 200 && (await up('art:c1', 'PNGCOVER', 'image/png')).status === 200);
+  const item = { id: 't1', title: 'First <Song>', key: 'trkA', dur: 61, w: 'AAAAzzzz0000____' };
+  ok('signed out cannot make links', (await J('/v1/shares', { method: 'POST', body: { kind: 'track', ref: 't1', items: [item] } })).s === 401);
+  { const r = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'track', ref: 't1', title: 'First <Song>', items: [{ ...item, key: 'nope' }] } }); ok('a song that is not in the cloud is refused, with what is missing', r.s === 409 && r.j.missing.join() === 'nope'); }
+  ok("someone else's cloud file can't be shared", (await J('/v1/shares', { as: X, method: 'POST', body: { kind: 'track', ref: 't1', items: [item] } })).s === 409);
+  const c1 = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'track', ref: 't1', title: 'First <Song>', artist: 'Owner', cover: 'art:c1', items: [item], skin: 'dk' } });
+  const sh = c1.j.share; ok('owner makes a song link', c1.s === 200 && /^[A-Za-z0-9_-]{10,12}$/.test(sh.id) && sh.url === 'http://x/s/' + sh.id && !sh.allowDownload && !sh.requireAccount && !sh.disabled);
+  { const again = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'track', ref: 't1', title: 'First Song v2', items: [{ ...item, w: undefined, title: 'First Song v2' }] } }); ok('asking again returns the same link (and keeps its waveform)', again.j.share.id === sh.id && again.j.existing && again.j.share.items[0].title === 'First Song v2' && again.j.share.items[0].w === item.w); }
+  ok('owner looks the link up by song', (await J('/v1/shares?ref=t1&kind=track', { as: O })).j.share.id === sh.id);
+  ok('nobody else finds it', (await J('/v1/shares?ref=t1', { as: X })).j.share === null);
+  ok("someone else can't change it", (await J('/v1/shares/' + sh.id, { as: X, method: 'PATCH', body: { allowDownload: true } })).s === 404);
+  ok("someone else can't reset or turn it off", (await J('/v1/shares/' + sh.id + '/reset', { as: X, method: 'POST' })).s === 404 && (await J('/v1/shares/' + sh.id, { as: X, method: 'DELETE' })).s === 404);
+  { const pg = await req('/s/' + sh.id), h = await pg.text(); ok('the share page plays in any browser', pg.status === 200 && h.includes('First Song v2') && h.includes('og:image') && h.includes('/s/' + sh.id + '/cover') && h.includes('Made with Compass Music Player') && h.includes('data-skin="dk"') && !/untitled/i.test(h.replace(/'Untitled'/g, ''))); }
+  { const r = await J('/s/' + sh.id + '/meta'); ok('meta lists the song with a play address, never cached', r.s === 200 && r.j.items.length === 1 && r.j.items[0].src === '/s/' + sh.id + '/a/0' && r.j.items[0].dl === null && r.r.headers.get('cache-control') === 'no-store'); }
+  { const a = await req('/s/' + sh.id + '/a/0'); ok('audio plays', a.status === 200 && (await a.text()) === '0123456789' && a.headers.get('accept-ranges') === 'bytes' && a.headers.get('content-type') === 'audio/mpeg');
+    const r1 = await req('/s/' + sh.id + '/a/0', { headers: { range: 'bytes=2-4' } }); ok('audio seeks (Range)', r1.status === 206 && (await r1.text()) === '234' && r1.headers.get('content-range') === 'bytes 2-4/10');
+    const r2 = await req('/s/' + sh.id + '/a/0', { headers: { range: 'bytes=7-' } }); ok('open-ended Range', r2.status === 206 && (await r2.text()) === '789');
+    const r3 = await req('/s/' + sh.id + '/a/0', { headers: { range: 'bytes=-3' } }); ok('suffix Range', r3.status === 206 && (await r3.text()) === '789');
+    ok('Range past the end is refused', (await req('/s/' + sh.id + '/a/0', { headers: { range: 'bytes=50-60' } })).status === 416);
+    ok('no such song', (await req('/s/' + sh.id + '/a/5')).status === 404); }
+  { const cv = await req('/s/' + sh.id + '/cover'); ok('the cover is public and cacheable', cv.status === 200 && (await cv.text()) === 'PNGCOVER' && /max-age=\d{4,}/.test(cv.headers.get('cache-control'))); }
+  ok('downloads are off by default', (await req('/s/' + sh.id + '/d/0')).status === 403);
+  ok('owner allows downloads (PUT works like PATCH)', (await J('/v1/shares/' + sh.id, { as: O, method: 'PUT', body: { allowDownload: true } })).j.share.allowDownload === true);
+  { const d = await req('/s/' + sh.id + '/d/0'); ok('download comes as a file named after the song', d.status === 200 && /attachment/.test(d.headers.get('content-disposition')) && /First Song v2\.mp3/.test(d.headers.get('content-disposition')) && (await d.text()) === '0123456789');
+    ok('meta offers the download', (await J('/s/' + sh.id + '/meta')).j.items[0].dl === '/s/' + sh.id + '/d/0'); }
+  ok('a play is counted', (await J('/s/' + sh.id + '/play', { method: 'POST', body: { n: 0 } })).s === 200 && (await J('/s/' + sh.id + '/play', { method: 'POST', body: { n: 0 } })).s === 200 && (await J('/v1/shares?ref=t1', { as: O })).j.share.plays === 2);
+  // only people signed in
+  ok('owner limits the link to people signed in', (await J('/v1/shares/' + sh.id, { as: O, method: 'PATCH', body: { requireAccount: true } })).j.share.requireAccount === true);
+  { const m0 = await J('/s/' + sh.id + '/meta'); ok('signed out: the page shows what it is, but no audio', m0.s === 200 && m0.j.requireAccount && !m0.j.signedIn && m0.j.items[0].title === 'First Song v2' && !m0.j.items[0].src);
+    ok('signed out: audio, download and play count are refused', (await req('/s/' + sh.id + '/a/0')).status === 401 && (await req('/s/' + sh.id + '/d/0')).status === 401 && (await J('/s/' + sh.id + '/play', { method: 'POST', body: {} })).s === 401);
+    const m1 = await J('/s/' + sh.id + '/meta', { as: X }); const src = m1.j.items[0].src; ok('signed in: a play pass comes with the audio address', m1.j.signedIn && /\?t=/.test(src));
+    const a1 = await req(src, { headers: { range: 'bytes=0-1' } }); ok('the pass plays (and seeks)', a1.status === 206 && (await a1.text()) === '01');
+    ok('a changed pass is refused', (await req(src.slice(0, -4) + 'AAAA')).status === 401);
+    ok('a sign-in header works too', (await req('/s/' + sh.id + '/a/0', { as: X })).status === 200);
+    // reset: a new address, the old one (and its passes) stop working
+    const rs = await J('/v1/shares/' + sh.id + '/reset', { as: O, method: 'POST' }); const nid = rs.j.share && rs.j.share.id;
+    ok('reset gives a new link', rs.s === 200 && nid && nid !== sh.id && rs.j.old === sh.id);
+    { const old = await req('/s/' + sh.id), h = await old.text(); ok('the old link is off', old.status === 404 && h.includes('This link is off')); }
+    ok("the old link's audio and meta are gone", (await req('/s/' + sh.id + '/a/0')).status === 404 && (await req('/s/' + sh.id + '/meta')).status === 404);
+    ok("the old pass doesn't open the new link", (await req('/s/' + nid + '/a/0?t=' + src.split('?t=')[1])).status === 401);
+    ok('the new link keeps its settings and plays', (await J('/v1/shares?ref=t1', { as: O })).j.share.id === nid && (await req('/s/' + nid + '/a/0', { as: X })).status === 200);
+    // turn it off and on
+    ok('owner turns the link off', (await J('/v1/shares/' + nid, { as: O, method: 'DELETE' })).j.share.disabled === true);
+    { const off = await req('/s/' + nid), h = await off.text(); ok('a turned-off link shows the off page', off.status === 410 && h.includes('This link is off') && !h.includes('First Song')); }
+    ok('a turned-off link plays nothing', (await req('/s/' + nid + '/a/0', { as: X })).status === 410 && (await req('/s/' + nid + '/meta')).status === 410 && (await req('/s/' + nid + '/cover')).status === 410);
+    ok('owner turns it back on', (await J('/v1/shares/' + nid, { as: O, method: 'PATCH', body: { disabled: false, requireAccount: false } })).j.share.disabled === false && (await req('/s/' + nid + '/a/0')).status === 200); }
+  // a whole project
+  { const items = [{ id: 'a', title: 'One', key: 'trkA', dur: 10 }, { id: 'b', title: 'Two', key: 'trkB', dur: 20, ext: 'wav' }];
+    const p = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'project', ref: 'p1', title: 'The Project', artist: 'Owner', items } }); ok('owner shares a project', p.s === 200 && p.j.share.kind === 'project' && p.j.share.items.length === 2);
+    const h = await (await req('/s/' + p.j.share.id)).text(); ok('the project page has a tracklist', h.includes('The Project') && h.includes('2 songs') && h.includes('id="list"'));
+    const m = await J('/s/' + p.j.share.id + '/meta'); ok('project meta lists songs in order', m.j.items.map(x => x.title).join() === 'One,Two' && m.j.items[1].src === '/s/' + p.j.share.id + '/a/1');
+    const b = await req('/s/' + p.j.share.id + '/a/1'); ok('second song plays as WAV', b.status === 200 && b.headers.get('content-type') === 'audio/wav' && (await b.text()) === 'RIFFsecond');
+    ok('songs can be reordered', (await J('/v1/shares/' + p.j.share.id, { as: O, method: 'PATCH', body: { items: [items[1], items[0]] } })).j.share.items[0].title === 'Two');
+    ok('a song link shares one song', (await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'track', ref: 't9', items } })).s === 400);
+    ok('an unknown link shows the off page', (await req('/s/NoSuchLink1')).status === 404); }
+  { // an owner's file can never run as a web page on this site
+    await up('evil', '<script>alert(1)</script>', 'text/html'); await up('art:evil', '<script>alert(1)</script>', 'text/html');
+    const e = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'track', ref: 'ev', cover: 'art:evil', items: [{ id: 'ev', title: 'Evil', key: 'evil' }] } });
+    const a = await req('/s/' + e.j.share.id + '/a/0'), c = await req('/s/' + e.j.share.id + '/cover');
+    ok('files are served as audio or images only, never as pages', a.headers.get('content-type') === 'audio/mpeg' && a.headers.get('x-content-type-options') === 'nosniff' && /sandbox/.test(a.headers.get('content-security-policy')) && c.headers.get('content-type') === 'application/octet-stream'); }
+}
 await mf.dispose();
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);

@@ -132,3 +132,22 @@ CREATE INDEX IF NOT EXISTS msg_blobs_chat ON msg_blobs(chat_id);
 CREATE TABLE IF NOT EXISTS msg_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, reporter TEXT NOT NULL, chat_id TEXT, reported_uid TEXT, reason TEXT, payload TEXT NOT NULL, at INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'open');
 -- per-user rate limit counters (fixed windows)
 CREATE TABLE IF NOT EXISTS msg_rate (k TEXT NOT NULL, win INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (k, win));
+-- 010 link sharing: a song or a project gets a link (/s/<id>) that plays in any browser. items: JSON [{id, title, key, dur, w?, ext?}], each key a file in the owner's cloud.
+CREATE TABLE IF NOT EXISTS shares (
+  id TEXT PRIMARY KEY,
+  uid TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  ref TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  artist TEXT NOT NULL DEFAULT '',
+  cover_key TEXT,
+  items TEXT NOT NULL DEFAULT '[]',
+  allow_download INTEGER NOT NULL DEFAULT 0,
+  require_account INTEGER NOT NULL DEFAULT 0,
+  disabled INTEGER NOT NULL DEFAULT 0,
+  created INTEGER NOT NULL,
+  updated INTEGER NOT NULL,
+  plays INTEGER NOT NULL DEFAULT 0,
+  skin TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS shares_owner_ref ON shares(uid, kind, ref);

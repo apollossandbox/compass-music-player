@@ -16,6 +16,7 @@ import { mobilePage } from './mobile.js';
 import { cloudRoute } from './cloud.js';
 import { profilesRoute } from './profiles.js';
 import { msgRoute, ChatRoom } from './messages.js';
+import { shareRoute } from './share.js'; // link sharing: /v1/shares (owner) and /s/:id (public)
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
 const fail = (status, error) => json({ error }, status);
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -49,6 +50,9 @@ const isAdmin = (u, env) => !!u && !!u.email && String(env.ADMIN_EMAILS || '').t
 let signKey = null, macKey = null;
 /* stream links: an audio element can't send a sign-in header, so the server hands out short-lived signed links */
 async function mac(env) { if (!macKey) { const { d } = JSON.parse(env.TOKEN_KEY); macKey = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('stream:' + d)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']); } return macKey; }
+/* files people uploaded are only ever served as media: an uploaded HTML or SVG file must never run as a page on this site */
+const safeType = t => { t = String(t || '').toLowerCase().split(';')[0].trim(); return /^(audio|video|model)\/[a-z0-9.+-]+$/.test(t) || (/^image\/[a-z0-9.+-]+$/.test(t) && !t.includes('svg')) ? t : t ? 'application/octet-stream' : 'audio/mpeg'; };
+const SAFE_HDRS = { 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" };
 async function streamLink(env, rel, name, uid) { const body = b64u(new TextEncoder().encode(JSON.stringify({ r: rel, n: name, u: uid, e: Date.now() + 6 * 3600e3 }))); return '/v1/s/' + body + '.' + b64u(await crypto.subtle.sign('HMAC', await mac(env), new TextEncoder().encode(body))); }
 async function streamCheck(env, t) { const [body, sig] = String(t).split('.'); if (!sig) return null; let ok = false; try { ok = await crypto.subtle.verify('HMAC', await mac(env), unb64u(sig), new TextEncoder().encode(body)); } catch (e) { } if (!ok) return null; const x = JSON.parse(new TextDecoder().decode(unb64u(body))); return x.e > Date.now() ? x : null; }
 async function signer(env) {
@@ -83,6 +87,7 @@ async function mint(env, uid, release, origin, detail) {
 
 async function route(req, env) {
   const url = new URL(req.url), p = url.pathname, m = req.method;
+  { const sr = await shareRoute(req, env, { json, fail, firebaseUser }); if (sr) return sr; }
   if (m === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT, DELETE' } });
   if (p === '/v1/health') return json({ ok: true });
   if (p === '/v1/key') return json({ alg: 'Ed25519', key: publicKey(env) });
@@ -92,9 +97,9 @@ async function route(req, env) {
     const x = await streamCheck(env, sm[1]); if (!x) return fail(403, 'This link has expired'); if (!env.FILES) return fail(503, 'Downloads are not switched on yet');
     const key = x.r.startsWith('@') ? `users/${x.r.slice(1)}/${x.n}` : `releases/${x.r}/${x.n}`, rg = req.headers.get('range'), mm = rg && rg.match(/bytes=(\d*)-(\d*)/);
     if (mm) { const head = await env.FILES.head(key); if (!head) return fail(404, 'File not found'); const size = head.size, start = mm[1] ? +mm[1] : size - +mm[2], end = mm[1] && mm[2] ? Math.min(+mm[2], size - 1) : size - 1;
-      const obj = await env.FILES.get(key, { range: { offset: start, length: end - start + 1 } }); return new Response(obj.body, { status: 206, headers: { 'content-type': head.httpMetadata && head.httpMetadata.contentType || 'audio/mpeg', 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1), 'accept-ranges': 'bytes', 'access-control-allow-origin': '*' } }); }
+      const obj = await env.FILES.get(key, { range: { offset: start, length: end - start + 1 } }); return new Response(obj.body, { status: 206, headers: { 'content-type': safeType(head.httpMetadata && head.httpMetadata.contentType), ...SAFE_HDRS, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1), 'accept-ranges': 'bytes', 'access-control-allow-origin': '*' } }); }
     const obj = await env.FILES.get(key); if (!obj) return fail(404, 'File not found');
-    return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'audio/mpeg', 'content-length': String(obj.size), 'accept-ranges': 'bytes', 'access-control-allow-origin': '*' } }); } }
+    return new Response(obj.body, { headers: { 'content-type': safeType(obj.httpMetadata && obj.httpMetadata.contentType), ...SAFE_HDRS, 'content-length': String(obj.size), 'accept-ranges': 'bytes', 'access-control-allow-origin': '*' } }); } }
   if (p === '/admin' || p === '/admin/') return new Response(adminPage({ apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
   // the public Store: listed releases and their covers
   if (p === '/v1/store' && m === 'GET') { const rows = (await env.DB.prepare('SELECT id, title, artist, free, price, size, minted, cover, files, description, created, updated, cdkit, artist_user, theme FROM releases WHERE listed = 1 ORDER BY created DESC').all()).results; const fr = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first().catch(() => null); return json({ front: fr ? JSON.parse(fr.value) : {}, releases: rows.map(({ files, cdkit, ...r }) => ({ ...r, songs: JSON.parse(files || '[]'), cover: r.cover ? '/v1/store/' + r.id + '/cover?v=' + (r.updated || 0) : null, cdkit: (() => { try { const k = JSON.parse(cdkit || 'null'); return k && k.keys && k.keys.length ? k : null; } catch (e) { return null; } })() })) }); }

@@ -1920,6 +1920,26 @@ html[data-flatbtn] .snav > .thumb { box-shadow: var(--d-btn) !important; }
 /* blur inside blur smears at rounded edges: only the panel itself is frosted, never the things inside it (dialogs, menus, drawers, popovers, sidebar, player bar, viewer panels) */
 :is(#modal, .modal, .ctx, #ctx, .drawer, .pop, .eqpop, .upw, .side, .bar, .viewer, .cp-isl, .vw-list, .vw-bar, .toast, .set-card, .box, .glass) :is(*, *::before, *::after) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 :is(#modal, .modal, .ctx, .drawer, .pop, .eqpop) :where(.box, .glass, .set-card, .exp-o, .pcard, .acard) { box-shadow: none; }
+/* link sharing window (bh-share): the app's own buttons, switch and segmented control; text large and high contrast */
+#modal.shrm { width: min(540px, calc(100% - 32px)); gap: 10px; }
+.shr { display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+.shr-head { display: flex; align-items: center; gap: 16px; margin-bottom: 4px; } .shr-head h2 { margin: 0; font-size: 22px; } .shr-head p { margin: 2px 0 0; }
+.shr-t { font-size: 17px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 360px; }
+.shr-cov { width: 76px; height: 76px; border-radius: 12px; flex: none; background: var(--panel3) center/cover; box-shadow: 0 10px 24px -12px var(--shadow); }
+.shr-p { margin: 0; color: var(--ink); line-height: 1.45; } .shr-p .up-spin, .shr .btn .up-spin { display: inline-block; vertical-align: -1px; }
+.shr .lab { margin-top: 8px; font-size: 12.5px; }
+.shr-big { align-self: flex-start; font-size: 15px; padding: 11px 22px; }
+.shr-link { padding: 6px 6px 6px 14px; border-radius: 14px; } .shr-link code { font-size: 15px; color: var(--ink); font-weight: 700; } .shr-link .btn { font-size: 14px; padding: 9px 16px; }
+.shr-seg { display: flex; width: 100%; } .shr-seg > button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; padding: 9px 12px; }
+.shr-hint { margin: 0; font-size: 14px; }
+.shr-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0 2px; border-top: 1px solid var(--line); }
+.shr-row b { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; color: var(--ink); } .shr-row small { display: block; font-size: 14px; margin-top: 2px; } .shr-row .btn { flex: none; }
+.shr-note { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--field); border: 1px solid var(--line); color: var(--ink); line-height: 1.4; } .shr-note > span { flex: 1; } .shr-note .btn { flex: none; }
+.shr-note.warn { border-color: color-mix(in srgb, #f5a623 55%, transparent); background: color-mix(in srgb, #f5a623 12%, var(--field)); }
+.shr-danger { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.shr .btn.shr-offb:not(.armed) { color: #ff6b6b; } html[data-tone="light"] .shr .btn.shr-offb:not(.armed) { color: #c0262d; }
+.shr-err { margin: 0; display: flex; align-items: center; gap: 8px; color: #ff6b6b; font-weight: 700; } html[data-tone="light"] .shr-err { color: #c0262d; }
+.shr .btn[disabled] { opacity: .55; pointer-events: none; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2922,10 +2942,8 @@ function renderProject(m) {
         ${isMine(c) && S.ledger && (() => { const a = Ledger.access(c); return a.state === 'owned' && a.tk.tradable && a.r.resale; })() ? `<button class="ico pa" data-act="tok-sell" data-id="${c.id}" title="Sell this album" aria-label="Sell this album">${ico('dollar', 20)}</button>` : ''}
         <span class="pa-share"><button class="ico pa" data-act="share" aria-label="Share" title="Share">${ico('share', 20)}</button>
         <div class="pop glass share-pop" id="sharepop"><b>Share & export</b>
-          ${seg('vis', [['private', 'Private'], ['link', 'Link only'], ['public', 'Public']], c.vis, 'vis', 'full')}
-          <div class="link box ${c.vis === 'private' ? 'off' : ''}">${ico('link', 16)}<code>${esc(link)}</code><button class="btn sm" data-act="copy" data-link="${esc(link)}" ${c.vis === 'private' ? 'disabled' : ''}>${c.vis === 'private' ? 'Private' : 'Copy'}</button></div>
           ${c.source && /^https:\/\//i.test(c.source) ? `<a class="btn sm" href="${esc(c.source)}" target="_blank" rel="noopener">${ico('link', 14)} Open on Untitled</a>` : ''}
-          <p class="faint small">Link sharing is a preview. Nothing is published.</p>
+          ${isFolder(c) || isMine(c) || c.example ? '' : `<button class="btn sm primary" data-act="shr-open" data-k="project" data-id="${c.id}">${ico('link', 14)} Share link…</button>`}
           <button class="btn sm" data-act="meta-export-all" data-id="${c.id}">${ico('save', 14)} Export song info (.txt)</button>
           ${isMine(c) && isVerified(c) && S.ledger && Ledger.access(c).state === 'owned' && Ledger.access(c).r.lend !== false ? `<button class="btn sm" data-act="tok-lend" data-id="${c.id}">${ico('user', 14)} Lend to someone…</button>` : ''}</div></span>
         <button class="ico pa" data-act="proj-more" data-id="${c.id}" title="More" aria-label="More options">${ico('dots', 22)}</button>
@@ -6047,6 +6065,125 @@ async function cloudDownload(c, quiet) {
   } catch (e) { if (!quiet) toast("Couldn't download: " + (e.message || e)); } finally { cloudDownload.busy = false; }
 }
 const dlBadge = c => `<button class="dlbadge ${c.dlWant ? 'want' : ''}" data-act="cloud-dl" data-id="${c.id}" title="${c.dlWant ? 'Waiting for the computer that has it to upload it' : 'Not on this computer. Download it from the cloud (or from the computer that has it).'}" aria-label="Download ${esc(c.name)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v10M7.5 10.5 12 15l4.5-4.5M6 19h12"/></svg></button>`;
+/* ---------- link sharing (bh-share): a song or a whole project gets a link that plays in any browser ----------
+   The audio plays from your cloud, so anything not up there yet is uploaded first ("Upload and share").
+   The server keeps the link (/v1/shares); the page at <server>/s/<id> plays it. openShare(kind, id) opens the window
+   (kind 'track' or 'project'); shareCopyLink(kind, id) copies the link (or opens the window when there isn't one yet). */
+const SHR_AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+function shrInfo(kind, id) { /* what a link for this song or project shares: title, artist, cover and songs (each with its cloud key) */
+  const item = t => { const k = keyOf(t); return { id: t.id, title: dispTitle(t) || 'Untitled', key: k, dur: Math.round(verDur(t) || t.dur || 0), ...(t.ext && k === t.id ? { ext: String(t.ext).toLowerCase() } : {}) }; };
+  const cov = c => { const cv = coverObj(c); return cv ? 'art:' + cv.id : null; };
+  if (kind === 'track') { const t = trk(id); if (!t) return null; const c = ownerCol(t) || S.cols.find(x => !isFolder(x) && x.tracks.includes(t.id)) || null;
+    return { kind, id, t, c, title: dispTitle(t), artist: songArtists(t).filter(a => a !== 'Unknown artist').join(', '), cover: c ? cov(c) : null, items: [item(t)], what: 'Song', blocked: c && isMine(c) ? 'Songs from digital albums can’t be shared.' : '' }; }
+  const c = col(id); if (!c || isFolder(c)) return null; const T = colTracks(c);
+  return { kind: 'project', id, c, title: c.name, artist: projArtist(c), cover: cov(c), items: T.map(item), what: (KINDS[c.type] || 'Project'), blocked: isMine(c) ? 'Digital albums can’t be shared.' : c.example ? 'The example project can’t be shared.' : '' };
+}
+const shrSig = x => JSON.stringify([x.title, x.artist || '', x.cover || x.coverKey || null, (x.items || []).map(i => [i.id, i.title, i.key, Math.round(i.dur || 0)])]);
+async function shrPeaks(key) { /* the waveform the share page draws: 120 bars, one character each */
+  UI.shrW = UI.shrW || {}; if (key in UI.shrW) return UI.shrW[key]; UI.shrW[key] = null;
+  try { const b = await DB.get(key); if (!b || b.size > 150e6) return null; const ac = new OfflineAudioContext(1, 2, 44100), buf = await ac.decodeAudioData(await b.arrayBuffer()), d = buf.getChannelData(0), n = 120, step = Math.max(1, Math.floor(d.length / n)), pk = [];
+    for (let i = 0; i < n; i++) { let m = 0; const end = Math.min(d.length, (i + 1) * step); for (let j = i * step; j < end; j += 16) { const v = Math.abs(d[j]); if (v > m) m = v; } pk.push(m); }
+    const top = Math.max(...pk) || 1; UI.shrW[key] = pk.map(v => SHR_AB[Math.max(2, Math.round(Math.sqrt(v / top) * 63))]).join(''); } catch (e) { }
+  return UI.shrW[key];
+}
+function openShare(kind, id) {
+  kind = kind === 'project' ? 'project' : 'track'; const I = shrInfo(kind, id); if (!I) return toast('Nothing to share');
+  if (I.blocked) return toast(I.blocked); if (!I.items.length) return toast('Add songs to share this ' + I.what.toLowerCase());
+  UI.shr = { kind, id, share: undefined, need: null, busy: '', err: '' }; openModal('share', id, { kind });
+  const md = $('#modal'); md.classList.add('shrm'); md.insertAdjacentHTML('afterbegin', '<section id="shr-body" class="shr"></section>');
+  const done = $('[data-act="close-modal"]', md); if (done) done.textContent = 'Done';
+  shrPaint(); shrLoad();
+}
+async function shareCopyLink(kind, id) { const C = CLD(); if (!C) return openShare(kind, id);
+  try { const r = await C.json('GET', '/v1/shares?ref=' + encodeURIComponent(id) + '&kind=' + (kind === 'project' ? 'project' : 'track')); const s = r.ok && r.data.share; if (s && !s.disabled) return shrCopy(s.url); } catch (e) { }
+  openShare(kind, id); }
+function shrCopy(url) { if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link copied'), () => toast('Select the link and copy it')); else toast('Select the link and copy it'); }
+const shrOpen = () => UI.shr && UI.modal && UI.modal.kind === 'share' && $('#shr-body');
+async function shrLoad() {
+  const X = UI.shr, C = CLD(); if (!X) return; if (!C) { X.share = null; X.need = null; return shrPaint(); }
+  const I = shrInfo(X.kind, X.id); if (!I) return;
+  try {
+    const keys = [...new Set([...I.items.map(i => i.key), I.cover].filter(Boolean))];
+    const [r, h] = await Promise.all([C.json('GET', '/v1/shares?ref=' + encodeURIComponent(X.id) + '&kind=' + X.kind), C.json('POST', '/v1/cloud/have', { keys })]);
+    if (!r.ok) throw new Error(r.error); if (!h.ok) throw new Error(h.error);
+    const have = new Set(h.data.have || []); X.share = r.data.share; X.need = keys.filter(k => !have.has(k)); X.err = '';
+    if (X.share && !X.need.length && shrSig(X.share) !== shrSig(I)) await shrSync(); /* songs renamed, added or reordered since: the link follows */
+  } catch (e) { X.err = String(e.message || e); if (X.share === undefined) X.share = null; }
+  if (UI.shr === X) shrPaint();
+}
+function shrBody(I) { return { kind: I.kind, ref: I.id, title: I.title, artist: I.artist || '', cover: I.cover || null, items: I.items.map(i => ({ ...i, ...(UI.shrW && UI.shrW[i.key] ? { w: UI.shrW[i.key] } : {}) })), skin: curSkin() }; }
+async function shrSync() { const X = UI.shr, C = CLD(), I = X && shrInfo(X.kind, X.id); if (!C || !I) return; const r = await C.json('POST', '/v1/shares', shrBody(I)); if (r.ok) X.share = r.data.share; shrWaves(); }
+async function shrWaves() { /* draw each song's waveform in the background, then send them once */
+  const X = UI.shr, I = X && shrInfo(X.kind, X.id), s = X && X.share; if (!I || !s || shrWaves.busy) return; const has = new Set((s.items || []).filter(i => i.w).map(i => i.key)), todo = I.items.filter(i => !has.has(i.key)).slice(0, 60); if (!todo.length) return;
+  shrWaves.busy = true; try { let got = 0; for (const i of todo) if (await shrPeaks(i.key)) got++; const C = CLD(); if (got && C && X.share) { const r = await C.json('PUT', '/v1/shares/' + X.share.id, { items: shrBody(I).items }); if (r.ok && UI.shr === X) X.share = r.data.share; } } finally { shrWaves.busy = false; } }
+async function shrUpload(keys) { /* the same upload widget and helpers as cloud sync */
+  const C = CLD(), sizes = {}; for (const k of keys) { try { const b = await DB.get(k); sizes[k] = b ? b.size || 0 : 0; } catch (e) { sizes[k] = 0; } }
+  const real = keys.filter(k => sizes[k] > 0), lost = keys.filter(k => !sizes[k]); if (!real.length) return lost;
+  upStart(real.map(k => ({ k, name: cloudName(k), size: sizes[k] })), 'Uploading');
+  if (C.onProgress && !cloudSync.hooked) { cloudSync.hooked = true; C.onProgress((k, d, t) => upProg(k, d / Math.max(1, t))); }
+  const fails = [...lost]; let why = '';
+  for (const k of real) { upStep(k, 'up'); let r; try { const b = await DB.get(k), data = new Uint8Array(await b.arrayBuffer()); r = b.size > 40e6 && C.big ? await C.big(k, data, b.type) : await C.put(k, data, b.type); } catch (e) { r = { ok: false, error: String(e.message || e) }; }
+    if (r && r.ok) { upStep(k, 'done'); if (r.data && S.cloud) S.cloud.info = { ...(S.cloud.info || {}), ...r.data }; } else { upStep(k, 'err'); fails.push(k); why = (r && r.error) || 'Upload failed'; if (/full|ended|plan/i.test(why)) break; } }
+  upEnd(fails.length ? why || "Some files couldn't upload" : null); return fails;
+}
+async function shrMake() { /* upload what's missing, then make (or refresh) the link and copy it */
+  const X = UI.shr, C = CLD(); if (!X || !C || X.busy) return; const I = shrInfo(X.kind, X.id); if (!I) return;
+  X.err = ''; try {
+    if (X.need && X.need.length) { X.busy = 'up'; shrPaint(); const fails = await shrUpload(X.need); const audio = new Set(I.items.map(i => i.key));
+      if (fails.some(k => audio.has(k))) throw new Error(fails.filter(k => audio.has(k)).length === 1 ? cloudName(fails.find(k => audio.has(k))) + " couldn't upload" : plural(fails.filter(k => audio.has(k)).length, 'song') + " couldn't upload");
+      if (fails.length) I.cover = null; X.need = []; }
+    X.busy = 'make'; shrPaint(); const first = !X.share; const r = await C.json('POST', '/v1/shares', { ...shrBody(I), cover: I.cover }); if (!r.ok) throw new Error(r.error); X.share = r.data.share;
+    if (first) shrCopy(X.share.url); shrWaves();
+  } catch (e) { X.err = String(e.message || e); } finally { X.busy = ''; if (UI.shr === X) shrPaint(); }
+}
+async function shrSet(patch, msg) { const X = UI.shr, C = CLD(); if (!X || !X.share || !C || X.busy) return; X.busy = 'set'; X.err = '';
+  try { const r = Object.keys(patch).length ? await C.json('PUT', '/v1/shares/' + X.share.id, patch) : null; if (r && !r.ok) throw new Error(r.error); if (r) X.share = r.data.share; if (msg) toast(msg); } catch (e) { X.err = String(e.message || e); } finally { X.busy = ''; if (UI.shr === X) shrPaint(); } }
+function shrAct(a, el) {
+  const X = UI.shr, C = CLD();
+  if (a === 'shr-open') return openShare(el.dataset.k || 'project', el.dataset.id);
+  if (!X) return;
+  if (a === 'shr-signin') { closeModal(); acctPop(); return; }
+  if (a === 'shr-make') return shrMake();
+  if (a === 'shr-retry') { X.share = undefined; X.err = ''; shrPaint(); return shrLoad(); }
+  if (!X.share || !C) return;
+  if (a === 'shr-copy') return shrCopy(X.share.url);
+  if (a === 'shr-vis') return shrSet({ requireAccount: el.dataset.k === 'signed' }, el.dataset.k === 'signed' ? 'Only people signed in can listen now' : 'Anyone with the link can listen now');
+  if (a === 'shr-dl') return shrSet({ allowDownload: !X.share.allowDownload }, X.share.allowDownload ? 'Downloads are off' : 'Listeners can download now');
+  if (a === 'shr-on') return shrSet({ disabled: false }, 'The link works again');
+  if (a === 'shr-off' || a === 'shr-reset') { /* two clicks: the first one asks */
+    if (X.arm !== a) { X.arm = a; clearTimeout(X.armT); X.armT = setTimeout(() => { if (X.arm === a) { X.arm = ''; shrPaint(); } }, 4000); return shrPaint(); }
+    X.arm = ''; X.busy = 'set'; shrPaint();
+    (a === 'shr-off' ? C.json('DELETE', '/v1/shares/' + X.share.id) : C.json('POST', '/v1/shares/' + X.share.id + '/reset')).then(r => { if (!r.ok) throw new Error(r.error); X.share = r.data.share; toast(a === 'shr-off' ? 'Link turned off. Nobody can open it now.' : 'New link made. The old one no longer works.'); })
+      .catch(e => { X.err = String(e.message || e); }).finally(() => { X.busy = ''; if (UI.shr === X) shrPaint(); });
+  }
+}
+function shrPaint() {
+  const box = shrOpen(); if (!box) return; const X = UI.shr, I = shrInfo(X.kind, X.id); if (!I) return; const s = X.share, C = CLD();
+  const covSt = I.cover && srcs[I.cover] ? `background-image:url(${srcs[I.cover]})` : I.c ? pcov(I.c) : '';
+  const n = I.items.length, sub = [X.kind === 'project' ? `${esc(I.what)} · ${plural(n, 'song')}` : 'Song', I.artist ? esc(I.artist) : ''].filter(Boolean).join(' · ');
+  const audioNeed = (X.need || []).filter(k => I.items.some(i => i.key === k)).length, upTxt = audioNeed ? (n === 1 ? 'This song isn’t in your cloud yet.' : audioNeed === n ? `These ${n} songs aren’t in your cloud yet.` : `${plural(audioNeed, 'song')} of ${n} aren’t in your cloud yet.`) : 'The cover isn’t in your cloud yet.';
+  const busy = X.busy, spin = '<i class="up-spin"></i>';
+  let h = `<header class="shr-head"><span class="shr-cov" style="${covSt}"></span><div><h2>Share ${X.kind === 'project' ? 'project' : 'song'}</h2><p class="shr-t">${esc(I.title)}</p><p class="faint">${sub}</p></div></header>`;
+  if (!C) h += `<p class="shr-p">Sign in to your Compass account to make a link. Links play from your cloud library.</p><button class="btn primary shr-big" data-act="shr-signin">${ico('user', 16)} Sign in</button>`;
+  else if (s === undefined || X.need === null) h += X.err ? `<p class="shr-err" role="alert">${ico('alert', 16)} ${esc(X.err)}</p><button class="btn" data-act="shr-retry">${ico('repeat', 15)} Try again</button>` : `<p class="shr-p faint">${spin} Checking your cloud…</p>`;
+  else if (!s) h += `<p class="shr-p">Anyone with the link can listen in any browser, on any phone or computer. No app needed.</p>
+      ${X.need.length ? `<div class="shr-note">${ico('upload', 18)}<span>${esc(upTxt)} Links play from your cloud, so ${audioNeed > 1 ? 'they upload' : 'it uploads'} first.</span></div>` : ''}
+      <button class="btn primary shr-big" data-act="shr-make" ${busy ? 'disabled' : ''}>${busy ? spin : ico(X.need.length ? 'upload' : 'link', 16)} ${busy === 'up' ? 'Uploading…' : busy ? 'Making the link…' : X.need.length ? 'Upload and share' : 'Create link'}</button>`;
+  else {
+    h += `<label class="lab">Link</label><div class="link box shr-link ${s.disabled ? 'off' : ''}">${ico(s.disabled ? 'lock' : 'link', 18)}<code title="${esc(s.url)}">${esc(s.url.replace(/^https?:\/\//, ''))}</code><button class="btn primary" data-act="shr-copy" ${s.disabled ? 'disabled' : ''}>${ico('copy', 15)} Copy link</button></div>
+      ${s.disabled ? `<div class="shr-note warn">${ico('lock', 18)}<span><b>This link is off.</b> Anyone who opens it sees “This link is off”.</span><button class="btn sm" data-act="shr-on" ${busy ? 'disabled' : ''}>Turn on</button></div>` : ''}
+      <label class="lab">Who has access</label>${seg('shr-vis', [['anyone', `${ico('link', 14)} Anyone with the link`], ['signed', `${ico('user', 14)} Only people signed in`]], s.requireAccount ? 'signed' : 'anyone', 'shr-vis', 'full shr-seg')}
+      <p class="faint shr-hint">${s.requireAccount ? 'Listeners sign in with a Compass account before they can play.' : 'No sign-in needed. Anyone you send it to can play it.'}</p>
+      <div class="shr-row"><span><b>Allow downloads</b><small class="faint">Listeners can save the ${n === 1 ? 'audio file' : 'audio files'}.</small></span><button class="switch" role="switch" aria-checked="${!!s.allowDownload}" aria-label="Allow downloads" data-act="shr-dl" ${busy ? 'disabled' : ''}></button></div>
+      <div class="shr-row"><span><b>${plural(s.plays || 0, 'play')}</b><small class="faint">Since the link was made${s.created ? ' on ' + new Date(s.created).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''}.</small></span>${s.disabled ? '' : `<a class="btn sm" href="${esc(s.url)}" target="_blank" rel="noopener">${ico('link', 14)} Open page</a>`}</div>
+      ${X.need.length ? `<div class="shr-note">${ico('upload', 18)}<span>${esc(upTxt)} The link plays what’s in the cloud.</span><button class="btn sm" data-act="shr-make" ${busy ? 'disabled' : ''}>${busy === 'up' ? spin + ' Uploading…' : 'Upload'}</button></div>` : ''}
+      <div class="shr-danger"><button class="btn ${X.arm === 'shr-reset' ? 'armed' : ''}" data-act="shr-reset" ${busy ? 'disabled' : ''}>${ico('repeat', 15)} ${X.arm === 'shr-reset' ? 'Click again to reset' : 'Reset link'}</button>${s.disabled ? '' : `<button class="btn shr-offb ${X.arm === 'shr-off' ? 'armed' : ''}" data-act="shr-off" ${busy ? 'disabled' : ''}>${ico('x', 15)} ${X.arm === 'shr-off' ? 'Click again to turn off' : 'Disable link'}</button>`}</div>
+      <p class="faint small shr-hint">Reset makes a new link and the old one stops working. Disable turns the link off until you turn it back on.</p>`;
+  }
+  if (X.err && s !== undefined && X.need !== null) h += `<p class="shr-err" role="alert">${ico('alert', 16)} ${esc(X.err)}</p>`;
+  box.innerHTML = h; if (typeof applySlides === 'function') applySlides();
+}
+function withShare(items, c) { /* the project ⋯ menu: Share… */ if (isFolder(c) || isMine(c) || c.example) return items; const i = Math.max(1, items.findIndex(x => x && x.act === 'proj-edit')); const out = [...items]; out.splice(i, 0, { label: 'Share…', act: 'shr-open', id: c.id, k: 'project', icon: 'share' }); return out; }
 async function cloudSync(loud) {
   const C = CLD(); if (!C || !(S.cloud && S.cloud.on) || cloudSync.busy) return; cloudSync.busy = true; UI.cloudMsg = 'Syncing…'; cloudPaint(); cloudBadgePaint();
   try {
@@ -7137,6 +7274,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
   if (a.startsWith('cd-') && cdAct(a, el)) return;
   if (a === 'vw-open-case' || a === 'vw-open-disc') return openViewer(a === 'vw-open-disc' ? 'disc' : 'case');
   if (a.startsWith('doc-')) { docAct(a, el); return; }
+  if (a.startsWith('shr-')) { shrAct(a, el); return; } /* link sharing */
   if (a.startsWith('vw-') && UI.vw) {
     const V = UI.vw;
     if (a === 'vw-close') closeViewer();
@@ -8415,7 +8553,7 @@ function digitalMenuBase(c) {
     ...(cdNoEdit(c) ? [] : [{ sep: 1 }, { label: cdOwn(c) ? 'Go to CD Creator' : 'Edit the CD (your copy)', act: 'ctx-editany', id: c.id, icon: 'disc' }]),
     { sep: 1 }, { label: 'Export as .zip…', act: 'ctx-disc', id: c.id, icon: 'save' }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
 }
-function projectMenu(c) { let base = withCloud(withLook(projectMenuBase(c), c), c); if (!base.some(x => x && x.act === 'col') && !(S.view === 'collection' && S.colId === c.id)) base = [...base.slice(0, 1), { label: 'Open', act: 'col', id: c.id, icon: 'grid' }, ...(isFolder(c) ? [] : [{ label: 'Play', act: 'play-col', id: c.id, icon: 'play' }]), ...base.slice(1)]; /* every card menu opens and plays */
+function projectMenu(c) { let base = withShare(withCloud(withLook(projectMenuBase(c), c), c), c); if (!base.some(x => x && x.act === 'col') && !(S.view === 'collection' && S.colId === c.id)) base = [...base.slice(0, 1), { label: 'Open', act: 'col', id: c.id, icon: 'grid' }, ...(isFolder(c) ? [] : [{ label: 'Play', act: 'play-col', id: c.id, icon: 'play' }]), ...base.slice(1)]; /* every card menu opens and plays */
   const mi = isFolder(c) ? [] : modItems('project', c.id); const out = c.parent && col(c.parent) ? [...base, { label: 'Move out of ' + col(c.parent).name, act: 'ctx-unfold', id: c.id, icon: 'back' }] : base;
   return compactMenu((mi.length ? [...out, { sep: 1 }, ...mi] : out).filter(x => !(isFolder(c) && x && FOLDER_NO.has(x.act))), c); }
 /* the project ⋯ / right-click menu, compact: the everyday actions stay on top, the rest is grouped into a few submenus */

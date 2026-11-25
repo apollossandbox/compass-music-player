@@ -213,6 +213,21 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
   .cvm-foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; } .cvm-foot .grow { flex: 1; } .cvm-foot .btn svg { width: 18px; height: 18px; } .cvm-foot .btn.on { background: var(--acc); color: var(--onacc); }
   .cvm-done { min-width: 110px; background: linear-gradient(180deg, #ffffff, #dfe3e8) !important; color: #0b0d11 !important; box-shadow: inset 0 -2px 0 rgba(0,0,0,.08), 0 6px 16px -8px rgba(0,0,0,.6); }
 }
+/* ===== link sharing (bh-share): the share window, and the share keys on the project page and song rows ===== */
+#sheet > .shw { padding: 8px 18px calc(18px + var(--safe-b)); font-size: 16px; }
+.shw-head { display: flex; align-items: center; gap: 14px; margin: 6px 0 12px; } .shw-head > div { flex: 1; min-width: 0; display: flex; flex-direction: column; } .shw-head b { font-size: 20px; } .shw-head span { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .shw-head small { color: var(--ink2); font-size: 14px; }
+.shw-cov { width: 64px; height: 64px; border-radius: 12px; flex: none; background: var(--panel2) center/cover; }
+.shw-p { margin: 4px 0 14px; line-height: 1.45; } .shw-hint { font-size: 13.5px; margin: 10px 0 0; }
+.shw-note { margin: 10px 0; padding: 12px 14px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); line-height: 1.45; } .shw-note .btn { display: flex; width: max-content; height: 40px; margin-top: 10px; }
+.shw-big { width: 100%; height: 50px; font-size: 16px; } .shw-row2 { display: flex; gap: 10px; margin-top: 10px; } .shw-row2 > .btn { flex: 1; }
+.shw-link { padding: 13px 14px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); overflow: hidden; } .shw-link code { font: 700 15px/1.3 Arial, sans-serif; word-break: break-all; } .shw-link.off { opacity: .6; }
+.shw .lab { margin: 18px 0 8px; } .shw .rolechips { display: grid; grid-template-columns: 1fr 1fr; } .shw .chip { height: auto; min-height: 46px; padding: 8px 12px; font-size: 14.5px; white-space: normal; line-height: 1.2; } .shw a.btn { text-decoration: none; }
+.shw-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 0; margin-top: 14px; border-top: 1px solid var(--line); } .shw-set small { display: block; color: var(--ink2); font-size: 13.5px; } .shw-set .btn { height: 38px; padding: 0 16px; flex: none; }
+.shw-sw { position: relative; width: 52px; height: 30px; border-radius: 15px; background: var(--panel2); border: 1px solid var(--line); flex: none; } .shw-sw i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink2); transition: transform .25s; } .shw-sw[aria-checked="true"] { background: var(--acc); } .shw-sw[aria-checked="true"] i { transform: translateX(22px); background: var(--onacc); }
+.shw-danger { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); } .shw-off { color: #ff6b6b !important; } html[data-tone="light"] .shw-off { color: #c0262d !important; }
+.shw button[disabled] { opacity: .55; }
+.songs li:has(> .sshr) { grid-template-columns: minmax(0, 1fr) 36px 36px; } .songs .sshr { width: 36px; height: 36px; display: grid; place-items: center; color: var(--ink3); }
+/* ===== end of link sharing ===== */
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
@@ -374,8 +389,8 @@ function renderProject(id) {
   const ready = t => st.have[tkey(t)] !== false, missing = T.filter(t => !ready(t)).length, off = c.inCloud === false; st.asked = st.asked || {};
   clearTimeout(st.haveT); if (missing) st.haveT = setTimeout(() => { if (st.proj === id) { st.haveAt = 0; renderProject(id); } }, 5000);
   V.innerHTML = '<button class="back" data-back="1">' + I.chevL + ' ' + (st.folder ? esc((colOf(st.folder) || {}).name || 'Folder') : 'Library') + '</button><div class="alb"><span class="art" style="' + colArt(c) + '"></span><h2>' + esc(c.name) + '</h2><p>' + esc((c.artists && c.artists[0]) || '') + (c.artists && c.artists[0] ? ' · ' : '') + T.length + (T.length === 1 ? ' song' : ' songs') + (missing ? ' · <span class="upl">' + (off ? (st.asked[id] ? 'waiting for your computer' : missing + ' on your computer only') : missing + ' still uploading') + '</span>' : '') + '</p>'
-    + '<div class="acts">' + (T.length > missing ? '<button class="rkey" id="dla" aria-label="Download" title="Download">' + I.dl + '</button><button class="rplay" id="pl" aria-label="Play" title="Play">' + I.play.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '</button><button class="rkey cdk" id="cdv" aria-label="CD Player" title="CD Player">' + I.mp.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '<span>CD</span></button>' : '') + (off && missing ? '<button class="btn ghost" id="ask">' + (st.asked[id] ? 'Requested' : 'Get it from my computer') + '</button>' : '') + '</div>'
-    + discGroups(c, T).map(g => (g.name ? '<p class="disc-h"><button class="disc-play" data-ps="' + T.indexOf(g.list.find(ready) || g.list[0]) + '" aria-label="Play ' + esc(g.name) + '">' + I.mp + '</button>' + esc(g.name) + '</p>' : '') + '<ol class="songs">' + g.list.map((t, n) => { const i = T.indexOf(t); return '<li class="' + (Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t) ? 'on' : '') + (ready(t) ? '' : ' wait') + '"><button data-ps="' + i + '" ' + (ready(t) ? '' : 'disabled') + '><span>' + (n + 1) + '</span><b>' + esc(t.title) + '</b>' + (ready(t) ? '<span></span>' : '<small class="upl">' + (off ? 'On your computer' : 'Uploading…') + '</small>') + '</button>' + (ready(t) ? '<button class="sdl" data-pdl="' + i + '" aria-label="Download ' + esc(t.title) + '">' + I.dl + '</button>' : '<span></span>') + '</li>'; }).join('') + '</ol>').join('') + '</div>';
+    + '<div class="acts">' + (T.length > missing ? '<button class="rkey" id="dla" aria-label="Download" title="Download">' + I.dl + '</button><button class="rplay" id="pl" aria-label="Play" title="Play">' + I.play.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '</button><button class="rkey cdk" id="cdv" aria-label="CD Player" title="CD Player">' + I.mp.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '<span>CD</span></button>' : '') + (off && missing ? '<button class="btn ghost" id="ask">' + (st.asked[id] ? 'Requested' : 'Get it from my computer') + '</button>' : '') + (T.length > missing ? shwBtn('project', id, id, 'rkey', 'Share') : '') + '</div>'
+    + discGroups(c, T).map(g => (g.name ? '<p class="disc-h"><button class="disc-play" data-ps="' + T.indexOf(g.list.find(ready) || g.list[0]) + '" aria-label="Play ' + esc(g.name) + '">' + I.mp + '</button>' + esc(g.name) + '</p>' : '') + '<ol class="songs">' + g.list.map((t, n) => { const i = T.indexOf(t); return '<li class="' + (Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t) ? 'on' : '') + (ready(t) ? '' : ' wait') + '"><button data-ps="' + i + '" ' + (ready(t) ? '' : 'disabled') + '><span>' + (n + 1) + '</span><b>' + esc(t.title) + '</b>' + (ready(t) ? '<span></span>' : '<small class="upl">' + (off ? 'On your computer' : 'Uploading…') + '</small>') + '</button>' + (ready(t) ? '<button class="sdl" data-pdl="' + i + '" aria-label="Download ' + esc(t.title) + '">' + I.dl + '</button>' : '<span></span>') + (ready(t) ? shwBtn('track', t.id, id, 'sshr', 'Share ' + t.title) : '') + '</li>'; }).join('') + '</ol>').join('') + '</div>';
   if ($('#pl')) { $('#pl').onclick = () => playCol(c, Math.max(0, T.findIndex(ready))); $('#cdv').onclick = () => openCD(discFor('col:' + id)); $('#dla').onclick = () => downloadCol(c, T.filter(ready)); }
   V.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => playCol(c, +b.dataset.ps)); V.querySelectorAll('[data-pdl]').forEach(b => b.onclick = () => downloadCol(c, [T[+b.dataset.pdl]]));
   if ($('#ask')) $('#ask').onclick = async () => { // the songs are only on a computer: ask it to send them to the cloud on its next sync
@@ -404,12 +419,76 @@ function moreSheet(k) { const x = findItem(k); if (!x) return; const rows = [];
   if (x.kind === 'folder') { rows.push({ label: 'Open', icon: I.lib, run: () => { st.folder = x.id; render(); } }); }
   else { rows.push({ label: 'Play', icon: I.play, run: () => playItem(x) }, { label: 'Open CD Player', icon: I.mp, run: () => openCD(discFor(k)) }, { label: 'Download', icon: I.dl, run: () => x.kind === 'dig' ? downloadAlbum(st.mine.find(t => t.release === x.id)) : downloadCol(colOf(x.id)) }); } /* no Open row: tapping the item opens it */
   if (x.kind === 'col' && edCan(colOf(x.id))) rows.push({ label: 'Delete', icon: EI.trash, run: () => edDelete(colOf(x.id)) }); /* wide screens: your projects */
+  if (x.kind === 'col') rows.push({ label: 'Share…', icon: I.share, run: () => openShareW('project', x.id) }); /* link sharing */
   sheet(x.title, rows); }
 function settingsSheet() { const sk = themePick(), loc = localStorage.getItem('tone') || (st.prof || {}).tone || 'auto';
   sheet('Settings', [{ head: 'Theme' }, ...THEMES.map(([k, l, sw]) => ({ label: l + (themeOk(k) ? '' : ' (comes with Movie by sxteen ways)'), on: sk === k, disabled: !themeOk(k), icon: '<span class="sw">' + sw.map(c => '<i style="background:' + c + '"></i>').join('') + '</span>', run: () => { localStorage.setItem('skin', k); applyTheme(); render(); } })),
     { head: 'Light or dark' }, ...[['auto', 'Match this phone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => ({ label: l, on: loc === k, run: () => { localStorage.setItem('tone', k); applyTheme(); render(); } })),
     { label: 'Use my desktop theme', icon: I.logo.replace(/30/g, '20'), run: () => { localStorage.removeItem('skin'); localStorage.removeItem('tone'); applyTheme(); render(); toast('Following your desktop theme'); } },
     { head: 'Account' }, { label: auth.currentUser ? 'Your account' : 'Sign in', icon: I.user, run: () => { if (!auth.currentUser) return signIn(); st.acct = true; render(); } }]); }
+
+/* ===== link sharing (bh-share) =====================================================================
+   The same share window as the desktop, on the same routes (/v1/shares). The web app shares what is already in
+   your cloud: songs that are still only on your computer upload from the desktop app first.
+   No template-literal syntax in here: this whole script sits inside one. */
+I.share = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v6h14v-6"/></svg>';
+const SHW = { x: null };
+async function shwApi(method, path, body) { const u = auth.currentUser; const r = await fetch(path, { method: method, headers: Object.assign({ Authorization: 'Bearer ' + await u.getIdToken() }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(function () { return {}; }); if (!r.ok) throw new Error(j.error || 'Error ' + r.status); return j; }
+function shwInfo(kind, id, cid) {
+  const c = colOf(cid || id); if (!c) return null; const durOf = function (t) { const v = (t.versions || []).find(function (v) { return v.id === t.ver; }); return Math.round((v && v.dur) || t.dur || 0); };
+  const item = function (t) { return { id: t.id, title: t.title || 'Untitled', key: tkey(t), dur: durOf(t) }; };
+  const base = { kind: kind, id: id, c: c, cover: c.cover ? 'art:' + c.cover : null, artist: (c.artists && c.artists[0]) || '' };
+  if (kind === 'track') { const t = st.cloud.tracks.find(function (x) { return x.id === id; }); if (!t) return null; return Object.assign(base, { title: t.title || 'Untitled', artist: t.artist || base.artist, items: [item(t)] }); }
+  return Object.assign(base, { title: c.name, items: colTracks(c).map(item) });
+}
+const shwBtn = function (kind, id, cid, cls, label) { return '<button class="' + cls + '" data-shw="' + kind + '" data-id="' + esc(id) + '" data-cid="' + esc(cid || '') + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + I.share + '</button>'; };
+async function openShareW(kind, id, cid) {
+  if (!auth.currentUser) return signIn(); const I0 = shwInfo(kind, id, cid); if (!I0) return toast('Nothing to share'); if (verified(I0.c)) return toast('Digital albums can’t be shared'); if (!I0.items.length) return toast('Add songs first');
+  SHW.x = { kind: kind, id: id, cid: cid || id, share: undefined, need: null, busy: '', err: '', arm: '' }; shwPaint();
+  const X = SHW.x; try { const keys = Array.from(new Set(I0.items.map(function (i) { return i.key; }).concat(I0.cover ? [I0.cover] : [])));
+    const r = await Promise.all([shwApi('GET', '/v1/shares?ref=' + encodeURIComponent(id) + '&kind=' + kind), shwApi('POST', '/v1/cloud/have', { keys: keys })]);
+    const have = new Set(r[1].have || []); X.share = r[0].share; X.need = keys.filter(function (k) { return !have.has(k); });
+    const audioOk = !X.need.some(function (k) { return k !== I0.cover; });
+    if (X.share && audioOk) { const b = shwBody(I0, have); if (JSON.stringify(X.share.items.map(function (i) { return [i.id, i.title, i.key]; })) !== JSON.stringify(b.items.map(function (i) { return [i.id, i.title, i.key]; })) || X.share.title !== b.title) X.share = (await shwApi('POST', '/v1/shares', b)).share; } }
+  catch (e) { X.err = e.message; if (X.share === undefined) X.share = null; if (X.need === null) X.need = []; }
+  if (SHW.x === X) shwPaint(); }
+function shwBody(I0, have) { return { kind: I0.kind, ref: I0.id, title: I0.title, artist: I0.artist, cover: I0.cover && (!have || have.has(I0.cover)) ? I0.cover : null, items: I0.items, skin: themePick() }; }
+async function shwDo(fn, msg) { const X = SHW.x; if (!X || X.busy) return; X.busy = 'y'; X.err = ''; shwPaint(); try { const r = await fn(); if (r && r.share) X.share = r.share; if (msg) toast(msg); } catch (e) { X.err = e.message; } X.busy = ''; if (SHW.x === X) shwPaint(); }
+function shwCopy(url) { if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }, function () { toast('Press and hold the link to copy it'); }); else toast('Press and hold the link to copy it'); }
+function shwPaint() {
+  const X = SHW.x, s = $('#sheet'); if (!X) { s.hidden = true; return; } const I0 = shwInfo(X.kind, X.id, X.cid); if (!I0) return; const sh = X.share, n = I0.items.length, dis = X.busy ? ' disabled' : '';
+  const missing = (X.need || []).filter(function (k) { return k !== I0.cover; }).length;
+  let h = '<div class="shw"><div class="grab"></div><div class="shw-head"><span class="shw-cov" style="' + colArt(I0.c) + '"></span><div><b>Share ' + (X.kind === 'project' ? 'project' : 'song') + '</b><span>' + esc(I0.title) + '</span><small>' + esc([X.kind === 'project' ? n + (n === 1 ? ' song' : ' songs') : 'Song', I0.artist].filter(Boolean).join(' · ')) + '</small></div><button class="ib" data-shwx="1" aria-label="Close">' + I.x + '</button></div>';
+  if (sh === undefined) h += '<p class="shw-p faint">Checking your cloud…</p>';
+  else if (!sh) h += '<p class="shw-p">Anyone with the link can listen in any browser, on any phone or computer.</p>' + (missing ? '<p class="shw-note">' + (n === 1 ? 'This song is' : missing === n ? 'These songs are' : missing === 1 ? '1 of these songs is' : missing + ' of these songs are') + ' still only on your computer. Open Compass Music Player there to upload ' + (missing === 1 ? 'it' : 'them') + ', then share.</p>' : '<button class="btn shw-big" data-shwa="make"' + dis + '>' + (X.busy ? 'Making the link…' : 'Create link') + '</button>');
+  else {
+    h += '<p class="lab">Link</p><div class="shw-link' + (sh.disabled ? ' off' : '') + '"><code>' + esc(sh.url.replace(/^https?:[/][/]/, '')) + '</code></div>'
+      + '<div class="shw-row2"><button class="btn shw-big" data-shwa="copy"' + (sh.disabled ? ' disabled' : '') + '>Copy link</button>' + (navigator.share && !sh.disabled ? '<button class="btn ghost shw-big" data-shwa="send">Send…</button>' : '') + '</div>'
+      + (sh.disabled ? '<div class="shw-note"><b>This link is off.</b> Anyone who opens it sees “This link is off”. <button class="btn ghost" data-shwa="on"' + dis + '>Turn on</button></div>' : '')
+      + '<p class="lab">Who has access</p><div class="rolechips"><button class="chip' + (sh.requireAccount ? '' : ' on') + '" data-shwa="anyone"' + dis + '>Anyone with the link</button><button class="chip' + (sh.requireAccount ? ' on' : '') + '" data-shwa="signed"' + dis + '>Only people signed in</button></div>'
+      + '<div class="shw-set"><span><b>Allow downloads</b><small>Listeners can save the ' + (n === 1 ? 'audio file' : 'audio files') + '.</small></span><button class="shw-sw" role="switch" aria-checked="' + !!sh.allowDownload + '" aria-label="Allow downloads" data-shwa="dl"' + dis + '><i></i></button></div>'
+      + '<div class="shw-set"><span><b>' + (sh.plays || 0) + (sh.plays === 1 ? ' play' : ' plays') + '</b><small>Since the link was made.</small></span>' + (sh.disabled ? '' : '<a class="btn ghost" href="' + esc(sh.url) + '" target="_blank" rel="noopener">Open page</a>') + '</div>'
+      + '<div class="shw-row2 shw-danger"><button class="btn ghost" data-shwa="reset"' + dis + '>' + (X.arm === 'reset' ? 'Tap again to reset' : 'Reset link') + '</button>' + (sh.disabled ? '' : '<button class="btn ghost shw-off" data-shwa="off"' + dis + '>' + (X.arm === 'off' ? 'Tap again to turn off' : 'Disable link') + '</button>') + '</div>'
+      + '<p class="faint shw-hint">Reset makes a new link and the old one stops working. Disable turns the link off until you turn it back on.</p>';
+  }
+  if (X.err) h += '<p class="msg bad">' + esc(X.err) + '</p>';
+  s.hidden = false; s.innerHTML = h + '</div>';
+  s.onclick = function (e) { if (e.target === s || e.target.closest('[data-shwx]')) { SHW.x = null; s.hidden = true; return; } const b = e.target.closest('[data-shwa]'); if (b) shwAct(b.dataset.shwa); };
+}
+function shwAct(a) {
+  const X = SHW.x; if (!X) return; const sh = X.share, I0 = shwInfo(X.kind, X.id, X.cid);
+  if (a === 'make') return shwDo(async function () { const r = await shwApi('POST', '/v1/shares', shwBody(I0, new Set(I0.items.map(function (i) { return i.key; }).concat(X.need.indexOf(I0.cover) < 0 && I0.cover ? [I0.cover] : [])))); shwCopy(r.share.url); return r; });
+  if (!sh) return;
+  if (a === 'copy') return shwCopy(sh.url);
+  if (a === 'send') return navigator.share({ title: I0.title, url: sh.url }).catch(function () {});
+  if (a === 'anyone' || a === 'signed') return shwDo(function () { return shwApi('PUT', '/v1/shares/' + sh.id, { requireAccount: a === 'signed' }); }, a === 'signed' ? 'Only people signed in can listen now' : 'Anyone with the link can listen now');
+  if (a === 'dl') return shwDo(function () { return shwApi('PUT', '/v1/shares/' + sh.id, { allowDownload: !sh.allowDownload }); }, sh.allowDownload ? 'Downloads are off' : 'Listeners can download now');
+  if (a === 'on') return shwDo(function () { return shwApi('PUT', '/v1/shares/' + sh.id, { disabled: false }); }, 'The link works again');
+  if (a === 'reset' || a === 'off') { if (X.arm !== a) { X.arm = a; shwPaint(); setTimeout(function () { if (X.arm === a) { X.arm = ''; shwPaint(); } }, 4000); return; } X.arm = '';
+    return shwDo(function () { return a === 'off' ? shwApi('DELETE', '/v1/shares/' + sh.id) : shwApi('POST', '/v1/shares/' + sh.id + '/reset'); }, a === 'off' ? 'Link turned off' : 'New link made. The old one no longer works.'); }
+}
+document.addEventListener('click', function (e) { const b = e.target.closest && e.target.closest('[data-shw]'); if (b) { e.stopPropagation(); openShareW(b.dataset.shw, b.dataset.id, b.dataset.cid); } }, true);
+/* ===== end of link sharing ===== */
 
 /* ---------- playback ---------- */
 function openItem(x) { if (x.kind === 'dig') { st.open = x.id; st.proj = null; } else if (x.kind === 'folder') { st.folder = x.id; } else if (x.kind === 'col') { st.proj = x.id; st.open = null; } render(); V.scrollTop = 0; }
