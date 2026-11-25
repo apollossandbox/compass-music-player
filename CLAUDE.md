@@ -11,6 +11,10 @@
 - The app is **Compass Music Player** (Compass is the company). When text means the app ("Compass Music Player is up to date"), use the full name, never plain "Compass". Company things keep Compass: Compass account, server, profile, tokens, logo.
 - Hotfixes (Actions › Hotfix) only reach installs whose shell (main.js, preload.js, online.js) matches. A change to those files needs the full installer build.
 
+## Pages vs screens
+- A page is anything opened from the sidebar (Library, CD Player's All discs, Launcher, Store, Marketplace, Settings). Pages never get a back-to-Library button; the sidebar is the way out.
+- A screen inside a page (one disc in the CD Player, an album or artist in the Store, a Launcher sub-screen, the CD Creator) keeps its back or exit button.
+
 ## Building
 - The Windows installer is built on GitHub Actions (`.github/workflows/build-windows.yml`); Wine doesn't work in the cloud container. Never ship an installer under 20 MB.
 - `desktop/online.json` (sign-in config) is never committed; the build gets it from the `ONLINE_JSON` secret.

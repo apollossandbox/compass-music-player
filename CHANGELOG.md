@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.22 · 2026-11-25
+
+- All discs has no Library button: it is a page, and the sidebar takes you to the Library. The single-disc player keeps its button.
+
 ## 2.0.21 · 2026-11-25
 
 - The CD Player button opens All discs.
