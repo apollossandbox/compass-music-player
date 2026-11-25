@@ -66,6 +66,7 @@ function createWindow() {
   liveCleanup(); win.loadFile(indexPath());
   win.webContents.on('did-fail-load', (e, code, desc, url, main) => { if (main && liveCurrent() && /[\\/]live[\\/]/.test(decodeURIComponent(url))) { try { fs.rmSync(path.join(liveRoot(), 'current.json'), { force: true }); } catch (x) {} win.loadFile(path.join(__dirname, 'app', 'index.html')); } });
   win.once('ready-to-show', () => win.show());
+  win.on('close', () => { soundboard.closeWindow(); }); // the board's own window goes with Compass Music Player's
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); } });
 }
@@ -369,7 +370,7 @@ const soundboard = require('./soundboard-main');
 /* official plug-ins are served from compass-plugin://<name>/: a secure origin of their own, so they can't reach Compass's bridge */
 require('electron').protocol.registerSchemesAsPrivileged([{ scheme: 'compass-plugin', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]); // the Compass Soundboard plug-in: off until turned on in Settings › Plug-ins
 app.whenReady().then(() => {
-  soundboard.register(() => win);
+  soundboard.register(() => win, { preload: path.join(__dirname, 'preload.js'), icon: path.join(__dirname, 'app', 'icon.png') }); // the board's own window uses the same preload, which gives it only the soundboard calls
   require('electron').protocol.handle('compass-plugin', req => { try { const u = new URL(req.url), name = u.hostname; if (!/^[a-z0-9-]{1,40}$/.test(name)) return new Response('', { status: 404 });
       const base = path.join(path.dirname(indexPath()), 'plugins', name), f = path.resolve(base, '.' + decodeURIComponent(u.pathname));
       if (!f.startsWith(path.resolve(base) + path.sep) || !fs.existsSync(f)) return new Response('', { status: 404 });
