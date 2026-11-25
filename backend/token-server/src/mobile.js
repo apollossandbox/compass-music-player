@@ -25,7 +25,7 @@ html[data-skin="dk"][data-tone="light"] { --bg: #d6dbe2; --bgimg: radial-gradien
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } html, body { margin: 0; height: 100%; background: var(--bg); background-image: var(--bgimg); background-attachment: fixed; color: var(--ink); font: 15px/1.4 Arial, Helvetica, sans-serif; overscroll-behavior: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; } [hidden] { display: none !important; }
 #view { position: fixed; inset: 0 0 calc(66px + var(--safe-b)) 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 120px; }
-@media (min-width: 900px) { #view { padding-left: max(16px, calc(50vw - 520px)); padding-right: max(16px, calc(50vw - 520px)); } .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; } #mini { left: 50% !important; width: 560px; transform: translateX(-50%); right: auto !important; } }
+
 /* ---------- header, chips, sort row ---------- */
 .top { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; } .top h1 { margin: 0; font-size: 21px; font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .logo svg { width: 30px; height: 30px; } .logo { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
@@ -66,7 +66,27 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #mini .mt { text-align: left; min-width: 0; } #mini b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; } #mini small { font-size: 12px; color: var(--ink3); display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #mini .ib { width: 40px; height: 40px; border-radius: 50%; background: none; box-shadow: none; } #mini .ring { --p: 0; width: 44px; height: 44px; border-radius: 50%; padding: 2.5px; background: conic-gradient(var(--ink) calc(var(--p) * 1%), color-mix(in srgb, var(--ink) 16%, transparent) 0); } #mini .ring .disc { width: 39px; height: 39px; display: block; } /* song progress: a ring around the cover */
 nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(66px + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; background: var(--bar); border-top: 1px solid var(--line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); z-index: 5; }
-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; font-size: 10.5px; color: var(--ink3); font-weight: 700; } nav button.on { color: var(--ink); } nav .mid svg { width: 44px; height: 44px; }
+nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; font-size: 10.5px; color: var(--ink3); font-weight: 700; } nav button.on { color: var(--ink); } nav .mid svg { width: 44px; height: 44px; } nav .mid span { display: none; }
+/* ---------- wide screens (the web app on a computer): the bottom bar becomes a sidebar ---------- */
+@media (min-width: 900px) {
+  :root { --side: 232px; }
+  nav { top: 0; bottom: 0; right: auto; width: var(--side); height: auto; padding: 22px 14px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; border-top: 0; border-right: 1px solid var(--line); }
+  nav button { flex-direction: row; justify-content: flex-start; gap: 14px; height: 48px; padding: 0 14px; border-radius: 12px; font-size: 15px; color: var(--ink2); }
+  nav button svg { width: 22px; height: 22px; flex: none; }
+  nav button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+  nav button.on { background: color-mix(in srgb, var(--ink) 11%, transparent); color: var(--ink); }
+  nav .mid svg { width: 22px; height: 22px; } nav .mid span { display: inline; } /* the CD Player is an ordinary item here */
+  #view { left: var(--side); bottom: 0; padding-bottom: 140px; padding-left: max(28px, calc((100vw - var(--side)) / 2 - 560px)) !important; padding-right: max(28px, calc((100vw - var(--side)) / 2 - 560px)) !important; }
+  #mini { left: calc(var(--side) + (100vw - var(--side)) / 2) !important; bottom: 20px; width: min(620px, calc(100vw - var(--side) - 48px)); transform: translateX(-50%); height: 62px; border-radius: 31px; grid-template-columns: 50px minmax(0, 1fr) 44px 44px; }
+  #mini .ring { width: 50px; height: 50px; } #mini .ring .disc { width: 45px; height: 45px; } #mini b { font-size: 15px; } #mini small { font-size: 13px; } #mini .ib svg { width: 24px; height: 24px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important; gap: 26px 20px; }
+  .card b { font-size: 15.5px; } .card small, .row small { font-size: 13.5px; }
+  .pbtn { width: 44px; height: 44px; right: 10px; bottom: 10px; border-radius: 50%; } .pbtn svg { width: 22px; height: 22px; }
+  .ib { width: 42px; height: 42px; } .ib svg { width: 21px; height: 21px; }
+  .chip { height: 38px; padding: 0 18px; font-size: 14.5px; border-radius: 19px; }
+  #cd, #np { left: var(--side); }
+  #sheet { left: var(--side); align-items: center; } #sheet > div { border-radius: 20px; max-width: 480px; }
+}
 /* ---------- CD Player (viewer) ---------- */
 #cd { position: fixed; inset: 0; z-index: 20; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; background: var(--bg); background-image: radial-gradient(120% 80% at 50% 20%, rgba(255,255,255,.08), transparent 70%), var(--bgimg); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: calc(180px + var(--safe-b)); touch-action: none; }
 #cd .x { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 12px; } #cd .dsel { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; display: flex; gap: 8px; }
@@ -208,7 +228,7 @@ const findItem = k => { const [kind, ...r] = k.split(':'), id = r.join(':'); ret
 /* ---------- screens ---------- */
 const header = (title, extra = '') => '<div class="top"><span class="logo">' + I.mp + '</span><h1>' + esc(title) + '</h1>' + extra + '<button class="ib" data-go="search" aria-label="Search">' + I.search + '</button><button class="ib" data-settings="1" aria-label="Settings">' + I.gear + '</button></div>';
 function renderNav() { const t = [['library', I.lib, 'Library'], ['search', I.search.replace('20', '22').replace('20', '22'), 'Search'], ['cd', I.mp, ''], ['store', I.store, 'Store'], ['account', I.user, 'You']];
-  $('#nav').innerHTML = t.map(([k, ic, l]) => '<button data-go="' + k + '" class="' + (k === 'cd' ? 'mid' : '') + (st.tab === k && !st.acct || (k === 'account' && st.acct) ? ' on' : '') + '" aria-label="' + (l || 'CD Player') + '">' + ic + (l ? '<span>' + l + '</span>' : '') + '</button>').join(''); }
+  $('#nav').innerHTML = t.map(([k, ic, l]) => '<button data-go="' + k + '" class="' + (k === 'cd' ? 'mid' : '') + (st.tab === k && !st.acct || (k === 'account' && st.acct) ? ' on' : '') + '" aria-label="' + (l || 'CD Player') + '">' + ic + '<span>' + (l || 'CD Player') + '</span></button>').join(''); }
 function render() { renderNav(); mini();
   if (st.acct) return renderAccount();
   if (st.proj) return renderProject(st.proj);
