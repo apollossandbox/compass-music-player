@@ -17,9 +17,10 @@ export function wavBytes(chans, rate) {
 /* The sample rate of an MP3 (from its first frame, after any ID3 tag), or 0 when the bytes are not an MP3.
    Telling MP3 apart from everything else matters: only MP3 originals are turned into WAV. */
 export function mp3Rate(u) {
-  var p = 0, RATES = [[11025, 12000, 8000], [0, 0, 0], [22050, 24000, 16000], [44100, 48000, 32000]];
+  var p = 0, RATES = [[11025, 12000, 8000], [0, 0, 0], [22050, 24000, 16000], [44100, 48000, 32000]], tag = function (at) { return String.fromCharCode(u[at], u[at + 1], u[at + 2], u[at + 3]); };
+  if (u.length < 4 || /^(RIFF|RIFX|RF64|FORM|fLaC|OggS|ADIF|caff|wvpk)$/.test(tag(0)) || (u.length > 8 && tag(4) === 'ftyp')) return 0; /* WAV, AIFF, FLAC, OGG, AAC, M4A...: their samples can look like MP3 frames */
   if (u.length > 10 && u[0] === 0x49 && u[1] === 0x44 && u[2] === 0x33) p = 10 + ((u[6] & 127) << 21 | (u[7] & 127) << 14 | (u[8] & 127) << 7 | (u[9] & 127)) + (u[5] & 16 ? 10 : 0);
-  for (var end = Math.min(u.length - 4, p + 65536); p < end; p++) {
+  for (var end = Math.min(u.length - 4, p + 8192); p < end; p++) {
     if (u[p] !== 0xFF || (u[p + 1] & 0xE0) !== 0xE0) continue;
     var ver = (u[p + 1] >> 3) & 3, layer = (u[p + 1] >> 1) & 3, br = u[p + 2] >> 4, sr = (u[p + 2] >> 2) & 3;
     if (ver === 1 || layer !== 1 || br === 0 || br === 15 || sr === 3) continue; /* Layer III only (ADTS AAC has layer 0) */
@@ -44,7 +45,7 @@ export function toWav(url, onPct, opt) {
     return pump().then(function () { var u = new Uint8Array(got), o = 0; for (var i = 0; i < parts.length; i++) { u.set(parts[i], o); o += parts[i].length; } return { ab: u.buffer, type: type }; });
   }).then(function (x) {
     if (x.skip) return x;
-    var u = new Uint8Array(x.ab), rate = mp3Rate(u), orig = function () { say(1); return { blob: new Blob([x.ab], { type: x.type || 'application/octet-stream' }), wav: false }; };
+    var u = new Uint8Array(x.ab), rate = /^audio\/(?!mpeg$|mp3$)/i.test(x.type || '') ? 0 : mp3Rate(u), orig = function () { say(1); return { blob: new Blob([x.ab], { type: x.type || 'application/octet-stream' }), wav: false }; };
     if (!rate) return orig();
     var Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!Ctx) return orig();
     say(.85);

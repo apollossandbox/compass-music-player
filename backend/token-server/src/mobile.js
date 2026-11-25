@@ -825,7 +825,8 @@ async function saveFile(url, name) { const r = await fetch(url); if (!r.ok) thro
 const ptoast = t => { let e = document.getElementById('ptoast'); if (!e) { e = document.createElement('div'); e.id = 'ptoast'; e.className = 'toast'; document.body.appendChild(e); } e.textContent = t; clearTimeout(ptoast.t); ptoast.t = setTimeout(() => e.remove(), 2600); };
 async function songData(key, base, ext) { await links([key]); const url = st.clinks[key]; if (!url) throw new Error('This song is not in the cloud yet'); let last = -1;
   const x = await toWav(url, f => { const p = Math.round(f * 100); if (p >= last + 5 && (f < 1 || last >= 0)) { last = p; ptoast('Getting ' + base + ' ready… ' + p + '%'); } });
-  return { blob: x.blob, name: base + '.' + (x.wav ? 'wav' : ext || 'mp3') }; }
+  const real = { 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav', 'audio/aiff': 'aiff', 'audio/x-aiff': 'aiff', 'audio/flac': 'flac', 'audio/x-flac': 'flac', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'aac', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3' }[x.blob.type]; /* the file's own kind, if the cloud knows it */
+  return { blob: x.blob, name: base + '.' + (x.wav ? 'wav' : real || ext || 'mp3') }; }
 async function saveSong(key, base, ext) { const x = await songData(key, base, ext), a = document.createElement('a'); a.href = URL.createObjectURL(x.blob); a.download = x.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 /* ---------- zip: a whole project or album downloads as one .zip (stored as is: audio is already compressed) ---------- */
 const CRCT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();

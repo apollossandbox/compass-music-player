@@ -542,6 +542,7 @@ ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text())
   ok('MP3 rate: MPEG-1 44.1 kHz and 48 kHz', mp3Rate(new Uint8Array([...frame(0xFB, 0x90), 0, 0])) === 44100 && mp3Rate(new Uint8Array([...frame(0xFB, 0x94), 0, 0])) === 48000);
   ok('MP3 rate: after an ID3 tag; MPEG-2 22.05 kHz', mp3Rate(new Uint8Array([...id3, ...frame(0xFB, 0x90), 0, 0])) === 44100 && mp3Rate(new Uint8Array([...frame(0xF3, 0x80), 0, 0])) === 22050);
   ok('MP3 rate: not an MP3 (WAV, ADTS AAC, FLAC) is 0', mp3Rate(new TextEncoder().encode('RIFF....WAVEfmt ')) === 0 && mp3Rate(new Uint8Array([0xFF, 0xF1, 0x50, 0x80, 0, 0])) === 0 && mp3Rate(new TextEncoder().encode('fLaC\u0000\u0000\u0000"')) === 0);
+  ok('MP3 rate: WAV samples that look like an MP3 frame are still a WAV', mp3Rate(new Uint8Array([...new TextEncoder().encode('RIFF\u0000\u0000\u0000\u0000WAVE'), 0xFF, 0xFB, 0x90, 0, 0, 0])) === 0 && mp3Rate(new Uint8Array([0, 0, 0, 0x20, ...new TextEncoder().encode('ftypM4A '), 0xFF, 0xFB, 0x90, 0])) === 0);
 }
 await mf.dispose();
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);
