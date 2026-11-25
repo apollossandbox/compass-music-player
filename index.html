@@ -2650,12 +2650,12 @@ function sideSections() {
     const view = sec.view[k] || (k === 'albums' ? 'grid' : 'list'), vbtn = `<button class="ico" data-act="side-secview" data-k="${k}" aria-label="Show ${SEC_NAME[k]} as ${view === 'grid' ? 'a list' : 'a grid'}" title="Show as ${view === 'grid' ? 'a list' : 'a grid'}">${ico(view === 'grid' ? 'list' : 'grid', 15)}</button>`;
     let head, inner;
     if (k === 'projects') {
-      const ps = sideProjects(), lim = alone ? 60 : view === 'grid' ? 9 : 6, one = ps.length > 1 && new Set(ps.slice(0, lim).map(projArtist)).size < 2; let last = null;
+      const ps = sideProjects(), lim = alone ? 60 : view === 'grid' ? sideFit(ps.length, sideAlbumCount())[0] : 6, one = ps.length > 1 && new Set(ps.slice(0, lim).map(projArtist)).size < 2; let last = null;
       head = `<div class="shead"><button class="shead-l" data-act="side-projects" draggable="true" data-secdrag="projects" title="All projects · drag to move, right-click for options">Projects</button>${vbtn}<button class="ico ${S.side.sort !== 'custom' || S.side.type !== 'all' || S.side.rel !== 'all' ? 'on' : ''}" data-act="side-menu" aria-label="Sort and filter projects" title="Sort and filter">${ico('eq', 15)}</button><button class="ico" data-act="newcol" aria-label="New project" title="New project">${ico('plus', 16)}</button></div>`;
       inner = ps.length ? body(k, ps, view, lim, ps.length > lim ? `<button class="colmore" data-act="side-projects">See all ${ps.length}</button>` : '', c => { const a = projArtist(c), grp = S.side.sort === 'artist' && a !== last ? `<p class="sgrp">${esc(a || 'No artist')}</p>` : ''; last = a; return grp + row(c, [KINDS[c.type], S.side.sort === 'artist' || one ? '' : a].filter(Boolean).join(' · '), true); })
         : `<p class="faint pad small">${S.cols.some(c => !isFolder(c) && !isMine(c)) ? 'No matching projects.' : 'No projects yet.'}</p>`;
     } else {
-      const lp = c => Math.max(0, ...colTracks(c).map(t => t.lastPlayed || 0)), da = S.cols.filter(c => isMine(c) && !isFolder(c) && !c.archived).sort((a, b) => lp(b) - lp(a)), lim = alone ? 60 : view === 'grid' ? 9 : 6;
+      const lp = c => Math.max(0, ...colTracks(c).map(t => t.lastPlayed || 0)), da = S.cols.filter(c => isMine(c) && !isFolder(c) && !c.archived).sort((a, b) => lp(b) - lp(a)), lim = alone ? 60 : view === 'grid' ? sideFit(sideProjects().length, da.length)[1] : 6;
       head = `<div class="shead"><button class="shead-l" data-act="side-mine" draggable="true" data-secdrag="albums" title="All albums · drag to move, right-click for options">Albums</button>${vbtn}</div>`;
       inner = da.length ? body(k, da, view, lim, da.length > lim ? `<button class="colmore" data-act="side-mine">See all ${da.length}</button>` : '', c => row(c, projArtist(c) || KINDS[c.type] || 'Album', false)) : '<p class="faint pad small">No digital albums yet.</p>';
     }
@@ -2705,6 +2705,13 @@ document.addEventListener('dragstart', e => { const h = e.target.closest && e.ta
 document.addEventListener('dragover', e => { if (!UI.secDrag) return; const t = e.target.closest && e.target.closest('#side .ssec'); $$('#side .ssec.sec-over').forEach(x => x !== t && x.classList.remove('sec-over')); if (t && t.dataset.sec !== UI.secDrag) { e.preventDefault(); t.classList.add('sec-over'); } });
 document.addEventListener('drop', e => { if (!UI.secDrag) return; const t = e.target.closest && e.target.closest('#side .ssec'); const k = UI.secDrag; UI.secDrag = null; $$('#side .ssec.sec-over').forEach(x => x.classList.remove('sec-over')); if (t && t.dataset.sec !== k) { e.preventDefault(); const x = sideSec(); x.order = x.order.slice().reverse(); save(); renderSide(); } });
 document.addEventListener('dragend', () => { if (UI.secDrag) { UI.secDrag = null; $$('#side .ssec.sec-over').forEach(x => x.classList.remove('sec-over')); } });
+/* sidebar cover grids are dynamic: as many rows as the sidebar has room for (up to 18 per section), and a short Projects list hands its room to Albums */
+const sideAlbumCount = () => S.cols.filter(c => isMine(c) && !isFolder(c) && !c.archived).length;
+function sideFit(np, na) { const side = $('#side'), H = (side && side.clientHeight) || innerHeight, t = side && side.querySelector('.side-tiles > *'), tile = t ? t.getBoundingClientRect().height + 6 : 64;
+  const total = Math.max(6, Math.floor(Math.max(0, H - 560) / Math.max(40, tile))), need = [Math.ceil(np / 3), Math.ceil(na / 3)];
+  let p = Math.min(need[0], 6, Math.max(3, Math.ceil(total / 2))), a = Math.min(need[1], 6, Math.max(3, total - p)); p = Math.min(need[0], 6, Math.max(p, total - a));
+  UI.sideFitKey = p + ':' + a; return [Math.max(3, p) * 3, Math.max(3, a) * 3]; }
+addEventListener('resize', () => { clearTimeout(sideFit.t); sideFit.t = setTimeout(() => { const k = UI.sideFitKey; sideFit(sideProjects().length, sideAlbumCount()); if (UI.sideFitKey !== k) renderSide(); }, 150); });
 function renderSide() {
   const nav0 = [['library', 'lib', 'Library', projCount()], ['cdplayer', 'play', 'CD Player'], ['launcher', 'cube', 'Launcher'], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['settings', 'gear', 'Settings'], ...(plugOn('soundboard') ? [['plugin:soundboard', 'vol', 'Soundboard']] : [])], ord = S.navOrder || [];
   const nav = [...nav0].sort((a, b) => { const x = ord.indexOf(a[0]), y = ord.indexOf(b[0]); return (x < 0 ? 99 + nav0.indexOf(a) : x) - (y < 0 ? 99 + nav0.indexOf(b) : y); }); // your order (drag to change)
@@ -5189,6 +5196,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.40', d: '2026-11-25', items: ['See all in the sidebar works while the CD viewer is open (it closes the viewer and opens the list).', 'The sidebar\'s cover grids grow with the window: as many rows as fit, up to 18 per section, and a short Projects list gives its room to Albums.'] },
   { v: '2.0.39', d: '2026-11-25', items: ['The song\'s Details sheet has a Track menu row (versions, audio folders, DAW project files) right under Open in FL Studio.', 'The song menu says Open in FL Studio without the (Song) label.'] },
   { v: '2.0.38', d: '2026-11-25', items: ['Open in FL Studio (and every other DAW) shows the DAW\'s own icon instead of a play arrow, in the song menu and the song\'s Details sheet.'] },
   { v: '2.0.37', d: '2026-11-25', items: ['Clicking the song that\'s playing (the row, its title or its play button) starts it over instantly, without reloading it.', 'The full-size cover window tilts only a little, and only while the cursor is on the cover; move off it and the cover sits flat and still.'] },
@@ -7546,11 +7554,11 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
       openModal('publish', c.id, { pub: true }); break; }
     case 'pb-save': publishSave(); break;
     case 'intro-enter': { const el2 = $('#intro'); if (el2) { el2.classList.add('out'); setTimeout(() => el2.remove(), 250); } break; }
-    case 'side-projects': S.view = 'library'; S.libTab = 'projects'; refresh(); break;
+    case 'side-projects': if (UI.vw) closeViewer(); S.view = 'library'; S.libTab = 'projects'; refresh(); break;
     case 'vw-full': vwFullSet(!UI.vwFull); break;
     case 'cd-vis': { const c = col(id); if (!c) break; viewerFor(c.id); const v = $('#viewer'); if (v) v.classList.add('bare'); break; } /* the CD key opens the clean view; the eye shows the full toolbar */ // a viewer: it shows the CD and never starts playback; songs play only from a play button
     case 'side-toggle': S.sideOff = !S.sideOff; document.body.classList.toggle('side-off', S.sideOff); save(); break;
-    case 'side-mine': S.view = 'library'; S.libTab = 'mine'; refresh(); break;
+    case 'side-mine': if (UI.vw) closeViewer(); S.view = 'library'; S.libTab = 'mine'; refresh(); break;
     case 'acct-lib': acctLibSync(true); break;
     case 'acct-pop': acctPop(); break;
     case 'libtab-go': if (!SIDE_TABS.has(S.libTab)) S.libLast = S.libTab; S.view = 'library'; S.libTab = k; refresh(); break;

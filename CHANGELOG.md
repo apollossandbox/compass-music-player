@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.40 · 2026-11-25
+
+- See all in the sidebar works while the CD viewer is open (it closes the viewer and opens the list).
+- The sidebar's cover grids grow with the window: as many rows as fit, up to 18 per section, and a short Projects list gives its room to Albums.
+
 ## 2.0.39 · 2026-11-25
 
 - The song's Details sheet has a Track menu row (versions, audio folders, DAW project files) right under Open in FL Studio.
