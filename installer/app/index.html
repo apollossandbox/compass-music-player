@@ -5611,6 +5611,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.49', d: '2026-11-25', items: ['Shared links and the phone app play an MP3 copy of each song, so iPhones play every song, including 32-bit WAVs. Downloads always give the original; MP3 originals download as WAV.', 'Compass Music Player makes the phone copies in the background after uploads (shown as Preparing for phones in the uploads widget).', 'Phone and web: disc headers are smaller and quieter.', 'Security: closed several ways around the cloud storage limit, a way to re-claim an album that was taken back, unlimited chat files, and artist name squatting.'] },
   { v: '2.0.48', d: '2026-11-25', items: ['New Chrome style (Settings › Style): polished chrome in dark and light, with the Compass Silver disc.', 'In Chrome, play and pause keys are clear red plastic like an alarm light, and glow while a song plays. Every other button stays chrome.', 'Phone and web: the playing song lifts, shows moving bars and nudges when it starts. Tapping it again starts it over; tapping a paused song resumes it, like the desktop.'] },
   { v: '2.0.47', d: '2026-11-25', items: ['Soundboard: Keys work everywhere is now called Global Keybinds.', 'Soundboard trimmer moves like FL Studio\'s playlist: the wheel scrolls, Ctrl+wheel zooms at the mouse, drag the time ruler to zoom and scroll, right-drag pans, double-click the ruler or press F to fit the whole sound. The overview strip works as a scrollbar.', 'Shared links play in a Now Playing card: cover, ±10 seconds, volume, time left, and AirPlay on iPhone.'] },
   { v: '2.0.46', d: '2026-11-25', items: ['Soundboard: looks and follows the app\'s style, light and dark, live.', 'Your existing keys work again (plain keys like A or 1 too). By default keys only play sounds while the Soundboard is showing; turn on Keys work everywhere (bottom right, next to Overlap sounds) to use them on any page, and in other apps for keys with Ctrl, Alt or Shift, F-keys and the numpad.', 'Right-click Soundboard in the sidebar › Open in its own window: the full board in a separate window, keys and all.', 'New trimmer: big zoomable waveform, handles that snap to clean points, 1 ms nudges, typed start/end/fades, loop preview.', 'Import from your original Compass Soundboard brings over every sound, page, key, trim, volume and colour; running it again never duplicates.', 'Sounds start instantly: the silence before each sound is cut automatically, sounds are ready in memory, and they fire on key-down and pointer-down.'] },
@@ -6501,7 +6502,7 @@ function cloudBadge0(c) {
   const cloud = '<path d="M6.6 18.5a4.1 4.1 0 0 1-.35-8.19 5.9 5.9 0 0 1 11.3-1.5 4.85 4.85 0 0 1-.45 9.69z"/>';
   return `<span class="cb-wrap" data-id="${c.id}"><button class="cbadge ${ok && !up ? 'ok' : ''} ${busy && !up ? 'busy' : ''} ${up ? 'filling' : ''}" data-act="cloud-badge" data-id="${c.id}" title="${busy ? 'Syncing…' : ok ? `This ${kind} is synced to the cloud. Click to see when it last synced and how much space it takes up.` : `This ${kind} is saved to your local drive. Sync now to access it anywhere from the cloud.`}" aria-label="${ok ? 'Synced to the cloud' : 'Sync now'}">${up ? cloudFillSvg(c.id, cloud) : `<svg viewBox="0 0 24 24" width="16" height="16" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${cloud}</svg>`}</button>${up ? cloudProgLabel(c) : ''}</span>`;
 }
-const cloudName = k => { const t = S.tracks.find(x => x.id === k || (x.versions || []).some(v => v.id === k)); if (t) return dispTitle(t); if (/^art:/.test(k)) return 'Cover art'; if (/^cdimg:/.test(k)) return 'CD art'; if (/^cdfont:/.test(k)) return 'Font'; return 'File'; };
+const cloudName = k => { if (/^s:/.test(k)) return cloudName(k.slice(2)) + ' (for phones)'; /* bh-stream */ const t = S.tracks.find(x => x.id === k || (x.versions || []).some(v => v.id === k)); if (t) return dispTitle(t); if (/^art:/.test(k)) return 'Cover art'; if (/^cdimg:/.test(k)) return 'CD art'; if (/^cdfont:/.test(k)) return 'Font'; return 'File'; };
 function cloudProgHTML() { const P = UI.cloudProg; if (!P) return ''; const pct = Math.min(100, Math.round(P.done / P.total * 100));
   return `<span class="cprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Uploading to the cloud"><span class="cprog-bar"><i style="width:${pct}%"></i></span><small>${pct}% · ${P.n} of ${P.of}${P.name ? ' · ' + esc(P.name) : ''}</small></span>`; }
 /* upload widget, bottom right: each file as it goes up, with its own bar. A file goes up in one piece, so its bar is
@@ -6623,7 +6624,7 @@ async function shrLoad() {
     const keys = [...new Set([...I.items.map(i => i.key), I.cover, ...(I.groups || []).map(g => g.cover)].filter(Boolean))];
     const [r, h] = await Promise.all([C.json('GET', '/v1/shares?ref=' + encodeURIComponent(X.id) + '&kind=' + X.kind), C.json('POST', '/v1/cloud/have', { keys })]);
     if (!r.ok) throw new Error(r.error); if (!h.ok) throw new Error(h.error);
-    const have = new Set(h.data.have || []); X.share = r.data.share; X.need = keys.filter(k => !have.has(k)); X.err = '';
+    const have = new Set(h.data.have || []); X.share = r.data.share; X.need = keys.filter(k => !have.has(k)); X.err = ''; strmQueue(I.items.map(i => i.key).filter(k => have.has(k))); /* bh-stream: songs already up there get their copy for phones */
     if (X.share && !X.need.length && shrSig(X.share) !== shrSig(I)) await shrSync(); /* songs renamed, added or reordered since: the link follows */
   } catch (e) { X.err = String(e.message || e); if (X.share === undefined) X.share = null; }
   if (UI.shr === X) shrPaint();
@@ -6638,10 +6639,10 @@ async function shrUpload(keys) { /* the same upload widget and helpers as cloud 
   const real = keys.filter(k => sizes[k] > 0), lost = keys.filter(k => !sizes[k]); if (!real.length) return lost;
   upStart(real.map(k => ({ k, name: cloudName(k), size: sizes[k] })), 'Uploading');
   if (C.onProgress && !cloudSync.hooked) { cloudSync.hooked = true; C.onProgress((k, d, t) => upProg(k, d / Math.max(1, t))); }
-  const fails = [...lost]; let why = '';
+  const fails = [...lost]; let why = ''; shrUpload.busy = true; /* bh-stream: copies wait until this is done */
   for (const k of real) { upStep(k, 'up'); let r; try { const b = await DB.get(k), data = new Uint8Array(await b.arrayBuffer()); r = b.size > 40e6 && C.big ? await C.big(k, data, b.type) : await C.put(k, data, b.type); } catch (e) { r = { ok: false, error: String(e.message || e) }; }
-    if (r && r.ok) { upStep(k, 'done'); if (r.data && S.cloud) S.cloud.info = { ...(S.cloud.info || {}), ...r.data }; } else { upStep(k, 'err'); fails.push(k); why = (r && r.error) || 'Upload failed'; if (/full|ended|plan/i.test(why)) break; } }
-  upEnd(fails.length ? why || "Some files couldn't upload" : null); return fails;
+    if (r && r.ok) { upStep(k, 'done'); strmQueue([k]); if (r.data && S.cloud) S.cloud.info = { ...(S.cloud.info || {}), ...r.data }; } else { upStep(k, 'err'); fails.push(k); why = (r && r.error) || 'Upload failed'; if (/full|ended|plan/i.test(why)) break; } }
+  shrUpload.busy = false; upEnd(fails.length ? why || "Some files couldn't upload" : null); return fails;
 }
 async function shrMake() { /* upload what's missing, then make (or refresh) the link and copy it */
   const X = UI.shr, C = CLD(); if (!X || !C || X.busy) return; const I = shrInfo(X.kind, X.id); if (!I) return;
@@ -6721,7 +6722,7 @@ async function cloudSync(loud) {
       n++; if (loud || real.length > 3) UI.cloudMsg = `Saving to the cloud · ${n} of ${real.length}`; UI.cloudProg.n = n; UI.cloudProg.name = cloudName(k); cloudPaint(); cloudBadgePaint(); upStep(k, 'up');
       let r; try { const data = new Uint8Array(await b.arrayBuffer()); r = b.size > 40e6 && C.big ? await C.big(k, data, b.type) : await C.put(k, data, b.type); } catch (e) { r = { ok: false, error: String(e.message || e) }; }
       if (!r || !r.ok) { const why = (r && r.error) || 'Upload failed'; upStep(k, 'err'); fails.push([cloudName(k), why]); if (/full|ended|plan/i.test(why)) stop = why; continue; } // one bad file doesn't stop the rest; a full cloud does
-      UI.cloudProg.done += b.size || 0; UI.cloudProg.doneK.add(k); upStep(k, 'done'); cloudBadgePaint(); } };
+      UI.cloudProg.done += b.size || 0; UI.cloudProg.doneK.add(k); upStep(k, 'done'); cloudBadgePaint(); strmQueue([k]); /* bh-stream */ } };
     await Promise.all([1, 2, 3, 4].map(worker)); // four at a time
     UI.cloudFails = fails;
     S.cols.filter(c => c.remote && c.dlWant).forEach(c => setTimeout(() => cloudDownload(c, true), 500)); // asked for earlier: see if it's up there now
@@ -6729,11 +6730,92 @@ async function cloudSync(loud) {
     S.cloud.at = Date.now(); S.cloud.info = r.data; const F = UI.cloudFails || []; if (UI.store) UI.store.at = 0; setTimeout(() => storageCheck(), 500);
     S.cloud.fp = Object.fromEntries(cloudCols().filter(c => !F.length || !colTracks(c).some(t => F.some(f => f[0] === dispTitle(t)))).map(c => [c.id, cloudFp(c)])); save();
     setTimeout(() => cloud3D(C, loud), loud ? 300 : 1500); // then each project's 3D case for the phone (shown when you pressed Sync now)
+    setTimeout(() => strmBackfill(), 45e3); /* bh-stream: songs already up there without a copy for phones */
     if (F.length) { UI.cloudMsg = `${plural(F.length, 'file')} couldn't upload: ${F[0][1]}`; toast(UI.cloudMsg); upEnd(UI.cloudMsg); }
     else { UI.cloudMsg = null; if (loud) toast(todo.length ? `Saved ${todo.length} file${todo.length > 1 ? 's' : ''} to the cloud` : 'Your library is up to date in the cloud'); }
   } catch (e) { UI.cloudMsg = String(e.message || e); if (loud) toast(UI.cloudMsg); upEnd(UI.cloudMsg); }
   finally { cloudSync.busy = false; UI.cloudProg = null; upEnd(); cloudPaint(); cloudBadgePaint(); }
 }
+/* ===== streaming copies (bh-stream) ===============================================================================
+   Phones can't play every file: iPhone Safari can't decode 32-bit float WAV (a shared link sits at 0:00), and big files
+   stream slowly. So every song that goes to the cloud and isn't an MP3 also gets a small MP3 (192 kbps, 44.1 kHz stereo),
+   uploaded as s:<key> next to the original (never instead of it). Share links, the phone app and chats play the MP3;
+   downloads always give the original. The server deletes the copy with its song.
+   Made after the uploads finish, one song at a time, in a worker (lamejs, LGPL: desktop/app/lib/lame.min.js), with its own
+   rows in the upload widget. Songs already in the cloud without one get it in idle time, a few per pass.
+   Hooks outside this block: strmQueue(keys) after a song uploads (cloudSync, shrUpload); strmBackfill() after a sync;
+   cloudName names a copy; the cloud manager counts copies in a project's space. */
+const STRM = { q: [], busy: false, no: new Set(), at: 0, KBPS: 192, RATE: 44100, MAX: 8 /* per back-fill pass */ };
+const strmKey = k => 's:' + k;
+const strmIsSong = k => typeof k === 'string' && !/^(s|art|cdimg|cdfont|cd3d):/.test(k) && S.tracks.some(t => t.id === k || (t.versions || []).some(v => v.id === k));
+async function strmIsMp3(b) { /* MPEG audio Layer III, after any ID3 tag (ADTS AAC, WAV, AIFF, FLAC, OGG, M4A are not) */
+  let u = new Uint8Array(await b.slice(0, 16).arrayBuffer()), p = 0; if (u.length < 4) return false;
+  if (u[0] === 0x49 && u[1] === 0x44 && u[2] === 0x33) { p = 10 + ((u[6] & 127) << 21 | (u[7] & 127) << 14 | (u[8] & 127) << 7 | (u[9] & 127)) + (u[5] & 16 ? 10 : 0); }
+  u = new Uint8Array(await b.slice(p, p + 8192).arrayBuffer()); if (u.length < 4) return false; const tag = String.fromCharCode(u[0], u[1], u[2], u[3]);
+  if (/^(RIFF|RIFX|RF64|FORM|fLaC|OggS|ADIF|caff|wvpk)$/.test(tag) || String.fromCharCode(u[4], u[5], u[6], u[7]) === 'ftyp') return false; /* containers whose samples can look like MP3 frames */
+  for (let i = 0; i + 2 < u.length; i++) { if (u[i] !== 0xFF || (u[i + 1] & 0xE0) !== 0xE0) continue; const ver = (u[i + 1] >> 3) & 3, layer = (u[i + 1] >> 1) & 3, br = u[i + 2] >> 4, sr = (u[i + 2] >> 2) & 3; if (ver !== 1 && layer === 1 && br && br !== 15 && sr !== 3) return true; }
+  return false;
+}
+/* the encoder loop: in the worker (pause = null) or, if workers fail, here in small slices between frames (pause yields) */
+async function strmEncode(L, R, kbps, rate, onF, pause, step) {
+  const enc = new lamejs.Mp3Encoder(2, rate, kbps), n = L.length, parts = []; let size = 0, last = 0;
+  const toI = (a, i, m) => { const r = new Int16Array(m); for (let j = 0; j < m; j++) { const v = a[i + j]; r[j] = v >= 1 ? 32767 : v <= -1 ? -32768 : v < 0 ? v * 32768 : v * 32767; } return r; };
+  const keep = o => { if (o.length) { parts.push(new Uint8Array(o.buffer, o.byteOffset, o.length).slice()); size += o.length; } };
+  for (let i = 0; i < n; i += step) { const m = Math.min(step, n - i); keep(enc.encodeBuffer(toI(L, i, m), toI(R, i, m))); const f = (i + m) / n; if (f - last >= .02) { last = f; onF(f); } if (pause) await pause(); }
+  keep(enc.flush()); const out = new Uint8Array(size); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+}
+let STRMW = null;
+async function strmWorker() {
+  if (STRMW !== null) return STRMW;
+  try { const lame = await new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open('GET', LAME_URL); x.onload = () => (x.status === 200 || (x.status === 0 && x.responseText)) ? res(x.responseText) : rej(new Error('no encoder')); x.onerror = () => rej(new Error('no encoder')); x.send(); });
+    const src = [lame, ';', strmEncode.toString(),
+      'onmessage = async e => { const { id, L, R, kbps, rate } = e.data; try { const mp3 = await strmEncode(L, R, kbps, rate, f => postMessage({ id, f }), null, 1152 * 32); postMessage({ id, mp3 }, [mp3.buffer]); } catch (err) { postMessage({ id, err: String((err && err.message) || err) }); } };'].join('\n');
+    STRMW = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); }
+  catch (e) { STRMW = false; }
+  return STRMW;
+}
+async function strmMp3(buf, onF) { /* an AudioBuffer (44.1 kHz) → MP3 bytes */
+  const L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L, w = await strmWorker();
+  if (w) { try { return await new Promise((res, rej) => { const id = (strmMp3.n = (strmMp3.n || 0) + 1), l = L.slice(), r = R.slice();
+      const on = e => { if (e.data.id !== id) return; if (e.data.f != null) return onF(e.data.f); done(); e.data.err ? rej(new Error(e.data.err)) : res(e.data.mp3); };
+      const bad = e => { if (e.preventDefault) e.preventDefault(); done(); STRMW = false; rej(new Error('worker')); }, done = () => { w.removeEventListener('message', on); w.removeEventListener('error', bad); };
+      w.addEventListener('message', on); w.addEventListener('error', bad); w.postMessage({ id, L: l, R: r, kbps: STRM.KBPS, rate: buf.sampleRate }, [l.buffer, r.buffer]); }); }
+    catch (e) { if (STRMW !== false) throw e; } } /* the worker itself failed: encode here instead */
+  if (!(await loadLame())) throw new Error("The MP3 encoder didn't load");
+  return strmEncode(L, R, STRM.KBPS, buf.sampleRate, onF, () => idleWait(), 1152 * 4);
+}
+async function strmMake(k, onF) { /* the MP3 copy of song k, or null when it doesn't need one (an MP3 already) */
+  const b = await DB.get(k); if (!b) return null; if (await strmIsMp3(b)) { STRM.no.add(k); return null; } if (b.size > 2e9) throw new Error('Too big to prepare for phones');
+  let buf; try { buf = await decodeNative(await b.arrayBuffer(), STRM.RATE); } catch (e) { STRM.no.add(k); throw Object.assign(new Error("This file can't be read here"), { skip: true }); } onF(.05); /* the existing WebAudio decode, resampled to 44.1 kHz; a file it can't read is left as it is */
+  return new Blob([await strmMp3(buf, f => onF(.05 + f * .85))], { type: 'audio/mpeg' });
+}
+function strmQueue(keys) { const add = (keys || []).filter(k => strmIsSong(k) && !STRM.no.has(k) && !STRM.q.includes(k)); if (!add.length) return; STRM.q.push(...add); setTimeout(strmRun, 1500); }
+const strmBusyElse = () => cloudSync.busy || shrUpload.busy || (UP.items.length && !UP.done && !UP.items.every(x => /^s:/.test(x.k))); /* someone else's uploads: wait for them */
+async function strmRun() {
+  const C = CLD(); if (STRM.busy || !C || !C.put || !STRM.q.length) return; STRM.busy = true;
+  try { while (STRM.q.length) {
+      while (strmBusyElse()) await new Promise(r => setTimeout(r, 3000));
+      const batch = STRM.q.splice(0, 4), h = await C.json('POST', '/v1/cloud/have', { keys: batch.flatMap(k => [k, strmKey(k)]) }); if (!h.ok) break;
+      const have = new Set(h.data.have || []), todo = [];
+      for (const k of batch) { if (!have.has(k) || have.has(strmKey(k))) continue; const b = await DB.get(k).catch(() => null); if (!b) continue; if (await strmIsMp3(b)) { STRM.no.add(k); continue; } todo.push([k, b.size]); } /* only songs whose original is up there and that have no copy yet */
+      if (!todo.length) continue;
+      upStart(todo.map(([k, size]) => ({ k: strmKey(k), name: cloudName(k), size: Math.max(1, size / 8) })), 'Preparing for phones'); let why = null;
+      for (const [k] of todo) { const sk = strmKey(k); upStep(sk, 'up'); await idleWait();
+        try { const mp3 = await strmMake(k, f => upProg(sk, f)); if (!mp3) { upStep(sk, 'skip'); continue; } const data = new Uint8Array(await mp3.arrayBuffer());
+          const r = data.length > 40e6 && C.big ? await C.big(sk, data, 'audio/mpeg') : await C.put(sk, data, 'audio/mpeg');
+          if (!r || !r.ok) throw new Error((r && r.error) || 'Upload failed'); upStep(sk, 'done'); if (r.data && S.cloud) S.cloud.info = { ...(S.cloud.info || {}), ...r.data }; }
+        catch (e) { if (e.skip) { upStep(sk, 'skip'); continue; } upStep(sk, 'err'); why = String(e.message || e); if (/full|ended|plan/i.test(why)) { STRM.q = []; break; } } }
+      if (UP.items.some(x => /^s:/.test(x.k))) upEnd(why); /* our rows are still the ones showing */
+      if (STRM.q.length) await new Promise(r => setTimeout(r, 15e3)); /* a few at a time */ }
+  } catch (e) { } finally { STRM.busy = false; }
+}
+async function strmBackfill(force) { /* songs already in the cloud without a copy: a few per pass, at most every 10 minutes */
+  const C = CLD(); if (!C || !C.put || !(S.cloud && S.cloud.on) || STRM.busy || (!force && Date.now() - STRM.at < 10 * 60e3)) return; STRM.at = Date.now();
+  try { const r = await C.json('GET', '/v1/cloud/files'); if (!r.ok) return; const F = new Set((r.data.files || []).map(f => f[0])), pick = [];
+    for (const k of F) { if (pick.length >= STRM.MAX) break; if (/^s:/.test(k) || F.has(strmKey(k)) || STRM.no.has(k) || !strmIsSong(k)) continue; const b = await DB.get(k).catch(() => null); if (!b) continue; if (await strmIsMp3(b)) { STRM.no.add(k); continue; } pick.push(k); }
+    strmQueue(pick); } catch (e) { }
+}
+/* ===== end streaming copies ===== */
 /* every synced project's 3D case, exactly as the CD editor shows it, goes to the cloud as cd3d:<id> so the phone shows the real case.
    Rebuilt only when the design, cover or name changed; one at a time, at phone texture size. */
 const fp3d = c => { const t = JSON.stringify([c.name, (c.covers || []).map(x => x.id), c.cover || null, S.cd.designs && S.cd.designs[c.id] || null, S.cd.caseType || 'jewel']); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
@@ -7031,7 +7113,7 @@ async function cmLoad() { const C = CLD(); if (!C) return; UI.cm = UI.cm || { q:
   catch (e) { UI.cm.err = e.message || String(e); } UI.cm.busy = false; cmPaint(); }
 function cmRows() { const F = (UI.cm && UI.cm.files) || new Map(), up = new Set(cloudCols().map(c => c.id));
   return S.cols.filter(c => !isFolder(c) && !c.example).map(c => { const keys = [...projKeys(c)], songKeys = keys.filter(k => !/^art:/.test(k)), inc = songKeys.filter(k => F.has(k));
-    return { c, keys, songKeys, cloudBytes: keys.reduce((a, k) => a + (F.get(k) || 0), 0), songsUp: inc.length, songsAll: songKeys.length, here: !c.remote, chosen: up.has(c.id) }; }); }
+    return { c, keys, songKeys, cloudBytes: keys.reduce((a, k) => a + (F.get(k) || 0) + (F.get('s:' + k) || 0), 0) /* bh-stream: with the copies for phones */, songsUp: inc.length, songsAll: songKeys.length, here: !c.remote, chosen: up.has(c.id) }; }); }
 function cmHTML() { const M = UI.cm || {}, q = (M.q || '').toLowerCase().trim(), ci = (S.cloud && S.cloud.info) || {};
   let rows = cmRows().filter(r => !q || (r.c.name + ' ' + projArtist(r.c)).toLowerCase().includes(q));
   rows = rows.filter(r => M.f === 'songs' ? r.songsUp > 0 : M.f === 'info' ? r.songsUp === 0 : M.f === 'away' ? !r.here : M.f === 'here' ? r.here : true);
