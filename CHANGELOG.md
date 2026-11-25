@@ -2,6 +2,13 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.69 · 2026-11-25
+
+- CD Creator: transform controls in the 3D view: move, resize and rotate layers directly on the case, disc, tray, spines and vinyl.
+- CD Creator tools: Show transform controls and Snap switches; hold Alt to flip snapping for one drag.
+- Transform panel: values no longer wrap, and new W and H fields with an aspect-ratio lock.
+- Web: the project's main play button follows playback, and clicking anywhere on a song row plays it.
+
 ## 2.0.68 · 2026-11-25
 
 - The cloud library can be managed from any device: Settings on the phone and web shows storage, turns the cloud library on or off, sets each project to Sync to cloud or Keep on this computer, and removes projects from the cloud. Compass Music Player on your computer applies the change.
