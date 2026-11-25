@@ -135,16 +135,16 @@ export async function shareRoute(req, env, { json, fail, firebaseUser }) {
     }
     if (p === '/v1/shares' && m === 'POST') {
       const kind = ['project', 'track', 'folder'].includes(body.kind) ? body.kind : null, ref = str(body.ref, 64); if (!kind || !ref) return fail(400, 'Say what to share (a song, a project or a folder)');
-      const sel = body.sel == null ? null : cleanSel(body.sel); if (body.sel != null && (!sel || kind !== 'project')) return fail(400, 'Say which discs or songs to share');
+      const sel = body.sel == null ? null : cleanSel(body.sel); if (body.sel != null && (!sel || kind !== 'project')) return fail(400, 'Specify the discs or songs to share');
       const old = sel ? null : await env.DB.prepare("SELECT * FROM shares WHERE uid = ? AND kind = ? AND ref = ? AND sel_id = ''").bind(user.uid, kind, ref).first();
-      let items = body.items == null ? null : cleanItems(body.items); if (body.items != null && !items) return fail(400, 'The song list looks wrong');
+      let items = body.items == null ? null : cleanItems(body.items); if (body.items != null && !items) return fail(400, 'The song list is invalid');
       if (sel) { if (!items) return fail(400, 'Send the project’s songs'); items = applySel(sel, items); if (!items.length) return fail(400, 'None of the songs you picked are in this project'); }
-      if (!old && !(items && items.length)) return fail(400, 'Nothing to share yet: add songs first');
+      if (!old && !(items && items.length)) return fail(400, 'There is nothing to share. Add songs first.');
       if (kind === 'track' && items && items.length !== 1) return fail(400, 'A song link shares one song');
       let folder; if (kind === 'folder') { if (items || body.folder != null) { folder = cleanFolder(body.folder, items || parseItems(old)); if (!folder) return fail(400, 'The folder’s project list looks wrong'); } } else if (items) items.forEach(x => { delete x.g; });
       const cover = body.cover === undefined ? undefined : body.cover && keyOk(body.cover) ? body.cover : null;
       const logo = body.logo === undefined ? undefined : body.logo && keyOk(body.logo) ? body.logo : null; /* bh-plogo: the project's logo, shown above the song list */
-      const gone = await missingKeys(env, user.uid, [...(items || []).map(x => x.key), cover, logo, ...(folder ? folder.groups.map(g => g.cover) : [])]); if (gone.length) return json({ error: 'Some files are not in your cloud yet', missing: gone }, 409);
+      const gone = await missingKeys(env, user.uid, [...(items || []).map(x => x.key), cover, logo, ...(folder ? folder.groups.map(g => g.cover) : [])]); if (gone.length) return json({ error: 'Some files have not been uploaded to your cloud.', missing: gone }, 409);
       const now = Date.now(), skin = SKINS.includes(body.skin) ? body.skin : undefined;
       if (old) { // already shared: bring its title, cover and songs up to date, keep its settings
         const merged = items ? keepWaves(items, parseItems(old)) : null;
@@ -172,12 +172,12 @@ export async function shareRoute(req, env, { json, fail, firebaseUser }) {
     if (dl !== undefined) set.allow_download = dl; if (ra !== undefined) set.require_account = ra; { const ad = flag(body, 'allowAdd', 'allow_add'); if (ad !== undefined) set.allow_add = ad; } /* bh-addlib */ if (off !== undefined) set.disabled = off;
     if (body.title != null) set.title = str(body.title, 200) || s.title; if (body.artist != null) set.artist = str(body.artist, 200); if (SKINS.includes(body.skin)) set.skin = body.skin;
     const keys = [];
-    let sel = parseSel(s); if (body.sel != null) { if (!sel || body.items == null) return fail(400, 'Only a link for some of a project can change what it shares, with the project’s songs'); sel = cleanSel(body.sel); if (!sel) return fail(400, 'Say which discs or songs to share'); set.sel = JSON.stringify(sel); }
-    let it = null; if (body.items != null) { it = cleanItems(body.items); if (it && sel) { it = applySel(sel, it); if (!it.length) return fail(400, 'None of this link’s songs are in the project any more'); } if (!it || !it.length) return fail(400, 'The song list looks wrong'); if (s.kind === 'track' && it.length !== 1) return fail(400, 'A song link shares one song'); if (s.kind !== 'folder') it.forEach(x => { delete x.g; }); set.items = JSON.stringify(keepWaves(it, parseItems(s))); keys.push(...it.map(x => x.key)); }
+    let sel = parseSel(s); if (body.sel != null) { if (!sel || body.items == null) return fail(400, 'Only a link for some of a project can change what it shares, with the project’s songs'); sel = cleanSel(body.sel); if (!sel) return fail(400, 'Specify the discs or songs to share'); set.sel = JSON.stringify(sel); }
+    let it = null; if (body.items != null) { it = cleanItems(body.items); if (it && sel) { it = applySel(sel, it); if (!it.length) return fail(400, 'None of the songs on this link are in the project anymore'); } if (!it || !it.length) return fail(400, 'The song list is invalid'); if (s.kind === 'track' && it.length !== 1) return fail(400, 'A song link shares one song'); if (s.kind !== 'folder') it.forEach(x => { delete x.g; }); set.items = JSON.stringify(keepWaves(it, parseItems(s))); keys.push(...it.map(x => x.key)); }
     if (s.kind === 'folder' && (it || body.folder != null)) { const f = cleanFolder(body.folder != null ? body.folder : parseFolder(s), it || parseItems(s)); if (!f) return fail(400, 'The folder’s project list looks wrong'); set.folder = JSON.stringify(f); keys.push(...f.groups.map(g => g.cover).filter(Boolean)); }
     if (body.cover !== undefined) { set.cover_key = body.cover && keyOk(body.cover) ? body.cover : null; if (set.cover_key) keys.push(set.cover_key); }
     if (body.logo !== undefined) { set.logo_key = body.logo && keyOk(body.logo) ? body.logo : null; if (set.logo_key) keys.push(set.logo_key); }
-    const gone = await missingKeys(env, user.uid, keys); if (gone.length) return json({ error: 'Some files are not in your cloud yet', missing: gone }, 409);
+    const gone = await missingKeys(env, user.uid, keys); if (gone.length) return json({ error: 'Some files have not been uploaded to your cloud.', missing: gone }, 409);
     const cols = Object.keys(set); if (cols.length) await env.DB.prepare(`UPDATE shares SET ${cols.map(c => c + ' = ?').join(', ')}, updated = ? WHERE id = ?`).bind(...cols.map(c => set[c]), Date.now(), s.id).run();
     return json({ share: ownerView(await env.DB.prepare('SELECT * FROM shares WHERE id = ?').bind(s.id).first(), origin) });
   }
@@ -217,15 +217,15 @@ export async function shareRoute(req, env, { json, fail, firebaseUser }) {
     /* playing: the streaming copy when there is one (one HEAD per request: cheaper than keeping it in the share, and a copy made
        after the link was shared is picked up at once). It's always an MP3. Downloads always get the original. */
     const lock = what === 'a' && !s.allow_download, lockHdr = lock ? { 'content-disposition': 'inline' } : {}, lockCache = c => lock ? 'no-store' : c;
-    if (what === 'a') { const sk = `users/${s.uid}/files/s:${it.key}`, sh = await env.FILES.head(sk); if (sh) return (await serveFile(env, req, sk, { type: 'audio/mpeg', cache: lockCache('private, max-age=300'), headers: lockHdr })) || fail(404, 'This song is not in the cloud any more'); }
-    const key = `users/${s.uid}/files/${it.key}`, head = await env.FILES.head(key); if (!head) return fail(404, 'This song is not in the cloud any more');
+    if (what === 'a') { const sk = `users/${s.uid}/files/s:${it.key}`, sh = await env.FILES.head(sk); if (sh) return (await serveFile(env, req, sk, { type: 'audio/mpeg', cache: lockCache('private, max-age=300'), headers: lockHdr })) || fail(404, 'This song is no longer in the cloud'); }
+    const key = `users/${s.uid}/files/${it.key}`, head = await env.FILES.head(key); if (!head) return fail(404, 'This song is no longer in the cloud');
     const ct0 = head.httpMetadata && head.httpMetadata.contentType, type = ct0 && /^audio\/[a-z0-9.+-]+$/i.test(ct0) ? ct0 : MIME[it.ext] || 'audio/mpeg'; // audio types only (never HTML)
-    if (lock) { if (!/^audio\/(mpeg|mp3)$/i.test(type)) return nocache(fail(409, "This song isn't ready to play yet. Try again in a little while.")); // only the streaming copy, never a lossless original
-      return (await serveFile(env, req, key, { type: 'audio/mpeg', headers: lockHdr, cache: 'no-store' })) || fail(404, 'This song is not in the cloud any more'); }
+    if (lock) { if (!/^audio\/(mpeg|mp3)$/i.test(type)) return nocache(fail(409, "This song is not ready to play. Try again shortly.")); // only the streaming copy, never a lossless original
+      return (await serveFile(env, req, key, { type: 'audio/mpeg', headers: lockHdr, cache: 'no-store' })) || fail(404, 'This song is no longer in the cloud'); }
     const ext = it.ext || EXT[type] || 'mp3', name = (it.title || 'song').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().slice(0, 120) || 'song';
     const headers = what === 'd' ? { 'content-disposition': `attachment; filename="${name.replace(/[^\x20-\x7e]/g, '_')}.${ext}"; filename*=UTF-8''${encodeURIComponent(name + '.' + ext)}` } : {};
     const cache = what === 'a' && !/^audio\/(mpeg|mp3)$/i.test(type) ? 'no-cache' : 'private, max-age=300'; /* an original without its copy yet: don't keep it, the copy may come soon */
-    return (await serveFile(env, req, key, { type, headers, cache })) || fail(404, 'This song is not in the cloud any more');
+    return (await serveFile(env, req, key, { type, headers, cache })) || fail(404, 'This song is no longer in the cloud');
   }
   return fail(404, 'Not found');
 }
@@ -465,7 +465,7 @@ A.addEventListener('ended', function () { if (rpt && M.items.length < 2) { A.cur
   A.addEventListener('error', function () { if (A.src) why(); });
   /* bh-stream: songs play from an MP3 copy the owner's app makes after uploading. An older link can point at a song whose copy
      isn't there yet, in a format this browser can't play (iPhones can't play 32-bit WAV): say so instead of sitting at 0:00. */
-  var PREP = 'This song is still being prepared for phones. Try again in a minute', stallT = 0;
+  var PREP = 'This song is still being prepared for playback on phones. Try again in a minute', stallT = 0;
   function why() { var it = M && M.items[cur]; if (!it || !it.src) return; fetch(it.src, { method: 'HEAD' }).then(function (r) { msg(r.ok ? PREP + (it.dl ? ', or download it.' : '.') : r.status === 401 ? 'Sign in to listen.' : "This song couldn't load. The link may have changed: reload the page."); }, function () { msg("This song couldn't load. Check your connection and try again."); }); }
   function playErr(e) { if (e && e.name === 'NotSupportedError') why(); else if (!(e && e.name === 'AbortError')) msg("Couldn't play: " + (e && e.message || 'try again')); }
   A.addEventListener('play', function () { clearTimeout(stallT); var at = cur; stallT = setTimeout(function () { if (at === cur && !A.paused && A.currentTime < .05) why(); }, 9000); });
@@ -500,16 +500,16 @@ A.addEventListener('ended', function () { if (rpt && M.items.length < 2) { A.cur
   function adClose() { $('adsh').hidden = true; AD = null; }
   $('adsh').addEventListener('click', function (e) { if (e.target === $('adsh')) adClose(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && AD) adClose(); });
-  function adPaint() { var b = $('adbox'), one = B.kind === 'track', h = '<h2 id="adh">Add to library</h2><p class="sub">' + esc(M.title) + (M.artist ? ' · ' + esc(M.artist) : '') + ' goes into your Compass Music Player library, with its details.</p>';
+  function adPaint() { var b = $('adbox'), one = B.kind === 'track', h = '<h2 id="adh">Add to library</h2><p class="sub">' + esc(M.title) + (M.artist ? ' · ' + esc(M.artist) : '') + ' will be added to your Compass Music Player library with its details.</p>';
     if (AD.step === 'signin') h += '<p class="sub">Sign in with your Compass account to add this.</p><div class="row2"><a class="btn" href="/app?add=' + encodeURIComponent(B.id) + '">Open the web app</a><button class="btn main" id="adsi" type="button">Sign in with Google</button></div>';
     else if (AD.step === 'load') h += '<p class="amsg">Loading your library…</p>';
     else if (AD.step === 'pick') { var o = function (m, t, s) { return '<button class="opt" type="button" data-m="' + m + '"' + (AD.busy ? ' disabled' : '') + '>' + ICO[m] + '<span><b>' + t + '</b><small>' + s + '</small></span></button>'; };
-      h += one ? o('single', 'Add as a single', 'A new project of type Single, with the cover') : o('album', 'Add as a project', 'The whole tracklist and the cover, as a new project');
-      h += o('project', 'Add to a project', 'Into one of your projects you’re working on');
-      h += o('songs', 'Add to my songs', one ? 'Just the song, in no project' : 'Just the songs, in no project'); }
+      h += one ? o('single', 'Create single', 'Creates a new single with the cover art.') : o('album', 'Create project', 'Creates a new project with the full tracklist and cover art.');
+      h += o('project', 'Add to project', 'Adds to one of your existing projects.');
+      h += o('songs', 'Add to songs', one ? 'Adds the song to Songs without a project.' : 'Adds the songs to Songs without a project.'); }
     else if (AD.step === 'proj') { var P = AD.info.projects || [];
       h += '<div class="seg" role="radiogroup" aria-label="Where in the project"><button type="button" data-w="0" class="' + (AD.cuts ? '' : 'on') + '" role="radio" aria-checked="' + !AD.cuts + '">Tracklist</button><button type="button" data-w="1" class="' + (AD.cuts ? 'on' : '') + '" role="radio" aria-checked="' + !!AD.cuts + '">Undesignated</button></div>';
-      h += P.length ? P.map(function (p) { return '<button class="opt" type="button" data-c="' + esc(p.id) + '"' + (AD.busy ? ' disabled' : '') + '>' + ICO.album + '<span><b>' + esc(p.name) + '</b><small>' + esc((p.type === 'ep' ? 'EP' : p.type.charAt(0).toUpperCase() + p.type.slice(1)) + ' · ' + p.songs + (p.songs === 1 ? ' song' : ' songs')) + '</small></span></button>'; }).join('') : '<p class="sub">You don’t have any projects yet. Add it as a single or to your songs instead.</p>';
+      h += P.length ? P.map(function (p) { return '<button class="opt" type="button" data-c="' + esc(p.id) + '"' + (AD.busy ? ' disabled' : '') + '>' + ICO.album + '<span><b>' + esc(p.name) + '</b><small>' + esc((p.type === 'ep' ? 'EP' : p.type.charAt(0).toUpperCase() + p.type.slice(1)) + ' · ' + p.songs + (p.songs === 1 ? ' song' : ' songs')) + '</small></span></button>'; }).join('') : '<p class="sub">You have no projects. Create a single or add to Songs instead.</p>';
       h += '<div class="row2"><button class="btn" type="button" id="adbk">Back</button></div>'; }
     else if (AD.step === 'done') h += '<p class="amsg ok" role="status">' + esc(AD.done) + '</p><div class="row2"><a class="btn" href="/app">Open the web app</a><button class="btn main" type="button" id="adx">Done</button></div>';
     if (AD.step !== 'done' && AD.step !== 'proj') h += '<div class="row2"><button class="btn" type="button" id="adx">Cancel</button></div>';
@@ -526,7 +526,7 @@ A.addEventListener('ended', function () { if (rpt && M.items.length < 2) { A.cur
   function adGo(body, where) { AD.busy = true; AD.err = ''; adPaint();
     api('/v1/shares/' + B.id + '/add', { method: 'POST', body: body }).then(function (j) { var n = j.added === 1 ? 'the song' : j.added + ' songs';
       AD.busy = false; AD.step = 'done'; AD.done = body.mode === 'single' ? 'Added as a single.' : body.mode === 'album' ? 'Added as a project.' : body.mode === 'project' ? 'Added ' + n + ' to ' + (where || 'your project') + (body.cuts ? ' (undesignated).' : '.') : 'Added ' + n + ' to your songs.';
-      AD.done += ' It’s in the web app now, and Compass Music Player on your computer gets it on its next sync.'; adPaint(); })
+      AD.done += ' It is available in the web app now and will appear in Compass Music Player on your computer after the next sync.'; adPaint(); })
       .catch(function (e) { AD.busy = false; AD.err = e.message; adPaint(); }); }
   function signIn() { return loadFb().then(function () { if (!auth) { firebase.initializeApp(B.fb); auth = firebase.auth(); } if (auth.currentUser) return auth.currentUser;
     var p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return auth.signInWithPopup(p).catch(function (e) { if (/popup-blocked|operation-not-supported/.test(e.code || '')) return auth.signInWithRedirect(p); throw e; }); }); }

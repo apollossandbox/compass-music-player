@@ -181,15 +181,15 @@ export const canUpload = a => a.plan === 'trial' ? Date.now() < a.trial_start + 
 
 export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
   if (!p.startsWith('/v1/cloud')) return null;
-  if (!env.FILES) return fail(503, 'Cloud storage is not switched on');
+  if (!env.FILES) return fail(503, 'Cloud storage is not enabled');
   const a = await account(env, user.uid), base = `users/${user.uid}/`;
   const fresh = async () => { const r = await env.DB.prepare('SELECT bytes FROM cloud_users WHERE uid = ?').bind(user.uid).first(); if (r) a.bytes = r.bytes; };
   const info = () => ({ bytes: a.bytes, limit: limitOf(a), plan: a.plan, trialEnds: a.plan === 'trial' ? a.trial_start + TRIAL_MS : null, planUntil: a.plan_until || null, canUpload: canUpload(a), libraryAt: a.library_at });
   if (p === '/v1/cloud' && m === 'GET') return json(info());
   if (p === '/v1/cloud/library' && m === 'GET') { const o = await env.FILES.get(base + 'library.json'); return o ? new Response(o.body, { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } }) : json({ empty: true }); }
   if (p === '/v1/cloud/library' && m === 'PUT') {
-    const text = await req.text(); if (text.length > 60e6) return fail(413, 'Library list is too big'); try { JSON.parse(text); } catch (e) { return fail(400, 'Not a library list'); }
-    const size = new TextEncoder().encode(text).length; if (!(await countList(env, user.uid, 'lib_bytes', size, limitOf(a) + LIST_GRACE))) return fail(413, 'Your cloud storage is full');
+    const text = await req.text(); if (text.length > 60e6) return fail(413, 'The library list is too large'); try { JSON.parse(text); } catch (e) { return fail(400, 'Invalid library list'); }
+    const size = new TextEncoder().encode(text).length; if (!(await countList(env, user.uid, 'lib_bytes', size, limitOf(a) + LIST_GRACE))) return fail(413, 'Your cloud storage is full. Free up space or choose a larger plan.');
     const now = Date.now(); await env.FILES.put(base + 'library.json', text, { httpMetadata: { contentType: 'application/json' } }); await env.DB.prepare('UPDATE cloud_users SET library_at = ? WHERE uid = ?').bind(now, user.uid).run(); a.library_at = now; await fresh(); return json({ ok: true, ...info() });
   }
   // projects another device asked for: the computer that has them uploads them on its next sync
@@ -199,7 +199,7 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
   if (p === '/v1/cloud/edits' && m === 'GET') { const o = await env.FILES.get(base + 'edits.json'); const d = o ? JSON.parse(await o.text()) : { ops: [] }; return json({ ops: d.ops || [], max: EDITS_MAX }); }
   if (p === '/v1/cloud/edits' && m === 'POST') {
     const text = await req.text(); if (text.length > 512e3) return fail(413, 'Too many changes at once');
-    let body; try { body = JSON.parse(text); } catch (e) { return fail(400, 'Not a list of changes'); }
+    let body; try { body = JSON.parse(text); } catch (e) { return fail(400, 'Invalid list of changes'); }
     const list = Array.isArray(body && body.ops) ? body.ops : null; if (!list || !list.length || list.length > 200) return fail(400, 'Send 1 to 200 changes');
     const clean = []; for (const x of list) { const c = cleanOp(x); if (typeof c === 'string') return fail(400, c); clean.push(c); }
     const r = await editsRW(env, base + 'edits.json', d => { const have = new Set(d.ops.map(o => o.id)), add = clean.filter(o => !have.has(o.id)); // the same change sent twice counts once
@@ -235,40 +235,40 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
   }
   // big files go up in parts: start, send each part, finish
   if (p === '/v1/cloud/mpu' && m === 'POST') {
-    const body = await req.json().catch(() => ({})), k = body.key; if (!keyOk(k)) return fail(400, 'Bad file name');
+    const body = await req.json().catch(() => ({})), k = body.key; if (!keyOk(k)) return fail(400, 'Invalid file name');
     if (!canUpload(a)) return fail(402, a.plan === 'trial' ? 'Your free cloud week has ended. Choose a plan to keep uploading.' : 'Your cloud plan has ended. Choose a plan to keep uploading.');
-    const size = +body.size; if (!(size > 0) || !Number.isSafeInteger(size)) return fail(400, 'Say how big the file is'); const old = await env.FILES.head(base + 'files/' + k);
-    if ((await env.DB.prepare('SELECT COUNT(*) n FROM cloud_mpu WHERE uid = ?').bind(user.uid).first()).n >= 20) return fail(429, 'Too many big uploads at once. Wait for them to finish.');
-    if (a.bytes + size - (old ? old.size : 0) > limitOf(a) || !(await take(env, user.uid, size, limitOf(a) + (old ? old.size : 0)))) return fail(413, 'Your cloud storage is full'); // the space is held until it finishes
+    const size = +body.size; if (!(size > 0) || !Number.isSafeInteger(size)) return fail(400, 'Specify the file size'); const old = await env.FILES.head(base + 'files/' + k);
+    if ((await env.DB.prepare('SELECT COUNT(*) n FROM cloud_mpu WHERE uid = ?').bind(user.uid).first()).n >= 20) return fail(429, 'Too many large uploads in progress. Wait for them to finish.');
+    if (a.bytes + size - (old ? old.size : 0) > limitOf(a) || !(await take(env, user.uid, size, limitOf(a) + (old ? old.size : 0)))) return fail(413, 'Your cloud storage is full. Free up space or choose a larger plan.'); // the space is held until it finishes
     let up; try { up = await env.FILES.createMultipartUpload(base + 'files/' + k, { httpMetadata: { contentType: String(body.type || 'application/octet-stream').slice(0, 100) } }); } catch (e) { await giveBack(env, user.uid, size); throw e; }
     await env.DB.prepare('INSERT INTO cloud_mpu (upload_id, uid, key, size, created) VALUES (?, ?, ?, ?, ?)').bind(up.uploadId, user.uid, k, size, Date.now()).run(); return json({ id: up.uploadId });
   }
   { const pm = p.match(/^\/v1\/cloud\/mpu\/(\d{1,4})$/); if (pm && m === 'PUT') {
     const k = new URL(req.url).searchParams.get('key'), id = new URL(req.url).searchParams.get('id'); if (!keyOk(k) || !id) return fail(400, 'Bad upload');
     const len = +req.headers.get('content-length'), mine = await env.DB.prepare('SELECT size FROM cloud_mpu WHERE upload_id = ? AND uid = ? AND key = ?').bind(id, user.uid, k).first();
-    if (!mine) return fail(400, "That upload didn't start here, or it ran out of time. Send it again.");
-    if (!canUpload(a) || !(len > 0) || len > mine.size + 1048576) return fail(413, 'Your cloud storage is full'); const part = await env.FILES.resumeMultipartUpload(base + 'files/' + k, id).uploadPart(+pm[1], len > 0 && req.body ? req.body : await req.arrayBuffer());
+    if (!mine) return fail(400, "This upload was not started here or has timed out. Upload it again.");
+    if (!canUpload(a) || !(len > 0) || len > mine.size + 1048576) return fail(413, 'Your cloud storage is full. Free up space or choose a larger plan.'); const part = await env.FILES.resumeMultipartUpload(base + 'files/' + k, id).uploadPart(+pm[1], len > 0 && req.body ? req.body : await req.arrayBuffer());
     return json({ n: part.partNumber, etag: part.etag }); } }
   if (p === '/v1/cloud/mpu/done' && m === 'POST') {
     const body = await req.json().catch(() => ({})), k = body.key; if (!keyOk(k) || !body.id || !Array.isArray(body.parts)) return fail(400, 'Bad upload');
     const key = base + 'files/' + k;
-    if (!(await mpuRelease(env, user.uid, String(body.id)))) return fail(400, "That upload didn't start here, or it ran out of time. Send it again."); // its held space comes back; the real size is counted below
+    if (!(await mpuRelease(env, user.uid, String(body.id)))) return fail(400, "This upload was not started here or has timed out. Upload it again."); // its held space comes back; the real size is counted below
     // a file being replaced is removed first (its space comes back once, even if two uploads finish together); the finished
     // file is then counted in full, so a wrong size at the start, or parallel finishes, can't get past the limit
     const freed = await removeOnce(env, [key]); if (freed) await giveBack(env, user.uid, freed);
-    let obj; try { obj = await env.FILES.resumeMultipartUpload(key, body.id).complete(body.parts.map(x => ({ partNumber: +x.n, etag: String(x.etag) }))); } catch (e) { return fail(400, "That upload didn't finish. Send it again."); }
-    if (!(await take(env, user.uid, obj.size, limitOf(a)))) { await env.FILES.delete(key); return fail(413, 'Your cloud storage is full'); }
+    let obj; try { obj = await env.FILES.resumeMultipartUpload(key, body.id).complete(body.parts.map(x => ({ partNumber: +x.n, etag: String(x.etag) }))); } catch (e) { return fail(400, "This upload did not finish. Upload it again."); }
+    if (!(await take(env, user.uid, obj.size, limitOf(a)))) { await env.FILES.delete(key); return fail(413, 'Your cloud storage is full. Free up space or choose a larger plan.'); }
     await fresh(); return json({ ok: true, ...info() });
   }
   if (p === '/v1/cloud/mpu/abort' && m === 'POST') { const body = await req.json().catch(() => ({})); if (keyOk(body.key) && body.id) { try { await env.FILES.resumeMultipartUpload(base + 'files/' + body.key, body.id).abort(); } catch (e) { } await mpuRelease(env, user.uid, String(body.id)); await fresh(); } return json({ ok: true }); }
   const fm = p.match(/^\/v1\/cloud\/file\/([^/]+)$/); if (fm) {
-    const k = decodeURIComponent(fm[1]); if (!keyOk(k)) return fail(400, 'Bad file name'); const key = base + 'files/' + k;
+    const k = decodeURIComponent(fm[1]); if (!keyOk(k)) return fail(400, 'Invalid file name'); const key = base + 'files/' + k;
     if (m === 'GET') { const o = await env.FILES.get(key); if (!o) return fail(404, 'Not in the cloud'); return new Response(o.body, { headers: { 'content-type': o.httpMetadata && o.httpMetadata.contentType || 'application/octet-stream', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" } }); }
     if (m === 'PUT') {
       if (!canUpload(a)) return fail(402, a.plan === 'trial' ? 'Your free cloud week has ended. Choose a plan to keep uploading.' : 'Your cloud plan has ended. Choose a plan to keep uploading.');
       const len = +req.headers.get('content-length'), old = await env.FILES.head(key);
       const body = len > 0 && req.body ? req.body : await req.arrayBuffer(), size = len > 0 ? len : body.byteLength, grow = size - (old ? old.size : 0);
-      if (!(await take(env, user.uid, grow, limitOf(a)))) return fail(413, 'Your cloud storage is full'); // room is taken before the upload, in one step
+      if (!(await take(env, user.uid, grow, limitOf(a)))) return fail(413, 'Your cloud storage is full. Free up space or choose a larger plan.'); // room is taken before the upload, in one step
       // replacing a file only works if it is still the one measured above, so parallel replacements can't each give its space back
       let w = null; try { w = await env.FILES.put(key, body, { httpMetadata: { contentType: req.headers.get('content-type') || 'application/octet-stream' }, ...(old ? { onlyIf: { etagMatches: old.etag } } : {}) }); } finally { if (!w) await giveBack(env, user.uid, grow); }
       if (!w) return fail(409, 'This file changed while it was uploading. Try again.');

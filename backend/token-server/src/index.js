@@ -110,7 +110,7 @@ async function route(req, env) {
   const fbCfg = { apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT };
   if (p === '/app' || p === '/app/') return new Response(mobilePage(fbCfg), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...PAGE_HDRS } });
   { const sm = p.match(/^\/v1\/s\/([A-Za-z0-9_.-]+)$/); if (sm && m === 'GET') { // a signed stream link; supports Range so the player can skip
-    const x = await streamCheck(env, sm[1]); if (!x) return fail(403, 'This link has expired'); if (!env.FILES) return fail(503, 'Downloads are not switched on yet');
+    const x = await streamCheck(env, sm[1]); if (!x) return fail(403, 'This link has expired'); if (!env.FILES) return fail(503, 'Downloads are not enabled');
     const key = x.r.startsWith('~') ? `relay/${x.r.slice(1)}/${x.n}` : x.r.startsWith('@') ? `users/${x.r.slice(1)}/${x.n}` : `releases/${x.r}/${x.n}`, rg = req.headers.get('range');
     if (rg) { const head = await env.FILES.head(key); if (!head) return fail(404, 'File not found'); const size = head.size, R = parseRange(rg, size);
       const hd = { 'content-type': safeType(head.httpMetadata && head.httpMetadata.contentType), ...SAFE_HDRS, 'accept-ranges': 'bytes', 'access-control-allow-origin': '*' };
@@ -158,20 +158,20 @@ async function route(req, env) {
   if (p === '/v1/claim' && m === 'POST') {
     const rel = await env.DB.prepare('SELECT * FROM releases WHERE id = ? AND listed = 1').bind(String(body.release || '')).first(); // drafts can't be claimed
     if (!rel) return fail(404, 'No such release');
-    if (!rel.free) return fail(402, 'This album isn\'t free');
+    if (!rel.free) return fail(402, 'This album is not free');
     const r = await mint(env, user.uid, rel.id, 'free'); if (r.error) return fail(409, r.error);
     return json({ token: r.token.id, release: rel.id, already: !!r.already, redeemed: r.token.redeemed ?? null, cert: await certFor(env, r.token) });
   }
   if (p === '/v1/redeem' && m === 'POST') {
     if (await hit(env, user.uid + ':redeem', 20, 3600e3) || await hit(env, 'ip:' + clientIp(req) + ':redeem', 60, 3600e3)) return slowDown(json, 3600); // codes can't be guessed by trying many
-    const code = normCode(body.code); if (code.length < 8) return fail(400, 'That code isn\'t valid');
+    const code = normCode(body.code); if (code.length < 8) return fail(400, 'This code is not valid');
     const hash = await sha256(code), row = await env.DB.prepare('SELECT * FROM codes WHERE hash = ?').bind(hash).first();
-    if (!row) return fail(404, 'That code isn\'t valid');
-    if (row.used_by && row.used_by !== user.uid) return fail(409, 'That code was already used');
+    if (!row) return fail(404, 'This code is not valid');
+    if (row.used_by && row.used_by !== user.uid) return fail(409, 'This code has already been used');
     if (row.used_by) { // used by you before: it gives back the copy you have, never a new one (an album that was taken back stays taken back)
-      const have = await env.DB.prepare('SELECT * FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, row.release).first(); if (!have) return fail(409, 'That code was already used');
+      const have = await env.DB.prepare('SELECT * FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, row.release).first(); if (!have) return fail(409, 'This code has already been used');
       return json({ token: have.id, release: row.release, already: true, redeemed: have.redeemed ?? null, cert: await certFor(env, have) }); }
-    if (!row.used_by) { const u = await env.DB.prepare('UPDATE codes SET used_by = ?, used_at = ? WHERE hash = ? AND used_by IS NULL').bind(user.uid, Date.now(), hash).run(); if (!u.meta.changes) return fail(409, 'That code was already used'); }
+    if (!row.used_by) { const u = await env.DB.prepare('UPDATE codes SET used_by = ?, used_at = ? WHERE hash = ? AND used_by IS NULL').bind(user.uid, Date.now(), hash).run(); if (!u.meta.changes) return fail(409, 'This code has already been used'); }
     const r = await mint(env, user.uid, row.release, 'card', 'code ' + (row.batch || ''));
     if (r.error) { await env.DB.prepare('UPDATE codes SET used_by = NULL, used_at = NULL WHERE hash = ? AND used_by = ?').bind(hash, user.uid).run(); return fail(409, r.error); } // the code stays usable if minting failed
     return json({ token: r.token.id, release: row.release, already: !!r.already, redeemed: r.token.redeemed ?? null, cert: await certFor(env, r.token) });
@@ -179,7 +179,7 @@ async function route(req, env) {
   const f = p.match(/^\/v1\/files\/([^/]+)\/(.+)$/);
   if (f && m === 'GET') {
     const [, release, name] = f.map(decodeURIComponent);
-    if (!env.FILES) return fail(503, 'Downloads are not switched on yet');
+    if (!env.FILES) return fail(503, 'Downloads are not enabled');
     const own = await env.DB.prepare('SELECT id, redeemed FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, release).first();
     if (!own) return fail(403, 'You don\'t own this album');
     if (own.redeemed == null) return sealedFail();
@@ -199,7 +199,7 @@ async function route(req, env) {
     }
     if (p === '/v1/admin/front' && m === 'GET') { const fr = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first(); return json({ front: fr ? JSON.parse(fr.value) : {} }); }
     if (p === '/v1/admin/front/image' && (m === 'PUT' || m === 'DELETE')) { // the Store banner image (3000 x 600 recommended)
-      if (!env.FILES) return fail(503, 'Storage is not switched on');
+      if (!env.FILES) return fail(503, 'Storage is not enabled');
       const fr0 = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first(), f0 = fr0 ? JSON.parse(fr0.value) : {};
       if (m === 'PUT') { const ct = req.headers.get('content-type') || ''; if (!/^image\/(jpeg|png|webp)$/.test(ct)) return fail(400, 'Use a JPG, PNG or WebP image'); const buf = await req.arrayBuffer(); if (buf.byteLength > 6e6) return fail(413, 'Keep the banner under 6 MB');
         await env.FILES.put('store/banner', buf, { httpMetadata: { contentType: ct } }); f0.image = '/v1/store/banner?v=' + Date.now(); }
@@ -212,7 +212,7 @@ async function route(req, env) {
     if (p === '/v1/admin/releases' && m === 'GET') { const rows = (await env.DB.prepare('SELECT * FROM releases ORDER BY created DESC').all()).results; return json({ releases: rows.map(r => ({ ...r, files: JSON.parse(r.files || '[]') })) }); }
     const up = p.match(/^\/v1\/admin\/(upload|file)\/([^/]+)\/(.+)$/);
     if (up && ((up[1] === 'upload' && m === 'PUT') || (up[1] === 'file' && m === 'DELETE'))) {
-      if (!env.FILES) return fail(503, 'Storage is not switched on');
+      if (!env.FILES) return fail(503, 'Storage is not enabled');
       const id = decodeURIComponent(up[2]), name = decodeURIComponent(up[3]).replace(/[\\/]/g, '_').slice(0, 200), rel = await env.DB.prepare('SELECT * FROM releases WHERE id = ?').bind(id).first(); if (!rel) return fail(404, 'No such release');
       let files = JSON.parse(rel.files || '[]'), cover = rel.cover; const isCover = /^cover\./i.test(name);
       if (m === 'PUT') { await env.FILES.put(`releases/${id}/${name}`, await req.arrayBuffer(), { httpMetadata: { contentType: req.headers.get('content-type') || 'application/octet-stream' } }); if (isCover) { if (cover && cover !== name) await env.FILES.delete(`releases/${id}/${cover}`); cover = name; } else if (!files.includes(name)) files = [...files, name].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); }
@@ -252,7 +252,7 @@ async function route(req, env) {
     }
     { const km = p.match(/^\/v1\/admin\/cdkit\/([^/]+)(?:\/([a-zA-Z]{2,12}))?$/); if (km) {
       const id = decodeURIComponent(km[1]), rel = await env.DB.prepare('SELECT cdkit FROM releases WHERE id = ?').bind(id).first(); if (!rel) return fail(404, 'No such release');
-      if (!env.FILES) return fail(503, 'Storage is not switched on');
+      if (!env.FILES) return fail(503, 'Storage is not enabled');
       let kit = {}; try { kit = JSON.parse(rel.cdkit || '{}') || {}; } catch (e) { kit = {}; } kit.keys = kit.keys || [];
       if (km[2] === 'model' && m === 'PUT') { const buf = await req.arrayBuffer(); if (buf.byteLength > 95e6) return fail(413, 'That model is too big (over 95 MB)'); await env.FILES.put(`releases/${id}/cd/model.glb`, buf, { httpMetadata: { contentType: 'model/gltf-binary' } }); kit.model = { size: buf.byteLength }; } // the 3D CD (.glb)
       else if (km[2] && m === 'PUT') { const buf = await req.arrayBuffer(); if (buf.byteLength > 12e6) return fail(413, 'That panel is too big'); await env.FILES.put(`releases/${id}/cd/${km[2]}.png`, buf, { httpMetadata: { contentType: 'image/png' } }); if (!kit.keys.includes(km[2])) kit.keys.push(km[2]); }

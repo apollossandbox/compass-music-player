@@ -228,7 +228,7 @@ async function chatList(env, uid, { ids, box, since = 0, device } = {}) {
 const STALE = (body, list) => ({ status: 409, body: { ...body, ...list } });
 async function checkEnvelope(env, chat, uid, b, msgId, { edit } = {}) {
   const dev = await myDevice(env, uid, b.device); if (!dev) return { status: 403, body: { error: 'Register this device first' } };
-  if (!isB64u(b.ct, MAX_CT)) return { status: 400, body: { error: 'Message is missing or too big' } };
+  if (!isB64u(b.ct, MAX_CT)) return { status: 400, body: { error: 'The message is missing or too large' } };
   if (!isB64u(b.sig, 200)) return { status: 400, body: { error: 'Signature missing' } };
   if (!(await verifyMessage({ id: dev.device_id, sign: JSON.parse(dev.sign_pub) }, { chatId: chat.id, id: msgId, device: dev.device_id, ct: b.ct, sig: b.sig }))) return { status: 400, body: { error: 'Bad signature' } };
   const kind = edit ? edit.kind : b.kind;
@@ -245,7 +245,7 @@ async function checkEnvelope(env, chat, uid, b, msgId, { edit } = {}) {
     keys = b.keys;
     if (kind === 'skey') { if (!b.skey || !idOk(b.skey.keyId, 16, 64)) return { status: 400, body: { error: 'Sender key id missing' } }; skey = { keyId: b.skey.keyId, n: null }; }
   } else if (b.skey && chat.kind === 'group' && kind !== 'skey') {
-    if (!idOk(b.skey.keyId, 16, 64) || !Number.isInteger(b.skey.n) || b.skey.n < 0 || b.skey.n > 0xffffffff) return { status: 400, body: { error: 'Bad sender key' } };
+    if (!idOk(b.skey.keyId, 16, 64) || !Number.isInteger(b.skey.n) || b.skey.n < 0 || b.skey.n > 0xffffffff) return { status: 400, body: { error: 'Invalid sender key' } };
     const sk = await env.DB.prepare('SELECT * FROM sender_keys WHERE chat_id = ? AND device_id = ? AND key_id = ?').bind(chat.id, dev.device_id, b.skey.keyId).first();
     // the key must be from this membership epoch (no one has left since) and must have reached every current device
     const missing = sk && sk.epoch === chat.epoch ? (await env.DB.prepare(`SELECT COUNT(*) AS n FROM (${COVERAGE}) cv WHERE NOT EXISTS (SELECT 1 FROM message_keys k WHERE k.message_id = ? AND k.device_id = cv.device_id)`).bind(chat.id, chat.id, sk.message_id).first()).n : -1;
@@ -275,7 +275,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   if (!user) return fail(401, 'Sign in first');
   if (user.ticket && !(sock && m === 'GET')) return fail(401, 'Sign in first');
   const uid = user.uid, now = Date.now(), DB = env.DB;
-  const limited = async action => { const s = await overLimit(env, uid, action); return s ? json({ error: 'Slow down a little', retryAfter: s }, 429) : null; };
+  const limited = async action => { const s = await overLimit(env, uid, action); return s ? json({ error: 'Too many requests. Wait a moment and try again.', retryAfter: s }, 429) : null; };
   if (!(m === 'POST' && /\/(messages|typing)$/.test(p))) { const l = await limited('other'); if (l) return l; } // sending and typing have their own limits
   const body = (m === 'POST' || m === 'PUT') && !/\/att$/.test(p) ? await req.json().catch(() => ({})) : {};
 
@@ -296,7 +296,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     return json({ identity: identityOut(await getIdentity(env, uid)), reset: !!have });
   }
   { const km = p.match(/^\/v1\/msg\/keys\/([^/]+)$/); if (km && m === 'GET') {
-    const who = await resolve(env, decodeURIComponent(km[1])); const idr = who && await getIdentity(env, who); if (!idr) return fail(404, "They haven't set up messages yet");
+    const who = await resolve(env, decodeURIComponent(km[1])); const idr = who && await getIdentity(env, who); if (!idr) return fail(404, "This person has not set up messages");
     const devs = (await DB.prepare('SELECT * FROM devices WHERE uid = ? ORDER BY created').bind(who).all()).results;
     return json({ uid: who, identity: identityOut(idr), devices: devs.map(d => deviceOut(d, who === uid)) });
   } }
@@ -398,12 +398,12 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     if (!(await getIdentity(env, uid))) return fail(400, 'Set up your message keys first');
     { const l = await limited('chat'); if (l) return l; }
     if (body.kind === 'dm') {
-      const other = await resolve(env, body.with); if (!other || other === uid) return fail(400, 'Pick someone to message');
-      if (!(await getIdentity(env, other))) return fail(404, "They haven't set up messages yet");
+      const other = await resolve(env, body.with); if (!other || other === uid) return fail(400, 'Select a recipient');
+      if (!(await getIdentity(env, other))) return fail(404, "This person has not set up messages");
       if (await social.isBlocked(env, uid, other)) return fail(403, "You can't message this person");
       const dmKey = [uid, other].sort().join('|'), have = await DB.prepare('SELECT id FROM chats WHERE dm_key = ?').bind(dmKey).first();
       if (have) { await DB.prepare("UPDATE chat_members SET state = 'inbox' WHERE chat_id = ? AND uid = ? AND state IN ('hidden', 'declined')").bind(have.id, uid).run(); return json({ chat: (await chatList(env, uid, { ids: [have.id] }))[0], existing: true }); }
-      const where = await gate(env, uid, other); if (!where) return fail(403, "This person doesn't accept messages from you");
+      const where = await gate(env, uid, other); if (!where) return fail(403, "This person does not accept messages from you");
       const id = rid(12);
       await DB.batch([
         DB.prepare("INSERT INTO chats (id, kind, created_by, created, dm_key, updated) VALUES (?, 'dm', ?, ?, ?, ?)").bind(id, uid, now, dmKey, now),
@@ -412,7 +412,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     }
     if (body.kind === 'group') {
       const list = Array.isArray(body.members) ? body.members.slice(0, MAX_MEMBERS * 2) : [];
-      if (body.nameEnc != null && !isB64u(body.nameEnc, 4000)) return fail(400, 'Bad group name');
+      if (body.nameEnc != null && !isB64u(body.nameEnc, 4000)) return fail(400, 'Invalid group name');
       const add = [], skipped = [];
       for (const who of list) {
         const u = await resolve(env, who);
@@ -485,7 +485,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     await fanout(env, chat.id, { t: 'members', removed: who, reason }); await fanout(env, chat.id, { t: 'kick', uid: who });
   };
   if (sub === '/members/remove' && m === 'POST') {
-    if (!isGroup) return fail(400, 'This is a DM');
+    if (!isGroup) return fail(400, 'This is a direct message');
     const who = await resolve(env, body.who), target = who && await DB.prepare('SELECT role FROM chat_members WHERE chat_id = ? AND uid = ?').bind(chat.id, who).first();
     if (!target) return fail(404, "They aren't in this group");
     if (who === uid) return fail(400, 'Use leave');
@@ -497,7 +497,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     await removeMember(uid, 'left'); return json({ ok: true });
   }
   if (sub === '/role' && m === 'POST') {
-    if (!isGroup) return fail(400, 'This is a DM');
+    if (!isGroup) return fail(400, 'This is a direct message');
     if (chat.role !== 'owner') return fail(403, 'Only the owner can change roles');
     const who = await resolve(env, body.who); if (!who || who === uid || !(await DB.prepare('SELECT 1 FROM chat_members WHERE chat_id = ? AND uid = ?').bind(chat.id, who).first())) return fail(404, "They aren't in this group");
     if (!['admin', 'member', 'owner'].includes(body.role)) return fail(400, 'Role must be admin, member or owner');
@@ -508,8 +508,8 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   }
   if (sub === '/mute' && m === 'POST') { await DB.prepare('UPDATE chat_members SET muted = ? WHERE chat_id = ? AND uid = ?').bind(body.muted ? 1 : 0, chat.id, uid).run(); return json({ ok: true, muted: !!body.muted }); }
   if (sub === '/name' && m === 'POST') {
-    if (!isGroup) return fail(400, 'This is a DM'); if (!isAdminRole) return fail(403, 'Only admins can rename the group');
-    if (body.nameEnc != null && !isB64u(body.nameEnc, 4000)) return fail(400, 'Bad group name');
+    if (!isGroup) return fail(400, 'This is a direct message'); if (!isAdminRole) return fail(403, 'Only admins can rename the group');
+    if (body.nameEnc != null && !isB64u(body.nameEnc, 4000)) return fail(400, 'Invalid group name');
     await DB.prepare('UPDATE chats SET name_enc = ?, updated = ? WHERE id = ?').bind(body.nameEnc || null, now, chat.id).run(); await fanout(env, chat.id, { t: 'chat' }); return json({ ok: true });
   }
 
@@ -525,7 +525,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   /* messages */
   if (sub === '/messages' && m === 'POST') {
     { const l = await limited('send') || await limited('sendDay'); if (l) return l; }
-    if (!idOk(body.id, 16, 64)) return fail(400, 'Message id missing');
+    if (!idOk(body.id, 16, 64)) return fail(400, 'Message ID is missing');
     if (!KINDS.includes(body.kind || 'msg')) return fail(400, 'Unknown kind'); body.kind = body.kind || 'msg';
     if (!isGroup && body.kind === 'skey') return fail(400, 'DMs have no sender keys');
     let other = null;
@@ -533,7 +533,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     const atts = Array.isArray(body.atts) ? body.atts.slice(0, 10) : [];
     for (const a of atts) if (!idOk(a, 16, 40) || !(await DB.prepare('SELECT 1 FROM msg_blobs WHERE key = ? AND uid = ?').bind(`msg/${chat.id}/${a}`, uid).first())) return fail(400, 'Unknown attachment');
     const chk = await checkEnvelope(env, chat, uid, body, body.id); if (chk.status) return json(chk.body, chk.status);
-    if (await DB.prepare('SELECT 1 FROM messages WHERE id = ?').bind(body.id).first()) return fail(409, 'Message id already used');
+    if (await DB.prepare('SELECT 1 FROM messages WHERE id = ?').bind(body.id).first()) return fail(409, 'Message ID is already in use');
     if (chk.skey && body.kind === 'skey' && await DB.prepare('SELECT 1 FROM sender_keys WHERE chat_id = ? AND device_id = ? AND key_id = ?').bind(chat.id, chk.dev.device_id, chk.skey.keyId).first()) return fail(409, 'Make a new sender key; a key is never sent twice');
     const st = [
       DB.prepare('UPDATE chats SET ver = ver + 1, updated = ? WHERE id = ?').bind(now, chat.id),
@@ -605,7 +605,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
 
   /* attachments: opaque encrypted blobs, chat members only */
   if (sub === '/att' && m === 'PUT') {
-    if (!env.FILES) return fail(503, 'Storage is not switched on');
+    if (!env.FILES) return fail(503, 'Storage is not enabled');
     { const l = await limited('att'); if (l) return l; }
     if (+(req.headers.get('content-length') || 0) > MAX_ATT) return fail(413, 'Attachments can be up to 25 MB');
     const buf = await req.arrayBuffer(); if (!buf.byteLength) return fail(400, 'Empty attachment'); if (buf.byteLength > MAX_ATT) return fail(413, 'Attachments can be up to 25 MB');
@@ -635,10 +635,10 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   } }
   /* a file already in your cloud, shared by reference: it lasts as long as it's in your cloud (not end-to-end encrypted: cloud files are stored as uploaded) */
   if (sub === '/cloudref' && m === 'POST') {
-    if (!env.FILES) return fail(503, 'Storage is not switched on');
+    if (!env.FILES) return fail(503, 'Storage is not enabled');
     { const l = await limited('att'); if (l) return l; }
-    if (!fileKeyOk(body.key)) return fail(400, 'Pick a file from your cloud');
-    const head = await env.FILES.head(`users/${uid}/files/${body.key}`); if (!head) return fail(404, "That file isn't in your cloud");
+    if (!fileKeyOk(body.key)) return fail(400, 'Select a file from your cloud');
+    const head = await env.FILES.head(`users/${uid}/files/${body.key}`); if (!head) return fail(404, "This file is not in your cloud");
     const ref = rid(18), name = typeof body.name === 'string' ? body.name.replace(/[\u0000-\u001f]/g, '').slice(0, 200) : null;
     await DB.prepare('INSERT INTO msg_refs (id, chat_id, uid, file_key, name, size, created) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(ref, chat.id, uid, body.key, name, head.size, now).run();
     return json({ ref, size: head.size, name, expires: null });
@@ -657,17 +657,17 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   } }
   /* save a file someone shared into your own cloud: it counts against your storage (downloading to your computer is free) */
   if (sub === '/save' && m === 'POST') {
-    if (!env.FILES) return fail(503, 'Storage is not switched on');
+    if (!env.FILES) return fail(503, 'Storage is not enabled');
     if (body.att) return fail(400, 'Files sent in a chat are end-to-end encrypted: the app opens them on your device and uploads them to your cloud.');
     const row = typeof body.ref === 'string' && await DB.prepare('SELECT * FROM msg_refs WHERE id = ? AND chat_id = ?').bind(body.ref, chat.id).first(); if (!row) return fail(404, 'No such file');
     const as = body.as === undefined ? 'shared-' + row.id : body.as; if (!fileKeyOk(as)) return fail(400, 'Bad file name');
     const src = await env.FILES.get(`users/${row.uid}/files/${row.file_key}`); if (!src) return fail(410, 'The sender removed this file from their cloud.');
     const a = await cloudAccount(env, uid), dest = `users/${uid}/files/${as}`, old = await env.FILES.head(dest), grow = src.size - (old ? old.size : 0);
-    if (!cloudCanUpload(a)) { src.body.cancel(); return fail(402, 'Your cloud plan has ended. Downloading to your computer is still free.'); }
+    if (!cloudCanUpload(a)) { src.body.cancel(); return fail(402, 'Your cloud plan has ended. Downloading to your computer is still available at no cost.'); }
     // the same rules as an upload (cloud.js): room is taken in one step, and a file being replaced must still be the one measured
-    if (!(await cloudTake(env, uid, grow, cloudLimitOf(a)))) { src.body.cancel(); return fail(413, 'Not enough room in your cloud. Downloading to your computer is still free.'); }
+    if (!(await cloudTake(env, uid, grow, cloudLimitOf(a)))) { src.body.cancel(); return fail(413, 'Not enough cloud storage. Downloading to your computer is still available at no cost.'); }
     let w = null; try { w = await env.FILES.put(dest, src.body, { httpMetadata: { contentType: mediaType(src.httpMetadata && src.httpMetadata.contentType) }, ...(old ? { onlyIf: { etagMatches: old.etag } } : {}) }); } finally { if (!w) await cloudGiveBack(env, uid, grow); }
-    if (!w) return fail(409, 'That file in your cloud changed meanwhile. Try again.');
+    if (!w) return fail(409, 'The file in your cloud has changed. Try again.');
     if (grow < 0) await cloudGiveBack(env, uid, -grow);
     const bytes = ((await DB.prepare('SELECT bytes FROM cloud_users WHERE uid = ?').bind(uid).first()) || {}).bytes;
     return json({ ok: true, key: as, size: src.size, bytes, limit: cloudLimitOf(a) });
