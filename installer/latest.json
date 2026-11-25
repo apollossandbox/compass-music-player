@@ -1,5 +1,5 @@
 {
-  "version": "2.0.32",
+  "version": "2.0.33",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "1d58c0dd6475ba64",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "2538eabe11f44994a55eb7e119b7036d9e708e2b79de3e25573fce0c77d61e7b",
-        "size": 1177426
+        "sha256": "aceeac7aba39e1231a389bba3819e6d975a195b4cb227bced353154645c0ed17",
+        "size": 1182972
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,28 @@
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "With the sidebar tucked away, the album's colour reaches the left edge of the window (no dark strip). Switching pages is calm: cards fade in quickly instead of bouncing up, on desktop and web. The Cover window no longer shows a shadow box around its close button and buttons.",
+  "notes": "CD Player: Pause then Load disc carries on where you paused instead of starting from track 1. View Only opens the CD without playing the music. The example Movie disc no longer shows as a 0-track project anywhere (CD Player, Artists, Move/Add to menus). Hidden controls (H) come back when you leave the CD Player; the tracklist no longer covers the CD in small windows. Exit in the CD editor goes back to the viewer; closing the Store CD viewer no longer pauses your music. The album Play button resumes a paused album instead of restarting it; Pause no longer rebuilds the CD Player panel. The viewer's export menu has a Picture option. Folders show their real song count and play all their projects. Opening a project no longer highlights a song picked earlier; cancelling New project or New sequel keeps you where you were. Dialogs no longer draw boxes behind their rows. Light mode: switches that are on look on, and the low-space warning is readable. Escape goes back on the Store album and artist pages and the FL Studio screen; the offline Store shows the right header. Wording fixes: gift copies message, and the storage legend says Compass Music Player.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.33",
+      "d": "2026-11-25",
+      "items": [
+        "CD Player: Pause then Load disc carries on where you paused instead of starting from track 1.",
+        "View Only opens the CD without playing the music.",
+        "The example Movie disc no longer shows as a 0-track project anywhere (CD Player, Artists, Move/Add to menus).",
+        "Hidden controls (H) come back when you leave the CD Player; the tracklist no longer covers the CD in small windows.",
+        "Exit in the CD editor goes back to the viewer; closing the Store CD viewer no longer pauses your music.",
+        "The album Play button resumes a paused album instead of restarting it; Pause no longer rebuilds the CD Player panel.",
+        "The viewer's export menu has a Picture option.",
+        "Folders show their real song count and play all their projects.",
+        "Opening a project no longer highlights a song picked earlier; cancelling New project or New sequel keeps you where you were.",
+        "Dialogs no longer draw boxes behind their rows.",
+        "Light mode: switches that are on look on, and the low-space warning is readable.",
+        "Escape goes back on the Store album and artist pages and the FL Studio screen; the offline Store shows the right header.",
+        "Wording fixes: gift copies message, and the storage legend says Compass Music Player."
+      ]
+    },
     {
       "v": "2.0.32",
       "d": "2026-11-25",
@@ -287,21 +306,6 @@
         "Changing a setting no longer makes the whole page jump. Only the button you pressed moves.",
         "Light mode: the CD Player song list and track numbers are readable.",
         "Button sounds stay quiet while music plays."
-      ]
-    },
-    {
-      "v": "2.0.13",
-      "d": "2026-11-25",
-      "items": [
-        "Updates install inside the app: Update and restart downloads the new version, installs it without the setup wizard and reopens Compass by itself.",
-        "Verified digital albums are read-only everywhere: details, songs, statuses, discs and the CD. Make My Version gives you your own copy to change.",
-        "3D buttons are off by default; turn them on in Settings.",
-        "The CD viewer that comes up by itself stays closed for the rest of that listening session once you close it.",
-        "Editing a project's theme turns Override project themes off, so you see your change.",
-        "Every card's menu has Open and Play, albums included.",
-        "Launcher: the project grid shows round FL Studio icons like an app grid.",
-        "CD Creator: Delete design asks and works; light-mode CD viewer text is readable.",
-        "Phone layout of the app: bottom tabs, mini player, long-press menus, centred covers."
       ]
     }
   ]

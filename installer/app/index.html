@@ -1150,7 +1150,7 @@ img { -webkit-user-drag: none; }
 .cap { padding: 9px 0 10px; border-top: 1px solid var(--line); } .set-card h2 + .cap { border-top: 0; } .cap-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 7px; font-size: 13.5px; }
 .cap-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line); } .cap-bar i { display: block; height: 100%; }
 .cap-me { background: var(--accent, #4c8dff); } .cap-dir { background: #8b6cf0; } .cap-other { background: color-mix(in srgb, var(--ink3) 55%, transparent); } .cap-cloud { background: #3aa0ff; } .cap-full { background: #e5484d; } .cap-free { background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line2, var(--line)); }
-.cap-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font-size: 12px; color: var(--ink2); } .cap-key span { display: inline-flex; align-items: center; gap: 6px; } .cap-key span > i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; } .cap-warn { color: #f5a623; font-weight: 700; }
+.cap-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font-size: 12px; color: var(--ink2); } .cap-key span { display: inline-flex; align-items: center; gap: 6px; } .cap-key span > i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; } .cap-warn { color: #f5a623; font-weight: 700; } :root[data-theme="light"] .cap-warn, :root[data-tone="light"] .cap-warn { color: #9a4f00; } /* light: dark amber, the bright one was unreadable on silver */
 .cm-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; } .cm-tools .search { flex: 1 1 200px; min-width: 160px; } .cm-err { color: #e5484d; font-size: 13px; }
 .cm-list { max-height: min(56vh, 520px); overflow: auto; margin: 0 -4px; padding: 0 4px; } .cm-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
 .cm-art { width: 40px; height: 40px; border-radius: 6px; overflow: hidden; display: block; } .cm-art img, .cm-art .acard-ph { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1567,7 +1567,7 @@ html[data-crystal] .side { background: linear-gradient(180deg, rgba(255,255,255,
 html[data-crystal] :is(.box, .glass, .set-card, .acard:hover) { -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); }
 html[data-crystal] :is(.btn, .tbtn, .pso-btn) { -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); text-shadow: none; }
 html[data-crystal] .seg, html[data-crystal] .switch { background: rgba(0,0,0,.18); box-shadow: inset 0 1px 3px rgba(0,0,0,.25); }
-html[data-crystal][data-tone="light"] .seg, html[data-crystal][data-tone="light"] .switch { background: rgba(255,255,255,.4); box-shadow: inset 0 1px 3px rgba(20,30,50,.12); }
+html[data-crystal][data-tone="light"] .seg, html[data-crystal][data-tone="light"] .switch:not([aria-checked="true"]) { background: rgba(255,255,255,.4); box-shadow: inset 0 1px 3px rgba(20,30,50,.12); }
 html[data-crystal] .pwash { display: none; }
 html[data-crystal] body[data-view="cdplayer"] #main { background: none; }
 
@@ -1876,7 +1876,7 @@ html[data-theme="light"] { --d-btn: 0 1px 1px rgba(20,30,45,.12), 0 2px 6px -2px
   --d-3: 0 2px 6px rgba(20,30,45,.12), 0 26px 60px -22px rgba(20,30,45,.4);
   --d-in: inset 0 1px 3px rgba(20,30,45,.18), inset 0 0 0 1px rgba(20,30,45,.06); }
 :where(.set-card, .box, .pcard, .stat-card, .fl-card, .srv-card, .wr-p) { box-shadow: var(--d-2); }
-:where(#ctx, .ctx, .menu, #modal .m, .modal > div, .eqpop, .pop, .toast, .upw) { box-shadow: var(--d-3); }
+:where(#ctx, .ctx, .menu, #modal .m, .eqpop, .pop, .toast, .upw) { box-shadow: var(--d-3); } /* not .modal > div: those are the dialog's own rows, and the deep shadow drew a box behind each */
 :where(.acard-art, .bigcov, .cov, .tcov, .srv-cover, .cp-cov, .art-al .art-alc) { box-shadow: 0 2px 4px rgba(0,0,0,.25), 0 14px 30px -14px rgba(0,0,0,.75); }
 :where(.bar) { box-shadow: 0 -1px 0 var(--line), 0 -14px 34px -20px rgba(0,0,0,.7); }
 :where(#side, .side) { box-shadow: 1px 0 0 var(--line), 10px 0 30px -24px rgba(0,0,0,.8); }
@@ -2069,7 +2069,7 @@ const RO_TRK_ACTS = new Set(['edit', 'set-st', 'cycle-st', 'ctx-addver', 'ctx-re
 const CD_EDIT_ACTS = new Set(['ctx-editcd', 'ctx-editany', 'cdh-open', 'cdh-variant', 'cdh-vdel', 'cdh-vuse', 'cdh-maincover']);
 const cdNoEdit = c => !!c && ((isMine(c) && isVerified(c) && !c.cdOnly) || (c.cdOnly && (s => s && isMine(s) && isVerified(s))(col(c.linkTo || c.copyOf))));
 function cdEditAny(c) {
-  if (!c) return; if (UI.vw) closeViewer();
+  if (!c) return; if (UI.vw) { UI.cdVwBack = { id: UI.vwCol || c.id, list: UI.vwList, fromCp: !!UI.vw.fromCp }; closeViewer(); } /* Exit in the CD Creator brings this viewer back */
   if (cdOwn(c)) { S.view = 'cd'; S.cd.home = false; cdOpenTab(c.id); return; }
   let m = (S.cds || []).find(x => x.copyOf === c.id);
   if (!m) { const D = JSON.parse(JSON.stringify(design(c))); m = newProject(c.name + ' (my version)'); Object.assign(m, { cdOnly: true, tracks: [], linkTo: c.id, copyOf: c.id, artists: [...(c.artists || [])], h1: c.h1, h2: c.h2 });
@@ -2289,7 +2289,7 @@ function statTick() {
   if (++STAT.dirty > 60) { STAT.dirty = 0; save(); }
 }
 function vwCap() {
-  const el = document.getElementById('vwcap'); if (!el || !UI.vw) return; const c = cdCol(); if (!c) return; const t = S.cur && trk(S.cur), on = t && c.tracks.includes(t.id);
+  const el = document.getElementById('vwcap'); if (!el || !UI.vw) return; const c = cdCol(); if (!c) return; const t = S.cur && trk(S.cur), on = t && colTracks(c).some(x => x.id === t.id);
   const et = document.getElementById('vwcapt'), k = pcolors(c)[0], glow = k ? `color-mix(in srgb, ${k} 70%, transparent)` : '';
   const put = (e, lines) => { if (!e) return; const h = lines.filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(''); if (e.innerHTML !== h) { e.innerHTML = h; e.style.setProperty('--capglow', glow); } };
   put(et, [c.name, projArtist(c)]); // above the case
@@ -2316,7 +2316,7 @@ function playPaint() {
     if (r.classList.contains('playing') === on && r.classList.contains('live') === live) continue;
     r.classList.toggle('playing', on); r.classList.toggle('live', live);
     if (b) { const num = b.querySelector('.num'); b.innerHTML = (num ? num.outerHTML : '') + (live ? '<span class="eqb" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : '') + ico(live ? 'pause' : 'play', 16); b.setAttribute('aria-label', (live ? 'Pause ' : 'Play ') + ((trk(r.dataset.id) || {}).title || '')); } }
-  for (const b of main.querySelectorAll('[data-act="play-col"][data-id]')) { const c = col(b.dataset.id); if (!c) continue; const p = S.playing && c.tracks.includes(S.cur); b.innerHTML = b.innerHTML.replace(/<svg[\s\S]*<\/svg>/, ico(p ? 'pause' : 'play', b.closest('.acard') ? 20 : 22)); b.setAttribute('aria-label', p ? 'Pause' : 'Play'); b.title = p ? 'Pause' : 'Play'; }
+  for (const b of main.querySelectorAll('[data-act="play-col"][data-id]')) { const c = col(b.dataset.id); if (!c) continue; const p = S.playing && (isFolder(c) ? folderSongs(c).some(t => t.id === S.cur) : c.tracks.includes(S.cur)); b.innerHTML = b.innerHTML.replace(/<svg[\s\S]*<\/svg>/, ico(p ? 'pause' : 'play', b.closest('.acard') ? 20 : 22)); b.setAttribute('aria-label', p ? 'Pause' : 'Play'); b.title = p ? 'Pause' : 'Play'; }
   renderBar(); saveSoon();
 }
 function swapAnim() { const n = $('.bar .now'); if (n) { n.classList.remove('swap'); void n.offsetWidth; n.classList.add('swap'); } }
@@ -2347,6 +2347,7 @@ const CONTENT = [['main', 'Main'], ['bonus', 'Bonus'], ['demo', 'Demo'], ['instr
 const publishBlock = c => { const ts = colTracks(c); if (!ts.length) return 'Add songs first'; const n = ts.filter(t => t.status !== 'final').length; return n ? `Mark every song Final to publish (${n} left)` : ''; };
 const isFrozen = c => !!(c && (c.archived || (c.mine && (!S.ledger || typeof isVerified !== 'function' || isVerified(c))))); // verified digital albums and archived projects can't be edited; local ones can // digital albums and archived projects can't be edited
 const kidsOf = f => (f && f.kids || []).map(col).filter(Boolean);
+const folderSongs = (f, seen = new Set()) => { if (!f || seen.has(f.id)) return []; seen.add(f.id); return [...new Set([...colTracks(f), ...kidsOf(f).flatMap(k => isFolder(k) ? folderSongs(k, seen) : colTracks(k))])]; }; /* a folder's songs are the songs of the projects inside it */
 const shown = c => !c.archived && !c.parent && !c.example; // the example disc lives in the CD Player
 const meName = () => (S.concept && S.concept.artist && S.concept.artist !== 'Artist Name' ? S.concept.artist : '') || 'My';
 const trackBytes = t => (t.size || 0) + (t.versions || []).reduce((a, v) => a + (v.size || 0), 0);
@@ -2681,7 +2682,7 @@ async function dupTracks(ids, to) {
   for (const id of ids) { const t = trk(id); if (!t) continue; const b = await DB.get(keyOf(t)); const nt = { ...JSON.parse(JSON.stringify(t)), id: uid(), title: t.title + ' (copy)', versions: [], ver: null, added: Date.now() }; nt.ver = nt.id; if (b) { await DB.put(nt.id, b); srcs[nt.id] = URL.createObjectURL(b); } S.tracks.push(nt); if (c && !isMine(c)) { const at = c.tracks.indexOf(id); if (at < 0) c.tracks.push(nt.id); else c.tracks.splice(at + 1, 0, nt.id); } n++; }
   UI.sel.clear(); save(); refresh(); toast(`Duplicated ${n} ${n === 1 ? 'song' : 'songs'}${to && c ? ' into ' + c.name : ''}`);
 }
-const targetsMenu = (ids, act, label) => S.cols.filter(c => !isMine(c) && !c.archived && !(S.view === 'collection' && c.id === S.colId)).slice(0, 14).map(c => ({ label: (label ? label + ' ' : '') + c.name, act, id: c.id, k: ids.join(','), icon: isFolder(c) ? 'folder' : 'disc' }));
+const targetsMenu = (ids, act, label) => S.cols.filter(c => !isMine(c) && !c.archived && !c.example && !(S.view === 'collection' && c.id === S.colId)).slice(0, 14).map(c => ({ label: (label ? label + ' ' : '') + c.name, act, id: c.id, k: ids.join(','), icon: isFolder(c) ? 'folder' : 'disc' }));
 function bulkMenu(ids) {
   const fromMine = S.view === 'collection' && isMine(col(S.colId));
   return [{ head: ids.length + ' songs selected' }, { label: 'Play', act: 'bulk-play', k: ids.join(','), icon: 'play' }, { label: 'Export ' + ids.length + ' songs', act: 'bulk-export', k: ids.join(','), icon: 'save' }, { label: 'Duplicate', act: 'bulk-dup', k: ids.join(','), icon: 'copy' }, ...(targetsMenu(ids, 'dup-to').length ? [{ label: 'Duplicate to…', icon: 'copy', sub: targetsMenu(ids, 'dup-to') }] : []), { sep: 1 },
@@ -2720,6 +2721,7 @@ function renderList() {
   }
   el.classList.remove('discs-on');
   if (arr.length) { el.innerHTML = arr.map((t, i) => rowHTML(t, i, inCol)).join('') + (pc ? addBtn + metaFoot(pc) : ''); return; }
+  if (pc && isFolder(pc)) { el.innerHTML = ''; return; }
   const filtered = S.tracks.length > 0;
   el.innerHTML = `<div class="empty"><p><b>${inCol ? 'No songs yet' : filtered ? 'No matches' : 'Your library is empty'}</b></p><p class="faint">${inCol ? 'Add audio files, or drag songs onto this project in the sidebar.' : filtered ? 'Try another search or filter.' : 'Drag audio files here or click Add music.'}</p>${filtered && !inCol ? (S.libQ ? '<div class="crow"><button class="btn" data-act="libq-clear">Clear search</button></div>' : '') : `<div class="crow"><button class="btn primary" data-act="add">${inCol ? 'Add songs' : 'Add music'}</button></div>`}</div>`;
 }
@@ -2734,9 +2736,9 @@ function lentOverlay(c) { if (!S.ledger || !isMine(c)) return ''; const a = Ledg
   return `<span class="lent-ov" data-act="loan-menu" data-id="${c.id}" title="Right-click for options"><b>${esc(handleOf(a.loan.to))}</b><small><i data-until="${a.loan.until}">${leftTxt(a.loan.until)}</i> left</small></span>`; }
 function projCard(c, n, all, d3) {
   const same = !!all && all.length > 1 && new Set(all.map(projArtist)).size < 2;
-  const ts = colTracks(c), k = pcolors(c), year = c.targetDate ? fdate(c.targetDate) : '';
+  const ts = isFolder(c) ? folderSongs(c) : colTracks(c), k = pcolors(c), year = c.targetDate ? fdate(c.targetDate) : '';
   return `<div class="acard ${isFolder(c) ? 'is-folder' : ''}" role="button" tabindex="0" draggable="true" data-act="col" data-id="${c.id}" style="--n:${n};--glow:${k[0]}" aria-label="Open ${esc(c.name)}">
-    <div class="acard-art ${(d3 = lib3dFor(c, d3)) ? 'a3d' : ''}">${d3 ? model3d(c, albumArt(c), 'case') : albumArt(c)}${lentOverlay(c)}${c.remote ? dlBadge(c) : ''}<button class="acard-play" data-act="play-col" data-id="${c.id}" aria-label="Play ${esc(c.name)}" title="Play">${ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', 20)}</button></div>
+    <div class="acard-art ${(d3 = lib3dFor(c, d3)) ? 'a3d' : ''}">${d3 ? model3d(c, albumArt(c), 'case') : albumArt(c)}${lentOverlay(c)}${c.remote ? dlBadge(c) : ''}<button class="acard-play" data-act="play-col" data-id="${c.id}" aria-label="Play ${esc(c.name)}" title="Play">${ico(S.playing && ts.some(t => t.id === S.cur) ? 'pause' : 'play', 20)}</button></div>
     <div class="acard-t" title="${esc(c.name)}">${esc(c.name)}${isMine(c) && !isFolder(c) && isVerified(c) ? `<span class="vs-tip" title="${esc(copyLabel(c))}">${seal(17)}</span>` : ''}</div>
     <div class="acard-s">${(isFolder(c) ? [isMine(c) ? 'Folder' : 'Folder', kidsOf(c).length ? kidsOf(c).length + ' ' + (kidsOf(c).length === 1 ? 'project' : 'projects') : '', ts.length ? ts.length + (ts.length === 1 ? ' song' : ' songs') : ''] : [isMine(c) ? (S.libTab === 'mine' ? '' : 'Digital album') : KINDS[c.type], same && !isMine(c) ? '' : projArtist(c), ts.length + ' ' + (ts.length === 1 ? 'song' : 'songs'), c.archived ? 'Archived' : isMine(c) && c.targetDate ? String(new Date(c.targetDate + 'T12:00').getFullYear()) : year]).filter(Boolean).map(esc).join(' · ')}</div>${S.ledger && isMine(c) && !isFolder(c) ? ownBadge(c, 'card') : ''}
   </div>`;
@@ -2783,6 +2785,7 @@ function renderMainX() { requestAnimationFrame(applySlides); if (S.view === 'cd'
   if (enter && S.view === 'collection' && window.tpDesktop && tpDesktop.pdir) { const c = col(S.colId); if (c && !c.remote && !c.savedAt && !isFolder(c) && !(UI.autoSaved = UI.autoSaved || new Set()).has(c.id)) { UI.autoSaved.add(c.id); setTimeout(() => saveToDataFolder(c, { quiet: true }).then(() => { if (S.view === 'collection' && S.colId === c.id) renderMain(); }).catch(() => { }), 800); } }
   if (S.view !== 'launcher') { UI.flScreen = false; if (UI.lRecent && UI.lRecent !== 'busy') UI.lRecentStale = true; else UI.lRecent = null; }
   if (S.view !== 'store' && (UI.spId || UI.spArtist || UI.srvOpen)) { UI.spId = null; UI.spArtist = null; spLeave(); }
+  if (S.view !== 'cdplayer') UI.cpBare = false; /* hidden controls (H) come back once you leave the CD Player */
   if (S.view !== 'cdplayer' && UI.cpOn) { UI.cpOn = false; spLeave(); } // leaving the Launcher closes the FL Studio screen; recent list reloads on return
   modGate(); modTick();
   m.classList.toggle('enter', enter);
@@ -2827,7 +2830,7 @@ LIBVIEWS.artists = () => {
         <button class="ico art-edit" data-act="art-menu" data-k="${esc(name)}" title="Change picture or header" aria-label="Change picture or header">${ico('image', 16)}</button></header>
       <div class="art-acts"><button class="playbig" data-act="art-play" data-k="${esc(name)}" aria-label="Play ${esc(name)}">${ico('play', 22)}</button><button class="ico pa" data-act="art-shuffle" data-k="${esc(name)}" title="Shuffle" aria-label="Shuffle">${ico('shuffle', 20)}</button></div>
       <div class="art-body"><div><h3 class="art-sec">${UI.artAll ? 'All songs' : 'Most played'}${ts.length > 10 ? `<button class="art-all" data-act="art-all">${UI.artAll ? 'Top 10' : `All ${ts.length}`}</button>` : ''}</h3><div id="list" class="list art-songs ${UI.artAll ? 'all' : ''}"></div></div>
-      ${(() => { const al = S.cols.filter(c => !isFolder(c) && !c.archived && projArtists(c).some(a => a.toLowerCase() === name.toLowerCase())).sort((x, y) => (y.created || 0) - (x.created || 0));
+      ${(() => { const al = S.cols.filter(c => !isFolder(c) && !c.archived && !c.example && projArtists(c).some(a => a.toLowerCase() === name.toLowerCase())).sort((x, y) => (y.created || 0) - (x.created || 0));
         return al.length ? `<aside class="art-albums"><h3 class="art-sec">Projects & albums</h3>${al.map(c => `<button class="art-al" data-act="col" data-id="${c.id}"><span class="art-alc">${albumArt(c)}</span><span><b>${esc(c.name)}</b><small>${isMine(c) ? 'Digital album' : KINDS[c.type] || ''} · ${plural(colTracks(c).length, 'song')}</small></span></button>`).join('')}</aside>` : ''; })()}</div></section></div>`;
 };
 /* a digital album stays in the CD Creator if it started as your project or has a CD design; imported albums don't */
@@ -2916,9 +2919,9 @@ function introHTML(c) {
 }
 function renderProject(m) {
   const c = col(S.colId); if (!c) { S.view = 'library'; return renderLibrary(m); }
-  const ts = colTracks(c), link = `compass.fm/${slug(S.concept.artist)}/${slug(c.name)}`;
+  const ts = isFolder(c) ? folderSongs(c) : colTracks(c), link = `compass.fm/${slug(S.concept.artist)}/${slug(c.name)}`;
   const nF = ts.filter(t => t.status === 'final').length, nD = ts.filter(t => t.status === 'demo').length, nU = ts.filter(t => t.status === 'unmixed').length;
-  const fol = isFolder(c), playing = S.playing && c.tracks.includes(S.cur), dig = isMine(c);
+  const fol = isFolder(c), playing = S.playing && ts.some(t => t.id === S.cur), dig = isMine(c);
   m.innerHTML = `<section class="chero">
     <div class="covcol"><div class="covwrap" id="covwrap"><div class="bigcov" style="${artFull(c) ? `background:url(${lod(artFull(c), 340)}) center/cover` : pcovFull(c)}"${lodAttr(artFull(c), 340)}></div></div></div>
     <div class="cinfo">
@@ -2944,7 +2947,7 @@ function renderProject(m) {
       </div>
     </div></section>
     ${fol ? `<section class="fkids"><h3>Projects</h3>${kidsOf(c).length ? `<div class="pgrid">${kidsOf(c).map(projCard).join('')}</div>` : '<p class="faint small">Empty. Drag projects onto this folder in the Library.</p>'}</section>` : ''}
-    ${isMine(c) ? colhead.replace('class="colhead"', 'class="colhead ro"') : colhead}${c.archived && !isMine(c) ? `<div class="arch-note">${ico('lock', 15)}<span>Archived. It's saved exactly as it was and can't be edited.</span><button class="btn sm" data-act="ctx-newver" data-id="${c.id}">New version</button></div>` : ''}<div id="list" class="list${isMine(c) ? ' ro' : ''}"></div>`;
+    ${fol && !colTracks(c).length ? '' : isMine(c) ? colhead.replace('class="colhead"', 'class="colhead ro"') : colhead}${c.archived && !isMine(c) ? `<div class="arch-note">${ico('lock', 15)}<span>Archived. It's saved exactly as it was and can't be edited.</span><button class="btn sm" data-act="ctx-newver" data-id="${c.id}">New version</button></div>` : ''}<div id="list" class="list${isMine(c) ? ' ro' : ''}"></div>`;
   S.projTab = 'tracks';
   UI.introSeen = UI.introSeen || new Set(); if (c.intro && c.intro.on && !UI.introSeen.has(c.id)) { UI.introSeen.add(c.id); m.insertAdjacentHTML('beforeend', introHTML(c)); m.scrollTop = 0; }
 }
@@ -3252,7 +3255,7 @@ function openModal(kind, id, x = {}) {
     if (fresh && !motionOff()) { const [x, y] = UI.lastPt || [innerWidth / 2, innerHeight / 2], dx = (x - innerWidth / 2) * .6, dy = (y - innerHeight / 2) * .6; md.animate([{ transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.55)`, opacity: .2 }, { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.25,1.05)' }); } applySlides(); const f = $('input,select', md); if (f) { f.focus(); if (f.select) f.select(); } });
 }
 const askName = (def, count, from, coverBlob, dtype) => new Promise(res => { UI.mCover = null; UI.mCoverDef = coverBlob ? URL.createObjectURL(coverBlob) : ''; UI.mCoverHint = coverBlob ? 'From the download.' : 'No cover in the download.'; UI.nameResolve = res; openModal('name', null, { def, count, from, dtype }); });
-function closeModal(v) { qrStop(); { ['#app', '#bar', '#acctchip'].forEach(q => { const n = $(q); if (n) n.inert = false; }); const rf = UI.mReturn; UI.mReturn = null; setTimeout(() => { if (rf && rf.isConnected && !UI.modal && rf.focus) rf.focus({ preventScroll: true }); }, 0); } { const m = UI.modal; if (m && m.kind === 'proj' && m.x && m.x.isNew && !m.done) { const c = col(m.id); if (c && !c.tracks.length) { S.cols = S.cols.filter(x => x !== c); if (S.colId === c.id) { S.view = 'library'; S.colId = null; } setTimeout(refresh, 0); } } } if (UI.modal && UI.modal.kind === 'lstyle' && UI.lsSnap && !UI.lsKeep) { const f = findLayer(UI.modal.id); if (f) { Object.keys(f.L).forEach(k => delete f.L[k]); Object.assign(f.L, JSON.parse(UI.lsSnap)); cdDirty(); renderCdPanel(); } } UI.lsSnap = null; UI.lsKeep = false; const r = UI.nameResolve; UI.nameResolve = null; if (r) r(v ?? null); setTimeout(() => { UI.mCover = null; UI.mCoverDef = ''; }, 0); UI.modal = null; $('#modal').classList.remove('open'); $('#modal').inert = true; $('#scrim').classList.remove('open'); }
+function closeModal(v) { qrStop(); { ['#app', '#bar', '#acctchip'].forEach(q => { const n = $(q); if (n) n.inert = false; }); const rf = UI.mReturn; UI.mReturn = null; setTimeout(() => { if (rf && rf.isConnected && !UI.modal && rf.focus) rf.focus({ preventScroll: true }); }, 0); } { const m = UI.modal; if (m && m.kind === 'proj' && m.x && m.x.isNew && !m.done) { const c = col(m.id); if (c && !c.tracks.length) { S.cols = S.cols.filter(x => x !== c); if (S.colId === c.id) { const fr = m.x.from; if (fr && (fr.view !== 'collection' || col(fr.colId))) { S.view = fr.view; S.colId = fr.colId; } else { S.view = 'library'; S.colId = null; } } /* cancelled: back to the page it was started from */ setTimeout(refresh, 0); } } } if (UI.modal && UI.modal.kind === 'lstyle' && UI.lsSnap && !UI.lsKeep) { const f = findLayer(UI.modal.id); if (f) { Object.keys(f.L).forEach(k => delete f.L[k]); Object.assign(f.L, JSON.parse(UI.lsSnap)); cdDirty(); renderCdPanel(); } } UI.lsSnap = null; UI.lsKeep = false; const r = UI.nameResolve; UI.nameResolve = null; if (r) r(v ?? null); setTimeout(() => { UI.mCover = null; UI.mCoverDef = ''; }, 0); UI.modal = null; $('#modal').classList.remove('open'); $('#modal').inert = true; $('#scrim').classList.remove('open'); }
 
 /* ---------- CD creator: procedural clear jewel case + art compiler ---------- */
 const BLEED = 3, TEXMM = 6, PRINTMM = 300 / 25.4;
@@ -3819,9 +3822,12 @@ function loop3D() {
   const cv = C3.r.domElement, box = cv.parentElement, w = box.clientWidth, h = box.clientHeight;
   if (w && h && (C3.w !== w || C3.h !== h)) { C3.w = w; C3.h = h; C3.r.setSize(w, h, false); C3.cam.aspect = w / h; C3.cam.updateProjectionMatrix(); C3.offKey = null; C3.dirty = true; }
   { // simple view: the case sits a little smaller, centred, so album/artist fit above it and the song below it
-    const vw = UI.vw && document.getElementById('viewer'), bare = vw && vw.classList.contains('bare'), goal = bare ? h * .015 : 0, zg = bare ? .8 : 1;
+    const vw = UI.vw && document.getElementById('viewer'), bare = vw && vw.classList.contains('bare'), goal = bare ? h * .015 : 0; let zg = bare ? .8 : 1, xg = 0;
+    if (vw && !bare && box.id === 'vwstage') { const L = document.getElementById('vwlist'); if (L && !L.hidden && !L.classList.contains('min') && L.offsetWidth) { /* the song list is open: the case moves left (and if need be shrinks) so the list never covers it */
+      const half = h * .36 * 42 / Math.max(12, C3.z || 42), room = L.offsetLeft - 16 - 80; if (w / 2 + half > L.offsetLeft - 16) { xg = Math.max(0, Math.min(w / 2 + half - (L.offsetLeft - 16), w / 2 - half - 80)); if (room > 0 && room < half * 2) zg = Math.max(.5, room / (half * 2)); if (zg < 1) xg = Math.max(0, w / 2 - 80 - room / 2); } } }
     C3.zCur = (C3.zCur || 1) + (zg - (C3.zCur || 1)) * .12; if (Math.abs(zg - C3.zCur) < .002) C3.zCur = zg; if (C3.cam.zoom !== C3.zCur) { C3.cam.zoom = C3.zCur; C3.cam.updateProjectionMatrix(); C3.offKey = null; } C3.offCur = (C3.offCur || 0) + (goal - (C3.offCur || 0)) * .12; if (Math.abs(goal - C3.offCur) < .5) C3.offCur = goal;
-    const key = w + 'x' + h + ':' + Math.round(C3.offCur); if (w && h && C3.offKey !== key) { C3.offKey = key; if (C3.offCur > .5) C3.cam.setViewOffset(w, h, 0, Math.round(C3.offCur), w, h); else C3.cam.clearViewOffset(); }
+    C3.xCur = (C3.xCur || 0) + (xg - (C3.xCur || 0)) * .12; if (Math.abs(xg - C3.xCur) < .5) C3.xCur = xg;
+    const key = w + 'x' + h + ':' + Math.round(C3.offCur) + ':' + Math.round(C3.xCur); if (w && h && C3.offKey !== key) { C3.offKey = key; if (C3.offCur > .5 || C3.xCur > .5) C3.cam.setViewOffset(w, h, Math.round(C3.xCur), Math.round(C3.offCur), w, h); else C3.cam.clearViewOffset(); }
   }
   const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   C3.rx += (C3.tx - C3.rx) * .14; C3.ry += (C3.ty - C3.ry) * .14; C3.z += (C3.tz - C3.z) * .12;
@@ -3883,19 +3889,19 @@ function viewerFor(id, opts = {}) {
   const c = col(id); if (!c) return; UI.vwList = opts.list || UI.vwList || cdList().map(x => x.id);
   if (UI.vw) { UI.vwCol = id; S.cd.colId = id; buildCase(); vwTitle(); renderVwList(); vwBg(); } else { UI.vwCol = id; S.cd.colId = id; openViewer('case'); UI.vw.list = true; renderVwList(); renderViewerBar(); $('#viewer').classList.remove('bare'); }
   if (opts.store) { UI.vw.store = { price: c.release && c.release.cd }; UI.vw.auto = true; UI.vw.list = true; renderViewerBar(); renderVwList(); }
-  if (opts.play) { UI.vw.auto = true; UI.vw.playing = true; const ts = colTracks(c); if (ts.length) { if (S.playing && c.tracks.includes(S.cur)) S.queue = ts.map(t => t.id); else playTrack(ts[0].id, ts.map(t => t.id)); } renderViewerBar(); }
+  if (opts.play) { UI.vw.auto = true; UI.vw.playing = true; const ts = colTracks(c); if (ts.length) { if (S.cur && ts.some(t => t.id === S.cur)) { S.queue = ts.map(t => t.id); if (!S.playing) toggle(); } else playTrack(ts[0].id, ts.map(t => t.id)); } renderViewerBar(); }
   { const d = design(c), ls = Object.values(d).flatMap(sd => (sd && sd.layers) || []); ls.filter(l => l.type === 'img').forEach(l => getImg(l.src)); waitFonts(ls).then(() => { if (UI.vw) cdPaintTex(); }); }
 }
 function vwStepCD(k) { const L = UI.vwList || [], i = L.indexOf(UI.vwCol || (cdCol() || {}).id), n = L[(i + k + L.length) % L.length]; if (n && L.length > 1) viewerFor(n, { play: UI.vw && UI.vw.playing }); }
-function vwTitle() { const c = cdCol(); if (!c) return; { const v = $('#viewer'); if (v) v.classList.toggle('ro', cdNoEdit(c)); } $('#vwtitle').innerHTML = `${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-prevcd" title="Previous CD ([)" aria-label="Previous CD">${ico('chevL', 18)}</button>` : logo(28)}<span>${c.logo && srcs[c.logo] ? `<img class="vw-logo" src="${srcs[c.logo]}" alt="${esc(c.name)}">` : `<b>${esc(c.name)}</b>`}<small>${esc(projArtist(c))}${projArtist(c) ? ' · ' : ''}${colTracks(c).length} songs</small></span>${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-nextcd" title="Next CD (])" aria-label="Next CD">${ico('chevR', 18)}</button>` : ''}`; }
-const vwMine = () => { const c = cdCol(); return !!(S.playing && S.cur && c && c.tracks.includes(S.cur)); }; // the play button only shows pause when this CD is what's playing
+function vwTitle() { const c = cdCol(); if (!c) return; { const v = $('#viewer'); if (v) v.classList.toggle('ro', cdNoEdit(c)); } $('#vwtitle').innerHTML = `${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-prevcd" title="Previous CD ([)" aria-label="Previous CD">${ico('chevL', 18)}</button>` : logo(28)}<span>${c.logo && srcs[c.logo] ? `<img class="vw-logo" src="${srcs[c.logo]}" alt="${esc(c.name)}">` : `<b>${esc(c.name)}</b>`}<small>${esc(projArtist(c))}${projArtist(c) ? ' · ' : ''}${c.example && !colTracks(c).length ? 'Example disc' : plural(colTracks(c).length, 'song')}</small></span>${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-nextcd" title="Next CD (])" aria-label="Next CD">${ico('chevR', 18)}</button>` : ''}`; }
+const vwMine = () => { const c = cdCol(); return !!(S.playing && S.cur && c && colTracks(c).some(t => t.id === S.cur)); }; // the play button only shows pause when this CD is what's playing
 function renderVwList() {
   const el = $('#vwlist'), c = cdCol(); if (!el || !c) return; el.hidden = !(UI.vw && UI.vw.list); if (el.hidden) return; el.classList.toggle('min', !!S.cd.vwlMin);
   const dg = discGroups(c), dcur = dg.find(g => g.tracks.some(t => t.id === S.cur)) || dg[0];
   el.innerHTML = `<header><b>${esc(dcur && dcur.disc && c.discs ? discLabel(c, dcur.disc) : 'Disc 1')}</b><span class="vwl-ctl"><button class="ico" data-act="vw-prev" aria-label="Previous song">${ico('prev', 14)}</button><button class="ico" data-act="vw-pp" aria-label="Play or pause">${ico(vwMine() ? 'pause' : 'play', 14)}</button><button class="ico" data-act="vw-next" aria-label="Next song">${ico('next', 14)}</button></span><button class="ico vwl-fold" data-act="vw-lfold" aria-expanded="${!S.cd.vwlMin}" aria-label="${S.cd.vwlMin ? 'Show songs' : 'Fold up songs'}" title="${S.cd.vwlMin ? 'Show songs' : 'Fold up'}">${ico('down', 15)}</button></header>${discGroups(c).map(g => `${g.disc ? `<p class="vwl-d">${ico('disc', 13)} ${esc(discLabel(c, g.disc))}</p>` : ''}${g.tracks.map(t => `<button class="vwl-t ${S.cur === t.id ? 'on' : ''}" data-act="vw-track" data-id="${t.id}"><span class="vwl-n">${S.cur === t.id && S.playing ? '<span class="eqb vwl-eq"><i></i><i></i><i></i></span>' : colTracks(c).indexOf(t) + 1}</span><span>${esc(dispTitle(t))}</span><em>${fmt(verDur(t))}</em></button>`).join('')}`).join('')}`;
 }
 function storePreview(id) {
-  const t = trk(id); if (!t) return; clearTimeout(UI.prevT); playTrack(id, [id]); if (UI.vw) UI.vw.playing = true;
+  const t = trk(id); if (!t) return; clearTimeout(UI.prevT); playTrack(id, [id]); if (UI.vw) { UI.vw.playing = true; UI.vw.prevId = id; }
   setTimeout(() => { try { const d = Engine.dur() || verDur(t); if (d > 60) Engine.seek(d * .35); } catch (e) { } }, 250);
   UI.prevT = setTimeout(() => { if (S.cur === id && S.playing) { toggle(); toast('Preview ended. Buy it to hear the rest.'); if (S.view === 'store') renderMain(); } }, 30000);
   toast('Previewing ' + dispTitle(t) + ' (30 seconds)'); if (UI.vw) { renderViewerBar(); renderVwList(); }
@@ -3904,7 +3910,7 @@ function vwTrack(k) { if (UI.vw && UI.vw.store) { const c = cdCol(), ts = colTra
 function vwHelp() { toast('Space play · ←/→ song · [ ] CD · O open · D disc · A spin · -/= speed · R reset · L songs · H hide · F full screen · V video · Esc close'); }
 function closeViewer() { if (UI.vw && UI.vw.idleOpen) UI.idleNo = UI.vwCol || (UI.vw && UI.vw.colId) || UI.idleNo; /* closed the CD that came up by itself */
   if (UI.vw && UI.vw.fromCp) { S.cpAdv = false; UI.cpId = UI.vwCol || UI.cpId; save(); const b = $('#vwsimple'); if (b) b.hidden = true; setTimeout(() => { if (S.view === 'cdplayer') renderMain(); }, 0); } // back to the simple player
-  if (!UI.vw) return; if (UI.vw.store) { clearTimeout(UI.prevT); if (S.playing) toggle(); } const sv = UI.vw.saved; UI.vw = null; UI.vwCol = null; vwEnv(); $('#viewer').classList.remove('bare'); const vl = $('#vwlist'); if (vl) vl.hidden = true;
+  if (!UI.vw) return; if (UI.vw.store) { clearTimeout(UI.prevT); if (S.playing && S.cur && S.cur === UI.vw.prevId) toggle(); } /* stop a preview, never music you were already playing */ const sv = UI.vw.saved; UI.vw = null; UI.vwCol = null; vwEnv(); $('#viewer').classList.remove('bare'); const vl = $('#vwlist'); if (vl) vl.hidden = true;
   const v = $('#viewer'); v.classList.remove('open'); v.inert = true; if (UI.vwFull) vwFullSet(false);
   if (C3) { C3.tx = sv.tx; C3.ty = sv.ty; C3.tz = sv.tz; S.cd.open = sv.open; S.cd.discOut = sv.disc; C3.r.domElement.remove(); C3.w = 0; buildCase(); }
   refresh();
@@ -5114,6 +5120,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.33', d: '2026-11-25', items: ['CD Player: Pause then Load disc carries on where you paused instead of starting from track 1.', 'View Only opens the CD without playing the music.', 'The example Movie disc no longer shows as a 0-track project anywhere (CD Player, Artists, Move/Add to menus).', 'Hidden controls (H) come back when you leave the CD Player; the tracklist no longer covers the CD in small windows.', 'Exit in the CD editor goes back to the viewer; closing the Store CD viewer no longer pauses your music.', 'The album Play button resumes a paused album instead of restarting it; Pause no longer rebuilds the CD Player panel.', 'The viewer\'s export menu has a Picture option.', 'Folders show their real song count and play all their projects.', 'Opening a project no longer highlights a song picked earlier; cancelling New project or New sequel keeps you where you were.', 'Dialogs no longer draw boxes behind their rows.', 'Light mode: switches that are on look on, and the low-space warning is readable.', 'Escape goes back on the Store album and artist pages and the FL Studio screen; the offline Store shows the right header.', 'Wording fixes: gift copies message, and the storage legend says Compass Music Player.'] },
   { v: '2.0.32', d: '2026-11-25', items: ['With the sidebar tucked away, the album\'s colour reaches the left edge of the window (no dark strip).', 'Switching pages is calm: cards fade in quickly instead of bouncing up, on desktop and web.', 'The Cover window no longer shows a shadow box around its close button and buttons.'] },
   { v: '2.0.31', d: '2026-11-25', items: ['Clicking the song that is playing starts it over from the top, with its start animation. A paused song resumes.', 'Phone and web: the menu on a project no longer has an Open row (tap the project to open it); the menu icons line up.'] },
   { v: '2.0.30', d: '2026-11-25', items: ['The CD Player\'s disc screen no longer has a Library button; All discs is the way back. Its icon is now three Compass discs stacked.', 'All discs no longer puts a grey box on a disc card.', 'The CD key on a project opens the clean view (just the case, the close button and the eye). The eye shows the full toolbar.', 'Light studio: the viewer\'s toolbar, arrows, caption and eye button are dark and readable.', 'Menus, dialogs and side panels no longer show light seams around their borders (no glass blur stacked inside glass).', 'The search box sits flat inside its pill, with no inner box.', 'Sync now also sends your 3D cases to the cloud, with a \'Sending 3D cases\' bar, so the phone shows the same cases as the desktop.', 'Phone and web: a project\'s Download, CD and Play are round keys like the desktop app (the CD key has the Compass logo).'] },
@@ -5385,9 +5392,10 @@ function renderArtistStore(m) {
 }
 /* Music Store: everything here comes from the Compass release site (the token server's public Store list) */
 const STORE_API = 'https://compass-tokens.compassmusicplayer.workers.dev';
+const srvFrontSaved = () => { try { return JSON.parse(localStorage.getItem('compass.storeFront')) || {}; } catch (e) { return {}; } }; /* offline: the Store keeps the last header set on the release site */
 async function storeLoad(force) {
   if (UI.srvBusy || (UI.srv && !force && Date.now() - UI.srvAt < 60000)) return; UI.srvBusy = true;
-  try { const r = await fetch(STORE_API + '/v1/store'); const j = await r.json(); UI.srv = j.releases || []; UI.srvFront = j.front || {}; UI.srvErr = null; } catch (e) { UI.srvErr = "Couldn't reach the Music Store. Check your connection."; if (!UI.srv) UI.srv = []; }
+  try { const r = await fetch(STORE_API + '/v1/store'); const j = await r.json(); UI.srv = j.releases || []; UI.srvFront = j.front || {}; UI.srvErr = null; try { localStorage.setItem('compass.storeFront', JSON.stringify(UI.srvFront)); } catch (e) {} } catch (e) { UI.srvErr = "Couldn't reach the Music Store. Check your connection."; if (!UI.srv) UI.srv = []; if (!UI.srvFront) UI.srvFront = srvFrontSaved(); }
   UI.srvAt = Date.now(); UI.srvBusy = false; if (S.view === 'store') renderMain();
 }
 const srvCover = (r, px) => r.cover ? `background:url('${lod(STORE_API + r.cover, px || 200)}') center/cover` : cover(200, 260); // single quotes: this sits inside a double-quoted style attribute; the smaller copy shows from the next draw
@@ -5514,18 +5522,18 @@ function renderCDPlayer(m) {
   const top = `<header class="cp-top">${UI.cpGrid ? cpTools() : ''}<span class="grow"></span><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${UI.cpGrid ? ico('disc', 15) : discStack(19)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
   if (UI.cpGrid) {
     if (UI.cpOn) { UI.cpOn = false; spLeave(); }
-    m.innerHTML = `<section class="cp cp-g">${top}<h2 class="cp-gh">ALL DISCS <span>${L.length}</span></h2><div class="cdgrid m3grid">${L.map((x, n) => { const xs = colTracks(cdLink(x) || x); return `<div class="cdcard" role="button" tabindex="0" data-act="cp-pick" data-k="${n}" style="--n:${n}">${model3d(x)}<b>${esc(x.name)}${isMine(x) && isVerified(x) ? `<span class="cp-seal" title="Verified digital album">${seal(15)}</span>` : ''}</b><span>${esc(projArtist(cdLink(x) || x) || '')}</span><small>${plural(xs.length, 'track')}</small></div>`; }).join('')}</div></section>`;
+    m.innerHTML = `<section class="cp cp-g">${top}<h2 class="cp-gh">ALL DISCS <span>${L.length}</span></h2><div class="cdgrid m3grid">${L.map((x, n) => { const xs = colTracks(cdLink(x) || x); return `<div class="cdcard" role="button" tabindex="0" data-act="cp-pick" data-k="${n}" style="--n:${n}">${model3d(x)}<b>${esc(x.name)}${isMine(x) && isVerified(x) ? `<span class="cp-seal" title="Verified digital album">${seal(15)}</span>` : ''}</b><span>${esc(projArtist(cdLink(x) || x) || '')}</span><small>${x.example && !xs.length ? 'Example disc' : plural(xs.length, 'track')}</small></div>`; }).join('')}</div></section>`;
     return;
   }
   m.innerHTML = `<section class="cp ${UI.cpBare ? 'bare' : ''}">${top}
     <div class="cp-stage ${UI.cpOpen || UI.cpDisc ? 'wide' : ''}"><button class="cp-arr" data-act="cp-step" data-k="-1" aria-label="Previous disc" ${L.length < 2 ? 'disabled' : ''}>${ico('play', 14)}</button><div class="cp-3d"><div class="sp-3d" id="sp-3d"></div></div><button class="cp-arr r" data-act="cp-step" data-k="1" aria-label="Next disc" ${L.length < 2 ? 'disabled' : ''}>${ico('play', 14)}</button></div>
     <div class="cp-info"><small>DISC ${two(UI.cpI + 1)} / ${two(L.length)} · ${(S.cd.caseType || 'jewel') === 'jewel' ? 'JEWEL CASE' : String(S.cd.caseType).toUpperCase()}</small>
       <h1>${esc(c.name)}</h1>
-      <p>${[projArtist(src), kind, yr, plural(ts.length, 'track'), src.release && src.release.digital === 0 ? 'Free' : ''].filter(Boolean).map(esc).join(' · ')}</p>
+      <p>${[projArtist(src), c.example && !ts.length ? 'Example disc' : kind, yr, c.example && !ts.length ? '' : plural(ts.length, 'track'), src.release && src.release.digital === 0 ? 'Free' : ''].filter(Boolean).map(esc).join(' · ')}</p>
       <div class="cp-btns"><button class="btn" data-act="cp-open">${ico('expand', 15)} ${S.cd.open ? 'Close case' : 'Open case'}</button><button class="btn" data-act="cp-flip">${ico('flip', 15)} Flip</button><button class="btn" data-act="cp-reset">${ico('undo', 15)} Reset</button></div>
       <aside class="cp-isl ${S.cd.cpIslMin ? 'min' : ''}" id="cp-isl" aria-label="Songs">${cpIslHTML(src)}</aside>
       <button class="cp-mode" data-act="cp-adv" title="The full viewer: backgrounds, recording and more">${ico('cube', 15)} Advanced</button>
-      <button class="btn primary cp-load" data-act="cp-load" ${ts.length ? '' : 'disabled'}>${ico(S.playing && ts.some(t => t.id === S.cur) ? 'pause' : 'play', 15)} ${S.playing && ts.some(t => t.id === S.cur) ? 'Pause' : 'Load disc'}</button></div></section>`;
+      <button class="btn primary cp-load" data-act="cp-load" ${ts.length || c.example ? '' : 'disabled'}>${ico(S.playing && ts.some(t => t.id === S.cur) ? 'pause' : 'play', 15)} ${S.playing && ts.some(t => t.id === S.cur) ? 'Pause' : 'Load disc'}</button></div></section>`;
   { const k = pcolors(src); m.style.setProperty('--cpg1', k[0] || '#222'); m.style.setProperty('--cpg2', k[1] || k[0] || '#111'); } // background: the project's colors
   UI.cpOn = true; spMount3D(c); if (C3) { S.cd.open = !!UI.cpOpen; S.cd.discOut = !!UI.cpDisc; }
   UI.cpCur = S.cur; UI.cpPlay = S.playing;
@@ -5540,7 +5548,7 @@ function cpIslHTML(c) {
 function cpIslPaint() { const el = $('#cp-isl'); if (!el) return; const c = cpList()[UI.cpI || 0]; if (c) el.innerHTML = cpIslHTML(cdLink(c) || c); }
 function cpStep(k) { const L = cpList(); if (L.length < 2) return; UI.cpI = ((UI.cpI || 0) + k + L.length) % L.length; UI.cpId = L[UI.cpI].id; UI.cpOpen = UI.cpDisc = false; if (C3) { C3.tx = .06; C3.ty = 0; } UI.swayBase = 0; UI.spT = 0; UI.spHeld = false; renderMain(); }
 function renderStore(m) {
-  if (!UI.srv) { storeLoad(); m.innerHTML = '<header class="head"><div><h1>Music Store</h1><p class="faint">Loading…</p></div></header>'; return; }
+  if (!UI.srv) { storeLoad(); m.innerHTML = `<header class="head"><div><h1>${esc(srvFrontSaved().pageTitle || 'Music Store')}</h1><p class="faint">Loading…</p></div></header>`; return; }
   storeLoad(); const R = UI.srv, open = UI.srvOpen && R.find(r => r.id === UI.srvOpen);
   const card = (r, n) => `<div class="scard" style="--n:${n}" data-act="srv-open" data-id="${r.id}" role="button" tabindex="0"><div class="acard-art"><span class="srv-art-i" style="${srvCover(r)}"></span></div><b>${esc(r.title)}</b><span class="faint small">${esc(r.artist)}${(r.songs || []).length ? ' · ' + plural(r.songs.length, 'song') : ''}</span><span class="sprice">${srvOwned(r) ? seal(13) + ' Owned' : srvPrice(r)}</span></div>`;
   if (open) { // product page: the case with its disc on the left, buying on the right
@@ -5550,10 +5558,10 @@ function renderStore(m) {
     const max = left == null ? 50 : Math.max(1, left), q = Math.min(UI.srvQty || 1, max), each = (open.price || 0) / 100, tot = usd(each * q);
     const qty = `<div class="srv-qty" role="group" aria-label="How many"><button data-act="srv-qty" data-k="-1" aria-label="One less" ${q <= 1 ? 'disabled' : ''}>${ico('minus', 14)}</button><span aria-live="polite">${q}</span><button data-act="srv-qty" data-k="1" aria-label="One more" ${q >= max ? 'disabled' : ''}>${ico('plus', 14)}</button></div>`;
     const btn = own ? `<button class="srv-cta ghost" data-act="col" data-id="${own.id}" title="${esc(copyLabel(own))}">${seal(16)} In your library</button>`
-        + (open.free ? '<p class="srv-fine">It’s free, so friends can get their own copy here.</p>' : soldOut ? '' : `<div class="srv-row">${qty}<button class="srv-cta srv-gift" data-act="srv-gift" data-id="${open.id}">${ico('gift', 16)} Gift ${q > 1 ? q + ' copies' : 'a copy'} · ${tot}</button></div><p class="srv-fine">Each gift is a code your friend redeems in Compass.</p>`)
+        + (open.free ? '<p class="srv-fine">It’s free, so friends can get their own copy here.</p>' : soldOut ? '' : `<div class="srv-row">${qty}<button class="srv-cta srv-gift" data-act="srv-gift" data-id="${open.id}">${ico('gift', 16)} Gift ${q > 1 ? q + ' copies' : 'a copy'} · ${tot}</button></div><p class="srv-fine">Each gift is a code your friend redeems in Compass Music Player.</p>`)
       : soldOut ? '<button class="srv-cta" disabled>Sold out</button>'
       : open.free ? `<button class="srv-cta" data-act="srv-get" data-id="${open.id}">${srvOn() ? 'Get it free' : 'Sign in to get it'}</button>`
-      : `<div class="srv-row">${qty}<button class="srv-cta" data-act="srv-buy" data-id="${open.id}">Buy${q > 1 ? ' ' + q + ' copies' : ''} · ${tot}</button></div>${q > 1 ? `<p class="srv-fine">One is yours. The other ${q - 1} come as gift codes to send to friends.</p>` : ''}`;
+      : `<div class="srv-row">${qty}<button class="srv-cta" data-act="srv-buy" data-id="${open.id}">Buy${q > 1 ? ' ' + q + ' copies' : ''} · ${tot}</button></div>${q > 1 ? `<p class="srv-fine">One is yours. ${q > 2 ? 'The other ' + (q - 1) + ' come as gift codes' : 'The other one comes as a gift code'} to send to friends.</p>` : ''}`;
     m.innerHTML = `<nav class="srv-crumbs"><button data-act="srv-back">Music Store</button>${ico('chevR', 12)}<button data-act="srv-artist" data-k="${esc(open.artist)}">${esc(open.artist)}</button>${ico('chevR', 12)}<span>${esc(open.title)}</span></nav>
       <section class="srv-pd">
         <div class="srv-stagewrap"><div class="srv-stage" id="srv-stage" title="Tap to flip · keep tapping to spin · hold to turn"><div class="sp-3d" id="sp-3d"></div></div>
@@ -6249,9 +6257,9 @@ const bytes = b => { b = +b || 0; return b >= 1024 ** 4 ? (b / 1024 ** 4).toFixe
 function storageHTML() {
   const L = UI.store || {}, d = (L.disks || [])[0], ci = (S.cloud && S.cloud.info) || {}, on = S.cloud && S.cloud.on, mine = L.app || L.est || 0, dirs = Object.values(L.dirs || {}).reduce((a, b) => a + b, 0);
   const bar = (segs, title) => `<div class="cap-bar" role="img" aria-label="${esc(title)}">${segs.filter(x => x[0] > 0).map(([f, cls, t]) => `<i class="${cls}" style="width:${Math.max(.6, Math.min(100, f * 100)).toFixed(2)}%" title="${esc(t)}"></i>`).join('')}</div>`;
-  const local = d ? `${bar([[mine / d.total, 'cap-me', 'Compass ' + bytes(mine)], [dirs / d.total, 'cap-dir', 'Data folders ' + bytes(dirs)], [Math.max(0, d.total - d.free - mine - dirs) / d.total, 'cap-other', 'Other files ' + bytes(d.total - d.free - mine - dirs)]], 'Disk')}
-      <div class="cap-key"><span><i class="cap-me"></i>Compass ${bytes(mine)}</span>${dirs ? `<span><i class="cap-dir"></i>Data folders ${bytes(dirs)}</span>` : ''}<span class="${d.free < 5 * 1024 ** 3 ? 'cap-warn' : ''}"><i class="cap-free"></i>${bytes(d.free)} free of ${bytes(d.total)}${d.root && d.root !== '/' ? ' (' + esc(d.root.replace(/\\$/, '')) + ')' : ''}</span></div>`
-    : L.est != null ? `<div class="cap-key"><span><i class="cap-me"></i>Compass ${bytes(L.est)}</span>${L.quota ? `<span><i class="cap-free"></i>${bytes(L.quota - L.est)} available</span>` : ''}</div>` : '<div class="cap-key faint">Checking…</div>';
+  const local = d ? `${bar([[mine / d.total, 'cap-me', 'Compass Music Player ' + bytes(mine)], [dirs / d.total, 'cap-dir', 'Data folders ' + bytes(dirs)], [Math.max(0, d.total - d.free - mine - dirs) / d.total, 'cap-other', 'Other files ' + bytes(d.total - d.free - mine - dirs)]], 'Disk')}
+      <div class="cap-key"><span><i class="cap-me"></i>Compass Music Player ${bytes(mine)}</span>${dirs ? `<span><i class="cap-dir"></i>Data folders ${bytes(dirs)}</span>` : ''}<span class="${d.free < 5 * 1024 ** 3 ? 'cap-warn' : ''}"><i class="cap-free"></i>${bytes(d.free)} free of ${bytes(d.total)}${d.root && d.root !== '/' ? ' (' + esc(d.root.replace(/\\$/, '')) + ')' : ''}</span></div>`
+    : L.est != null ? `<div class="cap-key"><span><i class="cap-me"></i>Compass Music Player ${bytes(L.est)}</span>${L.quota ? `<span><i class="cap-free"></i>${bytes(L.quota - L.est)} available</span>` : ''}</div>` : '<div class="cap-key faint">Checking…</div>';
   const cloud = !on ? `<div class="cap-key faint">Off. Turn on the cloud library below to track it here.</div>`
     : ci.limit ? `${bar([[(ci.bytes || 0) / ci.limit, (ci.bytes || 0) / ci.limit > .9 ? 'cap-full' : 'cap-cloud', bytes(ci.bytes) + ' used']], 'Cloud')}
       <div class="cap-key"><span class="${(ci.bytes || 0) / ci.limit > .9 ? 'cap-warn' : ''}"><i class="cap-cloud"></i>${bytes(ci.bytes || 0)} of ${bytes(ci.limit)} (${Math.round((ci.bytes || 0) / ci.limit * 100)}%)</span><span><i class="cap-free"></i>${bytes(Math.max(0, ci.limit - (ci.bytes || 0)))} left</span>${ci.plan ? `<span class="faint">${esc(ci.plan === 'trial' ? 'Free week' + (ci.trialEnds ? ' · ends ' + new Date(ci.trialEnds).toLocaleDateString() : '') : ({ paid: 'Paid plan', free: 'Free plan', supporter: 'Supporter plan' })[ci.plan] || ci.plan.charAt(0).toUpperCase() + ci.plan.slice(1) + ' plan')}</span>` : ''}</div>`
@@ -6780,8 +6788,8 @@ function makeSequel(id) {
   const name = m ? m[1] + (m[2] || ' ') + (/\d/.test(m[3]) ? +m[3] + 1 : roman[roman.indexOf(m[3]) + 1] || m[3] + ' 2') : src.name + ' 2';
   const c = newProject(name); Object.assign(c, { type: src.type, artists: [...(src.artists || [])], sequelOf: src.id, h1: src.h1, h2: src.h2 });
   if (S.prefs.famSequel !== false) { c.fam = []; c.famRel = (famRoot(src) || src).id; } // Settings › Families: its own family, related to the original's
-  S.cols.splice(S.cols.indexOf(src) + 1, 0, c); closeDrawer(); S.view = 'collection'; S.colId = c.id; refresh();
-  UI.mCover = null; openModal('proj', c.id, { isNew: true, seqName: name });
+  const from = { view: S.view, colId: S.colId }; S.cols.splice(S.cols.indexOf(src) + 1, 0, c); closeDrawer(); S.view = 'collection'; S.colId = c.id; refresh();
+  UI.mCover = null; openModal('proj', c.id, { isNew: true, seqName: name, from });
 }
 /* ---------- QR scanner (mock): any code unlocks sxteen ways' Movie for now.
    Later each printed code will point at one Store release and the server will check it. ---------- */
@@ -7078,12 +7086,12 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     else if (a === 'vw-spin') { V.spin = !V.spin; renderViewerBar(); }
     else if (a === 'vw-auto') { V.auto = !V.auto; S.cd.vwAuto = V.auto; save(); renderViewerBar(); }
     else if (a === 'vw-export') exportCD3D();
-    else if (a === 'vw-exportmenu') { const r = el.getBoundingClientRect(); ctxMenu(r.left, r.top - 130, [{ head: 'Export' }, { label: 'Showcase video', act: 'vw-video', icon: 'play', kbd: 'V' }, { label: '3D model (.glb) + print files', act: 'vw-export', icon: 'cube' }]); }
+    else if (a === 'vw-exportmenu') { const r = el.getBoundingClientRect(); ctxMenu(r.left, r.top - 166, [{ head: 'Export' }, { label: 'Picture of this view (PNG)', act: 'cd-snap', icon: 'image' }, { label: 'Showcase video', act: 'vw-video', icon: 'play', kbd: 'V' }, { label: '3D model (.glb) + print files', act: 'vw-export', icon: 'cube' }]); }
     else if (a === 'vw-prevcd') vwStepCD(-1);
     else if (a === 'vw-nextcd') vwStepCD(1);
     else if (a === 'vw-prev') vwTrack(-1);
     else if (a === 'vw-next') vwTrack(1);
-    else if (a === 'vw-pp') { const c = cdCol(); if (S.cur && c && c.tracks.includes(S.cur)) toggle(); else vwTrack(0); V.playing = true; setTimeout(() => { renderViewerBar(); renderVwList(); }, 30); }
+    else if (a === 'vw-pp') { const c = cdCol(); if (S.cur && c && colTracks(c).some(t => t.id === S.cur)) toggle(); else vwTrack(0); V.playing = true; setTimeout(() => { renderViewerBar(); renderVwList(); }, 30); }
     else if (a === 'vw-track' && V.store) { storePreview(el.dataset.id); }
     else if (a === 'vw-track') { const c = cdCol(); playTrack(el.dataset.id, colTracks(c).map(t => t.id)); V.playing = true; renderViewerBar(); renderVwList(); }
     else if (a === 'vw-list') { V.list = !V.list; if (V.list) S.cd.vwlMin = false; renderViewerBar(); renderVwList(); }
@@ -7120,7 +7128,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'side-secshow': { const x = sideSec(); x.hide[k] = false; save(); renderSide(); break; }
     case 'pref-rows': S.prefs.rows = k; Reflect.deleteProperty(S.prefs, 'rowPad'); save(); applyPrefs(); renderMain(); break;
     case 'pref-idle': S.prefs.idleCd = +k; save(); renderMain(); break;
-    case 'cdc-back': { const f = UI.cdFrom || { view: 'library' }; S.view = f.view && f.view !== 'cd' ? f.view : 'library'; if (f.colId) S.colId = f.colId; if (S.view === 'collection' && !col(S.colId)) S.view = 'library'; refresh(); break; }
+    case 'cdc-back': { const f = UI.cdFrom || { view: 'library' }, vb = UI.cdVwBack, ed = col(S.cd.colId); UI.cdVwBack = null; S.view = f.view && f.view !== 'cd' ? f.view : 'library'; if (f.colId) S.colId = f.colId; if (S.view === 'collection' && !col(S.colId)) S.view = 'library'; refresh(); if (vb && col(vb.id)) { viewerFor(ed && ed.cdOnly && ed.copyOf === vb.id ? ed.id : vb.id, { list: vb.list }); /* made your own version: that's the one you see */ if (UI.vw && vb.fromCp && S.view === 'cdplayer') { UI.vw.fromCp = true; S.cpAdv = true; const b = $('#vwsimple'); if (b) b.hidden = false; } } break; } /* opened from the viewer: Exit goes back to the viewer */
     case 'snd-folder': if (window.tpDesktop && tpDesktop.sounds) tpDesktop.sounds.open(); break;
     case 'fold-split': openModal('split', id); break;
     case 'tm-open': closeCtx(); openModal('trackmenu', id); break;
@@ -7190,8 +7198,8 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'cp-reset': if (C3) { C3.tx = .06; C3.ty = 0; C3.tz = 36; } UI.swayBase = 0; UI.spT = 0; UI.cpOpen = UI.cpDisc = false; S.cd.open = S.cd.discOut = false; UI.spHeld = false; renderMain(); break;
     case 'cp-load': { const c = cpList()[UI.cpI || 0]; if (!c) break; snd('disc-load'); const src = cdLink(c) || c, ids = colTracks(src).map(t => t.id); if (!ids.length) { if (c.example) toast('An example disc: it has no songs here. Get ' + c.name + ' in the Music Store to play it.'); break; }
-      if (S.playing && ids.includes(S.cur)) { toggle(); renderMain(); break; }
-      playQueue(ids, false); // straight away, on the click
+      if (S.playing && ids.includes(S.cur)) { toggle(); break; } /* Pause: the button and song list update in place, nothing is rebuilt */
+      if (S.cur && ids.includes(S.cur)) toggle(); else playQueue(ids, false); // straight away, on the click; paused on this disc: carry on where it stopped
       UI.cpDisc = true; UI.cpOpen = true; renderMain(); S.cd.open = true; S.cd.discOut = true; { const st = $('.cp-stage'); if (st) st.classList.add('wide'); }
       clearTimeout(UI.cpLoadT); clearTimeout(UI.cpLoadT2);
       UI.cpLoadT = setTimeout(() => { if (S.view !== 'cdplayer') return; UI.cpDisc = false; S.cd.discOut = false; }, 1700); // the disc goes back in
@@ -7212,7 +7220,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'cdh-vw': UI.cdh.view = k; renderMain(); break;
     case 'cdh-model': S.cd.homeModel = k; save(); renderMain(); break;
     case 'cdh-open': S.cd.home = false; cdOpenTab(id); break;
-    case 'cdh-home': S.cd.home = true; if (S.view !== 'cd') S.view = 'cd'; refresh(); break;
+    case 'cdh-home': UI.cdVwBack = null; S.cd.home = true; if (S.view !== 'cd') S.view = 'cd'; refresh(); break;
     case 'cdh-view': viewerFor(id, { list: cdList().map(c => c.id) }); break;
     case 'alb-fold': { const k = el.dataset.k; S.albShut = { ...(S.albShut || {}), [k]: !(S.albShut || {})[k] }; save(); renderMain(); break; }
     case 'go-cdcreator': S.view = 'cd'; S.cd.home = true; if (UI.cdh) UI.cdh.folder = null; refresh(); break;
@@ -7238,7 +7246,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'rel-fmt': $$('[data-act="rel-fmt"]', el.parentElement).forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); }); $('#rel-dig').classList.toggle('hide-folder', k === 'cd'); $('#rel-cd').classList.toggle('hide-folder', k === 'digital'); applySlides(); break;
     case 'rel-ok': releaseSave(); break;
     case 'rel-pull': { const c = col(UI.modal && UI.modal.id); if (c) { delete c.release; save(); closeModal(); refresh(); toast('Removed ' + c.name + ' from the Store'); } break; }
-    case 'cdp-view': viewerFor(id, { list: cdList().map(c => c.id), play: true }); break; // the CD player starts the album right away
+    case 'cdp-view': viewerFor(id, { list: cdList().map(c => c.id) }); break; /* View Only: the CD, no music */
     case 'cdp-play': viewerFor(id, { list: cdList().map(c => c.id), play: true }); break;
     case 'disc-add': { const c = col(S.colId); if (!c || isMine(c)) break; const d = addDisc(c); save(); renderList(); toast('Added ' + discLabel(c, d) + '. Drag songs onto it.'); break; }
     case 'disc-menu': { const c = col(S.colId), d = c && c.discs.find(x => x.id === k); if (!d) break; const r = el.getBoundingClientRect(); ctxMenu(r.left, r.bottom + 4, [{ head: discLabel(c, d) }, { label: 'Rename disc…', act: 'disc-ren', k, icon: 'type' }, { label: 'Play this disc', act: 'disc-play', k, icon: 'play' }, { sep: 1 }, { label: 'Number each disc from 1', act: 'disc-num', k: 'per', icon: c.discNum !== 'all' ? 'check' : null }, { label: 'Number across all discs', act: 'disc-num', k: 'all', icon: c.discNum === 'all' ? 'check' : null }, { sep: 1 }, { label: 'Remove disc (keep songs)', act: 'disc-rm', k, icon: 'x' }]); break; }
@@ -7438,11 +7446,11 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'pdir-default': tpDesktop.pdir.pick(S.pdirDefault).then(d => { if (!d) return; S.pdirDefault = d; save(); renderMain(); toast('Projects save to ' + d); }); break;
     case 'ctx-dlproj': { const c = col(id); if (!c) break; if (S.ledger && !Ledger.canExport(c)) { toast(lockMsg(c)); break; } Promise.resolve(downloadProject(c)).then(() => { if (S.view === 'collection') renderMain(); }); break; }
     case 'ctx-delcol': delAsk(col(id)); break;
-    case 'nav': closeDrawer(); if (el.dataset.view === 'cd') S.cd.home = true; S.view = el.dataset.view; if (S.view === 'cdplayer') { const pc = S.playing && playingCol(), at = pc ? cpList().findIndex(x => x.id === pc.id || (x.linkTo || x.copyOf) === pc.id) : -1; if (at >= 0) { UI.cpGrid = false; UI.cpI = at; } else UI.cpGrid = true; } /* the CD Player button: the playing song's CD while music plays, otherwise every disc */ if (S.view === 'library' && SIDE_TABS.has(S.libTab)) S.libTab = S.libLast && !SIDE_TABS.has(S.libLast) ? S.libLast : 'projects'; /* Library always opens the library, never Stats or Archive */ refresh(); break;
-    case 'col': closeDrawer(); S.view = 'collection'; S.colId = id; refresh(); break;
+    case 'nav': closeDrawer(); UI.cdVwBack = null; UI.sel.clear(); UI.selAnchor = null; if (el.dataset.view === 'cd') S.cd.home = true; S.view = el.dataset.view; if (S.view === 'cdplayer') { const pc = S.playing && playingCol(), at = pc ? cpList().findIndex(x => x.id === pc.id || (x.linkTo || x.copyOf) === pc.id) : -1; if (at >= 0) { UI.cpGrid = false; UI.cpI = at; } else UI.cpGrid = true; } /* the CD Player button: the playing song's CD while music plays, otherwise every disc */ if (S.view === 'library' && SIDE_TABS.has(S.libTab)) S.libTab = S.libLast && !SIDE_TABS.has(S.libLast) ? S.libLast : 'projects'; /* Library always opens the library, never Stats or Archive */ refresh(); break;
+    case 'col': closeDrawer(); S.view = 'collection'; S.colId = id; UI.sel.clear(); UI.selAnchor = null; /* a project opens with no song picked */ refresh(); break;
     case 'libtab': S.libTab = k; UI.libArtist = null; S.libQ = ''; refresh(); break;
     case 'ptab': S.projTab = k; UI.cdSel = null; refresh(); if (k === 'cd') requestAnimationFrame(() => { const ps = $('#ps'); if (ps) ps.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); break;
-    case 'newcol': { closeDrawer(); const c = newProject(); S.cols.push(c); S.view = 'collection'; S.colId = c.id; refresh(); UI.mCover = null; openModal('proj', c.id, { isNew: true }); break; }
+    case 'newcol': { closeDrawer(); const from = { view: S.view, colId: S.colId }, c = newProject(); S.cols.push(c); S.view = 'collection'; S.colId = c.id; refresh(); UI.mCover = null; openModal('proj', c.id, { isNew: true, from }); break; }
     case 'add': $('#file').accept = S.view === 'library' ? 'audio/*,.zip,application/zip' : 'audio/*'; $('#file').click(); break;
     case 'import': UI.importLink = ''; openModal('import'); break;
     case 'zip-pick': $('#mdropfile').click(); break;
@@ -7467,7 +7475,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'ver-set': { const t = trk(S.editId); t.ver = id; const wasCur = S.cur === t.id; if (wasCur) { const p = Engine.pos(); Engine.load(t); if (S.playing) Engine.play(); audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = Math.min(p, audio.duration - .5); } catch (e) { } }, { once: true }); } $('#d-vers').innerHTML = versHTML(t); renderList(); renderBar(); save(); toast('Now using ' + (id === t.id ? 'Original' : t.versions.find(v => v.id === id).name)); break; }
     case 'ver-rm': { const t0 = trk(S.editId), v0 = t0 && t0.versions.find(v => v.id === id); if (!v0) break; askSure(`Delete “${v0.name}”?`, 'This version and its audio file are removed. The other versions stay.', 'Delete version').then(ok => { if (ok) act('ver-rm-yes', { dataset: { id } }); }); break; }
     case 'ver-rm-yes': { const t = trk(S.editId); t.versions = t.versions.filter(v => v.id !== id); DB.del(id); delete srcs[id]; if (t.ver === id) { t.ver = t.id; if (S.cur === t.id) { Engine.load(t); if (S.playing) Engine.play(); } } $('#d-vers').innerHTML = versHTML(t); renderList(); save(); break; }
-    case 'play-col': { const c = col(id); if (c && c.remote) { cloudDownload(c); break; } const ids = colTracks(c).map(t => t.id); if (S.playing && ids.includes(S.cur)) toggle(); else playQueue(ids, false); break; }
+    case 'play-col': { const c = col(id); if (c && c.remote) { cloudDownload(c); break; } const ids = (isFolder(c) ? folderSongs(c) : colTracks(c)).map(t => t.id); if (S.cur && ids.includes(S.cur)) toggle(); else playQueue(ids, false); break; } /* paused on this album: carry on where it stopped; folders play all their projects */
     case 'proj-more': { const c = col(id), r = el.getBoundingClientRect(); if (c) ctxMenu(r.left, r.bottom + 6, projectMenu(c)); break; }
     case 'meta-export': exportSongInfo(id || S.editId); break;
     case 'meta-export-all': exportProjectInfo(id || S.colId); break;
@@ -7697,6 +7705,7 @@ document.addEventListener('keydown', e => {
     if (UI.eqOpen) { UI.eqOpen = false; return $('#eqpop').classList.remove('open'); }
     if ($('.pick.open, #sharepop.open')) { $$('.pick.open, #sharepop.open').forEach(p => p.classList.remove('open')); return; }
     if (S.editId) return closeDrawer();
+    if (!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { const back = S.view === 'store' && UI.spId ? 'sp-back' : S.view === 'store' && (UI.srvOpen || UI.srvArtist) ? 'srv-back' : S.view === 'launcher' && UI.flScreen ? 'fl-back' : ''; if (back) { e.preventDefault(); return act(back, { dataset: {} }); } } /* Escape goes back from a Store album or artist and from the FL Studio screen */
   }
   if (UI.vw) { if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); toggle(); } return; }
   if (cdActive() && !S.cd.lock && !UI.vw && (e.ctrlKey || e.metaKey) && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
