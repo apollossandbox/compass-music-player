@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.62 · 2026-11-25
+
+- Project logo: upload it in the project's details (desktop) or the project menu (web), with a logo editor (trim, rotate, size, white or black, remove background).
+- Shared links show the project logo with the artist name under it above the song list.
+- CD Creator: a Content drawer with the project's logo, covers and artist picture; click or drag one onto the CD.
+
 ## 2.0.61 · 2026-11-25
 
 - Web (wide): the project page uses the desktop layout: compact header, discs side by side, no column headers, + Add disc.
