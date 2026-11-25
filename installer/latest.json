@@ -1,5 +1,5 @@
 {
-  "version": "2.0.64",
+  "version": "2.0.65",
   "installerVersion": "2.0.59",
   "live": {
     "shell": "f20bdd86da3b301a",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "684bd176a1614251c400cc79c37870d8f02cb6da166e2683db5f61417f5de6c4",
-        "size": 1523677
+        "sha256": "35e3881aa63a3089f22410f8596813833b459d9578f8e78060bf2c93a806b91c",
+        "size": 1523878
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,16 @@
   "file": "Compass-Setup.exe",
   "size": 85108430,
   "sha256": "896ec4026b101febeb62e896cecd6dd5214ccc85792ec563913942681b39cb87",
-  "notes": "Updates finish quietly: the download progress closes on its own and a single notice says the update is ready.",
+  "notes": "Wording throughout the app, the web app and shared links is more formal and precise.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.65",
+      "d": "2026-11-25",
+      "items": [
+        "Wording throughout the app, the web app and shared links is more formal and precise."
+      ]
+    },
     {
       "v": "2.0.64",
       "d": "2026-11-25",
@@ -283,14 +290,6 @@
         "New trimmer: big zoomable waveform, handles that snap to clean points, 1 ms nudges, typed start/end/fades, loop preview.",
         "Import from your original Compass Soundboard brings over every sound, page, key, trim, volume and colour; running it again never duplicates.",
         "Sounds start instantly: the silence before each sound is cut automatically, sounds are ready in memory, and they fire on key-down and pointer-down."
-      ]
-    },
-    {
-      "v": "2.0.45",
-      "d": "2026-11-25",
-      "items": [
-        "The song's Details sheet shows the Compass disc in polished silver (it turns while the song plays) instead of a round CD.",
-        "Add to queue is no longer in the Details sheet (it's still in the song's right-click menu)."
       ]
     }
   ]
