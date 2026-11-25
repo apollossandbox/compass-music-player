@@ -1771,6 +1771,12 @@ html[data-form="phone"] .share-pop:not(.open) { display: none !important; }
 /* phone CD Player: tracklist under the CD, not over it */
 html[data-form="phone"] .cp-isl, html[data-form="phone"] .cp .vw-list, html[data-form="phone"] .cp-list { position: static !important; width: auto !important; margin: 12px 0 0 !important; max-height: none !important; }
 html[data-form="phone"] .cp-stage { min-height: 0 !important; height: min(52vh, 360px) !important; }
+
+/* light viewer: dark text on the light glass (it was white on white) */
+.viewer.vw-light .vw-list, .viewer.vw-light .vw-list header, .viewer.vw-light .vw-list .vwl-t span, .viewer.vw-light .vw-list .vwl-t:not(.on) span:nth-child(2), .viewer.vw-light .vw-ed, .viewer.vw-light .vw-title b, .viewer.vw-light .vw-cap { color: #12161d !important; }
+.viewer.vw-light .vw-list .vwl-t span:first-child, .viewer.vw-light .vw-list .vwl-t span:last-child, .viewer.vw-light .vw-list header .ico { color: rgba(18,22,29,.62) !important; }
+.viewer.vw-light .vw-list .vwl-t.on span:nth-child(2) { color: #000 !important; }
+.viewer.vw-light .vw-bar, .viewer.vw-light .vw-list, .viewer.vw-light .vw-ed { background: rgba(255,255,255,.72) !important; border-color: rgba(0,0,0,.12) !important; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -5581,7 +5587,7 @@ const SKINS = () => THEMES.filter(t => themeOwned(t.id)).map(t => [t.id, t.name]
 const defSkin = () => themeOwned('dk') ? 'dk' : 'crystal';
 const playingCol = () => S.cur ? (S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)) || null) : null;
 function curSkin() { const P = S.prefs || {}, c = S.view === 'collection' && col(S.colId), own = c && c.look && c.look.skin; if (own && !skinOver()) return own; const sk = P.skin || defSkin(); return themeOwned(sk) ? sk : defSkin(); } // a project shows its bundled style; your own style must be one you have // a project can bundle its style; the app's style wins while it overrides projects
-function applySkin() { document.documentElement.toggleAttribute('data-flatbtn', (S.prefs || {}).btn3d === false); document.documentElement.toggleAttribute('data-btn3d', (S.prefs || {}).btn3d !== false); // Movie (default), Crystal or Classic; tone follows light/dark; Crystal fills the whole app with the open (or playing) project's colors
+function applySkin() { document.documentElement.toggleAttribute('data-flatbtn', (S.prefs || {}).btn3d !== true); document.documentElement.toggleAttribute('data-btn3d', (S.prefs || {}).btn3d === true); /* flat buttons unless you turn 3D on */ // Movie (default), Crystal or Classic; tone follows light/dark; Crystal fills the whole app with the open (or playing) project's colors
   const r = document.documentElement, sk = curSkin(); if (sk === 'classic') r.removeAttribute('data-skin'); else r.setAttribute('data-skin', 'dk'); r.toggleAttribute('data-crystal', sk === 'crystal');
   const th = r.getAttribute('data-theme'), light = th ? th === 'light' : matchMedia('(prefers-color-scheme: light)').matches; r.setAttribute('data-tone', light ? 'light' : 'dark');
   if (UI.acct && UI.acct.signedIn) setTimeout(themePush, 0);
@@ -6019,7 +6025,7 @@ function renderSettings(m) {
     <section class="set-card box"><h2>Appearance</h2>
       ${setRow('Background', 'An image or color behind the app. Projects and albums can set their own theme and background from their ··· menu.', `<button class="btn sm" data-act="look-open">${ico('image', 14)} Theme & background…</button>`)}
       ${setRow('Style', 'Movie: chrome glass and tactile buttons (silver chrome in light). Crystal: liquid glass, with the open or playing project\'s colors filling the whole app. Classic: the old flat look.', seg('setskin', SKINS(), curSkin(), 'pref-skin'))}
-      ${setRow('3D buttons', 'Raised buttons that press in, in every style. Turn off for flat buttons.', sw('btn3d', P.btn3d !== false, '3D buttons'))}
+      ${setRow('3D buttons', 'Raised buttons that press in. Off by default; turn on for the tactile look.', sw('btn3d', P.btn3d === true, '3D buttons'))}
       ${curSkin() !== 'classic' ? setRow('Override project themes', 'Your style replaces projects\' own styles, themes, backgrounds and gradients. Turn off to let projects use theirs.', sw('dkOverride', P.dkOverride !== false, 'Override project themes')) : ''}
       ${setRow('Theme', '', seg('settheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], P.theme, 'pref-theme'))}
       ${modThemes().length ? setRow('Custom theme', 'From the Themes mod.', `<div class="sel box"><select id="set-modtheme" aria-label="Custom theme"><option value="">None</option>${modThemes().map(t => `<option value="${esc(t.key)}" ${P.modTheme === t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>`) : ''}
@@ -6842,7 +6848,7 @@ function act(a, el, e) {
     case 'look-skin': { const mid = UI.modal && UI.modal.id, c = mid && col(mid); if (c) { c.look = { ...(c.look || {}), skin: k || undefined }; if (!k) Reflect.deleteProperty(c.look, 'skin'); save(); applyPrefs(); refresh(); openModal('look', mid); } break; }
     case 'pref-skin': if (!themeOwned(k)) { openModal('themes'); break; } if (UI.modal && (UI.modal.kind === 'profile' || UI.modal.kind === 'themes')) setTimeout(() => openModal(UI.modal.kind), 0); S.prefs.skin = k; save(); applyPrefs(); if (UI.vw) vwBg(); if (UI.modal && UI.modal.kind === 'look') setTimeout(() => openModal('look', UI.modal.id), 0); applyLook(); projGradient(); if (C3) buildCase(); refresh(); break;
     case 'pref-theme': S.prefs.theme = k; applyPrefs(); if (UI.vw) vwBg(); if (C3) buildCase(); refresh(); break;
-    case 'pref-tog': if (k.startsWith('snd-')) { const g = k.slice(4); S.prefs.sndOff = { ...(S.prefs.sndOff || {}), [g]: !(S.prefs.sndOff || {})[g] }; save(); renderMain(); break; } if (k === 'sounds' && S.prefs.sounds === undefined) S.prefs.sounds = true; if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; if (k === 'btn3d' && S.prefs.btn3d === undefined) S.prefs.btn3d = true; S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } if (k === 'btn3d') applySkin(); if (k === 'sounds') renderMain(); el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
+    case 'pref-tog': if (k.startsWith('snd-')) { const g = k.slice(4); S.prefs.sndOff = { ...(S.prefs.sndOff || {}), [g]: !(S.prefs.sndOff || {})[g] }; save(); renderMain(); break; } if (k === 'sounds' && S.prefs.sounds === undefined) S.prefs.sounds = true; if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; if (k === 'btn3d' && S.prefs.btn3d === undefined) S.prefs.btn3d = false; S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } if (k === 'btn3d') applySkin(); if (k === 'sounds') renderMain(); el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
     case 'backup': backupAll(); break;
     case 'restore': if (!confirmBtn(el, 'Click again, then choose the backup')) break; $('#restorefile').click(); break;
     case 'wipe': if (!confirmBtn(el, 'Click again to erase everything')) break; try { localStorage.removeItem(KEY); } catch (e) { } try { indexedDB.deleteDatabase('glassroom'); } catch (e) { } setTimeout(() => location.reload(), 300); break;
