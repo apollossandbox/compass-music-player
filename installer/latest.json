@@ -1,5 +1,5 @@
 {
-  "version": "2.0.62",
+  "version": "2.0.63",
   "installerVersion": "2.0.59",
   "live": {
     "shell": "f20bdd86da3b301a",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "d22e14b66983a0af0b6f82b40de8ec652ed4ebc0d89ad717ab0a813d90eb0c7a",
-        "size": 1496045
+        "sha256": "6f39d423410f67375f196727bbc246935d0160ed174928d200c2e3b67bf990f8",
+        "size": 1523253
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,20 @@
   "file": "Compass-Setup.exe",
   "size": 85108430,
   "sha256": "896ec4026b101febeb62e896cecd6dd5214ccc85792ec563913942681b39cb87",
-  "notes": "Project logo: upload it in the project's details (desktop) or the project menu (web), with a logo editor (trim, rotate, size, white or black, remove background). Shared links show the project logo with the artist name under it above the song list. CD Creator: a Content drawer with the project's logo, covers and artist picture; click or drag one onto the CD.",
+  "notes": "Play on your other devices, like Spotify: the devices button (player bar, phone mini player, Now Playing) moves playback between your computer and phone, and either one can control the other. From your phone, Open in FL Studio opens the project on your computer when it's on. Projects can stay on your computer: New project, Import and Publish ask Sync to cloud or Keep on this computer. Your phone can still play and download those songs while your computer is on. Shared links can let people Add to library: as a single, into one of their projects, or to their songs, with the song's details and DAW info. Projects have an Undesignated drawer for cuts at the bottom of the tracklist; hide it per project or everywhere.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.63",
+      "d": "2026-11-25",
+      "items": [
+        "Play on your other devices, like Spotify: the devices button (player bar, phone mini player, Now Playing) moves playback between your computer and phone, and either one can control the other.",
+        "From your phone, Open in FL Studio opens the project on your computer when it's on.",
+        "Projects can stay on your computer: New project, Import and Publish ask Sync to cloud or Keep on this computer. Your phone can still play and download those songs while your computer is on.",
+        "Shared links can let people Add to library: as a single, into one of their projects, or to their songs, with the song's details and DAW info.",
+        "Projects have an Undesignated drawer for cuts at the bottom of the tracklist; hide it per project or everywhere."
+      ]
+    },
     {
       "v": "2.0.62",
       "d": "2026-11-25",
@@ -282,17 +293,6 @@
         "New look for the song Details sheet: a silver mini CD that turns while the song plays, the waveform on a glass strip, and the actions as one menu with chrome keys.",
         "Versions show as a timeline with the active one lit and badged.",
         "The Cover window shows the cover in a jewel case with your covers on a filmstrip below."
-      ]
-    },
-    {
-      "v": "2.0.43",
-      "d": "2026-11-25",
-      "items": [
-        "CD Player and viewer reworked for speed: the cover shows the moment you open a CD, and the 3D case fades in as soon as it's ready (about 10× faster here).",
-        "The CD loads in the background as soon as you open a project or album page, pick a song or a song starts, so the CD Player opens instantly.",
-        "Switching discs with the arrows keeps the page and only swaps the disc, and no longer leaks memory on every switch.",
-        "Settings › Graphics › 3D quality: Auto, Smooth or Best looking. Auto switches to Smooth on slower computers if the viewer stutters.",
-        "The case spins at the same speed on every screen (no more fast spin on 120/144 Hz monitors)."
       ]
     }
   ]
