@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.10 · 2026-11-25
+
+- Versions show as plain numbers again (v2.0.10) instead of Alpha names.
+
 ## 2.0.9 · 2026-11-25
 
 - Library: search works with every sort, including Custom (drag).
