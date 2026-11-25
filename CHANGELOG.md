@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.16 · 2026-11-25
+
+- Library covers menu: hold Shift for global.
+
 ## 2.0.15 · 2026-11-25
 
 - Stats is now Wrapped: minutes listened, top song, top artist and top project in four bold panels.
