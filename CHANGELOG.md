@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.67 · 2026-11-25
+
+- Digital albums play across your devices: move an album song between your phone and computer, or control one from the other.
+- Fixed: songs kept only on your computer could not play on your phone.
+- The sidebar tab no longer appears on phones.
+
 ## 2.0.66 · 2026-11-25
 
 - Drag and drop: drag songs from Explorer or within Compass Music Player onto any disc, between songs, or into the Undesignated drawer.
