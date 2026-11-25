@@ -30,7 +30,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .top { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; } .top h1 { margin: 0; font-size: 21px; font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .logo svg { width: 30px; height: 30px; } .logo { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
 .ib { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--ink); background: var(--btn); box-shadow: var(--btnsh); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); flex: none; } .ib:active { transform: scale(.94); }
-.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 12px; padding: 0 16px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: -8px -16px 4px; padding: 8px 16px 12px; scroll-padding-inline: 16px; scrollbar-width: none; } /* room above and below so the chips' shadows aren't cut off */
+@media (min-width: 900px) { .chips { margin-left: -8px; margin-right: -8px; padding-left: 8px; padding-right: 8px; } } /* next to the sidebar: don't slide under it */ .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; height: 34px; padding: 0 15px; border-radius: 17px; background: var(--btn); box-shadow: var(--btnsh); color: var(--ink2); font-weight: 700; font-size: 13.5px; -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); } .chip.on { background: var(--acc); color: var(--onacc); }
 .sortrow { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; color: var(--ink2); font-size: 13.5px; font-weight: 700; } .sortrow button { display: inline-flex; align-items: center; gap: 6px; height: 32px; }
 /* ---------- cards ---------- */
@@ -151,6 +152,7 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
 .msg { min-height: 20px; margin-top: 8px; text-align: center; font-size: 13.5px; } .msg.ok { color: var(--ok); } .msg.bad { color: #ff6b6b; }
 .toast { position: fixed; left: 50%; bottom: calc(140px + var(--safe-b)); transform: translateX(-50%); background: var(--acc); color: var(--onacc); padding: 10px 16px; border-radius: 12px; font-weight: 700; z-index: 50; max-width: 90vw; text-align: center; }
 .sec-h { margin: 22px 0 10px; font-size: 17px; font-weight: 800; }
+.albsec + .albsec { margin-top: 26px; } .albsec-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; padding: 4px 2px; font-size: 18px; color: var(--ink); background: none; border: 0; } .albsec-h b { font-weight: 800; } .albsec-h .seal { display: inline-grid; width: 18px; height: 18px; } .albsec-h .seal svg { width: 18px; height: 18px; } .albsec-h .n { color: var(--ink3); font-size: 14px; font-weight: 700; } .albsec-h .chev { display: inline-grid; color: var(--ink3); transform: rotate(90deg); transition: transform .2s; } .albsec-h .chev svg { width: 16px; height: 16px; } .albsec-h[aria-expanded="false"] .chev { transform: rotate(-90deg); }
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
@@ -277,8 +279,12 @@ function renderLibrary() {
   V.innerHTML = (f ? '<button class="back" data-up="1">' + I.chevL + ' Library</button>' + '<div class="top"><h1>' + esc(f.name) + '</h1></div>' : header('Music Player'))
     + (f ? '' : '<div class="chips">' + chips.map(([k, l]) => '<button class="chip' + (st.chip === k ? ' on' : '') + '" data-chip="' + k + '">' + l + '</button>').join('') + '</div>')
     + '<div class="sortrow"><button data-sort="1">' + I.sort + ' ' + sortName + '</button><button data-layout="1" aria-label="Show as ' + (st.layout === 'grid' ? 'a list' : 'a grid') + '">' + (st.layout === 'grid' ? I.list : I.grid) + '</button></div>'
-    + (L.length ? '<div class="' + (st.layout === 'grid' ? 'grid' : 'list') + '">' + L.map(cardHTML).join('') + '</div>' : '<div class="empty"><p><b>Nothing here yet</b></p><p>Albums you get from the Store and the projects in your cloud library show up here. Turn on the cloud library in the Compass desktop app to see your projects.</p></div>')
+    + (L.length ? (!f && st.chip === 'albums' ? albSections(L) : '<div class="' + (st.layout === 'grid' ? 'grid' : 'list') + '">' + L.map(cardHTML).join('') + '</div>') : '<div class="empty"><p><b>Nothing here yet</b></p><p>Albums you get from the Store and the projects in your cloud library show up here. Turn on the cloud library in the Compass desktop app to see your projects.</p></div>')
     + (st.cinfo && st.cinfo.limit && !f ? '<p class="faint" style="text-align:center;font-size:12.5px;margin-top:22px">Cloud: ' + (st.cinfo.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (st.cinfo.limit / 1024 ** 3).toFixed(0) + ' GB</p>' : ''); }
+/* Albums tab: digital albums and local albums in their own sections, like the desktop Library; each folds away */
+function albSections(L) { const box = st.layout === 'grid' ? 'grid' : 'list', D = L.filter(x => x.kind === 'dig'), O = L.filter(x => x.kind !== 'dig');
+  const sec = (k, title, mark, A) => { if (!A.length) return ''; const shut = localStorage.getItem('albsec.' + k) === '0'; return '<section class="albsec"><button class="albsec-h" data-albsec="' + k + '" aria-expanded="' + !shut + '"><b>' + title + '</b>' + mark + '<span class="n">' + A.length + '</span><span class="chev">' + I.chevL + '</span></button>' + (shut ? '' : '<div class="' + box + '">' + A.map(cardHTML).join('') + '</div>') + '</section>'; };
+  return sec('dig', 'Digital albums', '<span class="seal">' + I.seal + '</span>', D) + sec('local', 'Local albums', '', O); }
 function renderSearch() { const q = st.q.trim().toLowerCase(), L = q ? items().filter(x => (x.title + ' ' + (x.sub || '')).toLowerCase().includes(q)) : [], S = q && st.store ? st.store.filter(r => (r.title + ' ' + r.artist).toLowerCase().includes(q)) : [];
   if (!st.store) loadStore().then(() => st.tab === 'search' && render()).catch(() => {}); if (auth.currentUser && (!st.mine || !st.cloud)) { Promise.all([st.mine ? 0 : loadMine(), st.cloud ? 0 : loadCloud().catch(() => { st.cloud = { cols: [], tracks: [] }; })]).then(() => st.tab === 'search' && render()); }
   V.innerHTML = header('Search') + '<label class="search">' + I.search + '<input id="sq" type="search" placeholder="Albums, projects, artists" value="' + esc(st.q) + '" autocomplete="off"></label>'
@@ -550,6 +556,7 @@ document.addEventListener('click', e => { const t = e.target;
   const g = t.closest('[data-go]'); if (g) { const k = g.dataset.go; if (k === 'cd') { if (cdHeld) { cdHeld = false; return; } return Q.i >= 0 && Q.list[Q.i] && !A.paused ? openCD() : openDiscs(); } /* playing (not paused): that song's CD; otherwise every disc */ if (k === 'account') { st.acct = true; } else { st.tab = k; st.acct = false; } st.open = null; st.proj = null; if (k !== 'library') st.folder = null; render(); V.scrollTop = 0; return; }
   if (t.closest('[data-settings]')) return settingsSheet();
   const ch = t.closest('[data-chip]'); if (ch) { st.chip = ch.dataset.chip; localStorage.setItem('chip', st.chip); render(); return; }
+  { const h = t.closest('[data-albsec]'); if (h) { const k = 'albsec.' + h.dataset.albsec; localStorage.setItem(k, localStorage.getItem(k) === '0' ? '1' : '0'); render(); return; } }
   if (t.closest('[data-layout]')) { st.layout = st.layout === 'grid' ? 'list' : 'grid'; localStorage.setItem('layout', st.layout); render(); return; }
   if (t.closest('[data-sort]')) return sheet('Sort by', [['recent', 'Recents'], ['name', 'Name'], ['artist', 'Artist']].map(([k, l]) => ({ label: l, on: st.sort === k, run: () => { st.sort = k; localStorage.setItem('sort', k); render(); } })));
   if (t.closest('[data-up]')) { st.folder = null; render(); return; }
