@@ -1376,6 +1376,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .psd-x { align-self: center; width: 26px; height: 24px; display: grid; place-items: center; border-radius: 3px; color: var(--pt2); } .psd-x:hover { background: var(--p3); color: var(--ink); }
 .ps-canvas { grid-column: 2; grid-row: 3; position: relative; background: var(--bg); overflow: hidden; min-height: 0; }
 .ps-canvas canvas.cd3d { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+canvas.cd3dx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 .ps-scroll { position: absolute; inset: 0; overflow: auto; display: flex; padding: 36px; scrollbar-color: var(--p5) transparent; }
 .ps-scroll canvas { margin: auto; flex: none; box-shadow: 0 0 0 1px var(--line), 0 18px 50px -20px var(--shadow); border-radius: 0; touch-action: none; }
 .ps-empty { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--pt2); }
@@ -1396,6 +1397,14 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .psp-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; } .psp-row .pso-sel { flex: 1; }
 .ps .rng { grid-template-columns: 58px minmax(0, 1fr) 52px; font-size: 12.5px; color: var(--pt2); gap: 8px; }
 .ps .rng input[type=range] { accent-color: var(--ink); height: 14px; }
+.ps .rng { grid-template-columns: max-content minmax(40px, 1fr) max-content; } .ps .rng > span, .ps .rng output { white-space: nowrap; } .ps .rng output { min-width: 8.5ch; }
+.psp-xf { container: psxf / inline-size; }
+.psp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px 8px; align-items: center; }
+.psp-grid .pso-num { display: flex; min-width: 0; } .psp-grid .pso-num b { width: 1.1em; flex: none; } .psp-grid .pso-num input { flex: 1 1 auto; width: 0; min-width: 7.5ch; padding-left: 5px; padding-right: 5px; font-variant-numeric: tabular-nums; -moz-appearance: textfield; } .psp-grid .pso-num input::-webkit-inner-spin-button, .psp-grid .pso-num input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; } .psp-grid .pso-num em { flex: none; }
+.psp-grid > label:nth-of-type(odd) { grid-column: 1; } .psp-grid > label:nth-of-type(even) { grid-column: 2; } .psp-grid .psp-link { grid-column: 3; grid-row: 2; } .psp-grid .psp-link.on { background: var(--ink); color: var(--onink); }
+@container psxf (max-width: 232px) { .psp-grid { grid-template-columns: minmax(0, 1fr) auto; } .psp-grid > label:nth-of-type(n) { grid-column: 1; } .psp-grid .psp-link { grid-column: 2; grid-row: 3 / span 2; } }
+.psp-btns { gap: 6px; } .psp-btns .pso-btn { flex: 1 1 auto; white-space: nowrap; }
+.pst-sep { width: 22px; height: 1px; margin: 6px 0; background: var(--p0); flex: none; } .pst.tog:not(.on) { opacity: .7; }
 .ps .seg { background: var(--p1); border: 1px solid var(--p0); border-radius: 4px; padding: 2px; }
 .ps .seg > button { font-size: 12.5px; font-weight: 500; color: var(--pt2); padding: 4px 8px; border-radius: 3px; }
 .ps .seg > button.on { color: var(--ink); } .ps .thumb { background: var(--p5); border-radius: 3px; box-shadow: none; }
@@ -2630,6 +2639,7 @@ const IC = {
   plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', upload: 'M12 16V4M7 9l5-5 5 5M4 20h16', search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
   dots: 'M5 12h.01M12 12h.01M19 12h.01', heart: 'M12 20.5s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3c0 5.7-8 10.5-8 10.5z',
   chevL: 'M15 18l-6-6 6-6', chevR: 'M9 6l6 6-6 6', flip: 'M4 8h14l-3-3M20 16H6l3 3', gift: 'M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z', chevD: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', share: 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6',
+  xform: 'M6 6h12v12H6zM4 4h4v4H4zM16 4h4v4h-4zM16 16h4v4h-4zM4 16h4v4H4z', magnet: 'M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4zM6 8h4M14 8h4',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   vol: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6', mute: 'M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6', x: 'M6 6l12 12M18 6 6 18', music: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   phone: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2', devices: 'M7 2.5h10a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM12 17.6a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2zM12 6.6h.01', list: 'M4 6h16M4 12h16M4 18h10',
@@ -4795,14 +4805,128 @@ function paintGuides(x, key, p) {
   x.restore();
 }
 function paintSel(x, L, p) {
-  const w = L.w * p, h = layerH(L) * p;
+  if (!xfShown()) return; const w = L.w * p, h = layerH(L) * p;
   if (L.locked) { x.save(); x.translate((L.x + BLEED) * p, (L.y + BLEED) * p); x.rotate(L.rot * Math.PI / 180); x.strokeStyle = '#9a9aa2'; x.setLineDash([5, 4]); x.lineWidth = 1.2; x.strokeRect(-w / 2, -h / 2, w, h); x.restore(); return; }
   x.save(); x.translate((L.x + BLEED) * p, (L.y + BLEED) * p); x.rotate(L.rot * Math.PI / 180);
   x.strokeStyle = '#4fb3ff'; x.lineWidth = 1.5; x.strokeRect(-w / 2, -h / 2, w, h);
   x.beginPath(); x.moveTo(0, -h / 2); x.lineTo(0, -h / 2 - 22); x.stroke(); x.fillStyle = '#fff';
-  [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { x.fillRect(a * w / 2 - 5, b * h / 2 - 5, 10, 10); x.strokeRect(a * w / 2 - 5, b * h / 2 - 5, 10, 10); });
+  XF_H.forEach(([a, b]) => { const s = a && b ? 5 : 4; if (!(a && b) && (a ? h : w) < 30) return; x.fillRect(a * w / 2 - s, b * h / 2 - s, s * 2, s * 2); x.strokeRect(a * w / 2 - s, b * h / 2 - s, s * 2, s * 2); });
   x.beginPath(); x.arc(0, -h / 2 - 22, 6, 0, Math.PI * 2); x.fill(); x.stroke(); x.restore();
 }
+
+/* free transform, shared by the print sheet and the 3D case: handles, snapping and the maths that move, resize and turn a layer.
+   Show transform controls (S.cd.xform) and Snap (S.cd.snap) live in the tool rail; holding Alt while dragging flips Snap, Ctrl/Cmd ignores it. */
+const xfShown = () => S.cd.xform !== false;
+const snapOn = e => ((S.cd.snap !== false) !== !!(e && e.altKey)) && !(e && (e.ctrlKey || e.metaKey));
+const arLocked = L => L.lockAr ?? (L.type === 'img');
+const XF_H = [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [1, 0], [0, 1], [-1, 0]]; /* corners, then edge middles */
+function setSize(L, w, h) { L.w = Math.round(Math.max(3, w) * 1000) / 1000; const base = layerH({ ...L, sy: 1 }); const sy = Math.max(.05, Math.round(Math.max(.5, h) / base * 1000) / 1000); if (Math.abs(sy - 1) < .005) delete L.sy; else L.sy = sy; }
+/* a handle under a point given in the layer's own frame, in px: 'rot', [sa, sb] or null */
+function xfHitLocal(lx, ly, w, h) {
+  if (Math.hypot(lx, ly + h / 2 + 22) < 11) return 'rot';
+  for (const [sa, sb] of XF_H) { const corner = sa && sb, tol = corner ? 10 : 8; if (!corner && (sa ? h : w) < 30) continue; /* a short edge only has its corners */ if (Math.abs(lx - sa * w / 2) < tol && Math.abs(ly - sb * h / 2) < tol) return [sa, sb]; }
+  return null;
+}
+function xfStart(L, hk, sheet) { const base = { L, sheet, x0: L.x, y0: L.y, w0: L.w, h0: layerH(L), rot0: L.rot || 0 }; return hk === 'rot' ? { kind: 'rot', ...base } : { kind: 'scale', sa: hk[0], sb: hk[1], ...base }; }
+/* what a layer edge can snap to on its panel: the middle, edges and safe lines, and the other layers' edges and middles */
+function snapLines(sheet, skip) { const sh = SHEETS[sheet], sd = design(cdCol())[sheet], xs = [sh.w / 2, 0, sh.w, 3, sh.w - 3], ys = [sh.h / 2, 0, sh.h, 3, sh.h - 3];
+  (sd ? sd.layers : []).filter(l => !skip.has(l) && !l.hidden).forEach(l => { const a = (l.rot % 180 ? layerH(l) : l.w) / 2, b = (l.rot % 180 ? l.w : layerH(l)) / 2; xs.push(l.x, l.x - a, l.x + a); ys.push(l.y, l.y - b, l.y + b); }); return { xs, ys }; }
+const snapBest = (v, list, tol) => { let r = null; for (const c of list) { const d = c - v; if (Math.abs(d) < tol && (!r || Math.abs(d) < Math.abs(r.d))) r = { d, at: c }; } return r; };
+/* resize or turn: (mx, my) is the pointer on the layer's panel in mm, tol the snap distance in mm */
+function xfApply(D, mx, my, e, tol) {
+  const L = D.L, sn = snapOn(e); UI.guides = [];
+  if (D.kind === 'rot') { let a = Math.atan2(my - D.y0, mx - D.x0) * 180 / Math.PI + 90; if (sn || e.shiftKey) a = Math.round(a / 15) * 15; L.rot = Math.round(((a + 540) % 360 - 180) * 10) / 10; return; }
+  const r = D.rot0 * Math.PI / 180, cs = Math.cos(r), si = Math.sin(r), dx = mx - D.x0, dy = my - D.y0, lx = dx * cs + dy * si, ly = -dx * si + dy * cs;
+  const { sa, sb, w0, h0 } = D, ax = -sa * w0 / 2, ay = -sb * h0 / 2; /* the opposite corner or edge stays put */
+  let w = sa ? sa * (lx - ax) : w0, h = sb ? sb * (ly - ay) : h0;
+  const keep = sa && sb ? arLocked(L) !== !!e.shiftKey : !!e.shiftKey; /* corners keep the shape of a locked layer (images); Shift flips that. Edges: Shift keeps the shape */
+  if (keep) { let k = sa && sb ? ((lx - ax) * sa * w0 + (ly - ay) * sb * h0) / (w0 * w0 + h0 * h0) : sa ? w / w0 : h / h0; k = Math.max(k, 3 / w0, 1 / h0); w = w0 * k; h = h0 * k; }
+  else { w = Math.max(3, w); h = Math.max(1, h); }
+  if (sn) { const axis = D.rot0 % 180 === 0 ? Math.sign(cs) : 0; let did = false;
+    if (axis) { const { xs, ys } = snapLines(D.sheet, new Set([L])), cx0 = D.x0 + axis * ax, cy0 = D.y0 + axis * ay; /* the edge being dragged, on the panel */
+      if (sa) { const b = snapBest(cx0 + axis * sa * w, xs, tol); if (b) { const nw = w + axis * sa * b.d; if (nw >= 3) { if (keep) h *= nw / w; w = nw; UI.guides.push({ x: b.at }); did = true; } } }
+      if (sb && !(keep && did)) { const b = snapBest(cy0 + axis * sb * h, ys, tol); if (b) { const nh = h + axis * sb * b.d; if (nh >= 1) { if (keep) w *= nh / h; h = nh; UI.guides.push({ y: b.at }); did = true; } } } }
+    if (!did) { if (keep) { const k = Math.round(w * 2) / 2 / w; w *= k; h *= k; } else { if (sa) w = Math.max(3, Math.round(w * 2) / 2); if (sb) h = Math.max(1, Math.round(h * 2) / 2); } } } /* otherwise whole half millimetres */
+  const kx = sa ? ax + sa * w / 2 : 0, ky = sb ? ay + sb * h / 2 : 0; /* the new middle, in the layer's frame */
+  L.x = D.x0 + kx * cs - ky * si; L.y = D.y0 + kx * si + ky * cs; setSize(L, w, h);
+}
+/* move: the group follows the pointer, snapping to the panel and the other layers (rotations of 0/90/180/270) */
+function xfMove(D, mx, my, e, tol) {
+  const L = D.L; let dx = mx - D.x0, dy = my - D.y0; UI.guides = [];
+  if (snapOn(e) && D.sheet === S.cd.sheet && L.rot % 90 === 0) {
+    const i0 = D.grp.indexOf(L), [sx, sy] = D.start[i0 < 0 ? 0 : i0], hw = (L.rot % 180 ? layerH(L) : L.w) / 2, hh = (L.rot % 180 ? L.w : layerH(L)) / 2, { xs, ys } = snapLines(D.sheet, new Set(D.grp));
+    const best = (v, half, list) => { let r = null; for (const o of [0, -half, half]) { const b = snapBest(v + o, list, tol); if (b && (!r || Math.abs(b.d) < Math.abs(r.d))) r = b; } return r; };
+    const bx = best(sx + dx, hw, xs), by = best(sy + dy, hh, ys); if (bx) { dx += bx.d; UI.guides.push({ x: bx.at }); } if (by) { dy += by.d; UI.guides.push({ y: by.at }); }
+  }
+  D.grp.forEach((l, i) => { l.x = D.start[i][0] + dx; l.y = D.start[i][1] + dy; });
+}
+
+/* ---------- transform controls on the 3D case ----------
+   The selected layer's box and handles are drawn over the 3D view, mapped from the panel's print sheet through its UV map and the camera,
+   so they sit on the panel at any angle (disc, tray, spines, booklet, sleeve, labels). Drags hit the panel's plane, so they keep working past its edge. */
+function x3Tris(g) { const U = g.attributes.uv; if (g.userData.x3t && g.userData.x3v === U.version) return g.userData.x3t;
+  const P = g.attributes.position, I = g.index, n = I ? I.count : P.count, t = new Float32Array(n * 5);
+  for (let i = 0; i < n; i++) { const j = I ? I.getX(i) : i; t.set([U.getX(j), U.getY(j), P.getX(j), P.getY(j), P.getZ(j)], i * 5); }
+  g.userData.x3v = U.version; return g.userData.x3t = t; }
+/* a point on a sheet (mm) to the UV of a mesh that shows it (spines are strips of the tray card) */
+function x3UV(o, sx, sy) { const u = o.userData; let x = sx, y = sy, k = u.sheet;
+  if (u.strip) { const ex = stripEdge(u.strip); if (u.strip === 'R') { x = ex - sy; y = sx; } else { x = sy + ex - SHEETS.tray.spine; y = SHEETS.tray.h - sx; } k = 'tray'; }
+  const sh = SHEETS[k]; return [(x + BLEED) / (sh.w + 2 * BLEED), 1 - (y + BLEED) / (sh.h + 2 * BLEED)]; }
+/* the affine map from the sheet (mm) to world space around (cx, cy): { o, O, ex, ey } (world units per mm), or null when no panel shows it */
+function x3Frame(sheet, cx, cy) {
+  const vis = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  let best = null;
+  for (const o of C3.print) { if (o.userData.sheet !== sheet || !vis(o) || !o.geometry || !o.geometry.attributes.uv) continue;
+    const t = x3Tris(o.geometry), [u, v] = x3UV(o, cx, cy);
+    for (let i = 0; i + 15 <= t.length; i += 15) { const u0 = t[i], v0 = t[i + 1], u1 = t[i + 5] - u0, v1 = t[i + 6] - v0, u2 = t[i + 10] - u0, v2 = t[i + 11] - v0, det = u1 * v2 - u2 * v1; if (Math.abs(det) < 1e-12) continue;
+      const pu = u - u0, pv = v - v0, b1 = (pu * v2 - u2 * pv) / det, b2 = (u1 * pv - pu * v1) / det, out = Math.max(0, -b1, -b2, b1 + b2 - 1);
+      if (!best || out < best.out - 1e-9) { best = { out, o, i, det, u1, v1, u2, v2 }; if (out === 0) break; } }
+    if (best && best.out === 0) break; }
+  if (!best) return null;
+  const T = THREE, { o, i } = best, t = x3Tris(o.geometry), p0 = new T.Vector3(t[i + 2], t[i + 3], t[i + 4]), e1 = new T.Vector3(t[i + 7], t[i + 8], t[i + 9]).sub(p0), e2 = new T.Vector3(t[i + 12], t[i + 13], t[i + 14]).sub(p0);
+  o.updateMatrixWorld(); const at = (sx, sy) => { const [u, v] = x3UV(o, sx, sy), pu = u - t[i], pv = v - t[i + 1], b1 = (pu * best.v2 - best.u2 * pv) / best.det, b2 = (best.u1 * pv - pu * best.v1) / best.det; return p0.clone().addScaledVector(e1, b1).addScaledVector(e2, b2).applyMatrix4(o.matrixWorld); };
+  const O = at(cx, cy); return { o, O, cx, cy, ex: at(cx + 1, cy).sub(O), ey: at(cx, cy + 1).sub(O) };
+}
+const x3W = (F, sx, sy) => F.O.clone().addScaledVector(F.ex, sx - F.cx).addScaledVector(F.ey, sy - F.cy);
+function x3Scr(v) { const p = v.clone().project(C3.cam); return [(p.x + 1) / 2 * C3.w, (1 - p.y) / 2 * C3.h]; }
+/* the pointer on the panel's plane, in sheet mm */
+function x3Sheet(e, F) { const r = C3.r.domElement.getBoundingClientRect(); C3.ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); C3.ray.setFromCamera(C3.ndc, C3.cam);
+  const ro = C3.ray.ray.origin, rd = C3.ray.ray.direction, n = F.ex.clone().cross(F.ey), dn = rd.dot(n); if (Math.abs(dn) < 1e-9) return null;
+  const tt = F.O.clone().sub(ro).dot(n) / dn; if (tt < 0) return null; const d = ro.clone().addScaledVector(rd, tt).sub(F.O);
+  const a = F.ex.dot(F.ex), b = F.ex.dot(F.ey), c = F.ey.dot(F.ey), d1 = d.dot(F.ex), d2 = d.dot(F.ey), det = a * c - b * b; if (Math.abs(det) < 1e-12) return null;
+  return [F.cx + (c * d1 - b * d2) / det, F.cy + (a * d2 - b * d1) / det]; }
+/* the snap distance on the 3D view: 7 px, in mm on the panel */
+function x3Tol(F) { const a = x3Scr(F.O), b = x3Scr(F.O.clone().add(F.ex)), c = x3Scr(F.O.clone().add(F.ey)), px = Math.max(1e-3, (Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - a[0], c[1] - a[1])) / 2); return 7 / px; }
+/* draws the box and handles over the 3D case each frame (only when they moved); remembers them for hit tests */
+function x3Draw() {
+  const cv = C3.r.domElement, box = cv.parentElement; if (!box) return;
+  let ov = box.querySelector(':scope > canvas.cd3dx');
+  const L = cdActive() && S.cd.view === '3d' && !UI.vw && !S.cd.lock && xfShown() && !C3.building ? selLayer() : null, sheet = L && UI.cdSel.sheet;
+  const F = L && !L.hidden ? x3Frame(sheet, L.x, L.y) : null;
+  if (!F) { C3.xh = null; if (ov && ov.dataset.k) { ov.getContext('2d').clearRect(0, 0, ov.width, ov.height); ov.dataset.k = ''; } return; }
+  if (!ov) { ov = document.createElement('canvas'); ov.className = 'cd3dx'; ov.setAttribute('aria-hidden', 'true'); box.appendChild(ov); }
+  const r = (L.rot || 0) * Math.PI / 180, cs = Math.cos(r), si = Math.sin(r), w = L.w, h = layerH(L), at = (lx, ly) => x3Scr(x3W(F, L.x + lx * cs - ly * si, L.y + lx * si + ly * cs));
+  const c = at(0, 0), hs = XF_H.map(([a, b]) => at(a * w / 2, b * h / 2)), top = hs[4]; let dx = top[0] - c[0], dy = top[1] - c[1]; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+  const rot = [top[0] + dx * 24, top[1] + dy * 24], n = F.ex.clone().cross(F.ey), back = n.dot(C3.cam.position.clone().sub(F.O)) > 0 /* the sheet runs y down, so a panel facing the camera has ex × ey pointing away */, lk = !!L.locked;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(C3.w * dpr), H = Math.round(C3.h * dpr), key = [W, H, back, lk, c, rot, ...hs].map(v => Array.isArray(v) ? v.map(q => q.toFixed(1)).join(',') : v).join('|');
+  C3.xh = { L, sheet, F, c, hs, rot, lk, back };
+  if (ov.dataset.k === key) return; ov.dataset.k = key; if (ov.width !== W || ov.height !== H) { ov.width = W; ov.height = H; }
+  const x = ov.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = back ? .35 : 1;
+  x.lineWidth = 1.5; x.strokeStyle = lk ? '#9a9aa2' : '#4fb3ff'; if (lk) x.setLineDash([5, 4]);
+  x.beginPath(); hs.slice(0, 4).forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.closePath(); x.stroke(); if (lk || back) return; /* seen from behind: just the outline */
+  x.beginPath(); x.moveTo(top[0], top[1]); x.lineTo(rot[0], rot[1]); x.stroke(); x.fillStyle = '#fff';
+  hs.forEach((p, i) => { if (i >= 4 && x3Short(hs, i)) return; const s = i < 4 ? 5 : 4; x.fillRect(p[0] - s, p[1] - s, s * 2, s * 2); x.strokeRect(p[0] - s, p[1] - s, s * 2, s * 2); });
+  x.beginPath(); x.arc(rot[0], rot[1], 6, 0, Math.PI * 2); x.fill(); x.stroke();
+}
+const X3_EDGE = { 4: [0, 1], 5: [1, 2], 6: [2, 3], 7: [3, 0] };
+const x3Short = (hs, i) => { const [a, b] = X3_EDGE[i]; return Math.hypot(hs[a][0] - hs[b][0], hs[a][1] - hs[b][1]) < 30; }; /* a short edge only has its corners */
+/* the handle under the pointer on the 3D view: 'rot', [sa, sb] or null */
+function x3Hit(e) { const X = C3.xh; if (!X || X.lk || X.back || X.L !== selLayer()) return null; const r = C3.r.domElement.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  if (Math.hypot(px - X.rot[0], py - X.rot[1]) < 11) return 'rot';
+  for (let i = 0; i < 8; i++) { const p = X.hs[i]; if (i >= 4 && x3Short(X.hs, i)) continue; if (Math.hypot(px - p[0], py - p[1]) < (i < 4 ? 10 : 8)) return XF_H[i]; }
+  return null; }
+/* a resize cursor that points the way the handle moves on screen */
+const xfCursor = (hk, dir) => { if (!hk) return ''; if (hk === 'rot') return 'grab'; const a = ((Math.atan2(dir[1], dir[0]) * 180 / Math.PI) % 180 + 180) % 180; return ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'][Math.round(a / 45) % 4]; };
 
 /* a layer on a spine can be edited from the tray card; these map between the two */
 const onTraySpine = (view, sheet) => view === 'tray' && (sheet === 'spineL' || sheet === 'spineR');
@@ -4819,7 +4943,7 @@ function draw2D() {
   const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
   paintSheet(x, key, design(c)[key], p, design(c), 'edit'); if (isVinD(design(c))) paintGuidesVin(x, key, p); else if (isCD100(design(c))) paintGuides100(x, key, p); else paintGuides(x, key, p);
   if (S.cd.grid) { x.save(); x.strokeStyle = 'rgba(79,179,255,.22)'; x.lineWidth = 1; for (let g = 0; g <= sh.w; g += 5) { x.beginPath(); x.moveTo((g + BLEED) * p, BLEED * p); x.lineTo((g + BLEED) * p, (sh.h + BLEED) * p); x.stroke(); } for (let g = 0; g <= sh.h; g += 5) { x.beginPath(); x.moveTo(BLEED * p, (g + BLEED) * p); x.lineTo((sh.w + BLEED) * p, (g + BLEED) * p); x.stroke(); } x.strokeStyle = 'rgba(79,179,255,.5)'; x.beginPath(); x.moveTo((sh.w / 2 + BLEED) * p, 0); x.lineTo((sh.w / 2 + BLEED) * p, TH * p); x.moveTo(0, (sh.h / 2 + BLEED) * p); x.lineTo(TW * p, (sh.h / 2 + BLEED) * p); x.stroke(); x.restore(); }
-  if (!S.cd.lock && UI.cdSel && UI.cdSel.sheet === key) selLayers().slice(1).forEach(l => { const w = l.w * p, h = layerH(l) * p; x.save(); x.translate((l.x + BLEED) * p, (l.y + BLEED) * p); x.rotate(l.rot * Math.PI / 180); x.strokeStyle = '#4fb3ff'; x.setLineDash([4, 3]); x.lineWidth = 1.5; x.strokeRect(-w / 2, -h / 2, w, h); x.restore(); });
+  if (!S.cd.lock && xfShown() && UI.cdSel && UI.cdSel.sheet === key) selLayers().slice(1).forEach(l => { const w = l.w * p, h = layerH(l) * p; x.save(); x.translate((l.x + BLEED) * p, (l.y + BLEED) * p); x.rotate(l.rot * Math.PI / 180); x.strokeStyle = '#4fb3ff'; x.setLineDash([4, 3]); x.lineWidth = 1.5; x.strokeRect(-w / 2, -h / 2, w, h); x.restore(); });
   (UI.guides || []).forEach(g => { x.save(); x.strokeStyle = '#ff2fa8'; x.lineWidth = 1; x.beginPath(); if (g.x != null) { x.moveTo((g.x + BLEED) * p, 0); x.lineTo((g.x + BLEED) * p, TH * p); } else { x.moveTo(0, (g.y + BLEED) * p); x.lineTo(TW * p, (g.y + BLEED) * p); } x.stroke(); x.restore(); });
   const L = S.cd.lock ? null : selLayer(); if (L && UI.cdSel.sheet === key) paintSel(x, L, p); else if (L && onTraySpine(key, UI.cdSel.sheet)) { x.save(); spineXform(x, UI.cdSel.sheet, p); paintSel(x, L, p); x.restore(); }
   UI.p2d = p;
@@ -4843,8 +4967,7 @@ function start2D(e) {
   if (L && !L.locked && (ls === key || onTraySpine(key, ls))) {
     const [mx, my] = toSheet(key, ls, tx, ty);
     const a = -L.rot * Math.PI / 180, dx = (mx - L.x) * p, dy = (my - L.y) * p, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a), w = L.w * p, h = layerH(L) * p;
-    if (Math.hypot(lx, ly + h / 2 + 22) < 11) { drag2 = { kind: 'rot', L, sheet: ls }; return; }
-    if ([[-1, -1], [1, -1], [1, 1], [-1, 1]].some(([sa, sb]) => Math.abs(lx - sa * w / 2) < 10 && Math.abs(ly - sb * h / 2) < 10)) { drag2 = { kind: 'scale', L, sheet: ls, w0: L.w, sy0: L.sy || 1, h0: layerH(L) / (L.sy || 1), d0: Math.hypot(mx - L.x, my - L.y) || 1 }; return; }
+    const hk = xfShown() ? xfHitLocal(lx, ly, w, h) : null; if (hk) { drag2 = xfStart(L, hk, ls); return; }
   }
   // spine layers sit on top of the tray card, so they are picked first
   let hit = null, hs = key;
@@ -4863,23 +4986,8 @@ function move2D(e) {
   if (!drag2) return; const cv = $('#cd2d'); if (!cv) return;
   const r = cv.getBoundingClientRect(), p = UI.p2d, [mx, my] = toSheet(S.cd.sheet, drag2.sheet || S.cd.sheet, (e.clientX - r.left) / p - BLEED, (e.clientY - r.top) / p - BLEED), L = drag2.L;
   if (drag2.kind === 'pan') { const sc = $('#psscroll'); if (sc) { sc.scrollLeft = drag2.sl - (e.clientX - drag2.cx); sc.scrollTop = drag2.st - (e.clientY - drag2.cy); } return; }
-  if (drag2.kind === 'move') {
-    let dx = mx - drag2.x0, dy = my - drag2.y0; UI.guides = [];
-    if (S.cd.snap !== false && !e.ctrlKey && drag2.sheet === S.cd.sheet && L.rot % 90 === 0) { // smart guides: snap to the panel's middle, edges and safe area, and to other layers
-      const sh = SHEETS[S.cd.sheet], sd = design(cdCol())[S.cd.sheet], grp = new Set(drag2.grp), tol = 7 / p, i0 = drag2.grp.indexOf(L), [sx, sy] = drag2.start[i0 < 0 ? 0 : i0];
-      const hw = (L.rot % 180 ? layerH(L) : L.w) / 2, hh = (L.rot % 180 ? L.w : layerH(L)) / 2, xs = [sh.w / 2, 0, sh.w, 3, sh.w - 3], ys = [sh.h / 2, 0, sh.h, 3, sh.h - 3];
-      sd.layers.filter(l => !grp.has(l) && !l.hidden).forEach(l => { const a = (l.rot % 180 ? layerH(l) : l.w) / 2, b = (l.rot % 180 ? l.w : layerH(l)) / 2; xs.push(l.x, l.x - a, l.x + a); ys.push(l.y, l.y - b, l.y + b); });
-      const best = (v, half, list) => { let r = null; for (const c of list) for (const o of [0, -half, half]) { const d = c - (v + o); if (Math.abs(d) < tol && (!r || Math.abs(d) < Math.abs(r.d))) r = { d, at: c }; } return r; };
-      const bx = best(sx + dx, hw, xs), by = best(sy + dy, hh, ys); if (bx) { dx += bx.d; UI.guides.push({ x: bx.at }); } if (by) { dy += by.d; UI.guides.push({ y: by.at }); }
-    }
-    drag2.grp.forEach((l, i) => { l.x = drag2.start[i][0] + dx; l.y = drag2.start[i][1] + dy; }); drag2.x = mx; drag2.y = my;
-  }
-  else if (drag2.kind === 'scale' && e.shiftKey) { // free transform: width and height change on their own
-    const a = -L.rot * Math.PI / 180, dx = mx - L.x, dy = my - L.y, lx = Math.abs(dx * Math.cos(a) - dy * Math.sin(a)), ly = Math.abs(dx * Math.sin(a) + dy * Math.cos(a));
-    L.w = Math.max(3, lx * 2); const base = layerH({ ...L, sy: 1 }); L.sy = Math.max(.05, Math.round(ly * 2 / base * 1000) / 1000); if (Math.abs(L.sy - 1) < .01) delete L.sy;
-  }
-  else if (drag2.kind === 'scale') { L.w = Math.max(3, drag2.w0 * Math.hypot(mx - L.x, my - L.y) / drag2.d0); if (drag2.sy0 !== 1) L.sy = drag2.sy0; }
-  else { let a = Math.atan2(my - L.y, mx - L.x) * 180 / Math.PI + 90; if (e.shiftKey) a = Math.round(a / 15) * 15; L.rot = Math.round(((a + 540) % 360 - 180) * 10) / 10; }
+  if (drag2.kind === 'move') { xfMove(drag2, mx, my, e, 7 / p); drag2.x = mx; drag2.y = my; }
+  else xfApply(drag2, mx, my, e, 7 / p);
   cdDirty(); syncProps();
 }
 
@@ -4999,21 +5107,23 @@ function* c3Make() { let r = null;
       if (UI.vw || S.cd.lock || S.view === 'store' || S.view === 'cdplayer') { C3.orbit = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, held: false }; cv.style.cursor = 'grabbing'; return; }
       const tool = S.cd.tool || 'move';
       if (tool === 'text') { const hp = pick(e); if (hp) cdPlaceText(hp.sheet, hp.x, hp.y); return; }
+      const hk = tool === 'move' && xfShown() ? x3Hit(e) : null; /* a handle of the selected layer: resize or turn it, the case stays still */
+      if (hk) { const X = C3.xh; C3.drag = { ...xfStart(X.L, hk, X.sheet), F: X.F, keys: x3Keys(X.sheet) }; return; }
       const h = tool === 'move' ? pick(e) : null;
       if (h) {
         const L = hitLayer(design(cdCol())[h.sheet], h.x, h.y);
         S.cd.sheet = h.sheet; UI.cdSel = { sheet: h.sheet, id: L ? L.id : null }; renderCdPanel();
-        if (L && !L.locked) { C3.drag = { L, sheet: h.sheet, x: h.x, y: h.y }; return; }
+        if (L && !L.locked) { const grp = [L], F = x3Frame(h.sheet, h.x, h.y); C3.drag = { kind: 'move', L, grp, sheet: h.sheet, x0: h.x, y0: h.y, start: grp.map(l => [l.x, l.y]), F, keys: x3Keys(h.sheet) }; return; }
       }
       C3.orbit = { x: e.clientX, y: e.clientY }; cv.style.cursor = 'grabbing';
     });
     cv.addEventListener('pointermove', e => {
-      if (C3.drag) { const h = pick(e); if (h && h.sheet === C3.drag.sheet) { C3.drag.L.x += h.x - C3.drag.x; C3.drag.L.y += h.y - C3.drag.y; C3.drag.x = h.x; C3.drag.y = h.y; cdDirty(); syncProps(); } }
+      if (C3.drag) { const D = C3.drag, F = D.F, m = F && x3Sheet(e, F); if (m) { const tol = x3Tol(F); if (D.kind === 'move') xfMove(D, m[0], m[1], e, tol); else xfApply(D, m[0], m[1], e, tol); cdDirty(); syncProps(); } }
       else if (C3.orbit && C3.orbit.x0 != null && !C3.orbit.held && Math.hypot(e.clientX - C3.orbit.x0, e.clientY - C3.orbit.y0) <= 5) { /* a click, not a turn yet: the spin carries on */ }
       else if (C3.orbit) { if (C3.orbit.x0 != null && !C3.orbit.held) { C3.orbit.held = true; if (S.view === 'store' || S.view === 'cdplayer') UI.spHeld = true; if (UI.vw && UI.vw.auto !== false) { UI.vw.auto = false; renderViewerBar(); } } /* turning it by hand stops the spin */ C3.ty += (e.clientX - C3.orbit.x) * .008; C3.tx = UI.vw ? Math.max(-.35, Math.min(.5, C3.tx + (e.clientY - C3.orbit.y) * .006)) : S.view === 'store' || S.view === 'cdplayer' ? C3.tx + (e.clientY - C3.orbit.y) * .008 : Math.max(-1.45, Math.min(1.45, C3.tx + (e.clientY - C3.orbit.y) * .008)); C3.orbit = { x: e.clientX, y: e.clientY }; }
-      else if (!UI.vw && !S.cd.lock && (S.cd.tool || 'move') === 'move') { const h = pick(e); cv.style.cursor = h && hitLayer(design(cdCol())[h.sheet], h.x, h.y) ? 'move' : 'grab'; }
+      else if (!UI.vw && !S.cd.lock && (S.cd.tool || 'move') === 'move') { const hk = xfShown() ? x3Hit(e) : null; if (hk) { const X = C3.xh, i = hk === 'rot' ? -1 : XF_H.findIndex(q => q[0] === hk[0] && q[1] === hk[1]), p = i < 0 ? X.rot : X.hs[i]; cv.style.cursor = xfCursor(hk, [p[0] - X.c[0], p[1] - X.c[1]]); return; } const h = pick(e); cv.style.cursor = h && hitLayer(design(cdCol())[h.sheet], h.x, h.y) ? 'move' : 'grab'; }
     });
-    const end = () => { if (C3.drag) save(); C3.drag = C3.orbit = null; cv.style.cursor = ''; };
+    const end = () => { if (C3.drag) { save(); UI.guides = []; const D = C3.drag; C3.drag = null; if (D.keys) cdDirty(); } C3.drag = C3.orbit = null; cv.style.cursor = ''; };
     cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
     cv.addEventListener('dblclick', e => { if (UI.vw) { UI.vw.auto = UI.vw.auto === false; renderViewerBar(); e.stopPropagation(); } else if (S.view === 'cdplayer' || S.view === 'store') { UI.spHeld = !UI.spHeld; e.stopPropagation(); } }); // double-click: spin on or off
     cv.addEventListener('wheel', e => { e.preventDefault(); const L = selLayer(); if (!UI.vw && !S.cd.lock && (S.cd.tool || 'move') === 'move' && L && !L.locked) { L.w = Math.max(3, L.w * (e.deltaY < 0 ? 1.04 : 1 / 1.04)); cdDirty(); syncProps(); save(); } else { C3.tz = Math.max(20, Math.min(80, C3.tz + e.deltaY * .03)); renderPsStatus(); } }, { passive: false });
@@ -5149,12 +5259,13 @@ UI.fontGens = {}; document.fonts && document.fonts.addEventListener && document.
 function texSig(c, d) { const im = []; Object.keys(SHEETS).forEach(k => { const sd = d[k]; if (sd && sd.layers) sd.layers.forEach(L => { if (L.type === 'img') im.push(srcs[L.src] ? srcs[L.src] + (getImg(L.src) ? '+' : '-') : ''); else if (L.type === 'text') im.push(L.font + ':' + (UI.fontGens[L.font] || 0)); }); });
   return c.id + '|' + cdFmt(c) + (vinOn(c) ? '|vinyl' : '') + '|' + im.join() + '|' + JSON.stringify(Object.keys(SHEETS).map(k => d[k] || null)); }
 function texBind() { if (C3.vinyl) vinTex(); (C3.panelMats || []).forEach(m => { const t = C3.tex[m.name.slice(6)]; if (t && m.map !== t.tex) m.map = t.tex; }); C3.dirty = true; }
+const x3Keys = k => SHEETS[k] && SHEETS[k].strip ? ['tray'] : [k]; /* the texture a sheet is painted into (spines are part of the tray card) */
 function texPaint(c, d, keys) { (keys || Object.keys(SHEETS)).forEach(k => { const t = C3.tex[k]; if (!d[k] || SHEETS[k].strip || !t) return; paintSheet(t.cv.getContext('2d'), k, d[k], t.mm || C3.texmm, d); t.tex.needsUpdate = true; }); }
 function cdPaintTex(now) { const c = cdCol(); if (!C3 || !c) return; C3.dirty = true; if (UI.texLazy) return; /* a build paints a sheet at a time itself */
   const d = design(c), sig = texSig(c, d), cv = C3.r.domElement;
   if (C3.texSigCur === sig && !cdActive()) { if (C3.stage && C3.stage.id !== c.id) { C3.stage = null; C3.building = false; if (cv.parentNode) cv.parentNode.classList.remove('c3-wait'); } return; } /* this disc's art is already on the graphics card: nothing to paint or send (the CD Creator always repaints) */
   if (!now && !cdActive() && !UI.cdForce && cv.isConnected) { if (!(C3.stage && C3.stage.sig === sig && C3.stage.box === cv.parentNode)) c3Stage(c, cv.parentNode, C3.texShown !== c.id, sig); return; }
-  C3.stage = null; C3.building = false; C3.texSigCur = sig; C3.texShown = c.id; texPaint(c, d); }
+  C3.stage = null; C3.building = false; C3.texSigCur = sig; C3.texShown = c.id; texPaint(c, d, C3.drag && C3.drag.keys); }
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))).then(gfxWait); /* just after a frame is on screen */
 /* a disc coming on screen: its cover stands in (no blank or frozen frame) while the case gets ready a small step per frame (shaders, then each sheet painted and sent), then the case fades in.
    The same disc getting a picture or font later is repainted in place, a sheet per frame. */
@@ -5247,6 +5358,7 @@ function loop3D() {
     const moved = sig !== C3.lastSig; C3.frameN = (C3.frameN || 0) + 1;
     const slow = moved && !C3.dirty && !C3.orbit && !C3.drag && C3.idleSway && !UI.srvSpin;
     if (cdActive() || ((moved || C3.dirty) && !(slow && C3.frameN % 2))) { /* the CD Creator editor always draws: selection and tools change without notice */ C3.r.render(C3.scene, C3.cam); C3.lastSig = sig; C3.dirty = false; c3Pace(); }
+    if (cdActive() || C3.xh) x3Draw(); /* the selected layer's transform controls, on the panel */
   }
   if (UI.vw && (C3.capN = (C3.capN || 0) + 1) % 3 === 0) { const cap = document.getElementById('vwcap'); if (cap && cap.offsetParent) { // caption sits just under the case
     const key = (UI.vwCol || '') + ':' + C3.root.children.length; if (C3.capKey !== key) { C3.capKey = key; // measure the case once, facing front, so the caption stays still while it turns
@@ -5553,7 +5665,9 @@ function renderPsTools() {
   const tb = (k, icon, label, key) => `<button class="pst ${t === k ? 'on' : ''}" data-act="cd-tool" data-k="${k}" title="${label} (${key})" aria-label="${label}" aria-pressed="${t === k}">${ico(icon, 18)}</button>`;
   el.innerHTML = tb('move', 'move', 'Move', 'V') + (three ? tb('orbit', 'orbit', 'Rotate case', 'R') : tb('hand', 'hand', 'Hand', 'H') + tb('zoom', 'search', 'Zoom (Alt-click zooms out)', 'Z')) + tb('text', 'type', 'Type', 'T')
     + (three ? '' : tb('rect', 'rect', 'Rectangle', 'U') + tb('ellipse', 'ellipse', 'Ellipse', 'Shift+U') + tb('picker', 'picker', 'Eyedropper', 'I'))
-    + `<button class="pst" data-act="cd-addimg" title="Place image (${MOD}Shift+P)" aria-label="Place image">${ico('image', 18)}</button>`;
+    + `<button class="pst" data-act="cd-addimg" title="Place image (${MOD}Shift+P)" aria-label="Place image">${ico('image', 18)}</button>`
+    + `<span class="pst-sep" role="separator"></span><button class="pst tog ${xfShown() ? 'on' : ''}" data-act="cd-xform" title="Show transform controls: the box and handles on the selected layer (print sheet and 3D)" aria-label="Show transform controls" aria-pressed="${xfShown()}">${ico('xform', 18)}</button>`
+    + `<button class="pst tog ${S.cd.snap === false ? '' : 'on'}" data-act="cd-snapt" title="Snap: moving, resizing (edges, half millimetres) and turning (15° steps), print sheet and 3D (${MOD};). Hold Alt while dragging to flip it." aria-label="Snap" aria-pressed="${S.cd.snap !== false}">${ico('magnet', 18)}</button>`;
 }
 function renderPsOpts() {
   const el = $('#psopts'), c = cdCol(); if (!el || !c) return;
@@ -5609,10 +5723,12 @@ function renderPsProps() {
         <label class="pso-swatch" style="--c:${toHex(L.color)}" title="Text color"><input type="color" data-cdl="color" value="${toHex(L.color)}" aria-label="Text color"></label></div>
       ${num('size', 'Size', 1.5, 30, .1)}${num('ls', 'Letter spacing', -.1, 1, .01)}${num('lh', 'Line spacing', .7, 3, .05)}
       <div class="psp-row">${['left', 'center', 'right'].map(a => `<button class="pso-ib ${L.align === a ? 'on' : ''}" data-act="cd-align" data-k="${a}" title="Align ${a}" aria-label="Align ${a}">${ico('align' + a[0].toUpperCase(), 15)}</button>`).join('')}</div></div>` : ''}
-    <div class="psp-sec"><h4>Transform</h4>
+    <div class="psp-sec psp-xf"><h4>Transform</h4>
       ${num('w', 'Width', 3, 260, .5)}${num('rot', 'Rotate', -180, 180, 1)}
-      <div class="psp-row"><label class="pso-num"><b>X</b><input type="number" step="0.5" data-cdl="x" value="${r1(L.x)}" aria-label="X"><em>mm</em></label><label class="pso-num"><b>Y</b><input type="number" step="0.5" data-cdl="y" value="${r1(L.y)}" aria-label="Y"><em>mm</em></label></div>
-      <div class="crow"><button class="pso-btn" data-act="cd-fill">Fill panel</button><button class="pso-btn" data-act="cd-center">Center</button><button class="pso-btn" data-act="cd-rot90">Rotate 90°</button></div></div></fieldset>`;
+      <div class="psp-grid"><label class="pso-num"><b>X</b><input type="number" step="0.5" data-cdl="x" value="${r1(L.x)}" aria-label="X position"><em>mm</em></label><label class="pso-num"><b>Y</b><input type="number" step="0.5" data-cdl="y" value="${r1(L.y)}" aria-label="Y position"><em>mm</em></label>
+        <label class="pso-num"><b>W</b><input type="number" step="0.1" min="3" data-cdl="W" value="${r1(L.w)}" aria-label="Width"><em>mm</em></label><label class="pso-num"><b>H</b><input type="number" step="0.1" min="1" data-cdl="H" value="${r1(layerH(L))}" aria-label="Height"><em>mm</em></label>
+        <button class="pso-ib psp-link ${arLocked(L) ? 'on' : ''}" data-act="cd-arlock" title="Keep the aspect ratio" aria-label="Keep the aspect ratio" aria-pressed="${arLocked(L)}">${ico('link', 15)}</button></div>
+      <div class="crow psp-btns"><button class="pso-btn" data-act="cd-fill">Fill panel</button><button class="pso-btn" data-act="cd-center">Center</button><button class="pso-btn" data-act="cd-rot90">Rotate 90°</button></div></div></fieldset>`;
 }
 function renderPsLayers() {
   const el = $('#pslayers'), c = cdCol(); if (!el || !c) return;
@@ -5638,7 +5754,7 @@ function renderPsStatus() { renderPsFaces();
   const el = $('#psstatus'), c = cdCol(); if (!el || !c) return;
   const three = S.cd.view === '3d', sh = SHEETS[S.cd.sheet], ts = colTracks(c), sec = totalSec(ts) + Math.max(0, ts.length - 1) * 2;
   const z = three ? Math.round(44 / ((C3 && C3.tz) || 44) * 100) : Math.round((S.cd.zoom || 1) * 100);
-  el.innerHTML = `${three ? '' : `<button class="pss-b txt ${S.cd.grid ? 'on' : ''}" data-act="cd-grid" title="Grid (${MOD}')">Grid</button><button class="pss-b txt ${S.cd.snap === false ? '' : 'on'}" data-act="cd-snapt" title="Snap to guides (${MOD};). Hold ${MOD} while dragging to ignore.">Snap</button><span class="pso-sep"></span>`}<button class="pss-b" data-act="cd-zoom" data-k="out" aria-label="Zoom out">${ico('minus', 12)}</button><span class="pss-z">${z}%</span><button class="pss-b" data-act="cd-zoom" data-k="in" aria-label="Zoom in">${ico('plus', 12)}</button><button class="pss-b txt" data-act="cd-zoom" data-k="fit">Fit</button>
+  el.innerHTML = `${three ? '' : `<button class="pss-b txt ${S.cd.grid ? 'on' : ''}" data-act="cd-grid" title="Grid (${MOD}')">Grid</button><button class="pss-b txt ${S.cd.snap === false ? '' : 'on'}" data-act="cd-snapt" title="Snap (${MOD};). Hold Alt while dragging to flip it.">Snap</button><span class="pso-sep"></span>`}<button class="pss-b" data-act="cd-zoom" data-k="out" aria-label="Zoom out">${ico('minus', 12)}</button><span class="pss-z">${z}%</span><button class="pss-b" data-act="cd-zoom" data-k="in" aria-label="Zoom in">${ico('plus', 12)}</button><button class="pss-b txt" data-act="cd-zoom" data-k="fit">Fit</button>
     <span class="pso-sep"></span><span>${three ? (vinOn(c) ? '12 in LP jacket, inner sleeve and record' : `${S.cd.caseType === 'slim' ? 'Slim jewel case' : 'Jewel case'}, ${S.cd.tray} tray`) : `${sh.size} trim + ${isCD100(design(c)) || isVinD(design(c)) ? '⅛ in' : '3 mm'} bleed · 300 dpi`}</span><span class="grow"></span>`;
 }
 function renderFontDrop() {
@@ -5659,6 +5775,7 @@ function syncProps() {
     $$(`input[data-cdl="${k}"]`, root).forEach(r => { if (document.activeElement !== r) r.value = fmtv(k, L[k]); });
     $$(`[data-out="${k}"]`, root).forEach(o => o.textContent = fmtv(k, L[k]) + (UNIT[k] ?? ' mm'));
   });
+  [['W', L.w], ['H', layerH(L)]].forEach(([k, v]) => $$(`input[data-cdl="${k}"]`, root).forEach(r => { if (document.activeElement !== r) r.value = r1(v); }));
 }
 function cdPlaceText(sheet, x, y) {
   const c = cdCol(), sd = design(c)[sheet], sh = SHEETS[sheet];
@@ -5750,6 +5867,7 @@ function cdAct(a, el) {
     case 'cd-resetview': if (C3) { C3.tx = 0; C3.ty = Math.round(C3.ry / (Math.PI * 2)) * Math.PI * 2; C3.tz = 44; } renderPsOpts(); break;
     case 'cd-bgsel': S.cd.sheet = k; UI.cdSel = { sheet: k, id: null }; renderCdPanel(); cdDirty(); break;
     case 'cd-eye': { const f = findLayer(id || (L && L.id)); if (f) { f.L.hidden = !f.L.hidden; renderPsLayers(); cdDirty(); save(); } break; }
+    case 'cd-arlock': if (L) { L.lockAr = !arLocked(L); el.classList.toggle('on', L.lockAr); el.setAttribute('aria-pressed', L.lockAr); save(); } break;
     case 'cd-dup': if (L) { L.locked && toast('Duplicated. The copy is unlocked.'); const n = { ...JSON.parse(JSON.stringify(L)), id: uid(), x: L.x + 2, y: L.y + 2, locked: false, name: L.name ? L.name + ' copy' : undefined }; const i = sd.layers.indexOf(L); sd.layers.splice(i + 1, 0, n); UI.cdSel = { sheet: key, id: n.id }; renderCdPanel(); cdDirty(); save(); } break;
     case 'cd-down': if (L) { const i = sd.layers.indexOf(L); if (i > 0) { [sd.layers[i], sd.layers[i - 1]] = [sd.layers[i - 1], sd.layers[i]]; renderCdPanel(); cdDirty(); save(); } } break;
     case 'cd-open': snd(S.cd.open ? 'tray-close' : 'tray-open'); S.cd.open = !S.cd.open; if (!S.cd.open) S.cd.discOut = false; renderPsOpts(); save(); break;
@@ -9230,7 +9348,8 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'ls-sec': UI.lsSec = k; { const keep = UI.lsSnap; UI.modal = null; openModal('lstyle', selLayer() && selLayer().id); UI.lsSnap = keep; } break;
     case 'ls-ok': UI.lsKeep = true; save(); closeModal(); break;
     case 'cd-grid': S.cd.grid = !S.cd.grid; save(); renderPsStatus(); cdDirty(); break;
-    case 'cd-snapt': S.cd.snap = S.cd.snap === false; save(); renderPsStatus(); toast(S.cd.snap === false ? 'Snapping off' : 'Snapping on'); break;
+    case 'cd-xform': S.cd.xform = !xfShown(); save(); renderPsTools(); cdDirty(); toast(S.cd.xform ? 'Transform controls on' : 'Transform controls off'); break;
+    case 'cd-snapt': S.cd.snap = S.cd.snap === false; save(); renderPsStatus(); renderPsTools(); toast(S.cd.snap === false ? 'Snapping off' : 'Snapping on'); break;
     case 'verified-info': toast('Verified: This album is verified by its distributors and is an official release. Your digital token is irreplicable and you retain sole ownership of this copy of this release.'); break;
     case 'ctx-release': { const c = col(id); if (!c) break; if (isMine(c)) openModal('publish', c.id); else act('publish', { dataset: { id } }); break; }
     case 'ctx-todigital': { const c = col(id); if (!c || isFolder(c)) break; if (!colTracks(c).length) { toast('Add songs before making it a digital album'); break; } c.mine = true; if (c.parent) { const f = col(c.parent); if (f) f.kids = f.kids.filter(x => x !== c.id); delete c.parent; } if (!c.released) { c.released = true; c.targetDate = c.targetDate || today(); } S.cd.tabs = (S.cd.tabs || []).filter(x => x !== c.id); if (S.view === 'collection' && S.colId === c.id || S.view === 'cd') { S.view = 'library'; } S.libTab = 'mine'; save(); refresh(); toast(c.name + ' is now a digital album'); break; }
@@ -9628,7 +9747,7 @@ document.addEventListener('input', e => {
   else if (t.dataset.vname) { const tr = trk(S.editId), v = tr.versions.find(x => x.id === t.dataset.vname); v.name = t.value || 'Untitled version'; renderList(); save(); }
   else if (t.dataset.cf) { const c = col(S.colId); c[t.dataset.cf] = t.value; if (t.dataset.cf === 'name') renderSide(); save(); }
   else if (t.dataset.cc && t.type !== 'checkbox') { S.concept[t.dataset.cc] = t.value; save(); renderBar(); if (t.dataset.cc === 'artist') acctPush(); }
-  else if (t.dataset.cdl && t.tagName !== 'SELECT' && t.type !== 'checkbox') { const L = selLayer(); if (!L || L.locked) return; const kk = t.dataset.cdl; const val = ['text', 'color'].includes(kk) ? t.value : +t.value; if (['x', 'y', 'w', 'text'].includes(kk)) L[kk] = val; else sameKind(L, l => { l[kk] = val; }); if (kk === 'text' && !L.name) { const b = $('#pslayers .psl.on .nm'); if (b) b.textContent = layerName(L); } syncProps(); cdDirty(); save(); }
+  else if (t.dataset.cdl && t.tagName !== 'SELECT' && t.type !== 'checkbox') { const L = selLayer(); if (!L || L.locked) return; const kk = t.dataset.cdl; if (kk === 'W' || kk === 'H') { const v = +t.value; if (!(v > 0)) return; const w0 = L.w, h0 = layerH(L); let w = kk === 'W' ? v : w0, h = kk === 'H' ? v : h0; if (arLocked(L)) { if (kk === 'W') h = h0 * w / w0; else w = w0 * h / h0; } setSize(L, w, h); syncProps(); cdDirty(); save(); return; } const val = ['text', 'color'].includes(kk) ? t.value : +t.value; if (['x', 'y', 'w', 'text'].includes(kk)) L[kk] = val; else sameKind(L, l => { l[kk] = val; }); if (kk === 'text' && !L.name) { const b = $('#pslayers .psl.on .nm'); if (b) b.textContent = layerName(L); } syncProps(); cdDirty(); save(); }
   else if (t.id === 'cd-bg') { const c = cdCol(); design(c)[S.cd.sheet].bg = t.value; cdDirty(); save(); }
   else if (t.id === 'm-link') { UI.importLink = t.value.trim(); const a = $('#m-open'); if (a) a.href = /^https?:\/\//.test(UI.importLink) ? UI.importLink : 'https://untitled.stream'; }
 });
