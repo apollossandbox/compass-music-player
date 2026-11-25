@@ -16,7 +16,7 @@ service cloud.firestore {
     }
     match /users/{uid} {
       // the developer account can look people up and change their username from the release site; nothing else
-      allow read: if isDev();
+      allow read, delete: if isDev(); // delete: the release site's Reset all profiles (the library list underneath stays)
       allow create, update: if isDev() && request.resource.data.keys().hasOnly(['artist', 'name', 'email', 'photo', 'updated', 'username', 'roles', 'avatar', 'skin', 'tone'])
         && (resource == null || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username', 'updated']));
       // reads and writes are separate rules: request.resource doesn't exist on a read, so mixing them blocked people from reading their own profile

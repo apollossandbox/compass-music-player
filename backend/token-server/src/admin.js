@@ -67,7 +67,9 @@ pre { background: var(--panel2); border-radius: 10px; padding: 12px; max-height:
         <div class="row3" style="margin-top:10px"><label>Plan<select id="a-plan"><option value="trial">Free trial (5 GB, 1 week, starts over)</option><option value="supporter">Supporter (500 GB, always)</option><option value="custom">Custom</option></select></label><label>Storage (GB)<input id="a-gb" type="number" min="1" step="1"></label><label>Ends (empty = never)<input id="a-until" type="date"></label></div>
         <label style="margin-top:10px">Note<input id="a-note" placeholder="early supporter"></label>
         <div style="margin-top:10px"><button class="primary" id="a-plan-save">Save plan</button></div><div class="msg" id="a-pmsg"></div></div>
-    </div></section>
+    </div>
+    <div class="sub"><h3>Reset all profiles</h3><p class="faint small">Deletes every profile (name, username, roles, picture, theme) and frees every username except your @sxteenways. Cloud files, cloud plans and everyone's cloud library list stay. Everyone picks a username again the next time they open Compass Music Player. This can't be undone.</p>
+      <div class="inline"><input id="z-ok" placeholder="type RESET" autocomplete="off"><button id="z-go">Reset all profiles</button></div><div class="msg" id="zmsg"></div></div></section>
   <section class="card"><h2>Reserved names</h2><p class="faint small" style="margin-top:-6px">Names held by your account, so nobody else can take them. Give one to someone, or let it go so anyone can claim it.</p>
     <div class="chips" id="r-list"><span class="faint small">Loading…</span></div>
     <div class="inline"><input id="r-add" placeholder="names to hold, e.g. drake, kendricklamar" autocomplete="off"><button id="r-hold">Hold</button></div>
@@ -216,6 +218,7 @@ $('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.c
 
 /* ---------- accounts and usernames: profiles and names live in Firestore (the developer account may change them; see firestore.rules) ---------- */
 const BUILTIN = ['sxteenways', 'jesse', 'alexis', 'dris', 'idris', 'akon', 'west', 'young', 'youngwade', 'sxteen', 'ways', 'thedarkknight', 'walid', 'chrome', 'chromehendrixx', 'cpayne', 'collumm', 'tamed', 'trulytamed', 'aiden', 'johnny', 'lucian', 'bandit', 'sweater', 'angel', 'jayden', 'jay', '16', 'compass', 'admin', 'support', 'help', 'official', 'store', 'marketplace'];
+const SYSTEM_NAMES = ['compass', 'admin', 'support', 'help', 'official', 'store', 'marketplace']; /* always held by you so nobody can pose as Compass */
 const FSB = 'https://firestore.googleapis.com/v1/projects/' + firebase.app().options.projectId + '/databases/(default)/documents';
 const fs = async (path, opt = {}) => { const t = await auth.currentUser.getIdToken(); const r = await fetch(FSB + path, { ...opt, headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' } }); const j = await r.json().catch(() => ({})); return { s: r.status, j }; };
 const fsErr = x => x.s === 403 ? 'Firestore said no. Paste the new rules into Firebase (backend/firestore.rules), then try again.' : (x.j.error && x.j.error.message) || 'Firestore error ' + x.s;
@@ -243,6 +246,16 @@ async function setName(uid, n) {
   if (old && old !== n) { const od = await nameDoc(old).catch(() => null); if (od && od.uid === uid) { await dropName(old); if (BUILTIN.includes(old) && uid !== me()) await makeName(old, me()).catch(() => {}); } }
   return n;
 }
+/* reset: every profile document and every username go; the library lists under users/<id>/library stay (deleting a document leaves its subcollections) */
+async function listIds(coll) { const out = []; let tok = ''; do { const x = await fs('/' + coll + '?pageSize=300&mask.fieldPaths=uid' + (tok ? '&pageToken=' + encodeURIComponent(tok) : '')); if (x.s !== 200) throw new Error(fsErr(x)); (x.j.documents || []).forEach(d => out.push(decodeURIComponent(d.name.split('/').pop()))); tok = x.j.nextPageToken || ''; } while (tok); return out; }
+async function resetProfiles(say) {
+  const users = await listIds('users'), names = await listIds('usernames'); let u = 0, n = 0;
+  for (const id of users) { const x = await fs('/users/' + encodeURIComponent(id), { method: 'DELETE' }); if (x.s !== 200 && x.s !== 404) throw new Error(fsErr(x)); u++; say('Profiles: ' + u + ' of ' + users.length); }
+  for (const nm of names) { if (nm === 'sxteenways') continue; await dropName(nm); n++; say('Usernames: ' + n + ' of ' + (names.length - 1)); }
+  if (names.includes('sxteenways')) await dropName('sxteenways'); await makeName('sxteenways', me());
+  const x = await fs('/users/' + me() + '?updateMask.fieldPaths=username&updateMask.fieldPaths=updated', { method: 'PATCH', body: JSON.stringify({ fields: { username: { stringValue: 'sxteenways' }, updated: { stringValue: new Date().toISOString() } } }) }); if (x.s !== 200) throw new Error(fsErr(x));
+  return { u, n };
+}
 let held = [];
 /* your own username: the one on your profile, else @sxteenways. Every other name you hold is marked held, so the apps never show it as yours. */
 async function keepMain() {
@@ -253,7 +266,7 @@ async function keepMain() {
 async function loadNames() {
   try {
     held = (await query('usernames', 'uid', me())).map(d => d.id);
-    const missing = BUILTIN.filter(n => !held.includes(n)); // hold the built-in reserved names once, so they all live in this one list
+    const missing = SYSTEM_NAMES.filter(n => !held.includes(n)); // hold the built-in reserved names once, so they all live in this one list
     for (const n of missing) { if (!(await nameDoc(n))) { await makeName(n, me(), true).catch(() => {}); held.push(n); } }
     await keepMain().catch(() => {}); // reserved names never show as your username; yours stays put
     held.sort(); $('#r-list').innerHTML = held.length ? held.map(n => '<span class="chip" data-n="' + esc(n) + '">@' + esc(n) + '<button title="Let it go" data-drop="' + esc(n) + '">×</button></span>').join('') : '<span class="faint small">None yet.</span>';
@@ -289,6 +302,8 @@ function planForm(C) { const k = $('#a-plan').value; $('#a-gb').disabled = $('#a
 $('#a-plan').onchange = () => planForm(acct && acct.A.cloud);
 const findNew = () => { ['#a-nmsg', '#a-tmsg', '#a-pmsg'].forEach(i => msg(i, '')); findAcct($('#a-q').value); };
 $('#a-find').onclick = findNew; $('#a-q').onkeydown = e => { if (e.key === 'Enter') findNew(); };
+$('#z-go').onclick = async () => { if ($('#z-ok').value.trim() !== 'RESET') return msg('#zmsg', 'Type RESET first'); const b = $('#z-go'); b.disabled = true;
+  try { const r = await resetProfiles(t => msg('#zmsg', t, true)); $('#z-ok').value = ''; msg('#zmsg', 'Done: ' + r.u + ' profiles and ' + r.n + ' usernames cleared. You are @sxteenways.', true); loadNames(); } catch (e) { msg('#zmsg', e.message); } b.disabled = false; };
 $('#a-rename').onclick = async () => { try { const n = await setName(acct.uid, $('#a-name').value); $('#a-name').value = ''; msg('#a-nmsg', 'Username is now @' + n + '. Their app shows it next time it loads the profile.', true); findAcct(acct.uid); loadNames(); } catch (e) { msg('#a-nmsg', e.message); } };
 $('#a-give').onclick = async () => { const rel = $('#a-rel').value; if (!rel) return; try { const r = await api('/v1/admin/grant', { method: 'POST', body: JSON.stringify({ uid: acct.uid, release: rel }) }); msg('#a-tmsg', r.already ? 'They already had it' : 'Given: copy #' + r.no, true); load().then(() => findAcct(acct.uid)); } catch (e) { msg('#a-tmsg', e.message); } };
 $('#a-plan-save').onclick = async () => { const k = $('#a-plan').value, u = $('#a-until').value;
