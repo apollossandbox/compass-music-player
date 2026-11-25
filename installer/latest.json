@@ -1,5 +1,5 @@
 {
-  "version": "2.0.44",
+  "version": "2.0.45",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "1d58c0dd6475ba64",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "e5e767155084cfabfc6999af4c45bafa5ba8bfec5df86a2955cc998452080194",
-        "size": 1305150
+        "sha256": "d8b144ce93613af878f5031b8a51a9f983edd81d8663eb45d5042be7975c9f7e",
+        "size": 1306420
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,17 @@
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "New look for the song Details sheet: a silver mini CD that turns while the song plays, the waveform on a glass strip, and the actions as one menu with chrome keys. Versions show as a timeline with the active one lit and badged. The Cover window shows the cover in a jewel case with your covers on a filmstrip below.",
+  "notes": "The song's Details sheet shows the Compass disc in polished silver (it turns while the song plays) instead of a round CD. Add to queue is no longer in the Details sheet (it's still in the song's right-click menu).",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.45",
+      "d": "2026-11-25",
+      "items": [
+        "The song's Details sheet shows the Compass disc in polished silver (it turns while the song plays) instead of a round CD.",
+        "Add to queue is no longer in the Details sheet (it's still in the song's right-click menu)."
+      ]
+    },
     {
       "v": "2.0.44",
       "d": "2026-11-25",
@@ -305,18 +313,6 @@
         "CD viewer: song title and artist stay readable on the dark studio in light mode.",
         "Background profile saves never show an error message.",
         "Security: song tempo and links from imported projects can't carry code; project colors and fonts are checked."
-      ]
-    },
-    {
-      "v": "2.0.25",
-      "d": "2026-11-25",
-      "items": [
-        "Plug-ins: a new Plug-ins section in Settings. Official plug-ins are bundled with the app and off until you turn them on.",
-        "Compass Soundboard is the first official plug-in: round glossy sound buttons, trim editor, global hotkeys, presets (.compasspreset files from the standalone app work), Dial Board and Drum Pad. Turn it on in Settings › Plug-ins; it appears in the sidebar as Soundboard.",
-        "The soundboard keeps its sounds, presets and keys when you turn it off. Turning it off stops its sounds and releases its keys and the microphone straight away.",
-        "If you used the standalone Compass Soundboard app, turning the plug-in on offers to copy your library in. The original is left as it is.",
-        "In the browser version the plug-in is listed with \"Available in the desktop app\".",
-        "Phone app: song progress is a ring around the cover in the mini player."
       ]
     }
   ]
