@@ -1,14 +1,20 @@
 {
-  "version": "2.0.9",
+  "version": "2.0.10",
   "file": "Compass-Setup.exe",
-  "size": 84972859,
-  "sha256": "de92847f40db20932a0fa9ed11794987f8ce7ce47997421224af30c3f11db047",
-  "notes": "Library: search works with every sort, including Custom (drag). Folders: duplicating inside a folder, moving folders into folders and restoring deleted folders no longer lose or hide projects; albums and projects keep separate folders. Right-click a project inside a folder for its own menu, with Move out of folder. The project menu is shorter: everyday actions on top, the rest grouped into Edit, Cover & CD, Export & files, Release, and Family & folder. Custom sort starts from the order you see; a new folder stays where its projects were. The CD button on a project opens the CD viewer without starting the music. Smaller fixes: correct Library counts, the search isn't kept across restarts, no theming archived projects, no + on albums, one-line card subtitles.",
+  "size": 84972969,
+  "sha256": "e108f877d790779df4b4d27f45b49376b7401d771e907e5c9ef41e792a8be675",
+  "notes": "Versions show as plain numbers again (v2.0.10) instead of Alpha names.",
   "date": "2026-11-25",
   "changelog": [
     {
+      "v": "2.0.10",
+      "d": "2026-11-25",
+      "items": [
+        "Versions show as plain numbers again (v2.0.10) instead of Alpha names."
+      ]
+    },
+    {
       "v": "2.0.9",
-      "name": "Alpha v.9",
       "d": "2026-11-25",
       "items": [
         "Library: search works with every sort, including Custom (drag).",
@@ -22,7 +28,6 @@
     },
     {
       "v": "2.0.8",
-      "name": "Alpha v.8",
       "d": "2026-11-25",
       "items": [
         "Playing a song no longer shakes the screen: only the song you play gives a small nudge; nothing else moves.",
@@ -37,7 +42,6 @@
     },
     {
       "v": "2.0.7",
-      "name": "Alpha v.7",
       "d": "2026-11-23",
       "items": [
         "Album song lists are back on one line each (the menu button had dropped to its own line).",
@@ -47,7 +51,6 @@
     },
     {
       "v": "2.0.6",
-      "name": "Alpha v.6",
       "d": "2026-11-23",
       "items": [
         "Your theme (Movie, Crystal or Classic, light or dark) now carries over to Compass on your phone.",
@@ -56,7 +59,6 @@
     },
     {
       "v": "2.0.5",
-      "name": "Alpha v.5",
       "d": "2026-11-23",
       "items": [
         "Songs with a linked project file show a DAW logo after their status (FL Studio for now). Click it to open the main project.",
@@ -72,7 +74,6 @@
     },
     {
       "v": "2.0.4",
-      "name": "Alpha 4",
       "d": "2026-11-23",
       "items": [
         "CD viewer: the close button sits on the left; the CD title and its previous/next arrows sit on the right."
@@ -80,7 +81,6 @@
     },
     {
       "v": "2.0.3",
-      "name": "Alpha 3",
       "d": "2026-11-23",
       "items": [
         "CD Player: right-click Delete works on the disc grid and on the single-disc screen, including CD copies (\"my version\").",
@@ -90,7 +90,6 @@
     },
     {
       "v": "2.0.2",
-      "name": "Alpha 2",
       "d": "2026-11-23",
       "items": [
         "CD Creator: clear 3D Save and Exit buttons; Exit takes you back to where you came from.",
@@ -104,7 +103,6 @@
     },
     {
       "v": "2.0.1",
-      "name": "Alpha 1",
       "d": "2026-11-23",
       "items": [
         "Sidebar covers have no hover overlays (no Open box, no play icon). A click opens; Shift+click plays, on tiles and list rows.",
@@ -113,7 +111,6 @@
     },
     {
       "v": "2.0.0",
-      "name": "Alpha 0",
       "d": "2026-11-23",
       "items": [
         "Alpha 0: Compass's first alpha.",
@@ -221,15 +218,6 @@
         "The song list shows the playing song with bars and a bold title, like the Library.",
         "CD Creator moved into the Library (the disc button). The sidebar keeps the CD Player.",
         "Albums that aren't from the Store say Local album. Tracklists drop the Time heading but keep the times."
-      ]
-    },
-    {
-      "v": "1.29.2",
-      "d": "2026-11-22",
-      "items": [
-        "Cloud badge next to the project type. Sync now (outlined) syncs it; Synced (white, grey cloud) shows when it last synced and how much space it takes. Hover over it to see what it means.",
-        "No more target release: a project has a release date or none.",
-        "The data folder check mark is gone from a project's buttons. Its options are in the ··· menu."
       ]
     }
   ]
