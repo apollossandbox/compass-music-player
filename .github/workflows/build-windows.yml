@@ -35,6 +35,7 @@ jobs:
           VERSION=$(node -e "const s=require('fs').readFileSync('../index.html','utf8');console.log(s.match(/\{ v: '([\d.]+)'/)[1])")
           echo "VERSION=$VERSION" >> $GITHUB_ENV
           npm pkg set version="$VERSION"
+          node check-pack.js
           node make-page.js
           # PLACEHOLDER before 1.0: one unsigned NSIS installer committed to the repo. 1.0 needs true installers
           # (code-signed, proper release hosting, per-platform), installed and kept updated by the Compass Launcher. See docs/placeholders.md #3.

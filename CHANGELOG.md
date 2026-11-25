@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.59 · 2026-11-25
+
+- Fixes Compass Music Player 2.0.58 not starting ("Cannot find module ./guard"): the missing file is now in the installer, and the build checks for this.
+
 ## 2.0.58 · 2026-11-25
 
 - Security: Compass Music Player only opens DAWs it found or that you picked, only writes project files into folders you chose, and ignores network paths from the cloud.

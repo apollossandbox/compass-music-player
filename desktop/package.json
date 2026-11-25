@@ -29,6 +29,7 @@
       "app/**/*",
       "fl/**/*",
       "online.js",
+      "guard.js",
       "recover.js",
       "shell-hash.js",
       "soundboard-main.js",
