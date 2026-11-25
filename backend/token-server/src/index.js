@@ -106,9 +106,9 @@ async function route(req, env) {
   { const kc = p.match(/^\/v1\/store\/([^/]+)\/cd\/([a-zA-Z]{2,12})$/); if (kc && m === 'GET') { // a baked panel of a release's CD design
     const glb = kc[2] === 'model', obj = env.FILES && await env.FILES.get(`releases/${decodeURIComponent(kc[1])}/cd/${kc[2]}.${glb ? 'glb' : 'png'}`); if (!obj) return fail(404, 'No CD design');
     return new Response(obj.body, { headers: { 'content-type': glb ? 'model/gltf-binary' : 'image/png', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); } }
-  if (p === '/v1/store/banner' && m === 'GET') { const obj = env.FILES && await env.FILES.get('store/banner'); if (!obj) return fail(404, 'No banner'); return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); }
+  if (p === '/v1/store/banner' && m === 'GET') { const obj = env.FILES && await env.FILES.get('store/banner'); if (!obj) return fail(404, 'No banner'); return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*', ...SAFE_HDRS } }); }
   { const sc = p.match(/^\/v1\/store\/([^/]+)\/cover$/); if (sc && m === 'GET') { const rel = await env.DB.prepare('SELECT cover FROM releases WHERE id = ?').bind(decodeURIComponent(sc[1])).first(); const obj = rel && rel.cover && env.FILES && await env.FILES.get(`releases/${decodeURIComponent(sc[1])}/${rel.cover}`); if (!obj) return fail(404, 'No cover');
-    return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); } }
+    return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*', ...SAFE_HDRS } }); } }
 
   { const pr = await profilesRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env), isAdmin: u => isAdmin(u, env) }); if (pr) return pr; } // profiles, follows, blocks (src/profiles.js; some work signed out)
   { const mr = await msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fail }); if (mr) return mr; } // encrypted messages (src/messages.js); checks sign-in itself
@@ -138,6 +138,9 @@ async function route(req, env) {
     const hash = await sha256(code), row = await env.DB.prepare('SELECT * FROM codes WHERE hash = ?').bind(hash).first();
     if (!row) return fail(404, 'That code isn\'t valid');
     if (row.used_by && row.used_by !== user.uid) return fail(409, 'That code was already used');
+    if (row.used_by) { // used by you before: it gives back the copy you have, never a new one (an album that was taken back stays taken back)
+      const have = await env.DB.prepare('SELECT * FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, row.release).first(); if (!have) return fail(409, 'That code was already used');
+      return json({ token: have.id, release: row.release, already: true, cert: await certFor(env, have) }); }
     if (!row.used_by) { const u = await env.DB.prepare('UPDATE codes SET used_by = ?, used_at = ? WHERE hash = ? AND used_by IS NULL').bind(user.uid, Date.now(), hash).run(); if (!u.meta.changes) return fail(409, 'That code was already used'); }
     const r = await mint(env, user.uid, row.release, 'card', 'code ' + (row.batch || ''));
     if (r.error) { await env.DB.prepare('UPDATE codes SET used_by = NULL, used_at = NULL WHERE hash = ? AND used_by = ?').bind(hash, user.uid).run(); return fail(409, r.error); } // the code stays usable if minting failed
@@ -150,7 +153,7 @@ async function route(req, env) {
     const own = await env.DB.prepare('SELECT id FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, release).first();
     if (!own) return fail(403, 'You don\'t own this album');
     const obj = await env.FILES.get(`releases/${release}/${name}`); if (!obj) return fail(404, 'File not found');
-    return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'application/octet-stream', 'access-control-allow-origin': '*' } });
+    return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'application/octet-stream', 'access-control-allow-origin': '*', ...SAFE_HDRS } });
   }
 
   if (p.startsWith('/v1/admin/')) {

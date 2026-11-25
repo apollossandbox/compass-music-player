@@ -236,8 +236,10 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
       return json({ ok: true, profile: await ownJson(await ensure(u)) });
     }
     if (m === 'DELETE') {
-      const row = await DB.prepare('SELECT avatar, banner FROM profiles WHERE uid = ?').bind(u.uid).first();
-      await DB.batch([DB.prepare('DELETE FROM profiles WHERE uid = ?').bind(u.uid), DB.prepare('DELETE FROM follows WHERE follower = ?1 OR followee = ?1').bind(u.uid), DB.prepare('DELETE FROM blocks WHERE uid = ?').bind(u.uid)]);
+      const row = await DB.prepare('SELECT avatar, banner, handle FROM profiles WHERE uid = ?').bind(u.uid).first();
+      await DB.batch([DB.prepare('DELETE FROM profiles WHERE uid = ?').bind(u.uid), DB.prepare('DELETE FROM follows WHERE follower = ?1 OR followee = ?1').bind(u.uid), DB.prepare('DELETE FROM blocks WHERE uid = ?').bind(u.uid),
+        // an artist's handle stays on their albums: it is held (only an admin can give it out again), so nobody else can take it and pose as them
+        DB.prepare('INSERT OR IGNORE INTO reserved_handles (handle) SELECT artist_user FROM releases WHERE artist_user = ? LIMIT 1').bind(row && row.handle || '')]);
       if (row && env.FILES) { const ks = [row.avatar, row.banner].filter(Boolean); if (ks.length) await env.FILES.delete(ks); }
       return json({ ok: true });
     }
