@@ -1,5 +1,5 @@
 {
-  "version": "2.0.18",
+  "version": "2.0.19",
   "installerVersion": "2.0.17",
   "live": {
     "shell": "b7907fe96802a83b",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "5cb5791d334456a2d11b6b8d3de4e5b55660830e63f7f763b9977ec339492d8a",
-        "size": 1133431
+        "sha256": "cf45880daee511ad9363e27bd06e906b7369a3af041ccc84a8d62a236903d820",
+        "size": 1134003
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -74,9 +74,16 @@
   "file": "Compass-Setup.exe",
   "size": 84979496,
   "sha256": "1d059857a941d5b96484e4b14eb1457747573157c06a4c43e35b6a6d7e64ae23",
-  "notes": "Upload and update bar: the check mark and percent sit inside the ring.",
+  "notes": "Hidden sidebar: the button is gone. Click the left edge of the window (or Ctrl+B) to bring it back.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.19",
+      "d": "2026-11-25",
+      "items": [
+        "Hidden sidebar: the button is gone. Click the left edge of the window (or Ctrl+B) to bring it back."
+      ]
+    },
     {
       "v": "2.0.18",
       "d": "2026-11-25",
@@ -268,20 +275,6 @@
         "Save and Revert in editing windows; drag songs onto sidebar projects; Duplicate to another project; split folders; one click plays a song.",
         "Storage › Projects shows where each project lives (cloud, this computer, both); a new progress pill for uploads, downloads and exports.",
         "Fixes: no flash between pages, sidebar works from the CD Player and viewer, settings slider for interface size and song spacing, CD Creator Back, idle CD on every page."
-      ]
-    },
-    {
-      "v": "1.35.0",
-      "d": "2026-11-22",
-      "items": [
-        "Your profile has its own window: click your picture (top right) › Profile for your username, picture, roles, artist name and account. Settings keeps only the cloud.",
-        "The CD button next to Play is a raised round key with a plain disc in it, black on dark and white on light.",
-        "Buttons really press in and spring back, even on a quick click. Options slide a key to your choice, and projects and albums no longer jump around when you switch tabs.",
-        "The CD viewer opens inside the app window (the sidebar and player stay). Full screen is a toggle: its button or F.",
-        "Advanced view opens with its controls showing. The eye button (bottom right) hides and shows them; the eye and the X fade when you stop moving the mouse and come back when you move it.",
-        "With music playing and nothing touched for a minute, the CD that's playing comes up in the viewer. Change it in Settings › CD Player › Show the CD when idle.",
-        "The CD Player and the viewer follow your theme: Dark Knight dark, silver light, or Classic, tinted by the project.",
-        "Polish from a design review: red delete buttons, focus rings on text fields, windows that sit above everything and keep keyboard focus, Interface size presets that make sense, clearer blue keys in light mode, matching rounded fields and chips, and toasts that don't cover the upload widget."
       ]
     }
   ]
