@@ -1843,6 +1843,13 @@ html.noanim *:not(.anim-ok, .anim-ok > .thumb), html.noanim *:not(.anim-ok)::bef
 .side-show { left: 0 !important; top: 0 !important; bottom: 0; width: 10px !important; height: auto !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; cursor: e-resize; }
 .side-show:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--accent, #78bcff) 35%, transparent), transparent) !important; }
 .set-credits { text-align: center; margin: 22px 0 8px; } .set-credits .linkbtn { background: none; border: 0; color: var(--ink3, var(--ink2)); font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; } .set-credits .linkbtn:hover { color: var(--ink); }
+
+/* plug-ins */
+.plugbox { position: fixed; z-index: 5; display: none; } .plugbox.on { display: block; }
+.plugbox .plug-frame { width: 100%; height: 100%; border: 0; display: block; background: transparent; }
+.plug-row .plug-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2, rgba(127,127,127,.15)); flex: none; margin-right: 12px; }
+.plug-off { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent, #78bcff) 22%, transparent); color: var(--accent, #78bcff); vertical-align: 2px; margin-left: 4px; }
+.switch[disabled] { opacity: .4; pointer-events: none; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2523,7 +2530,7 @@ document.addEventListener('dragover', e => { if (!UI.secDrag) return; const t = 
 document.addEventListener('drop', e => { if (!UI.secDrag) return; const t = e.target.closest && e.target.closest('#side .ssec'); const k = UI.secDrag; UI.secDrag = null; $$('#side .ssec.sec-over').forEach(x => x.classList.remove('sec-over')); if (t && t.dataset.sec !== k) { e.preventDefault(); const x = sideSec(); x.order = x.order.slice().reverse(); save(); renderSide(); } });
 document.addEventListener('dragend', () => { if (UI.secDrag) { UI.secDrag = null; $$('#side .ssec.sec-over').forEach(x => x.classList.remove('sec-over')); } });
 function renderSide() {
-  const nav0 = [['library', 'lib', 'Library', projCount()], ['cdplayer', 'play', 'CD Player'], ['launcher', 'cube', 'Launcher'], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['settings', 'gear', 'Settings']], ord = S.navOrder || [];
+  const nav0 = [['library', 'lib', 'Library', projCount()], ['cdplayer', 'play', 'CD Player'], ['launcher', 'cube', 'Launcher'], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['settings', 'gear', 'Settings'], ...(plugOn('soundboard') ? [['plugin:soundboard', 'vol', 'Soundboard']] : [])], ord = S.navOrder || [];
   const nav = [...nav0].sort((a, b) => { const x = ord.indexOf(a[0]), y = ord.indexOf(b[0]); return (x < 0 ? 99 + nav0.indexOf(a) : x) - (y < 0 ? 99 + nav0.indexOf(b) : y); }); // your order (drag to change)
   $('#side').innerHTML = `
   <div class="brand">${logo(26)}<span class="brand-t" aria-label="Compass Music Player">Music Player</span><button class="ico side-x" data-act="side-toggle" title="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar">${ico('chevL', 15)}</button></div>
@@ -2669,9 +2676,10 @@ function renderMainX() { requestAnimationFrame(applySlides); if (S.view === 'cd'
   else if (S.view === 'store') renderStore(m);
   else if (S.view === 'market') renderMarket(m);
   else if (S.view === 'launcher') renderLauncher(m);
+  else if (S.view === 'plugin:soundboard') { m.innerHTML = plugOn('soundboard') ? '' : '<p class="faint pad">The soundboard is off. Turn it on in Settings › Plug-ins.</p>'; }
   else if (S.view === 'settings') { try { renderSettings(m); } catch (e) { pageFail(m, 'Settings', e); } }
   renderList();
-  projGradient();
+  projGradient(); plugPlace();
   if (enter) { m.scrollTop = 0; clearTimeout(renderMain.t); renderMain.t = setTimeout(() => m.classList.remove('enter'), 800); }
 }
 
@@ -4976,6 +4984,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.25', d: '2026-11-25', items: ['Plug-ins: a new Plug-ins section in Settings. Official plug-ins are bundled with the app and off until you turn them on.', 'Compass Soundboard is the first official plug-in: round glossy sound buttons, trim editor, global hotkeys, presets (.compasspreset files from the standalone app work), Dial Board and Drum Pad. Turn it on in Settings › Plug-ins; it appears in the sidebar as Soundboard.', 'The soundboard keeps its sounds, presets and keys when you turn it off. Turning it off stops its sounds and releases its keys and the microphone straight away.', 'If you used the standalone Compass Soundboard app, turning the plug-in on offers to copy your library in. The original is left as it is.', 'In the browser version the plug-in is listed with "Available in the desktop app".', 'Phone app: song progress is a ring around the cover in the mini player.'] },
   { v: '2.0.24', d: '2026-11-25', items: ['When a song ends, only the next song moves. The page no longer redraws and shakes.'] },
   { v: '2.0.23', d: '2026-11-25', items: ['Credits moved to a small link at the very end of Settings.'] },
   { v: '2.0.22', d: '2026-11-25', items: ['All discs has no Library button: it is a page, and the sidebar takes you to the Library. The single-disc player keeps its button.'] },
@@ -5598,7 +5607,7 @@ function quietSwap() { /* a setting changed: only the pushed control animates, n
   keep.forEach(x => x && x.classList.add('anim-ok')); r.classList.add('noanim');
   clearTimeout(quietSwap.t); quietSwap.t = setTimeout(() => { r.classList.remove('noanim'); document.querySelectorAll('.anim-ok').forEach(x => x.classList.remove('anim-ok')); }, 450);
 }
-function applyPrefs() { quietSwap(); if (window.tpDesktop && tpDesktop.expBuild) tpDesktop.expBuild(!!S.prefs.expBuild);
+function applyPrefs() { quietSwap(); if (window.CompassPlugins && CompassPlugins.soundboard && CompassPlugins.soundboard.running()) setTimeout(() => CompassPlugins.soundboard.theme(), 0); if (window.tpDesktop && tpDesktop.expBuild) tpDesktop.expBuild(!!S.prefs.expBuild);
   const P = S.prefs || {}, r = document.documentElement;
   if (P.theme === 'light' || P.theme === 'dark') r.setAttribute('data-theme', P.theme); else r.removeAttribute('data-theme');
   document.body.classList.toggle('reduce-motion', !!P.reduceMotion); document.body.dataset.rows = P.rowPad != null ? 'custom' : P.rows || 'compact'; if (P.rowPad != null) document.body.style.setProperty('--rowpad', P.rowPad + 'px');
@@ -6189,6 +6198,7 @@ function renderSettings(m) {
       <dt>${MOD}/</dt><dd>Lock or unlock layer</dd><dt>${MOD},</dt><dd>Hide or show layer</dd><dt>Arrows</dt><dd>Nudge layer (Shift for 5 mm)</dd><dt>${MOD}0 / = / -</dt><dd>Fit, zoom in, zoom out</dd></dl></details>
     </section>
     ${modsSettingsHTML()}
+    ${pluginsSettingsHTML()}
     <section class="set-card box"><h2>About</h2>
       ${setRow('Compass Music Player ' + esc(verName(APP_VERSION)), 'Made by sxteen ways and trulytamed.', `<div class="crow">${window.tpDesktop ? `<button class="btn sm" data-act="desk-update" title="Updates install over this version. Your projects are kept.">${ico('repeat', 14)} Check for updates</button>` : ''}<button class="btn sm" data-act="changelog">${ico('list', 14)} What's new</button></div>`)}
       ${window.tpDesktop ? setRow('Experimental build', 'Get test versions before everyone else. They may have bugs. Your projects are kept either way.', sw('expBuild', S.prefs.expBuild, 'Experimental build')) : ''}
@@ -6972,6 +6982,7 @@ function act(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null;
     case 'look-skin': { const mid = UI.modal && UI.modal.id, c = mid && col(mid); if (c) { c.look = { ...(c.look || {}), skin: k || undefined }; if (!k) Reflect.deleteProperty(c.look, 'skin'); save(); applyPrefs(); refresh(); openModal('look', mid); } break; }
     case 'pref-skin': if (!themeOwned(k)) { openModal('themes'); break; } if (UI.modal && (UI.modal.kind === 'profile' || UI.modal.kind === 'themes')) setTimeout(() => openModal(UI.modal.kind), 0); S.prefs.skin = k; save(); applyPrefs(); if (UI.vw) vwBg(); if (UI.modal && UI.modal.kind === 'look') setTimeout(() => openModal('look', UI.modal.id), 0); applyLook(); projGradient(); if (C3) buildCase(); refresh(); break;
     case 'pref-theme': S.prefs.theme = k; save(); applyPrefs(); if (UI.vw) vwBg(); if (C3) buildCase(); if (S.view === 'settings' && el && el.parentElement) { [...el.parentElement.children].forEach(b => { b.classList.toggle('on', b === el); b.setAttribute && b.hasAttribute('aria-pressed') && b.setAttribute('aria-pressed', b === el); }); applySlides(); } else refresh(); break;
+    case 'plug-tog': plugToggle(k, el); break;
     case 'pref-tog': if (k.startsWith('snd-')) { const g = k.slice(4); S.prefs.sndOff = { ...(S.prefs.sndOff || {}), [g]: !(S.prefs.sndOff || {})[g] }; save(); renderMain(); break; } if (k === 'sounds' && S.prefs.sounds === undefined) S.prefs.sounds = true; if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; if (k === 'btn3d' && S.prefs.btn3d === undefined) S.prefs.btn3d = false; S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } if (k === 'btn3d') applySkin(); if (k === 'expBuild' && window.tpDesktop) { tpDesktop.expBuild && tpDesktop.expBuild(S.prefs.expBuild); toast(S.prefs.expBuild ? 'Experimental builds on. Check for updates to get the newest test version.' : 'Back on stable builds. You get the next stable version when it comes out.'); } if (k === 'sounds') renderMain(); el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
     case 'backup': backupAll(); break;
     case 'restore': if (!confirmBtn(el, 'Click again, then choose the backup')) break; $('#restorefile').click(); break;
@@ -7700,6 +7711,68 @@ function renameDisc(id) {
   const b = $(`[data-discname="${id}"]`); if (!b) return;
   inlineEdit(b, discLabel(c, d), n => { if (n != null) { d.name = !n || n === 'Disc ' + (c.discs.indexOf(d) + 1) ? '' : n; save(); } renderList(); });
 }
+/* ---------- plug-ins: official, bundled, off until turned on in Settings › Plug-ins. Their code loads only when on. ---------- */
+const PLUGINS = [{ id: 'soundboard', name: 'Compass Soundboard', description: 'A stream soundboard: trim sounds, global hotkeys, presets, Dial Board and Drum Pad.', version: '1.0.9', icon: 'vol', official: true, desktopOnly: true,
+  mount: (el, host) => plugLoad().then(() => window.CompassPlugins.soundboard.mount(el, host)), unmount: () => window.CompassPlugins && window.CompassPlugins.soundboard ? window.CompassPlugins.soundboard.unmount() : Promise.resolve() }];
+const plugAvail = p => !p.desktopOnly || !!(window.tpDesktop && tpDesktop.soundboard);
+const plugOn = id => { const p = PLUGINS.find(x => x.id === id); return !!(p && plugAvail(p) && (S.prefs.plugins || {})[id]); };
+let plugLoading = null;
+function plugLoad() { return plugLoading = plugLoading || new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'plugins/host.js'; sc.onload = res; sc.onerror = () => { plugLoading = null; rej(new Error('The plug-in files are missing')); }; document.head.appendChild(sc); }); }
+const PLUG = { box: null };
+function plugHost() {
+  const sb = tpDesktop.soundboard, css = getComputedStyle(document.documentElement);
+  return {
+    ipc: (ch, ...a) => sb.call(ch, ...a),
+    onHotkey: fn => sb.onHotkey(fn),
+    confirm: (title, text, yes) => askSure(title, text, yes || 'OK'),
+    ask: (title, value) => askText(title, value),
+    status: msg => { if (S.view !== 'plugin:soundboard' && msg) toast(msg); },
+    visible: () => S.view === 'plugin:soundboard',
+    theme: () => ({ dark: document.documentElement.dataset.theme !== 'light' && !(document.documentElement.dataset.theme !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches), accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() }),
+    icons: () => Object.fromEntries(['play', 'pause', 'plus', 'search', 'x', 'star', 'trash', 'edit', 'repeat', 'vol', 'upload', 'download', 'folder'].map(k => [k, ico(k, 14)])),
+  };
+}
+/* the plug-in's frame lives outside the page so moving between views never reloads it: sounds and hotkeys keep going */
+function plugBox() {
+  if (PLUG.box) return PLUG.box;
+  const b = document.createElement('div'); b.id = 'plugbox'; b.className = 'plugbox'; document.body.appendChild(b);
+  PLUG.ro = new ResizeObserver(plugPlace); PLUG.ro.observe(document.body); window.addEventListener('resize', plugPlace);
+  return PLUG.box = b;
+}
+function plugPlace() {
+  const b = PLUG.box; if (!b) return; const on = S.view === 'plugin:soundboard', m = $('#main');
+  b.classList.toggle('on', on); document.body.classList.toggle('plug-view', on);
+  if (on && m) { const r = m.getBoundingClientRect(), bar = $('.bar'), bt = bar && bar.getClientRects().length ? bar.getBoundingClientRect().top : r.bottom; Object.assign(b.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: Math.max(200, Math.min(r.bottom, bt) - r.top) + 'px' }); } /* stops at the player bar */
+  if (PLUG.wasOn !== on && window.CompassPlugins && CompassPlugins.soundboard) CompassPlugins.soundboard.visible(on); PLUG.wasOn = on;
+}
+async function plugStart(id) {
+  const p = PLUGINS.find(x => x.id === id); if (!p || !plugOn(id)) return;
+  try { await tpDesktop.soundboard.call('enable', true); await p.mount(plugBox(), plugHost()); plugPlace(); }
+  catch (e) { toast((p.name) + ' could not start: ' + (e.message || e)); }
+}
+async function plugToggle(id, el) {
+  const p = PLUGINS.find(x => x.id === id); if (!p || !plugAvail(p)) return;
+  const on = !(S.prefs.plugins || {})[id];
+  S.prefs.plugins = { ...(S.prefs.plugins || {}), [id]: on }; save();
+  if (el) el.setAttribute('aria-checked', on);
+  if (on) {
+    const r = await tpDesktop.soundboard.call('enable', true).catch(() => null);
+    if (r && r.old && r.old.found && await askSure('Bring in your Compass Soundboard library?', `Found ${r.old.sounds} sound${r.old.sounds === 1 ? '' : 's'} in ${r.old.presets} preset${r.old.presets === 1 ? '' : 's'} from the standalone app. A copy is made; the original stays as it is.`, 'Copy them in')) {
+      try { const x = await tpDesktop.soundboard.call('importOld'); toast(`Copied ${x.copied} sound${x.copied === 1 ? '' : 's'} from Compass Soundboard`); } catch (e) { toast('Could not copy the library: ' + (e.message || e)); }
+    }
+    await plugStart(id); toast(p.name + ' is on. Open it from the sidebar.');
+  } else {
+    await p.unmount(); try { await tpDesktop.soundboard.call('enable', false); } catch (e) { }
+    if (S.view === 'plugin:' + id) S.view = 'settings';
+    plugPlace(); toast(p.name + ' is off. Your sounds, presets and keys are kept.');
+  }
+  refresh();
+}
+function pluginsSettingsHTML() {
+  return `<section class="set-card box"><h2>Plug-ins</h2>${PLUGINS.map(p => { const av = plugAvail(p), on = plugOn(p.id);
+    return `<div class="set-row plug-row"><span class="plug-ic">${ico(p.icon, 20)}</span><div class="set-txt"><b>${esc(p.name)} ${p.official ? '<span class="plug-off">Official</span>' : ''} <span class="faint small">v${esc(p.version)}</span></b><span>${esc(av ? p.description : 'Available in the desktop app')}</span></div>
+      <div class="set-ctl crow">${on ? `<button class="btn sm" data-act="nav" data-view="plugin:${p.id}">Open</button>` : ''}<button class="switch" role="switch" aria-checked="${on}" aria-label="${esc(p.name)}" data-act="plug-tog" data-k="${p.id}" ${av ? '' : 'disabled'}></button></div></div>`; }).join('')}</section>`;
+}
 function askSure(title, text, ok) { return new Promise(res => { openModal('confirm', null, { title, text, ok }); UI.nameResolve = res; }); }
 /* link a DAW project to a song: pick from the projects Compass Music Player already found, or from files */
 function plRows(q) {
@@ -8170,7 +8243,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   if (S.cur) Engine.load(trk(S.cur));
   if (S.view === 'collection' && !col(S.colId)) S.view = 'library';
   verifyMigrate(); ownMigrate(); try { if (localStorage.getItem('compass.pathcheck')) { localStorage.removeItem('compass.pathcheck'); setTimeout(pathCheck, 1500); } } catch (e) { } setTimeout(durAudit, 4000);
-  applyPrefs(); refresh(); renderEq(); document.body.classList.toggle('side-off', !!S.sideOff); { const b = $('.side-show'); if (b) b.innerHTML = ico('chevR', 15); }
+  applyPrefs(); refresh(); renderEq(); if (plugOn('soundboard')) setTimeout(() => plugStart('soundboard'), 1200); /* on: start quietly after Compass is up, so its hotkeys work everywhere */ document.body.classList.toggle('side-off', !!S.sideOff); { const b = $('.side-show'); if (b) b.innerHTML = ico('chevR', 15); }
   if (!S.tracks.length && !S.cols.length) setTimeout(() => recoverOffer(true), 900);
   setInterval(tick, 250); setInterval(modTick, 500); setInterval(tokenTick, 20000); setTimeout(tokenTick, 1500);
   modsLoad(); acctLoad(); setTimeout(storeKits, 4000); setTimeout(() => storageCheck(), 8000);

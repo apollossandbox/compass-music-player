@@ -1,8 +1,8 @@
 {
-  "version": "2.0.24",
-  "installerVersion": "2.0.21",
+  "version": "2.0.25",
+  "installerVersion": "2.0.25",
   "live": {
-    "shell": "089d52584b59e22a",
+    "shell": "855cdca1aeb5cf88",
     "files": [
       {
         "p": "icon.png",
@@ -11,53 +11,88 @@
       },
       {
         "p": "index.html",
-        "sha256": "43987efe2dbddfe8d007a83fa4c514a5471e439a79c3de4ef2fc21d3b6437dbb",
-        "size": 1135474
+        "sha256": "5ab83297de3cee5fe791d8bba4522c6ce63265588cc081036b906061deec5f24",
+        "size": 1151510
       },
       {
         "p": "lib/GLTFExporter.js",
-        "sha256": "a228cae09518e5034600a1aec65c3b3453f706f8943e542721c63c5e5727499c",
-        "size": 57871
+        "sha256": "2c8c81862540a82e9dfdc5b28fcceb673ede3789175fbac69604569388a54649",
+        "size": 60096
       },
       {
         "p": "lib/GLTFLoader.js",
-        "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6",
-        "size": 96550
+        "sha256": "430707158b6a8a61e7b185f07166eef12607f2016a7d2b99463e17fafe5dc561",
+        "size": 100179
       },
       {
         "p": "lib/jsQR.js",
-        "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
-        "size": 256885
+        "sha256": "aec81b459d4e3856885fca04b497474227396ab793daedf402fd80f7b9fcc337",
+        "size": 266986
       },
       {
         "p": "lib/jszip.min.js",
-        "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
-        "size": 97630
+        "sha256": "f12f367798e35ee2d9993dba6167fc61ddb52fb89880f5a99fbb606335188410",
+        "size": 97642
       },
       {
         "p": "lib/lame.min.js",
-        "sha256": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4",
-        "size": 156043
+        "sha256": "53b4daef2fa4ce99ef2df225de7f1ffea68d71f829415843228415cbba841cd0",
+        "size": 156350
       },
       {
         "p": "lib/mp4-muxer.js",
-        "sha256": "bba88082053511b898c921e71a865478821a674d779ba0c7028c78c921fecaf6",
-        "size": 72829
+        "sha256": "34f642ab75f816f3ac6d18ef90796b5ae0522875abc75e0389acb3d72dc73f3d",
+        "size": 74698
       },
       {
         "p": "lib/qrcode.js",
-        "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
-        "size": 56694
+        "sha256": "4b6133cbb5a13ecdc26cfa897d0daf7bb9b08232032cdd381e82f2baf3653b5f",
+        "size": 58991
       },
       {
         "p": "lib/three.min.js",
-        "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
-        "size": 603445
+        "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9",
+        "size": 603451
+      },
+      {
+        "p": "plugins/host.js",
+        "sha256": "8edb99b6218d440f06486413b428153ee4714cf522518972058c167ca7211a1c",
+        "size": 3479
+      },
+      {
+        "p": "plugins/soundboard/app.js",
+        "sha256": "243abf187d46c0ff9bd58bb3b19dbd273fb321a650e846976d9943261867974c",
+        "size": 42447
+      },
+      {
+        "p": "plugins/soundboard/bridge.js",
+        "sha256": "f9cd86126dff649c374f0673a4681261bba4777835270a37fde12044824c0108",
+        "size": 3435
+      },
+      {
+        "p": "plugins/soundboard/compass.css",
+        "sha256": "281e1cf9d7b179561602a2a794ba657046d785995e1d4f815118a15ba7fa334a",
+        "size": 3641
+      },
+      {
+        "p": "plugins/soundboard/hardware.js",
+        "sha256": "4ef7caf375fb7b04734115c2501b26fae85f38ce994f58ea7bb24714a79ea244",
+        "size": 21793
+      },
+      {
+        "p": "plugins/soundboard/index.html",
+        "sha256": "cc7cf971567e329dd9b567e07599418203a437155fbc84b56274735675d5d8a5",
+        "size": 7411
+      },
+      {
+        "p": "plugins/soundboard/styles.css",
+        "sha256": "54f4946a5ff5253e205716de97e16b48a52a8121e4a3f5c65df89fef27d95a9f",
+        "size": 28070
       },
       {
         "p": "sounds/README.txt",
-        "sha256": "faba4df6a0916d1cf79220798291b240e0fd91de1b0cbe992bd098a3bba80299",
-        "size": 162
+        "sha256": "e2ad7ab275efa976c4a2ea248b84942f8c9ddcc531699380618f5e2eee688f69",
+        "size": 163
       },
       {
         "p": "store/sxteen-ways-movie/01 Movie Intro.wav",
@@ -72,11 +107,23 @@
     ]
   },
   "file": "Compass-Setup.exe",
-  "size": 84979754,
-  "sha256": "65dcbd45d82adba42109ea57df76e97d5cec309fdbf250f5eb4d254553fb8d02",
-  "notes": "When a song ends, only the next song moves. The page no longer redraws and shakes.",
+  "size": 85013671,
+  "sha256": "b2586cc21f6b2ccdf5c574edf9daff95684097fd263bdd009d0075f6ef023572",
+  "notes": "Plug-ins: a new Plug-ins section in Settings. Official plug-ins are bundled with the app and off until you turn them on. Compass Soundboard is the first official plug-in: round glossy sound buttons, trim editor, global hotkeys, presets (.compasspreset files from the standalone app work), Dial Board and Drum Pad. Turn it on in Settings › Plug-ins; it appears in the sidebar as Soundboard. The soundboard keeps its sounds, presets and keys when you turn it off. Turning it off stops its sounds and releases its keys and the microphone straight away. If you used the standalone Compass Soundboard app, turning the plug-in on offers to copy your library in. The original is left as it is. In the browser version the plug-in is listed with \"Available in the desktop app\". Phone app: song progress is a ring around the cover in the mini player.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.25",
+      "d": "2026-11-25",
+      "items": [
+        "Plug-ins: a new Plug-ins section in Settings. Official plug-ins are bundled with the app and off until you turn them on.",
+        "Compass Soundboard is the first official plug-in: round glossy sound buttons, trim editor, global hotkeys, presets (.compasspreset files from the standalone app work), Dial Board and Drum Pad. Turn it on in Settings › Plug-ins; it appears in the sidebar as Soundboard.",
+        "The soundboard keeps its sounds, presets and keys when you turn it off. Turning it off stops its sounds and releases its keys and the microphone straight away.",
+        "If you used the standalone Compass Soundboard app, turning the plug-in on offers to copy your library in. The original is left as it is.",
+        "In the browser version the plug-in is listed with \"Available in the desktop app\".",
+        "Phone app: song progress is a ring around the cover in the mini player."
+      ]
+    },
     {
       "v": "2.0.24",
       "d": "2026-11-25",
@@ -241,21 +288,6 @@
       "items": [
         "Your theme (Movie, Crystal or Classic, light or dark) now carries over to Compass Music Player on your phone.",
         "Compass Music Player on your phone is rebuilt like the desktop Music Player: Library with grid or list, folders, the CD Player, Store, and song and album downloads."
-      ]
-    },
-    {
-      "v": "2.0.5",
-      "d": "2026-11-23",
-      "items": [
-        "Songs with a linked project file show a DAW logo after their status (FL Studio for now). Click it to open the main project.",
-        "Playing a song no longer moves the whole page; only that song's row gives a small nudge.",
-        "The version reads Alpha v.5.",
-        "CD Player: verified digital albums always show the verified seal.",
-        "Small covers (player bar, song rows, sidebar) are crisp instead of blurry.",
-        "Library covers are 2D by default. Right-click the page for 3D, or right-click one cover to switch just that one.",
-        "Library: drag projects and albums to another card's edge to reorder them (Custom sort); drag the Digital and Local albums headings to reorder sections.",
-        "Marketplace: coming soon.",
-        "Credits open from Settings only."
       ]
     }
   ]
