@@ -151,6 +151,47 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
 .msg { min-height: 20px; margin-top: 8px; text-align: center; font-size: 13.5px; } .msg.ok { color: var(--ok); } .msg.bad { color: #ff6b6b; }
 .toast { position: fixed; left: 50%; bottom: calc(140px + var(--safe-b)); transform: translateX(-50%); background: var(--acc); color: var(--onacc); padding: 10px 16px; border-radius: 12px; font-weight: 700; z-index: 50; max-width: 90vw; text-align: center; }
 .sec-h { margin: 22px 0 10px; font-size: 17px; font-weight: 800; }
+/* ---------- Song Details sheet (bh-details): the ⋯ on a project song ---------- */
+#dsw { position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; justify-content: center; }
+.dsw-box { position: relative; width: 100%; max-height: calc(100% - 28px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; border-radius: 22px 22px 0 0; background: var(--panel); background-color: var(--bg); background-image: var(--bgimg); box-shadow: 0 -10px 40px rgba(0,0,0,.45); padding-bottom: var(--safe-b); }
+.dsw-box.dsw-in { animation: up .22s ease-out; }
+.dsw-l { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 58px 22px 22px; text-align: center; border-bottom: 1px solid var(--line); }
+.dsw-x { position: absolute; left: 14px; top: 14px; }
+.dsw-title { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
+.dsw-meta { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink2); }
+.dsw-wave { display: block; width: 100%; height: 86px; margin: 10px 0 0; color: var(--ink3); --on: var(--acc); touch-action: none; cursor: pointer; }
+.dsw-file { margin: 0; max-width: 100%; font: 13.5px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsw-more { height: 38px; padding: 0 18px; font-size: 14px; margin-top: 4px; }
+.dsw-r { display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 22px; }
+.dsw-h { margin: 4px 4px 0; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+.dsw-card { border-radius: 14px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.dsw-row, .dsw-share > button:first-child { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 16px; text-align: left; font-size: 16px; font-weight: 700; color: var(--ink); }
+.dsw-row + .dsw-row { border-top: 1px solid var(--line); } .dsw-row:active { background: var(--panel2); }
+.dsw-row > svg, .dsw-share > button:first-child > svg { flex: none; color: var(--ink2); } .dsw-row > span, .dsw-share span { flex: 1; min-width: 0; }
+.dsw-row > small { font-size: 14px; font-weight: 600; color: var(--ink2); } .dsw-row > svg:last-child:not(:first-child) { color: var(--ink3); }
+.dsw-share { padding: 0 10px 0 0; } .dsw-share > button:first-child { padding-right: 6px; } .dsw-share .btn { height: 36px; padding: 0 14px; font-size: 13.5px; flex: none; }
+.dsw-s { display: flex; flex-direction: column; gap: 14px; padding: 14px 18px calc(22px + var(--safe-b)); }
+.dsw-top { display: flex; justify-content: space-between; } .dsw-sub { margin: -6px 0 0; font-size: 15px; color: var(--ink2); }
+.dsw-chips { display: flex; flex-wrap: wrap; gap: 10px; } .dsw-chip { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px; background: var(--btn); box-shadow: var(--btnsh); font-size: 15px; font-weight: 700; color: var(--ink); }
+.dsw-tech { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; min-height: 21px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--ink2); }
+.dsw-player { display: flex; align-items: center; gap: 16px; } .dsw-player .dsw-wave { flex: 1; min-width: 0; height: 64px; margin: 0; } .dsw-play { flex: none; width: 56px; height: 56px; } .dsw-play:disabled { opacity: .45; }
+.dsw-vlist { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+.dsw-ver { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 16px; min-height: 66px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.dsw-ver.on { border: 2px solid var(--acc); }
+.dsw-vtag { position: absolute; left: 14px; top: 0; transform: translateY(-50%); padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; line-height: 17px; color: var(--onacc); background: var(--acc); }
+.dsw-vmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 13px 0 11px; } .dsw-vmain b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 15px/1.35 ui-monospace, Menlo, Consolas, monospace; } .dsw-vmain small { font-size: 13.5px; color: var(--ink2); }
+.dsw-vm { background: none; box-shadow: none; color: var(--ink); }
+.dsw-foot { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; } .dsw-wide { width: 100%; height: 50px; font-size: 16px; }
+.dsw-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .dsw-stat { display: flex; flex-direction: column; gap: 2px; padding: 15px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); } .dsw-stat b { font-size: 23px; } .dsw-stat span { font-size: 14px; font-weight: 600; color: var(--ink2); }
+.dsw-note { padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.songs li.has-more { grid-template-columns: minmax(0, 1fr) 36px 40px; } .songs .smore { width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink2); }
+@media (min-width: 900px) {
+  #dsw { left: var(--side); align-items: center; }
+  .dsw-box { width: min(900px, calc(100% - 48px)); max-height: calc(100% - 48px); border-radius: 22px; padding-bottom: 0; } .dsw-box.dsw-s { width: min(580px, calc(100% - 48px)); padding: 16px 24px 24px; }
+  .dsw-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 560px; }
+  .dsw-l { justify-content: center; padding: 72px 32px 40px; border-bottom: 0; border-right: 1px solid var(--line); } .dsw-wave { height: 104px; }
+  .dsw-r { padding: 24px; background: color-mix(in srgb, var(--panel2) 45%, transparent); } .dsw-row:hover { background: var(--panel2); }
+}
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
@@ -307,9 +348,9 @@ function renderProject(id) {
   clearTimeout(st.haveT); if (missing) st.haveT = setTimeout(() => { if (st.proj === id) { st.haveAt = 0; renderProject(id); } }, 5000);
   V.innerHTML = '<button class="back" data-back="1">' + I.chevL + ' ' + (st.folder ? esc((colOf(st.folder) || {}).name || 'Folder') : 'Library') + '</button><div class="alb"><span class="art" style="' + colArt(c) + '"></span><h2>' + esc(c.name) + '</h2><p>' + esc((c.artists && c.artists[0]) || '') + (c.artists && c.artists[0] ? ' · ' : '') + T.length + (T.length === 1 ? ' song' : ' songs') + (missing ? ' · <span class="upl">' + (off ? (st.asked[id] ? 'waiting for your computer' : missing + ' on your computer only') : missing + ' still uploading') + '</span>' : '') + '</p>'
     + '<div class="acts">' + (T.length > missing ? '<button class="rkey" id="dla" aria-label="Download" title="Download">' + I.dl + '</button><button class="rplay" id="pl" aria-label="Play" title="Play">' + I.play.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '</button><button class="rkey cdk" id="cdv" aria-label="CD Player" title="CD Player">' + I.mp.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '<span>CD</span></button>' : '') + (off && missing ? '<button class="btn ghost" id="ask">' + (st.asked[id] ? 'Requested' : 'Get it from my computer') + '</button>' : '') + '</div>'
-    + discGroups(c, T).map(g => (g.name ? '<p class="disc-h"><button class="disc-play" data-ps="' + T.indexOf(g.list.find(ready) || g.list[0]) + '" aria-label="Play ' + esc(g.name) + '">' + I.mp + '</button>' + esc(g.name) + '</p>' : '') + '<ol class="songs">' + g.list.map((t, n) => { const i = T.indexOf(t); return '<li class="' + (Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t) ? 'on' : '') + (ready(t) ? '' : ' wait') + '"><button data-ps="' + i + '" ' + (ready(t) ? '' : 'disabled') + '><span>' + (n + 1) + '</span><b>' + esc(t.title) + '</b>' + (ready(t) ? '<span></span>' : '<small class="upl">' + (off ? 'On your computer' : 'Uploading…') + '</small>') + '</button>' + (ready(t) ? '<button class="sdl" data-pdl="' + i + '" aria-label="Download ' + esc(t.title) + '">' + I.dl + '</button>' : '<span></span>') + '</li>'; }).join('') + '</ol>').join('') + '</div>';
+    + discGroups(c, T).map(g => (g.name ? '<p class="disc-h"><button class="disc-play" data-ps="' + T.indexOf(g.list.find(ready) || g.list[0]) + '" aria-label="Play ' + esc(g.name) + '">' + I.mp + '</button>' + esc(g.name) + '</p>' : '') + '<ol class="songs">' + g.list.map((t, n) => { const i = T.indexOf(t); return '<li class="has-more ' + (Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t) ? 'on' : '') + (ready(t) ? '' : ' wait') + '"><button data-ps="' + i + '" ' + (ready(t) ? '' : 'disabled') + '><span>' + (n + 1) + '</span><b>' + esc(t.title) + '</b>' + (ready(t) ? '<span></span>' : '<small class="upl">' + (off ? 'On your computer' : 'Uploading…') + '</small>') + '</button>' + (ready(t) ? '<button class="sdl" data-pdl="' + i + '" aria-label="Download ' + esc(t.title) + '">' + I.dl + '</button>' : '<span></span>') + '<button class="smore" data-pmore="' + i + '" aria-label="Details for ' + esc(t.title) + '" title="Details">' + I.more + '</button></li>'; }).join('') + '</ol>').join('') + '</div>';
   if ($('#pl')) { $('#pl').onclick = () => playCol(c, Math.max(0, T.findIndex(ready))); $('#cdv').onclick = () => openCD(discFor('col:' + id)); $('#dla').onclick = () => downloadCol(c, T.filter(ready)); }
-  V.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => playCol(c, +b.dataset.ps)); V.querySelectorAll('[data-pdl]').forEach(b => b.onclick = () => downloadCol(c, [T[+b.dataset.pdl]]));
+  V.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => playCol(c, +b.dataset.ps)); V.querySelectorAll('[data-pdl]').forEach(b => b.onclick = () => downloadCol(c, [T[+b.dataset.pdl]])); V.querySelectorAll('[data-pmore]').forEach(b => b.onclick = () => dswOpen(c, T[+b.dataset.pmore])); /* ⋯: the Details sheet (bh-details) */
   if ($('#ask')) $('#ask').onclick = async () => { // the songs are only on a computer: ask it to send them to the cloud on its next sync
     try { const u = auth.currentUser, h = { Authorization: 'Bearer ' + await u.getIdToken(), 'Content-Type': 'application/json' }; const q = await (await fetch('/v1/cloud/requests', { headers: h })).json(); const list = (q.requests || []).filter(x => x.id !== id); list.push({ id, at: Date.now() });
       const r = await fetch('/v1/cloud/requests', { method: 'PUT', headers: h, body: JSON.stringify(list) }); if (!r.ok) throw new Error('Error ' + r.status); st.asked[id] = true; toast('Asked your computer to send ' + c.name + ' to the cloud.'); renderProject(id); } catch (e) { report('download-ask', e); toast("Couldn't ask: " + (e.message || e)); } }; }
@@ -341,6 +382,82 @@ function settingsSheet() { const sk = themePick(), loc = localStorage.getItem('t
     { head: 'Light or dark' }, ...[['auto', 'Match this phone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => ({ label: l, on: loc === k, run: () => { localStorage.setItem('tone', k); applyTheme(); render(); } })),
     { label: 'Use my desktop theme', icon: I.logo.replace(/30/g, '20'), run: () => { localStorage.removeItem('skin'); localStorage.removeItem('tone'); applyTheme(); render(); toast('Following your desktop theme'); } },
     { head: 'Account' }, { label: auth.currentUser ? 'Your account' : 'Sign in', icon: I.user, run: () => { if (!auth.currentUser) return signIn(); st.acct = true; render(); } }]); }
+
+/* ===================== Song Details sheet (bh-details) =====================
+   The ⋯ on a song in a project opens the same Details sheet as the desktop app, with only what works on the web:
+   Insights, Notes (read-only), Add to queue (while this project plays), Export, and More info with the versions,
+   read-only (the active version, key and BPM are changed on the desktop). Share shows once openShare exists. */
+const DSW = { pk: {}, peaks: {}, info: {}, raf: 0, c: null, t: null, screen: 'main', qadd: null };
+const dswSvg = (d, sz) => '<svg width="' + (sz || 20) + '" height="' + (sz || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+const DSWI = { share: dswSvg('M12 3v12M7 8l5-5 5 5M5 14v6h14v-6'), link: dswSvg('M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1', 15), chart: dswSvg('M4 20V11M10 20V5M16 20v-8M21 20H3'),
+  note: dswSvg('M6 3h9l4 4v14H6zM15 3v4h4'), queue: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5l9 7-9 7zM17 5h2v14h-2z"/></svg>', dl: dswSvg('M12 4v11M7 10l5 5 5-5M5 20h14'), chev: dswSvg('M9 6l6 6-6 6', 15) };
+const dswVers = t => [{ id: t.id, name: 'Original', orig: true, added: t.added, dur: t.dur, note: t.note }].concat(t.versions || []);
+const dswCur = t => dswVers(t).find(v => v.id === t.ver) || dswVers(t)[0];
+const dswLen = s => { s = Math.round(s || 0); const m = Math.floor(s / 60), r = s % 60; return m ? m + 'm ' + r + 's' : r + 's'; };
+const dswKey = k => String(k || '').replace(/ ?major$/i, ' Maj').replace(/ ?minor$/i, ' Min');
+const dswWhen = ts => ts ? new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+const dswReady = t => (st.have || {})[tkey(t)] !== false;
+const dswOn = () => !!(DSW.c && DSW.t && Q.rel === 'p:' + DSW.c.id && Q.i >= 0 && Q.list[Q.i] && Q.list[Q.i].k === tkey(DSW.t));
+const dswTech = t => { const f = DSW.info[tkey(t)] || {}; return [f.sr ? +(f.sr / 1000).toFixed(1) + ' kHz' : '', f.bits ? f.bits + '-bit' : '', f.fmt || String(t.ext || '').toUpperCase(), f.size ? (f.size / 1048576).toFixed(1) + ' MB' : ''].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(''); };
+function dswMain(c, t) {
+  const row = (k, icon, label, small, more) => '<button class="dsw-row" data-dsw="' + k + '">' + icon + '<span>' + esc(label) + '</span>' + (small ? '<small>' + esc(small) + '</small>' : '') + (more ? DSWI.chev : '') + '</button>';
+  const card = rows => rows.filter(Boolean).length ? '<div class="dsw-card">' + rows.filter(Boolean).join('') + '</div>' : '';
+  const ready = dswReady(t), qOk = ready && Q.rel === 'p:' + c.id && Q.i >= 0 && !dswOn(), meta = [t.dur ? dswLen(dswCur(t).dur || t.dur) : '', dswKey(t.key), t.bpm ? t.bpm + ' BPM' : ''].filter(Boolean).join(' • ');
+  return '<div class="dsw-main"><section class="dsw-l"><button class="ib dsw-x" data-dsw="close" aria-label="Close">' + I.x + '</button><h2 class="dsw-title">' + esc(t.title) + '</h2><p class="dsw-meta">' + esc(meta) + '</p>'
+    + '<canvas class="dsw-wave" aria-label="Waveform"></canvas><p class="dsw-file">' + esc(ready ? (dswCur(t).orig ? 'Original' : dswCur(t).name) + ' · ' + String(t.ext || 'mp3').toUpperCase() : 'Still on your computer') + '</p>'
+    + '<button class="btn ghost dsw-more" data-dsw="info">More info</button></section><section class="dsw-r"><h3 class="dsw-h">Details</h3>'
+    + (typeof openShare === 'function' ? '<div class="dsw-card"><div class="dsw-row dsw-share"><button data-dsw="share">' + DSWI.share + '<span>Share</span></button><button class="btn ghost" data-dsw="copylink">' + DSWI.link + ' Copy link</button></div></div>' : '')
+    + card([row('insights', DSWI.chart, 'Insights', (t.plays || 0) + ((t.plays || 0) === 1 ? ' play' : ' plays'), 1), dswCur(t).note ? row('notes', DSWI.note, 'Notes', '', 1) : '', qOk ? row('queue', DSWI.queue, 'Add to queue') : ''])
+    + card([ready ? row('export', DSWI.dl, 'Export') : '']) + '</section></div>';
+}
+function dswSub(c, t, sc) {
+  const top = '<div class="dsw-top"><button class="ib" data-dsw="back" aria-label="Back">' + I.chevL + '</button><button class="ib" data-dsw="close" aria-label="Close">' + I.x + '</button></div>', done = '<div class="dsw-foot"><button class="btn dsw-wide" data-dsw="' + (sc === 'info' ? 'close' : 'back') + '">Done</button></div>';
+  if (sc === 'insights') { const p = t.plays || 0, s = t.listened || 0, hm = v => { v = Math.round(v); const h = Math.floor(v / 3600), m = Math.floor(v % 3600 / 60); return h ? h + 'h ' + m + 'm' : m ? m + 'm' : v + 's'; }, day = ts => ts ? new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+    const tile = (v, l) => '<div class="dsw-stat"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>';
+    return top + '<h2 class="dsw-title">Insights</h2><p class="dsw-sub">' + esc(t.title) + ' · plays from your computer</p><div class="dsw-stats">' + tile(String(p), p === 1 ? 'play' : 'plays') + tile(s ? hm(s) : '–', 'time listened') + tile(p ? hm(s / p) : '–', 'average per play') + tile(day(t.lastPlayed) || 'Not yet', 'last played') + tile(day(t.added) || '–', 'added') + tile(String((st.cloud.cols || []).filter(o => (o.tracks || []).includes(t.id) && o.type !== 'folder').length), 'in projects') + '</div>' + done; }
+  if (sc === 'notes') { const v = dswCur(t); return top + '<h2 class="dsw-title">Notes</h2><p class="dsw-sub">For ' + esc(v.orig ? 'the original' : v.name) + '. Change notes on your computer.</p><div class="dsw-note">' + esc(v.note || '') + '</div>' + done; }
+  const on = dswOn() && !A.paused, cur = dswCur(t);
+  return top + '<h2 class="dsw-title">' + esc(t.title) + '</h2><div class="dsw-chips"><span class="dsw-chip">Key: ' + esc(dswKey(t.key) || '–') + '</span><span class="dsw-chip">BPM: ' + esc(t.bpm ? String(t.bpm) : '–') + '</span></div>'
+    + '<p class="dsw-tech">' + dswTech(t) + '</p><div class="dsw-player"><button class="rplay dsw-play" data-dsw="play" aria-label="' + (on ? 'Pause' : 'Play') + '"' + (dswReady(t) ? '' : ' disabled') + '>' + (on ? I.pause : I.play).replace(/width="16" height="16"/, 'width="22" height="22"') + '</button><canvas class="dsw-wave" aria-label="Waveform"></canvas></div>'
+    + '<h3 class="dsw-h">Versions</h3><div class="dsw-vlist">' + dswVers(t).map(v => '<div class="dsw-ver' + (v.id === cur.id ? ' on' : '') + '">' + (v.id === cur.id ? '<span class="dsw-vtag">Active Version</span>' : '') + '<span class="dsw-vmain"><b>' + esc(v.orig ? 'Original' : v.name || 'Version') + '</b><small>' + esc([dswWhen(v.added), v.dur ? fmt(v.dur) : ''].filter(Boolean).join(' · ')) + '</small></span><button class="ib dsw-vm" data-dsw="vmenu" data-v="' + esc(v.id) + '" aria-label="Options for ' + esc(v.name) + '">' + I.more + '</button></div>').join('') + '</div>' + done;
+}
+function dswEl() { let d = $('#dsw'); if (d) return d; d = document.createElement('div'); d.id = 'dsw'; d.hidden = true; document.body.appendChild(d);
+  d.addEventListener('click', e => { if (e.target === d) return dswClose(); const b = e.target.closest('[data-dsw]'); if (b) dswAct(b.dataset.dsw, b); });
+  d.addEventListener('pointerdown', e => { const cv = e.target.closest('canvas.dsw-wave'); if (!cv || !DSW.t || !dswReady(DSW.t)) return; const r = cv.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    if (dswOn() && A.duration) { A.currentTime = f * A.duration; dswDraw(); return; } const T = colTracks(DSW.c); playCol(DSW.c, T.indexOf(DSW.t)).then(() => { const go = () => { if (A.duration) A.currentTime = f * A.duration; }; if (A.readyState >= 1) go(); else A.addEventListener('loadedmetadata', go, { once: true }); }); });
+  return d; }
+function dswOpen(c, t, sc) { if (!c || !t) return; DSW.c = c; DSW.t = t; DSW.screen = sc || 'main'; const d = dswEl(), was = !d.hidden; d.hidden = false;
+  d.innerHTML = '<div class="dsw-box' + (DSW.screen === 'main' ? '' : ' dsw-s') + (was ? '' : ' dsw-in') + '" role="dialog" aria-modal="true" aria-label="' + esc(t.title) + ' details">' + (DSW.screen === 'main' ? dswMain(c, t) : dswSub(c, t, DSW.screen)) + '</div>';
+  dswLoad(t); dswDraw(); dswLoop(); }
+function dswClose() { const d = $('#dsw'); if (d) { d.hidden = true; d.innerHTML = ''; } DSW.t = null; }
+async function dswLoad(t) { const k = tkey(t); if (DSW.pk[k] || DSW.peaks[k] || !dswReady(t)) return;
+  DSW.peaks[k] = (async () => { await links([k]); const r = await fetch(st.clinks[k]); if (!r.ok) throw new Error('Error ' + r.status); const ab = await r.arrayBuffer(), u = new Uint8Array(ab), dv = new DataView(ab), s4 = o => String.fromCharCode(u[o], u[o + 1], u[o + 2], u[o + 3]), f = { size: ab.byteLength, fmt: String(t.ext || '').toUpperCase() };
+    try { if (s4(0) === 'RIFF' && s4(8) === 'WAVE') { f.fmt = 'WAV'; let p = 12; while (p + 8 <= u.length) { const sz = dv.getUint32(p + 4, true); if (s4(p) === 'fmt ') { f.sr = dv.getUint32(p + 12, true); f.bits = dv.getUint16(p + 22, true); break; } p += 8 + sz + (sz & 1); } } else if (s4(0) === 'fLaC') { f.fmt = 'FLAC'; f.sr = (u[18] << 12) | (u[19] << 4) | (u[20] >> 4); f.bits = (((u[20] & 1) << 4) | (u[21] >> 4)) + 1; } } catch (e) { }
+    DSW.info[k] = f; dswTechPaint(); const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext, buf = await new Ctx(1, 1, 44100).decodeAudioData(ab.slice(0));
+    const N = 150, len = buf.length, per = Math.max(1, Math.floor(len / N)), d = buf.getChannelData(0), out = []; let mx = 0; for (let i = 0; i < N; i++) { let m = 0; const s0 = i * per, s1 = Math.min(len, s0 + per), sp = Math.max(1, Math.floor((s1 - s0) / 500)); for (let s = s0; s < s1; s += sp) { const v = d[s] < 0 ? -d[s] : d[s]; if (v > m) m = v; } out.push(m); if (m > mx) mx = m; }
+    DSW.pk[k] = out.map(v => mx ? v / mx : 0); dswDraw(); })().catch(() => { DSW.pk[k] = null; });
+}
+function dswTechPaint() { const e = $('#dsw .dsw-tech'); if (e && DSW.t) e.innerHTML = dswTech(DSW.t); }
+function dswDraw() { if (!DSW.t) return; const P = DSW.pk[tkey(DSW.t)], on = dswOn(), prog = on && A.duration ? Math.min(1, A.currentTime / A.duration) : 0;
+  document.querySelectorAll('#dsw canvas.dsw-wave').forEach(cv => { const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1, w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const x = cv.getContext('2d'), cs = getComputedStyle(cv), base = cs.color, hi = cs.getPropertyValue('--on').trim() || base; x.clearRect(0, 0, w, h);
+    if (!P) { x.globalAlpha = .5; x.fillStyle = base; x.fillRect(0, h / 2 - dpr, w, 2 * dpr); x.globalAlpha = 1; return; }
+    const N = P.length, bw = w / N, gap = Math.max(1, bw * .28); for (let i = 0; i < N; i++) { const bh = Math.max(2 * dpr, P[i] * h * .92); x.fillStyle = (i + .5) / N <= prog ? hi : base; x.fillRect(i * bw + gap / 2, (h - bh) / 2, Math.max(1, bw - gap), bh); }
+    if (on) { x.fillStyle = hi; x.fillRect(Math.min(w - 2 * dpr, prog * w), 0, 2 * dpr, h); } }); }
+function dswLoop() { if (DSW.raf) return; let last = ''; const tick = () => { if (!DSW.t || $('#dsw').hidden) { DSW.raf = 0; return; } const on = dswOn(), k = on + ':' + Math.round((A.currentTime || 0) * 8) + ':' + A.paused;
+  if (k !== last) { last = k; dswDraw(); const b = $('#dsw .dsw-play'); if (b) { const pl = on && !A.paused; if (b.dataset.pl !== String(pl)) { b.dataset.pl = String(pl); b.innerHTML = (pl ? I.pause : I.play).replace(/width="16" height="16"/, 'width="22" height="22"'); b.setAttribute('aria-label', pl ? 'Pause' : 'Play'); } } }
+  DSW.raf = requestAnimationFrame(tick); }; DSW.raf = requestAnimationFrame(tick); }
+async function dswAct(a, b) { const c = DSW.c, t = DSW.t; if (!c || !t) return;
+  if (a === 'close') return dswClose(); if (a === 'back') return dswOpen(c, t, 'main'); if (a === 'info' || a === 'insights' || a === 'notes') return dswOpen(c, t, a);
+  if (a === 'share') return openShare('track', t.id); if (a === 'copylink') return openShare('track', t.id, { copy: true });
+  if (a === 'export') return downloadCol(c, [t]);
+  if (a === 'play') { if (dswOn()) return A.paused ? A.play() : A.pause(); return playCol(c, colTracks(c).indexOf(t)); }
+  if (a === 'queue') { if (!(Q.rel === 'p:' + c.id && Q.i >= 0)) return; try { await links([tkey(t)]); } catch (e) { return toast(e.message); } const n = DSW.qadd && DSW.qadd.i === Q.i ? DSW.qadd.n : 0;
+    Q.list.splice(Q.i + 1 + n, 0, { n: t.title, k: tkey(t), url: st.clinks[tkey(t)], ext: t.ext }); DSW.qadd = { i: Q.i, n: n + 1 }; toast('Added ' + t.title + ' to the queue'); return dswOpen(c, t, DSW.screen); }
+  if (a === 'vmenu') { const v = dswVers(t).find(o => o.id === b.dataset.v); if (!v) return; sheet(v.orig ? 'Original' : v.name, [{ label: 'Export version', icon: I.dl, run: async () => { try { await links([v.id]); if (!st.clinks[v.id]) throw new Error('This version is not in the cloud yet'); toast('Downloading…'); await saveFile(st.clinks[v.id], (t.title + (v.orig ? '' : ' - ' + v.name)).replace(/[:*?"<>|/]/g, '') + '.' + (t.ext || 'mp3')); toast('Downloaded'); } catch (e) { toast(e.message || 'Download failed'); } } }]); } }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && DSW.t && $('#sheet').hidden) dswClose(); });
+addEventListener('resize', () => { if (DSW.t) dswDraw(); });
+/* =================== end Song Details sheet (bh-details) =================== */
 
 /* ---------- playback ---------- */
 function openItem(x) { if (x.kind === 'dig') { st.open = x.id; st.proj = null; } else if (x.kind === 'folder') { st.folder = x.id; } else if (x.kind === 'col') { st.proj = x.id; st.open = null; } render(); V.scrollTop = 0; }
