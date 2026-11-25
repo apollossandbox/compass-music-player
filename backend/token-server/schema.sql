@@ -24,12 +24,13 @@ CREATE TABLE IF NOT EXISTS tokens (
   owner TEXT NOT NULL,             -- Firebase user id
   no INTEGER,                      -- copy number for limited editions
   origin TEXT NOT NULL,            -- 'free', 'card', 'purchase', 'publish'
-  minted INTEGER NOT NULL
+  minted INTEGER NOT NULL,
+  redeemed INTEGER                 -- 015: when the owner opened (redeemed) this copy, ms; NULL = still sealed (no audio or files yet)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS tokens_owner_release ON tokens(owner, release);
 CREATE INDEX IF NOT EXISTS tokens_release ON tokens(release);
 
--- append-only history of every token (mint, transfer, loan, return)
+-- append-only history of every token (mint, redeem = the owner opened it, revoke, transfer, loan, return)
 CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   token TEXT NOT NULL,
