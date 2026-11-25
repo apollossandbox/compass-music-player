@@ -383,6 +383,17 @@ button.dsw-vmain { text-align: left; color: var(--ink); cursor: pointer; } .dsw-
 .shw-sw { position: relative; width: 52px; height: 30px; border-radius: 15px; background: var(--panel2); border: 1px solid var(--line); flex: none; } .shw-sw i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink2); transition: transform .25s; } .shw-sw[aria-checked="true"] { background: var(--acc); } .shw-sw[aria-checked="true"] i { transform: translateX(22px); background: var(--onacc); }
 .shw-danger { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); } .shw-off { color: #ff6b6b !important; } html[data-tone="light"] .shw-off { color: #c0262d !important; }
 .shw button[disabled] { opacity: .55; }
+.shw .rolechips.n3 { grid-template-columns: 1fr 1fr 1fr; }
+.shw-pk { list-style: none; margin: 0; padding: 4px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); }
+.shw-pk li { display: flex; align-items: center; gap: 6px; } .shw-pk li + li { border-top: 1px solid var(--line); }
+.shw-pk .pk { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 6px 8px; background: none; border: 0; color: var(--ink); font: inherit; font-size: 16px; text-align: left; }
+.shw-pk .pk b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .shw-pk .pk small { color: var(--ink2); font-size: 14px; flex: none; } .shw-pk li:not(.on) .pk b { color: var(--ink2); font-weight: 400; }
+.shw-pk .box { width: 24px; height: 24px; flex: none; border-radius: 7px; border: 2px solid var(--line); display: grid; place-items: center; color: #06080c; } .shw-pk .on .box { background: var(--acc); border-color: var(--acc); }
+.shw-pk .mv { width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--btn); box-shadow: var(--btnsh); border: 0; color: var(--ink); display: grid; place-items: center; }
+.shw-in { width: 100%; box-sizing: border-box; height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); font: inherit; font-size: 16px; }
+.shw-pkbar { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .shw-pkbar small { color: var(--ink2); font-size: 14px; } .shw-pkbar button { background: none; border: 0; color: var(--acc); font: inherit; font-weight: 700; padding: 6px 0; }
+.shw-ln { padding: 12px 14px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); margin-top: 8px; } .shw-ln.off { opacity: .65; } .shw-ln b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .shw-ln small { display: block; color: var(--ink2); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+.shw-ln .shw-row2 > .btn { height: 40px; }
 .songs li:has(> .sshr) { grid-template-columns: minmax(0, 1fr) 36px 36px; } .songs .sshr { width: 36px; height: 36px; display: grid; place-items: center; color: var(--ink3); }
 /* ===== end of link sharing ===== */
 /* ===== folders (bh-folders): icons, the folder page header, drag and drop, the icon window ===== */
@@ -907,17 +918,50 @@ function shwInfo(kind, id, cid) {
   if (kind === 'folder') return isFold(c) ? fShareInfo(c, item) : null; /* bh-folders */
   const base = { kind: kind, id: id, c: c, cover: c.cover ? 'art:' + c.cover : null, artist: (c.artists && c.artists[0]) || '' };
   if (kind === 'track') { const t = st.cloud.tracks.find(function (x) { return x.id === id; }); if (!t) return null; return Object.assign(base, { title: t.title || 'Untitled', artist: t.artist || base.artist, items: [item(t)] }); }
-  return Object.assign(base, { title: c.name, items: colTracks(c).map(item) });
+  const T = colTracks(c), G = discGroups(c, T); /* bh-sharepick: disc names, so a link can share some discs */
+  return Object.assign(base, { title: c.name, items: T.map(function (t) { const g = G.length > 1 ? G.find(function (g) { return g.list.indexOf(t) >= 0; }) : null; return g ? Object.assign(item(t), { d: g.name }) : item(t); }) });
 }
+/* bh-sharepick: what to share. Whole project (it follows the project), some discs (they follow those discs) or a custom
+   list in any order (it keeps its songs; songs taken out of the project drop out). Each choice is its own link; the server
+   keeps the chosen part (sel) every time the project's songs are sent. Same as shrPick in the desktop app. */
+const shwDiscs = I0 => Array.from(new Set(I0.items.map(function (i) { return i.d; }).filter(Boolean)));
+function shwPick(I0, sel) { if (sel.mode === 'discs') return I0.items.filter(function (i) { return i.d && sel.discs.indexOf(i.d) >= 0; });
+  return sel.ids.map(function (id) { return I0.items.find(function (i) { return i.id === id; }); }).filter(Boolean).map(function (x) { const y = Object.assign({}, x); delete y.d; return y; }); }
+function shwPk(X, I0) { const P = X.pick || (X.pick = { discs: [], order: [], on: [], title: I0.title + ' (selection)' }), ids = I0.items.map(function (i) { return i.id; });
+  P.order = P.order.filter(function (id) { return ids.indexOf(id) >= 0; }).concat(ids.filter(function (id) { return P.order.indexOf(id) < 0; })); return P; }
+function shwSelNow(X, I0) { const P = shwPk(X, I0); if (X.mode === 'discs') { const d = shwDiscs(I0).filter(function (n) { return P.discs.indexOf(n) >= 0; }); return d.length ? { mode: 'discs', discs: d } : null; }
+  const ids = P.order.filter(function (id) { return P.on.indexOf(id) >= 0; }); return ids.length ? { mode: 'custom', ids: ids } : null; }
+const shwItemSig = items => JSON.stringify(items.map(function (i) { return [i.id, i.title, i.key, Math.round(i.dur || 0), i.d || '']; }));
+const shwSelTxt = sh => (sh.sel.mode === 'discs' ? sh.sel.discs.join(', ') : 'Custom') + ' · ' + (sh.items || []).length + ((sh.items || []).length === 1 ? ' song' : ' songs');
+const SHW_UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>', SHW_OK = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+function shwSelPaint(X, I0) {
+  const P = shwPk(X, I0), sel = shwSelNow(X, I0), want = sel ? shwPick(I0, sel) : [], dis = X.busy ? ' disabled' : '', box = function (on) { return '<span class="box">' + (on ? SHW_OK : '') + '</span>'; };
+  const miss = want.filter(function (i) { return (X.need || []).indexOf(i.key) >= 0; }).length; let h = '';
+  if (X.mode === 'discs') h += '<p class="lab">Discs to share</p><ul class="shw-pk">' + shwDiscs(I0).map(function (d) { const on = P.discs.indexOf(d) >= 0, n = I0.items.filter(function (i) { return i.d === d; }).length;
+      return '<li class="' + (on ? 'on' : '') + '"><button class="pk" role="checkbox" aria-checked="' + on + '" data-shwa="pd" data-k="' + esc(d) + '">' + box(on) + '<b>' + esc(d) + '</b><small>' + n + (n === 1 ? ' song' : ' songs') + '</small></button></li>'; }).join('') + '</ul><p class="faint shw-hint">The link follows these discs: songs added to them later are shared too.</p>';
+  else { const non = P.on.length;
+    h += '<p class="lab">Title</p><input class="shw-in" id="shwst" maxlength="200" value="' + esc(P.title) + '" aria-label="Title of the shared list">'
+      + '<div class="shw-pkbar"><p class="lab">Songs and order</p><small>' + (non ? non + (non === 1 ? ' song' : ' songs') + ' · ' : '') + '<button data-shwa="pall">' + (non === I0.items.length ? 'Clear' : 'Select all') + '</button></small></div>'
+      + '<ol class="shw-pk">' + P.order.map(function (id, k) { const t = I0.items.find(function (i) { return i.id === id; }), on = P.on.indexOf(id) >= 0;
+        return '<li class="' + (on ? 'on' : '') + '"><button class="pk" role="checkbox" aria-checked="' + on + '" data-shwa="pt" data-k="' + esc(id) + '">' + box(on) + '<b>' + esc(t.title) + '</b><small>' + (t.dur ? fmt(t.dur) : '') + '</small></button><button class="mv" data-shwa="up" data-k="' + esc(id) + '" aria-label="Move ' + esc(t.title) + ' up"' + (k ? '' : ' disabled') + '>' + SHW_UP + '</button><button class="mv" data-shwa="dn" data-k="' + esc(id) + '" aria-label="Move ' + esc(t.title) + ' down"' + (k < P.order.length - 1 ? '' : ' disabled') + '>' + SHW_UP.replace('m6 15 6-6 6 6', 'm6 9 6 6 6-6') + '</button></li>'; }).join('') + '</ol>'
+      + '<p class="faint shw-hint">The link keeps these songs in this order. Songs taken out of the project drop out of it.</p>'; }
+  if (miss) h += '<p class="shw-note">' + (miss === 1 ? '1 of these songs is' : miss + ' of these songs are') + ' still only on your computer. Open Compass Music Player there to upload ' + (miss === 1 ? 'it' : 'them') + ', then share.</p>';
+  return h + '<button class="btn shw-big" style="margin-top:14px" data-shwa="mksel"' + (X.busy || !sel || miss ? ' disabled' : '') + '>' + (X.busy ? 'Making the link…' : sel ? 'Create link for ' + want.length + (want.length === 1 ? ' song' : ' songs') : X.mode === 'discs' ? 'Pick a disc' : 'Pick songs') + '</button>';
+}
+function shwLinksPaint(X) { const L = (X.links || []).filter(function (x) { return x.sel; }); if (!L.length) return ''; const dis = X.busy ? ' disabled' : '';
+  return '<div class="shw-danger"><p class="lab" style="margin-top:0">Links for parts of this project</p>' + L.slice().reverse().map(function (x) { return '<div class="shw-ln' + (x.disabled ? ' off' : '') + '"><b>' + esc(x.title) + '</b><small>' + esc(shwSelTxt(x)) + ' · ' + (x.disabled ? 'Off' : esc(x.url.replace(/^https?:[/][/]/, ''))) + '</small><div class="shw-row2">'
+    + (x.disabled ? '<button class="btn ghost" data-shwa="lon" data-k="' + x.id + '"' + dis + '>Turn on</button>' : '<button class="btn" data-shwa="lcopy" data-k="' + x.id + '">Copy link</button><button class="btn ghost shw-off" data-shwa="loff" data-k="' + x.id + '"' + dis + '>Turn off</button>') + '</div></div>'; }).join('') + '</div>'; }
 const shwBtn = function (kind, id, cid, cls, label) { return '<button class="' + cls + '" data-shw="' + kind + '" data-id="' + esc(id) + '" data-cid="' + esc(cid || '') + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + I.share + '</button>'; };
 async function openShareW(kind, id, cid) {
   if (!auth.currentUser) return signIn(); const I0 = shwInfo(kind, id, cid); if (!I0) return toast('Nothing to share'); if (verified(I0.c)) return toast('Digital albums can’t be shared'); if (I0.c.mine && kind === 'folder') return toast('Album folders can’t be shared'); if (!I0.items.length) return toast('Add songs first');
-  SHW.x = { kind: kind, id: id, cid: cid || id, share: undefined, need: null, busy: '', err: '', arm: '' }; shwPaint();
+  SHW.x = { kind: kind, id: id, cid: cid || id, share: undefined, need: null, busy: '', err: '', arm: '', mode: 'whole', pick: null, links: [] }; shwPaint();
   const X = SHW.x; try { const keys = Array.from(new Set(I0.items.map(function (i) { return i.key; }).concat(I0.cover ? [I0.cover] : [], (I0.groups || []).map(function (g) { return g.cover; }).filter(Boolean))));
     const r = await Promise.all([shwApi('GET', '/v1/shares?ref=' + encodeURIComponent(id) + '&kind=' + kind), shwApi('POST', '/v1/cloud/have', { keys: keys })]);
-    const have = new Set(r[1].have || []); X.share = r[0].share; X.need = keys.filter(function (k) { return !have.has(k); });
+    const have = new Set(r[1].have || []); X.share = r[0].share; X.links = (r[0].shares || []).filter(function (x) { return x.sel; }); X.need = keys.filter(function (k) { return !have.has(k); });
     const audio = new Set(I0.items.map(function (i) { return i.key; })), audioOk = !X.need.some(function (k) { return audio.has(k); });
-    if (X.share && audioOk) { const b = shwBody(I0, have); if (shwSig(X.share) !== shwSig(b)) X.share = (await shwApi('POST', '/v1/shares', b)).share; } }
+    if (X.share && audioOk) { const b = shwBody(I0, have); if (shwSig(X.share) !== shwSig(b)) X.share = (await shwApi('POST', '/v1/shares', b)).share; }
+    for (const L of X.links) { if (L.disabled) continue; const want = shwPick(I0, L.sel); /* selection links follow the project too */
+      if (want.length && !want.some(function (i) { return X.need.indexOf(i.key) >= 0; }) && shwItemSig(want) !== shwItemSig(L.items || [])) { try { Object.assign(L, (await shwApi('PUT', '/v1/shares/' + L.id, { items: I0.items })).share); } catch (e) { } } } }
   catch (e) { X.err = e.message; if (X.share === undefined) X.share = null; if (X.need === null) X.need = []; }
   if (SHW.x === X) shwPaint(); }
 function shwBody(I0, have) { const ok = function (k) { return k && !(SHW.x && (SHW.x.need || []).indexOf(k) >= 0) ? k : null; }; /* a project cover not in the cloud is left out */
@@ -928,7 +972,10 @@ function shwPaint() {
   const X = SHW.x, s = $('#sheet'); if (!X) { s.hidden = true; return; } const I0 = shwInfo(X.kind, X.id, X.cid); if (!I0) return; const sh = X.share, n = I0.items.length, dis = X.busy ? ' disabled' : '';
   const missing = (X.need || []).filter(function (k) { return I0.items.some(function (i) { return i.key === k; }); }).length;
   let h = '<div class="shw"><div class="grab"></div><div class="shw-head">' + (X.kind === 'folder' ? fArt(I0.c, 'shw-cov') : '<span class="shw-cov" style="' + colArt(I0.c) + '"></span>') + '<div><b>Share ' + (X.kind === 'folder' ? 'folder' : X.kind === 'project' ? 'project' : 'song') + '</b><span>' + esc(I0.title) + '</span><small>' + esc([X.kind === 'folder' ? 'Folder · ' + I0.groups.length + (I0.groups.length === 1 ? ' project · ' : ' projects · ') + n + (n === 1 ? ' song' : ' songs') : X.kind === 'project' ? n + (n === 1 ? ' song' : ' songs') : 'Song', I0.artist].filter(Boolean).join(' · ')) + '</small></div><button class="ib" data-shwx="1" aria-label="Close">' + I.x + '</button></div>';
+  const disc = X.kind === 'project' && shwDiscs(I0).length > 1; if (X.mode === 'discs' && !disc) X.mode = 'whole';
+  if (sh !== undefined && X.kind === 'project') h += '<p class="lab" style="margin-top:4px">What to share</p><div class="rolechips' + (disc ? ' n3' : '') + '">' + [['whole', 'Whole project']].concat(disc ? [['discs', 'Discs']] : [], [['custom', 'Custom']]).map(function (m) { return '<button class="chip' + (X.mode === m[0] ? ' on' : '') + '" data-shwa="mode" data-k="' + m[0] + '" aria-pressed="' + (X.mode === m[0]) + '">' + m[1] + '</button>'; }).join('') + '</div>';
   if (sh === undefined) h += '<p class="shw-p faint">Checking your cloud…</p>';
+  else if (X.kind === 'project' && X.mode !== 'whole') h += shwSelPaint(X, I0);
   else if (!sh) h += '<p class="shw-p">Anyone with the link can listen in any browser, on any phone or computer.</p>' + (missing && X.kind === 'folder' ? '<p class="shw-note">' + fNeedTxt(I0, X.need) + ' Open Compass Music Player on your computer to upload ' + (missing === 1 ? 'it' : 'them') + ', then share.</p>' : missing ? '<p class="shw-note">' + (n === 1 ? 'This song is' : missing === n ? 'These songs are' : missing === 1 ? '1 of these songs is' : missing + ' of these songs are') + ' still only on your computer. Open Compass Music Player there to upload ' + (missing === 1 ? 'it' : 'them') + ', then share.</p>' : '<button class="btn shw-big" data-shwa="make"' + dis + '>' + (X.busy ? 'Making the link…' : 'Create link') + '</button>');
   else {
     h += '<p class="lab">Link</p><div class="shw-link' + (sh.disabled ? ' off' : '') + '"><code>' + esc(sh.url.replace(/^https?:[/][/]/, '')) + '</code></div>'
@@ -941,11 +988,22 @@ function shwPaint() {
       + '<p class="faint shw-hint">Reset makes a new link and the old one stops working. Disable turns the link off until you turn it back on.</p>';
   }
   if (X.err) h += '<p class="msg bad">' + esc(X.err) + '</p>';
-  s.hidden = false; s.innerHTML = h + '</div>';
-  s.onclick = function (e) { if (e.target === s || e.target.closest('[data-shwx]')) { SHW.x = null; s.hidden = true; return; } const b = e.target.closest('[data-shwa]'); if (b) shwAct(b.dataset.shwa); };
+  if (sh !== undefined && X.kind === 'project') h += shwLinksPaint(X);
+  const sy = s.firstChild ? s.firstChild.scrollTop : 0; s.hidden = false; s.innerHTML = h + '</div>'; if (s.firstChild) s.firstChild.scrollTop = sy;
+  const ti = $('#shwst'); if (ti) ti.oninput = function () { shwPk(X, I0).title = ti.value; };
+  s.onclick = function (e) { if (e.target === s || e.target.closest('[data-shwx]')) { SHW.x = null; s.hidden = true; return; } const b = e.target.closest('[data-shwa]'); if (b) shwAct(b.dataset.shwa, b); };
 }
-function shwAct(a) {
-  const X = SHW.x; if (!X) return; const sh = X.share, I0 = shwInfo(X.kind, X.id, X.cid);
+function shwAct(a, el) {
+  const X = SHW.x; if (!X) return; const sh = X.share, I0 = shwInfo(X.kind, X.id, X.cid), k = el && el.dataset.k;
+  if (a === 'mode') { X.mode = k; X.err = ''; return shwPaint(); } /* bh-sharepick */
+  if (['pd', 'pt', 'pall', 'up', 'dn'].indexOf(a) >= 0) { const P = shwPk(X, I0), tog = function (A, v) { const i = A.indexOf(v); if (i >= 0) A.splice(i, 1); else A.push(v); };
+    if (a === 'pd') tog(P.discs, k); if (a === 'pt') tog(P.on, k); if (a === 'pall') P.on = P.on.length === I0.items.length ? [] : I0.items.map(function (i) { return i.id; });
+    if (a === 'up' || a === 'dn') { const i = P.order.indexOf(k), j = i + (a === 'up' ? -1 : 1); if (i < 0 || j < 0 || j >= P.order.length) return; P.order.splice(j, 0, P.order.splice(i, 1)[0]); }
+    shwPaint(); if (a === 'up' || a === 'dn') { const b = document.querySelector('#sheet [data-shwa="' + a + '"][data-k="' + CSS.escape(k) + '"]'); if (b && !b.disabled) b.focus(); } return; }
+  if (a === 'mksel') { const sel = shwSelNow(X, I0); if (!sel) return; const title = sel.mode === 'custom' ? (shwPk(X, I0).title.trim() || I0.title + ' (selection)') : I0.title + ' (' + sel.discs.join(', ') + ')';
+    return shwDo(async function () { const b = Object.assign(shwBody(I0, new Set(X.need.indexOf(I0.cover) < 0 && I0.cover ? [I0.cover] : [])), { title: title, sel: sel }); const r = await shwApi('POST', '/v1/shares', b); X.links = X.links.concat([r.share]); shwCopy(r.share.url); }); }
+  if (a === 'lcopy' || a === 'loff' || a === 'lon') { const L = X.links.find(function (x) { return x.id === k; }); if (!L) return; if (a === 'lcopy') return shwCopy(L.url);
+    return shwDo(async function () { Object.assign(L, (await (a === 'loff' ? shwApi('DELETE', '/v1/shares/' + L.id) : shwApi('PUT', '/v1/shares/' + L.id, { disabled: false }))).share); }, a === 'loff' ? 'Link turned off' : 'The link works again'); }
   if (a === 'make') return shwDo(async function () { const r = await shwApi('POST', '/v1/shares', shwBody(I0, new Set(I0.items.map(function (i) { return i.key; }).concat(X.need.indexOf(I0.cover) < 0 && I0.cover ? [I0.cover] : [])))); shwCopy(r.share.url); return r; });
   if (!sh) return;
   if (a === 'copy') return shwCopy(sh.url);

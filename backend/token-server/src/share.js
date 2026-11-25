@@ -17,6 +17,11 @@
 //     GET  /s/:id/d/:n                  download song n (only when downloads are allowed): always the original file. The page
 //                                       turns an MP3 original into a WAV before saving it (src/wav.js); other files save as they are
 //     POST /s/:id/play {n}              count a play
+// Selections (bh-sharepick): a project can also have links for some of it. POST /v1/shares {kind:'project', ref, sel, items}
+// with sel {mode:'discs', discs:[disc names]} or {mode:'custom', ids:[song ids in order]} always makes a new link (sel_id,
+// migration 017); items is the whole project and the server keeps only the chosen part, every time songs are sent (POST or
+// PATCH), so disc links follow their discs and custom links keep their songs and order (songs no longer there drop out).
+// GET /v1/shares?ref=&kind= returns the whole-project link as share, and every link for that ref (selections too) as shares.
 // Folders (bh-folders): kind 'folder' shares a whole folder with one link. items are every song of every project in it, in
 // order, each with g (the index of its project); folder (migration 013) is JSON {groups: [{id, title, artist, cover}], icon}.
 // The page lists the projects (cover, title, play); each plays its songs in order. /s/:id/cover/:g is project g's cover.
@@ -58,6 +63,18 @@ function cleanItems(raw) {
     out.push(it); }
   return out;
 }
+/* ---------- selections (bh-sharepick) ---------- */
+function cleanSel(raw) {
+  if (!raw || typeof raw !== 'object') return null; const uniq = (a, n, max) => Array.isArray(a) ? [...new Set(a.map(x => str(x, n)).filter(Boolean))].slice(0, max) : [];
+  if (raw.mode === 'discs') { const d = uniq(raw.discs, 60, 50); return d.length ? { mode: 'discs', discs: d } : null; }
+  if (raw.mode === 'custom') { const ids = uniq(raw.ids, 64, 300); return ids.length ? { mode: 'custom', ids } : null; }
+  return null;
+}
+function applySel(sel, items) { // the part of the project's songs a selection link shares
+  if (sel.mode === 'discs') return items.filter(x => x.d && sel.discs.includes(x.d));
+  const by = new Map(items.map(x => [x.id, x])); return sel.ids.filter(i => by.has(i)).map(i => { const x = { ...by.get(i) }; delete x.d; return x; }); // a playlist: no disc headers
+}
+const parseSel = s => { try { return s && s.sel ? JSON.parse(s.sel) : null; } catch (e) { return null; } };
 /* ---------- folders (bh-folders) ---------- */
 const FGLYPHS = ['folder', 'music', 'disc', 'headphones', 'mic', 'star', 'heart', 'bolt', 'moon', 'flame'];
 function cleanIcon(x) { // {color, e} (an emoji) or {color, g} (one of the glyphs); anything else: none
@@ -81,7 +98,7 @@ async function missingKeys(env, uid, keys) { // every file a share points at mus
   return gone;
 }
 const parseItems = s => { try { const a = JSON.parse(s.items || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
-const ownerView = (s, origin) => ({ id: s.id, url: origin + '/s/' + s.id, kind: s.kind, ref: s.ref, title: s.title, artist: s.artist, coverKey: s.cover_key || null, items: parseItems(s), allowDownload: !!s.allow_download, requireAccount: !!s.require_account, disabled: !!s.disabled, plays: s.plays || 0, skin: s.skin || 'crystal', created: s.created, updated: s.updated, ...(s.kind === 'folder' ? { folder: parseFolder(s) } : {}) });
+const ownerView = (s, origin) => ({ id: s.id, url: origin + '/s/' + s.id, kind: s.kind, ref: s.ref, title: s.title, artist: s.artist, coverKey: s.cover_key || null, items: parseItems(s), allowDownload: !!s.allow_download, requireAccount: !!s.require_account, disabled: !!s.disabled, plays: s.plays || 0, skin: s.skin || 'crystal', created: s.created, updated: s.updated, sel: parseSel(s), ...(s.kind === 'folder' ? { folder: parseFolder(s) } : {}) });
 
 /* ---------- R2 file with Range ---------- */
 async function serveFile(env, req, key, extra = {}) {
@@ -111,13 +128,16 @@ export async function shareRoute(req, env, { json, fail, firebaseUser }) {
     const body = ['POST', 'PUT', 'PATCH'].includes(m) ? await req.json().catch(() => ({})) || {} : {};
     if (p === '/v1/shares' && m === 'GET') {
       const ref = str(url.searchParams.get('ref'), 64), kind = url.searchParams.get('kind'); if (!ref) return fail(400, 'Say which song or project');
-      const s = await env.DB.prepare('SELECT * FROM shares WHERE uid = ? AND ref = ?' + (kind ? ' AND kind = ?' : '') + ' ORDER BY created LIMIT 1').bind(...[user.uid, ref, ...(kind ? [kind] : [])]).first();
-      return nocache(json({ share: s ? ownerView(s, origin) : null }));
+      const all = (await env.DB.prepare('SELECT * FROM shares WHERE uid = ? AND ref = ?' + (kind ? ' AND kind = ?' : '') + ' ORDER BY created LIMIT 100').bind(...[user.uid, ref, ...(kind ? [kind] : [])]).all()).results || [];
+      const s = all.find(x => !x.sel_id); // the whole song / project / folder; selections are listed in shares
+      return nocache(json({ share: s ? ownerView(s, origin) : null, shares: all.map(x => ownerView(x, origin)) }));
     }
     if (p === '/v1/shares' && m === 'POST') {
       const kind = ['project', 'track', 'folder'].includes(body.kind) ? body.kind : null, ref = str(body.ref, 64); if (!kind || !ref) return fail(400, 'Say what to share (a song, a project or a folder)');
-      const old = await env.DB.prepare('SELECT * FROM shares WHERE uid = ? AND kind = ? AND ref = ?').bind(user.uid, kind, ref).first();
-      const items = body.items == null ? null : cleanItems(body.items); if (body.items != null && !items) return fail(400, 'The song list looks wrong');
+      const sel = body.sel == null ? null : cleanSel(body.sel); if (body.sel != null && (!sel || kind !== 'project')) return fail(400, 'Say which discs or songs to share');
+      const old = sel ? null : await env.DB.prepare("SELECT * FROM shares WHERE uid = ? AND kind = ? AND ref = ? AND sel_id = ''").bind(user.uid, kind, ref).first();
+      let items = body.items == null ? null : cleanItems(body.items); if (body.items != null && !items) return fail(400, 'The song list looks wrong');
+      if (sel) { if (!items) return fail(400, 'Send the project’s songs'); items = applySel(sel, items); if (!items.length) return fail(400, 'None of the songs you picked are in this project'); }
       if (!old && !(items && items.length)) return fail(400, 'Nothing to share yet: add songs first');
       if (kind === 'track' && items && items.length !== 1) return fail(400, 'A song link shares one song');
       let folder; if (kind === 'folder') { if (items || body.folder != null) { folder = cleanFolder(body.folder, items || parseItems(old)); if (!folder) return fail(400, 'The folder’s project list looks wrong'); } } else if (items) items.forEach(x => { delete x.g; });
@@ -130,8 +150,8 @@ export async function shareRoute(req, env, { json, fail, firebaseUser }) {
         return json({ share: ownerView(await env.DB.prepare('SELECT * FROM shares WHERE id = ?').bind(old.id).first(), origin), existing: true });
       }
       for (let i = 0; i < 5; i++) { const id = newId();
-        const r = await env.DB.prepare('INSERT OR IGNORE INTO shares (id, uid, kind, ref, title, artist, cover_key, items, allow_download, require_account, disabled, created, updated, plays, skin, folder) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?)')
-          .bind(id, user.uid, kind, ref, str(body.title, 200) || (items[0] && items[0].title) || 'Untitled', str(body.artist, 200), cover || null, JSON.stringify(items), flag(body, 'allowDownload', 'allow_download') || 0, flag(body, 'requireAccount', 'require_account') || 0, now, now, skin || 'crystal', folder ? JSON.stringify(folder) : null).run();
+        const r = await env.DB.prepare('INSERT OR IGNORE INTO shares (id, uid, kind, ref, title, artist, cover_key, items, allow_download, require_account, disabled, created, updated, plays, skin, folder, sel, sel_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?, ?, ?)')
+          .bind(id, user.uid, kind, ref, str(body.title, 200) || (items[0] && items[0].title) || 'Untitled', str(body.artist, 200), cover || null, JSON.stringify(items), flag(body, 'allowDownload', 'allow_download') || 0, flag(body, 'requireAccount', 'require_account') || 0, now, now, skin || 'crystal', folder ? JSON.stringify(folder) : null, sel ? JSON.stringify(sel) : null, sel ? newId() : '').run();
         if (r.meta.changes) return json({ share: ownerView(await env.DB.prepare('SELECT * FROM shares WHERE id = ?').bind(id).first(), origin) }); }
       return fail(500, "Couldn't make a link. Try again.");
     }
@@ -148,7 +168,8 @@ export async function shareRoute(req, env, { json, fail, firebaseUser }) {
     if (dl !== undefined) set.allow_download = dl; if (ra !== undefined) set.require_account = ra; if (off !== undefined) set.disabled = off;
     if (body.title != null) set.title = str(body.title, 200) || s.title; if (body.artist != null) set.artist = str(body.artist, 200); if (SKINS.includes(body.skin)) set.skin = body.skin;
     const keys = [];
-    let it = null; if (body.items != null) { it = cleanItems(body.items); if (!it || !it.length) return fail(400, 'The song list looks wrong'); if (s.kind === 'track' && it.length !== 1) return fail(400, 'A song link shares one song'); if (s.kind !== 'folder') it.forEach(x => { delete x.g; }); set.items = JSON.stringify(keepWaves(it, parseItems(s))); keys.push(...it.map(x => x.key)); }
+    let sel = parseSel(s); if (body.sel != null) { if (!sel || body.items == null) return fail(400, 'Only a link for some of a project can change what it shares, with the project’s songs'); sel = cleanSel(body.sel); if (!sel) return fail(400, 'Say which discs or songs to share'); set.sel = JSON.stringify(sel); }
+    let it = null; if (body.items != null) { it = cleanItems(body.items); if (it && sel) { it = applySel(sel, it); if (!it.length) return fail(400, 'None of this link’s songs are in the project any more'); } if (!it || !it.length) return fail(400, 'The song list looks wrong'); if (s.kind === 'track' && it.length !== 1) return fail(400, 'A song link shares one song'); if (s.kind !== 'folder') it.forEach(x => { delete x.g; }); set.items = JSON.stringify(keepWaves(it, parseItems(s))); keys.push(...it.map(x => x.key)); }
     if (s.kind === 'folder' && (it || body.folder != null)) { const f = cleanFolder(body.folder != null ? body.folder : parseFolder(s), it || parseItems(s)); if (!f) return fail(400, 'The folder’s project list looks wrong'); set.folder = JSON.stringify(f); keys.push(...f.groups.map(g => g.cover).filter(Boolean)); }
     if (body.cover !== undefined) { set.cover_key = body.cover && keyOk(body.cover) ? body.cover : null; if (set.cover_key) keys.push(set.cover_key); }
     const gone = await missingKeys(env, user.uid, keys); if (gone.length) return json({ error: 'Some files are not in your cloud yet', missing: gone }, 409);

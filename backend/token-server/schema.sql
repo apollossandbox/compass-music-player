@@ -159,6 +159,11 @@ CREATE TABLE IF NOT EXISTS shares (
 CREATE UNIQUE INDEX IF NOT EXISTS shares_owner_ref ON shares(uid, kind, ref);
 -- 013 folder links: folder = JSON {groups: [{id, title, artist, cover}], icon}; each item in a folder link has g (its project)
 ALTER TABLE shares ADD COLUMN folder TEXT;
+-- 017 selections: links for some discs or a custom list of a project's songs (several links per project)
+ALTER TABLE shares ADD COLUMN sel TEXT;
+ALTER TABLE shares ADD COLUMN sel_id TEXT NOT NULL DEFAULT '';
+DROP INDEX IF EXISTS shares_owner_ref;
+CREATE UNIQUE INDEX IF NOT EXISTS shares_owner_ref ON shares(uid, kind, ref, sel_id);
 
 -- 016 (bh-sec3): tracked multipart uploads (reserved space, cleaned up hourly) and single-use WebSocket tickets
 CREATE TABLE IF NOT EXISTS cloud_mpu (upload_id TEXT PRIMARY KEY, uid TEXT NOT NULL, key TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL);
