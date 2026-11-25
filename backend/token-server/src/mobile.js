@@ -177,6 +177,7 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
 #np { position: fixed; inset: 0; z-index: 18; background: var(--bg); background-image: var(--bgimg); display: flex; flex-direction: column; padding: calc(12px + env(safe-area-inset-top, 0px)) 22px calc(26px + var(--safe-b)); animation: up .22s ease-out; }
 #np .nptop { display: flex; align-items: center; justify-content: space-between; } #np .nptop small { color: var(--ink3); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
 #np .npart { width: min(84vw, 380px, 44vh); aspect-ratio: 1; margin: 4vh auto 3vh; border-radius: 18px; background: var(--panel2) center/cover; box-shadow: 0 30px 60px -28px #000; }
+#np .npart { position: relative; display: block; } #np .npart.np3d { background: none !important; box-shadow: none; border-radius: 0; } #np .npart canvas { position: absolute; inset: -8%; width: 116% !important; height: 116% !important; display: block; touch-action: none; cursor: grab; } /* 3D CD on Now Playing: a bit of room round the case for the float and the tilt */
 #np h2 { margin: 0; font-size: 22px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } #np p { margin: 2px 0 0; color: var(--ink2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #np input[type=range] { width: 100%; margin: 22px 0 2px; accent-color: var(--acc); height: 28px; } #np .npt { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }
 #np .npb { display: flex; align-items: center; justify-content: center; gap: 28px; margin-top: 14px; } #np .npb button { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: var(--btn); box-shadow: var(--btnsh); } #np .npb button svg { width: 22px; height: 22px; } #np .npb .pp { width: 76px; height: 76px; background: var(--acc); color: var(--onacc); } #np .npb .pp svg { width: 28px; height: 28px; }
@@ -705,6 +706,7 @@ function settingsSheet() { const sk = themePick(), loc = localStorage.getItem('t
   sheet('Settings', [{ head: 'Theme' }, ...THEMES.map(([k, l, sw]) => ({ label: l + (themeOk(k) ? '' : ' (comes with Movie by sxteen ways)'), on: sk === k, disabled: !themeOk(k), icon: '<span class="sw">' + sw.map(c => '<i style="background:' + c + '"></i>').join('') + '</span>', run: () => { localStorage.setItem('skin', k); applyTheme(); render(); } })),
     { head: 'Light or dark' }, ...[['auto', 'Match this phone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => ({ label: l, on: loc === k, run: () => { localStorage.setItem('tone', k); applyTheme(); render(); } })),
     { label: 'Use my desktop theme', icon: I.logo.replace(/30/g, '20'), run: () => { localStorage.removeItem('skin'); localStorage.removeItem('tone'); applyTheme(); render(); toast('Following your desktop theme'); } },
+    { head: 'Now Playing' }, { label: '3D CD on Now Playing', on: np3dOn(), icon: I.mp.replace(/width="\\d+" height="\\d+"/, 'width="20" height="20"'), run: () => { localStorage.setItem('np3d', np3dOn() ? '0' : '1'); toast(np3dOn() ? '3D CD on Now Playing is on' : '3D CD on Now Playing is off'); if (!$('#np').hidden) npPaint(true); } },
     { head: 'Account' }, { label: auth.currentUser ? 'Your account' : 'Sign in', icon: I.user, run: () => { if (!auth.currentUser) return signIn(); st.acct = true; render(); } }]); }
 
 /* ===================== Song Details sheet (bh-details) =====================
@@ -937,7 +939,8 @@ function mini() { const m = $('#mini'); if (Q.i < 0 || !Q.list[Q.i]) { m.hidden 
 const curDisc = () => Q.rel && Q.rel.startsWith('p:') ? discFor('col:' + Q.rel.slice(2)) : discFor('dig:' + Q.rel);
 function openNP() { if (Q.i < 0) return; const n = $('#np'); n.hidden = false; npPaint(true); }
 function npPaint(full) { const n = $('#np'); if (n.hidden || Q.i < 0 || !Q.list[Q.i]) return; const d = A.duration || 0, t = A.currentTime || 0;
-  if (full || !n.firstChild) { n.innerHTML = '<div class="nptop"><button class="ib" id="npx" aria-label="Close">' + I.chevL.replace('m15 5-7 7 7 7', 'm5 9 7 7 7-7') + '</button><small>Now playing</small><button class="rkey cdk npcd" id="npcd" aria-label="CD Player" title="CD Player">' + I.mp.replace(/width="\\d+" height="\\d+"/, 'width="20" height="20"') + '<span>CD</span></button></div><span class="npart" style="' + Q.t.art + '"></span><h2 id="npn"></h2><p id="npa"></p><input type="range" id="npseek" min="0" max="1000" value="0" aria-label="Position in the song"><div class="npt"><span id="np0">0:00</span><span id="np1">0:00</span></div><div class="npb"><button id="npprev" aria-label="Previous song">' + I.prev + '</button><button class="pp" id="nppp" aria-label="Play or pause">' + I.play + '</button><button id="npnext" aria-label="Next song">' + I.next + '</button></div><div class="npx"><button class="btn ghost" id="npdl">' + I.dl + ' Download song</button></div>';
+  if (full || !n.firstChild) { n.innerHTML = '<div class="nptop"><button class="ib" id="npx" aria-label="Close">' + I.chevL.replace('m15 5-7 7 7 7', 'm5 9 7 7 7-7') + '</button><small>Now playing</small><button class="rkey cdk npcd" id="npcd" aria-label="CD Player" title="CD Player">' + I.mp.replace(/width="\\d+" height="\\d+"/, 'width="20" height="20"') + '<span>CD</span></button></div><span class="npart" id="npart" style="' + Q.t.art + '"></span><h2 id="npn"></h2><p id="npa"></p><input type="range" id="npseek" min="0" max="1000" value="0" aria-label="Position in the song"><div class="npt"><span id="np0">0:00</span><span id="np1">0:00</span></div><div class="npb"><button id="npprev" aria-label="Previous song">' + I.prev + '</button><button class="pp" id="nppp" aria-label="Play or pause">' + I.play + '</button><button id="npnext" aria-label="Next song">' + I.next + '</button></div><div class="npx"><button class="btn ghost" id="npdl">' + I.dl + ' Download song</button></div>';
+    np3d($('#npart'));
     $('#npx').onclick = () => { n.hidden = true; n.innerHTML = ''; }; $('#npcd').onclick = () => { n.hidden = true; n.innerHTML = ''; openCD(curDisc()); };
     $('#npprev').onclick = () => (A.currentTime > 3 ? (A.currentTime = 0) : playAt(Q.i - 1)); $('#npnext').onclick = () => playAt(Q.i + 1); $('#nppp').onclick = () => A.paused ? A.play() : A.pause();
     const sk = $('#npseek'); sk.oninput = () => { if (A.duration) { A.currentTime = sk.value / 1000 * A.duration; $('#np0').textContent = fmt(A.currentTime); } };
@@ -1032,37 +1035,35 @@ async function jewelCase(d) {
   const anims = [new T3.AnimationClip('Take disc out', 2, [new T3.QuaternionKeyframeTrack('Lid.quaternion', [0, .9], [...q(0), ...q(-1.95)]), new T3.VectorKeyframeTrack('Disc.position', [0, .9, 1.45, 2], [.25, 0, .02, .25, 0, .02, 7.5, 0, 2.6, 15, 0, .45])])];
   return { scene: root, anims, made: true };
 }
+async function caseModel(d) { const q = devQ(), mkey = d.modelKey || d.model || d.key; let entry = MODELS.get(mkey);
+  await loadThree();
+  if (!entry) { const url = d.model ? (typeof d.model === 'function' ? await d.model() : d.model) : null; let g = null;
+    if (url) g = await new Promise(res => new THREE.GLTFLoader().load(url, res, undefined, () => res(null)));
+    if (g) { shrinkTextures(g.scene, q.tex); entry = { scene: g.scene, anims: g.animations || [] }; MODELS.set(mkey, entry); if (MODELS.size > 6) MODELS.delete(MODELS.keys().next().value); }
+    else entry = await jewelCase(d); } // the editor's case isn't in the cloud yet: a real jewel case made from the cover
+  return entry; }
+/* the studio light: soft-box reflections for the glass, key and rim lights (shared by the CD Player and Now Playing) */
+function studio(R, scene) { const T3 = THREE, pm = new T3.PMREMGenerator(R), es = new T3.Scene(), sg = new T3.SphereGeometry(30, 32, 16), cols = [], pos = sg.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const k = .12 + .75 * Math.max(0, pos.getY(i) / 30); cols.push(k, k, k * 1.03); }
+  sg.setAttribute('color', new T3.Float32BufferAttribute(cols, 3)); es.add(new T3.Mesh(sg, new T3.MeshBasicMaterial({ vertexColors: true, side: T3.BackSide })));
+  [[16, 7, -10, 14, 14], [5, 20, 18, 2, 8], [14, 3, 0, -9, 18]].forEach(([w, h, x, y, z]) => { const m = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: 0xffffff, side: T3.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); });
+  scene.environment = pm.fromScene(es, .03).texture; pm.dispose(); es.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  scene.add(new T3.HemisphereLight(0xffffff, 0x333338, .55)); const dl = new T3.DirectionalLight(0xffffff, .9); dl.position.set(6, 10, 14); scene.add(dl);
+  const rimL = new T3.DirectionalLight(0xdfe8ff, .7); rimL.position.set(-12, 6, -10); scene.add(rimL); }
 async function cd3d(c, d) {
-  const q = devQ(), mkey = d.modelKey || d.model || d.key; let entry = MODELS.get(mkey);
-  try {
-    await loadThree();
-    if (!entry) { const url = d.model ? (typeof d.model === 'function' ? await d.model() : d.model) : null; let g = null;
-      if (url) g = await new Promise(res => new THREE.GLTFLoader().load(url, res, undefined, () => res(null)));
-      if (g) { shrinkTextures(g.scene, q.tex); entry = { scene: g.scene, anims: g.animations || [] }; MODELS.set(mkey, entry); if (MODELS.size > 6) MODELS.delete(MODELS.keys().next().value); }
-      else entry = await jewelCase(d); } // the editor's case isn't in the cloud yet: a real jewel case made from the cover
-  } catch (e) { return; } // no 3D at all on this device: keep the simple case
+  const q = devQ(); let entry; try { entry = await caseModel(d); } catch (e) { return; } // no 3D at all on this device: keep the simple case
   if (c.hidden || cdD !== d) return;
   const box = c.querySelector('.case'); if (!box) return;
   const cv = document.createElement('canvas'); cv.className = 'cd3d'; box.style.visibility = 'hidden'; c.classList.add('has3d'); c.prepend(cv); // the case's spot keeps the layout; the 3D case is drawn behind, filling the screen
   const R = new THREE.WebGLRenderer({ canvas: cv, antialias: q.aa, alpha: true, powerPreference: 'low-power' }); R.setPixelRatio(q.dpr); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, .01, 100), pivot = new THREE.Group(), obj = entry.scene;
-  /* the same studio as the desktop viewer: soft-box reflections for the glass, key and rim lights, gradient backdrop, floor and contact shadow */
-  { const T3 = THREE, pm = new T3.PMREMGenerator(R), es = new T3.Scene(), sg = new T3.SphereGeometry(30, 32, 16), cols = [], pos = sg.attributes.position;
-    for (let i = 0; i < pos.count; i++) { const k = .12 + .75 * Math.max(0, pos.getY(i) / 30); cols.push(k, k, k * 1.03); }
-    sg.setAttribute('color', new T3.Float32BufferAttribute(cols, 3)); es.add(new T3.Mesh(sg, new T3.MeshBasicMaterial({ vertexColors: true, side: T3.BackSide })));
-    [[16, 7, -10, 14, 14], [5, 20, 18, 2, 8], [14, 3, 0, -9, 18]].forEach(([w, h, x, y, z]) => { const m = new T3.Mesh(new T3.PlaneGeometry(w, h), new T3.MeshBasicMaterial({ color: 0xffffff, side: T3.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); });
-    scene.environment = pm.fromScene(es, .03).texture; pm.dispose();
-    scene.add(new T3.HemisphereLight(0xffffff, 0x333338, .55)); const dl = new T3.DirectionalLight(0xffffff, .9); dl.position.set(6, 10, 14); scene.add(dl);
-    const rimL = new T3.DirectionalLight(0xdfe8ff, .7); rimL.position.set(-12, 6, -10); scene.add(rimL); }
+  /* the same studio as the desktop viewer: soft-box reflections, key and rim lights, gradient backdrop (no floor or shadow under the case) */
+  studio(R, scene);
   const grad = (w, h, paint) => { const k = document.createElement('canvas'); k.width = w; k.height = h; paint(k.getContext('2d'), w, h); const t = new THREE.CanvasTexture(k); t.encoding = THREE.sRGBEncoding; return t; };
   const LT = document.documentElement.dataset.tone === 'light'; /* light mode: a light studio */ if (LT) { R.toneMappingExposure = 1.12; c.classList.add('lt3d'); }
   scene.background = grad(512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h * .42, 0, w / 2, h * .42, w * .75); if (LT) { g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#e9ecf0'); g.addColorStop(1, '#c9cfd7'); } else { g.addColorStop(0, '#4a4a50'); g.addColorStop(.45, '#232326'); g.addColorStop(1, '#0a0a0b'); } x.fillStyle = g; x.fillRect(0, 0, w, h); });
   const bb = new THREE.Box3().setFromObject(obj), size = bb.getSize(new THREE.Vector3()), mid = bb.getCenter(new THREE.Vector3());
   obj.position.sub(mid); pivot.add(obj); scene.add(pivot);
-  { const fl = grad(256, 256, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); if (LT) { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.55, 'rgba(226,230,236,.9)'); g.addColorStop(1, 'rgba(200,206,214,0)'); } else { g.addColorStop(0, 'rgba(70,70,76,1)'); g.addColorStop(.55, 'rgba(36,36,40,.9)'); g.addColorStop(1, 'rgba(12,12,13,0)'); } x.fillStyle = g; x.fillRect(0, 0, w, h); }),
-      sh = grad(128, 128, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(.6, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), S0 = Math.max(size.x, size.y);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(S0 * 8, S0 * 8), new THREE.MeshBasicMaterial({ map: fl, transparent: true, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = -size.y / 2 - S0 * .02; scene.add(floor);
-    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(S0 * 1.9, S0 * .7), new THREE.MeshBasicMaterial({ map: sh, transparent: true, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = floor.position.y + S0 * .004; scene.add(shadow); }
   /* the studio fills the whole CD Player screen; the case sits in the open space between the title and the controls */
   const fit = () => { const w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight; R.setSize(w, h, false); cam.aspect = w / h;
     const top = (c.querySelector('.cap-top') || { getBoundingClientRect: () => ({ bottom: 90 }) }).getBoundingClientRect().bottom, bot = (c.querySelector('.cdtools') || c.querySelector('.cdc') || { getBoundingClientRect: () => ({ top: h - 220 }) }).getBoundingClientRect().top, room = Math.max(160, bot - top), mid = (top + bot) / 2;
@@ -1098,6 +1099,38 @@ async function cd3d(c, d) {
     if (spinner) spinner.rotateOnAxis(dAxis, -Math.min(dt, .05) * 2.4); if (cdRot.n !== last || anim || spinner) { last = cdRot.n; pivot.rotation.set(-cdRot.rx * Math.PI / 180, cdRot.ry * Math.PI / 180, 0); R.render(scene, cam); } requestAnimationFrame(loop); }; // draws only when it turns or the lid moves
   requestAnimationFrame(loop);
 }
+/* ---------- 3D CD on Now Playing (Settings): the disc's case sits where the cover art is. It floats gently and can be tilted a
+   little with a finger; let go and it eases back to facing front. One small renderer, drawn only while Now Playing is open and the
+   page is showing; without WebGL or the 3D library the flat cover stays. ---------- */
+const np3dOn = () => localStorage.getItem('np3d') === '1';
+function np3d(art) { const d = curDisc(); if (!np3dOn() || !d || !art) return; const key = d.key;
+  caseModel(d).then(entry => { const n = $('#np');
+    if (n.hidden || !art.isConnected || art.querySelector('canvas')) return;
+    const cv = document.createElement('canvas'), q = devQ(); let R;
+    try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: q.aa, alpha: true, powerPreference: 'low-power' }); } catch (e) { return; } // no WebGL: keep the flat cover
+    R.setPixelRatio(q.dpr); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08; R.setClearColor(0, 0);
+    const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, .01, 100), pivot = new THREE.Group(), obj = entry.scene.clone(true); studio(R, scene);
+    const bb = new THREE.Box3().setFromObject(obj), size = bb.getSize(new THREE.Vector3()); obj.position.sub(bb.getCenter(new THREE.Vector3())); pivot.add(obj); scene.add(pivot);
+    const dist = Math.max(size.x, size.y) * .5 * 1.22 / Math.tan(cam.fov * Math.PI / 360) + size.z / 2; cam.position.set(0, 0, dist); cam.lookAt(0, 0, 0); cam.near = dist / 50; cam.far = dist * 4; cam.updateProjectionMatrix();
+    const fit = () => { const w = Math.round((art.clientWidth || 1) * 1.16); R.setSize(w, w, false); }; fit(); art.prepend(cv); art.classList.add('np3d'); addEventListener('resize', fit);
+    /* drag to tilt, a little; let go and it eases back to the front */
+    let tx = 0, ty = 0, gx = 0, gy = 0, sx = 0, sy = 0, held = false; const LIM = 16;
+    cv.onpointerdown = e => { held = true; sx = e.clientX - gy / .35; sy = e.clientY - gx / .35; try { cv.setPointerCapture(e.pointerId); } catch (_) { } };
+    cv.onpointermove = e => { if (!held) return; gy = Math.max(-LIM, Math.min(LIM, (e.clientX - sx) * .35)); gx = Math.max(-LIM, Math.min(LIM, (e.clientY - sy) * .35)); };
+    cv.onpointerup = cv.onpointercancel = () => { held = false; gx = gy = 0; };
+    let raf = 0, t0 = performance.now(), prev = t0, skip = false; const phone = matchMedia('(pointer: coarse)').matches;
+    const stop = () => { cancelAnimationFrame(raf); removeEventListener('resize', fit); document.removeEventListener('visibilitychange', vis); R.dispose(); R.forceContextLoss && R.forceContextLoss(); cv.remove(); art.classList.remove('np3d'); };
+    const vis = () => { if (!document.hidden && !raf) raf = requestAnimationFrame(loop); };
+    const loop = now => { raf = 0; if (n.hidden || !cv.isConnected || !np3dOn() || (curDisc() || {}).key !== key) { const again = !n.hidden && art.isConnected && np3dOn(); stop(); if (again) np3d(art); return; }
+      if (document.hidden) return; // paused while the page is hidden; picks up again when it shows
+      raf = requestAnimationFrame(loop); if (phone && (skip = !skip)) return; // phones draw at half rate
+      const dt = Math.min(.1, (now - prev) / 1000), s = (now - t0) / 1000; prev = now; const k = 1 - Math.exp(-dt * (held ? 14 : 4));
+      tx += (gx - tx) * k; ty += (gy - ty) * k;
+      pivot.position.y = Math.sin(s * 1.1) * size.y * .025; // the float
+      pivot.rotation.set((tx + Math.sin(s * .7) * 1.6) * Math.PI / 180, (ty + Math.sin(s * .9 + 1) * 2.2) * Math.PI / 180, Math.sin(s * .6) * .6 * Math.PI / 180);
+      R.render(scene, cam); };
+    document.addEventListener('visibilitychange', vis); raf = requestAnimationFrame(loop);
+  }).catch(() => { }); } // no 3D on this device: the flat cover stays
 function capTop() { return cdD ? '<span>' + esc(cdD.title) + '</span><span>' + esc(cdD.artist) + '</span>' : ''; }
 function cap() { if (!cdD) return ''; const on = Q.rel === cdD.rel && Q.i >= 0; return on ? '<span>' + esc(Q.list[Q.i].n) + '</span><span>' + fmt(A.currentTime) + ' – ' + fmt(A.duration) + '</span>' : ''; }
 function cdSync() { const pp = $('#cdpp'); if (!pp || !cdD) return; const on = Q.rel === cdD.rel && Q.i >= 0; pp.innerHTML = on && !A.paused ? I.pause : I.play; const sk = $('#cdseek'); if (sk && document.activeElement !== sk) sk.value = on && A.duration ? A.currentTime / A.duration * 1000 : 0; $('#cdt0').textContent = on ? fmt(A.currentTime) : '0:00'; $('#cdt1').textContent = on && A.duration ? fmt(A.duration) : '0:00'; }
