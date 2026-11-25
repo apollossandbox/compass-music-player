@@ -1629,11 +1629,23 @@ html[data-flatbtn] .cdkey { background: var(--panel2); border: 1px solid var(--l
 /* the Cover window */
 .modal.covm { width: min(680px, calc(100% - 32px)); padding: 0; gap: 0; }
 .cov-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 6px 24px; } .cov-head h2 { font-size: 20px; } .cov-x { width: 34px; height: 34px; border-radius: 10px; background: var(--panel2); }
-.cov-body { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 10px 24px 16px; min-height: 360px; }
-.cov-strip { display: flex; flex-direction: column; gap: 10px; max-height: 380px; overflow: auto; padding: 4px 2px; scrollbar-width: none; } .cov-th { position: relative; width: 48px; height: 48px; flex: none; border-radius: 8px; overflow: hidden; opacity: .75; box-shadow: 0 0 0 1px var(--line); }
-.cov-th img { width: 100%; height: 100%; object-fit: cover; display: block; } .cov-th.on { opacity: 1; box-shadow: 0 0 0 2px var(--ink); } .cov-th i { position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.6); color: #fff; font-style: normal; }
-.cov-main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-width: 0; } .cov-main img { max-width: 100%; max-height: 360px; border-radius: 12px; box-shadow: 0 18px 40px -18px var(--shadow); }
-.cov-meta { margin: 0; font-size: 12.5px; color: var(--ink3); } .cov-meta .linkbtn { font-weight: 700; color: var(--ink2); }
+/* bh-restyle: the preview sits in a clear jewel case; the project's covers run along a filmstrip at the bottom */
+.cov-body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "strip"; gap: 18px; padding: 8px 24px 18px; min-height: 360px; }
+.cov-strip { grid-area: strip; display: flex; gap: 12px; min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 17px 14px; border-radius: 8px; scrollbar-width: thin;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 7px, transparent 7px 16px) 10px 5px / calc(100% - 20px) 5px no-repeat, repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 7px, transparent 7px 16px) 10px calc(100% - 5px) / calc(100% - 20px) 5px no-repeat, linear-gradient(180deg, #161a21, #0b0e13); }
+[data-tone="light"] .cov-strip { background: repeating-linear-gradient(90deg, rgba(255,255,255,.95) 0 7px, transparent 7px 16px) 10px 5px / calc(100% - 20px) 5px no-repeat, repeating-linear-gradient(90deg, rgba(255,255,255,.95) 0 7px, transparent 7px 16px) 10px calc(100% - 5px) / calc(100% - 20px) 5px no-repeat, linear-gradient(180deg, #c3cad3, #aeb6c1); }
+.cov-strip:empty { display: none; }
+.cov-th { position: relative; width: 64px; height: 64px; flex: none; border-radius: 3px; overflow: hidden; opacity: .72; } .cov-th:hover { opacity: .95; }
+.cov-th img { width: 100%; height: 100%; object-fit: cover; display: block; } .cov-th.on { opacity: 1; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent, #78bcff); } .cov-th i { position: absolute; right: 3px; top: 3px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.65); color: #ffc940; font-style: normal; }
+[data-tone="light"] .cov-th.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--accent, #10151f); }
+.cov-main { grid-area: main; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-width: 0; padding-top: 8px; }
+.cov-jc { position: relative; display: block; max-width: 100%; padding: 10px 10px 10px 32px; border-radius: 6px; border: 1px solid rgba(255,255,255,.3); background: linear-gradient(135deg, rgba(255,255,255,.3), rgba(255,255,255,.05) 42%, rgba(255,255,255,.13)), #1a1f27; box-shadow: 0 24px 44px -22px rgba(0,0,0,.8); }
+[data-tone="light"] .cov-jc { border-color: rgba(20,30,45,.2); background: linear-gradient(135deg, rgba(255,255,255,.95), rgba(255,255,255,.35) 42%, rgba(255,255,255,.7)), #dde2e8; box-shadow: 0 24px 44px -24px rgba(30,45,70,.55); }
+.cov-jc img { display: block; width: 320px; height: 320px; max-width: 100%; object-fit: cover; border-radius: 1px; }
+.cov-jc::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, transparent 34%, rgba(255,255,255,.16) 44%, transparent 56%); }
+.cov-hinge { position: absolute; left: 8px; top: 9px; bottom: 9px; width: 14px; border-radius: 3px; background: repeating-linear-gradient(180deg, rgba(255,255,255,.42) 0 2px, rgba(255,255,255,.08) 2px 6px); }
+[data-tone="light"] .cov-hinge { background: repeating-linear-gradient(180deg, rgba(20,30,45,.3) 0 2px, rgba(20,30,45,.06) 2px 6px); }
+.cov-meta { margin: 0; font-size: 14px; color: var(--ink2); } .cov-meta .linkbtn { font-weight: 700; color: var(--ink); }
 .cov-foot { display: flex; align-items: center; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .cov-cam { padding: 8px 24px 16px; } .cov-cam video { width: 100%; max-height: 420px; border-radius: 12px; background: #000; object-fit: cover; aspect-ratio: 1; }
 .modal.covm > .crow:last-child { display: none; }
@@ -1921,50 +1933,78 @@ html[data-flatbtn] .snav > .thumb { box-shadow: var(--d-btn) !important; }
 :is(#modal, .modal, .ctx, #ctx, .drawer, .pop, .eqpop, .upw, .side, .bar, .viewer, .cp-isl, .vw-list, .vw-bar, .toast, .set-card, .box, .glass) :is(*, *::before, *::after) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 :is(#modal, .modal, .ctx, .drawer, .pop, .eqpop) :where(.box, .glass, .set-card, .exp-o, .pcard, .acard) { box-shadow: none; }
 /* ===================== Song Details sheet (bh-details) ===================== */
+/* Compass's own look (bh-restyle): the song on a spinning mini CD with its waveform on a glass strip; the rows are one menu
+   (like the right-click menu) with chrome keys for icons; versions are a timeline. Same rows, order and actions as before. */
 .modal.dsm { width: min(900px, calc(100% - 32px)); padding: 0; gap: 0; overflow: hidden; }
 .modal.dsm.dsv { width: min(580px, calc(100% - 32px)); }
 .modal.dsm > .crow:last-child { display: none; }
 .ds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: min(720px, calc(100vh - 48px)); }
 .ds-ib { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; color: var(--ink); background: var(--panel2); border: 1px solid var(--line); }
 .ds-ib:hover { background: var(--panel3, var(--panel2)); }
-.ds-l { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-width: 0; padding: 72px 34px 40px; text-align: center; border-right: 1px solid var(--line); }
+.ds-l { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-width: 0; padding: 64px 30px 34px; text-align: center; border-right: 1px solid var(--line);
+  background: radial-gradient(70% 46% at 50% 30%, color-mix(in srgb, var(--accent, var(--ink)) 13%, transparent), transparent 72%); }
 .ds-lx { position: absolute; left: 16px; top: 16px; }
+/* the mini CD: a silver Compass disc; it turns while this song plays (the shadow sits on the still holder, so it never swings) */
+.ds-cd { position: relative; flex: none; width: 172px; height: 172px; margin: 0 0 10px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.22), 0 18px 32px -16px rgba(0,0,0,.7); }
+.ds-disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; color: #161c25; animation: dsSpin 3.6s linear infinite paused;
+  background: radial-gradient(circle, transparent 0 8%, rgba(0,0,0,.3) 8.5% 9.5%, rgba(255,255,255,.7) 10% 15.5%, rgba(0,0,0,.16) 16% 16.6%, transparent 17% 33%, rgba(0,0,0,.14) 33.4% 34%, transparent 34.5% 97.5%, rgba(0,0,0,.28) 98%),
+    conic-gradient(from 25deg, #dfe5ec, #98a1ad, #f6f8fb, #b2bac5, #e9edf2, #8b94a0, #f2f5f8, #a8b1bc, #dfe5ec); }
+.ds-disc::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 200deg, rgba(255,110,190,.3), rgba(110,190,255,.3), rgba(130,255,180,.24), rgba(255,225,110,.26), rgba(255,110,190,.3)); mix-blend-mode: soft-light; -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 35%); mask: radial-gradient(circle, transparent 0 34%, #000 35%); }
+.ds-disc .logo { position: absolute; left: 50%; top: 50%; width: 56%; height: 56%; transform: translate(-50%, -50%); opacity: .82; }
+.ds-disc.on { animation-play-state: running; }
+@keyframes dsSpin { to { transform: rotate(360deg); } }
+.reduce-motion .ds-disc { animation: none; } @media (prefers-reduced-motion: reduce) { .ds-disc { animation: none; } }
 .ds-title { margin: 0; font-size: 27px; font-weight: 800; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
 .ds-meta { margin: 0; font-size: 16.5px; font-weight: 700; color: var(--ink2); }
-.ds-wave { display: block; width: 100%; height: 104px; margin: 14px 0 2px; color: var(--ink3); --ds-on: var(--accent, var(--ink)); cursor: pointer; touch-action: none; }
-.ds-file { margin: 0; max-width: 100%; min-height: 20px; font: 13.5px/1.5 ui-monospace, Consolas, Menlo, monospace; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ds-more { margin-top: 8px; padding: 8px 20px; font-size: 14px; }
-.ds-r { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 24px 24px 28px; overflow-y: auto; overscroll-behavior: contain; background: color-mix(in srgb, var(--panel2) 45%, transparent); }
+/* the waveform on a see-through glass strip: an edge and a sheen, no shadow and no blur of its own */
+.ds-strip { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 10px; padding: 12px 14px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.13); }
+[data-tone="light"] .ds-strip { background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.38)); border-color: rgba(20,30,45,.14); }
+.ds-wave { display: block; width: 100%; height: 84px; margin: 0; color: var(--ink3); --ds-on: var(--accent, var(--ink)); cursor: pointer; touch-action: none; }
+.ds-file { margin: 0; max-width: 100%; min-height: 20px; font: 13.5px/1.5 ui-monospace, Consolas, Menlo, monospace; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-more { margin-top: 6px; padding: 8px 20px; font-size: 14px; }
+.ds-r { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 22px 22px 26px; overflow-y: auto; overscroll-behavior: contain; background: color-mix(in srgb, var(--panel2) 40%, transparent); }
 .ds-h { margin: 2px 4px 0; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
-.ds-card { flex: none; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
-.ds-row, .ds-rb { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 47px; padding: 0 16px; text-align: left; font-size: 15.5px; font-weight: 700; color: var(--ink); }
-.ds-row + .ds-row { border-top: 1px solid var(--line); }
-.ds-row:hover { background: var(--panel2); } .ds-row > .ic, .ds-rb > .ic { flex: none; color: var(--ink2); }
-.ds-row > span, .ds-rb > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ds-row > small { flex: none; font-size: 13.5px; font-weight: 600; color: var(--ink2); }
-.ds-row > .ic:last-child:not(:first-child) { color: var(--ink3); }
-.ds-row.danger, .ds-row.danger > .ic { color: #ff5a5f; }
-:root[data-theme="light"] .ds-row.danger, :root[data-theme="light"] .ds-row.danger > .ic, :root[data-tone="light"] .ds-row.danger, :root[data-tone="light"] .ds-row.danger > .ic { color: #c62828; }
-.ds-share { padding: 0 10px 0 0; } .ds-share > .ds-rb { padding-right: 8px; } .ds-share > .btn { flex: none; }
+/* one menu, grouped by thin rules, like the right-click menu */
+.ds-menu { flex: none; display: flex; flex-direction: column; padding: 6px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.ds-grp { display: flex; flex-direction: column; gap: 2px; } .ds-grp + .ds-grp { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.ds-row, .ds-rb { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 46px; padding: 0 12px 0 8px; border-radius: 9px; text-align: left; font-size: 15.5px; font-weight: 700; color: var(--ink); }
+.ds-row:hover, .ds-rb:hover, .ds-row:focus-visible, .ds-rb:focus-visible { background: var(--hover, var(--panel2)); outline: 0; }
+.ds-row > span:not(.ds-ik), .ds-rb > span:not(.ds-ik) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-row > small { flex: none; font-size: 13.5px; font-weight: 700; color: var(--ink2); }
+.ds-row > .ic { flex: none; color: var(--ink3); }
+/* icons sit on small chrome keys (flat when 3D buttons are off); a DAW keeps its own icon */
+.ds-ik { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 9px; color: var(--b-ink, var(--ink)); background: var(--b-bg, var(--panel3)); box-shadow: inset 0 1px 0 var(--b-hi, transparent), 0 0 0 1px var(--b-edge, var(--line)), 0 1px 0 var(--b-drop, transparent); }
+.ds-ik .ic { color: inherit; } .ds-ik.ds-ikd { background: none; box-shadow: none; }
+html[data-flatbtn] .ds-ik:not(.ds-ikd) { background: var(--panel2); box-shadow: 0 0 0 1px var(--line); color: var(--ink2); }
+.ds-row.danger, .ds-row.danger .ds-ik { color: #ff5a5f; } .ds-row.danger[data-armed] { background: #e5484d; color: #fff; }
+:root[data-theme="light"] .ds-row.danger, :root[data-theme="light"] .ds-row.danger .ds-ik, :root[data-tone="light"] .ds-row.danger, :root[data-tone="light"] .ds-row.danger .ds-ik { color: #c62828; }
+.ds-row.ds-share { gap: 8px; padding: 0 6px 0 0; } .ds-row.ds-share:hover { background: none; } .ds-share > .btn { flex: none; }
 /* sub-screens: More info (versions), Insights, Notes */
 .ds.ds-s { display: flex; flex-direction: column; gap: 14px; height: auto; max-height: calc(100vh - 48px); padding: 16px 24px 24px; overflow-y: auto; overscroll-behavior: contain; }
 .ds-top { display: flex; align-items: center; justify-content: space-between; }
 .ds-s .ds-title { font-size: 25px; }
 .ds-sub { margin: -6px 0 0; font-size: 14.5px; color: var(--ink2); }
 .ds-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.ds-chip { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font-size: 15px; font-weight: 700; color: var(--ink); }
-button.ds-chip:hover { background: var(--panel3, var(--panel2)); } .ds-chip .ic { color: var(--ink3); }
-.ds-chipin { padding-right: 4px; } .ds-chipin .field { width: 104px; height: 30px; padding: 0 10px; border-radius: 999px; font: 700 15px/1 var(--f); }
-.ds-tech { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; min-height: 20px; font: 14px/1.5 ui-monospace, Consolas, Menlo, monospace; color: var(--ink2); }
-.ds-player { display: flex; align-items: center; gap: 16px; } .ds-player .ds-wave { flex: 1; min-width: 0; height: 66px; margin: 0; }
-.btn.ds-play { width: 54px; height: 54px; flex: none; padding: 0; border-radius: 50%; justify-content: center; } 
-.ds-vlist { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
-.ds-ver { position: relative; display: flex; align-items: center; gap: 6px; padding-right: 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
-.ds-ver.on { border: 2px solid var(--accent, var(--ink)); }
-.ds-vtag { position: absolute; left: 14px; top: 0; transform: translateY(-50%); padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; line-height: 17px; color: var(--onink); background: var(--accent, var(--ink)); }
-html[data-skin="dk"] .ds-vtag { color: #06080c; }
-.ds-vmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 15px 8px 13px 16px; text-align: left; color: var(--ink); }
-.ds-vmain b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 15px/1.35 ui-monospace, Consolas, Menlo, monospace; }
+/* Key and BPM: square chrome keys, not pills */
+.ds-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 10px; font: 700 15px/1 var(--f); color: var(--b-ink, var(--ink)); background: var(--b-bg, var(--panel2)); border: 0; box-shadow: inset 0 1px 0 var(--b-hi, transparent), 0 0 0 1px var(--b-edge, var(--line)), 0 2px 0 var(--b-drop, transparent); }
+html[data-flatbtn] .ds-chip { background: var(--panel2); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+button.ds-chip:hover { filter: brightness(1.08); } .ds-chip .ic { color: inherit; opacity: .7; }
+.ds-chipin { padding-right: 5px; } .ds-chipin .field { width: 104px; height: 30px; padding: 0 10px; border-radius: 7px; font: 700 15px/1 var(--f); }
+.ds-tech { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0; min-height: 20px; font: 14px/1.5 ui-monospace, Consolas, Menlo, monospace; color: var(--ink2); } .ds-tech span + span::before { content: '•'; padding: 0 9px; color: var(--ink3); }
+.ds-player { display: flex; align-items: center; gap: 16px; } .ds-player .ds-strip { flex: 1; min-width: 0; margin: 0; padding: 8px 12px; } .ds-player .ds-wave { height: 56px; }
+.btn.ds-play { width: 54px; height: 54px; flex: none; padding: 0; border-radius: 50%; justify-content: center; }
+/* versions: a timeline, newest on top; the active one has a lit dot and an accent badge */
+.ds-vlist { position: relative; display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
+.ds-vlist::before { content: ''; position: absolute; left: 17px; top: 30px; bottom: 30px; width: 2px; border-radius: 1px; background: var(--line2, var(--line)); }
+.ds-ver { position: relative; display: flex; align-items: center; gap: 6px; min-height: 62px; padding: 0 8px 0 40px; border-radius: 12px; }
+.ds-ver::before { content: ''; position: absolute; left: 13px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--ink3); }
+.ds-ver:hover { background: var(--hover, var(--panel2)); }
+.ds-ver.on { background: color-mix(in srgb, var(--accent, var(--ink)) 10%, transparent); }
+.ds-ver.on::before { left: 11px; width: 14px; height: 14px; margin-top: -7px; background: var(--accent, var(--ink)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, var(--ink)) 28%, transparent); }
+.ds-vn { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ds-vtag { flex: none; padding: 1px 8px; border-radius: 6px; font: 800 11.5px/17px var(--f); letter-spacing: .03em; white-space: nowrap; color: var(--accent, var(--ink)); background: color-mix(in srgb, var(--accent, var(--ink)) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, var(--ink)) 50%, transparent); }
+.ds-vmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 12px 8px 11px 0; text-align: left; color: var(--ink); }
+.ds-vmain b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 15px/1.35 ui-monospace, Consolas, Menlo, monospace; }
 .ds-vmain small { font-size: 13.5px; color: var(--ink2); } .ds-vmain .field { height: 34px; font: 700 15px/1 ui-monospace, Consolas, Menlo, monospace; }
 .ds-vm { background: transparent; border-color: transparent; color: var(--ink); } .ds-vm:hover { background: var(--panel2); }
 .ds-foot { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
@@ -1975,7 +2015,7 @@ html[data-skin="dk"] .ds-vtag { color: #06080c; }
 .ds-note { min-height: 170px; resize: vertical; font-size: 15px; line-height: 1.5; }
 @media (max-width: 760px) {
   .ds.ds-main { grid-template-columns: minmax(0, 1fr); height: auto; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; }
-  .ds-l { padding: 62px 20px 24px; border-right: 0; border-bottom: 1px solid var(--line); } .ds-r { overflow: visible; padding: 18px 16px 22px; }
+  .ds-l { padding: 58px 20px 22px; border-right: 0; border-bottom: 1px solid var(--line); } .ds-cd { width: 132px; height: 132px; } .ds-r { overflow: visible; padding: 18px 16px 22px; }
   .ds.ds-s { padding: 14px 16px 20px; } .ds-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 /* =================== end Song Details sheet (bh-details) =================== */
@@ -3118,7 +3158,7 @@ function openModal(kind, id, x = {}) {
     const c = col(id), cs = c.covers || [], sel = cs.find(x => x.id === UI.covSel) || cs.find(x => x.id === c.cover) || cs[0]; UI.covSel = sel && sel.id;
     h = `<div class="cov-head"><h2>Cover</h2><button class="ib cov-x" data-act="close-modal" aria-label="Close">${ico('x', 16)}</button></div>
       <div class="cov-body"><div class="cov-strip">${cs.map(cv => `<button class="cov-th ${sel && cv.id === sel.id ? 'on' : ''}" data-act="cov-pick" data-k="${cv.id}" title="${cv.id === c.cover ? 'Cover art' : 'Show this cover'}"><img src="${srcs['thumb:' + cv.id] || srcs['art:' + cv.id] || ''}" alt="">${cv.id === c.cover ? `<i>${ico('star', 10)}</i>` : ''}</button>`).join('')}</div>
-        <div class="cov-main">${sel ? `<img src="${srcs['art:' + sel.id] || ''}" alt="${esc(c.name)} cover"><p class="cov-meta">${sel.added ? 'Added ' + new Date(sel.added).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Cover ' + (cs.indexOf(sel) + 1)}${sel.id === c.cover ? ' · Cover art' : ''} · <button class="linkbtn" data-act="cov-opts" data-k="${sel.id}">Options</button></p>` : '<p class="faint">No cover yet. Upload one or take a photo.</p>'}</div></div>
+        <div class="cov-main">${sel ? `<span class="cov-jc"><img src="${srcs['art:' + sel.id] || ''}" alt="${esc(c.name)} cover"><i class="cov-hinge" aria-hidden="true"></i></span><p class="cov-meta">${sel.added ? 'Added ' + new Date(sel.added).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Cover ' + (cs.indexOf(sel) + 1)}${sel.id === c.cover ? ' · Cover art' : ''} · <button class="linkbtn" data-act="cov-opts" data-k="${sel.id}">Options</button></p>` : '<p class="faint">No cover yet. Upload one or take a photo.</p>'}</div></div>
       <div class="cov-foot"><button class="btn" data-act="cov-up">${ico('image', 15)} Upload</button><button class="btn" data-act="cov-cam">${ico('camera', 15)} Camera</button>${sel ? `<button class="btn" data-act="cov-feat" ${sel.id === c.cover ? 'disabled' : ''}>${ico('star', 15)} ${sel.id === c.cover ? 'Cover art' : 'Use as cover art'}</button>` : ''}<span class="grow"></span><button class="btn primary" data-act="close-modal">Done</button></div>`;
   } else if (kind === 'covcam') {
     h = `<div class="cov-head"><h2>Take a cover photo</h2><button class="ib cov-x" data-act="cov-cam-x" aria-label="Close">${ico('x', 16)}</button></div><div class="cov-cam"><video id="cov-video" autoplay playsinline muted></video></div><div class="cov-foot"><span class="faint small" id="cov-cam-msg">Square photos work best.</span><span class="grow"></span><button class="btn primary" data-act="cov-snap">${ico('camera', 15)} Take photo</button></div>`;
@@ -8431,20 +8471,20 @@ function dsHTML(id, x) {
   const X = `<button class="ds-ib" data-act="close-modal" aria-label="Close" title="Close">${ico('x', 18)}</button>`, back = `<button class="ds-ib" data-act="ds-back" data-id="${t.id}" aria-label="Back" title="Back">${ico('chevL', 18)}</button>`;
   const top = `<div class="ds-top">${back}${X}</div>`, wave = cls => `<canvas class="ds-wave ${cls || ''}" data-dswave="${t.id}" role="img" aria-label="Waveform of ${esc(dsCur(t).name)}"></canvas>`;
   if (sc === 'main') {
-    const row = (act, icon, label, o = {}) => `<button class="ds-row ${o.danger ? 'danger' : ''}" data-act="${act}" data-id="${t.id}" ${o.confirm ? `data-confirm="${esc(o.confirm)}"` : ''}>${String(icon).startsWith('<') ? `<i class="daw-i" style="--s:18px">${icon}</i>` : ico(icon, 18)}<span>${esc(label)}</span>${o.small ? `<small>${esc(o.small)}</small>` : ''}${o.more ? ico('chevR', 14) : ''}</button>`;
-    const card = rows => rows.filter(Boolean).length ? `<div class="ds-card">${rows.filter(Boolean).join('')}</div>` : '';
+    const row = (act, icon, label, o = {}) => `<button class="ds-row ${o.danger ? 'danger' : ''}" data-act="${act}" data-id="${t.id}" ${o.confirm ? `data-confirm="${esc(o.confirm)}"` : ''}>${String(icon).startsWith('<') ? `<span class="ds-ik ds-ikd"><i class="daw-i" style="--s:22px">${icon}</i></span>` : `<span class="ds-ik">${ico(icon, 17)}</span>`}<span>${esc(label)}</span>${o.small ? `<small>${esc(o.small)}</small>` : ''}${o.more ? ico('chevR', 14) : ''}</button>`;
+    const card = rows => rows.filter(Boolean).length ? `<div class="ds-grp">${rows.filter(Boolean).join('')}</div>` : '';
     const share = typeof openShare === 'function', stems = typeof openStemSplitter === 'function', nv = (t.versions || []).length, nl = (t.links || []).length;
     const right = [
-      share ? `<div class="ds-card"><div class="ds-row ds-share"><button class="ds-rb" data-act="ds-share" data-id="${t.id}">${ico('share', 18)}<span>Share</span></button><button class="btn sm" data-act="ds-copylink" data-id="${t.id}">${ico('link', 13)} Copy link</button></div></div>` : '',
+      share ? `<div class="ds-grp"><div class="ds-row ds-share"><button class="ds-rb" data-act="ds-share" data-id="${t.id}"><span class="ds-ik">${ico('share', 17)}</span><span>Share</span></button><button class="btn sm" data-act="ds-copylink" data-id="${t.id}">${ico('link', 13)} Copy link</button></div></div>` : '',
       card([row('ds-insights', 'chart', 'Insights', { small: plural(t.plays || 0, 'play'), more: 1 }), ro ? '' : row('ds-notes', 'sheet', 'Notes', { small: dsCur(t).note ? '1 note' : '', more: 1 }), ro ? '' : row('ds-replace', 'upload', 'Replace audio'), stems && !ro ? row('ds-stems', 'wave', 'Split stems') : '', row('ds-queue', 'next', 'Add to queue'),
         window.tpDesktop && tpDesktop.proj && !ro ? ((L => L ? row('ds-daw', DAW_SVG[L.daw] || 'play', `Open in ${dawName(L.daw)}`) : row('ds-daw', 'link', 'Link DAW session', { more: 1 }))((t.links || [])[t.linkDef] || (t.links || [])[0])) : '', ro ? '' : row('ds-tm', 'folder', 'Track menu', { small: [((t.versions || []).length ? plural((t.versions || []).length + 1, 'version') : ''), ((t.links || []).length ? plural((t.links || []).length, 'project file') : '')].filter(Boolean).join(' · '), more: 1 })]), /* the DAW and the Track menu (versions, audio folders, DAW project files) stay one click away on the desktop */
       card([row('ds-export', 'save', 'Export'), here ? row('ds-move', 'move', 'Move', { more: 1 }) : '', ro ? '' : row('ds-dup', 'copy', 'Duplicate', { more: 1 })]),
       card([row('ds-tools', 'list', 'More tools', { small: nl ? plural(nl, 'project file') : '', more: 1 })]), /* the desktop's power features (Edit song, credits, DAW files, folders) behind one row */
       card([inCol && !ro ? row('ds-rm', 'x', 'Remove from project') : '', ro ? '' : row('ds-del', 'trash', 'Delete', { danger: 1, confirm: 'Click again to delete' })])].join('');
-    return `<div class="ds ds-main"><section class="ds-l"><span class="ds-lx">${X}</span><h2 class="ds-title">${esc(dispTitle(t))}</h2>
+    return `<div class="ds ds-main"><section class="ds-l"><span class="ds-lx">${X}</span><span class="ds-cd" aria-hidden="true"><span class="ds-disc ${S.cur === t.id && S.playing ? 'on' : ''}">${logo(96)}</span></span><h2 class="ds-title">${esc(dispTitle(t))}</h2>
       <p class="ds-meta">${esc([verDur(t) ? dsLen(verDur(t)) : '', dsKeyTxt(t.key), t.bpm ? t.bpm + ' BPM' : ''].filter(Boolean).join(' • '))}</p>
-      ${wave()}<p class="ds-file" data-dsfile="${keyOf(t)}">${esc(DS.files[keyOf(t)] ? DS.files[keyOf(t)].name : '')}</p><button class="btn sm ds-more" data-act="ds-info" data-id="${t.id}">More info</button></section>
-      <section class="ds-r"><h3 class="ds-h">Details</h3>${right}</section></div>`;
+      <div class="ds-strip">${wave()}<p class="ds-file" data-dsfile="${keyOf(t)}">${esc(DS.files[keyOf(t)] ? DS.files[keyOf(t)].name : '')}</p></div><button class="btn sm ds-more" data-act="ds-info" data-id="${t.id}">More info</button></section>
+      <section class="ds-r"><h3 class="ds-h">Details</h3><div class="ds-menu">${right}</div></section></div>`;
   }
   if (sc === 'insights') { const p = t.plays || 0, s = t.listened || 0, hm = v => { v = Math.round(v); const h = Math.floor(v / 3600), m = Math.floor(v % 3600 / 60); return h ? `${h}h ${m}m` : m ? `${m}m` : `${v}s`; }, ps = S.cols.filter(o => !isFolder(o) && o.tracks.includes(t.id));
     const tile = (v, l) => `<div class="ds-stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
@@ -8458,15 +8498,15 @@ function dsHTML(id, x) {
   /* More info: the versions screen */
   const chip = (k, label, val) => x.edit === k ? `<label class="ds-chip ds-chipin">${label}: <input class="field" id="ds-${k}" data-id="${t.id}" value="${esc(val)}" ${k === 'bpm' ? 'inputmode="numeric" maxlength="3"' : 'maxlength="12"'} aria-label="${label}" autocomplete="off" spellcheck="false"></label>`
     : ro ? `<span class="ds-chip">${label}: ${esc(val || '–')}</span>` : `<button class="ds-chip" data-act="ds-chip" data-id="${t.id}" data-k="${k}" title="Change ${label === 'BPM' ? 'the BPM' : 'the key'}">${label}: ${esc(val || '–')}${ico('edit', 13)}</button>`;
-  const vcard = v => { const on = v.id === dsCur(t).id;
-    return `<div class="ds-ver ${on ? 'on' : ''}">${on ? '<span class="ds-vtag">Active Version</span>' : ''}${x.ren === v.id ? `<span class="ds-vmain"><input class="field" id="ds-vname" data-id="${t.id}" data-k="${v.id}" value="${esc(v.name)}" maxlength="80" aria-label="Version name" autocomplete="off" spellcheck="false"><small>${esc(dsWhen(v.added))}</small></span>`
-      : `<button class="ds-vmain" data-act="ds-vset" data-id="${t.id}" data-k="${v.id}" ${on ? 'aria-current="true"' : ''} title="${on ? 'Active version' : 'Make this the active version'}"><b>${esc(v.orig ? 'Original' : v.name || 'Version')}</b><small>${esc([dsWhen(v.added), v.dur ? fmt(v.dur) : ''].filter(Boolean).join(' · '))}</small></button>`}
+  const vcard = v => { const on = v.id === dsCur(t).id, tag = on ? '<span class="ds-vtag">Active Version</span>' : ''; /* a timeline: the active version has a lit dot and a small accent badge */
+    return `<div class="ds-ver ${on ? 'on' : ''}">${x.ren === v.id ? `<span class="ds-vmain"><span class="ds-vn"><input class="field" id="ds-vname" data-id="${t.id}" data-k="${v.id}" value="${esc(v.name)}" maxlength="80" aria-label="Version name" autocomplete="off" spellcheck="false">${tag}</span><small>${esc(dsWhen(v.added))}</small></span>`
+      : `<button class="ds-vmain" data-act="ds-vset" data-id="${t.id}" data-k="${v.id}" ${on ? 'aria-current="true"' : ''} title="${on ? 'Active version' : 'Make this the active version'}"><span class="ds-vn"><b>${esc(v.orig ? 'Original' : v.name || 'Version')}</b>${tag}</span><small>${esc([dsWhen(v.added), v.dur ? fmt(v.dur) : ''].filter(Boolean).join(' · '))}</small></button>`}
       <button class="ds-ib ds-vm" data-act="ds-vmenu" data-id="${t.id}" data-k="${v.id}" aria-label="Options for ${esc(v.name)}" title="Options"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>`; };
   const pl = S.cur === t.id && S.playing;
   return `<div class="ds ds-s ds-vers">${top}<h2 class="ds-title">${esc(dispTitle(t))}</h2>
     <div class="ds-chips">${chip('key', 'Key', dsKeyTxt(t.key))}${chip('bpm', 'BPM', t.bpm ? String(t.bpm) : '')}</div>
     <p class="ds-tech" data-dstech>${dsTech(t)}</p>
-    <div class="ds-player"><button class="btn primary ds-play" data-act="ds-play" data-id="${t.id}" aria-label="${pl ? 'Pause' : 'Play'}">${ico(pl ? 'pause' : 'play', 20)}</button>${wave()}</div>
+    <div class="ds-player"><button class="btn primary ds-play" data-act="ds-play" data-id="${t.id}" aria-label="${pl ? 'Pause' : 'Play'}">${ico(pl ? 'pause' : 'play', 20)}</button><div class="ds-strip">${wave()}</div></div>
     <h3 class="ds-h">Versions</h3><div class="ds-vlist">${dsVers(t).slice().reverse().map(vcard).join('')}</div>
     <div class="ds-foot">${ro ? '' : `<button class="btn ds-wide" data-act="ds-vadd" data-id="${t.id}">${ico('plus', 16)} Add new version</button>`}<button class="btn primary ds-wide" data-act="close-modal">Done</button></div></div>`;
 }
@@ -8500,7 +8540,7 @@ function dsDraw(cv) {
 }
 function dsLoop() { if (DS.raf) return; const tick = () => { const M = UI.modal; if (!M || M.kind !== 'details') { DS.raf = 0; return; } const t = trk(M.id);
   if (t) { const p = S.cur === t.id ? Math.round(Engine.pos() * 8) : -1, pl = S.cur === t.id && S.playing; if (p !== DS.lastP) { DS.lastP = p; $$('#modal canvas[data-dswave]').forEach(dsDraw); }
-    if (pl !== DS.lastPl) { DS.lastPl = pl; const b = $('#modal .ds-play'); if (b) { b.innerHTML = ico(pl ? 'pause' : 'play', 20); b.setAttribute('aria-label', pl ? 'Pause' : 'Play'); } } }
+    if (pl !== DS.lastPl) { DS.lastPl = pl; const b = $('#modal .ds-play'); if (b) { b.innerHTML = ico(pl ? 'pause' : 'play', 20); b.setAttribute('aria-label', pl ? 'Pause' : 'Play'); } const dc = $('#modal .ds-disc'); if (dc) dc.classList.toggle('on', pl); } }
   DS.raf = requestAnimationFrame(tick); }; DS.raf = requestAnimationFrame(tick); }
 /* click (or drag) on the waveform to jump there */
 document.addEventListener('pointerdown', e => { const cv = e.target.closest && e.target.closest('#modal canvas[data-dswave]'); if (!cv || e.button) return; const t = trk(cv.dataset.dswave); if (!t) return;
