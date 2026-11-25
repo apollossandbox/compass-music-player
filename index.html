@@ -2299,7 +2299,7 @@ function playPaint() {
     if (r.classList.contains('playing') === on && r.classList.contains('live') === live) continue;
     r.classList.toggle('playing', on); r.classList.toggle('live', live);
     if (b) { const num = b.querySelector('.num'); b.innerHTML = (num ? num.outerHTML : '') + (live ? '<span class="eqb" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : '') + ico(live ? 'pause' : 'play', 16); b.setAttribute('aria-label', (live ? 'Pause ' : 'Play ') + ((trk(r.dataset.id) || {}).title || '')); } }
-  for (const b of main.querySelectorAll('[data-act="play-col"][data-id]')) { const c = col(b.dataset.id); if (!c) continue; const p = S.playing && c.tracks.includes(S.cur); b.innerHTML = b.innerHTML.replace(/<svg[\s\S]*<\/svg>/, ico(p ? 'pause' : 'play', b.closest('.acard') ? 20 : 22)); b.setAttribute('aria-label', p ? 'Pause' : 'Play'); b.title = p ? 'Pause' : 'Play'; }
+  for (const b of main.querySelectorAll('[data-act="play-col"][data-id]')) { const c = col(b.dataset.id); if (!c) continue; const p = S.playing && (isFolder(c) ? folderSongs(c).some(t => t.id === S.cur) : c.tracks.includes(S.cur)); b.innerHTML = b.innerHTML.replace(/<svg[\s\S]*<\/svg>/, ico(p ? 'pause' : 'play', b.closest('.acard') ? 20 : 22)); b.setAttribute('aria-label', p ? 'Pause' : 'Play'); b.title = p ? 'Pause' : 'Play'; }
   renderBar(); saveSoon();
 }
 function swapAnim() { const n = $('.bar .now'); if (n) { n.classList.remove('swap'); void n.offsetWidth; n.classList.add('swap'); } }
@@ -2330,6 +2330,7 @@ const CONTENT = [['main', 'Main'], ['bonus', 'Bonus'], ['demo', 'Demo'], ['instr
 const publishBlock = c => { const ts = colTracks(c); if (!ts.length) return 'Add songs first'; const n = ts.filter(t => t.status !== 'final').length; return n ? `Mark every song Final to publish (${n} left)` : ''; };
 const isFrozen = c => !!(c && (c.archived || (c.mine && (!S.ledger || typeof isVerified !== 'function' || isVerified(c))))); // verified digital albums and archived projects can't be edited; local ones can // digital albums and archived projects can't be edited
 const kidsOf = f => (f && f.kids || []).map(col).filter(Boolean);
+const folderSongs = (f, seen = new Set()) => { if (!f || seen.has(f.id)) return []; seen.add(f.id); return [...new Set([...colTracks(f), ...kidsOf(f).flatMap(k => isFolder(k) ? folderSongs(k, seen) : colTracks(k))])]; }; /* a folder's songs are the songs of the projects inside it */
 const shown = c => !c.archived && !c.parent && !c.example; // the example disc lives in the CD Player
 const meName = () => (S.concept && S.concept.artist && S.concept.artist !== 'Artist Name' ? S.concept.artist : '') || 'My';
 const trackBytes = t => (t.size || 0) + (t.versions || []).reduce((a, v) => a + (v.size || 0), 0);
@@ -2703,6 +2704,7 @@ function renderList() {
   }
   el.classList.remove('discs-on');
   if (arr.length) { el.innerHTML = arr.map((t, i) => rowHTML(t, i, inCol)).join('') + (pc ? addBtn + metaFoot(pc) : ''); return; }
+  if (pc && isFolder(pc)) { el.innerHTML = ''; return; }
   const filtered = S.tracks.length > 0;
   el.innerHTML = `<div class="empty"><p><b>${inCol ? 'No songs yet' : filtered ? 'No matches' : 'Your library is empty'}</b></p><p class="faint">${inCol ? 'Add audio files, or drag songs onto this project in the sidebar.' : filtered ? 'Try another search or filter.' : 'Drag audio files here or click Add music.'}</p>${filtered && !inCol ? (S.libQ ? '<div class="crow"><button class="btn" data-act="libq-clear">Clear search</button></div>' : '') : `<div class="crow"><button class="btn primary" data-act="add">${inCol ? 'Add songs' : 'Add music'}</button></div>`}</div>`;
 }
@@ -2717,9 +2719,9 @@ function lentOverlay(c) { if (!S.ledger || !isMine(c)) return ''; const a = Ledg
   return `<span class="lent-ov" data-act="loan-menu" data-id="${c.id}" title="Right-click for options"><b>${esc(handleOf(a.loan.to))}</b><small><i data-until="${a.loan.until}">${leftTxt(a.loan.until)}</i> left</small></span>`; }
 function projCard(c, n, all, d3) {
   const same = !!all && all.length > 1 && new Set(all.map(projArtist)).size < 2;
-  const ts = colTracks(c), k = pcolors(c), year = c.targetDate ? fdate(c.targetDate) : '';
+  const ts = isFolder(c) ? folderSongs(c) : colTracks(c), k = pcolors(c), year = c.targetDate ? fdate(c.targetDate) : '';
   return `<div class="acard ${isFolder(c) ? 'is-folder' : ''}" role="button" tabindex="0" draggable="true" data-act="col" data-id="${c.id}" style="--n:${n};--glow:${k[0]}" aria-label="Open ${esc(c.name)}">
-    <div class="acard-art ${(d3 = lib3dFor(c, d3)) ? 'a3d' : ''}">${d3 ? model3d(c, albumArt(c), 'case') : albumArt(c)}${lentOverlay(c)}${c.remote ? dlBadge(c) : ''}<button class="acard-play" data-act="play-col" data-id="${c.id}" aria-label="Play ${esc(c.name)}" title="Play">${ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', 20)}</button></div>
+    <div class="acard-art ${(d3 = lib3dFor(c, d3)) ? 'a3d' : ''}">${d3 ? model3d(c, albumArt(c), 'case') : albumArt(c)}${lentOverlay(c)}${c.remote ? dlBadge(c) : ''}<button class="acard-play" data-act="play-col" data-id="${c.id}" aria-label="Play ${esc(c.name)}" title="Play">${ico(S.playing && ts.some(t => t.id === S.cur) ? 'pause' : 'play', 20)}</button></div>
     <div class="acard-t" title="${esc(c.name)}">${esc(c.name)}${isMine(c) && !isFolder(c) && isVerified(c) ? `<span class="vs-tip" title="${esc(copyLabel(c))}">${seal(17)}</span>` : ''}</div>
     <div class="acard-s">${(isFolder(c) ? [isMine(c) ? 'Folder' : 'Folder', kidsOf(c).length ? kidsOf(c).length + ' ' + (kidsOf(c).length === 1 ? 'project' : 'projects') : '', ts.length ? ts.length + (ts.length === 1 ? ' song' : ' songs') : ''] : [isMine(c) ? (S.libTab === 'mine' ? '' : 'Digital album') : KINDS[c.type], same && !isMine(c) ? '' : projArtist(c), ts.length + ' ' + (ts.length === 1 ? 'song' : 'songs'), c.archived ? 'Archived' : isMine(c) && c.targetDate ? String(new Date(c.targetDate + 'T12:00').getFullYear()) : year]).filter(Boolean).map(esc).join(' · ')}</div>${S.ledger && isMine(c) && !isFolder(c) ? ownBadge(c, 'card') : ''}
   </div>`;
@@ -2899,9 +2901,9 @@ function introHTML(c) {
 }
 function renderProject(m) {
   const c = col(S.colId); if (!c) { S.view = 'library'; return renderLibrary(m); }
-  const ts = colTracks(c), link = `compass.fm/${slug(S.concept.artist)}/${slug(c.name)}`;
+  const ts = isFolder(c) ? folderSongs(c) : colTracks(c), link = `compass.fm/${slug(S.concept.artist)}/${slug(c.name)}`;
   const nF = ts.filter(t => t.status === 'final').length, nD = ts.filter(t => t.status === 'demo').length, nU = ts.filter(t => t.status === 'unmixed').length;
-  const fol = isFolder(c), playing = S.playing && c.tracks.includes(S.cur), dig = isMine(c);
+  const fol = isFolder(c), playing = S.playing && ts.some(t => t.id === S.cur), dig = isMine(c);
   m.innerHTML = `<section class="chero">
     <div class="covcol"><div class="covwrap" id="covwrap"><div class="bigcov" style="${artFull(c) ? `background:url(${lod(artFull(c), 340)}) center/cover` : pcovFull(c)}"${lodAttr(artFull(c), 340)}></div></div></div>
     <div class="cinfo">
@@ -2927,7 +2929,7 @@ function renderProject(m) {
       </div>
     </div></section>
     ${fol ? `<section class="fkids"><h3>Projects</h3>${kidsOf(c).length ? `<div class="pgrid">${kidsOf(c).map(projCard).join('')}</div>` : '<p class="faint small">Empty. Drag projects onto this folder in the Library.</p>'}</section>` : ''}
-    ${isMine(c) ? colhead.replace('class="colhead"', 'class="colhead ro"') : colhead}${c.archived && !isMine(c) ? `<div class="arch-note">${ico('lock', 15)}<span>Archived. It's saved exactly as it was and can't be edited.</span><button class="btn sm" data-act="ctx-newver" data-id="${c.id}">New version</button></div>` : ''}<div id="list" class="list${isMine(c) ? ' ro' : ''}"></div>`;
+    ${fol && !colTracks(c).length ? '' : isMine(c) ? colhead.replace('class="colhead"', 'class="colhead ro"') : colhead}${c.archived && !isMine(c) ? `<div class="arch-note">${ico('lock', 15)}<span>Archived. It's saved exactly as it was and can't be edited.</span><button class="btn sm" data-act="ctx-newver" data-id="${c.id}">New version</button></div>` : ''}<div id="list" class="list${isMine(c) ? ' ro' : ''}"></div>`;
   S.projTab = 'tracks';
   UI.introSeen = UI.introSeen || new Set(); if (c.intro && c.intro.on && !UI.introSeen.has(c.id)) { UI.introSeen.add(c.id); m.insertAdjacentHTML('beforeend', introHTML(c)); m.scrollTop = 0; }
 }
@@ -5531,10 +5533,10 @@ function renderStore(m) {
     const max = left == null ? 50 : Math.max(1, left), q = Math.min(UI.srvQty || 1, max), each = (open.price || 0) / 100, tot = usd(each * q);
     const qty = `<div class="srv-qty" role="group" aria-label="How many"><button data-act="srv-qty" data-k="-1" aria-label="One less" ${q <= 1 ? 'disabled' : ''}>${ico('minus', 14)}</button><span aria-live="polite">${q}</span><button data-act="srv-qty" data-k="1" aria-label="One more" ${q >= max ? 'disabled' : ''}>${ico('plus', 14)}</button></div>`;
     const btn = own ? `<button class="srv-cta ghost" data-act="col" data-id="${own.id}" title="${esc(copyLabel(own))}">${seal(16)} In your library</button>`
-        + (open.free ? '<p class="srv-fine">It’s free, so friends can get their own copy here.</p>' : soldOut ? '' : `<div class="srv-row">${qty}<button class="srv-cta srv-gift" data-act="srv-gift" data-id="${open.id}">${ico('gift', 16)} Gift ${q > 1 ? q + ' copies' : 'a copy'} · ${tot}</button></div><p class="srv-fine">Each gift is a code your friend redeems in Compass.</p>`)
+        + (open.free ? '<p class="srv-fine">It’s free, so friends can get their own copy here.</p>' : soldOut ? '' : `<div class="srv-row">${qty}<button class="srv-cta srv-gift" data-act="srv-gift" data-id="${open.id}">${ico('gift', 16)} Gift ${q > 1 ? q + ' copies' : 'a copy'} · ${tot}</button></div><p class="srv-fine">Each gift is a code your friend redeems in Compass Music Player.</p>`)
       : soldOut ? '<button class="srv-cta" disabled>Sold out</button>'
       : open.free ? `<button class="srv-cta" data-act="srv-get" data-id="${open.id}">${srvOn() ? 'Get it free' : 'Sign in to get it'}</button>`
-      : `<div class="srv-row">${qty}<button class="srv-cta" data-act="srv-buy" data-id="${open.id}">Buy${q > 1 ? ' ' + q + ' copies' : ''} · ${tot}</button></div>${q > 1 ? `<p class="srv-fine">One is yours. The other ${q - 1} come as gift codes to send to friends.</p>` : ''}`;
+      : `<div class="srv-row">${qty}<button class="srv-cta" data-act="srv-buy" data-id="${open.id}">Buy${q > 1 ? ' ' + q + ' copies' : ''} · ${tot}</button></div>${q > 1 ? `<p class="srv-fine">One is yours. ${q > 2 ? 'The other ' + (q - 1) + ' come as gift codes' : 'The other one comes as a gift code'} to send to friends.</p>` : ''}`;
     m.innerHTML = `<nav class="srv-crumbs"><button data-act="srv-back">Music Store</button>${ico('chevR', 12)}<button data-act="srv-artist" data-k="${esc(open.artist)}">${esc(open.artist)}</button>${ico('chevR', 12)}<span>${esc(open.title)}</span></nav>
       <section class="srv-pd">
         <div class="srv-stagewrap"><div class="srv-stage" id="srv-stage" title="Tap to flip · keep tapping to spin · hold to turn"><div class="sp-3d" id="sp-3d"></div></div>
@@ -7448,7 +7450,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'ver-set': { const t = trk(S.editId); t.ver = id; const wasCur = S.cur === t.id; if (wasCur) { const p = Engine.pos(); Engine.load(t); if (S.playing) Engine.play(); audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = Math.min(p, audio.duration - .5); } catch (e) { } }, { once: true }); } $('#d-vers').innerHTML = versHTML(t); renderList(); renderBar(); save(); toast('Now using ' + (id === t.id ? 'Original' : t.versions.find(v => v.id === id).name)); break; }
     case 'ver-rm': { const t0 = trk(S.editId), v0 = t0 && t0.versions.find(v => v.id === id); if (!v0) break; askSure(`Delete “${v0.name}”?`, 'This version and its audio file are removed. The other versions stay.', 'Delete version').then(ok => { if (ok) act('ver-rm-yes', { dataset: { id } }); }); break; }
     case 'ver-rm-yes': { const t = trk(S.editId); t.versions = t.versions.filter(v => v.id !== id); DB.del(id); delete srcs[id]; if (t.ver === id) { t.ver = t.id; if (S.cur === t.id) { Engine.load(t); if (S.playing) Engine.play(); } } $('#d-vers').innerHTML = versHTML(t); renderList(); save(); break; }
-    case 'play-col': { const c = col(id); if (c && c.remote) { cloudDownload(c); break; } const ids = colTracks(c).map(t => t.id); if (S.playing && ids.includes(S.cur)) toggle(); else playQueue(ids, false); break; }
+    case 'play-col': { const c = col(id); if (c && c.remote) { cloudDownload(c); break; } const ids = (isFolder(c) ? folderSongs(c) : colTracks(c)).map(t => t.id); if (S.playing && ids.includes(S.cur)) toggle(); else playQueue(ids, false); break; }
     case 'proj-more': { const c = col(id), r = el.getBoundingClientRect(); if (c) ctxMenu(r.left, r.bottom + 6, projectMenu(c)); break; }
     case 'meta-export': exportSongInfo(id || S.editId); break;
     case 'meta-export-all': exportProjectInfo(id || S.colId); break;
