@@ -2,6 +2,13 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.52 · 2026-11-25
+
+- Settings › Graphics: choose Fast or Power saving graphics card (Fast by default).
+- 3D quality: Auto, Off, Low, Medium, High or Ultra. Off turns all 3D off and shows flat cases.
+- All graphics freeze while Compass Music Player is minimized or hidden; music keeps playing.
+- Phone: ⋯ at the top of a project to choose, upload or download its cover, or download the project.
+
 ## 2.0.51 · 2026-11-25
 
 - Verified albums read Verified Digital Album #1; limited editions add the size (#1 of 500), unlimited ones show no ∞.
