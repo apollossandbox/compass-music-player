@@ -1710,6 +1710,16 @@ html[data-flatbtn] :is(.shead-l, .linkbtn, .lib-sub button, .colmore):hover { ba
 
 /* viewer: Simple sits bottom-left at its own width (it was stretching to the editor button) */
 .viewer .vw-ed.vw-md { right: auto !important; left: max(18px, env(safe-area-inset-left, 0px)) !important; width: auto; }
+
+/* Launcher grid, like an app grid: a round bubble with the FL Studio logo, the name under it, no boxes */
+.flrows.grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; gap: 18px 10px !important; }
+.flrows.grid .flr { background: none !important; border: 0 !important; box-shadow: none !important; padding: 6px 4px !important; align-items: center !important; text-align: center !important; border-radius: 16px !important; gap: 6px !important; }
+.flrows.grid .flr:hover { background: color-mix(in srgb, var(--ink) 6%, transparent) !important; }
+.flrows.grid .flr-ic { width: 72px !important; height: 72px !important; border-radius: 50% !important; margin: 0 auto !important; background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--ink) 22%, var(--panel2)), var(--panel2) 62%) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 14px -8px rgba(0,0,0,.7) !important; }
+.flrows.grid .flr-ic img, .flrows.grid .flr-ic svg { width: 46px !important; height: 46px !important; object-fit: contain; }
+.flrows.grid .flr-ic .flr-ver, .flrows.grid .flr-ic .flp-zip { position: absolute; right: -2px; bottom: -2px; }
+.flrows.grid .flr-n { font-size: 13px !important; line-height: 1.25; white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: center; }
+.flrows.grid .flr-f, .flrows.grid .flr-s { display: none !important; } .flrows.grid .flr-t { font-size: 11.5px !important; text-align: center; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -3567,7 +3577,7 @@ UI.lastInput = Date.now();
 setInterval(() => { // nothing touched for a while and music playing: bring up the CD that's playing
   const P = S.prefs || {}, wait = P.idleCd === undefined ? 60 : +P.idleCd; if (!wait || UI.vw || UI.modal || !S.playing || !S.cur || document.hidden) return;
   if (Date.now() - UI.lastInput < wait * 1000) return; if (S.view === 'cd' && !S.cd.home) return; // not over someone's CD design work
-  const c = (S.view === 'collection' && col(S.colId) && col(S.colId).tracks.includes(S.cur) && col(S.colId)) || S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)); if (!c) return; if (!cdOk(c)) design(c); if (!cdOk(c)) return; // an album without a CD design gets the automatic one
+  const c = (S.view === 'collection' && col(S.colId) && col(S.colId).tracks.includes(S.cur) && col(S.colId)) || S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)); if (!c) return; if (UI.idleNo === c.id) return; /* you closed it while this project played: not again this listening session */ if (!cdOk(c)) design(c); if (!cdOk(c)) return; // an album without a CD design gets the automatic one
   viewerFor(c.id); if (UI.vw) { UI.vw.idleOpen = true; UI.vw.playing = true; $('#viewer').classList.add('bare', 'idle'); renderViewerBar(); }
 }, 4000);
 function vwDock() { const b = $('#bar'), v = $('#viewer'); if (!v) return; v.style.setProperty('--barh', (b && !S.sideOff !== undefined && b.offsetHeight ? b.getBoundingClientRect().height : 0) + 'px'); v.classList.toggle('vw-full', !!UI.vwFull); if (C3) C3.w = 0; }
@@ -3608,7 +3618,7 @@ function storePreview(id) {
 }
 function vwTrack(k) { if (UI.vw && UI.vw.store) { const c = cdCol(), ts = colTracks(c), i = ts.findIndex(t => t.id === S.cur), n = ts[i < 0 ? 0 : (i + k + ts.length) % ts.length]; if (n) storePreview(n.id); return; } const c = cdCol(); if (!c) return; const ts = colTracks(c), i = ts.findIndex(t => t.id === S.cur), n = ts[i < 0 ? 0 : (i + k + ts.length) % ts.length]; if (n) { playTrack(n.id, ts.map(t => t.id)); if (UI.vw) UI.vw.playing = true; renderViewerBar(); renderVwList(); } }
 function vwHelp() { toast('Space play · ←/→ song · [ ] CD · O open · D disc · A spin · -/= speed · R reset · L songs · H hide · F full screen · V video · Esc close'); }
-function closeViewer() {
+function closeViewer() { if (UI.vw && UI.vw.idleOpen) UI.idleNo = UI.vwCol || (UI.vw && UI.vw.colId) || UI.idleNo; /* closed the CD that came up by itself */
   if (UI.vw && UI.vw.fromCp) { S.cpAdv = false; UI.cpId = UI.vwCol || UI.cpId; save(); const b = $('#vwsimple'); if (b) b.hidden = true; setTimeout(() => { if (S.view === 'cdplayer') renderMain(); }, 0); } // back to the simple player
   if (!UI.vw) return; if (UI.vw.store) { clearTimeout(UI.prevT); if (S.playing) toggle(); } const sv = UI.vw.saved; UI.vw = null; UI.vwCol = null; vwEnv(); $('#viewer').classList.remove('bare'); const vl = $('#vwlist'); if (vl) vl.hidden = true;
   const v = $('#viewer'); v.classList.remove('open'); v.inert = true; if (UI.vwFull) vwFullSet(false);
@@ -5347,7 +5357,7 @@ function flAllListHTML() {
   if (!r.length) return `<p class="faint fl-note">Nothing matches. <button class="linkbtn" data-act="fl-clear">Clear the search</button></p>`;
   const from = (UI.flPage - 1) * FL_PER, part = r.slice(from, from + FL_PER), exe = flExe(), icon = exe && UI.dawIcons[exe];
   return `<div class="flrows ${S.flView === 'grid' ? 'grid' : ''}" role="list">${part.map(p => `<button class="flr" role="listitem" data-act="${flTab() === 'tpl' ? 'fl-tpl-new' : 'fl-proj'}" data-k="${esc(p.path)}" title="${esc(p.path)}">
-      <span class="flr-ic">${icon ? `<img src="${icon}" alt="" draggable="false">` : ico('disc', 18)}${/\.zip$/i.test(p.path) ? '<i class="flp-zip">ZIP</i>' : flVerTag(p)}</span>
+      <span class="flr-ic">${icon ? `<img src="${icon}" alt="" draggable="false">` : DAW_SVG.fl}${/\.zip$/i.test(p.path) ? '<i class="flp-zip">ZIP</i>' : flVerTag(p)}</span>
       <span class="flr-n">${esc(p.name)}${S.flTemplate === p.path ? ' <small class="faint">· Default</small>' : ''}</span><span class="flr-f">${esc(flWhere(p))}</span>
       <span class="flr-t">${p.how === 'opened' ? 'Opened' : 'Saved'} ${flAgo(p.time)}</span><span class="flr-s">${flSize(p.size)}</span>
       <span class="flr-go">${ico('play', 12)}</span></button>`).join('')}</div>
@@ -5410,7 +5420,7 @@ function launcherRecentHTML(flPath) {
   const R = UI.lRecent, icon = UI.dawIcons[flPath];
   const rows = R === 'busy' ? '<p class="faint fl-note">Looking for projects…</p>' : !R.length ? '<p class="faint fl-note">No recent FL Studio projects yet.</p>'
     : `<div class="flrows ${S.flView === 'grid' ? 'grid' : ''}" role="list">${R.map(p => `<button class="flr" role="listitem" data-act="fl-proj" data-k="${esc(p.path)}" title="${esc(p.path)}">
-      <span class="flr-ic">${icon ? `<img src="${icon}" alt="" draggable="false">` : ico('disc', 18)}${flVerTag(p)}</span><span class="flr-n">${esc(p.name)}</span><span class="flr-f">${esc(flWhere(p))}</span>
+      <span class="flr-ic">${icon ? `<img src="${icon}" alt="" draggable="false">` : DAW_SVG.fl}${flVerTag(p)}</span><span class="flr-n">${esc(p.name)}</span><span class="flr-f">${esc(flWhere(p))}</span>
       <span class="flr-t">${p.how === 'opened' ? 'Opened' : 'Saved'} ${flAgo(p.time)}</span><span class="flr-s"></span><span class="flr-go">${ico('play', 12)}</span></button>`).join('')}</div>`;
   return `<section class="l-recent"><div class="l-recent-h"><h2>Recent projects</h2><span class="grow"></span>${seg('flview2', [['list', 'List'], ['grid', 'Grid']], S.flView === 'grid' ? 'grid' : 'list', 'fl-view')}<button class="linkbtn" data-act="fl-screen">See all</button></div>${rows}</section>`;
 }
@@ -5508,7 +5518,7 @@ async function lookClone(L, key) {
   if (out.bg && out.bg.img) { let b = null; try { b = await DB.get(out.bg.img); } catch (e) { } if (b) { await DB.put(key, b); if (srcs[key]) URL.revokeObjectURL(srcs[key]); srcs[key] = URL.createObjectURL(b); out.bg.img = key; } else { delete out.bg.img; if (out.bg.kind === 'image') out.bg.kind = ''; } }
   return out;
 }
-function lookSet(id, f) { if (id) { const c = col(id); if (!c) return; c.look = c.look || {}; f(c.look); } else { S.prefs.look = S.prefs.look || {}; f(S.prefs.look); } applyLook(); }
+function lookSet(id, f) { if (id) { const c = col(id); if (!c) return; c.look = c.look || {}; f(c.look); if (skinOver()) { S.prefs.dkOverride = false; applySkin(); toast('Project themes are on again, so you can see this change'); } } /* editing a project's theme turns the override off */ else { S.prefs.look = S.prefs.look || {}; f(S.prefs.look); } applyLook(); }
 const THEMES = [ // style items. 'dk' is Movie (it was called Dark Knight)
   { id: 'crystal', name: 'Crystal', by: 'Compass', how: 'Free', sw: ['#7da2ff', '#e7b6ff', '#1b2236'], desc: 'Liquid glass. The open or playing project\'s colors fill the whole app.' },
   { id: 'dk', name: 'Movie', by: 'sxteen ways', how: 'Comes with Movie by sxteen ways', rel: 'sxteen-ways-movie', sw: ['#0b0f17', '#c9ced6', '#3a7be0'], desc: 'Chrome glass and tactile Discman buttons; silver chrome in light.' },
@@ -7859,7 +7869,8 @@ function digitalMenuBase(c) {
     ...(cdNoEdit(c) ? [] : [{ sep: 1 }, { label: cdOwn(c) ? 'Go to CD Creator' : 'Edit the CD (your copy)', act: 'ctx-editany', id: c.id, icon: 'disc' }]),
     { sep: 1 }, { label: 'Export as .zip…', act: 'ctx-disc', id: c.id, icon: 'save' }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
 }
-function projectMenu(c) { const base = withCloud(withLook(projectMenuBase(c), c), c), mi = isFolder(c) ? [] : modItems('project', c.id); const out = c.parent && col(c.parent) ? [...base, { label: 'Move out of ' + col(c.parent).name, act: 'ctx-unfold', id: c.id, icon: 'back' }] : base;
+function projectMenu(c) { let base = withCloud(withLook(projectMenuBase(c), c), c); if (!base.some(x => x && x.act === 'col') && !(S.view === 'collection' && S.colId === c.id)) base = [...base.slice(0, 1), { label: 'Open', act: 'col', id: c.id, icon: 'grid' }, ...(isFolder(c) ? [] : [{ label: 'Play', act: 'play-col', id: c.id, icon: 'play' }]), ...base.slice(1)]; /* every card menu opens and plays */
+  const mi = isFolder(c) ? [] : modItems('project', c.id); const out = c.parent && col(c.parent) ? [...base, { label: 'Move out of ' + col(c.parent).name, act: 'ctx-unfold', id: c.id, icon: 'back' }] : base;
   return compactMenu((mi.length ? [...out, { sep: 1 }, ...mi] : out).filter(x => !(isFolder(c) && x && FOLDER_NO.has(x.act))), c); }
 /* the project ⋯ / right-click menu, compact: the everyday actions stay on top, the rest is grouped into a few submenus */
 const MENU_TOP = new Set(['col', 'play-col', 'add-track', 'ctx-dupcol', 'ctx-deluxe', 'ctx-sequel', 'ctx-delcol', 'ctx-newver']);
