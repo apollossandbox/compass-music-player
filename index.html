@@ -3237,7 +3237,7 @@ function openModal(kind, id, x = {}) {
     if (fresh && !motionOff()) { const [x, y] = UI.lastPt || [innerWidth / 2, innerHeight / 2], dx = (x - innerWidth / 2) * .6, dy = (y - innerHeight / 2) * .6; md.animate([{ transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.55)`, opacity: .2 }, { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.25,1.05)' }); } applySlides(); const f = $('input,select', md); if (f) { f.focus(); if (f.select) f.select(); } });
 }
 const askName = (def, count, from, coverBlob, dtype) => new Promise(res => { UI.mCover = null; UI.mCoverDef = coverBlob ? URL.createObjectURL(coverBlob) : ''; UI.mCoverHint = coverBlob ? 'From the download.' : 'No cover in the download.'; UI.nameResolve = res; openModal('name', null, { def, count, from, dtype }); });
-function closeModal(v) { qrStop(); { ['#app', '#bar', '#acctchip'].forEach(q => { const n = $(q); if (n) n.inert = false; }); const rf = UI.mReturn; UI.mReturn = null; setTimeout(() => { if (rf && rf.isConnected && !UI.modal && rf.focus) rf.focus({ preventScroll: true }); }, 0); } { const m = UI.modal; if (m && m.kind === 'proj' && m.x && m.x.isNew && !m.done) { const c = col(m.id); if (c && !c.tracks.length) { S.cols = S.cols.filter(x => x !== c); if (S.colId === c.id) { S.view = 'library'; S.colId = null; } setTimeout(refresh, 0); } } } if (UI.modal && UI.modal.kind === 'lstyle' && UI.lsSnap && !UI.lsKeep) { const f = findLayer(UI.modal.id); if (f) { Object.keys(f.L).forEach(k => delete f.L[k]); Object.assign(f.L, JSON.parse(UI.lsSnap)); cdDirty(); renderCdPanel(); } } UI.lsSnap = null; UI.lsKeep = false; const r = UI.nameResolve; UI.nameResolve = null; if (r) r(v ?? null); setTimeout(() => { UI.mCover = null; UI.mCoverDef = ''; }, 0); UI.modal = null; $('#modal').classList.remove('open'); $('#modal').inert = true; $('#scrim').classList.remove('open'); }
+function closeModal(v) { qrStop(); { ['#app', '#bar', '#acctchip'].forEach(q => { const n = $(q); if (n) n.inert = false; }); const rf = UI.mReturn; UI.mReturn = null; setTimeout(() => { if (rf && rf.isConnected && !UI.modal && rf.focus) rf.focus({ preventScroll: true }); }, 0); } { const m = UI.modal; if (m && m.kind === 'proj' && m.x && m.x.isNew && !m.done) { const c = col(m.id); if (c && !c.tracks.length) { S.cols = S.cols.filter(x => x !== c); if (S.colId === c.id) { const fr = m.x.from; if (fr && (fr.view !== 'collection' || col(fr.colId))) { S.view = fr.view; S.colId = fr.colId; } else { S.view = 'library'; S.colId = null; } } /* cancelled: back to the page it was started from */ setTimeout(refresh, 0); } } } if (UI.modal && UI.modal.kind === 'lstyle' && UI.lsSnap && !UI.lsKeep) { const f = findLayer(UI.modal.id); if (f) { Object.keys(f.L).forEach(k => delete f.L[k]); Object.assign(f.L, JSON.parse(UI.lsSnap)); cdDirty(); renderCdPanel(); } } UI.lsSnap = null; UI.lsKeep = false; const r = UI.nameResolve; UI.nameResolve = null; if (r) r(v ?? null); setTimeout(() => { UI.mCover = null; UI.mCoverDef = ''; }, 0); UI.modal = null; $('#modal').classList.remove('open'); $('#modal').inert = true; $('#scrim').classList.remove('open'); }
 
 /* ---------- CD creator: procedural clear jewel case + art compiler ---------- */
 const BLEED = 3, TEXMM = 6, PRINTMM = 300 / 25.4;
@@ -6764,8 +6764,8 @@ function makeSequel(id) {
   const name = m ? m[1] + (m[2] || ' ') + (/\d/.test(m[3]) ? +m[3] + 1 : roman[roman.indexOf(m[3]) + 1] || m[3] + ' 2') : src.name + ' 2';
   const c = newProject(name); Object.assign(c, { type: src.type, artists: [...(src.artists || [])], sequelOf: src.id, h1: src.h1, h2: src.h2 });
   if (S.prefs.famSequel !== false) { c.fam = []; c.famRel = (famRoot(src) || src).id; } // Settings › Families: its own family, related to the original's
-  S.cols.splice(S.cols.indexOf(src) + 1, 0, c); closeDrawer(); S.view = 'collection'; S.colId = c.id; refresh();
-  UI.mCover = null; openModal('proj', c.id, { isNew: true, seqName: name });
+  const from = { view: S.view, colId: S.colId }; S.cols.splice(S.cols.indexOf(src) + 1, 0, c); closeDrawer(); S.view = 'collection'; S.colId = c.id; refresh();
+  UI.mCover = null; openModal('proj', c.id, { isNew: true, seqName: name, from });
 }
 /* ---------- QR scanner (mock): any code unlocks sxteen ways' Movie for now.
    Later each printed code will point at one Store release and the server will check it. ---------- */
@@ -7426,7 +7426,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'col': closeDrawer(); S.view = 'collection'; S.colId = id; UI.sel.clear(); UI.selAnchor = null; /* a project opens with no song picked */ refresh(); break;
     case 'libtab': S.libTab = k; UI.libArtist = null; S.libQ = ''; refresh(); break;
     case 'ptab': S.projTab = k; UI.cdSel = null; refresh(); if (k === 'cd') requestAnimationFrame(() => { const ps = $('#ps'); if (ps) ps.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); break;
-    case 'newcol': { closeDrawer(); const c = newProject(); S.cols.push(c); S.view = 'collection'; S.colId = c.id; refresh(); UI.mCover = null; openModal('proj', c.id, { isNew: true }); break; }
+    case 'newcol': { closeDrawer(); const from = { view: S.view, colId: S.colId }, c = newProject(); S.cols.push(c); S.view = 'collection'; S.colId = c.id; refresh(); UI.mCover = null; openModal('proj', c.id, { isNew: true, from }); break; }
     case 'add': $('#file').accept = S.view === 'library' ? 'audio/*,.zip,application/zip' : 'audio/*'; $('#file').click(); break;
     case 'import': UI.importLink = ''; openModal('import'); break;
     case 'zip-pick': $('#mdropfile').click(); break;
