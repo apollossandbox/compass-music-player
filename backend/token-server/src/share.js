@@ -11,15 +11,18 @@
 //   Public:
 //     GET  /s/:id                       the share page (cover, play, waveform with seek, tracklist, download)
 //     GET  /s/:id/meta                  JSON for the page (never cached; with a sign-in token it also returns a play pass)
-//     GET  /s/:id/a/:n                  song n, with HTTP Range (seeking)
+//     GET  /s/:id/a/:n                  song n, with HTTP Range (seeking): its MP3 streaming copy (s:<key>, bh-stream) when the
+//                                       owner's app has made one, else the original
 //     GET  /s/:id/cover                 the cover (cacheable)
-//     GET  /s/:id/d/:n                  download song n (only when downloads are allowed)
+//     GET  /s/:id/d/:n                  download song n (only when downloads are allowed): always the original file. The page
+//                                       turns an MP3 original into a WAV before saving it (src/wav.js); other files save as they are
 //     POST /s/:id/play {n}              count a play
 // Folders (bh-folders): kind 'folder' shares a whole folder with one link. items are every song of every project in it, in
 // order, each with g (the index of its project); folder (migration 013) is JSON {groups: [{id, title, artist, cover}], icon}.
 // The page lists the projects (cover, title, play); each plays its songs in order. /s/:id/cover/:g is project g's cover.
 // "Only people signed in" (require_account): the audio, download and play routes need a sign-in token or the
 // short-lived signed pass from /meta (an audio element can't send a header), same idea as streamLink in index.js.
+import { wavBytes, mp3Rate, toWav } from './wav.js';
 const keyOk = k => typeof k === 'string' && /^[A-Za-z0-9:_.-]{1,120}$/.test(k);
 const idOk = s => /^[A-Za-z0-9_-]{10,12}$/.test(s);
 const SKINS = ['crystal', 'dk', 'chrome', 'classic'];
@@ -173,11 +176,15 @@ export async function shareRoute(req, env, { json, fail, firebaseUser }) {
     const it = n == null ? null : items[n]; if (!it) return fail(404, 'No such song'); if (!env.FILES) return fail(503, 'Cloud storage is not switched on');
     if (what === 'd' && !s.allow_download) return fail(403, "Downloads aren't allowed on this link");
     if (!(await allowed())) return fail(401, 'Sign in to listen');
+    /* playing: the streaming copy when there is one (one HEAD per request: cheaper than keeping it in the share, and a copy made
+       after the link was shared is picked up at once). It's always an MP3. Downloads always get the original. */
+    if (what === 'a') { const sk = `users/${s.uid}/files/s:${it.key}`, sh = await env.FILES.head(sk); if (sh) return (await serveFile(env, req, sk, { type: 'audio/mpeg', cache: 'private, max-age=300' })) || fail(404, 'This song is not in the cloud any more'); }
     const key = `users/${s.uid}/files/${it.key}`, head = await env.FILES.head(key); if (!head) return fail(404, 'This song is not in the cloud any more');
     const ct0 = head.httpMetadata && head.httpMetadata.contentType, type = ct0 && /^audio\/[a-z0-9.+-]+$/i.test(ct0) ? ct0 : MIME[it.ext] || 'audio/mpeg'; // audio types only (never HTML)
     const ext = it.ext || EXT[type] || 'mp3', name = (it.title || 'song').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().slice(0, 120) || 'song';
     const headers = what === 'd' ? { 'content-disposition': `attachment; filename="${name.replace(/[^\x20-\x7e]/g, '_')}.${ext}"; filename*=UTF-8''${encodeURIComponent(name + '.' + ext)}` } : {};
-    return (await serveFile(env, req, key, { type, headers, cache: 'private, max-age=300' })) || fail(404, 'This song is not in the cloud any more');
+    const cache = what === 'a' && !/^audio\/(mpeg|mp3)$/i.test(type) ? 'no-cache' : 'private, max-age=300'; /* an original without its copy yet: don't keep it, the copy may come soon */
+    return (await serveFile(env, req, key, { type, headers, cache })) || fail(404, 'This song is not in the cloud any more');
   }
   return fail(404, 'Not found');
 }
@@ -312,7 +319,10 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:imag
 <p class="msg" id="msg" role="alert"></p></section>
 <ol class="${F ? 'flist' : 'list'}" id="list" ${s.kind === 'track' ? 'hidden' : ''}></ol>
 <footer><a href="/app">${LOGO}<span>Made with Compass Music Player</span></a></footer></main><audio id="au" preload="metadata" x-webkit-airplay="allow" playsinline></audio>
-<script>(${pageMain.toString()})(${boot});</script>`;
+<script>${wavBytes.toString()}
+${mp3Rate.toString()}
+${toWav.toString()}
+(${pageMain.toString()})(${boot});</script>`;
   return new Response(shell(head, body, s.skin), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
@@ -339,9 +349,9 @@ function pageMain(B) {
   function paint() {
     var locked = M.requireAccount && !M.signedIn; $('gate').hidden = !locked; $('player').hidden = locked;
     $('dlw').innerHTML = M.allowDownload && !locked ? '<a class="btn" id="dlb" href="#">' + DL + '<span>' + (M.items.length > 1 ? 'Download all' : 'Download') + '</span></a>' : '';
-    var dlb = $('dlb'); if (dlb) dlb.onclick = function (e) { e.preventDefault(); M.items.forEach(function (it, i) { setTimeout(function () { var a = document.createElement('a'); a.href = it.dl; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }, i * 700); }); };
+    var dlb = $('dlb'); if (dlb) dlb.onclick = function (e) { e.preventDefault(); M.items.reduce(function (p, it) { return p.then(function () { return saveSong(it); }); }, Promise.resolve()); };
     if (B.kind === 'folder') paintFolder();
-    else if (B.kind === 'project') $('list').innerHTML = M.items.map(function (it, i) { return '<li class="' + (i === cur ? 'on' : '') + '"><button class="row" data-n="' + i + '"' + (locked ? ' disabled' : '') + '><span>' + (i + 1) + '</span><b>' + esc(it.title) + '</b><small>' + (it.dur ? fmt(it.dur) : '') + '</small></button>' + (it.dl ? '<a class="dl" href="' + esc(it.dl) + '" download aria-label="Download ' + esc(it.title) + '">' + DL + '</a>' : '<span></span>') + '</li>'; }).join('');
+    else if (B.kind === 'project') $('list').innerHTML = M.items.map(function (it, i) { return '<li class="' + (i === cur ? 'on' : '') + '"><button class="row" data-n="' + i + '"' + (locked ? ' disabled' : '') + '><span>' + (i + 1) + '</span><b>' + esc(it.title) + '</b><small>' + (it.dur ? fmt(it.dur) : '') + '</small></button>' + (it.dl ? '<a class="dl" href="' + esc(it.dl) + '" data-dn="' + i + '" download aria-label="Download ' + esc(it.title) + '">' + DL + '</a>' : '<span></span>') + '</li>'; }).join('');
     if (cur < 0) { pick(0, false); } }
   /* folder links: each project with its cover, title and play; its songs show under it while it plays (or when opened) */
   var open = {}, NOTE = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>';
@@ -352,16 +362,16 @@ function pageMain(B) {
       return '<li class="fp' + (on ? ' on' : '') + '"><div class="fp-h"><span class="fp-cov"' + (g.cover ? ' style="background-image:url(\'' + esc(g.cover) + '\')"' : '') + '>' + (g.cover ? '' : NOTE) + '</span>'
         + '<button class="fp-t" data-gt="' + k + '" aria-expanded="' + op + '"><b>' + esc(g.title) + '</b><small>' + esc([g.artist, ix.length + (ix.length === 1 ? ' song' : ' songs'), d ? fmt(d) : ''].filter(Boolean).join(' · ')) + '</small></button>'
         + '<button class="fp-play" data-gp="' + k + '" aria-label="' + (on && playing ? 'Pause ' : 'Play ') + esc(g.title) + '"' + (locked || !ix.length ? ' disabled' : '') + '>' + (on && playing ? PAUSE : PLAY) + '</button></div>'
-        + (op ? '<ol class="list">' + ix.map(function (i, j) { var it = M.items[i]; return '<li class="' + (i === cur ? 'on' : '') + '"><button class="row" data-n="' + i + '"' + (locked ? ' disabled' : '') + '><span>' + (j + 1) + '</span><b>' + esc(it.title) + '</b><small>' + (it.dur ? fmt(it.dur) : '') + '</small></button>' + (it.dl ? '<a class="dl" href="' + esc(it.dl) + '" download aria-label="Download ' + esc(it.title) + '">' + DL + '</a>' : '<span></span>') + '</li>'; }).join('') + '</ol>' : '') + '</li>'; }).join(''); }
+        + (op ? '<ol class="list">' + ix.map(function (i, j) { var it = M.items[i]; return '<li class="' + (i === cur ? 'on' : '') + '"><button class="row" data-n="' + i + '"' + (locked ? ' disabled' : '') + '><span>' + (j + 1) + '</span><b>' + esc(it.title) + '</b><small>' + (it.dur ? fmt(it.dur) : '') + '</small></button>' + (it.dl ? '<a class="dl" href="' + esc(it.dl) + '" data-dn="' + i + '" download aria-label="Download ' + esc(it.title) + '">' + DL + '</a>' : '<span></span>') + '</li>'; }).join('') + '</ol>' : '') + '</li>'; }).join(''); }
   function pick(i, go) { var it = M.items[i]; if (!it || !it.src) return; if (cur !== i) { cur = i; A.src = it.src; drawWave(it); var G = B.kind === 'folder' && M.groups && M.groups[gOf(i)];
       $('now').textContent = G ? G.title + ' · ' + (gItems(gOf(i)).indexOf(i) + 1) + '. ' + it.title : M.items.length > 1 ? (i + 1) + '. ' + it.title : ''; $('tot').textContent = '−' + fmt(it.dur); setP(0);
       if (B.kind === 'folder') paintFolder(); else { var L = $('list').children; for (var k = 0; k < L.length; k++) L[k].classList.toggle('on', k === i); }
       if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: it.title, artist: (G && G.artist) || M.artist || '', album: G ? G.title : B.kind === 'project' ? document.querySelector('h1').textContent : '', artwork: G && G.cover ? [{ src: G.cover, sizes: '512x512' }] : M.cover ? [{ src: M.cover, sizes: '512x512' }] : [] }); } catch (e) { } } }
-    if (go) A.play().catch(function (e) { msg("Couldn't play: " + e.message); }); }
+    if (go) A.play().catch(playErr); }
   function setP(f) { f = Math.max(0, Math.min(1, f || 0)); $('wave').style.setProperty('--p', (f * 100).toFixed(2) + '%'); $('wave').setAttribute('aria-valuenow', Math.round(f * 100)); $('wave').setAttribute('aria-valuetext', fmt(A.currentTime) + ' of ' + fmt(A.duration || (M.items[cur] || {}).dur)); }
   function dur() { return isFinite(A.duration) && A.duration > 0 ? A.duration : (M.items[cur] || {}).dur || 0; }
   function seekTo(f) { var d = dur(); if (!d) return; try { A.currentTime = Math.max(0, Math.min(d - .05, f * d)); } catch (e) { } setP(f); $('cur').textContent = fmt(f * d); }
-  $('pp').onclick = function () { if (!M || cur < 0) return; if (A.paused) A.play().catch(function (e) { msg("Couldn't play: " + e.message); }); else A.pause(); };
+  $('pp').onclick = function () { if (!M || cur < 0) return; if (A.paused) A.play().catch(playErr); else A.pause(); };
   A.addEventListener('play', function () { $('pp').innerHTML = PAUSE; $('pp').setAttribute('aria-label', 'Pause'); msg(''); paintFolder(); });
   A.addEventListener('pause', function () { $('pp').innerHTML = PLAY; $('pp').setAttribute('aria-label', 'Play'); paintFolder(); });
   A.addEventListener('playing', function () { if (counted[cur]) return; counted[cur] = 1; var t = (M.items[cur].src.split('?t=')[1]) || ''; api('/s/' + B.id + '/play' + (t ? '?t=' + t : ''), { method: 'POST', body: { n: cur } }).catch(function () {}); });
@@ -377,7 +387,21 @@ function pageMain(B) {
     else if (A.remote && A.remote.watchAvailability) { A.remote.watchAvailability(function (ok) { air.hidden = !ok; air.querySelector('span').textContent = 'Cast'; }).catch(function () {}); air.onclick = function () { A.remote.prompt().catch(function () {}); }; } })();
   A.addEventListener('play', function () { $('eq').classList.add('on'); }); A.addEventListener('pause', function () { $('eq').classList.remove('on'); });
   A.addEventListener('ended', function () { if (cur + 1 < M.items.length) pick(cur + 1, true); else { setP(0); A.currentTime = 0; } });
-  A.addEventListener('error', function () { if (A.src) msg("This song couldn't load. The link may have changed: reload the page."); });
+  A.addEventListener('error', function () { if (A.src) why(); });
+  /* bh-stream: songs play from an MP3 copy the owner's app makes after uploading. An older link can point at a song whose copy
+     isn't there yet, in a format this browser can't play (iPhones can't play 32-bit WAV): say so instead of sitting at 0:00. */
+  var PREP = 'This song is still being prepared for phones. Try again in a minute', stallT = 0;
+  function why() { var it = M && M.items[cur]; if (!it || !it.src) return; fetch(it.src, { method: 'HEAD' }).then(function (r) { msg(r.ok ? PREP + (it.dl ? ', or download it.' : '.') : r.status === 401 ? 'Sign in to listen.' : "This song couldn't load. The link may have changed: reload the page."); }, function () { msg("This song couldn't load. Check your connection and try again."); }); }
+  function playErr(e) { if (e && e.name === 'NotSupportedError') why(); else if (!(e && e.name === 'AbortError')) msg("Couldn't play: " + (e && e.message || 'try again')); }
+  A.addEventListener('play', function () { clearTimeout(stallT); var at = cur; stallT = setTimeout(function () { if (at === cur && !A.paused && A.currentTime < .05) why(); }, 9000); });
+  A.addEventListener('playing', function () { if ($('msg').textContent.indexOf(PREP) === 0) msg(''); });
+  /* downloads give the original file; an MP3 original is turned into a WAV first (wavBytes, mp3Rate and toWav come from src/wav.js) */
+  function fname(t) { return String(t || 'song').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().slice(0, 120) || 'song'; }
+  function saveSong(it) { if (!it || !it.dl) return Promise.resolve(); var name = fname(it.title), big = 0;
+    var give = function (href, file) { var a = document.createElement('a'); a.href = href; a.download = file || ''; document.body.appendChild(a); a.click(); a.remove(); };
+    return toWav(it.dl, function (f) { if (f > .02 || big) { big = 1; msg('Getting ' + name + ' ready… ' + Math.round(f * 100) + '%'); } }, { peek: true }).then(function (x) {
+      if (x.skip) { msg(''); return give(it.dl); } /* not an MP3: the browser downloads the original as is */
+      var u = URL.createObjectURL(x.blob); give(u, name + (x.wav ? '.wav' : '.mp3')); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); msg(''); }, function (e) { msg(e.message || 'Download failed'); }); }
   var W = $('wave'), drag = false; var at = function (e) { var r = W.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
   W.addEventListener('pointerdown', function (e) { if (!M || cur < 0) return; drag = true; W.setPointerCapture(e.pointerId); setP(at(e)); });
   W.addEventListener('pointermove', function (e) { if (drag) { setP(at(e)); $('cur').textContent = fmt(Math.max(0, Math.min(1, at(e))) * dur()); } });
@@ -385,8 +409,9 @@ function pageMain(B) {
   W.addEventListener('pointercancel', function () { drag = false; });
   W.addEventListener('keydown', function (e) { var d = dur(); if (!d) return; var step = e.key === 'ArrowRight' ? 5 : e.key === 'ArrowLeft' ? -5 : e.key === 'Home' ? -1e9 : e.key === 'End' ? 1e9 : 0; if (!step) return; e.preventDefault(); seekTo((A.currentTime + step) / d); });
   $('list').addEventListener('click', function (e) {
+    var dn = e.target.closest('a.dl[data-dn]'); if (dn) { e.preventDefault(); saveSong(M.items[+dn.dataset.dn]); return; }
     var gp = e.target.closest('[data-gp]'), gt = e.target.closest('[data-gt]'); /* folder links: a project's play, or open/close its songs */
-    if (gp) { var k = +gp.dataset.gp; if (gOf(cur) === k) { if (A.paused) A.play().catch(function (er) { msg("Couldn't play: " + er.message); }); else A.pause(); } else pick(gItems(k)[0], true); return; }
+    if (gp) { var k = +gp.dataset.gp; if (gOf(cur) === k) { if (A.paused) A.play().catch(playErr); else A.pause(); } else pick(gItems(k)[0], true); return; }
     if (gt) { var kk = +gt.dataset.gt; open[kk] = !open[kk]; paintFolder(); return; } /* the playing project's songs always show */
     var b = e.target.closest('.row'); if (!b) return; var i = +b.dataset.n; if (i === cur) { if (A.paused) A.play(); else A.pause(); } else pick(i, true); });
   document.addEventListener('keydown', function (e) { if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('pp').click(); } });

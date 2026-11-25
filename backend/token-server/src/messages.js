@@ -28,6 +28,10 @@
 //   POST /v1/msg/chats/:id/messages/:mid/edit {device, ct, sig, keys | skey}   POST .../:mid/delete
 //   POST /v1/msg/chats/:id/read {seq}   POST /v1/msg/chats/:id/typing
 //   PUT  /v1/msg/chats/:id/att (raw bytes)   GET /v1/msg/chats/:id/att/:att
+//   PUT  /v1/msg/chats/:id/att?previewOf=:att  an encrypted MP3 preview of one of my attachments (bh-stream): it expires with it,
+//                                             and GET .../att/:att names it in x-preview
+//   POST /v1/msg/chats/:id/cloudref {key, name}   GET /v1/msg/chats/:id/ref/:ref (plays the MP3 copy s:<key> when there is one)
+//   GET  /v1/msg/chats/:id/ref/:ref?dl=1      the original file, as a download
 //   GET  /v1/msg/chats/:id/ws?token=&device=  WebSocket for live events (Durable Object per chat)
 // Settings and abuse
 //   GET/PUT /v1/msg/settings {allow: everyone|following|nobody}
@@ -62,6 +66,8 @@ export const social = {
 };
 
 /* ---------- small helpers ---------- */
+/* bh-stream: the previews of these attachments (needs migration 014; before it, none) */
+const previewsOf = async (DB, chatId, atts) => !atts.length ? [] : safe(async () => ((await DB.prepare('SELECT preview FROM msg_blobs WHERE key IN (SELECT value FROM json_each(?)) AND preview IS NOT NULL').bind(JSON.stringify(atts.map(a => `msg/${chatId}/${a}`))).all()).results || []).map(r => r.preview), []);
 const rid = (n = 16) => b64u(crypto.getRandomValues(new Uint8Array(n)));
 const isB64u = (s, max) => typeof s === 'string' && s.length > 0 && s.length <= max && /^[A-Za-z0-9_-]+$/.test(s);
 const idOk = (s, min = 8, max = 64) => typeof s === 'string' && s.length >= min && s.length <= max && /^[A-Za-z0-9_-]+$/.test(s);
@@ -552,6 +558,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
         ...(chk.keys ? keyInserts(env, msg.id, chk.keys) : [])]);
     } else {
       const atts = msg.atts ? JSON.parse(msg.atts) : [];
+      for (const p of await previewsOf(DB, chat.id, atts)) if (!atts.includes(p)) atts.push(p); /* bh-stream: an attachment's preview goes with it */
       await DB.batch([ // delete for everyone: only a tombstone is left
         DB.prepare('UPDATE chats SET ver = ver + 1, updated = ? WHERE id = ?').bind(now, chat.id),
         DB.prepare("UPDATE messages SET kind = 'tomb', ciphertext = NULL, sig = NULL, skey_id = NULL, skey_n = NULL, atts = NULL, size = 0, deleted = ?, ver = (SELECT ver FROM chats WHERE id = ?) WHERE id = ?").bind(now, chat.id, msg.id),
@@ -582,20 +589,29 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     { const l = await limited('att'); if (l) return l; }
     if (+(req.headers.get('content-length') || 0) > MAX_ATT) return fail(413, 'Attachments can be up to 25 MB');
     const buf = await req.arrayBuffer(); if (!buf.byteLength) return fail(400, 'Empty attachment'); if (buf.byteLength > MAX_ATT) return fail(413, 'Attachments can be up to 25 MB');
+    /* bh-stream: ?previewOf=<att> is a small encrypted MP3 of one of my attachments in this chat, for playing (the server can't
+       read either, so the sender's app makes it). One per attachment; it expires when the original does. */
+    const of = new URL(req.url).searchParams.get('previewOf'); let exp = now + ATT_TTL;
+    if (of != null) { if (!idOk(of, 16, 40)) return fail(400, 'Unknown attachment');
+      const o = await DB.prepare('SELECT * FROM msg_blobs WHERE key = ? AND uid = ?').bind(`msg/${chat.id}/${of}`, uid).first(); if (!o) return fail(404, 'Unknown attachment');
+      if (o.expires && now > o.expires) return fail(410, EXPIRED); if (o.preview) return fail(409, 'That attachment already has a preview');
+      if (await DB.prepare('SELECT 1 FROM msg_blobs WHERE chat_id = ? AND preview = ?').bind(chat.id, of).first()) return fail(400, "A preview can't have its own preview");
+      exp = o.expires || exp; }
     const att = rid(18), key = `msg/${chat.id}/${att}`;
     // chats aren't free storage: one person's files that haven't expired yet stay under MAX_ATT_LIVE (checked and counted in one step)
     const held = await DB.prepare('INSERT INTO msg_blobs (key, chat_id, uid, size, created, expires) SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE (SELECT COALESCE(SUM(size), 0) FROM msg_blobs WHERE uid = ?3 AND expires > ?5) + ?4 <= ?7')
-      .bind(key, chat.id, uid, buf.byteLength, now, now + ATT_TTL, MAX_ATT_LIVE).run();
+      .bind(key, chat.id, uid, buf.byteLength, now, exp, MAX_ATT_LIVE).run();
     if (!held.meta.changes) return fail(413, 'You have sent a lot of files this week. Files sent in chats last one week; try again when some have expired, or share them from your cloud.');
     try { await env.FILES.put(key, buf, { httpMetadata: { contentType: 'application/octet-stream' } }); } catch (e) { await DB.prepare('DELETE FROM msg_blobs WHERE key = ?').bind(key).run(); throw e; }
-    return json({ att, size: buf.byteLength, expires: now + ATT_TTL });
+    if (of != null) { await DB.prepare('UPDATE msg_blobs SET preview = ? WHERE key = ?').bind(att, `msg/${chat.id}/${of}`).run(); return json({ att, previewOf: of, size: buf.byteLength, expires: exp }); }
+    return json({ att, size: buf.byteLength, expires: exp });
   }
   { const am = sub.match(/^\/att\/([A-Za-z0-9_-]{16,40})$/); if (am && m === 'GET') {
-    const key = `msg/${chat.id}/${am[1]}`, row = await DB.prepare('SELECT expires FROM msg_blobs WHERE key = ?').bind(key).first();
+    const key = `msg/${chat.id}/${am[1]}`, row = await DB.prepare('SELECT * FROM msg_blobs WHERE key = ?').bind(key).first();
     if (row && row.expires && now > row.expires) { if (env.FILES) await env.FILES.delete(key); await DB.prepare('DELETE FROM msg_blobs WHERE key = ?').bind(key).run(); return fail(410, EXPIRED); }
     const obj = env.FILES && await env.FILES.get(key); if (!obj) return fail(row ? 410 : 404, row ? EXPIRED : 'No such attachment');
     const left = row && row.expires ? Math.max(0, Math.floor((row.expires - now) / 1000)) : 31536000;
-    return new Response(obj.body, { headers: { 'content-type': 'application/octet-stream', 'content-length': String(obj.size), 'cache-control': 'private, max-age=' + left, ...(row && row.expires ? { 'x-expires': String(row.expires) } : {}), 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*' } });
+    return new Response(obj.body, { headers: { 'content-type': 'application/octet-stream', 'content-length': String(obj.size), 'cache-control': 'private, max-age=' + left, ...(row && row.expires ? { 'x-expires': String(row.expires) } : {}), ...(row && row.preview ? { 'x-preview': row.preview } : {}), 'access-control-expose-headers': 'x-expires, x-preview', 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*' } });
   } }
   /* a file already in your cloud, shared by reference: it lasts as long as it's in your cloud (not end-to-end encrypted: cloud files are stored as uploaded) */
   if (sub === '/cloudref' && m === 'POST') {
@@ -609,9 +625,12 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   }
   { const rm = sub.match(/^\/ref\/([A-Za-z0-9_-]{16,40})$/); if (rm && m === 'GET') {
     const row = await DB.prepare('SELECT * FROM msg_refs WHERE id = ? AND chat_id = ?').bind(rm[1], chat.id).first(); if (!row) return fail(404, 'No such file');
-    const key = `users/${row.uid}/files/${row.file_key}`, rg = req.headers.get('range'), mm = rg && rg.match(/bytes=(\d*)-(\d*)/);
-    const head = env.FILES && await env.FILES.head(key); if (!head) return fail(410, 'The sender removed this file from their cloud.');
-    const type = mediaType(head.httpMetadata && head.httpMetadata.contentType), safe = { 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox", 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=300', 'access-control-allow-origin': '*', ...(row.name ? { 'content-disposition': 'attachment; filename*=UTF-8\'\'' + encodeURIComponent(row.name) } : {}) };
+    /* bh-stream: playing gets the sender's MP3 streaming copy (s:<key>) when there is one; ?dl=1 always gets the original, as a download */
+    const dl = new URL(req.url).searchParams.get('dl') === '1', rg = req.headers.get('range'), mm = rg && rg.match(/bytes=(\d*)-(\d*)/);
+    let key = `users/${row.uid}/files/${row.file_key}`, head = null, stream = false;
+    if (!dl && env.FILES && !/^s:/.test(row.file_key)) { const sk = `users/${row.uid}/files/s:${row.file_key}`; head = await env.FILES.head(sk); if (head) { key = sk; stream = true; } }
+    if (!head) head = env.FILES && await env.FILES.head(key); if (!head) return fail(410, 'The sender removed this file from their cloud.');
+    const type = stream ? 'audio/mpeg' : mediaType(head.httpMetadata && head.httpMetadata.contentType), safe = { 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox", 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=300', 'access-control-allow-origin': '*', ...(dl ? { 'content-disposition': 'attachment; filename*=UTF-8\'\'' + encodeURIComponent(row.name || 'file') } : {}) };
     if (mm && (mm[1] || mm[2])) { const size = head.size, start = mm[1] ? +mm[1] : Math.max(0, size - +mm[2]), end = mm[1] && mm[2] ? Math.min(+mm[2], size - 1) : size - 1; if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
       const part = await env.FILES.get(key, { range: { offset: start, length: end - start + 1 } }); return new Response(part.body, { status: 206, headers: { ...safe, 'content-type': type, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1) } }); }
     const obj = await env.FILES.get(key); return new Response(obj.body, { headers: { ...safe, 'content-type': type, 'content-length': String(obj.size) } });

@@ -5,13 +5,18 @@
 //   POST /v1/cloud/have {keys}        which files are already in the cloud (so only new ones upload)
 //   PUT  /v1/cloud/file/:key          upload a file (song, cover, CD image)
 //   GET  /v1/cloud/file/:key          download a file
-//   POST /v1/cloud/links {keys}       short-lived play links for the phone
+//   POST /v1/cloud/links {keys, play}  short-lived links for the phone; with play: true each song's streaming copy (s:<key>) when there is one
 //   POST /v1/cloud/mpu, PUT /v1/cloud/mpu/:n, POST /v1/cloud/mpu/done   big files in parts (a request can't be over 100 MB)
 //   GET  /v1/cloud/edits, POST /v1/cloud/edits {ops}, POST /v1/cloud/edits/ack {ids}   changes made in the web app, applied by the desktop
 // Free trial: 5 GB for one week. After that, uploads stop until a plan is chosen.
 // Other plans are set from the release site: a size (limit_bytes) and an end date (plan_until, NULL = always), e.g. the 500 GB supporter plan.
 export const TRIAL_BYTES = 5 * 1024 ** 3, TRIAL_MS = 7 * 864e5;
-const keyOk = k => typeof k === 'string' && /^[A-Za-z0-9:_.-]{1,120}$/.test(k);
+const keyOk = k => typeof k === 'string' && /^(?:s:)?[A-Za-z0-9:_.-]{1,120}$/.test(k);
+/* streaming copies (bh-stream): for every non-MP3 song the desktop also uploads a small MP3 under s:<key> (phones can't play
+   32-bit float WAV, and big files stream slowly). Playing (share links, the phone app, chats) prefers it; downloads always get
+   the original. It counts toward storage like any file, and goes when its original goes. */
+export const streamKey = k => 's:' + k;
+const withStreams = keys => [...new Set([...keys, ...keys.filter(k => !/^s:/.test(k)).map(streamKey)])];
 
 /* ---------- web edits: an operation log (users/<uid>/edits.json) the desktop applies to its library, then acks ----------
    Each op: { id, at, op, ...args }. Ids are the desktop's own ids (letters, digits, _ and -). Only known fields get through. */
@@ -163,7 +168,7 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
     return json({ files, ...info() });
   }
   if (p === '/v1/cloud/remove' && m === 'POST') { // take files out of the cloud (the projects stay listed)
-    const body = await req.json().catch(() => ({})), keys = [...new Set((body.keys || []).filter(keyOk))].slice(0, 5000);
+    const body = await req.json().catch(() => ({})), keys = [...new Set(withStreams([...new Set((body.keys || []).filter(keyOk))].slice(0, 5000)))]; /* a song's streaming copy goes with it */
     const freed = await removeOnce(env, keys.map(k => base + 'files/' + k)); // parallel removals of the same file give its space back once
     if (freed) { await giveBack(env, user.uid, freed); await fresh(); }
     return json({ ok: true, freed, ...info() });
@@ -174,7 +179,10 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
     return json({ have });
   }
   if (p === '/v1/cloud/links' && m === 'POST') {
-    const body = await req.json().catch(() => ({})), out = {}; for (const k of (body.keys || []).filter(keyOk).slice(0, 500)) out[k] = await streamLink(env, '@' + user.uid, 'files/' + k, user.uid); return json({ links: out });
+    const body = await req.json().catch(() => ({})), out = {}, stream = [], keys = (body.keys || []).filter(keyOk).slice(0, 500);
+    const has = []; if (body.play) for (let i = 0; i < keys.length; i += 50) has.push(...await Promise.all(keys.slice(i, i + 50).map(k => /^s:/.test(k) ? null : env.FILES.head(base + 'files/' + streamKey(k))))); /* play: the MP3 copy when there is one */
+    for (let i = 0; i < keys.length; i++) { const k = keys[i], use = has[i] ? streamKey(k) : k; if (has[i]) stream.push(k); out[k] = await streamLink(env, '@' + user.uid, 'files/' + use, user.uid); }
+    return json({ links: out, stream });
   }
   // big files go up in parts: start, send each part, finish
   if (p === '/v1/cloud/mpu' && m === 'POST') {
@@ -212,7 +220,7 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
       if (grow < 0) await giveBack(env, user.uid, -grow); else if (w.size < size) await giveBack(env, user.uid, size - w.size);
       await fresh(); return json({ ok: true, ...info() });
     }
-    if (m === 'DELETE') { const freed = await removeOnce(env, [key]); if (freed) await giveBack(env, user.uid, freed); return json({ ok: true }); } // parallel deletes give the space back once
+    if (m === 'DELETE') { const freed = await removeOnce(env, /^s:/.test(k) ? [key] : [key, base + 'files/' + streamKey(k)]); if (freed) await giveBack(env, user.uid, freed); return json({ ok: true }); } // parallel deletes give the space back once; its streaming copy goes too
   }
   return fail(404, 'Not found');
 }

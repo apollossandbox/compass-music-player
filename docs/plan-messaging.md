@@ -36,6 +36,39 @@ Messaging builds on the new profiles (docs/plan-profiles.md): handles, follows a
 - Encrypted chat files are saved by the app: it decrypts them on your device and uploads them like any file.
 - Server: migration 012, `PUT /att` (sets `expires`), `POST /cloudref`, `GET /ref/:id`, `POST /save`, and the hourly cron in wrangler.toml.
 
+## Songs in chats play as MP3, download as the original (owner, 2026-11-25, bh-stream)
+
+The owner: "automatically compress and convert non-MP3 files to MP3 when played through links or in chats. When downloaded
+they'll get the WAV." Phones can't play every file (iPhone Safari can't decode 32-bit float WAV), and big files stream slowly.
+
+**Cloud files shared by reference** (`POST /cloudref`): the server does it.
+- `GET /v1/msg/chats/:id/ref/:ref` plays: it serves the sender's MP3 streaming copy (`s:<key>`, made by the desktop app for
+  every non-MP3 song it uploads) when there is one, else the original. Range works; no `content-disposition`.
+- `GET /v1/msg/chats/:id/ref/:ref?dl=1` downloads: always the original, as an attachment named after the file.
+- Client: play with the plain URL; download with `?dl=1`. If the original is an MP3, turn it into a WAV before saving it:
+  decode it with WebAudio at its own sample rate and write a 16-bit PCM WAV with the same channels (`wavBytes`, `mp3Rate`
+  and `toWav` in backend/token-server/src/wav.js do exactly this; the share page and the phone app use them). Save it as
+  "<title>.wav"; if decoding fails, save the MP3. Show progress for big files.
+
+**End-to-end encrypted attachments** (`PUT /att`): the server can't read them, so the **sender's app** makes the preview.
+- Contract, for the chat UI when it's built:
+  1. Encrypt and upload the original: `PUT /v1/msg/chats/:id/att` → `{att, expires}`.
+  2. If it's audio and not an MP3: decode it, encode an MP3 (192 kbps, 44.1 kHz stereo; the desktop's `strmMp3` in index.html
+     does this in a worker), encrypt it with its **own** attachment key (`E.encryptAttachment`), and upload it with
+     `PUT /v1/msg/chats/:id/att?previewOf=<att>` → `{att: <previewAtt>, previewOf, expires}`.
+     It gets the original's `expires`, so both last the same week and the hourly cleanup deletes both together.
+     One preview per attachment; only the attachment's sender can add it; a preview can't have its own preview;
+     an expired attachment can't get one (410).
+  3. Send the message with both inside the encrypted body, e.g. `{text, att: {id, key, ...ref}, preview: {id, key, ...ref, type: 'audio/mpeg'}}`,
+     and list both ids in `atts` (`atts: [att, previewAtt]`) so the server knows they belong to the message.
+- Receiving: play the preview (decrypt it, play as `audio/mpeg`); **Download** gets the original (WAV as is; an MP3 original
+  is turned into a WAV the same way as above). No preview yet (an old message, or the sender's app couldn't make one): play
+  the original, and if it won't play, say "This song is still being prepared for phones" or offer the download.
+- `GET /att/:att` names the preview in the `x-preview` header (exposed to browsers), so a client that only has the original's
+  id can still find it.
+- Deleting a message for everyone deletes its attachments and their previews.
+- Server: migration 014 (`msg_blobs.preview`), `PUT /att?previewOf=`, the `x-preview` header; tests in test/messages.mjs.
+
 ## Encryption design
 
 The server only ever stores encrypted messages it cannot read.
