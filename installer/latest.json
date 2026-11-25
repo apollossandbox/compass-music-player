@@ -1,8 +1,8 @@
 {
-  "version": "2.0.27",
+  "version": "2.0.28",
   "installerVersion": "2.0.27",
   "live": {
-    "shell": "1d58c0dd6475ba64",
+    "shell": "0faf3cfc16ac92d3",
     "files": [
       {
         "p": "icon.png",
@@ -11,88 +11,88 @@
       },
       {
         "p": "index.html",
-        "sha256": "167bad709acf7e03bf31d2e827fccca8de72c3f5b0fb344fa93d3f071d744dc5",
-        "size": 1174764
+        "sha256": "599e42b2b7a65540c37d44919e1f77627e851c1890b8690b4d7f4598e6db20cb",
+        "size": 1167201
       },
       {
         "p": "lib/GLTFExporter.js",
-        "sha256": "2c8c81862540a82e9dfdc5b28fcceb673ede3789175fbac69604569388a54649",
-        "size": 60096
+        "sha256": "a228cae09518e5034600a1aec65c3b3453f706f8943e542721c63c5e5727499c",
+        "size": 57871
       },
       {
         "p": "lib/GLTFLoader.js",
-        "sha256": "430707158b6a8a61e7b185f07166eef12607f2016a7d2b99463e17fafe5dc561",
-        "size": 100179
+        "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6",
+        "size": 96550
       },
       {
         "p": "lib/jsQR.js",
-        "sha256": "aec81b459d4e3856885fca04b497474227396ab793daedf402fd80f7b9fcc337",
-        "size": 266986
+        "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+        "size": 256885
       },
       {
         "p": "lib/jszip.min.js",
-        "sha256": "f12f367798e35ee2d9993dba6167fc61ddb52fb89880f5a99fbb606335188410",
-        "size": 97642
+        "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
+        "size": 97630
       },
       {
         "p": "lib/lame.min.js",
-        "sha256": "53b4daef2fa4ce99ef2df225de7f1ffea68d71f829415843228415cbba841cd0",
-        "size": 156350
+        "sha256": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4",
+        "size": 156043
       },
       {
         "p": "lib/mp4-muxer.js",
-        "sha256": "34f642ab75f816f3ac6d18ef90796b5ae0522875abc75e0389acb3d72dc73f3d",
-        "size": 74698
+        "sha256": "bba88082053511b898c921e71a865478821a674d779ba0c7028c78c921fecaf6",
+        "size": 72829
       },
       {
         "p": "lib/qrcode.js",
-        "sha256": "4b6133cbb5a13ecdc26cfa897d0daf7bb9b08232032cdd381e82f2baf3653b5f",
-        "size": 58991
+        "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
+        "size": 56694
       },
       {
         "p": "lib/three.min.js",
-        "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9",
-        "size": 603451
+        "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+        "size": 603445
       },
       {
         "p": "plugins/host.js",
-        "sha256": "8c4427fb8d68acc98f857ab6b25ed8ec5d4b8c661f2bd9879ad819d08e636b2c",
-        "size": 3720
+        "sha256": "38fc4f5e3efd000cb415029028582a44033aa23e259e0d976f387a1e3d4cc798",
+        "size": 3653
       },
       {
         "p": "plugins/soundboard/app.js",
-        "sha256": "243abf187d46c0ff9bd58bb3b19dbd273fb321a650e846976d9943261867974c",
-        "size": 42447
+        "sha256": "2c69c369f0426db97d62097731e3ef2f22c3d4e7c0bd8959f708942a212d4ef9",
+        "size": 41537
       },
       {
         "p": "plugins/soundboard/bridge.js",
-        "sha256": "f9cd86126dff649c374f0673a4681261bba4777835270a37fde12044824c0108",
-        "size": 3435
+        "sha256": "a9ecd198a5fd78940314c10d7ea0fafabbd7ccce86bfab0b1cd800a04e74c8dc",
+        "size": 3385
       },
       {
         "p": "plugins/soundboard/compass.css",
-        "sha256": "281e1cf9d7b179561602a2a794ba657046d785995e1d4f815118a15ba7fa334a",
-        "size": 3641
+        "sha256": "2c0466ba0c105002ea4d4b10f3657e19aa75257041d7ff84add41c50d03d0214",
+        "size": 3593
       },
       {
         "p": "plugins/soundboard/hardware.js",
-        "sha256": "4ef7caf375fb7b04734115c2501b26fae85f38ce994f58ea7bb24714a79ea244",
-        "size": 21793
+        "sha256": "0244435f8a6ca7f1e1cbb242f009b7662b359eee4c285c95c5f3e8214b49a698",
+        "size": 21406
       },
       {
         "p": "plugins/soundboard/index.html",
-        "sha256": "cc7cf971567e329dd9b567e07599418203a437155fbc84b56274735675d5d8a5",
-        "size": 7411
+        "sha256": "af07e557869b874758f8b4595ecedf30758b406a450e63e6b56b3f40d9c85886",
+        "size": 7268
       },
       {
         "p": "plugins/soundboard/styles.css",
-        "sha256": "54f4946a5ff5253e205716de97e16b48a52a8121e4a3f5c65df89fef27d95a9f",
-        "size": 28070
+        "sha256": "fee25e5704121201e1f348c50e035ac7955fbc1a928202e27c1b63d6291dccec",
+        "size": 27779
       },
       {
         "p": "sounds/README.txt",
-        "sha256": "e2ad7ab275efa976c4a2ea248b84942f8c9ddcc531699380618f5e2eee688f69",
-        "size": 163
+        "sha256": "faba4df6a0916d1cf79220798291b240e0fd91de1b0cbe992bd098a3bba80299",
+        "size": 162
       },
       {
         "p": "store/sxteen-ways-movie/01 Movie Intro.wav",
@@ -109,9 +109,17 @@
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "Pressing a button moves only that button: page redraws no longer pop the cards or slide the highlights. Covers are made in small sizes in the background and kept in memory: pages open faster and use far less memory. CD Player: play and pause no longer rebuild the 3D case; the idle sway uses half the power. Album colors blend smoothly when you switch albums. The selected menu item has the 3D look in every style. Light mode: the 3D studio in the CD viewer and CD Player is light too. Update button: a menu with Check for updates (Install new update when one is waiting), recent downloads and uploads, and every update installed in the background. The Archive button is gone; archived projects are at the end of the Library. CD cases go to the cloud at startup and a few seconds after you change a design, so the phone shows the real case. Security: the soundboard runs at its own private address and can't reach the app; saved files can't be programs; folder buttons only open folders; only installed or chosen programs start; the cloud bridge only talks to Compass's server; soundboard hotkeys need a modifier, F-key or numpad key.",
+  "notes": "The CD Player button opens the playing song's CD while music plays, otherwise every disc. Light mode: the CD viewer's toolbar icons are dark and readable.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.28",
+      "d": "2026-11-25",
+      "items": [
+        "The CD Player button opens the playing song's CD while music plays, otherwise every disc.",
+        "Light mode: the CD viewer's toolbar icons are dark and readable."
+      ]
+    },
     {
       "v": "2.0.27",
       "d": "2026-11-25",
@@ -287,20 +295,6 @@
         "Custom sort starts from the order you see; a new folder stays where its projects were.",
         "The CD button on a project opens the CD viewer without starting the music.",
         "Smaller fixes: correct Library counts, the search isn't kept across restarts, no theming archived projects, no + on albums, one-line card subtitles."
-      ]
-    },
-    {
-      "v": "2.0.8",
-      "d": "2026-11-25",
-      "items": [
-        "Playing a song no longer shakes the screen: only the song you play gives a small nudge; nothing else moves.",
-        "Your username stays the same every time (reserved names are never shown as yours).",
-        "A release date still ahead reads Releases, not Released.",
-        "CD viewer: the time reads 0:00 / 4:20; a click keeps the CD spinning, dragging stops it, double-click turns the spin on or off.",
-        "Cover window: Featured is now Cover art.",
-        "The Store no longer shows an Artists row.",
-        "Your albums no longer show Add disc.",
-        "The FL Studio logo shows in the Track Menu and the Launcher, and appears as soon as you link a project file."
       ]
     }
   ]
