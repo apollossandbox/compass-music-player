@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.15 · 2026-11-25
+
+- Stats is now Wrapped: minutes listened, top song, top artist and top project in four bold panels.
+- The Library button always opens the library, even when Stats or Archive is open.
+
 ## 2.0.14 · 2026-11-25
 
 - Settings › Experimental build: get test versions early. Off by default.
