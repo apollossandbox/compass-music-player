@@ -155,3 +155,5 @@ CREATE TABLE IF NOT EXISTS shares (
   skin TEXT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS shares_owner_ref ON shares(uid, kind, ref);
+-- 013 folder links: folder = JSON {groups: [{id, title, artist, cover}], icon}; each item in a folder link has g (its project)
+ALTER TABLE shares ADD COLUMN folder TEXT;
