@@ -162,6 +162,8 @@ ALTER TABLE shares ADD COLUMN folder TEXT;
 -- 017 selections: links for some discs or a custom list of a project's songs (several links per project)
 ALTER TABLE shares ADD COLUMN sel TEXT;
 ALTER TABLE shares ADD COLUMN sel_id TEXT NOT NULL DEFAULT '';
+-- 018 project logo on links
+ALTER TABLE shares ADD COLUMN logo_key TEXT;
 DROP INDEX IF EXISTS shares_owner_ref;
 CREATE UNIQUE INDEX IF NOT EXISTS shares_owner_ref ON shares(uid, kind, ref, sel_id);
 

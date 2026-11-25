@@ -392,6 +392,7 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
   await bad({ id: 'op000009', op: 'renameProject', colId: '../x', name: 'x' }, 'bad project id'); await bad({ id: 'op000009', op: 'renameProject', colId: 'pw1', name: '   ' }, 'empty name');
   await bad({ id: 'op000009', op: 'reorder', colId: 'pw1', order: 'tw1' }, 'order not a list'); await bad({ id: 'op000009', op: 'setProjectMeta', colId: 'pw1', fields: { type: 'folder' } }, 'folder type');
   await bad({ id: 'op000009', op: 'addTrack', colId: 'pw1', track: { id: 'a b' } }, 'bad song id'); await bad({ id: 'op000009', op: 'setTrackMeta', trackId: 'tw1', fields: { bpm: 9999 } }, 'bad tempo');
+  await bad({ id: 'op000009', op: 'setLogo', colId: 'pw1', logoId: 'a/b' }, 'bad logo id'); await bad({ id: 'op000009', op: 'setLogo', logoId: 'lg1' }, 'logo without a project');
   ok('refused: not JSON', (await go('/v1/cloud/edits', '{nope')).status === 400); ok('refused: no ops', (await go('/v1/cloud/edits', { ops: [] })).status === 400);
   ok('refused: too many at once', (await go('/v1/cloud/edits', { ops: Array.from({ length: 201 }, (_, i) => ({ id: 'opbulk' + i, op: 'deleteProject', colId: 'x' })) })).status === 400);
   ok('refused: a huge request', (await go('/v1/cloud/edits', { ops: [{ id: 'op000010', op: 'setTrackMeta', trackId: 'tw1', fields: { lyrics: 'x'.repeat(600e3) } }] })).status === 413);
@@ -451,6 +452,15 @@ ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text())
     ok('Range past the end is refused', (await req('/s/' + sh.id + '/a/0', { headers: { range: 'bytes=50-60' } })).status === 416);
     ok('no such song', (await req('/s/' + sh.id + '/a/5')).status === 404); }
   { const cv = await req('/s/' + sh.id + '/cover'); ok('the cover is public and cacheable', cv.status === 200 && (await cv.text()) === 'PNGCOVER' && /max-age=\d{4,}/.test(cv.headers.get('cache-control'))); }
+  { /* bh-plogo: a project's logo on its link */
+    ok('no logo: none on the link', (await req('/s/' + sh.id + '/logo')).status === 404 && (await J('/s/' + sh.id + '/meta')).j.logo === null);
+    await up('logo:L1', 'PNGLOGO', 'image/png'); await up('logo:bad', '<html>', 'text/html');
+    ok('a logo not in the cloud is refused', (await J('/v1/shares/' + sh.id, { as: O, method: 'PATCH', body: { logo: 'logo:nope' } })).s === 409);
+    const p = await J('/v1/shares/' + sh.id, { as: O, method: 'PATCH', body: { logo: 'logo:L1' } }); ok('owner sets the logo', p.s === 200 && p.j.share.logoKey === 'logo:L1');
+    const lg = await req('/s/' + sh.id + '/logo'), m = await J('/s/' + sh.id + '/meta'); ok('the logo is public, cacheable and nosniff', lg.status === 200 && (await lg.text()) === 'PNGLOGO' && /max-age=\d{4,}/.test(lg.headers.get('cache-control')) && lg.headers.get('x-content-type-options') === 'nosniff' && /^\/s\/[^/]+\/logo\?v=\d+$/.test(m.j.logo));
+    await J('/v1/shares/' + sh.id, { as: O, method: 'PATCH', body: { logo: 'logo:bad' } }); ok('a logo that is not an image never runs as a page', (await req('/s/' + sh.id + '/logo')).headers.get('content-type') === 'application/octet-stream');
+    const again = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'track', ref: 't1', title: 'First Song v2', items: [{ ...item, w: undefined, title: 'First Song v2' }] } }); ok('sending the link again without logo keeps it', again.j.share.logoKey === 'logo:bad');
+    const off = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'track', ref: 't1', title: 'First Song v2', logo: null, items: [{ ...item, w: undefined, title: 'First Song v2' }] } }); ok('logo: null removes it', off.j.share.logoKey === null && (await req('/s/' + sh.id + '/logo')).status === 404); }
   ok('downloads are off by default', (await req('/s/' + sh.id + '/d/0')).status === 403);
   ok('owner allows downloads (PUT works like PATCH)', (await J('/v1/shares/' + sh.id, { as: O, method: 'PUT', body: { allowDownload: true } })).j.share.allowDownload === true);
   { const d = await req('/s/' + sh.id + '/d/0'); ok('download comes as a file named after the song', d.status === 200 && /attachment/.test(d.headers.get('content-disposition')) && /First Song v2\.mp3/.test(d.headers.get('content-disposition')) && (await d.text()) === '0123456789');
