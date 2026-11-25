@@ -1,11 +1,20 @@
 {
-  "version": "2.0.11",
+  "version": "2.0.12",
   "file": "Compass-Setup.exe",
-  "size": 84972863,
-  "sha256": "f925ae23eece304a355ddfc34763f9c6718050e5ef42c5953026f139a8a99747",
-  "notes": "The window title and update messages also show plain version numbers.",
+  "size": 84973477,
+  "sha256": "47eadf0753a5f1a9e37b93d408455241a371cafe91d70c9cc80f88eb6a1696b2",
+  "notes": "Your CDs: right-click a design to open it, use it as the CD's design, or delete it. Verified digital albums can't be edited in the CD Creator; you're offered Make My Version instead. CD viewer: the Simple button is back to its normal size.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.12",
+      "d": "2026-11-25",
+      "items": [
+        "Your CDs: right-click a design to open it, use it as the CD's design, or delete it.",
+        "Verified digital albums can't be edited in the CD Creator; you're offered Make My Version instead.",
+        "CD viewer: the Simple button is back to its normal size."
+      ]
+    },
     {
       "v": "2.0.11",
       "d": "2026-11-25",
@@ -200,17 +209,6 @@
         "Every account gets sxteen ways' Movie as an example disc in the CD Player. Open it in the CD Creator to see how it's made or change it.",
         "Store albums you own get the artist's real CD case, ready to edit in the CD Creator.",
         "Settings is compact: two columns, one line per setting. Hover a setting to read what it does."
-      ]
-    },
-    {
-      "v": "1.31.0",
-      "d": "2026-11-22",
-      "items": [
-        "Every project's name, cover and tracklist now goes up to your cloud automatically, a few seconds after you change it. Songs and files only go up for the projects you choose.",
-        "Projects from your other devices show up in your library with their cover and tracklist. A hollow download button on the cover means the songs aren't on this computer yet: click it (or press play) to download them.",
-        "If the songs aren't in the cloud yet, Compass asks the computer that has them to upload them on its next sync, then downloads them here once they're up.",
-        "Web app: your profile and username stay saved. It no longer asks you to set up your profile every time you open it.",
-        "Web app: projects whose songs are only on your computer show a download button. Tap it to ask your computer to upload them."
       ]
     }
   ]
