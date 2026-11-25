@@ -548,6 +548,7 @@ html[data-skin="visualizer"][data-tone="light"] nav { background: linear-gradien
 /* bh-addlib: the undesignated drawer under a project's tracklist, and Add to library from a share link (/app?add=<id>) */
 .cuts { margin: 16px 0 0; } .cuts-h { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 22px; font: inherit; font-weight: 700; font-size: 15px; color: var(--ink2); background: transparent; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); -webkit-touch-callout: none; user-select: none; } .cuts-h svg { transition: transform .2s; } .cuts.open .cuts-h svg { transform: rotate(90deg); }
 .cuts-list { list-style: none; margin: 10px 0 0; padding: 6px 0; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); } .cuts-list li { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 8px 0 14px; } .cuts-list li b { display: block; font-size: 16px; } .cuts-list li small { display: block; color: var(--ink2); font-size: 13px; } .cuts-list li .grow { flex: 1; min-width: 0; } .cuts-list .cuts-empty { color: var(--ink2); font-size: 14px; padding: 8px 14px; }
+.pw.simple .daw-tag { display: none !important; } /* simple view: no DAW icons on the songs */
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
