@@ -263,7 +263,8 @@ window.hardware = (() => {
         if (e.button !== 0) return;
         try { p.setPointerCapture(e.pointerId); } catch {}
         const r = p.getBoundingClientRect();
-        hit(i, 0.55 + 0.45 * Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)));
+        const y = r.height ? (e.clientY - r.top) / r.height : 1; // no size (not laid out yet): full hit, never NaN
+        hit(i, 0.55 + 0.45 * Math.min(1, Math.max(0, Number.isFinite(y) ? y : 1)));
       });
       p.addEventListener('contextmenu', async (e) => {
         e.preventDefault();
