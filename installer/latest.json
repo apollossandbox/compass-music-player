@@ -1,5 +1,5 @@
 {
-  "version": "2.0.56",
+  "version": "2.0.57",
   "installerVersion": "2.0.52",
   "live": {
     "shell": "4c72557841197fa7",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "1b17063387d50d1d1b8456ca3f925e8c3c5140aa265bb366459bb81251d45898",
-        "size": 1422843
+        "sha256": "b1f82026e282692c3051820aef2f8a7f3383123e724221fdd12a08a911f767cb",
+        "size": 1463904
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,21 @@
   "file": "Compass-Setup.exe",
   "size": 85082401,
   "sha256": "dd84b9b70727a1dbac5a9b7720d54345df364f90105f76b49aeb72d3c75b1faf",
-  "notes": "Five new styles, each in dark and light: Visualizer, Night Shift, Aluminum, Glass Red and Space Cadet. CD Creator button on the All discs page (bottom right) and in the CD viewer toolbar. CD Creator: Panel closes the case (press it again to close it too); the mouse wheel resizes the selected picture under the pointer and zooms anywhere else. Print sheets use the CD100 template for every design. The cover viewer pages with the mouse wheel, Page Up/Down and arrow keys, without setting off Soundboard keys.",
+  "notes": "Vinyl: CD Creator › Template › Vinyl makes a 12 in LP design (sleeve front, back, spine, inner sleeve, side A and B labels) with print files, a 3D sleeve and record, and a CD | Vinyl switch in the CD Player. The record spins while its songs play. Track menu: Rename and Edit are back, right after Details. The playing queue follows the project right away when songs are added, moved, reordered or removed. Duplicate songs are merged automatically, and deleting an album takes its own songs with it, so they can't pile up again. All songs: List or Grid, song folders, Most played and Length sorts, and Delete songs in no project. Faster page switching: pages you come back to are reused instead of rebuilt, and the Crystal colour fade no longer redraws the whole app.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.57",
+      "d": "2026-11-25",
+      "items": [
+        "Vinyl: CD Creator › Template › Vinyl makes a 12 in LP design (sleeve front, back, spine, inner sleeve, side A and B labels) with print files, a 3D sleeve and record, and a CD | Vinyl switch in the CD Player. The record spins while its songs play.",
+        "Track menu: Rename and Edit are back, right after Details.",
+        "The playing queue follows the project right away when songs are added, moved, reordered or removed.",
+        "Duplicate songs are merged automatically, and deleting an album takes its own songs with it, so they can't pile up again.",
+        "All songs: List or Grid, song folders, Most played and Length sorts, and Delete songs in no project.",
+        "Faster page switching: pages you come back to are reused instead of rebuilt, and the Crystal colour fade no longer redraws the whole app."
+      ]
+    },
     {
       "v": "2.0.56",
       "d": "2026-11-25",
@@ -281,14 +293,6 @@
       "d": "2026-11-25",
       "items": [
         "Open in FL Studio (and every other DAW) shows the DAW's own icon instead of a play arrow, in the song menu and the song's Details sheet."
-      ]
-    },
-    {
-      "v": "2.0.37",
-      "d": "2026-11-25",
-      "items": [
-        "Clicking the song that's playing (the row, its title or its play button) starts it over instantly, without reloading it.",
-        "The full-size cover window tilts only a little, and only while the cursor is on the cover; move off it and the cover sits flat and still."
       ]
     }
   ]
