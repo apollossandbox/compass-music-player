@@ -5,7 +5,9 @@
 //   GET  /v1/tokens                  your tokens, each with its signed certificate        (signed in)
 //   POST /v1/claim   {release}       claim a free release                                  (signed in)
 //   POST /v1/redeem  {code}          redeem a QR card or wholesale code                    (signed in)
+//   POST /v1/tokens/:id/redeem       open (redeem) your sealed copy; counted as the sale    (signed in, owner)
 //   GET  /v1/files/:release/:name    download a file of a release you own                  (signed in)
+// A new copy arrives sealed (redeemed NULL): its audio and files are refused (409, sealed: true) until its owner opens it.
 //   POST /v1/admin/release {...}     create or update a release                            (admin)
 //   POST /v1/admin/codes {release, count, batch}   make one-time codes, returned once     (admin)
 // Signed in = a Firebase ID token in "Authorization: Bearer ...".
@@ -24,6 +26,7 @@ const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')
 const rid = (n = 16) => b64u(crypto.getRandomValues(new Uint8Array(n)));
 const sha256 = async s => b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const sealedFail = () => json({ error: 'Open this album first', sealed: true }, 409); // a copy nobody has opened yet: no audio or files
 
 /* ---------- Firebase sign-in: check the ID token's signature against Google's published keys ---------- */
 let googleKeys = null, googleKeysAt = 0;
@@ -119,19 +122,29 @@ async function route(req, env) {
   if (p === '/v1/log' && m === 'POST') { await env.DB.prepare('INSERT INTO client_logs (uid, at, app, what, detail) VALUES (?, ?, ?, ?, ?)').bind(user.uid, Date.now(), String(body.app || '').slice(0, 20), String(body.what || '').slice(0, 80), String(body.detail || '').slice(0, 600)).run().catch(() => {}); return json({ ok: true }); } // errors the apps report
   { const cr = await cloudRoute(req, env, user, p, m, json, fail, streamLink); if (cr) return cr; }
   if (p === '/v1/stream' && m === 'POST') {
-    const rel = String(body.release || ''), own = await env.DB.prepare('SELECT id FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, rel).first(); if (!own) return fail(403, "You don't own this album");
+    const rel = String(body.release || ''), own = await env.DB.prepare('SELECT id, redeemed FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, rel).first(); if (!own) return fail(403, "You don't own this album"); if (own.redeemed == null) return sealedFail();
     const r = await env.DB.prepare('SELECT files FROM releases WHERE id = ?').bind(rel).first(), urls = {}; for (const n of JSON.parse((r && r.files) || '[]')) urls[n] = await streamLink(env, rel, n, user.uid); return json({ urls });
   }
   if (p === '/v1/tokens' && m === 'GET') {
     const rows = (await env.DB.prepare('SELECT t.*, r.title, r.artist, r.files, r.cover, r.size FROM tokens t JOIN releases r ON r.id = t.release WHERE t.owner = ? ORDER BY t.minted').bind(user.uid).all()).results;
-    return json({ tokens: await Promise.all(rows.map(async t => ({ id: t.id, release: t.release, title: t.title, artist: t.artist, no: t.no, size: t.size, origin: t.origin, minted: t.minted, files: [...(t.cover ? [t.cover] : []), ...JSON.parse(t.files || '[]')], cert: await certFor(env, t) }))) });
+    return json({ tokens: await Promise.all(rows.map(async t => ({ id: t.id, release: t.release, title: t.title, artist: t.artist, no: t.no, size: t.size, origin: t.origin, minted: t.minted, redeemed: t.redeemed ?? null, files: [...(t.cover ? [t.cover] : []), ...JSON.parse(t.files || '[]')], cert: await certFor(env, t) }))) });
   }
+  { const rd = p.match(/^\/v1\/tokens\/([A-Za-z0-9_-]{4,64})\/redeem$/); if (rd && m === 'POST') { // the owner opens a sealed copy: this is the moment chart services count the sale
+    const t = await env.DB.prepare('SELECT * FROM tokens WHERE id = ?').bind(rd[1]).first();
+    if (!t || t.owner !== user.uid) return fail(404, 'No such album in your library'); // someone else's copy looks the same as no copy
+    if (t.redeemed != null) return json({ ok: true, token: t.id, release: t.release, redeemed: t.redeemed, already: true });
+    const now = Date.now(), res = await env.DB.batch([
+      env.DB.prepare('UPDATE tokens SET redeemed = ? WHERE id = ? AND owner = ? AND redeemed IS NULL').bind(now, t.id, user.uid),
+      env.DB.prepare("INSERT INTO events (token, kind, to_uid, at, detail) SELECT ?, 'redeem', ?, ?, ? WHERE changes() > 0").bind(t.id, user.uid, now, 'opened by the owner (' + t.origin + ')'),
+    ]);
+    if (!res[0].meta.changes) { const again = await env.DB.prepare('SELECT redeemed FROM tokens WHERE id = ?').bind(t.id).first(); return json({ ok: true, token: t.id, release: t.release, redeemed: again && again.redeemed, already: true }); } // opened twice at once: the first one counts
+    return json({ ok: true, token: t.id, release: t.release, redeemed: now, already: false }); } }
   if (p === '/v1/claim' && m === 'POST') {
     const rel = await env.DB.prepare('SELECT * FROM releases WHERE id = ? AND listed = 1').bind(String(body.release || '')).first(); // drafts can't be claimed
     if (!rel) return fail(404, 'No such release');
     if (!rel.free) return fail(402, 'This album isn\'t free');
     const r = await mint(env, user.uid, rel.id, 'free'); if (r.error) return fail(409, r.error);
-    return json({ token: r.token.id, release: rel.id, already: !!r.already, cert: await certFor(env, r.token) });
+    return json({ token: r.token.id, release: rel.id, already: !!r.already, redeemed: r.token.redeemed ?? null, cert: await certFor(env, r.token) });
   }
   if (p === '/v1/redeem' && m === 'POST') {
     const code = normCode(body.code); if (code.length < 8) return fail(400, 'That code isn\'t valid');
@@ -140,18 +153,19 @@ async function route(req, env) {
     if (row.used_by && row.used_by !== user.uid) return fail(409, 'That code was already used');
     if (row.used_by) { // used by you before: it gives back the copy you have, never a new one (an album that was taken back stays taken back)
       const have = await env.DB.prepare('SELECT * FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, row.release).first(); if (!have) return fail(409, 'That code was already used');
-      return json({ token: have.id, release: row.release, already: true, cert: await certFor(env, have) }); }
+      return json({ token: have.id, release: row.release, already: true, redeemed: have.redeemed ?? null, cert: await certFor(env, have) }); }
     if (!row.used_by) { const u = await env.DB.prepare('UPDATE codes SET used_by = ?, used_at = ? WHERE hash = ? AND used_by IS NULL').bind(user.uid, Date.now(), hash).run(); if (!u.meta.changes) return fail(409, 'That code was already used'); }
     const r = await mint(env, user.uid, row.release, 'card', 'code ' + (row.batch || ''));
     if (r.error) { await env.DB.prepare('UPDATE codes SET used_by = NULL, used_at = NULL WHERE hash = ? AND used_by = ?').bind(hash, user.uid).run(); return fail(409, r.error); } // the code stays usable if minting failed
-    return json({ token: r.token.id, release: row.release, already: !!r.already, cert: await certFor(env, r.token) });
+    return json({ token: r.token.id, release: row.release, already: !!r.already, redeemed: r.token.redeemed ?? null, cert: await certFor(env, r.token) });
   }
   const f = p.match(/^\/v1\/files\/([^/]+)\/(.+)$/);
   if (f && m === 'GET') {
     const [, release, name] = f.map(decodeURIComponent);
     if (!env.FILES) return fail(503, 'Downloads are not switched on yet');
-    const own = await env.DB.prepare('SELECT id FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, release).first();
+    const own = await env.DB.prepare('SELECT id, redeemed FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, release).first();
     if (!own) return fail(403, 'You don\'t own this album');
+    if (own.redeemed == null) return sealedFail();
     const obj = await env.FILES.get(`releases/${release}/${name}`); if (!obj) return fail(404, 'File not found');
     return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'application/octet-stream', 'access-control-allow-origin': '*', ...SAFE_HDRS } });
   }
@@ -192,7 +206,7 @@ async function route(req, env) {
     const uidOk = u => /^[A-Za-z0-9]{6,128}$/.test(String(u || ''));
     { const am = p.match(/^\/v1\/admin\/account\/([^/]+)$/); if (am && m === 'GET') {
       const uid = decodeURIComponent(am[1]); if (!uidOk(uid)) return fail(400, 'That account ID looks wrong');
-      const toks = (await env.DB.prepare('SELECT t.id, t.release, t.no, t.origin, t.minted, r.title, r.artist, r.size FROM tokens t JOIN releases r ON r.id = t.release WHERE t.owner = ? ORDER BY t.minted').bind(uid).all()).results;
+      const toks = (await env.DB.prepare('SELECT t.id, t.release, t.no, t.origin, t.minted, t.redeemed, r.title, r.artist, r.size FROM tokens t JOIN releases r ON r.id = t.release WHERE t.owner = ? ORDER BY t.minted').bind(uid).all()).results;
       const c = await env.DB.prepare('SELECT * FROM cloud_users WHERE uid = ?').bind(uid).first();
       return json({ uid, tokens: toks, cloud: c ? { plan: c.plan, bytes: c.bytes, limit: limitOf(c), until: c.plan === 'trial' ? c.trial_start + TRIAL_MS : c.plan_until || null, canUpload: canUpload(c), note: c.plan_note || '', libraryAt: c.library_at } : null });
     } }
