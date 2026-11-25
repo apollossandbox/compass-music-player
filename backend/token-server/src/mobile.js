@@ -109,7 +109,8 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
 .cdlist ol { list-style: none; margin: 0; padding: 6px; } .cdlist button { display: flex; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 10px; text-align: left; font-weight: 600; } .cdlist button:active { background: var(--line); } .cdlist span { width: 22px; text-align: right; color: var(--ink3); font-variant-numeric: tabular-nums; }
 .case.open .front { transform: translateZ(1px) rotateY(-112deg); transform-origin: left center; transition: transform .6s cubic-bezier(.2,.8,.3,1); } .case .front { transition: transform .5s cubic-bezier(.2,.8,.3,1); transform-origin: left center; }
 @media (min-width: 900px) { .cdg { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } .cdlist { position: absolute; right: 24px; top: 80px; width: 320px; max-height: calc(100vh - 300px); margin: 0; } }
-#cd > * { flex-shrink: 0; } #cd.has3d { padding-bottom: calc(28px + var(--safe-b)); justify-content: space-between; } #cd.has3d .case { height: auto !important; flex: 1 1 auto !important; min-height: 180px; width: 100% !important; } /* the 3D case gets all the room between the title and the controls */
+#cd > * { flex-shrink: 0; } #cd.has3d { padding-bottom: calc(28px + var(--safe-b)); justify-content: space-between; } #cd.lt3d { color: #12161d; } #cd.lt3d .cap span + span, #cd.lt3d .cdt { color: rgba(18,22,29,.65); } /* dark text on the light studio */
+#cd.has3d .case { height: auto !important; flex: 1 1 auto !important; min-height: 180px; width: 100% !important; } /* the 3D case gets all the room between the title and the controls */
 .cd3d { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; touch-action: none; z-index: 0; } #cd > :not(.cd3d) { position: relative; z-index: 1; } #cd > .cdtop-l, #cd > .dsel { position: absolute; z-index: 2; } /* the studio is the whole screen */
 .case { --w: 300px; --h: 264px; --d: 22px; width: var(--w); height: var(--h); perspective: 1100px; }
 .case .o { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .08s linear; }
@@ -374,7 +375,7 @@ async function downloadCol(c, T) { if (!c) return; try { T = T || colTracks(c).f
 const fmt = s => { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function discs() { return sorted(items().filter(x => x.kind !== 'folder')).map(x => discFor(x.kind + ':' + x.id)).filter(Boolean); }
 function discFor(k) { const [kind, ...r] = String(k).split(':'), id = r.join(':');
-  if (kind === 'dig') { const t = (st.mine || []).find(m => m.release === id); if (!t) return null; return { key: 'dig:' + id, rel: id, title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(id) + "')", songs: t.files.filter(n => !isImg(n)).map(song), back: '/v1/store/' + encodeURIComponent(id) + '/cd/tray', model: (() => { const r = (st.store || []).find(x => x.id === id); return !st.store || (r && r.cdkit && r.cdkit.model) || !r ? '/v1/store/' + encodeURIComponent(id) + '/cd/model' : null; })(), play: i => playAlbum(t, i) }; }
+  if (kind === 'dig') { const t = (st.mine || []).find(m => m.release === id); if (!t) return null; return { key: 'dig:' + id, rel: id, title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(id) + "')", songs: t.files.filter(n => !isImg(n)).map(song), back: '/v1/store/' + encodeURIComponent(id) + '/cd/tray', kit: (() => { const r = (st.store || []).find(x => x.id === id); return r && r.cdkit && r.cdkit.keys ? { keys: r.cdkit.keys, base: '/v1/store/' + encodeURIComponent(id) + '/cd/' } : null; })(), model: (() => { const r = (st.store || []).find(x => x.id === id); return !st.store || (r && r.cdkit && r.cdkit.model) || !r ? '/v1/store/' + encodeURIComponent(id) + '/cd/model' : null; })(), play: i => playAlbum(t, i) }; }
   const c = colOf(id); if (!c) return null; return { key: 'col:' + id, rel: 'p:' + id, title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), songs: colTracks(c).map(t => t.title), back: null, model: () => links(['cd3d:' + id]).then(L => L['cd3d:' + id] || null).catch(() => null), modelKey: 'cd3d:' + id, play: i => playCol(c, i) }; } // the desktop app uploads each project's real case
 let cdD = null;
 /* ---------- the real 3D CD: the release's .glb (made by Export for release in the desktop app), drawn with three.js.
@@ -388,12 +389,48 @@ function devQ() { const mem = navigator.deviceMemory || 4, phone = matchMedia('(
   return { dpr: Math.min(devicePixelRatio || 1, mem < 4 ? 1.5 : 2), aa: !(phone && mem < 4), tex: mem < 4 ? 1024 : phone || small ? 1536 : 2048 }; }
 function shrinkTextures(root, max) { const seen = new Set(); root.traverse(o => { const ms = o.material ? [].concat(o.material) : []; for (const m of ms) for (const k of ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap']) { const t = m[k], im = t && t.image; if (!im || seen.has(t)) continue; seen.add(t); const w = im.width || 0, h = im.height || 0; if (Math.max(w, h) <= max) continue; const r = max / Math.max(w, h), cv = document.createElement('canvas'); cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); t.image = cv; t.needsUpdate = true; } }); }
 function cdHint(c, d) { if (!d.modelKey || c.hidden || cdD !== d || c.querySelector('.cdhint')) return; const cap = c.querySelector('.cdtools'); if (cap) cap.insertAdjacentHTML('beforebegin', '<p class="cdhint">Open Compass Music Player on your computer with the cloud on, and this CD\u2019s 3D case comes here.</p>'); }
+/* a real jewel case built here from the cover (and the back card when the release has one), for discs whose editor case isn't in the cloud yet:
+   clear hinged lid, cover insert, black tray with the back card, a printed disc, and the same "Take disc out" animation as the desktop model */
+const imgOf = st => { const m = /url\(['"]?([^'")]+)['"]?\)/.exec(st || ''); return m ? m[1] : null; };
+function texFrom(url, fallbackStyle, alt) { return new Promise(res => { const T3 = THREE; const done = t => { t.encoding = T3.sRGBEncoding; t.anisotropy = 4; res(t); };
+  const paint = () => { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const x = cv.getContext('2d'), g = x.createLinearGradient(0, 0, 512, 512); const cols = (fallbackStyle || '').match(/#[0-9a-f]{3,8}|rgba?\([^)]+\)|hsla?\([^)]+\)/gi) || ['#3a3f4a', '#15171c']; g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1] || cols[0]); x.fillStyle = g; x.fillRect(0, 0, 512, 512); done(new T3.CanvasTexture(cv)); };
+  const tryAlt = () => alt ? new T3.TextureLoader().load(alt, done, undefined, paint) : paint();
+  if (!url) return tryAlt(); new T3.TextureLoader().load(url, done, undefined, tryAlt); }); } // the panel, else the cover, else the album's colors
+async function jewelCase(d) {
+  const T3 = THREE, W = 14.2, H = 12.5, art = imgOf(d.art), K = d.kit || {}, has = k => K.keys && K.keys.includes(k) && K.base;
+  /* the CD editor's printed panels when the release has them (front booklet, tray card, disc face, inside), the cover otherwise */
+  const cover = await texFrom(has('front') ? K.base + 'front' : art, d.art, art), back = await texFrom(has('tray') ? K.base + 'tray' : null, d.art, art), discArt = has('disc') ? await texFrom(K.base + 'disc', d.art, art) : null, inside = has('inside') ? await texFrom(K.base + 'inside', d.art, art) : null;
+  const root = new T3.Group(), clear = new T3.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .06, transparent: true, opacity: .22, clearcoat: 1, clearcoatRoughness: .05, side: T3.DoubleSide, depthWrite: false });
+  const black = new T3.MeshStandardMaterial({ color: 0x0d0e10, roughness: .55, metalness: .1 }), paper = m => new T3.MeshStandardMaterial({ map: m, roughness: .62, metalness: 0 });
+  const tray = new T3.Mesh(new T3.BoxGeometry(W, H, .62), black); tray.position.z = -.31; root.add(tray);
+  const backCard = new T3.Mesh(new T3.PlaneGeometry(W - .5, H - .3), paper(back)); backCard.rotation.y = Math.PI; backCard.position.z = -.63; root.add(backCard);
+  const spine = new T3.Mesh(new T3.BoxGeometry(.5, H, .62), new T3.MeshStandardMaterial({ color: 0x1a1c20, roughness: .4 })); spine.position.set(-W / 2 + .25, 0, -.31); root.add(spine);
+  // the disc: printed with the cover, a clear hub
+  const discTex = discArt || cover.clone(); discTex.needsUpdate = true; const disc = new T3.Group(); disc.name = 'Disc';
+  const face = new T3.Mesh(new T3.CircleGeometry(5.9, 96), paper(discTex)); face.position.z = .07; disc.add(face);
+  const edge = new T3.Mesh(new T3.CylinderGeometry(5.9, 5.9, .12, 96, 1, true), new T3.MeshStandardMaterial({ color: 0xc9ccd2, metalness: .9, roughness: .25 })); edge.rotation.x = Math.PI / 2; disc.add(edge);
+  const hub = new T3.Mesh(new T3.CircleGeometry(1.1, 48), new T3.MeshStandardMaterial({ color: 0x9aa0a8, metalness: .6, roughness: .3, transparent: true, opacity: .85 })); hub.position.z = .075; disc.add(hub);
+  const hole = new T3.Mesh(new T3.CircleGeometry(.4, 32), black); hole.position.z = .08; disc.add(hole);
+  disc.position.set(.25, 0, .02); root.add(disc);
+  // the lid: hinged on the left, clear plastic with the cover insert under it
+  const lidPivot = new T3.Group(); lidPivot.name = 'Lid'; lidPivot.position.set(-W / 2, 0, .2); root.add(lidPivot);
+  const lid = new T3.Mesh(new T3.BoxGeometry(W, H, .26), clear); lid.position.set(W / 2, 0, .13); lidPivot.add(lid);
+  const insert = new T3.Mesh(new T3.PlaneGeometry(W - .9, H - .35), paper(cover)); insert.position.set(W / 2 + .3, 0, .005); lidPivot.add(insert);
+  if (inside) { const ins = new T3.Mesh(new T3.PlaneGeometry(W - .9, H - .35), paper(inside)); ins.rotation.y = Math.PI; ins.position.set(W / 2 + .3, 0, .002); lidPivot.add(ins); } // the booklet's inside shows when the case opens
+  const hinge = new T3.Mesh(new T3.BoxGeometry(.55, H, .3), new T3.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .5, roughness: .2, clearcoat: 1 })); hinge.position.set(.28, 0, .13); lidPivot.add(hinge);
+  const q = y => new T3.Quaternion().setFromEuler(new T3.Euler(0, y, 0)).toArray();
+  const anims = [new T3.AnimationClip('Take disc out', 2, [new T3.QuaternionKeyframeTrack('Lid.quaternion', [0, .9], [...q(0), ...q(-1.95)]), new T3.VectorKeyframeTrack('Disc.position', [0, .9, 1.45, 2], [.25, 0, .02, .25, 0, .02, 7.5, 0, 2.6, 15, 0, .45])])];
+  return { scene: root, anims, made: true };
+}
 async function cd3d(c, d) {
-  const q = devQ(), mkey = d.modelKey || d.model; let entry = MODELS.get(mkey);
+  const q = devQ(), mkey = d.modelKey || d.model || d.key; let entry = MODELS.get(mkey);
   try {
     await loadThree();
-    if (!entry) { const url = typeof d.model === 'function' ? await d.model() : d.model; if (!url) return cdHint(c, d); const g = await new Promise((res, rej) => new THREE.GLTFLoader().load(url, res, undefined, rej)); shrinkTextures(g.scene, q.tex); entry = { scene: g.scene, anims: g.animations || [] }; MODELS.set(mkey, entry); if (MODELS.size > 6) MODELS.delete(MODELS.keys().next().value); }
-  } catch (e) { return cdHint(c, d); } // no model or no 3D: keep the simple case
+    if (!entry) { const url = d.model ? (typeof d.model === 'function' ? await d.model() : d.model) : null; let g = null;
+      if (url) g = await new Promise(res => new THREE.GLTFLoader().load(url, res, undefined, () => res(null)));
+      if (g) { shrinkTextures(g.scene, q.tex); entry = { scene: g.scene, anims: g.animations || [] }; MODELS.set(mkey, entry); if (MODELS.size > 6) MODELS.delete(MODELS.keys().next().value); }
+      else entry = await jewelCase(d); } // the editor's case isn't in the cloud yet: a real jewel case made from the cover
+  } catch (e) { return; } // no 3D at all on this device: keep the simple case
   if (c.hidden || cdD !== d) return;
   const box = c.querySelector('.case'); if (!box) return;
   const cv = document.createElement('canvas'); cv.className = 'cd3d'; box.style.visibility = 'hidden'; c.classList.add('has3d'); c.prepend(cv); // the case's spot keeps the layout; the 3D case is drawn behind, filling the screen
@@ -408,10 +445,11 @@ async function cd3d(c, d) {
     scene.add(new T3.HemisphereLight(0xffffff, 0x333338, .55)); const dl = new T3.DirectionalLight(0xffffff, .9); dl.position.set(6, 10, 14); scene.add(dl);
     const rimL = new T3.DirectionalLight(0xdfe8ff, .7); rimL.position.set(-12, 6, -10); scene.add(rimL); }
   const grad = (w, h, paint) => { const k = document.createElement('canvas'); k.width = w; k.height = h; paint(k.getContext('2d'), w, h); const t = new THREE.CanvasTexture(k); t.encoding = THREE.sRGBEncoding; return t; };
-  scene.background = grad(512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h * .42, 0, w / 2, h * .42, w * .75); g.addColorStop(0, '#4a4a50'); g.addColorStop(.45, '#232326'); g.addColorStop(1, '#0a0a0b'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  const LT = document.documentElement.dataset.tone === 'light'; /* light mode: a light studio */ if (LT) { R.toneMappingExposure = 1.12; c.classList.add('lt3d'); }
+  scene.background = grad(512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h * .42, 0, w / 2, h * .42, w * .75); if (LT) { g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#e9ecf0'); g.addColorStop(1, '#c9cfd7'); } else { g.addColorStop(0, '#4a4a50'); g.addColorStop(.45, '#232326'); g.addColorStop(1, '#0a0a0b'); } x.fillStyle = g; x.fillRect(0, 0, w, h); });
   const bb = new THREE.Box3().setFromObject(obj), size = bb.getSize(new THREE.Vector3()), mid = bb.getCenter(new THREE.Vector3());
   obj.position.sub(mid); pivot.add(obj); scene.add(pivot);
-  { const fl = grad(256, 256, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(70,70,76,1)'); g.addColorStop(.55, 'rgba(36,36,40,.9)'); g.addColorStop(1, 'rgba(12,12,13,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }),
+  { const fl = grad(256, 256, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); if (LT) { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.55, 'rgba(226,230,236,.9)'); g.addColorStop(1, 'rgba(200,206,214,0)'); } else { g.addColorStop(0, 'rgba(70,70,76,1)'); g.addColorStop(.55, 'rgba(36,36,40,.9)'); g.addColorStop(1, 'rgba(12,12,13,0)'); } x.fillStyle = g; x.fillRect(0, 0, w, h); }),
       sh = grad(128, 128, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(.6, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), S0 = Math.max(size.x, size.y);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(S0 * 8, S0 * 8), new THREE.MeshBasicMaterial({ map: fl, transparent: true, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = -size.y / 2 - S0 * .02; scene.add(floor);
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(S0 * 1.9, S0 * .7), new THREE.MeshBasicMaterial({ map: sh, transparent: true, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = floor.position.y + S0 * .004; scene.add(shadow); }
@@ -427,7 +465,7 @@ async function cd3d(c, d) {
   const clock = new THREE.Clock();
   cdCase.toggle = mixer ? () => { open = !open; zoomTo = open ? 2.25 : 1; lookXTo = open ? Math.max(size.x, size.y) * .62 : 0; act.paused = false; act.timeScale = open ? 1 : -1; if (open && act.time === 0) act.reset(); act.play(); animTo = performance.now() + 2600; } : null;
   cdCase.close = mixer ? () => { if (open) cdCase.toggle(); } : null; cdCase.isOpen = () => open;
-  const loop = () => { if (c.hidden || cdD !== d || !cv.isConnected) { cv.remove(); c.classList.remove('has3d'); removeEventListener('resize', fit); if (mixer) { mixer.stopAllAction(); mixer.uncacheRoot(obj); } cdCase.toggle = cdCase.close = cdCase.isOpen = null; pivot.remove(obj); R.dispose(); return; } // closed: free the GPU, keep the model in memory
+  const loop = () => { if (c.hidden || cdD !== d || !cv.isConnected) { cv.remove(); c.classList.remove('has3d', 'lt3d'); removeEventListener('resize', fit); if (mixer) { mixer.stopAllAction(); mixer.uncacheRoot(obj); } cdCase.toggle = cdCase.close = cdCase.isOpen = null; pivot.remove(obj); R.dispose(); return; } // closed: free the GPU, keep the model in memory
     const dt = clock.getDelta(), anim = mixer && performance.now() < animTo; if (anim) mixer.update(dt);
     if (Math.abs(zoom - zoomTo) > .002 || Math.abs(lookX - lookXTo) > .002) { const k = Math.min(1, dt * 5); zoom += (zoomTo - zoom) * k; lookX += (lookXTo - lookX) * k; place(); last = -1; }
     if (cdRot.n !== last || anim) { last = cdRot.n; pivot.rotation.set(-cdRot.rx * Math.PI / 180, cdRot.ry * Math.PI / 180, 0); R.render(scene, cam); } requestAnimationFrame(loop); }; // draws only when it turns or the lid moves
@@ -462,7 +500,7 @@ function openCD(d, fromGrid) { const c0 = $('#cd'); c0.classList.remove('grid-on
   $('#cdpp').onclick = () => { if (Q.rel !== d.rel || Q.i < 0) return d.play(0); A.paused ? A.play() : A.pause(); }; // Load disc: this disc plays from the top
   const sk = $('#cdseek'); sk.oninput = () => { if (A.duration && Q.rel === d.rel) A.currentTime = sk.value / 1000 * A.duration; }; cdSync();
   const size = () => { const w = Math.round(Math.min(innerWidth * .74, 340, innerHeight * .4)), cs = c.querySelector('.case'); if (cs) { cs.style.setProperty('--w', w + 'px'); cs.style.setProperty('--h', Math.round(w * .88) + 'px'); cs.style.setProperty('--d', Math.round(w * .075) + 'px'); } }; size(); onresize = size;
-  let rx = -6, ry = -22, sx, sy, dragging = false, spin = true; const o = $('#co'), set = () => { o.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; cdRot.rx = rx; cdRot.ry = ry; cdRot.n++; }; set(); if (d.model) cd3d(c, d);
+  let rx = -6, ry = -22, sx, sy, dragging = false, spin = true; const o = $('#co'), set = () => { o.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; cdRot.rx = rx; cdRot.ry = ry; cdRot.n++; }; set(); cd3d(c, d); /* every disc is 3D: the editor's case when it's in the cloud, otherwise one made from the cover */
   /* spins by default; touching it stops the spin; it spins again after 5 s untouched or when the next song starts (not while the case is open) */
   let touchedAt = 0, songAt = Q.i + '|' + (Q.list[Q.i] || {}).n;
   const tick = () => { if (c.hidden || cdD !== d) return; const now = performance.now(), song = Q.i + '|' + (Q.list[Q.i] || {}).n;

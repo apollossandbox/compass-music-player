@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer, webFrame } = require('electron');
 contextBridge.exposeInMainWorld('tpDesktop', {
   version: ipcRenderer.sendSync('tp-version') || '',
   checkForUpdates: exp => ipcRenderer.invoke('tp-check-updates', !!exp),
+  updateInfo: exp => ipcRenderer.invoke('tp-update-info', !!exp),
   expBuild: on => ipcRenderer.invoke('tp-exp-build', !!on),
   storage: dirs => ipcRenderer.invoke('tp-storage', dirs),
   sounds: { dir: () => ipcRenderer.invoke('tp-sounds-dir'), open: () => ipcRenderer.invoke('tp-sounds-open') },
@@ -26,6 +27,7 @@ contextBridge.exposeInMainWorld('tpDesktop', {
   liveReload: () => ipcRenderer.invoke('tp-live-reload'),
   // Compass Soundboard plug-in: every call goes to a "soundboard:" handler in the main process
   soundboard: {
+    scheme: true, // the plug-in is served from compass-plugin://
     call: (ch, ...a) => /^[a-zA-Z]+(:[a-zA-Z]+)?$/.test(ch) ? ipcRenderer.invoke('soundboard:' + ch, ...a) : Promise.reject(new Error('Bad call')),
     onHotkey: fn => { const f = (e, id) => fn(id); ipcRenderer.on('soundboard:hotkey', f); return () => ipcRenderer.removeListener('soundboard:hotkey', f); }
   },

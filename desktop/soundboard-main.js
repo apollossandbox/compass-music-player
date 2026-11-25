@@ -37,6 +37,7 @@ function setKeys(list) {
   for (const it of list.slice(0, 400)) {
     const id = it && typeof it.id === 'string' ? it.id.slice(0, 80) : null, accel = it && typeof it.accel === 'string' ? it.accel.slice(0, 60) : '';
     if (!id || !accel) continue;
+    if (!/^(?:(?:Ctrl|Alt|Shift|Super|CmdOrCtrl|Command)\+)+.+$|^F(?:[1-9]|1\d|2[0-4])$|^num/i.test(accel)) { failed.push(id); continue; } // a bare letter or digit would swallow normal typing everywhere: needs a modifier, an F-key or the numpad
     if (mine.has(accel) || globalShortcut.isRegistered(accel)) { failed.push(id); continue; } // duplicated, or taken by Compass
     let ok = false;
     try { ok = globalShortcut.register(accel, () => send('soundboard:hotkey', id)); } catch (e) {}
@@ -176,6 +177,6 @@ function register(getWin) {
   app.on('will-quit', releaseKeys);
 }
 /* microphone: only the soundboard frame, only while the plug-in is on */
-const micAllowed = (details, url) => state.on && /\/plugins\/soundboard\/index\.html/.test(String((details && details.requestingUrl) || url || ''));
+const micAllowed = (details, url) => state.on && /^compass-plugin:\/\/soundboard\/|\/plugins\/soundboard\/index\.html/.test(String((details && details.requestingUrl) || url || '')); // only the soundboard's own page
 
 module.exports = { register, micAllowed, releaseKeys, _setKeys: setKeys, _state: state };

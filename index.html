@@ -2,6 +2,14 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Permanent+Marker&display=swap" media="print" onload="this.media='all'">
 <style>
+/* album colors blend into each other when you switch albums instead of snapping */
+@property --cg1 { syntax: '<color>'; inherits: true; initial-value: #5b6b8a; }
+@property --cg2 { syntax: '<color>'; inherits: true; initial-value: #2c3346; }
+@property --w1 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --w2 { syntax: '<color>'; inherits: true; initial-value: transparent; }
+html { transition: --cg1 .9s cubic-bezier(.4,0,.2,1), --cg2 .9s cubic-bezier(.4,0,.2,1); }
+.pwash { transition: opacity .6s ease, --w1 .9s cubic-bezier(.4,0,.2,1), --w2 .9s cubic-bezier(.4,0,.2,1) !important; }
+
 [hidden]:not([hidden=until-found i]) { display: none !important; } /* hidden always wins (the desktop app adds the same rule) */
 /* Layout: flat studio. Solid docked sidebar, hairline-ruled panels, docked player bar. Monochrome; color comes only from cover art. */
 :root {
@@ -516,7 +524,7 @@ h1 { font-weight: 800; font-size: 34px; letter-spacing: -.02em; }
 .pc-art.fit { background-color: #000; }
 .pwash { position: fixed; z-index: 0; top: 0; bottom: 0; left: var(--side); right: 0; pointer-events: none; opacity: 0;
   background: radial-gradient(120% 70% at 20% -10%, color-mix(in srgb, var(--w1) 38%, transparent), transparent 65%), radial-gradient(90% 60% at 95% 0%, color-mix(in srgb, var(--w2) 26%, transparent), transparent 60%); }
-.pwash { transition: opacity .6s ease; } .pwash.show { opacity: 1; } body.has-bg .pwash { display: none; }
+.pwash.show { opacity: 1; } body.has-bg .pwash { display: none; }
 .appbg { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none; overflow: hidden; } .appbg.on { display: block; }
 .appbg i { position: absolute; inset: 0; background: var(--abg, none) center/cover no-repeat; } .appbg.cover i { inset: -60px; filter: blur(48px) saturate(1.25); }
 .appbg::after { content: ''; position: absolute; inset: 0; background: var(--bg); opacity: var(--dim, .45); }
@@ -716,7 +724,7 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 /* viewer: songs, controls, hide UI; library CD player */
 .vw-list { position: absolute; right: 16px; top: 84px; bottom: 100px; width: 300px; overflow: auto; padding: 10px; border-radius: 14px; background: rgba(20,20,22,.88); border: 1px solid rgba(255,255,255,.1); color: #eee; z-index: 2; }
 .vw-list header { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 8px; } .vw-list header .ico { color: #ccc; }
-.vwl-d { margin: 10px 6px 4px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.7); display: flex; align-items: center; gap: 6px; }
+.vwl-d { margin: 10px 6px 4px; font-size: 12px; font-weight: 700; color: inherit; opacity: .72; display: flex; align-items: center; gap: 6px; }
 .vwl-t { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; padding: 7px 8px; border-radius: 8px; color: rgba(255,255,255,.88); text-align: left; } .vwl-t:hover { background: rgba(255,255,255,.08); } .vwl-t.on { background: rgba(255,255,255,.16); color: #fff; }
 .vwl-t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vwl-n { color: inherit; opacity: .6; font-size: 12px; text-align: center; } .vwl-t em { font-style: normal; font-size: 12px; color: inherit; opacity: .6; }
 .vw-ib { width: 34px; height: 34px; border-radius: 9px; display: inline-grid; place-items: center; color: rgba(255,255,255,.92); } .vw-ib:hover { background: rgba(255,255,255,.1); } .vw-ib.play { background: #fff; color: #111; border-radius: 50%; }
@@ -1888,6 +1896,16 @@ html[data-btn3d]:not([data-skin]) .switch::after { background: linear-gradient(1
 .reduce-motion :is(.btn, .tbtn, .chip, .navbtn, .ico, .ib, .pbtn, .playbig):active { transform: none; }
 
 .set-row { flex-wrap: wrap; } .set-txt { flex: 1 1 140px; } .set-ctl { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; margin-left: auto; } /* long controls wrap under their label instead of covering it */
+
+/* the selected menu item is a raised button too: 3D chrome when 3D buttons are on (every style), a soft lift when flat */
+html[data-btn3d]:not([data-skin]) .snav > .thumb { background: var(--b-bg) !important; border: 1px solid var(--b-edge); box-shadow: inset 0 1px 0 var(--b-hi), inset 0 -1px 0 rgba(0,0,0,.25), 0 3px 7px -2px var(--b-drop) !important; }
+html[data-btn3d]:not([data-skin]) .snav > .navbtn.on { color: var(--b-ink); }
+html[data-flatbtn] .snav > .thumb { box-shadow: var(--d-btn) !important; }
+
+/* cards pop in only when a page opens; a redraw from pressing a button inside the page leaves every card still (only the pressed button moves) */
+#main:not(.enter) :is(.acard, .pcard, .lcard, .cdcard, .cdf, .tag, .qr-won, .scard, .wr-p, .flp, .row) { animation: none !important; }
+
+.credbtn.upd.hot { color: var(--accent, #78bcff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #78bcff) 45%, transparent); } /* an update is waiting */
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2006,7 +2024,8 @@ let S = {
   cx: { open: false, page: 'album', colId: null }
 };
 let UI = { modal: null, eqOpen: false };
-const trk = id => S.tracks.find(t => t.id === id);
+const trk = id => { const T = S.tracks; let i = trk.src === T && trk.ix ? trk.ix.get(id) : undefined; if (i !== undefined && T[i] && T[i].id === id) return T[i];
+  trk.src = T; trk.ix = new Map(); for (let k = 0; k < T.length; k++) trk.ix.set(T[k].id, k); i = trk.ix.get(id); return i === undefined ? undefined : T[i]; }; /* an index instead of searching every song; it checks itself and rebuilds when the list changes */
 const col = id => S.cols.find(c => c.id === id) || (S.cds || []).find(c => c.id === id) || (UI.srvTmp && UI.srvTmp.id === id ? UI.srvTmp : undefined);
 /* the CD editor works on any album or project. Yours (a project, or an album you made from one): you edit it.
    Anything else (Store albums, albums you imported): you get your own copy, a standalone CD linked to the album, and the album stays as it is. */
@@ -2030,6 +2049,29 @@ const cdLink = c => c && c.cdOnly && c.linkTo ? S.cols.find(x => x.id === c.link
 const coverObj = c => c && c.covers && c.covers.find(x => x.id === c.cover);
 const artOf = c => { const cv = coverObj(c), u = cv && (srcs['thumb:' + cv.id] || srcs['art:' + cv.id]); if (u) return u; const src = c && (c.copyOf || c.linkTo) && !(c.covers || []).length ? col(c.copyOf || c.linkTo) : null; return src && src !== c ? artOf(src) : u; }; // a CD copy with no cover of its own shows the original's
 const artFull = c => { const cv = coverObj(c); return cv && srcs['art:' + cv.id]; };
+/* ---------- cover levels of detail (video-game style): every cover gets 128/256/512 px copies, made one at a time when idle and kept in memory.
+   A tile asks for the size it is shown at; until its copy is ready it shows the next best one, then swaps in place. Nothing is decoded at full size for a thumbnail. ---------- */
+const LOD = { q: [], busy: false, done: new Map(), dec: new Map(), fail: new Set() };
+function lod(big, cssPx) {
+  if (!big || typeof big !== 'string') return big; const need = (cssPx || 200) * Math.min(2, devicePixelRatio || 1), b = need <= 128 ? 128 : need <= 256 ? 256 : need <= 512 ? 512 : 0; if (!b) return big;
+  const k = b + ':' + big, u = LOD.done.get(k); if (u) return u;
+  if (!LOD.fail.has(big) && !LOD.q.some(x => x.k === k)) { LOD.q.push({ k, big, b }); lodRun(); }
+  for (const o of [b * 2, b * 4, b / 2]) { const u2 = LOD.done.get(o + ':' + big); if (u2) return u2; } return big;
+}
+const lodAttr = (big, cssPx) => { const need = (cssPx || 200) * Math.min(2, devicePixelRatio || 1), b = need <= 128 ? 128 : need <= 256 ? 256 : need <= 512 ? 512 : 0; return b && big ? ` data-lodb="${b}" data-lodbig="${esc(big)}"` : ''; };
+function lodRun() {
+  if (LOD.busy || !LOD.q.length) return; LOD.busy = true; const it = LOD.q.shift();
+  (window.requestIdleCallback || (f => setTimeout(f, 30)))(async () => {
+    try {
+      const bl = await (await fetch(it.big)).blob(), bm = await createImageBitmap(bl, { resizeWidth: it.b, resizeHeight: it.b, resizeQuality: 'high' });
+      const cv = document.createElement('canvas'); cv.width = bm.width; cv.height = bm.height; cv.getContext('2d').drawImage(bm, 0, 0); bm.close && bm.close();
+      const out = await new Promise(r => cv.toBlob(r, 'image/webp', .9)); if (!out) throw new Error('no blob');
+      const u = URL.createObjectURL(out); LOD.done.set(it.k, u);
+      const im = new Image(); im.src = u; im.decode().then(() => { LOD.dec.set(u, im); if (LOD.dec.size > 160) LOD.dec.delete(LOD.dec.keys().next().value); }).catch(() => {}); // kept decoded: no decode when the page comes back
+      for (const e of document.querySelectorAll(`[data-lodb="${it.b}"]`)) { if (e.dataset.lodbig !== it.big) continue; if (e.tagName === 'IMG') e.src = u; else e.style.backgroundImage = `url("${u}")`; }
+    } catch (e) { LOD.fail.add(it.big); }
+    LOD.busy = false; lodRun(); }, { timeout: 800 });
+}
 const pcovFull = c => artFull(c) ? `background:url(${artFull(c)}) center/cover` : cover(c.h1, c.h2);
 async function makeThumb(id, blob) {
   try { const bm = await createImageBitmap(blob), k = 720 / Math.max(bm.width, bm.height); if (k >= 1) { bm.close(); return; }
@@ -2076,8 +2118,12 @@ const ROLES = ['Producer', 'Co-producer', 'Executive producer', 'Songwriter', 'C
 const creditLine = t => { const g = {}; (t.credits || []).forEach(c => { if (c.role && c.name) (g[c.role] = g[c.role] || []).push(c.name); }); return Object.entries(g).map(([r, n]) => `${r}: ${n.join(', ')}`).join(' · '); };
 function stampAdds() { const now = Date.now(); for (const c of S.cols) { c.addedAt = c.addedAt || {}; for (const id of c.tracks) if (!c.addedAt[id]) { const t = trk(id); c.addedAt[id] = (t && t.added) || now; } } }
 let LOADED = false;
-const save = () => { if (!LOADED) return; if (typeof cloudSoon === 'function' && !cloudSync.busy) cloudSoon(); if (typeof acctLibSync === 'function' && UI.acct && UI.acct.signedIn && !save.inLib) { save.inLib = true; acctLibSync(); save.inLib = false; } stampAdds(); if (typeof cdTrack === 'function') cdTrack(); try { localStorage.setItem(KEY, JSON.stringify({ ...S, playing: false, q: '', libQ: '', editId: null, cx: { ...S.cx, open: false } })); const f = document.getElementById('savefail'); if (f) f.remove(); } catch (e) { if (!document.getElementById('savefail')) document.body.insertAdjacentHTML('beforeend', `<div id="savefail" role="alert">Couldn't save your changes. Your disk may be full.<button class="btn" data-act="save-retry">Try again</button></div>`); } };
+const save = () => { if (!LOADED) return; if (typeof cloud3DSoon === 'function' && S.cloud && S.cloud.on) cloud3DSoon(); /* a changed CD design goes to the cloud a few seconds later */ if (typeof cloudSoon === 'function' && !cloudSync.busy) cloudSoon(); if (typeof acctLibSync === 'function' && UI.acct && UI.acct.signedIn && !save.inLib) { save.inLib = true; acctLibSync(); save.inLib = false; } stampAdds(); if (typeof cdTrack === 'function') cdTrack(); try { localStorage.setItem(KEY, JSON.stringify({ ...S, playing: false, q: '', libQ: '', editId: null, cx: { ...S.cx, open: false } })); const f = document.getElementById('savefail'); if (f) f.remove(); } catch (e) { if (!document.getElementById('savefail')) document.body.insertAdjacentHTML('beforeend', `<div id="savefail" role="alert">Couldn't save your changes. Your disk may be full.<button class="btn" data-act="save-retry">Try again</button></div>`); } };
 
+/* saving the whole library takes a few ms: redraws and plays gather into one save when the app is idle; leaving or hiding the window saves at once */
+function saveSoon() { if (saveSoon.t) return; saveSoon.t = setTimeout(() => { const go = () => { saveSoon.t = null; save(); }; window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : go(); }, 700); }
+const saveFlush = () => { if (saveSoon.t) { clearTimeout(saveSoon.t); saveSoon.t = null; save(); } };
+addEventListener('pagehide', saveFlush); addEventListener('beforeunload', saveFlush); document.addEventListener('visibilitychange', () => { if (document.hidden) saveFlush(); });
 function load() {
   try { const r = JSON.parse(localStorage.getItem(KEY)); if (r && r.tracks) S = { ...S, ...r, playing: false, concept: { ...S.concept, ...r.concept } }; } catch (e) { }
   normalize(); LOADED = true;
@@ -2215,6 +2261,7 @@ function vwCap() {
   put(el, on ? [dispTitle(t), `${fmt(Engine.pos())} / ${fmt(Engine.dur() || verDur(t))}`] : []); // below the case
 }
 function tick() {
+  if (!S.playing && tick.still && !UI.vw && S.view !== 'cdplayer') return; tick.still = !S.playing; /* paused: one last update, then nothing until it plays */
   statTick(); vwCap(); if (S.view === 'cdplayer' && (UI.cpCur !== S.cur || UI.cpPlay !== S.playing)) { UI.cpCur = S.cur; UI.cpPlay = S.playing; cpIslPaint(); const b = $('[data-act="cp-load"]'); const c = cpList()[UI.cpI || 0]; if (b && c) { const on = S.playing && colTracks(cdLink(c) || c).some(t => t.id === S.cur); b.innerHTML = ico(on ? 'pause' : 'play', 15) + (on ? ' Pause' : ' Load disc'); } } if (document.body.classList.contains('is-playing') !== !!S.playing) document.body.classList.toggle('is-playing', !!S.playing);
   if (!S.cur) return;
   const p = Engine.pos(), d = Engine.dur() || 1, pct = Math.min(100, p / d * 100);
@@ -2226,13 +2273,16 @@ function tick() {
 }
 /* the playing state, painted in place: song rows, play buttons, the player bar. Nothing is re-drawn, so nothing else animates. */
 function playPaint() {
-  const main = $('#main'); if (!main || !['collection', 'library'].includes(S.view) || UI.vw) { refresh(); return; }
+  const main = $('#main');
+  if (main && !UI.vw && S.view === 'cdplayer') { UI.cpCur = UI.cpPlay = undefined; tick(); renderBar(); saveSoon(); return; } /* the CD Player: its song panel and Load button update in place; the 3D case is never rebuilt */
+  if (main && !UI.vw && ['settings', 'launcher', 'market'].includes(S.view)) { renderBar(); saveSoon(); return; } /* nothing on these pages shows what's playing */
+  if (!main || !['collection', 'library'].includes(S.view) || UI.vw) { refresh(); return; }
   for (const r of main.querySelectorAll('.row[data-id]')) { const on = r.dataset.id === S.cur, live = on && S.playing, b = r.querySelector('.rowplay');
     if (r.classList.contains('playing') === on && r.classList.contains('live') === live) continue;
     r.classList.toggle('playing', on); r.classList.toggle('live', live);
     if (b) { const num = b.querySelector('.num'); b.innerHTML = (num ? num.outerHTML : '') + (live ? '<span class="eqb" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : '') + ico(live ? 'pause' : 'play', 16); b.setAttribute('aria-label', (live ? 'Pause ' : 'Play ') + ((trk(r.dataset.id) || {}).title || '')); } }
   for (const b of main.querySelectorAll('[data-act="play-col"][data-id]')) { const c = col(b.dataset.id); if (!c) continue; const p = S.playing && c.tracks.includes(S.cur); b.innerHTML = b.innerHTML.replace(/<svg[\s\S]*<\/svg>/, ico(p ? 'pause' : 'play', b.closest('.acard') ? 20 : 22)); b.setAttribute('aria-label', p ? 'Pause' : 'Play'); b.title = p ? 'Pause' : 'Play'; }
-  renderBar(); save();
+  renderBar(); saveSoon();
 }
 function swapAnim() { const n = $('.bar .now'); if (n) { n.classList.remove('swap'); void n.offsetWidth; n.classList.add('swap'); } }
 
@@ -2560,7 +2610,7 @@ function renderSide() {
   <div class="brand">${logo(26)}<span class="brand-t" aria-label="Compass Music Player">Music Player</span><button class="ico side-x" data-act="side-toggle" title="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar">${ico('chevL', 15)}</button></div>
   <nav class="snav" data-slide="nav"><i class="thumb"></i>${nav.map(([v, i, l, n]) => `<button class="navbtn ${(S.view === v && !(v === 'library' && SIDE_TABS.has(S.libTab))) || (v === 'library' && S.view === 'cd') ? 'on' : ''}" data-act="nav" data-view="${v}" draggable="true" data-navdrag="${v}">${ico(i)}<span>${l}</span>${n !== undefined ? `<em>${n}</em>` : ''}</button>`).join('')}</nav>
   ${sideSections()}
-  <div class="sfoot"><button class="credbtn" data-act="nav" data-view="settings" aria-label="Settings" title="Settings">${ico('gear', 15)}</button><button class="credbtn${S.view === 'library' && S.libTab === 'stats' ? ' on' : ''}" data-act="libtab-go" data-k="stats" aria-label="Stats" title="Stats">${ico('chart', 15)}</button><button class="credbtn${S.view === 'library' && S.libTab === 'archived' ? ' on' : ''}" data-act="libtab-go" data-k="archived" aria-label="Archive" title="Archive">${ico('archive', 15)}</button>${window.tpDesktop ? `<button class="credbtn upd" data-act="desk-update" aria-label="Check for updates" title="Check for updates">${ico('update', 15)}</button><button class="sver" data-act="desk-update" title="${esc(verName(tpDesktop.version))} (${esc(tpDesktop.version)}). Check for updates">${esc(verName(tpDesktop.version))}</button>` : ''}</div>`;
+  <div class="sfoot"><button class="credbtn" data-act="nav" data-view="settings" aria-label="Settings" title="Settings">${ico('gear', 15)}</button><button class="credbtn${S.view === 'library' && S.libTab === 'stats' ? ' on' : ''}" data-act="libtab-go" data-k="stats" aria-label="Stats" title="Stats">${ico('chart', 15)}</button>${window.tpDesktop ? `<button class="credbtn upd${UI.updAvail ? ' hot' : ''}" data-act="desk-update" aria-label="Updates, downloads and uploads" title="Updates, downloads and uploads">${ico('update', 15)}</button><button class="sver" data-act="desk-update" title="${esc(verName(tpDesktop.version))} (${esc(tpDesktop.version)}). Check for updates">${esc(verName(tpDesktop.version))}</button>` : ''}</div>`;
   $$('#side .ssec-body').forEach(cw => { const f = () => cw.classList.toggle('more', cw.scrollTop + cw.clientHeight < cw.scrollHeight - 4); f(); cw.onscroll = f; });
 }
 
@@ -2639,7 +2689,7 @@ function renderList() {
   el.innerHTML = `<div class="empty"><p><b>${inCol ? 'No songs yet' : filtered ? 'No matches' : 'Your library is empty'}</b></p><p class="faint">${inCol ? 'Add audio files, or drag songs onto this project in the sidebar.' : filtered ? 'Try another search or filter.' : 'Drag audio files here or click Add music.'}</p>${filtered && !inCol ? (S.libQ ? '<div class="crow"><button class="btn" data-act="libq-clear">Clear search</button></div>' : '') : `<div class="crow"><button class="btn primary" data-act="add">${inCol ? 'Add songs' : 'Add music'}</button></div>`}</div>`;
 }
 
-const albumArt = c => artOf(c) ? `<img src="${artOf(c)}" alt="" draggable="false" loading="lazy" decoding="async">` : isFolder(c) && kidsOf(c).length ? folderArt(c) : `<span class="acard-ph" style="${cover(c.h1, c.h2)}"></span>${isMine(c) ? `<span class="acard-disc">${ico('disc', 44)}</span>` : ''}`;
+const albumArt = c => artOf(c) ? `<img src="${lod(artOf(c), 210)}"${lodAttr(artOf(c), 210)} alt="" draggable="false" loading="lazy" decoding="async">` : isFolder(c) && kidsOf(c).length ? folderArt(c) : `<span class="acard-ph" style="${cover(c.h1, c.h2)}"></span>${isMine(c) ? `<span class="acard-disc">${ico('disc', 44)}</span>` : ''}`;
 const libYear = c => c.targetDate || '';
 const libSorted = a => { { const q = (S.libQ || '').trim().toLowerCase(); if (q) a = a.filter(c => (c.name + ' ' + projArtist(c)).toLowerCase().includes(q)); } if ((S.libSort || 'recent') === 'custom') { const o = S.libOrder || [], at = c => { const i = o.indexOf(c.id); if (i >= 0) return i; const k = isFolder(c) ? (c.kids || []).map(x => o.indexOf(x)).filter(x => x >= 0) : []; return k.length ? Math.min(...k) - .5 : 1e6 + S.cols.indexOf(c); }; return [...a].sort((x, y) => at(x) - at(y)); } const k = S.libSort || 'recent', nm = (x, y) => x.name.localeCompare(y.name, undefined, { numeric: true, sensitivity: 'base' }), yr = (x, y) => libYear(y).localeCompare(libYear(x));
   const q = (S.libQ || '').trim().toLowerCase(); if (q) a = a.filter(c => (c.name + ' ' + projArtist(c)).toLowerCase().includes(q));
@@ -2680,7 +2730,7 @@ function flipPlay(snap) { if (!snap || !snap.size) return;
     if (Math.abs(dx) + Math.abs(dy) < 3 || Math.abs(dx) + Math.abs(dy) > 1600) continue; e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' }); } }
 function pageIn(fromView) { if (motionOff()) return; const a = NAV_ORDER.indexOf(fromView), b = NAV_ORDER.indexOf(S.view), dir = a < 0 || b < 0 ? 1 : b >= a ? 1 : -1;
   for (const ch of $('#main').children) { if (getComputedStyle(ch).position === 'fixed') continue; ch.animate([{ transform: `translateX(${dir * 34}px)`, opacity: .55 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.85,.25,1)' }); } }
-function renderMain() { const vk = S.view + ':' + (S.view === 'collection' ? S.colId : S.view === 'library' ? S.libTab : ''), same = renderMain.last === vk, from = (renderMain.last || '').split(':')[0], snap = same ? flipSnap() : null;
+function renderMain() { const vk = S.view + ':' + (S.view === 'collection' ? S.colId : S.view === 'library' ? S.libTab : ''), same = renderMain.last === vk, from = (renderMain.last || '').split(':')[0], snap = same ? flipSnap() : null; if (same) calmRedraw();
   renderMainX(); if (snap) requestAnimationFrame(() => flipPlay(snap)); else if (from && from !== S.view || !same) pageIn(from); }
 function renderMainX() { requestAnimationFrame(applySlides); if (S.view === 'cd' && renderMain.lastView && renderMain.lastView !== 'cd') UI.cdFrom = { view: renderMain.lastView, colId: renderMain.lastCol }; if (S.view !== 'cd') { renderMain.lastView = S.view; renderMain.lastCol = S.colId; } /* every render places the sliding keys */
   acctChip();
@@ -2825,7 +2875,7 @@ function renderProject(m) {
   const nF = ts.filter(t => t.status === 'final').length, nD = ts.filter(t => t.status === 'demo').length, nU = ts.filter(t => t.status === 'unmixed').length;
   const fol = isFolder(c), playing = S.playing && c.tracks.includes(S.cur), dig = isMine(c);
   m.innerHTML = `<section class="chero">
-    <div class="covcol"><div class="covwrap" id="covwrap"><div class="bigcov" style="${pcovFull(c)}"></div></div></div>
+    <div class="covcol"><div class="covwrap" id="covwrap"><div class="bigcov" style="${artFull(c) ? `background:url(${lod(artFull(c), 340)}) center/cover` : pcovFull(c)}"${lodAttr(artFull(c), 340)}></div></div></div>
     <div class="cinfo">
       <div class="eyebrow">${isMine(c) ? `<span class="eb-ro">${isVerified(c) ? 'Digital album' : 'Local album'}</span>${ownBadge(c)}` : picker('ctype', '', KINDS, c.type, 'ctype')}${c.remote ? dlBadge(c) : cloudBadge(c)}</div>
       <div class="trow"><input class="title-in" id="p-name" data-cf="name" value="${esc(c.name)}" aria-label="Project name" ${isFrozen(c) ? 'readonly tabindex="-1"' : ''}></div>
@@ -3607,13 +3657,16 @@ function init3D() {
     const bgTex = grad(1024, 1024, (x, w, h) => { const g = x.createRadialGradient(w / 2, h * .42, 0, w / 2, h * .42, w * .75); g.addColorStop(0, '#4a4a50'); g.addColorStop(.45, '#232326'); g.addColorStop(1, '#0a0a0b'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
     const floorTex = grad(512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(70,70,76,1)'); g.addColorStop(.55, 'rgba(36,36,40,.9)'); g.addColorStop(1, 'rgba(12,12,13,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
     const shadowTex = grad(256, 256, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(.6, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+    /* light mode: a light studio (soft white backdrop and floor), so the case sits in the same light as the app */
+    const bgTexL = grad(1024, 1024, (x, w, h) => { const g = x.createRadialGradient(w / 2, h * .42, 0, w / 2, h * .42, w * .75); g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#e9ecf0'); g.addColorStop(1, '#c9cfd7'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+    const floorTexL = grad(512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.55, 'rgba(226,230,236,.9)'); g.addColorStop(1, 'rgba(200,206,214,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
     const studio = new T3.Group(); studio.visible = false; scene.add(studio);
     const floor = new T3.Mesh(new T3.PlaneGeometry(90, 90), new T3.MeshBasicMaterial({ map: floorTex, transparent: true, depthWrite: false })); floor.rotation.x = -Math.PI / 2; floor.position.y = -6.6; studio.add(floor);
     const shadow = new T3.Mesh(new T3.PlaneGeometry(24, 9), new T3.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = -6.55; studio.add(shadow);
     const rim = new T3.DirectionalLight(0xdfe8ff, .7); rim.position.set(-12, 6, -10); studio.add(rim);
     const key = new T3.SpotLight(0xffffff, .9, 0, .5, .6); key.position.set(10, 22, 18); studio.add(key);
     const tex = {}; Object.keys(SHEETS).filter(k => !SHEETS[k].strip).forEach(k => { const sh = SHEETS[k], cv = document.createElement('canvas'); cv.width = Math.round((sh.w + 2 * BLEED) * TEXMM); cv.height = Math.round((sh.h + 2 * BLEED) * TEXMM); const t = new T3.CanvasTexture(cv); t.encoding = T3.sRGBEncoding; t.anisotropy = r.capabilities.getMaxAnisotropy(); tex[k] = { cv, tex: t }; });
-    C3 = { r, scene, cam, root, tex, studio, shadow, bgTex, pm, env0: scene.environment, rx: 0, ry: 0, tx: 0, ty: 0, z: 44, tz: 44, lidA: 0, discA: 0, ray: new T3.Raycaster(), ndc: new T3.Vector2(), print: [], occ: [] };
+    C3 = { r, scene, cam, root, tex, studio, shadow, bgTex, bgTexD: bgTex, bgTexL, floorTexD: floorTex, floorTexL, floor, pm, env0: scene.environment, rx: 0, ry: 0, tx: 0, ty: 0, z: 44, tz: 44, lidA: 0, discA: 0, ray: new T3.Raycaster(), ndc: new T3.Vector2(), print: [], occ: [] };
     const cv = r.domElement; cv.className = 'cd3d';
     cv.addEventListener('pointerdown', e => {
       if (e.button === 2) return;
@@ -3717,6 +3770,7 @@ function cdPaintTex() { const c = cdCol(); if (!C3 || !c) return; C3.dirty = tru
 function loop3D() {
   if (!C3 || !C3.r.domElement.isConnected) { if (C3) C3.running = false; return; }
   requestAnimationFrame(loop3D); if (C3.rec) return;
+  { const now = performance.now(); if (C3.idleSway && !UI.srvSpin && !C3.orbit && !UI.vw && now - (C3.lastF || 0) < 33) return; C3.lastF = now; if (UI.spStep) UI.spStep(); } /* idle sway: 30 frames a second is plenty */
   const cv = C3.r.domElement, box = cv.parentElement, w = box.clientWidth, h = box.clientHeight;
   if (w && h && (C3.w !== w || C3.h !== h)) { C3.w = w; C3.h = h; C3.r.setSize(w, h, false); C3.cam.aspect = w / h; C3.cam.updateProjectionMatrix(); C3.offKey = null; C3.dirty = true; }
   { // simple view: the case sits a little smaller, centred, so album/artist fit above it and the song below it
@@ -3814,10 +3868,12 @@ function closeViewer() { if (UI.vw && UI.vw.idleOpen) UI.idleNo = UI.vwCol || (U
 const VW_BGS = [['', 'Theme'], ['light', 'Light'], ['colors', 'Album colors'], ['cover', 'Blurred cover']];
 const lightHex = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return false; const n = parseInt(m[1], 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150; };
 const vwBgOf = () => { const B = S.cd.vwBg || {}; return B.kind == null ? { ...B, kind: 'colors' } : B; }; // never picked: the cover's colors
-function vwBg() {
+const isLightUI = () => { const r = document.documentElement; return r.getAttribute('data-tone') === 'light' || (r.getAttribute('data-skin') !== 'dk' && r.getAttribute('data-theme') === 'light'); };
+function studioTone() { if (!C3 || !C3.bgTexL) return; const lt = isLightUI(); C3.bgTex = lt ? C3.bgTexL : C3.bgTexD; if (C3.floor && C3.floor.material) { C3.floor.material.map = lt ? C3.floorTexL : C3.floorTexD; C3.floor.material.needsUpdate = true; } if (C3.shadow && C3.shadow.material) C3.shadow.material.opacity = lt ? .55 : 1; C3.r.toneMappingExposure = lt ? 1.12 : 1.05; C3.dirty = true; }
+function vwBg() { studioTone();
   const el = $('#vwbg'), v = $('#viewer'); if (!el || !v) return; const B = vwBgOf(), c = cdCol(), st = el.style; st.cssText = ''; let light = false;
   if (!B.kind) { const r = document.documentElement, dk = r.getAttribute('data-skin') === 'dk', lt = r.getAttribute('data-tone') === 'light' || (!dk && r.getAttribute('data-theme') === 'light'); // Theme: follows the app's style and light/dark
-    if (lt) { st.background = dk ? 'radial-gradient(120% 90% at 50% 18%, #ffffff, #e3e7ec 58%, #c8ced6)' : '#f1f1ee'; light = !(C3 && C3.bgTex); /* the 3D studio is drawn over this and it is dark: keep the text light */ } else if (dk) st.background = 'radial-gradient(120% 90% at 50% 18%, #17202e, #0a0e15 58%, #05070a)'; }
+    if (lt) { st.background = dk ? 'radial-gradient(120% 90% at 50% 18%, #ffffff, #e3e7ec 58%, #c8ced6)' : '#f1f1ee'; light = true; /* light mode: the studio is light too, so the text is dark */ } else if (dk) st.background = 'radial-gradient(120% 90% at 50% 18%, #17202e, #0a0e15 58%, #05070a)'; }
   else if (B.kind === 'light') { st.background = '#f1f1ee'; light = true; }
   else if (B.kind === 'color' && /^#[0-9a-f]{6}$/i.test(B.color || '')) { st.background = B.color; light = lightHex(B.color); }
   else if (B.kind === 'colors' && c) { const k = pcolors(c); st.background = `radial-gradient(110% 90% at 25% 15%, ${k[0]}, transparent 62%), radial-gradient(110% 90% at 80% 90%, ${k[1] || k[0]}, transparent 62%), #0a0a0b`; }
@@ -5013,6 +5069,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.27', d: '2026-11-25', items: ['Pressing a button moves only that button: page redraws no longer pop the cards or slide the highlights.', 'Covers are made in small sizes in the background and kept in memory: pages open faster and use far less memory.', 'CD Player: play and pause no longer rebuild the 3D case; the idle sway uses half the power.', 'Album colors blend smoothly when you switch albums.', 'The selected menu item has the 3D look in every style.', 'Light mode: the 3D studio in the CD viewer and CD Player is light too.', 'Update button: a menu with Check for updates (Install new update when one is waiting), recent downloads and uploads, and every update installed in the background.', 'The Archive button is gone; archived projects are at the end of the Library.', 'CD cases go to the cloud at startup and a few seconds after you change a design, so the phone shows the real case.', 'Security: the soundboard runs at its own private address and can\'t reach the app; saved files can\'t be programs; folder buttons only open folders; only installed or chosen programs start; the cloud bridge only talks to Compass\'s server; soundboard hotkeys need a modifier, F-key or numpad key.'] },
   { v: '2.0.26', d: '2026-11-25', items: ['Your projects\' real 3D cases (exactly as the CD editor shows them) go to your cloud, so the phone shows them. They update when you change a design.', 'Buttons: 3D by default (Crystal and Movie; Classic starts flat). The app starts in Crystal.', 'Every button sinks a little when pressed, mouse or touch, in 2D and 3D. Panels, covers, menus and the player bar have soft shadows for depth.', 'Redrawing a page no longer slides every button around; only reordering does.', 'Launcher opens smoothly: scan results, icons and recent projects arrive in one quiet update after the page has opened.', 'CD viewer: song title and artist stay readable on the dark studio in light mode.', 'Background profile saves never show an error message.', 'Security: song tempo and links from imported projects can\'t carry code; project colors and fonts are checked.'] },
   { v: '2.0.25', d: '2026-11-25', items: ['Plug-ins: a new Plug-ins section in Settings. Official plug-ins are bundled with the app and off until you turn them on.', 'Compass Soundboard is the first official plug-in: round glossy sound buttons, trim editor, global hotkeys, presets (.compasspreset files from the standalone app work), Dial Board and Drum Pad. Turn it on in Settings › Plug-ins; it appears in the sidebar as Soundboard.', 'The soundboard keeps its sounds, presets and keys when you turn it off. Turning it off stops its sounds and releases its keys and the microphone straight away.', 'If you used the standalone Compass Soundboard app, turning the plug-in on offers to copy your library in. The original is left as it is.', 'In the browser version the plug-in is listed with "Available in the desktop app".', 'Phone app: song progress is a ring around the cover in the mini player.'] },
   { v: '2.0.24', d: '2026-11-25', items: ['When a song ends, only the next song moves. The page no longer redraws and shakes.'] },
@@ -5256,18 +5313,18 @@ function renderStorePage(m) {
       </div></div>`;
   if (ed === 'cd') spMount3D(c);
 }
-function spMount3D(c) {
+function spMount3D(c) { studioTone();
   const box = $('#sp-3d'); if (!box) return; design(c); const g = init3D(); if (!g) { box.innerHTML = `<img src="${artFull(c) || ''}" alt="">`; return; }
   if (!UI.spSaved) UI.spSaved = { tx: C3.tx, ty: C3.ty, tz: C3.tz, open: S.cd.open, disc: S.cd.discOut, colId: S.cd.colId };
   const fresh = UI.spSaved.at !== c.id; UI.spSaved.at = c.id; S.cd.colId = c.id; S.cd.open = false; S.cd.discOut = false;
   box.appendChild(g.r.domElement); C3.w = 0; if (fresh) { C3.tx = .06; C3.ty = 0; C3.tz = 36; UI.swayBase = 0; UI.spT = 0; } buildCase(); cdPaintTex(); // faces front; a gentle sway shows it can move
   if (!g.running) { g.running = true; requestAnimationFrame(loop3D); }
-  clearInterval(UI.spSpin); UI.spSpin = setInterval(() => { if (!document.getElementById('sp-3d') || !C3) return clearInterval(UI.spSpin);
+  clearInterval(UI.spSpin); UI.spStep = () => { if (!document.getElementById('sp-3d') || !C3) { UI.spStep = null; return; } /* runs inside the 3D loop's own frame: no extra timer */
     const sp = UI.srvSpin; if (sp) { const p = Math.min(1, (performance.now() - sp.t0) / (sp.dur || 1300)), to = sp.to ?? sp.from + Math.PI * 2; C3.ty = sp.from + (to - sp.from) * (1 - Math.pow(1 - p, 3)); if (p >= 1) { UI.srvSpin = null; C3.ty = C3.ry = to; UI.swayBase = to - Math.sin((UI.spT || 0) * 1.1) * .14; } return; }
-    C3.idleSway = !C3.orbit && !UI.spHeld; if (C3.idleSway) { UI.spT = (UI.spT || 0) + .016; C3.ty = (UI.swayBase || 0) + Math.sin(UI.spT * 1.1) * .14; C3.tx = .06 + Math.sin(UI.spT * .7) * .03; } }, 16);
+    C3.idleSway = !C3.orbit && !UI.spHeld; if (C3.idleSway) { { const n = performance.now(); UI.spT = (UI.spT || 0) + Math.min(.05, (n - (UI.spLast || n - 16)) / 1000); UI.spLast = n; } /* sway speed follows real time, whatever the frame rate */ C3.ty = (UI.swayBase || 0) + Math.sin(UI.spT * 1.1) * .14; C3.tx = .06 + Math.sin(UI.spT * .7) * .03; } };
 }
 function spLeave() {
-  clearInterval(UI.spSpin); if (C3) C3.idleSway = false; UI.srvSpin = null; if (UI.srvTmp) { srvTmpDrop(); UI.srvTmp = null; } const v = UI.spSaved; UI.spSaved = null; if (!v) return;
+  clearInterval(UI.spSpin); UI.spStep = null; if (C3) C3.idleSway = false; UI.srvSpin = null; if (UI.srvTmp) { srvTmpDrop(); UI.srvTmp = null; } const v = UI.spSaved; UI.spSaved = null; if (!v) return;
   S.cd.colId = v.colId; S.cd.open = v.open; S.cd.discOut = v.disc; if (C3) { C3.tx = v.tx; C3.ty = v.ty; C3.tz = v.tz; C3.w = 0; if (C3.r.domElement.isConnected) C3.r.domElement.remove(); buildCase(); }
 }
 function renderArtistStore(m) {
@@ -5283,7 +5340,7 @@ async function storeLoad(force) {
   try { const r = await fetch(STORE_API + '/v1/store'); const j = await r.json(); UI.srv = j.releases || []; UI.srvFront = j.front || {}; UI.srvErr = null; } catch (e) { UI.srvErr = "Couldn't reach the Music Store. Check your connection."; if (!UI.srv) UI.srv = []; }
   UI.srvAt = Date.now(); UI.srvBusy = false; if (S.view === 'store') renderMain();
 }
-const srvCover = r => r.cover ? `background:url('${STORE_API + r.cover}') center/cover` : cover(200, 260); // single quotes: this sits inside a double-quoted style attribute
+const srvCover = (r, px) => r.cover ? `background:url('${lod(STORE_API + r.cover, px || 200)}') center/cover` : cover(200, 260); // single quotes: this sits inside a double-quoted style attribute; the smaller copy shows from the next draw
 const srvOwned = r => S.cols.find(c => c.srvTok && c.srvTok.rel === r.id);
 const srvPrice = r => r.free ? 'Free' : usd((r.price || 0) / 100);
 const srvSong = n => n.replace(/\.[^.]+$/, '').replace(/^\d+\s*[-.]?\s*/, '');
@@ -5882,7 +5939,7 @@ function upStep(k, st) { const it = UP.items.find(x => x.k === k); if (!it) retu
   if (st === 'skip' || st === 'err') it.st = st; upPaint(); }
 function upProg(k, f) { const it = UP.items.find(x => x.k === k); if (it && it.st === 'up') { it.real = true; it.pct = Math.min(99, f * 100); upPaint(); } } // real progress from a big file's parts
 function upTick() { const ups = UP.items.filter(x => x.st === 'up' && !x.real); if (!ups.length) return; const share = UP.rate / ups.length; ups.forEach(it => { it.pct = Math.min(95, (performance.now() - it.t0) * share / Math.max(1, it.size) * 100); }); upPaint(); }
-function upEnd(err) { clearInterval(UP.t); if (!UP.items.length) return; if (err) UP.err = err; snd(err ? 'error' : 'done'); UP.done = true; upPaint(); clearTimeout(UP.hide); UP.hide = setTimeout(() => { const el = $('#upw'); if (el) { el.classList.add('out'); setTimeout(() => { el.remove(); UP.items = []; document.body.classList.remove('has-upw'); }, 300); } }, err ? 8000 : 3500); }
+function upEnd(err) { clearInterval(UP.t); if (!UP.items.length) return; if (!UP.done) { const L = UP.items, verb = UP.label || 'Uploading'; S.xferLog = [{ verb: verb.replace(/ing\b/, 'ed').replace(/^Downloaded update$/, 'Update downloaded'), name: (L[0] && L[0].name) || '', n: L.length, at: Date.now(), err: err ? String(err).slice(0, 80) : null }, ...(S.xferLog || [])].slice(0, 30); saveSoon(); } if (err) UP.err = err; snd(err ? 'error' : 'done'); UP.done = true; upPaint(); clearTimeout(UP.hide); UP.hide = setTimeout(() => { const el = $('#upw'); if (el) { el.classList.add('out'); setTimeout(() => { el.remove(); UP.items = []; document.body.classList.remove('has-upw'); }, 300); } }, err ? 8000 : 3500); }
 function upPaint() {
   let el = $('#upw'); if (!UP.items.length) { if (el) el.remove(); return; }
   { const L0 = UP.items, cur0 = L0.findIndex(x => x.st === 'up'), sig = [UP.min, cur0, L0.filter(x => x.st === 'done').length, UP.done, UP.err].join('|');
@@ -5986,12 +6043,14 @@ async function cloud3D(C) {
   try { for (const c of cloudCols().filter(c => !isFolder(c) && !c.remote && !c.archived)) {
       const f = fp3d(c); if (S.cloud.fp3d[c.id] === f) continue;
       await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 2000 })); // never while you're doing something
-      if (S.playing && UI.vw) continue; // the viewer is drawing: try next time
+      if (UI.vw || S.view === 'cd' || S.view === 'cdplayer' || C3 && C3.rec) { cloud3DSoon(); break; } // the 3D view is in use: try again in a moment
       const glb = await caseGLB(c, 1024, true); if (!glb) continue;
       const r = await C.put('cd3d:' + c.id, new Uint8Array(glb), 'model/gltf-binary').catch(e => ({ ok: false }));
       if (r && r.ok) { S.cloud.fp3d[c.id] = f; save(); }
     } } finally { cloud3D.busy = false; }
 }
+setTimeout(() => { const C = typeof CLD === 'function' && CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 20000); // at startup, quietly
+function cloud3DSoon() { clearTimeout(cloud3DSoon.t); cloud3DSoon.t = setTimeout(() => { const C = CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 8000); }
 async function cloudPull() { // projects, songs and albums made on another device (or the web app) come into this library
   const C = CLD(); if (!C) return 0; const r = await C.json('GET', '/v1/cloud/library'); if (!r.ok || r.data.empty) return 0; const L = r.data; let added = 0;
   const haveT = new Set(S.tracks.map(t => t.id)), haveC = new Map(S.cols.map(c => [c.id, c])), gone = new Set((S.trash || []).map(x => (x.t && x.t.id) || (x.c && x.c.id)));
@@ -6504,14 +6563,18 @@ function crLoop() {
 }
 
 /* ---------- refresh ---------- */
-function refresh() {
+/* a redraw inside the same page: for that moment nothing transitions or pops, except the control you pressed */
+function calmRedraw() { const r = document.documentElement, k = UI.pushed && UI.pushed.isConnected !== undefined && UI.pushed.closest && UI.pushed.closest('[data-slide]'), key = k && k.dataset.slide;
+  r.classList.add('noanim'); requestAnimationFrame(() => { if (key) document.querySelectorAll(`[data-slide="${CSS.escape(key)}"]`).forEach(x => x.classList.add('anim-ok')); });
+  clearTimeout(calmRedraw.t); calmRedraw.t = setTimeout(() => { r.classList.remove('noanim'); document.querySelectorAll('.anim-ok').forEach(x => x.classList.remove('anim-ok')); }, 140); }
+function refresh() { { const vk = S.view + ':' + (S.view === 'collection' ? S.colId : S.view === 'library' ? S.libTab : ''); if (renderMain.last === vk) calmRedraw(); }
   const sc = $('#main'), y = sc.scrollTop, ae = document.activeElement, fid = ae && ae.id && /INPUT|TEXTAREA/.test(ae.tagName) ? ae.id : null; let sel = null; try { sel = fid ? [ae.selectionStart, ae.selectionEnd] : null; } catch (e) { }
   const fa = !fid && ae && ae !== document.body && ae.dataset && ae.dataset.act && ae.matches(':focus-visible') ? [ae.dataset.act, ae.dataset.k, ae.dataset.id] : null; // a keyboard user's place
   const sideSnap = flipSnap(); renderSide(); if (sideSnap) requestAnimationFrame(() => flipPlay(new Map([...sideSnap].filter(([k]) => k.startsWith('s:'))))); renderMain(); renderBar();
   if (!renderMain.justEntered) sc.scrollTop = y;
   if (fid && document.activeElement !== ae) { const n = document.getElementById(fid); if (n && n !== ae) { n.focus({ preventScroll: true }); try { if (sel && sel[0] != null) n.setSelectionRange(sel[0], sel[1]); } catch (e) { } } }
   if (fa && !document.activeElement.closest('#main, #side, #bar')) { const n = [...document.querySelectorAll(`[data-act="${CSS.escape(fa[0])}"]`)].find(x => (x.dataset.k || '') === (fa[1] || '') && (x.dataset.id || '') === (fa[2] || '')); if (n) n.focus({ preventScroll: true }); }
-  applySlides(); applyLook(); save(); if (PHONE) phoneTabs();
+  applySlides(); applyLook(); saveSoon(); if (PHONE) phoneTabs();
 }
 /* ---------- phone: tabs at the bottom, mini player above them, long-press for menus ---------- */
 const PHONE = document.documentElement.dataset.form === 'phone';
@@ -7297,7 +7360,10 @@ function act(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/s
     case 'edit-cancel': { editRevert(); UI.editSnap = null; closeModal(); break; }
     case 'meta-add': { const tb = $(`#modal [data-list="${k}"]`); if (tb) { tb.insertAdjacentHTML('beforeend', metaRow(k)); const ins = tb.querySelectorAll('tr:last-child input'); if (ins[0]) ins[0].focus(); } break; }
     case 'meta-rm': { const tr = el.closest('tr'), tb = tr.parentElement; if (tb.children.length > 1) tr.remove(); else tr.querySelectorAll('input').forEach(i => i.value = ''); break; }
-    case 'desk-update': if (window.tpDesktop) { toast('Checking for updates…'); tpDesktop.checkForUpdates(!!S.prefs.expBuild); } break;
+    case 'desk-update': { if (!window.tpDesktop) break; const r = el.getBoundingClientRect(); updMenu(r.left, r.top); break; }
+    case 'upd-check': if (window.tpDesktop) { toast(UI.updAvail ? 'Getting ' + verName(UI.updAvail) + '…' : 'Checking for updates…'); tpDesktop.checkForUpdates(!!S.prefs.expBuild); } break;
+    case 'upd-log': openChangelog(); break;
+    case 'xfer-show': UP.min = false; if (UP.items.length) upPaint(); else toast('Nothing is uploading or downloading right now'); break;
     case 'set-fl-install': if (window.tpDesktop && tpDesktop.fl) tpDesktop.fl.install().then(r => { if (r && r.ok) toast('Installed. Restart FL Studio if it was open.'); else if (r && r.error) toast('The plugin could not be installed'); }); break;
     case 'set-st': { const t = trk(id); if (t) { t.status = k; refresh(); } break; }
     case 'ctx-deltrack': { const t = trk(id); if (!t) break; trashTrack(t); toast('Song deleted. Restore it in Settings.'); refresh(); break; }
@@ -7781,6 +7847,7 @@ function plugHost() {
   const sb = tpDesktop.soundboard, css = getComputedStyle(document.documentElement);
   return {
     ipc: (ch, ...a) => sb.call(ch, ...a),
+    scheme: !!sb.scheme,
     onHotkey: fn => sb.onHotkey(fn),
     confirm: (title, text, yes) => askSure(title, text, yes || 'OK'),
     ask: (title, value) => askText(title, value),
@@ -7867,6 +7934,20 @@ function cdArrange(L, how) {
 }
 
 /* one context menu for the whole app */
+/* the update button: check or install, recent downloads and uploads, and every update the app installed by itself */
+const agoShort = t => { const s = Math.max(1, Math.round((Date.now() - t) / 1000)); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; };
+async function updMenu(x, y) {
+  if (tpDesktop.updateInfo && !(UI.updAt > Date.now() - 60000)) { try { const i = await tpDesktop.updateInfo(!!S.prefs.expBuild); UI.updAt = Date.now(); UI.updAvail = i && i.available ? i.version : null; } catch (e) { } }
+  const X = (S.xferLog || []).slice(0, 8), U = (S.updLog || []).slice(0, 20);
+  const items = [{ head: 'Compass Music Player ' + verName(APP_VERSION) },
+    UI.updAvail ? { label: 'Install new update (' + verName(UI.updAvail) + ')', act: 'upd-check', icon: 'download' } : { label: 'Check for updates', act: 'upd-check', icon: 'repeat' },
+    { sep: 1 }, { head: 'Recent downloads and uploads' },
+    ...(X.length ? X.map(x => ({ label: (x.err ? '✕ ' : '') + x.verb + ': ' + x.name + (x.n > 1 ? ' +' + (x.n - 1) : '') + ' · ' + agoShort(x.at), act: 'xfer-show', icon: /^Up/.test(x.verb) ? 'upload' : 'download' })) : [{ label: 'Nothing yet', act: 'xfer-show', icon: 'list' }]),
+    { sep: 1 },
+    { label: 'Background updates' + (U.length ? ' (' + U.length + ')' : ''), icon: 'update', sub: U.length ? U.map(u => ({ label: verName(u.v) + ' · ' + (u.fix ? 'fix, installed by itself' : 'installed') + ' · ' + agoShort(u.at), act: 'upd-log', icon: u.fix ? 'check' : 'download' })) : [{ label: 'None yet', act: 'upd-log', icon: 'list' }] },
+    { label: "What's new", act: 'upd-log', icon: 'list' }];
+  ctxMenu(x, y - 8, items); const m = $('#ctx'); if (m) m.style.top = Math.max(8, y - m.offsetHeight - 8) + 'px'; // opens upward from the button
+}
 function ctxMenu(x, y, items) {
   closeCtx(); const m = document.createElement('div'); m.className = 'ctx'; m.id = 'ctx'; m.setAttribute('role', 'menu');
   UI.ctxItems = items = items.filter(Boolean); m.innerHTML = items.map(ctxItemHTML).join('');
@@ -8305,7 +8386,8 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   if (!S.tracks.length && !S.cols.length) setTimeout(() => recoverOffer(true), 900);
   setInterval(tick, 250); setInterval(modTick, 500); setInterval(tokenTick, 20000); setTimeout(tokenTick, 1500);
   modsLoad(); acctLoad(); setTimeout(storeKits, 4000); setTimeout(() => storageCheck(), 8000);
-  if (window.tpDesktop && tpDesktop.onLiveReady) tpDesktop.onLiveReady(v => { const go = () => { if (S.playing || UI.modal || UI.vw || document.querySelector('.inl-edit')) return setTimeout(go, 5000); save(); tpDesktop.liveReload(); }; toast('Compass Music Player ' + v + ' downloaded. It loads when nothing is playing.'); setTimeout(go, 3000); });
+  if (window.tpDesktop) { const was = S.lastVer, now = APP_VERSION; if (was && was !== now) { S.updLog = [{ v: now, from: was, at: Date.now(), fix: !!S.pendingFix && S.pendingFix === now }, ...(S.updLog || [])].slice(0, 40); S.pendingFix = null; } S.lastVer = now; saveSoon(); }
+  if (window.tpDesktop && tpDesktop.onLiveReady) tpDesktop.onLiveReady(v => { S.pendingFix = String(v); saveSoon(); const go = () => { if (S.playing || UI.modal || UI.vw || document.querySelector('.inl-edit')) return setTimeout(go, 5000); save(); tpDesktop.liveReload(); }; toast('Compass Music Player ' + v + ' downloaded. It loads when nothing is playing.'); setTimeout(go, 3000); });
   setTimeout(checkWhatsNew, 1200);
   setTimeout(async () => { let n = 0; for (const c of S.cols) for (const cv of c.covers) { if (srcs['thumb:' + cv.id] || cv.noThumb) continue; const b = await DB.get('art:' + cv.id); if (!b) continue; await makeThumb(cv.id, b); if (srcs['thumb:' + cv.id]) n++; else cv.noThumb = true; } if (n) refresh(); }, 1500);
   setTimeout(() => queueAnalysis(S.tracks.map(keyOf)), 2500);

@@ -34,9 +34,10 @@
         frame.className = 'plug-frame';
         frame.title = 'Compass Soundboard';
         frame.setAttribute('allow', 'microphone; speaker-selection; autoplay');
-        frame.src = 'plugins/soundboard/index.html';
+        // its own private, secure address: a different site from Compass, so it can't reach the app's bridge, but it keeps audio devices and the mic
+        frame.src = host.scheme ? 'compass-plugin://soundboard/index.html' : 'plugins/soundboard/index.html';
         onMsg = (e) => {
-          if (!frame || e.source !== frame.contentWindow) return;
+          if (!frame || e.source !== frame.contentWindow) return; // we go by which window sent it
           const m = e.data || {};
           if (m.ns !== 'sb') return;
           if (m.note === 'status') return host.status(String(m.msg || '').slice(0, 300));

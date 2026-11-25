@@ -234,7 +234,21 @@ function flpVersion(file) {
 const flMajor = v => { const m = /^(\d+)\./.exec(v || ''); return m ? +m[1] : 0; };
 // "FL Studio 20" → 20, "FL Studio 21" → 21, "FL Studio 2024" → 24 (2024 is version 24)
 const installMajor = label => { const m = /(\d{2,4})/.exec(label || ''); if (!m) return 0; const n = +m[1]; return n >= 2000 ? n - 2000 : n; };
-function flExeFor(file, fallback) {
+/* ---------- what the page may run and write (security): programs only from install locations, ones the app found, or ones you picked;
+   saved files are never programs or scripts ---------- */
+const EXEC_EXT = /\.(exe|bat|cmd|com|ps1|psm1|vbs|vbe|js|jse|wsf|wsh|msi|msp|scr|hta|lnk|pif|cpl|jar|reg|url|scf|app|command|sh)$/i;
+const pickedExe = new Set(), trustFile = () => path.join(app.getPath('userData'), 'trusted-programs.json');
+try { for (const f of JSON.parse(fs.readFileSync(trustFile(), 'utf8'))) if (typeof f === 'string') pickedExe.add(path.resolve(f)); } catch (e) {}
+function trustExe(f) { pickedExe.add(path.resolve(f)); try { fs.writeFileSync(trustFile(), JSON.stringify([...pickedExe].slice(-50))); } catch (e) {} }
+function exeOk(f) {
+  if (typeof f !== 'string' || !path.isAbsolute(f) || !fs.existsSync(f)) return false; const p = path.resolve(f), env = process.env;
+  if (pickedExe.has(p)) return true;
+  const roots = [env.ProgramFiles, env['ProgramFiles(x86)'], env.ProgramW6432, env.ProgramData && path.join(env.ProgramData, 'Microsoft', 'Windows', 'Start Menu'), env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, 'Programs'), '/Applications', path.join(app.getPath('home'), 'Applications')].filter(Boolean).map(r => path.resolve(r) + path.sep);
+  if (roots.some(r => p.startsWith(r))) return true;
+  try { const sc = dawScan(); return Object.values(sc.versions || {}).flat().some(x => x && x.path && path.resolve(x.path) === p) || Object.values(sc).some(v => typeof v === 'string' && path.resolve(v) === p); } catch (e) { return false; }
+}
+const safeExe = f => exeOk(f) ? f : null;
+function flExeFor(file, fallback) { fallback = safeExe(fallback);
   const want = flMajor(flpVersion(file)); if (!want) return fallback;
   const hit = ((dawScan().versions || {}).fl || []).find(x => installMajor(x.label) === want); return hit ? hit.path : fallback;
 }
@@ -351,9 +365,15 @@ function ytGet(url) {
   });
 }
 
-const soundboard = require('./soundboard-main'); // the Compass Soundboard plug-in: off until turned on in Settings › Plug-ins
+const soundboard = require('./soundboard-main');
+/* official plug-ins are served from compass-plugin://<name>/: a secure origin of their own, so they can't reach Compass's bridge */
+require('electron').protocol.registerSchemesAsPrivileged([{ scheme: 'compass-plugin', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]); // the Compass Soundboard plug-in: off until turned on in Settings › Plug-ins
 app.whenReady().then(() => {
   soundboard.register(() => win);
+  require('electron').protocol.handle('compass-plugin', req => { try { const u = new URL(req.url), name = u.hostname; if (!/^[a-z0-9-]{1,40}$/.test(name)) return new Response('', { status: 404 });
+      const base = path.join(path.dirname(indexPath()), 'plugins', name), f = path.resolve(base, '.' + decodeURIComponent(u.pathname));
+      if (!f.startsWith(path.resolve(base) + path.sep) || !fs.existsSync(f)) return new Response('', { status: 404 });
+      return net.fetch(require('url').pathToFileURL(f).toString()); } catch (e) { return new Response('', { status: 400 }); } });
   ipcMain.handle('tp-conv-link', async (e, url) => { try { if (typeof url !== 'string' || !/^https?:\/\/\S+$/i.test(url.trim())) throw new Error('Paste a full link starting with http'); const r = await ytGet(url.trim()); return { ok: true, name: r.name, data: r.data }; } catch (err) { return { ok: false, error: String(err && err.message || err) }; } });
   // project data folders: each project's files saved unzipped, in Documents\Compass\Projects\<name> unless chosen otherwise
   ipcMain.handle('tp-storage', async (e, dirs) => { // how full the disk is, and how much Compass and the data folders take
@@ -372,12 +392,13 @@ app.whenReady().then(() => {
   ipcMain.handle('tp-pdir-write', (e, dir, files) => { try {
       if (typeof dir !== 'string' || !path.isAbsolute(dir) || !Array.isArray(files)) throw new Error('Bad folder');
       fs.mkdirSync(dir, { recursive: true });
-      for (const f of files) { if (!f || typeof f.name !== 'string') continue; const rel = f.name.split(/[\\/]+/).filter(x => x && x !== '..' && x !== '.'), out = path.join(dir, ...rel.map(cleanName));
+      for (const f of files) { if (!f || typeof f.name !== 'string' || EXEC_EXT.test(f.name)) continue; const rel = f.name.split(/[\\/]+/).filter(x => x && x !== '..' && x !== '.'), out = path.join(dir, ...rel.map(cleanName));
         if (!out.startsWith(path.resolve(dir))) continue; fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, Buffer.from(f.data)); }
       return { ok: true, dir }; } catch (err) { return { ok: false, error: err.message }; } });
-  ipcMain.handle('tp-pdir-open', (e, dir) => { if (typeof dir === 'string' && fs.existsSync(dir)) shell.openPath(dir); });
+  ipcMain.handle('tp-pdir-open', (e, dir) => { try { if (typeof dir === 'string' && fs.statSync(dir).isDirectory()) shell.openPath(dir); } catch (err) {} }); // folders only: never runs a file
   ipcMain.handle('tp-conv-save', async (e, name, data, dir, pick) => {
     if (pick || !dir || !fs.existsSync(dir)) { const r = await dialog.showOpenDialog(win, { title: 'Save converted files in…', properties: ['openDirectory', 'createDirectory'] }); if (r.canceled) return null; dir = r.filePaths[0]; }
+    if (EXEC_EXT.test(String(name || ''))) return null;
     let f = path.join(dir, cleanName(name)); const ext = path.extname(f), base = f.slice(0, -ext.length); for (let i = 2; fs.existsSync(f); i++) f = `${base} (${i})${ext}`;
     fs.writeFileSync(f, Buffer.from(data)); return { dir, file: f };
   });
@@ -400,14 +421,14 @@ app.whenReady().then(() => {
     if (typeof file !== 'string' || !/\.(flp|zip)$/i.test(file) || !fs.existsSync(file)) return { ok: false, error: 'That project file is gone' };
     const zipped = /\.zip$/i.test(file); if (zipped && !zipHasFlp(file)) return { ok: false, error: 'That zip has no FL Studio project in it' };
     if (!zipped) exe = flExeFor(file, exe);
-    if (typeof exe === 'string' && /\.(exe|app)$/i.test(exe) && fs.existsSync(exe)) { try { require('child_process').spawn(exe, [file], { detached: true, stdio: 'ignore', cwd: path.dirname(exe) }).unref(); return { ok: true }; } catch (err) {} }
+    if (typeof exe === 'string' && /\.(exe|app)$/i.test(exe) && exeOk(exe)) { try { require('child_process').spawn(exe, [file], { detached: true, stdio: 'ignore', cwd: path.dirname(exe) }).unref(); return { ok: true }; } catch (err) {} }
     if (zipped) return { ok: false, error: "Compass Music Player can't find FL Studio. Use Add DAW in the Launcher, then try again." }; // Windows would open the zip in Explorer instead
     const err = await shell.openPath(file); return err ? { ok: false, error: err } : { ok: true };
   }
   ipcMain.handle('tp-paths-exist', (e, list) => (Array.isArray(list) ? list : []).slice(0, 2000).map(f => { try { return typeof f === 'string' && path.isAbsolute(f) && fs.existsSync(f); } catch (err) { return false; } }));
   ipcMain.handle('tp-fl-templates', (e, extra) => { try { return flTemplates(extra); } catch (err) { return []; } });
   ipcMain.handle('tp-fl-newfrom', async (e, tpl, exe) => { try { const f = flNewFrom(tpl); const x = flExeFor(f, exe);
-      if (typeof x === 'string' && /\.exe$/i.test(x) && fs.existsSync(x)) require('child_process').spawn(x, [f], { detached: true, stdio: 'ignore', cwd: path.dirname(x) }).unref(); else { const err = await shell.openPath(f); if (err) throw new Error(err); }
+      if (typeof x === 'string' && /\.exe$/i.test(x) && exeOk(x)) require('child_process').spawn(x, [f], { detached: true, stdio: 'ignore', cwd: path.dirname(x) }).unref(); else { const err = await shell.openPath(f); if (err) throw new Error(err); }
       return { ok: true, path: f }; } catch (err) { return { ok: false, error: err.message }; } });
   ipcMain.handle('tp-proj-pick', async (e, daw) => { const ext = PROJ_EXT[daw] || [].concat(...Object.values(PROJ_EXT));
     const r = await dialog.showOpenDialog(win, { title: 'Link a project file', properties: daw === 'logic' ? ['openFile', 'openDirectory'] : ['openFile'], filters: [{ name: daw === 'fl' ? 'FL Studio projects and zipped loop packages' : 'Project files', extensions: ext }] });
@@ -415,7 +436,7 @@ app.whenReady().then(() => {
   ipcMain.handle('tp-proj-open', async (e, file, exe) => {
     if (typeof file !== 'string' || !PROJ_RE.test(file) || !fs.existsSync(file)) return { ok: false, error: 'That project file is gone' };
     if (/\.zip$/i.test(file)) return flOpenFile(file, exe); // zipped loop package: FL Studio opens it
-    if (/\.flp$/i.test(file)) { const x = flExeFor(file, exe); if (typeof x === 'string' && /\.exe$/i.test(x) && fs.existsSync(x)) { require('child_process').spawn(x, [file], { detached: true, stdio: 'ignore', cwd: path.dirname(x) }).unref(); return { ok: true }; } }
+    if (/\.flp$/i.test(file)) { const x = flExeFor(file, exe); if (typeof x === 'string' && /\.exe$/i.test(x) && exeOk(x)) { require('child_process').spawn(x, [file], { detached: true, stdio: 'ignore', cwd: path.dirname(x) }).unref(); return { ok: true }; } }
     const err = await shell.openPath(file); return err ? { ok: false, error: err } : { ok: true }; });
   ipcMain.handle('tp-proj-reveal', (e, file) => { if (typeof file === 'string' && PROJ_RE.test(file) && fs.existsSync(file)) { shell.showItemInFolder(file); return true; } return false; });
   ipcMain.handle('tp-fl-pick', async (e, what) => {
@@ -426,9 +447,9 @@ app.whenReady().then(() => {
   // the program's own icon, as Windows or macOS shows it
   ipcMain.handle('tp-daw-icon', async (e, file) => { try { if (typeof file !== 'string' || !fs.existsSync(file)) return null; const im = await app.getFileIcon(file, { size: 'large' }); return im.isEmpty() ? null : im.toDataURL(); } catch (err) { return null; } });
   // videos go straight to the Downloads folder, no dialog
-  ipcMain.handle('tp-save-downloads', (e, name, data) => { try { const dir = app.getPath('downloads'); let f = path.join(dir, cleanName(name)); const ext = path.extname(f), base = f.slice(0, -ext.length); for (let i = 2; fs.existsSync(f); i++) f = `${base} (${i})${ext}`; fs.writeFileSync(f, Buffer.from(data)); shell.showItemInFolder(f); return f; } catch (err) { return null; } });
-  ipcMain.handle('tp-daw-open', async (e, file) => { if (typeof file !== 'string' || !fs.existsSync(file) || !/\.(exe|app|lnk)$/i.test(file)) return { ok: false, error: 'That program was not found' }; const err = await shell.openPath(file); return err ? { ok: false, error: err } : { ok: true }; });
-  ipcMain.handle('tp-daw-locate', async (e, name) => { const r = await dialog.showOpenDialog(win, { title: 'Find ' + (name || 'your DAW'), properties: process.platform === 'darwin' ? ['openFile', 'treatPackageAsDirectory'] : ['openFile'], filters: process.platform === 'win32' ? [{ name: 'Programs', extensions: ['exe', 'lnk'] }] : [] }); return r.canceled ? null : r.filePaths[0]; });
+  ipcMain.handle('tp-save-downloads', (e, name, data) => { try { if (EXEC_EXT.test(String(name || ''))) return null; const dir = app.getPath('downloads'); let f = path.join(dir, cleanName(name)); const ext = path.extname(f), base = f.slice(0, -ext.length); for (let i = 2; fs.existsSync(f); i++) f = `${base} (${i})${ext}`; fs.writeFileSync(f, Buffer.from(data)); shell.showItemInFolder(f); return f; } catch (err) { return null; } });
+  ipcMain.handle('tp-daw-open', async (e, file) => { if (typeof file !== 'string' || !/\.(exe|app|lnk)$/i.test(file) || !exeOk(file)) return { ok: false, error: 'That program was not found. Use Add DAW to find it.' }; const err = await shell.openPath(file); return err ? { ok: false, error: err } : { ok: true }; });
+  ipcMain.handle('tp-daw-locate', async (e, name) => { const r = await dialog.showOpenDialog(win, { title: 'Find ' + (name || 'your DAW'), properties: process.platform === 'darwin' ? ['openFile', 'treatPackageAsDirectory'] : ['openFile'], filters: process.platform === 'win32' ? [{ name: 'Programs', extensions: ['exe', 'lnk'] }] : [] }); if (r.canceled) return null; trustExe(r.filePaths[0]); return r.filePaths[0]; }); // a program you picked is trusted from now on
   // Web MIDI (with SysEx) is how the app talks to the FL Studio script
   // camera yes (QR scanner), microphone no
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb, details) => cb(perm === 'media' ? (!(details && details.mediaTypes || []).includes('audio') || soundboard.micAllowed(details)) : ['midi', 'midiSysex', 'clipboard-sanitized-write', 'local-fonts'].includes(perm)));
@@ -447,6 +468,7 @@ app.whenReady().then(() => {
     item.once('done', (ev, state) => { if (win && !win.isDestroyed()) win.webContents.send('tp-dl-done', state); });
   });
   ipcMain.handle('tp-check-updates', (e, exp) => checkForUpdates(true, !!exp));
+  ipcMain.handle('tp-update-info', async (e, exp) => { if (typeof exp === 'boolean') expBuild = exp; try { const BR = expBuild ? 'testing' : 'main'; let r = await net.fetch('https://api.github.com/repos/apollossandbox/compass-music-player/contents/installer/latest.json?ref=' + BR, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw', 'User-Agent': 'Compass' } }).catch(() => null); if (!r || !r.ok) r = await net.fetch(feedFor() + '?t=' + Date.now(), { cache: 'no-store' }); const i = await r.json(); const fix = i.live && i.live.shell === SHELL && newer(i.version, appVersion()); const inst = i.installerVersion || i.version; return { version: fix ? i.version : inst, available: fix || newer(inst, appVersion()), fix: !!fix }; } catch (err) { return { available: false, error: String(err.message || err) }; } });
   ipcMain.handle('tp-exp-build', (e, on) => { expBuild = !!on; });
   ipcMain.on('tp-version', e => { e.returnValue = appVersion(); });
   ipcMain.handle('tp-live-reload', () => { if (win && liveCurrent()) win.loadFile(indexPath()); });

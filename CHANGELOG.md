@@ -2,6 +2,19 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.27 · 2026-11-25
+
+- Pressing a button moves only that button: page redraws no longer pop the cards or slide the highlights.
+- Covers are made in small sizes in the background and kept in memory: pages open faster and use far less memory.
+- CD Player: play and pause no longer rebuild the 3D case; the idle sway uses half the power.
+- Album colors blend smoothly when you switch albums.
+- The selected menu item has the 3D look in every style.
+- Light mode: the 3D studio in the CD viewer and CD Player is light too.
+- Update button: a menu with Check for updates (Install new update when one is waiting), recent downloads and uploads, and every update installed in the background.
+- The Archive button is gone; archived projects are at the end of the Library.
+- CD cases go to the cloud at startup and a few seconds after you change a design, so the phone shows the real case.
+- Security: the soundboard runs at its own private address and can't reach the app; saved files can't be programs; folder buttons only open folders; only installed or chosen programs start; the cloud bridge only talks to Compass's server; soundboard hotkeys need a modifier, F-key or numpad key.
+
 ## 2.0.26 · 2026-11-25
 
 - Your projects' real 3D cases (exactly as the CD editor shows them) go to your cloud, so the phone shows them. They update when you change a design.

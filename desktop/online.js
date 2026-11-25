@@ -144,6 +144,8 @@ async function tokApi(path, body, raw) {
   if (raw && r.ok) return r; const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'The server said ' + r.status); return j;
 }
 const withCert = t => ({ ...t, verified: !!(t && t.cert && certOk(t.cert)) });
+/* the sign-in token only ever goes to the Compass server's own /v1/ addresses */
+const apiPath = p => { if (typeof p !== 'string' || !/^\/v1\/[A-Za-z0-9_\-./:%?=&]*$/.test(p) || p.includes('..') || p.includes('//')) throw new Error('Bad address'); const u = new URL(p, TOKEN_API); if (u.origin !== new URL(TOKEN_API).origin) throw new Error('Bad address'); return p; };
 function register(ipcMain) {
   loadSession();
   const wrap = f => async (...a) => { try { return { ok: true, ...(await f(...a)) }; } catch (e) { return { ok: false, error: String(e && e.message || e) }; } };
@@ -152,10 +154,10 @@ function register(ipcMain) {
   ipcMain.handle('tp-tok-claim', wrap(async (e, release) => withCert(await tokApi('/v1/claim', { release: String(release) }))));
   ipcMain.handle('tp-tok-redeem', wrap(async (e, code) => withCert(await tokApi('/v1/redeem', { code: String(code) }))));
   // cloud library: JSON calls, and file uploads and downloads
-  ipcMain.handle('tp-cloud-json', wrap(async (e, method, path, body) => { if (!S) throw new Error('Sign in first'); const r = await fetch(TOKEN_API + path, { method, headers: { Authorization: 'Bearer ' + await idToken(), 'Content-Type': 'application/json' }, body: body == null ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'The cloud said ' + r.status); return { data: j }; }));
+  ipcMain.handle('tp-cloud-json', wrap(async (e, method, path, body) => { if (!S) throw new Error('Sign in first'); apiPath(path); if (!['GET', 'POST', 'PUT', 'DELETE'].includes(method)) throw new Error('Bad request'); const r = await fetch(TOKEN_API + path, { method, headers: { Authorization: 'Bearer ' + await idToken(), 'Content-Type': 'application/json' }, body: body == null ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'The cloud said ' + r.status); return { data: j }; }));
   ipcMain.handle('tp-cloud-big', wrap(async (e, key, data, type) => { // over ~40 MB: send in parts (a request can't be over 100 MB)
     if (!S) throw new Error('Sign in first'); const buf = Buffer.from(data), PART = 32 * 1024 * 1024, auth = async () => ({ Authorization: 'Bearer ' + await idToken() });
-    const call = async (path, opt) => { const r = await fetch(TOKEN_API + path, opt); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'The server said ' + r.status); return j; };
+    const call = async (path, opt) => { apiPath(path); const r = await fetch(TOKEN_API + path, opt); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'The server said ' + r.status); return j; };
     const st = await call('/v1/cloud/mpu', { method: 'POST', headers: { ...(await auth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key, size: buf.length, type }) });
     const parts = [];
     try { for (let n = 1, off = 0; off < buf.length; n++, off += PART) {
