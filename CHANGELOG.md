@@ -4,6 +4,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 
 ## 2.0.13 · 2026-11-25
 
+- Updates install inside the app: Update and restart downloads the new version, installs it without the setup wizard and reopens Compass by itself.
 - Verified digital albums are read-only everywhere: details, songs, statuses, discs and the CD. Make My Version gives you your own copy to change.
 - 3D buttons are off by default; turn them on in Settings.
 - The CD viewer that comes up by itself stays closed for the rest of that listening session once you close it.

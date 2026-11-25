@@ -86,9 +86,9 @@ async function checkForUpdates(manual) {
       return;
     }
     const { response } = await dialog.showMessageBox(win, {
-      type: 'info', buttons: ['Download and install', "What's new", 'Later'], defaultId: 0, cancelId: 2,
+      type: 'info', buttons: ['Update and restart', "What's new", 'Later'], defaultId: 0, cancelId: 2,
       message: `Compass ${verName(info.version)} is available`,
-      detail: `You have ${verName(appVersion())}.${info.notes ? '\n\n' + info.notes : ''}\n\nYour projects are kept.`
+      detail: `You have ${verName(appVersion())}.${info.notes ? '\n\n' + info.notes : ''}\n\nCompass downloads the update, installs it and restarts by itself. Your projects are kept.`
     });
     if (response === 1) { showLog(); return; }
     if (response !== 0) return;
@@ -97,11 +97,16 @@ async function checkForUpdates(manual) {
     const res = await net.fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error('Download failed (' + res.status + ').');
     const total = +res.headers.get('content-length') || 0, reader = res.body.getReader(), chunks = []; let got = 0;
-    for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(Buffer.from(value)); got += value.length; if (total && win) win.setProgressBar(got / total); }
+    const say = t => { if (win && !win.isDestroyed()) win.webContents.executeJavaScript(`typeof toast === 'function' && toast(${JSON.stringify(t)})`).catch(() => {}); };
+    let shown = -1; say('Downloading the update…');
+    for (;;) { const { done, value } = await reader.read(); if (done) break; chunks.push(Buffer.from(value)); got += value.length; if (total && win) { win.setProgressBar(got / total); const pc = Math.floor(got / total * 10) * 10; if (pc !== shown) { shown = pc; say('Downloading the update… ' + pc + '%'); } } }
     if (win) win.setProgressBar(-1);
     fs.writeFileSync(dest, Buffer.concat(chunks));
-    spawn(dest, [], { detached: true, stdio: 'ignore' }).unref();
-    setTimeout(() => app.quit(), 800);
+    if (total && got !== total) throw new Error('The download was cut short. Try again.');
+    say('Installing the update. Compass restarts by itself in a moment…');
+    // install in place, no setup wizard: /S = silent, --updated = keep settings, --force-run = start Compass again when done
+    spawn(dest, ['--updated', '/S', '--force-run'], { detached: true, stdio: 'ignore' }).unref();
+    setTimeout(() => app.quit(), 1500);
   } catch (e) {
     if (win) win.setProgressBar(-1);
     if (manual) dialog.showMessageBox(win, { type: 'warning', message: "Couldn't check for updates", detail: (e && e.message) || String(e) });
