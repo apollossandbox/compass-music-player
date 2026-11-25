@@ -448,6 +448,59 @@ ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text())
     const e = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'track', ref: 'ev', cover: 'art:evil', items: [{ id: 'ev', title: 'Evil', key: 'evil' }] } });
     const a = await req('/s/' + e.j.share.id + '/a/0'), c = await req('/s/' + e.j.share.id + '/cover');
     ok('files are served as audio or images only, never as pages', a.headers.get('content-type') === 'audio/mpeg' && a.headers.get('x-content-type-options') === 'nosniff' && /sandbox/.test(a.headers.get('content-security-policy')) && c.headers.get('content-type') === 'application/octet-stream'); }
+  { // folders (bh-folders): one link for a whole folder; the page lists its projects and each plays its songs in order
+    await up('art:c2', 'PNGCOVER2', 'image/png');
+    const items = [{ id: 'a', title: 'One', key: 'trkA', dur: 10, g: 0 }, { id: 'b', title: 'Two', key: 'trkB', dur: 20, ext: 'wav', g: 0 }, { id: 'c', title: 'Three', key: 'trkA', dur: 30, g: 1 }];
+    const folder = { groups: [{ id: 'p1', title: 'First <Project>', artist: 'Owner', cover: 'art:c1' }, { id: 'p2', title: 'Second', artist: '', cover: 'art:c2' }], icon: { color: '#78BCFF', e: '🔥' } };
+    ok('a folder link needs its project list', (await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'folder', ref: 'f1', title: 'Folder', items } })).s === 400);
+    ok('every song must belong to one of its projects', (await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'folder', ref: 'f1', title: 'Folder', items: [...items, { id: 'd', title: 'Lost', key: 'trkA', g: 5 }], folder } })).s === 400);
+    ok('a bad project index is refused', (await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'folder', ref: 'f1', items: [{ id: 'a', title: 'One', key: 'trkA', g: -1 }], folder } })).s === 400);
+    { const r = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'folder', ref: 'f1', title: 'Folder', items, folder: { ...folder, groups: [folder.groups[0], { ...folder.groups[1], cover: 'art:nope' }] } } }); ok('a project cover that is not in the cloud is refused, with what is missing', r.s === 409 && r.j.missing.join() === 'art:nope'); }
+    ok("someone else can't share files from your cloud in a folder", (await J('/v1/shares', { as: X, method: 'POST', body: { kind: 'folder', ref: 'f1', items, folder } })).s === 409);
+    const f = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'folder', ref: 'f1', title: 'My Folder', artist: 'Owner', items, folder } }), fs = f.j.share;
+    ok('owner shares a folder', f.s === 200 && fs.kind === 'folder' && fs.items.length === 3 && fs.folder.groups.length === 2 && fs.folder.icon.color === '#78bcff' && fs.folder.icon.e === '🔥');
+    ok('a folder link is found by folder', (await J('/v1/shares?ref=f1&kind=folder', { as: O })).j.share.id === fs.id && (await J('/v1/shares?ref=f1&kind=project', { as: O })).j.share === null);
+    ok('asking again returns the same folder link', (await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'folder', ref: 'f1', title: 'My Folder', items, folder } })).j.share.id === fs.id);
+    { const h = await (await req('/s/' + fs.id)).text(); ok('the folder page lists the projects, with its icon', h.includes('My Folder') && h.includes('Folder') && h.includes('2 projects') && h.includes('3 songs') && h.includes('class="flist"') && h.includes('svg class="fic"') && h.includes('🔥') && h.includes('music.playlist') && h.includes('/s/' + fs.id + '/cover/0')); }
+    const m = await J('/s/' + fs.id + '/meta');
+    ok('folder meta groups the songs by project, in order', m.j.kind === 'folder' && m.j.groups.map(g => g.title).join('|') === 'First <Project>|Second' && m.j.items.map(i => i.g).join() === '0,0,1' && m.j.groups[1].cover.startsWith('/s/' + fs.id + '/cover/1?v=') && m.j.icon.e === '🔥');
+    { const c0 = await req('/s/' + fs.id + '/cover/0'), c1 = await req('/s/' + fs.id + '/cover/1'); ok("each project's cover is served", c0.status === 200 && (await c0.text()) === 'PNGCOVER' && c1.status === 200 && (await c1.text()) === 'PNGCOVER2' && c1.headers.get('content-type') === 'image/png'); }
+    ok('a project that is not there has no cover', (await req('/s/' + fs.id + '/cover/7')).status === 404 && (await req('/s/' + fs.id + '/cover')).status === 404);
+    { const p = await req('/s/' + fs.id + '/a/1', { headers: { range: 'bytes=4-7' } }); ok("a folder's songs play with Range", p.status === 206 && (await p.text()) === 'seco' && p.headers.get('content-range') === 'bytes 4-7/10'); }
+    ok('downloads stay off until the owner allows them', (await req('/s/' + fs.id + '/d/0')).status === 403 && !m.j.items[0].dl);
+    ok('owner allows downloads on the folder link', (await J('/v1/shares/' + fs.id, { as: O, method: 'PATCH', body: { allowDownload: true } })).j.share.allowDownload === true && (await req('/s/' + fs.id + '/d/2')).status === 200);
+    ok('owner limits the folder link to people signed in', (await J('/v1/shares/' + fs.id, { as: O, method: 'PATCH', body: { requireAccount: true } })).j.share.requireAccount === true && (await req('/s/' + fs.id + '/a/0')).status === 401 && !(await J('/s/' + fs.id + '/meta')).j.items[0].src && (await req('/s/' + fs.id + '/a/0', { as: X })).status === 200);
+    { const it2 = [{ ...items[2], g: 0 }, { ...items[0], g: 1 }], f2 = { groups: [folder.groups[1], folder.groups[0]], icon: { color: '#3ccf7a', g: 'star' } };
+      const r = await J('/v1/shares/' + fs.id, { as: O, method: 'PATCH', body: { items: it2, folder: f2 } }); ok('projects can be reordered and the icon changed', r.j.share.folder.groups[0].title === 'Second' && r.j.share.items.map(i => i.g).join() === '0,1' && r.j.share.folder.icon.g === 'star');
+      ok('the songs must still match the projects', (await J('/v1/shares/' + fs.id, { as: O, method: 'PATCH', body: { items: [{ ...items[0], g: 4 }] } })).s === 400);
+      ok('a bad icon is dropped, not stored', (await J('/v1/shares/' + fs.id, { as: O, method: 'PATCH', body: { folder: { ...f2, icon: { color: 'red', e: '<b>' } } } })).j.share.folder.icon === null); }
+    { const rs = await J('/v1/shares/' + fs.id + '/reset', { as: O, method: 'POST' }), nid = rs.j.share.id; ok('reset gives the folder a new link and the old one stops', nid !== fs.id && (await req('/s/' + fs.id)).status === 404 && (await req('/s/' + nid + '/cover/0')).status === 200);
+      ok("someone else can't turn the folder link off", (await J('/v1/shares/' + nid, { as: X, method: 'DELETE' })).s === 404);
+      ok('owner turns the folder link off', (await J('/v1/shares/' + nid, { as: O, method: 'DELETE' })).j.share.disabled === true && (await req('/s/' + nid)).status === 410 && (await req('/s/' + nid + '/cover/0')).status === 410); }
+    { const pr = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'project', ref: 'p8', items: [{ ...items[0], g: 3 }] } }); ok('project links ignore project indexes', pr.s === 200 && pr.j.share.items[0].g === undefined && pr.j.share.folder === undefined); } }
+}
+{ // folder edits from the web app (bh-folders)
+  const go = (body, who = 'fe1:f@example.com') => mf.dispatchFetch('http://x/v1/cloud/edits', { method: body === undefined ? 'GET' : 'POST', headers: { authorization: 'Bearer dev:' + who, 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const J = async r => ({ s: r.status, j: await r.json().catch(() => ({})) });
+  const ops = [{ id: 'fop00001', op: 'newFolder', col: { id: 'fw1', name: '  Mixtapes  ', created: 5, junk: 1 } }, { id: 'fop00002', op: 'newFolder', col: { id: 'fw2', name: '' }, from: ['pa1', 'pb1'] },
+    { id: 'fop00003', op: 'renameFolder', folderId: 'fw1', name: ' Tapes ' }, { id: 'fop00004', op: 'setFolderIcon', folderId: 'fw1', icon: { kind: 'emoji', e: '🔥', color: '#FF9F43', x: 1 } },
+    { id: 'fop00005', op: 'setFolderIcon', folderId: 'fw2', icon: { kind: 'glyph', g: 'star', color: '#78bcff' } }, { id: 'fop00006', op: 'setFolderIcon', folderId: 'fw2', icon: { kind: 'cover', id: 'cvf1' } },
+    { id: 'fop00007', op: 'setFolderIcon', folderId: 'fw2', icon: null }, { id: 'fop00008', op: 'moveIntoFolder', colId: 'pc1', folderId: 'fw1' }, { id: 'fop00009', op: 'moveOutOfFolder', colId: 'pc1' }, { id: 'fop00010', op: 'disbandFolder', folderId: 'fw2' }];
+  const a = await J(await go({ ops })); ok('the web app adds folder edits', a.s === 200 && a.j.added === 10);
+  const back = (await J(await go())).j.ops, by = id => back.find(o => o.id === id);
+  ok('a new folder keeps only known fields', JSON.stringify(by('fop00001').col) === JSON.stringify({ id: 'fw1', name: 'Mixtapes', h1: 0, h2: 0, created: 5 }) && by('fop00002').col.name === 'New folder' && by('fop00002').from.join() === 'pa1,pb1');
+  ok('folder names are trimmed', by('fop00003').name === 'Tapes');
+  ok('icons keep only known fields', JSON.stringify(by('fop00004').icon) === JSON.stringify({ kind: 'emoji', e: '🔥', color: '#ff9f43' }) && by('fop00005').icon.g === 'star' && by('fop00006').icon.id === 'cvf1' && by('fop00007').icon === null);
+  ok('moves and disband read back', by('fop00008').folderId === 'fw1' && by('fop00009').colId === 'pc1' && by('fop00010').folderId === 'fw2');
+  const bad = async (o, why) => ok('refused: ' + why, (await go({ ops: [{ id: 'fbad0001', ...o }] })).status === 400);
+  await bad({ op: 'newFolder', col: { name: 'x' } }, 'a folder without an id'); await bad({ op: 'newFolder', col: { id: 'f9' }, from: ['a1'] }, 'a folder made from one project');
+  await bad({ op: 'newFolder', col: { id: 'f9' }, from: ['a1', 'a1'] }, 'a folder made from the same project twice'); await bad({ op: 'newFolder', col: { id: 'f9' }, from: ['f9', 'a1'] }, 'a folder made from itself');
+  await bad({ op: 'renameFolder', folderId: 'fw1', name: '   ' }, 'a folder with no name'); await bad({ op: 'renameFolder', folderId: 'bad id!', name: 'x' }, 'a bad folder id');
+  await bad({ op: 'setFolderIcon', folderId: 'fw1', icon: { kind: 'emoji', e: '<script>', color: '#ffffff' } }, 'markup as an emoji'); await bad({ op: 'setFolderIcon', folderId: 'fw1', icon: { kind: 'emoji', e: '🔥', color: 'red' } }, 'a colour that is not #rrggbb');
+  await bad({ op: 'setFolderIcon', folderId: 'fw1', icon: { kind: 'glyph', g: 'skull', color: '#ffffff' } }, 'an unknown glyph'); await bad({ op: 'setFolderIcon', folderId: 'fw1', icon: { kind: 'cover', id: '../x' } }, 'a bad picture id');
+  await bad({ op: 'setFolderIcon', folderId: 'fw1', icon: 'x' }, 'an icon that is not an object'); await bad({ op: 'moveIntoFolder', colId: 'fw1', folderId: 'fw1' }, 'a folder into itself');
+  await bad({ op: 'moveIntoFolder', colId: 'pc1' }, 'a move with no folder'); await bad({ op: 'disbandFolder' }, 'a disband with no folder');
+  ok("someone else can't see your folder edits", (await J(await go(undefined, 'fe2:g@example.com'))).j.ops.length === 0);
 }
 await mf.dispose();
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);

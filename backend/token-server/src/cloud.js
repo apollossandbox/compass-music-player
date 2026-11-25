@@ -24,6 +24,7 @@ function cleanOp(x) {
   if (!OPID.test(x.id || '')) return 'Each change needs an id';
   const o = { id: x.id, op: x.op }, need = (...ks) => { for (const k of ks) { if (!IDV.test(x[k] || '')) return 'Bad ' + k; o[k] = x[k]; } return null; };
   const named = (k, n = 200) => { if (typeof x[k] !== 'string') return 'Bad ' + k; o[k] = x[k].trim().slice(0, n); return null; };
+  if (FOLDER_OPS.includes(x.op)) return cleanFolderOp(x, o, need, named); /* folders (bh-folders): see below */
   switch (x.op) {
     case 'newProject': { const c = x.col; if (!c || typeof c !== 'object' || !IDV.test(c.id || '')) return 'Bad project';
       o.col = { id: c.id, name: str(c.name).trim() || 'Untitled project', type: KINDS.includes(c.type) ? c.type : 'album', artists: (Array.isArray(c.artists) ? c.artists : []).filter(a => typeof a === 'string' && a.trim()).slice(0, 10).map(a => a.trim().slice(0, 100)), h1: (+c.h1 || 0) % 360, h2: (+c.h2 || 0) % 360, created: +c.created || Date.now() }; return o; }
@@ -63,6 +64,35 @@ function cleanOp(x) {
     default: return 'Unknown change: ' + String(x.op).slice(0, 30);
   }
 }
+/* ===== folders (bh-folders) ==========================================================================================
+   newFolder {col: {id, name, created, h1, h2}, from?: [colId, colId]}  an empty folder, or (from) the one made by dropping a project on another
+   renameFolder {folderId, name}     setFolderIcon {folderId, icon: null | {kind: 'cover', id} | {kind: 'emoji', e, color} | {kind: 'glyph', g, color}}
+   moveIntoFolder {colId, folderId}  moveOutOfFolder {colId}  disbandFolder {folderId} (its projects go back where the folder was)
+   The desktop applies them with its own folder helpers, so its rules hold: no folder inside itself, projects and albums don't mix. */
+export const FOLDER_OPS = ['newFolder', 'renameFolder', 'setFolderIcon', 'moveIntoFolder', 'moveOutOfFolder', 'disbandFolder'];
+export const FOLDER_GLYPHS = ['folder', 'music', 'disc', 'headphones', 'mic', 'star', 'heart', 'bolt', 'moon', 'flame'];
+const COLOR = /^#[0-9a-f]{6}$/i;
+function cleanFolderOp(x, o, need, named) {
+  switch (x.op) {
+    case 'newFolder': { const c = x.col; if (!c || typeof c !== 'object' || !IDV.test(c.id || '')) return 'Bad folder';
+      o.col = { id: c.id, name: str(c.name, 200).trim() || 'New folder', h1: (+c.h1 || 0) % 360, h2: (+c.h2 || 0) % 360, created: +c.created || Date.now() };
+      if (x.from != null) { if (!Array.isArray(x.from) || x.from.length !== 2 || !x.from.every(i => IDV.test(i || '')) || x.from[0] === x.from[1] || x.from.includes(c.id)) return 'Bad from'; o.from = [x.from[0], x.from[1]]; }
+      return o; }
+    case 'renameFolder': return need('folderId') || named('name') || (o.name ? o : 'A folder needs a name');
+    case 'setFolderIcon': { const e = need('folderId'); if (e) return e; const i = x.icon;
+      if (i === null) { o.icon = null; return o; } if (!i || typeof i !== 'object') return 'Bad icon';
+      if (i.kind === 'cover') { if (!IDV.test(i.id || '')) return 'Bad icon'; o.icon = { kind: 'cover', id: i.id }; return o; } // the picture is uploaded first as art:<id>
+      if (!COLOR.test(i.color || '')) return 'Bad colour';
+      if (i.kind === 'emoji') { if (typeof i.e !== 'string' || !i.e.trim() || i.e.length > 16 || /[\u0000-\u001f<>&"'`\\]/.test(i.e)) return 'Bad emoji'; o.icon = { kind: 'emoji', e: i.e.trim(), color: i.color.toLowerCase() }; return o; }
+      if (i.kind === 'glyph') { if (!FOLDER_GLYPHS.includes(i.g)) return 'Bad glyph'; o.icon = { kind: 'glyph', g: i.g, color: i.color.toLowerCase() }; return o; }
+      return 'Bad icon'; }
+    case 'moveIntoFolder': return need('colId', 'folderId') || (o.colId === o.folderId ? "A folder can't go inside itself" : o);
+    case 'moveOutOfFolder': return need('colId') || o;
+    case 'disbandFolder': return need('folderId') || o;
+  }
+  return 'Unknown change';
+}
+/* ===== end folders ===== */
 async function editsRW(env, key, fn) { // read, change, write back only if nobody wrote in between (else try again)
   for (let i = 0; i < 6; i++) {
     const o = await env.FILES.get(key); let d = { ops: [] }; if (o) { try { d = JSON.parse(await o.text()); } catch (e) { } } if (!Array.isArray(d.ops)) d.ops = [];

@@ -15,6 +15,9 @@
 //     GET  /s/:id/cover                 the cover (cacheable)
 //     GET  /s/:id/d/:n                  download song n (only when downloads are allowed)
 //     POST /s/:id/play {n}              count a play
+// Folders (bh-folders): kind 'folder' shares a whole folder with one link. items are every song of every project in it, in
+// order, each with g (the index of its project); folder (migration 013) is JSON {groups: [{id, title, artist, cover}], icon}.
+// The page lists the projects (cover, title, play); each plays its songs in order. /s/:id/cover/:g is project g's cover.
 // "Only people signed in" (require_account): the audio, download and play routes need a sign-in token or the
 // short-lived signed pass from /meta (an audio element can't send a header), same idea as streamLink in index.js.
 const keyOk = k => typeof k === 'string' && /^[A-Za-z0-9:_.-]{1,120}$/.test(k);
@@ -42,16 +45,34 @@ function cleanItems(raw) {
     const it = { id: str(x.id || x.key, 64), title: str(x.title, 200) || 'Untitled', key: x.key, dur: Math.max(0, Math.min(86400, +x.dur || 0)) };
     if (typeof x.w === 'string' && /^[A-Za-z0-9_-]{8,400}$/.test(x.w)) it.w = x.w; // waveform: one character per bar, 0-63
     if (typeof x.ext === 'string' && /^[a-z0-9]{1,5}$/i.test(x.ext)) it.ext = x.ext.toLowerCase();
+    if (x.g != null) { if (!Number.isInteger(x.g) || x.g < 0 || x.g > 99) return null; it.g = x.g; } // folder links: which project
     out.push(it); }
   return out;
 }
+/* ---------- folders (bh-folders) ---------- */
+const FGLYPHS = ['folder', 'music', 'disc', 'headphones', 'mic', 'star', 'heart', 'bolt', 'moon', 'flame'];
+function cleanIcon(x) { // {color, e} (an emoji) or {color, g} (one of the glyphs); anything else: none
+  if (!x || typeof x !== 'object' || !/^#[0-9a-f]{6}$/i.test(x.color || '')) return null;
+  if (typeof x.e === 'string' && x.e.trim() && x.e.length <= 16 && !/[\u0000-\u001f<>&"'`\\]/.test(x.e)) return { color: x.color.toLowerCase(), e: x.e.trim() };
+  if (FGLYPHS.includes(x.g)) return { color: x.color.toLowerCase(), g: x.g };
+  return null;
+}
+function cleanFolder(raw, items) { // the projects of a folder link; every song must point at one of them
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.groups) || !raw.groups.length || raw.groups.length > 100) return null;
+  const groups = []; for (const x of raw.groups) { if (!x || typeof x !== 'object') return null; if (x.cover != null && !keyOk(x.cover)) return null;
+    groups.push({ id: str(x.id, 64), title: str(x.title, 200) || 'Untitled', artist: str(x.artist, 200), cover: x.cover || null }); }
+  if (items && !items.every(i => i.g != null && i.g < groups.length)) return null;
+  return { groups, icon: cleanIcon(raw.icon) };
+}
+const parseFolder = s => { try { const f = JSON.parse(s.folder || 'null'); return f && Array.isArray(f.groups) ? f : null; } catch (e) { return null; } };
+/* ---------- end folders ---------- */
 async function missingKeys(env, uid, keys) { // every file a share points at must be in this owner's cloud
   const u = [...new Set(keys.filter(Boolean))], gone = [];
   for (let i = 0; i < u.length; i += 50) { const part = u.slice(i, i + 50), heads = await Promise.all(part.map(k => env.FILES.head(`users/${uid}/files/${k}`))); heads.forEach((h, j) => { if (!h) gone.push(part[j]); }); }
   return gone;
 }
 const parseItems = s => { try { const a = JSON.parse(s.items || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
-const ownerView = (s, origin) => ({ id: s.id, url: origin + '/s/' + s.id, kind: s.kind, ref: s.ref, title: s.title, artist: s.artist, coverKey: s.cover_key || null, items: parseItems(s), allowDownload: !!s.allow_download, requireAccount: !!s.require_account, disabled: !!s.disabled, plays: s.plays || 0, skin: s.skin || 'crystal', created: s.created, updated: s.updated });
+const ownerView = (s, origin) => ({ id: s.id, url: origin + '/s/' + s.id, kind: s.kind, ref: s.ref, title: s.title, artist: s.artist, coverKey: s.cover_key || null, items: parseItems(s), allowDownload: !!s.allow_download, requireAccount: !!s.require_account, disabled: !!s.disabled, plays: s.plays || 0, skin: s.skin || 'crystal', created: s.created, updated: s.updated, ...(s.kind === 'folder' ? { folder: parseFolder(s) } : {}) });
 
 /* ---------- R2 file with Range ---------- */
 async function serveFile(env, req, key, extra = {}) {
@@ -85,22 +106,23 @@ export async function shareRoute(req, env, { json, fail, firebaseUser }) {
       return nocache(json({ share: s ? ownerView(s, origin) : null }));
     }
     if (p === '/v1/shares' && m === 'POST') {
-      const kind = body.kind === 'project' ? 'project' : body.kind === 'track' ? 'track' : null, ref = str(body.ref, 64); if (!kind || !ref) return fail(400, 'Say what to share (a song or a project)');
+      const kind = ['project', 'track', 'folder'].includes(body.kind) ? body.kind : null, ref = str(body.ref, 64); if (!kind || !ref) return fail(400, 'Say what to share (a song, a project or a folder)');
       const old = await env.DB.prepare('SELECT * FROM shares WHERE uid = ? AND kind = ? AND ref = ?').bind(user.uid, kind, ref).first();
       const items = body.items == null ? null : cleanItems(body.items); if (body.items != null && !items) return fail(400, 'The song list looks wrong');
       if (!old && !(items && items.length)) return fail(400, 'Nothing to share yet: add songs first');
       if (kind === 'track' && items && items.length !== 1) return fail(400, 'A song link shares one song');
+      let folder; if (kind === 'folder') { if (items || body.folder != null) { folder = cleanFolder(body.folder, items || parseItems(old)); if (!folder) return fail(400, 'The folder’s project list looks wrong'); } } else if (items) items.forEach(x => { delete x.g; });
       const cover = body.cover === undefined ? undefined : body.cover && keyOk(body.cover) ? body.cover : null;
-      const gone = await missingKeys(env, user.uid, [...(items || []).map(x => x.key), cover]); if (gone.length) return json({ error: 'Some files are not in your cloud yet', missing: gone }, 409);
+      const gone = await missingKeys(env, user.uid, [...(items || []).map(x => x.key), cover, ...(folder ? folder.groups.map(g => g.cover) : [])]); if (gone.length) return json({ error: 'Some files are not in your cloud yet', missing: gone }, 409);
       const now = Date.now(), skin = SKINS.includes(body.skin) ? body.skin : undefined;
       if (old) { // already shared: bring its title, cover and songs up to date, keep its settings
         const merged = items ? keepWaves(items, parseItems(old)) : null;
-        await env.DB.prepare('UPDATE shares SET title = ?, artist = ?, cover_key = ?, items = ?, skin = ?, updated = ? WHERE id = ?').bind(body.title != null ? str(body.title, 200) : old.title, body.artist != null ? str(body.artist, 200) : old.artist, cover === undefined ? old.cover_key : cover, merged ? JSON.stringify(merged) : old.items, skin || old.skin, now, old.id).run();
+        await env.DB.prepare('UPDATE shares SET title = ?, artist = ?, cover_key = ?, items = ?, skin = ?, folder = ?, updated = ? WHERE id = ?').bind(body.title != null ? str(body.title, 200) : old.title, body.artist != null ? str(body.artist, 200) : old.artist, cover === undefined ? old.cover_key : cover, merged ? JSON.stringify(merged) : old.items, skin || old.skin, folder ? JSON.stringify(folder) : old.folder || null, now, old.id).run();
         return json({ share: ownerView(await env.DB.prepare('SELECT * FROM shares WHERE id = ?').bind(old.id).first(), origin), existing: true });
       }
       for (let i = 0; i < 5; i++) { const id = newId();
-        const r = await env.DB.prepare('INSERT OR IGNORE INTO shares (id, uid, kind, ref, title, artist, cover_key, items, allow_download, require_account, disabled, created, updated, plays, skin) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?)')
-          .bind(id, user.uid, kind, ref, str(body.title, 200) || (items[0] && items[0].title) || 'Untitled', str(body.artist, 200), cover || null, JSON.stringify(items), flag(body, 'allowDownload', 'allow_download') || 0, flag(body, 'requireAccount', 'require_account') || 0, now, now, skin || 'crystal').run();
+        const r = await env.DB.prepare('INSERT OR IGNORE INTO shares (id, uid, kind, ref, title, artist, cover_key, items, allow_download, require_account, disabled, created, updated, plays, skin, folder) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?)')
+          .bind(id, user.uid, kind, ref, str(body.title, 200) || (items[0] && items[0].title) || 'Untitled', str(body.artist, 200), cover || null, JSON.stringify(items), flag(body, 'allowDownload', 'allow_download') || 0, flag(body, 'requireAccount', 'require_account') || 0, now, now, skin || 'crystal', folder ? JSON.stringify(folder) : null).run();
         if (r.meta.changes) return json({ share: ownerView(await env.DB.prepare('SELECT * FROM shares WHERE id = ?').bind(id).first(), origin) }); }
       return fail(500, "Couldn't make a link. Try again.");
     }
@@ -117,7 +139,8 @@ export async function shareRoute(req, env, { json, fail, firebaseUser }) {
     if (dl !== undefined) set.allow_download = dl; if (ra !== undefined) set.require_account = ra; if (off !== undefined) set.disabled = off;
     if (body.title != null) set.title = str(body.title, 200) || s.title; if (body.artist != null) set.artist = str(body.artist, 200); if (SKINS.includes(body.skin)) set.skin = body.skin;
     const keys = [];
-    if (body.items != null) { const it = cleanItems(body.items); if (!it || !it.length) return fail(400, 'The song list looks wrong'); if (s.kind === 'track' && it.length !== 1) return fail(400, 'A song link shares one song'); set.items = JSON.stringify(keepWaves(it, parseItems(s))); keys.push(...it.map(x => x.key)); }
+    let it = null; if (body.items != null) { it = cleanItems(body.items); if (!it || !it.length) return fail(400, 'The song list looks wrong'); if (s.kind === 'track' && it.length !== 1) return fail(400, 'A song link shares one song'); if (s.kind !== 'folder') it.forEach(x => { delete x.g; }); set.items = JSON.stringify(keepWaves(it, parseItems(s))); keys.push(...it.map(x => x.key)); }
+    if (s.kind === 'folder' && (it || body.folder != null)) { const f = cleanFolder(body.folder != null ? body.folder : parseFolder(s), it || parseItems(s)); if (!f) return fail(400, 'The folder’s project list looks wrong'); set.folder = JSON.stringify(f); keys.push(...f.groups.map(g => g.cover).filter(Boolean)); }
     if (body.cover !== undefined) { set.cover_key = body.cover && keyOk(body.cover) ? body.cover : null; if (set.cover_key) keys.push(set.cover_key); }
     const gone = await missingKeys(env, user.uid, keys); if (gone.length) return json({ error: 'Some files are not in your cloud yet', missing: gone }, 409);
     const cols = Object.keys(set); if (cols.length) await env.DB.prepare(`UPDATE shares SET ${cols.map(c => c + ' = ?').join(', ')}, updated = ? WHERE id = ?`).bind(...cols.map(c => set[c]), Date.now(), s.id).run();
@@ -138,9 +161,11 @@ export async function shareRoute(req, env, { json, fail, firebaseUser }) {
     let pass = null, signedIn = false; const u = await firebaseUser(req, env); if (u) { signedIn = true; if (s.require_account) pass = await passMake(env, s.id, u.uid); }
     const open = !s.require_account || signedIn, q = pass ? '?t=' + encodeURIComponent(pass) : '';
     return nocache(json({ id: s.id, kind: s.kind, title: s.title, artist: s.artist || '', cover: s.cover_key ? `/s/${s.id}/cover?v=${ver}` : null, allowDownload: !!s.allow_download, requireAccount: !!s.require_account, signedIn, plays: s.plays || 0,
-      items: items.map((x, i) => ({ n: i, title: x.title, dur: x.dur || 0, w: x.w || null, ...(open ? { src: `/s/${s.id}/a/${i}${q}`, dl: s.allow_download ? `/s/${s.id}/d/${i}${q}` : null } : {}) })) }));
+      items: items.map((x, i) => ({ n: i, title: x.title, dur: x.dur || 0, w: x.w || null, ...(x.g != null ? { g: x.g } : {}), ...(open ? { src: `/s/${s.id}/a/${i}${q}`, dl: s.allow_download ? `/s/${s.id}/d/${i}${q}` : null } : {}) })),
+      ...(s.kind === 'folder' ? (F => ({ icon: F && F.icon || null, groups: (F ? F.groups : []).map((g, k) => ({ n: k, title: g.title, artist: g.artist || '', cover: g.cover ? `/s/${s.id}/cover/${k}?v=${ver}` : null })) }))(parseFolder(s)) : {}) }));
   }
-  if (what === 'cover') { if (!s.cover_key || !env.FILES) return fail(404, 'No cover'); const key = `users/${s.uid}/files/${s.cover_key}`, h = await env.FILES.head(key), ct = h && h.httpMetadata && h.httpMetadata.contentType; // only real image types: an owner's file must never run as a page on this site
+  if (what === 'cover') { const F = n != null && s.kind === 'folder' ? parseFolder(s) : null, ck = n == null ? s.cover_key : F && F.groups[n] ? F.groups[n].cover : null; /* /cover/:g is project g of a folder link */
+    if (!ck || !env.FILES) return fail(404, 'No cover'); const key = `users/${s.uid}/files/${ck}`, h = await env.FILES.head(key), ct = h && h.httpMetadata && h.httpMetadata.contentType; // only real image types: an owner's file must never run as a page on this site
     const r = h && await serveFile(env, req, key, { cache: 'public, max-age=86400', type: /^image\/(png|jpeg|webp|gif|avif)$/.test(ct || '') ? ct : 'application/octet-stream' }); return r || fail(404, 'No cover'); }
   if (what === 'play') { if (m !== 'POST') return fail(405, 'Not allowed'); if (!(await allowed())) return fail(401, 'Sign in to listen'); await env.DB.prepare('UPDATE shares SET plays = plays + 1 WHERE id = ? AND disabled = 0').bind(s.id).run(); return nocache(json({ ok: true })); }
   if (what === 'a' || what === 'd') {
@@ -202,9 +227,25 @@ html[data-tone="light"] .play { color: #fff; background: linear-gradient(180deg,
 footer { margin: 48px 0 0; padding-top: 0; text-align: center; font-size: 14px; color: var(--ink3); } footer a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 8px 14px; border-radius: 20px; font-weight: 700; } footer a:hover { color: var(--ink); background: var(--panel); }
 .msg { margin: 10px 0 0; color: #ff8080; font-weight: 700; } .msg:empty { display: none; } html[data-tone="light"] .msg { color: #c0262d; }
 .off { min-height: 80vh; display: grid; place-items: center; text-align: center; } .off h1 { font-size: 34px; margin: 18px 0 8px; } .off p { color: var(--ink2); max-width: 420px; margin: 0 auto 26px; font-size: 18px; } .off .mark svg { width: 64px; height: 64px; color: var(--ink3); }
-@media (max-width: 720px) { .hero { grid-template-columns: 1fr; gap: 22px; text-align: center; } .cover { max-width: min(76vw, 340px); margin: 0 auto; } .acts { justify-content: center; } .artist { font-size: 18px; } main { padding-top: max(20px, env(safe-area-inset-top)); } }
+/* folder links (bh-folders): the folder's projects, each with its cover, title and play; a project opens to its songs */
+.cover.fold { overflow: hidden; } .cover svg.fic { width: 100%; height: 100%; display: block; } .fgrid { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; } .fgrid i { background: var(--panel2) center/cover; } .fgrid.n1 i { grid-area: 1 / 1 / 3 / 3; } .fgrid.n2 i { grid-row: 1 / 3; } .fgrid.n3 i:first-child { grid-row: 1 / 3; }
+.flist { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 12px; }
+.fp { border-radius: 18px; background: var(--panel); border: 1px solid var(--line); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); overflow: hidden; }
+.fp-h { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 12px 14px 12px 12px; }
+.fp-cov { width: 76px; height: 76px; border-radius: 10px; background: var(--panel2) center/cover; box-shadow: 0 10px 22px -14px rgba(0,0,0,.8); display: grid; place-items: center; color: var(--ink3); }
+.fp-t { text-align: left; min-width: 0; padding: 6px 0; } .fp-t b { display: block; font-size: 19px; font-weight: 800; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .fp-t small { display: block; margin-top: 3px; color: var(--ink3); font-size: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.fp-play { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: #0b0d11; background: linear-gradient(180deg, #ffffff, #c9ced6); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(0,0,0,.16), 0 8px 18px -10px rgba(0,0,0,.7); flex: none; } .fp-play svg { width: 22px; height: 22px; } .fp-play .pi { margin-left: 3px; }
+html[data-tone="light"] .fp-play { color: #fff; background: linear-gradient(180deg, #3a414c, #12161c); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 8px 18px -10px rgba(20,30,45,.6); }
+.fp.on .fp-t b { color: var(--acc); } .fp .list { margin: 0; border-top: 1px solid var(--line); } .fp .list li:last-child { border-bottom: 0; } .fp .list .row { padding-left: 14px; }
+@media (max-width: 720px) { .hero { grid-template-columns: 1fr; gap: 22px; text-align: center; } .cover { max-width: min(76vw, 340px); margin: 0 auto; } .acts { justify-content: center; } .artist { font-size: 18px; } main { padding-top: max(20px, env(safe-area-inset-top)); } .fp-h { grid-template-columns: 60px minmax(0, 1fr) auto; gap: 12px; } .fp-cov { width: 60px; height: 60px; } }
 `;
-const toneScript = "(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme: light)');function t(){r.setAttribute('data-tone',q.matches?'light':'dark')}t();q.addEventListener&&q.addEventListener('change',t)})();";
+/* a folder's icon (the same drawing as in the app): a colour tile with an emoji or a glyph */
+const FPATHS = { folder: 'M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z', music: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', disc: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', headphones: 'M4 16v-4a8 8 0 0 1 16 0v4M4 16a2 2 0 0 1 2-2h1.5v6H6a2 2 0 0 1-2-2zM20 16a2 2 0 0 0-2-2h-1.5v6H18a2 2 0 0 0 2-2z', mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', heart: 'M12 20.5s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3c0 5.7-8 10.5-8 10.5z', bolt: 'M13 2 4.5 13.5H11L10 22l8.5-11.5H12z', moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z', flame: 'M12 21.5a6.5 6.5 0 0 0 6.5-6.5c0-4.5-3.5-7-4.5-11-2.5 2-3.5 4.5-3.5 6.5-1-.8-1.8-2-2-3.5-2 2-3 4.5-3 8a6.5 6.5 0 0 0 6.5 6.5z' };
+const hexMix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+function iconSVG(ic) { const c = ic.color, lum = [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16) / 255).reduce((a, v, i) => a + v * [.299, .587, .114][i], 0), ink = lum > .62 ? '#0d121b' : '#ffffff', id = 'fg' + c.slice(1);
+  return `<svg class="fic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hexMix(c, '#ffffff', .16)}"/><stop offset="1" stop-color="${hexMix(c, '#000000', .3)}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/>`
+    + (ic.e ? `<text x="50" y="53" font-size="50" text-anchor="middle" dominant-baseline="middle" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${esc(ic.e)}</text>` : `<g transform="translate(25 25) scale(2.0833)" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${FPATHS[ic.g] || FPATHS.folder}"/></g>`) + '</svg>'; }
+const toneScript ="(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme: light)');function t(){r.setAttribute('data-tone',q.matches?'light':'dark')}t();q.addEventListener&&q.addEventListener('change',t)})();";
 const shell = (head, body, skin) => `<!doctype html><html lang="en" data-skin="${esc(skin || 'crystal')}" data-tone="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${head}<style>${CSS}</style><script>${toneScript}</script></head><body>${body}</body></html>`;
 
 function offPage(status) {
@@ -214,20 +255,23 @@ function offPage(status) {
 
 function sharePage(s, origin, env) {
   const items = parseItems(s), n = items.length, dur = items.reduce((a, x) => a + (x.dur || 0), 0), fmtMin = t => Math.round(t / 60) + ' min';
-  const kindTxt = s.kind === 'project' ? 'Project' : 'Song', desc = [s.artist, s.kind === 'project' ? n + (n === 1 ? ' song' : ' songs') + (dur ? ', ' + fmtMin(dur) : '') : 'Song', 'Listen on Compass Music Player'].filter(Boolean).join(' · ');
-  const img = s.cover_key ? `${origin}/s/${s.id}/cover?v=${s.updated || 0}` : '';
+  const F = s.kind === 'folder' ? parseFolder(s) || { groups: [], icon: null } : null, ng = F ? F.groups.length : 0, songsTxt = n + (n === 1 ? ' song' : ' songs'), projTxt = ng + (ng === 1 ? ' project' : ' projects');
+  const kindTxt = F ? 'Folder' : s.kind === 'project' ? 'Project' : 'Song', desc = [s.artist, F ? projTxt + ', ' + songsTxt : s.kind === 'project' ? songsTxt + (dur ? ', ' + fmtMin(dur) : '') : 'Song', 'Listen on Compass Music Player'].filter(Boolean).join(' · ');
+  const gc = F ? F.groups.map((g, k) => g.cover ? `/s/${s.id}/cover/${k}?v=${s.updated || 0}` : null) : [], firstGc = gc.find(Boolean);
+  const img = s.cover_key ? `${origin}/s/${s.id}/cover?v=${s.updated || 0}` : firstGc ? origin + firstGc : '';
+  const fcov = !F || s.cover_key ? '' : F.icon ? iconSVG(F.icon) : (q => q.length ? `<span class="fgrid n${q.length}">${q.map(u => `<i style="background-image:url('${u}')"></i>`).join('')}</span>` : '')(gc.filter(Boolean).slice(0, 4)); /* like the app: its icon, or the projects' covers */
   const head = `<title>${esc(s.title)}${s.artist ? ' · ' + esc(s.artist) : ''}</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="noindex">
-<meta property="og:type" content="${s.kind === 'project' ? 'music.album' : 'music.song'}"><meta property="og:site_name" content="Compass Music Player"><meta property="og:title" content="${esc(s.title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(origin + '/s/' + s.id)}">
+<meta property="og:type" content="${F ? 'music.playlist' : s.kind === 'project' ? 'music.album' : 'music.song'}"><meta property="og:site_name" content="Compass Music Player"><meta property="og:title" content="${esc(s.title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(origin + '/s/' + s.id)}">
 ${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:image:alt" content="${esc('Cover of ' + s.title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(img)}">` : '<meta name="twitter:card" content="summary">'}<meta name="twitter:title" content="${esc(s.title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="theme-color" content="#10152a">`;
   const fb = { apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT };
   const boot = JSON.stringify({ id: s.id, kind: s.kind, fb }).replace(/</g, '\\u003c');
-  const body = `<main><section class="hero"><div class="cover" id="cover" role="img" aria-label="${esc('Cover of ' + s.title)}" ${img ? `style="background-image:url('/s/${s.id}/cover?v=${s.updated || 0}')"` : ''}>${img ? '' : LOGO.replace(/22/g, '96')}</div>
-<div><p class="kind">${kindTxt}</p><h1>${esc(s.title)}</h1>${s.artist ? `<p class="artist">${esc(s.artist)}</p>` : ''}<p class="sub" id="sub">${esc(s.kind === 'project' ? n + (n === 1 ? ' song' : ' songs') + (dur ? ' · ' + fmtMin(dur) : '') : '')}</p>
+  const body = `<main><section class="hero"><div class="cover${F ? ' fold' : ''}" id="cover" role="img" aria-label="${esc((F ? 'Icon of ' : 'Cover of ') + s.title)}" ${s.cover_key ? `style="background-image:url('/s/${s.id}/cover?v=${s.updated || 0}')"` : ''}>${s.cover_key ? '' : fcov || LOGO.replace(/22/g, '96')}</div>
+<div><p class="kind">${kindTxt}</p><h1>${esc(s.title)}</h1>${s.artist ? `<p class="artist">${esc(s.artist)}</p>` : ''}<p class="sub" id="sub">${esc(F ? projTxt + ' · ' + songsTxt + (dur ? ' · ' + fmtMin(dur) : '') : s.kind === 'project' ? songsTxt + (dur ? ' · ' + fmtMin(dur) : '') : '')}</p>
 <div id="player"><div class="acts"><button class="play" id="pp" aria-label="Play"><svg class="pi" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button><span id="dlw"></span></div>
 <div class="wavebox"><p class="now" id="now" aria-live="polite"></p><div class="wave" id="wave" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bars" id="bars"></div><div class="bars fill" id="fill"></div><span class="head"></span></div><div class="times"><span id="cur">0:00</span><span id="tot">0:00</span></div></div></div>
 <div class="gate" id="gate" hidden><b>Sign in to listen</b><p>Whoever shared this asked listeners to sign in with a Compass account first.</p><button class="btn main" id="signin">Sign in with Google</button><p class="msg" id="gmsg"></p></div>
 <p class="msg" id="msg" role="alert"></p></div></section>
-<ol class="list" id="list" ${s.kind === 'project' ? '' : 'hidden'}></ol>
+<ol class="${F ? 'flist' : 'list'}" id="list" ${s.kind === 'track' ? 'hidden' : ''}></ol>
 <footer><a href="/app">${LOGO}<span>Made with Compass Music Player</span></a></footer></main><audio id="au" preload="metadata"></audio>
 <script>(${pageMain.toString()})(${boot});</script>`;
   return new Response(shell(head, body, s.skin), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
@@ -257,18 +301,30 @@ function pageMain(B) {
     var locked = M.requireAccount && !M.signedIn; $('gate').hidden = !locked; $('player').hidden = locked;
     $('dlw').innerHTML = M.allowDownload && !locked ? '<a class="btn" id="dlb" href="#">' + DL + '<span>' + (M.items.length > 1 ? 'Download all' : 'Download') + '</span></a>' : '';
     var dlb = $('dlb'); if (dlb) dlb.onclick = function (e) { e.preventDefault(); M.items.forEach(function (it, i) { setTimeout(function () { var a = document.createElement('a'); a.href = it.dl; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); }, i * 700); }); };
-    if (B.kind === 'project') $('list').innerHTML = M.items.map(function (it, i) { return '<li class="' + (i === cur ? 'on' : '') + '"><button class="row" data-n="' + i + '"' + (locked ? ' disabled' : '') + '><span>' + (i + 1) + '</span><b>' + esc(it.title) + '</b><small>' + (it.dur ? fmt(it.dur) : '') + '</small></button>' + (it.dl ? '<a class="dl" href="' + esc(it.dl) + '" download aria-label="Download ' + esc(it.title) + '">' + DL + '</a>' : '<span></span>') + '</li>'; }).join('');
+    if (B.kind === 'folder') paintFolder();
+    else if (B.kind === 'project') $('list').innerHTML = M.items.map(function (it, i) { return '<li class="' + (i === cur ? 'on' : '') + '"><button class="row" data-n="' + i + '"' + (locked ? ' disabled' : '') + '><span>' + (i + 1) + '</span><b>' + esc(it.title) + '</b><small>' + (it.dur ? fmt(it.dur) : '') + '</small></button>' + (it.dl ? '<a class="dl" href="' + esc(it.dl) + '" download aria-label="Download ' + esc(it.title) + '">' + DL + '</a>' : '<span></span>') + '</li>'; }).join('');
     if (cur < 0) { pick(0, false); } }
-  function pick(i, go) { var it = M.items[i]; if (!it || !it.src) return; if (cur !== i) { cur = i; A.src = it.src; drawWave(it); $('now').textContent = M.items.length > 1 ? (i + 1) + '. ' + it.title : ''; $('tot').textContent = fmt(it.dur); setP(0);
-      var L = $('list').children; for (var k = 0; k < L.length; k++) L[k].classList.toggle('on', k === i);
-      if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: it.title, artist: M.artist || '', album: B.kind === 'project' ? document.querySelector('h1').textContent : '', artwork: M.cover ? [{ src: M.cover, sizes: '512x512' }] : [] }); } catch (e) { } } }
+  /* folder links: each project with its cover, title and play; its songs show under it while it plays (or when opened) */
+  var open = {}, NOTE = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>';
+  function gOf(i) { var it = M.items[i]; return it && it.g != null ? it.g : -1; }
+  function gItems(k) { var o = []; for (var i = 0; i < M.items.length; i++) if (M.items[i].g === k) o.push(i); return o; }
+  function paintFolder() { if (!M || B.kind !== 'folder') return; var locked = M.requireAccount && !M.signedIn, cg = gOf(cur), playing = !A.paused;
+    $('list').innerHTML = (M.groups || []).map(function (g, k) { var ix = gItems(k), d = ix.reduce(function (a, i) { return a + (M.items[i].dur || 0); }, 0), on = k === cg, op = !!open[k] || on;
+      return '<li class="fp' + (on ? ' on' : '') + '"><div class="fp-h"><span class="fp-cov"' + (g.cover ? ' style="background-image:url(\'' + esc(g.cover) + '\')"' : '') + '>' + (g.cover ? '' : NOTE) + '</span>'
+        + '<button class="fp-t" data-gt="' + k + '" aria-expanded="' + op + '"><b>' + esc(g.title) + '</b><small>' + esc([g.artist, ix.length + (ix.length === 1 ? ' song' : ' songs'), d ? fmt(d) : ''].filter(Boolean).join(' · ')) + '</small></button>'
+        + '<button class="fp-play" data-gp="' + k + '" aria-label="' + (on && playing ? 'Pause ' : 'Play ') + esc(g.title) + '"' + (locked || !ix.length ? ' disabled' : '') + '>' + (on && playing ? PAUSE : PLAY) + '</button></div>'
+        + (op ? '<ol class="list">' + ix.map(function (i, j) { var it = M.items[i]; return '<li class="' + (i === cur ? 'on' : '') + '"><button class="row" data-n="' + i + '"' + (locked ? ' disabled' : '') + '><span>' + (j + 1) + '</span><b>' + esc(it.title) + '</b><small>' + (it.dur ? fmt(it.dur) : '') + '</small></button>' + (it.dl ? '<a class="dl" href="' + esc(it.dl) + '" download aria-label="Download ' + esc(it.title) + '">' + DL + '</a>' : '<span></span>') + '</li>'; }).join('') + '</ol>' : '') + '</li>'; }).join(''); }
+  function pick(i, go) { var it = M.items[i]; if (!it || !it.src) return; if (cur !== i) { cur = i; A.src = it.src; drawWave(it); var G = B.kind === 'folder' && M.groups && M.groups[gOf(i)];
+      $('now').textContent = G ? G.title + ' · ' + (gItems(gOf(i)).indexOf(i) + 1) + '. ' + it.title : M.items.length > 1 ? (i + 1) + '. ' + it.title : ''; $('tot').textContent = fmt(it.dur); setP(0);
+      if (B.kind === 'folder') paintFolder(); else { var L = $('list').children; for (var k = 0; k < L.length; k++) L[k].classList.toggle('on', k === i); }
+      if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: it.title, artist: (G && G.artist) || M.artist || '', album: G ? G.title : B.kind === 'project' ? document.querySelector('h1').textContent : '', artwork: G && G.cover ? [{ src: G.cover, sizes: '512x512' }] : M.cover ? [{ src: M.cover, sizes: '512x512' }] : [] }); } catch (e) { } } }
     if (go) A.play().catch(function (e) { msg("Couldn't play: " + e.message); }); }
   function setP(f) { f = Math.max(0, Math.min(1, f || 0)); $('wave').style.setProperty('--p', (f * 100).toFixed(2) + '%'); $('wave').setAttribute('aria-valuenow', Math.round(f * 100)); $('wave').setAttribute('aria-valuetext', fmt(A.currentTime) + ' of ' + fmt(A.duration || (M.items[cur] || {}).dur)); }
   function dur() { return isFinite(A.duration) && A.duration > 0 ? A.duration : (M.items[cur] || {}).dur || 0; }
   function seekTo(f) { var d = dur(); if (!d) return; try { A.currentTime = Math.max(0, Math.min(d - .05, f * d)); } catch (e) { } setP(f); $('cur').textContent = fmt(f * d); }
   $('pp').onclick = function () { if (!M || cur < 0) return; if (A.paused) A.play().catch(function (e) { msg("Couldn't play: " + e.message); }); else A.pause(); };
-  A.addEventListener('play', function () { $('pp').innerHTML = PAUSE; $('pp').setAttribute('aria-label', 'Pause'); msg(''); });
-  A.addEventListener('pause', function () { $('pp').innerHTML = PLAY; $('pp').setAttribute('aria-label', 'Play'); });
+  A.addEventListener('play', function () { $('pp').innerHTML = PAUSE; $('pp').setAttribute('aria-label', 'Pause'); msg(''); paintFolder(); });
+  A.addEventListener('pause', function () { $('pp').innerHTML = PLAY; $('pp').setAttribute('aria-label', 'Play'); paintFolder(); });
   A.addEventListener('playing', function () { if (counted[cur]) return; counted[cur] = 1; var t = (M.items[cur].src.split('?t=')[1]) || ''; api('/s/' + B.id + '/play' + (t ? '?t=' + t : ''), { method: 'POST', body: { n: cur } }).catch(function () {}); });
   A.addEventListener('timeupdate', function () { if (drag) return; var d = dur(); setP(d ? A.currentTime / d : 0); $('cur').textContent = fmt(A.currentTime); });
   A.addEventListener('loadedmetadata', function () { $('tot').textContent = fmt(dur()); });
@@ -280,7 +336,11 @@ function pageMain(B) {
   W.addEventListener('pointerup', function (e) { if (!drag) return; drag = false; seekTo(at(e)); });
   W.addEventListener('pointercancel', function () { drag = false; });
   W.addEventListener('keydown', function (e) { var d = dur(); if (!d) return; var step = e.key === 'ArrowRight' ? 5 : e.key === 'ArrowLeft' ? -5 : e.key === 'Home' ? -1e9 : e.key === 'End' ? 1e9 : 0; if (!step) return; e.preventDefault(); seekTo((A.currentTime + step) / d); });
-  $('list').addEventListener('click', function (e) { var b = e.target.closest('.row'); if (!b) return; var i = +b.dataset.n; if (i === cur) { if (A.paused) A.play(); else A.pause(); } else pick(i, true); });
+  $('list').addEventListener('click', function (e) {
+    var gp = e.target.closest('[data-gp]'), gt = e.target.closest('[data-gt]'); /* folder links: a project's play, or open/close its songs */
+    if (gp) { var k = +gp.dataset.gp; if (gOf(cur) === k) { if (A.paused) A.play().catch(function (er) { msg("Couldn't play: " + er.message); }); else A.pause(); } else pick(gItems(k)[0], true); return; }
+    if (gt) { var kk = +gt.dataset.gt; open[kk] = !open[kk]; paintFolder(); return; } /* the playing project's songs always show */
+    var b = e.target.closest('.row'); if (!b) return; var i = +b.dataset.n; if (i === cur) { if (A.paused) A.play(); else A.pause(); } else pick(i, true); });
   document.addEventListener('keydown', function (e) { if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('pp').click(); } });
   if ('mediaSession' in navigator) { try { navigator.mediaSession.setActionHandler('nexttrack', function () { pick(cur + 1, true); }); navigator.mediaSession.setActionHandler('previoustrack', function () { if (A.currentTime > 3 || cur === 0) A.currentTime = 0; else pick(cur - 1, true); }); } catch (e) { } }
   var resizeT; addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(function () { if (M && cur >= 0) drawWave(M.items[cur]); }, 150); });
