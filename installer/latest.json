@@ -1,5 +1,5 @@
 {
-  "version": "2.0.67",
+  "version": "2.0.68",
   "installerVersion": "2.0.59",
   "live": {
     "shell": "f20bdd86da3b301a",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "6d814b5acf9aed034f40a8bccea615414a096bdb9b20fbdf49dcc94c9b4fe3e8",
-        "size": 1546173
+        "sha256": "e0c7c23af9399f3eef5f907d08d63210a173be7b27515bb2c496558dbcb164f7",
+        "size": 1549552
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,16 @@
   "file": "Compass-Setup.exe",
   "size": 85108430,
   "sha256": "896ec4026b101febeb62e896cecd6dd5214ccc85792ec563913942681b39cb87",
-  "notes": "Digital albums play across your devices: move an album song between your phone and computer, or control one from the other. Fixed: songs kept only on your computer could not play on your phone. The sidebar tab no longer appears on phones.",
+  "notes": "The cloud library can be managed from any device: Settings on the phone and web shows storage, turns the cloud library on or off, sets each project to Sync to cloud or Keep on this computer, and removes projects from the cloud. Compass Music Player on your computer applies the change.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.68",
+      "d": "2026-11-25",
+      "items": [
+        "The cloud library can be managed from any device: Settings on the phone and web shows storage, turns the cloud library on or off, sets each project to Sync to cloud or Keep on this computer, and removes projects from the cloud. Compass Music Player on your computer applies the change."
+      ]
+    },
     {
       "v": "2.0.67",
       "d": "2026-11-25",
@@ -278,15 +285,6 @@
         "Compass Music Player makes the phone copies in the background after uploads (shown as Preparing for phones in the uploads widget).",
         "Phone and web: disc headers are smaller and quieter.",
         "Security: closed several ways around the cloud storage limit, a way to re-claim an album that was taken back, unlimited chat files, and artist name squatting."
-      ]
-    },
-    {
-      "v": "2.0.48",
-      "d": "2026-11-25",
-      "items": [
-        "New Chrome style (Settings › Style): polished chrome in dark and light, with the Compass Silver disc.",
-        "In Chrome, play and pause keys are clear red plastic like an alarm light, and glow while a song plays. Every other button stays chrome.",
-        "Phone and web: the playing song lifts, shows moving bars and nudges when it starts. Tapping it again starts it over; tapping a paused song resumes it, like the desktop."
       ]
     }
   ]
