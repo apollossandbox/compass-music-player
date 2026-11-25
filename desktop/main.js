@@ -27,7 +27,7 @@ function liveCurrent() {
   return null;
 }
 const appVersion = () => (liveCurrent() || {}).version || app.getVersion();
-const verName = v => { const x = /^2\.0\.(\d+)$/.exec(String(v || '')); return x ? 'Alpha ' + x[1] : v; }; // 2.0.x is shown as Alpha x
+const verName = v => 'v' + String(v || '').replace(/^v/, ''); // plain version numbers
 const indexPath = () => { const c = liveCurrent(); return c ? path.join(liveRoot(), c.dir, 'index.html') : path.join(__dirname, 'app', 'index.html'); };
 function liveCleanup() { if (!liveCurrent()) { try { fs.rmSync(liveRoot(), { recursive: true, force: true }); } catch (e) {} } } // stale after an installer update
 async function liveUpdate(info) {
