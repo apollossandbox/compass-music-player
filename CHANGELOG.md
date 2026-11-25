@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.35 · 2026-11-25
+
+- Share a song or a project with a link that plays in any browser: Copy link, who has access (anyone with the link, or only people signed in), allow downloads, play count, reset or turn off the link. From a project's ⋯ menu, the Share & export pop, and the web app.
+- Songs or covers that aren't in the cloud yet can be uploaded and shared in one step.
+
 ## 2.0.34 · 2026-11-25
 
 - Edits you make on the web app (new projects, added songs, renames, reorders, discs, covers, deletes) come into this computer on the next sync. Songs added on the web download in the background.
