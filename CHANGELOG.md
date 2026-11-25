@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.55 · 2026-11-25
+
+- Covers load instantly: Compass Music Player keeps small display copies in memory and never shows a picture loading. Exports still use the full-quality originals.
+- Phone and web: no shadow under the 3D; new setting to show a floating 3D CD in place of the cover on Now Playing.
+
 ## 2.0.54 · 2026-11-25
 
 - Download and Export on phone and web work again.
