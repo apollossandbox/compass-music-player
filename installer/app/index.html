@@ -129,6 +129,7 @@ h1 { font-size: 36px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1
 .seg > button { position: relative; z-index: 1; padding: 6px 14px; border-radius: 999px; color: var(--ink2); font-weight: 700; font-size: 13px; transition: color .3s; white-space: nowrap; }
 .seg > button:hover, .seg > button.on { color: var(--ink); }
 .seg.full { display: flex; } .seg.full > button { flex: 1; }
+.seg.wrap { flex-wrap: wrap; max-width: 460px; } .seg.wrap.wrap.wrap { border-radius: 20px; } /* the style pickers: many styles wrap onto a second line */
 
 /* pop-out picker: one button, options slide out to its right */
 .pick { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; flex-wrap: nowrap; }
@@ -2184,6 +2185,304 @@ html[data-chrome] .m3-disc:has(.acard-ph:not(.plus)) :is(.m3-hub, .m3-sheen) { d
 #main.sealin :is(.chero .pact, #list) { animation: sealIn .5s ease-out both; } #main.sealin #list { animation-delay: .1s; } @keyframes sealIn { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .sealwrap, .sealpg.opening :is(.openkey, .sp-note, .sp-st) { transition: none !important; } .sealpg.opening .sealwrap { transform: none; } #main.sealin :is(.chero .pact, #list) { animation: none; } }
 body.reduce-motion .sealwrap { transition: none !important; } body.reduce-motion #main.sealin :is(.chero .pact, #list) { animation: none; }
+/* ===== Five more styles, each built on Movie (data-skin="dk") plus data-look: Visualizer, Night Shift, Aluminum, Glass Red and
+   Space Cadet. Original looks that only borrow an era's feel through colour, material and shape. Every one has a dark and a
+   light version. Play and pause keys carry the style's accent; every other button stays in the style's neutral material.
+   Nothing moves on its own: only the pressed button animates. Shared parts use the --lk-* and --pk-* tokens below. ===== */
+html[data-look][data-skin] { --pk-rim: transparent; --pk-icf: none; --lk-nav-ink: var(--ink); --lk-play: var(--accent); }
+
+/* --- Visualizer: deep midnight glass with aqua light; glossy pill keys and a big round glass play key --- */
+html[data-look="visualizer"][data-skin] {
+  --bg: #04070d; --panel: #0a111c; --panel2: #111b2a; --panel3: #1a2739; --line: rgba(120,200,255,.12); --line2: rgba(120,200,255,.2);
+  --ink: #eef7ff; --ink2: rgba(226,242,255,.86); --ink3: rgba(214,236,255,.74); --onink: #031018; --field: #050a12; --hover: #0f1a29; --sel: #16263a;
+  --accent: #5fdcff; --shadow: rgba(0,0,0,.75); --scrim: rgba(0,6,14,.6);
+  --isl: linear-gradient(180deg, rgba(150,215,255,.13) 0%, rgba(150,215,255,.04) 46%, rgba(0,0,0,0) 50%, rgba(40,170,230,.05) 100%), rgba(8,14,24,.95);
+  --isl-edge: rgba(120,205,255,.22); --isl-hi: rgba(200,235,255,.28); --isl-lo: rgba(0,0,0,.6);
+  --b-bg: linear-gradient(180deg, #4a5d7a 0%, #24324a 48%, #0f1828 52%, #17243a 100%); --b-ink: #eaf6ff; --b-edge: #01040a; --b-hi: rgba(190,230,255,.42); --b-drop: rgba(0,0,0,.7);
+  --s-bg: linear-gradient(180deg, #f4fbff 0%, #cfe6f5 48%, #9fc3dc 52%, #d6ebf8 100%); --s-ink: #03111d; --s-edge: #4f7591; --s-ledge: #1d3a52;
+  --sb1: #0c1626; --sb2: #03060b;
+  --lk-body: radial-gradient(1300px 520px at 50% 118%, rgba(20,150,220,.24), transparent 62%), radial-gradient(900px 500px at 85% -15%, rgba(60,120,255,.14), transparent 60%), linear-gradient(180deg, #08101e, #020409);
+  --lk-side: linear-gradient(180deg, rgba(160,215,255,.1), rgba(160,215,255,0) 24%), linear-gradient(170deg, #0d1828, #03060c);
+  --lk-bar: linear-gradient(180deg, rgba(170,225,255,.16) 0%, rgba(170,225,255,.05) 48%, rgba(0,0,0,0) 50%, rgba(0,0,0,.25) 100%), linear-gradient(180deg, #111c2e, #05080f);
+  --lk-nav: linear-gradient(180deg, rgba(130,215,255,.3) 0%, rgba(50,150,220,.14) 48%, rgba(20,90,150,.2) 52%, rgba(40,150,220,.22) 100%);
+  --lk-nav-sh: inset 0 1px 0 rgba(200,240,255,.38), inset 0 0 0 1px rgba(90,205,255,.3), 0 0 12px -3px rgba(70,200,255,.45);
+  --lk-fill: linear-gradient(90deg, #1aa6e0, #7af2ff); --lk-on: linear-gradient(180deg, #0f7fbf, #47d4ff); --lk-on-edge: #0a5a8c; --lk-bars: #5fdcff;
+  --cp-a: #07101c; --cp-b: #040810; --cp-c: #020409;
+  --pk-bg: radial-gradient(64% 36% at 50% 17%, rgba(255,255,255,.9), rgba(255,255,255,.22) 64%, rgba(255,255,255,0) 100%), radial-gradient(circle at 50% 82%, rgba(140,245,255,.85), rgba(60,220,255,0) 55%), radial-gradient(circle at 50% 46%, #3cc6f0 0%, #137fc0 50%, #08427a 82%, #052a50 100%);
+  --pk-ink: #ffffff; --pk-ts: 0 1px 2px rgba(0,25,55,.9), 0 0 6px rgba(0,40,80,.55); --pk-rim: #021a33; --pk-flat: radial-gradient(circle at 50% 40%, #33c4f0, #0a64a8); --pk-icf: drop-shadow(0 1px 1px rgba(0,30,60,.8));
+  --pk-sh: inset 0 -4px 7px rgba(0,20,50,.5), inset 0 1px 2px rgba(220,250,255,.6), 0 0 0 2px #0b1524, 0 0 0 3px rgba(120,220,255,.45), 0 0 18px 1px rgba(70,210,255,.38), 0 6px 14px -4px rgba(0,0,0,.6);
+  --pk-sh-s: inset 0 -3px 5px rgba(0,20,50,.5), inset 0 1px 1px rgba(220,250,255,.6), 0 0 0 1.5px rgba(120,220,255,.5), 0 0 10px rgba(70,210,255,.35);
+  --pk-press: inset 0 3px 8px rgba(0,15,40,.75), 0 0 0 2px #0b1524, 0 0 0 3px rgba(120,220,255,.45);
+}
+html[data-look="visualizer"][data-skin][data-tone="light"] {
+  --bg: #dfe8f1; --panel: #f4f8fc; --panel2: #e6eef6; --panel3: #d4e0ec; --line: rgba(20,60,100,.14); --line2: rgba(20,60,100,.24);
+  --ink: #06121e; --ink2: rgba(6,18,30,.84); --ink3: rgba(6,18,30,.72); --onink: #ffffff; --field: #fbfdff; --hover: #e4edf6; --sel: #d3e2f0;
+  --accent: #0a64a0; --shadow: rgba(20,50,90,.28); --scrim: rgba(10,30,55,.4);
+  --isl: linear-gradient(180deg, #ffffff 0%, #f2f8fc 48%, #e4eef7 52%, #eff6fb 100%); --isl-edge: #a9bfd3; --isl-hi: #ffffff; --isl-lo: rgba(30,70,110,.18);
+  --b-bg: linear-gradient(180deg, #ffffff 0%, #eaf3fa 48%, #cfe0ee 52%, #e8f2fa 100%); --b-ink: #06121e; --b-edge: #8aa5bd; --b-hi: #ffffff; --b-drop: rgba(20,60,100,.3);
+  --s-bg: linear-gradient(180deg, #4b5f7e 0%, #23324b 48%, #0f1a2c 52%, #1c2b44 100%); --s-ink: #ffffff; --s-edge: #050a14; --s-ledge: #02050a;
+  --sb1: #eef4fa; --sb2: #c9d8e7;
+  --lk-body: radial-gradient(1300px 520px at 50% 118%, rgba(40,170,230,.22), transparent 62%), linear-gradient(180deg, #edf3f9, #d2dde8);
+  --lk-side: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0) 24%), linear-gradient(170deg, #eef4fa, #c9d8e7);
+  --lk-bar: linear-gradient(180deg, #ffffff 0%, #eef5fb 48%, #d9e6f1 52%, #e9f1f8 100%);
+  --lk-nav: linear-gradient(180deg, #ffffff 0%, #dff0fb 48%, #c3e1f4 52%, #d9eefa 100%);
+  --lk-nav-sh: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(20,140,210,.45), 0 2px 6px -2px rgba(20,80,130,.4); --lk-nav-ink: #04263f;
+  --lk-fill: linear-gradient(90deg, #0b86c6, #2fc6f0); --lk-on: linear-gradient(180deg, #0b78b8, #33c2f0); --lk-on-edge: #075c8f; --lk-bars: #0a7fc0;
+  --cp-a: #f1f6fb; --cp-b: #dbe6f0; --cp-c: #c9d7e5;
+  --pk-sh: inset 0 -4px 7px rgba(0,20,50,.45), inset 0 1px 2px rgba(220,250,255,.6), 0 0 0 2px #8aa5bd, 0 0 0 3px rgba(255,255,255,.9), 0 0 14px rgba(30,170,230,.3), 0 6px 14px -4px rgba(10,40,80,.45);
+  --pk-sh-s: inset 0 -3px 5px rgba(0,20,50,.45), inset 0 1px 1px rgba(220,250,255,.6), 0 0 0 1.5px #8aa5bd, 0 2px 6px -2px rgba(10,40,80,.45);
+  --pk-press: inset 0 3px 8px rgba(0,15,40,.7), 0 0 0 2px #8aa5bd;
+}
+
+/* --- Night Shift: flat near-black and charcoal, one vivid green for play, the active item and progress; no 3D --- */
+html[data-look="nightshift"][data-skin] {
+  --bg: #121212; --panel: #181818; --panel2: #242424; --panel3: #2e2e2e; --line: rgba(255,255,255,.09); --line2: rgba(255,255,255,.16);
+  --ink: #ffffff; --ink2: rgba(255,255,255,.84); --ink3: rgba(255,255,255,.72); --onink: #000000; --field: #242424; --hover: #1f1f1f; --sel: #2a2a2a;
+  --accent: #1ed760; --shadow: rgba(0,0,0,.6); --scrim: rgba(0,0,0,.7);
+  --isl: #181818; --isl-edge: rgba(255,255,255,.07); --isl-hi: transparent; --isl-lo: transparent;
+  --b-bg: linear-gradient(180deg, #363636, #282828); --b-ink: #ffffff; --b-edge: #0c0c0c; --b-hi: rgba(255,255,255,.1); --b-drop: rgba(0,0,0,.55);
+  --s-bg: #ffffff; --s-ink: #000000; --s-edge: #ffffff; --s-ledge: #8a8a8a;
+  --sb1: #000000; --sb2: #000000;
+  --lk-body: linear-gradient(180deg, #232323 0, #121212 380px, #121212);
+  --lk-side: #000000; --lk-bar: #000000;
+  --lk-nav: #232323; --lk-nav-sh: inset 3px 0 0 #1ed760;
+  --lk-fill: #1ed760; --lk-on: #1ed760; --lk-on-edge: #1ed760; --lk-bars: #1ed760;
+  --cp-a: #181818; --cp-b: #121212; --cp-c: #0b0b0b;
+  --pk-bg: #1ed760; --pk-ink: #000000; --pk-flat: #1ed760;
+  --pk-sh: 0 8px 20px -8px rgba(0,0,0,.7); --pk-sh-s: none; --pk-press: inset 0 2px 6px rgba(0,0,0,.35);
+}
+html[data-look="nightshift"][data-skin][data-tone="light"] {
+  --bg: #ffffff; --panel: #f6f6f6; --panel2: #ececec; --panel3: #e0e0e0; --line: rgba(0,0,0,.1); --line2: rgba(0,0,0,.17);
+  --ink: #000000; --ink2: rgba(0,0,0,.8); --ink3: rgba(0,0,0,.7); --onink: #ffffff; --field: #f0f0f0; --hover: #f2f2f2; --sel: #e6e6e6;
+  --accent: #0a7a35; --shadow: rgba(0,0,0,.16); --scrim: rgba(0,0,0,.35);
+  --isl: #ffffff; --isl-edge: rgba(0,0,0,.09); --isl-hi: transparent; --isl-lo: transparent;
+  --b-bg: linear-gradient(180deg, #ffffff, #ededed); --b-ink: #000000; --b-edge: #c9c9c9; --b-hi: #ffffff; --b-drop: rgba(0,0,0,.18);
+  --s-bg: #000000; --s-ink: #ffffff; --s-edge: #000000; --s-ledge: #000000;
+  --sb1: #f5f5f5; --sb2: #f5f5f5;
+  --lk-body: linear-gradient(180deg, #ececec 0, #ffffff 380px, #ffffff);
+  --lk-side: #f5f5f5; --lk-bar: #ffffff;
+  --lk-nav: #e6e6e6; --lk-nav-sh: inset 3px 0 0 #129c46;
+  --lk-fill: #19b553; --lk-on: #1ed760; --lk-on-edge: #19b553; --lk-bars: #0f9442;
+  --cp-a: #f6f6f6; --cp-b: #ececec; --cp-c: #e0e0e0;
+  --pk-sh: 0 6px 16px -8px rgba(0,0,0,.4);
+}
+
+/* --- Aluminum: brushed aluminium bars, a blue-grey source list, striped white rows, blue selection and a little LCD --- */
+html[data-look="aluminum"][data-skin] {
+  --bg: #1b1d20; --panel: #232529; --panel2: #2c2f34; --panel3: #383b41; --line: rgba(255,255,255,.1); --line2: rgba(255,255,255,.17);
+  --ink: #f4f5f7; --ink2: rgba(244,245,247,.86); --ink3: rgba(244,245,247,.74); --onink: #000000; --field: #15171a; --hover: #2a2f38; --sel: #2f6fd6;
+  --accent: #86b6ff; --shadow: rgba(0,0,0,.65); --scrim: rgba(0,0,0,.55);
+  --brush: repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, rgba(0,0,0,.04) 1px 2px, rgba(255,255,255,0) 2px 4px);
+  --isl: linear-gradient(180deg, #2d3035, #222428); --isl-edge: #474b52; --isl-hi: rgba(255,255,255,.12); --isl-lo: rgba(0,0,0,.5);
+  --b-bg: linear-gradient(180deg, #62666d 0%, #474b51 48%, #35383d 52%, #404449 100%); --b-ink: #f2f3f5; --b-edge: #0f1012; --b-hi: rgba(255,255,255,.3); --b-drop: rgba(0,0,0,.6);
+  --s-bg: linear-gradient(180deg, #ffffff 0%, #ececec 48%, #d2d2d2 52%, #e6e6e6 100%); --s-ink: #111111; --s-edge: #6d6d6d; --s-ledge: #3a3a3a;
+  --sb1: #2a2e35; --sb2: #1d2026;
+  --lk-body: linear-gradient(180deg, #202226, #17191b);
+  --lk-side: linear-gradient(180deg, #2c3038, #1d2026);
+  --lk-bar: var(--brush), linear-gradient(180deg, #55585e 0%, #3c3f44 50%, #2a2c30 100%);
+  --lk-nav: linear-gradient(180deg, #5a95e6 0%, #3b78d6 50%, #2a63c2 100%); --lk-nav-sh: inset 0 1px 0 rgba(255,255,255,.35), 0 1px 2px rgba(0,0,0,.5); --lk-nav-ink: #ffffff;
+  --lk-row: linear-gradient(180deg, #4a87e0 0%, #326fd0 100%); --lk-stripe: rgba(255,255,255,.04); --lk-rowhover: rgba(90,150,235,.16);
+  --lk-lcd: linear-gradient(180deg, #2b333b, #1b2127); --lk-lcd-edge: #07090b; --lk-lcd-ink: #e6eef5;
+  --lk-fill: linear-gradient(180deg, #8fbcff, #3f7fe0); --lk-on: linear-gradient(180deg, #2a68cc, #5c9cf0); --lk-on-edge: #1d4f9e; --lk-bars: #86b6ff;
+  --cp-a: #26282c; --cp-b: #1c1e21; --cp-c: #141517;
+  --pk-bg: radial-gradient(62% 34% at 50% 18%, rgba(255,255,255,.95), rgba(255,255,255,.3) 65%, rgba(255,255,255,0) 100%), radial-gradient(circle at 50% 52%, #93a8c2 0%, #5f7695 55%, #3c5172 100%);
+  --pk-ink: #ffffff; --pk-ts: 0 -1px 0 rgba(10,25,50,.7); --pk-rim: #2a3850; --pk-flat: linear-gradient(180deg, #8399b6, #48607f); --pk-icf: drop-shadow(0 1px 1px rgba(10,25,50,.75));
+  --pk-sh: inset 0 -3px 6px rgba(10,25,50,.45), inset 0 1px 1px rgba(255,255,255,.8), 0 0 0 2px #8c9299, 0 0 0 3px rgba(0,0,0,.45), 0 4px 10px -4px rgba(0,0,0,.6);
+  --pk-sh-s: inset 0 -2px 4px rgba(10,25,50,.45), inset 0 1px 1px rgba(255,255,255,.8), 0 0 0 1.5px #8c9299;
+  --pk-press: inset 0 3px 7px rgba(10,20,40,.7), 0 0 0 2px #8c9299;
+}
+html[data-look="aluminum"][data-skin][data-tone="light"] {
+  --bg: #eceef1; --panel: #ffffff; --panel2: #eef1f5; --panel3: #dde2e9; --line: rgba(0,0,0,.12); --line2: rgba(0,0,0,.2);
+  --ink: #000000; --ink2: rgba(0,0,0,.8); --ink3: rgba(0,0,0,.7); --onink: #ffffff; --field: #ffffff; --hover: #e3ecfa; --sel: #3d80df;
+  --accent: #1b5bc4; --shadow: rgba(0,0,0,.22); --scrim: rgba(30,35,45,.38);
+  --brush: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 1px, rgba(0,0,0,.03) 1px 2px, rgba(255,255,255,0) 2px 4px);
+  --isl: linear-gradient(180deg, #ffffff, #f3f5f8); --isl-edge: #aab0b8; --isl-hi: #ffffff; --isl-lo: rgba(0,0,0,.12);
+  --b-bg: linear-gradient(180deg, #ffffff 0%, #f1f1f1 48%, #dcdcdc 52%, #ebebeb 100%); --b-ink: #111111; --b-edge: #8e8e8e; --b-hi: #ffffff; --b-drop: rgba(0,0,0,.25);
+  --s-bg: linear-gradient(180deg, #8a8f96 0%, #5d636b 48%, #44494f 52%, #5a6067 100%); --s-ink: #ffffff; --s-edge: #2c3035; --s-ledge: #1d2024;
+  --sb1: #e3e9f1; --sb2: #ccd6e2;
+  --lk-body: linear-gradient(180deg, #fbfbfc, #f0f1f3);
+  --lk-side: linear-gradient(180deg, #e2e8f0, #cdd7e3);
+  --lk-bar: var(--brush), linear-gradient(180deg, #eeeeee 0%, #d4d4d4 50%, #bebebe 100%);
+  --lk-nav: linear-gradient(180deg, #6aa0e8 0%, #3f7ed8 50%, #2c67c6 100%); --lk-nav-sh: inset 0 1px 0 rgba(255,255,255,.45), 0 1px 1px rgba(20,50,100,.4);
+  --lk-row: linear-gradient(180deg, #5b95e6 0%, #3a78d6 100%); --lk-stripe: #edf3fd; --lk-rowhover: #dce8fa;
+  --lk-lcd: linear-gradient(180deg, #f5f7ec, #dfe3d0); --lk-lcd-edge: #8d917f; --lk-lcd-ink: #15180e;
+  --lk-fill: linear-gradient(180deg, #6fa3ef, #2c69cc); --lk-on: linear-gradient(180deg, #2c69cc, #5f9cf0); --lk-on-edge: #1d4f9e; --lk-bars: #1b5bc4;
+  --cp-a: #f7f8fa; --cp-b: #e6e8eb; --cp-c: #d3d6da;
+  --pk-sh: inset 0 -3px 6px rgba(10,25,50,.4), inset 0 1px 1px rgba(255,255,255,.85), 0 0 0 2px #a3a9b1, 0 0 0 3px rgba(0,0,0,.2), 0 4px 10px -4px rgba(0,0,0,.4);
+  --pk-sh-s: inset 0 -2px 4px rgba(10,25,50,.4), inset 0 1px 1px rgba(255,255,255,.85), 0 0 0 1.5px #a3a9b1;
+  --pk-press: inset 0 3px 7px rgba(10,20,40,.6), 0 0 0 2px #a3a9b1;
+}
+
+/* --- Glass Red: clean white (or true dark), frosted see-through bars, a pink-red accent, big bold titles, soft rounded cards --- */
+html[data-look="glassred"][data-skin] {
+  --bg: #1c1c1e; --panel: #2c2c2e; --panel2: #3a3a3c; --panel3: #48484a; --line: rgba(255,255,255,.1); --line2: rgba(255,255,255,.17);
+  --ink: #f5f5f7; --ink2: rgba(245,245,247,.85); --ink3: rgba(245,245,247,.72); --onink: #000000; --field: #2c2c2e; --hover: #2a2a2c; --sel: #3a3a3c;
+  --accent: #ff4f6a; --shadow: rgba(0,0,0,.55); --scrim: rgba(0,0,0,.5);
+  --isl: rgba(44,44,46,.84); --isl-edge: rgba(255,255,255,.1); --isl-hi: rgba(255,255,255,.07); --isl-lo: transparent;
+  --b-bg: linear-gradient(180deg, #4a4a4e, #3a3a3d); --b-ink: #f5f5f7; --b-edge: rgba(0,0,0,.55); --b-hi: rgba(255,255,255,.14); --b-drop: rgba(0,0,0,.4);
+  --s-bg: #f5f5f7; --s-ink: #1d1d1f; --s-edge: #f5f5f7; --s-ledge: #8e8e93;
+  --sb1: #262628; --sb2: #262628;
+  --lk-body: linear-gradient(180deg, #242426, #1c1c1e 420px, #1c1c1e);
+  --lk-side: rgba(38,38,40,.74); --lk-bar: rgba(30,30,32,.76);
+  --lk-nav: rgba(255,255,255,.1); --lk-nav-sh: none;
+  --lk-fill: #fa2d48; --lk-on: #fa2d48; --lk-on-edge: #fa2d48; --lk-bars: #ff4f6a;
+  --cp-a: #2a2a2c; --cp-b: #1f1f21; --cp-c: #161617;
+  --pk-bg: #fa2d48; --pk-ink: #ffffff; --pk-flat: #fa2d48;
+  --pk-sh: 0 8px 20px -8px rgba(250,45,72,.6); --pk-sh-s: none; --pk-press: inset 0 2px 6px rgba(80,0,10,.45);
+}
+html[data-look="glassred"][data-skin][data-tone="light"] {
+  --bg: #ffffff; --panel: #ffffff; --panel2: #f2f2f7; --panel3: #e5e5ea; --line: rgba(0,0,0,.09); --line2: rgba(0,0,0,.15);
+  --ink: #1d1d1f; --ink2: rgba(29,29,31,.82); --ink3: rgba(29,29,31,.7); --onink: #ffffff; --field: #f2f2f7; --hover: #f5f5f7; --sel: #ececf0;
+  --accent: #d6153a; --shadow: rgba(0,0,0,.14); --scrim: rgba(0,0,0,.28);
+  --isl: rgba(255,255,255,.86); --isl-edge: rgba(0,0,0,.09); --isl-hi: rgba(255,255,255,.9); --isl-lo: transparent;
+  --b-bg: linear-gradient(180deg, #fdfdfe, #ececf1); --b-ink: #1d1d1f; --b-edge: rgba(0,0,0,.14); --b-hi: #ffffff; --b-drop: rgba(0,0,0,.14);
+  --s-bg: #1d1d1f; --s-ink: #ffffff; --s-edge: #1d1d1f; --s-ledge: #000000;
+  --sb1: #f6f6f8; --sb2: #f6f6f8;
+  --lk-body: linear-gradient(180deg, #fbfbfd, #ffffff 420px, #ffffff);
+  --lk-side: rgba(246,246,248,.78); --lk-bar: rgba(250,250,252,.8);
+  --lk-nav: rgba(0,0,0,.07);
+  --lk-fill: #fa2d48; --lk-on: #fa2d48; --lk-on-edge: #fa2d48; --lk-bars: #e0193f;
+  --cp-a: #ffffff; --cp-b: #f2f2f7; --cp-c: #e5e5ea;
+  --pk-sh: 0 6px 16px -6px rgba(250,45,72,.55);
+}
+
+/* --- Space Cadet: white and pale-grey armour plates, a violet stripe, lime and violet lights, a touch of space-black --- */
+html[data-look="cadet"][data-skin] {
+  --bg: #0b0a12; --panel: #17151f; --panel2: #211e2d; --panel3: #2c2840; --line: rgba(200,190,255,.13); --line2: rgba(200,190,255,.22);
+  --ink: #f5f3ff; --ink2: rgba(245,243,255,.86); --ink3: rgba(240,236,255,.74); --onink: #0b0a12; --field: #0e0c17; --hover: #1d1a2a; --sel: #2a2540;
+  --accent: #b6f24e; --shadow: rgba(0,0,0,.7); --scrim: rgba(6,4,14,.6);
+  --isl: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.02) 60%), #16141f; --isl-edge: rgba(190,175,255,.22); --isl-hi: rgba(255,255,255,.14); --isl-lo: rgba(0,0,0,.5);
+  --b-bg: linear-gradient(180deg, #45405c 0%, #2c283e 52%, #211e30 100%); --b-ink: #f5f3ff; --b-edge: #06050c; --b-hi: rgba(255,255,255,.26); --b-drop: rgba(0,0,0,.65);
+  --s-bg: linear-gradient(180deg, #ffffff 0%, #eef0f5 55%, #cfd3de 100%); --s-ink: #0e0b1a; --s-edge: #6d6888; --s-ledge: #3b3655;
+  --sb1: #1c1928; --sb2: #0f0d17;
+  --lk-body: radial-gradient(1.4px 1.4px at 12% 22%, rgba(255,255,255,.7), transparent) 0 0 / 360px 300px, radial-gradient(1px 1px at 70% 64%, rgba(220,210,255,.6), transparent) 0 0 / 260px 240px, radial-gradient(900px 520px at 100% -10%, rgba(130,90,255,.2), transparent 60%), radial-gradient(800px 480px at -10% 110%, rgba(160,240,60,.1), transparent 60%), linear-gradient(180deg, #110f1c, #07060c);
+  --lk-side: linear-gradient(180deg, #1d1a29, #100e18);
+  --lk-bar: linear-gradient(180deg, #1f1c2c, #120f1c);
+  --lk-nav: linear-gradient(180deg, #8f63ff 0%, #6c3fe6 100%); --lk-nav-sh: inset 0 1px 0 rgba(255,255,255,.35), inset -4px 0 0 #b6f24e, 0 2px 8px -2px rgba(108,63,230,.6); --lk-nav-ink: #ffffff;
+  --lk-fill: linear-gradient(90deg, #8f63ff, #b6f24e); --lk-on: linear-gradient(180deg, #9be22d, #c6f55a); --lk-on-edge: #5ea80c; --lk-bars: #b6f24e;
+  --cp-a: #15121f; --cp-b: #0d0b15; --cp-c: #07060c;
+  --pk-bg: radial-gradient(60% 34% at 50% 18%, rgba(255,255,255,.88), rgba(255,255,255,.2) 65%, rgba(255,255,255,0) 100%), radial-gradient(circle at 50% 52%, #ccf766 0%, #96df22 55%, #62ab0e 100%);
+  --pk-ink: #10210a; --pk-rim: #3c6b06; --pk-flat: #a6ea34; --pk-icf: drop-shadow(0 1px 0 rgba(255,255,255,.45));
+  --pk-sh: inset 0 -4px 7px rgba(30,70,0,.45), inset 0 1px 2px rgba(255,255,255,.7), 0 0 0 3px #8a5cff, 0 0 0 4px rgba(10,5,30,.55), 0 6px 14px -4px rgba(0,0,0,.6);
+  --pk-sh-s: inset 0 -2px 4px rgba(30,70,0,.45), inset 0 1px 1px rgba(255,255,255,.7), 0 0 0 2px #8a5cff;
+  --pk-press: inset 0 3px 7px rgba(20,50,0,.6), 0 0 0 3px #8a5cff;
+}
+html[data-look="cadet"][data-skin][data-tone="light"] {
+  --bg: #eceef4; --panel: #ffffff; --panel2: #f1f2f7; --panel3: #e2e4ec; --line: rgba(40,30,80,.13); --line2: rgba(40,30,80,.22);
+  --ink: #0e0b1a; --ink2: rgba(14,11,26,.84); --ink3: rgba(14,11,26,.72); --onink: #ffffff; --field: #f7f8fb; --hover: #ecebf6; --sel: #e3defa;
+  --accent: #5a2ed0; --shadow: rgba(40,30,80,.24); --scrim: rgba(20,14,45,.36);
+  --isl: linear-gradient(180deg, #ffffff 0%, #f8f9fb 60%, #eceef3 100%); --isl-edge: #c2c6d3; --isl-hi: #ffffff; --isl-lo: rgba(40,30,80,.12);
+  --b-bg: linear-gradient(180deg, #ffffff 0%, #f3f4f8 55%, #dfe2ea 100%); --b-ink: #0e0b1a; --b-edge: #a6abbb; --b-hi: #ffffff; --b-drop: rgba(40,30,80,.28);
+  --s-bg: linear-gradient(180deg, #2e2a44 0%, #18152b 55%, #0c0a18 100%); --s-ink: #ffffff; --s-edge: #05040c; --s-ledge: #000000;
+  --sb1: #ffffff; --sb2: #e6e8ef;
+  --lk-body: radial-gradient(900px 500px at 100% -10%, rgba(140,100,255,.15), transparent 60%), radial-gradient(800px 480px at -10% 110%, rgba(150,230,40,.13), transparent 60%), linear-gradient(180deg, #f5f6fa, #e5e7ef);
+  --lk-side: linear-gradient(180deg, #ffffff, #e8eaf0);
+  --lk-bar: linear-gradient(180deg, #ffffff, #eceef3);
+  --lk-nav-sh: inset 0 1px 0 rgba(255,255,255,.35), inset -4px 0 0 #9be22d, 0 2px 8px -2px rgba(90,46,208,.45);
+  --lk-fill: linear-gradient(90deg, #6a3ce0, #8f63ff); --lk-on: linear-gradient(180deg, #8fdc1e, #b9f04a); --lk-on-edge: #5c9e0d; --lk-bars: #5a2ed0;
+  --cp-a: #f8f8fc; --cp-b: #e9ebf2; --cp-c: #dadde7;
+  --pk-sh: inset 0 -4px 7px rgba(30,70,0,.4), inset 0 1px 2px rgba(255,255,255,.75), 0 0 0 3px #7a4cf0, 0 0 0 4px rgba(255,255,255,.9), 0 6px 14px -4px rgba(40,30,80,.45);
+  --pk-press: inset 0 3px 7px rgba(20,50,0,.55), 0 0 0 3px #7a4cf0;
+}
+
+/* --- shared parts: background, sidebar, player bar, the active item, progress, switches, the CD Player --- */
+html[data-look][data-skin][data-tone] body { background: var(--lk-body) fixed; }
+html[data-look][data-skin][data-tone] .side { background: var(--lk-side); }
+html[data-look][data-skin][data-tone] .bar { background: var(--lk-bar); }
+html[data-look][data-skin][data-tone] :is(.navbtn, .colitem).on, html[data-look][data-skin][data-tone] .snav > .thumb { background: var(--lk-nav); box-shadow: var(--lk-nav-sh); border-radius: 10px; }
+html[data-look][data-skin][data-tone] .snav > .navbtn.on { background: none; box-shadow: none; }
+html[data-look][data-skin][data-tone] :is(.navbtn, .colitem).on, html[data-look][data-skin][data-tone] .snav > .navbtn.on, html[data-look][data-skin][data-tone] :is(.navbtn, .colitem).on em { color: var(--lk-nav-ink); }
+html[data-look][data-skin][data-tone] .fill, html[data-look][data-skin][data-tone] .fill::after { background: var(--lk-fill); }
+html[data-look][data-skin][data-tone] :is(.volw input, .eqband input) { accent-color: var(--accent); }
+html[data-look][data-skin][data-tone] .switch[aria-checked="true"] { background: var(--lk-on); border-color: var(--lk-on-edge); box-shadow: inset 0 1px 3px rgba(0,0,0,.25); }
+html[data-look][data-skin][data-tone] .list .row.playing .meta b, html[data-look][data-skin][data-tone] .list .row.playing:hover .meta b { color: var(--lk-play) !important; }
+html[data-look][data-skin][data-tone] .eqb i { background: var(--lk-bars); }
+html[data-look][data-skin][data-tone] body[data-view="cdplayer"] #main { background: radial-gradient(110% 80% at 50% 26%, color-mix(in srgb, var(--cpg1, #777) 20%, var(--cp-a)), color-mix(in srgb, var(--cpg2, #555) 9%, var(--cp-b)) 60%, var(--cp-c)); }
+
+/* play and pause: the style's accent. Only the play/pause toggles; every other key keeps the style's own material */
+html[data-look][data-skin] :is(.pbtn, .playbig, .pc-play, .acard-play, .vw-ib.play, .btn.ds-play, .btn.cp-load, .vwl-ctl [data-act="vw-pp"], .vwl-ctl [data-act="cp-tpp"], .row:hover .rowplay) {
+  background: var(--pk-bg) !important; color: var(--pk-ink) !important; border: 1px solid var(--pk-rim) !important; text-shadow: var(--pk-ts, none) !important; box-shadow: var(--pk-sh) !important; }
+html[data-look][data-skin] :is(.pbtn, .playbig, .pc-play, .acard-play, .vw-ib.play, .btn.ds-play, .btn.cp-load, .vwl-ctl [data-act="vw-pp"], .vwl-ctl [data-act="cp-tpp"], .row:hover .rowplay) svg { filter: var(--pk-icf); }
+html[data-look][data-skin] :is(.vwl-ctl [data-act="vw-pp"], .vwl-ctl [data-act="cp-tpp"], .row:hover .rowplay) { border-radius: 50%; box-shadow: var(--pk-sh-s) !important; }
+html[data-look][data-skin] .row.live:not(:hover) .rowplay { background: transparent !important; box-shadow: none !important; }
+html[data-look][data-skin] :is(.pbtn, .playbig, .pc-play, .acard-play, .vw-ib.play, .btn.ds-play, .btn.cp-load, .vwl-ctl [data-act="vw-pp"], .vwl-ctl [data-act="cp-tpp"], .row:hover .rowplay):hover:not(:disabled) { filter: brightness(1.06); }
+html[data-look][data-skin] :is(.pbtn, .playbig, .pc-play, .acard-play, .vw-ib.play, .btn.ds-play, .btn.cp-load, .vwl-ctl [data-act="vw-pp"], .vwl-ctl [data-act="cp-tpp"], .rowplay):is(:active, .is-pressed, .pressed):not(:disabled) { filter: brightness(.92); box-shadow: var(--pk-press) !important; }
+html[data-look][data-skin] .btn.cp-load:disabled { filter: saturate(.35); opacity: .55; }
+html[data-look][data-skin] .viewer.vw-light .vw-bar .vw-ib.play { background: var(--pk-bg) !important; color: var(--pk-ink) !important; }
+html[data-look][data-skin] .cp-isl .vwl-ctl :is([data-act="vw-pp"], [data-act="cp-tpp"]) { color: var(--pk-ink) !important; }
+html[data-look][data-flatbtn] :is(.pbtn, .playbig, .pc-play, .acard-play, .vw-ib.play, .btn.ds-play, .btn.cp-load, .vwl-ctl [data-act="vw-pp"], .vwl-ctl [data-act="cp-tpp"], .row:hover .rowplay) { background: var(--pk-flat) !important; border-color: transparent !important; box-shadow: var(--d-btn2) !important; }
+
+/* Visualizer: the bar and the islands are glossy glass with a reflection line; the playing song glows aqua */
+html[data-look="visualizer"][data-skin][data-tone] .bar { border-top: 1px solid var(--isl-edge); box-shadow: inset 0 1px 0 var(--isl-hi), 0 -12px 30px -18px rgba(40,180,240,.35); }
+html[data-look="visualizer"][data-skin][data-tone] .side { border-right: 1px solid var(--isl-edge); }
+html[data-look="visualizer"][data-skin][data-tone] :is(.btn, .tbtn, .pso-btn) { box-shadow: inset 0 1px 0 var(--b-hi), inset 0 -1px 0 rgba(120,220,255,.16), 0 0 0 1px rgba(0,0,0,.2), 0 3px 7px -2px var(--b-drop); }
+html[data-look="visualizer"][data-skin][data-tone="light"] :is(.btn, .tbtn, .pso-btn) { box-shadow: inset 0 1px 0 #fff, inset 0 -2px 2px rgba(20,80,130,.12), 0 1px 0 #7f98b0, 0 3px 6px -2px var(--b-drop); text-shadow: 0 1px 0 rgba(255,255,255,.8); }
+html[data-look="visualizer"][data-skin][data-tone] .list .row.playing { background: linear-gradient(90deg, rgba(60,200,255,.14), rgba(60,200,255,.03)); border-color: rgba(90,210,255,.22); }
+html[data-look="visualizer"][data-skin][data-tone="light"] .list .row.playing { background: linear-gradient(90deg, rgba(20,140,210,.14), rgba(20,140,210,.03)); border-color: rgba(20,140,210,.28); }
+
+/* Night Shift: flat. No glass, no gloss: solid black sidebar and bar, charcoal cards, bold titles */
+html[data-look="nightshift"][data-skin][data-tone] :is(.glass, .box, .modal, .ctx, .pop, .drawer, .eqpop, .share-pop, .fontpop, .upw, .toast, .acct-pop, .cp-isl) { box-shadow: 0 16px 40px -18px var(--shadow); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look="nightshift"][data-skin][data-tone] :is(.box, .glass) { border-radius: 8px; }
+html[data-look="nightshift"][data-skin][data-tone] .modal { border-radius: 12px; }
+html[data-look="nightshift"][data-skin][data-tone] .side { border-right: 0; box-shadow: none; }
+html[data-look="nightshift"][data-skin][data-tone] .bar { border-top: 1px solid var(--line); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look="nightshift"][data-skin][data-tone] :is(h1, .title-in) { font-weight: 800; letter-spacing: -.03em; }
+html[data-look="nightshift"][data-skin][data-tone] :is(.navbtn, .colitem):not(.on):hover { background: var(--hover); }
+html[data-look="nightshift"][data-skin][data-tone] .seg { box-shadow: none; }
+html[data-look="nightshift"][data-skin][data-tone] .seg > .thumb { box-shadow: none !important; }
+html[data-look="nightshift"][data-skin][data-tone] .seg:not(.slid) > button.on { box-shadow: none; }
+html[data-look="nightshift"][data-skin][data-tone] :is(.field, .search.box, .sel.box) { box-shadow: none; }
+html[data-look="nightshift"][data-skin][data-tone] .switch { box-shadow: none; }
+html[data-look="nightshift"][data-skin][data-tone] .switch::after { background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+html[data-look="nightshift"][data-skin][data-tone] .list .row.playing { background: rgba(255,255,255,.07); border-color: transparent; }
+html[data-look="nightshift"][data-skin][data-tone="light"] .list .row.playing { background: rgba(0,0,0,.05); }
+
+/* Aluminum: brushed metal bar with an LCD for the song, a blue-grey source list, striped rows, blue selection */
+html[data-look="aluminum"][data-skin][data-tone] .side { border-right: 1px solid #0c0d0f; box-shadow: none; }
+html[data-look="aluminum"][data-skin][data-tone="light"] .side { border-right-color: #9aa4b1; }
+html[data-look="aluminum"][data-skin][data-tone] .bar { border-top: 1px solid #0a0b0c; box-shadow: inset 0 1px 0 rgba(255,255,255,.22); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look="aluminum"][data-skin][data-tone="light"] .bar { border-top-color: #7d7d7d; box-shadow: inset 0 1px 0 #fff; }
+html[data-look="aluminum"][data-skin][data-tone] .bar .now { background: var(--lk-lcd); border: 1px solid var(--lk-lcd-edge); border-radius: 7px; padding: 5px 12px 5px 6px; box-shadow: inset 0 1px 3px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.4); color: var(--lk-lcd-ink); max-width: 100%; }
+html[data-look="aluminum"][data-skin][data-tone] .bar .now :is(b, span, small, a, .t, .a) { color: var(--lk-lcd-ink); }
+html[data-look="aluminum"][data-skin][data-tone] :is(.btn, .tbtn, .pso-btn) { text-shadow: 0 -1px 0 rgba(0,0,0,.45); }
+html[data-look="aluminum"][data-skin][data-tone="light"] :is(.btn, .tbtn, .pso-btn) { text-shadow: 0 1px 0 rgba(255,255,255,.85); box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0,0,0,.28); }
+html[data-look="aluminum"][data-skin][data-tone] :is(.btn.primary, .pso-btn.primary) { text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+html[data-look="aluminum"][data-skin][data-tone="light"] :is(.btn.primary, .pso-btn.primary) { text-shadow: 0 -1px 0 rgba(0,0,0,.45); }
+html[data-look="aluminum"][data-skin][data-tone] .list .row { border-radius: 4px; }
+html[data-look="aluminum"][data-skin][data-tone] .list .row:nth-child(even):not(.playing) { background: var(--lk-stripe); }
+html[data-look="aluminum"][data-skin][data-tone] .list .row:not(.playing):hover { background: var(--lk-rowhover); }
+html[data-look="aluminum"][data-skin][data-tone] .list .row.playing { background: var(--lk-row); border-color: transparent; }
+html[data-look="aluminum"][data-skin][data-tone] .list .row.playing :is(.meta b, .meta span, .mono, .pill, .rowplay, .acts, .acts button, .num) { color: #ffffff !important; }
+html[data-look="aluminum"][data-skin][data-tone] .list .row.playing .eqb i { background: #ffffff; }
+html[data-look="aluminum"][data-skin][data-tone] { --lk-play: #ffffff; }
+html[data-look="aluminum"][data-skin][data-tone] :is(.box, .glass) { border-radius: 10px; }
+
+/* Glass Red: frosted see-through sidebar and bar, big bold titles, soft rounded cards, the accent on the active item */
+html[data-look="glassred"][data-skin][data-tone] :is(.side, .bar) { -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); }
+html[data-look="glassred"][data-skin][data-tone] .side { border-right: 1px solid var(--line); box-shadow: none; }
+html[data-look="glassred"][data-skin][data-tone] .bar { border-top: 1px solid var(--line); box-shadow: none; }
+html[data-look="glassred"][data-skin][data-tone] :is(h1, .title-in) { font-weight: 800; letter-spacing: -.035em; }
+html[data-look="glassred"][data-skin][data-tone] h1 { font-size: 40px; }
+html[data-look="glassred"][data-skin][data-tone] :is(.glass, .box, .acct-pop, .cp-isl) { border-radius: 14px; box-shadow: 0 10px 30px -16px var(--shadow); }
+html[data-look="glassred"][data-skin][data-tone] .modal { border-radius: 16px; box-shadow: 0 30px 80px -24px var(--shadow); }
+html[data-look="glassred"][data-skin][data-tone] .acard-art { border-radius: 10px; }
+html[data-look="glassred"][data-skin][data-tone] :is(.navbtn, .colitem).on svg { color: var(--accent); }
+html[data-look="glassred"][data-skin][data-tone] :is(.field, .search.box, .sel.box), html[data-look="glassred"][data-skin][data-tone] .seg { box-shadow: none; }
+html[data-look="glassred"][data-skin][data-tone] .switch { box-shadow: none; }
+html[data-look="glassred"][data-skin][data-tone] .switch::after { background: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,.25); }
+html[data-look="glassred"][data-skin][data-tone] .list .row.playing { background: var(--hover); border-color: transparent; }
+
+/* Space Cadet: armour plates with a seam, a violet stripe down the sidebar and across the bar, a lime pinline */
+html[data-look="cadet"][data-skin][data-tone] .side { border-right: 0; box-shadow: inset -1px 0 0 var(--line2), inset -5px 0 0 #7a4cf0; }
+html[data-look="cadet"][data-skin][data-tone] .bar { border-top: 3px solid #7a4cf0; box-shadow: inset 0 1px 0 #b6f24e, 0 -10px 30px -18px var(--shadow); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-look="cadet"][data-skin][data-tone="light"] .bar { box-shadow: inset 0 1px 0 #9be22d, 0 -10px 30px -18px var(--shadow); }
+html[data-look="cadet"][data-skin][data-tone] :is(.box, .glass, .modal, .ctx, .pop, .drawer, .eqpop, .acct-pop) { box-shadow: inset 0 1px 0 var(--isl-hi), inset 0 0 0 3px rgba(255,255,255,.025), inset 0 -2px 0 var(--isl-lo), 0 14px 36px -16px var(--shadow); }
+html[data-look="cadet"][data-skin][data-tone="light"] :is(.box, .glass, .modal, .ctx, .pop, .drawer, .eqpop, .acct-pop) { box-shadow: inset 0 1px 0 #fff, inset 0 0 0 3px rgba(255,255,255,.6), inset 0 -2px 0 var(--isl-lo), 0 12px 30px -16px var(--shadow); }
+html[data-look="cadet"][data-skin][data-tone] :is(h1, .title-in) { font-weight: 800; }
+html[data-look="cadet"][data-skin][data-tone] .list .row.playing { background: linear-gradient(90deg, rgba(138,92,255,.2), rgba(138,92,255,.04)); border-color: rgba(138,92,255,.3); }
+html[data-look="cadet"][data-skin][data-tone="light"] .list .row.playing { background: linear-gradient(90deg, rgba(122,76,240,.13), rgba(122,76,240,.03)); border-color: rgba(122,76,240,.3); }
+html[data-look="cadet"][data-skin][data-tone] .switch::after { background: linear-gradient(180deg, #ffffff, #d6d9e3); }
+.cp-crfab { position: fixed; right: 32px; bottom: 112px; z-index: 60; box-shadow: var(--d-btn2, 0 6px 16px rgba(0,0,0,.25)); height: 44px; padding: 0 20px; font-size: 15px; border-radius: 22px; } /* All discs: CD Creator bottom-right (owner) */
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -3957,15 +4256,17 @@ function stripXform(x, side, p) { const ex = stripEdge(side); if (side === 'R') 
 const toHex = c => { if (!c) return '#111111'; if (c[0] === '#') return c.length === 7 ? c : '#111111'; const m = c.match(/\d+(\.\d+)?/g); return m ? '#' + m.slice(0, 3).map(n => Math.round(+n).toString(16).padStart(2, '0')).join('') : '#111111'; };
 const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('');
 function cdCol() { const ok = x => cdOk(x) ? x : null; const c = ok(UI.cdForce && col(UI.cdForce)) || ok(UI.vw && UI.vwCol && col(UI.vwCol)) || ok(S.view === 'collection' && col(S.colId)) || ok(col(S.cd.colId)) || S.cols.find(x => !isFolder(x)); if (c) S.cd.colId = c.id; return c; }
-const cdFmt = c => c && (S.cd.fmts || {})[c.id] || '';
+const cdFmt = c => c ? 'cd100' : ''; /* Printer (CD100) is the only template; Classic designs were moved over (same trim, so art keeps its place) */
 const isCD100 = D => !!D && D._fmt === 'cd100';
 const T100 = { bleed: 3.175, safe: 3.175, traySafeX: 9.13, spineSafe: 1.3, spineWin: 9.52, discOff: 4.77 }; // measured from the CD100 / CDT100 / UD100 PDFs (mm)
 const FMT_NOTE = { front: 'Keep text inside the green safety line.', inside: 'Back of the booklet. Keep text inside the green safety line.',
   tray: 'Keep text inside the green lines. Spines fold at the dashes.', trayIn: 'The grey strip shows through the hinge on the front. The disc sits over the circle.',
   spineL: 'Keep text inside the green line.', spineR: 'Keep text inside the green line.', disc: 'Keep text inside the dashed rings.' };
+/* Classic is gone: every saved design moves to Printer (CD100) once. Both use the same trim sizes and layers are placed in trim mm, so artwork stays where it was; only the bleed (3 mm to 1/8 in) and the disc's print area change. */
+function cdTo100() { if (!S.cd || !S.cd.designs) return; const f = S.cd.fmts = S.cd.fmts || {}; let n = 0; for (const id of Object.keys(S.cd.designs)) if (f[id] !== 'cd100') { f[id] = 'cd100'; n++; } if (n) save(); }
 function design(c) {
   if (!S.cd.designs) S.cd.designs = {};
-  if (!S.cd.designs[c.id]) { (S.cd.fmts = S.cd.fmts || {})[c.id] = 'cd100'; } // new CDs use the CD100 set; existing ones stay Classic
+  if ((S.cd.fmts || {})[c.id] !== 'cd100') { (S.cd.fmts = S.cd.fmts || {})[c.id] = 'cd100'; } // every CD uses the CD100 set (see cdTo100)
   const D = S.cd.designs[c.id] || (S.cd.designs[c.id] = autoDesign(c));
   Object.defineProperty(D, '_fmt', { value: cdFmt(c), configurable: true, writable: true, enumerable: false });
   if (!D.trayIn) D.trayIn = { bg: '#f4f4f2', layers: [] };
@@ -4736,7 +5037,7 @@ function renderViewerBar() {
     <span class="vw-sep"></span>${ib('vw-prev', 'prev', 'Previous song (←)')}<button class="vw-ib play" data-act="vw-pp" title="Play or pause (Space)" aria-label="Play or pause">${ico(vwMine() ? 'pause' : 'play', 16)}</button>${ib('vw-next', 'next', 'Next song (→)')}
     ${fly('vol', ico(S.vol > 0 ? 'vol' : 'mute', 16), 'Volume · hold to mute', `<label class="vw-spd"><span>Volume</span><input type="range" min="0" max="1" step="0.01" value="${S.vol}" data-vol aria-label="Volume"></label>`, 'vw-mute')}
     <span class="vw-sep"></span><div class="vwp-fly ${UI.vwOpen === 'rot' ? 'open' : ''}" data-fly="rot"><button class="vw-ib vwp-trig vw-rot ${V.auto ? 'on' : ''}" data-hold="vw-auto" aria-pressed="${!!V.auto}" aria-expanded="${UI.vwOpen === 'rot'}" title="Auto-rotate (A) · hold to switch it on or off" aria-label="Auto-rotate">${logo(18)}</button><div class="vwp-pop"><button class="vwp-tog" data-act="vw-auto" aria-pressed="${!!V.auto}"><span>Auto-rotate</span><i class="vwp-sw ${V.auto ? 'on' : ''}"></i></button>${V.store ? '' : `<label class="vw-spd"><span>Case spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinCase ?? 1}" data-spin="spinCase" aria-label="Case spin speed"></label><label class="vw-spd"><span>Disc spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinDisc ?? 1}" data-spin="spinDisc" aria-label="Disc spin speed"></label>`}</div></div>${ib('vw-reset', 'undo', 'Reset view (R)')}
-    <span class="vw-sep"></span>${V.store ? `<button class="vw-ib vw-buy" data-act="store-buy" title="Buy CD${V.store.price != null ? ' · $' + V.store.price.toFixed(2) : ''}" aria-label="Buy CD">${ico('dollar', 16)}</button>` : ib('vw-bgmenu', 'image', 'Background', null, 'aria-haspopup="menu"') + ib('vw-exportmenu', 'save', 'Export', null, 'aria-haspopup="menu"')}
+    <span class="vw-sep"></span>${V.store ? `<button class="vw-ib vw-buy" data-act="store-buy" title="Buy CD${V.store.price != null ? ' · $' + V.store.price.toFixed(2) : ''}" aria-label="Buy CD">${ico('dollar', 16)}</button>` : ib('vw-bgmenu', 'image', 'Background', null, 'aria-haspopup="menu"') + ib('vw-exportmenu', 'save', 'Export', null, 'aria-haspopup="menu"') + ib('vw-edit', 'pen', 'Open in CD Creator (E)')}
     ${V.list ? '' : ib('vw-list', 'list', 'Songs (L)')}${ib('vw-full', UI.vwFull ? 'shrink' : 'fullscr', UI.vwFull ? 'Exit full screen (F)' : 'Full screen (F)', UI.vwFull)}`;
   applySlides();
 }
@@ -4917,7 +5218,7 @@ function renderPsProps() {
     const ts = colTracks(c), sec = totalSec(ts) + Math.max(0, ts.length - 1) * 2, cap = 4800, over = sec > cap;
     const bgs = [...(sh.strip ? ['none'] : []), '#ffffff', '#111111', ...pcolors(c).map(toHex), ...(sh.disc ? ['silver'] : [])];
     P.innerHTML = `<div class="psp-sec"><h4>${sh.name}</h4><p class="psp-facts"><span>Trim ${sh.size}</span><span>Bleed ${isCD100(design(c)) ? '⅛ in' : '3 mm'}</span></p><p class="psp-note">${isCD100(design(c)) ? FMT_NOTE[S.cd.sheet] || sh.note : sh.note}</p>
-        <span class="psp-lab">Template</span>${seg('cdfmt', [['', 'Classic'], ['cd100', 'Printer (CD100)']], cdFmt(c), 'cd-fmt', 'full')}
+        <span class="psp-lab">Template</span><p class="psp-note">Printer (CD100)</p>
         <span class="psp-lab">Background</span>
         <div class="swatches">${[...new Set(bgs)].map(b => `<button class="sw ${sd.bg === b ? 'on' : ''}" style="--c:${bgCss(b)}" data-act="cd-bg" data-k="${b}" aria-label="${b === 'silver' ? 'Unprinted silver' : b === 'none' ? 'None (tray card shows through)' : 'Color ' + b}" title="${b === 'none' ? 'None (tray card shows through)' : b === 'silver' ? 'Unprinted silver' : b}"></button>`).join('')}<label class="sw" style="--c:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);overflow:hidden" title="Custom color"><input type="color" id="cd-bg" value="${sd.bg === 'silver' || sd.bg === 'none' ? '#cccccc' : toHex(sd.bg)}" style="opacity:0;width:100%;height:100%;cursor:pointer" aria-label="Custom background color"></label></div></div>
       ${(() => { const { D, all } = designSet(c); return `<div class="psp-sec"><h4>Designs</h4>
@@ -5092,8 +5393,8 @@ function cdAct(a, el) {
     case 'cd-down': if (L) { const i = sd.layers.indexOf(L); if (i > 0) { [sd.layers[i], sd.layers[i - 1]] = [sd.layers[i - 1], sd.layers[i]]; renderCdPanel(); cdDirty(); save(); } } break;
     case 'cd-open': snd(S.cd.open ? 'tray-close' : 'tray-open'); S.cd.open = !S.cd.open; if (!S.cd.open) S.cd.discOut = false; renderPsOpts(); save(); break;
     case 'cd-disc': snd(S.cd.discOut ? 'disc-load' : 'disc-eject'); S.cd.discOut = !S.cd.discOut; renderPsOpts(); save(); break;
-    case 'cd-fmt': { const c = cdCol(); if (!c) break; (S.cd.fmts = S.cd.fmts || {})[c.id] = k || ''; if (!k) delete S.cd.fmts[c.id]; design(c); save(); if (C3) buildCase(); renderCD($('#main')); toast(k ? 'Template: Printer (CD100)' : 'Template: Classic'); break; }
-    case 'cd-sheet': UI.fontOpen = false; S.cd.sheet = k; UI.cdSel = { sheet: k, id: null }; if (S.cd.view === '3d') { if (k === 'inside') S.cd.open = true; if (k === 'trayIn') { S.cd.open = true; S.cd.discOut = true; } const face = { trayIn: [-.3, .35], spineL: [-.15, -1.45], spineR: [-.15, 1.45], front: [0, 0], inside: [-.25, -.4], tray: [-.25, 2.75], disc: [-.5, .2] }[k]; if (C3 && face) { C3.tx = face[0]; C3.ty = face[1] + Math.round((C3.ry - face[1]) / (Math.PI * 2)) * Math.PI * 2; } if (k === 'disc') S.cd.discOut = true; } refresh(); break;
+    case 'cd-fromplayer': { const L = cpList(), c = L[Math.min(UI.cpI || 0, L.length - 1)]; if (c) { if (cdNoEdit(c)) act('ctx-editany', { dataset: { id: c.id } }); else cdEditAny(c); }  break; }
+    case 'cd-sheet': UI.fontOpen = false; S.cd.sheet = k; UI.cdSel = { sheet: k, id: null }; if (S.cd.view === '3d') { if (k === 'front') { if (S.cd.open) snd('tray-close'); S.cd.open = false; S.cd.discOut = false; } /* Panel shows the closed case again */ if (k === 'inside') S.cd.open = true; if (k === 'trayIn') { S.cd.open = true; S.cd.discOut = true; } const face = { trayIn: [-.3, .35], spineL: [-.15, -1.45], spineR: [-.15, 1.45], front: [0, 0], inside: [-.25, -.4], tray: [-.25, 2.75], disc: [-.5, .2] }[k]; if (C3 && face) { C3.tx = face[0]; C3.ty = face[1] + Math.round((C3.ry - face[1]) / (Math.PI * 2)) * Math.PI * 2; } if (k === 'disc') S.cd.discOut = true; } refresh(); break;
     case 'cd-case': S.cd.caseType = k; if (C3) buildCase(); refresh(); break;
     case 'cd-tray': S.cd.tray = k; if (C3) buildCase(); refresh(); break;
     case 'cd-bg': sd.bg = k; renderCdPanel(); cdDirty(); save(); break;
@@ -5891,6 +6192,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.56', d: '2026-11-25', items: ['Five new styles, each in dark and light: Visualizer, Night Shift, Aluminum, Glass Red and Space Cadet.', 'CD Creator button on the All discs page (bottom right) and in the CD viewer toolbar.', 'CD Creator: Panel closes the case (press it again to close it too); the mouse wheel resizes the selected picture under the pointer and zooms anywhere else.', 'Print sheets use the CD100 template for every design.', 'The cover viewer pages with the mouse wheel, Page Up/Down and arrow keys, without setting off Soundboard keys.'] },
   { v: '2.0.55', d: '2026-11-25', items: ['Covers load instantly: Compass Music Player keeps small display copies in memory and never shows a picture loading. Exports still use the full-quality originals.', 'Phone and web: no shadow under the 3D; new setting to show a floating 3D CD in place of the cover on Now Playing.'] },
   { v: '2.0.54', d: '2026-11-25', items: ['Download and Export on phone and web work again.', 'Recent downloads and uploads is tidy: background phone copies are one line, and the list shows the last 5 with short names.'] },
   { v: '2.0.53', d: '2026-11-25', items: ['Albums you get from the Store arrive sealed: tap Open album once to unlock them on all your devices. Albums you already own stay open.'] },
@@ -6316,7 +6618,7 @@ function renderCDPlayer(m) {
   UI.cpI = Math.max(0, Math.min(L.length - 1, UI.cpI || 0)); UI.cpId = L[UI.cpI].id; const c = L[UI.cpI], src = cdLink(c) || c, ts = colTracks(src);
   const two = n => String(n).padStart(2, '0'), yr = (src.targetDate || '').slice(0, 4) || (src.created ? new Date(src.created).getFullYear() : '');
   const kind = (isMine(src) ? 'Digital ' : '') + (src.type === 'album' ? 'LP' : (KINDS[src.type] || 'Album'));
-  const top = `<header class="cp-top">${UI.cpGrid ? cpTools() : ''}<span class="grow"></span><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${UI.cpGrid ? ico('disc', 15) : discStack(19)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
+  const top = `<header class="cp-top">${UI.cpGrid ? cpTools() : ''}<span class="grow"></span><button class="btn sm${UI.cpGrid ? ' cp-crfab' : ''}" data-act="cd-fromplayer" title="Open ${esc(c.name)} in the CD Creator">${ico('pen', 15)} CD Creator</button><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${UI.cpGrid ? ico('disc', 15) : discStack(19)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
   if (UI.cpGrid) {
     if (UI.cpOn) { UI.cpOn = false; spLeave(); }
     if (L[UI.cpI || 0]) cdPrepare(L[Math.min(UI.cpI || 0, L.length - 1)]); /* the disc you're most likely to open is made ready while you look at the grid */
@@ -6633,7 +6935,7 @@ function lookModalHTML(id) {
   const bOpts = [...(id ? [['', 'App']] : []), ['none', 'None'], ...(id ? [['cover', 'Cover art']] : []), ['color', 'Color'], ['image', 'Image']];
   const ps = S.lookPresets || [], presets = id ? `<label class="lab">Presets</label><div class="lk-pre">${ps.map(x => `<span class="lk-chip"><button data-act="look-preset" data-k="${x.id}" title="Use this look">${esc(x.name)}</button><button class="lk-del" data-act="look-pdel" data-k="${x.id}" aria-label="Delete preset ${esc(x.name)}" title="Delete preset">${ico('x', 11)}</button></span>`).join('')}<button class="btn sm" data-act="look-psave">${ico('plus', 13)} Save this look</button></div>` : '';
   return `<h2>Theme & background</h2><p class="faint small" style="margin:0">${id ? `For ${esc(c.name)} while it's open. App uses your app settings.` : 'For the whole app. Projects and albums can set their own from their ··· menu.'}</p>
-    <label class="lab">Style</label>${id ? seg('lk-pskin', [['', 'App'], ...SKINS()], (c.look || {}).skin || '', 'look-skin') : seg('lk-skin', SKINS(), curSkin(), 'pref-skin')}
+    <label class="lab">Style</label>${id ? seg('lk-pskin', [['', 'App'], ...SKINS()], (c.look || {}).skin || '', 'look-skin', 'wrap') : seg('lk-skin', SKINS(), curSkin(), 'pref-skin', 'wrap')}
     ${id ? '<p class="faint small" style="margin:4px 0 0">The style travels with the project: it shows for anyone who opens it (when their style isn\'t overriding projects).</p>' : ''}
     ${id && skinOver() ? '<p class="faint small" style="margin:8px 0 0">Your style is overriding project themes. Turn that off in Settings › Appearance to use this.</p>' : ''}
     <label class="lab">Theme</label>${seg('lk-theme', tOpts, th.startsWith('mod:') ? '' : th, 'look-theme')}
@@ -6656,15 +6958,22 @@ const THEMES = [ // style items. 'dk' is Movie (it was called Dark Knight)
   { id: 'crystal', name: 'Crystal', by: 'Compass', how: 'Free', sw: ['#7da2ff', '#e7b6ff', '#1b2236'], desc: 'Liquid glass. The open or playing project\'s colors fill the whole app.' },
   { id: 'dk', name: 'Movie', by: 'sxteen ways', how: 'Comes with Movie by sxteen ways', rel: 'sxteen-ways-movie', sw: ['#0b0f17', '#c9ced6', '#3a7be0'], desc: 'Chrome glass and tactile Discman buttons; silver chrome in light.' },
   { id: 'chrome', name: 'Chrome', by: 'Compass', how: 'Free', sw: ['#3a414b', '#c9d0d8', '#e0241b'], desc: 'Polished chrome and brushed metal, red alarm-light play keys and the Compass Silver disc; bright chrome in light.' },
+  { id: 'visualizer', name: 'Visualizer', by: 'Compass', how: 'Free', sw: ['#0a1424', '#2fb6e6', '#cfe6f5'], desc: 'Deep midnight glass with aqua light, glossy keys and a big round glass play key; silver-blue glass in light.' },
+  { id: 'nightshift', name: 'Night Shift', by: 'Compass', how: 'Free', sw: ['#121212', '#2a2a2a', '#1ed760'], desc: 'Flat near-black and charcoal with one vivid green for play, the active item and progress; clean white in light.' },
+  { id: 'aluminum', name: 'Aluminum', by: 'Compass', how: 'Free', sw: ['#d4d4d4', '#3d80df', '#f5f7ec'], desc: 'Brushed aluminium bars, striped rows, blue selection and a little LCD for the song; graphite in dark.' },
+  { id: 'glassred', name: 'Glass Red', by: 'Compass', how: 'Free', sw: ['#f5f5f7', '#fa2d48', '#1c1c1e'], desc: 'Clean white or true dark, frosted see-through bars, a pink-red accent and big bold titles.' },
+  { id: 'cadet', name: 'Space Cadet', by: 'Compass', how: 'Free', sw: ['#f4f5f9', '#8a5cff', '#a6ea34'], desc: 'White armour plates with a violet stripe, lime play keys in a violet ring and a touch of space-black.' },
   { id: 'classic', name: 'Classic', by: 'Compass', how: 'Free', sw: ['#131315', '#27272b', '#f4f4f2'], desc: 'The original flat look.' }];
+const LOOKS = ['visualizer', 'nightshift', 'aluminum', 'glassred', 'cadet']; // styles built on Movie (data-skin dk) plus data-look
 const themeOwned = id => { const T = THEMES.find(x => x.id === id); if (!T) return false; if (!T.rel) return true; if (S.cols.some(c => isMine(c) && isVerified(c) && c.srvTok && (S.relThemes || {})[c.srvTok.rel] === id)) return true; return S.cols.some(c => isMine(c) && isVerified(c) && ((c.srvTok && c.srvTok.rel === T.rel) || (c.name.trim().toLowerCase() === 'movie' && /sxteen ways/i.test(projArtist(c) || '')))) || (S.themeGifts || []).includes(id); };
 const SKINS = () => THEMES.filter(t => themeOwned(t.id)).map(t => [t.id, t.name]);
 const defSkin = () => 'crystal'; // the app starts in Crystal
 const playingCol = () => S.cur ? (S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)) || null) : null;
 function curSkin() { const P = S.prefs || {}, c = S.view === 'collection' && col(S.colId), own = c && c.look && c.look.skin; if (own && !skinOver()) return own; const sk = P.skin || defSkin(); return themeOwned(sk) ? sk : defSkin(); } // a project shows its bundled style; your own style must be one you have // a project can bundle its style; the app's style wins while it overrides projects
-const btn3dOn = () => { const v = (S.prefs || {}).btn3d; return v == null ? curSkin() !== 'classic' : v === true; }; /* 3D buttons: on by default (Crystal, Movie, Chrome); Classic starts flat */
+const btn3dOn = () => { const v = (S.prefs || {}).btn3d; return v == null ? !['classic', 'nightshift'].includes(curSkin()) : v === true; }; /* 3D buttons: on by default; Classic and Night Shift start flat */
 function applySkin() { document.documentElement.toggleAttribute('data-flatbtn', !btn3dOn()); document.documentElement.toggleAttribute('data-btn3d', btn3dOn()); /* flat buttons unless you turn 3D on */ // Movie (default), Crystal, Chrome or Classic; tone follows light/dark; Crystal fills the whole app with the open (or playing) project's colors
   const r = document.documentElement, sk = curSkin(); if (sk === 'classic') r.removeAttribute('data-skin'); else r.setAttribute('data-skin', 'dk'); r.toggleAttribute('data-crystal', sk === 'crystal'); r.toggleAttribute('data-chrome', sk === 'chrome'); /* Chrome is Movie's chrome made polished: data-skin dk plus data-chrome */
+  if (LOOKS.includes(sk)) r.setAttribute('data-look', sk); else r.removeAttribute('data-look'); /* Visualizer, Night Shift, Aluminum, Glass Red and Space Cadet: data-skin dk plus data-look */
   const th = r.getAttribute('data-theme'), light = th ? th === 'light' : matchMedia('(prefers-color-scheme: light)').matches; r.setAttribute('data-tone', light ? 'light' : 'dark');
   if (UI.acct && UI.acct.signedIn) setTimeout(themePush, 0);
   r.style.removeProperty('--sb1'); r.style.removeProperty('--sb2'); // no project tint on the sidebar in any style
@@ -7435,8 +7744,8 @@ function renderSettings(m) {
     ${cloudCardHTML()}
     <section class="set-card box"><h2>Appearance</h2>
       ${setRow('Background', 'An image or color behind the app. Projects and albums can set their own theme and background from their ··· menu.', `<button class="btn sm" data-act="look-open">${ico('image', 14)} Theme & background…</button>`)}
-      ${setRow('Style', 'Movie: chrome glass and tactile buttons (silver chrome in light). Crystal: liquid glass, with the open or playing project\'s colors filling the whole app. Chrome: polished chrome and brushed metal with red alarm-light play keys. Classic: the old flat look.', seg('setskin', SKINS(), curSkin(), 'pref-skin'))}
-      ${setRow('3D buttons', 'Raised buttons that press in. On by default; Classic starts flat.', sw('btn3d', btn3dOn(), '3D buttons'))}
+      ${setRow('Style', 'Movie: chrome glass and tactile buttons (silver chrome in light). Crystal: liquid glass, with the open or playing project\'s colors filling the whole app. Chrome: polished chrome and brushed metal with red alarm-light play keys. Visualizer: midnight glass and aqua light. Night Shift: flat black with green. Aluminum: brushed metal and striped rows. Glass Red: frosted white or dark with pink-red. Space Cadet: white armour with lime and violet. Classic: the old flat look.', seg('setskin', SKINS(), curSkin(), 'pref-skin', 'wrap'))}
+      ${setRow('3D buttons', 'Raised buttons that press in. On by default; Classic and Night Shift start flat.', sw('btn3d', btn3dOn(), '3D buttons'))}
       ${curSkin() !== 'classic' ? setRow('Override project themes', 'Your style replaces projects\' own styles, themes, backgrounds and gradients. Turn off to let projects use theirs.', sw('dkOverride', P.dkOverride !== false, 'Override project themes')) : ''}
       ${setRow('Theme', '', seg('settheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], P.theme, 'pref-theme'))}
       ${modThemes().length ? setRow('Custom theme', 'From the Themes mod.', `<div class="sel box"><select id="set-modtheme" aria-label="Custom theme"><option value="">None</option>${modThemes().map(t => `<option value="${esc(t.key)}" ${P.modTheme === t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>`) : ''}
@@ -7687,7 +7996,12 @@ function coverPop(from) {
     tilt.style.transform = `perspective(1400px) rotateY(${cx * 5}deg) rotateX(${-cy * 5}deg)`; /* on the cover: a gentle tilt only */ glare.style.background = `radial-gradient(circle at ${(x + .5) * 100}% ${(y + .5) * 100}%, rgba(255,255,255,.22), transparent 55%)`; });
   el.addEventListener('pointerleave', () => { tilt.style.transform = ''; glare.style.background = ''; });
   el.addEventListener('click', e => { const d = e.target.closest('.cp-dots i'); if (d) { e.stopPropagation(); show(+d.dataset.n); } }, true);
-  el.tabIndex = -1; el.focus(); el.addEventListener('keydown', e => { if (cs.length > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); show(i + (e.key === 'ArrowRight' ? 1 : -1)); } });
+  el.tabIndex = -1; el.focus(); el.dataset.ownKeys = ''; /* while it's open its keys are its own: no Compass shortcuts, no Soundboard keybinds */
+  const NEXT = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 };
+  const onKey = e => { if (!el.isConnected) { removeEventListener('keydown', onKey, true); return; } if (e.key === 'Escape') return;
+    e.stopImmediatePropagation(); if (NEXT[e.key] || e.key === 'Home' || e.key === 'End') { e.preventDefault(); if (cs.length > 1) show(e.key === 'Home' ? 0 : e.key === 'End' ? cs.length - 1 : i + NEXT[e.key]); } };
+  addEventListener('keydown', onKey, true);
+  let wheelAt = 0; el.addEventListener('wheel', e => { e.preventDefault(); if (cs.length < 2 || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 4) return; const now = performance.now(); if (now - wheelAt < 280) return; wheelAt = now; show(i + ((e.deltaY || e.deltaX) > 0 ? 1 : -1)); }, { passive: false });
 }
 addEventListener('keydown', e => { if (e.key === 'Escape') { const p = $('#coverpop'); if (p) p.remove(); } });
 function mediaMeta(t) {
@@ -8860,7 +9174,7 @@ document.addEventListener('keydown', e => {
 /* scrubbing */
 let seeking = null;
 function seekTo(e) { const r = seeking.getBoundingClientRect(), p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); if (S.cur) { Engine.seek(p * Engine.dur()); tick(); } }
-document.addEventListener('pointerdown', e => { if (e.target.id === 'cd2d') return start2D(e); const s = e.target.closest('[data-seek]'); if (s) { seeking = s; s.setPointerCapture(e.pointerId); seekTo(e); } });
+document.addEventListener('pointerdown', e => { if (e.target.id === 'cd2d') return start2D(e); if ((e.target.id === 'psscroll' || e.target.id === 'cdview') && UI.cdSel && UI.cdSel.id && S.cd.view !== '3d' && e.button === 0) { UI.cdSel = { sheet: S.cd.sheet, id: null }; UI.cdMulti.clear(); renderCdPanel(); draw2D(); return; } /* a click beside the sheet lets go of the selection */ const s = e.target.closest('[data-seek]'); if (s) { seeking = s; s.setPointerCapture(e.pointerId); seekTo(e); } });
 document.addEventListener('pointermove', e => { if (seeking) seekTo(e); if (drag2) move2D(e); });
 document.addEventListener('pointerup', () => { seeking = null; if (drag2) { drag2 = null; save(); if (UI.guides && UI.guides.length) { UI.guides = []; cdDirty(); } } });
 /* drag: reorder (swap) inside a project, add to a project in the sidebar, or drop files */
@@ -8987,7 +9301,17 @@ document.addEventListener('dblclick', e => {
   inp.addEventListener('keydown', k => { k.stopPropagation(); if (k.key === 'Enter') done(true); if (k.key === 'Escape') done(false); });
   inp.addEventListener('blur', () => done(true), { once: true });
 });
-document.addEventListener('wheel', e => { if (e.target.id === 'cd2d' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); cdZoom(e.deltaY < 0 ? 'in' : 'out'); } }, { passive: false });
+/* CD Creator canvas wheel: over the selected image it resizes that image; anywhere else on the canvas area it zooms (Ctrl+wheel always zooms, Shift+wheel scrolls sideways) */
+let cdWheelAcc = 0;
+document.addEventListener('wheel', e => {
+  const t = e.target; if (!(t instanceof Element) || !t.closest('#psscroll') || S.cd.view === '3d' || e.shiftKey) return;
+  e.preventDefault(); if (!(e.ctrlKey || e.metaKey)) { const L = selLayer(), cv = $('#cd2d');
+    if (t === cv && L && L.type === 'img' && !L.locked && !S.cd.lock && UI.p2d) { const r = cv.getBoundingClientRect(), p = UI.p2d, key = S.cd.sheet, ls = UI.cdSel.sheet;
+      if (ls === key || onTraySpine(key, ls)) { const [mx, my] = toSheet(key, ls, (e.clientX - r.left) / p - BLEED, (e.clientY - r.top) / p - BLEED);
+        const a = -L.rot * Math.PI / 180, dx = mx - L.x, dy = my - L.y, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+        if (Math.abs(lx) <= L.w / 2 && Math.abs(ly) <= layerH(L) / 2) { L.w = Math.max(3, L.w * Math.pow(1.04, -Math.sign(e.deltaY) * Math.min(3, Math.max(1, Math.abs(e.deltaY) / 60)))); cdDirty(); syncProps(); save(); return; } } } }
+  cdWheelAcc += e.deltaMode ? e.deltaY * 40 : e.deltaY; if (Math.abs(cdWheelAcc) < 50) return; cdZoom(cdWheelAcc < 0 ? 'in' : 'out'); cdWheelAcc = 0;
+}, { passive: false });
 
 /* ---------- editor controls: history, clipboard, lock, arrange, flip, context menus ---------- */
 Object.assign(IC, {
@@ -9776,7 +10100,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   if (S.cur) Engine.load(trk(S.cur));
   if (S.view === 'collection' && !col(S.colId)) S.view = 'library';
   verifyMigrate(); ownMigrate(); try { if (localStorage.getItem('compass.pathcheck')) { localStorage.removeItem('compass.pathcheck'); setTimeout(pathCheck, 1500); } } catch (e) { } setTimeout(durAudit, 4000);
-  applyPrefs(); const vis = document.documentElement.style; vis.visibility = 'hidden'; refresh(); renderEq();
+  cdTo100(); applyPrefs(); const vis = document.documentElement.style; vis.visibility = 'hidden'; refresh(); renderEq();
   imgFirstScreen().catch(() => { }).finally(() => { vis.visibility = ''; (window.requestIdleCallback || setTimeout)(imgWarmAll, { timeout: 2000 }); }); /* the first screen shows with its pictures already decoded; then the rest warms */
   if (plugOn('soundboard')) setTimeout(() => plugStart('soundboard'), 1200); /* on: start quietly after Compass is up, so its hotkeys work everywhere */ document.body.classList.toggle('side-off', !!S.sideOff); { const b = $('.side-show'); if (b) b.innerHTML = ico('chevR', 15); }
   if (!S.tracks.length && !S.cols.length) setTimeout(() => recoverOffer(true), 900);

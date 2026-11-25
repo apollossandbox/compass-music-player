@@ -1,5 +1,5 @@
 {
-  "version": "2.0.55",
+  "version": "2.0.56",
   "installerVersion": "2.0.52",
   "live": {
     "shell": "4c72557841197fa7",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "f0f208935c4b829b67233eb5ff57c1da35a9df5e6087de7d391f7dce7ce96cee",
-        "size": 1384245
+        "sha256": "1b17063387d50d1d1b8456ca3f925e8c3c5140aa265bb366459bb81251d45898",
+        "size": 1422843
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -56,8 +56,8 @@
       },
       {
         "p": "plugins/host.js",
-        "sha256": "398023f96b595f40436c2dae22b15cc34be82247bb3c6049a0440e824eace7f4",
-        "size": 6902
+        "sha256": "e7f98e83d520e8024c2cc3ac0663b08f54977100c0e60adef1dfd68ace2e1b61",
+        "size": 7021
       },
       {
         "p": "plugins/soundboard/app.js",
@@ -66,13 +66,13 @@
       },
       {
         "p": "plugins/soundboard/bridge.js",
-        "sha256": "2ae70c1d3737b774cc7a9c89378cdd6ce2a06c7e0a761e44fd90aaec7051e8bb",
-        "size": 6766
+        "sha256": "a77c91bb748724e60ba7b1c46e8482d2a5c73ad5f893310daec7ee76a2461084",
+        "size": 6886
       },
       {
         "p": "plugins/soundboard/compass.css",
-        "sha256": "c157a926fb5c7c870252351dccdfcadc1fb58fd40103c02e09ff219d8a77f1c4",
-        "size": 13835
+        "sha256": "d6477e642f820966235a5e5a05faf5f5520c6bea36388600c143268643f426a7",
+        "size": 14675
       },
       {
         "p": "plugins/soundboard/hardware.js",
@@ -111,9 +111,20 @@
   "file": "Compass-Setup.exe",
   "size": 85082401,
   "sha256": "dd84b9b70727a1dbac5a9b7720d54345df364f90105f76b49aeb72d3c75b1faf",
-  "notes": "Covers load instantly: Compass Music Player keeps small display copies in memory and never shows a picture loading. Exports still use the full-quality originals. Phone and web: no shadow under the 3D; new setting to show a floating 3D CD in place of the cover on Now Playing.",
+  "notes": "Five new styles, each in dark and light: Visualizer, Night Shift, Aluminum, Glass Red and Space Cadet. CD Creator button on the All discs page (bottom right) and in the CD viewer toolbar. CD Creator: Panel closes the case (press it again to close it too); the mouse wheel resizes the selected picture under the pointer and zooms anywhere else. Print sheets use the CD100 template for every design. The cover viewer pages with the mouse wheel, Page Up/Down and arrow keys, without setting off Soundboard keys.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.56",
+      "d": "2026-11-25",
+      "items": [
+        "Five new styles, each in dark and light: Visualizer, Night Shift, Aluminum, Glass Red and Space Cadet.",
+        "CD Creator button on the All discs page (bottom right) and in the CD viewer toolbar.",
+        "CD Creator: Panel closes the case (press it again to close it too); the mouse wheel resizes the selected picture under the pointer and zooms anywhere else.",
+        "Print sheets use the CD100 template for every design.",
+        "The cover viewer pages with the mouse wheel, Page Up/Down and arrow keys, without setting off Soundboard keys."
+      ]
+    },
     {
       "v": "2.0.55",
       "d": "2026-11-25",
@@ -278,17 +289,6 @@
       "items": [
         "Clicking the song that's playing (the row, its title or its play button) starts it over instantly, without reloading it.",
         "The full-size cover window tilts only a little, and only while the cursor is on the cover; move off it and the cover sits flat and still."
-      ]
-    },
-    {
-      "v": "2.0.36",
-      "d": "2026-11-25",
-      "items": [
-        "The ⋯ on a song opens its Details sheet: share, insights, notes, replace audio, add to queue, your DAW, export, move, duplicate, more tools.",
-        "More info shows the song's versions: tap one to make it active, add a new version, rename, export or delete versions, and edit Key and BPM.",
-        "The song right-click menu is shorter: Play, Open in FL Studio (or Link DAW session), Add to queue, then Details…, then Export, Move, Duplicate, Add to, Status, then Remove and Delete.",
-        "New: Add to queue plays a song right after the one that's playing.",
-        "Versions added on the web app come into this computer and download in the background."
       ]
     }
   ]
