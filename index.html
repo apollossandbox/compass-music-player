@@ -717,7 +717,7 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .vw-list header { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 8px; } .vw-list header .ico { color: #ccc; }
 .vwl-d { margin: 10px 6px 4px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.7); display: flex; align-items: center; gap: 6px; }
 .vwl-t { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; padding: 7px 8px; border-radius: 8px; color: rgba(255,255,255,.88); text-align: left; } .vwl-t:hover { background: rgba(255,255,255,.08); } .vwl-t.on { background: rgba(255,255,255,.16); color: #fff; }
-.vwl-t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vwl-n { color: rgba(255,255,255,.6); font-size: 12px; text-align: center; } .vwl-t em { font-style: normal; font-size: 12px; color: rgba(255,255,255,.6); }
+.vwl-t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vwl-n { color: inherit; opacity: .6; font-size: 12px; text-align: center; } .vwl-t em { font-style: normal; font-size: 12px; color: inherit; opacity: .6; }
 .vw-ib { width: 34px; height: 34px; border-radius: 9px; display: inline-grid; place-items: center; color: rgba(255,255,255,.92); } .vw-ib:hover { background: rgba(255,255,255,.1); } .vw-ib.play { background: #fff; color: #111; border-radius: 50%; }
 .vw-spd { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.85); padding: 0 6px; } .vw-spd input { width: 70px; accent-color: #fff; }
 .vw-cd { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.1); } .vw-cd:hover { background: rgba(255,255,255,.2); }
@@ -1787,6 +1787,9 @@ html[data-form="phone"] .bigcov, html[data-form="phone"] .acard-art { -webkit-to
 
 .viewer.ro .vw-ed[data-act="vw-edit"] { display: none !important; } /* verified albums: nothing to edit */
 .list.ro-ver .pill { pointer-events: none; }
+
+.viewer.vw-light .vw-list .vwl-t :is(.vwl-n, em) { color: #12161d !important; opacity: .62; } /* light viewer: numbers and times readable */
+html[data-theme="light"]:not([data-skin="dk"]) .cp-isl, html[data-theme="light"]:not([data-skin="dk"]) .cp-isl .vwl-t { color: #12161d; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
