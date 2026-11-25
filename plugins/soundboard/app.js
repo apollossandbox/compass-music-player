@@ -338,7 +338,7 @@ function render() {
       if (state.dupKeys.has(s.id)) { key.classList.add('bad'); key.title = 'Another sound on this preset has the same key'; }
       else if (every && state.takenKeys.has(s.id)) { key.classList.add('local'); key.title = 'Another app holds this key, so it works only inside Compass Music Player'; }
       else if (every && !GLOBAL_OK.test(s.hotkey)) { key.classList.add('local'); key.title = 'Works inside Compass Music Player. Add Ctrl, Alt or Shift (or use an F-key or the numpad) to use it in other apps too.'; }
-      else key.title = every ? 'Works everywhere, also in other apps' : 'Works while the board is on screen';
+      else key.title = every ? 'Global Keybind: works everywhere, also in other apps' : 'Works while the board is on screen';
     } else key.remove();
     // sounds start on press, not on release
     el.addEventListener('pointerdown', (e) => { if (e.button === 0) trigger(s, { stop: e.shiftKey }); });
@@ -461,7 +461,7 @@ function captureHotkey(input, getVal, setVal) {
 
 /* Where the keys work:
    - always while the board is on screen (the Soundboard page in Compass, or its own window), any key;
-   - "Keys work everywhere": also on every other Compass page (Compass's page matches them, never while you type in a field),
+   - "Global Keybinds": also on every other Compass page (Compass's page matches them, never while you type in a field),
      and in other apps through OS-wide shortcuts, which only take keys with a modifier, F-keys and the numpad. */
 let bindMap = new Map(); // accelerator -> sound id ('__stop' = panic)
 async function syncHotkeys() {
@@ -553,6 +553,7 @@ const editor = (() => {
     if (view.t0 < 0) view.t0 = 0; if (view.t0 + s > d) view.t0 = Math.max(0, d - s);
     view.t1 = view.t0 + s;
   }
+  function scrollTo(t0) { const s = span(); view.t0 = t0; view.t1 = t0 + s; clampView(); } // moves the view, same zoom
   function zoomAt(t, f) { const s0 = span(), s1 = Math.min(buf.duration, Math.max(minSpan(), s0 * f)), r = (t - view.t0) / s0; view.t0 = t - r * s1; view.t1 = view.t0 + s1; clampView(); schedule(); }
   const fit = () => { view = { t0: 0, t1: buf.duration }; schedule(); };
   const zoomSel = () => { const pad = Math.max(0.01, (draft.end - draft.start) * 0.08); view = { t0: draft.start - pad, t1: draft.end + pad }; clampView(); schedule(); };
@@ -598,7 +599,8 @@ const editor = (() => {
     g.clearRect(0, 0, w, h);
     g.fillStyle = colors.line; g.fillRect(0, top + (h - top) / 2, w, Math.max(1, dpr()));
     drawPeaks(g, w, h, top, view.t0, view.t1, colors.ink);
-    // time ruler
+    // time ruler (drag it to zoom and scroll, like FL Studio's top bar)
+    g.globalAlpha = 0.6; g.fillStyle = colors.line; g.fillRect(0, 0, w, top); g.globalAlpha = 1;
     g.fillStyle = colors.line; g.fillRect(0, top - 1, w, 1);
     const steps = [0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300];
     const st = steps.find((s) => (s / span()) * w >= 84 * dpr()) || 600;
@@ -657,6 +659,7 @@ const editor = (() => {
     const O = (t) => (t / buf.duration) * ow;
     og.globalAlpha = 0.22; og.fillStyle = colors.accent; og.fillRect(O(draft.start), 0, O(draft.end) - O(draft.start), oh); og.globalAlpha = 1;
     og.strokeStyle = colors.ink; og.lineWidth = 2 * dpr(); og.strokeRect(O(view.t0) + dpr(), dpr(), Math.max(4, O(view.t1) - O(view.t0)) - 2 * dpr(), oh - 2 * dpr());
+    og.fillStyle = colors.ink; for (const x of [O(view.t0) + dpr(), O(view.t1) - dpr()]) og.fillRect(x - 2 * dpr(), oh * 0.3, 4 * dpr(), oh * 0.4); // edge grips: drag to zoom
     frames++;
     if (previewVoice) schedule();
   }
@@ -692,8 +695,10 @@ const editor = (() => {
     pts.set(e.pointerId, e.clientX);
     if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.abs(a - b) || 1, span: span(), mid: tAtClient((a + b) / 2) }; drag = null; return; }
     cv.setPointerCapture(e.pointerId);
-    if (e.button === 1 || (e.button === 0 && e.ctrlKey)) { drag = { mode: 'pan', x: e.clientX, t0: view.t0 }; return; }
+    if (e.button === 1 || e.button === 2) { drag = { mode: 'pan', x: e.clientX, t0: view.t0 }; cv.style.cursor = 'grabbing'; return; } // right- or middle-drag pans
     if (e.button !== 0) return;
+    const r = cv.getBoundingClientRect();
+    if (e.clientY - r.top < RULER) { drag = { mode: 'ruler', y: e.clientY, span: span(), anchor: tAtClient(e.clientX) }; return; } // the time ruler: like FL Studio's top bar
     const h = hitTest(e);
     if (h) { drag = { mode: h }; if (h === 'start' || h === 'end') active = h; stopPreview(); }
     else drag = { mode: 'new', anchor: tAtClient(e.clientX), x: e.clientX, moved: false };
@@ -705,11 +710,15 @@ const editor = (() => {
     if (pinch && pts.size === 2) { const [a, b] = [...pts.values()], s = Math.min(buf.duration, Math.max(minSpan(), pinch.span * pinch.d / (Math.abs(a - b) || 1))); const r = (pinch.mid - view.t0) / span(); view.t0 = pinch.mid - r * s; view.t1 = view.t0 + s; clampView(); schedule(); return; }
     const t = Math.max(0, Math.min(buf.duration, tAtClient(e.clientX)));
     hover = t;
-    if (!drag) { const h = hitTest(e); cv.style.cursor = h === 'start' || h === 'end' ? 'ew-resize' : h ? 'col-resize' : 'crosshair'; schedule(); return; }
-    if (drag.mode === 'pan') { view.t0 = drag.t0 - pxTime(e.clientX - drag.x); view.t1 = view.t0 + span(); clampView(); schedule(); return; }
+    if (!drag) { const h = hitTest(e), onRuler = e.clientY - cv.getBoundingClientRect().top < RULER; cv.style.cursor = onRuler ? 'move' : h === 'start' || h === 'end' ? 'ew-resize' : h ? 'col-resize' : 'crosshair'; schedule(); return; }
+    if (drag.mode === 'ruler') { // down zooms in, up zooms out, around the point you grabbed; left/right scrolls (it stays under the pointer)
+      const rr = cv.getBoundingClientRect(), s = Math.min(buf.duration, Math.max(minSpan(), drag.span * Math.exp(-(e.clientY - drag.y) * 0.012)));
+      view.t0 = drag.anchor - ((e.clientX - rr.left) / rr.width) * s; view.t1 = view.t0 + s; clampView(); schedule(); return;
+    }
+    if (drag.mode === 'pan') { scrollTo(drag.t0 - pxTime(e.clientX - drag.x)); schedule(); return; }
     const r = cv.getBoundingClientRect(); // past the edge while dragging: the view follows
-    if (e.clientX < r.left + 4 && view.t0 > 0) { view.t0 = Math.max(0, view.t0 - span() * 0.03); view.t1 = view.t0 + span(); clampView(); }
-    else if (e.clientX > r.right - 4 && view.t1 < buf.duration) { view.t0 = view.t0 + span() * 0.03; view.t1 = view.t0 + span(); clampView(); }
+    if (e.clientX < r.left + 4 && view.t0 > 0) scrollTo(Math.max(0, view.t0 - span() * 0.03));
+    else if (e.clientX > r.right - 4 && view.t1 < buf.duration) scrollTo(view.t0 + span() * 0.03);
     if (drag.mode === 'start') setStart(t, e);
     else if (drag.mode === 'end') setEnd(t, e);
     else if (drag.mode === 'fadeIn') { draft.fadeIn = Math.round((t - draft.start) * 1000); clampFades(); }
@@ -727,24 +736,48 @@ const editor = (() => {
     if (!drag) return;
     const d = drag; drag = null;
     if (d.mode === 'new' && !d.moved) { audition(Math.max(0, tAtClient(e.clientX)), draft.end, false); return; } // a click plays from there
-    if (d.mode !== 'pan') auditionFor(d.mode === 'new' ? 'start' : d.mode);
+    if (d.mode === 'pan' || d.mode === 'ruler') { cv.style.cursor = d.mode === 'ruler' ? 'move' : 'crosshair'; schedule(); return; }
+    auditionFor(d.mode === 'new' ? 'start' : d.mode);
     schedule();
   };
   cv.addEventListener('pointerup', endPointer); cv.addEventListener('pointercancel', endPointer);
   cv.addEventListener('pointerleave', () => { hover = null; schedule(); });
-  cv.addEventListener('wheel', (e) => {
+  /* FL Studio playlist style: the wheel scrolls left/right, Ctrl+wheel zooms around the mouse (a trackpad pinch arrives as Ctrl+wheel) */
+  const wheelPx = (e, d) => d * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? cv.clientWidth : 1);
+  function onWheel(e, el) {
     if (!buf) return; e.preventDefault();
-    const horiz = e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY);
-    if (horiz) { view.t0 += pxTime(e.deltaX || e.deltaY); view.t1 = view.t0 + span(); clampView(); schedule(); return; }
-    zoomAt(tAtClient(e.clientX), Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0022))); // ctrl+wheel is a touchpad pinch
-  }, { passive: false });
-  // overview: click or drag to move the view
-  let ovDrag = false;
-  const ovMove = (e) => { const r = ovEl.getBoundingClientRect(), t = ((e.clientX - r.left) / r.width) * buf.duration, s = span(); view.t0 = t - s / 2; view.t1 = view.t0 + s; clampView(); schedule(); };
-  ovEl.addEventListener('pointerdown', (e) => { if (!buf) return; ovDrag = true; ovEl.setPointerCapture(e.pointerId); ovMove(e); });
-  ovEl.addEventListener('pointermove', (e) => { if (ovDrag) ovMove(e); });
-  ovEl.addEventListener('pointerup', () => { ovDrag = false; });
-  ovEl.addEventListener('wheel', (e) => { if (!buf) return; e.preventDefault(); view.t0 += (e.deltaY || e.deltaX) / ovEl.clientWidth * buf.duration * 0.5; view.t1 = view.t0 + span(); clampView(); schedule(); }, { passive: false });
+    if (e.ctrlKey || e.metaKey) { const r = el.getBoundingClientRect(), t = el === cv ? tAtClient(e.clientX) : ((e.clientX - r.left) / r.width) * buf.duration; zoomAt(t, Math.exp(wheelPx(e, e.deltaY) * 0.006)); return; }
+    const d = wheelPx(e, Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY);
+    scrollTo(view.t0 + (el === cv ? pxTime(d) : (d / el.clientWidth) * buf.duration * 0.5)); schedule();
+  }
+  cv.addEventListener('wheel', (e) => onWheel(e, cv), { passive: false });
+  cv.addEventListener('contextmenu', (e) => e.preventDefault()); // right button pans here
+  cv.addEventListener('dblclick', (e) => { if (buf && e.clientY - cv.getBoundingClientRect().top < RULER) fit(); }); // double-click the ruler: the whole sound
+  /* the overview works like FL Studio's scrollbar: drag the window to scroll, drag its left or right edge to zoom,
+     click outside it to jump there; the wheel scrolls, Ctrl+wheel zooms */
+  let ovDrag = null;
+  const ovT = (e) => { const r = ovEl.getBoundingClientRect(); return Math.max(0, Math.min(buf.duration, ((e.clientX - r.left) / r.width) * buf.duration)); };
+  const ovHit = (e) => { const r = ovEl.getBoundingClientRect(), px = (t) => r.left + (t / buf.duration) * r.width, a = px(view.t0), b = px(view.t1), g = Math.min(8, Math.max(3, (b - a) / 4));
+    if (Math.abs(e.clientX - a) <= g) return 'L'; if (Math.abs(e.clientX - b) <= g) return 'R'; return e.clientX > a && e.clientX < b ? 'in' : 'out'; };
+  ovEl.addEventListener('pointerdown', (e) => {
+    if (!buf || e.button !== 0) return; ovEl.setPointerCapture(e.pointerId);
+    let h = ovHit(e);
+    if (h === 'out') { const s = span(); view.t0 = ovT(e) - s / 2; view.t1 = view.t0 + s; clampView(); schedule(); h = 'in'; }
+    ovDrag = { mode: h, off: ovT(e) - view.t0 }; ovEl.style.cursor = h === 'in' ? 'grabbing' : 'ew-resize';
+  });
+  ovEl.addEventListener('pointermove', (e) => {
+    if (!buf) return;
+    if (!ovDrag) { const h = ovHit(e); ovEl.style.cursor = h === 'L' || h === 'R' ? 'ew-resize' : h === 'in' ? 'grab' : 'pointer'; return; }
+    const t = ovT(e), m = minSpan();
+    if (ovDrag.mode === 'in') { const s = span(); view.t0 = t - ovDrag.off; view.t1 = view.t0 + s; }
+    else if (ovDrag.mode === 'L') view.t0 = Math.max(0, Math.min(t, view.t1 - m));
+    else view.t1 = Math.min(buf.duration, Math.max(t, view.t0 + m));
+    clampView(); schedule();
+  });
+  const ovUp = () => { ovDrag = null; ovEl.style.cursor = 'grab'; };
+  ovEl.addEventListener('pointerup', ovUp); ovEl.addEventListener('pointercancel', ovUp);
+  ovEl.addEventListener('dblclick', () => { if (buf) fit(); });
+  ovEl.addEventListener('wheel', (e) => onWheel(e, ovEl), { passive: false });
 
   /* keyboard: ← → move the picked handle 1 ms (Shift: 10 ms), landing on the next zero-crossing that way when snapping is on */
   cv.addEventListener('keydown', (e) => {
@@ -756,7 +789,7 @@ const editor = (() => {
       const t = cur + dir * step;
       if (active === 'start') setStart(t, e, dir); else setEnd(t, e, dir);
       const nt = active === 'start' ? draft.start : draft.end; // keep the moved handle in view
-      if (nt < view.t0 || nt > view.t1) { view.t0 = nt - span() / 2; view.t1 = view.t0 + span(); clampView(); }
+      if (nt < view.t0 || nt > view.t1) scrollTo(nt - span() / 2);
       syncFields();
       clearTimeout(nudgeT); nudgeT = setTimeout(() => auditionFor(active), 260); // hear it once you stop nudging
     } else if (k === '[' || k === ']') { e.preventDefault(); active = k === '[' ? 'start' : 'end'; schedule(); }
@@ -765,7 +798,7 @@ const editor = (() => {
     else if (k === '-' || k === '_') { e.preventDefault(); zoomAt((draft[active] ?? view.t0), 1 / 0.6); }
     else if (k === 'f' || k === 'F') { e.preventDefault(); fit(); }
     else if (k === 'z' || k === 'Z') { e.preventDefault(); zoomSel(); }
-    else if (k === 'Home') { e.preventDefault(); view.t0 = 0; view.t1 = span(); clampView(); schedule(); }
+    else if (k === 'Home') { e.preventDefault(); fit(); }
     else if (k === 'End') { e.preventDefault(); view.t0 = buf.duration - span(); view.t1 = buf.duration; clampView(); schedule(); }
   });
 
@@ -1168,14 +1201,14 @@ function showImportReport(r) {
   if (r.updated.length) bits.push(`brought over the changed edits of ${n(r.updated.length, 'sound')}`);
   if (r.same) bits.push(`${n(r.same, 'sound')} already here and unchanged`);
   if (r.kept) bits.push(`${n(r.kept, 'sound')} you deleted since stayed deleted`);
-  const SET_NAMES = { master: 'master volume', overlap: 'Overlap sounds', keysEverywhere: 'Keys work everywhere', stopKeyOn: 'panic key', stopKey: 'panic key', monOn: 'audio outputs', monDev: 'audio outputs', monVol: 'audio outputs', strOn: 'audio outputs', strDev: 'audio outputs', strVol: 'audio outputs', micOn: 'microphone', micDev: 'microphone', micVol: 'microphone', dialNum: 'Dial Board keys', dialPad: 'Dial Board keys', drumVol: 'Drum Pad', drumTune: 'Drum Pad', drumKit: 'Drum Pad' };
+  const SET_NAMES = { master: 'master volume', overlap: 'Overlap sounds', keysEverywhere: 'Global Keybinds', stopKeyOn: 'panic key', stopKey: 'panic key', monOn: 'audio outputs', monDev: 'audio outputs', monVol: 'audio outputs', strOn: 'audio outputs', strDev: 'audio outputs', strVol: 'audio outputs', micOn: 'microphone', micDev: 'microphone', micVol: 'microphone', dialNum: 'Dial Board keys', dialPad: 'Dial Board keys', drumVol: 'Drum Pad', drumTune: 'Drum Pad', drumKit: 'Drum Pad' };
   const sets = [...new Set(r.settings.map((k) => SET_NAMES[k] || k))];
   $('#impSum').textContent = (bits.length ? bits.join(', ').replace(/^./, (c) => c.toUpperCase()) : 'Nothing new to bring in') + `, on ${n(r.pages.length, 'preset')} (${r.pages.map((p) => p.name + (p.isNew ? ', new' : '')).join('; ')}). ${r.files ? n(r.files, 'audio file') + ' copied. ' : ''}Your Compass Soundboard files are left as they were.${sets.length ? ' Also brought over: ' + sets.join(', ') + '.' : ''}`;
   const all = [...r.added.map((x) => ({ ...x, what: 'Added' })), ...r.updated.map((x) => ({ ...x, what: 'Updated: ' + x.fields.join(', ') }))];
   const fmt = (x) => { const s = state.presets.flatMap((p) => p.sounds).find((q) => q.imp && q.name === x.name); if (!s) return ''; const cut = s.auto && s.auto.was != null ? ` (silence cut: was ${ms(s.auto.was)})` : ''; return `${ms(s.start || 0)} to ${s.end != null ? ms(s.end) : 'the end'}${cut}`; };
   $('#impList').innerHTML = all.length ? `<table><thead><tr><th></th><th>Sound</th><th>Preset</th><th>Key</th><th>Plays (ms)</th><th>Volume</th><th></th></tr></thead><tbody>${all.map((x) => `<tr><td><i class="dot" style="background:${esc(x.color || '#888')}"></i></td><td><b>${esc(x.name)}</b></td><td>${esc(x.page)}</td><td>${esc(keyLabel(x.hotkey || '')) || '<span class="faint">none</span>'}</td><td>${esc(fmt(x))}</td><td>${x.volume != null ? esc(x.volume) + '%' : ''}</td><td class="faint">${esc(x.what)}</td></tr>`).join('')}</tbody></table>` : '';
   const plain = r.added.filter((x) => x.hotkey && !GLOBAL_OK.test(x.hotkey)).map((x) => keyLabel(x.hotkey));
-  $('#impKeys').textContent = (r.missing.length ? `Missing audio (not copied): ${r.missing.join(', ')}. ` : '') + (plain.length ? `Keys ${plain.join(', ')} work while the board is on screen, and on every Compass page with Keys work everywhere. In other apps a key needs Ctrl, Alt or Shift, or an F-key or the numpad.` : '');
+  $('#impKeys').textContent = (r.missing.length ? `Missing audio (not copied): ${r.missing.join(', ')}. ` : '') + (plain.length ? `Keys ${plain.join(', ')} work while the board is on screen, and on every Compass page with Global Keybinds on. In other apps a key needs Ctrl, Alt or Shift, or an F-key or the numpad.` : '');
   $('#impDlg').showModal();
   setStatus(`Import done: ${bits.join(', ') || 'nothing new'}.`);
 }
@@ -1256,7 +1289,7 @@ async function init() {
     state.settings.keysEverywhere = ke.checked; save();
     $('#keysHint').classList.toggle('on', ke.checked);
     await syncHotkeys();
-    setStatus(ke.checked ? 'Keys work everywhere: on every Compass page (not while you type), and in other apps for keys with Ctrl, Alt or Shift, F-keys and the numpad.' : 'Keys play sounds only while the board is on screen.');
+    setStatus(ke.checked ? 'Global Keybinds on: keys work on every Compass page (not while you type), and in other apps for keys with Ctrl, Alt or Shift, F-keys and the numpad.' : 'Keys play sounds only while the board is on screen.');
   });
   renderPresets();
   $('#presetSel').addEventListener('change', (e) => switchPreset(e.target.value));
