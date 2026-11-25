@@ -61,3 +61,23 @@ CREATE TABLE IF NOT EXISTS client_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, ui
 -- 008
 ALTER TABLE releases ADD COLUMN artist_user TEXT;
 ALTER TABLE releases ADD COLUMN theme TEXT;
+
+-- 010 link sharing: a song or a project gets a link (/s/<id>) that plays in any browser. items: JSON [{id, title, key, dur, w?, ext?}], each key a file in the owner's cloud.
+CREATE TABLE IF NOT EXISTS shares (
+  id TEXT PRIMARY KEY,
+  uid TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  ref TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  artist TEXT NOT NULL DEFAULT '',
+  cover_key TEXT,
+  items TEXT NOT NULL DEFAULT '[]',
+  allow_download INTEGER NOT NULL DEFAULT 0,
+  require_account INTEGER NOT NULL DEFAULT 0,
+  disabled INTEGER NOT NULL DEFAULT 0,
+  created INTEGER NOT NULL,
+  updated INTEGER NOT NULL,
+  plays INTEGER NOT NULL DEFAULT 0,
+  skin TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS shares_owner_ref ON shares(uid, kind, ref);

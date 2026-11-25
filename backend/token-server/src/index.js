@@ -14,6 +14,7 @@ import { adminPage } from './admin.js';
 import { account as cloudAccount, limitOf, canUpload, TRIAL_MS } from './cloud.js';
 import { mobilePage } from './mobile.js';
 import { cloudRoute } from './cloud.js';
+import { shareRoute } from './share.js'; // link sharing: /v1/shares (owner) and /s/:id (public)
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
 const fail = (status, error) => json({ error }, status);
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -81,6 +82,7 @@ async function mint(env, uid, release, origin, detail) {
 
 async function route(req, env) {
   const url = new URL(req.url), p = url.pathname, m = req.method;
+  { const sr = await shareRoute(req, env, { json, fail, firebaseUser }); if (sr) return sr; }
   if (m === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT, DELETE' } });
   if (p === '/v1/health') return json({ ok: true });
   if (p === '/v1/key') return json({ alg: 'Ed25519', key: publicKey(env) });
