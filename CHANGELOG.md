@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.24 · 2026-11-25
+
+- When a song ends, only the next song moves. The page no longer redraws and shakes.
+
 ## 2.0.23 · 2026-11-25
 
 - Credits moved to a small link at the very end of Settings.
