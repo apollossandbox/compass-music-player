@@ -24,6 +24,11 @@ contextBridge.exposeInMainWorld('tpDesktop', {
   zoom: { get: () => webFrame.getZoomFactor(), set: f => webFrame.setZoomFactor(f) },
   onDownloadDone: fn => ipcRenderer.on('tp-dl-done', (e, state) => fn(state)),
   liveReload: () => ipcRenderer.invoke('tp-live-reload'),
+  // Compass Soundboard plug-in: every call goes to a "soundboard:" handler in the main process
+  soundboard: {
+    call: (ch, ...a) => /^[a-zA-Z]+(:[a-zA-Z]+)?$/.test(ch) ? ipcRenderer.invoke('soundboard:' + ch, ...a) : Promise.reject(new Error('Bad call')),
+    onHotkey: fn => { const f = (e, id) => fn(id); ipcRenderer.on('soundboard:hotkey', f); return () => ipcRenderer.removeListener('soundboard:hotkey', f); }
+  },
   onChangelog: fn => ipcRenderer.on('tp-changelog', (e, data) => fn(data)),
   // FL Studio link: install the FL script, keep sent WAVs on disk, and drag them into FL
   fl: {
