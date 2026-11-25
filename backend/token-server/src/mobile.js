@@ -531,7 +531,7 @@ html[data-skin="visualizer"][data-tone="light"] nav { background: linear-gradien
 /* readable project page (owner): bigger song titles, roomier rows, stronger secondary text */
 .pw-row { min-height: 56px; } .pw-tt b { font-size: 16.5px !important; } .pw-tt small { font-size: 13.5px !important; color: var(--ink2) !important; } .pw-d, .pw-len { font-size: 14px !important; color: var(--ink2) !important; } .pw-st { font-size: 13px !important; } .pw-disc { font-size: 13.5px !important; color: var(--ink) !important; }
 /* project view switch (bottom right) and the simple view: big cover left, title, play/shuffle and one plain list on the right */
-.pw-view { position: fixed; right: 24px; bottom: 96px; z-index: 30; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: var(--btn); box-shadow: var(--btnsh); }
+.pw-view { position: fixed; right: 22px; bottom: 22px; z-index: 30; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: var(--btn); box-shadow: var(--btnsh); }
 .pw.simple { display: grid; grid-template-columns: minmax(240px, 400px) minmax(0, 560px); column-gap: 48px; justify-content: center; align-items: start; }
 .pw.simple > * { grid-column: 2; } .pw.simple > .pw-wash { grid-column: 1 / -1; grid-row: 1; } .pw.simple > .pw-view { grid-column: auto; } .pw.simple > .pw-top { grid-column: 1 / -1; grid-row: 1; }
 .pw.simple .pw-hero { display: contents; } .pw.simple .pw-l { grid-column: 1; grid-row: 2 / span 3; position: sticky; top: 24px; } .pw.simple .pw-l .pw-cov { width: 100% !important; height: auto !important; aspect-ratio: 1; }
