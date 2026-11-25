@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.38 · 2026-11-25
+
+- Open in FL Studio (and every other DAW) shows the DAW's own icon instead of a play arrow, in the song menu and the song's Details sheet.
+
 ## 2.0.37 · 2026-11-25
 
 - Clicking the song that's playing (the row, its title or its play button) starts it over instantly, without reloading it.
