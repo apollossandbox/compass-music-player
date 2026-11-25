@@ -1,11 +1,26 @@
 {
-  "version": "2.0.12",
+  "version": "2.0.13",
   "file": "Compass-Setup.exe",
-  "size": 84973477,
-  "sha256": "47eadf0753a5f1a9e37b93d408455241a371cafe91d70c9cc80f88eb6a1696b2",
-  "notes": "Your CDs: right-click a design to open it, use it as the CD's design, or delete it. Verified digital albums can't be edited in the CD Creator; you're offered Make My Version instead. CD viewer: the Simple button is back to its normal size.",
+  "size": 84976500,
+  "sha256": "c31cc6bbf6379dc25b3d83d625f5def7a94657ee8ffbf4cf5e7730d2962e6921",
+  "notes": "Updates install inside the app: Update and restart downloads the new version, installs it without the setup wizard and reopens Compass by itself. Verified digital albums are read-only everywhere: details, songs, statuses, discs and the CD. Make My Version gives you your own copy to change. 3D buttons are off by default; turn them on in Settings. The CD viewer that comes up by itself stays closed for the rest of that listening session once you close it. Editing a project's theme turns Override project themes off, so you see your change. Every card's menu has Open and Play, albums included. Launcher: the project grid shows round FL Studio icons like an app grid. CD Creator: Delete design asks and works; light-mode CD viewer text is readable. Phone layout of the app: bottom tabs, mini player, long-press menus, centred covers.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.13",
+      "d": "2026-11-25",
+      "items": [
+        "Updates install inside the app: Update and restart downloads the new version, installs it without the setup wizard and reopens Compass by itself.",
+        "Verified digital albums are read-only everywhere: details, songs, statuses, discs and the CD. Make My Version gives you your own copy to change.",
+        "3D buttons are off by default; turn them on in Settings.",
+        "The CD viewer that comes up by itself stays closed for the rest of that listening session once you close it.",
+        "Editing a project's theme turns Override project themes off, so you see your change.",
+        "Every card's menu has Open and Play, albums included.",
+        "Launcher: the project grid shows round FL Studio icons like an app grid.",
+        "CD Creator: Delete design asks and works; light-mode CD viewer text is readable.",
+        "Phone layout of the app: bottom tabs, mini player, long-press menus, centred covers."
+      ]
+    },
     {
       "v": "2.0.12",
       "d": "2026-11-25",
@@ -195,20 +210,6 @@
       "items": [
         "Settings › Storage tracks your space: a bar for this computer (Compass, data folders, other files, free) and one for your cloud (used of your plan, % and what is left), plus your biggest projects.",
         "A heads-up once a day when your disk has under 2 GB free or your cloud is over 90% full."
-      ]
-    },
-    {
-      "v": "1.32.0",
-      "d": "2026-11-22",
-      "items": [
-        "Library Albums: the arrow next to Digital albums and Local albums folds that section away, and it stays folded.",
-        "CD Player: Search, Sort and Show are on the All discs screen only, not on the player.",
-        "Export for release (was Full): songs are numbered and carry their track number, title, artist and album inside the file (WAV, MP3 and FLAC). The zip is named Artist - Album (date) and includes a readme with the license, release.json, cover art and the 3D CD case.",
-        "Music only export: songs named by title, no numbers.",
-        "CD Creator: Import replaces the case with a copy from a 3D CD (.glb), an Export for release zip, a kit folder, or another project. The design you had stays under Designs.",
-        "Every account gets sxteen ways' Movie as an example disc in the CD Player. Open it in the CD Creator to see how it's made or change it.",
-        "Store albums you own get the artist's real CD case, ready to edit in the CD Creator.",
-        "Settings is compact: two columns, one line per setting. Hover a setting to read what it does."
       ]
     }
   ]
