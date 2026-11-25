@@ -2,6 +2,17 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.30 · 2026-11-25
+
+- The CD Player's disc screen no longer has a Library button; All discs is the way back. Its icon is now three Compass discs stacked.
+- All discs no longer puts a grey box on a disc card.
+- The CD key on a project opens the clean view (just the case, the close button and the eye). The eye shows the full toolbar.
+- Light studio: the viewer's toolbar, arrows, caption and eye button are dark and readable.
+- Menus, dialogs and side panels no longer show light seams around their borders (no glass blur stacked inside glass).
+- The search box sits flat inside its pill, with no inner box.
+- Sync now also sends your 3D cases to the cloud, with a 'Sending 3D cases' bar, so the phone shows the same cases as the desktop.
+- Phone and web: a project's Download, CD and Play are round keys like the desktop app (the CD key has the Compass logo).
+
 ## 2.0.29 · 2026-11-25
 
 - Switching pages is smoother: the Library and project pages stay built in memory and come back instantly when nothing changed, scroll position included.
