@@ -1794,6 +1794,43 @@ html[data-theme="light"] .cp-isl :is(.vwl-t, header, b, button, .vwl-ctl, .vwl-c
 html[data-theme="light"] .cp-isl :is(em, .vwl-n) { opacity: .6; }
 
 html.noanim *:not(.anim-ok, .anim-ok > .thumb), html.noanim *:not(.anim-ok)::before, html.noanim *:not(.anim-ok)::after { transition: none !important; animation: none !important; } /* settings change: only the pushed control moves */
+
+/* Stats, Wrapped-style */
+.wr-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 6px 0 18px; }
+.wr-title { font-size: 30px; font-weight: 900; letter-spacing: -.02em; margin: 0; }
+.wr-sub { margin: 4px 0 0; opacity: .7; font-size: 14px; }
+.wr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 900px) { .wr-grid { grid-template-columns: 1fr; } }
+.wr-p { position: relative; overflow: hidden; border-radius: 28px; padding: 22px 22px 16px; min-height: 300px; color: #111; isolation: isolate; animation: wrIn .5s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: calc(var(--n) * 70ms); }
+@keyframes wrIn { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.wr-time { background: #1ed760; } .wr-song { background: #ff6ec7; } .wr-artist { background: #9b7bff; color: #fff; } .wr-proj { background: #ffb43a; }
+.wr-blob { position: absolute; z-index: -1; border-radius: 50%; opacity: .35; }
+.wr-blob.b1 { width: 220px; height: 220px; right: -60px; top: -70px; background: #fff; }
+.wr-blob.b2 { width: 140px; height: 140px; left: -40px; bottom: -50px; background: #000; opacity: .12; }
+.wr-artist .wr-blob.b1 { background: #ff6ec7; opacity: .5; } .wr-time .wr-blob.b1 { background: #c4ff4d; opacity: .7; } .wr-proj .wr-blob.b1 { background: #ff5a36; opacity: .55; } .wr-song .wr-blob.b1 { background: #ffd23f; opacity: .6; }
+.wr-lab { margin: 0 0 14px; font-size: 13px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+.wr-huge { font-size: clamp(64px, 9vw, 112px); font-weight: 900; letter-spacing: -.04em; line-height: .9; }
+.wr-say { font-size: 18px; font-weight: 700; margin: 10px 0 16px; }
+.wr-chips { display: flex; gap: 10px; flex-wrap: wrap; }
+.wr-chips span { background: rgba(0,0,0,.85); color: #fff; border-radius: 999px; padding: 8px 14px; font-size: 13px; display: flex; gap: 6px; align-items: baseline; }
+.wr-chips b { font-size: 17px; }
+.wr-hero { display: flex; gap: 16px; align-items: center; cursor: pointer; margin-bottom: 12px; }
+.wr-art, .wr-av { flex: none; width: 112px; height: 112px; border-radius: 14px; overflow: hidden; box-shadow: 0 14px 30px -12px rgba(0,0,0,.55); transform: rotate(-3deg); transition: transform .25s; background: rgba(0,0,0,.2); display: grid; place-items: center; }
+.wr-av { border-radius: 50%; } .wr-av .art-big { width: 100%; height: 100%; }
+.wr-hero:hover .wr-art, .wr-hero:hover .wr-av { transform: rotate(0) scale(1.04); }
+.wr-art img { width: 100%; height: 100%; object-fit: cover; }
+.wr-hm { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.wr-one { font-size: 15px; font-weight: 900; opacity: .75; }
+.wr-hm b { font-size: 24px; font-weight: 900; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.wr-hm small { font-size: 14px; opacity: .8; }
+.wr-hm em { font-style: normal; font-size: 14px; font-weight: 800; }
+.wr-li { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 12px; cursor: pointer; }
+.wr-li:hover { background: rgba(0,0,0,.1); }
+.wr-n { font-weight: 900; font-size: 15px; }
+.wr-lm { min-width: 0; display: flex; flex-direction: column; } .wr-lm b, .wr-lm small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wr-lm b { font-size: 15px; } .wr-lm small { font-size: 12.5px; opacity: .75; }
+.wr-lv { font-size: 13px; font-weight: 800; }
+.wr-none { font-size: 16px; font-weight: 700; opacity: .8; }
+.wr-ph { opacity: .6; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2463,9 +2500,9 @@ function renderSide() {
   const nav = [...nav0].sort((a, b) => { const x = ord.indexOf(a[0]), y = ord.indexOf(b[0]); return (x < 0 ? 99 + nav0.indexOf(a) : x) - (y < 0 ? 99 + nav0.indexOf(b) : y); }); // your order (drag to change)
   $('#side').innerHTML = `
   <div class="brand">${logo(26)}<span class="brand-t" aria-label="Compass Music Player">Music Player</span><button class="ico side-x" data-act="side-toggle" title="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar">${ico('chevL', 15)}</button></div>
-  <nav class="snav" data-slide="nav"><i class="thumb"></i>${nav.map(([v, i, l, n]) => `<button class="navbtn ${S.view === v || (v === 'library' && S.view === 'cd') ? 'on' : ''}" data-act="nav" data-view="${v}" draggable="true" data-navdrag="${v}">${ico(i)}<span>${l}</span>${n !== undefined ? `<em>${n}</em>` : ''}</button>`).join('')}</nav>
+  <nav class="snav" data-slide="nav"><i class="thumb"></i>${nav.map(([v, i, l, n]) => `<button class="navbtn ${(S.view === v && !(v === 'library' && SIDE_TABS.has(S.libTab))) || (v === 'library' && S.view === 'cd') ? 'on' : ''}" data-act="nav" data-view="${v}" draggable="true" data-navdrag="${v}">${ico(i)}<span>${l}</span>${n !== undefined ? `<em>${n}</em>` : ''}</button>`).join('')}</nav>
   ${sideSections()}
-  <div class="sfoot"><button class="credbtn" data-act="nav" data-view="settings" aria-label="Settings" title="Settings">${ico('gear', 15)}</button><button class="credbtn" data-act="libtab-go" data-k="stats" aria-label="Stats" title="Stats">${ico('chart', 15)}</button><button class="credbtn" data-act="libtab-go" data-k="archived" aria-label="Archive" title="Archive">${ico('archive', 15)}</button>${window.tpDesktop ? `<button class="credbtn upd" data-act="desk-update" aria-label="Check for updates" title="Check for updates">${ico('update', 15)}</button><button class="sver" data-act="desk-update" title="${esc(verName(tpDesktop.version))} (${esc(tpDesktop.version)}). Check for updates">${esc(verName(tpDesktop.version))}</button>` : ''}</div>`;
+  <div class="sfoot"><button class="credbtn" data-act="nav" data-view="settings" aria-label="Settings" title="Settings">${ico('gear', 15)}</button><button class="credbtn${S.view === 'library' && S.libTab === 'stats' ? ' on' : ''}" data-act="libtab-go" data-k="stats" aria-label="Stats" title="Stats">${ico('chart', 15)}</button><button class="credbtn${S.view === 'library' && S.libTab === 'archived' ? ' on' : ''}" data-act="libtab-go" data-k="archived" aria-label="Archive" title="Archive">${ico('archive', 15)}</button>${window.tpDesktop ? `<button class="credbtn upd" data-act="desk-update" aria-label="Check for updates" title="Check for updates">${ico('update', 15)}</button><button class="sver" data-act="desk-update" title="${esc(verName(tpDesktop.version))} (${esc(tpDesktop.version)}). Check for updates">${esc(verName(tpDesktop.version))}</button>` : ''}</div>`;
   $$('#side .ssec-body').forEach(cw => { const f = () => cw.classList.toggle('more', cw.scrollTop + cw.clientHeight < cw.scrollHeight - 4); f(); cw.onscroll = f; });
 }
 
@@ -2656,11 +2693,21 @@ LIBVIEWS.stats = () => {
   const val = o => by === 'plays' ? `${o.p} ${o.p === 1 ? 'play' : 'plays'}` : by === 'time' ? hm(o.s) : (o.p ? hm(o.s / o.p) + ' avg' : '–');
   const sub = o => by === 'plays' ? hm(o.s) : `${o.p} ${o.p === 1 ? 'play' : 'plays'}`;
   const row = (i, title, who, o, attrs) => `<div class="st-row" ${attrs}><span class="st-n">${i + 1}</span><span class="st-m"><b>${esc(title)}</b><small>${esc(who)}</small></span><span class="st-v"><b>${val(o)}</b><small>${sub(o)}</small></span></div>`;
-  return `<div class="st-top"><div class="st-k">${[['Plays', plays], ['Listened', hm(secs)], ['Avg play', plays ? hm(secs / plays) : '–'], ['Songs played', ts.length]].map(([l, v]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  /* Wrapped-style: four bold panels, each a category with its #1 big and the rest of the top 5 below */
+  const art = c => c && artOf(c) ? `<img src="${artOf(c)}" alt="" draggable="false" loading="lazy">` : `<span class="wr-ph">${ico('music', 40)}</span>`;
+  const list5 = (xs, title, who, attrs) => xs.slice(1, 5).map((o, i) => `<div class="wr-li" ${attrs(o)} role="button"><span class="wr-n">${i + 2}</span><span class="wr-lm"><b>${esc(title(o))}</b>${who(o) ? `<small>${esc(who(o))}</small>` : ''}</span><span class="wr-lv">${val(o)}</span></div>`).join('');
+  const none = '<p class="wr-none">Play something and it shows up here.</p>';
+  const s0 = songs[0], a0 = arts[0], p0 = projs[0], mins = Math.round(secs / 60);
+  const panel = (cls, label, inner, n) => `<section class="wr-p ${cls}" style="--n:${n}"><span class="wr-blob b1"></span><span class="wr-blob b2"></span><h3 class="wr-lab">${label}</h3>${inner}</section>`;
+  return `<div class="wr-top"><div><h2 class="wr-title">Your listening, wrapped</h2><p class="wr-sub">${plural(plays, 'play')} · ${plural(ts.length, 'song')} played</p></div>
       ${seg('statsort', [['plays', 'Plays'], ['time', 'Time listened'], ['avg', 'Avg per play']], by, 'stat-sort')}</div>
-    <div class="st-cols"><section><h3 class="st-h">Songs</h3>${songs.map((o, i) => row(i, dispTitle(o.t), dispArtist(o.t), o, `data-act="play" data-id="${o.t.id}" role="button"`)).join('') || '<p class="faint small">Play something and it shows up here.</p>'}</section>
-      <section><h3 class="st-h">Artists</h3>${arts.map((o, i) => row(i, o.name, '', o, `data-act="stat-artist" data-k="${esc(o.name)}" role="button"`)).join('') || '<p class="faint small">Nothing played yet.</p>'}</section>
-      <section><h3 class="st-h">Projects</h3>${projs.map((o, i) => row(i, o.c.name, projArtist(o.c), o, `data-act="col" data-id="${o.c.id}" role="button"`)).join('') || '<p class="faint small">Nothing played yet.</p>'}</section></div>`;
+    <div class="wr-grid">
+      ${panel('wr-time', 'Minutes listened', `<div class="wr-huge">${mins.toLocaleString()}</div><p class="wr-say">${mins ? `That's ${hm(secs)} of music.` : 'Your first minute is one play away.'}</p>
+        <div class="wr-chips"><span><b>${plays}</b>plays</span><span><b>${plays ? hm(secs / plays) : '–'}</b>avg play</span><span><b>${ts.length}</b>songs</span></div>`, 0)}
+      ${panel('wr-song', 'Top song', s0 ? `<div class="wr-hero" data-act="play" data-id="${s0.t.id}" role="button"><span class="wr-art">${art(ownerCol(s0.t))}</span><span class="wr-hm"><span class="wr-one">#1</span><b>${esc(dispTitle(s0.t))}</b><small>${esc(dispArtist(s0.t))}</small><em>${val(s0)}</em></span></div>${list5(songs, o => dispTitle(o.t), o => dispArtist(o.t), o => `data-act="play" data-id="${o.t.id}"`)}` : none, 1)}
+      ${panel('wr-artist', 'Top artist', a0 ? `<div class="wr-hero" data-act="stat-artist" data-k="${esc(a0.name)}" role="button"><span class="wr-av">${artAv(a0.name, 'art-big')}</span><span class="wr-hm"><span class="wr-one">#1</span><b>${esc(a0.name)}</b><em>${val(a0)}</em></span></div>${list5(arts, o => o.name, () => '', o => `data-act="stat-artist" data-k="${esc(o.name)}"`)}` : none, 2)}
+      ${panel('wr-proj', 'Top project', p0 ? `<div class="wr-hero" data-act="col" data-id="${p0.c.id}" role="button"><span class="wr-art">${art(p0.c)}</span><span class="wr-hm"><span class="wr-one">#1</span><b>${esc(p0.c.name)}</b><small>${esc(projArtist(p0.c) || '')}</small><em>${val(p0)}</em></span></div>${list5(projs, o => o.c.name, o => projArtist(o.c) || '', o => `data-act="col" data-id="${o.c.id}"`)}` : none, 3)}
+    </div>`;
 };
 const isVerified = c => !!(c && c.srvTok); // the badge only comes from the Compass server (a token checked against its signature). Albums from anywhere else stay Local, even in the cloud.
 function libMine() {
@@ -4902,6 +4949,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.15', d: '2026-11-25', items: ['Stats is now Wrapped: minutes listened, top song, top artist and top project in four bold panels.', 'The Library button always opens the library, even when Stats or Archive is open.'] },
   { v: '2.0.14', d: '2026-11-25', items: ['Settings › Experimental build: get test versions early. Off by default.', 'Small fixes now install by themselves in the background and load when nothing is playing.', 'Library covers: 2D or 3D is set per page. Hold Shift when you right-click to apply to every page.', 'Changing a setting no longer makes the whole page jump. Only the button you pressed moves.', 'Light mode: the CD Player song list and track numbers are readable.', 'Button sounds stay quiet while music plays.'] },
   { v: '2.0.13', d: '2026-11-25', items: ['Updates install inside the app: Update and restart downloads the new version, installs it without the setup wizard and reopens Compass by itself.', 'Verified digital albums are read-only everywhere: details, songs, statuses, discs and the CD. Make My Version gives you your own copy to change.', '3D buttons are off by default; turn them on in Settings.', 'The CD viewer that comes up by itself stays closed for the rest of that listening session once you close it.', 'Editing a project\'s theme turns Override project themes off, so you see your change.', 'Every card\'s menu has Open and Play, albums included.', 'Launcher: the project grid shows round FL Studio icons like an app grid.', 'CD Creator: Delete design asks and works; light-mode CD viewer text is readable.', 'Phone layout of the app: bottom tabs, mini player, long-press menus, centred covers.'] },
   { v: '2.0.12', d: '2026-11-25', items: ['Your CDs: right-click a design to open it, use it as the CD\'s design, or delete it.', 'Verified digital albums can\'t be edited in the CD Creator; you\'re offered Make My Version instead.', 'CD viewer: the Simple button is back to its normal size.'] },
@@ -6767,9 +6815,10 @@ async function restoreProject(ents, metaEnt) {
 
 /* ---------- events ---------- */
 function confirmBtn(el, label) { if (el.dataset.armed) return true; el.dataset.armed = '1'; el.blur(); const old = el.innerHTML; el.classList.add('armed'); el.textContent = label; setTimeout(() => { if (el.isConnected) { delete el.dataset.armed; el.classList.remove('armed'); el.innerHTML = old; } }, 3000); return false; }
+const SIDE_TABS = new Set(['stats', 'archived']); /* pages opened from the bottom-left buttons, not from the Library menu */
 function act(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null;
   if (UI.vw && el && el.closest && el.closest('#side') && /^(nav|col|play-col|go-|newcol)/.test(a)) closeViewer(); // leaving the viewer for somewhere else
-  if (el && el.classList && ((el.classList.contains('navbtn') && a === 'nav' && el.dataset.view === S.view && !UI.vw && !(S.view === 'cd' && !S.cd.home)) || (el.parentElement && el.parentElement.classList.contains('seg') && el.classList.contains('on')))) return; // already there
+  if (el && el.classList && ((el.classList.contains('navbtn') && a === 'nav' && el.dataset.view === S.view && !UI.vw && !(S.view === 'cd' && !S.cd.home) && !(S.view === 'library' && SIDE_TABS.has(S.libTab))) || (el.parentElement && el.parentElement.classList.contains('seg') && el.classList.contains('on')))) return; // already there
   const id = el.dataset.id, k = el.dataset.k;
   { const ac = S.view === 'collection' && col(S.colId); if (ac && ac.archived && !isMine(ac) && ['add', 'add-track', 'disc-add', 'disc-ren', 'proj-edit', 'ctx-cover', 'cover-rm', 'ctx-rmcover', 'bulk-move', 'ctx-deltrack', 'ver-add', 'conv-open', 'feat-open', 'edit'].includes(a)) return toast("Archived projects can't be changed. Use New version."); }
   { const roCol = RO_COL_ACTS.has(a) ? col(id) : RO_TRK_ACTS.has(a) ? (trk(id) && ownerCol(trk(id))) || (S.view === 'collection' && col(S.colId)) : null;
@@ -6976,7 +7025,7 @@ function act(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null;
     case 'side-mine': S.view = 'library'; S.libTab = 'mine'; refresh(); break;
     case 'acct-lib': acctLibSync(true); break;
     case 'acct-pop': acctPop(); break;
-    case 'libtab-go': S.view = 'library'; S.libTab = k; refresh(); break;
+    case 'libtab-go': if (!SIDE_TABS.has(S.libTab)) S.libLast = S.libTab; S.view = 'library'; S.libTab = k; refresh(); break;
     case 'ap-stats': { const p = $('#acctpop'); if (p) p.remove(); S.view = 'library'; S.libTab = 'stats'; refresh(); break; }
     case 'ap-profile': { const p = $('#acctpop'); if (p) p.remove(); if (!(UI.acct && UI.acct.signedIn) && UI.acct && UI.acct.available) { acctSignIn(); break; } openModal('profile'); break; }
     case 'profile-open': openModal('profile'); break;
@@ -7152,7 +7201,7 @@ function act(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null;
     case 'pdir-default': tpDesktop.pdir.pick(S.pdirDefault).then(d => { if (!d) return; S.pdirDefault = d; save(); renderMain(); toast('Projects save to ' + d); }); break;
     case 'ctx-dlproj': { const c = col(id); if (!c) break; if (S.ledger && !Ledger.canExport(c)) { toast(lockMsg(c)); break; } Promise.resolve(downloadProject(c)).then(() => { if (S.view === 'collection') renderMain(); }); break; }
     case 'ctx-delcol': delAsk(col(id)); break;
-    case 'nav': closeDrawer(); if (el.dataset.view === 'cd') S.cd.home = true; S.view = el.dataset.view; refresh(); break;
+    case 'nav': closeDrawer(); if (el.dataset.view === 'cd') S.cd.home = true; S.view = el.dataset.view; if (S.view === 'library' && SIDE_TABS.has(S.libTab)) S.libTab = S.libLast && !SIDE_TABS.has(S.libLast) ? S.libLast : 'projects'; /* Library always opens the library, never Stats or Archive */ refresh(); break;
     case 'col': closeDrawer(); S.view = 'collection'; S.colId = id; refresh(); break;
     case 'libtab': S.libTab = k; UI.libArtist = null; S.libQ = ''; refresh(); break;
     case 'ptab': S.projTab = k; UI.cdSel = null; refresh(); if (k === 'cd') requestAnimationFrame(() => { const ps = $('#ps'); if (ps) ps.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); break;
