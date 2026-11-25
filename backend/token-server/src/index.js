@@ -118,7 +118,7 @@ async function route(req, env) {
     return json({ tokens: await Promise.all(rows.map(async t => ({ id: t.id, release: t.release, title: t.title, artist: t.artist, no: t.no, size: t.size, origin: t.origin, minted: t.minted, files: [...(t.cover ? [t.cover] : []), ...JSON.parse(t.files || '[]')], cert: await certFor(env, t) }))) });
   }
   if (p === '/v1/claim' && m === 'POST') {
-    const rel = await env.DB.prepare('SELECT * FROM releases WHERE id = ?').bind(String(body.release || '')).first();
+    const rel = await env.DB.prepare('SELECT * FROM releases WHERE id = ? AND listed = 1').bind(String(body.release || '')).first(); // drafts can't be claimed
     if (!rel) return fail(404, 'No such release');
     if (!rel.free) return fail(402, 'This album isn\'t free');
     const r = await mint(env, user.uid, rel.id, 'free'); if (r.error) return fail(409, r.error);

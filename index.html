@@ -2,6 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Permanent+Marker&display=swap" media="print" onload="this.media='all'">
 <style>
+[hidden]:not([hidden=until-found i]) { display: none !important; } /* hidden always wins (the desktop app adds the same rule) */
 /* Layout: flat studio. Solid docked sidebar, hairline-ruled panels, docked player bar. Monochrome; color comes only from cover art. */
 :root {
   --bg: #0b0b0c; --panel: #131315; --panel2: #1b1b1e; --panel3: #27272b; --line: rgba(255,255,255,.08);
@@ -1589,9 +1590,9 @@ html[data-btn3d]:not([data-skin])[data-theme="light"] { --b-bg: linear-gradient(
 html[data-btn3d]:not([data-skin]) :is(.btn, .tbtn, .pso-btn) { background: var(--b-bg); color: var(--b-ink); border: 1px solid var(--b-edge); box-shadow: inset 0 1px 0 var(--b-hi), inset 0 -1px 0 rgba(0,0,0,.3), 0 3px 7px -2px var(--b-drop); }
 html[data-btn3d]:not([data-skin]) .btn.primary, html[data-btn3d]:not([data-skin]) :is(.pbtn, .playbig) { background: var(--s-bg); color: var(--s-ink); border: 1px solid var(--s-edge); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -2px 2px rgba(0,0,0,.14), 0 2px 0 var(--s-ledge), 0 5px 10px -3px rgba(0,0,0,.5); }
 html[data-btn3d]:not([data-skin]) .pressed:is(.btn, .tbtn, .pso-btn) { box-shadow: inset 0 2px 5px rgba(0,0,0,.5) !important; }
-html[data-flatbtn] :is(.btn, .tbtn, .pso-btn, .cp-b, .cp-mode, .cp-arr) { background: var(--panel2) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; box-shadow: none !important; text-shadow: none !important; }
-html[data-flatbtn] :is(.btn.primary, .pbtn, .playbig) { background: var(--ink) !important; color: var(--onink, var(--bg)) !important; border-color: transparent !important; box-shadow: none !important; text-shadow: none !important; }
-html[data-flatbtn] .cdkey { box-shadow: none; } html[data-flatbtn] .seg > .thumb { box-shadow: none !important; }
+html[data-flatbtn] :is(.btn, .tbtn, .pso-btn, .cp-b, .cp-mode, .cp-arr) { background: var(--panel2) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; box-shadow: var(--d-btn) !important; text-shadow: none !important; }
+html[data-flatbtn] :is(.btn.primary, .pbtn, .playbig) { background: var(--ink) !important; color: var(--onink, var(--bg)) !important; border-color: transparent !important; box-shadow: var(--d-btn2) !important; text-shadow: none !important; }
+html[data-flatbtn] .cdkey { box-shadow: none; } html[data-flatbtn] .seg > .thumb { box-shadow: var(--d-btn) !important; }
 
 .ps-proj > summary { cursor: pointer; list-style: none; } .ps-proj > summary::-webkit-details-marker { display: none; } .ps-proj[open] > summary svg { transform: rotate(180deg); }
 .pp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 4px 0 8px; } .pp-key { display: flex; gap: 12px; font-size: 12px; color: var(--ink3); } .pp-key span { display: inline-flex; align-items: center; gap: 5px; }
@@ -1849,6 +1850,44 @@ html.noanim *:not(.anim-ok, .anim-ok > .thumb), html.noanim *:not(.anim-ok)::bef
 .plug-row .plug-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2, rgba(127,127,127,.15)); flex: none; margin-right: 12px; }
 .plug-off { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent, #78bcff) 22%, transparent); color: var(--accent, #78bcff); vertical-align: 2px; margin-left: 4px; }
 .switch[disabled] { opacity: .4; pointer-events: none; }
+
+/* ---------- depth: layered soft shadows (2D and 3D). :where() keeps these weak, so each style's own look still wins ---------- */
+:root { --d-btn: 0 1px 1px rgba(0,0,0,.28), 0 2px 6px -2px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+  --d-btn2: 0 1px 1px rgba(0,0,0,.3), 0 4px 12px -4px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.25);
+  --d-1: 0 1px 2px rgba(0,0,0,.25), 0 3px 10px -4px rgba(0,0,0,.45);
+  --d-2: 0 1px 2px rgba(0,0,0,.22), 0 10px 28px -12px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.04);
+  --d-3: 0 2px 6px rgba(0,0,0,.3), 0 26px 60px -20px rgba(0,0,0,.8);
+  --d-in: inset 0 1px 3px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.15); }
+html[data-theme="light"] { --d-btn: 0 1px 1px rgba(20,30,45,.12), 0 2px 6px -2px rgba(20,30,45,.2), inset 0 1px 0 rgba(255,255,255,.8);
+  --d-btn2: 0 1px 1px rgba(20,30,45,.2), 0 4px 12px -4px rgba(20,30,45,.35), inset 0 1px 0 rgba(255,255,255,.3);
+  --d-1: 0 1px 2px rgba(20,30,45,.1), 0 3px 10px -4px rgba(20,30,45,.2);
+  --d-2: 0 1px 2px rgba(20,30,45,.08), 0 12px 28px -14px rgba(20,30,45,.3), inset 0 1px 0 rgba(255,255,255,.7);
+  --d-3: 0 2px 6px rgba(20,30,45,.12), 0 26px 60px -22px rgba(20,30,45,.4);
+  --d-in: inset 0 1px 3px rgba(20,30,45,.18), inset 0 0 0 1px rgba(20,30,45,.06); }
+:where(.set-card, .box, .pcard, .stat-card, .fl-card, .srv-card, .wr-p) { box-shadow: var(--d-2); }
+:where(#ctx, .ctx, .menu, #modal .m, .modal > div, .eqpop, .pop, .toast, .upw) { box-shadow: var(--d-3); }
+:where(.acard-art, .bigcov, .cov, .tcov, .srv-cover, .cp-cov, .art-al .art-alc) { box-shadow: 0 2px 4px rgba(0,0,0,.25), 0 14px 30px -14px rgba(0,0,0,.75); }
+:where(.bar) { box-shadow: 0 -1px 0 var(--line), 0 -14px 34px -20px rgba(0,0,0,.7); }
+:where(#side, .side) { box-shadow: 1px 0 0 var(--line), 10px 0 30px -24px rgba(0,0,0,.8); }
+:where(.seg, .field, input[type="search"], .search) { box-shadow: var(--d-in); }
+:where(.switch) { box-shadow: var(--d-in); }
+:where(.switch)::after { box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 2px 5px -1px rgba(0,0,0,.35); }
+:where(.seg > .thumb) { box-shadow: var(--d-btn); }
+/* 3D buttons on: the segmented controls and switches get the same raised chrome as buttons (Classic) */
+html[data-btn3d]:not([data-skin]) .seg > .thumb { background: var(--b-bg); box-shadow: inset 0 1px 0 var(--b-hi), 0 2px 5px -1px var(--b-drop); }
+html[data-btn3d]:not([data-skin]) .switch[aria-checked="true"] { background: linear-gradient(180deg, #2a7be0, #5fb0ff); border-color: #1d5fb5; box-shadow: inset 0 2px 4px rgba(0,20,60,.45), 0 0 10px -2px rgba(95,176,255,.55); }
+html[data-btn3d]:not([data-skin]) .switch::after { background: linear-gradient(180deg, #ffffff, #c9ced6); box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 2px 5px rgba(0,0,0,.45); }
+/* focus rings only for keyboard use: a mouse or touch press never leaves a thick ring behind */
+.switch:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
+.switch:focus-visible { outline: 2px solid var(--accent, #78bcff); outline-offset: 2px; }
+/* ---------- press feedback: every button sinks a little when pressed, mouse or touch, 2D or 3D; only the pressed one ---------- */
+:is(.btn, .tbtn, .pso-btn, .chip, .seg > button, .navbtn, .credbtn, .ico, .ib, .pbtn, .playbig, .cp-b, .cp-mode, .cp-arr, .linkbtn, .sver, .rowplay, .exp-o, .switch, .side-x, .colmore) { transition-property: transform, box-shadow, background-color, filter; transition-duration: .18s; transition-timing-function: cubic-bezier(.3,1.4,.5,1); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:is(.btn, .tbtn, .pso-btn, .chip, .seg > button, .navbtn, .credbtn, .ico, .ib, .pbtn, .playbig, .cp-b, .cp-mode, .cp-arr, .linkbtn, .sver, .rowplay, .exp-o, .side-x, .colmore):is(:active, .is-pressed):not(:disabled) { transform: scale(.95); transition-duration: .06s; filter: brightness(.92); }
+:is(.btn, .tbtn, .pso-btn, .pbtn, .playbig, .cp-b, .cp-arr):is(:active, .is-pressed):not(:disabled) { box-shadow: var(--d-in) !important; }
+.switch:is(:active, .is-pressed)::after { width: 24px; } .switch[aria-checked="true"]:is(:active, .is-pressed)::after { transform: translateX(14px); }
+.reduce-motion :is(.btn, .tbtn, .chip, .navbtn, .ico, .ib, .pbtn, .playbig):active { transform: none; }
+
+.set-row { flex-wrap: wrap; } .set-txt { flex: 1 1 140px; } .set-ctl { flex-wrap: wrap; justify-content: flex-end; max-width: 100%; margin-left: auto; } /* long controls wrap under their label instead of covering it */
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2635,10 +2674,10 @@ const FLIP_SEL = '#main .acard[data-id], #main .row[data-id], #main .scard[data-
 const NAV_ORDER = ['library', 'collection', 'cd', 'launcher', 'cdplayer', 'store', 'market', 'settings'];
 const motionOff = () => document.body.classList.contains('reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flipKey = e => e.dataset.id || e.dataset.k || (e.querySelector('[data-k]') || {}).dataset?.k || e.textContent.slice(0, 40);
-function flipSnap() { if (motionOff()) return null; const m = new Map(), H = innerHeight; for (const e of document.querySelectorAll(FLIP_SEL)) { const r = e.getBoundingClientRect(); if (r.bottom < -200 || r.top > H + 200 || m.size > 400) continue; const k = (e.closest('#side') ? 's:' : 'm:') + flipKey(e); if (!m.has(k)) m.set(k, r); } return m; }
+function flipSnap() { if (motionOff() || !(UI.flipUntil > Date.now())) return null; /* only a reorder (drag, sort, move) slides things; any other redraw leaves every other button still */ const m = new Map(), H = innerHeight; for (const e of document.querySelectorAll(FLIP_SEL)) { const r = e.getBoundingClientRect(); if (r.bottom < -200 || r.top > H + 200 || m.size > 400) continue; const k = (e.closest('#side') ? 's:' : 'm:') + flipKey(e); if (!m.has(k)) m.set(k, r); } return m; }
 function flipPlay(snap) { if (!snap || !snap.size) return;
   if (Date.now() - (UI.playAt || 0) < 600) { const id = UI.playNudge; UI.playNudge = null; const r = id && document.querySelector(`#main .row[data-id="${id}"]`); if (r) r.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(2px)' }, { transform: 'translateX(-1.5px)' }, { transform: 'translateX(1px)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); return; } for (const e of document.querySelectorAll(FLIP_SEL)) { const k = (e.closest('#side') ? 's:' : 'm:') + flipKey(e), o = snap.get(k); if (!o) continue; const r = e.getBoundingClientRect(), dx = o.left - r.left, dy = o.top - r.top;
-    if (Math.abs(dx) + Math.abs(dy) < 1 || Math.abs(dx) + Math.abs(dy) > 1600) continue; e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' }); } }
+    if (Math.abs(dx) + Math.abs(dy) < 3 || Math.abs(dx) + Math.abs(dy) > 1600) continue; e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' }); } }
 function pageIn(fromView) { if (motionOff()) return; const a = NAV_ORDER.indexOf(fromView), b = NAV_ORDER.indexOf(S.view), dir = a < 0 || b < 0 ? 1 : b >= a ? 1 : -1;
   for (const ch of $('#main').children) { if (getComputedStyle(ch).position === 'fixed') continue; ch.animate([{ transform: `translateX(${dir * 34}px)`, opacity: .55 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.85,.25,1)' }); } }
 function renderMain() { const vk = S.view + ':' + (S.view === 'collection' ? S.colId : S.view === 'library' ? S.libTab : ''), same = renderMain.last === vk, from = (renderMain.last || '').split(':')[0], snap = same ? flipSnap() : null;
@@ -2647,9 +2686,9 @@ function renderMainX() { requestAnimationFrame(applySlides); if (S.view === 'cd'
   acctChip();
   const m = $('#main'); m.dataset.cd = S.view === 'cd' ? 'page' : ''; document.body.dataset.view = S.view;
   const vkey = S.view + ':' + (S.view === 'collection' ? S.colId : S.view === 'library' ? S.libTab : '');
-  const enter = renderMain.last !== vkey; renderMain.last = vkey; renderMain.justEntered = enter;
+  const enter = renderMain.last !== vkey; renderMain.last = vkey; renderMain.justEntered = enter; if (enter) renderMain.enteredAt = Date.now();
   if (enter && S.view === 'collection' && window.tpDesktop && tpDesktop.pdir) { const c = col(S.colId); if (c && !c.remote && !c.savedAt && !isFolder(c) && !(UI.autoSaved = UI.autoSaved || new Set()).has(c.id)) { UI.autoSaved.add(c.id); setTimeout(() => saveToDataFolder(c, { quiet: true }).then(() => { if (S.view === 'collection' && S.colId === c.id) renderMain(); }).catch(() => { }), 800); } }
-  if (S.view !== 'launcher') { UI.flScreen = false; UI.lRecent = null; }
+  if (S.view !== 'launcher') { UI.flScreen = false; if (UI.lRecent && UI.lRecent !== 'busy') UI.lRecentStale = true; else UI.lRecent = null; }
   if (S.view !== 'store' && (UI.spId || UI.spArtist || UI.srvOpen)) { UI.spId = null; UI.spArtist = null; spLeave(); }
   if (S.view !== 'cdplayer' && UI.cpOn) { UI.cpOn = false; spLeave(); } // leaving the Launcher closes the FL Studio screen; recent list reloads on return
   modGate(); modTick();
@@ -2802,7 +2841,7 @@ function renderProject(m) {
         <div class="pop glass share-pop" id="sharepop"><b>Share & export</b>
           ${seg('vis', [['private', 'Private'], ['link', 'Link only'], ['public', 'Public']], c.vis, 'vis', 'full')}
           <div class="link box ${c.vis === 'private' ? 'off' : ''}">${ico('link', 16)}<code>${esc(link)}</code><button class="btn sm" data-act="copy" data-link="${esc(link)}" ${c.vis === 'private' ? 'disabled' : ''}>${c.vis === 'private' ? 'Private' : 'Copy'}</button></div>
-          ${c.source ? `<a class="btn sm" href="${esc(c.source)}" target="_blank" rel="noopener">${ico('link', 14)} Open on Untitled</a>` : ''}
+          ${c.source && /^https:\/\//i.test(c.source) ? `<a class="btn sm" href="${esc(c.source)}" target="_blank" rel="noopener">${ico('link', 14)} Open on Untitled</a>` : ''}
           <p class="faint small">Link sharing is a preview. Nothing is published.</p>
           <button class="btn sm" data-act="meta-export-all" data-id="${c.id}">${ico('save', 14)} Export song info (.txt)</button>
           ${isMine(c) && isVerified(c) && S.ledger && Ledger.access(c).state === 'owned' && Ledger.access(c).r.lend !== false ? `<button class="btn sm" data-act="tok-lend" data-id="${c.id}">${ico('user', 14)} Lend to someone…</button>` : ''}</div></span>
@@ -2970,7 +3009,7 @@ function openModal(kind, id, x = {}) {
     <h3 class="mh">Details</h3>
     <table class="mtable details"><tbody>
       <tr><th>Genre</th><td><input class="field" id="m-genre" value="${esc(m.genre || '')}"></td><th>Year</th><td><input class="field" id="m-year" inputmode="numeric" value="${esc(m.year || '')}"></td></tr>
-      <tr><th>Tempo</th><td><input class="field" id="m-bpm" type="number" min="0" max="300" value="${t.bpm || ''}" placeholder="BPM"></td><th>Key</th><td><input class="field" id="m-key" value="${esc(t.key || '')}"></td></tr>
+      <tr><th>Tempo</th><td><input class="field" id="m-bpm" type="number" min="0" max="300" value="${esc(t.bpm || '')}" placeholder="BPM"></td><th>Key</th><td><input class="field" id="m-key" value="${esc(t.key || '')}"></td></tr>
       <tr><th>ISRC</th><td><input class="field" id="m-isrc" value="${esc(m.isrc || '')}" placeholder="US-XXX-26-00001"></td><th>Label</th><td><input class="field" id="m-label" value="${esc(m.label || '')}"></td></tr>
       <tr><th>Copyright</th><td colspan="3"><input class="field" id="m-copy" value="${esc(m.copyright || '')}" placeholder="© ${new Date().getFullYear()} ${esc(projArtist(projOf(t)))}"></td></tr>
       <tr><th>Explicit</th><td colspan="3"><label class="check"><input type="checkbox" id="m-explicit" ${m.explicit ? 'checked' : ''}><span>Yes</span></label></td></tr>
@@ -3778,7 +3817,7 @@ const vwBgOf = () => { const B = S.cd.vwBg || {}; return B.kind == null ? { ...B
 function vwBg() {
   const el = $('#vwbg'), v = $('#viewer'); if (!el || !v) return; const B = vwBgOf(), c = cdCol(), st = el.style; st.cssText = ''; let light = false;
   if (!B.kind) { const r = document.documentElement, dk = r.getAttribute('data-skin') === 'dk', lt = r.getAttribute('data-tone') === 'light' || (!dk && r.getAttribute('data-theme') === 'light'); // Theme: follows the app's style and light/dark
-    if (lt) { st.background = dk ? 'radial-gradient(120% 90% at 50% 18%, #ffffff, #e3e7ec 58%, #c8ced6)' : '#f1f1ee'; light = true; } else if (dk) st.background = 'radial-gradient(120% 90% at 50% 18%, #17202e, #0a0e15 58%, #05070a)'; }
+    if (lt) { st.background = dk ? 'radial-gradient(120% 90% at 50% 18%, #ffffff, #e3e7ec 58%, #c8ced6)' : '#f1f1ee'; light = !(C3 && C3.bgTex); /* the 3D studio is drawn over this and it is dark: keep the text light */ } else if (dk) st.background = 'radial-gradient(120% 90% at 50% 18%, #17202e, #0a0e15 58%, #05070a)'; }
   else if (B.kind === 'light') { st.background = '#f1f1ee'; light = true; }
   else if (B.kind === 'color' && /^#[0-9a-f]{6}$/i.test(B.color || '')) { st.background = B.color; light = lightHex(B.color); }
   else if (B.kind === 'colors' && c) { const k = pcolors(c); st.background = `radial-gradient(110% 90% at 25% 15%, ${k[0]}, transparent 62%), radial-gradient(110% 90% at 80% 90%, ${k[1] || k[0]}, transparent 62%), #0a0a0b`; }
@@ -4286,10 +4325,11 @@ async function exportCD3D(cid) {
 }
 /* writes the GLB (art baked in), the 300 dpi print sheets, a preview and a README into a zip folder */
 async function addCD3D(c, root) { UI.cdForce = c.id; try { return await addCD3Dx(c, root); } finally { UI.cdForce = null; if (C3 && C3.r.domElement.isConnected) buildCase(); } }
-async function addCD3Dx(c, root) {
-  const g = init3D(); if (!g) { toast("3D isn't available in this browser"); return false; }
-  if (!(await loadGLTFExporter())) { toast("Couldn't load the 3D exporter. Check your connection."); return false; }
-  toast('Building the 3D model…');
+/* the case exactly as the CD editor shows it, as a .glb (art baked in). maxTex: texture size (smaller for phones) */
+async function caseGLB(c, maxTex, quiet) { UI.cdForce = c.id; try { return await caseGLBx(c, maxTex, quiet); } finally { UI.cdForce = null; if (C3 && C3.r.domElement.isConnected) buildCase(); } }
+async function caseGLBx(c, maxTex, quiet) {
+  const g = init3D(); if (!g) { if (!quiet) toast("3D isn't available in this browser"); return null; }
+  if (!(await loadGLTFExporter())) { if (!quiet) toast("Couldn't load the 3D exporter. Check your connection."); return null; }
   const d = design(c), layers = Object.values(d).flatMap(sd => sd.layers || []);
   await waitFonts(layers);
   await Promise.all(layers.filter(l => l.type === 'img' && srcs[l.src]).map(l => { getImg(l.src); const im = imgCache[l.src]; return im && im.decode ? im.decode().catch(() => { }) : null; }));
@@ -4303,11 +4343,15 @@ async function addCD3Dx(c, root) {
     new THREE.AnimationClip('Open case', 1.2, [new THREE.QuaternionKeyframeTrack('Lid.quaternion', [0, 1.2], [...q(0), ...q(-1.95)])]),
     new THREE.AnimationClip('Take disc out', 2, [new THREE.QuaternionKeyframeTrack('Lid.quaternion', [0, .9], [...q(0), ...q(-1.95)]), new THREE.VectorKeyframeTrack('Disc.position', [0, .9, 1.45, 2], [0, 0, dz, 0, 0, dz, 7.5, 0, dz + 2.6, 15, 0, dz + .4])])
   ];
-  let glb;
-  try { glb = await new Promise((res, rej) => { try { new THREE.GLTFExporter().parse(R, res, { binary: true, onlyVisible: true, animations: clips, maxTextureSize: 4096 }); } catch (e) { rej(e); } }); }
-  catch (e) { toast("Couldn't build the 3D model"); }
+  let glb = null;
+  try { glb = await new Promise((res, rej) => { try { new THREE.GLTFExporter().parse(R, res, { binary: true, onlyVisible: true, animations: clips, maxTextureSize: maxTex || 4096 }); } catch (e) { rej(e); } }); }
+  catch (e) { if (!quiet) toast("Couldn't build the 3D model"); }
   finally { R.userData = {}; R.rotation.copy(keep.rot); C3.lid.rotation.y = keep.lid; C3.disc.position.copy(keep.dpos); C3.disc.rotation.z = keep.drot; R.children.forEach((o, i) => o.visible = keep.vis[i]); }
-  if (!glb) return false;
+  return glb;
+}
+async function addCD3Dx(c, root) {
+  toast('Building the 3D model…');
+  const glb = await caseGLBx(c, 4096); if (!glb) return false;
   const base = safeName(c.name);
   root.file(`${base} CD.glb`, glb);
   // CD kit: each panel exactly as it looks on the case (fonts and effects baked in). The release site reads this for the Store.
@@ -4969,6 +5013,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.26', d: '2026-11-25', items: ['Your projects\' real 3D cases (exactly as the CD editor shows them) go to your cloud, so the phone shows them. They update when you change a design.', 'Buttons: 3D by default (Crystal and Movie; Classic starts flat). The app starts in Crystal.', 'Every button sinks a little when pressed, mouse or touch, in 2D and 3D. Panels, covers, menus and the player bar have soft shadows for depth.', 'Redrawing a page no longer slides every button around; only reordering does.', 'Launcher opens smoothly: scan results, icons and recent projects arrive in one quiet update after the page has opened.', 'CD viewer: song title and artist stay readable on the dark studio in light mode.', 'Background profile saves never show an error message.', 'Security: song tempo and links from imported projects can\'t carry code; project colors and fonts are checked.'] },
   { v: '2.0.25', d: '2026-11-25', items: ['Plug-ins: a new Plug-ins section in Settings. Official plug-ins are bundled with the app and off until you turn them on.', 'Compass Soundboard is the first official plug-in: round glossy sound buttons, trim editor, global hotkeys, presets (.compasspreset files from the standalone app work), Dial Board and Drum Pad. Turn it on in Settings › Plug-ins; it appears in the sidebar as Soundboard.', 'The soundboard keeps its sounds, presets and keys when you turn it off. Turning it off stops its sounds and releases its keys and the microphone straight away.', 'If you used the standalone Compass Soundboard app, turning the plug-in on offers to copy your library in. The original is left as it is.', 'In the browser version the plug-in is listed with "Available in the desktop app".', 'Phone app: song progress is a ring around the cover in the mini player.'] },
   { v: '2.0.24', d: '2026-11-25', items: ['When a song ends, only the next song moves. The page no longer redraws and shakes.'] },
   { v: '2.0.23', d: '2026-11-25', items: ['Credits moved to a small link at the very end of Settings.'] },
@@ -5558,14 +5603,17 @@ function renderFlScreen(m) {
     <div class="fl-bar">${flTabsHTML()}<span class="grow"></span>${seg('flview', [['list', 'List'], ['grid', 'Grid']], S.flView === 'grid' ? 'grid' : 'list', 'fl-view')}${flToolsHTML()}<button class="btn sm" data-act="fl-folders" title="${flTab() === 'tpl' ? 'Where Compass Music Player looks for templates' : 'Where Compass Music Player looks for projects and backups'}">${ico('folder', 14)} Folders</button></div>
     <div id="fl-all-list">${flAllListHTML()}</div>`;
 }
+/* Launcher data arrives after the page opens (scan, icons, recent projects). Updates wait until the opening animation is done
+   and are merged into one, so the page never jumps while it slides in. */
+function launcherLater() { clearTimeout(launcherLater.t); const wait = Math.max(0, (renderMain.enteredAt || 0) + 460 - Date.now()); launcherLater.t = setTimeout(() => { if (S.view === 'launcher' && !UI.flScreen) renderMain(); }, wait + 30); }
 async function renderLauncher(m) {
   const desk = window.tpDesktop && tpDesktop.daw; S.daws = S.daws || {};
   if (UI.flScreen) return renderFlScreen(m);
-  if (desk && !UI.dawScan) { UI.dawScan = 'busy'; tpDesktop.daw.scan().then(r => { UI.dawScan = r || {}; if (S.view === 'launcher') renderMain(); }).catch(() => { UI.dawScan = {}; }); }
+  if (desk && !UI.dawScan) { UI.dawScan = 'busy'; tpDesktop.daw.scan().then(r => { UI.dawScan = r || {}; launcherLater(); }).catch(() => { UI.dawScan = {}; }); }
   const found = id => S.daws[id] || (UI.dawScan && UI.dawScan !== 'busy' && UI.dawScan[id]);
   const macOnly = ['logic', 'garageband'], onMac = /Mac/i.test(navigator.platform || navigator.userAgent);
   const all = DAWS.filter(([id]) => onMac || !macOnly.includes(id)).map(([id, n]) => ({ id, n, path: found(id) })), list = desk ? all.filter(d => d.path) : all, missing = all.filter(d => !d.path);
-  if (desk && tpDesktop.daw.icon) list.filter(d => d.path && !(d.path in UI.dawIcons)).forEach(d => { UI.dawIcons[d.path] = null; tpDesktop.daw.icon(d.path).then(u => { if (u) { UI.dawIcons[d.path] = u; if (S.view === 'launcher') renderMain(); } }); });
+  if (desk && tpDesktop.daw.icon) list.filter(d => d.path && !(d.path in UI.dawIcons)).forEach(d => { UI.dawIcons[d.path] = null; tpDesktop.daw.icon(d.path).then(u => { if (u) { UI.dawIcons[d.path] = u; launcherLater(); } }); });
   m.innerHTML = `<header class="head"><div><h1>Launcher</h1><p class="faint">${desk ? (UI.dawScan === 'busy' ? 'Scanning for DAWs…' : (list.length ? `${list.length} found on this computer` : 'No DAWs found. Use Add DAW to find yours.')) : 'Opening DAWs needs the Compass app for Windows.'}</p></div>
     ${desk ? `<div class="hact"><button class="btn" data-act="daw-rescan">${ico('repeat', 15)} Scan again</button></div>` : ''}</header>
     <div class="dawgrid">${list.map(d => `<div class="daw ${d.path ? 'ok' : ''} ${d.id === 'fl' && d.path && desk && tpDesktop.flp ? 'daw-fl' : ''}" data-daw="${d.id}" ${d.id === 'fl' && d.path && desk && tpDesktop.flp ? 'data-act="fl-screen" role="button" tabindex="0" title="Recent FL Studio projects"' : ''}>${dawTile(d.id, d.path)}<b>${esc(d.n)}</b><small title="${esc((S.dawPick || {})[d.id] || d.path || '')}">${d.path ? esc((((UI.dawScan || {}).versions || {})[d.id] || []).length > 1 ? (((S.dawPick || {})[d.id] || d.path).split(/[\\/]/).slice(-2, -1)[0] + ' · right-click for others') : d.path.split(/[\\/]/).pop()) : 'Not found'}</small>
@@ -5576,8 +5624,8 @@ async function renderLauncher(m) {
 /* Launcher: the 9 most recent FL Studio projects, in the same compact rows as the FL Studio screen */
 function launcherRecentHTML(flPath) {
   if (!flPath || !(window.tpDesktop && tpDesktop.flp)) return '';
-  if (!UI.lRecent) { UI.lRecent = 'busy'; tpDesktop.flp.recent(S.flDirs || [], S.flOpened || [], 9).then(r => { UI.lRecent = r || []; if (S.view === 'launcher' && !UI.flScreen) renderMain(); }).catch(() => { UI.lRecent = []; }); }
-  const R = UI.lRecent, icon = UI.dawIcons[flPath];
+  if (!UI.lRecent || UI.lRecentStale) { UI.lRecentStale = false; if (!UI.lRecent) UI.lRecent = 'busy'; tpDesktop.flp.recent(S.flDirs || [], S.flOpened || [], 9).then(r => { const was = JSON.stringify(UI.lRecentShown || null); UI.lRecent = r || []; if (JSON.stringify(UI.lRecent) !== was) launcherLater(); }).catch(() => { UI.lRecent = []; }); }
+  const R = UI.lRecent, icon = UI.dawIcons[flPath]; if (Array.isArray(R)) UI.lRecentShown = R;
   const rows = R === 'busy' ? '<p class="faint fl-note">Looking for projects…</p>' : !R.length ? '<p class="faint fl-note">No recent FL Studio projects yet.</p>'
     : `<div class="flrows ${S.flView === 'grid' ? 'grid' : ''}" role="list">${R.map(p => `<button class="flr" role="listitem" data-act="fl-proj" data-k="${esc(p.path)}" title="${esc(p.path)}">
       <span class="flr-ic">${icon ? `<img src="${icon}" alt="" draggable="false">` : DAW_SVG.fl}${flVerTag(p)}</span><span class="flr-n">${esc(p.name)}</span><span class="flr-f">${esc(flWhere(p))}</span>
@@ -5624,6 +5672,8 @@ const THEME_VARS = ['bg', 'panel', 'panel2', 'panel3', 'line', 'ink', 'ink2', 'i
 /* themes and backgrounds: set for the whole app, or for one project or album while it is open */
 const lookCol = () => !skinOver() && S.view === 'collection' && col(S.colId) || null;
 const lookBg = id => id ? (((col(id) || {}).look || {}).bg || {}) : ((S.prefs.look || {}).bg || {});
+const safeColor = x => typeof x === 'string' && /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d.,\s%deg/]{3,60}\))$/i.test(x.trim()) ? x.trim() : ''; /* imported projects can't inject CSS */
+const safeFont = x => typeof x === 'string' && /^[\p{L}\p{N} .&_-]{1,60}$/u.test(x) ? x : '';
 function applyLook() {
   applyModTheme(); const el = $('#appbg'); if (!el) return; const c = lookCol(), cb = c && c.look && c.look.bg && c.look.bg.kind ? c.look.bg : null, b = cb || lookBg(null);
   let bg = ''; const kind = b.kind || 'none';
@@ -5634,7 +5684,7 @@ function applyLook() {
   el.innerHTML = bg ? '<i></i>' : ''; el.style.setProperty('--abg', bg && !bg.startsWith('url') ? 'none' : bg || 'none'); el.style.backgroundColor = kind === 'color' ? b.color : '';
   el.style.setProperty('--dim', String(b.dim ?? (kind === 'color' ? 0 : .45)));
   let st = $('#lookcss'); if (!st) { st = document.createElement('style'); st.id = 'lookcss'; document.head.appendChild(st); }
-  const tx = c && c.look && c.look.text || {}, rcs = getComputedStyle(document.documentElement), rootInk = rcs.getPropertyValue('--ink').trim(), rootInk2 = rcs.getPropertyValue('--ink2').trim(), rootInk3 = rcs.getPropertyValue('--ink3').trim(); st.textContent = LOOK_PARTS.map(([k, , sel]) => { const v = tx[k]; if (!v || (!v.font && !v.color)) return ''; const f = v.font ? fontStack(v.font) : '';
+  const tx = c && c.look && c.look.text || {}, rcs = getComputedStyle(document.documentElement), rootInk = rcs.getPropertyValue('--ink').trim(), rootInk2 = rcs.getPropertyValue('--ink2').trim(), rootInk3 = rcs.getPropertyValue('--ink3').trim(); st.textContent = LOOK_PARTS.map(([k, , sel]) => { const v0 = tx[k], v = v0 && { font: safeFont(v0.font), color: safeColor(v0.color) }; if (!v || (!v.font && !v.color)) return ''; const f = v.font ? fontStack(v.font) : '';
     if (v.font) { const fe = fontEntry(v.font); if (fe) linkFont(fe); }
     if (k === 'playing') return `body[data-view="collection"] #main .list .row.playing .meta b { ${f ? `font-family: ${f};` : ''} ${v.color ? `color: ${v.color};` : ''} }${v.color ? `\nbody[data-view="collection"] #main { --play: ${v.color}; } body[data-view="collection"] #main .list .row.playing { background: color-mix(in srgb, ${v.color} 14%, transparent); }` : ''}`;
     return `body[data-view="collection"] ${sel} { ${f ? `--f: ${f}; --fd: ${f}; font-family: ${f};` : ''} ${v.color ? `--ink: ${v.color}; --ink2: color-mix(in srgb, ${v.color} 82%, transparent); --ink3: color-mix(in srgb, ${v.color} 62%, transparent); color: ${v.color};` : ''} }${v.color ? `\nbody[data-view="collection"] ${sel.split(',').filter(x => !x.includes(':not')).map(x => x.trim() + ' :is(button, .btn, .playbig)').join(', ')} { --ink: ${rootInk}; --ink2: ${rootInk2}; --ink3: ${rootInk3}; }` : ''}`; }).join('\n');
@@ -5642,7 +5692,7 @@ function applyLook() {
 /* parts of a project page that can have their own font and color */
 const LOOK_PARTS = [['all', 'Whole page', '#main'], ['title', 'Name', '#main .title-in'], ['meta', 'Artist and details', '#main .pmeta, #main .pmeta :not(button, button *), #main .eyebrow'], ['tracks', 'Tracklist', '#main .list .row, #main .list .row :not(button, button *), #main .colhead'], ['discs', 'Disc headers', '#main .dischead, #main .dischead :not(button, button *)'], ['playing', 'Playing song', '#main .list .row.playing .meta b']];
 const lookFonts = () => [...new Set([...FONT_LIB.map(f => f.n), ...(S.cd.fonts || []).map(f => f.n), ...localFonts()])];
-function ltStyle(tx, k) { const v = tx[k] || {}, all = tx.all || {}, f = v.font || all.font, c = v.color || all.color; return `${f ? `font-family:${esc(fontStack(f))};` : ''}${c ? `color:${esc(c)};` : ''}`; }
+function ltStyle(tx, k) { const v = tx[k] || {}, all = tx.all || {}, f = safeFont(v.font || all.font), c = safeColor(v.color || all.color); return `${f ? `font-family:${esc(fontStack(f))};` : ''}${c ? `color:${esc(c)};` : ''}`; }
 function ltPrevHTML(c) {
   const tx = (c.look || {}).text || {}, ts = colTracks(c), pv = tx.playing || {}, pc = pv.color || 'var(--play)';
   return `<div class="lt-prev" id="lt-prev"><span class="lt-pc" style="${pcov(c)}"></span><div class="lt-pi"><small style="${ltStyle(tx, 'meta')}">${esc(KINDS[c.type] || 'Album').toUpperCase()}</small><b class="lt-pt" style="${ltStyle(tx, 'title')}">${esc(c.name)}</b><span style="${ltStyle(tx, 'meta')}">${esc(projArtist(c) || 'Artist')} · ${ts.length} songs</span></div>
@@ -5690,10 +5740,11 @@ const THEMES = [ // style items. 'dk' is Movie (it was called Dark Knight)
   { id: 'classic', name: 'Classic', by: 'Compass', how: 'Free', sw: ['#131315', '#27272b', '#f4f4f2'], desc: 'The original flat look.' }];
 const themeOwned = id => { const T = THEMES.find(x => x.id === id); if (!T) return false; if (!T.rel) return true; if (S.cols.some(c => isMine(c) && isVerified(c) && c.srvTok && (S.relThemes || {})[c.srvTok.rel] === id)) return true; return S.cols.some(c => isMine(c) && isVerified(c) && ((c.srvTok && c.srvTok.rel === T.rel) || (c.name.trim().toLowerCase() === 'movie' && /sxteen ways/i.test(projArtist(c) || '')))) || (S.themeGifts || []).includes(id); };
 const SKINS = () => THEMES.filter(t => themeOwned(t.id)).map(t => [t.id, t.name]);
-const defSkin = () => themeOwned('dk') ? 'dk' : 'crystal';
+const defSkin = () => 'crystal'; // the app starts in Crystal
 const playingCol = () => S.cur ? (S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)) || null) : null;
 function curSkin() { const P = S.prefs || {}, c = S.view === 'collection' && col(S.colId), own = c && c.look && c.look.skin; if (own && !skinOver()) return own; const sk = P.skin || defSkin(); return themeOwned(sk) ? sk : defSkin(); } // a project shows its bundled style; your own style must be one you have // a project can bundle its style; the app's style wins while it overrides projects
-function applySkin() { document.documentElement.toggleAttribute('data-flatbtn', (S.prefs || {}).btn3d !== true); document.documentElement.toggleAttribute('data-btn3d', (S.prefs || {}).btn3d === true); /* flat buttons unless you turn 3D on */ // Movie (default), Crystal or Classic; tone follows light/dark; Crystal fills the whole app with the open (or playing) project's colors
+const btn3dOn = () => { const v = (S.prefs || {}).btn3d; return v == null ? curSkin() !== 'classic' : v === true; }; /* 3D buttons: on by default (Crystal, Movie); Classic starts flat */
+function applySkin() { document.documentElement.toggleAttribute('data-flatbtn', !btn3dOn()); document.documentElement.toggleAttribute('data-btn3d', btn3dOn()); /* flat buttons unless you turn 3D on */ // Movie (default), Crystal or Classic; tone follows light/dark; Crystal fills the whole app with the open (or playing) project's colors
   const r = document.documentElement, sk = curSkin(); if (sk === 'classic') r.removeAttribute('data-skin'); else r.setAttribute('data-skin', 'dk'); r.toggleAttribute('data-crystal', sk === 'crystal');
   const th = r.getAttribute('data-theme'), light = th ? th === 'light' : matchMedia('(prefers-color-scheme: light)').matches; r.setAttribute('data-tone', light ? 'light' : 'dark');
   if (UI.acct && UI.acct.signedIn) setTimeout(themePush, 0);
@@ -5921,10 +5972,25 @@ async function cloudSync(loud) {
     const r = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())); if (!r.ok) throw new Error(r.error);
     S.cloud.at = Date.now(); S.cloud.info = r.data; const F = UI.cloudFails || []; if (UI.store) UI.store.at = 0; setTimeout(() => storageCheck(), 500);
     S.cloud.fp = Object.fromEntries(cloudCols().filter(c => !F.length || !colTracks(c).some(t => F.some(f => f[0] === dispTitle(t)))).map(c => [c.id, cloudFp(c)])); save();
+    setTimeout(() => cloud3D(C), 1500); // then each project's 3D case for the phone, quietly
     if (F.length) { UI.cloudMsg = `${plural(F.length, 'file')} couldn't upload: ${F[0][1]}`; toast(UI.cloudMsg); upEnd(UI.cloudMsg); }
     else { UI.cloudMsg = null; if (loud) toast(todo.length ? `Saved ${todo.length} file${todo.length > 1 ? 's' : ''} to the cloud` : 'Your library is up to date in the cloud'); }
   } catch (e) { UI.cloudMsg = String(e.message || e); if (loud) toast(UI.cloudMsg); upEnd(UI.cloudMsg); }
   finally { cloudSync.busy = false; UI.cloudProg = null; upEnd(); cloudPaint(); cloudBadgePaint(); }
+}
+/* every synced project's 3D case, exactly as the CD editor shows it, goes to the cloud as cd3d:<id> so the phone shows the real case.
+   Rebuilt only when the design, cover or name changed; one at a time, at phone texture size. */
+const fp3d = c => { const t = JSON.stringify([c.name, (c.covers || []).map(x => x.id), c.cover || null, S.cd.designs && S.cd.designs[c.id] || null, S.cd.caseType || 'jewel']); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+async function cloud3D(C) {
+  if (cloud3D.busy || !C || !C.put) return; cloud3D.busy = true; S.cloud.fp3d = S.cloud.fp3d || {};
+  try { for (const c of cloudCols().filter(c => !isFolder(c) && !c.remote && !c.archived)) {
+      const f = fp3d(c); if (S.cloud.fp3d[c.id] === f) continue;
+      await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 2000 })); // never while you're doing something
+      if (S.playing && UI.vw) continue; // the viewer is drawing: try next time
+      const glb = await caseGLB(c, 1024, true); if (!glb) continue;
+      const r = await C.put('cd3d:' + c.id, new Uint8Array(glb), 'model/gltf-binary').catch(e => ({ ok: false }));
+      if (r && r.ok) { S.cloud.fp3d[c.id] = f; save(); }
+    } } finally { cloud3D.busy = false; }
 }
 async function cloudPull() { // projects, songs and albums made on another device (or the web app) come into this library
   const C = CLD(); if (!C) return 0; const r = await C.json('GET', '/v1/cloud/library'); if (!r.ok || r.data.empty) return 0; const L = r.data; let added = 0;
@@ -5962,6 +6028,11 @@ document.addEventListener('input', e => { const t = e.target;
 document.addEventListener('change', e => { if (e.target.id === 'set-scale' || e.target.id === 'set-rowpad') renderMain(); });
 document.addEventListener('change', e => { const mv = e.target.dataset && e.target.dataset.tmmv; if (!mv || !UI.modal || UI.modal.kind !== 'trackmenu') return; const t = trk(UI.modal.id); if (!t) return; t.tmIn = { ...(t.tmIn || {}) }; if (e.target.value) t.tmIn[mv] = e.target.value; else Reflect.deleteProperty(t.tmIn, mv); save(); openModal('trackmenu', t.id); });
 /* drag a main menu item to move it */
+document.addEventListener('drop', () => { UI.flipUntil = Date.now() + 700; }, true);
+{ const PRESS = '.btn, .tbtn, .pso-btn, .chip, .seg > button, .navbtn, .credbtn, .ico, .ib, .pbtn, .playbig, .cp-b, .cp-mode, .cp-arr, .linkbtn, .sver, .rowplay, .exp-o, .switch, .side-x, .colmore'; let pr = null;
+  const up = () => { if (pr) { const el = pr; pr = null; setTimeout(() => el.classList.remove('is-pressed'), 60); } };
+  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest(PRESS); if (!b || b.disabled) return; up(); pr = b; b.classList.add('is-pressed'); }, { passive: true, capture: true });
+  ['pointerup', 'pointercancel', 'dragstart'].forEach(t => document.addEventListener(t, up, { passive: true, capture: true })); } /* instant press look on touch screens */ /* a drop reorders things: let them slide */
 document.addEventListener('dragstart', e => { const b = e.target.closest && e.target.closest('[data-navdrag]'); if (!b) return; UI.navDrag = b.dataset.navdrag; e.dataTransfer.setData('text/plain', 'nav:' + UI.navDrag); e.dataTransfer.effectAllowed = 'move'; requestAnimationFrame(() => b.classList.add('nav-dragging')); });
 document.addEventListener('dragover', e => { if (!UI.navDrag) return; const b = e.target.closest && e.target.closest('[data-navdrag]'); if (!b) return; e.preventDefault(); const r = b.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2; $$('.navbtn.nav-before, .navbtn.nav-after').forEach(x => x.classList.remove('nav-before', 'nav-after')); if (b.dataset.navdrag !== UI.navDrag) b.classList.add(after ? 'nav-after' : 'nav-before'); });
 document.addEventListener('drop', e => { if (!UI.navDrag) return; const b = e.target.closest && e.target.closest('[data-navdrag]'); if (!b) return; e.preventDefault(); const from = UI.navDrag, to = b.dataset.navdrag, after = b.classList.contains('nav-after'); UI.navDrag = null;
@@ -5988,7 +6059,9 @@ async function acctSignIn() {
   toast('Signed in as ' + (r.name || r.email)); await acctLoad(); acctLibSync(true);
 }
 let acctT = 0;
-function acctPush() { clearTimeout(acctT); acctT = setTimeout(async () => { if (!(UI.acct && UI.acct.signedIn)) return; const r = await tpDesktop.account.save({ artist: myArtist(), ...themeOut() }); if (r && !r.ok) toast("Couldn't save your profile online: " + r.error); }, 900); }
+function acctPush() { clearTimeout(acctT); acctT = setTimeout(async () => { if (!(UI.acct && UI.acct.signedIn)) return; let r = await tpDesktop.account.save({ artist: myArtist(), ...themeOut() });
+  if (r && !r.ok && /permission/i.test(r.error || '')) { const t = themeOut(); r = await tpDesktop.account.save({ artist: myArtist(), ...Object.fromEntries(Object.entries(t).filter(([k]) => k !== 'skin' && k !== 'tone')), skin: null, tone: null }); } // the database doesn't take the theme fields yet: save the rest
+  if (r && !r.ok) console.warn('profile save', r.error); }, 900); } /* a background save: never a message on screen */
 const themeOut = () => { const r = document.documentElement; return { skin: (S.prefs || {}).skin || curSkin(), tone: r.getAttribute('data-theme') || 'auto' }; }; // the phone (/app) reads these to match your theme
 function themePush() { const t = JSON.stringify(themeOut()); if (t === UI.themeSent) return; UI.themeSent = t; acctPush(); }
 /* the library list, saved to the account: what this computer's Compass Music Player holds (no audio) */
@@ -6124,7 +6197,7 @@ function cmHTML() { const M = UI.cm || {}, q = (M.q || '').toLowerCase().trim(),
 function cmPaint() { const el = $('#cmbox'); if (el) { const q = $('#cm-q'), at = q && document.activeElement === q ? q.selectionStart : null; el.innerHTML = cmHTML(); if (at != null) { const n = $('#cm-q'); n.focus(); n.setSelectionRange(at, at); } } }
 async function cmRemove(c, everywhere) { const C = CLD(); if (!C) return; const F = (UI.cm && UI.cm.files) || new Map();
   const others = new Set(S.cols.filter(o => o !== c && cloudCols().includes(o)).flatMap(o => [...projKeys(o)])); // files another project in the cloud still uses stay
-  const keys = [...projKeys(c)].filter(k => (everywhere || !/^art:/.test(k)) && !others.has(k) && (!F.size || F.has(k)));
+  const keys = [...projKeys(c)].filter(k => (everywhere || !/^art:/.test(k)) && !others.has(k) && (!F.size || F.has(k))); keys.push('cd3d:' + c.id); if (S.cloud.fp3d) Reflect.deleteProperty(S.cloud.fp3d, c.id); // its 3D case goes too
   const r = await C.json('POST', '/v1/cloud/remove', { keys }); if (!r.ok) throw new Error(r.error || "Couldn't remove it from the cloud");
   keys.forEach(k => F.delete(k)); if (S.cloud) S.cloud.info = { ...(S.cloud.info || {}), ...r.data }; return r.data.freed || 0; }
 document.addEventListener('input', e => { if (e.target.id === 'cm-q') { UI.cm.q = e.target.value; cmPaint(); } });
@@ -6138,7 +6211,7 @@ function renderSettings(m) {
     <section class="set-card box"><h2>Appearance</h2>
       ${setRow('Background', 'An image or color behind the app. Projects and albums can set their own theme and background from their ··· menu.', `<button class="btn sm" data-act="look-open">${ico('image', 14)} Theme & background…</button>`)}
       ${setRow('Style', 'Movie: chrome glass and tactile buttons (silver chrome in light). Crystal: liquid glass, with the open or playing project\'s colors filling the whole app. Classic: the old flat look.', seg('setskin', SKINS(), curSkin(), 'pref-skin'))}
-      ${setRow('3D buttons', 'Raised buttons that press in. Off by default; turn on for the tactile look.', sw('btn3d', P.btn3d === true, '3D buttons'))}
+      ${setRow('3D buttons', 'Raised buttons that press in. On by default; Classic starts flat.', sw('btn3d', btn3dOn(), '3D buttons'))}
       ${curSkin() !== 'classic' ? setRow('Override project themes', 'Your style replaces projects\' own styles, themes, backgrounds and gradients. Turn off to let projects use theirs.', sw('dkOverride', P.dkOverride !== false, 'Override project themes')) : ''}
       ${setRow('Theme', '', seg('settheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], P.theme, 'pref-theme'))}
       ${modThemes().length ? setRow('Custom theme', 'From the Themes mod.', `<div class="sel box"><select id="set-modtheme" aria-label="Custom theme"><option value="">None</option>${modThemes().map(t => `<option value="${esc(t.key)}" ${P.modTheme === t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>`) : ''}
@@ -6361,7 +6434,7 @@ function openDrawer(id) {
   <label class="lab" for="d-title">Title</label><input class="field" id="d-title" data-f="title" value="${esc(t.title)}">
   <label class="lab" for="d-artist">Main artist</label><input class="field" id="d-artist" data-f="artist" value="${esc(t.artist)}" placeholder="${esc(artistOf())} (project artist)">
   <div class="crow" style="margin-top:8px"><button class="btn sm" data-act="meta-open" data-id="${t.id}">${ico('list', 14)} Details & credits</button><button class="btn sm" data-act="feat-open" data-id="${t.id}" title="${esc(feats(t).join(', ') || 'Add featured artists')}">${ico('user', 14)} Features${feats(t).length ? ' · ' + feats(t).length : ''}</button><button class="btn sm" data-act="meta-export" data-id="${t.id}" title="Save this song's info as a text file">${ico('save', 14)} Export info</button></div>
-  <div class="three four"><div><label class="lab" for="d-kind">Kind</label><div class="sel box wide"><select id="d-kind">${[['song', 'Song'], ['instrumental', 'Instrumental'], ['audio', 'Audio file'], ['sfx', 'SFX']].map(([k, l]) => `<option value="${k}" ${(t.kind || 'song') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div><div><label class="lab">Status</label>${picker('tstatus', '', ST, t.status, 'status')}</div><div><label class="lab" for="d-content">Type</label><div class="sel box wide"><select id="d-content">${CONTENT.map(([k, l]) => `<option value="${k}" ${(t.content || 'main') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div><div><label class="lab" for="d-bpm">BPM</label><input class="field" id="d-bpm" data-f="bpm" type="number" min="0" max="300" value="${t.bpm || ''}"></div><div><label class="lab" for="d-key">Key</label><input class="field" id="d-key" data-f="key" value="${esc(t.key)}"></div></div>
+  <div class="three four"><div><label class="lab" for="d-kind">Kind</label><div class="sel box wide"><select id="d-kind">${[['song', 'Song'], ['instrumental', 'Instrumental'], ['audio', 'Audio file'], ['sfx', 'SFX']].map(([k, l]) => `<option value="${k}" ${(t.kind || 'song') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div><div><label class="lab">Status</label>${picker('tstatus', '', ST, t.status, 'status')}</div><div><label class="lab" for="d-content">Type</label><div class="sel box wide"><select id="d-content">${CONTENT.map(([k, l]) => `<option value="${k}" ${(t.content || 'main') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div><div><label class="lab" for="d-bpm">BPM</label><input class="field" id="d-bpm" data-f="bpm" type="number" min="0" max="300" value="${esc(t.bpm || '')}"></div><div><label class="lab" for="d-key">Key</label><input class="field" id="d-key" data-f="key" value="${esc(t.key)}"></div></div>
   <label class="lab">Versions</label><div class="vers" id="d-vers">${versHTML(t)}</div>
   <div class="crow" style="margin-top:6px"><button class="btn sm" data-act="ver-add">${ico('plus', 14)} Add a version</button></div>
   <label class="lab" for="d-lyr">Lyrics</label><textarea class="field" id="d-lyr" data-f="lyrics" rows="5" style="resize:vertical;min-height:96px" placeholder="One line per row.">${esc(t.lyrics || '')}</textarea>
@@ -6841,7 +6914,7 @@ async function restoreProject(ents, metaEnt) {
   if (meta.project.look) { const L = JSON.parse(JSON.stringify(meta.project.look)), bf = L.bg && L.bg.file && byPath(L.bg.file); if (L.bg) { delete L.bg.file; delete L.bg.img; }
     if (bf) { const key = 'bg:' + c.id; await DB.put(key, bf.blob); srcs[key] = URL.createObjectURL(bf.blob); L.bg.img = key; } else if (L.bg && L.bg.kind === 'image') L.bg.kind = ''; c.look = L; }
   for (const mt of meta.tracks) {
-    const e = mt.file && byPath(mt.file); const t = newTrack(e ? e.blob : null, mt.title, mt.artist, { features: mt.features || [], featInTitle: !!mt.featInTitle, status: ST[mt.status] ? mt.status : 'demo', bpm: mt.bpm || 0, key: mt.key || '', tags: mt.tags || '', lyrics: mt.lyrics || '', ext: mt.ext });
+    const e = mt.file && byPath(mt.file); const t = newTrack(e ? e.blob : null, mt.title, mt.artist, { features: mt.features || [], featInTitle: !!mt.featInTitle, status: ST[mt.status] ? mt.status : 'demo', bpm: +mt.bpm || 0, /* a number, never text: an imported project.json can't carry markup in here */ key: mt.key || '', tags: mt.tags || '', lyrics: mt.lyrics || '', ext: mt.ext });
     if (e) { const u = URL.createObjectURL(e.blob); srcs[t.id] = u; t.dur = await probeDur(u); await DB.put(t.id, e.blob); } else { t.file = false; t.dur = mt.dur || 180; }
     for (const v of mt.versions || []) { const ve = byPath(v.file); if (!ve) continue; const id = uid(), u = URL.createObjectURL(ve.blob); srcs[id] = u; await DB.put(id, ve.blob); t.versions.push({ id, name: v.name, dur: v.dur || await probeDur(u), added: v.added || Date.now() }); if (mt.ver === v.id) t.ver = id; }
     S.tracks.push(t); c.tracks.push(t.id);
@@ -6855,7 +6928,7 @@ async function restoreProject(ents, metaEnt) {
 /* ---------- events ---------- */
 function confirmBtn(el, label) { if (el.dataset.armed) return true; el.dataset.armed = '1'; el.blur(); const old = el.innerHTML; el.classList.add('armed'); el.textContent = label; setTimeout(() => { if (el.isConnected) { delete el.dataset.armed; el.classList.remove('armed'); el.innerHTML = old; } }, 3000); return false; }
 const SIDE_TABS = new Set(['stats', 'archived']); /* pages opened from the bottom-left buttons, not from the Library menu */
-function act(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null;
+function act(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/sort|move|order|drag|drop|swap|reorder/i.test(a)) UI.flipUntil = Date.now() + 700;
   if (UI.vw && el && el.closest && el.closest('#side') && /^(nav|col|play-col|go-|newcol)/.test(a)) closeViewer(); // leaving the viewer for somewhere else
   if (el && el.classList && ((el.classList.contains('navbtn') && a === 'nav' && el.dataset.view === S.view && !UI.vw && !(S.view === 'cd' && !S.cd.home) && !(S.view === 'library' && SIDE_TABS.has(S.libTab)) && !(S.view === 'cdplayer' && !UI.cpGrid)) || (el.parentElement && el.parentElement.classList.contains('seg') && el.classList.contains('on')))) return; // already there
   const id = el.dataset.id, k = el.dataset.k;
@@ -6968,7 +7041,7 @@ function act(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null;
     case 'pref-skin': if (!themeOwned(k)) { openModal('themes'); break; } if (UI.modal && (UI.modal.kind === 'profile' || UI.modal.kind === 'themes')) setTimeout(() => openModal(UI.modal.kind), 0); S.prefs.skin = k; save(); applyPrefs(); if (UI.vw) vwBg(); if (UI.modal && UI.modal.kind === 'look') setTimeout(() => openModal('look', UI.modal.id), 0); applyLook(); projGradient(); if (C3) buildCase(); refresh(); break;
     case 'pref-theme': S.prefs.theme = k; save(); applyPrefs(); if (UI.vw) vwBg(); if (C3) buildCase(); if (S.view === 'settings' && el && el.parentElement) { [...el.parentElement.children].forEach(b => { b.classList.toggle('on', b === el); b.setAttribute && b.hasAttribute('aria-pressed') && b.setAttribute('aria-pressed', b === el); }); applySlides(); } else refresh(); break;
     case 'plug-tog': plugToggle(k, el); break;
-    case 'pref-tog': if (k.startsWith('snd-')) { const g = k.slice(4); S.prefs.sndOff = { ...(S.prefs.sndOff || {}), [g]: !(S.prefs.sndOff || {})[g] }; save(); renderMain(); break; } if (k === 'sounds' && S.prefs.sounds === undefined) S.prefs.sounds = true; if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; if (k === 'btn3d' && S.prefs.btn3d === undefined) S.prefs.btn3d = false; S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } if (k === 'btn3d') applySkin(); if (k === 'expBuild' && window.tpDesktop) { tpDesktop.expBuild && tpDesktop.expBuild(S.prefs.expBuild); toast(S.prefs.expBuild ? 'Experimental builds on. Check for updates to get the newest test version.' : 'Back on stable builds. You get the next stable version when it comes out.'); } if (k === 'sounds') renderMain(); el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
+    case 'pref-tog': if (k.startsWith('snd-')) { const g = k.slice(4); S.prefs.sndOff = { ...(S.prefs.sndOff || {}), [g]: !(S.prefs.sndOff || {})[g] }; save(); renderMain(); break; } if (k === 'sounds' && S.prefs.sounds === undefined) S.prefs.sounds = true; if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; if (k === 'btn3d' && S.prefs.btn3d == null) S.prefs.btn3d = btn3dOn(); S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } if (k === 'btn3d') applySkin(); if (k === 'expBuild' && window.tpDesktop) { tpDesktop.expBuild && tpDesktop.expBuild(S.prefs.expBuild); toast(S.prefs.expBuild ? 'Experimental builds on. Check for updates to get the newest test version.' : 'Back on stable builds. You get the next stable version when it comes out.'); } if (k === 'sounds') renderMain(); el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
     case 'backup': backupAll(); break;
     case 'restore': if (!confirmBtn(el, 'Click again, then choose the backup')) break; $('#restorefile').click(); break;
     case 'wipe': if (!confirmBtn(el, 'Click again to erase everything')) break; try { localStorage.removeItem(KEY); } catch (e) { } try { indexedDB.deleteDatabase('glassroom'); } catch (e) { } setTimeout(() => location.reload(), 300); break;

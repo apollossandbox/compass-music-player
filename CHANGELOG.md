@@ -2,6 +2,17 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.26 · 2026-11-25
+
+- Your projects' real 3D cases (exactly as the CD editor shows them) go to your cloud, so the phone shows them. They update when you change a design.
+- Buttons: 3D by default (Crystal and Movie; Classic starts flat). The app starts in Crystal.
+- Every button sinks a little when pressed, mouse or touch, in 2D and 3D. Panels, covers, menus and the player bar have soft shadows for depth.
+- Redrawing a page no longer slides every button around; only reordering does.
+- Launcher opens smoothly: scan results, icons and recent projects arrive in one quiet update after the page has opened.
+- CD viewer: song title and artist stay readable on the dark studio in light mode.
+- Background profile saves never show an error message.
+- Security: song tempo and links from imported projects can't carry code; project colors and fonts are checked.
+
 ## 2.0.25 · 2026-11-25
 
 - Plug-ins: a new Plug-ins section in Settings. Official plug-ins are bundled with the app and off until you turn them on.

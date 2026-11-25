@@ -17,12 +17,12 @@ service cloud.firestore {
     match /users/{uid} {
       // the developer account can look people up and change their username from the release site; nothing else
       allow read: if isDev();
-      allow create, update: if isDev() && request.resource.data.keys().hasOnly(['artist', 'name', 'email', 'photo', 'updated', 'username', 'roles', 'avatar'])
+      allow create, update: if isDev() && request.resource.data.keys().hasOnly(['artist', 'name', 'email', 'photo', 'updated', 'username', 'roles', 'avatar', 'skin', 'tone'])
         && (resource == null || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username', 'updated']));
       // reads and writes are separate rules: request.resource doesn't exist on a read, so mixing them blocked people from reading their own profile
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['artist', 'name', 'email', 'photo', 'updated', 'username', 'roles', 'avatar'])
+        && request.resource.data.keys().hasOnly(['artist', 'name', 'email', 'photo', 'updated', 'username', 'roles', 'avatar', 'skin', 'tone'])
         && (!('avatar' in request.resource.data) || request.resource.data.avatar.size() < 150000);
       // the library list: what is in this person's Compass (no audio), saved as one JSON text field
       match /library/{doc} {
