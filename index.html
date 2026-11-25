@@ -5368,9 +5368,10 @@ function renderArtistStore(m) {
 }
 /* Music Store: everything here comes from the Compass release site (the token server's public Store list) */
 const STORE_API = 'https://compass-tokens.compassmusicplayer.workers.dev';
+const srvFrontSaved = () => { try { return JSON.parse(localStorage.getItem('compass.storeFront')) || {}; } catch (e) { return {}; } }; /* offline: the Store keeps the last header set on the release site */
 async function storeLoad(force) {
   if (UI.srvBusy || (UI.srv && !force && Date.now() - UI.srvAt < 60000)) return; UI.srvBusy = true;
-  try { const r = await fetch(STORE_API + '/v1/store'); const j = await r.json(); UI.srv = j.releases || []; UI.srvFront = j.front || {}; UI.srvErr = null; } catch (e) { UI.srvErr = "Couldn't reach the Music Store. Check your connection."; if (!UI.srv) UI.srv = []; }
+  try { const r = await fetch(STORE_API + '/v1/store'); const j = await r.json(); UI.srv = j.releases || []; UI.srvFront = j.front || {}; UI.srvErr = null; try { localStorage.setItem('compass.storeFront', JSON.stringify(UI.srvFront)); } catch (e) {} } catch (e) { UI.srvErr = "Couldn't reach the Music Store. Check your connection."; if (!UI.srv) UI.srv = []; if (!UI.srvFront) UI.srvFront = srvFrontSaved(); }
   UI.srvAt = Date.now(); UI.srvBusy = false; if (S.view === 'store') renderMain();
 }
 const srvCover = (r, px) => r.cover ? `background:url('${lod(STORE_API + r.cover, px || 200)}') center/cover` : cover(200, 260); // single quotes: this sits inside a double-quoted style attribute; the smaller copy shows from the next draw
@@ -5523,7 +5524,7 @@ function cpIslHTML(c) {
 function cpIslPaint() { const el = $('#cp-isl'); if (!el) return; const c = cpList()[UI.cpI || 0]; if (c) el.innerHTML = cpIslHTML(cdLink(c) || c); }
 function cpStep(k) { const L = cpList(); if (L.length < 2) return; UI.cpI = ((UI.cpI || 0) + k + L.length) % L.length; UI.cpId = L[UI.cpI].id; UI.cpOpen = UI.cpDisc = false; if (C3) { C3.tx = .06; C3.ty = 0; } UI.swayBase = 0; UI.spT = 0; UI.spHeld = false; renderMain(); }
 function renderStore(m) {
-  if (!UI.srv) { storeLoad(); m.innerHTML = '<header class="head"><div><h1>Music Store</h1><p class="faint">Loading…</p></div></header>'; return; }
+  if (!UI.srv) { storeLoad(); m.innerHTML = `<header class="head"><div><h1>${esc(srvFrontSaved().pageTitle || 'Music Store')}</h1><p class="faint">Loading…</p></div></header>`; return; }
   storeLoad(); const R = UI.srv, open = UI.srvOpen && R.find(r => r.id === UI.srvOpen);
   const card = (r, n) => `<div class="scard" style="--n:${n}" data-act="srv-open" data-id="${r.id}" role="button" tabindex="0"><div class="acard-art"><span class="srv-art-i" style="${srvCover(r)}"></span></div><b>${esc(r.title)}</b><span class="faint small">${esc(r.artist)}${(r.songs || []).length ? ' · ' + plural(r.songs.length, 'song') : ''}</span><span class="sprice">${srvOwned(r) ? seal(13) + ' Owned' : srvPrice(r)}</span></div>`;
   if (open) { // product page: the case with its disc on the left, buying on the right
