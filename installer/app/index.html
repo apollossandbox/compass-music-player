@@ -738,6 +738,23 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .disc-empty { padding: 10px 12px; margin: 0; } /* undesignated drawer (bh-addlib): songs made for the project that aren't on its tracklist */
 .cuts { margin: 14px 4px 0; } .cuts-h { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; color: var(--ink2); background: transparent; border: 1px solid var(--line); font-weight: 700; font-size: 14px; cursor: pointer; } .cuts-h:hover { color: var(--ink); } .cuts-h svg { transition: transform .2s; } .cuts.open .cuts-h svg { transform: rotate(90deg); }
 .cuts-list { margin-top: 8px; padding: 6px 0; border-radius: 12px; border: 1px dashed var(--line); background: color-mix(in srgb, var(--ink) 3%, transparent); } .cuts-list .row { opacity: .9; } .cuts-empty { margin: 8px 14px; }
+/* bh-drag: drag ghost, drop targets, picked-up carry, marquee selection, Alt grab */
+#dgGhost { position: fixed; left: -9999px; top: 0; z-index: 9999; pointer-events: none; display: flex; align-items: center; gap: 10px; max-width: 280px; padding: 8px 14px 8px 8px; border-radius: 12px; background: var(--panel3, #0f131a); color: var(--ink, #eef3fa); border: 1px solid var(--line2, rgba(255,255,255,.2)); box-shadow: 0 14px 30px -12px rgba(0,0,0,.6); font: 700 15px Arial, sans-serif; }
+#dgGhost i { flex: none; width: 36px; height: 36px; border-radius: 7px; background: var(--panel2) center/cover; } #dgGhost span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dgGhost em { position: absolute; top: -8px; right: -8px; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 99px; display: grid; place-items: center; font: 700 13px Arial, sans-serif; font-style: normal; background: var(--accent, #78bcff); color: #06080c; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+#dgGhost.carry { left: 0; transition: opacity .15s; opacity: .95; } #dgGhost small { display: block; font-size: 12px; font-weight: 400; color: var(--ink2); }
+.dg-over { outline: 2px solid var(--accent, #78bcff) !important; outline-offset: -2px; background: color-mix(in srgb, var(--accent, #78bcff) 10%, transparent) !important; transition: background .15s; }
+.row.dg-before { box-shadow: inset 0 3px 0 var(--accent, #78bcff) !important; } .row.dg-after { box-shadow: inset 0 -3px 0 var(--accent, #78bcff) !important; }
+.cuts.dg-over { outline: none !important; background: none !important; } .cuts.dg-over .cuts-h, .cuts.dg-over .cuts-list { border-color: var(--accent, #78bcff); color: var(--ink); background: color-mix(in srgb, var(--accent, #78bcff) 12%, transparent); }
+body.dg-on #side :is(.colitem, .stile):not(.dg-ok), body.dg-on #main .acard:not(.dg-ok), body.dg-on #main .lib-arch { opacity: .28; filter: grayscale(.6); transition: opacity .2s; }
+body.dg-on #side :is(.colitem, .stile).dg-ok, body.dg-on #main .acard.dg-ok { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent, #78bcff) 45%, transparent); }
+body.dg-carry, body.dg-carry * { cursor: copy !important; }
+.dg-marq { position: fixed; z-index: 9998; pointer-events: none; border-radius: 0; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.85); }
+:root:is([data-tone="light"], [data-theme="light"]) .dg-marq { background: rgba(0,0,0,.10); border-color: rgba(0,0,0,.8); }
+.acard.picked { outline: 2px solid var(--accent, #78bcff); outline-offset: 3px; border-radius: 14px; }
+body.dg-alt :is(#list .row, #main .acard[data-id], .dischead, #covwrap .bigcov) { cursor: grab !important; outline: 1px dashed var(--ink3); outline-offset: -1px; } body.dg-alt :is(#list .row, #main .acard[data-id]) * { cursor: grab !important; }
+.dg-ask { position: fixed; z-index: 10000; display: flex; gap: 8px; padding: 10px; border-radius: 14px; background: var(--panel, #0f131a); border: 1px solid var(--line2); box-shadow: 0 18px 40px -14px rgba(0,0,0,.7); animation: dgIn .14s ease-out; } .dg-ask .btn { font-size: 15px; } .dg-ask kbd { opacity: .7; font-size: 12px; margin-left: 6px; }
+@keyframes dgIn { from { opacity: 0; transform: translateY(4px); } }
 .disc-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin: 12px 4px 0; padding: 8px 14px; border-radius: 99px; color: var(--ink2); border: 1px dashed var(--line); font-weight: 600; } .disc-add:hover { color: var(--ink); border-color: var(--ink3); }
 .pfoot { display: flex; flex-direction: column; gap: 2px; padding: 22px 12px 8px; font-size: 12.5px; color: var(--ink3); } .pfoot b { color: var(--ink2); font-weight: 600; }
 .mdet summary { cursor: pointer; font-weight: 700; font-size: 13px; padding: 8px 0; } .mdet[open] summary { margin-bottom: 4px; }
@@ -3776,7 +3793,7 @@ const colhead = `<div class="colhead"><span></span><span>Title</span><span></spa
 const cutIds = c => { const on = new Set(c.tracks || []); return [...new Set((c.cuts || []).filter(id => !on.has(id) && trk(id)))]; };
 const cutsShown = c => !!c && !isFolder(c) && !isMine(c) && S.prefs.cutsDrawer !== false && !c.cutsHidden;
 function cutsHTML(c) { if (!cutsShown(c)) return ''; const ids = cutIds(c), open = !!(UI.cutsOpen || {})[c.id];
-  return `<div class="cuts ${open ? 'open' : ''}" data-id="${c.id}"><button class="cuts-h" data-act="cuts-tog" data-id="${c.id}" aria-expanded="${open}" title="Right-click for options">${ico('next', 14)} Undesignated · ${ids.length}</button>${open ? `<div class="cuts-list">${ids.map((id, i) => rowHTML(trk(id), i, true).replace('data-row="col"', 'data-row="cut"')).join('') || '<p class="faint small cuts-empty">Songs made for this project that aren’t on the tracklist. Use “Move to undesignated” in a song’s menu.</p>'}</div>` : ''}</div>`; }
+  return `<div class="cuts ${open ? 'open' : ''}" data-id="${c.id}"><button class="cuts-h" data-act="cuts-tog" data-id="${c.id}" aria-expanded="${open}" title="Right-click for options">${ico('next', 14)} Undesignated · ${ids.length}</button>${open ? `<div class="cuts-list">${ids.map((id, i) => rowHTML(trk(id), i, true).replace('data-row="col"', 'data-row="cut"')).join('') || '<p class="faint small cuts-empty">Songs made for this project that aren’t on the tracklist. Drag songs here, or use “Move to undesignated” in a song’s menu.</p>'}</div>` : ''}</div>`; }
 function cutsMove(c, id, into, disc) { if (!c) return false; c.cuts = (c.cuts || []).filter(x => x !== id);
   if (into) { if (c.tracks.includes(id)) return false; c.tracks.push(id); if (disc && hasDiscs(c) && c.discs.some(d => d.id === disc)) { c.discOf = c.discOf || {}; c.discOf[id] = disc; } }
   else { c.tracks = c.tracks.filter(x => x !== id); if (c.discOf) Reflect.deleteProperty(c.discOf, id); c.cuts.push(id); }
@@ -4043,7 +4060,7 @@ function renderProject(m) {
   const fol = isFolder(c), playing = S.playing && ts.some(t => t.id === S.cur), dig = isMine(c);
   if (fol) { m.innerHTML = folderHero(c) + (colTracks(c).length ? colhead : '') + '<div id="list" class="list"></div>'; S.projTab = 'tracks'; return; } /* bh-folders: the folder page */
   m.innerHTML = `<section class="chero">
-    <div class="covcol"><div class="covwrap" id="covwrap"><div class="bigcov" style="${artFull(c) ? `background:url(${lod(artFull(c), 340)}) center/cover` : pcovFull(c)}"${lodAttr(artFull(c), 340)}></div></div></div>
+    <div class="covcol"><div class="covwrap" id="covwrap"><div class="bigcov" draggable="true" style="${artFull(c) ? `background:url(${lod(artFull(c), 340)}) center/cover` : pcovFull(c)}"${lodAttr(artFull(c), 340)}></div></div></div>
     <div class="cinfo">
       <div class="eyebrow">${isMine(c) ? `<span class="eb-ro">${isVerified(c) ? 'Digital album' : 'Local album'}</span>${ownBadge(c)}` : picker('ctype', '', KINDS, c.type, 'ctype')}${c.remote ? dlBadge(c) : cloudBadge(c)}</div>
       <div class="trow"><input class="title-in" id="p-name" data-cf="name" value="${esc(c.name)}" aria-label="Project name" ${isFrozen(c) ? 'readonly tabindex="-1"' : ''}></div>
@@ -6545,6 +6562,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.66', d: '2026-11-25', items: ['Drag and drop: drag songs from Explorer or within Compass Music Player onto any disc, between songs, or into the Undesignated drawer.', 'Drop songs, a selection, a disc or a cover onto another project and choose Move or Duplicate. Hold Shift to pick items up, open another project, and click where they go.', 'Selection box: drag on empty space to select several songs or projects; Ctrl adds to the selection. Hold Alt to show the grab cursor.'] },
   { v: '2.0.65', d: '2026-11-25', items: ['Wording throughout the app, the web app and shared links is more formal and precise.'] },
   { v: '2.0.64', d: '2026-11-25', items: ['Updates finish quietly: the download progress closes on its own and a single notice says the update is ready.'] },
   { v: '2.0.63', d: '2026-11-25', items: ['Play on your other devices, like Spotify: the devices button (player bar, phone mini player, Now Playing) moves playback between your computer and phone, and either one can control the other.', 'From your phone, Open in FL Studio opens the project on your computer when it\'s on.', 'Projects can stay on your computer: New project, Import and Publish ask Sync to cloud or Keep on this computer. Your phone can still play and download those songs while your computer is on.', 'Shared links can let people Add to library: as a single, into one of their projects, or to their songs, with the song\'s details and DAW info.', 'Projects have an Undesignated drawer for cuts at the bottom of the tracklist; hide it per project or everywhere.'] },
@@ -10672,6 +10690,165 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   setTimeout(() => queueAnalysis(S.tracks.map(keyOf)), 2500);
   setTimeout(async () => { let n = 0; for (const t of S.tracks) { if (t.size) continue; const b = await DB.get(keyOf(t)); if (b) { t.size = b.size; n++; } } if (n) save(); }, 3000);
 })();
+/* bh-drag: songs, a selection, a disc or a cover can be dragged into the undesignated drawer, any disc, between rows, or onto another project
+   (sidebar or Library). Files from the computer import straight into the spot they're dropped on. Shift while dragging picks the item up:
+   it follows the mouse so you can open another project and click where it goes (Esc cancels). Drag on empty space draws a selection box. */
+const DG = { p: null, carry: null, skip: 0 };
+const dgCol = () => S.view === 'collection' && col(S.colId);
+const dgEditable = c => !!(c && !isFolder(c) && !isMine(c) && !c.archived && !isFrozen(c) && !c.example);
+function dgFromEl(el) {
+  if (!el || !el.closest) return null;
+  const r = el.closest('.row[data-id]'); if (r && trk(r.dataset.id)) { const id = r.dataset.id, ids = UI.sel.size > 1 && UI.sel.has(id) ? [...UI.sel].filter(trk) : [id]; const c = dgCol(); return { kind: 'songs', ids, from: c ? c.id : null, cut: r.dataset.row === 'cut' }; }
+  const h = el.closest('.dischead[data-disc]'), c = dgCol(); if (h && c && hasDiscs(c)) { const d = c.discs.find(x => x.id === h.dataset.disc); return d && { kind: 'disc', disc: d.id, name: discLabel(c, d), from: c.id, ids: c.tracks.filter(id => discOf(c, id) === d.id) }; }
+  if (el.closest('#covwrap .bigcov') && c && coverObj(c)) return { kind: 'cover', from: c.id, cover: c.cover };
+  return null;
+}
+function dgTarget(el, y) {
+  if (!el || !el.closest || el.closest('#modal, #ps, #ctx, .dg-ask')) return null;
+  const pj = el.closest('#side [data-act="col"][data-id], #main .acard[data-id]');
+  if (pj) { const c = col(pj.dataset.id); return dgEditable(c) ? { where: 'proj', c, el: pj } : null; }
+  const c = dgCol(); if (!dgEditable(c) || !el.closest('#main')) return null;
+  const after = r => { const b = r.getBoundingClientRect(); return y != null && y > b.top + b.height / 2; };
+  const cu = el.closest('.cuts'); if (cu) { const r = el.closest('.row[data-row="cut"]'); return { where: 'cuts', c, el: r || cu, ref: r && r.dataset.id, after: r && after(r) }; }
+  const r = el.closest('.row[data-row="col"]'); if (r) { const dc = r.closest('.discol'); return { where: 'row', c, el: r, ref: r.dataset.id, after: after(r), disc: dc && dc.dataset.disc }; }
+  const dc = el.closest('.discol'); if (dc) return { where: 'disc', c, el: dc, disc: dc.dataset.disc };
+  if (el.closest('#list, .colhead, .chero, .pfoot') || el.id === 'main') return { where: 'list', c, el: $('#list') || el };
+  return null;
+}
+function dgMark(T) {
+  $$('.dg-over, .dg-before, .dg-after').forEach(x => { if (!T || x !== T.el) x.classList.remove('dg-over', 'dg-before', 'dg-after'); });
+  if (!T || !T.el) return; const row = !!T.ref && T.el.classList.contains('row');
+  T.el.classList.toggle('dg-before', row && !T.after); T.el.classList.toggle('dg-after', row && !!T.after); T.el.classList.toggle('dg-over', !row);
+  if (T.where === 'cuts' && !(UI.cutsOpen || {})[T.c.id]) { if (DG.openT !== T.c.id) { clearTimeout(DG.openTm); DG.openT = T.c.id; DG.openTm = setTimeout(() => { if (!DG.p && !DG.carry && !DG.files) return; (UI.cutsOpen = UI.cutsOpen || {})[T.c.id] = true; renderList(); }, 550); } } /* hovering the closed drawer opens it */
+  else if (T.where !== 'cuts') { clearTimeout(DG.openTm); DG.openT = null; }
+}
+function dgValid() { $$('#side [data-act="col"][data-id], #main .acard[data-id]').forEach(x => x.classList.toggle('dg-ok', dgEditable(col(x.dataset.id)))); } /* while dragging, only projects show as places to drop */
+function dgOn(on) { document.body.classList.toggle('dg-on', !!on); if (on) dgValid(); else { DG.files = false; $$('.dg-ok').forEach(x => x.classList.remove('dg-ok')); dgMark(null); clearTimeout(DG.openTm); DG.openT = null; } }
+function dgGhost(P, carry) {
+  let g = $('#dgGhost'); if (!g) { g = document.createElement('div'); g.id = 'dgGhost'; document.body.appendChild(g); }
+  const t = P.ids && trk(P.ids[0]), n = P.kind === 'cover' ? 1 : P.ids.length, src = P.kind === 'cover' || P.kind === 'disc' ? col(P.from) : t && (col(P.from) || S.cols.find(c => !isFolder(c) && c.tracks.includes(t.id))), art = src && artOf(src);
+  const name = P.kind === 'cover' ? 'Cover of ' + col(P.from).name : P.kind === 'disc' ? P.name : t ? dispTitle(t) : 'Songs';
+  g.innerHTML = `<i style="${art ? `background-image:url('${art}')` : ''}"></i><span>${esc(name)}${carry ? '<small>Click where it goes · Esc cancels</small>' : ''}</span>${n > 1 ? `<em>${n}</em>` : ''}`; g.classList.toggle('carry', !!carry); return g;
+}
+const dgClean = () => { const g = $('#dgGhost'); if (g) { g.classList.remove('carry'); g.style.transform = ''; } };
+/* Move here / Duplicate here at the drop point; moving inside one project doesn't ask */
+function dgAsk(x, y) {
+  return new Promise(res => { $$('.dg-ask').forEach(e => e.remove()); const b = document.createElement('div'); b.className = 'dg-ask'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Move or duplicate');
+    b.innerHTML = `<button class="btn primary sm" data-k="move">Move here<kbd>Enter</kbd></button><button class="btn sm" data-k="dup">Duplicate here<kbd>D</kbd></button><button class="btn sm" data-k="">Cancel<kbd>Esc</kbd></button>`;
+    document.body.appendChild(b); const r = b.getBoundingClientRect(); b.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x - r.width / 2)) + 'px'; b.style.top = Math.max(8, Math.min(innerHeight - r.height - 8, y + 14)) + 'px'; b.querySelector('button').focus();
+    const done = k => { b.remove(); removeEventListener('keydown', key, true); document.removeEventListener('pointerdown', out, true); res(k); };
+    const key = e => { const k = e.key.toLowerCase(); if (k === 'enter') done('move'); else if (k === 'd') done('dup'); else if (k === 'escape') done(''); else return; e.preventDefault(); e.stopImmediatePropagation(); };
+    const out = e => { if (!b.contains(e.target)) done(''); };
+    b.onclick = e => { const t = e.target.closest('[data-k]'); if (t) { e.stopPropagation(); done(t.dataset.k); } };
+    addEventListener('keydown', key, true); setTimeout(() => document.addEventListener('pointerdown', out, true), 0); });
+}
+function dgPlace(c, ids, T) {
+  ids = ids.filter(trk); if (!ids.length) return 0; const dz = hasDiscs(c);
+  if (dz) { c.discOf = c.discOf || {}; c.tracks.forEach(id => { c.discOf[id] = discOf(c, id); }); }
+  const anchor = T.ref && !ids.includes(T.ref) ? T.ref : null;
+  c.tracks = c.tracks.filter(x => !ids.includes(x)); c.cuts = (c.cuts || []).filter(x => !ids.includes(x));
+  if (T.where === 'cuts') { let at = anchor ? c.cuts.indexOf(anchor) : -1; at = at < 0 ? c.cuts.length : at + (T.after ? 1 : 0); c.cuts.splice(at, 0, ...ids); if (c.discOf) ids.forEach(id => Reflect.deleteProperty(c.discOf, id)); }
+  else { const d = dz && (T.disc || (anchor && c.discOf[anchor])); let at = anchor ? c.tracks.indexOf(anchor) : -1;
+    if (at < 0) { at = c.tracks.length; if (d) { const last = c.tracks.reduce((m, id, i) => c.discOf[id] === d ? i : m, -1); if (last >= 0) at = last + 1; } } else if (T.after) at++;
+    c.tracks.splice(at, 0, ...ids); if (d) ids.forEach(id => { c.discOf[id] = d; }); c.addedAt = c.addedAt || {}; ids.forEach(id => { if (!c.addedAt[id]) c.addedAt[id] = Date.now(); }); }
+  return ids.length;
+}
+async function dgCover(from, cid, c, move) {
+  const b = await DB.get('art:' + cid); if (!b) return toast('That cover image is missing');
+  const nid = uid(); await DB.put('art:' + nid, b); srcs['art:' + nid] = URL.createObjectURL(b); await makeThumb(nid, b).catch(() => {});
+  c.covers = c.covers || []; c.covers.push({ ...((from.covers || []).find(x => x.id === cid) || {}), id: nid, added: Date.now() }); const main = !c.cover; if (main) c.cover = nid;
+  if (move) { from.covers = (from.covers || []).filter(x => x.id !== cid); if (from.cover === cid) from.cover = from.covers[0] ? from.covers[0].id : null; DB.del('art:' + cid); }
+  save(); refresh(); toast(`${move ? 'Moved' : 'Added'} the cover to ${c.name}${main ? '' : '. Make it the main cover in Edit details.'}`);
+}
+async function dgApply(P, T, x, y) {
+  const c = T.c, from = P.from && col(P.from), cross = !!(from && from !== c);
+  let move = false; if (cross && dgEditable(from)) { const k = await dgAsk(x, y); if (!k) return; move = k === 'move'; }
+  if (P.kind === 'cover') { if (!cross) return; return dgCover(from, P.cover, c, move); }
+  const ids = P.ids.filter(trk); if (!ids.length) return toast('That disc has no songs');
+  if (T.where === 'proj' && !cross && P.kind === 'songs' && ids.every(id => c.tracks.includes(id))) return toast('Already in ' + c.name);
+  if (move) { from.tracks = from.tracks.filter(id => !ids.includes(id)); from.cuts = (from.cuts || []).filter(id => !ids.includes(id)); }
+  if (P.kind === 'disc' && cross) { const had = c.tracks.filter(id => !ids.includes(id)).length; dgPlace(c, ids, { where: 'list' }); if (had) addDisc(c, P.name, ids); }
+  else dgPlace(c, ids, T.where === 'proj' ? { where: 'list' } : T);
+  UI.sel.clear(); save(); refresh();
+  const n = ids.length, dd = T.disc && hasDiscs(c) && c.discs.find(d => d.id === T.disc), what = P.kind === 'disc' ? P.name : n === 1 ? dispTitle(trk(ids[0])) : n + ' songs', spot = T.where === 'cuts' ? 'Undesignated in ' + c.name : dd ? discLabel(c, dd) : c.name;
+  toast(`${cross && !move ? 'Added' : 'Moved'} ${what} to ${spot}`);
+}
+async function dgFiles(fs, T) {
+  const c0 = dgCol(), before = new Set(S.tracks.map(t => t.id)); await handleFiles(fs);
+  const ids = S.tracks.filter(t => !before.has(t.id)).map(t => t.id); if (!ids.length) return;
+  if (c0) c0.tracks = c0.tracks.filter(id => !ids.includes(id));
+  dgPlace(T.c, ids, T.where === 'proj' ? { where: 'list' } : T); save(); refresh();
+  if (T.where === 'cuts' || T.c !== c0 || T.disc) toast(`Added ${plural(ids.length, 'song')} to ${T.where === 'cuts' ? 'Undesignated in ' : ''}${T.c.name}`);
+}
+/* is this drop for the code here, or for the older in-tracklist handlers (which animate the reorder)? */
+function dgMine(P, T, files) {
+  if (!T) return false; if (files) return true; if (!P) return false;
+  if (T.where === 'proj' || P.kind === 'cover') return true;
+  return P.from !== T.c.id || P.cut || T.where === 'cuts';
+}
+const dgFilesOf = e => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+document.addEventListener('dragstart', e => {
+  if (DG.carry) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+  const P = dgFromEl(e.target); if (!P) return;
+  if (e.shiftKey) { e.preventDefault(); e.stopImmediatePropagation(); return dgCarry(P, e); } /* Shift: pick it up */
+  DG.p = P; dgOn(true); const g = dgGhost(P); try { e.dataTransfer.setDragImage(g, -14, -10); } catch (_) { }
+  if (P.kind === 'cover') { e.dataTransfer.setData('text/plain', 'cover:' + P.from); e.dataTransfer.effectAllowed = 'copyMove'; }
+}, true);
+document.addEventListener('dragover', e => {
+  const files = !DG.p && dgFilesOf(e); if (!DG.p && !files) return; if (files && UI.modal) return;
+  if (files && !DG.files) { DG.files = true; document.body.classList.add('dg-on'); dgValid(); }
+  const T = dgTarget(e.target, e.clientY); if (!dgMine(DG.p, T, files)) { dgMark(null); return; }
+  e.preventDefault(); e.stopImmediatePropagation(); e.dataTransfer.dropEffect = /copy|all|uninit/i.test(e.dataTransfer.effectAllowed) ? 'copy' : 'move'; $('#drop').hidden = true; dgMark(T);
+}, true);
+document.addEventListener('drop', e => {
+  const P = DG.p, files = !P && dgFilesOf(e) ? [...e.dataTransfer.files] : null; if (!P && !files) return;
+  const T = dgTarget(e.target, e.clientY); DG.p = null; dgOn(false); dgClean();
+  if (!dgMine(P, T, files) || (files && (UI.modal || !files.length || files.some(f => /\.zip$/i.test(f.name))))) return;
+  e.preventDefault(); e.stopImmediatePropagation(); $('#drop').hidden = true; $$('.dragging, .over, .dropping').forEach(x => x.classList.remove('dragging', 'over', 'dropping'));
+  if (files) dgFiles(files, T); else dgApply(P, T, e.clientX, e.clientY);
+}, true);
+document.addEventListener('dragend', () => { DG.p = null; dgOn(false); dgClean(); }, true);
+document.addEventListener('dragleave', e => { if (!e.relatedTarget && !DG.p) dgOn(false); });
+/* Shift pick-up: the item follows the mouse until you click a spot (sidebar and Library clicks still open projects) */
+function dgCarry(P, e) {
+  DG.carry = P; DG.skip = Date.now() + 400; dgOn(true); document.body.classList.add('dg-carry'); dgGhost(P, true); dgFollow(e.clientX, e.clientY);
+  toast(`Picked up ${P.kind === 'cover' ? 'the cover' : P.kind === 'disc' ? P.name : plural(P.ids.length, 'song')}. Open a project and click where it goes. Esc cancels.`);
+}
+document.addEventListener('pointerdown', e => { DG.press = e.button === 0 && e.shiftKey && !DG.carry && dgFromEl(e.target) ? { x: e.clientX, y: e.clientY, el: e.target } : null; }, true);
+document.addEventListener('pointermove', e => { const p = DG.press; if (!p) return; if (!(e.buttons & 1)) { DG.press = null; return; } if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) return; DG.press = null; const P = dgFromEl(p.el); if (P) dgCarry(P, e); }, true);
+function dgFollow(x, y) { const g = $('#dgGhost'); if (g) g.style.transform = `translate(${x + 16}px, ${y + 14}px)`; }
+function dgDrop() { DG.carry = null; document.body.classList.remove('dg-carry'); dgOn(false); dgClean(); }
+document.addEventListener('mousemove', e => { if (!DG.carry) return; dgFollow(e.clientX, e.clientY); dgValid(); const T = dgTarget(e.target, e.clientY); dgMark(T && T.where !== 'proj' ? T : null); }, true);
+document.addEventListener('click', e => {
+  if (DG.skip > Date.now()) { DG.skip = 0; e.preventDefault(); e.stopImmediatePropagation(); return; } /* the click that ends a pick-up or a selection box isn't a click on a row */
+  if (!DG.carry) return;
+  const T = dgTarget(e.target, e.clientY);
+  if (!T || T.where === 'proj' || e.target.closest('#side, .bar')) return; /* sidebar and Library: open the project, keep carrying */
+  e.preventDefault(); e.stopImmediatePropagation(); const P = DG.carry; dgDrop(); dgApply(P, T, e.clientX, e.clientY);
+}, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && DG.carry) { e.preventDefault(); e.stopImmediatePropagation(); dgDrop(); toast('Put back'); } if (e.key === 'Alt') document.body.classList.add('dg-alt'); }, true);
+addEventListener('keyup', e => { if (e.key === 'Alt') document.body.classList.remove('dg-alt'); }, true);
+addEventListener('blur', () => document.body.classList.remove('dg-alt'));
+document.addEventListener('contextmenu', e => { if (DG.carry) { e.preventDefault(); e.stopImmediatePropagation(); dgDrop(); } }, true);
+/* the selection box: drag on empty space in a tracklist, the drawer or a Library grid; Ctrl adds to what's picked */
+document.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || DG.carry || e.shiftKey || e.altKey || !e.target.closest) return; const t = e.target;
+  if (t.closest('.row, .acard, button, input, a, select, textarea, [data-act], [contenteditable], .dischead, #modal, #ctx, .bar')) return;
+  const box = t.closest('#list, .pgrid, .cuts-list') || (t.id === 'main' && $('#list')); if (!box) return;
+  const cards = !!t.closest('.pgrid'), add = e.ctrlKey || e.metaKey;
+  DG.box = { x: e.clientX, y: e.clientY, cards, base: new Set(add ? (cards ? DG.cardSel || [] : UI.sel) : []), el: null };
+}, true);
+document.addEventListener('mousedown', e => { if (DG.box) e.preventDefault(); }, true); /* no text selection while drawing the box */
+document.addEventListener('pointermove', e => {
+  const b = DG.box; if (!b) return; if (!b.el) { if (Math.hypot(e.clientX - b.x, e.clientY - b.y) < 5) return; b.el = document.createElement('div'); b.el.className = 'dg-marq'; document.body.appendChild(b.el); document.body.classList.add('dg-boxing'); }
+  const L = Math.min(b.x, e.clientX), T = Math.min(b.y, e.clientY), R = Math.max(b.x, e.clientX), B = Math.max(b.y, e.clientY);
+  Object.assign(b.el.style, { left: L + 'px', top: T + 'px', width: R - L + 'px', height: B - T + 'px' });
+  const hit = x => { const r = x.getBoundingClientRect(); return r.right > L && r.left < R && r.bottom > T && r.top < B; };
+  if (b.cards) { const s = new Set(b.base); $$('#main .pgrid .acard[data-id]').forEach(x => { if (hit(x)) s.add(x.dataset.id); x.classList.toggle('picked', s.has(x.dataset.id)); }); DG.cardSel = s; }
+  else { UI.sel = new Set(b.base); $$('#list .row[data-id]').forEach(x => { if (hit(x)) UI.sel.add(x.dataset.id); }); $$('#list .row[data-id]').forEach(x => x.classList.toggle('picked', UI.sel.has(x.dataset.id))); }
+  const m = $('#main'), mr = m.getBoundingClientRect(); if (e.clientY > mr.bottom - 40) m.scrollTop += 12; else if (e.clientY < mr.top + 40) m.scrollTop -= 12; /* near the edge the page scrolls */
+}, true);
+document.addEventListener('pointerup', () => { const b = DG.box; DG.box = null; if (!b || !b.el) return; b.el.remove(); document.body.classList.remove('dg-boxing'); DG.skip = Date.now() + 400; if (!b.cards && UI.sel.size) UI.selAnchor = [...UI.sel][0]; }, true);
 </script>
 
 </body></html>

@@ -1,5 +1,5 @@
 {
-  "version": "2.0.65",
+  "version": "2.0.66",
   "installerVersion": "2.0.59",
   "live": {
     "shell": "f20bdd86da3b301a",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "35e3881aa63a3089f22410f8596813833b459d9578f8e78060bf2c93a806b91c",
-        "size": 1523878
+        "sha256": "0b9249e4d75a3af3b7203b04e47bf1533bc13edb73b620aed2552c22abbb540a",
+        "size": 1544622
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,18 @@
   "file": "Compass-Setup.exe",
   "size": 85108430,
   "sha256": "896ec4026b101febeb62e896cecd6dd5214ccc85792ec563913942681b39cb87",
-  "notes": "Wording throughout the app, the web app and shared links is more formal and precise.",
+  "notes": "Drag and drop: drag songs from Explorer or within Compass Music Player onto any disc, between songs, or into the Undesignated drawer. Drop songs, a selection, a disc or a cover onto another project and choose Move or Duplicate. Hold Shift to pick items up, open another project, and click where they go. Selection box: drag on empty space to select several songs or projects; Ctrl adds to the selection. Hold Alt to show the grab cursor.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.66",
+      "d": "2026-11-25",
+      "items": [
+        "Drag and drop: drag songs from Explorer or within Compass Music Player onto any disc, between songs, or into the Undesignated drawer.",
+        "Drop songs, a selection, a disc or a cover onto another project and choose Move or Duplicate. Hold Shift to pick items up, open another project, and click where they go.",
+        "Selection box: drag on empty space to select several songs or projects; Ctrl adds to the selection. Hold Alt to show the grab cursor."
+      ]
+    },
     {
       "v": "2.0.65",
       "d": "2026-11-25",
@@ -278,18 +287,6 @@
         "Soundboard: Keys work everywhere is now called Global Keybinds.",
         "Soundboard trimmer moves like FL Studio's playlist: the wheel scrolls, Ctrl+wheel zooms at the mouse, drag the time ruler to zoom and scroll, right-drag pans, double-click the ruler or press F to fit the whole sound. The overview strip works as a scrollbar.",
         "Shared links play in a Now Playing card: cover, ±10 seconds, volume, time left, and AirPlay on iPhone."
-      ]
-    },
-    {
-      "v": "2.0.46",
-      "d": "2026-11-25",
-      "items": [
-        "Soundboard: looks and follows the app's style, light and dark, live.",
-        "Your existing keys work again (plain keys like A or 1 too). By default keys only play sounds while the Soundboard is showing; turn on Keys work everywhere (bottom right, next to Overlap sounds) to use them on any page, and in other apps for keys with Ctrl, Alt or Shift, F-keys and the numpad.",
-        "Right-click Soundboard in the sidebar › Open in its own window: the full board in a separate window, keys and all.",
-        "New trimmer: big zoomable waveform, handles that snap to clean points, 1 ms nudges, typed start/end/fades, loop preview.",
-        "Import from your original Compass Soundboard brings over every sound, page, key, trim, volume and colour; running it again never duplicates.",
-        "Sounds start instantly: the silence before each sound is cut automatically, sounds are ready in memory, and they fire on key-down and pointer-down."
       ]
     }
   ]
