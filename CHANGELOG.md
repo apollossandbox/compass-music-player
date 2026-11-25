@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.58 · 2026-11-25
+
+- Security: Compass Music Player only opens DAWs it found or that you picked, only writes project files into folders you chose, and ignores network paths from the cloud.
+- Security: draft releases stay private; library and big uploads count toward storage correctly; share links with downloads off only stream the phone copy; reports, plays, logs and code redeeming are protected against abuse.
+
 ## 2.0.57 · 2026-11-25
 
 - Vinyl: CD Creator › Template › Vinyl makes a 12 in LP design (sleeve front, back, spine, inner sleeve, side A and B labels) with print files, a 3D sleeve and record, and a CD | Vinyl switch in the CD Player. The record spins while its songs play.
