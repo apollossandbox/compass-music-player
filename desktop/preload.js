@@ -1,6 +1,14 @@
 // Gives the page a small, safe bridge to the desktop app: version, update check and the FL Studio link.
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
-contextBridge.exposeInMainWorld('tpDesktop', {
+/* The Compass Soundboard in its own window (compass-plugin://soundboard/): it gets only the soundboard's calls, never Compass's bridge.
+   The main process checks again that each call comes from that window and is one the board may make. */
+if (location.protocol === 'compass-plugin:') {
+  const OK = /^(lib:(load|save)|sounds:(pick|pickOne|importBytes|read|copy|delete|openFolder)|hotkeys:(set|pause)|kit:(scan|folder|pickFolder|pickFile|auto|read)|preset:(export|import)|import:(scan|run|pick)|binds:set|openExternal|popUnmounted)$/;
+  if (location.hostname === 'soundboard') contextBridge.exposeInMainWorld('sbWin', {
+    call: (ch, ...a) => typeof ch === 'string' && OK.test(ch) ? ipcRenderer.invoke('soundboard:' + ch, ...a) : Promise.reject(new Error('Not allowed: ' + ch)),
+    on: fn => { ipcRenderer.on('soundboard:ev', (e, ev, data) => fn(String(ev), data)); }
+  });
+} else contextBridge.exposeInMainWorld('tpDesktop', {
   version: ipcRenderer.sendSync('tp-version') || '',
   checkForUpdates: exp => ipcRenderer.invoke('tp-check-updates', !!exp),
   updateInfo: exp => ipcRenderer.invoke('tp-update-info', !!exp),
@@ -29,7 +37,8 @@ contextBridge.exposeInMainWorld('tpDesktop', {
   soundboard: {
     scheme: true, // the plug-in is served from compass-plugin://
     call: (ch, ...a) => /^[a-zA-Z]+(:[a-zA-Z]+)?$/.test(ch) ? ipcRenderer.invoke('soundboard:' + ch, ...a) : Promise.reject(new Error('Bad call')),
-    onHotkey: fn => { const f = (e, id) => fn(id); ipcRenderer.on('soundboard:hotkey', f); return () => ipcRenderer.removeListener('soundboard:hotkey', f); }
+    onHotkey: fn => { const f = (e, id) => fn(id); ipcRenderer.on('soundboard:hotkey', f); return () => ipcRenderer.removeListener('soundboard:hotkey', f); },
+    on: (ev, fn) => { if (!/^(window|binds)$/.test(ev)) return () => {}; const f = (e, d) => fn(d); ipcRenderer.on('soundboard:' + ev, f); return () => ipcRenderer.removeListener('soundboard:' + ev, f); } // its own window closed; its keys while it is in that window
   },
   onChangelog: fn => ipcRenderer.on('tp-changelog', (e, data) => fn(data)),
   // FL Studio link: install the FL script, keep sent WAVs on disk, and drag them into FL
