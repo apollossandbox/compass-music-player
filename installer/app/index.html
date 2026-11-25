@@ -738,7 +738,19 @@ body[data-view="cd"] .acct-chip { display: none; } body[data-view="cd"] .toast {
 .disc-empty { padding: 10px 12px; margin: 0; } .disc-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin: 12px 4px 0; padding: 8px 14px; border-radius: 99px; color: var(--ink2); border: 1px dashed var(--line); font-weight: 600; } .disc-add:hover { color: var(--ink); border-color: var(--ink3); }
 .pfoot { display: flex; flex-direction: column; gap: 2px; padding: 22px 12px 8px; font-size: 12.5px; color: var(--ink3); } .pfoot b { color: var(--ink2); font-weight: 600; }
 .mdet summary { cursor: pointer; font-weight: 700; font-size: 13px; padding: 8px 0; } .mdet[open] summary { margin-bottom: 4px; }
-.mlogo { display: flex; align-items: center; gap: 12px; margin-top: 8px; } .mlogo > div { flex: 1; display: flex; flex-direction: column; gap: 2px; } .mlogo-pv { width: 92px; height: 52px; border-radius: 8px; border: 1px dashed var(--line); background: var(--panel2) center/contain no-repeat; display: grid; place-items: center; color: var(--ink3); }
+.mlogo { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-top: 8px; } .mlogo > div { flex: 1 1 100%; display: flex; flex-direction: column; gap: 2px; } .mlogo-pv { width: 92px; height: 52px; border-radius: 8px; border: 1px dashed var(--line); background: var(--panel2) center/contain no-repeat; display: grid; place-items: center; color: var(--ink3); }
+.mlogo .btn.sm { flex: none; }
+/* bh-plogo: the logo editor (trim, rotate, size, white/black, remove a background; preview on dark and light) */
+.le-ov { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: rgba(0,0,0,.6); }
+.le { width: min(820px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.8); font-size: 15px; }
+.le h3 { margin: 0 0 12px; font-size: 19px; } .le-pv { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .le-pv div { height: 220px; border-radius: 12px; display: grid; place-items: center; padding: 14px; border: 1px solid var(--line); } .le-pv .dk { background: #06080c; } .le-pv .lt { background: #e9edf2; }
+.le-pv img { max-width: 100%; max-height: 100%; object-fit: contain; } .le-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; } .le-row > b { min-width: 118px; } .le-row input[type=range] { flex: 1; min-width: 140px; }
+.le-row .btn.on { outline: 2px solid var(--acc, #78bcff); } .le-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; } .le-info { color: var(--ink3); font-size: 13px; }
+/* bh-plogo: the CD Creator's Content drawer: the project's logos, covers and artist picture */
+.ps-panel.psdrw { flex: none; border-top: 1px solid var(--p0); } .ps-panel.psdrw .ps-pb { max-height: 190px; overflow: auto; } .ps-panel.psdrw.shut .ps-pb { display: none; }
+.ps-drt { display: flex; align-items: center; gap: 6px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; } .ps-drt .ic { transition: transform .2s; } .shut .ps-drt .ic { transform: rotate(-90deg); }
+.ps-drw { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; padding: 8px; } .ps-asset { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); color: var(--ink); cursor: grab; font-size: 11.5px; }
+.ps-asset img { width: 60px; height: 60px; object-fit: contain; background: repeating-conic-gradient(rgba(128,128,128,.25) 0 25%, transparent 0 50%) 0 0/12px 12px; border-radius: 6px; } .ps-asset span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ps-drw .faint { grid-column: 1 / -1; font-size: 12.5px; }
 .vw-logo { max-height: 42px; max-width: 280px; object-fit: contain; display: block; margin-bottom: 4px; }
 .stats-k { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 6px 0 24px; } .stats-k > div { padding: 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; } .stats-k span { color: var(--ink2); font-size: 12.5px; } .stats-k b { font-size: 24px; }
 .stats-t { display: flex; flex-direction: column; gap: 2px; margin-bottom: 24px; } .stats-t > div { display: grid; grid-template-columns: 28px minmax(0, 1fr) 80px 90px 110px; gap: 12px; align-items: center; padding: 8px 10px; border-radius: 10px; } .stats-t > div:hover { background: var(--hover); } .stats-t .mono { color: var(--ink2); font-size: 13px; text-align: right; }
@@ -2555,7 +2567,7 @@ html[data-look="cadet"][data-skin][data-tone] .switch::after { background: linea
 <input type="file" id="artimg" accept="image/*" hidden>
 <input type="file" id="vwbgfile" accept="image/*" hidden>
 <input type="file" id="acctpic" accept="image/*" hidden>
-<input type="file" id="logofile" accept="image/*" hidden>
+<input type="file" id="logofile" accept="image/png,image/webp,image/svg+xml,.png,.webp,.svg" hidden>
 <input type="file" id="replaudio" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.opus,.aif,.aiff" hidden>
 <input type="file" id="replimg" accept="image/*" hidden>
 <input type="file" id="docfile" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg,.opus,.aif,.aiff" multiple hidden>
@@ -3986,7 +3998,7 @@ function saveDetails() {
     const c = col(M.id); if (!c) return closeModal();
     const oldA = projArtist(c); c.name = v('m-pname') || c.name; c.artists = list('partist'); cdRenameArtist(c.id, oldA, projArtist(c)); c.type = v('m-ptype') || c.type; c.targetDate = isFolder(c) ? null : v('m-pdate') || null; c.released = !isFolder(c) && !!c.targetDate;
     c.meta = Object.fromEntries(['label', 'genre', 'copyright', 'phono', 'upc', 'cat'].map(k => [k, v('m-meta-' + k)]).filter(x => x[1]));
-    if (UI.mLogo === false) { if (c.logo) DB.del(c.logo); delete c.logo; } else if (UI.mLogo && UI.mLogo.file) { const k = 'logo:' + uid(); DB.put(k, UI.mLogo.file); srcs[k] = UI.mLogo.url; c.logo = k; } UI.mLogo = null;
+    if (UI.mLogo === false) { if (c.logo) DB.del(c.logo); delete c.logo; } else if (UI.mLogo && UI.mLogo.file) { const k = 'logo:' + uid(); if (c.logo) { DB.del(c.logo); Reflect.deleteProperty(srcs, c.logo); } DB.put(k, UI.mLogo.file); srcs[k] = UI.mLogo.url; c.logo = k; } UI.mLogo = null;
     if (UI.mCover && UI.mCover.file) { const f = UI.mCover.file; addCover(c, f).then(() => { refresh(); }); }
     else if (UI.mCover === false && c.cover) c.cover = null;
     toast('Saved ' + c.name);
@@ -4092,8 +4104,8 @@ function openModal(kind, id, x = {}) {
       <div class="${c.type === 'folder' ? 'hide-folder' : ''}" id="m-relbox"><label class="lab" for="m-pdate" id="m-pdate-lab">Release date <span class="faint">(optional)</span></label><input class="field" type="date" id="m-pdate" value="${esc(c.released ? c.targetDate || '' : '')}"></div></div>
     <details class="mdet" ${c.meta && Object.values(c.meta).some(Boolean) ? 'open' : ''}><summary>Label, copyright and codes</summary>
       <div class="two">${[['label', 'Record label', 'Independent'], ['genre', 'Genre', 'Hip-Hop/Rap'], ['copyright', '© Copyright', 'Artist or label name'], ['phono', '℗ Sound recording', 'Artist or label name'], ['upc', 'UPC / EAN', '12 or 13 digits'], ['cat', 'Catalog number', 'ABC-001']].map(([k, l, ph]) => `<div><label class="lab" for="m-meta-${k}">${l}</label><input class="field" id="m-meta-${k}" value="${esc((c.meta || {})[k] || '')}" placeholder="${ph}" autocomplete="off"></div>`).join('')}</div></details>
-    <div class="mlogo"><div><b>Logo</b><span class="faint small">Replaces the name on the CD. Transparent PNG works best.</span></div>
-      <button class="mlogo-pv" data-act="m-logo" style="${UI.mLogo ? `background-image:url(${UI.mLogo.url})` : c.logo && srcs[c.logo] ? `background-image:url(${srcs[c.logo]})` : ''}">${UI.mLogo || (c.logo && srcs[c.logo]) ? '' : ico('image', 20)}</button>${c.logo || UI.mLogo ? `<button class="btn sm" data-act="m-logo-clear">${ico('x', 13)} Remove</button>` : ''}</div>`;
+    <div class="mlogo"><div><b>Project logo</b><span class="faint small">Shows on the CD and on shared links. PNG, WebP or SVG; transparent works best.</span></div>
+      <button class="mlogo-pv" data-act="m-logo" style="${UI.mLogo ? `background-image:url(${UI.mLogo.url})` : c.logo && srcs[c.logo] ? `background-image:url(${srcs[c.logo]})` : ''}">${UI.mLogo || (c.logo && srcs[c.logo]) ? '' : ico('image', 20)}</button><button class="btn sm" data-act="m-logo">${ico('upload', 13)} ${c.logo || UI.mLogo ? 'Replace' : 'Upload'}</button>${c.logo || UI.mLogo ? `<button class="btn sm" data-act="m-logo-edit">${ico('edit', 13)} Edit</button>` : ''}${c.logo || UI.mLogo ? `<button class="btn sm" data-act="m-logo-clear">${ico('x', 13)} Remove</button>` : ''}</div>`;
   } else if (kind === 'meta') {
     const t = trk(id), m = t.meta || {}, arts = (t.artist || '').split(',').map(x => x.trim()).filter(Boolean);
     h = `<h2>Details & credits</h2>
@@ -5313,6 +5325,7 @@ function cdGridHTML(c) {
     <aside class="ps-dock">
       <section class="ps-panel props"><header class="ps-ph"><b>Properties</b></header><div class="ps-pb" id="cdpanel"></div></section>
       <section class="ps-panel layers"><header class="ps-ph"><b>Layers</b></header><div class="ps-pb" id="pslayers"></div><footer class="ps-pf" id="pslfoot"></footer></section>
+      <section class="ps-panel psdrw ${S.cd.drawer === false ? 'shut' : ''}" id="psdrawerp"><header class="ps-ph"><button class="ps-drt" data-act="cd-drawer" aria-expanded="${S.cd.drawer !== false}" aria-controls="psdrawer">${ico('chevD', 14)}<b>Content drawer</b></button></header><div class="ps-pb ps-drw" id="psdrawer" aria-label="Project assets: click or drag onto the sheet"></div></section>
     </aside>
   </div>`;
 }
@@ -5403,7 +5416,18 @@ function renderCD(m) {
   cdMount();
   { const d = $('.ps-docs'); if (d && !d.querySelector('.psd-home')) d.insertAdjacentHTML('afterbegin', `<button class="btn sm cdc-exit" data-act="cdc-back" title="Leave the CD Creator (your work is saved)">${ico('x', 13)} Exit</button><button class="psd-home" data-act="cdh-home" title="All CDs" aria-label="All CDs">${ico('grid', 13)}</button>`); }
 }
-function renderCdPanel() { if (!$('#ps')) return; renderPsTools(); renderPsOpts(); renderPsProps(); renderPsLayers(); renderPsStatus(); renderFontDrop(); applySlides(); }
+/* bh-plogo: the Content drawer lists what this project can reuse: its logo, its covers, other logos by the same artist and the artist's picture */
+function cdAssets(c) { if (!c) return []; const out = [], seen = new Set(), add = (src, name) => { if (src && srcs[src] && !seen.has(src)) { seen.add(src); out.push({ src, name }); } }, A = projArtist(c);
+  add(c.logo, 'Project logo'); (c.covers || []).forEach((cv, i) => add('art:' + cv.id, c.covers.length > 1 ? 'Cover ' + (i + 1) : 'Project cover'));
+  S.cols.forEach(x => { if (x !== c && x.logo && A && projArtist(x) === A) add(x.logo, x.name + ' logo'); }); if (A) add('artist:pic:' + A, A + ' (artist)'); return out; }
+function renderPsDrawer() { const el = $('#psdrawer'), c = cdCol(); if (!el || !c) return; const L = cdAssets(c);
+  el.innerHTML = L.length ? L.map(x => `<button class="ps-asset" draggable="true" data-act="cd-asset" data-src="${esc(x.src)}" data-name="${esc(x.name)}" title="Add ${esc(x.name)} to this sheet"><img src="${srcs[x.src]}" alt="" draggable="false"><span>${esc(x.name)}</span></button>`).join('') : '<p class="faint">No logo or covers yet. Add a project logo in Edit details.</p>'; }
+function cdAddAsset(src, name) { const sh = SHEETS[S.cd.sheet]; if (!sh || !srcs[src]) return; if (S.cd.lock) return toast('The CD design is locked'); imgAR(srcs[src]).then(ar => addLayer({ type: 'img', src, name, ar, w: Math.min(sh.w * .6, sh.h * .6 * ar) })); }
+document.addEventListener('dragstart', e => { const a = e.target.closest && e.target.closest('.ps-asset'); if (!a) return; UI.psAsset = { src: a.dataset.src, name: a.dataset.name }; e.dataTransfer.setData('text/plain', 'asset'); e.dataTransfer.effectAllowed = 'copy'; });
+document.addEventListener('dragend', () => { setTimeout(() => { UI.psAsset = null; }, 0); });
+document.addEventListener('dragover', e => { if (UI.psAsset && e.target.closest && e.target.closest('#cdview')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+document.addEventListener('drop', e => { const A = UI.psAsset; if (!A) return; UI.psAsset = null; if (!(e.target.closest && e.target.closest('#cdview'))) return; e.preventDefault(); e.stopImmediatePropagation(); cdAddAsset(A.src, A.name); }, true);
+function renderCdPanel() { if (!$('#ps')) return; renderPsTools(); renderPsOpts(); renderPsProps(); renderPsLayers(); renderPsDrawer(); renderPsStatus(); renderFontDrop(); applySlides(); }
 
 function renderPsTools() {
   const el = $('#pstools'); if (!el) return; const t = S.cd.tool || 'move', three = S.cd.view === '3d';
@@ -5622,6 +5646,8 @@ function cdAct(a, el) {
     case 'cd-replimg': UI.replImg = id || (selLayer() || {}).id; $('#replimg').click(); return true;
     case 'cd-del': if (!id) break; { const f = findLayer(id); if (f && f.L.locked) { lockedToast(); break; } } { const gone = new Set([id, ...(UI.cdSel && UI.cdSel.id === id ? selLayers().filter(l => !l.locked).map(l => l.id) : [])]); sd.layers = sd.layers.filter(l => !gone.has(l.id)); UI.cdMulti.clear(); } if (UI.cdSel && UI.cdSel.id === id) UI.cdSel.id = null; renderCdPanel(); cdDirty(); save(); break;
     case 'cd-addimg': $('#cdimg').click(); break;
+    case 'cd-asset': cdAddAsset(el.dataset.src, el.dataset.name); break;
+    case 'cd-drawer': { S.cd.drawer = S.cd.drawer === false; const p = $('#psdrawerp'); if (p) p.classList.toggle('shut', S.cd.drawer === false); el.setAttribute('aria-expanded', String(S.cd.drawer !== false)); save(); break; }
     case 'cd-addcover': { const src = 'art:' + c.cover; imgAR(srcs[src]).then(ar => addLayer({ type: 'img', src, name: 'Project cover', ar, w: Math.max(sh.w + 6, (sh.h + 6) * ar) })); break; }
     case 'cd-addtext': addLayer({ type: 'text', text: c.name, size: 6, lh: 1.3, ls: 0, italic: false, caps: false, color: sd.bg === '#ffffff' || sd.bg === 'silver' || sd.bg === '#f4f4f2' ? '#111111' : '#ffffff', font: key === 'disc' && sd.bg === 'silver' ? 'Permanent Marker' : 'Archivo', align: 'center', weight: 700, w: sh.w * .8 }); break;
     case 'cd-fontpick': UI.fontOpen = !(UI.fontOpen && UI.fontFrom === el.dataset.from); UI.fontFrom = el.dataset.from; renderFontDrop(); if (UI.fontOpen) { [...FONT_LIB].forEach(linkFont); const q = $('#font-q'); if (q) q.focus(); } break;
@@ -6412,6 +6438,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.62', d: '2026-11-25', items: ['Project logo: upload it in the project\'s details (desktop) or the project menu (web), with a logo editor (trim, rotate, size, white or black, remove background).', 'Shared links show the project logo with the artist name under it above the song list.', 'CD Creator: a Content drawer with the project\'s logo, covers and artist picture; click or drag one onto the CD.'] },
   { v: '2.0.61', d: '2026-11-25', items: ['Web (wide): the project page uses the desktop layout: compact header, discs side by side, no column headers, + Add disc.', 'Web and phone: songs show their DAW project (e.g. FL Studio); opening it asks you to get the desktop app.', 'Share a whole project (default), just some discs, or a custom ordered playlist of songs; each gets its own link.', 'Shared links: controls, then the timeline with total time; on iPad, foldables and computers the song list sits beside the player; on phones swipe or tap the dots to switch between cover and songs.'] },
   { v: '2.0.60', d: '2026-11-25', items: ['Shared links: Compass logo, song title with project and artist under it, shuffle / previous / play / next / repeat, Share and Export buttons, and disc names in the song list.'] },
   { v: '2.0.59', d: '2026-11-25', items: ['Fixes Compass Music Player 2.0.58 not starting ("Cannot find module ./guard"): the missing file is now in the installer, and the build checks for this.'] },
@@ -7316,7 +7343,7 @@ const libDoc = () => { const files = new Set(cloudCols().map(c => c.id)); // eve
 /* per-project sync state: a fingerprint of what syncs (details, songs, covers, CD design; not play counts) at the last sync */
 function cloudFp(c) {
   if (!c) return ''; const strip = t => { const { plays, listened, lastPlayed, ...r } = t; return r; };
-  const str = JSON.stringify([c.name, c.type, c.artists, c.tracks, c.covers, c.cover, c.discs, c.meta, c.desc, c.look, c.targetDate, c.released, colTracks(c).map(strip), (S.cd.designs || {})[c.id] || null]);
+  const str = JSON.stringify([c.name, c.type, c.artists, c.tracks, c.covers, c.cover, c.logo || null, c.discs, c.meta, c.desc, c.look, c.targetDate, c.released, colTracks(c).map(strip), (S.cd.designs || {})[c.id] || null]);
   let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36);
 }
 const cloudSynced = c => !!(S.cloud && S.cloud.on && CLD() && cloudCols().includes(c) && (S.cloud.fp || {})[c.id] === cloudFp(c));
@@ -7408,6 +7435,52 @@ const dlBadge = c => `<button class="dlbadge ${c.dlWant ? 'want' : ''}" data-act
    The server keeps the link (/v1/shares); the page at <server>/s/<id> plays it. openShare(kind, id) opens the window
    (kind 'track' or 'project'); shareCopyLink(kind, id) copies the link (or opens the window when there isn't one yet). */
 const SHR_AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+/* bh-plogo: a project logo is a PNG, WebP or SVG (drawn as a PNG), transparency kept, at most 1024px on its longer side */
+async function logoPrep(f) {
+  const svg = /svg/.test(f.type) || /\.svg$/i.test(f.name || ''); if (!svg && !/^image\/(png|webp)$/.test(f.type)) throw new Error('Use a PNG, WebP or SVG logo');
+  const url = URL.createObjectURL(f); try { const im = new Image(); im.src = url; await im.decode().catch(() => { throw new Error('That logo couldn\u2019t be read'); });
+    let w = im.naturalWidth || 1024, h = im.naturalHeight || 1024; if (!svg && w <= 1024 && h <= 1024) return f; /* small enough: the file as it is */
+    const z = Math.min(1, 1024 / Math.max(w, h)) || 1; if (svg && Math.max(w, h) < 512) { const u = 1024 / Math.max(w, h); w *= u; h *= u; } else { w *= z; h *= z; }
+    const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h)); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    const type = f.type === 'image/webp' ? 'image/webp' : 'image/png'; return await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('That logo couldn\u2019t be read')), type, .92));
+  } finally { URL.revokeObjectURL(url); } }
+function logoSet(f) { /* the Edit details panel's logo row shows the new logo (saved with the panel) */
+  UI.mLogo = { file: f, url: URL.createObjectURL(f) }; const b = $('.mlogo-pv'); if (!b) return; b.style.backgroundImage = `url(${UI.mLogo.url})`; b.innerHTML = '';
+  const row = b.parentNode; if (!row.querySelector('[data-act="m-logo-clear"]')) row.insertAdjacentHTML('beforeend', `<button class="btn sm" data-act="m-logo-edit">${ico('edit', 13)} Edit</button><button class="btn sm" data-act="m-logo-clear">${ico('x', 13)} Remove</button>`); }
+function logoDraw(im, E) { /* rotate, remove a background colour, tint, trim, resize: a canvas */
+  const q = E.rot % 180 !== 0, w0 = im.naturalWidth || im.width, h0 = im.naturalHeight || im.height, a = document.createElement('canvas'); a.width = q ? h0 : w0; a.height = q ? w0 : h0;
+  const x = a.getContext('2d', { willReadFrequently: true }); x.translate(a.width / 2, a.height / 2); x.rotate(E.rot * Math.PI / 180); x.drawImage(im, -w0 / 2, -h0 / 2); x.setTransform(1, 0, 0, 1, 0, 0);
+  const d = x.getImageData(0, 0, a.width, a.height), p = d.data;
+  if (E.key) { const k = E.keyColor, thr = E.tol * 4.42, soft = Math.max(1, thr * .25); for (let i = 0; i < p.length; i += 4) { const dist = Math.hypot(p[i] - k[0], p[i + 1] - k[1], p[i + 2] - k[2]); if (dist <= thr) p[i + 3] = 0; else if (dist < thr + soft) p[i + 3] = Math.round(p[i + 3] * (dist - thr) / soft); } }
+  if (E.tint !== 'none') { const v = E.tint === 'white' ? 255 : 0; for (let i = 0; i < p.length; i += 4) { p[i] = p[i + 1] = p[i + 2] = v; } }
+  x.putImageData(d, 0, 0); let bx = [0, 0, a.width, a.height];
+  if (E.trim) { let l = a.width, t = a.height, r = -1, b = -1; for (let yy = 0; yy < a.height; yy++) for (let xx = 0; xx < a.width; xx++) if (p[(yy * a.width + xx) * 4 + 3] > 8) { if (xx < l) l = xx; if (xx > r) r = xx; if (yy < t) t = yy; if (yy > b) b = yy; } if (r >= l) bx = [l, t, r - l + 1, b - t + 1]; }
+  const z = Math.min(1, E.size / Math.max(bx[2], bx[3])), o = document.createElement('canvas'); o.width = Math.max(1, Math.round(bx[2] * z)); o.height = Math.max(1, Math.round(bx[3] * z));
+  const ox = o.getContext('2d'); ox.imageSmoothingQuality = 'high'; ox.drawImage(a, bx[0], bx[1], bx[2], bx[3], 0, 0, o.width, o.height); return o; }
+async function logoEdit(f) { /* bh-plogo: a small editor for the project logo; Save puts the edited PNG in the Edit details panel */
+  const url = URL.createObjectURL(f), im = new Image(); im.src = url; try { await im.decode(); } catch (e) { URL.revokeObjectURL(url); return toast('That logo couldn\u2019t be read'); }
+  const c0 = document.createElement('canvas'); c0.width = c0.height = 1; const c0x = c0.getContext('2d'); c0x.drawImage(im, 0, 0, 1, 1, 0, 0, 1, 1); const px = c0x.getImageData(0, 0, 1, 1).data; /* the top-left pixel: the likely background */
+  const hex = v => '#' + [...v].slice(0, 3).map(n => n.toString(16).padStart(2, '0')).join(''), E = { rot: 0, trim: true, size: Math.min(1024, Math.max(im.naturalWidth, im.naturalHeight) || 1024), tint: 'none', key: false, keyColor: [px[0], px[1], px[2]], tol: 12 };
+  const ov = document.createElement('div'); ov.className = 'le-ov'; ov.id = 'logoed'; ['pointerdown', 'mousedown', 'click', 'keydown'].forEach(t => ov.addEventListener(t, e => e.stopPropagation()));
+  ov.innerHTML = `<div class="le" role="dialog" aria-modal="true" aria-label="Edit project logo"><h3>Edit project logo</h3>
+    <div class="le-pv"><div class="dk"><img id="le-a" alt="Logo on dark"></div><div class="lt"><img id="le-b" alt="Logo on light"></div></div><p class="le-info" id="le-i"></p>
+    <div class="le-row"><b>Edges</b><label><input type="checkbox" id="le-trim" checked> Trim transparent edges</label></div>
+    <div class="le-row"><b>Rotate</b><button class="btn sm" id="le-rl">${ico('undo', 13)} Left</button><button class="btn sm" id="le-rr">${ico('redo', 13)} Right</button></div>
+    <div class="le-row"><b>Size</b><input type="range" id="le-sz" min="64" max="1024" step="16" value="${E.size}" aria-label="Largest side in pixels"><span id="le-szv">${E.size} px</span></div>
+    <div class="le-row"><b>Colour</b><button class="btn sm on" data-tint="none">Original</button><button class="btn sm" data-tint="white">White</button><button class="btn sm" data-tint="black">Black</button></div>
+    <div class="le-row"><b>Background</b><label><input type="checkbox" id="le-key"> Remove colour</label><input type="color" id="le-kc" value="${hex(E.keyColor)}" aria-label="Background colour"><input type="range" id="le-tol" min="0" max="60" value="${E.tol}" aria-label="Tolerance"><span id="le-tolv">Tolerance ${E.tol}</span></div>
+    <div class="le-foot"><button class="btn" id="le-x">Cancel</button><button class="btn primary" id="le-ok">${ico('check', 15)} Save logo</button></div></div>`;
+  document.body.appendChild(ov); let last = null, t = 0;
+  const q = s => ov.querySelector(s), close = () => { ov.remove(); URL.revokeObjectURL(url); };
+  const paint = () => { clearTimeout(t); t = setTimeout(() => { const o = logoDraw(im, E); o.toBlob(b => { if (!b || !ov.isConnected) return; if (last) URL.revokeObjectURL(last); last = URL.createObjectURL(b); q('#le-a').src = last; q('#le-b').src = last; q('#le-i').textContent = o.width + ' × ' + o.height + ' px PNG, transparency kept'; }, 'image/png'); }, 60); };
+  q('#le-trim').onchange = e => { E.trim = e.target.checked; paint(); }; q('#le-rl').onclick = () => { E.rot = (E.rot + 270) % 360; paint(); }; q('#le-rr').onclick = () => { E.rot = (E.rot + 90) % 360; paint(); };
+  q('#le-sz').oninput = e => { E.size = +e.target.value; q('#le-szv').textContent = E.size + ' px'; paint(); };
+  ov.querySelectorAll('[data-tint]').forEach(b => b.onclick = () => { E.tint = b.dataset.tint; ov.querySelectorAll('[data-tint]').forEach(x => x.classList.toggle('on', x === b)); paint(); });
+  q('#le-key').onchange = e => { E.key = e.target.checked; paint(); }; q('#le-kc').oninput = e => { const v = e.target.value; E.keyColor = [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16)); E.key = true; q('#le-key').checked = true; paint(); };
+  q('#le-tol').oninput = e => { E.tol = +e.target.value; q('#le-tolv').textContent = 'Tolerance ' + E.tol; paint(); };
+  q('#le-x').onclick = close; ov.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  q('#le-ok').onclick = () => { const o = logoDraw(im, E); o.toBlob(b => { if (!b) return toast('That logo couldn\u2019t be saved'); logoSet(b); close(); toast('Logo ready. Save the details to keep it.'); }, 'image/png'); };
+  paint(); q('#le-ok').focus(); }
 function shrInfo(kind, id) { /* what a link for this song or project shares: title, artist, cover and songs (each with its cloud key) */
   const item = t => { const k = keyOf(t); return { id: t.id, title: dispTitle(t) || 'Untitled', key: k, dur: Math.round(verDur(t) || t.dur || 0), ...(t.ext && k === t.id ? { ext: String(t.ext).toLowerCase() } : {}) }; };
   const cov = c => { const cv = coverObj(c); return cv ? 'art:' + cv.id : null; };
@@ -7418,9 +7491,9 @@ function shrInfo(kind, id) { /* what a link for this song or project shares: tit
     return { kind, id, c: f, title: f.name, artist: '', cover: ic && ic.kind === 'cover' ? 'art:' + ic.id : null, icon: ic && ic.kind === 'emoji' ? { color: ic.color, e: ic.e } : ic && ic.kind === 'glyph' ? { color: ic.color, g: ic.g } : null,
       groups: ps.map(p => ({ id: p.id, title: p.name, artist: projArtist(p), cover: cov(p) })), items: ps.flatMap((p, g) => colTracks(p).map(t => ({ ...item(t), g }))), what: 'Folder', blocked: isMine(f) ? 'Album folders can’t be shared.' : '' }; }
   const c = col(id); if (!c || isFolder(c)) return null; const T = colTracks(c);
-  return { kind: 'project', id, c, title: c.name, artist: projArtist(c), cover: cov(c), items: (() => { const D = hasDiscs(c) && c.discs.length > 1 ? new Map(c.discs.map((d, i) => [d.id, d.name || 'Disc ' + (i + 1)])) : null; return T.map(t => D ? { ...item(t), d: D.get(discOf(c, t.id)) || '' } : item(t)); })(), what: (KINDS[c.type] || 'Project'), blocked: isMine(c) ? 'Digital albums can’t be shared.' : c.example ? 'The example project can’t be shared.' : '' };
+  return { kind: 'project', id, c, title: c.name, artist: projArtist(c), cover: cov(c), logo: c.logo || null, items: (() => { const D = hasDiscs(c) && c.discs.length > 1 ? new Map(c.discs.map((d, i) => [d.id, d.name || 'Disc ' + (i + 1)])) : null; return T.map(t => D ? { ...item(t), d: D.get(discOf(c, t.id)) || '' } : item(t)); })(), what: (KINDS[c.type] || 'Project'), blocked: isMine(c) ? 'Digital albums can’t be shared.' : c.example ? 'The example project can’t be shared.' : '' };
 }
-const shrSig = x => JSON.stringify([x.title, x.artist || '', x.cover || x.coverKey || null, (x.items || []).map(i => [i.id, i.title, i.key, Math.round(i.dur || 0), i.g == null ? -1 : i.g]), ...(x.kind === 'folder' ? [((x.folder || x).groups || []).map(g => [g.id, g.title, g.artist || '', g.cover || null]), (x.folder || x).icon || null] : [])]);
+const shrSig = x => JSON.stringify([x.title, x.artist || '', x.cover || x.coverKey || null, x.logo || x.logoKey || null, (x.items || []).map(i => [i.id, i.title, i.key, Math.round(i.dur || 0), i.g == null ? -1 : i.g]), ...(x.kind === 'folder' ? [((x.folder || x).groups || []).map(g => [g.id, g.title, g.artist || '', g.cover || null]), (x.folder || x).icon || null] : [])]);
 async function shrPeaks(key) { /* the waveform the share page draws: 120 bars, one character each */
   UI.shrW = UI.shrW || {}; if (key in UI.shrW) return UI.shrW[key]; UI.shrW[key] = null;
   try { const b = await DB.get(key); if (!b || b.size > 150e6) return null; const ac = new OfflineAudioContext(1, 2, 44100), buf = await ac.decodeAudioData(await b.arrayBuffer()), d = buf.getChannelData(0), n = 120, step = Math.max(1, Math.floor(d.length / n)), pk = [];
@@ -7491,7 +7564,7 @@ async function shrLoad() {
   const X = UI.shr, C = CLD(); if (!X) return; if (!C) { X.share = null; X.need = null; return shrPaint(); }
   const I = shrInfo(X.kind, X.id); if (!I) return;
   try {
-    const keys = [...new Set([...I.items.map(i => i.key), I.cover, ...(I.groups || []).map(g => g.cover)].filter(Boolean))];
+    const keys = [...new Set([...I.items.map(i => i.key), I.cover, I.logo, ...(I.groups || []).map(g => g.cover)].filter(Boolean))];
     const [r, h] = await Promise.all([C.json('GET', '/v1/shares?ref=' + encodeURIComponent(X.id) + '&kind=' + X.kind), C.json('POST', '/v1/cloud/have', { keys })]);
     if (!r.ok) throw new Error(r.error); if (!h.ok) throw new Error(h.error);
     const have = new Set(h.data.have || []); X.share = r.data.share; X.links = (r.data.shares || []).filter(x => x.sel); X.need = keys.filter(k => !have.has(k)); X.err = ''; strmQueue(I.items.map(i => i.key).filter(k => have.has(k))); /* bh-stream: songs already up there get their copy for phones */
@@ -7500,7 +7573,7 @@ async function shrLoad() {
   } catch (e) { X.err = String(e.message || e); if (X.share === undefined) X.share = null; }
   if (UI.shr === X) shrPaint();
 }
-function shrBody(I) { return { kind: I.kind, ref: I.id, title: I.title, artist: I.artist || '', cover: I.cover || null, items: I.items.map(i => ({ ...i, ...(UI.shrW && UI.shrW[i.key] ? { w: UI.shrW[i.key] } : {}) })), skin: curSkin(), ...(I.kind === 'folder' ? { folder: { groups: I.groups, icon: I.icon } } : {}) }; }
+function shrBody(I) { return { kind: I.kind, ref: I.id, title: I.title, artist: I.artist || '', cover: I.cover || null, ...(I.kind === 'project' ? { logo: I.logo || null } : {}), items: I.items.map(i => ({ ...i, ...(UI.shrW && UI.shrW[i.key] ? { w: UI.shrW[i.key] } : {}) })), skin: curSkin(), ...(I.kind === 'folder' ? { folder: { groups: I.groups, icon: I.icon } } : {}) }; }
 async function shrSync() { const X = UI.shr, C = CLD(), I = X && shrInfo(X.kind, X.id); if (!C || !I) return; const r = await C.json('POST', '/v1/shares', shrBody(I)); if (r.ok) X.share = r.data.share; shrWaves(); }
 async function shrWaves() { /* draw each song's waveform in the background, then send them once */
   const X = UI.shr, I = X && shrInfo(X.kind, X.id), s = X && X.share; if (!I || !s || shrWaves.busy) return; const has = new Set((s.items || []).filter(i => i.w).map(i => i.key)), todo = I.items.filter(i => !has.has(i.key)).slice(0, 60); if (!todo.length) return;
@@ -7520,7 +7593,7 @@ async function shrMake() { /* upload what's missing, then make (or refresh) the 
   X.err = ''; try {
     if (X.need && X.need.length) { X.busy = 'up'; shrPaint(); const fails = await shrUpload(X.need); const audio = new Set(I.items.map(i => i.key));
       if (fails.some(k => audio.has(k))) throw new Error(fails.filter(k => audio.has(k)).length === 1 ? cloudName(fails.find(k => audio.has(k))) + " couldn't upload" : plural(fails.filter(k => audio.has(k)).length, 'song') + " couldn't upload");
-      if (fails.length) { if (fails.includes(I.cover)) I.cover = null; (I.groups || []).forEach(g => { if (fails.includes(g.cover)) g.cover = null; }); } X.need = []; }
+      if (fails.length) { if (fails.includes(I.cover)) I.cover = null; if (fails.includes(I.logo)) I.logo = null; (I.groups || []).forEach(g => { if (fails.includes(g.cover)) g.cover = null; }); } X.need = []; }
     X.busy = 'make'; shrPaint(); const first = !X.share; const r = await C.json('POST', '/v1/shares', { ...shrBody(I), cover: I.cover }); if (!r.ok) throw new Error(r.error); X.share = r.data.share;
     if (first) shrCopy(X.share.url); shrWaves();
   } catch (e) { X.err = String(e.message || e); } finally { X.busy = ''; if (UI.shr === X) shrPaint(); }
@@ -7775,6 +7848,10 @@ async function webEditApply(C, o, E) { /* true: changed something; false: nothin
       if (o.op === 'setCover') c.cover = id; return true; }
     case 'removeCover': { const id = o.coverId; if (!(c.covers || []).some(cv => cv.id === id)) return false; /* like the app's Remove cover */
       DB.del('art:' + id); DB.del('thumb:' + id); Reflect.deleteProperty(srcs, 'art:' + id); Reflect.deleteProperty(srcs, 'thumb:' + id); c.covers = c.covers.filter(x => x.id !== id); if (c.cover === id) c.cover = c.covers.length ? c.covers[c.covers.length - 1].id : null; return true; }
+    case 'setLogo': { if (!o.logoId) { if (!c.logo) return false; DB.del(c.logo); Reflect.deleteProperty(srcs, c.logo); delete c.logo; return true; } /* bh-plogo: the project logo from the web */
+      const k = 'logo:' + o.logoId; if (c.logo === k) return false;
+      if (!srcs[k] && !(await DB.get(k))) { const f = await C.get(k).catch(() => null); if (f && f.ok) { const b = new Blob([f.data], { type: f.type }); await DB.put(k, b); srcs[k] = URL.createObjectURL(b); } else webDlWant(k); }
+      if (c.logo && c.logo !== k) { DB.del(c.logo); Reflect.deleteProperty(srcs, c.logo); } c.logo = k; return true; }
     case 'deleteProject': trashProject(c); return true; /* Recently deleted, like the app's own Delete */
     case 'addTrack': { const x = o.track || {}; if (!x.id) return false; let tr = trk(x.id);
       if (!tr) { const h = hash((x.title || '') + x.id); tr = { id: x.id, title: x.title || 'Untitled', artist: x.artist || '', features: [], featInTitle: false, status: 'demo', bpm: 0, key: '', dur: x.dur || 180, h1: h % 360, h2: (h >> 3) % 360, tags: '', lyrics: '', added: x.added || Date.now(), file: true, versions: [], ver: x.id, ext: x.ext || 'mp3', size: x.size || 0 }; S.tracks.push(tr); }
@@ -8994,6 +9071,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'disc-num': { const c = col(S.colId); c.discNum = k; save(); renderList(); break; }
     case 'disc-rm': { const c = col(S.colId), i = c.discs.findIndex(x => x.id === k); if (i < 0) break; const to = c.discs[i ? i - 1 : 1]; Object.keys(c.discOf || {}).forEach(id => { if (c.discOf[id] === k) c.discOf[id] = to.id; }); c.discs.splice(i, 1); if (c.discs.length < 2) { delete c.discs; delete c.discOf; } save(); renderList(); break; }
     case 'm-logo': $('#logofile').click(); break;
+    case 'm-logo-edit': { const M = UI.modal, c = M && col(M.id), u = UI.mLogo ? UI.mLogo.url : c && c.logo && srcs[c.logo]; if (u) fetch(u).then(r => r.blob()).then(b => logoEdit(b)).catch(() => toast('That logo couldn\u2019t be read')); break; }
     case 'm-logo-clear': UI.mLogo = false; { const b = $('.mlogo-pv'); if (b) { b.style.backgroundImage = ''; b.innerHTML = ico('image', 20); } } el.remove(); break;
     case 'publish': { const c = col(id); if (!c) break; const b = publishBlock(c); if (b) { const w = el && el.closest && el.closest('.pub-wrap'); if (w) w.classList.add('show'); else toast(b); break; }
       openModal('publish', c.id, { pub: true }); break; }
@@ -9407,7 +9485,7 @@ document.addEventListener('change', e => {
         UI.acctProfile = { ...(UI.acctProfile || {}), avatar: url }; acctChip(); toast('Profile picture saved'); if (UI.modal && UI.modal.kind === 'onboard') { const b = $('.ob-av'); if (b) { b.style.backgroundImage = `url(${url})`; b.innerHTML = ''; } } else renderMain(); } catch (e) { toast("Couldn't read that image"); } })(); }
   else if (t.id === 'vwbgfile') { const f = t.files[0]; t.value = ''; if (f) (async () => { await DB.put('vwbg', f); if (srcs.vwbg) URL.revokeObjectURL(srcs.vwbg); srcs.vwbg = URL.createObjectURL(f); S.cd.vwBg = { ...(S.cd.vwBg || {}), kind: 'image' }; save(); vwBg(); toast('Viewer background set'); })(); }
   else if (t.id === 'artimg') { const f = t.files[0], A = UI.artFor; t.value = ''; if (f && A) (async () => { const key = 'artist:' + A.kind + ':' + A.name; await DB.put(key, f); if (srcs[key]) URL.revokeObjectURL(srcs[key]); srcs[key] = URL.createObjectURL(f); S.artists = S.artists || {}; S.artists[A.name] = { ...(S.artists[A.name] || {}), [A.kind]: true }; save(); refresh(); toast(A.kind === 'pic' ? 'Artist picture updated' : 'Header image updated'); })(); }
-  else if (t.id === 'logofile') { const f = t.files[0]; t.value = ''; if (f) { UI.mLogo = { file: f, url: URL.createObjectURL(f) }; const b = $('.mlogo-pv'); if (b) { b.style.backgroundImage = `url(${UI.mLogo.url})`; b.innerHTML = ''; } } }
+  else if (t.id === 'logofile') { const f0 = t.files[0]; t.value = ''; if (f0) logoPrep(f0).then(f => logoEdit(f)).catch(e => toast(String(e.message || e))); }
   else if (t.id === 'replaudio') { const f = t.files[0], tr = trk(UI.replFor); t.value = ''; if (f && tr) (async () => {
       const k = keyOf(tr), url = URL.createObjectURL(f), dur = await probeDur(url); await DB.put(k, f); if (srcs[k]) URL.revokeObjectURL(srcs[k]); srcs[k] = url;
       if (k === tr.id) tr.dur = dur; else { const v = tr.versions.find(x => x.id === k); if (v) v.dur = dur; }

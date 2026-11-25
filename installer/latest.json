@@ -1,5 +1,5 @@
 {
-  "version": "2.0.61",
+  "version": "2.0.62",
   "installerVersion": "2.0.59",
   "live": {
     "shell": "f20bdd86da3b301a",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "510a76259ab2c8098122142b20d8aeef813427eb30fb40395ae6682b01e2af59",
-        "size": 1480984
+        "sha256": "d22e14b66983a0af0b6f82b40de8ec652ed4ebc0d89ad717ab0a813d90eb0c7a",
+        "size": 1496045
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,18 @@
   "file": "Compass-Setup.exe",
   "size": 85108430,
   "sha256": "896ec4026b101febeb62e896cecd6dd5214ccc85792ec563913942681b39cb87",
-  "notes": "Web (wide): the project page uses the desktop layout: compact header, discs side by side, no column headers, + Add disc. Web and phone: songs show their DAW project (e.g. FL Studio); opening it asks you to get the desktop app. Share a whole project (default), just some discs, or a custom ordered playlist of songs; each gets its own link. Shared links: controls, then the timeline with total time; on iPad, foldables and computers the song list sits beside the player; on phones swipe or tap the dots to switch between cover and songs.",
+  "notes": "Project logo: upload it in the project's details (desktop) or the project menu (web), with a logo editor (trim, rotate, size, white or black, remove background). Shared links show the project logo with the artist name under it above the song list. CD Creator: a Content drawer with the project's logo, covers and artist picture; click or drag one onto the CD.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.62",
+      "d": "2026-11-25",
+      "items": [
+        "Project logo: upload it in the project's details (desktop) or the project menu (web), with a logo editor (trim, rotate, size, white or black, remove background).",
+        "Shared links show the project logo with the artist name under it above the song list.",
+        "CD Creator: a Content drawer with the project's logo, covers and artist picture; click or drag one onto the CD."
+      ]
+    },
     {
       "v": "2.0.61",
       "d": "2026-11-25",
@@ -284,17 +293,6 @@
         "Switching discs with the arrows keeps the page and only swaps the disc, and no longer leaks memory on every switch.",
         "Settings › Graphics › 3D quality: Auto, Smooth or Best looking. Auto switches to Smooth on slower computers if the viewer stutters.",
         "The case spins at the same speed on every screen (no more fast spin on 120/144 Hz monitors)."
-      ]
-    },
-    {
-      "v": "2.0.42",
-      "d": "2026-11-25",
-      "items": [
-        "Folders: a short ⋯ menu (Open, Rename, Change icon…, Share…, Disband folder, Delete folder…), and + New folder in the Library.",
-        "Folder icons: pick a colour with an emoji or symbol, upload a picture, or keep the grid of project covers. They show on the Library card, the sidebar and the folder page.",
-        "Share a whole folder with one link: the page lists its projects and plays each in order.",
-        "Delete folder asks whether to keep the projects or move everything to the trash.",
-        "Folders made or changed on the web app come into this computer."
       ]
     }
   ]
