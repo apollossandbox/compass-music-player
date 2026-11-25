@@ -120,6 +120,22 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
   { const l = await (await go('/v1/cloud/files')).json(); ok('the cloud lists its files with sizes', Array.isArray(l.files) && l.files.some(f => f[1] > 0));
     const k = l.files[0][0], before = l.bytes; const r = await (await go('/v1/cloud/remove', { method: 'POST', body: JSON.stringify({ keys: [k] }) })).json();
     ok('removing files frees the space', r.ok && r.freed > 0 && r.bytes === before - r.freed && !(await (await go('/v1/cloud/files')).json()).files.some(f => f[0] === k)); }
+  { /* bh-cloudset: the account's cloud library setting, shared by every client */
+    const S0 = await (await go('/v1/cloud/settings')).json(); ok('cloudset: settings start unset', S0.on === null && S0.scope === null && S0.at === 0);
+    const put = b => go('/v1/cloud/settings', { method: 'PUT', body: JSON.stringify(b) });
+    const t0 = Date.now(), r1 = await put({ on: true, by: 'phone' }), j1 = await r1.json(); ok('cloudset: a phone turns the cloud library on', r1.status === 200 && j1.ok && j1.on === true && j1.by === 'phone' && j1.at >= t0);
+    const g1 = await (await go('/v1/cloud/settings')).json(); ok('cloudset: the setting reads back', g1.on === true && g1.by === 'phone' && g1.at === j1.at && g1.scope === null);
+    ok('cloudset: the desktop changes the scope (on is kept)', (await (await put({ scope: 'all', by: 'desktop' })).json()).on === true && (await (await go('/v1/cloud/settings')).json()).scope === 'all');
+    ok('cloudset: turn off', (await (await put({ on: false })).json()).on === false && (await (await go('/v1/cloud/settings')).json()).by === 'web');
+    ok('cloudset: on must be true or false', (await put({ on: 'yes' })).status === 400);
+    ok('cloudset: unknown scope is refused', (await put({ scope: 'everything' })).status === 400);
+    ok('cloudset: an empty change is refused', (await put({ other: 1 })).status === 400 && (await go('/v1/cloud/settings', { method: 'PUT', body: '[1]' })).status === 400);
+    ok('cloudset: an unknown client kind is saved as web', (await (await put({ on: false, by: 'root' })).json()).by === 'web');
+    ok("cloudset: someone else's setting is separate", (await (await mf.dispatchFetch('http://x/v1/cloud/settings', { headers: { authorization: 'Bearer dev:c2:d@example.com' } })).json()).on === null);
+    ok('cloudset: signed out is refused', (await mf.dispatchFetch('http://x/v1/cloud/settings')).status === 401);
+    const ed = await go('/v1/cloud/edits', { method: 'POST', body: JSON.stringify({ ops: [{ id: 'opcs0001', op: 'setProjectMeta', colId: 'p1', fields: { noCloud: 1 } }, { id: 'opcs0002', op: 'setProjectMeta', colId: 'p2', fields: { noCloud: false } }] }) });
+    const ops = (await (await go('/v1/cloud/edits')).json()).ops; ok('cloudset: Keep on this computer / Sync to cloud go through the edit log', ed.status === 200 && ops.find(o => o.id === 'opcs0001').fields.noCloud === true && ops.find(o => o.id === 'opcs0002').fields.noCloud === false);
+    await go('/v1/cloud/edits/ack', { method: 'POST', body: JSON.stringify({ ids: ['opcs0001', 'opcs0002'] }) }); }
   ok('requests start empty', (await (await go('/v1/cloud/requests')).json()).requests.length === 0);
   ok('a device asks for a project', (await go('/v1/cloud/requests', { method: 'PUT', body: JSON.stringify([{ id: 'p1', at: 1 }]) })).status === 200 && (await (await go('/v1/cloud/requests')).json()).requests[0].id === 'p1');
   await db.prepare('UPDATE cloud_users SET trial_start = ? WHERE uid = ?').bind(Date.now() - 8 * 864e5, 'c1').run();

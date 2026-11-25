@@ -7,6 +7,7 @@
 //   GET  /v1/cloud/file/:key          download a file
 //   POST /v1/cloud/links {keys, play}  short-lived links for the phone; with play: true each song's streaming copy (s:<key>) when there is one
 //   POST /v1/cloud/mpu, PUT /v1/cloud/mpu/:n, POST /v1/cloud/mpu/done   big files in parts (a request can't be over 100 MB)
+//   GET  /v1/cloud/settings, PUT /v1/cloud/settings {on, scope}   the account's cloud library switch, shared by every client (bh-cloudset)
 //   GET  /v1/cloud/edits, POST /v1/cloud/edits {ops}, POST /v1/cloud/edits/ack {ids}   changes made in the web app, applied by the desktop
 // Free trial: 5 GB for one week. After that, uploads stop until a plan is chosen.
 // Other plans are set from the release site: a size (limit_bytes) and an end date (plan_until, NULL = always), e.g. the 500 GB supporter plan.
@@ -38,6 +39,7 @@ function cleanOp(x) {
       if ('artists' in f) { if (!Array.isArray(f.artists)) return 'Bad artists'; out.artists = f.artists.filter(a => typeof a === 'string' && a.trim()).slice(0, 10).map(a => a.trim().slice(0, 100)); }
       if ('type' in f) { if (!KINDS.includes(f.type)) return 'Bad type'; out.type = f.type; }
       if ('targetDate' in f) { if (f.targetDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(f.targetDate)) return 'Bad release date'; out.targetDate = f.targetDate; }
+      if ('noCloud' in f) out.noCloud = !!f.noCloud; /* bh-cloudset: true = Keep on this computer (its songs stay out of the cloud), false = Sync to cloud */
       if ('cutsHidden' in f) out.cutsHidden = !!f.cutsHidden; /* bh-addlib: this project's undesignated drawer handle is hidden */
       if ('desc' in f) out.desc = str(f.desc, 2000);
       if ('meta' in f) { if (!f.meta || typeof f.meta !== 'object') return 'Bad meta'; out.meta = Object.fromEntries(PMETA.filter(k => typeof f.meta[k] === 'string').map(k => [k, f.meta[k].trim().slice(0, 120)])); }
@@ -179,6 +181,9 @@ export async function mpuCleanup(env, now = Date.now()) {
 }
 export const canUpload = a => a.plan === 'trial' ? Date.now() < a.trial_start + TRIAL_MS : !a.plan_until || Date.now() < a.plan_until;
 
+export const CLOUD_SCOPES = ['pick', 'all'], SETTING_BY = ['web', 'phone', 'desktop'];
+async function readSettings(env, base) { const o = await env.FILES.get(base + 'settings.json'); let d = null; try { d = o ? JSON.parse(await o.text()) : null; } catch (e) { d = null; }
+  d = d && typeof d === 'object' ? d : {}; return { on: typeof d.on === 'boolean' ? d.on : null, scope: CLOUD_SCOPES.includes(d.scope) ? d.scope : null, at: +d.at || 0, by: SETTING_BY.includes(d.by) ? d.by : null }; }
 export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
   if (!p.startsWith('/v1/cloud')) return null;
   if (!env.FILES) return fail(503, 'Cloud storage is not enabled');
@@ -191,6 +196,19 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
     const text = await req.text(); if (text.length > 60e6) return fail(413, 'The library list is too large'); try { JSON.parse(text); } catch (e) { return fail(400, 'Invalid library list'); }
     const size = new TextEncoder().encode(text).length; if (!(await countList(env, user.uid, 'lib_bytes', size, limitOf(a) + LIST_GRACE))) return fail(413, 'Your cloud storage is full. Free up space or choose a larger plan.');
     const now = Date.now(); await env.FILES.put(base + 'library.json', text, { httpMetadata: { contentType: 'application/json' } }); await env.DB.prepare('UPDATE cloud_users SET library_at = ? WHERE uid = ?').bind(now, user.uid).run(); a.library_at = now; await fresh(); return json({ ok: true, ...info() });
+  }
+  /* bh-cloudset: the account's cloud library setting (users/<uid>/settings.json), so any client can switch it. on: true/false
+     (null until a client has saved one), scope: 'pick' (only chosen projects) or 'all' (full sync), at: when it was changed, by: which
+     kind of client changed it. The desktop applies a newer setting on start and on every sync. */
+  if (p === '/v1/cloud/settings' && m === 'GET') return json(await readSettings(env, base));
+  if (p === '/v1/cloud/settings' && m === 'PUT') {
+    const body = await req.json().catch(() => null); if (!body || typeof body !== 'object' || Array.isArray(body)) return fail(400, 'Invalid settings');
+    const cur = await readSettings(env, base), next = { ...cur };
+    if ('on' in body) { if (typeof body.on !== 'boolean') return fail(400, 'Bad on'); next.on = body.on; }
+    if ('scope' in body) { if (!CLOUD_SCOPES.includes(body.scope)) return fail(400, 'Bad scope'); next.scope = body.scope; }
+    if (!('on' in body) && !('scope' in body)) return fail(400, 'Nothing to change');
+    next.at = Date.now(); next.by = SETTING_BY.includes(body.by) ? body.by : 'web';
+    await env.FILES.put(base + 'settings.json', JSON.stringify(next), { httpMetadata: { contentType: 'application/json' } }); return json({ ok: true, ...next });
   }
   // projects another device asked for: the computer that has them uploads them on its next sync
   if (p === '/v1/cloud/requests' && m === 'GET') { const o = await env.FILES.get(base + 'requests.json'); return json({ requests: o ? JSON.parse(await o.text()) : [] }); }

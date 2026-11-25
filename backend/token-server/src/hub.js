@@ -18,7 +18,7 @@ import { hit, slowDown } from './limits.js';
 export const RELAY_TTL = 864e5, RELAY_MAX = 95 * 1024 * 1024, MAX_DEVICES = 12, ONLINE_MS = 45e3, CMD_TTL = 60e3;
 const ID = /^[A-Za-z0-9_-]{8,64}$/, TID = /^[A-Za-z0-9:_.-]{1,120}$/;
 export const KINDS = ['desktop', 'phone', 'web'];
-export const CMDS = ['play', 'pause', 'resume', 'seek', 'next', 'prev', 'volume', 'transfer', 'daw-open', 'file-req', 'file-ready'];
+export const CMDS = ['play', 'pause', 'resume', 'seek', 'next', 'prev', 'volume', 'transfer', 'daw-open', 'file-req', 'file-ready', 'cloud-on'];
 const PLAY_CMDS = new Set(['play', 'pause', 'resume', 'seek', 'next', 'prev', 'volume', 'transfer']);
 const str = (x, n) => typeof x === 'string' ? x.replace(/[\u0000-\u001f\u007f‪-‮⁦-⁩]/g, '').trim().slice(0, n) : '';
 const num = (x, lo, hi) => { const v = Number(x); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null; };
@@ -48,6 +48,7 @@ export function cleanArgs(cmd, a) {
     case 'volume': { const v = num(a.volume, 0, 1); return v == null ? null : { volume: v }; }
     case 'daw-open': return tid(a.trackId) ? { trackId: a.trackId } : null;
     case 'file-req': return tid(a.key) ? { key: a.key } : null;
+    case 'cloud-on': return {}; /* bh-cloudset: the web asks the computer to turn its cloud library on (the account setting is saved first) */
     case 'file-ready': return tid(a.key) ? { key: a.key, ok: a.ok === true, error: str(a.error, 200) } : null;
   }
   return null;
@@ -81,7 +82,7 @@ export class Hub {
     if (!CMDS.includes(cmd)) return { error: [400, 'Unknown command'] }; const T = this.devices[to]; if (!T || to === from) return { error: [404, 'No such device'] };
     const args = cleanArgs(cmd, a); if (!args) return { error: [400, 'Bad command'] };
     if (PLAY_CMDS.has(cmd) && !T.canPlay) return { error: [400, "This device cannot play music"] };
-    if ((cmd === 'daw-open' || cmd === 'file-req') && T.kind !== 'desktop') return { error: [400, 'Only the desktop app can do that'] };
+    if ((cmd === 'daw-open' || cmd === 'file-req' || cmd === 'cloud-on') && T.kind !== 'desktop') return { error: [400, 'Only the desktop app can do that'] };
     if (cmd === 'daw-open' && !T.canOpenDaw) return { error: [400, "This computer cannot open projects"] };
     if (!this.online(to)) return { error: [409, 'This device is offline'] };
     const now = this.io.now(); this.devices[from].seen = now;

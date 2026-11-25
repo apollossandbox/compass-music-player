@@ -118,7 +118,8 @@ nav > :is([data-go="search"], [data-go="account"]) { display: none; } /* phones:
 nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; font-size: 10.5px; color: var(--ink3); font-weight: 700; } nav button.on { color: var(--ink); } nav .mid svg { width: 44px; height: 44px; } nav .mid span { display: none; }
 /* ---------- wide screens (the web app on a computer): the bottom bar becomes a sidebar ---------- */
 @media (max-width: 899px) { .side-x { display: none !important; } }
-html.is-phone .side-x { display: none !important; } /* phones (also in Request Desktop Website, ~980 px wide): no sidebar toggle */
+html.is-phone .side-x { display: none !important; } .side-x[hidden] { display: none !important; }
+@media (hover: none) and (pointer: coarse) and (max-width: 1100px) { .side-x { display: none !important; } } /* touch phones, also in a browser's "Desktop site" mode */ /* phones (also in Request Desktop Website, ~980 px wide): no sidebar toggle */
 @media (min-width: 900px) {
   :root { --side: 232px; } html.side-off { --side: 0px; } html.side-off nav { display: none !important; }
   html #cd { left: var(--side); } /* the CD Player keeps the sidebar next to it, like the desktop app */
@@ -197,6 +198,18 @@ html.is-phone .side-x { display: none !important; } /* phones (also in Request D
 .inrow input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink); font: inherit; font-size: 16px; } .lab { margin: 18px 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink3); }
 .rolechips { display: flex; flex-wrap: wrap; gap: 8px; }
 .acc-box { margin-top: 18px; padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); } .acc-box p { margin: 4px 0 0; color: var(--ink2); font-size: 13.5px; }
+/* bh-cloudset: the Cloud library section of Settings */
+.cs { max-width: 760px; } .cs .acc-box > b, .cs-row b { font-size: 16px; } .cs-row { display: flex; align-items: center; gap: 12px; } .cs-row > div { flex: 1; min-width: 0; }
+.cs-bar { height: 8px; border-radius: 4px; background: var(--panel2); margin-top: 10px; overflow: hidden; } .cs-bar i { display: block; height: 100%; background: var(--acc); border-radius: 4px; }
+.cs-sw { flex: none; width: 56px; height: 32px; border-radius: 16px; background: var(--panel2); border: 1px solid var(--line); position: relative; cursor: pointer; }
+.cs-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--ink2); transition: left .18s, background .18s; }
+.cs-sw[aria-checked="true"] { background: var(--acc); border-color: var(--acc); } .cs-sw[aria-checked="true"]::after { left: 27px; background: var(--onacc); }
+.cs-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--ink3); } .cs-dot.on { background: #46c46e; }
+.cs-seg { display: inline-flex; border-radius: 12px; background: var(--panel2); padding: 3px; gap: 3px; margin-top: 10px; flex-wrap: wrap; } .cs-seg button { min-height: 36px; padding: 0 12px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--ink2); }
+.cs-seg button.on { background: var(--acc); color: var(--onacc); }
+.cs-p { padding: 14px 0; border-top: 1px solid var(--line); } .cs-p:first-of-type { border-top: 0; } .cs-p b { display: block; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cs-p small { display: block; color: var(--ink2); font-size: 13.5px; margin-top: 2px; }
+.cs-p .btn { height: 38px; font-size: 14px; margin-top: 10px; } .cs-p .cs-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.empty .btn { margin-top: 14px; }
 .msg { min-height: 20px; margin-top: 8px; text-align: center; font-size: 13.5px; } .msg.ok { color: var(--ok); } .msg.bad { color: #ff6b6b; }
 .toast { position: fixed; left: 50%; bottom: calc(140px + var(--safe-b)); transform: translateX(-50%); background: var(--acc); color: var(--onacc); padding: 10px 16px; border-radius: 12px; font-weight: 700; z-index: 50; max-width: 90vw; text-align: center; }
 .sec-h { margin: 22px 0 10px; font-size: 17px; font-weight: 800; }
@@ -710,7 +723,7 @@ let cdHeld = false, cdHoldT = 0;
 document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('nav [data-go="cd"]'); if (!b) return; cdHeld = false; clearTimeout(cdHoldT); cdHoldT = setTimeout(() => { cdHeld = true; if (navigator.vibrate) navigator.vibrate(12); openDiscs(); }, 450); }, true);
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(cdHoldT), true));
 const cdShown = () => { const c = document.getElementById('cd'); return !!c && !c.hidden; };
-const navAt = () => cdShown() ? 'cd' : st.acct ? 'account' : st.tab; /* exactly one sidebar item is lit: the CD Player while it is open (All discs or a disc), else the page */
+const navAt = () => cdShown() ? 'cd' : st.acct || st.cset ? 'account' : st.tab; /* exactly one sidebar item is lit: the CD Player while it is open (All discs or a disc), else the page */
 function cdHide() { const c = $('#cd'); if (!c || c.hidden) return; c.hidden = true; c.innerHTML = ''; c.classList.remove('grid-on'); c.onclick = null; cdD = null; }
 function renderNav() { const t = [['search', I.search.replace('20', '22').replace('20', '22'), 'Search'], ['library', I.lib, 'Library'], ['cd', I.mp, ''], ['store', I.store, 'Store'], ['account', I.user, 'You']];
   $('#nav').innerHTML = t.map(([k, ic, l]) => '<button data-go="' + k + '" class="' + (k === 'cd' ? 'mid' : '') + (k === navAt() ? ' on' : '') + '" aria-label="' + (l || 'CD Player') + '">' + ic + '<span>' + (l || 'CD Player') + '</span></button>').join(''); }
@@ -719,6 +732,7 @@ function renderNav() { const t = [['search', I.search.replace('20', '22').replac
   let off = false; try { off = localStorage.getItem('sideOff') === '1'; } catch (e) {} document.documentElement.classList.toggle('side-off', off); paint();
   b.onclick = () => { const now = !document.documentElement.classList.contains('side-off'); document.documentElement.classList.toggle('side-off', now); try { localStorage.setItem('sideOff', now ? '1' : '0'); } catch (e) {} paint(); dispatchEvent(new Event('resize')); }; })();
 function render() { renderNav(); mini();
+  if (st.cset && auth.currentUser) return renderCloudSet();
   if (st.acct) return renderAccount();
   if (st.proj) return renderProject(st.proj);
   if (st.open) return renderAlbum();
@@ -735,7 +749,7 @@ function renderLibrary() {
   V.innerHTML = (f ? '<button class="back" data-up="1">' + I.chevL + ' ' + esc(f.parent && colOf(f.parent) ? colOf(f.parent).name : 'Library') + '</button>' + fHero(f) : header('Music Player', edNewBtn())) /* bh-folders: icon, name, Play, Shuffle, Share */
     + (f ? '' : '<div class="chips">' + chips.map(([k, l]) => '<button class="chip' + (st.chip === k ? ' on' : '') + '" data-chip="' + k + '">' + l + '</button>').join('') + '</div>')
     + '<div class="sortrow"><button data-sort="1">' + I.sort + ' ' + sortName + '</button><button data-layout="1" aria-label="Show as ' + (st.layout === 'grid' ? 'a list' : 'a grid') + '">' + (st.layout === 'grid' ? I.list : I.grid) + '</button></div>'
-    + (L.length || f ? (!f && st.chip === 'albums' ? albSections(L) : '<div class="' + (st.layout === 'grid' ? 'grid' : 'list') + '">' + L.map(cardHTML).join('') + '</div>') : '<div class="empty"><p><b>Nothing here</b></p><p>Albums from the Store and projects in your cloud library appear here. Turn on the cloud library in Compass Music Player on your computer to see your projects.</p></div>')
+    + (L.length || f ? (!f && st.chip === 'albums' ? albSections(L) : '<div class="' + (st.layout === 'grid' ? 'grid' : 'list') + '">' + L.map(cardHTML).join('') + '</div>') : '<div class="empty"><p><b>Nothing here</b></p><p>Albums from the Store and projects in your cloud library appear here.</p><button class="btn" data-cset="1">Turn on cloud library</button></div>')
     + (st.cinfo && st.cinfo.limit && !f ? '<p class="faint" style="text-align:center;font-size:12.5px;margin-top:22px">Cloud: ' + (st.cinfo.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (st.cinfo.limit / 1024 ** 3).toFixed(0) + ' GB</p>' : ''); }
 /* Albums tab: digital albums and local albums in their own sections, like the desktop Library; each folds away */
 function albSections(L) { const box = st.layout === 'grid' ? 'grid' : 'list', D = L.filter(x => x.kind === 'dig'), O = L.filter(x => x.kind !== 'dig');
@@ -801,7 +815,7 @@ function renderAccount() {
     + '<p class="lab">I am a</p><div class="rolechips">' + ROLES.map(([k, l]) => '<button class="chip' + (roles.includes(k) ? ' on' : '') + '" data-role="' + k + '">' + l + '</button>').join('') + '</div>'
     + '<button class="btn" id="psave" style="width:100%;margin-top:18px">Save</button><div class="msg" id="pmsg"></div>'
     + '<div class="acc-box"><b>Theme</b><p>' + esc((THEMES.find(t => t[0] === themePick()) || [])[1] || '') + ' · ' + (tonePick() === 'light' ? 'Light' : 'Dark') + '. It follows the Compass desktop app; change it here for this phone.</p><button class="btn ghost" data-settings="1" style="margin-top:10px">Change theme</button></div>'
-    + (i.limit ? '<div class="acc-box"><b>Cloud library</b><p>' + (i.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (i.limit / 1024 ** 3).toFixed(0) + ' GB used</p></div>' : '')
+    + '<div class="acc-box"><b>Cloud library</b><p>' + (i.limit ? (i.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (i.limit / 1024 ** 3).toFixed(0) + ' GB used' : 'Your projects on every device.') + '</p><button class="btn ghost" data-cset="1" style="margin-top:10px">Manage cloud library</button></div>'
     + '<button class="btn ghost" id="out" style="width:100%;margin-top:18px">Sign out</button>';
   $('#out').onclick = () => auth.signOut().then(() => { st.acct = false; st.prof = null; render(); });
   V.querySelectorAll('[data-role]').forEach(b => b.onclick = () => b.classList.toggle('on'));
@@ -825,7 +839,60 @@ function settingsSheet() { const sk = themePick(), loc = localStorage.getItem('t
     { label: 'Undesignated drawer: ' + (cutsOff() ? 'Off' : 'On'), icon: I.lib, run: () => { try { if (cutsOff()) localStorage.removeItem('cutsOff'); else localStorage.setItem('cutsOff', '1'); } catch (e) { } render(); toast(cutsOff() ? 'Undesignated drawers hidden' : 'Undesignated drawers shown'); } }, /* bh-addlib */
     { label: 'Use my desktop theme', icon: I.logo.replace(/30/g, '20'), run: () => { localStorage.removeItem('skin'); localStorage.removeItem('tone'); applyTheme(); render(); toast('Following your desktop theme'); } },
     { head: 'Now Playing' }, { label: '3D CD on Now Playing', on: np3dOn(), icon: I.mp.replace(/width="\\d+" height="\\d+"/, 'width="20" height="20"'), run: () => { localStorage.setItem('np3d', np3dOn() ? '0' : '1'); toast(np3dOn() ? '3D CD on Now Playing is on' : '3D CD on Now Playing is off'); if (!$('#np').hidden) npPaint(true); } },
+    { head: 'Cloud library' }, { label: 'Cloud library', icon: I.lib, run: () => { if (!auth.currentUser) return signIn(); csOpen(); } }, /* bh-cloudset */
     { head: 'Account' }, { label: auth.currentUser ? 'Your account' : 'Sign in', icon: I.user, run: () => { if (!auth.currentUser) return signIn(); st.acct = true; render(); } }]); }
+
+/* ===================== Cloud library in Settings (bh-cloudset) =====================
+   The same controls as the desktop's Settings, for any client: storage and plan, the cloud library switch (an account setting,
+   GET/PUT /v1/cloud/settings, which the desktop applies on start and on every sync, or at once over Compass Connect: 'cloud-on'),
+   each project's Sync to cloud / Keep on this computer (setProjectMeta noCloud in the edit log, applied by the desktop), and
+   Remove from cloud (its songs come out of the cloud now; the project stays on the computer). */
+function csOpen() { st.csFrom = st.acct ? 'You' : st.tab === 'store' ? 'Store' : st.tab === 'search' ? 'Search' : 'Library'; st.cset = true; render(); V.scrollTop = 0; csLoad(); }
+async function csLoad() { st.csErr = ''; try { const [s, i] = await Promise.all([api('/v1/cloud/settings'), api('/v1/cloud')]); st.csS = s; st.cinfo = i; } catch (e) { st.csErr = e.message; } if (!st.cloud) { try { await loadCloud(); } catch (e) { } } if (st.cset) render(); }
+const csGB = b => (b / 1024 ** 3).toFixed(b >= 10 * 1024 ** 3 ? 1 : 2) + ' GB';
+const csAgo = t => { const m = (Date.now() - t) / 60e3; return m < 1 ? 'just now' : m < 60 ? Math.round(m) + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : new Date(t).toLocaleDateString(); };
+const csPlan = i => i.plan === 'trial' ? 'Free trial' + (i.trialEnds ? (i.trialEnds > Date.now() ? ' · ends ' : ' · ended ') + new Date(i.trialEnds).toLocaleDateString() : '') : (i.plan ? i.plan.charAt(0).toUpperCase() + i.plan.slice(1) + ' plan' : 'Plan') + (i.planUntil ? ' · until ' + new Date(i.planUntil).toLocaleDateString() : '');
+const csOn = () => !!(st.csS && st.csS.on);
+const csScope = () => (st.csS && st.csS.scope) || 'pick';
+const csCols = () => ((st.cloud && st.cloud.cols) || []).filter(c => c && c.type !== 'folder' && !c.mine && !c.example && !c.offList);
+const csWant = c => !c.local && (csScope() === 'all' || !!c.cloud || !!c.inCloud);
+function csDevHTML() { const d = ((HUB.snap && HUB.snap.devices) || []).filter(x => x.kind === 'desktop' && !x.self).sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0) || (b.lastSeen || 0) - (a.lastSeen || 0))[0], i = st.cinfo || {};
+  const sync = i.libraryAt ? 'Last sync ' + csAgo(i.libraryAt) : 'Not synced yet';
+  if (!d) return '<span class="cs-dot"></span>No computer connected · ' + sync;
+  return '<span class="cs-dot' + (d.online ? ' on' : '') + '"></span>' + esc(d.name) + ' · ' + (d.online ? 'Online' : 'Offline' + (d.lastSeen ? ', last seen ' + csAgo(d.lastSeen) : '')) + ' · ' + sync; }
+function renderCloudSet() { const i = st.cinfo || {}, S = st.csS, on = csOn(), L = csCols(), pct = i.limit ? Math.min(100, (i.bytes || 0) / i.limit * 100) : 0;
+  const pend = S && S.by && S.by !== 'desktop' && S.at && (!i.libraryAt || i.libraryAt < S.at) ? '<p>Saved. Compass Music Player on your computer applies it ' + (hubDesktop() ? 'now.' : 'the next time it opens.') + '</p>' : '';
+  V.innerHTML = '<div class="top"><button class="back" data-csback="1">' + I.chevL + ' ' + esc(st.csFrom || 'Library') + '</button></div><div class="cs"><h1 style="margin:6px 0 4px">Cloud library</h1>'
+    + '<div class="acc-box"><b>Storage</b><p>' + (i.limit ? csGB(i.bytes || 0) + ' of ' + csGB(i.limit) + ' used' : 'Loading…') + '</p>' + (i.limit ? '<div class="cs-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div><p>' + esc(csPlan(i)) + '</p>' : '') + '</div>'
+    + '<div class="acc-box"><div class="cs-row"><div><b>Cloud library</b><p>' + (!S ? 'Loading…' : on ? 'On. The songs and files of the projects you choose are uploaded from your computer.' : 'Off. Names, covers and tracklists still sync. Turn this on to upload songs as well.') + '</p></div>'
+    + '<button class="cs-sw" id="cssw" role="switch" aria-checked="' + on + '" aria-label="Cloud library"' + (S ? '' : ' disabled') + '></button></div>' + pend
+    + (on ? '<div class="cs-seg" role="radiogroup" aria-label="What syncs">' + [['pick', 'Chosen projects'], ['all', 'Full sync']].map(([k, l]) => '<button role="radio" aria-checked="' + (csScope() === k) + '" class="' + (csScope() === k ? 'on' : '') + '" data-csscope="' + k + '">' + l + '</button>').join('') + '</div>' : '') + '</div>'
+    + '<div class="acc-box"><b>Your computer</b><p id="csdev">' + csDevHTML() + '</p></div>'
+    + '<div class="acc-box"><b>Projects</b>' + (!st.cloud ? '<p>Loading…</p>' : !L.length ? '<p>No projects yet. Projects made in Compass Music Player on your computer appear here.</p>' : L.map(csRow).join('')) + '</div>'
+    + (st.csErr ? '<p class="msg bad">' + esc(st.csErr) + '</p>' : '') + '</div>'; }
+function csRow(c) { const want = csWant(c), only = !!c.remote, st0 = only ? 'Only in the cloud' : c.inCloud ? (c.local ? 'In the cloud · kept on this computer from now on' : 'In the cloud') : c.local ? 'Kept on this computer' : want ? (csOn() ? 'Waiting to upload' : 'Uploads when the cloud library is on') : 'On this computer';
+  return '<div class="cs-p"><b>' + esc(c.name || 'Untitled project') + '</b><small>' + esc(((c.artists || [])[0] ? c.artists[0] + ' · ' : '') + st0) + '</small>'
+    + (only ? '' : '<div class="cs-acts"><div class="cs-seg" role="radiogroup" aria-label="Where ' + esc(c.name || 'this project') + ' lives">' + [['cloud', 'Sync to cloud', want], ['local', 'Keep on this computer', !want]].map(([k, l, o]) => '<button role="radio" aria-checked="' + o + '" class="' + (o ? 'on' : '') + '" data-cssync="' + k + '" data-id="' + esc(c.id) + '">' + l + '</button>').join('') + '</div>'
+    + (c.inCloud ? '<button class="btn ghost" data-csrm="' + esc(c.id) + '">Remove from cloud</button>' : '') + '</div>') + '</div>'; }
+async function csSet(on) { const prev = st.csS; st.csS = { ...(prev || {}), on }; render();
+  try { st.csS = await edCall('PUT', '/v1/cloud/settings', { on, by: hubMobile ? 'phone' : 'web' }); } catch (e) { st.csS = prev; render(); return toast(e.message); }
+  const d = hubDesktop(); if (on && d) hubSend(d.id, 'cloud-on').catch(() => {});
+  toast(on ? (d ? 'The cloud library is on. ' + d.name + ' is turning it on now.' : 'The cloud library is on. It starts the next time Compass Music Player opens on your computer.') : 'The cloud library is off. Nothing was deleted.'); render(); }
+async function csScopeSet(k) { try { st.csS = await edCall('PUT', '/v1/cloud/settings', { scope: k, by: hubMobile ? 'phone' : 'web' }); render(); toast(k === 'all' ? 'Full sync: every project goes to the cloud' : 'Only the projects you choose sync now'); } catch (e) { toast(e.message); } }
+function csSync(id, k) { const c = colOf(id); if (!c || csWant(c) === (k === 'cloud')) return; edOp({ op: 'setProjectMeta', colId: id, fields: { noCloud: k === 'local' } }); render();
+  toast(k === 'local' ? c.name + ' stays on your computer. Copies already in the cloud stay until you remove them.' : c.name + (csOn() ? ' will sync to the cloud.' : ' will sync once the cloud library is on.')); }
+function csKeys(c) { const L = st.cloud || {}, T = new Map((L.tracks || []).map(t => [t.id, t])), keys = x => { const k = []; (x.tracks || []).forEach(id => { const t = T.get(id); k.push(id); ((t && t.versions) || []).forEach(v => { if (v && v.id) k.push(v.id); }); }); return k; };
+  const others = new Set(csCols().filter(o => o !== c && o.inCloud && !o.local).flatMap(keys)); return keys(c).filter(k => !others.has(k)).concat(['cd3d:' + c.id]); }
+function csRemove(id) { const c = colOf(id); if (!c) return;
+  sheet('Remove ' + (c.name || 'this project') + ' from the cloud?', [{ head: 'Its songs and files are deleted from the cloud and free up space. The project stays on your computer, and its name, cover and tracklist stay in your list.' },
+    { label: 'Remove from cloud', danger: true, icon: EI.trash, run: async () => { try { const r = await edCall('POST', '/v1/cloud/remove', { keys: csKeys(c) }); edOp({ op: 'setProjectMeta', colId: id, fields: { noCloud: true } }); c.inCloud = false; st.cinfo = { ...(st.cinfo || {}), bytes: r.bytes, limit: r.limit || (st.cinfo || {}).limit };
+      render(); toast(c.name + ' is out of the cloud (freed ' + csGB(r.freed || 0) + '). It stays on your computer.'); } catch (e) { toast(e.message); } } }, { label: 'Cancel' }]); }
+document.addEventListener('click', e => { const t = e.target; if (!st.cset || !t.closest) return;
+  if (t.closest('[data-csback]')) { st.cset = false; render(); return; }
+  if (t.closest('#cssw')) return csSet(!csOn());
+  const sc = t.closest('[data-csscope]'); if (sc) return csScopeSet(sc.dataset.csscope);
+  const sy = t.closest('[data-cssync]'); if (sy) return csSync(sy.dataset.id, sy.dataset.cssync);
+  const rm = t.closest('[data-csrm]'); if (rm) return csRemove(rm.dataset.csrm); });
 
 /* ===================== Song Details sheet (bh-details) =====================
    The ⋯ on a song in a project opens the same Details sheet as the desktop app (same rows, order and wording), with only what
@@ -1386,7 +1453,7 @@ function edApply(L, o) { L.cols = L.cols || []; L.tracks = L.tracks || []; if (F
   switch (o.op) {
     case 'newProject': if (o.col && !L.cols.some(x => x.id === o.col.id)) L.cols.push({ ...o.col, tracks: [], covers: [], cover: null, inCloud: true, vis: 'private' }); break;
     case 'renameProject': if (c) c.name = o.name; break;
-    case 'setProjectMeta': if (c) { const f = o.fields || {}; if (f.artists) c.artists = f.artists; if (f.type) c.type = f.type; if ('targetDate' in f) { c.targetDate = f.targetDate; c.released = !!f.targetDate; } if ('desc' in f) c.desc = f.desc; if ('cutsHidden' in f) c.cutsHidden = !!f.cutsHidden; if (f.meta) c.meta = { ...(c.meta || {}), ...f.meta }; } break;
+    case 'setProjectMeta': if (c) { const f = o.fields || {}; if (f.artists) c.artists = f.artists; if (f.type) c.type = f.type; if ('targetDate' in f) { c.targetDate = f.targetDate; c.released = !!f.targetDate; } if ('desc' in f) c.desc = f.desc; if ('cutsHidden' in f) c.cutsHidden = !!f.cutsHidden; if ('noCloud' in f) { c.local = !!f.noCloud; c.cloud = !f.noCloud; } if (f.meta) c.meta = { ...(c.meta || {}), ...f.meta }; } break;
     case 'addCover': case 'setCover': if (c) { c.covers = c.covers || []; if (!c.covers.some(x => x.id === o.coverId)) c.covers.push({ id: o.coverId, added: o.at || Date.now() }); if (o.op === 'setCover') c.cover = o.coverId; } break;
     case 'setLogo': if (c) { if (o.logoId) c.logo = 'logo:' + o.logoId; else delete c.logo; } break; /* bh-plogo */
     case 'removeCover': if (c) { c.covers = (c.covers || []).filter(x => x.id !== o.coverId); if (c.cover === o.coverId) c.cover = c.covers.length ? c.covers[c.covers.length - 1].id : null; } break;
@@ -1856,6 +1923,7 @@ auth.getRedirectResult().catch(e => toast(e.message));
 document.addEventListener('click', e => { const t = e.target;
   const g = t.closest('[data-go]'); if (g) { const k = g.dataset.go; if (k === 'cd') { if (cdHeld) { cdHeld = false; return; } return Q.i >= 0 && Q.list[Q.i] && !A.paused ? openCD() : openDiscs(); } /* playing (not paused): that song's CD; otherwise every disc */ cdHide(); if (k === 'account') { st.acct = true; } else { st.tab = k; st.acct = false; } st.open = null; st.proj = null; if (k !== 'library') st.folder = null; render(); V.scrollTop = 0; return; }
   if (t.closest('[data-settings]')) return settingsSheet();
+  if (t.closest('[data-cset]')) { if (!auth.currentUser) return signIn(); return csOpen(); }
   const ch = t.closest('[data-chip]'); if (ch) { st.chip = ch.dataset.chip; localStorage.setItem('chip', st.chip); render(); return; }
   { const h = t.closest('[data-albsec]'); if (h) { const k = 'albsec.' + h.dataset.albsec; localStorage.setItem(k, localStorage.getItem(k) === '0' ? '1' : '0'); render(); return; } }
   if (t.closest('[data-layout]')) { st.layout = st.layout === 'grid' ? 'list' : 'grid'; localStorage.setItem('layout', st.layout); render(); return; }
@@ -1896,7 +1964,7 @@ async function hubSock() { if (!HUB.on || HUB.ws) return;
 /* no socket: ask every 3 s (the hub keeps commands for a minute) */
 function hubPoll() { clearTimeout(HUB.pollT); if (!HUB.on || (HUB.ws && HUB.ws.readyState === 1)) return;
   api('/v1/hub?device=' + encodeURIComponent(HUB.id) + '&v=' + HUB.v).then(hubApply).catch(e => { if (/Register/.test(e.message)) { HUB.on = false; hubStart(); } }).finally(() => { HUB.pollT = setTimeout(hubPoll, 3000); }); }
-function hubApply(s) { if (!s || !s.devices) return; const was = HUB.snap; HUB.snap = s; HUB.v = s.v || HUB.v; (s.cmds || []).forEach(hubCmd);
+function hubApply(s) { if (!s || !s.devices) return; const was = HUB.snap; HUB.snap = s; HUB.v = s.v || HUB.v; if (st.cset && $('#csdev')) $('#csdev').innerHTML = csDevHTML(); /* bh-cloudset */ (s.cmds || []).forEach(hubCmd);
   // another device started playing (it took over): this one stops, like Spotify
   if (s.active && s.active !== HUB.id && was && was.active !== s.active && !A.paused && hubRemote()) A.pause();
   hubPaint(); }
