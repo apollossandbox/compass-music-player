@@ -48,7 +48,35 @@ ok('wrong code', (await call('/v1/redeem', { as: 'u4:c@example.com', body: { cod
 
 const list = await call('/v1/tokens', { as: 'u1:fan@example.com' });
 ok('my tokens list', list.j.tokens.length === 1 && list.j.tokens[0].release === 'movie' && await verify(list.j.tokens[0].cert));
-const dl = await mf.dispatchFetch('http://x/v1/files/movie/' + encodeURIComponent('01 Movie Intro.wav'), { headers: { authorization: 'Bearer dev:u1:fan@example.com' } });
+// sealed copies: a new copy arrives sealed; only its owner can open it, and opening is what counts the sale
+{ const tok = list.j.tokens[0], song = '/v1/files/movie/' + encodeURIComponent('01 Movie Intro.wav');
+  ok('seal: a new copy arrives sealed', c1.j.redeemed === null && tok.redeemed === null);
+  ok('seal: a code-card copy arrives sealed too', r1.j.redeemed === null);
+  const st0 = await call('/v1/stream', { as: 'u1:fan@example.com', body: { release: 'movie' } });
+  ok('seal: no stream links while sealed', st0.s === 409 && st0.j.sealed === true && st0.j.error === 'Open this album first' && !st0.j.urls);
+  const f0 = await call(song, { as: 'u1:fan@example.com' }); ok('seal: no file downloads while sealed', f0.s === 409 && f0.j.sealed === true);
+  ok('seal: someone else cannot open your copy', (await call('/v1/tokens/' + tok.id + '/redeem', { as: 'u9:x@example.com', body: {} })).s === 404 && (await db.prepare('SELECT redeemed FROM tokens WHERE id = ?').bind(tok.id).first()).redeemed === null);
+  ok('seal: another owner cannot open it either', (await call('/v1/tokens/' + tok.id + '/redeem', { as: 'u2:a@example.com', body: {} })).s === 404);
+  ok('seal: signed out cannot open it', (await call('/v1/tokens/' + tok.id + '/redeem', { body: {} })).s === 401);
+  ok('seal: GET does not open it', (await call('/v1/tokens/' + tok.id + '/redeem', { as: 'u1:fan@example.com' })).s === 404);
+  ok('seal: a made-up copy id', (await call('/v1/tokens/tok_nope1234/redeem', { as: 'u1:fan@example.com', body: {} })).s === 404);
+  const t0 = Date.now(), o1 = await call('/v1/tokens/' + tok.id + '/redeem', { as: 'u1:fan@example.com', body: {} });
+  ok('seal: the owner opens it', o1.s === 200 && o1.j.ok && o1.j.already === false && o1.j.redeemed >= t0 && o1.j.release === 'movie');
+  const o2 = await call('/v1/tokens/' + tok.id + '/redeem', { as: 'u1:fan@example.com', body: {} });
+  ok('seal: opening again changes nothing', o2.s === 200 && o2.j.already === true && o2.j.redeemed === o1.j.redeemed);
+  ok('seal: one redeem event, recorded for the owner', (await db.prepare("SELECT COUNT(*) n, MAX(to_uid) who FROM events WHERE kind = 'redeem' AND token = ?").bind(tok.id).first()).n === 1 && (await db.prepare("SELECT to_uid FROM events WHERE kind = 'redeem' AND token = ?").bind(tok.id).first()).to_uid === 'u1');
+  ok('seal: the list shows it opened', (await call('/v1/tokens', { as: 'u1:fan@example.com' })).j.tokens[0].redeemed === o1.j.redeemed);
+  ok('seal: claiming again keeps it opened', (await call('/v1/claim', { as: 'u1:fan@example.com', body: { release: 'movie' } })).j.redeemed === o1.j.redeemed);
+  ok('seal: stream links once opened', (await call('/v1/stream', { as: 'u1:fan@example.com', body: { release: 'movie' } })).s === 200);
+  // the 015 migration: copies that existed before count as opened when they were got
+  const sealedNow = (await db.prepare('SELECT id FROM tokens WHERE redeemed IS NULL').all()).results.map(x => x.id); // the migration runs once, on deploy: put these back afterwards
+  await db.prepare("INSERT INTO tokens (id, release, owner, no, origin, minted) VALUES ('tok_oldcopy01', 'movie', 'old1', 99, 'free', 1700000000000)").run();
+  const mig = readFileSync(new URL('../migrations-015-sealed.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(s => s && !/^ALTER/i.test(s)); // the column is in schema.sql already
+  for (const q of mig) await db.prepare(q).run();
+  const old = (await call('/v1/tokens', { as: 'old1:o@example.com' })).j.tokens[0];
+  ok('seal: the migration opens copies people already had', old.redeemed === 1700000000000 && (await call('/v1/stream', { as: 'old1:o@example.com', body: { release: 'movie' } })).s === 200);
+  await db.prepare("DELETE FROM tokens WHERE id = 'tok_oldcopy01'").run(); for (const id of sealedNow) await db.prepare('UPDATE tokens SET redeemed = NULL WHERE id = ?').bind(id).run(); }
+const dl =await mf.dispatchFetch('http://x/v1/files/movie/' + encodeURIComponent('01 Movie Intro.wav'), { headers: { authorization: 'Bearer dev:u1:fan@example.com' } });
 ok('owner downloads a file', dl.status === 200 && (await dl.text()) === 'RIFFdata');
 ok('non-owner cannot download', (await call('/v1/files/movie/' + encodeURIComponent('01 Movie Intro.wav'), { as: 'u9:x@example.com' })).s === 403);
 ok('history kept', (await db.prepare("SELECT COUNT(*) n FROM events WHERE kind = 'mint'").first()).n === 3);
@@ -102,6 +130,7 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
   const g = await call('/v1/admin/grant', { ...A, body: { uid, release: 'movie' } }); ok('admin gives an album', g.s === 200 && g.j.no > 0);
   const look = await call('/v1/admin/account/' + uid, A); ok('account shows the album', look.j.tokens.length === 1 && look.j.tokens[0].title === 'Movie' && look.j.tokens[0].origin === 'gift');
   ok('they see it in their albums', (await call('/v1/tokens', { as: uid + ':x@example.com' })).j.tokens.some(t => t.release === 'movie'));
+  { const gs = await call('/v1/stream', { as: uid + ':x@example.com', body: { release: 'movie' } }); ok('seal: a copy given by an admin arrives sealed', (await call('/v1/tokens', { as: uid + ':x@example.com' })).j.tokens[0].redeemed === null && gs.s === 409 && gs.j.sealed === true); }
   ok('admin takes it back', (await call('/v1/admin/revoke', { ...A, body: { token: g.j.token } })).s === 200);
   ok('gone from their albums', !(await call('/v1/tokens', { as: uid + ':x@example.com' })).j.tokens.length);
   ok('and they cannot stream it', (await call('/v1/stream', { as: uid + ':x@example.com', body: { release: 'movie' } })).s === 403);
