@@ -351,7 +351,9 @@ function ytGet(url) {
   });
 }
 
+const soundboard = require('./soundboard-main'); // the Compass Soundboard plug-in: off until turned on in Settings › Plug-ins
 app.whenReady().then(() => {
+  soundboard.register(() => win);
   ipcMain.handle('tp-conv-link', async (e, url) => { try { if (typeof url !== 'string' || !/^https?:\/\/\S+$/i.test(url.trim())) throw new Error('Paste a full link starting with http'); const r = await ytGet(url.trim()); return { ok: true, name: r.name, data: r.data }; } catch (err) { return { ok: false, error: String(err && err.message || err) }; } });
   // project data folders: each project's files saved unzipped, in Documents\Compass\Projects\<name> unless chosen otherwise
   ipcMain.handle('tp-storage', async (e, dirs) => { // how full the disk is, and how much Compass and the data folders take
@@ -429,7 +431,7 @@ app.whenReady().then(() => {
   ipcMain.handle('tp-daw-locate', async (e, name) => { const r = await dialog.showOpenDialog(win, { title: 'Find ' + (name || 'your DAW'), properties: process.platform === 'darwin' ? ['openFile', 'treatPackageAsDirectory'] : ['openFile'], filters: process.platform === 'win32' ? [{ name: 'Programs', extensions: ['exe', 'lnk'] }] : [] }); return r.canceled ? null : r.filePaths[0]; });
   // Web MIDI (with SysEx) is how the app talks to the FL Studio script
   // camera yes (QR scanner), microphone no
-  session.defaultSession.setPermissionRequestHandler((wc, perm, cb, details) => cb(perm === 'media' ? !(details && details.mediaTypes || []).includes('audio') : ['midi', 'midiSysex', 'clipboard-sanitized-write', 'local-fonts'].includes(perm)));
+  session.defaultSession.setPermissionRequestHandler((wc, perm, cb, details) => cb(perm === 'media' ? (!(details && details.mediaTypes || []).includes('audio') || soundboard.micAllowed(details)) : ['midi', 'midiSysex', 'clipboard-sanitized-write', 'local-fonts'].includes(perm)));
   ipcMain.handle('tp-camera-settings', () => process.platform === 'win32' ? shell.openExternal('ms-settings:privacy-webcam') : false);
   session.defaultSession.setPermissionCheckHandler((wc, perm) => ['midi', 'midiSysex', 'clipboard-sanitized-write', 'local-fonts', 'media'].includes(perm));
   ipcMain.handle('tp-fl-install', () => installFlScript().catch(e => ({ ok: false, error: e.message })));
