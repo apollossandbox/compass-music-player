@@ -1,11 +1,18 @@
 {
-  "version": "2.0.10",
+  "version": "2.0.11",
   "file": "Compass-Setup.exe",
-  "size": 84972969,
-  "sha256": "e108f877d790779df4b4d27f45b49376b7401d771e907e5c9ef41e792a8be675",
-  "notes": "Versions show as plain numbers again (v2.0.10) instead of Alpha names.",
+  "size": 84972863,
+  "sha256": "f925ae23eece304a355ddfc34763f9c6718050e5ef42c5953026f139a8a99747",
+  "notes": "The window title and update messages also show plain version numbers.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.11",
+      "d": "2026-11-25",
+      "items": [
+        "The window title and update messages also show plain version numbers."
+      ]
+    },
     {
       "v": "2.0.10",
       "d": "2026-11-25",
@@ -204,20 +211,6 @@
         "If the songs aren't in the cloud yet, Compass asks the computer that has them to upload them on its next sync, then downloads them here once they're up.",
         "Web app: your profile and username stay saved. It no longer asks you to set up your profile every time you open it.",
         "Web app: projects whose songs are only on your computer show a download button. Tap it to ask your computer to upload them."
-      ]
-    },
-    {
-      "v": "1.30.0",
-      "d": "2026-11-22",
-      "items": [
-        "Cloud library fixed: the project list goes up first, so your projects show on other devices right away. Then cover art, then songs, four at a time.",
-        "Big songs (over about 40 MB) upload in parts, so long WAVs no longer fail. If one file fails the rest keep going, and you're told which ones didn't make it.",
-        "You choose what syncs: a checklist when you turn the cloud on, or a project's cloud badge. Full sync of your whole data folder is in Settings › Cloud library.",
-        "The cloud badge fills up as a project uploads, and a small widget at the bottom right shows each song going up with its own bar.",
-        "CD Player: Simple mode (one disc at a time, with the song list on the right) and Advanced mode (the full viewer with backgrounds). Switch with the button at the bottom left. Load disc plays straight away, and you can search, sort and filter your discs.",
-        "The song list shows the playing song with bars and a bold title, like the Library.",
-        "CD Creator moved into the Library (the disc button). The sidebar keeps the CD Player.",
-        "Albums that aren't from the Store say Local album. Tracklists drop the Time heading but keep the times."
       ]
     }
   ]
