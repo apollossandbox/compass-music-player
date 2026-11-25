@@ -2,7 +2,7 @@
   "version": "2.0.30",
   "installerVersion": "2.0.27",
   "live": {
-    "shell": "0faf3cfc16ac92d3",
+    "shell": "1d58c0dd6475ba64",
     "files": [
       {
         "p": "icon.png",
@@ -104,7 +104,9 @@
         "sha256": "aaaa40e5dbdfccd9fa40572681f9634b7eef5b5d34c299c8a76527368ea1282a",
         "size": 4369844
       }
-    ]
+    ],
+    "shellSrc": "0faf3cfc16ac92d3",
+    "installerShell": "1d58c0dd6475ba64"
   },
   "file": "Compass-Setup.exe",
   "size": 85020699,
@@ -179,7 +181,7 @@
       "d": "2026-11-25",
       "items": [
         "Plug-ins: a new Plug-ins section in Settings. Official plug-ins are bundled with the app and off until you turn them on.",
-        "Compass Soundboard is the first official plug-in: round glossy sound buttons, trim editor, global hotkeys, presets (.compasspreset files from the standalone app work), Dial Board and Drum Pad. Turn it on in Settings › Plug-ins; it appears in the sidebar as Soundboard.",
+        "Compass Soundboard is the first official plug-in: round glossy sound buttons, trim editor, global hotkeys, presets (.compasspreset files from the standalone app work), Dial Board and Drum Pad. Turn it on in Settings \u203a Plug-ins; it appears in the sidebar as Soundboard.",
         "The soundboard keeps its sounds, presets and keys when you turn it off. Turning it off stops its sounds and releases its keys and the microphone straight away.",
         "If you used the standalone Compass Soundboard app, turning the plug-in on offers to copy your library in. The original is left as it is.",
         "In the browser version the plug-in is listed with \"Available in the desktop app\".",
@@ -262,7 +264,7 @@
       "v": "2.0.14",
       "d": "2026-11-25",
       "items": [
-        "Settings › Experimental build: get test versions early. Off by default.",
+        "Settings \u203a Experimental build: get test versions early. Off by default.",
         "Small fixes now install by themselves in the background and load when nothing is playing.",
         "Library covers: 2D or 3D is set per page. Hold Shift when you right-click to apply to every page.",
         "Changing a setting no longer makes the whole page jump. Only the button you pressed moves.",

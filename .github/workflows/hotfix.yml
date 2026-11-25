@@ -34,7 +34,7 @@ jobs:
           if (!newer(v, old.version)) { console.error("Bump the version in index.html first (" + v + " is not newer than " + old.version + ")"); process.exit(1); }
           let changelog = old.changelog || []; try { changelog = JSON.parse(fs.readFileSync("changelog.json", "utf8")).slice(0, 20); } catch (e) {}
           const top = changelog.find(e => e.v === v);
-          fs.writeFileSync(f, JSON.stringify({ ...old, version: v, installerVersion: old.installerVersion || old.version, live: require("./make-live")(), notes: top ? top.items.join(" ") : old.notes, date: new Date().toISOString().slice(0, 10), changelog }, null, 2) + "\n");
+          fs.writeFileSync(f, JSON.stringify({ ...old, version: v, installerVersion: old.installerVersion || old.version, live: (L => { const I = old.live || {}; if (I.shellSrc && I.installerShell && L.shell === I.shellSrc) { L.shell = I.installerShell; L.installerShell = I.installerShell; L.shellSrc = I.shellSrc; } else console.error("Shell changed since the installer: this hotfix reaches only installs built from these shell files"); return L; })(require("./make-live")()), notes: top ? top.items.join(" ") : old.notes, date: new Date().toISOString().slice(0, 10), changelog }, null, 2) + "\n");
           ' "$VERSION"
       - name: Commit
         run: |
