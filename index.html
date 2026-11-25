@@ -3882,7 +3882,7 @@ function renderVwList() {
   el.innerHTML = `<header><b>${esc(dcur && dcur.disc && c.discs ? discLabel(c, dcur.disc) : 'Disc 1')}</b><span class="vwl-ctl"><button class="ico" data-act="vw-prev" aria-label="Previous song">${ico('prev', 14)}</button><button class="ico" data-act="vw-pp" aria-label="Play or pause">${ico(vwMine() ? 'pause' : 'play', 14)}</button><button class="ico" data-act="vw-next" aria-label="Next song">${ico('next', 14)}</button></span><button class="ico vwl-fold" data-act="vw-lfold" aria-expanded="${!S.cd.vwlMin}" aria-label="${S.cd.vwlMin ? 'Show songs' : 'Fold up songs'}" title="${S.cd.vwlMin ? 'Show songs' : 'Fold up'}">${ico('down', 15)}</button></header>${discGroups(c).map(g => `${g.disc ? `<p class="vwl-d">${ico('disc', 13)} ${esc(discLabel(c, g.disc))}</p>` : ''}${g.tracks.map(t => `<button class="vwl-t ${S.cur === t.id ? 'on' : ''}" data-act="vw-track" data-id="${t.id}"><span class="vwl-n">${S.cur === t.id && S.playing ? '<span class="eqb vwl-eq"><i></i><i></i><i></i></span>' : colTracks(c).indexOf(t) + 1}</span><span>${esc(dispTitle(t))}</span><em>${fmt(verDur(t))}</em></button>`).join('')}`).join('')}`;
 }
 function storePreview(id) {
-  const t = trk(id); if (!t) return; clearTimeout(UI.prevT); playTrack(id, [id]); if (UI.vw) UI.vw.playing = true;
+  const t = trk(id); if (!t) return; clearTimeout(UI.prevT); playTrack(id, [id]); if (UI.vw) { UI.vw.playing = true; UI.vw.prevId = id; }
   setTimeout(() => { try { const d = Engine.dur() || verDur(t); if (d > 60) Engine.seek(d * .35); } catch (e) { } }, 250);
   UI.prevT = setTimeout(() => { if (S.cur === id && S.playing) { toggle(); toast('Preview ended. Buy it to hear the rest.'); if (S.view === 'store') renderMain(); } }, 30000);
   toast('Previewing ' + dispTitle(t) + ' (30 seconds)'); if (UI.vw) { renderViewerBar(); renderVwList(); }
@@ -3891,7 +3891,7 @@ function vwTrack(k) { if (UI.vw && UI.vw.store) { const c = cdCol(), ts = colTra
 function vwHelp() { toast('Space play · ←/→ song · [ ] CD · O open · D disc · A spin · -/= speed · R reset · L songs · H hide · F full screen · V video · Esc close'); }
 function closeViewer() { if (UI.vw && UI.vw.idleOpen) UI.idleNo = UI.vwCol || (UI.vw && UI.vw.colId) || UI.idleNo; /* closed the CD that came up by itself */
   if (UI.vw && UI.vw.fromCp) { S.cpAdv = false; UI.cpId = UI.vwCol || UI.cpId; save(); const b = $('#vwsimple'); if (b) b.hidden = true; setTimeout(() => { if (S.view === 'cdplayer') renderMain(); }, 0); } // back to the simple player
-  if (!UI.vw) return; if (UI.vw.store) { clearTimeout(UI.prevT); if (S.playing) toggle(); } const sv = UI.vw.saved; UI.vw = null; UI.vwCol = null; vwEnv(); $('#viewer').classList.remove('bare'); const vl = $('#vwlist'); if (vl) vl.hidden = true;
+  if (!UI.vw) return; if (UI.vw.store) { clearTimeout(UI.prevT); if (S.playing && S.cur && S.cur === UI.vw.prevId) toggle(); } /* stop a preview, never music you were already playing */ const sv = UI.vw.saved; UI.vw = null; UI.vwCol = null; vwEnv(); $('#viewer').classList.remove('bare'); const vl = $('#vwlist'); if (vl) vl.hidden = true;
   const v = $('#viewer'); v.classList.remove('open'); v.inert = true; if (UI.vwFull) vwFullSet(false);
   if (C3) { C3.tx = sv.tx; C3.ty = sv.ty; C3.tz = sv.tz; S.cd.open = sv.open; S.cd.discOut = sv.disc; C3.r.domElement.remove(); C3.w = 0; buildCase(); }
   refresh();
@@ -7175,7 +7175,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'cp-reset': if (C3) { C3.tx = .06; C3.ty = 0; C3.tz = 36; } UI.swayBase = 0; UI.spT = 0; UI.cpOpen = UI.cpDisc = false; S.cd.open = S.cd.discOut = false; UI.spHeld = false; renderMain(); break;
     case 'cp-load': { const c = cpList()[UI.cpI || 0]; if (!c) break; snd('disc-load'); const src = cdLink(c) || c, ids = colTracks(src).map(t => t.id); if (!ids.length) { if (c.example) toast('An example disc: it has no songs here. Get ' + c.name + ' in the Music Store to play it.'); break; }
-      if (S.playing && ids.includes(S.cur)) { toggle(); renderMain(); break; }
+      if (S.playing && ids.includes(S.cur)) { toggle(); break; } /* Pause: the button and song list update in place, nothing is rebuilt */
       if (S.cur && ids.includes(S.cur)) toggle(); else playQueue(ids, false); // straight away, on the click; paused on this disc: carry on where it stopped
       UI.cpDisc = true; UI.cpOpen = true; renderMain(); S.cd.open = true; S.cd.discOut = true; { const st = $('.cp-stage'); if (st) st.classList.add('wide'); }
       clearTimeout(UI.cpLoadT); clearTimeout(UI.cpLoadT2);
@@ -7452,7 +7452,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'ver-set': { const t = trk(S.editId); t.ver = id; const wasCur = S.cur === t.id; if (wasCur) { const p = Engine.pos(); Engine.load(t); if (S.playing) Engine.play(); audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = Math.min(p, audio.duration - .5); } catch (e) { } }, { once: true }); } $('#d-vers').innerHTML = versHTML(t); renderList(); renderBar(); save(); toast('Now using ' + (id === t.id ? 'Original' : t.versions.find(v => v.id === id).name)); break; }
     case 'ver-rm': { const t0 = trk(S.editId), v0 = t0 && t0.versions.find(v => v.id === id); if (!v0) break; askSure(`Delete “${v0.name}”?`, 'This version and its audio file are removed. The other versions stay.', 'Delete version').then(ok => { if (ok) act('ver-rm-yes', { dataset: { id } }); }); break; }
     case 'ver-rm-yes': { const t = trk(S.editId); t.versions = t.versions.filter(v => v.id !== id); DB.del(id); delete srcs[id]; if (t.ver === id) { t.ver = t.id; if (S.cur === t.id) { Engine.load(t); if (S.playing) Engine.play(); } } $('#d-vers').innerHTML = versHTML(t); renderList(); save(); break; }
-    case 'play-col': { const c = col(id); if (c && c.remote) { cloudDownload(c); break; } const ids = colTracks(c).map(t => t.id); if (S.playing && ids.includes(S.cur)) toggle(); else playQueue(ids, false); break; }
+    case 'play-col': { const c = col(id); if (c && c.remote) { cloudDownload(c); break; } const ids = colTracks(c).map(t => t.id); if (S.cur && ids.includes(S.cur)) toggle(); else playQueue(ids, false); break; } /* paused on this album: carry on where it stopped */
     case 'proj-more': { const c = col(id), r = el.getBoundingClientRect(); if (c) ctxMenu(r.left, r.bottom + 6, projectMenu(c)); break; }
     case 'meta-export': exportSongInfo(id || S.editId); break;
     case 'meta-export-all': exportProjectInfo(id || S.colId); break;
