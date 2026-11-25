@@ -26,6 +26,15 @@ class_name = "ChatRoom"
 [[migrations]]
 tag = "v1-chatroom"
 new_sqlite_classes = ["ChatRoom"]
+
+# Compass Connect: one Durable Object per user holds their devices, the active player and what it plays (src/hub.js, class DeviceHub)
+[[durable_objects.bindings]]
+name = "HUBS"
+class_name = "DeviceHub"
+
+[[migrations]]
+tag = "v2-devicehub"
+new_sqlite_classes = ["DeviceHub"]
 # Optional secret (wrangler secret put): MSG_PEPPER keys the PIN-backup checks; without it the TOKEN_KEY is used.
 
 # hourly cleanup: files sent in chats are deleted after one week
