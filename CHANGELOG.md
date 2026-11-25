@@ -2,6 +2,14 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.43 · 2026-11-25
+
+- CD Player and viewer reworked for speed: the cover shows the moment you open a CD, and the 3D case fades in as soon as it's ready (about 10× faster here).
+- The CD loads in the background as soon as you open a project or album page, pick a song or a song starts, so the CD Player opens instantly.
+- Switching discs with the arrows keeps the page and only swaps the disc, and no longer leaks memory on every switch.
+- Settings › Graphics › 3D quality: Auto, Smooth or Best looking. Auto switches to Smooth on slower computers if the viewer stutters.
+- The case spins at the same speed on every screen (no more fast spin on 120/144 Hz monitors).
+
 ## 2.0.42 · 2026-11-25
 
 - Folders: a short ⋯ menu (Open, Rename, Change icon…, Share…, Disband folder, Delete folder…), and + New folder in the Library.
