@@ -1,5 +1,5 @@
 {
-  "version": "2.0.28",
+  "version": "2.0.29",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "0faf3cfc16ac92d3",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "599e42b2b7a65540c37d44919e1f77627e851c1890b8690b4d7f4598e6db20cb",
-        "size": 1167201
+        "sha256": "4396034d2a36613094c6b4e92f5e10318321e8369addb554999208e37aca5b6b",
+        "size": 1172090
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -109,9 +109,19 @@
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "The CD Player button opens the playing song's CD while music plays, otherwise every disc. Light mode: the CD viewer's toolbar icons are dark and readable.",
+  "notes": "Switching pages is smoother: the Library and project pages stay built in memory and come back instantly when nothing changed, scroll position included. The sidebar no longer rebuilds on every page switch; only its highlight moves. Small covers are saved on this computer, so after a restart the Library shows them right away instead of decoding full-size covers first. The local database keeps one connection open instead of opening a new one for every file at startup.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.29",
+      "d": "2026-11-25",
+      "items": [
+        "Switching pages is smoother: the Library and project pages stay built in memory and come back instantly when nothing changed, scroll position included.",
+        "The sidebar no longer rebuilds on every page switch; only its highlight moves.",
+        "Small covers are saved on this computer, so after a restart the Library shows them right away instead of decoding full-size covers first.",
+        "The local database keeps one connection open instead of opening a new one for every file at startup."
+      ]
+    },
     {
       "v": "2.0.28",
       "d": "2026-11-25",
@@ -282,19 +292,6 @@
       "d": "2026-11-25",
       "items": [
         "Versions show as plain numbers again (v2.0.10) instead of Alpha names."
-      ]
-    },
-    {
-      "v": "2.0.9",
-      "d": "2026-11-25",
-      "items": [
-        "Library: search works with every sort, including Custom (drag).",
-        "Folders: duplicating inside a folder, moving folders into folders and restoring deleted folders no longer lose or hide projects; albums and projects keep separate folders.",
-        "Right-click a project inside a folder for its own menu, with Move out of folder.",
-        "The project menu is shorter: everyday actions on top, the rest grouped into Edit, Cover & CD, Export & files, Release, and Family & folder.",
-        "Custom sort starts from the order you see; a new folder stays where its projects were.",
-        "The CD button on a project opens the CD viewer without starting the music.",
-        "Smaller fixes: correct Library counts, the search isn't kept across restarts, no theming archived projects, no + on albums, one-line card subtitles."
       ]
     }
   ]
