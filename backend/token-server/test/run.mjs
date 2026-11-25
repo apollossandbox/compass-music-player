@@ -521,6 +521,49 @@ ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text())
     ok('sel: the page plays a selection like a project, disc names only for discs in it', dh.includes('Picks (Bonus)') && dh.includes('2 songs') && dm.j.kind === 'project' && dm.j.items.every(x => x.d === 'Bonus') && (await req('/s/' + dl.j.share.id + '/a/0')).status === 200);
     ok('sel: turning one selection off leaves the others', (await J('/v1/shares/' + cu2.j.share.id, { as: O, method: 'DELETE' })).j.share.disabled && (await req('/s/' + cu2.j.share.id)).status === 410 && (await req('/s/' + whole.j.share.id)).status === 200 && (await req('/s/' + cu.j.share.id)).status === 200);
     ok("sel: someone else sees none of them", (await J('/v1/shares?ref=ps&kind=project', { as: X })).j.shares.length === 0); }
+  { // add to library (bh-addlib): a visitor copies a shared song or project into their own library, when the link allows it
+    const V = 'av1:visitor@example.com', W = 'av2:webonly@example.com', F = 'av3:full@example.com', R2 = await mf.getR2Bucket('FILES');
+    const lib = { app: 'Compass', v: 2, cols: [{ id: 'pa', name: 'Shared Album', type: 'ep', tracks: ['ta', 'tb'] }], tracks: [
+      { id: 'ta', title: 'Alpha', artist: 'Owner', bpm: 128, key: 'Am', status: 'final', credits: [{ role: 'Producer', name: 'Pat' }], links: [{ path: 'C:\\Music\\alpha.flp' }], linkDef: 0, meta: { genre: 'House' } },
+      { id: 'tb', title: 'Beta', artist: 'Owner', status: 'demo' }] };
+    await R2.put('users/sh1/library.json', JSON.stringify(lib)); await up('addA', 'AUDIOAAAAA', 'audio/wav'); await up('s:addA', 'MP3', 'audio/mpeg'); await up('addB', 'AUDIOBB', 'audio/mpeg'); await up('daw:ta-0', 'FLPDATA', 'application/octet-stream');
+    const one = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'track', ref: 'ta', title: 'Alpha', artist: 'Owner', cover: 'art:c1', items: [{ id: 'ta', title: 'Alpha', key: 'addA', dur: 100, ext: 'wav' }] } }), sid = one.j.share.id;
+    ok('addlib: off by default', one.j.share.allowAdd === false && (await J('/s/' + sid + '/meta')).j.allowAdd === false);
+    ok('addlib: not allowed gives 403', (await J('/v1/shares/' + sid + '/add', { as: V, method: 'POST', body: { mode: 'songs' } })).s === 403);
+    ok('addlib: owner turns it on', (await J('/v1/shares/' + sid, { as: O, method: 'PATCH', body: { allowAdd: true } })).j.share.allowAdd === true && (await J('/s/' + sid + '/meta')).j.allowAdd === true);
+    ok('addlib: signed out gives 401', (await J('/v1/shares/' + sid + '/add', { method: 'POST', body: { mode: 'songs' } })).s === 401);
+    ok("addlib: the owner can't add their own", (await J('/v1/shares/' + sid + '/add', { as: O, method: 'POST', body: { mode: 'songs' } })).s === 400);
+    await J('/v1/cloud/library', { as: V, method: 'PUT', body: { app: 'Compass', v: 2, cols: [{ id: 'mine1', name: 'My WIP', type: 'album', tracks: [] }, { id: 'fold', name: 'F', type: 'folder', tracks: [] }], tracks: [] } });
+    const g = await J('/v1/shares/' + sid + '/add', { as: V }); ok('addlib: lists the visitor’s projects (not folders)', g.s === 200 && g.j.projects.length === 1 && g.j.projects[0].id === 'mine1');
+    const sg = await J('/v1/shares/' + sid + '/add', { as: V, method: 'POST', body: { mode: 'single' } }), edits = async () => (await J('/v1/cloud/edits', { as: V })).j.ops;
+    const e1 = await edits(), np = e1.find(o => o.op === 'newProject'), it = e1.find(o => o.op === 'importTrack');
+    ok('addlib: single makes a Single project with the cover', sg.s === 200 && np && np.col.type === 'single' && np.col.name === 'Alpha' && e1.some(o => o.op === 'setCover' && o.colId === np.col.id) && !!(await R2.head('users/av1/files/art:' + e1.find(o => o.op === 'setCover').coverId)));
+    ok('addlib: the song keeps its details, DAW names (no paths) and where it came from', it.colId === np.col.id && it.track.bpm === 128 && it.track.key === 'Am' && it.track.status === 'final' && it.track.credits[0].name === 'Pat' && it.track.daw[0].name === 'alpha.flp' && it.track.daw[0].blob && !JSON.stringify(it).includes('C:') && it.track.from.share === sid && it.track.from.artist === 'Owner' && it.track.meta.genre === 'House');
+    ok('addlib: files are copied (original, streaming copy, DAW file)', (await (await R2.get('users/av1/files/' + it.track.id)).text()) === 'AUDIOAAAAA' && !!(await R2.head('users/av1/files/s:' + it.track.id)) && !!(await R2.head('users/av1/files/daw:' + it.track.daw[0].blob)));
+    const b1 = (await db.prepare('SELECT bytes FROM cloud_users WHERE uid = ?').bind('av1').first()).bytes; ok('addlib: counted against the visitor’s storage', b1 >= 10 + 3 + 7 + 8);
+    const again = await J('/v1/shares/' + sid + '/add', { as: V, method: 'POST', body: { mode: 'single' } });
+    ok('addlib: the same add twice adds once', again.j.already === true && (await edits()).length === e1.length && (await db.prepare('SELECT bytes FROM cloud_users WHERE uid = ?').bind('av1').first()).bytes === b1);
+    const pj = await J('/v1/shares/' + sid + '/add', { as: V, method: 'POST', body: { mode: 'project', colId: 'mine1' } }), pt = (await edits()).filter(o => o.op === 'importTrack' && o.colId === 'mine1');
+    ok('addlib: into a project’s tracklist', pj.s === 200 && pt.length === 1 && !pt[0].cuts);
+    const cu = await J('/v1/shares/' + sid + '/add', { as: V, method: 'POST', body: { mode: 'project', colId: 'mine1', cuts: true } });
+    ok('addlib: into a project’s undesignated drawer', cu.s === 200 && (await edits()).some(o => o.op === 'importTrack' && o.colId === 'mine1' && o.cuts));
+    ok('addlib: an unknown project is refused', (await J('/v1/shares/' + sid + '/add', { as: V, method: 'POST', body: { mode: 'project', colId: 'nope' } })).s === 404 && (await J('/v1/shares/' + sid + '/add', { as: V, method: 'POST', body: { mode: 'project', colId: 'fold' } })).s === 400);
+    const sn = await J('/v1/shares/' + sid + '/add', { as: V, method: 'POST', body: { mode: 'songs' } });
+    ok('addlib: undesignated (my songs only)', sn.s === 200 && (await edits()).some(o => o.op === 'importTrack' && !o.colId && o.track.id === sn.j.tracks[0]));
+    ok('addlib: a song link is not a project', (await J('/v1/shares/' + sid + '/add', { as: V, method: 'POST', body: { mode: 'album' } })).s === 400 && (await J('/v1/shares/' + sid + '/add', { as: V, method: 'POST', body: { mode: 'weird' } })).s === 400);
+    const pr = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'project', ref: 'pa', title: 'Shared Album', artist: 'Owner', cover: 'art:c1', allowAdd: true, items: [{ id: 'ta', title: 'Alpha', key: 'addA', dur: 100 }, { id: 'tb', title: 'Beta', key: 'addB', dur: 50 }] } });
+    ok('addlib: can be on when the link is made', pr.j.share.allowAdd === true);
+    const al = await J('/v1/shares/' + pr.j.share.id + '/add', { as: W, method: 'POST', body: { mode: 'album' } }), wl = (await J('/v1/cloud/library', { as: W })).j;
+    ok('addlib: whole project as a project; a web-only library gets it straight away', al.s === 200 && al.j.added === 2 && wl.by === 'web' && wl.cols[0].type === 'ep' && wl.cols[0].tracks.length === 2 && wl.cols[0].cover && wl.tracks.length === 2);
+    ok('addlib: a single from a project link is one song', (await J('/v1/shares/' + pr.j.share.id + '/add', { as: W, method: 'POST', body: { mode: 'single' } })).s === 400 && (await J('/v1/shares/' + pr.j.share.id + '/add', { as: W, method: 'POST', body: { mode: 'single', n: [1] } })).s === 200);
+    await call('/v1/cloud', { as: F }); await db.prepare('UPDATE cloud_users SET bytes = ? WHERE uid = ?').bind(5 * 1024 ** 3 - 5, 'av3').run();
+    const fq = await J('/v1/shares/' + sid + '/add', { as: F, method: 'POST', body: { mode: 'songs' } });
+    ok('addlib: a full cloud is refused with a clear message, nothing copied', fq.s === 413 && /Not enough room/.test(fq.j.error) && !(await R2.list({ prefix: 'users/av3/files/' })).objects.length);
+    ok('addlib: bad changes are refused', (await J('/v1/cloud/edits', { as: V, method: 'POST', body: { ops: [{ id: 'opimp001', op: 'importTrack', track: { id: '../x' } }] } })).s === 400 && (await J('/v1/cloud/edits', { as: V, method: 'POST', body: { ops: [{ id: 'opcut001', op: 'moveToCuts', colId: 'mine1', trackId: 'x y' }] } })).s === 400);
+    ok('addlib: drawer moves are accepted', (await J('/v1/cloud/edits', { as: V, method: 'POST', body: { ops: [{ id: 'opcut002', op: 'moveToCuts', colId: 'mine1', trackId: 'abc' }, { id: 'opcut003', op: 'moveFromCuts', colId: 'mine1', trackId: 'abc', disc: 'd1' }, { id: 'opcut004', op: 'setProjectMeta', colId: 'mine1', fields: { cutsHidden: 1 } }] } })).s === 200 && (await edits()).find(o => o.id === 'opcut004').fields.cutsHidden === true);
+    await db.prepare("DELETE FROM msg_rate WHERE k = 'av1:addlib'").run(); for (let i = 0; i < 20; i++) await db.prepare("INSERT INTO msg_rate (k, win, n) VALUES ('av1:addlib', ?, 30) ON CONFLICT(k, win) DO UPDATE SET n = 30").bind(Math.floor(Date.now() / 3600e3) * 3600e3).run();
+    ok('addlib: rate-limited', (await J('/v1/shares/' + pr.j.share.id + '/add', { as: V, method: 'POST', body: { mode: 'album' } })).s === 429);
+  }
   { // an owner's file can never run as a web page on this site
     await up('evil', '<script>alert(1)</script>', 'text/html'); await up('art:evil', '<script>alert(1)</script>', 'text/html');
     const e = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'track', ref: 'ev', cover: 'art:evil', items: [{ id: 'ev', title: 'Evil', key: 'evil' }] } });
