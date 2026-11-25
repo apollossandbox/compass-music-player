@@ -195,6 +195,11 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
   .dsw-l { justify-content: center; padding: 72px 32px 40px; border-bottom: 0; border-right: 1px solid var(--line); } .dsw-wave { height: 104px; }
   .dsw-r { padding: 24px; background: color-mix(in srgb, var(--panel2) 45%, transparent); } .dsw-row:hover { background: var(--panel2); }
 }
+button.dsw-chip { gap: 8px; } button.dsw-chip svg { color: var(--ink3); } .dsw-chipin { gap: 6px; padding-right: 4px; } .dsw-chipin input { width: 104px; height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 700 15px Arial, sans-serif; }
+button.dsw-vmain { text-align: left; color: var(--ink); cursor: pointer; } .dsw-vmain input { height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 700 15px ui-monospace, Menlo, Consolas, monospace; }
+.dsw-bar { display: block; height: 5px; margin-top: 6px; border-radius: 3px; background: var(--line); overflow: hidden; } .dsw-bar i { display: block; height: 100%; background: var(--acc); transition: width .2s; }
+.dsw-upc { border-style: dashed; } #dsw.dsw-drop .dsw-vlist { outline: 2px dashed var(--acc); outline-offset: 6px; border-radius: 14px; }
+.dsw-foot .btn[disabled] { opacity: .5; } body:has(> #dsw:not([hidden])) > .toast { bottom: auto; top: calc(16px + env(safe-area-inset-top, 0px)); } /* toasts above the sheet, not over its buttons */
 .albsec + .albsec { margin-top: 26px; } .albsec-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; padding: 4px 2px; font-size: 18px; color: var(--ink); background: none; border: 0; } .albsec-h b { font-weight: 800; } .albsec-h .seal { display: inline-grid; width: 18px; height: 18px; } .albsec-h .seal svg { width: 18px; height: 18px; } .albsec-h .n { color: var(--ink3); font-size: 14px; font-weight: 700; } .albsec-h .chev { display: inline-grid; color: var(--ink3); transform: rotate(90deg); transition: transform .2s; } .albsec-h .chev svg { width: 16px; height: 16px; } .albsec-h[aria-expanded="false"] .chev { transform: rotate(-90deg); }
 /* ---------- web editing + project page on wide screens (desktop browsers): laid out like Untitled, in Compass's look ---------- */
 @media (min-width: 900px) {
@@ -471,58 +476,95 @@ function settingsSheet() { const sk = themePick(), loc = localStorage.getItem('t
     { head: 'Account' }, { label: auth.currentUser ? 'Your account' : 'Sign in', icon: I.user, run: () => { if (!auth.currentUser) return signIn(); st.acct = true; render(); } }]); }
 
 /* ===================== Song Details sheet (bh-details) =====================
-   The ⋯ on a song in a project opens the same Details sheet as the desktop app, with only what works on the web:
-   Insights, Notes (read-only), Add to queue (while this project plays), Export, and More info with the versions,
-   read-only (the active version, key and BPM are changed on the desktop). Share shows once openShare exists. */
-const DSW = { pk: {}, peaks: {}, info: {}, raf: 0, c: null, t: null, screen: 'main', qadd: null };
+   The ⋯ on a song in a project opens the same Details sheet as the desktop app (same rows, order and wording), with only what
+   works here. On a computer (wide screen) your own projects can be edited like the desktop: Add new version (upload), make a
+   version the active one, Rename / Export version / Delete version, Key and BPM; each change is an op in the cloud's edit log
+   that the desktop applies. Phones keep it view-only. Rows with nothing behind them on the web are left out. */
+const DSW = { pk: {}, peaks: {}, info: {}, raf: 0, c: null, t: null, screen: 'main', qadd: null, ren: null, edit: null, up: null };
 const dswSvg = (d, sz) => '<svg width="' + (sz || 20) + '" height="' + (sz || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
 const DSWI = { share: dswSvg('M12 3v12M7 8l5-5 5 5M5 14v6h14v-6'), link: dswSvg('M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1', 15), chart: dswSvg('M4 20V11M10 20V5M16 20v-8M21 20H3'),
-  note: dswSvg('M6 3h9l4 4v14H6zM15 3v4h4'), queue: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5l9 7-9 7zM17 5h2v14h-2z"/></svg>', dl: dswSvg('M12 4v11M7 10l5 5 5-5M5 20h14'), chev: dswSvg('M9 6l6 6-6 6', 15) };
+  note: dswSvg('M6 3h9l4 4v14H6zM15 3v4h4'), queue: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5l9 7-9 7zM17 5h2v14h-2z"/></svg>', dl: dswSvg('M12 4v11M7 10l5 5 5-5M5 20h14'), chev: dswSvg('M9 6l6 6-6 6', 15),
+  tools: dswSvg('M4 6h16M4 12h16M4 18h16'), x: dswSvg('M6 6l12 12M18 6 6 18'), pen: dswSvg('M4 20h4L19 9l-4-4L4 16z', 13), plus: dswSvg('M12 5v14M5 12h14', 17), trash: dswSvg('M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3') };
 const dswVers = t => [{ id: t.id, name: 'Original', orig: true, added: t.added, dur: t.dur, note: t.note }].concat(t.versions || []);
 const dswCur = t => dswVers(t).find(v => v.id === t.ver) || dswVers(t)[0];
 const dswLen = s => { s = Math.round(s || 0); const m = Math.floor(s / 60), r = s % 60; return m ? m + 'm ' + r + 's' : r + 's'; };
 const dswKey = k => String(k || '').replace(/ ?major$/i, ' Maj').replace(/ ?minor$/i, ' Min');
 const dswWhen = ts => ts ? new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
 const dswReady = t => (st.have || {})[tkey(t)] !== false;
+const dswCan = () => !!(DSW.c && edCan(DSW.c));
 const dswOn = () => !!(DSW.c && DSW.t && Q.rel === 'p:' + DSW.c.id && Q.i >= 0 && Q.list[Q.i] && Q.list[Q.i].k === tkey(DSW.t));
-const dswTech = t => { const f = DSW.info[tkey(t)] || {}; return [f.sr ? +(f.sr / 1000).toFixed(1) + ' kHz' : '', f.bits ? f.bits + '-bit' : '', f.fmt || String(t.ext || '').toUpperCase(), f.size ? (f.size / 1048576).toFixed(1) + ' MB' : ''].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(''); };
+const dswTech = t => { const f = DSW.info[tkey(t)] || {}, v = dswCur(t); return [f.sr ? +(f.sr / 1000).toFixed(1) + ' kHz' : '', f.bits ? f.bits + '-bit' : '', f.fmt || String(v.ext || t.ext || '').toUpperCase(), f.size || v.size ? ((f.size || v.size) / 1048576).toFixed(1) + ' MB' : ''].filter(Boolean).map(x => '<span>' + esc(x) + '</span>').join(''); };
+const DSW_KEY = /^([A-Ga-g]) *(#|b|♯|♭)? *([Mm]aj(?:or)?|MAJ(?:OR)?|[Mm]in(?:or)?|MIN(?:OR)?|m|M)?$/;
+function dswKeyClean(v) { v = String(v || '').trim(); if (!v) return ''; const m = DSW_KEY.exec(v); if (!m) return null; const acc = m[2] === '♯' ? '#' : m[2] === '♭' ? 'b' : m[2] || ''; return m[1].toUpperCase() + acc + (m[3] === 'm' || /^min/i.test(m[3] || '') ? ' minor' : ' major'); }
 function dswMain(c, t) {
-  const row = (k, icon, label, small, more) => '<button class="dsw-row" data-dsw="' + k + '">' + icon + '<span>' + esc(label) + '</span>' + (small ? '<small>' + esc(small) + '</small>' : '') + (more ? DSWI.chev : '') + '</button>';
+  const row = (k, icon, label, small, more, cls) => '<button class="dsw-row' + (cls ? ' ' + cls : '') + '" data-dsw="' + k + '">' + icon + '<span>' + esc(label) + '</span>' + (small ? '<small>' + esc(small) + '</small>' : '') + (more ? DSWI.chev : '') + '</button>';
   const card = rows => rows.filter(Boolean).length ? '<div class="dsw-card">' + rows.filter(Boolean).join('') + '</div>' : '';
-  const ready = dswReady(t), qOk = ready && Q.rel === 'p:' + c.id && Q.i >= 0 && !dswOn(), meta = [t.dur ? dswLen(dswCur(t).dur || t.dur) : '', dswKey(t.key), t.bpm ? t.bpm + ' BPM' : ''].filter(Boolean).join(' • ');
+  const ready = dswReady(t), can = dswCan(), qOk = ready && !dswOn(), cur = dswCur(t), meta = [cur.dur || t.dur ? dswLen(cur.dur || t.dur) : '', dswKey(t.key), t.bpm ? t.bpm + ' BPM' : ''].filter(Boolean).join(' • ');
   return '<div class="dsw-main"><section class="dsw-l"><button class="ib dsw-x" data-dsw="close" aria-label="Close">' + I.x + '</button><h2 class="dsw-title">' + esc(t.title) + '</h2><p class="dsw-meta">' + esc(meta) + '</p>'
-    + '<canvas class="dsw-wave" aria-label="Waveform"></canvas><p class="dsw-file">' + esc(ready ? (dswCur(t).orig ? 'Original' : dswCur(t).name) + ' · ' + String(t.ext || 'mp3').toUpperCase() : 'Still on your computer') + '</p>'
+    + '<canvas class="dsw-wave" aria-label="Waveform"></canvas><p class="dsw-file">' + esc(ready ? (cur.orig ? 'Original' : cur.name) + ' · ' + String(cur.ext || t.ext || 'mp3').toUpperCase() : 'Still on your computer') + '</p>'
     + '<button class="btn ghost dsw-more" data-dsw="info">More info</button></section><section class="dsw-r"><h3 class="dsw-h">Details</h3>'
-    + (typeof openShare === 'function' ? '<div class="dsw-card"><div class="dsw-row dsw-share"><button data-dsw="share">' + DSWI.share + '<span>Share</span></button><button class="btn ghost" data-dsw="copylink">' + DSWI.link + ' Copy link</button></div></div>' : '')
-    + card([row('insights', DSWI.chart, 'Insights', (t.plays || 0) + ((t.plays || 0) === 1 ? ' play' : ' plays'), 1), dswCur(t).note ? row('notes', DSWI.note, 'Notes', '', 1) : '', qOk ? row('queue', DSWI.queue, 'Add to queue') : ''])
-    + card([ready ? row('export', DSWI.dl, 'Export') : '']) + '</section></div>';
+    + (ready && typeof openShareW === 'function' ? '<div class="dsw-card"><div class="dsw-row dsw-share"><button data-dsw="share">' + DSWI.share + '<span>Share</span></button><button class="btn ghost" data-dsw="copylink">' + DSWI.link + ' Copy link</button></div></div>' : '')
+    + card([row('insights', DSWI.chart, 'Insights', (t.plays || 0) + ((t.plays || 0) === 1 ? ' play' : ' plays'), 1), cur.note ? row('notes', DSWI.note, 'Notes', '1 note', 1) : '', qOk ? row('queue', DSWI.queue, 'Add to queue') : ''])
+    + card([ready ? row('export', DSWI.dl, 'Export') : '']) + card([can ? row('tools', DSWI.tools, 'More tools', '', 1) : '']) + card([can ? row('remove', DSWI.x, 'Remove from project') : '']) + '</section></div>';
 }
 function dswSub(c, t, sc) {
   const top = '<div class="dsw-top"><button class="ib" data-dsw="back" aria-label="Back">' + I.chevL + '</button><button class="ib" data-dsw="close" aria-label="Close">' + I.x + '</button></div>', done = '<div class="dsw-foot"><button class="btn dsw-wide" data-dsw="' + (sc === 'info' ? 'close' : 'back') + '">Done</button></div>';
   if (sc === 'insights') { const p = t.plays || 0, s = t.listened || 0, hm = v => { v = Math.round(v); const h = Math.floor(v / 3600), m = Math.floor(v % 3600 / 60); return h ? h + 'h ' + m + 'm' : m ? m + 'm' : v + 's'; }, day = ts => ts ? new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-    const tile = (v, l) => '<div class="dsw-stat"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>';
-    return top + '<h2 class="dsw-title">Insights</h2><p class="dsw-sub">' + esc(t.title) + ' · plays from your computer</p><div class="dsw-stats">' + tile(String(p), p === 1 ? 'play' : 'plays') + tile(s ? hm(s) : '–', 'time listened') + tile(p ? hm(s / p) : '–', 'average per play') + tile(day(t.lastPlayed) || 'Not yet', 'last played') + tile(day(t.added) || '–', 'added') + tile(String((st.cloud.cols || []).filter(o => (o.tracks || []).includes(t.id) && o.type !== 'folder').length), 'in projects') + '</div>' + done; }
+    const tile = (v, l) => '<div class="dsw-stat"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>', np = (st.cloud.cols || []).filter(o => (o.tracks || []).includes(t.id) && o.type !== 'folder').length;
+    return top + '<h2 class="dsw-title">Insights</h2><p class="dsw-sub">' + esc(t.title) + ' · plays from your computer</p><div class="dsw-stats">' + tile(String(p), p === 1 ? 'play' : 'plays') + tile(s ? hm(s) : '–', 'time listened') + tile(p ? hm(s / p) : '–', 'average per play') + tile(day(t.lastPlayed) || 'Not yet', 'last played') + tile(day(t.added) || '–', 'added') + tile(String(np), np === 1 ? 'project' : 'projects') + '</div>' + done; }
   if (sc === 'notes') { const v = dswCur(t); return top + '<h2 class="dsw-title">Notes</h2><p class="dsw-sub">For ' + esc(v.orig ? 'the original' : v.name) + '. Change notes on your computer.</p><div class="dsw-note">' + esc(v.note || '') + '</div>' + done; }
-  const on = dswOn() && !A.paused, cur = dswCur(t);
-  return top + '<h2 class="dsw-title">' + esc(t.title) + '</h2><div class="dsw-chips"><span class="dsw-chip">Key: ' + esc(dswKey(t.key) || '–') + '</span><span class="dsw-chip">BPM: ' + esc(t.bpm ? String(t.bpm) : '–') + '</span></div>'
+  const can = dswCan(), on = dswOn() && !A.paused, cur = dswCur(t);
+  const chip = (k, label, val) => DSW.edit === k ? '<label class="dsw-chip dsw-chipin">' + label + ': <input id="dsw-' + k + '" value="' + esc(val) + '" maxlength="' + (k === 'bpm' ? 3 : 12) + '"' + (k === 'bpm' ? ' inputmode="numeric"' : '') + ' aria-label="' + label + '" autocomplete="off" spellcheck="false"></label>'
+    : can ? '<button class="dsw-chip" data-dsw="chip" data-k="' + k + '" title="Change">' + label + ': ' + esc(val || '–') + DSWI.pen + '</button>' : '<span class="dsw-chip">' + label + ': ' + esc(val || '–') + '</span>';
+  const U = DSW.up && DSW.up.tid === t.id ? DSW.up : null;
+  const vcard = v => { const act = v.id === cur.id, name = esc(v.orig ? 'Original' : v.name || 'Version'), sub = esc([dswWhen(v.added), v.dur ? fmt(v.dur) : ''].filter(Boolean).join(' · '));
+    return '<div class="dsw-ver' + (act ? ' on' : '') + '">' + (act ? '<span class="dsw-vtag">Active Version</span>' : '')
+      + (DSW.ren === v.id ? '<span class="dsw-vmain"><input id="dsw-vname" value="' + esc(v.name) + '" maxlength="120" aria-label="Version name" autocomplete="off" spellcheck="false"><small>' + sub + '</small></span>'
+        : can ? '<button class="dsw-vmain" data-dsw="vset" data-v="' + esc(v.id) + '"' + (act ? ' aria-current="true"' : '') + ' title="' + (act ? 'Active version' : 'Make this the active version') + '"><b>' + name + '</b><small>' + sub + '</small></button>' : '<span class="dsw-vmain"><b>' + name + '</b><small>' + sub + '</small></span>')
+      + '<button class="ib dsw-vm" data-dsw="vmenu" data-v="' + esc(v.id) + '" aria-label="Options for ' + name + '">' + I.more + '</button></div>'; };
+  return top + '<h2 class="dsw-title">' + esc(t.title) + '</h2><div class="dsw-chips">' + chip('key', 'Key', dswKey(t.key)) + chip('bpm', 'BPM', t.bpm ? String(t.bpm) : '') + '</div>'
     + '<p class="dsw-tech">' + dswTech(t) + '</p><div class="dsw-player"><button class="rplay dsw-play" data-dsw="play" aria-label="' + (on ? 'Pause' : 'Play') + '"' + (dswReady(t) ? '' : ' disabled') + '>' + (on ? I.pause : I.play).replace(/width="16" height="16"/, 'width="22" height="22"') + '</button><canvas class="dsw-wave" aria-label="Waveform"></canvas></div>'
-    + '<h3 class="dsw-h">Versions</h3><div class="dsw-vlist">' + dswVers(t).map(v => '<div class="dsw-ver' + (v.id === cur.id ? ' on' : '') + '">' + (v.id === cur.id ? '<span class="dsw-vtag">Active Version</span>' : '') + '<span class="dsw-vmain"><b>' + esc(v.orig ? 'Original' : v.name || 'Version') + '</b><small>' + esc([dswWhen(v.added), v.dur ? fmt(v.dur) : ''].filter(Boolean).join(' · ')) + '</small></span><button class="ib dsw-vm" data-dsw="vmenu" data-v="' + esc(v.id) + '" aria-label="Options for ' + esc(v.name) + '">' + I.more + '</button></div>').join('') + '</div>' + done;
+    + '<h3 class="dsw-h">Versions</h3><div class="dsw-vlist">' + (U ? '<div class="dsw-ver dsw-upc"><span class="dsw-vmain"><b>' + esc(U.name) + '</b><small id="dswup">' + esc(dswUpTxt(U)) + '</small><i class="dsw-bar"><i style="width:' + Math.round(U.pct * 100) + '%"></i></i></span></div>' : '') + dswVers(t).slice().reverse().map(vcard).join('') + '</div>'
+    + '<div class="dsw-foot">' + (can ? '<button class="btn ghost dsw-wide" data-dsw="vadd"' + (U ? ' disabled' : '') + '>' + DSWI.plus + ' Add new version</button><input type="file" id="dsw-file" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus,.aif,.aiff" hidden>' : '') + '<button class="btn dsw-wide" data-dsw="close">Done</button></div>';
 }
+const dswUpTxt = u => u.pct >= 1 ? 'Uploaded' : 'Uploading… ' + Math.round(u.pct * 100) + '% of ' + edBytes(u.size);
 function dswEl() { let d = $('#dsw'); if (d) return d; d = document.createElement('div'); d.id = 'dsw'; d.hidden = true; document.body.appendChild(d);
-  d.addEventListener('click', e => { if (e.target === d) return dswClose(); const b = e.target.closest('[data-dsw]'); if (b) dswAct(b.dataset.dsw, b); });
+  d.addEventListener('click', e => { if (e.target === d) return dswClose(); const b = e.target.closest('[data-dsw]'); if (b && !b.disabled) dswAct(b.dataset.dsw, b); });
   d.addEventListener('pointerdown', e => { const cv = e.target.closest('canvas.dsw-wave'); if (!cv || !DSW.t || !dswReady(DSW.t)) return; const r = cv.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
     if (dswOn() && A.duration) { A.currentTime = f * A.duration; dswDraw(); return; } const T = colTracks(DSW.c); playCol(DSW.c, T.indexOf(DSW.t)).then(() => { const go = () => { if (A.duration) A.currentTime = f * A.duration; }; if (A.readyState >= 1) go(); else A.addEventListener('loadedmetadata', go, { once: true }); }); });
+  d.addEventListener('change', e => { if (e.target.id === 'dsw-file') { const f = e.target.files[0]; e.target.value = ''; if (f) dswAddVersion(f); } });
+  d.addEventListener('keydown', e => { const i = e.target; if (!/^dsw-(key|bpm|vname)$/.test(i.id || '')) return; if (e.key === 'Enter') { e.preventDefault(); dswCommit(i, true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); i.dataset.done = '1'; DSW.edit = DSW.ren = null; dswOpen(DSW.c, DSW.t, 'info'); } });
+  d.addEventListener('focusout', e => { const i = e.target; if (/^dsw-(key|bpm|vname)$/.test(i.id || '')) dswCommit(i, false); });
+  /* drop an audio file on the versions screen: a new version (not a new song in the project behind it) */
+  d.addEventListener('dragover', e => { if (!(e.dataTransfer && [...e.dataTransfer.types].includes('Files'))) return; e.preventDefault(); e.stopPropagation(); if (DSW.screen === 'info' && dswCan()) { e.dataTransfer.dropEffect = 'copy'; d.classList.add('dsw-drop'); clearTimeout(DSW.dropT); DSW.dropT = setTimeout(() => d.classList.remove('dsw-drop'), 200); } else e.dataTransfer.dropEffect = 'none'; });
+  d.addEventListener('drop', e => { if (!(e.dataTransfer && [...e.dataTransfer.types].includes('Files'))) return; e.preventDefault(); e.stopPropagation(); d.classList.remove('dsw-drop'); if (DSW.screen === 'info' && dswCan() && !DSW.up) { const f = [...e.dataTransfer.files][0]; if (f) dswAddVersion(f); } });
   return d; }
-function dswOpen(c, t, sc) { if (!c || !t) return; DSW.c = c; DSW.t = t; DSW.screen = sc || 'main'; const d = dswEl(), was = !d.hidden; d.hidden = false;
+function dswOpen(c, t, sc) { if (!c || !t) return; if (DSW.t !== t) { DSW.ren = DSW.edit = null; } DSW.c = c; DSW.t = t; DSW.screen = sc || 'main'; const d = dswEl(), was = !d.hidden; d.hidden = false;
   d.innerHTML = '<div class="dsw-box' + (DSW.screen === 'main' ? '' : ' dsw-s') + (was ? '' : ' dsw-in') + '" role="dialog" aria-modal="true" aria-label="' + esc(t.title) + ' details">' + (DSW.screen === 'main' ? dswMain(c, t) : dswSub(c, t, DSW.screen)) + '</div>';
-  dswLoad(t); dswDraw(); dswLoop(); }
-function dswClose() { const d = $('#dsw'); if (d) { d.hidden = true; d.innerHTML = ''; } DSW.t = null; }
+  dswLoad(t); dswDraw(); dswLoop(); const i = d.querySelector('#dsw-key, #dsw-bpm, #dsw-vname'); if (i) setTimeout(() => { i.focus(); i.select(); }, 30); }
+function dswRe() { if (DSW.t && !$('#dsw').hidden) { const t = (st.cloud.tracks || []).find(x => x.id === DSW.t.id); if (t) dswOpen(DSW.c, t, DSW.screen); else dswClose(); } }
+function dswClose() { const d = $('#dsw'); if (d) { d.hidden = true; d.innerHTML = ''; } DSW.t = null; DSW.ren = DSW.edit = null; }
+function dswCommit(i, enter) { if (!i.isConnected || i.dataset.done || !DSW.t) return; const t = DSW.t, v = i.value.trim();
+  if (i.id === 'dsw-key') { const k = dswKeyClean(v); if (k === null) { toast('Use a key like C, F# minor or Db major'); if (enter) return; } else if (k !== (t.key || '')) edOp({ op: 'setTrackMeta', trackId: t.id, fields: { key: k } }); }
+  else if (i.id === 'dsw-bpm') { const n = Math.round(+v); if (v && !(n >= 20 && n <= 300)) { toast('BPM is a number from 20 to 300'); if (enter) return; } else if ((v ? n : 0) !== (+t.bpm || 0)) edOp({ op: 'setTrackMeta', trackId: t.id, fields: { bpm: v ? n : 0 } }); }
+  else if (i.id === 'dsw-vname') { const o = (t.versions || []).find(x => x.id === DSW.ren); if (o && v && v !== o.name) edOp({ op: 'renameVersion', trackId: t.id, versionId: o.id, name: v.slice(0, 120) }); }
+  i.dataset.done = '1'; DSW.edit = DSW.ren = null; if (enter) dswOpen(DSW.c, t, 'info'); else setTimeout(() => { if (i.isConnected) dswOpen(DSW.c, t, 'info'); }, 0); }
+async function dswAddVersion(f) { const c = DSW.c, t = DSW.t; if (!c || !t || !dswCan() || DSW.up) return; if (!isAudio(f)) return toast('Choose an audio file (MP3, WAV, FLAC, M4A or OGG)');
+  const ci = st.cinfo; if (ci && ci.canUpload === false) return toast(ci.plan === 'trial' ? 'Your free cloud week has ended. Choose a plan to keep uploading.' : 'Your cloud plan has ended. Choose a plan to keep uploading.');
+  if (ci && ci.limit && ci.bytes + f.size > ci.limit) return toast('This file needs ' + edBytes(f.size) + ', but your cloud has ' + edBytes(Math.max(0, ci.limit - ci.bytes)) + ' left. Free up space or choose a bigger plan.');
+  const u = DSW.up = { id: edId(), tid: t.id, file: f, name: song(f.name) || f.name, size: f.size, ext: AUDIO_EXT.includes(extOf(f.name)) ? extOf(f.name) : 'mp3', pct: 0 }; dswRe();
+  const paint = () => { const s = $('#dswup'), b = $('#dsw .dsw-bar i'); if (s) s.textContent = dswUpTxt(u); if (b) b.style.width = Math.round(u.pct * 100) + '%'; };
+  try { const dur = await edDur(f); if (u.size > 40e6) { const tick = setInterval(paint, 300); try { await edBig(u); } finally { clearInterval(tick); } } else await edXhr(u, 'PUT', '/v1/cloud/file/' + encodeURIComponent(u.id), f, f.type || 'application/octet-stream', p => { u.pct = p; paint(); });
+    (st.have = st.have || {})[u.id] = true; DSW.up = null;
+    edOp({ op: 'addVersion', trackId: t.id, version: { id: u.id, name: u.name, ext: u.ext, dur, size: u.size, added: Date.now() } }); edOp({ op: 'setActiveVersion', trackId: t.id, versionId: u.id });
+    toast('Version added: ' + u.name); api('/v1/cloud').then(x => { st.cinfo = x; }).catch(() => {}); dswRe(); if (st.proj) renderProject(st.proj); }
+  catch (e) { DSW.up = null; report('web-version', e); toast(edErrText(e)); dswRe(); } }
 async function dswLoad(t) { const k = tkey(t); if (DSW.pk[k] || DSW.peaks[k] || !dswReady(t)) return;
-  DSW.peaks[k] = (async () => { await links([k]); const r = await fetch(st.clinks[k]); if (!r.ok) throw new Error('Error ' + r.status); const ab = await r.arrayBuffer(), u = new Uint8Array(ab), dv = new DataView(ab), s4 = o => String.fromCharCode(u[o], u[o + 1], u[o + 2], u[o + 3]), f = { size: ab.byteLength, fmt: String(t.ext || '').toUpperCase() };
+  DSW.peaks[k] = (async () => { await links([k]); const r = await fetch(st.clinks[k]); if (!r.ok) throw new Error('Error ' + r.status); const ab = await r.arrayBuffer(), u = new Uint8Array(ab), dv = new DataView(ab), s4 = o => String.fromCharCode(u[o], u[o + 1], u[o + 2], u[o + 3]), v = dswVers(t).find(x => x.id === k) || {}, f = { size: ab.byteLength, fmt: String(v.ext || t.ext || '').toUpperCase() };
     try { if (s4(0) === 'RIFF' && s4(8) === 'WAVE') { f.fmt = 'WAV'; let p = 12; while (p + 8 <= u.length) { const sz = dv.getUint32(p + 4, true); if (s4(p) === 'fmt ') { f.sr = dv.getUint32(p + 12, true); f.bits = dv.getUint16(p + 22, true); break; } p += 8 + sz + (sz & 1); } } else if (s4(0) === 'fLaC') { f.fmt = 'FLAC'; f.sr = (u[18] << 12) | (u[19] << 4) | (u[20] >> 4); f.bits = (((u[20] & 1) << 4) | (u[21] >> 4)) + 1; } } catch (e) { }
     DSW.info[k] = f; dswTechPaint(); const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext, buf = await new Ctx(1, 1, 44100).decodeAudioData(ab.slice(0));
-    const N = 150, len = buf.length, per = Math.max(1, Math.floor(len / N)), d = buf.getChannelData(0), out = []; let mx = 0; for (let i = 0; i < N; i++) { let m = 0; const s0 = i * per, s1 = Math.min(len, s0 + per), sp = Math.max(1, Math.floor((s1 - s0) / 500)); for (let s = s0; s < s1; s += sp) { const v = d[s] < 0 ? -d[s] : d[s]; if (v > m) m = v; } out.push(m); if (m > mx) mx = m; }
-    DSW.pk[k] = out.map(v => mx ? v / mx : 0); dswDraw(); })().catch(() => { DSW.pk[k] = null; });
+    const N = 150, len = buf.length, per = Math.max(1, Math.floor(len / N)), d = buf.getChannelData(0), out = []; let mx = 0; for (let i = 0; i < N; i++) { let m = 0; const s0 = i * per, s1 = Math.min(len, s0 + per), sp = Math.max(1, Math.floor((s1 - s0) / 500)); for (let s = s0; s < s1; s += sp) { const x = d[s] < 0 ? -d[s] : d[s]; if (x > m) m = x; } out.push(m); if (m > mx) mx = m; }
+    DSW.pk[k] = out.map(x => mx ? x / mx : 0); dswDraw(); })().catch(() => { DSW.pk[k] = null; });
 }
 function dswTechPaint() { const e = $('#dsw .dsw-tech'); if (e && DSW.t) e.innerHTML = dswTech(DSW.t); }
 function dswDraw() { if (!DSW.t) return; const P = DSW.pk[tkey(DSW.t)], on = dswOn(), prog = on && A.duration ? Math.min(1, A.currentTime / A.duration) : 0;
@@ -534,15 +576,28 @@ function dswDraw() { if (!DSW.t) return; const P = DSW.pk[tkey(DSW.t)], on = dsw
 function dswLoop() { if (DSW.raf) return; let last = ''; const tick = () => { if (!DSW.t || $('#dsw').hidden) { DSW.raf = 0; return; } const on = dswOn(), k = on + ':' + Math.round((A.currentTime || 0) * 8) + ':' + A.paused;
   if (k !== last) { last = k; dswDraw(); const b = $('#dsw .dsw-play'); if (b) { const pl = on && !A.paused; if (b.dataset.pl !== String(pl)) { b.dataset.pl = String(pl); b.innerHTML = (pl ? I.pause : I.play).replace(/width="16" height="16"/, 'width="22" height="22"'); b.setAttribute('aria-label', pl ? 'Pause' : 'Play'); } } }
   DSW.raf = requestAnimationFrame(tick); }; DSW.raf = requestAnimationFrame(tick); }
+async function dswCopyLink(t, c) { try { const r = await shwApi('GET', '/v1/shares?ref=' + encodeURIComponent(t.id) + '&kind=track'); if (r.share && !r.share.disabled) return shwCopy(r.share.url); } catch (e) { } openShareW('track', t.id, c.id); }
 async function dswAct(a, b) { const c = DSW.c, t = DSW.t; if (!c || !t) return;
-  if (a === 'close') return dswClose(); if (a === 'back') return dswOpen(c, t, 'main'); if (a === 'info' || a === 'insights' || a === 'notes') return dswOpen(c, t, a);
-  if (a === 'share') return openShare('track', t.id); if (a === 'copylink') return openShare('track', t.id, { copy: true });
+  if (a === 'close') return dswClose(); if (a === 'back') { DSW.edit = DSW.ren = null; return dswOpen(c, t, 'main'); } if (a === 'info' || a === 'insights' || a === 'notes') return dswOpen(c, t, a);
+  if (a === 'share') return openShareW('track', t.id, c.id); if (a === 'copylink') return dswCopyLink(t, c);
   if (a === 'export') return downloadCol(c, [t]);
   if (a === 'play') { if (dswOn()) return A.paused ? A.play() : A.pause(); return playCol(c, colTracks(c).indexOf(t)); }
-  if (a === 'queue') { if (!(Q.rel === 'p:' + c.id && Q.i >= 0)) return; try { await links([tkey(t)]); } catch (e) { return toast(e.message); } const n = DSW.qadd && DSW.qadd.i === Q.i ? DSW.qadd.n : 0;
+  if (a === 'queue') { if (Q.i < 0 || !Q.list[Q.i]) { toast('Playing ' + t.title); return playCol(c, colTracks(c).indexOf(t)); } try { await links([tkey(t)]); } catch (e) { return toast(e.message); } const n = DSW.qadd && DSW.qadd.i === Q.i ? DSW.qadd.n : 0;
     Q.list.splice(Q.i + 1 + n, 0, { n: t.title, k: tkey(t), url: st.clinks[tkey(t)], ext: t.ext }); DSW.qadd = { i: Q.i, n: n + 1 }; toast('Added ' + t.title + ' to the queue'); return dswOpen(c, t, DSW.screen); }
-  if (a === 'vmenu') { const v = dswVers(t).find(o => o.id === b.dataset.v); if (!v) return; sheet(v.orig ? 'Original' : v.name, [{ label: 'Export version', icon: I.dl, run: async () => { try { await links([v.id]); if (!st.clinks[v.id]) throw new Error('This version is not in the cloud yet'); toast('Downloading…'); await saveFile(st.clinks[v.id], (t.title + (v.orig ? '' : ' - ' + v.name)).replace(/[:*?"<>|/]/g, '') + '.' + (t.ext || 'mp3')); toast('Downloaded'); } catch (e) { toast(e.message || 'Download failed'); } } }]); } }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && DSW.t && $('#sheet').hidden) dswClose(); });
+  if (!dswCan() && a !== 'vmenu') return;
+  if (a === 'tools') { const T = colTracks(c), here = edDiscOf(c, t.id), rows = [{ label: 'Rename', icon: EI.pen, run: () => { dswClose(); edRename(c, t.id); } }];
+    if ((c.discs || []).length > 1) edGroups(c, T, true).filter(g => g.id !== here).forEach(g => rows.push({ label: 'Move to ' + g.name, icon: I.cd, run: () => { edMoveDisc(c, t.id, g.id); dswRe(); } }));
+    return sheet(t.title, rows); }
+  if (a === 'remove') { edOp({ op: 'removeTrack', colId: c.id, trackId: t.id }); toast('Removed ' + t.title + (ED.web ? '' : '. It stays in Songs on your computer.')); dswClose(); return renderProject(c.id); }
+  if (a === 'chip') { DSW.edit = b.dataset.k; DSW.ren = null; return dswOpen(c, t, 'info'); }
+  if (a === 'vset') { const id = b.dataset.v; if (id !== dswCur(t).id) { edOp({ op: 'setActiveVersion', trackId: t.id, versionId: id }); toast('Now using ' + (id === t.id ? 'Original' : (t.versions.find(v => v.id === id) || {}).name)); if (st.proj) renderProject(st.proj); } return dswOpen(c, t, 'info'); }
+  if (a === 'vadd') { const f = $('#dsw-file'); if (f) f.click(); return; }
+  if (a === 'vmenu') { const v = dswVers(t).find(o => o.id === b.dataset.v); if (!v) return; const ed = dswCan() && !v.orig, rows = [];
+    if (ed) rows.push({ label: 'Rename', icon: EI.pen, run: () => { DSW.ren = v.id; DSW.edit = null; dswOpen(c, t, 'info'); } });
+    rows.push({ label: 'Export version', icon: I.dl, run: async () => { try { await links([v.id]); if (!st.clinks[v.id]) throw new Error('This version is not in the cloud yet'); toast('Downloading…'); await saveFile(st.clinks[v.id], (t.title + (v.orig ? '' : ' - ' + v.name)).replace(/[:*?"<>|/]/g, '') + '.' + (v.ext || t.ext || 'mp3')); toast('Downloaded'); } catch (e) { toast(e.message || 'Download failed'); } } });
+    if (ed) rows.push({ label: 'Delete version', icon: EI.trash, run: () => sheet('Delete ' + v.name + '?', [{ label: 'Delete version', icon: EI.trash, run: () => { edOp({ op: 'deleteVersion', trackId: t.id, versionId: v.id }); toast('Version deleted'); dswOpen(c, t, 'info'); if (st.proj) renderProject(st.proj); } }, { label: 'Cancel', icon: I.x, run: () => {} }]) });
+    return sheet(v.orig ? 'Original' : v.name, rows); } }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && DSW.t && $('#sheet').hidden && !/^dsw-/.test((e.target && e.target.id) || '')) dswClose(); });
 addEventListener('resize', () => { if (DSW.t) dswDraw(); });
 /* =================== end Song Details sheet (bh-details) =================== */
 /* ===== link sharing (bh-share) =====================================================================
@@ -876,7 +931,12 @@ function edApply(L, o) { L.cols = L.cols || []; L.tracks = L.tracks || []; const
     case 'reorder': if (c) { const inC = new Set(c.tracks || []), ord = (o.order || []).filter(id => inC.has(id)), k = new Set(ord); c.tracks = [...ord, ...(c.tracks || []).filter(id => !k.has(id))]; } break;
     case 'moveTrackDisc': if (c && (c.discs || []).length > 1 && c.discs.some(d => d.id === o.discId)) { discs(); c.discOf[o.trackId] = o.discId; } break;
     case 'addDisc': if (c && !(c.discs || []).some(d => d.id === o.discId)) { discs(o.firstId); c.discs.push({ id: o.discId, name: o.name || '' }); } break;
-    case 'renameDisc': if (c) { const d = (c.discs || []).find(x => x.id === o.discId); if (d) d.name = o.name; } break; }
+    case 'renameDisc': if (c) { const d = (c.discs || []).find(x => x.id === o.discId); if (d) d.name = o.name; } break;
+    /* versions (bh-details): the same t.versions / t.ver as the desktop */
+    case 'addVersion': if (t && o.version && !(t.versions || []).some(v => v.id === o.version.id)) t.versions = (t.versions || []).concat([o.version]); break;
+    case 'setActiveVersion': if (t && (o.versionId === t.id || (t.versions || []).some(v => v.id === o.versionId))) t.ver = o.versionId; break;
+    case 'renameVersion': if (t) { const v = (t.versions || []).find(x => x.id === o.versionId); if (v) v.name = o.name; } break;
+    case 'deleteVersion': if (t) { t.versions = (t.versions || []).filter(v => v.id !== o.versionId); if (t.ver === o.versionId) t.ver = t.id; } break; }
 }
 async function edLoad(lib) { /* called by loadCloud: the cloud list, plus edits the computer hasn't applied yet, plus ones not sent yet */
   ED.web = !!(lib.empty || lib.by === 'web'); let q = []; try { q = JSON.parse(localStorage.getItem(edKey()) || '[]'); } catch (e) { } ED.q = Array.isArray(q) ? q : [];
@@ -975,7 +1035,7 @@ function renderProjectWide(id) {
   if ($('#pwwarnx')) $('#pwwarnx').onclick = () => { ED.warn = ''; renderProject(id); };
   V.querySelectorAll('[data-pwplay]').forEach(b => b.onclick = () => { const t = T[+b.dataset.pwplay]; if (on(t)) return A.paused ? A.play() : A.pause(); playCol(c, +b.dataset.pwplay); });
   V.querySelectorAll('[data-pwt]').forEach(b => { b.onclick = () => { const t = T[+b.dataset.pwt]; if (!ready(t)) return; clearTimeout(ED.playT); ED.playT = setTimeout(() => { if (!on(t)) playCol(c, +b.dataset.pwt); }, can ? 230 : 0); }; if (can) b.ondblclick = () => { clearTimeout(ED.playT); edRename(c, T[+b.dataset.pwt].id); }; }); /* click plays, double-click renames */
-  V.querySelectorAll('[data-pwmore]').forEach(b => b.onclick = () => edTrackMenu(c, T.find(t => t.id === b.dataset.pwmore)));
+  V.querySelectorAll('[data-pwmore]').forEach(b => b.onclick = () => dswOpen(c, T.find(t => t.id === b.dataset.pwmore))); /* ⋯: the Details sheet (bh-details) */
   V.querySelectorAll('[data-upx]').forEach(b => b.onclick = () => { const u = ED.ups[b.dataset.upx]; if (!u) return; delete ED.ups[u.id]; ED.upq = ED.upq.filter(x => x !== u.id); if (u.xhr) u.xhr.abort(); edCommit(id); renderProject(id); });
   if ($('#ask')) $('#ask').onclick = async () => { try { const q = await api('/v1/cloud/requests'), list = (q.requests || []).filter(x => x.id !== id); list.push({ id, at: Date.now() }); await edCall('PUT', '/v1/cloud/requests', list); st.asked[id] = true; toast('Asked your computer to send ' + c.name + ' to the cloud.'); renderProject(id); } catch (e) { report('download-ask', e); toast("Couldn't ask: " + (e.message || e)); } };
   if (!can) return;
