@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.44 · 2026-11-25
+
+- New look for the song Details sheet: a silver mini CD that turns while the song plays, the waveform on a glass strip, and the actions as one menu with chrome keys.
+- Versions show as a timeline with the active one lit and badged.
+- The Cover window shows the cover in a jewel case with your covers on a filmstrip below.
+
 ## 2.0.43 · 2026-11-25
 
 - CD Player and viewer reworked for speed: the cover shows the moment you open a CD, and the 3D case fades in as soon as it's ready (about 10× faster here).
