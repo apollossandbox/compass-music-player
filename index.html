@@ -1837,6 +1837,10 @@ html.noanim *:not(.anim-ok, .anim-ok > .thumb), html.noanim *:not(.anim-ok)::bef
 .up-in { position: relative; display: grid; place-items: center; font-size: 10px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .up-in small { font-size: 7px; }
 .up-rw.ok .up-in { color: var(--accent, var(--ink)); } .up-rw.err .up-in { color: #ff5c5c; } .up-rw.err .up-ring { background: #ff5c5c; }
+
+/* hidden sidebar comes back from the left edge: no button */
+.side-show { left: 0 !important; top: 0 !important; bottom: 0; width: 10px !important; height: auto !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; cursor: e-resize; }
+.side-show:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--accent, #78bcff) 35%, transparent), transparent) !important; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -4955,6 +4959,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.19', d: '2026-11-25', items: ['Hidden sidebar: the button is gone. Click the left edge of the window (or Ctrl+B) to bring it back.'] },
   { v: '2.0.18', d: '2026-11-25', items: ['Upload and update bar: the check mark and percent sit inside the ring.'] },
   { v: '2.0.17', d: '2026-11-25', items: ['Updates show a Downloading update bar, like uploads.', 'Fixed: "A downloaded file did not match" when updating right after a release.'] },
   { v: '2.0.16', d: '2026-11-25', items: ['Library covers menu: hold Shift for global.'] },

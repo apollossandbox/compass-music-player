@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.19 · 2026-11-25
+
+- Hidden sidebar: the button is gone. Click the left edge of the window (or Ctrl+B) to bring it back.
+
 ## 2.0.18 · 2026-11-25
 
 - Upload and update bar: the check mark and percent sit inside the ring.
