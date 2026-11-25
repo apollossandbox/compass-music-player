@@ -3027,7 +3027,7 @@ const Engine = {
 };
 function playTrack(id, queue) { UI.playAt = Date.now(); UI.playNudge = id; // starting a song: only that row moves, and only a little
   const t = trk(id); if (!t) return;
-  if (!HUB.local && hubRemote()) { const q = (queue || [id]).slice(0, 500); hubCtl('play', { colId: S.view === 'collection' && col(S.colId) ? S.colId : null, trackIds: q, index: Math.max(0, q.indexOf(id)) }); return; } // bh-connect: another device is the player, so it plays there
+  if (!HUB.local && hubRemote()) { const q = (queue || [id]).slice(0, 500), vc = S.view === 'collection' && col(S.colId); hubCtl('play', { colId: vc ? hubCid(vc) : null, trackIds: q.map(hubSid), index: Math.max(0, q.indexOf(id)) }); return; } // bh-connect: another device is the player, so it plays there
   { const sc = sealedHit(id); if (sc) return sealedGo(sc); } // a sealed album's songs play once it is opened
   // which album this play belongs to: the album page you're on, or the album the queue came from
   const ctx = S.view === 'collection' && col(S.colId) && col(S.colId).tracks.includes(id) ? col(S.colId) : UI.playColId && col(UI.playColId) && col(UI.playColId).tracks.includes(id) ? col(UI.playColId) : null;
@@ -3106,8 +3106,17 @@ function hubApply(s) { if (!s || !s.devices) return; const was = HUB.snap, R0 = 
   hubBarPaint(); }
 const hubSend = (to, cmd, args) => hubCall('POST', '/v1/hub/cmd', { device: HUB.id, to, cmd, args: args || {} });
 /* what plays here, for your other devices */
+/* bh-connect2: a digital album's songs have the same id on every device, r:<release>:<n> (n = its place in the album, the
+   order the album's files download in); the phone streams them from the Store, this app plays its downloaded files */
+const hubRel = c => (c && isMine(c) && (c.srvRel || c.catId)) || null;
+const hubAlb = rel => S.cols.find(c => !isFolder(c) && hubRel(c) === rel && colTracks(c).length) || null;
+const hubCid = c => hubRel(c) ? 'r:' + hubRel(c) : c.id;
+const hubAlbOf = id => S.cols.find(c => hubRel(c) && (c.tracks || []).includes(id)) || null;
+function hubSid(id) { const c = hubAlbOf(id), r = hubRel(c); if (!r) return id; const n = colTracks(c).findIndex(x => x.id === id); return n < 0 ? id : 'r:' + r + ':' + n; }
+function hubRid(x) { const m = /^r:(.+):([0-9]+)$/.exec(x || ''); if (!m) return x; const c = hubAlb(m[1]), t = c && colTracks(c)[+m[2]]; return t ? t.id : null; }
+const hubRcol = id => /^r:/.test(id || '') ? hubAlb(id.slice(2)) : col(id);
 function hubState() { const t = trk(S.cur); if (!t) return null; let q = (S.queue.length ? S.queue : [S.cur]).filter(id => /^[A-Za-z0-9:_.-]{1,120}$/.test(id)), i = q.indexOf(S.cur); if (i < 0) { q = [S.cur]; i = 0; } if (q.length > 500) { const a = Math.max(0, Math.min(q.length - 500, i - 50)); q = q.slice(a, a + 500); i -= a; }
-  const c = ownerCol(t), pc = UI.playColId && col(UI.playColId); return { colId: pc ? pc.id : null, trackId: S.cur, trackIds: q, index: i, title: dispTitle(t), artist: dispArtist(t), album: (pc || c || {}).name || '', cover: c && c.cover ? 'art:' + c.cover : '', position: Engine.pos(), duration: Engine.dur(), paused: !S.playing, volume: S.vol }; }
+  const c = ownerCol(t), pc = UI.playColId && col(UI.playColId); return { colId: pc ? hubCid(pc) : hubAlbOf(S.cur) ? hubCid(hubAlbOf(S.cur)) : null, trackId: hubSid(S.cur), trackIds: q.map(hubSid), index: i, title: dispTitle(t), artist: dispArtist(t), album: (pc || c || {}).name || '', cover: c && c.cover ? 'art:' + c.cover : '', position: Engine.pos(), duration: Engine.dur(), paused: !S.playing, volume: S.vol }; }
 function hubPush(claim) { if (!HUB.on || !HUB.snap) return; if (!claim && HUB.snap.active !== HUB.id) return; const state = hubState(); if (!state) return;
   hubCall('POST', '/v1/hub/state', { device: HUB.id, claim: !!claim, state }).then(r => { if (r && r.taken && HUB.snap) { HUB.snap.active = HUB.id; HUB.snap.state = { ...state, device: HUB.id, updatedAt: Date.now() }; } }).catch(() => {}); }
 function hubPaintHook() { if (!HUB.on) return; const k = (S.cur || '') + '|' + !!S.playing; if (k === HUB.last) return; const was = HUB.last; HUB.last = k; clearTimeout(HUB.pushT); HUB.pushT = setTimeout(() => hubPush(!!S.playing && (was.split('|')[1] !== 'true' || was.split('|')[0] !== (S.cur || ''))), 250); }
@@ -3115,8 +3124,8 @@ function hubPaintHook() { if (!HUB.on) return; const k = (S.cur || '') + '|' + !
 /* a command from another of your devices */
 async function hubCmd(ev) { const a = ev.args || {}, from = ev.fromName || 'your phone';
   switch (ev.cmd) {
-    case 'play': case 'transfer': { let ids = (a.trackIds || []).filter(id => trk(id)); const c = a.colId && col(a.colId); if (!ids.length && c) ids = colTracks(c).map(t => t.id); if (!ids.length) return toast(from + ' asked to play songs that are not on this computer');
-      let i = ids.indexOf((a.trackIds || [])[a.index || 0]); if (i < 0) i = 0; HUB.local++; try { if (c) UI.playColId = c.id; playTrack(ids[i], ids); } finally { HUB.local--; }
+    case 'play': case 'transfer': { const want = (a.trackIds || []).map(hubRid); let ids = want.filter(id => id && trk(id)); const c = a.colId && hubRcol(a.colId); if (/^r:/.test(a.colId || '') && !c) return toast(from + ' asked to play an album that is not downloaded on this computer'); if (!ids.length && c) ids = colTracks(c).map(t => t.id); if (!ids.length) return toast(from + ' asked to play songs that are not on this computer');
+      let i = ids.indexOf(want[a.index || 0]); if (i < 0) i = 0; HUB.local++; try { if (c) UI.playColId = c.id; playTrack(ids[i], ids); } finally { HUB.local--; }
       if (a.volume != null) { S.vol = a.volume; Engine.vol(S.vol); } const go = () => { if (a.position) Engine.seek(Math.min(a.position, Engine.dur() || a.position)); if (a.paused && S.playing) toggle(); tick(); };
       if (audio.readyState >= 1) go(); else audio.addEventListener('loadedmetadata', go, { once: true }); if (ev.cmd === 'transfer') toast('Playing here from ' + from); break; }
     case 'pause': if (S.playing) toggle(); break;
@@ -3156,12 +3165,12 @@ async function hubTo(id) { const d = hubDev(id), R = hubRemote(); if (!d || (R &
   if (R) args = { colId: R.s.colId, trackIds: R.s.trackIds, index: R.s.index, position: hubPos(R.s), paused: false };
   else { const s = hubState(); if (!s) return toast('Start playback first, then move it to ' + d.name); args = { colId: s.colId, trackIds: s.trackIds, index: s.index, position: s.position, paused: false, volume: s.volume }; }
   try { await hubSend(id, 'transfer', args); if (!R && S.playing) { Engine.pause(); S.playing = false; playPaint(); } toast('Playing on ' + d.name); } catch (e) { toast(e.message); } }
-async function hubHere() { const R = hubRemote(); if (!R) return; const ids = (R.s.trackIds || []).filter(id => trk(id)); if (!ids.length) return toast('That song is not on this computer');
+async function hubHere() { const R = hubRemote(); if (!R) return; const ids = (R.s.trackIds || []).map(hubRid).filter(id => id && trk(id)); if (!ids.length) return toast('That song is not on this computer');
   await hubCmd({ cmd: 'play', args: { colId: R.s.colId, trackIds: R.s.trackIds, index: R.s.index, position: hubPos(R.s), paused: false } }); hubSend(R.d.id, 'pause').catch(() => {}); }
 /* the player bar while another device plays: its song, its time, "Playing on <device>" */
 function hubBarPaint() { const b = $('#bar'); if (!b) return; const R = hubRemote(); b.classList.toggle('hub-remote', !!R); if (!R && !b.querySelector('.hubon')) { hubDevBtn(b); return; } renderBar(); }
 function hubDevBtn(b) { const v = b.querySelector('.volw'); if (v && !v.querySelector('[data-act="hub-devs"]')) v.insertAdjacentHTML('afterbegin', `<button class="ico ${hubRemote() ? 'lit hubc' : ''}" data-act="hub-devs" aria-label="Devices" title="Play on another device">${ico('devices', 17)}</button>`); }
-function hubBarDecor(b) { hubDevBtn(b); const R = hubRemote(); b.classList.toggle('hub-remote', !!R); clearInterval(HUB.tickI); if (!R) return; const s = R.s, t = trk(s.trackId), c = (s.colId && col(s.colId)) || (t && ownerCol(t));
+function hubBarDecor(b) { hubDevBtn(b); const R = hubRemote(); b.classList.toggle('hub-remote', !!R); clearInterval(HUB.tickI); if (!R) return; const s = R.s, t = trk(hubRid(s.trackId)), c = (s.colId && hubRcol(s.colId)) || (t && ownerCol(t));
   const n = b.querySelector('.now'); if (n) n.innerHTML = `<span class="cov" style="${c ? pcovSm(c) : t ? tcov(t) : cover(200, 260)}"></span><span class="meta"><b class="now-t"><span>${esc(s.title || 'Playing')}</span></b><span class="hubon">${ico('devices', 13)} Playing on ${esc(R.d.name)}</span></span>`;
   const pb = b.querySelector('.pbtn'); if (pb) { pb.innerHTML = ico(s.paused ? 'play' : 'pause', 22); pb.setAttribute('aria-label', s.paused ? 'Play' : 'Pause'); }
   const v = b.querySelector('#vol'); if (v) v.value = s.volume ?? 1;
