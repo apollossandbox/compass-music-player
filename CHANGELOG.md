@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.51 · 2026-11-25
+
+- Verified albums read Verified Digital Album #1; limited editions add the size (#1 of 500), unlimited ones show no ∞.
+
 ## 2.0.50 · 2026-11-25
 
 - Chrome style: the playing song shows red bars instead of a red key (red keys are only for play and pause), and its title is bright and easy to read.
