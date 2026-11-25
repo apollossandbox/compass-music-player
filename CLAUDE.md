@@ -13,3 +13,9 @@
 
 ## Placeholders
 - When the owner says "mark as placeholder", add it to `docs/placeholders.md` and put a `PLACEHOLDER before 1.0` comment at that spot in the code. Everything on that list must be fixed before 1.0.
+
+## Look of everything we make
+- Every page, panel, tool or site made for this project (bug tracker, admin panel, release site, website) uses Compass's default theme (Movie): dark gunmetal panels (#06080c ground, #0f131a panels), #eef3fa text, #78bcff accent, chrome 3D buttons with a silver main button, Arial. Light mode uses Movie's silver version. Keep text large and high contrast.
+
+## Bug tracker
+- https://claude.ai/artifact/VL6gMpzvNqRXFckRY3D1fF (source: docs/tracker/bugs.json + docs/tracker/template.html, built by docs/tracker/build.py into docs/bug-tracker.html). Before updating it, read the live page and copy any reported bugs (by: "report") into bugs.json; then rebuild and republish the same file.
