@@ -37,6 +37,8 @@ fs.mkdirSync(path.join(__dirname, 'fl'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'fl', 'device_Compass.py'), fl[1]);
 fs.mkdirSync(path.join(__dirname, 'app'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'app', 'index.html'), page);
+// Official plug-ins ship inside app/ (installer and hotfixes); their code only loads when turned on in Settings › Plug-ins.
+{ const from = path.join(__dirname, '..', 'plugins'), to = path.join(__dirname, 'app', 'plugins'); fs.rmSync(to, { recursive: true, force: true }); if (fs.existsSync(from)) fs.cpSync(from, to, { recursive: true, filter: f => !/upstream-main\.js\.txt$/.test(f) }); }
 // The changelog lives in the page; write it out for GitHub (CHANGELOG.md) and the update file (changelog.json).
 const cl = src.match(/const CHANGELOG = (\[[\s\S]*?\n\]);/); if (!cl) throw new Error('Missing in page: CHANGELOG');
 const log = Function('return ' + cl[1])();

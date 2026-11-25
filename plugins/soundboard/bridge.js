@@ -41,7 +41,7 @@
   listen('theme', (t) => {
     const r = document.documentElement;
     r.dataset.theme = t.dark ? 'dark' : 'light';
-    for (const [k, v] of Object.entries(t.vars || {})) if (/^--[a-z0-9-]+$/.test(k) && typeof v === 'string' && v.length < 200) r.style.setProperty(k, v);
+    if (t.accent && /^(#[0-9a-f]{3,8}|rgba?\([\d., %]+\))$/i.test(t.accent)) r.style.setProperty('--accent', t.accent); // Compass's colors come from compass.css
   });
   listen('icons', (map) => { window.SB_ICONS = map || {}; document.querySelectorAll('[data-ico]').forEach((el) => { const s = window.SB_ICONS[el.dataset.ico]; if (s) el.insertAdjacentHTML('afterbegin', s); }); });
   /* Compass tells the plug-in which of its views is on screen: Dial Board and Drum Pad keys only work while it is */

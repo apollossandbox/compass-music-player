@@ -341,7 +341,7 @@ async function ingest(added) {
     }
     state.sounds.push(sound);
   }
-  save(); render();
+  save(); render(); renderPresets();
   setStatus(`Added ${added.length} sound${added.length > 1 ? 's' : ''}. Hover a pad and hit the pencil to trim it.`);
 }
 
@@ -851,7 +851,8 @@ function initTopbar() {
 
 async function init() {
   const lib = await dris.loadLibrary();
-  if (lib) {
+  if (!lib || (Array.isArray(lib.presets) && !lib.presets.length)) state.presets = [{ id: uid(), name: 'Main', sounds: [] }], state.active = state.presets[0].id, state.sounds = state.presets[0].sounds; // first run: one empty preset
+  if (lib && (!Array.isArray(lib.presets) || lib.presets.length)) {
     state.presets = lib.presets || [{ id: uid(), name: 'Main', sounds: lib.sounds || [] }];
     state.active = state.presets.some((p) => p.id === lib.active) ? lib.active : state.presets[0].id;
     state.sounds = activePreset().sounds;
