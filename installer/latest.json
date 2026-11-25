@@ -1,5 +1,5 @@
 {
-  "version": "2.0.38",
+  "version": "2.0.39",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "1d58c0dd6475ba64",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "b8339ca9f895c6d838a86a3b711c680b5578dca1b4e3dbfe5fb953bd3472e4cc",
-        "size": 1245199
+        "sha256": "0284608ead3df88ea3ea3265f84cede095d03a393f67ea8efc781be40dbad975",
+        "size": 1245691
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,17 @@
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "Open in FL Studio (and every other DAW) shows the DAW's own icon instead of a play arrow, in the song menu and the song's Details sheet.",
+  "notes": "The song's Details sheet has a Track menu row (versions, audio folders, DAW project files) right under Open in FL Studio. The song menu says Open in FL Studio without the (Song) label.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.39",
+      "d": "2026-11-25",
+      "items": [
+        "The song's Details sheet has a Track menu row (versions, audio folders, DAW project files) right under Open in FL Studio.",
+        "The song menu says Open in FL Studio without the (Song) label."
+      ]
+    },
     {
       "v": "2.0.38",
       "d": "2026-11-25",
@@ -298,13 +306,6 @@
       "d": "2026-11-25",
       "items": [
         "The app calls itself Compass Music Player, never just Compass."
-      ]
-    },
-    {
-      "v": "2.0.19",
-      "d": "2026-11-25",
-      "items": [
-        "Hidden sidebar: the button is gone. Click the left edge of the window (or Ctrl+B) to bring it back."
       ]
     }
   ]
