@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.68 · 2026-11-25
+
+- The cloud library can be managed from any device: Settings on the phone and web shows storage, turns the cloud library on or off, sets each project to Sync to cloud or Keep on this computer, and removes projects from the cloud. Compass Music Player on your computer applies the change.
+
 ## 2.0.67 · 2026-11-25
 
 - Digital albums play across your devices: move an album song between your phone and computer, or control one from the other.
