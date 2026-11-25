@@ -587,7 +587,7 @@ let Q = { list: [], i: -1, rel: null, t: null };
 const toast = t => { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); };
 async function api(path, body) { const u = auth.currentUser; const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { ...(u ? { Authorization: 'Bearer ' + await u.getIdToken() } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || 'Error ' + r.status); e.sealed = !!j.sealed; throw e; } return j; }
 const sealedT = t => !!t && t.redeemed === null; /* a copy nobody has opened yet (an older server sends no redeemed at all: open) */
-async function loadMine() { st.mine = auth.currentUser ? (await api('/v1/tokens')).tokens : []; applyTheme(); }
+async function loadMine() { st.mine = auth.currentUser ? (await api('/v1/tokens')).tokens : []; applyTheme(); dcWarmSoon(); }
 async function loadStore() { st.store = (await api('/v1/store')).releases; }
 
 /* ---------- themes: the desktop's Movie, Crystal, Chrome, Visualizer, Night Shift, Aluminum, Glass Red, Space Cadet and Classic, light or dark ---------- */
@@ -629,7 +629,7 @@ async function loadCloud() { const [lib, info] = await Promise.all([api('/v1/clo
   if (auth.currentUser) await edLoad(lib).catch(e => report('edits-load', e)); /* edits made here that the computer hasn't applied yet */
   await links(st.cloud.cols.flatMap(c => [c.cover && 'art:' + c.cover, c.icon && c.icon.kind === 'cover' && 'art:' + c.icon.id]).filter(Boolean)).catch(() => {}); } /* bh-folders: folder icons too */
 const tkey = t => (t.ver && (t.versions || []).some(v => v.id === t.ver)) ? t.ver : t.id;
-async function links(keys, fresh) { st.clinks = st.clinks || {}; st.clinkAt = st.clinkAt || {}; const old = Date.now() - 5 * 3600e3; /* cloud links last 6 hours: older ones are fetched again */ const need = keys.filter(k => k && (fresh || !st.clinks[k] || (st.clinkAt[k] || 0) < old)); if (need.length) { const r = await api('/v1/cloud/links', { keys: need }); Object.assign(st.clinks, r.links); const now = Date.now(); for (const k of Object.keys(r.links || {})) st.clinkAt[k] = now; } return st.clinks; }
+async function links(keys, fresh) { dcWarmSoon(); st.clinks = st.clinks || {}; st.clinkAt = st.clinkAt || {}; const old = Date.now() - 5 * 3600e3; /* cloud links last 6 hours: older ones are fetched again */ const need = keys.filter(k => k && (fresh || !st.clinks[k] || (st.clinkAt[k] || 0) < old)); if (need.length) { const r = await api('/v1/cloud/links', { keys: need }); Object.assign(st.clinks, r.links); const now = Date.now(); for (const k of Object.keys(r.links || {})) st.clinkAt[k] = now; } return st.clinks; }
 /* bh-stream: links for playing. Each song's MP3 streaming copy when there is one, else the original (phones can't play 32-bit WAV) */
 async function plinks(keys, fresh) { st.plinks = st.plinks || {}; st.plinkAt = st.plinkAt || {}; const old = Date.now() - 5 * 3600e3, need = keys.filter(k => k && (fresh || !st.plinks[k] || (st.plinkAt[k] || 0) < old));
   if (need.length) { const r = await api('/v1/cloud/links', { keys: need, play: true }); Object.assign(st.plinks, r.links); const now = Date.now(); for (const k of Object.keys(r.links || {})) st.plinkAt[k] = now; } return st.plinks; }
@@ -663,7 +663,7 @@ async function dcMake(id, u, px) {
   const ck = location.origin + '/__dc/' + px + '/' + encodeURIComponent(id); let c = null, r = null, b = null;
   try { c = await caches.open('dc1'); r = await c.match(ck); if (r && !id.startsWith('k:') && Date.now() - (+r.headers.get('x-made') || 0) > 6 * 3600e3) r = null; if (r) b = await r.blob(); } catch (e) { }
   if (!b) { await dcSlot();
-    try { const full = await (await fetch(u)).blob(), bm = await createImageBitmap(full), k = Math.min(1, px / Math.min(bm.width, bm.height)), w = Math.max(1, Math.round(bm.width * k)), h = Math.max(1, Math.round(bm.height * k));
+    try { const hd = u.indexOf('/v1/store/') > 0 && auth.currentUser ? { headers: { Authorization: 'Bearer ' + await auth.currentUser.getIdToken() } } : undefined, rs = await fetch(u, hd); if (!rs.ok) throw new Error('cover ' + rs.status); const full = await rs.blob(), bm = await createImageBitmap(full), k = Math.min(1, px / Math.min(bm.width, bm.height)), w = Math.max(1, Math.round(bm.width * k)), h = Math.max(1, Math.round(bm.height * k));
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bm, 0, 0, w, h); bm.close && bm.close();
       b = await new Promise(res => cv.toBlob(res, 'image/webp', .9)); if (!b || b.type !== 'image/webp') b = await new Promise(res => cv.toBlob(res, 'image/jpeg', .9)); cv.width = cv.height = 0;
     } finally { dcFree(); }
@@ -674,12 +674,15 @@ function dcGet(id, u, px) { const k = px + '|' + id, e = DC.mem.get(k); if (e) {
   if (!DC.q.has(k)) DC.q.set(k, dcMake(id, u, px).then(e => { DC.q.delete(k); DC.mem.set(k, e); dcTrim(); return e; }, er => { DC.q.delete(k); throw er; })); return DC.q.get(k); }
 function dcTrim() { if (DC.mem.size <= DC.max) return; const used = new Set([...document.querySelectorAll('[data-dck]')].map(e => e.dataset.dck));
   for (const [k, e] of [...DC.mem]) { if (DC.mem.size <= DC.max) break; if (used.has(k)) continue; DC.mem.delete(k); URL.revokeObjectURL(e.url); e.im.src = ''; } }
+const dcWarmSoon = () => { clearTimeout(dcWarm.t); dcWarm.t = setTimeout(dcWarm, 400); };
+function dcWarm() { const L = st.clinks || {}, us = Object.keys(L).filter(k => k.indexOf('art:') === 0).map(k => L[k]); (st.mine || []).forEach(t => us.push(location.origin + coverUrl(t.release))); (st.store || []).forEach(r => { if (r.cover) us.push(location.origin + r.cover); });
+  let i = 0; const next = () => { if (i >= us.length) return; const u = us[i++], id = dcId(u); Promise.all([256, 512].map(px => dcGet(id, u, px).catch(() => {}))).then(() => (window.requestIdleCallback || setTimeout)(next)); }; next(); next(); } /* every cover is made and decoded ahead, so pages open with their pictures already there */
 function dcEl(el) {
-  const u = dcUrlOf(el); if (!/^https?:/.test(u) || el.dataset.dcno === u) return; /* already a copy, or the copy failed: the original stays */
+  let u = dcUrlOf(el); if (u && u[0] === '/' && u[1] !== '/') u = location.origin + u; /* Store covers are same-site paths; unlisted ones need the owner's sign-in */ if (!/^https?:/.test(u) || el.dataset.dcno === u) return; /* already a copy, or the copy failed: the original stays */
   el.style.backgroundImage = 'none'; /* first, before measuring: the full file never starts loading for display */
   const id = dcId(u), px = dcPx(el), k = px + '|' + id, e = DC.mem.get(k); el.dataset.dck = k;
   if (e) { DC.mem.delete(k); DC.mem.set(k, e); el.style.backgroundImage = 'url("' + e.url + '")'; return; } /* decoded already: shows in this frame */
-  dcGet(id, u, px).then(x => { if (el.dataset.dck !== k) return; el.style.backgroundImage = 'url("' + x.url + '")'; if (el.animate) el.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 110 }); })
+  dcGet(id, u, px).then(x => { if (el.dataset.dck !== k) return; el.style.backgroundImage = 'url("' + x.url + '")'; })
     .catch(() => { if (el.dataset.dck !== k) return; el.dataset.dcno = u; el.style.backgroundImage = 'url("' + u + '")'; });
 }
 const dcScan = n => { if (!(n instanceof Element)) return; if (n.style && n.style.backgroundImage) dcEl(n); n.querySelectorAll('[style*="background-image"]').forEach(dcEl); };
