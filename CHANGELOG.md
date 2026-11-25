@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.65 · 2026-11-25
+
+- Wording throughout the app, the web app and shared links is more formal and precise.
+
 ## 2.0.64 · 2026-11-25
 
 - Updates finish quietly: the download progress closes on its own and a single notice says the update is ready.
