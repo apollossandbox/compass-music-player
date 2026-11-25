@@ -476,7 +476,7 @@ async function cd3d(c, d) {
   /* Disc: the disc on its own, centred, always spinning */
   const discObj = obj.getObjectByName('Disc'), V3 = THREE.Vector3; let discOn = false, spinner = null, dHome = null, dAxis = null, hidden = [];
   cdCase.disc = discObj ? on => { if (on === discOn) return; discOn = on; last = -1;
-    if (on) { if (open && act) { open = false; act.stop(); } zoomTo = .9; lookXTo = 0; pivot.rotation.set(0, 0, 0); pivot.updateMatrixWorld(true);
+    if (on) { if (open && act) { open = false; act.stop(); off = home; obj.position.copy(home); } zoomTo = .9; lookXTo = 0; pivot.rotation.set(0, 0, 0); pivot.updateMatrixWorld(true);
       dHome = { parent: discObj.parent, p: discObj.position.clone(), q: discObj.quaternion.clone() };
       const box = new THREE.Box3().setFromObject(discObj), sz = box.getSize(new V3()), c0 = box.getCenter(new V3());
       dAxis = sz.x <= sz.y && sz.x <= sz.z ? new V3(1, 0, 0) : sz.y <= sz.z ? new V3(0, 1, 0) : new V3(0, 0, 1);
@@ -484,11 +484,15 @@ async function cd3d(c, d) {
       hidden = []; obj.traverse(o => { if (o.isMesh && o.visible) { let k = o; while (k && k !== discObj) k = k.parent; if (!k) { o.visible = false; hidden.push(o); } } }); }
     else { hidden.forEach(o => { o.visible = true; }); hidden = []; dHome.parent.attach(discObj); discObj.position.copy(dHome.p); discObj.quaternion.copy(dHome.q); pivot.remove(spinner); spinner = null; zoomTo = 1; } } : null;
   { const b = document.getElementById('cddisc'); if (b) b.hidden = !discObj; }
+  /* open: the case turns around its spine and the spine sits in the middle of the screen */
+  const lidO = obj.getObjectByName('Lid'), home = obj.position.clone(), spineAt = home.clone(); let off = home.clone();
+  if (lidO) { pivot.rotation.set(0, 0, 0); pivot.updateMatrixWorld(true); const h = pivot.worldToLocal(lidO.getWorldPosition(new THREE.Vector3())); spineAt.set(home.x - h.x, home.y, home.z - h.z); }
   const clock = new THREE.Clock();
-  cdCase.toggle = mixer ? () => { if (discOn) cdCase.disc(false); open = !open; zoomTo = open ? 1.7 : 1; lookXTo = open ? -Math.max(size.x, size.y) * .45 : 0; act.paused = false; act.timeScale = open ? 1 : -1; if (open && act.time === 0) act.reset(); act.play(); animTo = performance.now() + 2600; } : null;
+  cdCase.toggle = mixer ? () => { if (discOn) cdCase.disc(false); open = !open; zoomTo = open ? 2.05 : 1; lookXTo = 0; off = open ? spineAt : home; act.paused = false; act.timeScale = open ? 1 : -1; if (open && act.time === 0) act.reset(); act.play(); animTo = performance.now() + 2600; } : null;
   cdCase.close = () => { if (discOn) cdCase.disc(false); if (mixer && open) cdCase.toggle(); }; cdCase.isOpen = () => open; cdCase.isDisc = () => discOn;
   const loop = () => { if (c.hidden || cdD !== d || !cv.isConnected) { cv.remove(); c.classList.remove('has3d', 'lt3d'); removeEventListener('resize', fit); if (mixer) { mixer.stopAllAction(); mixer.uncacheRoot(obj); } if (discOn) cdCase.disc(false); cdCase.toggle = cdCase.close = cdCase.isOpen = cdCase.disc = cdCase.isDisc = null; pivot.remove(obj); R.dispose(); return; } // closed: free the GPU, keep the model in memory
     const dt = clock.getDelta(), anim = mixer && performance.now() < animTo; if (anim) mixer.update(dt);
+    if (obj.position.distanceToSquared(off) > 1e-10) { obj.position.lerp(off, Math.min(1, dt * 5)); last = -1; }
     if (Math.abs(zoom - zoomTo) > .002 || Math.abs(lookX - lookXTo) > .002) { const k = Math.min(1, dt * 5); zoom += (zoomTo - zoom) * k; lookX += (lookXTo - lookX) * k; place(); last = -1; }
     if (spinner) spinner.rotateOnAxis(dAxis, -Math.min(dt, .05) * 2.4); if (cdRot.n !== last || anim || spinner) { last = cdRot.n; pivot.rotation.set(-cdRot.rx * Math.PI / 180, cdRot.ry * Math.PI / 180, 0); R.render(scene, cam); } requestAnimationFrame(loop); }; // draws only when it turns or the lid moves
   requestAnimationFrame(loop);
