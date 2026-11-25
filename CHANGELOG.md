@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.28 · 2026-11-25
+
+- The CD Player button opens the playing song's CD while music plays, otherwise every disc.
+- Light mode: the CD viewer's toolbar icons are dark and readable.
+
 ## 2.0.27 · 2026-11-25
 
 - Pressing a button moves only that button: page redraws no longer pop the cards or slide the highlights.
