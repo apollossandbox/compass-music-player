@@ -1,8 +1,8 @@
 {
-  "version": "2.0.19",
-  "installerVersion": "2.0.17",
+  "version": "2.0.20",
+  "installerVersion": "2.0.20",
   "live": {
-    "shell": "b7907fe96802a83b",
+    "shell": "9827c528bf33b250",
     "files": [
       {
         "p": "icon.png",
@@ -11,53 +11,53 @@
       },
       {
         "p": "index.html",
-        "sha256": "cf45880daee511ad9363e27bd06e906b7369a3af041ccc84a8d62a236903d820",
-        "size": 1134003
+        "sha256": "81849ccaf7387a6c69e09ab2d6285f07c49b0fdd6e3722d9a8ea75096949b51f",
+        "size": 1142541
       },
       {
         "p": "lib/GLTFExporter.js",
-        "sha256": "a228cae09518e5034600a1aec65c3b3453f706f8943e542721c63c5e5727499c",
-        "size": 57871
+        "sha256": "2c8c81862540a82e9dfdc5b28fcceb673ede3789175fbac69604569388a54649",
+        "size": 60096
       },
       {
         "p": "lib/GLTFLoader.js",
-        "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6",
-        "size": 96550
+        "sha256": "430707158b6a8a61e7b185f07166eef12607f2016a7d2b99463e17fafe5dc561",
+        "size": 100179
       },
       {
         "p": "lib/jsQR.js",
-        "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
-        "size": 256885
+        "sha256": "aec81b459d4e3856885fca04b497474227396ab793daedf402fd80f7b9fcc337",
+        "size": 266986
       },
       {
         "p": "lib/jszip.min.js",
-        "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
-        "size": 97630
+        "sha256": "f12f367798e35ee2d9993dba6167fc61ddb52fb89880f5a99fbb606335188410",
+        "size": 97642
       },
       {
         "p": "lib/lame.min.js",
-        "sha256": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4",
-        "size": 156043
+        "sha256": "53b4daef2fa4ce99ef2df225de7f1ffea68d71f829415843228415cbba841cd0",
+        "size": 156350
       },
       {
         "p": "lib/mp4-muxer.js",
-        "sha256": "bba88082053511b898c921e71a865478821a674d779ba0c7028c78c921fecaf6",
-        "size": 72829
+        "sha256": "34f642ab75f816f3ac6d18ef90796b5ae0522875abc75e0389acb3d72dc73f3d",
+        "size": 74698
       },
       {
         "p": "lib/qrcode.js",
-        "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
-        "size": 56694
+        "sha256": "4b6133cbb5a13ecdc26cfa897d0daf7bb9b08232032cdd381e82f2baf3653b5f",
+        "size": 58991
       },
       {
         "p": "lib/three.min.js",
-        "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
-        "size": 603445
+        "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9",
+        "size": 603451
       },
       {
         "p": "sounds/README.txt",
-        "sha256": "faba4df6a0916d1cf79220798291b240e0fd91de1b0cbe992bd098a3bba80299",
-        "size": 162
+        "sha256": "e2ad7ab275efa976c4a2ea248b84942f8c9ddcc531699380618f5e2eee688f69",
+        "size": 163
       },
       {
         "p": "store/sxteen-ways-movie/01 Movie Intro.wav",
@@ -72,11 +72,18 @@
     ]
   },
   "file": "Compass-Setup.exe",
-  "size": 84979496,
-  "sha256": "1d059857a941d5b96484e4b14eb1457747573157c06a4c43e35b6a6d7e64ae23",
-  "notes": "Hidden sidebar: the button is gone. Click the left edge of the window (or Ctrl+B) to bring it back.",
+  "size": 84979827,
+  "sha256": "6f08e9ce940cd4a59d552437039b44b343b128562f50fe4485996adcd13d2557",
+  "notes": "The app is called Music Player everywhere it talks about itself. Compass is the company.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.20",
+      "d": "2026-11-25",
+      "items": [
+        "The app is called Music Player everywhere it talks about itself. Compass is the company."
+      ]
+    },
     {
       "v": "2.0.19",
       "d": "2026-11-25",
@@ -204,8 +211,8 @@
       "v": "2.0.6",
       "d": "2026-11-23",
       "items": [
-        "Your theme (Movie, Crystal or Classic, light or dark) now carries over to Compass on your phone.",
-        "Compass on your phone is rebuilt like the desktop Music Player: Library with grid or list, folders, the CD Player, Store, and song and album downloads."
+        "Your theme (Movie, Crystal or Classic, light or dark) now carries over to Music Player on your phone.",
+        "Music Player on your phone is rebuilt like the desktop Music Player: Library with grid or list, folders, the CD Player, Store, and song and album downloads."
       ]
     },
     {
@@ -258,23 +265,6 @@
       "items": [
         "Sidebar covers have no hover overlays (no Open box, no play icon). A click opens; Shift+click plays, on tiles and list rows.",
         "Text buttons (section labels like ALBUMS, links, Library sub-tabs, See all) stay plain until you hover, then become a raised key."
-      ]
-    },
-    {
-      "v": "2.0.0",
-      "d": "2026-11-23",
-      "items": [
-        "Alpha 0: Compass's first alpha.",
-        "Styles are themes you own: Crystal (liquid glass, the project's colors fill the app) and Classic are free; Movie comes with Movie by sxteen ways. Find them in your profile and in the Library's top right. 3D buttons work in every style and can be turned off.",
-        "Your profile shows your digital albums and themes. Settings keeps only the cloud. Your username no longer resets if the profile can't be read.",
-        "Sounds: buttons, the disc and the case sound like a CD player (placeholders for now). Turn them off together or by group in Settings › Sounds.",
-        "Motion instead of flashes: items glide to their new places, pages slide in, windows grow out of what you clicked, buttons press in.",
-        "Track menu: every version, linked project files (pick which one Open in… opens) and your own folders. Link DAW session lists only DAWs on this computer.",
-        "Cover window: thumbnails, featured cover, export or delete a cover, upload or take a photo. Right-click any cover to export it or get its CD kit.",
-        "Music Store: artists with Follow, links to their Compass profile, and click the CD to flip it (keep clicking and it gets dizzy).",
-        "Save and Revert in editing windows; drag songs onto sidebar projects; Duplicate to another project; split folders; one click plays a song.",
-        "Storage › Projects shows where each project lives (cloud, this computer, both); a new progress pill for uploads, downloads and exports.",
-        "Fixes: no flash between pages, sidebar works from the CD Player and viewer, settings slider for interface size and song spacing, CD Creator Back, idle CD on every page."
       ]
     }
   ]
