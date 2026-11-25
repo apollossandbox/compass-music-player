@@ -1720,16 +1720,69 @@ html[data-flatbtn] :is(.shead-l, .linkbtn, .lib-sub button, .colmore):hover { ba
 .flrows.grid .flr-ic .flr-ver, .flrows.grid .flr-ic .flp-zip { position: absolute; right: -2px; bottom: -2px; }
 .flrows.grid .flr-n { font-size: 13px !important; line-height: 1.25; white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-align: center; }
 .flrows.grid .flr-f, .flrows.grid .flr-s { display: none !important; } .flrows.grid .flr-t { font-size: 11.5px !important; text-align: center; }
+
+/* ================= phone form ================= */
+html[data-form="phone"] { --ptabs: calc(62px + env(safe-area-inset-bottom, 0px)); }
+html[data-form="phone"] body { overflow: hidden; }
+html[data-form="phone"] .app { display: block !important; height: 100vh; height: 100dvh; }
+html[data-form="phone"] #side { display: none !important; }
+html[data-form="phone"] #main { position: fixed; inset: 0 0 0 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(var(--ptabs) + 86px) !important; margin: 0 !important; border-radius: 0 !important; }
+html[data-form="phone"] .ptabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; height: var(--ptabs); padding-bottom: env(safe-area-inset-bottom, 0px); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid var(--line); }
+html:not([data-form="phone"]) .ptabs { display: none; }
+html[data-form="phone"] .ptab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; color: var(--ink3); font-size: 10.5px; font-weight: 700; background: none; border: 0; }
+html[data-form="phone"] .ptab.on { color: var(--ink); } html[data-form="phone"] .ptab.mid svg { width: 40px; height: 40px; } html[data-form="phone"] .ptab.mid.on { color: var(--accent, var(--ink)); }
+/* mini player: a pill above the tabs */
+html[data-form="phone"] #bar { position: fixed !important; left: 8px !important; right: 8px !important; bottom: calc(var(--ptabs) + 8px) !important; top: auto !important; height: 60px !important; z-index: 59; border-radius: 30px !important; padding: 6px 8px 6px 6px !important; display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; align-items: center; gap: 6px; overflow: hidden; }
+html[data-form="phone"] #bar .now { min-width: 0; gap: 10px; cursor: pointer; } html[data-form="phone"] #bar .now .cov { width: 46px !important; height: 46px !important; border-radius: 50% !important; }
+html[data-form="phone"] #bar .meta b, html[data-form="phone"] #bar .meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+html[data-form="phone"] #bar .ctr { display: flex; align-items: center; }
+html[data-form="phone"] #bar .btns [data-act="rep"], html[data-form="phone"] #bar .btns [data-act="prev"], html[data-form="phone"] #bar .volw { display: none !important; }
+html[data-form="phone"] #bar .btns { gap: 4px; } html[data-form="phone"] #bar .pbtn { width: 44px; height: 44px; }
+html[data-form="phone"] #bar .seek { position: absolute; left: 30px; right: 30px; bottom: 2px; height: 3px; margin: 0; } html[data-form="phone"] #bar .seek .mono { display: none; } html[data-form="phone"] #bar .seek .rail { height: 3px; }
+/* desktop-only bits */
+html[data-form="phone"] .head .hact, html[data-form="phone"] .acct-chip, html[data-form="phone"] .side-show, html[data-form="phone"] [data-act="go-cdcreator"], html[data-form="phone"] .cdc-save, html[data-form="phone"] .cdc-exit { display: none !important; }
+/* library */
+html[data-form="phone"] .head h1 { font-size: 30px; } html[data-form="phone"] .pgrid { grid-template-columns: 1fr 1fr !important; gap: 14px 12px !important; margin: 0 !important; }
+html[data-form="phone"] .acard { padding: 0 !important; } html[data-form="phone"] .lib-tools { flex-wrap: wrap; gap: 8px; } html[data-form="phone"] .lib-tools .search { flex: 1 1 100%; }
+/* project page and songs */
+html[data-form="phone"] .colhead { display: none !important; }
+html[data-form="phone"] .row { grid-template-columns: 30px minmax(0, 1fr) 40px 32px !important; gap: 8px !important; min-height: 52px; }
+html[data-form="phone"] .row .hov, html[data-form="phone"] .row .stw, html[data-form="phone"] .row .c-add { display: none !important; }
+html[data-form="phone"] .discol, html[data-form="phone"] .discs { grid-template-columns: 1fr !important; }
+/* menus open as a bottom sheet */
+html[data-form="phone"] #ctx { left: 8px !important; right: 8px !important; top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important; width: auto !important; max-height: 70vh; overflow-y: auto; border-radius: 18px !important; padding: 8px !important; z-index: 300; }
+html[data-form="phone"] #ctx .ctx-i { min-height: 46px; font-size: 15px; }
+html[data-form="phone"] #ctxsub { left: 8px !important; right: 8px !important; top: auto !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important; width: auto !important; z-index: 301; border-radius: 18px !important; }
+html[data-form="phone"] .modal { width: calc(100vw - 16px) !important; max-width: none !important; max-height: 86vh; }
+
+html[data-form="phone"]:not([data-pplay]) #bar { display: none !important; }
+html[data-form="phone"] .ptabs { background: var(--panel, #0f131a) !important; }
+html[data-form="phone"] #bar { background: var(--panel2, #161b24) !important; box-shadow: 0 10px 30px -10px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.08) !important; border: 1px solid var(--line) !important; }
+html[data-form="phone"] .lib-tools .search { margin: 0 !important; }
+html[data-form="phone"] .head { margin-bottom: 8px; } html[data-form="phone"] .head p { margin: 2px 0 0; }
+
+html[data-form="phone"] #main { overflow-x: hidden !important; }
+html[data-form="phone"] #bar .now { display: flex !important; align-items: center; }
+html[data-form="phone"] .playbig, html[data-form="phone"] .cdkey { flex: none !important; width: 52px !important; height: 52px !important; }
+html[data-form="phone"] .chero, html[data-form="phone"] .chero * { min-width: 0; } html[data-form="phone"] .pacts, html[data-form="phone"] .chero .acts { flex-wrap: wrap; row-gap: 10px; }
+html[data-form="phone"] .bigcov { width: min(62vw, 260px) !important; height: auto !important; aspect-ratio: 1; margin: 0 auto 12px !important; }
+html[data-form="phone"] .share-pop:not(.open) { display: none !important; }
+
+/* phone CD Player: tracklist under the CD, not over it */
+html[data-form="phone"] .cp-isl, html[data-form="phone"] .cp .vw-list, html[data-form="phone"] .cp-list { position: static !important; width: auto !important; margin: 12px 0 0 !important; max-height: none !important; }
+html[data-form="phone"] .cp-stage { min-height: 0 !important; height: min(52vh, 360px) !important; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
 <div class="appbg" id="appbg" aria-hidden="true"></div>
+<script>/* phone form before first paint */ try { if (/[?&]phone=1/.test(location.search) || (matchMedia("(max-width: 640px)").matches && matchMedia("(pointer: coarse)").matches)) document.documentElement.dataset.form = "phone"; } catch (e) {}</script>
 <div class="app" id="app">
   <aside class="side glass" id="side" aria-label="Navigation"></aside>
   <main class="main" id="main"></main>
   <div class="pwash" id="pwash" aria-hidden="true"></div>
 </div>
 <footer class="bar glass" id="bar" aria-label="Player"></footer>
+<nav class="ptabs" id="ptabs" aria-label="Sections"></nav>
 <section class="eqpop glass" id="eqpop" aria-label="Equalizer"></section>
 <aside class="drawer glass" id="drawer" aria-label="Edit track" inert></aside>
 <div class="scrim" id="scrim" data-act="close-modal"></div>
@@ -1842,7 +1895,7 @@ const col = id => S.cols.find(c => c.id === id) || (S.cds || []).find(c => c.id 
    Anything else (Store albums, albums you imported): you get your own copy, a standalone CD linked to the album, and the album stays as it is. */
 const cdOwn = c => !!c && (c.cdOnly || !isMine(c) || (c.fromProject !== false && !c.srvTok));
 /* verified digital albums (and CD copies of them) can't be edited in the CD Creator; Make My Version can */
-const CD_EDIT_ACTS = new Set(['ctx-editcd', 'ctx-editany', 'cdh-open', 'cdh-variant', 'cdh-vdel', 'cdh-maincover']);
+const CD_EDIT_ACTS = new Set(['ctx-editcd', 'ctx-editany', 'cdh-open', 'cdh-variant', 'cdh-vdel', 'cdh-vuse', 'cdh-maincover']);
 const cdNoEdit = c => !!c && ((isMine(c) && isVerified(c) && !c.cdOnly) || (c.cdOnly && (s => s && isMine(s) && isVerified(s))(col(c.linkTo || c.copyOf))));
 function cdEditAny(c) {
   if (!c) return; if (UI.vw) closeViewer();
@@ -4000,7 +4053,7 @@ function cdAct(a, el) {
       alts.push(nd); switchDesign(c, nd.$.id); toast(a === 'cd-dsg-dup' ? 'Design duplicated' : 'New design'); break; }
     case 'cd-dsg-link': { const { D, all } = designSet(c); if (D.$.cover === c.cover) D.$.cover = null; else { all.forEach(x => { if (x.$.cover === c.cover) x.$.cover = null; }); D.$.cover = c.cover; } save(); renderCdPanel(); break; }
     case 'cd-dsg-ren': { const { D } = designSet(c); askText('Rename design', D.$.name).then(n => { if (n && n.trim()) { D.$.name = n.trim().slice(0, 40); save(); renderCdPanel(); } }); break; }
-    case 'cd-dsg-del': { if (!confirmBtn(el, 'Click again to delete')) break; const { D, alts } = designSet(c); if (!alts.length) break; const gone = D.$.name; S.cd.designs[c.id] = alts.shift(); UI.cdSel = null; H.col = null; save(); refresh(); if (C3) { buildCase(); cdDirty(); } toast('Deleted ' + gone); break; }
+    case 'cd-dsg-del': { const { D, alts } = designSet(c); if (!alts.length) break; const gone = D.$.name; askSure('Delete ' + gone + '?', 'Only this design is deleted. The CD keeps its other designs.', 'Delete').then(ok => { if (!ok || S.cd.designs[c.id] !== D) return; S.cd.designs[c.id] = alts.shift(); UI.cdSel = null; H.col = null; save(); refresh(); if (C3) { buildCase(); cdDirty(); } toast('Deleted ' + gone); }); break; }
     case 'cd-tabx': { const t = cdTabs(c), i = t.indexOf(id); if (t.length < 2 || i < 0) break; t.splice(i, 1); S.cd.tabs = t; if (id === c.id) cdOpenTab(t[Math.min(i, t.length - 1)]); else refresh(); break; }
     case 'cd-tabadd': { const r = el.getBoundingClientRect(), open = cdTabs(c); ctxMenu(r.left, r.bottom + 4, [{ head: 'Open a project' }, ...cdList().filter(x => !open.includes(x.id)).map(x => ({ label: x.name, act: 'cd-tabopen', id: x.id, icon: 'disc' }))]); break; }
     case 'cd-tabopen': cdOpenTab(id); break;
@@ -6263,7 +6316,21 @@ function refresh() {
   if (!renderMain.justEntered) sc.scrollTop = y;
   if (fid && document.activeElement !== ae) { const n = document.getElementById(fid); if (n && n !== ae) { n.focus({ preventScroll: true }); try { if (sel && sel[0] != null) n.setSelectionRange(sel[0], sel[1]); } catch (e) { } } }
   if (fa && !document.activeElement.closest('#main, #side, #bar')) { const n = [...document.querySelectorAll(`[data-act="${CSS.escape(fa[0])}"]`)].find(x => (x.dataset.k || '') === (fa[1] || '') && (x.dataset.id || '') === (fa[2] || '')); if (n) n.focus({ preventScroll: true }); }
-  applySlides(); applyLook(); save();
+  applySlides(); applyLook(); save(); if (PHONE) phoneTabs();
+}
+/* ---------- phone: tabs at the bottom, mini player above them, long-press for menus ---------- */
+const PHONE = document.documentElement.dataset.form === 'phone';
+const PHONE_VIEWS = ['library', 'collection', 'cdplayer', 'store', 'settings'];
+function phoneTabs() { const t = $('#ptabs'); if (!t) return; document.documentElement.toggleAttribute('data-pplay', !!S.cur); const on = v => S.view === v || (v === 'library' && S.view === 'collection');
+  t.innerHTML = [['library', 'lib', 'Library'], ['search', 'search', 'Search'], ['cdplayer', null, ''], ['store', 'music', 'Store'], ['settings', 'gear', 'You']].map(([v, i, l]) => v === 'cdplayer'
+    ? `<button class="ptab mid ${on(v) ? 'on' : ''}" data-act="nav" data-view="cdplayer" aria-label="CD Player">${logo(40)}</button>`
+    : `<button class="ptab ${on(v) ? 'on' : ''}" ${v === 'search' ? 'data-act="p-search"' : `data-act="nav" data-view="${v}"`} aria-label="${l}">${ico(i, 22)}<span>${l}</span></button>`).join(''); }
+if (PHONE) {
+  document.addEventListener('click', e => { const n = e.target.closest('#bar .now'); if (n && S.cur) { e.preventDefault(); e.stopPropagation(); const pc = (typeof playingCol === 'function' && playingCol()) || null; UI.cpId = pc ? pc.id : null; S.view = 'cdplayer'; UI.cpGrid = false; refresh(); } }, true); // the mini player opens Now Playing (the CD Player)
+  let lp = null; // long-press = right-click
+  document.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; clearTimeout(lp); const x = e.clientX, y = e.clientY, t = e.target; lp = setTimeout(() => { t.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: y })); UI.lpFired = Date.now(); }, 480); }, true);
+  ['pointerup', 'pointercancel', 'pointermove'].forEach(k => document.addEventListener(k, e => { if (k === 'pointermove' && e.pointerType === 'touch' && Math.abs(e.movementX) + Math.abs(e.movementY) < 4) return; clearTimeout(lp); }, true));
+  document.addEventListener('click', e => { if (UI.lpFired && Date.now() - UI.lpFired < 600) { e.preventDefault(); e.stopPropagation(); UI.lpFired = 0; } }, true);
 }
 
 /* ---------- files ---------- */
@@ -6766,6 +6833,7 @@ function act(a, el, e) {
     case 'nav-reset': Reflect.deleteProperty(S, 'navOrder'); save(); refresh(); break;
     case 'lib3d-all': S.lib3d = k === '1'; S.lib3dOne = {}; save(); renderMain(); break;
     case 'lib3d-one': { const c = col(id); if (!c) break; S.lib3dOne = S.lib3dOne || {}; if (k === 'reset') delete S.lib3dOne[id]; else S.lib3dOne[id] = !lib3dFor(c); save(); renderMain(); break; }
+    case 'p-search': S.view = 'library'; if (!['projects', 'mine', 'tracks'].includes(S.libTab)) S.libTab = 'projects'; refresh(); setTimeout(() => { const q = $('#libq') || $('#q'); if (q) q.focus(); }, 60); break;
     case 'fl-view': S.flView = k; save(); renderMain(); break;
     case 'themes-open': openModal('themes'); break;
     case 'theme-get': { const T = THEMES.find(x => x.id === k); if (!T || !T.rel) break; closeModal(); S.view = 'store'; UI.srvOpen = T.rel; refresh(); toast(`${T.name} comes with ${T.how.replace(/^Comes with /, '')}. Get the digital album to unlock it.`); break; }
@@ -7944,7 +8012,7 @@ function onContext(e) {
   else if (t.closest('.chero') && S.view === 'collection') { const c = col(S.colId); if (c) menu = projectMenu(c); }
   else if (t.closest('.cdcard')) { const cc = t.closest('.cdcard'), id = cc.dataset.id || (cpList()[+cc.dataset.k] || {}).id, c = col(id); if (c) menu = [{ head: c.name }, { label: 'Play CD', act: 'cdp-play', id, icon: 'play' }, { label: 'View Only', act: 'cdp-view', id, icon: 'cube' }, { sep: 1 }, { label: 'Edit CD', act: 'ctx-editcd', id, icon: 'edit' }, ...(c.cdOnly ? [] : [{ label: 'Open Project', act: 'col', id, icon: 'grid' }]), ...cdDelItems(id)]; }
   else if (S.view === 'cdplayer' && !UI.cpGrid && t.closest('.cp-stage, .cp-info') && !t.closest('button, a, input, select')) { const id = (cpList()[UI.cpI] || {}).id, c = col(id); if (c) menu = [{ head: c.name }, { label: 'Play CD', act: 'cdp-play', id, icon: 'play' }, { label: 'View Only', act: 'cdp-view', id, icon: 'cube' }, { sep: 1 }, { label: 'Edit CD', act: 'ctx-editcd', id, icon: 'edit' }, ...(c.cdOnly ? [] : [{ label: 'Open Project', act: 'col', id, icon: 'grid' }]), ...cdDelItems(id)]; }
-  else if (t.closest('.cdf[data-act="cdh-variant"]')) { const v = t.closest('.cdf'), c = col(v.dataset.id); if (c) { const { D, all } = designSet(c), d = all.find(x => x.$.id === v.dataset.k); if (d) menu = [{ head: d.$.name || 'Design' }, { label: 'Open', act: 'cdh-variant', id: c.id, k: d.$.id, icon: 'edit' }, ...(D.$.id === d.$.id ? [] : [{ label: 'Use as the CD’s design', act: 'cdh-vuse', id: c.id, k: d.$.id, icon: 'check' }]), ...(all.length > 1 && !(isVerified(c) && !c.cdOnly) ? [{ sep: 1 }, { label: 'Delete design', act: 'cdh-vdel', id: c.id, k: d.$.id, icon: 'trash', danger: 1 }] : [])]; } }
+  else if (t.closest('.cdf[data-act="cdh-variant"]')) { const v = t.closest('.cdf'), c = col(v.dataset.id); if (c) { const { D, all } = designSet(c), d = all.find(x => x.$.id === v.dataset.k); if (d) menu = [{ head: d.$.name || 'Design' }, { label: 'Open', act: 'cdh-variant', id: c.id, k: d.$.id, icon: 'edit' }, ...(D.$.id === d.$.id || cdNoEdit(c) ? [] : [{ label: 'Use as the CD’s design', act: 'cdh-vuse', id: c.id, k: d.$.id, icon: 'check' }]), ...(all.length > 1 && !(isVerified(c) && !c.cdOnly) ? [{ sep: 1 }, { label: 'Delete design', act: 'cdh-vdel', id: c.id, k: d.$.id, icon: 'trash', danger: 1 }] : [])]; } }
   else if (t.closest('.cdf[data-id]') && col(t.closest('.cdf[data-id]').dataset.id)) { menu = cdCardMenu(t.closest('.cdf[data-id]').dataset.id); }
   else if (t.closest('.acard:not(.acard-new), .colitem, .lcard, .stile')) { const n = t.closest('.acard, .colitem, .lcard, .stile'), id = (n.dataset.id || (n.querySelector('[data-id]') || {}).dataset?.id); const c = col(id); if (c) menu = projectMenu(c); }
   if (S.view === 'library' && t.closest('#main') && !t.closest('input, textarea, select, .modal')) { const card = t.closest('.acard[data-id]:not(.acard-new)'), c = card && col(card.dataset.id), all = !!S.lib3d;
