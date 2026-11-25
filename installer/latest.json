@@ -1,5 +1,5 @@
 {
-  "version": "2.0.54",
+  "version": "2.0.55",
   "installerVersion": "2.0.52",
   "live": {
     "shell": "4c72557841197fa7",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "70d910c7b4b516febc104286ceacbdd9fc69566d6837918b1a896fdca5d6ecd1",
-        "size": 1363800
+        "sha256": "f0f208935c4b829b67233eb5ff57c1da35a9df5e6087de7d391f7dce7ce96cee",
+        "size": 1384245
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,17 @@
   "file": "Compass-Setup.exe",
   "size": 85082401,
   "sha256": "dd84b9b70727a1dbac5a9b7720d54345df364f90105f76b49aeb72d3c75b1faf",
-  "notes": "Download and Export on phone and web work again. Recent downloads and uploads is tidy: background phone copies are one line, and the list shows the last 5 with short names.",
+  "notes": "Covers load instantly: Compass Music Player keeps small display copies in memory and never shows a picture loading. Exports still use the full-quality originals. Phone and web: no shadow under the 3D; new setting to show a floating 3D CD in place of the cover on Now Playing.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.55",
+      "d": "2026-11-25",
+      "items": [
+        "Covers load instantly: Compass Music Player keeps small display copies in memory and never shows a picture loading. Exports still use the full-quality originals.",
+        "Phone and web: no shadow under the 3D; new setting to show a floating 3D CD in place of the cover on Now Playing."
+      ]
+    },
     {
       "v": "2.0.54",
       "d": "2026-11-25",
@@ -281,14 +289,6 @@
         "The song right-click menu is shorter: Play, Open in FL Studio (or Link DAW session), Add to queue, then Details…, then Export, Move, Duplicate, Add to, Status, then Remove and Delete.",
         "New: Add to queue plays a song right after the one that's playing.",
         "Versions added on the web app come into this computer and download in the background."
-      ]
-    },
-    {
-      "v": "2.0.35",
-      "d": "2026-11-25",
-      "items": [
-        "Share a song or a project with a link that plays in any browser: Copy link, who has access (anyone with the link, or only people signed in), allow downloads, play count, reset or turn off the link. From a project's ⋯ menu, the Share & export pop, and the web app.",
-        "Songs or covers that aren't in the cloud yet can be uploaded and shared in one step."
       ]
     }
   ]
