@@ -1700,6 +1700,9 @@ html[data-flatbtn] :is(.shead-l, .linkbtn, .lib-sub button, .colmore):hover { ba
 /* the status cell (status + DAW logo) is one column: hide it wherever the status is hidden */
 .list.ro .row .stw, .art-songs .row .stw { display: none !important; }
 @media (max-width: 760px) { .row .stw { display: none; } }
+
+/* playing a song animates nothing else: no cover swap in the bar, rows switch state instantly */
+.bar .now.swap .cov, .bar .now.swap { animation: none !important; } .list .row { transition: none !important; } .list .row .pill { transition: none !important; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -1976,7 +1979,7 @@ function playTrack(id, queue) { UI.playAt = Date.now(); UI.playNudge = id; // st
   UI.playSeq = (UI.playSeq || 0) + 1; STAT.got = 0;
   if (!verSrc(t)) { toast('This song has no audio yet'); }
   if (queue) S.queue = queue;
-  const changed = S.cur !== id; S.cur = id; Engine.load(t); Engine.play(); S.playing = true; refresh(); if (changed) swapAnim();
+  const changed = S.cur !== id; S.cur = id; Engine.load(t); Engine.play(); S.playing = true; playPaint(); if (changed && !motionOff()) { const r = document.querySelector(`#main .row[data-id="${CSS.escape(id)}"]`); if (r) r.animate([{ transform: 'none' }, { transform: 'translateX(2px)' }, { transform: 'translateX(-1px)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' }); } // only the song you played moves, a little
 }
 function playQueue(ids, shuffleIt) {
   if (!ids.length) return toast('Nothing to play yet');
@@ -1987,7 +1990,7 @@ function toggle() {
   if (!S.cur) { const ids = listIds(); if (ids.length) playQueue(ids); return; }
   if (!S.playing && S.ledger && UI.playColId && col(UI.playColId) && !Ledger.canPlay(col(UI.playColId))) { toast(lockMsg(col(UI.playColId))); return; }
   if (S.playing) { Engine.pause(); S.playing = false; } else { Engine.play(); S.playing = true; }
-  refresh();
+  playPaint();
 }
 function step(d) {
   const q = S.queue.length ? S.queue : S.tracks.map(t => t.id);
@@ -2026,6 +2029,16 @@ function tick() {
   $$('.js-rem').forEach(e => e.textContent = '-' + fmt(d - p));
   $$('.js-dur').forEach(e => e.textContent = fmt(d));
   const ly = $$('.js-lyr'); if (ly.length) { const a = Math.min(ly.length - 1, Math.floor(p / d * ly.length)); ly.forEach((e, i) => e.classList.toggle('on', i === a)); }
+}
+/* the playing state, painted in place: song rows, play buttons, the player bar. Nothing is re-drawn, so nothing else animates. */
+function playPaint() {
+  const main = $('#main'); if (!main || !['collection', 'library'].includes(S.view) || UI.vw) { refresh(); return; }
+  for (const r of main.querySelectorAll('.row[data-id]')) { const on = r.dataset.id === S.cur, live = on && S.playing, b = r.querySelector('.rowplay');
+    if (r.classList.contains('playing') === on && r.classList.contains('live') === live) continue;
+    r.classList.toggle('playing', on); r.classList.toggle('live', live);
+    if (b) { const num = b.querySelector('.num'); b.innerHTML = (num ? num.outerHTML : '') + (live ? '<span class="eqb" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : '') + ico(live ? 'pause' : 'play', 16); b.setAttribute('aria-label', (live ? 'Pause ' : 'Play ') + ((trk(r.dataset.id) || {}).title || '')); } }
+  for (const b of main.querySelectorAll('[data-act="play-col"][data-id]')) { const c = col(b.dataset.id); if (!c) continue; const p = S.playing && c.tracks.includes(S.cur); b.innerHTML = b.innerHTML.replace(/<svg[\s\S]*<\/svg>/, ico(p ? 'pause' : 'play', b.closest('.acard') ? 20 : 22)); b.setAttribute('aria-label', p ? 'Pause' : 'Play'); b.title = p ? 'Pause' : 'Play'; }
+  renderBar(); save();
 }
 function swapAnim() { const n = $('.bar .now'); if (n) { n.classList.remove('swap'); void n.offsetWidth; n.classList.add('swap'); } }
 
