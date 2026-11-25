@@ -1,5 +1,5 @@
 {
-  "version": "2.0.41",
+  "version": "2.0.42",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "1d58c0dd6475ba64",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "524495e5e3bea4b978c4a561f5164fe0e023d59d2c6f76955ff1db94dcd73ec0",
-        "size": 1248721
+        "sha256": "91ade890461cc271873bd880e8b71df3705d57520f7202982bcfcb5f4e1ba4b3",
+        "size": 1276653
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,20 @@
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "CD Creator: quick buttons under the case jump to a part: Panel, Panel back, Back tray, Under tray, Disc (the 3D case turns to it).",
+  "notes": "Folders: a short ⋯ menu (Open, Rename, Change icon…, Share…, Disband folder, Delete folder…), and + New folder in the Library. Folder icons: pick a colour with an emoji or symbol, upload a picture, or keep the grid of project covers. They show on the Library card, the sidebar and the folder page. Share a whole folder with one link: the page lists its projects and plays each in order. Delete folder asks whether to keep the projects or move everything to the trash. Folders made or changed on the web app come into this computer.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.42",
+      "d": "2026-11-25",
+      "items": [
+        "Folders: a short ⋯ menu (Open, Rename, Change icon…, Share…, Disband folder, Delete folder…), and + New folder in the Library.",
+        "Folder icons: pick a colour with an emoji or symbol, upload a picture, or keep the grid of project covers. They show on the Library card, the sidebar and the folder page.",
+        "Share a whole folder with one link: the page lists its projects and plays each in order.",
+        "Delete folder asks whether to keep the projects or move everything to the trash.",
+        "Folders made or changed on the web app come into this computer."
+      ]
+    },
     {
       "v": "2.0.41",
       "d": "2026-11-25",
@@ -300,13 +311,6 @@
       "d": "2026-11-25",
       "items": [
         "Credits moved to a small link at the very end of Settings."
-      ]
-    },
-    {
-      "v": "2.0.22",
-      "d": "2026-11-25",
-      "items": [
-        "All discs has no Library button: it is a page, and the sidebar takes you to the Library. The single-disc player keeps its button."
       ]
     }
   ]

@@ -647,7 +647,25 @@ body.frost[data-view="collection"] #main .arch-note { border-radius: 0; border-t
 
 /* library: My Music, folders, archive */
 .fgrid { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; background: var(--panel2); }
-.fgrid img, .fgrid span { width: 100%; height: 100%; object-fit: cover; display: block; } .fgrid.n1 > * { grid-column: 1 / -1; grid-row: 1 / -1; } .fgrid.n2 > * { grid-row: 1 / -1; } .fgrid.n3 > :first-child { grid-row: 1 / -1; }
+/* folders (bh-folders): a folder's icon (a picture, or a colour tile with an emoji or a symbol) fills its box like a cover */
+.fface, svg.fic { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; } .fempty { display: grid; place-items: center; background: var(--panel2); color: var(--ink3); } .fempty svg { width: 44%; height: 44%; }
+.fbox { position: relative; display: block; overflow: hidden; flex: none; } .mini.fmini { overflow: hidden; } .stile.fmini { overflow: hidden; position: relative; } .stile.fmini .fgrid { gap: 1px; }
+.fhero .covcol { width: min(220px, 100%); } .fbig { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--panel2); box-shadow: 0 2px 4px rgba(0,0,0,.25), 0 24px 50px -22px var(--shadow); cursor: pointer; }
+.fbig .fhero-edit { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 20px; background: rgba(8,10,14,.74); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; opacity: 0; transition: opacity .15s; } .fbig:hover .fhero-edit, .fbig:focus-visible .fhero-edit { opacity: 1; }
+.fhero .eb-ro { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; } .fhero .pmeta { font-size: 16px; } .fhero .pact .pa { width: 44px; height: 44px; }
+.fhero { position: relative; } .fout { position: absolute; inset: -6px; z-index: 6; display: none; align-items: center; justify-content: center; gap: 10px; padding: 16px; border-radius: 18px; border: 2px dashed var(--ink3); background: color-mix(in srgb, var(--panel) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); font-size: 18px; font-weight: 700; } body.cdrag .fout { display: flex; } .fout.over { border-color: var(--ink); background: color-mix(in srgb, var(--panel2) 92%, transparent); } /* over the header while you drag: nothing below moves */
+.lib-tools .fnew { flex: none; }
+.modal.covm .fic-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 22px; padding: 10px 24px 18px; }
+.fic-pv { display: flex; flex-direction: column; gap: 12px; } .fic-big { width: 220px; height: 220px; border-radius: 18px; background: var(--panel2); box-shadow: 0 2px 4px rgba(0,0,0,.25), 0 18px 40px -18px var(--shadow); }
+.fic-cap { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 15px; } .fic-cap b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fic-opts { min-width: 0; max-height: min(64vh, 560px); overflow: auto; padding: 2px 4px 2px 2px; } .fic-opts .lab { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ink2); } .fic-opts .lab ~ .lab { margin-top: 16px; }
+.fic-cols { display: flex; flex-wrap: wrap; gap: 9px; } .fic-col { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, #fff), color-mix(in srgb, var(--c) 72%, #000)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 1px rgba(0,0,0,.25); }
+.fic-col.on { box-shadow: 0 0 0 2px var(--bg, #000), 0 0 0 4px var(--ink); }
+.fic-emo, .fic-gl, .fic-pics { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .fic-e, .fic-g { width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; font-size: 24px; line-height: 1; color: var(--ink); background: var(--panel2); }
+.fic-e:hover, .fic-g:hover { background: var(--field, var(--panel2)); box-shadow: inset 0 0 0 1px var(--ink3); } .fic-e.on, .fic-g.on, .fic-p.on { box-shadow: inset 0 0 0 2px var(--ink); } .fic-in { width: 110px; height: 42px; font-size: 18px; text-align: center; }
+.fic-p { width: 54px; height: 54px; border-radius: 9px; overflow: hidden; padding: 0; box-shadow: 0 0 0 1px var(--line); } .fic-p img { width: 100%; height: 100%; object-fit: cover; display: block; } .fic-p.on { box-shadow: 0 0 0 2px var(--ink); }
+.shr-cov.fbox { padding: 0; }
+.fgrid img, .fgrid span { position: static; width: 100%; height: 100%; object-fit: cover; display: block; } /* bh-folders: not stacked like a card's one cover */ .fgrid.n1 > * { grid-column: 1 / -1; grid-row: 1 / -1; } .fgrid.n2 > * { grid-row: 1 / -1; } .fgrid.n3 > :first-child { grid-row: 1 / -1; }
 .acard-disc { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(255,255,255,.85); }
 .acard.over { background: var(--panel3); box-shadow: inset 0 0 0 2px var(--ink); } .acard.dragging { opacity: .45; }
 .lib-arch { margin: 18px 6px 0; } .lib-note { margin: 0 0 12px; line-height: 1.6; } .lib-note .btn { margin-right: 8px; }
@@ -2450,12 +2468,12 @@ function sideMenu(x, y) {
 }
 function folderArt(f) { const ks = kidsOf(f).slice(-4).reverse(); if (!ks.length) return ''; return `<span class="fgrid n${ks.length}">${ks.map(k => artOf(k) ? `<img src="${artOf(k)}" alt="" draggable="false">` : `<span style="${cover(k.h1, k.h2)}"></span>`).join('')}</span>`; }
 /* move a project into a folder; dropping a project on another project makes a new folder with both */
-function intoFolder(id, fid) {
-  const c = col(id), f = col(fid); if (!c || !f || c === f || !isFolder(f)) return;
-  for (let p = f, n = 0; p && n < 50; p = p.parent && col(p.parent), n++) if (p.id === id) return toast("Can't put a folder inside itself"); // no loops, at any depth
-  if (!!isMine(c) !== !!isMine(f) && kidsOf(f).length) return toast(isMine(c) ? 'Albums go in album folders' : 'Projects go in project folders');
+function intoFolder(id, fid, quiet) { /* quiet: no toasts (edits from the web app) */
+  const c = col(id), f = col(fid), say = quiet ? () => {} : toast; if (!c || !f || c === f || !isFolder(f)) return;
+  for (let p = f, n = 0; p && n < 50; p = p.parent && col(p.parent), n++) if (p.id === id) return say("Can't put a folder inside itself"); // no loops, at any depth
+  if (!!isMine(c) !== !!isMine(f) && kidsOf(f).length) return say(isMine(c) ? 'Albums go in album folders' : 'Projects go in project folders');
   if (c.parent) { const o = col(c.parent); if (o) o.kids = o.kids.filter(x => x !== id); }
-  f.kids = [...f.kids.filter(x => x !== id), id]; c.parent = fid; save(); refresh(); toast(`${c.name} added to ${f.name}`);
+  f.kids = [...f.kids.filter(x => x !== id), id]; c.parent = fid; save(); refresh(); say(`${c.name} added to ${f.name}`);
 }
 /* families: a parent project (say Movie) with its other versions anchored to it (Movie (Deluxe), a sequel…).
    The parent keeps c.fam = [child ids in order]; each child keeps c.famP = parent id. Order can be changed, and any member can become the parent. */
@@ -2468,7 +2486,7 @@ function famSet(list) { // list[0] becomes the parent, the rest its children in 
   const [r, ...ks] = list; if (!r) return null; r.fam = ks.map(k => k.id); ks.forEach(k => { k.famP = r.id; }); if (rel && !list.some(m => m.id === rel)) r.famRel = rel; return r;
 }
 function famDisband(rid) { const r = col(rid); if (!r) return; famMembers(r).forEach(m => { Reflect.deleteProperty(m, 'famP'); Reflect.deleteProperty(m, 'fam'); }); save(); refresh(); toast(r.name + '’s family is disbanded. Everyone in it is still here.'); }
-function folderDisband(fid) { const f = col(fid); if (!f || !isFolder(f)) return; const up = f.parent && col(f.parent), ks = kidsOf(f);
+function folderDisband(fid, quiet) { const f = col(fid); if (!f || !isFolder(f)) return; const up = f.parent && col(f.parent), ks = kidsOf(f), toast = quiet ? () => {} : window.toast;
   ks.forEach(c => { if (up) { c.parent = up.id; up.kids = [...up.kids.filter(x => x !== c.id), c.id]; } else Reflect.deleteProperty(c, 'parent'); });
   if (up) up.kids = up.kids.filter(x => x !== f.id); S.cols = S.cols.filter(x => x !== f); if (S.colId === f.id) { S.view = 'library'; S.colId = null; } save(); refresh(); toast(`${f.name} is disbanded. ${plural(ks.length, 'project')} moved ${up ? 'into ' + up.name : 'out'}.`); }
 function famLeave(id, quiet) {
@@ -2494,16 +2512,136 @@ const pendant = (c, s) => `<div class="pend" style="--s:${s}px"><div class="pend
 function famMigrate() { // 1.27.0 kept families as folders; the first project in each becomes the parent
   for (const f of S.cols.filter(x => x.family && isFolder(x))) { const ks = kidsOf(f); ks.forEach(k => { Reflect.deleteProperty(k, 'parent'); }); if (ks.length) famSet(ks); S.cols = S.cols.filter(x => x !== f); }
 }
-function outOfFolder(id) { const c = col(id); if (!c || !c.parent) return; const f = col(c.parent); if (f) f.kids = f.kids.filter(x => x !== id); delete c.parent; save(); refresh(); toast(c.name + ' moved out of ' + (f ? f.name : 'the folder')); }
-function folderFrom(a, b) {
-  const A = col(a), B = col(b); if (!A || !B) return; if (isFolder(B)) return intoFolder(a, b);
+function outOfFolder(id, quiet) { const c = col(id); if (!c || !c.parent) return; const f = col(c.parent); if (f) f.kids = f.kids.filter(x => x !== id); delete c.parent; save(); refresh(); if (!quiet) toast(c.name + ' moved out of ' + (f ? f.name : 'the folder')); }
+function folderFrom(a, b, o = {}) { /* o: {id, name, created} for a folder made in the web app; quiet: no toasts */
+  const A = col(a), B = col(b), toast = o.quiet ? () => {} : window.toast; if (!A || !B) return; if (isFolder(B)) return intoFolder(a, b, o.quiet);
   if (!!isMine(A) !== !!isMine(B)) return toast("An album and a project can't share a folder");
   for (let p = B, n = 0; p && n < 50; p = p.parent && col(p.parent), n++) if (p.id === a) return toast("Can't put a folder inside itself");
-  const f = newProject('New folder'); f.type = 'folder'; f.kids = []; f.mine = isMine(B); f.parent = B.parent;
+  const f = newProject(o.name || 'New folder'); if (o.id) f.id = o.id; if (o.created) f.created = o.created; f.type = 'folder'; f.kids = []; f.mine = isMine(B); f.parent = B.parent;
   S.cols.splice(S.cols.indexOf(B), 0, f); if (B.parent) { const o = col(B.parent); if (o) o.kids = o.kids.map(x => x === b ? f.id : x); delete B.parent; }
   [B, A].forEach(c => { if (c.parent) { const o = col(c.parent); if (o) o.kids = o.kids.filter(x => x !== c.id); } c.parent = f.id; f.kids.push(c.id); });
   save(); refresh(); toast('New folder with ' + B.name + ' and ' + A.name);
 }
+/* ===== folders (bh-folders) ==========================================================================================
+   The simple folder flow, the same on the desktop and in the web app (modelled on untitled.stream's):
+   + New folder, drag a project onto another (or onto a folder), drag out on the folder page, and a short ⋯ menu:
+   Open, Rename, Change icon…, Share…, Disband folder, Delete folder… (keep the projects, or move them all to Recently deleted).
+   A folder's icon (f.icon): none (the grid of its projects' covers), {kind: 'cover', id} (a square picture kept like a cover,
+   art:<id>, also listed in f.covers so it loads and syncs like one), or {kind: 'emoji', e, color} / {kind: 'glyph', g, color}. */
+const FCOLORS = ['#78bcff', '#5b7cfa', '#b48cff', '#ff7eb6', '#ff5c5c', '#ff9f43', '#ffd166', '#3ccf7a', '#2ec4b6', '#c9ced6', '#3a4150'];
+const FEMOJI = ['🔥', '🎵', '🎧', '🎤', '🎸', '🎹', '🥁', '💿', '⭐', '✨', '💎', '👑', '🚀', '🌙', '☀️', '🌊', '🌸', '🍀', '❤️', '💜', '🖤', '🎬', '📼', '🏆'];
+const FPATHS = { folder: 'M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z', music: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', disc: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', headphones: 'M4 16v-4a8 8 0 0 1 16 0v4M4 16a2 2 0 0 1 2-2h1.5v6H6a2 2 0 0 1-2-2zM20 16a2 2 0 0 0-2-2h-1.5v6H18a2 2 0 0 0 2-2z', mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', heart: 'M12 20.5s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3c0 5.7-8 10.5-8 10.5z', bolt: 'M13 2 4.5 13.5H11L10 22l8.5-11.5H12z', moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z', flame: 'M12 21.5a6.5 6.5 0 0 0 6.5-6.5c0-4.5-3.5-7-4.5-11-2.5 2-3.5 4.5-3.5 6.5-1-.8-1.8-2-2-3.5-2 2-3 4.5-3 8a6.5 6.5 0 0 0 6.5 6.5z' };
+const fglyph = (g, sz) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${FPATHS[g] || FPATHS.folder}"/></svg>`;
+const hexMix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+function ficonSVG(ic) { /* the same drawing as the web app and the share page: a colour tile, lit from the top, with an emoji or a symbol */
+  const c = /^#[0-9a-f]{6}$/i.test(ic.color || '') ? ic.color : FCOLORS[0], lum = [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16) / 255).reduce((a, v, i) => a + v * [.299, .587, .114][i], 0), ink = lum > .62 ? '#0d121b' : '#ffffff', id = 'fg' + c.slice(1);
+  return `<svg class="fic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hexMix(c, '#ffffff', .16)}"/><stop offset="1" stop-color="${hexMix(c, '#000000', .3)}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/>`
+    + (ic.kind === 'emoji' ? `<text x="50" y="53" font-size="50" text-anchor="middle" dominant-baseline="middle" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${esc(ic.e)}</text>` : `<g transform="translate(25 25) scale(2.0833)" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${FPATHS[ic.g] || FPATHS.folder}"/></g>`) + '</svg>';
+}
+function folderFace(f, px) { /* what a folder looks like anywhere: its icon, else its projects' covers, else an empty folder */
+  const ic = f && f.icon;
+  if (ic && ic.kind === 'cover') { const u = srcs['thumb:' + ic.id] || srcs['art:' + ic.id]; if (u) return `<img class="fface" src="${u}" alt="" draggable="false">`; }
+  if (ic && (ic.kind === 'emoji' || ic.kind === 'glyph')) return ficonSVG(ic);
+  return kidsOf(f).length ? folderArt(f) : `<span class="fface fempty">${fglyph('folder', 40)}</span>`;
+}
+const folderSub = f => { const ks = kidsOf(f), ts = folderSongs(f); return [plural(ks.length, isMine(f) ? 'album' : 'project'), ts.length ? plural(ts.length, 'song') : ''].filter(Boolean).join(' · '); };
+function folderMenu(c) { /* short, in Untitled's order */
+  const here = S.view === 'collection' && S.colId === c.id, up = c.parent && col(c.parent);
+  return [{ head: c.name }, ...(here ? [] : [{ label: 'Open', act: 'col', id: c.id, icon: 'grid' }]), { label: 'Rename', act: 'fold-rename', id: c.id, icon: 'pen' }, { label: 'Change icon…', act: 'fold-icon', id: c.id, icon: 'image' },
+    ...(isMine(c) ? [] : [{ label: 'Share…', act: 'shr-open', id: c.id, k: 'folder', icon: 'share' }]), { sep: 1 },
+    ...(up ? [{ label: 'Move out of ' + up.name, act: 'ctx-unfold', id: c.id, icon: 'back' }] : []), { label: 'Disband folder', act: 'fold-disband', id: c.id, icon: 'x' }, { sep: 1 },
+    { label: 'Delete folder…', act: 'fold-del', id: c.id, icon: 'trash', danger: 1 }];
+}
+async function folderNew() { /* + New folder: name it, and it's there (empty; drag projects onto it) */
+  const v = await askText('New folder', 'New folder'); if (v == null) return; const f = newProject((String(v).trim() || 'New folder').slice(0, 200)); f.type = 'folder'; f.kids = []; f.mine = false; f.artists = [];
+  S.cols.push(f); if (S.libSort === 'custom') S.libOrder = [f.id, ...(S.libOrder || []).filter(x => x !== f.id)]; save(); refresh(); toast(f.name + ' is ready. Drag projects onto it.');
+}
+async function folderRename(id) { const f = col(id); if (!f) return; const v = await askText('Rename folder', f.name); if (v == null || !String(v).trim()) return; f.name = String(v).trim().slice(0, 200); save(); refresh(); }
+function folderTrash(fid) { /* Delete folder › move everything to Recently deleted: the folder first (it remembers its projects), then each project */
+  const f = col(fid); if (!f || !isFolder(f)) return; const all = []; const walk = x => kidsOf(x).forEach(k => { all.push(k); if (isFolder(k)) walk(k); }); walk(f);
+  trashProject(f); all.forEach(k => trashProject(k)); save(); refresh(); const n = all.filter(k => !isFolder(k)).length;
+  toast(`Deleted ${f.name}${n ? ' and ' + plural(n, isMine(f) ? 'album' : 'project') + ' in it' : ''}. ${n ? 'They wait' : 'It waits'} in Recently deleted for 30 days.`);
+}
+const folderDelBtns = id => { const f = col(id), n = f ? kidsOf(f).length : 0; return n ? `<button class="btn danger" data-act="fold-del-all" data-id="${id}">${ico('trash', 15)} Move all to trash</button><button class="btn primary" data-act="fold-del-keep" data-id="${id}">Keep the ${isMine(f) ? 'albums' : 'projects'}</button>` : `<button class="btn primary danger" data-act="fold-del-all" data-id="${id}">Delete folder</button>`; };
+const folderDelHTML = id => { const f = col(id); if (!f) return ''; const n = kidsOf(f).length, w = isMine(f) ? 'album' : 'project';
+  return `<h2>Delete ${esc(f.name)}?</h2><p class="faint" style="margin:0;font-size:15px">${n ? `${plural(n, w)} ${n === 1 ? 'is' : 'are'} in this folder. Keep ${n === 1 ? 'it' : 'them'} in your Library (the folder goes), or move ${n === 1 ? 'it' : 'them'} to Recently deleted with the folder.` : 'The folder is empty.'}</p>`; };
+function folderHero(c) { /* the folder page header: icon, name, how many projects, Play, Shuffle, Share */
+  const ts = folderSongs(c), playing = S.playing && ts.some(t => t.id === S.cur), n = kidsOf(c).length;
+  return `<section class="chero fhero"><div class="covcol"><button class="fbig" data-act="fold-icon" data-id="${c.id}" aria-label="Change icon">${folderFace(c, 220)}<span class="fhero-edit">${ico('image', 15)} Change icon</span></button></div>
+    <div class="cinfo"><div class="eyebrow"><span class="eb-ro">Folder</span></div>
+      <div class="trow"><input class="title-in" id="p-name" data-cf="name" value="${esc(c.name)}" aria-label="Folder name"></div>
+      <p class="pmeta"><span>${plural(n, isMine(c) ? 'album' : 'project')}</span><span>${ts.length ? plural(ts.length, 'song') + ', ' + total(ts) : 'No songs yet'}</span></p>
+      <div class="pact"><button class="playbig" data-act="play-col" data-id="${c.id}" aria-label="${playing ? 'Pause' : 'Play'}" title="${playing ? 'Pause' : 'Play'}">${ico(playing ? 'pause' : 'play', 22)}</button>
+        <button class="ico pa" data-act="fold-shuffle" data-id="${c.id}" title="Shuffle" aria-label="Shuffle">${ico('shuffle', 21)}</button>
+        ${isMine(c) ? '' : `<button class="ico pa" data-act="shr-open" data-k="folder" data-id="${c.id}" title="Share" aria-label="Share">${ico('share', 21)}</button>`}
+        <button class="ico pa" data-act="proj-more" data-id="${c.id}" title="More" aria-label="More options">${ico('dots', 22)}</button></div></div><div class="fout" data-fout="${c.id}">${ico('back', 20)} Drop here to move it out of ${esc(c.name)}</div></section>
+    <section class="fkids">${n ? `<div class="pgrid">${kidsOf(c).map(projCard).join('')}</div>` : `<p class="faint" style="font-size:15px">Empty. Drag projects onto this folder in the Library.</p>`}</section>`;
+}
+const sideFolders = () => S.side.type !== 'all' || S.side.rel !== 'all' ? [] : S.cols.filter(c => isFolder(c) && !isMine(c) && shown(c)); /* the sidebar lists folders first */
+/* the icon window: styled like the Cover window. Changes show at once; Done closes it */
+function ficonHTML(id) {
+  const f = col(id); if (!f) return ''; const ic = f.icon || null, sym = ic ? (ic.kind === 'emoji' ? 'e:' + ic.e : ic.kind === 'glyph' ? 'g:' + ic.g : '') : '';
+  const pics = [...new Set([...(f.covers || []).map(cv => cv.id), ...kidsOf(f).filter(k => !isFolder(k)).map(k => k.cover).filter(Boolean)])].filter(i => srcs['thumb:' + i] || srcs['art:' + i]).slice(0, 12);
+  const cap = !ic ? 'Its projects’ covers' : ic.kind === 'cover' ? 'Picture' : ic.kind === 'emoji' ? 'Emoji on colour' : 'Symbol on colour';
+  return `<div class="cov-head"><h2>Folder icon</h2><button class="ib cov-x" data-act="close-modal" aria-label="Close">${ico('x', 16)}</button></div>
+    <div class="fic-body"><div class="fic-pv"><span class="fbox fic-big">${folderFace(f, 220)}</span><p class="fic-cap"><b>${esc(f.name)}</b><span class="faint">${cap}</span></p></div>
+      <div class="fic-opts"><p class="lab">Colour</p><div class="fic-cols" role="radiogroup" aria-label="Colour">${FCOLORS.map(c => { const on = !!(ic && ic.color === c); return `<button class="fic-col ${on ? 'on' : ''}" data-act="fic-color" data-k="${c}" role="radio" aria-checked="${on}" aria-label="Colour ${c}" style="--c:${c}"></button>`; }).join('')}</div>
+        <p class="lab">Emoji</p><div class="fic-emo">${FEMOJI.map(e => `<button class="fic-e ${sym === 'e:' + e ? 'on' : ''}" data-act="fic-emoji" data-k="${e}" aria-label="${e}">${e}</button>`).join('')}<input class="field fic-in" id="fic-type" data-nofocus maxlength="8" placeholder="Type one" aria-label="Type an emoji" autocomplete="off"></div>
+        <p class="lab">Symbol</p><div class="fic-gl">${Object.keys(FPATHS).map(g => `<button class="fic-g ${sym === 'g:' + g ? 'on' : ''}" data-act="fic-glyph" data-k="${g}" aria-label="${g}" title="${g[0].toUpperCase() + g.slice(1)}">${fglyph(g, 22)}</button>`).join('')}</div>
+        ${pics.length ? `<p class="lab">Pictures</p><div class="fic-pics">${pics.map(i => `<button class="fic-p ${ic && ic.kind === 'cover' && ic.id === i ? 'on' : ''}" data-act="fic-pic" data-k="${i}" aria-label="Use this picture"><img src="${srcs['thumb:' + i] || srcs['art:' + i]}" alt=""></button>`).join('')}</div>` : ''}</div></div>
+    <div class="cov-foot"><button class="btn" data-act="fic-up">${ico('image', 15)} Upload picture</button><button class="btn" data-act="fic-def" ${ic ? '' : 'disabled'}>${ico('grid', 15)} Use project covers</button><span class="grow"></span><button class="btn primary" data-act="close-modal">Done</button></div><input type="file" id="fic-file" accept="image/*" hidden>`;
+}
+function ficonSet(id, icon) { const f = col(id); if (!f) return; if (icon) f.icon = icon; else Reflect.deleteProperty(f, 'icon'); if (icon && icon.color) UI.ficColor = icon.color; save(); refresh(); if (UI.modal && UI.modal.kind === 'ficon' && UI.modal.id === id) openModal('ficon', id); }
+function ficonAct(a, k) { /* the icon window's buttons */
+  const id = UI.modal && UI.modal.id, f = col(id); if (!f) return; const ic = f.icon || {}, color = ic.color || UI.ficColor || FCOLORS[0];
+  if (a === 'fic-color') return ficonSet(id, ic.kind === 'emoji' || ic.kind === 'glyph' ? { ...ic, color: k } : { kind: 'glyph', g: 'folder', color: k });
+  if (a === 'fic-emoji') return ficonSet(id, { kind: 'emoji', e: k, color });
+  if (a === 'fic-glyph') return ficonSet(id, { kind: 'glyph', g: k, color });
+  if (a === 'fic-pic') { f.covers = f.covers || []; if (!f.covers.some(cv => cv.id === k)) f.covers.push({ id: k, added: Date.now() }); return ficonSet(id, { kind: 'cover', id: k }); }
+  if (a === 'fic-def') return ficonSet(id, null);
+  if (a === 'fic-up') { const i = $('#fic-file'); if (i) i.click(); }
+}
+async function squareBlob(blob, max = 1400) { /* the centre square, at most max px, as a JPEG */
+  const bm = await createImageBitmap(blob), s = Math.min(bm.width, bm.height), n = Math.min(s, max), cv = document.createElement('canvas'); cv.width = cv.height = n;
+  cv.getContext('2d').drawImage(bm, (bm.width - s) / 2, (bm.height - s) / 2, s, s, 0, 0, n, n); if (bm.close) bm.close();
+  return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error("Couldn't read that image")), 'image/jpeg', .9));
+}
+async function ficonUpload(id, file) { const f = col(id); if (!f || !file || !/^image\//.test(file.type || '')) return;
+  try { const b = await squareBlob(file), cid = uid(); await DB.put('art:' + cid, b); srcs['art:' + cid] = URL.createObjectURL(b); await makeThumb(cid, b); f.covers = f.covers || []; f.covers.push({ id: cid, added: Date.now() }); ficonSet(id, { kind: 'cover', id: cid }); }
+  catch (e) { toast("Couldn't use that picture: " + (e.message || e)); } }
+document.addEventListener('change', e => { const t = e.target; if (t && t.id === 'fic-file') { const fl = t.files && t.files[0]; if (fl && UI.modal) ficonUpload(UI.modal.id, fl); t.value = ''; }
+  if (t && t.id === 'fic-type' && t.value.trim() && UI.modal) { ficonAct('fic-emoji', [...t.value.trim()].slice(0, 2).join('')); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'fic-type') { e.preventDefault(); e.target.blur(); } }, true);
+/* drag a project out of the folder it's in: drop it on the bar the folder page shows while you drag */
+document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.acard[data-id]')) document.body.classList.add('cdrag'); });
+document.addEventListener('pointermove', () => { if (!UI.colDrag && document.body.classList.contains('cdrag')) document.body.classList.remove('cdrag'); }); /* the dragged card can be redrawn away before its dragend */
+document.addEventListener('dragend', () => { document.body.classList.remove('cdrag'); $$('.fout.over').forEach(x => x.classList.remove('over')); });
+document.addEventListener('dragover', e => { const o = UI.colDrag && e.target.closest && e.target.closest('.fout'); $$('.fout.over').forEach(x => { if (x !== o) x.classList.remove('over'); }); if (o) { e.preventDefault(); o.classList.add('over'); } }, true);
+document.addEventListener('drop', e => { const o = UI.colDrag && e.target.closest && e.target.closest('.fout'); if (!o) return; e.preventDefault(); e.stopPropagation(); const id = UI.colDrag; UI.colDrag = null; document.body.classList.remove('cdrag'); $$('.acard.dragging').forEach(x => x.classList.remove('dragging')); const c = col(id); if (c && c.parent === o.dataset.fout) outOfFolder(id); }, true);
+/* edits made in the web app (cloud.js FOLDER_OPS), applied with the helpers above so the rules are the same */
+const WEB_FOLDER_OPS = new Set(['newFolder', 'renameFolder', 'setFolderIcon', 'moveIntoFolder', 'moveOutOfFolder', 'disbandFolder']);
+async function webFolderApply(C, o, E) {
+  const gone = id => (S.trash || []).some(z => z.c && z.c.id === id);
+  switch (o.op) {
+    case 'newFolder': { const x = o.col || {}; if (!x.id || col(x.id) || gone(x.id)) return false; const from = Array.isArray(o.from) ? o.from : null;
+      if (from && from.some(i => !col(i)) && !E.final) return 'later'; /* a project in it isn't here yet: tried again once the library list is in */
+      if (from && from.every(i => col(i))) { folderFrom(from[0], from[1], { id: x.id, name: x.name, created: x.created, quiet: true }); if (col(x.id)) return true; }
+      const f = { ...newProject(x.name || 'New folder'), id: x.id, type: 'folder', kids: [], mine: false, artists: [], created: x.created || Date.now() }; if (x.h1 != null) f.h1 = x.h1; if (x.h2 != null) f.h2 = x.h2; S.cols.push(f);
+      (from || []).filter(i => col(i)).forEach(i => intoFolder(i, f.id, true)); return true; }
+    case 'renameFolder': { const f = col(o.folderId); if (!f) return 'later'; if (!isFolder(f) || !o.name || f.name === o.name) return false; f.name = o.name; return true; }
+    case 'setFolderIcon': { const f = col(o.folderId); if (!f) return 'later'; if (!isFolder(f)) return false; const i = o.icon;
+      if (!i) { if (!f.icon) return false; Reflect.deleteProperty(f, 'icon'); return true; }
+      if (i.kind === 'cover') { const k = 'art:' + i.id; /* uploaded first by the web app, like a cover */
+        if (!srcs[k]) { const have = await DB.get(k); if (have) srcs[k] = URL.createObjectURL(have); else { const r = await C.get(k).catch(() => null); if (r && r.ok) { const b = new Blob([r.data], { type: r.type }); await DB.put(k, b); srcs[k] = URL.createObjectURL(b); await makeThumb(i.id, b).catch(() => {}); } else webDlWant(k); } }
+        f.covers = f.covers || []; if (!f.covers.some(cv => cv.id === i.id)) f.covers.push({ id: i.id, added: Date.now() }); f.icon = { kind: 'cover', id: i.id }; return true; }
+      f.icon = i.kind === 'emoji' ? { kind: 'emoji', e: String(i.e), color: i.color } : { kind: 'glyph', g: FPATHS[i.g] ? i.g : 'folder', color: i.color }; return true; }
+    case 'moveIntoFolder': { const c = col(o.colId), f = col(o.folderId); if (!c || !f) return 'later'; if (!isFolder(f) || c.parent === f.id) return false; intoFolder(c.id, f.id, true); return c.parent === f.id; }
+    case 'moveOutOfFolder': { const c = col(o.colId); if (!c) return 'later'; if (!c.parent) return false; outOfFolder(c.id, true); return !c.parent; }
+    case 'disbandFolder': { const f = col(o.folderId); if (!f || !isFolder(f)) return false; folderDisband(f.id, true); return true; }
+  }
+  return false;
+}
+/* ===== end folders ===== */
 /* recently deleted: projects and songs wait 30 days before they are gone */
 /* deleting a project when you're signed in: from this computer, from the cloud, or everywhere */
 function delAsk(c) { if (!c) return; if (!CLD()) return trashProject(c); openModal('delproj', c.id); }
@@ -2660,14 +2798,14 @@ const sideSec = () => { const x = S.side.sec = S.side.sec || {}; x.order = x.ord
 const SEC_NAME = { projects: 'Projects', albums: 'Albums' };
 function sideSections() {
   const sec = sideSec(), shown = sec.order.filter(k => !sec.hide[k]), alone = shown.length === 1, on = c => S.view === 'collection' && S.colId === c.id, playIc = (c, n) => ico(S.playing && c.tracks.includes(S.cur) ? 'pause' : 'play', n);
-  const tile = (c, k) => `<button class="stile proj ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${!isMine(c) && !isFolder(c) && !c.archived ? `data-drop="${c.id}"` : ''} title="${esc(c.name)} · click to open, Shift+click to play" style="${pcovSm(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}">${playIc(c, 14)}</i></button>`;
-  const row = (c, sub, drop) => `<button class="colitem ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${drop ? `data-drop="${c.id}"` : ''}><span class="mini" style="${pcovSm(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}" title="Play">${playIc(c, 12)}</i></span><span class="cn"><span class="cn-t">${esc(c.name)}</span><span class="cn-k">${esc(sub)}</span></span></button>`;
+  const tile = (c, k) => isFolder(c) ? `<button class="stile proj fmini ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" title="${esc(c.name)} · folder">${folderFace(c, 60)}</button>` /* bh-folders */ : `<button class="stile proj ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${!isMine(c) && !isFolder(c) && !c.archived ? `data-drop="${c.id}"` : ''} title="${esc(c.name)} · click to open, Shift+click to play" style="${pcovSm(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}">${playIc(c, 14)}</i></button>`;
+  const row = (c, sub, drop) => isFolder(c) ? `<button class="colitem ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}"><span class="mini fmini">${folderFace(c, 24)}</span><span class="cn"><span class="cn-t">${esc(c.name)}</span><span class="cn-k">${esc('Folder · ' + folderSub(c))}</span></span></button>` /* bh-folders */ : `<button class="colitem ${on(c) ? 'on' : ''}" data-act="col" data-id="${c.id}" ${drop ? `data-drop="${c.id}"` : ''}><span class="mini" style="${pcovSm(c)}"><i class="sp-play" data-act="play-col" data-id="${c.id}" title="Play">${playIc(c, 12)}</i></span><span class="cn"><span class="cn-t">${esc(c.name)}</span><span class="cn-k">${esc(sub)}</span></span></button>`;
   const body = (k, items, view, lim, more, rowOf) => { const list = items.slice(0, lim); return view === 'grid' ? `<div class="side-tiles">${list.map(c => tile(c, k)).join('')}</div>${more}` : `<div class="cols" data-slide="${k === 'projects' ? 'cols' : 'acols'}"><i class="thumb"></i>${list.map(rowOf).join('')}${more}</div>`; };
   const out = shown.map((k, i) => {
     const view = sec.view[k] || (k === 'albums' ? 'grid' : 'list'), vbtn = `<button class="ico" data-act="side-secview" data-k="${k}" aria-label="Show ${SEC_NAME[k]} as ${view === 'grid' ? 'a list' : 'a grid'}" title="Show as ${view === 'grid' ? 'a list' : 'a grid'}">${ico(view === 'grid' ? 'list' : 'grid', 15)}</button>`;
     let head, inner;
     if (k === 'projects') {
-      const ps = sideProjects(), lim = alone ? 60 : view === 'grid' ? sideFit(ps.length, sideAlbumCount())[0] : 6, one = ps.length > 1 && new Set(ps.slice(0, lim).map(projArtist)).size < 2; let last = null;
+      const ps = [...(S.side.sort === 'artist' ? [] : sideFolders()), ...sideProjects()], lim = alone ? 60 : view === 'grid' ? sideFit(ps.length, sideAlbumCount())[0] : 6, one = ps.length > 1 && new Set(ps.slice(0, lim).filter(c => !isFolder(c)).map(projArtist)).size < 2; let last = null;
       head = `<div class="shead"><button class="shead-l" data-act="side-projects" draggable="true" data-secdrag="projects" title="All projects · drag to move, right-click for options">Projects</button>${vbtn}<button class="ico ${S.side.sort !== 'custom' || S.side.type !== 'all' || S.side.rel !== 'all' ? 'on' : ''}" data-act="side-menu" aria-label="Sort and filter projects" title="Sort and filter">${ico('eq', 15)}</button><button class="ico" data-act="newcol" aria-label="New project" title="New project">${ico('plus', 16)}</button></div>`;
       inner = ps.length ? body(k, ps, view, lim, ps.length > lim ? `<button class="colmore" data-act="side-projects">See all ${ps.length}</button>` : '', c => { const a = projArtist(c), grp = S.side.sort === 'artist' && a !== last ? `<p class="sgrp">${esc(a || 'No artist')}</p>` : ''; last = a; return grp + row(c, [KINDS[c.type], S.side.sort === 'artist' || one ? '' : a].filter(Boolean).join(' · '), true); })
         : `<p class="faint pad small">${S.cols.some(c => !isFolder(c) && !isMine(c)) ? 'No matching projects.' : 'No projects yet.'}</p>`;
@@ -2819,7 +2957,7 @@ function renderList() {
   el.innerHTML = `<div class="empty"><p><b>${inCol ? 'No songs yet' : filtered ? 'No matches' : 'Your library is empty'}</b></p><p class="faint">${inCol ? 'Add audio files, or drag songs onto this project in the sidebar.' : filtered ? 'Try another search or filter.' : 'Drag audio files here or click Add music.'}</p>${filtered && !inCol ? (S.libQ ? '<div class="crow"><button class="btn" data-act="libq-clear">Clear search</button></div>' : '') : `<div class="crow"><button class="btn primary" data-act="add">${inCol ? 'Add songs' : 'Add music'}</button></div>`}</div>`;
 }
 
-const albumArt = c => artOf(c) ? `<img src="${lod(artOf(c), 210)}"${lodAttr(artOf(c), 210)} alt="" draggable="false" loading="lazy" decoding="async">` : isFolder(c) && kidsOf(c).length ? folderArt(c) : `<span class="acard-ph" style="${cover(c.h1, c.h2)}"></span>${isMine(c) ? `<span class="acard-disc">${ico('disc', 44)}</span>` : ''}`;
+const albumArt = c => isFolder(c) ? folderFace(c, 210) /* bh-folders: its icon or its projects' covers */ : artOf(c) ? `<img src="${lod(artOf(c), 210)}"${lodAttr(artOf(c), 210)} alt="" draggable="false" loading="lazy" decoding="async">` : isFolder(c) && kidsOf(c).length ? folderArt(c) : `<span class="acard-ph" style="${cover(c.h1, c.h2)}"></span>${isMine(c) ? `<span class="acard-disc">${ico('disc', 44)}</span>` : ''}`;
 const libYear = c => c.targetDate || '';
 const libSorted = a => { { const q = (S.libQ || '').trim().toLowerCase(); if (q) a = a.filter(c => (c.name + ' ' + projArtist(c)).toLowerCase().includes(q)); } if ((S.libSort || 'recent') === 'custom') { const o = S.libOrder || [], at = c => { const i = o.indexOf(c.id); if (i >= 0) return i; const k = isFolder(c) ? (c.kids || []).map(x => o.indexOf(x)).filter(x => x >= 0) : []; return k.length ? Math.min(...k) - .5 : 1e6 + S.cols.indexOf(c); }; return [...a].sort((x, y) => at(x) - at(y)); } const k = S.libSort || 'recent', nm = (x, y) => x.name.localeCompare(y.name, undefined, { numeric: true, sensitivity: 'base' }), yr = (x, y) => libYear(y).localeCompare(libYear(x));
   const q = (S.libQ || '').trim().toLowerCase(); if (q) a = a.filter(c => (c.name + ' ' + projArtist(c)).toLowerCase().includes(q));
@@ -2996,7 +3134,7 @@ function renderLibrary(m) {
   </header>
   <div class="tools lib-top"><div class="lib-tabs">${seg('libtab', [['projects', 'Projects'], ['mine', 'Albums']], S.libTab, 'libtab', 'seg-big')}<div class="lib-sub" role="group">${[['tracks', 'All songs'], ...LIBTABS_EXTRA].map(([k, l]) => `<button class="${S.libTab === k ? 'on' : ''}" data-act="libtab" data-k="${k}" aria-pressed="${S.libTab === k}">${l}</button>`).join('')}</div></div>
   ${['projects', 'mine', 'archived'].includes(S.libTab) ? `<div class="lib-tools"><label class="search box">${ico('search', 16)}<input id="libq" type="search" placeholder="${S.libTab === 'mine' ? 'Search albums or artists' : 'Search projects or artists'}" value="${esc(S.libQ || '')}" autocomplete="off" aria-label="Search the library"></label>
-    <label class="sel box"><span class="faint">Sort</span><select data-libsort aria-label="Sort">${[['recent', 'Recent'], ['name', 'Name'], ['artist', 'Artist'], ['year', 'Year'], ['custom', 'Custom (drag)']].map(([k, l]) => `<option value="${k}" ${(S.libSort || 'recent') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>` : ''}
+    <label class="sel box"><span class="faint">Sort</span><select data-libsort aria-label="Sort">${[['recent', 'Recent'], ['name', 'Name'], ['artist', 'Artist'], ['year', 'Year'], ['custom', 'Custom (drag)']].map(([k, l]) => `<option value="${k}" ${(S.libSort || 'recent') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>${S.libTab === 'projects' ? `<button class="btn fnew" data-act="fold-new" title="New folder">${ico('plus', 16)} New folder</button>` : ''}</div>` : ''}
   ${S.libTab !== 'tracks' ? '' : `<label class="search box">${ico('search', 16)}<input id="q" type="search" placeholder="Search songs" value="${esc(S.q)}" autocomplete="off"></label>
     <label class="sel box"><span class="faint">Sort</span><select id="sort"><option value="added">Recently added</option><option value="title">Title</option><option value="artist">Artist</option><option value="status">Status</option><option value="bpm">Tempo</option></select></label>`}</div>
   ${S.libTab === 'mine' ? libMine() : S.libTab === 'archived' ? libArchived() : LIBVIEWS[S.libTab] ? LIBVIEWS[S.libTab]() : projects ? `${libNone()}<div class="pgrid">${libSorted(S.cols.filter(c => !isMine(c) && !c.example && (S.libQ ? !c.archived : shown(c)))).map(projCard).join('')}<div class="acard acard-new" role="button" tabindex="0" data-act="newcol" style="--n:${S.cols.length}" aria-label="New project"><div class="acard-art"><span class="acard-ph plus">${ico('plus', 34)}</span></div><div class="acard-t">New project</div></div></div>${S.cols.some(c => c.archived && !isMine(c)) ? `<button class="btn sm lib-arch" data-act="libtab" data-k="archived">Archived (${S.cols.filter(c => c.archived && !isMine(c)).length})</button>` : ''}`
@@ -3015,6 +3153,7 @@ function renderProject(m) {
   const ts = isFolder(c) ? folderSongs(c) : colTracks(c), link = `compass.fm/${slug(S.concept.artist)}/${slug(c.name)}`;
   const nF = ts.filter(t => t.status === 'final').length, nD = ts.filter(t => t.status === 'demo').length, nU = ts.filter(t => t.status === 'unmixed').length;
   const fol = isFolder(c), playing = S.playing && ts.some(t => t.id === S.cur), dig = isMine(c);
+  if (fol) { m.innerHTML = folderHero(c) + (colTracks(c).length ? colhead : '') + '<div id="list" class="list"></div>'; S.projTab = 'tracks'; return; } /* bh-folders: the folder page */
   m.innerHTML = `<section class="chero">
     <div class="covcol"><div class="covwrap" id="covwrap"><div class="bigcov" style="${artFull(c) ? `background:url(${lod(artFull(c), 340)}) center/cover` : pcovFull(c)}"${lodAttr(artFull(c), 340)}></div></div></div>
     <div class="cinfo">
@@ -3131,6 +3270,8 @@ function openModal(kind, id, x = {}) {
         ${block('')}
         ${G.map(g => `<details class="tm-grp" open><summary>${ico('folder', 14)} <b>${esc(g.name)}</b><span class="grow"></span><button class="linkbtn" data-act="tm-gren" data-id="${t.id}" data-k="${g.id}">Rename</button><button class="linkbtn" data-act="tm-gdel" data-id="${t.id}" data-k="${g.id}">Remove</button></summary>${block(g.id)}</details>`).join('')}</div>
       <div class="cov-foot">${window.tpDesktop && tpDesktop.proj ? `<button class="btn" data-act="tm-link" data-id="${t.id}">${ico('link', 14)} Link a project file</button>` : ''}<button class="btn" data-act="tm-ver-add" data-id="${t.id}">${ico('plus', 14)} Add a version</button><button class="btn" data-act="tm-gnew" data-id="${t.id}">${ico('folder', 14)} New folder</button><span class="grow"></span><button class="btn primary" data-act="close-modal">Done</button></div>`;
+  } else if (kind === 'ficon') { h = ficonHTML(id); /* bh-folders: the folder icon window */
+  } else if (kind === 'folddel') { h = folderDelHTML(id);
   } else if (kind === 'covers') {
     const c = col(id), cs = c.covers || [], sel = cs.find(x => x.id === UI.covSel) || cs.find(x => x.id === c.cover) || cs[0]; UI.covSel = sel && sel.id;
     h = `<div class="cov-head"><h2>Cover</h2><button class="ib cov-x" data-act="close-modal" aria-label="Close">${ico('x', 16)}</button></div>
@@ -3337,15 +3478,15 @@ function openModal(kind, id, x = {}) {
     <div class="dropzone" id="m-drop">${ico('import', 26)}<b>Drop the .zip here</b><span class="faint small">or loose audio and image files</span><button class="btn sm primary" data-act="zip-pick">Choose files</button></div>
     <p class="faint small" id="m-status" role="status"></p>`;
   }
-  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end">${EDIT_KINDS.includes(kind) && !x.isNew ? '<button class="btn edit-rev" data-act="edit-revert" title="Put everything back the way it was when this window opened">Revert changes</button><span class="grow"></span>' : ''}<button class="btn" data-act="${EDIT_KINDS.includes(kind) && !x.isNew ? 'edit-cancel' : 'close-modal'}">${kind === 'import' || kind === 'profile' || kind === 'cloudmgr' || kind === 'themes' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}${kind === 'look' || kind === 'looktext' ? '<button class="btn primary" data-act="edit-save">Save</button>' : ''}</div>`;
-  md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle' || kind === 'family' || kind === 'cloudmgr'); md.classList.toggle('xwide', kind === 'cloudmgr' || kind === 'themes'); md.classList.toggle('covm', kind === 'covers' || kind === 'covcam' || kind === 'trackmenu'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
+  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end">${EDIT_KINDS.includes(kind) && !x.isNew ? '<button class="btn edit-rev" data-act="edit-revert" title="Put everything back the way it was when this window opened">Revert changes</button><span class="grow"></span>' : ''}<button class="btn" data-act="${EDIT_KINDS.includes(kind) && !x.isNew ? 'edit-cancel' : 'close-modal'}">${kind === 'import' || kind === 'profile' || kind === 'cloudmgr' || kind === 'themes' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'folddel' ? folderDelBtns(id) : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}${kind === 'look' || kind === 'looktext' ? '<button class="btn primary" data-act="edit-save">Save</button>' : ''}</div>`;
+  md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle' || kind === 'family' || kind === 'cloudmgr'); md.classList.toggle('xwide', kind === 'cloudmgr' || kind === 'themes'); md.classList.toggle('covm', kind === 'covers' || kind === 'covcam' || kind === 'trackmenu' || kind === 'ficon'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
   md.classList.toggle('dsm', kind === 'details'); if (kind !== 'details') md.classList.remove('dsv'); /* Song Details sheet (bh-details) */
   if (kind === 'qr') qrStart();
   if (kind === 'addtrack') setTimeout(() => { const i = $('#at-q'); if (i) i.focus(); }, 60);
   if (kind === 'lend' || kind === 'sell') splitPreview();
   if (kind === 'feat') { fxPaint(); setTimeout(() => { const i = $('#fx-in'); if (i) i.focus(); }, 60); }
   const fresh = !md.classList.contains('open'); md.inert = false; $('#scrim').classList.add('open'); requestAnimationFrame(() => { md.classList.add('open');
-    if (fresh && !motionOff()) { const [x, y] = UI.lastPt || [innerWidth / 2, innerHeight / 2], dx = (x - innerWidth / 2) * .6, dy = (y - innerHeight / 2) * .6; md.animate([{ transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.55)`, opacity: .2 }, { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.25,1.05)' }); } applySlides(); const f = $('input,select', md); if (f) { f.focus(); if (f.select) f.select(); } });
+    if (fresh && !motionOff()) { const [x, y] = UI.lastPt || [innerWidth / 2, innerHeight / 2], dx = (x - innerWidth / 2) * .6, dy = (y - innerHeight / 2) * .6; md.animate([{ transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.55)`, opacity: .2 }, { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.25,1.05)' }); } applySlides(); const f = $('input:not([data-nofocus]),select', md); if (f) { f.focus(); if (f.select) f.select(); } });
 }
 const askName = (def, count, from, coverBlob, dtype) => new Promise(res => { UI.mCover = null; UI.mCoverDef = coverBlob ? URL.createObjectURL(coverBlob) : ''; UI.mCoverHint = coverBlob ? 'From the download.' : 'No cover in the download.'; UI.nameResolve = res; openModal('name', null, { def, count, from, dtype }); });
 function closeModal(v) { qrStop(); { ['#app', '#bar', '#acctchip'].forEach(q => { const n = $(q); if (n) n.inert = false; }); const rf = UI.mReturn; UI.mReturn = null; setTimeout(() => { if (rf && rf.isConnected && !UI.modal && rf.focus) rf.focus({ preventScroll: true }); }, 0); } { const m = UI.modal; if (m && m.kind === 'proj' && m.x && m.x.isNew && !m.done) { const c = col(m.id); if (c && !c.tracks.length) { S.cols = S.cols.filter(x => x !== c); if (S.colId === c.id) { const fr = m.x.from; if (fr && (fr.view !== 'collection' || col(fr.colId))) { S.view = fr.view; S.colId = fr.colId; } else { S.view = 'library'; S.colId = null; } } /* cancelled: back to the page it was started from */ setTimeout(refresh, 0); } } } if (UI.modal && UI.modal.kind === 'lstyle' && UI.lsSnap && !UI.lsKeep) { const f = findLayer(UI.modal.id); if (f) { Object.keys(f.L).forEach(k => delete f.L[k]); Object.assign(f.L, JSON.parse(UI.lsSnap)); cdDirty(); renderCdPanel(); } } UI.lsSnap = null; UI.lsKeep = false; const r = UI.nameResolve; UI.nameResolve = null; if (r) r(v ?? null); setTimeout(() => { UI.mCover = null; UI.mCoverDef = ''; }, 0); UI.modal = null; $('#modal').classList.remove('open'); $('#modal').inert = true; $('#scrim').classList.remove('open'); }
@@ -5216,6 +5357,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.42', d: '2026-11-25', items: ['Folders: a short ⋯ menu (Open, Rename, Change icon…, Share…, Disband folder, Delete folder…), and + New folder in the Library.', 'Folder icons: pick a colour with an emoji or symbol, upload a picture, or keep the grid of project covers. They show on the Library card, the sidebar and the folder page.', 'Share a whole folder with one link: the page lists its projects and plays each in order.', 'Delete folder asks whether to keep the projects or move everything to the trash.', 'Folders made or changed on the web app come into this computer.'] },
   { v: '2.0.41', d: '2026-11-25', items: ['CD Creator: quick buttons under the case jump to a part: Panel, Panel back, Back tray, Under tray, Disc (the 3D case turns to it).'] },
   { v: '2.0.40', d: '2026-11-25', items: ['See all in the sidebar works while the CD viewer is open (it closes the viewer and opens the list).', 'The sidebar\'s cover grids grow with the window: as many rows as fit, up to 18 per section, and a short Projects list gives its room to Albums.'] },
   { v: '2.0.39', d: '2026-11-25', items: ['The song\'s Details sheet has a Track menu row (versions, audio folders, DAW project files) right under Open in FL Studio.', 'The song menu says Open in FL Studio without the (Song) label.'] },
@@ -6175,10 +6317,14 @@ function shrInfo(kind, id) { /* what a link for this song or project shares: tit
   const cov = c => { const cv = coverObj(c); return cv ? 'art:' + cv.id : null; };
   if (kind === 'track') { const t = trk(id); if (!t) return null; const c = ownerCol(t) || S.cols.find(x => !isFolder(x) && x.tracks.includes(t.id)) || null;
     return { kind, id, t, c, title: dispTitle(t), artist: songArtists(t).filter(a => a !== 'Unknown artist').join(', '), cover: c ? cov(c) : null, items: [item(t)], what: 'Song', blocked: c && isMine(c) ? 'Songs from digital albums can’t be shared.' : '' }; }
+  if (kind === 'folder') { const f = col(id); if (!f || !isFolder(f)) return null; /* bh-folders: every project in it (and in folders inside it) that has songs, in order */
+    const ps = []; const walk = x => kidsOf(x).forEach(k => { if (isFolder(k)) walk(k); else if (!isMine(k) && !k.example && colTracks(k).length && ps.length < 100) ps.push(k); }); walk(f); const ic = f.icon || null;
+    return { kind, id, c: f, title: f.name, artist: '', cover: ic && ic.kind === 'cover' ? 'art:' + ic.id : null, icon: ic && ic.kind === 'emoji' ? { color: ic.color, e: ic.e } : ic && ic.kind === 'glyph' ? { color: ic.color, g: ic.g } : null,
+      groups: ps.map(p => ({ id: p.id, title: p.name, artist: projArtist(p), cover: cov(p) })), items: ps.flatMap((p, g) => colTracks(p).map(t => ({ ...item(t), g }))), what: 'Folder', blocked: isMine(f) ? 'Album folders can’t be shared.' : '' }; }
   const c = col(id); if (!c || isFolder(c)) return null; const T = colTracks(c);
   return { kind: 'project', id, c, title: c.name, artist: projArtist(c), cover: cov(c), items: T.map(item), what: (KINDS[c.type] || 'Project'), blocked: isMine(c) ? 'Digital albums can’t be shared.' : c.example ? 'The example project can’t be shared.' : '' };
 }
-const shrSig = x => JSON.stringify([x.title, x.artist || '', x.cover || x.coverKey || null, (x.items || []).map(i => [i.id, i.title, i.key, Math.round(i.dur || 0)])]);
+const shrSig = x => JSON.stringify([x.title, x.artist || '', x.cover || x.coverKey || null, (x.items || []).map(i => [i.id, i.title, i.key, Math.round(i.dur || 0), i.g == null ? -1 : i.g]), ...(x.kind === 'folder' ? [((x.folder || x).groups || []).map(g => [g.id, g.title, g.artist || '', g.cover || null]), (x.folder || x).icon || null] : [])]);
 async function shrPeaks(key) { /* the waveform the share page draws: 120 bars, one character each */
   UI.shrW = UI.shrW || {}; if (key in UI.shrW) return UI.shrW[key]; UI.shrW[key] = null;
   try { const b = await DB.get(key); if (!b || b.size > 150e6) return null; const ac = new OfflineAudioContext(1, 2, 44100), buf = await ac.decodeAudioData(await b.arrayBuffer()), d = buf.getChannelData(0), n = 120, step = Math.max(1, Math.floor(d.length / n)), pk = [];
@@ -6187,7 +6333,7 @@ async function shrPeaks(key) { /* the waveform the share page draws: 120 bars, o
   return UI.shrW[key];
 }
 function openShare(kind, id) {
-  kind = kind === 'project' ? 'project' : 'track'; const I = shrInfo(kind, id); if (!I) return toast('Nothing to share');
+  kind = kind === 'project' || kind === 'folder' ? kind : 'track'; const I = shrInfo(kind, id); if (!I) return toast('Nothing to share');
   if (I.blocked) return toast(I.blocked); if (!I.items.length) return toast('Add songs to share this ' + I.what.toLowerCase());
   UI.shr = { kind, id, share: undefined, need: null, busy: '', err: '' }; openModal('share', id, { kind });
   const md = $('#modal'); md.classList.add('shrm'); md.insertAdjacentHTML('afterbegin', '<section id="shr-body" class="shr"></section>');
@@ -6195,7 +6341,7 @@ function openShare(kind, id) {
   shrPaint(); shrLoad();
 }
 async function shareCopyLink(kind, id) { const C = CLD(); if (!C) return openShare(kind, id);
-  try { const r = await C.json('GET', '/v1/shares?ref=' + encodeURIComponent(id) + '&kind=' + (kind === 'project' ? 'project' : 'track')); const s = r.ok && r.data.share; if (s && !s.disabled) return shrCopy(s.url); } catch (e) { }
+  try { const r = await C.json('GET', '/v1/shares?ref=' + encodeURIComponent(id) + '&kind=' + (kind === 'project' || kind === 'folder' ? kind : 'track')); const s = r.ok && r.data.share; if (s && !s.disabled) return shrCopy(s.url); } catch (e) { }
   openShare(kind, id); }
 function shrCopy(url) { if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('Link copied'), () => toast('Select the link and copy it')); else toast('Select the link and copy it'); }
 const shrOpen = () => UI.shr && UI.modal && UI.modal.kind === 'share' && $('#shr-body');
@@ -6203,7 +6349,7 @@ async function shrLoad() {
   const X = UI.shr, C = CLD(); if (!X) return; if (!C) { X.share = null; X.need = null; return shrPaint(); }
   const I = shrInfo(X.kind, X.id); if (!I) return;
   try {
-    const keys = [...new Set([...I.items.map(i => i.key), I.cover].filter(Boolean))];
+    const keys = [...new Set([...I.items.map(i => i.key), I.cover, ...(I.groups || []).map(g => g.cover)].filter(Boolean))];
     const [r, h] = await Promise.all([C.json('GET', '/v1/shares?ref=' + encodeURIComponent(X.id) + '&kind=' + X.kind), C.json('POST', '/v1/cloud/have', { keys })]);
     if (!r.ok) throw new Error(r.error); if (!h.ok) throw new Error(h.error);
     const have = new Set(h.data.have || []); X.share = r.data.share; X.need = keys.filter(k => !have.has(k)); X.err = '';
@@ -6211,7 +6357,7 @@ async function shrLoad() {
   } catch (e) { X.err = String(e.message || e); if (X.share === undefined) X.share = null; }
   if (UI.shr === X) shrPaint();
 }
-function shrBody(I) { return { kind: I.kind, ref: I.id, title: I.title, artist: I.artist || '', cover: I.cover || null, items: I.items.map(i => ({ ...i, ...(UI.shrW && UI.shrW[i.key] ? { w: UI.shrW[i.key] } : {}) })), skin: curSkin() }; }
+function shrBody(I) { return { kind: I.kind, ref: I.id, title: I.title, artist: I.artist || '', cover: I.cover || null, items: I.items.map(i => ({ ...i, ...(UI.shrW && UI.shrW[i.key] ? { w: UI.shrW[i.key] } : {}) })), skin: curSkin(), ...(I.kind === 'folder' ? { folder: { groups: I.groups, icon: I.icon } } : {}) }; }
 async function shrSync() { const X = UI.shr, C = CLD(), I = X && shrInfo(X.kind, X.id); if (!C || !I) return; const r = await C.json('POST', '/v1/shares', shrBody(I)); if (r.ok) X.share = r.data.share; shrWaves(); }
 async function shrWaves() { /* draw each song's waveform in the background, then send them once */
   const X = UI.shr, I = X && shrInfo(X.kind, X.id), s = X && X.share; if (!I || !s || shrWaves.busy) return; const has = new Set((s.items || []).filter(i => i.w).map(i => i.key)), todo = I.items.filter(i => !has.has(i.key)).slice(0, 60); if (!todo.length) return;
@@ -6231,7 +6377,7 @@ async function shrMake() { /* upload what's missing, then make (or refresh) the 
   X.err = ''; try {
     if (X.need && X.need.length) { X.busy = 'up'; shrPaint(); const fails = await shrUpload(X.need); const audio = new Set(I.items.map(i => i.key));
       if (fails.some(k => audio.has(k))) throw new Error(fails.filter(k => audio.has(k)).length === 1 ? cloudName(fails.find(k => audio.has(k))) + " couldn't upload" : plural(fails.filter(k => audio.has(k)).length, 'song') + " couldn't upload");
-      if (fails.length) I.cover = null; X.need = []; }
+      if (fails.length) { if (fails.includes(I.cover)) I.cover = null; (I.groups || []).forEach(g => { if (fails.includes(g.cover)) g.cover = null; }); } X.need = []; }
     X.busy = 'make'; shrPaint(); const first = !X.share; const r = await C.json('POST', '/v1/shares', { ...shrBody(I), cover: I.cover }); if (!r.ok) throw new Error(r.error); X.share = r.data.share;
     if (first) shrCopy(X.share.url); shrWaves();
   } catch (e) { X.err = String(e.message || e); } finally { X.busy = ''; if (UI.shr === X) shrPaint(); }
@@ -6260,10 +6406,11 @@ function shrAct(a, el) {
 function shrPaint() {
   const box = shrOpen(); if (!box) return; const X = UI.shr, I = shrInfo(X.kind, X.id); if (!I) return; const s = X.share, C = CLD();
   const covSt = I.cover && srcs[I.cover] ? `background-image:url(${srcs[I.cover]})` : I.c ? pcov(I.c) : '';
-  const n = I.items.length, sub = [X.kind === 'project' ? `${esc(I.what)} · ${plural(n, 'song')}` : 'Song', I.artist ? esc(I.artist) : ''].filter(Boolean).join(' · ');
-  const audioNeed = (X.need || []).filter(k => I.items.some(i => i.key === k)).length, upTxt = audioNeed ? (n === 1 ? 'This song isn’t in your cloud yet.' : audioNeed === n ? `These ${n} songs aren’t in your cloud yet.` : `${plural(audioNeed, 'song')} of ${n} aren’t in your cloud yet.`) : 'The cover isn’t in your cloud yet.';
+  const n = I.items.length, sub = [X.kind === 'folder' ? `Folder · ${plural((I.groups || []).length, 'project')} · ${plural(n, 'song')}` : X.kind === 'project' ? `${esc(I.what)} · ${plural(n, 'song')}` : 'Song', I.artist ? esc(I.artist) : ''].filter(Boolean).join(' · ');
+  let audioNeed = (X.need || []).filter(k => I.items.some(i => i.key === k)).length, upTxt = audioNeed ? (n === 1 ? 'This song isn’t in your cloud yet.' : audioNeed === n ? `These ${n} songs aren’t in your cloud yet.` : `${plural(audioNeed, 'song')} of ${n} aren’t in your cloud yet.`) : 'The cover isn’t in your cloud yet.';
   const busy = X.busy, spin = '<i class="up-spin"></i>';
-  let h = `<header class="shr-head"><span class="shr-cov" style="${covSt}"></span><div><h2>Share ${X.kind === 'project' ? 'project' : 'song'}</h2><p class="shr-t">${esc(I.title)}</p><p class="faint">${sub}</p></div></header>`;
+  if (X.kind === 'folder' && audioNeed) { const gs = (I.groups || []).filter((g, k) => I.items.some(i => i.g === k && X.need.includes(i.key))); upTxt = gs.length === 1 ? `${gs[0].title} isn’t in your cloud yet.` : `${plural(gs.length, 'project')} aren’t in your cloud yet: ${gs.slice(0, 3).map(g => g.title).join(', ')}${gs.length > 3 ? '…' : ''}.`; } /* bh-folders */
+  let h = `<header class="shr-head">${X.kind === 'folder' ? `<span class="shr-cov fbox">${folderFace(I.c, 80)}</span>` : `<span class="shr-cov" style="${covSt}"></span>`}<div><h2>Share ${X.kind === 'folder' ? 'folder' : X.kind === 'project' ? 'project' : 'song'}</h2><p class="shr-t">${esc(I.title)}</p><p class="faint">${sub}</p></div></header>`;
   if (!C) h += `<p class="shr-p">Sign in to your Compass account to make a link. Links play from your cloud library.</p><button class="btn primary shr-big" data-act="shr-signin">${ico('user', 16)} Sign in</button>`;
   else if (s === undefined || X.need === null) h += X.err ? `<p class="shr-err" role="alert">${ico('alert', 16)} ${esc(X.err)}</p><button class="btn" data-act="shr-retry">${ico('repeat', 15)} Try again</button>` : `<p class="shr-p faint">${spin} Checking your cloud…</p>`;
   else if (!s) h += `<p class="shr-p">Anyone with the link can listen in any browser, on any phone or computer. No app needed.</p>
@@ -6283,7 +6430,7 @@ function shrPaint() {
   if (X.err && s !== undefined && X.need !== null) h += `<p class="shr-err" role="alert">${ico('alert', 16)} ${esc(X.err)}</p>`;
   box.innerHTML = h; if (typeof applySlides === 'function') applySlides();
 }
-function withShare(items, c) { /* the project ⋯ menu: Share… */ if (isFolder(c) || isMine(c) || c.example) return items; const i = Math.max(1, items.findIndex(x => x && x.act === 'proj-edit')); const out = [...items]; out.splice(i, 0, { label: 'Share…', act: 'shr-open', id: c.id, k: 'project', icon: 'share' }); return out; }
+function withShare(items, c) { /* the project ⋯ menu: Share… (folders too: bh-folders) */ if (isMine(c) || c.example) return items; const i = Math.max(1, items.findIndex(x => x && x.act === 'proj-edit')); const out = [...items]; out.splice(i, 0, { label: 'Share…', act: 'shr-open', id: c.id, k: isFolder(c) ? 'folder' : 'project', icon: 'share' }); return out; }
 async function cloudSync(loud) {
   const C = CLD(); if (!C || !(S.cloud && S.cloud.on) || cloudSync.busy) return; cloudSync.busy = true; UI.cloudMsg = 'Syncing…'; cloudPaint(); cloudBadgePaint();
   try {
@@ -6358,6 +6505,7 @@ async function webEditsPull(C) {
   return E;
 }
 async function webEditApply(C, o, E) { /* true: changed something; false: nothing to do; 'later': its project or song isn't here yet */
+  if (WEB_FOLDER_OPS.has(o.op)) return webFolderApply(C, o, E); /* bh-folders: folder ops have their own rules (see webFolderApply) */
   const c = o.colId ? col(o.colId) : null, t = o.trackId ? trk(o.trackId) : null;
   if (o.op !== 'newProject' && o.colId && !c) return 'later';
   if (!o.colId && o.trackId && !t) return 'later';
@@ -6406,7 +6554,7 @@ async function webEditApply(C, o, E) { /* true: changed something; false: nothin
 }
 async function webEditsFinish(C, E) {
   if (!E || !E.ids.length) { webDlRun(C); return; }
-  for (const o of E.later) { let res = false; try { res = await webEditApply(C, o, E); } catch (e) { res = false; } if (res === true) E.applied++; S.webDone.push(o.id); } /* still missing: dropped (it was deleted here) */
+  E.final = true; /* bh-folders: last try, with what's here */ for (const o of E.later) { let res = false; try { res = await webEditApply(C, o, E); } catch (e) { res = false; } if (res === true) E.applied++; S.webDone.push(o.id); } /* still missing: dropped (it was deleted here) */
   S.webDone = S.webDone.slice(-3000);
   if (E.applied) { S.webPut = true; save(); refresh(); toast(E.applied === 1 ? '1 change from the web app' : E.applied + ' changes from the web app'); }
   if (S.webPut) { const p = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())).catch(() => null); if (!p || !p.ok) { save(); return; } S.webPut = false; } /* not acked until the cloud list has them */
@@ -7696,6 +7844,14 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'fam-open': { if (UI.modal && UI.modal.kind === 'proj') saveDetails(); openModal('family', id); break; }
     case 'fam-add': famAdd(k, id); if (UI.modal && UI.modal.kind === 'family') openModal('family', famRoot(col(k)).id); break;
     case 'fam-disband': { const r = col(id); if (!r) break; askSure('Disband ' + r.name + '’s family?', 'The projects stay; they just aren’t a family any more.', 'Disband').then(ok => { if (ok) { famDisband(id); if (UI.modal && UI.modal.kind === 'family') closeModal(); } }); break; }
+    /* bh-folders */ case 'fold-new': folderNew(); break;
+    case 'fold-rename': folderRename(id); break;
+    case 'fold-icon': openModal('ficon', id); break;
+    case 'fic-color': case 'fic-emoji': case 'fic-glyph': case 'fic-pic': case 'fic-def': case 'fic-up': ficonAct(a, k); break;
+    case 'fold-del': openModal('folddel', id); break;
+    case 'fold-del-keep': closeModal(); folderDisband(id); break;
+    case 'fold-del-all': closeModal(); folderTrash(id); break;
+    case 'fold-shuffle': { const c = col(id); if (c) playQueue(folderSongs(c).map(t => t.id), true); break; }
     case 'fold-disband': { const f = col(id); if (!f) break; askSure('Disband ' + f.name + '?', 'The folder goes; the projects in it stay' + (f.parent && col(f.parent) ? ' (in ' + col(f.parent).name + ')' : '') + '.', 'Disband').then(ok => { if (ok) folderDisband(id); }); break; }
     case 'fam-leave': { const r = famRoot(col(id)); famLeave(id); if (UI.modal && UI.modal.kind === 'family') { const nr = r && (famRoot(r) || famRoot(col((r.fam || [])[0]))); nr ? openModal('family', nr.id) : closeModal(); } break; }
     case 'ctx-newver': { const c = col(id); if (!c) break; duplicateProject(id, true).then(() => { const n = S.cols[S.cols.indexOf(c) + 1]; if (n && n !== c) { n.archived = false; n.name = c.name.replace(/ \(copy\)$/, '') + ' (new version)'; save(); S.view = 'collection'; S.colId = n.id; S.libTab = 'projects'; refresh(); toast('New version made. The archived one stays as it was.'); } }); break; }
@@ -8833,7 +8989,7 @@ function digitalMenuBase(c) {
     ...(cdNoEdit(c) ? [] : [{ sep: 1 }, { label: cdOwn(c) ? 'Go to CD Creator' : 'Edit the CD (your copy)', act: 'ctx-editany', id: c.id, icon: 'disc' }]),
     { sep: 1 }, { label: 'Export as .zip…', act: 'ctx-disc', id: c.id, icon: 'save' }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
 }
-function projectMenu(c) { let base = withShare(withCloud(withLook(projectMenuBase(c), c), c), c); if (!base.some(x => x && x.act === 'col') && !(S.view === 'collection' && S.colId === c.id)) base = [...base.slice(0, 1), { label: 'Open', act: 'col', id: c.id, icon: 'grid' }, ...(isFolder(c) ? [] : [{ label: 'Play', act: 'play-col', id: c.id, icon: 'play' }]), ...base.slice(1)]; /* every card menu opens and plays */
+function projectMenu(c) { if (isFolder(c)) return folderMenu(c); /* bh-folders: the short folder menu */ let base =withShare(withCloud(withLook(projectMenuBase(c), c), c), c); if (!base.some(x => x && x.act === 'col') && !(S.view === 'collection' && S.colId === c.id)) base = [...base.slice(0, 1), { label: 'Open', act: 'col', id: c.id, icon: 'grid' }, ...(isFolder(c) ? [] : [{ label: 'Play', act: 'play-col', id: c.id, icon: 'play' }]), ...base.slice(1)]; /* every card menu opens and plays */
   const mi = isFolder(c) ? [] : modItems('project', c.id); const out = c.parent && col(c.parent) ? [...base, { label: 'Move out of ' + col(c.parent).name, act: 'ctx-unfold', id: c.id, icon: 'back' }] : base;
   return compactMenu((mi.length ? [...out, { sep: 1 }, ...mi] : out).filter(x => !(isFolder(c) && x && FOLDER_NO.has(x.act))), c); }
 /* the project ⋯ / right-click menu, compact: the everyday actions stay on top, the rest is grouped into a few submenus */
@@ -8912,7 +9068,7 @@ function onContext(e) {
   else if (t.closest('.cdf[data-id]') && col(t.closest('.cdf[data-id]').dataset.id)) { menu = cdCardMenu(t.closest('.cdf[data-id]').dataset.id); }
   else if (t.closest('.acard:not(.acard-new), .colitem, .lcard, .stile')) { const n = t.closest('.acard, .colitem, .lcard, .stile'), id = (n.dataset.id || (n.querySelector('[data-id]') || {}).dataset?.id); const c = col(id); if (c) menu = projectMenu(c); }
   if (S.view === 'library' && t.closest('#main') && !t.closest('input, textarea, select, .modal')) { const card = t.closest('.acard[data-id]:not(.acard-new)'), c = card && col(card.dataset.id), all = lib3dPage();
-    const one = c ? [{ sep: 1 }, { label: lib3dFor(c) ? 'Show this cover in 2D' : 'Show this cover in 3D', act: 'lib3d-one', id: c.id, icon: 'cube' }, ...((S.lib3dOne || {})[c.id] != null ? [{ label: 'Match the other covers', act: 'lib3d-one', id: c.id, k: 'reset', icon: 'undo' }] : [])] : [];
+    const one = c && !isFolder(c) ? [{ sep: 1 }, { label: lib3dFor(c) ? 'Show this cover in 2D' : 'Show this cover in 3D', act: 'lib3d-one', id: c.id, icon: 'cube' }, ...((S.lib3dOne || {})[c.id] != null ? [{ label: 'Match the other covers', act: 'lib3d-one', id: c.id, k: 'reset', icon: 'undo' }] : [])] : [];
     if (menu) menu = [...menu, ...one]; else menu = [{ head: 'Covers on this page' }, { label: 'Show covers in 3D', act: 'lib3d-all', k: '1', icon: all ? 'check' : 'cube' }, { label: 'Show covers in 2D', act: 'lib3d-all', k: '0', icon: all ? 'grid' : 'check' }, ...(e && e.shiftKey ? [{ sep: 1 }, { head: 'Global' }, { label: 'Apply 3D everywhere', act: 'lib3d-all', k: '1g', icon: 'cube' }, { label: 'Apply 2D everywhere', act: 'lib3d-all', k: '0g', icon: 'grid' }] : [{ sep: 1 }, { head: 'Hold Shift for global' }])]; }
   if (!menu) return;
   e.preventDefault(); ctxMenu(e.clientX, e.clientY, menu);
