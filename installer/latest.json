@@ -1,8 +1,8 @@
 {
-  "version": "2.0.45",
-  "installerVersion": "2.0.27",
+  "version": "2.0.46",
+  "installerVersion": "2.0.46",
   "live": {
-    "shell": "1d58c0dd6475ba64",
+    "shell": "8e0aa528e99268d9",
     "files": [
       {
         "p": "icon.png",
@@ -11,88 +11,88 @@
       },
       {
         "p": "index.html",
-        "sha256": "d8b144ce93613af878f5031b8a51a9f983edd81d8663eb45d5042be7975c9f7e",
-        "size": 1306420
+        "sha256": "4ee06266209d99ae5f9d5d71983fcf4efe3c1bf7bd27de2ebbd412a7b66a6679",
+        "size": 1321030
       },
       {
         "p": "lib/GLTFExporter.js",
-        "sha256": "a228cae09518e5034600a1aec65c3b3453f706f8943e542721c63c5e5727499c",
-        "size": 57871
+        "sha256": "2c8c81862540a82e9dfdc5b28fcceb673ede3789175fbac69604569388a54649",
+        "size": 60096
       },
       {
         "p": "lib/GLTFLoader.js",
-        "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6",
-        "size": 96550
+        "sha256": "430707158b6a8a61e7b185f07166eef12607f2016a7d2b99463e17fafe5dc561",
+        "size": 100179
       },
       {
         "p": "lib/jsQR.js",
-        "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
-        "size": 256885
+        "sha256": "aec81b459d4e3856885fca04b497474227396ab793daedf402fd80f7b9fcc337",
+        "size": 266986
       },
       {
         "p": "lib/jszip.min.js",
-        "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
-        "size": 97630
+        "sha256": "f12f367798e35ee2d9993dba6167fc61ddb52fb89880f5a99fbb606335188410",
+        "size": 97642
       },
       {
         "p": "lib/lame.min.js",
-        "sha256": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4",
-        "size": 156043
+        "sha256": "53b4daef2fa4ce99ef2df225de7f1ffea68d71f829415843228415cbba841cd0",
+        "size": 156350
       },
       {
         "p": "lib/mp4-muxer.js",
-        "sha256": "bba88082053511b898c921e71a865478821a674d779ba0c7028c78c921fecaf6",
-        "size": 72829
+        "sha256": "34f642ab75f816f3ac6d18ef90796b5ae0522875abc75e0389acb3d72dc73f3d",
+        "size": 74698
       },
       {
         "p": "lib/qrcode.js",
-        "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
-        "size": 56694
+        "sha256": "4b6133cbb5a13ecdc26cfa897d0daf7bb9b08232032cdd381e82f2baf3653b5f",
+        "size": 58991
       },
       {
         "p": "lib/three.min.js",
-        "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
-        "size": 603445
+        "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9",
+        "size": 603451
       },
       {
         "p": "plugins/host.js",
-        "sha256": "38fc4f5e3efd000cb415029028582a44033aa23e259e0d976f387a1e3d4cc798",
-        "size": 3653
+        "sha256": "73a11d6e5b2641528969a17466cb1218ba3a276694c5b581dcfd336cb39e8fcc",
+        "size": 6843
       },
       {
         "p": "plugins/soundboard/app.js",
-        "sha256": "2c69c369f0426db97d62097731e3ef2f22c3d4e7c0bd8959f708942a212d4ef9",
-        "size": 41537
+        "sha256": "15f7679571f59260f6e7dee85ccc8a73e5bc31aca29ae8c57467f9d97a880ebe",
+        "size": 76291
       },
       {
         "p": "plugins/soundboard/bridge.js",
-        "sha256": "a9ecd198a5fd78940314c10d7ea0fafabbd7ccce86bfab0b1cd800a04e74c8dc",
-        "size": 3385
+        "sha256": "72c9be2886e7cfa153f66a4490b52b95d176f1e75f5c3c8357849d4458e1b206",
+        "size": 6470
       },
       {
         "p": "plugins/soundboard/compass.css",
-        "sha256": "2c0466ba0c105002ea4d4b10f3657e19aa75257041d7ff84add41c50d03d0214",
-        "size": 3593
+        "sha256": "e5f4775a42fff75aae2c503cddac64731039c8c7ece06fcd14463f89c9004742",
+        "size": 13622
       },
       {
         "p": "plugins/soundboard/hardware.js",
-        "sha256": "0244435f8a6ca7f1e1cbb242f009b7662b359eee4c285c95c5f3e8214b49a698",
-        "size": 21406
+        "sha256": "4ef7caf375fb7b04734115c2501b26fae85f38ce994f58ea7bb24714a79ea244",
+        "size": 21793
       },
       {
         "p": "plugins/soundboard/index.html",
-        "sha256": "af07e557869b874758f8b4595ecedf30758b406a450e63e6b56b3f40d9c85886",
-        "size": 7268
+        "sha256": "dbb059439b49cdb1a5693aec352f8a0077e0b21bec79b2c2ffe62dc2f5431ef6",
+        "size": 10778
       },
       {
         "p": "plugins/soundboard/styles.css",
-        "sha256": "fee25e5704121201e1f348c50e035ac7955fbc1a928202e27c1b63d6291dccec",
-        "size": 27779
+        "sha256": "54f4946a5ff5253e205716de97e16b48a52a8121e4a3f5c65df89fef27d95a9f",
+        "size": 28070
       },
       {
         "p": "sounds/README.txt",
-        "sha256": "faba4df6a0916d1cf79220798291b240e0fd91de1b0cbe992bd098a3bba80299",
-        "size": 162
+        "sha256": "e2ad7ab275efa976c4a2ea248b84942f8c9ddcc531699380618f5e2eee688f69",
+        "size": 163
       },
       {
         "p": "store/sxteen-ways-movie/01 Movie Intro.wav",
@@ -105,15 +105,27 @@
         "size": 4369844
       }
     ],
-    "installerShell": "1d58c0dd6475ba64",
-    "shellSrc": "0faf3cfc16ac92d3"
+    "installerShell": "8e0aa528e99268d9",
+    "shellSrc": "8e0aa528e99268d9"
   },
   "file": "Compass-Setup.exe",
-  "size": 85020699,
-  "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "The song's Details sheet shows the Compass disc in polished silver (it turns while the song plays) instead of a round CD. Add to queue is no longer in the Details sheet (it's still in the song's right-click menu).",
+  "size": 85071229,
+  "sha256": "7789227477de1d5abae0830a3a8171fdbf825a0105d9fb00271e8592f0ff92a2",
+  "notes": "Soundboard: looks and follows the app's style, light and dark, live. Your existing keys work again (plain keys like A or 1 too). By default keys only play sounds while the Soundboard is showing; turn on Keys work everywhere (bottom right, next to Overlap sounds) to use them on any page, and in other apps for keys with Ctrl, Alt or Shift, F-keys and the numpad. Right-click Soundboard in the sidebar › Open in its own window: the full board in a separate window, keys and all. New trimmer: big zoomable waveform, handles that snap to clean points, 1 ms nudges, typed start/end/fades, loop preview. Import from your original Compass Soundboard brings over every sound, page, key, trim, volume and colour; running it again never duplicates. Sounds start instantly: the silence before each sound is cut automatically, sounds are ready in memory, and they fire on key-down and pointer-down.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.46",
+      "d": "2026-11-25",
+      "items": [
+        "Soundboard: looks and follows the app's style, light and dark, live.",
+        "Your existing keys work again (plain keys like A or 1 too). By default keys only play sounds while the Soundboard is showing; turn on Keys work everywhere (bottom right, next to Overlap sounds) to use them on any page, and in other apps for keys with Ctrl, Alt or Shift, F-keys and the numpad.",
+        "Right-click Soundboard in the sidebar › Open in its own window: the full board in a separate window, keys and all.",
+        "New trimmer: big zoomable waveform, handles that snap to clean points, 1 ms nudges, typed start/end/fades, loop preview.",
+        "Import from your original Compass Soundboard brings over every sound, page, key, trim, volume and colour; running it again never duplicates.",
+        "Sounds start instantly: the silence before each sound is cut automatically, sounds are ready in memory, and they fire on key-down and pointer-down."
+      ]
+    },
     {
       "v": "2.0.45",
       "d": "2026-11-25",
@@ -299,20 +311,6 @@
         "The Archive button is gone; archived projects are at the end of the Library.",
         "CD cases go to the cloud at startup and a few seconds after you change a design, so the phone shows the real case.",
         "Security: the soundboard runs at its own private address and can't reach the app; saved files can't be programs; folder buttons only open folders; only installed or chosen programs start; the cloud bridge only talks to Compass's server; soundboard hotkeys need a modifier, F-key or numpad key."
-      ]
-    },
-    {
-      "v": "2.0.26",
-      "d": "2026-11-25",
-      "items": [
-        "Your projects' real 3D cases (exactly as the CD editor shows them) go to your cloud, so the phone shows them. They update when you change a design.",
-        "Buttons: 3D by default (Crystal and Movie; Classic starts flat). The app starts in Crystal.",
-        "Every button sinks a little when pressed, mouse or touch, in 2D and 3D. Panels, covers, menus and the player bar have soft shadows for depth.",
-        "Redrawing a page no longer slides every button around; only reordering does.",
-        "Launcher opens smoothly: scan results, icons and recent projects arrive in one quiet update after the page has opened.",
-        "CD viewer: song title and artist stay readable on the dark studio in light mode.",
-        "Background profile saves never show an error message.",
-        "Security: song tempo and links from imported projects can't carry code; project colors and fonts are checked."
       ]
     }
   ]
