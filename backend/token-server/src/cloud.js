@@ -98,12 +98,12 @@ function cleanFolderOp(x, o, need, named) {
   return 'Unknown change';
 }
 /* ===== end folders ===== */
-async function editsRW(env, key, fn) { // read, change, write back only if nobody wrote in between (else try again)
+async function editsRW(env, key, fn, uid) { // read, change, write back only if nobody wrote in between (else try again)
   for (let i = 0; i < 6; i++) {
     const o = await env.FILES.get(key); let d = { ops: [] }; if (o) { try { d = JSON.parse(await o.text()); } catch (e) { } } if (!Array.isArray(d.ops)) d.ops = [];
     const r = fn(d); if (r.error) return r;
-    const w = await env.FILES.put(key, JSON.stringify(d), { httpMetadata: { contentType: 'application/json' }, ...(o ? { onlyIf: { etagMatches: o.etag } } : {}) });
-    if (w) return r;
+    const text = JSON.stringify(d), w = await env.FILES.put(key, text, { httpMetadata: { contentType: 'application/json' }, ...(o ? { onlyIf: { etagMatches: o.etag } } : {}) });
+    if (w) { if (uid) await countList(env, uid, 'edits_bytes', w.size); return r; } // counted toward storage (capped at 2 MB above)
   }
   return { error: [503, 'The cloud is busy. Try again.'] };
 }
@@ -129,6 +129,23 @@ export async function removeOnce(env, keys) { // the bytes this call removed (0 
   }
   return freed;
 }
+/* the library list and the web-edits log count toward storage too (bh-sec3). lib_bytes / edits_bytes remember how much of
+   each is counted, so the change is one statement (parallel saves can't count twice). A full account can always still save
+   a list up to LIST_GRACE over its limit, so sync never stops because the songs filled the space. */
+export const LIST_GRACE = 16 * 1024 ** 2;
+export async function countList(env, uid, col, size, limit) {
+  if (limit == null) { await env.DB.prepare(`UPDATE cloud_users SET bytes = MAX(0, bytes + (?1 - ${col})), ${col} = ?1 WHERE uid = ?2`).bind(size, uid).run(); return true; }
+  return !!(await env.DB.prepare(`UPDATE cloud_users SET bytes = MAX(0, bytes + (?1 - ${col})), ${col} = ?1 WHERE uid = ?2 AND (?1 <= ${col} OR bytes + (?1 - ${col}) <= ?3)`).bind(size, uid, limit).run()).meta.changes;
+}
+/* big uploads (bh-sec3): each started one is recorded with the size it said, and that space is held until it finishes or is
+   aborted. Ones left unfinished for a day are aborted by the hourly cleanup and their space comes back. */
+export const MPU_TTL = 864e5;
+const mpuRelease = async (env, uid, id) => { const r = await env.DB.prepare('DELETE FROM cloud_mpu WHERE upload_id = ? AND uid = ? RETURNING size').bind(id, uid).first(); if (r && r.size > 0) await giveBack(env, uid, r.size); return !!r; };
+export async function mpuCleanup(env, now = Date.now()) {
+  if (!env.FILES) return 0; const old = (await env.DB.prepare('SELECT * FROM cloud_mpu WHERE created < ? LIMIT 500').bind(now - MPU_TTL).all()).results; let n = 0;
+  for (const u of old) { try { await env.FILES.resumeMultipartUpload(`users/${u.uid}/files/${u.key}`, u.upload_id).abort(); } catch (e) { } if (await mpuRelease(env, u.uid, u.upload_id)) n++; }
+  return n;
+}
 export const canUpload = a => a.plan === 'trial' ? Date.now() < a.trial_start + TRIAL_MS : !a.plan_until || Date.now() < a.plan_until;
 
 export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
@@ -141,7 +158,8 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
   if (p === '/v1/cloud/library' && m === 'GET') { const o = await env.FILES.get(base + 'library.json'); return o ? new Response(o.body, { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } }) : json({ empty: true }); }
   if (p === '/v1/cloud/library' && m === 'PUT') {
     const text = await req.text(); if (text.length > 60e6) return fail(413, 'Library list is too big'); try { JSON.parse(text); } catch (e) { return fail(400, 'Not a library list'); }
-    const now = Date.now(); await env.FILES.put(base + 'library.json', text, { httpMetadata: { contentType: 'application/json' } }); await env.DB.prepare('UPDATE cloud_users SET library_at = ? WHERE uid = ?').bind(now, user.uid).run(); a.library_at = now; return json({ ok: true, ...info() });
+    const size = new TextEncoder().encode(text).length; if (!(await countList(env, user.uid, 'lib_bytes', size, limitOf(a) + LIST_GRACE))) return fail(413, 'Your cloud storage is full');
+    const now = Date.now(); await env.FILES.put(base + 'library.json', text, { httpMetadata: { contentType: 'application/json' } }); await env.DB.prepare('UPDATE cloud_users SET library_at = ? WHERE uid = ?').bind(now, user.uid).run(); a.library_at = now; await fresh(); return json({ ok: true, ...info() });
   }
   // projects another device asked for: the computer that has them uploads them on its next sync
   if (p === '/v1/cloud/requests' && m === 'GET') { const o = await env.FILES.get(base + 'requests.json'); return json({ requests: o ? JSON.parse(await o.text()) : [] }); }
@@ -155,12 +173,12 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
     const clean = []; for (const x of list) { const c = cleanOp(x); if (typeof c === 'string') return fail(400, c); clean.push(c); }
     const r = await editsRW(env, base + 'edits.json', d => { const have = new Set(d.ops.map(o => o.id)), add = clean.filter(o => !have.has(o.id)); // the same change sent twice counts once
       if (d.ops.length + add.length > EDITS_MAX || JSON.stringify(d.ops).length + JSON.stringify(add).length > 2e6) return { error: [409, 'Too many changes are waiting for Compass Music Player on your computer. Open it to sync, then try again.'] };
-      const now = Date.now(); add.forEach(o => { o.at = now; d.ops.push(o); }); return { added: add.length, waiting: d.ops.length }; });
+      const now = Date.now(); add.forEach(o => { o.at = now; d.ops.push(o); }); return { added: add.length, waiting: d.ops.length }; }, user.uid);
     return r.error ? fail(...r.error) : json({ ok: true, ...r });
   }
   if (p === '/v1/cloud/edits/ack' && m === 'POST') {
     const body = await req.json().catch(() => ({})), ids = new Set((Array.isArray(body.ids) ? body.ids : []).filter(x => typeof x === 'string' && OPID.test(x)).slice(0, EDITS_MAX));
-    const r = await editsRW(env, base + 'edits.json', d => { const before = d.ops.length; d.ops = d.ops.filter(o => !ids.has(o.id)); return { removed: before - d.ops.length, waiting: d.ops.length }; });
+    const r = await editsRW(env, base + 'edits.json', d => { const before = d.ops.length; d.ops = d.ops.filter(o => !ids.has(o.id)); return { removed: before - d.ops.length, waiting: d.ops.length }; }, user.uid);
     return r.error ? fail(...r.error) : json({ ok: true, ...r });
   }
   if (p === '/v1/cloud/files' && m === 'GET') { // every file in your cloud with its size (for managing what's up there)
@@ -188,16 +206,22 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
   if (p === '/v1/cloud/mpu' && m === 'POST') {
     const body = await req.json().catch(() => ({})), k = body.key; if (!keyOk(k)) return fail(400, 'Bad file name');
     if (!canUpload(a)) return fail(402, a.plan === 'trial' ? 'Your free cloud week has ended. Choose a plan to keep uploading.' : 'Your cloud plan has ended. Choose a plan to keep uploading.');
-    const size = +body.size; if (!(size > 0)) return fail(400, 'Say how big the file is'); const old = await env.FILES.head(base + 'files/' + k); if (a.bytes + size - (old ? old.size : 0) > limitOf(a)) return fail(413, 'Your cloud storage is full');
-    const up = await env.FILES.createMultipartUpload(base + 'files/' + k, { httpMetadata: { contentType: String(body.type || 'application/octet-stream') } }); return json({ id: up.uploadId });
+    const size = +body.size; if (!(size > 0) || !Number.isSafeInteger(size)) return fail(400, 'Say how big the file is'); const old = await env.FILES.head(base + 'files/' + k);
+    if ((await env.DB.prepare('SELECT COUNT(*) n FROM cloud_mpu WHERE uid = ?').bind(user.uid).first()).n >= 20) return fail(429, 'Too many big uploads at once. Wait for them to finish.');
+    if (a.bytes + size - (old ? old.size : 0) > limitOf(a) || !(await take(env, user.uid, size, limitOf(a) + (old ? old.size : 0)))) return fail(413, 'Your cloud storage is full'); // the space is held until it finishes
+    let up; try { up = await env.FILES.createMultipartUpload(base + 'files/' + k, { httpMetadata: { contentType: String(body.type || 'application/octet-stream').slice(0, 100) } }); } catch (e) { await giveBack(env, user.uid, size); throw e; }
+    await env.DB.prepare('INSERT INTO cloud_mpu (upload_id, uid, key, size, created) VALUES (?, ?, ?, ?, ?)').bind(up.uploadId, user.uid, k, size, Date.now()).run(); return json({ id: up.uploadId });
   }
   { const pm = p.match(/^\/v1\/cloud\/mpu\/(\d{1,4})$/); if (pm && m === 'PUT') {
     const k = new URL(req.url).searchParams.get('key'), id = new URL(req.url).searchParams.get('id'); if (!keyOk(k) || !id) return fail(400, 'Bad upload');
-    const len = +req.headers.get('content-length'); if (!canUpload(a) || !(len > 0) || a.bytes + len > limitOf(a)) return fail(413, 'Your cloud storage is full'); const part = await env.FILES.resumeMultipartUpload(base + 'files/' + k, id).uploadPart(+pm[1], len > 0 && req.body ? req.body : await req.arrayBuffer());
+    const len = +req.headers.get('content-length'), mine = await env.DB.prepare('SELECT size FROM cloud_mpu WHERE upload_id = ? AND uid = ? AND key = ?').bind(id, user.uid, k).first();
+    if (!mine) return fail(400, "That upload didn't start here, or it ran out of time. Send it again.");
+    if (!canUpload(a) || !(len > 0) || len > mine.size + 1048576) return fail(413, 'Your cloud storage is full'); const part = await env.FILES.resumeMultipartUpload(base + 'files/' + k, id).uploadPart(+pm[1], len > 0 && req.body ? req.body : await req.arrayBuffer());
     return json({ n: part.partNumber, etag: part.etag }); } }
   if (p === '/v1/cloud/mpu/done' && m === 'POST') {
     const body = await req.json().catch(() => ({})), k = body.key; if (!keyOk(k) || !body.id || !Array.isArray(body.parts)) return fail(400, 'Bad upload');
     const key = base + 'files/' + k;
+    if (!(await mpuRelease(env, user.uid, String(body.id)))) return fail(400, "That upload didn't start here, or it ran out of time. Send it again."); // its held space comes back; the real size is counted below
     // a file being replaced is removed first (its space comes back once, even if two uploads finish together); the finished
     // file is then counted in full, so a wrong size at the start, or parallel finishes, can't get past the limit
     const freed = await removeOnce(env, [key]); if (freed) await giveBack(env, user.uid, freed);
@@ -205,7 +229,7 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
     if (!(await take(env, user.uid, obj.size, limitOf(a)))) { await env.FILES.delete(key); return fail(413, 'Your cloud storage is full'); }
     await fresh(); return json({ ok: true, ...info() });
   }
-  if (p === '/v1/cloud/mpu/abort' && m === 'POST') { const body = await req.json().catch(() => ({})); if (keyOk(body.key) && body.id) { try { await env.FILES.resumeMultipartUpload(base + 'files/' + body.key, body.id).abort(); } catch (e) { } } return json({ ok: true }); }
+  if (p === '/v1/cloud/mpu/abort' && m === 'POST') { const body = await req.json().catch(() => ({})); if (keyOk(body.key) && body.id) { try { await env.FILES.resumeMultipartUpload(base + 'files/' + body.key, body.id).abort(); } catch (e) { } await mpuRelease(env, user.uid, String(body.id)); await fresh(); } return json({ ok: true }); }
   const fm = p.match(/^\/v1\/cloud\/file\/([^/]+)$/); if (fm) {
     const k = decodeURIComponent(fm[1]); if (!keyOk(k)) return fail(400, 'Bad file name'); const key = base + 'files/' + k;
     if (m === 'GET') { const o = await env.FILES.get(key); if (!o) return fail(404, 'Not in the cloud'); return new Response(o.body, { headers: { 'content-type': o.httpMetadata && o.httpMetadata.contentType || 'application/octet-stream', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" } }); }

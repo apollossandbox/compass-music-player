@@ -114,7 +114,7 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
     const st = await (await go('/v1/cloud/mpu', { method: 'POST', body: JSON.stringify({ key: 'big1', size: 6 * 1024 * 1024 + 3, type: 'audio/wav' }) })).json(); ok('big upload starts', !!st.id);
     const p1 = await (await go('/v1/cloud/mpu/1?key=big1&id=' + encodeURIComponent(st.id), { method: 'PUT', body: new Uint8Array(5 * 1024 * 1024).fill(7), headers: { 'content-length': String(5 * 1024 * 1024) } })).json();
     const p2 = await (await go('/v1/cloud/mpu/2?key=big1&id=' + encodeURIComponent(st.id), { method: 'PUT', body: new Uint8Array(1024 * 1024 + 3).fill(9), headers: { 'content-length': String(1024 * 1024 + 3) } })).json();
-    const dn = await go('/v1/cloud/mpu/done', { method: 'POST', body: JSON.stringify({ key: 'big1', id: st.id, parts: [p1, p2] }) }); ok('big upload finishes and counts', dn.status === 200 && (await dn.json()).bytes === 8 + 6 * 1024 * 1024 + 3);
+    const dn = await go('/v1/cloud/mpu/done', { method: 'POST', body: JSON.stringify({ key: 'big1', id: st.id, parts: [p1, p2] }) }); ok('big upload finishes and counts (the library list counts too)', dn.status === 200 && (await dn.json()).bytes === 8 + 6 * 1024 * 1024 + 3 + JSON.stringify({ projects: [{ id: 'p1', name: 'Demo' }] }).length);
     const back = await go('/v1/cloud/file/big1'); ok('big file reads back whole', back.status === 200 && (await back.arrayBuffer()).byteLength === 6 * 1024 * 1024 + 3);
     ok('a big file over the limit is refused', (await go('/v1/cloud/mpu', { method: 'POST', body: JSON.stringify({ key: 'big2', size: 6 * 1024 ** 3 }) })).status === 413); }
   { const l = await (await go('/v1/cloud/files')).json(); ok('the cloud lists its files with sizes', Array.isArray(l.files) && l.files.some(f => f[1] > 0));
@@ -455,7 +455,8 @@ ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text())
   ok('owner allows downloads (PUT works like PATCH)', (await J('/v1/shares/' + sh.id, { as: O, method: 'PUT', body: { allowDownload: true } })).j.share.allowDownload === true);
   { const d = await req('/s/' + sh.id + '/d/0'); ok('download comes as a file named after the song', d.status === 200 && /attachment/.test(d.headers.get('content-disposition')) && /First Song v2\.mp3/.test(d.headers.get('content-disposition')) && (await d.text()) === '0123456789');
     ok('meta offers the download', (await J('/s/' + sh.id + '/meta')).j.items[0].dl === '/s/' + sh.id + '/d/0'); }
-  ok('a play is counted', (await J('/s/' + sh.id + '/play', { method: 'POST', body: { n: 0 } })).s === 200 && (await J('/s/' + sh.id + '/play', { method: 'POST', body: { n: 0 } })).s === 200 && (await J('/v1/shares?ref=t1', { as: O })).j.share.plays === 2);
+  { const p1 = await J('/s/' + sh.id + '/play', { method: 'POST', body: { n: 0 } }), p2 = await J('/s/' + sh.id + '/play', { method: 'POST', body: { n: 0 } });
+  ok('a play is counted once per listener per song (sec)', p1.s === 200 && p1.j.counted === true && p2.s === 200 && p2.j.counted === false && (await J('/v1/shares?ref=t1', { as: O })).j.share.plays === 1); }
   // only people signed in
   ok('owner limits the link to people signed in', (await J('/v1/shares/' + sh.id, { as: O, method: 'PATCH', body: { requireAccount: true } })).j.share.requireAccount === true);
   { const m0 = await J('/s/' + sh.id + '/meta'); ok('signed out: the page shows what it is, but no audio', m0.s === 200 && m0.j.requireAccount && !m0.j.signedIn && m0.j.items[0].title === 'First Song v2' && !m0.j.items[0].src);
@@ -478,7 +479,7 @@ ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text())
     ok('owner turns it back on', (await J('/v1/shares/' + nid, { as: O, method: 'PATCH', body: { disabled: false, requireAccount: false } })).j.share.disabled === false && (await req('/s/' + nid + '/a/0')).status === 200); }
   // a whole project
   { const items = [{ id: 'a', title: 'One', key: 'trkA', dur: 10 }, { id: 'b', title: 'Two', key: 'trkB', dur: 20, ext: 'wav' }];
-    const p = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'project', ref: 'p1', title: 'The Project', artist: 'Owner', items } }); ok('owner shares a project', p.s === 200 && p.j.share.kind === 'project' && p.j.share.items.length === 2);
+    const p = await J('/v1/shares', { as: O, method: 'POST', body: { kind: 'project', ref: 'p1', title: 'The Project', artist: 'Owner', items, allowDownload: true } }); ok('owner shares a project', p.s === 200 && p.j.share.kind === 'project' && p.j.share.items.length === 2);
     const h = await (await req('/s/' + p.j.share.id)).text(); ok('the project page has a tracklist', h.includes('The Project') && h.includes('2 songs') && h.includes('id="list"'));
     const m = await J('/s/' + p.j.share.id + '/meta'); ok('project meta lists songs in order', m.j.items.map(x => x.title).join() === 'One,Two' && m.j.items[1].src === '/s/' + p.j.share.id + '/a/1');
     const b = await req('/s/' + p.j.share.id + '/a/1'); ok('second song plays as WAV', b.status === 200 && b.headers.get('content-type') === 'audio/wav' && (await b.text()) === 'RIFFsecond');
@@ -508,7 +509,9 @@ ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text())
     ok('folder meta groups the songs by project, in order', m.j.kind === 'folder' && m.j.groups.map(g => g.title).join('|') === 'First <Project>|Second' && m.j.items.map(i => i.g).join() === '0,0,1' && m.j.groups[1].cover.startsWith('/s/' + fs.id + '/cover/1?v=') && m.j.icon.e === '🔥');
     { const c0 = await req('/s/' + fs.id + '/cover/0'), c1 = await req('/s/' + fs.id + '/cover/1'); ok("each project's cover is served", c0.status === 200 && (await c0.text()) === 'PNGCOVER' && c1.status === 200 && (await c1.text()) === 'PNGCOVER2' && c1.headers.get('content-type') === 'image/png'); }
     ok('a project that is not there has no cover', (await req('/s/' + fs.id + '/cover/7')).status === 404 && (await req('/s/' + fs.id + '/cover')).status === 404);
-    { const p = await req('/s/' + fs.id + '/a/1', { headers: { range: 'bytes=4-7' } }); ok("a folder's songs play with Range", p.status === 206 && (await p.text()) === 'seco' && p.headers.get('content-range') === 'bytes 4-7/10'); }
+    { const lk = await req('/s/' + fs.id + '/a/1'); ok('sec: downloads off: a WAV original without its MP3 copy is never streamed', lk.status === 409); }
+    await J('/v1/shares/' + fs.id, { as: O, method: 'PATCH', body: { allowDownload: true } });
+    { const p = await req('/s/' + fs.id + '/a/1', { headers: { range: 'bytes=4-7' } }); await J('/v1/shares/' + fs.id, { as: O, method: 'PATCH', body: { allowDownload: false } }); ok("a folder's songs play with Range", p.status === 206 && (await p.text()) === 'seco' && p.headers.get('content-range') === 'bytes 4-7/10'); }
     ok('downloads stay off until the owner allows them', (await req('/s/' + fs.id + '/d/0')).status === 403 && !m.j.items[0].dl);
     ok('owner allows downloads on the folder link', (await J('/v1/shares/' + fs.id, { as: O, method: 'PATCH', body: { allowDownload: true } })).j.share.allowDownload === true && (await req('/s/' + fs.id + '/d/2')).status === 200);
     ok('owner limits the folder link to people signed in', (await J('/v1/shares/' + fs.id, { as: O, method: 'PATCH', body: { requireAccount: true } })).j.share.requireAccount === true && (await req('/s/' + fs.id + '/a/0')).status === 401 && !(await J('/s/' + fs.id + '/meta')).j.items[0].src && (await req('/s/' + fs.id + '/a/0', { as: X })).status === 200);
@@ -625,6 +628,56 @@ await mf.dispose();
     ok('sec: redeeming your own code again gives the same copy', r1.s === 200 && again.s === 200 && again.j.token === r1.j.token && again.j.already);
     await call('/v1/admin/revoke', { ...A, body: { token: r1.j.token } });
     ok('sec: an album that was taken back cannot be redeemed again with the same code', (await call('/v1/redeem', { as: 'sv1:v@example.com', body: { code } })).s === 409 && !(await call('/v1/tokens', { as: 'sv1:v@example.com' })).j.tokens.length); }
+  /* ---------- bh-sec3 ---------- */
+  { const F = (path, o = {}) => mf.dispatchFetch('http://x' + path, o), A = 'Bearer dev:a1:admin@example.com';
+    await call('/v1/admin/release', { as: 'a1:admin@example.com', body: { id: 'sec3-draft', title: 'Draft', artist: 'x' } });
+    await F('/v1/admin/upload/sec3-draft/cover.png', { method: 'PUT', body: 'PNG', headers: { authorization: A, 'content-type': 'image/png' } });
+    await F('/v1/admin/cdkit/sec3-draft/front', { method: 'PUT', body: 'PNGF', headers: { authorization: A } });
+    ok('sec3: a draft cover is hidden from guessers', (await F('/v1/store/sec3-draft/cover')).status === 404 && (await F('/v1/store/sec3-draft/cover', { headers: { authorization: 'Bearer dev:z1:z@example.com' } })).status === 404);
+    ok('sec3: a draft CD design is hidden from guessers', (await F('/v1/store/sec3-draft/cd/front')).status === 404);
+    ok('sec3: admins still see the draft cover and CD design', (await F('/v1/store/sec3-draft/cover', { headers: { authorization: A } })).status === 200 && (await F('/v1/store/sec3-draft/cd/front', { headers: { authorization: A } })).status === 200);
+    await call('/v1/admin/release', { as: 'a1:admin@example.com', body: { id: 'sec3-draft', title: 'Draft', artist: 'x', listed: true } });
+    ok('sec3: once listed, everyone sees the cover', (await F('/v1/store/sec3-draft/cover')).status === 200);
+    // Range: bad headers never give 500
+    await F('/v1/cloud/file/rng1', { method: 'PUT', body: 'ABCDEFGHIJ', headers: { authorization: 'Bearer dev:rg1:r@example.com', 'content-type': 'audio/mpeg' } });
+    const u = (await (await F('/v1/cloud/links', { method: 'POST', body: JSON.stringify({ keys: ['rng1'] }), headers: { authorization: 'Bearer dev:rg1:r@example.com' } })).json()).links.rng1;
+    const rs = async h => (await F(u, { headers: { range: h } })).status;
+    ok('sec3: malformed Range gives the whole file', await rs('bytes=abc') === 200 && await rs('bytes=-') === 200 && await rs('items=0-1') === 200 && await rs('bytes=5-2') === 200);
+    ok('sec3: Range past the end gives 416', await rs('bytes=999-') === 416 && await rs('bytes=-0') === 416);
+    ok('sec3: a good Range still works', await rs('bytes=0-3') === 206 && await rs('bytes=-3') === 206);
+    ok('sec3: a broken stream link is refused, not a server error', (await F('/v1/s/' + 'eyJ4Ijox.' + 'abc')).status === 403);
+    // headers
+    for (const pg of ['/app', '/admin']) { const r = await F(pg), csp = r.headers.get('content-security-policy') || '';
+      ok('sec3: ' + pg + ' cannot be framed and is HTTPS only', csp.includes("frame-ancestors 'none'") && r.headers.get('x-frame-options') === 'DENY' && /max-age=\d+/.test(r.headers.get('strict-transport-security') || '')); }
+    // /v1/log rate limit
+    let last = 0; for (let i = 0; i < 62; i++) last = (await call('/v1/log', { as: 'lg1:l@example.com', body: { what: 'x' } })).s;
+    ok('sec3: /v1/log is rate limited', last === 429);
+    // codes can't be brute forced
+    let rc = 0; for (let i = 0; i < 21; i++) rc = (await call('/v1/redeem', { as: 'rb1:r@example.com', body: { code: 'ZZZZ-ZZZZ-ZZZ' + (i % 10) } })).s;
+    ok('sec3: guessing codes is rate limited', rc === 429);
+    // multipart uploads: space held, abandoned ones cleaned up
+    const as = 'Bearer dev:mp1:m@example.com', go = (path, o = {}) => F(path, { ...o, headers: { authorization: as, ...(o.headers || {}) } });
+    const b0 = (await (await go('/v1/cloud')).json()).bytes;
+    const s1 = await (await go('/v1/cloud/mpu', { method: 'POST', body: JSON.stringify({ key: 'big9', size: 5000 }) })).json();
+    ok('sec3: a started big upload holds its space', !!s1.id && (await (await go('/v1/cloud')).json()).bytes === b0 + 5000);
+    ok("sec3: parts can't go to an upload that wasn't started here", (await go('/v1/cloud/mpu/1?key=big9&id=nope', { method: 'PUT', body: 'x', headers: { 'content-length': '1' } })).status === 400);
+    await go('/v1/cloud/mpu/abort', { method: 'POST', body: JSON.stringify({ key: 'big9', id: s1.id }) });
+    ok('sec3: aborting gives the space back', (await (await go('/v1/cloud')).json()).bytes === b0);
+    const s2 = await (await go('/v1/cloud/mpu', { method: 'POST', body: JSON.stringify({ key: 'big8', size: 7000 }) })).json();
+    await db.prepare('UPDATE cloud_mpu SET created = 1 WHERE upload_id = ?').bind(s2.id).run();
+    const { mpuCleanup } = await import('../src/cloud.js'); const n = await mpuCleanup({ DB: db, FILES: await mf.getR2Bucket('FILES') });
+    ok('sec3: the hourly cleanup aborts abandoned uploads and gives their space back', n === 1 && (await (await go('/v1/cloud')).json()).bytes === b0 && !(await db.prepare('SELECT 1 FROM cloud_mpu WHERE upload_id = ?').bind(s2.id).first()));
+    // library and edits count
+    const lib = JSON.stringify({ tracks: [], cols: [], pad: 'x'.repeat(3000) });
+    await go('/v1/cloud/library', { method: 'PUT', body: lib }); const b1 = (await (await go('/v1/cloud')).json()).bytes;
+    ok('sec3: the library list counts toward storage', b1 === b0 + lib.length);
+    await go('/v1/cloud/library', { method: 'PUT', body: lib }); ok('sec3: saving it again counts it once', (await (await go('/v1/cloud')).json()).bytes === b1);
+    await go('/v1/cloud/edits', { method: 'POST', body: JSON.stringify({ ops: [{ id: 'op_sec3_1', op: 'renameProject', colId: 'c1', name: 'New' }] }) });
+    const b2 = (await (await go('/v1/cloud')).json()).bytes; ok('sec3: waiting web edits count too', b2 > b1);
+    await go('/v1/cloud/edits/ack', { method: 'POST', body: JSON.stringify({ ids: ['op_sec3_1'] }) }); ok('sec3: and stop counting once applied', (await (await go('/v1/cloud')).json()).bytes < b2);
+    await db.prepare("UPDATE cloud_users SET bytes = ? WHERE uid = 'mp1'").bind(5 * 1024 ** 3).run();
+    ok('sec3: a full account can still save its library list', (await go('/v1/cloud/library', { method: 'PUT', body: lib + ' ' })).status === 200);
+    ok('sec3: but not a huge one', (await go('/v1/cloud/library', { method: 'PUT', body: JSON.stringify({ pad: 'x'.repeat(17 * 1024 * 1024) }) })).status === 413); }
   await mf.dispose();
 }
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);

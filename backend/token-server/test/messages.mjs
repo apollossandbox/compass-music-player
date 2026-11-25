@@ -218,6 +218,14 @@ ok('carol can no longer fetch, send or see the keys', (await carol.fetch(g)).s =
   await dave.call(`/v1/msg/chats/${g}/read`, { body: { seq: 9999 } }); await wait(100); ok('live: read receipts', w.got.some(e => e.t === 'read' && e.uid === 'dave'));
   w.ws.send(JSON.stringify({ t: 'ping' })); await wait(80); ok('ping/pong', w.got.some(e => e.t === 'pong'));
   ok('a socket without sign-in is refused', (await mf.dispatchFetch(`http://x/v1/msg/chats/${g}/ws?device=${bob.devices[0].id}`, { headers: { upgrade: 'websocket' } })).status === 401);
+  { const t = await bob.call(`/v1/msg/chats/${g}/ws-ticket`, { body: { device: bob.devices[0].id } });
+    ok('sec: a socket ticket for your own device', t.s === 200 && t.j.ticket && !t.j.url.includes('token'));
+    ok("sec: a ticket for someone else's device is refused", (await bob.call(`/v1/msg/chats/${g}/ws-ticket`, { body: { device: 'nope' } })).s === 403);
+    ok('sec: a ticket is not a sign-in for anything else', (await mf.dispatchFetch(`http://x/v1/msg/chats?t=${encodeURIComponent(t.j.ticket)}`)).status === 401);
+    const w1 = await mf.dispatchFetch('http://x' + t.j.url, { headers: { upgrade: 'websocket' } }); ok('sec: the socket opens with a ticket', w1.status === 101 && !!w1.webSocket); if (w1.webSocket) { w1.webSocket.accept(); w1.webSocket.close(); }
+    ok('sec: a ticket works once', (await mf.dispatchFetch('http://x' + t.j.url, { headers: { upgrade: 'websocket' } })).status === 401);
+    const t2 = await bob.call(`/v1/msg/chats/${g}/ws-ticket`, { body: { device: bob.devices[0].id } });
+    ok('sec: a ticket is for its own chat only', (await mf.dispatchFetch(`http://x/v1/msg/chats/${cd.j.chat.id}/ws?t=${encodeURIComponent(t2.j.ticket)}&device=${bob.devices[0].id}`, { headers: { upgrade: 'websocket' } })).status === 401); }
   ok("a socket for a chat you're not in is refused", (await sockFor(eve, g)).status === 404);
   w.ws.close(); wd.ws.close(); }
 ok('bob leaves', (await bob.call(`/v1/msg/chats/${g}/leave`, { body: {} })).s === 200 && (await bob.fetch(g)).s === 404);
@@ -332,8 +340,15 @@ ok("you can't add people to a DM", (await alice.call(`/v1/msg/chats/${dm}/member
   await msgCleanup({ DB: db, FILES: R2 }); ok('after the week both go together', !(await R2.get(`msg/${chat}/${o2.j.att}`)) && !(await R2.get(`msg/${chat}/${p2.j.att}`))); }
 
 /* ---------- report ---------- */
-{ const r = await dave.call('/v1/msg/report', { body: { chatId: cd.j.chat.id, reason: 'spam', messages: [{ id: 'm1', sender: 'carol', at: 1, text: 'buy now' }] } });
+{ await carol.send(cd.j.chat.id, { text: 'buy now' }); const real = (await dave.fetch(cd.j.chat.id)).j.messages.at(-1);
+  ok('sec: a report of a made-up message is refused', (await dave.call('/v1/msg/report', { body: { chatId: cd.j.chat.id, reason: 'spam', messages: [{ id: 'm1', sender: 'carol', at: 1, text: 'x' }] } })).s === 400);
+  const other = (await alice.fetch(dm)).j.messages[0].id;
+  ok("sec: a message from another chat can't be reported here", (await dave.call('/v1/msg/report', { body: { chatId: cd.j.chat.id, messages: [{ id: other, text: 'x' }] } })).s === 400);
+  ok("sec: someone who isn't in the chat can't be named", (await dave.call('/v1/msg/report', { body: { chatId: cd.j.chat.id, who: 'eve', messages: [] } })).s === 400);
+  const r = await dave.call('/v1/msg/report', { body: { chatId: cd.j.chat.id, reason: 'spam', messages: [{ id: real.id, sender: 'alice', at: 1, text: 'buy now' }] } });
   ok('report what you chose to attach', r.s === 200 && r.j.id > 0);
+  { const row = await db.prepare('SELECT payload FROM msg_reports WHERE id = ?').bind(r.j.id).first(), pl = JSON.parse(row.payload);
+    ok('sec: the report keeps what the server knows, and the real sender', pl.server[0].id === real.id && pl.server[0].sender === 'carol' && !!pl.server[0].ctHash && pl.messages[0].sender === 'carol' && pl.messages[0].at === pl.server[0].at); }
   ok("you can only report a chat you're in", (await eve.call('/v1/msg/report', { body: { chatId: cd.j.chat.id, messages: [] } })).s === 404);
   ok('non-admins cannot see reports', (await dave.call('/v1/msg/admin/reports')).s === 403);
   const list = (await admin.call('/v1/msg/admin/reports')).j.reports; ok('/admin sees the report', list[0].reported_uid === 'carol' && list[0].payload.messages[0].text === 'buy now');

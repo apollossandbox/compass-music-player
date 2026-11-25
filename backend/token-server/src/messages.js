@@ -38,6 +38,7 @@
 //   POST /v1/msg/report {chatId, who, reason, messages:[{id, sender, at, text}]}
 //   GET  /v1/msg/admin/reports   POST /v1/msg/admin/reports/:id {status}     (admin)
 import { verifyDevice, verifyMessage, importPublicKeys, b64u, unb64u, utf8 } from '../../../shared/e2e.js';
+import { parseRange } from './limits.js';
 import { account as cloudAccount, limitOf as cloudLimitOf, canUpload as cloudCanUpload, take as cloudTake, giveBack as cloudGiveBack } from './cloud.js';
 
 export const MAX_DEVICES = 10, MAX_MEMBERS = 100, MAX_PIN_TRIES = 10, CHANGE_WINDOW = 24 * 3600e3;
@@ -264,9 +265,15 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   if (!p.startsWith('/v1/msg/')) return null;
   const url = new URL(req.url), q = k => url.searchParams.get(k);
   const sock = p.match(/^\/v1\/msg\/chats\/([^/]+)\/ws$/);
-  // a browser WebSocket can't send headers, so the socket may carry the same Firebase token in the URL
-  const user = await firebaseUser(sock && q('token') ? new Request(req.url, { headers: { authorization: 'Bearer ' + q('token') } }) : req, env);
+  /* a browser WebSocket can't send headers. bh-sec3: it gets a ticket first (POST /v1/msg/chats/:id/ws-ticket {device}, signed
+     in as usual) and connects with ?t=<ticket>: single use, one minute, for that chat and device only, so no sign-in token ends
+     up in URLs or logs. ?token= (the old way) still works for one release, then goes. */
+  let user = null, ticket = null;
+  if (sock && q('t')) { ticket = await env.DB.prepare('DELETE FROM ws_tickets WHERE ticket = ? AND expires > ? RETURNING uid, chat_id, device').bind(String(q('t')).slice(0, 100), Date.now()).first();
+    if (!ticket || ticket.chat_id !== sock[1] || ticket.device !== q('device')) return fail(401, 'Sign in first'); user = { uid: ticket.uid, ticket: true }; }
+  else user = await firebaseUser(sock && q('token') ? new Request(req.url, { headers: { authorization: 'Bearer ' + q('token') } }) : req, env); // DEPRECATED ?token=: remove in the release after next
   if (!user) return fail(401, 'Sign in first');
+  if (user.ticket && !(sock && m === 'GET')) return fail(401, 'Sign in first');
   const uid = user.uid, now = Date.now(), DB = env.DB;
   const limited = async action => { const s = await overLimit(env, uid, action); return s ? json({ error: 'Slow down a little', retryAfter: s }, 429) : null; };
   if (!(m === 'POST' && /\/(messages|typing)$/.test(p))) { const l = await limited('other'); if (l) return l; } // sending and typing have their own limits
@@ -360,9 +367,17 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   if (p === '/v1/msg/report' && m === 'POST') {
     const chat = await membership(env, body.chatId, uid); if (!chat) return fail(404, 'No such chat');
     { const l = await limited('report'); if (l) return l; }
-    const msgs = Array.isArray(body.messages) ? body.messages.slice(0, 50).map(x => ({ id: String(x.id || '').slice(0, 64), sender: String(x.sender || '').slice(0, 128), at: +x.at || null, text: String(x.text || '').slice(0, 4000) })) : [];
-    const who = await resolve(env, body.who) || (msgs.find(x => x.sender && x.sender !== uid) || {}).sender || null;
-    const r = await DB.prepare('INSERT INTO msg_reports (reporter, chat_id, reported_uid, reason, payload, at) VALUES (?, ?, ?, ?, ?, ?) RETURNING id').bind(uid, chat.id, who, String(body.reason || '').slice(0, 500), JSON.stringify({ messages: msgs }), now).first();
+    const msgs = Array.isArray(body.messages) ? body.messages.slice(0, 50).map(x => ({ id: String(x && x.id || '').slice(0, 64), sender: String(x && x.sender || '').slice(0, 128), at: +(x && x.at) || null, text: String(x && x.text || '').slice(0, 4000) })) : [];
+    /* bh-sec3: each reported message must be a real message in this chat; what the server knows about it (sender, device, time,
+       its signature and a hash of its ciphertext) is kept with the report, and the sender and time come from there, not the reporter */
+    const server = [];
+    for (const x of msgs) { const row = await DB.prepare("SELECT id, seq, kind, sender_uid, sender_device, at, sig, ciphertext, edited, deleted FROM messages WHERE id = ? AND chat_id = ?").bind(x.id, chat.id).first();
+      if (!row) return fail(400, 'Some of those messages are not in this chat');
+      server.push({ id: row.id, seq: row.seq, kind: row.kind, sender: row.sender_uid, device: row.sender_device, at: row.at, sig: row.sig || null, ctHash: row.ciphertext ? b64u(await crypto.subtle.digest('SHA-256', utf8(row.ciphertext))) : null, edited: row.edited || null, deleted: row.deleted || null });
+      x.sender = row.sender_uid; x.at = row.at; }
+    let who = await resolve(env, body.who) || (msgs.find(x => x.sender && x.sender !== uid) || {}).sender || null;
+    if (who && !(await DB.prepare('SELECT 1 FROM chat_members WHERE chat_id = ? AND uid = ?').bind(chat.id, who).first()) && !server.some(x => x.sender === who)) return fail(400, 'That person is not in this chat');
+    const r = await DB.prepare('INSERT INTO msg_reports (reporter, chat_id, reported_uid, reason, payload, at) VALUES (?, ?, ?, ?, ?, ?) RETURNING id').bind(uid, chat.id, who, String(body.reason || '').slice(0, 500), JSON.stringify({ messages: msgs, server }), now).first();
     return json({ ok: true, id: r.id });
   }
   if (p.startsWith('/v1/msg/admin/')) {
@@ -422,6 +437,11 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   const sub = cm[2] || '', isGroup = chat.kind === 'group', isAdminRole = chat.role === 'owner' || chat.role === 'admin';
   const touch = () => DB.prepare('UPDATE chats SET updated = ? WHERE id = ?').bind(now, chat.id).run();
 
+  if (sub === '/ws-ticket' && m === 'POST') {
+    const device = String(body.device || ''); if (!(await myDevice(env, uid, device))) return fail(403, 'Register this device first');
+    const t = b64u(crypto.getRandomValues(new Uint8Array(24))); await DB.prepare('INSERT INTO ws_tickets (ticket, uid, chat_id, device, expires) VALUES (?, ?, ?, ?, ?)').bind(t, uid, chat.id, device, now + 60e3).run();
+    return json({ ticket: t, expires: now + 60e3, url: `/v1/msg/chats/${chat.id}/ws?t=${encodeURIComponent(t)}&device=${encodeURIComponent(device)}` });
+  }
   if (sub === '/ws' && m === 'GET') {
     if ((req.headers.get('upgrade') || '').toLowerCase() !== 'websocket') return fail(426, 'Open this as a WebSocket');
     if (!env.CHATS) return fail(503, 'Live updates are off; poll /v1/msg/chats instead');
@@ -626,12 +646,12 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   { const rm = sub.match(/^\/ref\/([A-Za-z0-9_-]{16,40})$/); if (rm && m === 'GET') {
     const row = await DB.prepare('SELECT * FROM msg_refs WHERE id = ? AND chat_id = ?').bind(rm[1], chat.id).first(); if (!row) return fail(404, 'No such file');
     /* bh-stream: playing gets the sender's MP3 streaming copy (s:<key>) when there is one; ?dl=1 always gets the original, as a download */
-    const dl = new URL(req.url).searchParams.get('dl') === '1', rg = req.headers.get('range'), mm = rg && rg.match(/bytes=(\d*)-(\d*)/);
+    const dl = new URL(req.url).searchParams.get('dl') === '1', rg = req.headers.get('range');
     let key = `users/${row.uid}/files/${row.file_key}`, head = null, stream = false;
     if (!dl && env.FILES && !/^s:/.test(row.file_key)) { const sk = `users/${row.uid}/files/s:${row.file_key}`; head = await env.FILES.head(sk); if (head) { key = sk; stream = true; } }
     if (!head) head = env.FILES && await env.FILES.head(key); if (!head) return fail(410, 'The sender removed this file from their cloud.');
     const type = stream ? 'audio/mpeg' : mediaType(head.httpMetadata && head.httpMetadata.contentType), safe = { 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox", 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=300', 'access-control-allow-origin': '*', ...(dl ? { 'content-disposition': 'attachment; filename*=UTF-8\'\'' + encodeURIComponent(row.name || 'file') } : {}) };
-    if (mm && (mm[1] || mm[2])) { const size = head.size, start = mm[1] ? +mm[1] : Math.max(0, size - +mm[2]), end = mm[1] && mm[2] ? Math.min(+mm[2], size - 1) : size - 1; if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
+    const R = parseRange(rg, head.size); if (R) { const size = head.size, { start, end } = R; if (R.bad) return new Response(null, { status: 416, headers: { ...safe, 'content-range': `bytes */${size}` } });
       const part = await env.FILES.get(key, { range: { offset: start, length: end - start + 1 } }); return new Response(part.body, { status: 206, headers: { ...safe, 'content-type': type, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1) } }); }
     const obj = await env.FILES.get(key); return new Response(obj.body, { headers: { ...safe, 'content-type': type, 'content-length': String(obj.size) } });
   } }

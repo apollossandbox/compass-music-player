@@ -22,7 +22,12 @@
 // The page lists the projects (cover, title, play); each plays its songs in order. /s/:id/cover/:g is project g's cover.
 // "Only people signed in" (require_account): the audio, download and play routes need a sign-in token or the
 // short-lived signed pass from /meta (an audio element can't send a header), same idea as streamLink in index.js.
+// Downloads off (bh-sec3): /a/ only ever plays the MP3 streaming copy (or an original that is an MP3 itself, which is what
+// would be streamed anyway), never a lossless original, with Content-Disposition: inline and no-store. The limit that stays:
+// anything a browser can play can be recorded or saved by someone determined; "downloads off" means no file and no full-quality copy.
+// Plays (bh-sec3): counted once per listener (signed-in uid, else IP) per song per 30 minutes, and at most 600 an hour per IP.
 import { wavBytes, mp3Rate, toWav } from './wav.js';
+import { hit, clientIp, parseRange } from './limits.js';
 const keyOk = k => typeof k === 'string' && /^[A-Za-z0-9:_.-]{1,120}$/.test(k);
 const idOk = s => /^[A-Za-z0-9_-]{10,12}$/.test(s);
 const SKINS = ['crystal', 'dk', 'chrome', 'visualizer', 'nightshift', 'aluminum', 'glassred', 'cadet', 'classic'];
@@ -80,11 +85,11 @@ const ownerView = (s, origin) => ({ id: s.id, url: origin + '/s/' + s.id, kind: 
 /* ---------- R2 file with Range ---------- */
 async function serveFile(env, req, key, extra = {}) {
   const head = await env.FILES.head(key); if (!head) return null;
-  const size = head.size, rg = req.headers.get('range'), mm = rg && rg.match(/^bytes=(\d*)-(\d*)$/), ct = extra.type || (head.httpMetadata && head.httpMetadata.contentType) || 'application/octet-stream';
+  const size = head.size, R = parseRange(req.headers.get('range'), size), ct = extra.type || (head.httpMetadata && head.httpMetadata.contentType) || 'application/octet-stream';
   const base = { 'content-type': ct, 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox", 'accept-ranges': 'bytes', 'access-control-allow-origin': '*', 'cache-control': extra.cache || 'private, max-age=300', ...(head.httpEtag ? { etag: head.httpEtag } : {}), ...(extra.headers || {}) };
-  if (mm && (mm[1] || mm[2])) {
-    let start, end; if (mm[1]) { start = +mm[1]; end = mm[2] ? Math.min(+mm[2], size - 1) : size - 1; } else { start = Math.max(0, size - +mm[2]); end = size - 1; }
-    if (!(start < size) || start > end) return new Response(null, { status: 416, headers: { ...base, 'content-range': `bytes */${size}` } });
+  if (R) {
+    const { start, end } = R;
+    if (R.bad) return new Response(null, { status: 416, headers: { ...base, 'content-range': `bytes */${size}` } });
     const obj = req.method === 'HEAD' ? null : await env.FILES.get(key, { range: { offset: start, length: end - start + 1 } });
     return new Response(obj ? obj.body : null, { status: 206, headers: { ...base, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1) } });
   }
@@ -170,7 +175,11 @@ export async function shareRoute(req, env, { json, fail, firebaseUser }) {
   if (what === 'cover') { const F = n != null && s.kind === 'folder' ? parseFolder(s) : null, ck = n == null ? s.cover_key : F && F.groups[n] ? F.groups[n].cover : null; /* /cover/:g is project g of a folder link */
     if (!ck || !env.FILES) return fail(404, 'No cover'); const key = `users/${s.uid}/files/${ck}`, h = await env.FILES.head(key), ct = h && h.httpMetadata && h.httpMetadata.contentType; // only real image types: an owner's file must never run as a page on this site
     const r = h && await serveFile(env, req, key, { cache: 'public, max-age=86400', type: /^image\/(png|jpeg|webp|gif|avif)$/.test(ct || '') ? ct : 'application/octet-stream' }); return r || fail(404, 'No cover'); }
-  if (what === 'play') { if (m !== 'POST') return fail(405, 'Not allowed'); if (!(await allowed())) return fail(401, 'Sign in to listen'); await env.DB.prepare('UPDATE shares SET plays = plays + 1 WHERE id = ? AND disabled = 0').bind(s.id).run(); return nocache(json({ ok: true })); }
+  if (what === 'play') { if (m !== 'POST') return fail(405, 'Not allowed'); if (!(await allowed())) return fail(401, 'Sign in to listen');
+    const ip = clientIp(req), u = await firebaseUser(req, env), who = u ? 'u:' + u.uid : 'ip:' + ip, b = await req.json().catch(() => ({})) || {}, song = Number.isInteger(b.n) && b.n >= 0 && b.n < 1000 ? b.n : 'x';
+    if (await hit(env, 'ip:' + ip + ':play', 600, 3600e3)) return nocache(json({ ok: true, counted: false }));
+    if (await hit(env, `play:${s.id}:${who}:${song}`, 1, 1800e3)) return nocache(json({ ok: true, counted: false })); // the same listener and song again soon: not counted twice
+    await env.DB.prepare('UPDATE shares SET plays = plays + 1 WHERE id = ? AND disabled = 0').bind(s.id).run(); return nocache(json({ ok: true, counted: true })); }
   if (what === 'a' || what === 'd') {
     if (m !== 'GET' && m !== 'HEAD') return fail(405, 'Not allowed');
     const it = n == null ? null : items[n]; if (!it) return fail(404, 'No such song'); if (!env.FILES) return fail(503, 'Cloud storage is not switched on');
@@ -178,9 +187,12 @@ export async function shareRoute(req, env, { json, fail, firebaseUser }) {
     if (!(await allowed())) return fail(401, 'Sign in to listen');
     /* playing: the streaming copy when there is one (one HEAD per request: cheaper than keeping it in the share, and a copy made
        after the link was shared is picked up at once). It's always an MP3. Downloads always get the original. */
-    if (what === 'a') { const sk = `users/${s.uid}/files/s:${it.key}`, sh = await env.FILES.head(sk); if (sh) return (await serveFile(env, req, sk, { type: 'audio/mpeg', cache: 'private, max-age=300' })) || fail(404, 'This song is not in the cloud any more'); }
+    const lock = what === 'a' && !s.allow_download, lockHdr = lock ? { 'content-disposition': 'inline' } : {}, lockCache = c => lock ? 'no-store' : c;
+    if (what === 'a') { const sk = `users/${s.uid}/files/s:${it.key}`, sh = await env.FILES.head(sk); if (sh) return (await serveFile(env, req, sk, { type: 'audio/mpeg', cache: lockCache('private, max-age=300'), headers: lockHdr })) || fail(404, 'This song is not in the cloud any more'); }
     const key = `users/${s.uid}/files/${it.key}`, head = await env.FILES.head(key); if (!head) return fail(404, 'This song is not in the cloud any more');
     const ct0 = head.httpMetadata && head.httpMetadata.contentType, type = ct0 && /^audio\/[a-z0-9.+-]+$/i.test(ct0) ? ct0 : MIME[it.ext] || 'audio/mpeg'; // audio types only (never HTML)
+    if (lock) { if (!/^audio\/(mpeg|mp3)$/i.test(type)) return nocache(fail(409, "This song isn't ready to play yet. Try again in a little while.")); // only the streaming copy, never a lossless original
+      return (await serveFile(env, req, key, { type: 'audio/mpeg', headers: lockHdr, cache: 'no-store' })) || fail(404, 'This song is not in the cloud any more'); }
     const ext = it.ext || EXT[type] || 'mp3', name = (it.title || 'song').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().slice(0, 120) || 'song';
     const headers = what === 'd' ? { 'content-disposition': `attachment; filename="${name.replace(/[^\x20-\x7e]/g, '_')}.${ext}"; filename*=UTF-8''${encodeURIComponent(name + '.' + ext)}` } : {};
     const cache = what === 'a' && !/^audio\/(mpeg|mp3)$/i.test(type) ? 'no-cache' : 'private, max-age=300'; /* an original without its copy yet: don't keep it, the copy may come soon */
