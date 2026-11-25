@@ -1,5 +1,5 @@
 {
-  "version": "2.0.49",
+  "version": "2.0.50",
   "installerVersion": "2.0.46",
   "live": {
     "shell": "8e0aa528e99268d9",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "e192b2fe2b640c62239e20bd4e616e4f97733f2d14d0738ac46c57a373b50833",
-        "size": 1337736
+        "sha256": "05551f4a3bb0d38e669098137558b7ed8df288598b2954a3a58ea8103fa84152",
+        "size": 1338549
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,18 @@
   "file": "Compass-Setup.exe",
   "size": 85071229,
   "sha256": "7789227477de1d5abae0830a3a8171fdbf825a0105d9fb00271e8592f0ff92a2",
-  "notes": "Shared links and the phone app play an MP3 copy of each song, so iPhones play every song, including 32-bit WAVs. Downloads always give the original; MP3 originals download as WAV. Compass Music Player makes the phone copies in the background after uploads (shown as Preparing for phones in the uploads widget). Phone and web: disc headers are smaller and quieter. Security: closed several ways around the cloud storage limit, a way to re-claim an album that was taken back, unlimited chat files, and artist name squatting.",
+  "notes": "Chrome style: the playing song shows red bars instead of a red key (red keys are only for play and pause), and its title is bright and easy to read. Phone and web: the album or project page's big key shows Pause while that music plays. Phone and web: Now Playing's CD button is the CD pill, like the album page.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.50",
+      "d": "2026-11-25",
+      "items": [
+        "Chrome style: the playing song shows red bars instead of a red key (red keys are only for play and pause), and its title is bright and easy to read.",
+        "Phone and web: the album or project page's big key shows Pause while that music plays.",
+        "Phone and web: Now Playing's CD button is the CD pill, like the album page."
+      ]
+    },
     {
       "v": "2.0.49",
       "d": "2026-11-25",
@@ -291,20 +300,6 @@
       "items": [
         "Clicking the song that is playing starts it over from the top, with its start animation. A paused song resumes.",
         "Phone and web: the menu on a project no longer has an Open row (tap the project to open it); the menu icons line up."
-      ]
-    },
-    {
-      "v": "2.0.30",
-      "d": "2026-11-25",
-      "items": [
-        "The CD Player's disc screen no longer has a Library button; All discs is the way back. Its icon is now three Compass discs stacked.",
-        "All discs no longer puts a grey box on a disc card.",
-        "The CD key on a project opens the clean view (just the case, the close button and the eye). The eye shows the full toolbar.",
-        "Light studio: the viewer's toolbar, arrows, caption and eye button are dark and readable.",
-        "Menus, dialogs and side panels no longer show light seams around their borders (no glass blur stacked inside glass).",
-        "The search box sits flat inside its pill, with no inner box.",
-        "Sync now also sends your 3D cases to the cloud, with a 'Sending 3D cases' bar, so the phone shows the same cases as the desktop.",
-        "Phone and web: a project's Download, CD and Play are round keys like the desktop app (the CD key has the Compass logo)."
       ]
     }
   ]
