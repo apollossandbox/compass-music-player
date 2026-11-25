@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.60 · 2026-11-25
+
+- Shared links: Compass logo, song title with project and artist under it, shuffle / previous / play / next / repeat, Share and Export buttons, and disc names in the song list.
+
 ## 2.0.59 · 2026-11-25
 
 - Fixes Compass Music Player 2.0.58 not starting ("Cannot find module ./guard"): the missing file is now in the installer, and the build checks for this.
