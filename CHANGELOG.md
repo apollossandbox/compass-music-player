@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.41 · 2026-11-25
+
+- CD Creator: quick buttons under the case jump to a part: Panel, Panel back, Back tray, Under tray, Disc (the 3D case turns to it).
+
 ## 2.0.40 · 2026-11-25
 
 - See all in the sidebar works while the CD viewer is open (it closes the viewer and opens the list).

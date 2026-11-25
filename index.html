@@ -1222,6 +1222,8 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 .ps.locked { grid-template-columns: minmax(0, 1fr); }
 .ps.locked .ps-tools, .ps.locked .ps-dock { display: none; }
 .ps.locked .ps-docs, .ps.locked .ps-canvas, .ps.locked .ps-status { grid-column: 1 / -1; }
+.ps-faces { position: absolute; z-index: 5; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--p2, var(--panel)); border: 1px solid var(--p0, var(--line)); box-shadow: 0 10px 26px -14px rgba(0,0,0,.55); white-space: nowrap; }
+.ps-faces button { height: 30px; padding: 0 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; color: var(--pt2, var(--ink2)); background: none; border: 0; cursor: pointer; } .ps-faces button:hover { color: var(--pt, var(--ink)); background: color-mix(in srgb, currentColor 10%, transparent); } .ps-faces button.on { color: var(--pt, var(--ink)); background: color-mix(in srgb, var(--acc, #78bcff) 22%, transparent); }
 .ps.locked .ps-canvas canvas.cd3d { cursor: grab; }
 .psd-v.lockt { gap: 7px; } .psd-v .sw2 { position: relative; width: 24px; height: 14px; border-radius: 7px; background: var(--p5); flex: none; transition: background .2s; }
 .psd-v .sw2::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--panel); transition: transform .3s var(--ease); }
@@ -4097,7 +4099,7 @@ function cdGridHTML(c) {
     <div class="ps-tools" id="pstools"></div>
     <div class="ps-docs" role="tablist">${cdTabs(c).map(id => { const x = col(id); return `<button class="psd ${id === c.id ? 'on' : ''}" role="tab" aria-selected="${id === c.id}" data-act="cd-tab" data-id="${id}" title="${esc(x.name)}">${ico('disc', 13)}<span>${esc(x.name)}</span>${cdTabs(c).length > 1 ? `<i class="psd-close" data-act="cd-tabx" data-id="${id}" role="button" aria-label="Close ${esc(x.name)}" title="Close">${ico('x', 11)}</i>` : ''}</button>`; }).join('')}${cdList().some(x => !cdTabs(c).includes(x.id)) ? `<button class="psd-add" data-act="cd-tabadd" title="Open project" aria-label="Open project">${ico('plus', 13)}</button>` : ''}
       <span class="grow"></span><div class="psd-view">${seg('cdv', [['3d', '3D case'], ['2d', 'Print sheet']], three ? '3d' : '2d', 'cd-view')}</div><button class="psd-v" data-act="vw-open-case" title="Full-screen viewer (case or disc only)">${ico('cube', 13)} Viewer</button><button class="psd-x" data-act="cd-full" title="${UI.psFull ? 'Exit full screen (Esc)' : 'Full screen'}" aria-label="${UI.psFull ? 'Exit full screen' : 'Full screen'}">${ico(UI.psFull ? 'shrink' : 'expand', 14)}</button></div>
-    <div class="ps-canvas" id="cdview">${three ? '' : '<div class="ps-scroll" id="psscroll"><canvas id="cd2d"></canvas></div>'}</div>
+    <div class="ps-canvas" id="cdview"><div class="ps-faces" id="psfaces" role="toolbar" aria-label="Case parts"></div>${three ? '' : '<div class="ps-scroll" id="psscroll"><canvas id="cd2d"></canvas></div>'}</div>
     <div class="ps-status" id="psstatus"></div>
     <aside class="ps-dock">
       <section class="ps-panel props"><header class="ps-ph"><b>Properties</b></header><div class="ps-pb" id="cdpanel"></div></section>
@@ -4277,7 +4279,10 @@ function renderPsLayers() {
   $('#pslfoot').innerHTML = `<button data-act="cd-addtext" title="New text layer" aria-label="New text layer">${ico('type', 15)}</button><button data-act="cd-addimg" title="Place image" aria-label="Place image">${ico('image', 15)}</button>${c.cover && srcs['art:' + c.cover] ? `<button data-act="cd-addcover" title="Place project cover" aria-label="Place project cover">${ico('plus', 15)}</button>` : ''}
     <span class="grow"></span><button data-act="cd-dup" title="Duplicate layer" aria-label="Duplicate layer" ${has ? '' : 'disabled'}>${ico('copy', 15)}</button><button data-act="cd-up" data-id="${sel || ''}" title="Bring forward" aria-label="Bring forward" ${has ? '' : 'disabled'}>${ico('up', 15)}</button><button data-act="cd-down" title="Send backward" aria-label="Send backward" ${has ? '' : 'disabled'}>${ico('down', 15)}</button><button data-act="cd-del" data-id="${sel || ''}" title="Delete layer" aria-label="Delete layer" ${has ? '' : 'disabled'}>${ico('trash', 15)}</button>`;
 }
-function renderPsStatus() {
+/* quick buttons under the case: jump straight to a part of the case (the 3D view turns to it) */
+const PS_FACES = [['front', 'Panel'], ['inside', 'Panel back'], ['tray', 'Back tray'], ['trayIn', 'Under tray'], ['disc', 'Disc']];
+function renderPsFaces() { const el = $('#psfaces'); if (!el) return; const html = PS_FACES.map(([k, l]) => `<button class="${S.cd.sheet === k ? 'on' : ''}" data-act="cd-sheet" data-k="${k}" aria-pressed="${S.cd.sheet === k}">${l}</button>`).join(''); if (el.innerHTML !== html) el.innerHTML = html; }
+function renderPsStatus() { renderPsFaces();
   const el = $('#psstatus'), c = cdCol(); if (!el || !c) return;
   const three = S.cd.view === '3d', sh = SHEETS[S.cd.sheet], ts = colTracks(c), sec = totalSec(ts) + Math.max(0, ts.length - 1) * 2;
   const z = three ? Math.round(44 / ((C3 && C3.tz) || 44) * 100) : Math.round((S.cd.zoom || 1) * 100);
@@ -5196,6 +5201,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.41', d: '2026-11-25', items: ['CD Creator: quick buttons under the case jump to a part: Panel, Panel back, Back tray, Under tray, Disc (the 3D case turns to it).'] },
   { v: '2.0.40', d: '2026-11-25', items: ['See all in the sidebar works while the CD viewer is open (it closes the viewer and opens the list).', 'The sidebar\'s cover grids grow with the window: as many rows as fit, up to 18 per section, and a short Projects list gives its room to Albums.'] },
   { v: '2.0.39', d: '2026-11-25', items: ['The song\'s Details sheet has a Track menu row (versions, audio folders, DAW project files) right under Open in FL Studio.', 'The song menu says Open in FL Studio without the (Song) label.'] },
   { v: '2.0.38', d: '2026-11-25', items: ['Open in FL Studio (and every other DAW) shows the DAW\'s own icon instead of a play arrow, in the song menu and the song\'s Details sheet.'] },
