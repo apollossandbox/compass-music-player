@@ -1,5 +1,5 @@
 {
-  "version": "2.0.30",
+  "version": "2.0.31",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "1d58c0dd6475ba64",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "0df605656c4b57118bb654fadb1ac44f4c5d4e03e1c2fc4ccc40ae4afb6f070f",
-        "size": 1176177
+        "sha256": "edd879d1e1c819d399b92a3e05f477b1f41f14de9b28fd2042ac0f6c5ca502c8",
+        "size": 1176606
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -105,15 +105,23 @@
         "size": 4369844
       }
     ],
-    "shellSrc": "0faf3cfc16ac92d3",
-    "installerShell": "1d58c0dd6475ba64"
+    "installerShell": "1d58c0dd6475ba64",
+    "shellSrc": "0faf3cfc16ac92d3"
   },
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "The CD Player's disc screen no longer has a Library button; All discs is the way back. Its icon is now three Compass discs stacked. All discs no longer puts a grey box on a disc card. The CD key on a project opens the clean view (just the case, the close button and the eye). The eye shows the full toolbar. Light studio: the viewer's toolbar, arrows, caption and eye button are dark and readable. Menus, dialogs and side panels no longer show light seams around their borders (no glass blur stacked inside glass). The search box sits flat inside its pill, with no inner box. Sync now also sends your 3D cases to the cloud, with a 'Sending 3D cases' bar, so the phone shows the same cases as the desktop. Phone and web: a project's Download, CD and Play are round keys like the desktop app (the CD key has the Compass logo).",
+  "notes": "Clicking the song that is playing starts it over from the top, with its start animation. A paused song resumes. Phone and web: the menu on a project no longer has an Open row (tap the project to open it); the menu icons line up.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.31",
+      "d": "2026-11-25",
+      "items": [
+        "Clicking the song that is playing starts it over from the top, with its start animation. A paused song resumes.",
+        "Phone and web: the menu on a project no longer has an Open row (tap the project to open it); the menu icons line up."
+      ]
+    },
     {
       "v": "2.0.30",
       "d": "2026-11-25",
@@ -181,7 +189,7 @@
       "d": "2026-11-25",
       "items": [
         "Plug-ins: a new Plug-ins section in Settings. Official plug-ins are bundled with the app and off until you turn them on.",
-        "Compass Soundboard is the first official plug-in: round glossy sound buttons, trim editor, global hotkeys, presets (.compasspreset files from the standalone app work), Dial Board and Drum Pad. Turn it on in Settings \u203a Plug-ins; it appears in the sidebar as Soundboard.",
+        "Compass Soundboard is the first official plug-in: round glossy sound buttons, trim editor, global hotkeys, presets (.compasspreset files from the standalone app work), Dial Board and Drum Pad. Turn it on in Settings › Plug-ins; it appears in the sidebar as Soundboard.",
         "The soundboard keeps its sounds, presets and keys when you turn it off. Turning it off stops its sounds and releases its keys and the microphone straight away.",
         "If you used the standalone Compass Soundboard app, turning the plug-in on offers to copy your library in. The original is left as it is.",
         "In the browser version the plug-in is listed with \"Available in the desktop app\".",
@@ -264,7 +272,7 @@
       "v": "2.0.14",
       "d": "2026-11-25",
       "items": [
-        "Settings \u203a Experimental build: get test versions early. Off by default.",
+        "Settings › Experimental build: get test versions early. Off by default.",
         "Small fixes now install by themselves in the background and load when nothing is playing.",
         "Library covers: 2D or 3D is set per page. Hold Shift when you right-click to apply to every page.",
         "Changing a setting no longer makes the whole page jump. Only the button you pressed moves.",
@@ -294,13 +302,6 @@
         "Your CDs: right-click a design to open it, use it as the CD's design, or delete it.",
         "Verified digital albums can't be edited in the CD Creator; you're offered Make My Version instead.",
         "CD viewer: the Simple button is back to its normal size."
-      ]
-    },
-    {
-      "v": "2.0.11",
-      "d": "2026-11-25",
-      "items": [
-        "The window title and update messages also show plain version numbers."
       ]
     }
   ]
