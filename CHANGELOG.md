@@ -2,6 +2,14 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.36 · 2026-11-25
+
+- The ⋯ on a song opens its Details sheet: share, insights, notes, replace audio, add to queue, your DAW, export, move, duplicate, more tools.
+- More info shows the song's versions: tap one to make it active, add a new version, rename, export or delete versions, and edit Key and BPM.
+- The song right-click menu is shorter: Play, Open in FL Studio (or Link DAW session), Add to queue, then Details…, then Export, Move, Duplicate, Add to, Status, then Remove and Delete.
+- New: Add to queue plays a song right after the one that's playing.
+- Versions added on the web app come into this computer and download in the background.
+
 ## 2.0.35 · 2026-11-25
 
 - Share a song or a project with a link that plays in any browser: Copy link, who has access (anyone with the link, or only people signed in), allow downloads, play count, reset or turn off the link. From a project's ⋯ menu, the Share & export pop, and the web app.
