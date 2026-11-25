@@ -14,6 +14,7 @@ import { adminPage } from './admin.js';
 import { account as cloudAccount, limitOf, canUpload, TRIAL_MS } from './cloud.js';
 import { mobilePage } from './mobile.js';
 import { cloudRoute } from './cloud.js';
+import { profilesRoute } from './profiles.js';
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
 const fail = (status, error) => json({ error }, status);
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -103,6 +104,7 @@ async function route(req, env) {
   { const sc = p.match(/^\/v1\/store\/([^/]+)\/cover$/); if (sc && m === 'GET') { const rel = await env.DB.prepare('SELECT cover FROM releases WHERE id = ?').bind(decodeURIComponent(sc[1])).first(); const obj = rel && rel.cover && env.FILES && await env.FILES.get(`releases/${decodeURIComponent(sc[1])}/${rel.cover}`); if (!obj) return fail(404, 'No cover');
     return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); } }
 
+  { const pr = await profilesRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env), isAdmin: u => isAdmin(u, env) }); if (pr) return pr; } // profiles, follows, blocks (src/profiles.js; some work signed out)
   const user = await firebaseUser(req, env);
   if (!user) return fail(401, 'Sign in first');
   const body = m === 'POST' && !p.startsWith('/v1/admin/upload/') && !p.startsWith('/v1/cloud') ? await req.json().catch(() => ({})) : {};

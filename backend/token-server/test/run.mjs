@@ -120,6 +120,219 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
   const st = (await call('/v1/store')).j.releases.find(r => r.id === 'movie'); ok('Store lists the kit', st && st.cdkit && st.cdkit.keys.length === 2 && st.cdkit.bleed === 3);
   const img = await mf.dispatchFetch('http://x/v1/store/movie/cd/front'); ok('Store serves a panel', img.status === 200 && (await img.text()) === 'PNGFRONT');
   ok('admin can take the design off', (await mf.dispatchFetch('http://x/v1/admin/cdkit/movie', { method: 'DELETE', headers: { authorization: 'Bearer dev:a1:admin@example.com' } })).status === 200 && !(await call('/v1/store')).j.releases.find(r => r.id === 'movie').cdkit); }
+{ // profiles, follows and blocks (src/profiles.js)
+  const go = async (method, path, { as, body, raw, type } = {}) => {
+    const headers = { ...(as ? { authorization: 'Bearer dev:' + as } : {}) };
+    if (body !== undefined) headers['content-type'] = 'application/json'; if (type) headers['content-type'] = type;
+    const opts = () => ({ method, headers, body: raw !== undefined ? raw : body !== undefined ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined });
+    const r = await mf.dispatchFetch('http://x' + path, opts()).catch(() => mf.dispatchFetch('http://x' + path, opts())); // once more if a refused big upload dropped the shared connection
+    const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { j = t; } return { s: r.status, j, h: r.headers };
+  };
+  const A = 'a1:admin@example.com', P1 = 'p1:alice@example.com', P2 = 'p2:bob@example.com', P3 = 'p3:carol@example.com', P4 = 'p4:dave@example.com', P8 = 'p8:erin@example.com';
+  const webp = (w, h, size = 200) => { // a WebP (lossless) header for a w x h picture, padded to size bytes
+    const b = new Uint8Array(size), s = (o, t) => [...t].forEach((c, i) => { b[o + i] = c.charCodeAt(0); }), le = (o, v) => { b[o] = v & 255; b[o + 1] = v >> 8 & 255; b[o + 2] = v >> 16 & 255; b[o + 3] = v >>> 24 & 255; };
+    s(0, 'RIFF'); le(4, size - 8); s(8, 'WEBPVP8L'); le(16, size - 20); b[20] = 0x2f; le(21, ((w - 1) & 0x3fff) | (((h - 1) & 0x3fff) << 14)); return b; };
+  const prof = async (h, as) => (await go('GET', '/v1/u/' + h, { as })).j.profile;
+  const setH = (as, handle) => go('POST', '/v1/me/handle', { as, body: { handle } });
+  const put = (as, body) => go('PUT', '/v1/me/profile', { as, body });
+
+  // auth on every write route (and the signed-in reads)
+  const writes = [['GET', '/v1/me/profile'], ['PUT', '/v1/me/profile'], ['DELETE', '/v1/me/profile'], ['POST', '/v1/me/handle'], ['POST', '/v1/me/avatar'], ['DELETE', '/v1/me/avatar'], ['POST', '/v1/me/banner'], ['DELETE', '/v1/me/banner'],
+    ['POST', '/v1/follow/alice'], ['DELETE', '/v1/follow/alice'], ['POST', '/v1/block/alice'], ['DELETE', '/v1/block/alice'], ['GET', '/v1/me/requests'], ['POST', '/v1/me/requests/p2'], ['GET', '/v1/me/blocks'],
+    ['POST', '/v1/admin/profile/verified'], ['POST', '/v1/admin/profile/rename'], ['POST', '/v1/admin/profiles/reset']];
+  { const res = await Promise.all(writes.map(([m, p]) => go(m, p, { body: m === 'POST' || m === 'PUT' ? {} : undefined }))); const bad = writes.filter((w, i) => res[i].s !== 401); ok('profiles: every signed-in route refuses no sign-in (' + writes.length + ')', !bad.length); if (bad.length) console.log(bad); }
+  ok('profiles: a forged token is refused', (await mf.dispatchFetch('http://x/v1/me/profile', { headers: { authorization: 'Bearer abc.def.ghi' } })).status === 401);
+  { const adm = writes.filter(w => w[1].startsWith('/v1/admin/')); const res = await Promise.all(adm.map(([m, p]) => go(m, p, { as: P1, body: { handle: 'alice', verified: true, to: 'x1', confirm: 'RESET' } }))); ok('profiles: admin routes refuse other accounts', res.every(r => r.s === 403)); }
+
+  // first sign-in and handles
+  const a0 = await go('GET', '/v1/me/profile', { as: A });
+  ok('profiles: admin gets @sxteenways on the first GET', a0.s === 200 && a0.j.profile.handle === 'sxteenways' && a0.j.profile.joined > 0 && a0.j.profile.birth_vis === 'me');
+  ok('profiles: joined stays the same', (await go('GET', '/v1/me/profile', { as: A })).j.profile.joined === a0.j.profile.joined);
+  const p10 = (await go('GET', '/v1/me/profile', { as: P1 })).j.profile;
+  ok('profiles: a new account has no handle yet', p10.handle === null && p10.counts.followers === 0 && p10.requests === 0 && p10.private === false && Array.isArray(p10.roles));
+  { const h = async (x, as) => (await go('GET', '/v1/handles/' + x, { as })).j;
+    const f = await h('alice'), r = await h('Compass'), i = await h('a'), t = await h('sxteenways'), ad = await h('support', A), mineH = await h('sxteenways', A), dots = await h('..x'), dd = await h('__');
+    ok('handles: free one is available', f.valid && f.available && f.reason === null);
+    ok('handles: reserved one is not (any case)', r.valid && !r.available && r.reason === 'reserved' && r.handle === 'compass');
+    ok('handles: too short is invalid', !i.valid && i.reason === 'invalid');
+    ok('handles: taken one is not available', !t.available && t.reason === 'taken');
+    ok('handles: admin may take a reserved one', ad.available && ad.reason === 'reserved');
+    ok('handles: your own shows as yours', mineH.available && mineH.mine);
+    ok('handles: dots are fine, but only dots/underscores are not', dots.valid && !dd.valid); }
+  { const r = await setH(P1, '@Alice'); ok('handles: claim one (stored lowercase)', r.s === 200 && r.j.profile.handle === 'alice'); }
+  ok('handles: unique ignoring case', (await setH(P2, 'ALICE')).s === 409);
+  ok('handles: reserved names are refused', (await setH(P2, 'compass')).s === 409 && (await setH(P2, 'SxteenWays')).s === 409);
+  { const bads = ['bad handle', 'bad!', 'a', 'x'.repeat(21), '..', '_.', 'ü-name', '', 42]; const res = await Promise.all(bads.map(b => setH(P2, b))); ok('handles: bad ones are refused (' + bads.length + ')', res.every(r => r.s === 400 && r.j.field === 'handle')); }
+  ok('handles: 20 characters with _ and . are fine', (await setH(P2, 'b.o_b' + 'x'.repeat(15))).s === 200);
+  ok('handles: claim bob', (await setH(P2, 'bob')).j.profile.handle === 'bob');
+  { await setH(P1, 'alice2'); const free = (await go('GET', '/v1/handles/alice')).j; ok('handles: changing frees the old one at once', free.available);
+    ok('handles: someone else can take the old one', (await setH(P3, 'alice')).s === 200 && (await go('GET', '/v1/u/alice')).s === 200 && (await go('GET', '/v1/u/alice2')).s === 200);
+    await setH(P3, 'carol'); ok('handles: and give it back', (await setH(P1, 'alice')).s === 200 && (await go('GET', '/v1/u/alice2')).s === 404); }
+  await setH(P4, 'dave');
+
+  // PUT /v1/me/profile checks every field
+  { const cases = [['name', 'n'.repeat(51)], ['bio', 'b'.repeat(161)], ['location', 'l'.repeat(31)], ['website', 'http://example.com'], ['website', 'https://' + 'w'.repeat(90) + '.com'], ['website', 'javascript:alert(1)'], ['website', 'ftp://example.com'],
+      ['website', 'https://user:pw@example.com'], ['website', 'https://localhost'], ['website', 'https://exa mple.com'], ['name', 42], ['name', 'tab\there'], ['bio', 'nul\u0000'],
+      ['birth', '2000-02-30'], ['birth', '2000/01/01'], ['birth', '1850-01-01'], ['birth', '2999-01-01'], ['birth', 20000101], ['birth_vis', 'friends'], ['roles', ['dj']], ['roles', 'artist'], ['roles', ['artist', 'artist', 'artist', 'artist', 'artist']],
+      ['skin', 'neon'], ['tone', 'blue'], ['private', 'yes'], ['artist', 'a'.repeat(51)], ['handle', 'zed'], ['avatar', 'x'], ['color', 'red']];
+    const res = await Promise.all(cases.map(([k, v]) => put(P1, { [k]: v }))); const wrong = cases.filter((c, i) => res[i].s !== 400 || res[i].j.field !== c[0]);
+    ok('profile: ' + cases.length + ' bad values are refused with the field named', !wrong.length); if (wrong.length) console.log(wrong, res.filter(r => r.s !== 400)); }
+  ok('profile: empty change is refused', (await put(P1, {})).s === 400);
+  ok('profile: not JSON is refused', (await go('PUT', '/v1/me/profile', { as: P1, body: 'not json' })).s === 400 && (await go('PUT', '/v1/me/profile', { as: P1, body: [1] })).s === 400);
+  ok('profile: a huge request is refused', (await put(P1, { bio: 'x'.repeat(9000) })).s === 413);
+  { const r = await put(P1, { name: '  Alice K  ', bio: 'Line one\r\nLine two ' + '🎵'.repeat(100), location: 'Lagos', website: 'example.com/alice', birth: '2000-01-15', birth_vis: 'public', roles: ['artist', 'listener'], artist: 'Alice K', skin: 'dk', tone: 'dark' });
+    const pr = r.j.profile; ok('profile: good values are saved', r.s === 200 && pr.name === 'Alice K' && pr.bio.startsWith('Line one\nLine two') && pr.website === 'https://example.com/alice' && pr.birth === '2000-01-15' && pr.roles.join() === 'listener,artist' && pr.skin === 'dk' && pr.tone === 'dark' && pr.artist === 'Alice K');
+    if (r.s !== 200) console.log(r.j); }
+  ok('profile: a 160-emoji bio fits (counted in characters)', (await put(P1, { bio: '🎵'.repeat(160) })).s === 200 && (await put(P1, { bio: 'Bio' })).s === 200);
+  ok('profile: style and light/dark can be cleared', (await put(P2, { skin: null, tone: 'light' })).j.profile.tone === 'light');
+  { const pu = await prof('alice'); ok('public profile signed out: every field, no viewer fields', pu.handle === 'alice' && pu.name === 'Alice K' && pu.location === 'Lagos' && pu.birth === '2000-01-15' && pu.joined > 0 && Array.isArray(pu.releases) && pu.counts.followers === 0 && !('followsYou' in pu) && !('following' in pu) && !('uid' in pu) && !('skin' in pu));
+    ok('public profile: Alice\'s own view', (await prof('ALICE', P1)).me === true); }
+  await put(P1, { birth_vis: 'me' }); ok('birth date hidden when only-me', (await prof('alice')).birth === null && (await prof('alice', P2)).birth === null && (await prof('alice', P1)).birth === '2000-01-15');
+  ok('unknown profile is 404', (await go('GET', '/v1/u/nobody')).s === 404 && (await go('GET', '/v1/u/' + encodeURIComponent('%%'))).s === 404);
+
+  // pictures
+  { const r1 = await go('POST', '/v1/me/avatar', { as: P1, raw: webp(400, 400, 5000), type: 'image/webp' }); ok('avatar: upload a 400x400 webp', r1.s === 200 && /^\/v1\/pub\/avatars\/p1\/[a-f0-9]{24}\.webp$/.test(r1.j.avatar)); if (r1.s !== 200) console.log(r1.j);
+    const g = await mf.dispatchFetch('http://x' + r1.j.avatar); ok('avatar: served publicly, cached for a year', g.status === 200 && g.headers.get('cache-control') === 'public, max-age=31536000, immutable' && g.headers.get('content-type') === 'image/webp' && (await g.arrayBuffer()).byteLength === 5000);
+    const r2 = await go('POST', '/v1/me/avatar', { as: P1, raw: webp(410, 400, 300 * 1024) }); ok('avatar: a new one replaces it (300 KB is fine)', r2.s === 200 && r2.j.avatar !== r1.j.avatar);
+    ok('avatar: the old file is deleted', (await mf.dispatchFetch('http://x' + r1.j.avatar)).status === 404 && !(await (await mf.getR2Bucket('FILES')).head(r1.j.avatar.slice(4))));
+    ok('avatar: profile JSON has the new URL', (await prof('alice')).avatar === r2.j.avatar);
+    ok('avatar: over 300 KB is refused', (await go('POST', '/v1/me/avatar', { as: P1, raw: webp(400, 400, 300 * 1024 + 1) })).s === 413);
+    ok('avatar: not a webp is refused', (await go('POST', '/v1/me/avatar', { as: P1, raw: new TextEncoder().encode('\x89PNG\r\n' + 'x'.repeat(100)) })).s === 415 && (await go('POST', '/v1/me/avatar', { as: P1, raw: webp(400, 400), type: 'image/png' })).s === 415);
+    ok('avatar: wrong shape or size is refused', (await go('POST', '/v1/me/avatar', { as: P1, raw: webp(400, 200) })).s === 400 && (await go('POST', '/v1/me/avatar', { as: P1, raw: webp(100, 100) })).s === 400 && (await go('POST', '/v1/me/avatar', { as: P1, raw: webp(2000, 2000) })).s === 400);
+    { const an = webp(400, 400); an.set([..."VP8X"].map(c => c.charCodeAt(0)), 12); an[20] = 0x02; ok('avatar: animated is refused', (await go('POST', '/v1/me/avatar', { as: P1, raw: an })).s === 415); }
+    const b1 = await go('POST', '/v1/me/banner', { as: P1, raw: webp(1500, 500, 900 * 1024) }); ok('banner: upload a 1500x500 webp (900 KB)', b1.s === 200 && /^\/v1\/pub\/banners\/p1\/[a-f0-9]{24}\.webp$/.test(b1.j.banner));
+    ok('banner: over 900 KB is refused', (await go('POST', '/v1/me/banner', { as: P1, raw: webp(1500, 500, 900 * 1024 + 1) })).s === 413);
+    ok('banner: a square is refused', (await go('POST', '/v1/me/banner', { as: P1, raw: webp(500, 500) })).s === 400);
+    ok('banner: in the profile', (await prof('alice')).banner === b1.j.banner && (await go('GET', '/v1/me/profile', { as: P1 })).j.profile.banner === b1.j.banner);
+    const d = await go('DELETE', '/v1/me/banner', { as: P1 }); ok('banner: remove it (file deleted too)', d.s === 200 && d.j.banner === null && (await mf.dispatchFetch('http://x' + b1.j.banner)).status === 404 && (await prof('alice')).banner === null);
+    ok('pictures: bad picture paths are 404', (await mf.dispatchFetch('http://x/v1/pub/avatars/p1/../../users/c1/library.json')).status === 404 && (await mf.dispatchFetch('http://x/v1/pub/other/p1/abc.webp')).status === 404); }
+
+  // follow
+  { const f = await go('POST', '/v1/follow/alice', { as: P2 }); ok('follow: a public profile follows at once', f.s === 200 && f.j.following === 'ok');
+    ok('follow: again is fine', (await go('POST', '/v1/follow/alice', { as: P2 })).j.following === 'ok');
+    const pa = await prof('alice', P2), pb = await prof('bob', P1);
+    ok('follow: counts and following', pa.counts.followers === 1 && pa.following === 'ok' && pa.followsYou === false && pa.blocked === false && pa.me === false);
+    ok('follow: "Follows you"', pb.followsYou === true && pb.following === null && pb.counts.following === 1);
+    ok('follow: not yourself', (await go('POST', '/v1/follow/bob', { as: P2 })).s === 400);
+    ok('follow: unknown profile is 404', (await go('POST', '/v1/follow/nobody', { as: P2 })).s === 404);
+    await go('GET', '/v1/me/profile', { as: 'p9:nohandle@example.com' }); ok('follow: needs a username first', (await go('POST', '/v1/follow/alice', { as: 'p9:nohandle@example.com' })).s === 409);
+    ok('follow: unfollow', (await go('DELETE', '/v1/follow/alice', { as: P2 })).j.following === null && (await prof('alice')).counts.followers === 0);
+    await go('POST', '/v1/follow/alice', { as: P2 }); }
+
+  // lists, paged
+  { const extra = ['f1', 'f2', 'f3', 'f4']; for (const x of extra) { await setH(x + ':' + x + '@example.com', 'fan_' + x); await go('POST', '/v1/follow/alice', { as: x + ':' + x + '@example.com' }); }
+    const seen = []; let cursor = null, pages = 0;
+    do { const r = await go('GET', '/v1/u/alice/followers?limit=2' + (cursor ? '&cursor=' + cursor : ''), { as: P2 }); if (r.s !== 200) { console.log(r.j); break; } seen.push(...r.j.users.map(x => x.handle)); cursor = r.j.next; pages++; } while (cursor && pages < 10);
+    ok('lists: followers, two at a time', pages === 3 && seen.length === 5 && new Set(seen).size === 5 && seen.includes('bob'));
+    const fl = await go('GET', '/v1/u/bob/following'); ok('lists: following', fl.s === 200 && fl.j.users.length === 1 && fl.j.users[0].handle === 'alice' && !('uid' in fl.j.users[0]) && fl.j.next === null);
+    const me = (await go('GET', '/v1/u/alice/followers', { as: P2 })).j.users.find(x => x.handle === 'bob'); ok('lists: you are marked in a list', me && me.me === true);
+    for (const x of extra) await go('DELETE', '/v1/follow/alice', { as: x + ':' + x + '@example.com' }); }
+
+  // private profiles
+  { await go('POST', '/v1/me/avatar', { as: P1, raw: webp(400, 400) }); await go('POST', '/v1/me/banner', { as: P1, raw: webp(1500, 500) });
+    ok('private: switch on', (await put(P1, { private: true, birth_vis: 'public' })).j.profile.private === true);
+    const card = await prof('alice', P3), anon = await prof('alice');
+    ok('private: a non-follower gets only the card', card.limited === true && card.name === 'Alice K' && card.bio === 'Bio' && card.avatar && card.counts.followers === 1 && card.private === true && !('location' in card) && !('website' in card) && !('releases' in card) && !('banner' in card) && !('birth' in card) && !('joined' in card));
+    ok('private: signed out gets only the card', anon.limited === true && !('releases' in anon));
+    ok('private: lists are hidden from non-followers', (await go('GET', '/v1/u/alice/followers', { as: P3 })).s === 403 && (await go('GET', '/v1/u/alice/following')).s === 403);
+    const full = await prof('alice', P2); ok('private: an approved follower sees everything', !full.limited && full.location === 'Lagos' && Array.isArray(full.releases) && full.birth === '2000-01-15' && (await go('GET', '/v1/u/alice/followers', { as: P2 })).s === 200);
+    const f = await go('POST', '/v1/follow/alice', { as: P3 }); ok('private: a new follow is pending', f.j.following === 'pending' && (await prof('alice', P3)).following === 'pending' && (await prof('alice', P3)).limited && (await prof('alice')).counts.followers === 1);
+    const rq = await go('GET', '/v1/me/requests', { as: P1 }); ok('private: requests list', rq.j.requests.length === 1 && rq.j.requests[0].uid === 'p3' && rq.j.requests[0].handle === 'carol' && (await go('GET', '/v1/me/profile', { as: P1 })).j.profile.requests === 1);
+    ok('private: bad request action is refused', (await go('POST', '/v1/me/requests/p3', { as: P1, body: { action: 'maybe' } })).s === 400);
+    ok('private: unknown request is 404', (await go('POST', '/v1/me/requests/p7', { as: P1, body: { action: 'approve' } })).s === 404 && (await go('POST', '/v1/me/requests/' + encodeURIComponent('../x'), { as: P1, body: { action: 'approve' } })).s === 400);
+    ok('private: approve', (await go('POST', '/v1/me/requests/p3', { as: P1, body: { action: 'approve' } })).s === 200 && !(await prof('alice', P3)).limited && (await prof('alice', P3)).following === 'ok');
+    await go('POST', '/v1/follow/alice', { as: P4 }); ok('private: deny', (await go('POST', '/v1/me/requests/p4', { as: P1, body: { action: 'deny' } })).s === 200 && (await prof('alice', P4)).following === null);
+    ok('private: cancel a request', (await go('POST', '/v1/follow/alice', { as: P4 })).j.following === 'pending' && (await go('DELETE', '/v1/follow/alice', { as: P4 })).s === 200 && (await go('GET', '/v1/me/requests', { as: P1 })).j.requests.length === 0);
+    await put(P1, { birth_vis: 'followers' }); ok('birth: followers-only shows to followers only', (await prof('alice', P2)).birth === '2000-01-15' && (await prof('alice', P4)).birth === undefined && (await prof('alice', P1)).birth === '2000-01-15');
+    await go('POST', '/v1/follow/alice', { as: P4 }); await put(P1, { private: false });
+    ok('private: going public approves waiting requests', (await prof('alice', P4)).following === 'ok' && (await prof('alice', P4)).birth === '2000-01-15' && (await prof('alice')).birth === null);
+    await go('DELETE', '/v1/follow/alice', { as: P4 }); }
+
+  // blocks
+  { await go('POST', '/v1/follow/bob', { as: P1 }); await go('POST', '/v1/follow/bob', { as: P3 }); await go('POST', '/v1/follow/carol', { as: P2 });
+    const before = (await prof('alice')).counts.followers;
+    ok('block: alice blocks bob', (await go('POST', '/v1/block/bob', { as: P1 })).j.blocked === true);
+    ok('block: follows are removed both ways', (await prof('alice')).counts.followers === before - 1 && (await prof('bob')).counts.followers === 1);
+    ok('block: bob can\'t see alice at all', (await go('GET', '/v1/u/alice', { as: P2 })).s === 404 && (await go('GET', '/v1/u/alice/followers', { as: P2 })).s === 404);
+    const ab = await prof('bob', P1); ok('block: alice sees only bob\'s card, marked blocked', ab.blocked === true && ab.limited === true && !('releases' in ab) && (await go('GET', '/v1/u/bob/following', { as: P1 })).s === 403);
+    ok('block: bob can\'t follow alice', (await go('POST', '/v1/follow/alice', { as: P2 })).s === 404);
+    ok('block: alice must unblock to follow', (await go('POST', '/v1/follow/bob', { as: P1 })).s === 409);
+    const cf = (await go('GET', '/v1/u/carol/followers', { as: P1 })).j.users.map(x => x.handle), cfb = (await go('GET', '/v1/u/bob/followers', { as: P3 })).j.users.map(x => x.handle);
+    ok('block: hidden from each other\'s lists', !cf.includes('bob') && (await go('GET', '/v1/u/carol/followers', { as: P3 })).j.users.some(x => x.handle === 'bob') && !(await go('GET', '/v1/u/carol/following', { as: P2 })).j.users.some(x => x.handle === 'alice') && cfb.includes('carol'));
+    const bl = await go('GET', '/v1/me/blocks', { as: P1 }); ok('block: your blocks list', bl.j.blocks.length === 1 && bl.j.blocks[0].handle === 'bob');
+    ok('block: not yourself', (await go('POST', '/v1/block/alice', { as: P1 })).s === 400);
+    ok('block: unblock', (await go('DELETE', '/v1/block/bob', { as: P1 })).j.blocked === false && (await go('GET', '/v1/u/alice', { as: P2 })).s === 200 && (await prof('alice', P2)).following === null && (await prof('bob', P1)).blocked === false);
+    await go('POST', '/v1/follow/alice', { as: P2 }); }
+
+  // releases tab
+  { await call('/v1/admin/release', { as: A, body: { id: 'alice-ep', title: 'Alice EP', artist: 'Alice K', listed: true, artistUser: '@Alice' } });
+    await call('/v1/admin/release', { as: A, body: { id: 'alice-draft', title: 'Draft', artist: 'Alice K', artistUser: 'alice' } });
+    const rs = (await prof('alice')).releases; ok('releases: listed albums whose artist is the handle', rs.length === 1 && rs[0].id === 'alice-ep' && rs[0].title === 'Alice EP' && rs[0].cover === null);
+    await setH(P1, 'alice.k'); ok('releases: follow the artist to a new handle', (await prof('alice.k')).releases.length === 1 && (await db.prepare("SELECT COUNT(*) n FROM releases WHERE artist_user = 'alice'").first()).n === 0);
+    await setH(P1, 'alice'); ok('releases: and back', (await prof('alice')).releases.length === 1); }
+
+  // collection: albums someone owns
+  { ok('collection: alice claims a free album', (await call('/v1/claim', { as: P1, body: { release: 'movie' } })).s === 200);
+    await db.prepare("INSERT INTO tokens (id, release, owner, no, origin, minted) VALUES ('tok_secretish1', 'alice-ep', 'p1', 7, 'gift', ?)").bind(Date.now() + 1000).run();
+    const pa = await prof('alice');
+    ok('counts: followers, following, releases and collection', pa.counts.releases === 1 && pa.counts.collection === 2 && typeof pa.counts.followers === 'number' && typeof pa.counts.following === 'number');
+    const c0 = pa.collection && pa.collection[0];
+    ok('collection: in the profile, newest first, public facts only', pa.collection.length === 2 && c0.release === 'alice-ep' && c0.title === 'Alice EP' && c0.artist === 'Alice K' && c0.no === 7 && c0.size === null && c0.acquired > 0 && c0.cover === null && pa.collection[1].release === 'movie' && pa.collection[1].cover === '/v1/store/movie/cover' && pa.collectionNext === null);
+    ok('collection: no token ids or certificates anywhere', !JSON.stringify(pa).includes('tok_') && !/cert|payload|sig|owner|origin/.test(JSON.stringify(pa.collection)));
+    const pg1 = await go('GET', '/v1/u/alice/collection?limit=1'), pg2 = await go('GET', '/v1/u/alice/collection?limit=1&cursor=' + pg1.j.next);
+    ok('collection: paged', pg1.s === 200 && pg1.j.count === 2 && pg1.j.items.length === 1 && pg1.j.items[0].release === 'alice-ep' && pg1.j.next && pg2.j.items.length === 1 && pg2.j.items[0].release === 'movie' && pg2.j.next === null && !JSON.stringify(pg1.j).includes('tok_'));
+    ok('collection: a bad cursor starts from the top', (await go('GET', '/v1/u/alice/collection?cursor=zz')).j.items.length === 2);
+    const own = (await go('GET', '/v1/me/profile', { as: P1 })).j.profile; ok('collection: your own counts and setting', own.show_collection === true && own.counts.collection === 2 && own.counts.releases === 1);
+    ok('collection: setting must be true/false', (await put(P1, { show_collection: 'no' })).s === 400 && (await put(P1, { show_collection: 1 })).j.field === 'show_collection');
+    await put(P1, { show_collection: false });
+    const hid = await prof('alice', P2), hidC = await go('GET', '/v1/u/alice/collection', { as: P2 });
+    ok('collection: switched off shows the count only', hid.collectionHidden === true && !('collection' in hid) && hid.counts.collection === 2 && hidC.s === 200 && hidC.j.hidden === true && hidC.j.count === 2 && hidC.j.items.length === 0 && Array.isArray(hid.releases));
+    ok('collection: switched off, the owner still sees it', (await prof('alice', P1)).collection.length === 2 && (await go('GET', '/v1/u/alice/collection', { as: P1 })).j.items.length === 2);
+    await put(P1, { show_collection: true, private: true });
+    ok('collection: private, non-follower gets the count only', (await go('GET', '/v1/u/alice/collection', { as: P4 })).j.hidden === true && (await go('GET', '/v1/u/alice/collection')).j.count === 2 && !('collection' in await prof('alice', P4)) && (await prof('alice', P4)).counts.collection === 2);
+    ok('collection: private, approved follower sees it', (await go('GET', '/v1/u/alice/collection', { as: P3 })).j.items.length === 2 && (await prof('alice', P3)).collection.length === 2);
+    await go('POST', '/v1/block/carol', { as: P1 }); ok('collection: blocked can\'t see it', (await go('GET', '/v1/u/alice/collection', { as: P3 })).s === 404 && (await go('GET', '/v1/u/carol/collection', { as: P1 })).j.hidden === true);
+    await go('DELETE', '/v1/block/carol', { as: P1 }); await put(P1, { private: false }); }
+
+  // helpers for other modules (messaging)
+  { const H = await import(new URL('../src/profiles.js', import.meta.url).href), env = { DB: db };
+    const al = await H.getProfileByHandle(env, '@Alice'); ok('helpers: getProfileByHandle', al && al.uid === 'p1' && (await H.getProfileByHandle(env, 'no way')) === null && (await H.getProfileByHandle(env, 'nobody')) === null);
+    ok('helpers: getProfile', (await H.getProfile(env, 'p2')).handle === 'bob');
+    ok('helpers: isFollowing', (await H.isFollowing(env, 'p2', 'p1')) === 'ok' && (await H.isFollowing(env, 'p1', 'p4')) === null);
+    await go('POST', '/v1/block/dave', { as: P2 }); ok('helpers: isBlocked works both ways', (await H.isBlocked(env, 'p2', 'p4')) && (await H.isBlocked(env, 'p4', 'p2')) && !(await H.isBlocked(env, 'p1', 'p4')));
+    const rl = await H.relation(env, 'p4', 'p2'); ok('helpers: relation', rl.blockedBy === true && rl.blocked === false && rl.following === null && rl.followsYou === false);
+    await go('DELETE', '/v1/block/dave', { as: P2 }); }
+
+  // admin
+  { ok('admin: verify', (await go('POST', '/v1/admin/profile/verified', { as: A, body: { handle: 'alice', verified: true } })).s === 200 && (await prof('alice')).verified === true);
+    ok('admin: verified must be true/false', (await go('POST', '/v1/admin/profile/verified', { as: A, body: { handle: 'alice', verified: 'yes' } })).s === 400 && (await go('POST', '/v1/admin/profile/verified', { as: A, body: { handle: 'nobody', verified: true } })).s === 404);
+    ok('admin: clear verified', (await go('POST', '/v1/admin/profile/verified', { as: A, body: { handle: 'alice', verified: false } })).s === 200 && (await prof('alice')).verified === false);
+    const rn = await go('POST', '/v1/admin/profile/rename', { as: A, body: { handle: 'carol', to: 'Official' } }); ok('admin: rename to a reserved handle', rn.s === 200 && rn.j.handle === 'official' && (await prof('official')).name === '' && (await go('GET', '/v1/handles/carol')).j.available);
+    ok('admin: rename to a taken handle is refused', (await go('POST', '/v1/admin/profile/rename', { as: A, body: { handle: 'official', to: 'alice' } })).s === 409);
+    ok('admin: rename to a bad handle is refused', (await go('POST', '/v1/admin/profile/rename', { as: A, body: { handle: 'official', to: 'no way' } })).s === 400);
+    ok('admin: rename by account ID', (await go('POST', '/v1/admin/profile/rename', { as: A, body: { uid: 'p3', to: 'carol' } })).j.handle === 'carol' && (await go('POST', '/v1/admin/profile/rename', { as: A, body: { uid: 'zz', to: 'x1' } })).s === 404);
+    ok('admin: can take a reserved handle for itself', (await setH(A, 'help')).s === 200 && (await setH(A, 'sxteenways')).s === 200 && (await go('GET', '/v1/handles/help')).j.reason === 'reserved'); }
+
+  // delete your profile
+  { await setH(P8, 'erin'); await go('POST', '/v1/follow/alice', { as: P8 }); await go('POST', '/v1/me/avatar', { as: P8, raw: webp(400, 400) }); const n0 = (await prof('alice')).counts.followers;
+    ok('delete: your profile, follows and pictures go', (await go('DELETE', '/v1/me/profile', { as: P8 })).s === 200 && (await go('GET', '/v1/u/erin')).s === 404 && (await prof('alice')).counts.followers === n0 - 1 && !(await (await mf.getR2Bucket('FILES')).list({ prefix: 'pub/avatars/p8/' })).objects.length); }
+
+  // admin reset: profiles, follows, blocks, pictures; nothing else
+  { await go('POST', '/v1/block/dave', { as: P1 }); const bucket = await mf.getR2Bucket('FILES');
+    const count = async t => (await db.prepare('SELECT COUNT(*) n FROM ' + t).first()).n;
+    const keep = { cloud_users: await count('cloud_users'), tokens: await count('tokens'), releases: await count('releases'), reserved_handles: await count('reserved_handles'), events: await count('events') };
+    const lib0 = await (await mf.dispatchFetch('http://x/v1/cloud/library', { headers: { authorization: 'Bearer dev:c1:c@example.com' } })).text();
+    const cloudFiles0 = (await bucket.list({ prefix: 'users/' })).objects.length;
+    ok('reset: there is something to reset', (await count('profiles')) > 5 && (await count('follows')) > 0 && (await count('blocks')) > 0 && (await bucket.list({ prefix: 'pub/' })).objects.length >= 2 && cloudFiles0 > 0);
+    ok('reset: needs RESET typed', (await go('POST', '/v1/admin/profiles/reset', { as: A, body: {} })).s === 400 && (await count('profiles')) > 0);
+    const r = await go('POST', '/v1/admin/profiles/reset', { as: A, body: { confirm: 'RESET' } });
+    ok('reset: empties profiles, follows, blocks and pictures', r.s === 200 && r.j.pictures >= 2 && (await count('profiles')) === 0 && (await count('follows')) === 0 && (await count('blocks')) === 0 && !(await bucket.list({ prefix: 'pub/' })).objects.length);
+    ok('reset: cloud accounts, tokens, releases, history and reserved names stay', (await Promise.all(Object.keys(keep).map(async t => (await count(t)) === keep[t]))).every(Boolean));
+    ok('reset: cloud files and library lists stay', (await bucket.list({ prefix: 'users/' })).objects.length === cloudFiles0 && (await (await mf.dispatchFetch('http://x/v1/cloud/library', { headers: { authorization: 'Bearer dev:c1:c@example.com' } })).text()) === lib0 && lib0.includes('Demo'));
+    ok('reset: Store files stay', (await mf.dispatchFetch('http://x/v1/store/movie/cover')).status === 200);
+    ok('reset: admin gets @sxteenways again, others start fresh', (await go('GET', '/v1/me/profile', { as: A })).j.profile.handle === 'sxteenways' && (await go('GET', '/v1/me/profile', { as: P1 })).j.profile.handle === null && (await go('GET', '/v1/handles/alice')).j.available); }
+  ok('profiles: wrong method is refused', (await go('PATCH', '/v1/me/profile', { as: P1 })).s === 405 && (await go('POST', '/v1/u/alice')).s === 405 && (await go('GET', '/v1/follow/alice', { as: P1 })).s === 405);
+}
 ok('an app can report an error', (await call('/v1/log', { as: 'u1:fan@example.com', body: { app: 'web', what: 'profile', detail: 'test' } })).s === 200);
 ok('phone app page loads', (await (await mf.dispatchFetch('http://x/app')).text()).includes('Your albums and projects, anywhere'));
 ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text()).includes('Compass Releases'));
