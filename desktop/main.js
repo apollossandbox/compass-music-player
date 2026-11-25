@@ -4,6 +4,7 @@ const { app, BrowserWindow, shell, session, dialog, net, ipcMain, nativeImage } 
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
+const G = require('./guard');
 
 // Same data folder as before the rename (%APPDATA%\Tamed Player), so updates keep your projects.
 app.setName('Compass Music Player');
@@ -224,7 +225,7 @@ function zipHasFlp(file) {
 }
 function flAll(extraDirs, kind, backupDir) {
   if (kind === 'backup') return flBackups(backupDir);
-  const zip = kind === 'zip', extra = Array.isArray(extraDirs) ? extraDirs.filter(d => typeof d === 'string') : [];
+  const zip = kind === 'zip', extra = Array.isArray(extraDirs) ? extraDirs.filter(d => G.localPathOk(d)) : [];
   // loop packages from other people usually land in Downloads, so zipped ones are looked for there too
   const roots = [path.join(flUserDir(), 'Projects'), ...extra, ...(zip ? [app.getPath('downloads')] : [])], seen = new Set(), out = [];
   for (const root of roots) { const found = []; flpWalk(root, zip && root === app.getPath('downloads') ? 1 : 5, found, zip ? /\.zip$/i : /\.flp$/i);
@@ -249,16 +250,13 @@ const flMajor = v => { const m = /^(\d+)\./.exec(v || ''); return m ? +m[1] : 0;
 const installMajor = label => { const m = /(\d{2,4})/.exec(label || ''); if (!m) return 0; const n = +m[1]; return n >= 2000 ? n - 2000 : n; };
 /* ---------- what the page may run and write (security): programs only from install locations, ones the app found, or ones you picked;
    saved files are never programs or scripts ---------- */
-const EXEC_EXT = /\.(exe|bat|cmd|com|ps1|psm1|vbs|vbe|js|jse|wsf|wsh|msi|msp|scr|hta|lnk|pif|cpl|jar|reg|url|scf|app|command|sh)$/i;
+const EXEC_EXT = G.EXEC_EXT;
 const pickedExe = new Set(), trustFile = () => path.join(app.getPath('userData'), 'trusted-programs.json');
-try { for (const f of JSON.parse(fs.readFileSync(trustFile(), 'utf8'))) if (typeof f === 'string') pickedExe.add(path.resolve(f)); } catch (e) {}
+try { for (const f of JSON.parse(fs.readFileSync(trustFile(), 'utf8'))) if (G.localPathOk(f)) pickedExe.add(path.resolve(f)); } catch (e) {}
 function trustExe(f) { pickedExe.add(path.resolve(f)); try { fs.writeFileSync(trustFile(), JSON.stringify([...pickedExe].slice(-50))); } catch (e) {} }
-function exeOk(f) {
-  if (typeof f !== 'string' || !path.isAbsolute(f) || !fs.existsSync(f)) return false; const p = path.resolve(f), env = process.env;
-  if (pickedExe.has(p)) return true;
-  const roots = [env.ProgramFiles, env['ProgramFiles(x86)'], env.ProgramW6432, env.ProgramData && path.join(env.ProgramData, 'Microsoft', 'Windows', 'Start Menu'), env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, 'Programs'), '/Applications', path.join(app.getPath('home'), 'Applications')].filter(Boolean).map(r => path.resolve(r) + path.sep);
-  if (roots.some(r => p.startsWith(r))) return true;
-  try { const sc = dawScan(); return Object.values(sc.versions || {}).flat().some(x => x && x.path && path.resolve(x.path) === p) || Object.values(sc).some(v => typeof v === 'string' && path.resolve(v) === p); } catch (e) { return false; }
+function exeOk(f) { // only a DAW the app found itself, or a program the user picked in Add DAW (a native file dialog)
+  if (!G.localPathOk(f) || !fs.existsSync(f)) return false; if (G.exeAllowed(f, pickedExe)) return true;
+  try { const sc = dawScan(); return G.exeAllowed(f, [...Object.values(sc.versions || {}).flat().map(x => x && x.path), ...Object.values(sc).filter(v => typeof v === 'string')]); } catch (e) { return false; }
 }
 const safeExe = f => exeOk(f) ? f : null;
 function flExeFor(file, fallback) { fallback = safeExe(fallback);
@@ -269,7 +267,7 @@ const withVer = x => ({ ...x, ver: /\.flp$/i.test(x.path) ? flMajor(flpVersion(x
 /* FL Studio's own autosaves live in Projects\\Backup; a different backup folder can be chosen in Compass */
 /* FL Studio templates: the ones that ship with each installed FL version (Data\Templates) and your own (Documents\Image-Line\FL Studio\Projects\Templates) */
 function flTemplates(extra) {
-  const mine = (Array.isArray(extra) ? extra : []).filter(d => typeof d === 'string' && path.isAbsolute(d)); // template folders the user added
+  const mine = (Array.isArray(extra) ? extra : []).filter(d => G.localPathOk(d)); // template folders the user added
   const dirs = [...mine, path.join(flUserDir(), 'Projects', 'Templates'), path.join(flUserDir(), 'Templates')], seen = new Set(), out = [];
   for (const v of ((dawScan().versions || {}).fl || [])) dirs.push(path.join(path.dirname(v.path), 'Data', 'Templates'));
   for (const d of dirs) { const found = []; flpWalk(d, 3, found);
@@ -279,17 +277,16 @@ function flTemplates(extra) {
 }
 // a new project from a template: copy it into Projects, so the template itself is never saved over
 function flNewFrom(tpl) {
-  if (typeof tpl !== 'string' || !/\.flp$/i.test(tpl) || !fs.existsSync(tpl)) throw new Error('That template is gone');
+  if (!G.projOk(tpl, 'fl') || !/\.flp$/i.test(tpl) || !fs.existsSync(tpl)) throw new Error('That template is gone');
   const dir = path.join(flUserDir(), 'Projects'); fs.mkdirSync(dir, { recursive: true });
   const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}`;
   let f = path.join(dir, `${path.basename(tpl, '.flp')} ${stamp}.flp`); for (let i = 2; fs.existsSync(f); i++) f = path.join(dir, `${path.basename(tpl, '.flp')} ${stamp} (${i}).flp`);
   fs.copyFileSync(tpl, f); return f;
 }
 /* project files linked to songs, from any DAW */
-const PROJ_EXT = { fl: ['flp', 'zip'], ableton: ['als'], logic: ['logicx'], studioone: ['song'], reaper: ['rpp'], cubase: ['cpr'], bitwig: ['bwproject'], protools: ['ptx'], reason: ['reason'], garageband: ['band'] };
-const PROJ_RE = new RegExp('\\.(' + [].concat(...Object.values(PROJ_EXT)).join('|') + ')$', 'i');
+const { PROJ_EXT, PROJ_RE } = G;
 function flBackups(dir) {
-  const root = typeof dir === 'string' && dir && fs.existsSync(dir) ? dir : path.join(flUserDir(), 'Projects', 'Backup'), found = [];
+  const root = G.localPathOk(dir) && fs.existsSync(dir) ? dir : path.join(flUserDir(), 'Projects', 'Backup'), found = [];
   flpWalk(root, 2, found);
   return found.slice(0, 5000).map(x => { let size = 0; try { size = fs.statSync(x.path).size; } catch (e) {} const rel = path.relative(root, path.dirname(x.path));
     return withVer({ path: x.path, name: path.basename(x.path, path.extname(x.path)), folder: [path.basename(root), ...(rel ? rel.split(/[\\/]+/) : [])].join(' › '), time: x.time, size }); });
@@ -298,7 +295,7 @@ function flRecent(extraDirs, opened, n) {
   const seen = new Map(), add = x => { const k = x.path.toLowerCase(); const o = seen.get(k); if (!o || x.time > o.time) seen.set(k, o && o.how === 'opened' && x.how !== 'opened' ? { ...x, how: 'opened', time: Math.max(x.time, o.time) } : x); };
   if (process.platform === 'win32') { const rec = path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Recent');
     try { for (const f of fs.readdirSync(rec)) { if (!/\.flp\.lnk$/i.test(f)) continue; try { const lnk = path.join(rec, f), t = shell.readShortcutLink(lnk).target; if (t && /\.flp$/i.test(t) && fs.existsSync(t)) add({ path: t, time: fs.statSync(lnk).mtimeMs, how: 'opened' }); } catch (e) {} } } catch (e) {} }
-  for (const o of (Array.isArray(opened) ? opened : [])) if (o && typeof o.path === 'string' && /\.flp$/i.test(o.path) && fs.existsSync(o.path)) add({ path: o.path, time: +o.time || 0, how: 'opened' });
+  for (const o of (Array.isArray(opened) ? opened : [])) if (o && G.localPathOk(o.path) && /\.flp$/i.test(o.path) && fs.existsSync(o.path)) add({ path: o.path, time: +o.time || 0, how: 'opened' });
   const found = []; for (const d of [path.join(flUserDir(), 'Projects'), ...(Array.isArray(extraDirs) ? extraDirs : [])]) if (typeof d === 'string') flpWalk(d, 3, found);
   found.forEach(add);
   return [...seen.values()].sort((a, b) => b.time - a.time).slice(0, n || 6).map(x => withVer({ ...x, name: path.basename(x.path, path.extname(x.path)), dir: path.basename(path.dirname(x.path)) }));
@@ -381,7 +378,24 @@ function ytGet(url) {
 const soundboard = require('./soundboard-main');
 /* official plug-ins are served from compass-plugin://<name>/: a secure origin of their own, so they can't reach Compass's bridge */
 require('electron').protocol.registerSchemesAsPrivileged([{ scheme: 'compass-plugin', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]); // the Compass Soundboard plug-in: off until turned on in Settings › Plug-ins
+/* data folders the page may write into: the default one, and folders the user chose in a native dialog (remembered).
+   A folder saved by an older version is allowed once the user says yes to a native question. */
+const dataRootsFile = () => path.join(app.getPath('userData'), 'data-folders.json'), dataRoots = new Set();
+try { for (const f of JSON.parse(fs.readFileSync(dataRootsFile(), 'utf8'))) if (G.localPathOk(f)) dataRoots.add(f); } catch (e) {}
+const pdirDefault = () => path.join(app.getPath('documents'), 'Compass', 'Projects');
+function addDataRoot(d) { if (!G.localPathOk(d)) return; dataRoots.add(path.resolve(d)); try { fs.writeFileSync(dataRootsFile(), JSON.stringify([...dataRoots].slice(-100))); } catch (e) {} }
+const dataRootOk = d => G.localPathOk(d) && G.insideAny([pdirDefault(), ...dataRoots], d);
+async function dataRootAsk(d) {
+  if (dataRootOk(d)) return true; if (!G.localPathOk(d) || d.split(/[\\/]+/).includes('..') || !win) return false;
+  const r = await dialog.showMessageBox(win, { type: 'question', buttons: ['Allow', 'Cancel'], defaultId: 1, cancelId: 1, title: 'Compass Music Player', message: 'Save project files in this folder?', detail: d });
+  if (r.response !== 0) return false; addDataRoot(d); return true;
+}
 app.whenReady().then(() => {
+  /* every tp- call comes from the main window's own page (file:), never from another window, frame or plug-in */
+  const fromMainWin = e => !!win && !win.isDestroyed() && e.sender === win.webContents && (!e.senderFrame || (e.senderFrame === win.webContents.mainFrame && /^file:/i.test(e.senderFrame.url || '')));
+  const _handle = ipcMain.handle.bind(ipcMain), _on = ipcMain.on.bind(ipcMain);
+  ipcMain.handle = (ch, fn) => _handle(ch, /^tp-/.test(ch) ? (e, ...a) => fromMainWin(e) ? fn(e, ...a) : Promise.reject(new Error('Not allowed')) : fn);
+  ipcMain.on = (ch, fn) => _on(ch, /^tp-/.test(ch) ? (e, ...a) => { if (fromMainWin(e)) return fn(e, ...a); e.returnValue = null; } : fn);
   soundboard.register(() => win, { preload: path.join(__dirname, 'preload.js'), icon: path.join(__dirname, 'app', 'icon.png') }); // the board's own window uses the same preload, which gives it only the soundboard calls
   require('electron').protocol.handle('compass-plugin', req => { try { const u = new URL(req.url), name = u.hostname; if (!/^[a-z0-9-]{1,40}$/.test(name)) return new Response('', { status: 404 });
       const base = path.join(path.dirname(indexPath()), 'plugins', name), f = path.resolve(base, '.' + decodeURIComponent(u.pathname));
@@ -394,28 +408,30 @@ app.whenReady().then(() => {
     const sizeOf = async d => { let n = 0, files = 0; const walk = async p => { if (files > 100000 || Date.now() - t0 > 4000) return; let ents; try { ents = await fs.promises.readdir(p, { withFileTypes: true }); } catch (x) { return; }
       for (const en of ents) { if (files > 100000 || Date.now() - t0 > 4000) return; const f = path.join(p, en.name); if (en.isDirectory()) await walk(f); else if (en.isFile()) { files++; try { n += (await fs.promises.stat(f)).size; } catch (x) { } } } };
       await walk(d); return n; };
-    const ud = app.getPath('userData'), list = [...new Set((Array.isArray(dirs) ? dirs : []).filter(x => typeof x === 'string' && x.length < 400))].slice(0, 30), out = { disks: [], app: 0, dirs: {} };
+    const ud = app.getPath('userData'), list = [...new Set((Array.isArray(dirs) ? dirs : []).filter(x => G.localPathOk(x) && x.length < 400))].slice(0, 30), out = { disks: [], app: 0, dirs: {} };
     for (const d of [ud, ...list]) { try { if (!fs.existsSync(d)) continue; const root = path.parse(path.resolve(d)).root; if (out.disks.some(x => x.root === root)) continue; const st = fs.statfsSync(d); out.disks.push({ root, free: st.bavail * st.bsize, total: st.blocks * st.bsize }); } catch (x) { } }
     out.app = await sizeOf(ud); for (const d of list) out.dirs[d] = fs.existsSync(d) ? await sizeOf(d) : 0; return out;
   });
   ipcMain.handle('tp-sounds-dir', () => { const d = path.join(app.getPath('userData'), 'sounds'); try { fs.mkdirSync(d, { recursive: true }); } catch (e) { } return d; }); // sound designer's files: they replace the built-in sounds
   ipcMain.handle('tp-sounds-open', () => { const d = path.join(app.getPath('userData'), 'sounds'); try { fs.mkdirSync(d, { recursive: true }); } catch (e) { } shell.openPath(d); return d; });
-  ipcMain.handle('tp-pdir-default', () => path.join(app.getPath('documents'), 'Compass', 'Projects'));
-  ipcMain.handle('tp-pdir-pick', async (e, cur) => { const r = await dialog.showOpenDialog(win, { title: 'Choose a data folder', defaultPath: typeof cur === 'string' && fs.existsSync(cur) ? cur : app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? null : r.filePaths[0]; });
-  ipcMain.handle('tp-pdir-write', (e, dir, files) => { try {
-      if (typeof dir !== 'string' || !path.isAbsolute(dir) || !Array.isArray(files)) throw new Error('Bad folder');
-      fs.mkdirSync(dir, { recursive: true });
-      for (const f of files) { if (!f || typeof f.name !== 'string' || EXEC_EXT.test(f.name)) continue; const rel = f.name.split(/[\\/]+/).filter(x => x && x !== '..' && x !== '.'), out = path.join(dir, ...rel.map(cleanName));
-        if (!out.startsWith(path.resolve(dir))) continue; fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, Buffer.from(f.data)); }
+  ipcMain.handle('tp-pdir-default', () => pdirDefault());
+  ipcMain.handle('tp-pdir-pick', async (e, cur) => { const r = await dialog.showOpenDialog(win, { title: 'Choose a data folder', defaultPath: typeof cur === 'string' && fs.existsSync(cur) ? cur : app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] }); if (r.canceled) return null; addDataRoot(r.filePaths[0]); return r.filePaths[0]; });
+  ipcMain.handle('tp-pdir-write', async (e, dir, files) => { try {
+      if (typeof dir !== 'string' || !Array.isArray(files) || !(await dataRootAsk(dir))) throw new Error('Choose a data folder in Settings first');
+      dir = path.resolve(dir); fs.mkdirSync(dir, { recursive: true }); if (!dataRootOk(dir)) throw new Error('Bad folder');
+      for (const f of files) { if (!f || !G.writeNameOk(f.name)) continue; const rel = f.name.split(/[\\/]+/).filter(x => x && x !== '..' && x !== '.').map(cleanName), out = path.join(dir, ...rel);
+        if (!rel.length || !G.writeNameOk(rel[rel.length - 1]) || !G.inside(dir, path.dirname(out)) && path.dirname(out) !== dir) continue;
+        fs.mkdirSync(path.dirname(out), { recursive: true }); if (!G.inside(dir, out)) continue; try { if (fs.lstatSync(out).isSymbolicLink()) continue; } catch (x) {}
+        fs.writeFileSync(out, Buffer.from(f.data)); }
       return { ok: true, dir }; } catch (err) { return { ok: false, error: err.message }; } });
-  ipcMain.handle('tp-pdir-open', (e, dir) => { try { if (typeof dir === 'string' && fs.statSync(dir).isDirectory()) shell.openPath(dir); } catch (err) {} }); // folders only: never runs a file
+  ipcMain.handle('tp-pdir-open', (e, dir) => { try { if (G.localPathOk(dir) && fs.statSync(dir).isDirectory()) shell.openPath(dir); } catch (err) {} }); // folders only: never runs a file
   ipcMain.handle('tp-conv-save', async (e, name, data, dir, pick) => {
-    if (pick || !dir || !fs.existsSync(dir)) { const r = await dialog.showOpenDialog(win, { title: 'Save converted files in…', properties: ['openDirectory', 'createDirectory'] }); if (r.canceled) return null; dir = r.filePaths[0]; }
-    if (EXEC_EXT.test(String(name || ''))) return null;
+    if (pick || !G.localPathOk(dir) || !fs.existsSync(dir)) { const r = await dialog.showOpenDialog(win, { title: 'Save converted files in…', properties: ['openDirectory', 'createDirectory'] }); if (r.canceled) return null; dir = r.filePaths[0]; }
+    if (!G.writeNameOk(cleanName(name))) return null;
     let f = path.join(dir, cleanName(name)); const ext = path.extname(f), base = f.slice(0, -ext.length); for (let i = 2; fs.existsSync(f); i++) f = `${base} (${i})${ext}`;
     fs.writeFileSync(f, Buffer.from(data)); return { dir, file: f };
   });
-  ipcMain.handle('tp-conv-reveal', (e, f) => { if (typeof f === 'string' && fs.existsSync(f)) shell.showItemInFolder(f); });
+  ipcMain.handle('tp-conv-reveal', (e, f) => { if (G.localPathOk(f) && fs.existsSync(f)) shell.showItemInFolder(f); });
   ipcMain.handle('tp-recover', () => { try { return require('./recover').findLibraries(app.getPath('userData'), 'glassroom.v2').slice(0, 8).map(x => ({ tracks: x.tracks, cols: x.cols, json: x.json })); } catch (e) { return []; } });
   require('./online').register(ipcMain); // Google sign-in + online profile (hidden until online.json exists)
   ipcMain.handle('tp-mods-list', () => modsList());
@@ -427,18 +443,18 @@ app.whenReady().then(() => {
   ipcMain.handle('tp-daw-scan', () => dawScan());
   ipcMain.handle('tp-fl-recent', (e, dirs, opened, n) => flRecent(dirs, opened, n));
   ipcMain.handle('tp-fl-all', (e, dirs, kind, bdir) => flAll(dirs, kind, bdir));
-  ipcMain.handle('tp-fl-reveal', (e, file) => { if (typeof file === 'string' && /\.(flp|zip)$/i.test(file) && fs.existsSync(file)) { shell.showItemInFolder(file); return true; } return false; });
+  ipcMain.handle('tp-fl-reveal', (e, file) => { if (G.localPathOk(file) && /\.(flp|zip)$/i.test(file) && fs.existsSync(file)) { shell.showItemInFolder(file); return true; } return false; });
   // open a project in FL Studio: with the FL program Compass found when there is one, otherwise whatever opens .flp files
   ipcMain.handle('tp-fl-open', (e, file, exe) => flOpenFile(file, exe));
   async function flOpenFile(file, exe) {
-    if (typeof file !== 'string' || !/\.(flp|zip)$/i.test(file) || !fs.existsSync(file)) return { ok: false, error: 'That project file is gone' };
+    if (!G.projOk(file, 'fl') || !fs.existsSync(file)) return { ok: false, error: 'That project file is gone' };
     const zipped = /\.zip$/i.test(file); if (zipped && !zipHasFlp(file)) return { ok: false, error: 'That zip has no FL Studio project in it' };
     if (!zipped) exe = flExeFor(file, exe);
     if (typeof exe === 'string' && /\.(exe|app)$/i.test(exe) && exeOk(exe)) { try { require('child_process').spawn(exe, [file], { detached: true, stdio: 'ignore', cwd: path.dirname(exe) }).unref(); return { ok: true }; } catch (err) {} }
     if (zipped) return { ok: false, error: "Compass Music Player can't find FL Studio. Use Add DAW in the Launcher, then try again." }; // Windows would open the zip in Explorer instead
     const err = await shell.openPath(file); return err ? { ok: false, error: err } : { ok: true };
   }
-  ipcMain.handle('tp-paths-exist', (e, list) => (Array.isArray(list) ? list : []).slice(0, 2000).map(f => { try { return typeof f === 'string' && path.isAbsolute(f) && fs.existsSync(f); } catch (err) { return false; } }));
+  ipcMain.handle('tp-paths-exist', (e, list) => (Array.isArray(list) ? list : []).slice(0, 2000).map(f => { try { return G.localPathOk(f) && fs.existsSync(f); } catch (err) { return false; } }));
   ipcMain.handle('tp-fl-templates', (e, extra) => { try { return flTemplates(extra); } catch (err) { return []; } });
   ipcMain.handle('tp-fl-newfrom', async (e, tpl, exe) => { try { const f = flNewFrom(tpl); const x = flExeFor(f, exe);
       if (typeof x === 'string' && /\.exe$/i.test(x) && exeOk(x)) require('child_process').spawn(x, [f], { detached: true, stdio: 'ignore', cwd: path.dirname(x) }).unref(); else { const err = await shell.openPath(f); if (err) throw new Error(err); }
@@ -447,22 +463,22 @@ app.whenReady().then(() => {
     const r = await dialog.showOpenDialog(win, { title: 'Link a project file', properties: daw === 'logic' ? ['openFile', 'openDirectory'] : ['openFile'], filters: [{ name: daw === 'fl' ? 'FL Studio projects and zipped loop packages' : 'Project files', extensions: ext }] });
     return r.canceled ? null : r.filePaths[0]; });
   ipcMain.handle('tp-proj-open', async (e, file, exe) => {
-    if (typeof file !== 'string' || !PROJ_RE.test(file) || !fs.existsSync(file)) return { ok: false, error: 'That project file is gone' };
+    if (!G.projOk(file) || !fs.existsSync(file)) return { ok: false, error: 'That project file is gone' };
     if (/\.zip$/i.test(file)) return flOpenFile(file, exe); // zipped loop package: FL Studio opens it
     if (/\.flp$/i.test(file)) { const x = flExeFor(file, exe); if (typeof x === 'string' && /\.exe$/i.test(x) && exeOk(x)) { require('child_process').spawn(x, [file], { detached: true, stdio: 'ignore', cwd: path.dirname(x) }).unref(); return { ok: true }; } }
     const err = await shell.openPath(file); return err ? { ok: false, error: err } : { ok: true }; });
-  ipcMain.handle('tp-proj-reveal', (e, file) => { if (typeof file === 'string' && PROJ_RE.test(file) && fs.existsSync(file)) { shell.showItemInFolder(file); return true; } return false; });
+  ipcMain.handle('tp-proj-reveal', (e, file) => { if (G.localPathOk(file) && PROJ_RE.test(file) && fs.existsSync(file)) { shell.showItemInFolder(file); return true; } return false; });
   ipcMain.handle('tp-fl-pick', async (e, what) => {
     const dir = path.join(flUserDir(), 'Projects'), folder = what === 'folder';
     const r = await dialog.showOpenDialog(win, { title: folder ? 'Add a folder with FL Studio projects' : 'Open an FL Studio project', defaultPath: fs.existsSync(dir) ? dir : app.getPath('documents'), properties: folder ? ['openDirectory'] : ['openFile'], filters: folder ? [] : [{ name: 'FL Studio projects and zipped loop packages', extensions: ['flp', 'zip'] }] });
     return r.canceled ? null : r.filePaths[0];
   });
   // the program's own icon, as Windows or macOS shows it
-  ipcMain.handle('tp-daw-icon', async (e, file) => { try { if (typeof file !== 'string' || !fs.existsSync(file)) return null; const im = await app.getFileIcon(file, { size: 'large' }); return im.isEmpty() ? null : im.toDataURL(); } catch (err) { return null; } });
+  ipcMain.handle('tp-daw-icon', async (e, file) => { try { if (!G.localPathOk(file) || !fs.existsSync(file)) return null; const im = await app.getFileIcon(file, { size: 'large' }); return im.isEmpty() ? null : im.toDataURL(); } catch (err) { return null; } });
   // videos go straight to the Downloads folder, no dialog
-  ipcMain.handle('tp-save-downloads', (e, name, data) => { try { if (EXEC_EXT.test(String(name || ''))) return null; const dir = app.getPath('downloads'); let f = path.join(dir, cleanName(name)); const ext = path.extname(f), base = f.slice(0, -ext.length); for (let i = 2; fs.existsSync(f); i++) f = `${base} (${i})${ext}`; fs.writeFileSync(f, Buffer.from(data)); shell.showItemInFolder(f); return f; } catch (err) { return null; } });
+  ipcMain.handle('tp-save-downloads', (e, name, data) => { try { if (!G.writeNameOk(cleanName(name))) return null; const dir = app.getPath('downloads'); let f = path.join(dir, cleanName(name)); const ext = path.extname(f), base = f.slice(0, -ext.length); for (let i = 2; fs.existsSync(f); i++) f = `${base} (${i})${ext}`; fs.writeFileSync(f, Buffer.from(data)); shell.showItemInFolder(f); return f; } catch (err) { return null; } });
   ipcMain.handle('tp-daw-open', async (e, file) => { if (typeof file !== 'string' || !/\.(exe|app|lnk)$/i.test(file) || !exeOk(file)) return { ok: false, error: 'That program was not found. Use Add DAW to find it.' }; const err = await shell.openPath(file); return err ? { ok: false, error: err } : { ok: true }; });
-  ipcMain.handle('tp-daw-locate', async (e, name) => { const r = await dialog.showOpenDialog(win, { title: 'Find ' + (name || 'your DAW'), properties: process.platform === 'darwin' ? ['openFile', 'treatPackageAsDirectory'] : ['openFile'], filters: process.platform === 'win32' ? [{ name: 'Programs', extensions: ['exe', 'lnk'] }] : [] }); if (r.canceled) return null; trustExe(r.filePaths[0]); return r.filePaths[0]; }); // a program you picked is trusted from now on
+  ipcMain.handle('tp-daw-locate', async (e, name) => { const r = await dialog.showOpenDialog(win, { title: 'Find ' + (name || 'your DAW'), properties: process.platform === 'darwin' ? ['openFile', 'treatPackageAsDirectory'] : ['openFile'], filters: process.platform === 'win32' ? [{ name: 'Programs', extensions: ['exe', 'lnk'] }] : [] }); if (r.canceled || !G.localPathOk(r.filePaths[0])) return null; trustExe(r.filePaths[0]); return r.filePaths[0]; }); // a program you picked is trusted from now on
   // Web MIDI (with SysEx) is how the app talks to the FL Studio script
   // camera yes (QR scanner), microphone no
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb, details) => cb(perm === 'media' ? (!(details && details.mediaTypes || []).includes('audio') || soundboard.micAllowed(details)) : ['midi', 'midiSysex', 'clipboard-sanitized-write', 'local-fonts'].includes(perm)));
@@ -472,10 +488,11 @@ app.whenReady().then(() => {
   ipcMain.handle('tp-fl-status', () => { const f = path.join(flUserDir(), 'Settings', 'Hardware', 'Compass', 'device_Compass.py'); return { flFound: fs.existsSync(flUserDir()), installed: fs.existsSync(f) }; });
   ipcMain.handle('tp-fl-save', (e, name, data) => {
     const dir = sentDir(); fs.mkdirSync(dir, { recursive: true });
-    const file = path.join(dir, cleanName(name)); fs.writeFileSync(file, Buffer.from(data)); return file;
+    const n = cleanName(name); if (!/\.(wav|mp3|flac|ogg|aif|aiff|flp)$/i.test(n) || !G.writeNameOk(n)) return null; // sent audio (and FL projects) only
+    const file = path.join(dir, n); if (!G.inside(dir, file)) return null; fs.writeFileSync(file, Buffer.from(data)); return file;
   });
-  ipcMain.on('tp-drag', (e, file) => { if (typeof file === 'string' && file.startsWith(sentDir()) && fs.existsSync(file)) e.sender.startDrag({ file, icon: dragIcon() }); });
-  ipcMain.handle('tp-reveal', (e, file) => { if (typeof file === 'string' && file.startsWith(sentDir()) && fs.existsSync(file)) shell.showItemInFolder(file); else shell.openPath(sentDir()); });
+  ipcMain.on('tp-drag', (e, file) => { if (G.inside(sentDir(), file) && fs.existsSync(file)) e.sender.startDrag({ file, icon: dragIcon() }); });
+  ipcMain.handle('tp-reveal', (e, file) => { if (G.inside(sentDir(), file) && fs.existsSync(file)) shell.showItemInFolder(file); else shell.openPath(sentDir()); });
   session.defaultSession.on('will-download', (e, item) => {
     item.setSaveDialogOptions({ title: 'Save from Compass Music Player', defaultPath: path.join(app.getPath('documents'), item.getFilename()) });
     item.once('done', (ev, state) => { if (win && !win.isDestroyed()) win.webContents.send('tp-dl-done', state); });
