@@ -1,6 +1,6 @@
 # Working on Compass Music Player
 
-## Releasing: batch of 30 (batch mode is on)
+## Releasing: batch of 30 (batch mode is OFF: the owner turned it off; ship each change when it's done and push without asking)
 - Collect the owner's bug fixes and feature requests in a running batch. Build and test each one in the real Electron app as it comes in, and commit it locally. Do **not** push after each one.
 - When the batch reaches **30 items**, push them together and run the Windows build (Actions › Build Windows installer). One version and one changelog entry cover the batch.
 - Push early only when the owner says "push", or for a fix that can't wait (crash, data loss, broken updater). Say why.
