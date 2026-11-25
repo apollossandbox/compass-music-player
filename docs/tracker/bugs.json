@@ -630,7 +630,7 @@
    "title": "Extra CD button beside the mini player",
    "severity": "low",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 23"
   },
@@ -640,7 +640,7 @@
    "title": "Search did nothing with Custom (drag) sort",
    "severity": "high",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -650,7 +650,7 @@
    "title": "Duplicating a project inside a folder made the copy vanish",
    "severity": "high",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -660,7 +660,7 @@
    "title": "Moving a folder into its own subfolder lost it",
    "severity": "high",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "checks now run before anything moves",
    "found": "Nov 25"
   },
@@ -670,7 +670,7 @@
    "title": "Albums and projects could share a folder",
    "severity": "medium",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -680,7 +680,7 @@
    "title": "Restoring a deleted folder stole projects from other folders",
    "severity": "medium",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -690,7 +690,7 @@
    "title": "First drag reordered the other tab",
    "severity": "medium",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -700,7 +700,7 @@
    "title": "Archived tab count did not match the list",
    "severity": "low",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -710,7 +710,7 @@
    "title": "Library search came back after a restart",
    "severity": "low",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -720,7 +720,7 @@
    "title": "Project ⋯ menu far too long",
    "severity": "medium",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "grouped into Edit, Cover & CD, Export & files, Release, Family & folder",
    "found": "Nov 25"
   },
@@ -730,7 +730,7 @@
    "title": "Folders offered sequel, family and My Version",
    "severity": "medium",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -740,7 +740,7 @@
    "title": "Greyed-out Publish in the menu",
    "severity": "low",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -750,7 +750,7 @@
    "title": "+ add-songs button showed on albums",
    "severity": "low",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -760,7 +760,7 @@
    "title": "Card subtitles wrapped onto two lines",
    "severity": "low",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -980,7 +980,7 @@
    "title": "CD viewer button started playing the album",
    "severity": "medium",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "it only opens the viewer now",
    "found": "Nov 25"
   },
@@ -990,7 +990,7 @@
    "title": "Choosing Custom sort reversed the order",
    "severity": "medium",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -1000,7 +1000,7 @@
    "title": "A new folder jumped to the end in Custom sort",
    "severity": "medium",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -1010,7 +1010,7 @@
    "title": "Header counted the example project",
    "severity": "low",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -1020,7 +1020,7 @@
    "title": "Right-clicking a project inside a folder opened the page menu",
    "severity": "medium",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -1030,7 +1030,7 @@
    "title": "No menu item to move a project out of a folder",
    "severity": "medium",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -1040,7 +1040,7 @@
    "title": "\"Removed from the family\" shown for folders",
    "severity": "low",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },
@@ -1050,7 +1050,7 @@
    "title": "Archived projects offered Theme & background",
    "severity": "low",
    "status": "fixed",
-   "fixedIn": "next",
+   "fixedIn": "2.0.9",
    "note": "",
    "found": "Nov 25"
   },

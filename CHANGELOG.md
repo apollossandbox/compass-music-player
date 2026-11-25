@@ -2,6 +2,16 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.9 · 2026-11-25
+
+- Library: search works with every sort, including Custom (drag).
+- Folders: duplicating inside a folder, moving folders into folders and restoring deleted folders no longer lose or hide projects; albums and projects keep separate folders.
+- Right-click a project inside a folder for its own menu, with Move out of folder.
+- The project menu is shorter: everyday actions on top, the rest grouped into Edit, Cover & CD, Export & files, Release, and Family & folder.
+- Custom sort starts from the order you see; a new folder stays where its projects were.
+- The CD button on a project opens the CD viewer without starting the music.
+- Smaller fixes: correct Library counts, the search isn't kept across restarts, no theming archived projects, no + on albums, one-line card subtitles.
+
 ## 2.0.8 · 2026-11-25
 
 - Playing a song no longer shakes the screen: only the song you play gives a small nudge; nothing else moves.

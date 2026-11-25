@@ -1,7 +1,5 @@
-# Current batch (0/30)
+# Batch mode: off
 
-Items land here as they are built and tested; the batch ships at 30.
+The owner turned batch mode off on 2026-11-25 ("batchmode off"). Every change ships as soon as it is done (push + Windows build), one version per release.
 
-Last release: 2.0.8, shown as Alpha v.8 (shipped early: the screen shake on play and the changing username could not wait).
-
-## Items
+Last release: 2.0.9, shown as Alpha v.9 (the Library review).
