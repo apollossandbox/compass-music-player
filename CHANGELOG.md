@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.50 · 2026-11-25
+
+- Chrome style: the playing song shows red bars instead of a red key (red keys are only for play and pause), and its title is bright and easy to read.
+- Phone and web: the album or project page's big key shows Pause while that music plays.
+- Phone and web: Now Playing's CD button is the CD pill, like the album page.
+
 ## 2.0.49 · 2026-11-25
 
 - Shared links and the phone app play an MP3 copy of each song, so iPhones play every song, including 32-bit WAVs. Downloads always give the original; MP3 originals download as WAV.
