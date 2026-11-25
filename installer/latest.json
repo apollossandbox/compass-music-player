@@ -1,8 +1,8 @@
 {
-  "version": "2.0.17",
+  "version": "2.0.18",
   "installerVersion": "2.0.17",
   "live": {
-    "shell": "ba5ab716d3cb030f",
+    "shell": "b7907fe96802a83b",
     "files": [
       {
         "p": "icon.png",
@@ -11,53 +11,53 @@
       },
       {
         "p": "index.html",
-        "sha256": "90e320d98ffe063c97777fbb1ee1fd7442244fac776f2f6385c6c99c951c1a0b",
-        "size": 1140821
+        "sha256": "5cb5791d334456a2d11b6b8d3de4e5b55660830e63f7f763b9977ec339492d8a",
+        "size": 1133431
       },
       {
         "p": "lib/GLTFExporter.js",
-        "sha256": "2c8c81862540a82e9dfdc5b28fcceb673ede3789175fbac69604569388a54649",
-        "size": 60096
+        "sha256": "a228cae09518e5034600a1aec65c3b3453f706f8943e542721c63c5e5727499c",
+        "size": 57871
       },
       {
         "p": "lib/GLTFLoader.js",
-        "sha256": "430707158b6a8a61e7b185f07166eef12607f2016a7d2b99463e17fafe5dc561",
-        "size": 100179
+        "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6",
+        "size": 96550
       },
       {
         "p": "lib/jsQR.js",
-        "sha256": "aec81b459d4e3856885fca04b497474227396ab793daedf402fd80f7b9fcc337",
-        "size": 266986
+        "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+        "size": 256885
       },
       {
         "p": "lib/jszip.min.js",
-        "sha256": "f12f367798e35ee2d9993dba6167fc61ddb52fb89880f5a99fbb606335188410",
-        "size": 97642
+        "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
+        "size": 97630
       },
       {
         "p": "lib/lame.min.js",
-        "sha256": "53b4daef2fa4ce99ef2df225de7f1ffea68d71f829415843228415cbba841cd0",
-        "size": 156350
+        "sha256": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4",
+        "size": 156043
       },
       {
         "p": "lib/mp4-muxer.js",
-        "sha256": "34f642ab75f816f3ac6d18ef90796b5ae0522875abc75e0389acb3d72dc73f3d",
-        "size": 74698
+        "sha256": "bba88082053511b898c921e71a865478821a674d779ba0c7028c78c921fecaf6",
+        "size": 72829
       },
       {
         "p": "lib/qrcode.js",
-        "sha256": "4b6133cbb5a13ecdc26cfa897d0daf7bb9b08232032cdd381e82f2baf3653b5f",
-        "size": 58991
+        "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
+        "size": 56694
       },
       {
         "p": "lib/three.min.js",
-        "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9",
-        "size": 603451
+        "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+        "size": 603445
       },
       {
         "p": "sounds/README.txt",
-        "sha256": "e2ad7ab275efa976c4a2ea248b84942f8c9ddcc531699380618f5e2eee688f69",
-        "size": 163
+        "sha256": "faba4df6a0916d1cf79220798291b240e0fd91de1b0cbe992bd098a3bba80299",
+        "size": 162
       },
       {
         "p": "store/sxteen-ways-movie/01 Movie Intro.wav",
@@ -74,9 +74,16 @@
   "file": "Compass-Setup.exe",
   "size": 84979496,
   "sha256": "1d059857a941d5b96484e4b14eb1457747573157c06a4c43e35b6a6d7e64ae23",
-  "notes": "Updates show a Downloading update bar, like uploads. Fixed: \"A downloaded file did not match\" when updating right after a release.",
+  "notes": "Upload and update bar: the check mark and percent sit inside the ring.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.18",
+      "d": "2026-11-25",
+      "items": [
+        "Upload and update bar: the check mark and percent sit inside the ring."
+      ]
+    },
     {
       "v": "2.0.17",
       "d": "2026-11-25",
@@ -275,16 +282,6 @@
         "With music playing and nothing touched for a minute, the CD that's playing comes up in the viewer. Change it in Settings › CD Player › Show the CD when idle.",
         "The CD Player and the viewer follow your theme: Dark Knight dark, silver light, or Classic, tinted by the project.",
         "Polish from a design review: red delete buttons, focus rings on text fields, windows that sit above everything and keep keyboard focus, Interface size presets that make sense, clearer blue keys in light mode, matching rounded fields and chips, and toasts that don't cover the upload widget."
-      ]
-    },
-    {
-      "v": "1.34.0",
-      "d": "2026-11-22",
-      "items": [
-        "New default style: Dark Knight. Chrome-glass panels, menus and player bar; tactile buttons that press in, after a Discman (silver keys, gunmetal buttons); recessed switches and fields; the sidebar takes the open project's colors, darkened, and is grey everywhere else.",
-        "Light theme with Dark Knight is brushed silver chrome with blue liquid-glass keys.",
-        "Dark Knight overrides project themes, backgrounds and gradients. Turn that off in Settings › Appearance › Override project themes.",
-        "The old look is still there: Settings › Appearance › Style › Classic (also in Theme & background)."
       ]
     }
   ]

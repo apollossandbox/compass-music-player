@@ -1832,6 +1832,12 @@ html.noanim *:not(.anim-ok, .anim-ok > .thumb), html.noanim *:not(.anim-ok)::bef
 .wr-lv { font-size: 13px; font-weight: 800; }
 .wr-none { font-size: 16px; font-weight: 700; opacity: .8; }
 .wr-ph { opacity: .6; }
+
+.up-rw { position: relative; width: 34px; height: 34px; flex: none; display: grid; place-items: center; } /* the check, cross or percent sits inside the ring */
+.up-rw .up-ring { position: absolute; inset: 0; width: auto; height: auto; }
+.up-in { position: relative; display: grid; place-items: center; font-size: 10px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.up-in small { font-size: 7px; }
+.up-rw.ok .up-in { color: var(--accent, var(--ink)); } .up-rw.err .up-in { color: #ff5c5c; } .up-rw.err .up-ring { background: #ff5c5c; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -4964,6 +4970,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.18', d: '2026-11-25', items: ['Upload and update bar: the check mark and percent sit inside the ring.'] },
   { v: '2.0.17', d: '2026-11-25', items: ['Updates show a Downloading update bar, like uploads.', 'Fixed: "A downloaded file did not match" when updating right after a release.'] },
   { v: '2.0.16', d: '2026-11-25', items: ['Library covers menu: hold Shift for global.'] },
   { v: '2.0.15', d: '2026-11-25', items: ['Stats is now Wrapped: minutes listened, top song, top artist and top project in four bold panels.', 'The Library button always opens the library, even when Stats or Archive is open.'] },
@@ -5824,7 +5831,7 @@ function upPaint() {
   { const L0 = UP.items, cur0 = L0.findIndex(x => x.st === 'up'), sig = [UP.min, cur0, L0.filter(x => x.st === 'done').length, UP.done, UP.err].join('|');
     if (el && el.dataset.sig === sig) { // same file going up: just move its bar
       const it = L0[cur0], pct = it ? Math.round(it.pct) : 0;
-      if (UP.min) { const g = el.querySelector('.up-ring'); if (g && it) g.style.setProperty('--p', pct); }
+      if (UP.min) { const g = el.querySelector('.up-ring'), n = el.querySelector('.up-in'); if (g && it) g.style.setProperty('--p', pct); if (n && it) n.innerHTML = pct + '<small>%</small>'; }
       else { L0.forEach(x => { const r = el.querySelector(`.up-r[data-k="${CSS.escape(x.k)}"]`); if (!r) return; const i = r.querySelector('.up-bar i'), sm = r.querySelector('small'); if (x.st === 'up') { i.style.width = Math.round(x.pct) + '%'; sm.textContent = Math.round(x.pct) + '%'; } }); }
       const a = el.querySelector('.up-all i'); if (a && UI.cloudProg) a.style.width = cloudPct() + '%'; return; }
     if (el) el.dataset.sig = sig; else UP.sig0 = sig; }
@@ -5835,7 +5842,7 @@ function upPaint() {
   el.classList.toggle('pill', UP.min);
   if (UP.min) { const it = L[cur >= 0 ? cur : Math.max(0, done - 1)] || L[0], p2 = UP.done && !UP.err ? 100 : it.st === 'done' ? 100 : Math.round(it.pct);
     const verb = UP.label || 'Uploading', n2 = UP.done ? all : Math.min(all, done + 1);
-    el.innerHTML = `<button class="up-pill" data-act="up-min" title="${UP.err ? esc(UP.err) : verb + ' · ' + n2 + ' of ' + all + ' · click for details'}"><span class="up-st ${UP.err ? 'err' : UP.done ? 'ok' : ''}">${UP.err ? ico('x', 13) : UP.done ? ico('check', 13) : '<i class="up-spin"></i>'}</span><span class="up-pt"><b>${UP.err ? verb + ' stopped' : UP.done ? (all > 1 ? 'All done' : 'Done') : esc(it.name)}</b><small>${UP.done && !UP.err ? esc(all > 1 ? all + ' files' : it.name) : verb + (all > 1 ? ' · ' + n2 + ' of ' + all : '')}</small></span><span class="up-ring" style="--p:${UP.done ? 100 : p2}"><em>${UP.done ? '' : p2 + '%'}</em></span></button>${UP.done ? `<button class="up-x" data-act="up-close" aria-label="Close" title="Close">${ico('x', 12)}</button>` : ''}`; return; }
+    el.innerHTML = `<button class="up-pill" data-act="up-min" title="${UP.err ? esc(UP.err) : verb + ' · ' + n2 + ' of ' + all + ' · click for details'}"><span class="up-pt"><b>${UP.err ? verb + ' stopped' : UP.done ? (all > 1 ? 'All done' : 'Done') : esc(it.name)}</b><small>${UP.done && !UP.err ? esc(all > 1 ? all + ' files' : it.name) : verb + (all > 1 ? ' · ' + n2 + ' of ' + all : '')}</small></span><span class="up-rw ${UP.err ? 'err' : UP.done ? 'ok' : ''}"><span class="up-ring" style="--p:${UP.done ? 100 : p2}"></span><span class="up-in">${UP.err ? ico('x', 13) : UP.done ? ico('check', 14) : p2 + '<small>%</small>'}</span></span></button>${UP.done ? `<button class="up-x" data-act="up-close" aria-label="Close" title="Close">${ico('x', 12)}</button>` : ''}`; return; }
   const verb = UP.label || 'Uploading', what = { Uploading: 'Uploading to the cloud', Downloading: 'Downloading from the cloud', Exporting: 'Exporting', Saving: 'Saving' }[verb] || verb; el.innerHTML = `<header><b>${UP.err ? verb + ' stopped' : UP.done ? 'All done' : what}</b><small>${UP.err ? esc(UP.err) : `${done} of ${all}`}</small><button class="ico" data-act="up-min" aria-label="Fold" title="Fold">${ico('down', 14)}</button>${UP.done ? `<button class="ico" data-act="up-close" aria-label="Close" title="Close">${ico('x', 13)}</button>` : ''}</header>
     <span class="up-all"><i style="width:${pct}%"></i></span>${UP.min ? '' : `<ul>${show.map(row).join('')}</ul>${all > from + 4 ? `<p class="faint small">${all - from - 4} more waiting</p>` : ''}`}`;
   { const el = $('#upw'); if (el) document.body.style.setProperty('--upwh', el.offsetHeight + 'px'); } // toasts sit above the upload widget
