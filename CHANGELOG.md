@@ -2,6 +2,14 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.63 · 2026-11-25
+
+- Play on your other devices, like Spotify: the devices button (player bar, phone mini player, Now Playing) moves playback between your computer and phone, and either one can control the other.
+- From your phone, Open in FL Studio opens the project on your computer when it's on.
+- Projects can stay on your computer: New project, Import and Publish ask Sync to cloud or Keep on this computer. Your phone can still play and download those songs while your computer is on.
+- Shared links can let people Add to library: as a single, into one of their projects, or to their songs, with the song's details and DAW info.
+- Projects have an Undesignated drawer for cuts at the bottom of the tracklist; hide it per project or everywhere.
+
 ## 2.0.62 · 2026-11-25
 
 - Project logo: upload it in the project's details (desktop) or the project menu (web), with a logo editor (trim, rotate, size, white or black, remove background).
