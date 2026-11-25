@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.12 · 2026-11-25
+
+- Your CDs: right-click a design to open it, use it as the CD's design, or delete it.
+- Verified digital albums can't be edited in the CD Creator; you're offered Make My Version instead.
+- CD viewer: the Simple button is back to its normal size.
+
 ## 2.0.11 · 2026-11-25
 
 - The window title and update messages also show plain version numbers.

@@ -1707,6 +1707,9 @@ html[data-flatbtn] :is(.shead-l, .linkbtn, .lib-sub button, .colmore):hover { ba
 /* Library readability: card subtitles on one line; row menus visible enough to find */
 .acard-s { -webkit-line-clamp: 1 !important; white-space: nowrap; text-overflow: ellipsis; display: block !important; }
 .list .row .acts { opacity: .7; } .list .row:hover .acts, .list .row:focus-within .acts { opacity: 1; }
+
+/* viewer: Simple sits bottom-left at its own width (it was stretching to the editor button) */
+.viewer .vw-ed.vw-md { right: auto !important; left: max(18px, env(safe-area-inset-left, 0px)) !important; width: auto; }
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -1828,6 +1831,9 @@ const col = id => S.cols.find(c => c.id === id) || (S.cds || []).find(c => c.id 
 /* the CD editor works on any album or project. Yours (a project, or an album you made from one): you edit it.
    Anything else (Store albums, albums you imported): you get your own copy, a standalone CD linked to the album, and the album stays as it is. */
 const cdOwn = c => !!c && (c.cdOnly || !isMine(c) || (c.fromProject !== false && !c.srvTok));
+/* verified digital albums (and CD copies of them) can't be edited in the CD Creator; Make My Version can */
+const CD_EDIT_ACTS = new Set(['ctx-editcd', 'ctx-editany', 'cdh-open', 'cdh-variant', 'cdh-vdel', 'cdh-maincover']);
+const cdNoEdit = c => !!c && ((isMine(c) && isVerified(c) && !c.cdOnly) || (c.cdOnly && (s => s && isMine(s) && isVerified(s))(col(c.linkTo || c.copyOf))));
 function cdEditAny(c) {
   if (!c) return; if (UI.vw) closeViewer();
   if (cdOwn(c)) { S.view = 'cd'; S.cd.home = false; cdOpenTab(c.id); return; }
@@ -4806,6 +4812,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.12', d: '2026-11-25', items: ['Your CDs: right-click a design to open it, use it as the CD\'s design, or delete it.', 'Verified digital albums can\'t be edited in the CD Creator; you\'re offered Make My Version instead.', 'CD viewer: the Simple button is back to its normal size.'] },
   { v: '2.0.11', d: '2026-11-25', items: ['The window title and update messages also show plain version numbers.'] },
   { v: '2.0.10', d: '2026-11-25', items: ['Versions show as plain numbers again (v2.0.10) instead of Alpha names.'] },
   { v: '2.0.9', d: '2026-11-25', items: ['Library: search works with every sort, including Custom (drag).', 'Folders: duplicating inside a folder, moving folders into folders and restoring deleted folders no longer lose or hide projects; albums and projects keep separate folders.', 'Right-click a project inside a folder for its own menu, with Move out of folder.', 'The project menu is shorter: everyday actions on top, the rest grouped into Edit, Cover & CD, Export & files, Release, and Family & folder.', 'Custom sort starts from the order you see; a new folder stays where its projects were.', 'The CD button on a project opens the CD viewer without starting the music.', 'Smaller fixes: correct Library counts, the search isn\'t kept across restarts, no theming archived projects, no + on albums, one-line card subtitles.'] },
@@ -6653,13 +6660,14 @@ function act(a, el, e) {
   if (el && el.classList && ((el.classList.contains('navbtn') && a === 'nav' && el.dataset.view === S.view && !UI.vw && !(S.view === 'cd' && !S.cd.home)) || (el.parentElement && el.parentElement.classList.contains('seg') && el.classList.contains('on')))) return; // already there
   const id = el.dataset.id, k = el.dataset.k;
   { const ac = S.view === 'collection' && col(S.colId); if (ac && ac.archived && !isMine(ac) && ['add', 'add-track', 'disc-add', 'disc-ren', 'proj-edit', 'ctx-cover', 'cover-rm', 'ctx-rmcover', 'bulk-move', 'ctx-deltrack', 'ver-add', 'conv-open', 'feat-open', 'edit'].includes(a)) return toast("Archived projects can't be changed. Use New version."); }
+  if (CD_EDIT_ACTS.has(a) && cdNoEdit(col(id))) { const c = col(id), src = c.cdOnly ? col(c.linkTo || c.copyOf) || c : c; askSure('Make your own version to edit the CD?', src.name + ' is a verified digital album, so its CD can\u2019t be changed. Make My Version gives you your own project from it, with a CD you can edit.', 'Make My Version').then(ok => { if (ok) act('ctx-myver', { dataset: { id: src.id } }); }); return; }
   if (a.startsWith('cd-') && cdAct(a, el)) return;
   if (a === 'vw-open-case' || a === 'vw-open-disc') return openViewer(a === 'vw-open-disc' ? 'disc' : 'case');
   if (a.startsWith('doc-')) { docAct(a, el); return; }
   if (a.startsWith('vw-') && UI.vw) {
     const V = UI.vw;
     if (a === 'vw-close') closeViewer();
-    else if (a === 'vw-edit') cdEditAny(cdCol());
+    else if (a === 'vw-edit') { const c = cdCol(); if (cdNoEdit(c)) act('ctx-editany', { dataset: { id: c.id } }); else cdEditAny(c); }
     else if (a === 'vw-simple') { closeViewer(); }
     else if (a === 'vw-bgmenu') vwBgMenu(el);
     else if (a === 'vw-mute') { if (S.vol > 0) { S.volPrev = S.vol; S.vol = 0; } else S.vol = S.volPrev || .8; Engine.vol(S.vol); $$('input[type=range][data-vol], #vol').forEach(r => { r.value = S.vol; }); save(); renderBar(); renderViewerBar(); toast(S.vol ? 'Sound on' : 'Muted'); }
@@ -6797,6 +6805,11 @@ function act(a, el, e) {
     case 'grp-out': { const g = grpOf(id); if (g) { g.ids = g.ids.filter(x => x !== id); S.cd.groups = cdGroups().filter(x => x.ids.length > 1); save(); refresh(); } break; }
     case 'cdh-tab': UI.cdh.tab = k; UI.cdh.folder = null; renderMain(); break;
     case 'cdh-folder': UI.cdh.folder = id || null; renderMain(); $('#main').scrollTop = 0; break;
+    case 'cdh-vuse': { const c = col(id); if (!c) break; switchDesign(c, k); toast('Now using this design'); break; }
+    case 'cdh-vdel': { const c = col(id); if (!c) break; const { D, alts, all } = designSet(c), d = all.find(x => x.$.id === k); if (!d || all.length < 2) break;
+      askSure('Delete ' + (d.$.name || 'this design') + '?', 'Only this design is deleted. The CD keeps its other designs.', 'Delete').then(ok => { if (!ok) return;
+        if (D.$.id === k) S.cd.designs[c.id] = alts.shift(); else alts.splice(alts.indexOf(d), 1);
+        UI.cdSel = null; save(); refresh(); toast('Deleted ' + (d.$.name || 'design')); }); break; }
     case 'cdh-variant': { const c = col(id); if (!c) break; switchDesign(c, k, true); S.cd.home = false; cdOpenTab(id); break; }
     case 'cdh-vw': UI.cdh.view = k; renderMain(); break;
     case 'cdh-model': S.cd.homeModel = k; save(); renderMain(); break;
@@ -7843,7 +7856,7 @@ function publishSave() {
 function digitalMenuBase(c) {
   return [{ head: c.name + (projArtist(c) ? ' · ' + projArtist(c) : '') }, { label: 'Make My Version', act: 'ctx-myver', id: c.id, icon: 'copy' },
     ...(isMyArtist(c) ? [{ label: 'Make deluxe', act: 'ctx-deluxe', id: c.id, icon: 'disc' }, { label: 'New sequel…', act: 'ctx-sequel', id: c.id, icon: 'plus' }] : []),
-    { sep: 1 }, { label: cdOwn(c) ? 'Go to CD Creator' : 'Edit the CD (your copy)', act: 'ctx-editany', id: c.id, icon: 'disc' },
+    ...(cdNoEdit(c) ? [] : [{ sep: 1 }, { label: cdOwn(c) ? 'Go to CD Creator' : 'Edit the CD (your copy)', act: 'ctx-editany', id: c.id, icon: 'disc' }]),
     { sep: 1 }, { label: 'Export as .zip…', act: 'ctx-disc', id: c.id, icon: 'save' }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
 }
 function projectMenu(c) { const base = withCloud(withLook(projectMenuBase(c), c), c), mi = isFolder(c) ? [] : modItems('project', c.id); const out = c.parent && col(c.parent) ? [...base, { label: 'Move out of ' + col(c.parent).name, act: 'ctx-unfold', id: c.id, icon: 'back' }] : base;
@@ -7920,6 +7933,7 @@ function onContext(e) {
   else if (t.closest('.chero') && S.view === 'collection') { const c = col(S.colId); if (c) menu = projectMenu(c); }
   else if (t.closest('.cdcard')) { const cc = t.closest('.cdcard'), id = cc.dataset.id || (cpList()[+cc.dataset.k] || {}).id, c = col(id); if (c) menu = [{ head: c.name }, { label: 'Play CD', act: 'cdp-play', id, icon: 'play' }, { label: 'View Only', act: 'cdp-view', id, icon: 'cube' }, { sep: 1 }, { label: 'Edit CD', act: 'ctx-editcd', id, icon: 'edit' }, ...(c.cdOnly ? [] : [{ label: 'Open Project', act: 'col', id, icon: 'grid' }]), ...cdDelItems(id)]; }
   else if (S.view === 'cdplayer' && !UI.cpGrid && t.closest('.cp-stage, .cp-info') && !t.closest('button, a, input, select')) { const id = (cpList()[UI.cpI] || {}).id, c = col(id); if (c) menu = [{ head: c.name }, { label: 'Play CD', act: 'cdp-play', id, icon: 'play' }, { label: 'View Only', act: 'cdp-view', id, icon: 'cube' }, { sep: 1 }, { label: 'Edit CD', act: 'ctx-editcd', id, icon: 'edit' }, ...(c.cdOnly ? [] : [{ label: 'Open Project', act: 'col', id, icon: 'grid' }]), ...cdDelItems(id)]; }
+  else if (t.closest('.cdf[data-act="cdh-variant"]')) { const v = t.closest('.cdf'), c = col(v.dataset.id); if (c) { const { D, all } = designSet(c), d = all.find(x => x.$.id === v.dataset.k); if (d) menu = [{ head: d.$.name || 'Design' }, { label: 'Open', act: 'cdh-variant', id: c.id, k: d.$.id, icon: 'edit' }, ...(D.$.id === d.$.id ? [] : [{ label: 'Use as the CD’s design', act: 'cdh-vuse', id: c.id, k: d.$.id, icon: 'check' }]), ...(all.length > 1 && !(isVerified(c) && !c.cdOnly) ? [{ sep: 1 }, { label: 'Delete design', act: 'cdh-vdel', id: c.id, k: d.$.id, icon: 'trash', danger: 1 }] : [])]; } }
   else if (t.closest('.cdf[data-id]') && col(t.closest('.cdf[data-id]').dataset.id)) { menu = cdCardMenu(t.closest('.cdf[data-id]').dataset.id); }
   else if (t.closest('.acard:not(.acard-new), .colitem, .lcard, .stile')) { const n = t.closest('.acard, .colitem, .lcard, .stile'), id = (n.dataset.id || (n.querySelector('[data-id]') || {}).dataset?.id); const c = col(id); if (c) menu = projectMenu(c); }
   if (S.view === 'library' && t.closest('#main') && !t.closest('input, textarea, select, .modal')) { const card = t.closest('.acard[data-id]:not(.acard-new)'), c = card && col(card.dataset.id), all = !!S.lib3d;

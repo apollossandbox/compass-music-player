@@ -769,8 +769,8 @@
    "feature": "cdc-home",
    "title": "Can't delete discs or disband folders in Your CDs",
    "severity": "high",
-   "status": "open",
-   "fixedIn": "",
+   "status": "fixed",
+   "fixedIn": "2.0.12",
    "note": "",
    "found": "Nov 25"
   },
@@ -851,7 +851,7 @@
    "severity": "medium",
    "status": "open",
    "fixedIn": "",
-   "note": "",
+   "note": "bottom bar fixed in 2.0.12; own icons still to do",
    "found": "Nov 25"
   },
   {
@@ -859,8 +859,8 @@
    "feature": "cdc-editor",
    "title": "Verified digital albums can be edited in the CD Creator",
    "severity": "high",
-   "status": "open",
-   "fixedIn": "",
+   "status": "fixed",
+   "fixedIn": "2.0.12",
    "note": "only after Make My Version",
    "found": "Nov 25"
   },
@@ -1102,6 +1102,16 @@
    "status": "open",
    "fixedIn": "",
    "note": "may be by design",
+   "found": "Nov 25"
+  },
+  {
+   "id": "b067",
+   "feature": "vw-bars",
+   "title": "Simple button stretched across the viewer",
+   "severity": "medium",
+   "status": "fixed",
+   "fixedIn": "2.0.12",
+   "note": "",
    "found": "Nov 25"
   }
  ]
