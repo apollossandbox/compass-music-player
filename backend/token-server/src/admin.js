@@ -223,7 +223,7 @@ const str = f => Object.fromEntries(Object.entries((f && f.fields) || {}).map(([
 const me = () => auth.currentUser.uid, NAME_OK = n => /^[a-z0-9_.]{2,20}$/.test(n), clean = n => String(n || '').trim().replace(/^@+/, '').toLowerCase();
 const query = async (coll, field, value) => { const x = await fs(':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: { from: [{ collectionId: coll }], where: { fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: { stringValue: value } } }, limit: 500 } }) }); if (x.s !== 200) throw new Error(fsErr(x)); return (x.j || []).filter(d => d.document).map(d => ({ id: d.document.name.split('/').pop(), ...str(d.document) })); };
 const nameDoc = async n => { const x = await fs('/usernames/' + encodeURIComponent(n)); return x.s === 404 ? null : x.s === 200 ? str(x.j) : Promise.reject(new Error(fsErr(x))); };
-const makeName = async (n, uid) => { const x = await fs('/usernames?documentId=' + encodeURIComponent(n), { method: 'POST', body: JSON.stringify({ fields: { uid: { stringValue: uid }, at: { stringValue: new Date().toISOString() } } }) }); if (x.s !== 200) throw new Error(x.s === 409 ? '@' + n + ' is taken' : fsErr(x)); };
+const makeName = async (n, uid, isHeld) => { const x = await fs('/usernames?documentId=' + encodeURIComponent(n), { method: 'POST', body: JSON.stringify({ fields: { uid: { stringValue: uid }, at: { stringValue: new Date().toISOString() }, ...(isHeld ? { held: { stringValue: '1' } } : {}) } }) }); if (x.s !== 200) throw new Error(x.s === 409 ? '@' + n + ' is taken' : fsErr(x)); };
 const dropName = async n => { const x = await fs('/usernames/' + encodeURIComponent(n), { method: 'DELETE' }); if (x.s !== 200 && x.s !== 404) throw new Error(fsErr(x)); };
 async function resolve(q) { // @username, email or account ID → account ID
   q = String(q || '').trim(); if (!q) throw new Error('Type a username, account ID or email');
@@ -244,18 +244,25 @@ async function setName(uid, n) {
   return n;
 }
 let held = [];
+/* your own username: the one on your profile, else @sxteenways. Every other name you hold is marked held, so the apps never show it as yours. */
+async function keepMain() {
+  const pr = await fs('/users/' + me()), cur = pr.s === 200 && pr.j && pr.j.fields && pr.j.fields.username && pr.j.fields.username.stringValue, main = cur && held.includes(cur) ? cur : 'sxteenways';
+  for (const n of held) { const want = n === main ? '0' : '1'; await fs('/usernames/' + encodeURIComponent(n) + '?updateMask.fieldPaths=held', { method: 'PATCH', body: JSON.stringify({ fields: { held: { stringValue: want } } }) }).catch(() => {}); }
+  if (cur !== main && held.includes(main)) await fs('/users/' + me() + '?updateMask.fieldPaths=username', { method: 'PATCH', body: JSON.stringify({ fields: { username: { stringValue: main } } }) }).catch(() => {});
+}
 async function loadNames() {
   try {
     held = (await query('usernames', 'uid', me())).map(d => d.id);
     const missing = BUILTIN.filter(n => !held.includes(n)); // hold the built-in reserved names once, so they all live in this one list
-    for (const n of missing) { if (!(await nameDoc(n))) { await makeName(n, me()).catch(() => {}); held.push(n); } }
+    for (const n of missing) { if (!(await nameDoc(n))) { await makeName(n, me(), true).catch(() => {}); held.push(n); } }
+    await keepMain().catch(() => {}); // reserved names never show as your username; yours stays put
     held.sort(); $('#r-list').innerHTML = held.length ? held.map(n => '<span class="chip" data-n="' + esc(n) + '">@' + esc(n) + '<button title="Let it go" data-drop="' + esc(n) + '">×</button></span>').join('') : '<span class="faint small">None yet.</span>';
     document.querySelectorAll('#r-list .chip').forEach(c => c.onclick = e => { if (e.target.dataset.drop) return; $('#r-name').value = c.dataset.n; $('#r-to').focus(); });
     document.querySelectorAll('#r-list [data-drop]').forEach(b => b.onclick = async () => { const n = b.dataset.drop; if (!confirm('Let @' + n + ' go? Anyone can claim it after this.')) return; try { await dropName(n); msg('#rmsg', '@' + n + ' is free now', true); loadNames(); } catch (e) { msg('#rmsg', e.message); } });
   } catch (e) { $('#r-list').innerHTML = ''; msg('#rmsg', e.message); }
 }
 $('#r-hold').onclick = async () => { const ns = $('#r-add').value.split(/[\\s,]+/).map(clean).filter(Boolean), done = [], bad = [];
-  for (const n of ns) { if (!NAME_OK(n)) { bad.push('@' + n + ' (2 to 20 letters, numbers, _ or .)'); continue; } try { await makeName(n, me()); done.push('@' + n); } catch (e) { bad.push(e.message); } }
+  for (const n of ns) { if (!NAME_OK(n)) { bad.push('@' + n + ' (2 to 20 letters, numbers, _ or .)'); continue; } try { await makeName(n, me(), true); done.push('@' + n); } catch (e) { bad.push(e.message); } }
   $('#r-add').value = ''; msg('#rmsg', [done.length ? 'Holding ' + done.join(', ') : '', bad.join('. ')].filter(Boolean).join('. '), !bad.length); loadNames(); };
 $('#r-add').onkeydown = e => { if (e.key === 'Enter') $('#r-hold').click(); };
 $('#r-give').onclick = async () => { try { const uid = await resolve($('#r-to').value), n = await setName(uid, $('#r-name').value); msg('#rmsg', '@' + n + ' now belongs to ' + uid, true); $('#r-name').value = $('#r-to').value = ''; loadNames(); if (acct && acct.uid === uid) findAcct(uid); } catch (e) { msg('#rmsg', e.message); } };

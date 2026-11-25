@@ -95,8 +95,9 @@ const profCacheRead = () => { try { return JSON.parse(fs.readFileSync(profCacheF
 const profCacheWrite = p => { try { const { avatar, ...rest } = p || {}; fs.writeFileSync(profCacheFile(), JSON.stringify(rest)); } catch (e) { } };
 async function nameFromList() { // the username list is public: the newest name this account holds
   const r = await fetch(`${URLS.firestore}/projects/${encodeURIComponent(config().firebaseProjectId)}/databases/(default)/documents:runQuery`, { method: 'POST', headers: { Authorization: 'Bearer ' + await idToken(), 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'usernames' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: S.uid } } } } }) });
-  const j = await r.json().catch(() => []); const names = (Array.isArray(j) ? j : []).filter(x => x.document).map(x => ({ n: x.document.name.split('/').pop(), at: ((x.document.fields || {}).at || {}).stringValue || '' })).sort((a, b) => a.at < b.at ? 1 : -1);
-  return names.length ? names[0].n : null;
+  const j = await r.json().catch(() => []); const all = (Array.isArray(j) ? j : []).filter(x => x.document).map(x => ({ n: x.document.name.split('/').pop(), at: ((x.document.fields || {}).at || {}).stringValue || '', held: (((x.document.fields || {}).held || {}).stringValue) === '1' }));
+  const names = all.filter(x => !x.held), prev = (profCacheRead() || {}).username; if (prev && names.some(x => x.n === prev)) return prev; // the same name every time
+  names.sort((a, b) => a.at.localeCompare(b.at) || a.n.localeCompare(b.n)); return names.length ? names[0].n : null; // reserved (held) names are never shown as yours
 }
 async function getProfile() {
   let r = null; try { r = await fetch(docUrl(), { headers: { Authorization: 'Bearer ' + await idToken() } }); } catch (e) { r = null; }
