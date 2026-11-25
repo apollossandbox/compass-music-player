@@ -2,6 +2,15 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.46 · 2026-11-25
+
+- Soundboard: looks and follows the app's style, light and dark, live.
+- Your existing keys work again (plain keys like A or 1 too). By default keys only play sounds while the Soundboard is showing; turn on Keys work everywhere (bottom right, next to Overlap sounds) to use them on any page, and in other apps for keys with Ctrl, Alt or Shift, F-keys and the numpad.
+- Right-click Soundboard in the sidebar › Open in its own window: the full board in a separate window, keys and all.
+- New trimmer: big zoomable waveform, handles that snap to clean points, 1 ms nudges, typed start/end/fades, loop preview.
+- Import from your original Compass Soundboard brings over every sound, page, key, trim, volume and colour; running it again never duplicates.
+- Sounds start instantly: the silence before each sound is cut automatically, sounds are ready in memory, and they fire on key-down and pointer-down.
+
 ## 2.0.45 · 2026-11-25
 
 - The song's Details sheet shows the Compass disc in polished silver (it turns while the song plays) instead of a round CD.
