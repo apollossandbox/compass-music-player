@@ -54,6 +54,12 @@ function cleanOp(x) {
     case 'moveTrackDisc': return need('colId', 'trackId', 'discId') || o;
     case 'addDisc': { const e = need('colId', 'discId'); if (e) return e; if (x.firstId != null) { if (!IDV.test(x.firstId)) return 'Bad disc'; o.firstId = x.firstId; } o.name = str(x.name, 100).trim(); return o; }
     case 'renameDisc': return need('colId', 'discId') || (typeof x.name === 'string' ? (o.name = x.name.trim().slice(0, 100), o) : 'Bad name');
+    // versions of a song (bh-details): the file is uploaded first under the version's id; the desktop keeps them in t.versions, t.ver is the active one
+    case 'addVersion': { const e = need('trackId'); if (e) return e; const v = x.version; if (!v || typeof v !== 'object' || !IDV.test(v.id || '')) return 'Bad version';
+      o.version = { id: v.id, name: str(v.name, 120).trim() || 'New version', ext: /^[a-z0-9]{1,5}$/.test(v.ext || '') ? v.ext : 'mp3', dur: Math.max(0, Math.min(864e2, +v.dur || 0)), size: Math.max(0, +v.size || 0), added: +v.added || Date.now() }; return o; }
+    case 'setActiveVersion': return need('trackId', 'versionId') || o; // versionId === trackId means the original
+    case 'renameVersion': return need('trackId', 'versionId') || named('name', 120) || (o.name ? o : 'A version needs a name');
+    case 'deleteVersion': return need('trackId', 'versionId') || (o.versionId === o.trackId ? 'The original can’t be deleted' : o);
     default: return 'Unknown change: ' + String(x.op).slice(0, 30);
   }
 }

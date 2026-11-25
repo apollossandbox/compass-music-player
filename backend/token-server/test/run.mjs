@@ -363,6 +363,23 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
   { let added = 9, s = 200; for (let b = 0; s === 200 && b < 12; b++) { const r = await J(await go('/v1/cloud/edits', { ops: Array.from({ length: 200 }, (_, i) => ({ id: 'opcap' + b + '_' + i, op: 'renameProject', colId: 'pw1', name: 'n' + i })) })); s = r.s; if (s === 200) added = r.j.waiting; }
     ok('the log is capped (2000 waiting)', s === 409 && added <= 2000 && (await J(await go('/v1/cloud/edits'))).j.ops.length === added);
     ok('a full log still takes acks', (await J(await go('/v1/cloud/edits/ack', { ids: (await J(await go('/v1/cloud/edits'))).j.ops.map(o => o.id) }))).j.waiting === 0); } }
+{ // versions made in the web app (bh-details): add, make active, rename, delete
+  const go = (path, body, who = 'e1:e@example.com') => mf.dispatchFetch('http://x' + path, { method: body === undefined ? 'GET' : 'POST', headers: who ? { authorization: 'Bearer dev:' + who, 'content-type': 'application/json' } : { 'content-type': 'application/json' }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
+  const J = async r => ({ s: r.status, j: await r.json().catch(() => ({})) });
+  const send = async ops => J(await go('/v1/cloud/edits', { ops })), refuse = async (o, why) => ok('refused: ' + why, (await go('/v1/cloud/edits', { ops: [o] })).status === 400);
+  const r = await send([{ id: 'opver001', op: 'addVersion', trackId: 'tw1', version: { id: 'vw1', name: '  Mix 2  ', ext: 'wav', dur: 182.5, size: 1234, added: 5, evil: 'x' } },
+    { id: 'opver002', op: 'setActiveVersion', trackId: 'tw1', versionId: 'vw1' }, { id: 'opver003', op: 'renameVersion', trackId: 'tw1', versionId: 'vw1', name: ' Club mix ' },
+    { id: 'opver004', op: 'setActiveVersion', trackId: 'tw1', versionId: 'tw1' }, { id: 'opver005', op: 'deleteVersion', trackId: 'tw1', versionId: 'vw1' }]);
+  const got = (await J(await go('/v1/cloud/edits'))).j.ops.filter(o => /^opver/.test(o.id)), v = got[0] && got[0].version;
+  ok('version edits are taken', r.s === 200 && got.length === 5);
+  ok('a new version keeps only known fields', v && v.id === 'vw1' && v.name === 'Mix 2' && v.ext === 'wav' && v.dur === 182.5 && v.size === 1234 && v.added === 5 && !('evil' in v));
+  ok('rename trims the name', got[2].name === 'Club mix' && got[1].versionId === 'vw1' && got[3].versionId === 'tw1');
+  await refuse({ id: 'opver006', op: 'addVersion', trackId: 'tw1', version: { id: 'a b' } }, 'bad version id'); await refuse({ id: 'opver007', op: 'addVersion', trackId: 'tw1' }, 'no version');
+  await refuse({ id: 'opver008', op: 'setActiveVersion', trackId: 'tw1', versionId: '../x' }, 'bad version to make active'); await refuse({ id: 'opver009', op: 'renameVersion', trackId: 'tw1', versionId: 'vw1', name: '   ' }, 'empty version name');
+  await refuse({ id: 'opver010', op: 'deleteVersion', trackId: 'tw1', versionId: 'tw1' }, 'deleting the original'); await refuse({ id: 'opver011', op: 'deleteVersion', trackId: 'tw1' }, 'no version to delete');
+  const ex = (await send([{ id: 'opver012', op: 'addVersion', trackId: 'tw1', version: { id: 'vw2', ext: 'EXE!', dur: -4, name: 7 } }])).s, v2 = (await J(await go('/v1/cloud/edits'))).j.ops.find(o => o.id === 'opver012');
+  ok('odd version fields are made safe', ex === 200 && v2.version.ext === 'mp3' && v2.version.dur === 0 && v2.version.name === 'New version');
+  await go('/v1/cloud/edits/ack', { ids: (await J(await go('/v1/cloud/edits'))).j.ops.map(o => o.id) }); }
 ok('an app can report an error', (await call('/v1/log', { as: 'u1:fan@example.com', body: { app: 'web', what: 'profile', detail: 'test' } })).s === 200);
 ok('phone app page loads', (await (await mf.dispatchFetch('http://x/app')).text()).includes('Your albums and projects, anywhere'));
 ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text()).includes('Compass Releases'));
