@@ -230,6 +230,36 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
 .shw button[disabled] { opacity: .55; }
 .songs li:has(> .sshr) { grid-template-columns: minmax(0, 1fr) 36px 36px; } .songs .sshr { width: 36px; height: 36px; display: grid; place-items: center; color: var(--ink3); }
 /* ===== end of link sharing ===== */
+/* ===== folders (bh-folders): icons, the folder page header, drag and drop, the icon window ===== */
+.fic-w { position: relative; overflow: hidden; } .fic-w > svg.fic, .fic-w > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.fempty { display: grid !important; place-items: center; color: var(--ink3); background: var(--panel2) !important; } .fempty > svg { width: 44%; height: 44%; }
+.fh { display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; margin: 2px 0 22px; } /* phones: like the album page, the icon on top */ .fh-icb { flex: none; display: block; border-radius: 18px; }
+.fh-ic { position: relative; display: block; width: min(56vw, 220px); height: min(56vw, 220px); border-radius: 18px; overflow: hidden; background: var(--panel2) center/cover; box-shadow: 0 2px 4px rgba(0,0,0,.25), 0 18px 40px -20px rgba(0,0,0,.85); }
+.fh-t { min-width: 0; flex: 1; } .fh-k { margin: 0; font-size: 12.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); }
+.fh h1, .fh-name { display: block; width: 100%; margin: 2px 0 0; padding: 0; border: 0; background: none; color: var(--ink); font: 800 26px/1.15 Arial, Helvetica, sans-serif; overflow-wrap: anywhere; }
+.fh-sub { margin: 5px 0 0; color: var(--ink2); font-size: 15px; } .fh-acts { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.fout { display: none; } #sheet .si.danger { color: #ff6b6b; } html[data-tone="light"] #sheet .si.danger { color: #c0262d; } #sheet .sep { height: 1px; margin: 6px 8px; background: var(--line); }
+@media (min-width: 900px) {
+  .fh { flex-direction: row; align-items: center; text-align: left; gap: 34px; margin: 4px 0 30px; } .fh-acts { justify-content: flex-start; } .fh-ic { width: 220px; height: 220px; border-radius: 20px; } .fh-icb.can { cursor: pointer; position: relative; }
+  .fh-icb.can::after { content: 'Change icon'; position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); padding: 7px 14px; border-radius: 18px; background: rgba(8,10,14,.74); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; opacity: 0; transition: opacity .15s; } .fh-icb.can:hover::after, .fh-icb.can:focus-visible::after { opacity: 1; }
+  .fh h1, .fh-name { font-size: 40px; } input.fh-name { margin-left: -8px; padding: 2px 8px; border-radius: 12px; width: calc(100% + 8px); } input.fh-name:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } input.fh-name:focus { outline: 2px solid var(--acc); background: var(--panel); }
+  .fh-sub { font-size: 17px; } .fh-acts { gap: 14px; margin-top: 18px; }
+  [data-fdrag] { cursor: grab; } .card.dragging, .row.dragging { opacity: .4; } .card.over .art, .row.over .art { outline: 3px solid var(--acc); outline-offset: 3px; } .back.over { color: var(--ink); outline: 3px solid var(--acc); outline-offset: 2px; border-radius: 12px; }
+  .fh { position: relative; } body.fdrag .fout { position: absolute; inset: -8px; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px; border-radius: 20px; border: 2px dashed var(--ink3); background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); font-size: 19px; font-weight: 700; } .fout.over { border-color: var(--acc) !important; } /* over the header while you drag: nothing below moves */
+  .fnew { margin-left: 8px; }
+  #fim, #fdlg { position: fixed; inset: 0 0 0 var(--side); z-index: 46; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.55); }
+  .fdlg-box { width: min(520px, 100%); } .fdlg-box p { margin: 12px 0 0; color: var(--ink2); font-size: 16px; line-height: 1.45; } .fdlg-in { display: block; width: 100%; height: 50px; margin-top: 16px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 700 18px Arial, Helvetica, sans-serif; } .fdlg-in:focus { outline: 2px solid var(--acc); }
+  .fdlg-box .btn.bad { background: linear-gradient(180deg, #ff6a6a, #c42727); color: #fff; } .fdlg-box .cvm-foot .btn { height: 46px; font-size: 15.5px; }
+  .fim-box { width: min(820px, 100%); } .fim-main { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; margin-top: 16px; }
+  .fim-pv { position: relative; display: block; width: 240px; height: 240px; border-radius: 20px; overflow: hidden; background: var(--panel2) center/cover; box-shadow: 0 2px 4px rgba(0,0,0,.25), 0 26px 50px -26px rgba(0,0,0,.85); } .fim-cap { margin: 12px 0 0; font-size: 15px; color: var(--ink3); } .fim-cap b { display: block; color: var(--ink); font-size: 18px; }
+  .fim-opts { min-width: 0; max-height: min(62vh, 540px); overflow-y: auto; padding: 2px; } .fim-opts .lab { margin: 0 0 10px; } .fim-opts .lab ~ .lab { margin-top: 18px; }
+  .fim-cols, .fim-emo, .fim-gl, .fim-pics { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .fim-col { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, #fff), color-mix(in srgb, var(--c) 72%, #000)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 1px rgba(0,0,0,.25); } .fim-col.on { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
+  .fim-e, .fim-g { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 26px; line-height: 1; color: var(--ink); background: var(--panel2); } .fim-e:hover, .fim-g:hover { box-shadow: inset 0 0 0 1px var(--ink3); } .fim-e.on, .fim-g.on, .fim-p.on { box-shadow: inset 0 0 0 2px var(--ink); }
+  .fim-p { width: 58px; height: 58px; border-radius: 10px; background: var(--panel2) center/cover; box-shadow: 0 0 0 1px var(--line); } .fim-p.on { box-shadow: 0 0 0 3px var(--ink); }
+  .fim-in { width: 120px; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 20px Arial, sans-serif; text-align: center; } .fim-in:focus { outline: 2px solid var(--acc); }
+}
+/* ===== end folders ===== */
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
@@ -308,7 +338,7 @@ const avatar = (sz = 34) => { const u = auth.currentUser; if (!u) return '<span 
 /* ---------- cloud library (the desktop syncs it; the phone reads it) ---------- */
 async function loadCloud() { const [lib, info] = await Promise.all([api('/v1/cloud/library'), api('/v1/cloud')]); st.cloud = lib.empty ? { cols: [], tracks: [] } : lib; st.cinfo = info; st.clinks = st.clinks || {};
   if (auth.currentUser) await edLoad(lib).catch(e => report('edits-load', e)); /* edits made here that the computer hasn't applied yet */
-  await links(st.cloud.cols.map(c => c.cover && 'art:' + c.cover).filter(Boolean)).catch(() => {}); }
+  await links(st.cloud.cols.flatMap(c => [c.cover && 'art:' + c.cover, c.icon && c.icon.kind === 'cover' && 'art:' + c.icon.id]).filter(Boolean)).catch(() => {}); } /* bh-folders: folder icons too */
 const tkey = t => (t.ver && (t.versions || []).some(v => v.id === t.ver)) ? t.ver : t.id;
 async function links(keys, fresh) { st.clinks = st.clinks || {}; st.clinkAt = st.clinkAt || {}; const old = Date.now() - 5 * 3600e3; /* cloud links last 6 hours: older ones are fetched again */ const need = keys.filter(k => k && (fresh || !st.clinks[k] || (st.clinkAt[k] || 0) < old)); if (need.length) { const r = await api('/v1/cloud/links', { keys: need }); Object.assign(st.clinks, r.links); const now = Date.now(); for (const k of Object.keys(r.links || {})) st.clinkAt[k] = now; } return st.clinks; }
 const colArt = c => { const k = c && c.cover ? 'art:' + c.cover : null; return k && (st.clinks || {})[k] ? "background-image:url('" + st.clinks[k] + "')" : c ? 'background:linear-gradient(135deg,hsl(' + ((c.h1 || 200) % 360) + ' 45% 35%),hsl(' + ((c.h2 || 260) % 360) + ' 45% 22%))' : ''; };
@@ -323,15 +353,16 @@ function fileDiscs(files) { const m = new Map(); for (const f of files) { const 
 function items() { const out = [], cols = (st.cloud && st.cloud.cols) || [], inFolder = new Set(cols.filter(c => c.type === 'folder').flatMap(f => f.kids || []));
   for (const t of st.mine || []) out.push({ kind: 'dig', id: t.release, title: t.title, sub: t.artist, art: "background-image:url('" + coverUrl(t.release) + "')", seal: 1, when: t.minted || 0, grp: 'albums' });
   for (const c of cols) { if (c.archived || c.cdOnly || c.example || (c.mine && verified(c)) || (inFolder.has(c.id) && !st.folder)) continue; if (st.folder && !(colOf(st.folder).kids || []).includes(c.id)) continue;
-    if (c.type === 'folder') { const ks = (c.kids || []).map(colOf).filter(Boolean); out.push({ kind: 'folder', id: c.id, title: c.name, sub: ks.length + (ks.length === 1 ? ' item' : ' items'), kids: ks, pin: c.pinned, when: c.created || 0, grp: 'projects' }); continue; }
+    if (c.type === 'folder') { const ks = (c.kids || []).map(colOf).filter(Boolean); out.push({ kind: 'folder', id: c.id, title: c.name, sub: 'Folder · ' + ks.length + (ks.length === 1 ? (c.mine ? ' album' : ' project') : (c.mine ? ' albums' : ' projects')), kids: ks, pin: c.pinned, when: c.created || 0, grp: 'projects' }); continue; }
     const n = (c.tracks || []).length; out.push({ kind: 'col', id: c.id, title: c.name, sub: (c.artists && c.artists[0]) || (c.mine ? 'Album' : n + (n === 1 ? ' song' : ' songs')), art: colArt(c), pin: c.pinned, when: c.created || 0, grp: c.mine ? 'albums' : 'projects', off: c.inCloud === false }); }
   if (st.folder) return out.filter(x => x.kind !== 'dig');
   return out; }
 const sorted = L => { const by = st.sort; return [...L].sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (by === 'name' ? a.title.localeCompare(b.title) : by === 'artist' ? (a.sub || '').localeCompare(b.sub || '') : (b.when || 0) - (a.when || 0))); };
-function artHTML(x, cls) { if (x.kind === 'folder') { const k = x.kids.slice(0, 4); while (k.length < 4) k.push(null); return '<span class="' + cls + ' coll">' + k.map(c => '<i style="' + (c ? colArt(c) : '') + '"></i>').join('') + '</span>'; } return '<span class="' + cls + '" style="' + x.art + '">' + (x.off ? '<i class="dlb" title="On your computer, not in the cloud yet">' + I.dl + '</i>' : '') + '</span>'; }
+function artHTML(x, cls) { if (x.kind === 'folder') return fArt(colOf(x.id), cls); /* bh-folders: its icon, or its projects' covers */ return '<span class="' + cls + '" style="' + x.art + '">' + (x.off ? '<i class="dlb" title="On your computer, not in the cloud yet">' + I.dl + '</i>' : '') + '</span>'; }
 function cardHTML(x) { const sub = (x.pin ? I.pin : '') + '<span>' + esc(x.sub || '') + '</span>', key = 'data-k="' + x.kind + ':' + esc(x.id) + '"';
-  if (st.layout === 'list') return '<div class="row"><button ' + key + ' data-open="1" style="display:contents">' + artHTML(x, 'art') + '<span style="min-width:0;text-align:left"><b>' + esc(x.title) + (x.seal ? ' ' + I.seal : '') + '</b><small>' + sub + '</small></span></button><button class="more" ' + key + ' data-more="1" aria-label="More">' + I.more + '</button></div>';
-  return '<div class="card"><div class="aw"><button ' + key + ' data-open="1" style="display:block;width:100%">' + artHTML(x, 'art') + '</button>' + (x.kind !== 'folder' ? '<button class="pbtn" ' + key + ' data-playk="1" aria-label="Play ' + esc(x.title) + '">' + I.play + '</button>' : '') + '</div><div class="meta"><button ' + key + ' data-open="1" style="text-align:left;min-width:0"><b>' + esc(x.title) + (x.seal ? ' ' + I.seal : '') + '</b><small>' + sub + '</small></button><button class="more" ' + key + ' data-more="1" aria-label="More">' + I.more + '</button></div></div>'; }
+  const dk = (x.kind === 'col' || x.kind === 'folder') && edWide() && fDragOk(colOf(x.id)) ? ' draggable="true" data-fdrag="' + esc(x.id) + '" data-fdrop="' + esc(x.id) + '"' : ''; /* bh-folders: drag onto another to make a folder */
+  if (st.layout === 'list') return '<div class="row"' + dk + '><button ' + key + ' data-open="1" style="display:contents">' + artHTML(x, 'art') + '<span style="min-width:0;text-align:left"><b>' + esc(x.title) + (x.seal ? ' ' + I.seal : '') + '</b><small>' + sub + '</small></span></button><button class="more" ' + key + ' data-more="1" aria-label="More">' + I.more + '</button></div>';
+  return '<div class="card"' + dk + '><div class="aw"><button ' + key + ' data-open="1" style="display:block;width:100%">' + artHTML(x, 'art') + '</button>' + (x.kind !== 'folder' || fSongs(colOf(x.id)) ? '<button class="pbtn" ' + key + ' data-playk="1" aria-label="Play ' + esc(x.title) + '">' + I.play + '</button>' : '') + '</div><div class="meta"><button ' + key + ' data-open="1" style="text-align:left;min-width:0"><b>' + esc(x.title) + (x.seal ? ' ' + I.seal : '') + '</b><small>' + sub + '</small></button><button class="more" ' + key + ' data-more="1" aria-label="More">' + I.more + '</button></div></div>'; }
 const findItem = k => { const [kind, ...r] = k.split(':'), id = r.join(':'); return items().find(x => x.kind === kind && x.id === id) || (st.store || []).map(s => ({ kind: 'store', id: s.id, title: s.title, sub: s.artist })).find(x => kind === 'store' && x.id === id); };
 
 /* ---------- screens ---------- */
@@ -351,13 +382,14 @@ function render() { renderNav(); mini();
   if (!st.mine || !st.cloud) { V.innerHTML = header('Music Player') + '<div class="empty">Loading…</div>'; Promise.all([st.mine ? 0 : loadMine(), st.cloud ? 0 : loadCloud().catch(e => { report('cloud-read', e); st.cloud = { cols: [], tracks: [] }; })]).then(render).catch(e => { V.innerHTML = header('Music Player') + '<div class="empty">' + esc(e.message) + '</div>'; }); return; }
   renderLibrary(); }
 function renderLibrary() {
+  if (st.folder && !colOf(st.folder)) st.folder = null; /* disbanded or deleted meanwhile */
   const f = st.folder && colOf(st.folder), all = items(), chips = [['projects', 'Projects'], ['albums', 'Albums']];
   let L = f ? all : all.filter(x => x.grp === (st.chip === 'albums' ? 'albums' : 'projects'));
   L = f ? sorted(L) : st.chip === 'albums' ? [...sorted(L.filter(x => x.kind === 'dig')), ...sorted(L.filter(x => x.kind !== 'dig'))] : sorted(L); /* albums: digital albums first, then local ones */ const sortName = { recent: 'Recents', name: 'Name', artist: 'Artist' }[st.sort];
-  V.innerHTML = (f ? '<button class="back" data-up="1">' + I.chevL + ' Library</button>' + '<div class="top"><h1>' + esc(f.name) + '</h1></div>' : header('Music Player', edNewBtn()))
+  V.innerHTML = (f ? '<button class="back" data-up="1">' + I.chevL + ' ' + esc(f.parent && colOf(f.parent) ? colOf(f.parent).name : 'Library') + '</button>' + fHero(f) : header('Music Player', edNewBtn())) /* bh-folders: icon, name, Play, Shuffle, Share */
     + (f ? '' : '<div class="chips">' + chips.map(([k, l]) => '<button class="chip' + (st.chip === k ? ' on' : '') + '" data-chip="' + k + '">' + l + '</button>').join('') + '</div>')
     + '<div class="sortrow"><button data-sort="1">' + I.sort + ' ' + sortName + '</button><button data-layout="1" aria-label="Show as ' + (st.layout === 'grid' ? 'a list' : 'a grid') + '">' + (st.layout === 'grid' ? I.list : I.grid) + '</button></div>'
-    + (L.length ? (!f && st.chip === 'albums' ? albSections(L) : '<div class="' + (st.layout === 'grid' ? 'grid' : 'list') + '">' + L.map(cardHTML).join('') + '</div>') : '<div class="empty"><p><b>Nothing here yet</b></p><p>Albums you get from the Store and the projects in your cloud library show up here. Turn on the cloud library in the Compass desktop app to see your projects.</p></div>')
+    + (L.length || f ? (!f && st.chip === 'albums' ? albSections(L) : '<div class="' + (st.layout === 'grid' ? 'grid' : 'list') + '">' + L.map(cardHTML).join('') + '</div>') : '<div class="empty"><p><b>Nothing here yet</b></p><p>Albums you get from the Store and the projects in your cloud library show up here. Turn on the cloud library in the Compass desktop app to see your projects.</p></div>')
     + (st.cinfo && st.cinfo.limit && !f ? '<p class="faint" style="text-align:center;font-size:12.5px;margin-top:22px">Cloud: ' + (st.cinfo.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (st.cinfo.limit / 1024 ** 3).toFixed(0) + ' GB</p>' : ''); }
 /* Albums tab: digital albums and local albums in their own sections, like the desktop Library; each folds away */
 function albSections(L) { const box = st.layout === 'grid' ? 'grid' : 'list', D = L.filter(x => x.kind === 'dig'), O = L.filter(x => x.kind !== 'dig');
@@ -415,13 +447,14 @@ function renderAccount() {
   if (!st.cinfo) api('/v1/cloud').then(x => { st.cinfo = x; if (st.acct) render(); }).catch(() => {}); }
 
 /* ---------- sheets: the ⋯ menu, sort, settings ---------- */
-function sheet(title, rows) { const s = $('#sheet'); s.hidden = false; s.innerHTML = '<div><div class="grab"></div>' + (title ? '<h3>' + esc(title) + '</h3>' : '') + rows.map((r, i) => r.head ? '<h3>' + esc(r.head) + '</h3>' : '<button class="si' + (r.on ? ' on' : '') + '" data-si="' + i + '"' + (r.disabled ? ' disabled style="opacity:.45"' : '') + '>' + (r.icon || '') + '<span>' + esc(r.label) + '</span>' + (r.right || '') + '</button>').join('') + '</div>';
+function sheet(title, rows) { const s = $('#sheet'); s.hidden = false; s.innerHTML = '<div><div class="grab"></div>' + (title ? '<h3>' + esc(title) + '</h3>' : '') + rows.map((r, i) => r.head ? '<h3>' + esc(r.head) + '</h3>' : r.sep ? '<div class="sep"></div>' : '<button class="si' + (r.on ? ' on' : '') + (r.danger ? ' danger' : '') + '" data-si="' + i + '"' + (r.disabled ? ' disabled style="opacity:.45"' : '') + '>' + (r.icon || '') + '<span>' + esc(r.label) + '</span>' + (r.right || '') + '</button>').join('') + '</div>';
   s.onclick = e => { const b = e.target.closest('[data-si]'); if (b) { const r = rows[+b.dataset.si]; s.hidden = true; if (r.run) r.run(); return; } if (e.target === s) s.hidden = true; }; }
 function moreSheet(k) { const x = findItem(k); if (!x) return; const rows = [];
-  if (x.kind === 'folder') { rows.push({ label: 'Open', icon: I.lib, run: () => { st.folder = x.id; render(); } }); }
+  if (x.kind === 'folder') return fMenu(colOf(x.id)); /* bh-folders */
   else { rows.push({ label: 'Play', icon: I.play, run: () => playItem(x) }, { label: 'Open CD Player', icon: I.mp, run: () => openCD(discFor(k)) }, { label: 'Download', icon: I.dl, run: () => x.kind === 'dig' ? downloadAlbum(st.mine.find(t => t.release === x.id)) : downloadCol(colOf(x.id)) }); } /* no Open row: tapping the item opens it */
   if (x.kind === 'col' && edCan(colOf(x.id))) rows.push({ label: 'Delete', icon: EI.trash, run: () => edDelete(colOf(x.id)) }); /* wide screens: your projects */
   if (x.kind === 'col') rows.push({ label: 'Share…', icon: I.share, run: () => openShareW('project', x.id) }); /* link sharing */
+  if (x.kind === 'col' && edCan(colOf(x.id)) && colOf(x.id).parent && colOf(colOf(x.id).parent)) rows.push({ label: 'Move out of ' + colOf(colOf(x.id).parent).name, icon: I.chevL, run: () => fOut(colOf(x.id)) }); /* bh-folders */
   sheet(x.title, rows); }
 function settingsSheet() { const sk = themePick(), loc = localStorage.getItem('tone') || (st.prof || {}).tone || 'auto';
   sheet('Settings', [{ head: 'Theme' }, ...THEMES.map(([k, l, sw]) => ({ label: l + (themeOk(k) ? '' : ' (comes with Movie by sxteen ways)'), on: sk === k, disabled: !themeOk(k), icon: '<span class="sw">' + sw.map(c => '<i style="background:' + c + '"></i>').join('') + '</span>', run: () => { localStorage.setItem('skin', k); applyTheme(); render(); } })),
@@ -439,30 +472,32 @@ async function shwApi(method, path, body) { const u = auth.currentUser; const r 
 function shwInfo(kind, id, cid) {
   const c = colOf(cid || id); if (!c) return null; const durOf = function (t) { const v = (t.versions || []).find(function (v) { return v.id === t.ver; }); return Math.round((v && v.dur) || t.dur || 0); };
   const item = function (t) { return { id: t.id, title: t.title || 'Untitled', key: tkey(t), dur: durOf(t) }; };
+  if (kind === 'folder') return isFold(c) ? fShareInfo(c, item) : null; /* bh-folders */
   const base = { kind: kind, id: id, c: c, cover: c.cover ? 'art:' + c.cover : null, artist: (c.artists && c.artists[0]) || '' };
   if (kind === 'track') { const t = st.cloud.tracks.find(function (x) { return x.id === id; }); if (!t) return null; return Object.assign(base, { title: t.title || 'Untitled', artist: t.artist || base.artist, items: [item(t)] }); }
   return Object.assign(base, { title: c.name, items: colTracks(c).map(item) });
 }
 const shwBtn = function (kind, id, cid, cls, label) { return '<button class="' + cls + '" data-shw="' + kind + '" data-id="' + esc(id) + '" data-cid="' + esc(cid || '') + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + I.share + '</button>'; };
 async function openShareW(kind, id, cid) {
-  if (!auth.currentUser) return signIn(); const I0 = shwInfo(kind, id, cid); if (!I0) return toast('Nothing to share'); if (verified(I0.c)) return toast('Digital albums can’t be shared'); if (!I0.items.length) return toast('Add songs first');
+  if (!auth.currentUser) return signIn(); const I0 = shwInfo(kind, id, cid); if (!I0) return toast('Nothing to share'); if (verified(I0.c)) return toast('Digital albums can’t be shared'); if (I0.c.mine && kind === 'folder') return toast('Album folders can’t be shared'); if (!I0.items.length) return toast('Add songs first');
   SHW.x = { kind: kind, id: id, cid: cid || id, share: undefined, need: null, busy: '', err: '', arm: '' }; shwPaint();
-  const X = SHW.x; try { const keys = Array.from(new Set(I0.items.map(function (i) { return i.key; }).concat(I0.cover ? [I0.cover] : [])));
+  const X = SHW.x; try { const keys = Array.from(new Set(I0.items.map(function (i) { return i.key; }).concat(I0.cover ? [I0.cover] : [], (I0.groups || []).map(function (g) { return g.cover; }).filter(Boolean))));
     const r = await Promise.all([shwApi('GET', '/v1/shares?ref=' + encodeURIComponent(id) + '&kind=' + kind), shwApi('POST', '/v1/cloud/have', { keys: keys })]);
     const have = new Set(r[1].have || []); X.share = r[0].share; X.need = keys.filter(function (k) { return !have.has(k); });
-    const audioOk = !X.need.some(function (k) { return k !== I0.cover; });
-    if (X.share && audioOk) { const b = shwBody(I0, have); if (JSON.stringify(X.share.items.map(function (i) { return [i.id, i.title, i.key]; })) !== JSON.stringify(b.items.map(function (i) { return [i.id, i.title, i.key]; })) || X.share.title !== b.title) X.share = (await shwApi('POST', '/v1/shares', b)).share; } }
+    const audio = new Set(I0.items.map(function (i) { return i.key; })), audioOk = !X.need.some(function (k) { return audio.has(k); });
+    if (X.share && audioOk) { const b = shwBody(I0, have); if (shwSig(X.share) !== shwSig(b)) X.share = (await shwApi('POST', '/v1/shares', b)).share; } }
   catch (e) { X.err = e.message; if (X.share === undefined) X.share = null; if (X.need === null) X.need = []; }
   if (SHW.x === X) shwPaint(); }
-function shwBody(I0, have) { return { kind: I0.kind, ref: I0.id, title: I0.title, artist: I0.artist, cover: I0.cover && (!have || have.has(I0.cover)) ? I0.cover : null, items: I0.items, skin: themePick() }; }
+function shwBody(I0, have) { const ok = function (k) { return k && !(SHW.x && (SHW.x.need || []).indexOf(k) >= 0) ? k : null; }; /* a project cover not in the cloud is left out */
+  return Object.assign({ kind: I0.kind, ref: I0.id, title: I0.title, artist: I0.artist, cover: I0.cover && (!have || have.has(I0.cover)) ? I0.cover : null, items: I0.items, skin: themePick() }, I0.kind === 'folder' ? { folder: { groups: I0.groups.map(function (g) { return Object.assign({}, g, { cover: ok(g.cover) }); }), icon: I0.icon } } : {}); }
 async function shwDo(fn, msg) { const X = SHW.x; if (!X || X.busy) return; X.busy = 'y'; X.err = ''; shwPaint(); try { const r = await fn(); if (r && r.share) X.share = r.share; if (msg) toast(msg); } catch (e) { X.err = e.message; } X.busy = ''; if (SHW.x === X) shwPaint(); }
 function shwCopy(url) { if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }, function () { toast('Press and hold the link to copy it'); }); else toast('Press and hold the link to copy it'); }
 function shwPaint() {
   const X = SHW.x, s = $('#sheet'); if (!X) { s.hidden = true; return; } const I0 = shwInfo(X.kind, X.id, X.cid); if (!I0) return; const sh = X.share, n = I0.items.length, dis = X.busy ? ' disabled' : '';
-  const missing = (X.need || []).filter(function (k) { return k !== I0.cover; }).length;
-  let h = '<div class="shw"><div class="grab"></div><div class="shw-head"><span class="shw-cov" style="' + colArt(I0.c) + '"></span><div><b>Share ' + (X.kind === 'project' ? 'project' : 'song') + '</b><span>' + esc(I0.title) + '</span><small>' + esc([X.kind === 'project' ? n + (n === 1 ? ' song' : ' songs') : 'Song', I0.artist].filter(Boolean).join(' · ')) + '</small></div><button class="ib" data-shwx="1" aria-label="Close">' + I.x + '</button></div>';
+  const missing = (X.need || []).filter(function (k) { return I0.items.some(function (i) { return i.key === k; }); }).length;
+  let h = '<div class="shw"><div class="grab"></div><div class="shw-head">' + (X.kind === 'folder' ? fArt(I0.c, 'shw-cov') : '<span class="shw-cov" style="' + colArt(I0.c) + '"></span>') + '<div><b>Share ' + (X.kind === 'folder' ? 'folder' : X.kind === 'project' ? 'project' : 'song') + '</b><span>' + esc(I0.title) + '</span><small>' + esc([X.kind === 'folder' ? 'Folder · ' + I0.groups.length + (I0.groups.length === 1 ? ' project · ' : ' projects · ') + n + (n === 1 ? ' song' : ' songs') : X.kind === 'project' ? n + (n === 1 ? ' song' : ' songs') : 'Song', I0.artist].filter(Boolean).join(' · ')) + '</small></div><button class="ib" data-shwx="1" aria-label="Close">' + I.x + '</button></div>';
   if (sh === undefined) h += '<p class="shw-p faint">Checking your cloud…</p>';
-  else if (!sh) h += '<p class="shw-p">Anyone with the link can listen in any browser, on any phone or computer.</p>' + (missing ? '<p class="shw-note">' + (n === 1 ? 'This song is' : missing === n ? 'These songs are' : missing === 1 ? '1 of these songs is' : missing + ' of these songs are') + ' still only on your computer. Open Compass Music Player there to upload ' + (missing === 1 ? 'it' : 'them') + ', then share.</p>' : '<button class="btn shw-big" data-shwa="make"' + dis + '>' + (X.busy ? 'Making the link…' : 'Create link') + '</button>');
+  else if (!sh) h += '<p class="shw-p">Anyone with the link can listen in any browser, on any phone or computer.</p>' + (missing && X.kind === 'folder' ? '<p class="shw-note">' + fNeedTxt(I0, X.need) + ' Open Compass Music Player on your computer to upload ' + (missing === 1 ? 'it' : 'them') + ', then share.</p>' : missing ? '<p class="shw-note">' + (n === 1 ? 'This song is' : missing === n ? 'These songs are' : missing === 1 ? '1 of these songs is' : missing + ' of these songs are') + ' still only on your computer. Open Compass Music Player there to upload ' + (missing === 1 ? 'it' : 'them') + ', then share.</p>' : '<button class="btn shw-big" data-shwa="make"' + dis + '>' + (X.busy ? 'Making the link…' : 'Create link') + '</button>');
   else {
     h += '<p class="lab">Link</p><div class="shw-link' + (sh.disabled ? ' off' : '') + '"><code>' + esc(sh.url.replace(/^https?:[/][/]/, '')) + '</code></div>'
       + '<div class="shw-row2"><button class="btn shw-big" data-shwa="copy"' + (sh.disabled ? ' disabled' : '') + '>Copy link</button>' + (navigator.share && !sh.disabled ? '<button class="btn ghost shw-big" data-shwa="send">Send…</button>' : '') + '</div>'
@@ -494,7 +529,7 @@ document.addEventListener('click', function (e) { const b = e.target.closest && 
 
 /* ---------- playback ---------- */
 function openItem(x) { if (x.kind === 'dig') { st.open = x.id; st.proj = null; } else if (x.kind === 'folder') { st.folder = x.id; } else if (x.kind === 'col') { st.proj = x.id; st.open = null; } render(); V.scrollTop = 0; }
-function playItem(x) { if (x.kind === 'dig') { const t = st.mine.find(m => m.release === x.id); if (t) playAlbum(t, 0); } else if (x.kind === 'col') { const c = colOf(x.id); if (c) playCol(c, 0); } }
+function playItem(x) { if (x.kind === 'dig') { const t = st.mine.find(m => m.release === x.id); if (t) playAlbum(t, 0); } else if (x.kind === 'col') { const c = colOf(x.id); if (c) playCol(c, 0); } else if (x.kind === 'folder') { const f = colOf(x.id); if (f) playFolder(f); } }
 async function playAlbum(t, i) { try { if (Q.rel !== t.release) { const r = await api('/v1/stream', { release: t.release }); Q = { rel: t.release, t: { title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(t.release) + "')", cover: location.origin + coverUrl(t.release) }, list: t.files.filter(n => !isImg(n)).map(n => ({ n: song(n), url: r.urls[n], file: n })), i: -1 }; } playAt(i); } catch (e) { toast(e.message); } }
 async function playCol(c, i) { try { const T = colTracks(c), have = st.have || {}, R = T.filter(t => have[tkey(t)] !== false); if (!R.length) return toast('These songs are not in the cloud yet'); await links(R.map(tkey));
   Q = { rel: 'p:' + c.id, t: { title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), cover: (st.clinks || {})['art:' + c.cover] || '' }, list: R.map(t => ({ n: t.title, k: tkey(t), url: st.clinks[tkey(t)], ext: t.ext })), i: -1 }; playAt(Math.max(0, R.indexOf(T[i]))); } catch (e) { toast(e.message); } }
@@ -744,7 +779,7 @@ async function edCall(method, path, body) { const r = await fetch(path, { method
   const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || 'Error ' + r.status); e.status = r.status; throw e; } return j; }
 
 /* ---------- the edit log: apply here (the same rules as the desktop), send, keep until sent ---------- */
-function edApply(L, o) { L.cols = L.cols || []; L.tracks = L.tracks || []; const c = o.colId ? L.cols.find(x => x.id === o.colId) : null, t = o.trackId ? L.tracks.find(x => x.id === o.trackId) : null;
+function edApply(L, o) { L.cols = L.cols || []; L.tracks = L.tracks || []; if (FOLD_OPS.includes(o.op)) return fApply(L, o); /* bh-folders */ const c = o.colId ? L.cols.find(x => x.id === o.colId) : null, t = o.trackId ? L.tracks.find(x => x.id === o.trackId) : null;
   const discs = first => { if (!Array.isArray(c.discs) || !c.discs.length) c.discs = [{ id: first || edId(), name: '' }]; c.discOf = c.discOf || {}; (c.tracks || []).forEach(id => { c.discOf[id] = edDiscOf(c, id); }); };
   switch (o.op) {
     case 'newProject': if (o.col && !L.cols.some(x => x.id === o.col.id)) L.cols.push({ ...o.col, tracks: [], covers: [], cover: null, inCloud: true, vis: 'private' }); break;
@@ -909,7 +944,7 @@ function edAddDisc(c) { const D = c.discs || [], first = D[0] ? D[0].id : edId()
 function edDelete(c) { sheet('Delete ' + c.name + '?', [{ label: ED.web ? 'Delete project' : 'Delete (it goes to Recently deleted on your computer)', icon: EI.trash, run: () => { edOp({ op: 'deleteProject', colId: c.id }); if (st.proj === c.id) st.proj = null; render(); toast('Deleted ' + c.name); } }, { label: 'Cancel', icon: I.x, run: () => {} }]); }
 function edNew() { const h = Math.floor(Math.random() * 360), o = edOp({ op: 'newProject', col: { id: edId(), name: 'Untitled project', type: 'album', artists: [], h1: h, h2: (h + 70) % 360, created: Date.now() } });
   st.chip = 'projects'; st.folder = null; st.open = null; st.acct = false; st.tab = 'library'; st.proj = o.col.id; ED.focusTitle = true; render(); V.scrollTop = 0; }
-const edNewBtn = () => auth.currentUser && edWide() ? '<button class="btn pw-new" data-ednew="1">' + EI.plus + ' New project</button>' : '';
+const edNewBtn = () => auth.currentUser && edWide() ? '<button class="btn pw-new" data-ednew="1">' + EI.plus + ' New project</button>' + fNewBtn() : ''; /* bh-folders: + New folder */
 
 /* ---------- Cover window: the project's covers on the left, a big preview, Upload / Camera / Featured, Done ---------- */
 const CV = { c: null, items: [], sel: 0, removed: new Set(), cam: null, hasCam: false, feat: false, busy: false, opt: false };
@@ -963,6 +998,159 @@ async function cvDone() { const c = CV.c, cur = CV.items[CV.sel]; if (CV.busy) r
     if (pick && pick !== c.cover) edOp({ op: 'setCover', colId: c.id, coverId: pick });
     api('/v1/cloud').then(x => { st.cinfo = x; }).catch(() => {}); cvClose(); renderProject(c.id); }
   catch (e) { CV.busy = false; cvPaint(); const er = $('#cverr'); if (er) er.textContent = edErrText(e); report('web-cover', e); } }
+
+/* ===== folders (bh-folders) ========================================================================================
+   The same simple folder flow as Compass Music Player on the desktop (modelled on untitled.stream's). Wide screens only;
+   phones show folders (with their icons), play and share them, and stay view-only.
+   + New folder; drag a project onto another (a new folder with both) or onto a folder; drag one out on the folder page
+   (onto the bar that shows while you drag, or onto Library); the folder ⋯: Open, Rename, Change icon…, Share…,
+   Disband folder, Delete folder… (keep the projects, or move them all to Recently deleted).
+   Each change is an op in the edit log (cloud.js FOLDER_OPS), applied here at once (fApply) and by the desktop with its
+   own folder helpers, so the rules are the same: no folder inside itself, projects and albums don't mix.
+   No template-literal syntax in here: this whole script sits inside one. */
+const FCOLORS = ['#78bcff', '#5b7cfa', '#b48cff', '#ff7eb6', '#ff5c5c', '#ff9f43', '#ffd166', '#3ccf7a', '#2ec4b6', '#c9ced6', '#3a4150'];
+const FEMOJI = ['🔥', '🎵', '🎧', '🎤', '🎸', '🎹', '🥁', '💿', '⭐', '✨', '💎', '👑', '🚀', '🌙', '☀️', '🌊', '🌸', '🍀', '❤️', '💜', '🖤', '🎬', '📼', '🏆'];
+const FPATHS = { folder: 'M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z', music: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', disc: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', headphones: 'M4 16v-4a8 8 0 0 1 16 0v4M4 16a2 2 0 0 1 2-2h1.5v6H6a2 2 0 0 1-2-2zM20 16a2 2 0 0 0-2-2h-1.5v6H18a2 2 0 0 0 2-2z', mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', heart: 'M12 20.5s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3c0 5.7-8 10.5-8 10.5z', bolt: 'M13 2 4.5 13.5H11L10 22l8.5-11.5H12z', moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z', flame: 'M12 21.5a6.5 6.5 0 0 0 6.5-6.5c0-4.5-3.5-7-4.5-11-2.5 2-3.5 4.5-3.5 6.5-1-.8-1.8-2-2-3.5-2 2-3 4.5-3 8a6.5 6.5 0 0 0 6.5 6.5z' };
+const FOLD_OPS = ['newFolder', 'renameFolder', 'setFolderIcon', 'moveIntoFolder', 'moveOutOfFolder', 'disbandFolder'];
+const fglyph = (g, sz) => '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (FPATHS[g] || FPATHS.folder) + '"/></svg>';
+const hexMix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+function ficonSVG(ic) { /* the same drawing as the desktop and the share page */
+  const c = /^#[0-9a-fA-F]{6}$/.test(ic.color || '') ? ic.color : FCOLORS[0], lum = [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16) / 255).reduce((a, v, i) => a + v * [.299, .587, .114][i], 0), ink = lum > .62 ? '#0d121b' : '#ffffff', id = 'fg' + c.slice(1);
+  return '<svg class="fic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + hexMix(c, '#ffffff', .16) + '"/><stop offset="1" stop-color="' + hexMix(c, '#000000', .3) + '"/></linearGradient></defs><rect width="100" height="100" fill="url(#' + id + ')"/>'
+    + (ic.kind === 'emoji' ? '<text x="50" y="53" font-size="50" text-anchor="middle" dominant-baseline="middle" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">' + esc(ic.e) + '</text>' : '<g transform="translate(25 25) scale(2.0833)" fill="none" stroke="' + ink + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="' + (FPATHS[ic.g] || FPATHS.folder) + '"/></g>') + '</svg>'; }
+const isFold = c => !!c && c.type === 'folder';
+const fKids = f => ((f && f.kids) || []).map(colOf).filter(Boolean);
+const fCan = f => !!(isFold(f) && auth.currentUser && edWide() && !f.mine && !f.archived); /* folders you can change here */
+const fDragOk = c => !!c && (isFold(c) ? fCan(c) : edCan(c)); /* what you can drag: your projects and folders */
+function fProjects(f, seen) { seen = seen || new Set(); if (!f || seen.has(f.id)) return []; seen.add(f.id); return fKids(f).flatMap(k => isFold(k) ? fProjects(k, seen) : k.mine || k.example ? [] : [k]); } /* every project in it, folders inside it too */
+const fSongs = f => fProjects(f).reduce((a, c) => a + (c.tracks || []).length, 0);
+const fSub = f => { const n = fKids(f).length, s = fSongs(f); return n + (n === 1 ? ' project' : ' projects') + (s ? ' · ' + s + (s === 1 ? ' song' : ' songs') : ''); };
+function fArt(f, cls, icon, url) { /* a folder's face: its icon (a picture, or an emoji or symbol on a colour), else its projects' covers */
+  const ic = icon !== undefined ? icon : f && f.icon, u = url || (ic && ic.kind === 'cover' && (st.clinks || {})['art:' + ic.id]);
+  if (ic && ic.kind === 'cover' && u) return '<span class="' + cls + '" style="background-image:url(&quot;' + esc(u) + '&quot;)"></span>';
+  if (ic && (ic.kind === 'emoji' || ic.kind === 'glyph')) return '<span class="' + cls + ' fic-w">' + ficonSVG(ic) + '</span>';
+  const k = fKids(f).slice(0, 4); if (!k.length) return '<span class="' + cls + ' fic-w fempty">' + fglyph('folder', 40) + '</span>';
+  while (k.length < 4) k.push(null); return '<span class="' + cls + ' coll">' + k.map(c => '<i style="' + (c ? (isFold(c) ? 'background:var(--panel2)' : colArt(c)) : '') + '"></i>').join('') + '</span>'; }
+function fRule(L, c, f) { /* the desktop's rules (intoFolder): no folder inside itself; albums and projects don't mix */
+  for (let p = f, n = 0; p && n < 50; p = p.parent && L.cols.find(x => x.id === p.parent), n++) if (p.id === c.id) return 'Can’t put a folder inside itself';
+  if (!!c.mine !== !!f.mine && (f.kids || []).some(id => L.cols.some(x => x.id === id))) return c.mine ? 'Albums go in album folders' : 'Projects go in project folders'; return ''; }
+function fApply(L, o) { /* called by edApply: the same moves as the desktop's folderFrom, intoFolder, outOfFolder and folderDisband */
+  const C = id => L.cols.find(x => x.id === id), unpar = c => { const p = c.parent && C(c.parent); if (p) p.kids = (p.kids || []).filter(x => x !== c.id); delete c.parent; };
+  const into = (c, f) => { if (!c || !isFold(f) || c === f || fRule(L, c, f)) return; unpar(c); f.kids = (f.kids || []).filter(x => x !== c.id).concat([c.id]); c.parent = f.id; };
+  switch (o.op) {
+    case 'newFolder': { if (!o.col || C(o.col.id)) break; const f = Object.assign({}, o.col, { type: 'folder', kids: [], tracks: [], covers: [], cover: null, artists: [], mine: false, vis: 'private' }), A = o.from && C(o.from[0]), B = o.from && C(o.from[1]);
+      if (A && B && !isFold(B) && !!A.mine === !!B.mine && !fRule(L, A, B)) { f.mine = !!B.mine; L.cols.splice(L.cols.indexOf(B), 0, f); if (B.parent) { const p = C(B.parent); if (p) p.kids = (p.kids || []).map(x => x === B.id ? f.id : x); f.parent = B.parent; delete B.parent; }
+        [B, A].forEach(c => { unpar(c); c.parent = f.id; f.kids.push(c.id); }); }
+      else { L.cols.push(f); [A, B].filter(Boolean).forEach(c => into(c, f)); } break; }
+    case 'renameFolder': { const f = C(o.folderId); if (isFold(f) && o.name) f.name = o.name; break; }
+    case 'setFolderIcon': { const f = C(o.folderId); if (!isFold(f)) break; if (!o.icon) { delete f.icon; break; } f.icon = Object.assign({}, o.icon); if (o.icon.kind === 'cover') { f.covers = f.covers || []; if (!f.covers.some(x => x.id === o.icon.id)) f.covers.push({ id: o.icon.id, added: o.at || Date.now() }); } break; }
+    case 'moveIntoFolder': into(C(o.colId), C(o.folderId)); break;
+    case 'moveOutOfFolder': { const c = C(o.colId); if (c && c.parent) unpar(c); break; }
+    case 'disbandFolder': { const f = C(o.folderId); if (!isFold(f)) break; const up = f.parent && C(f.parent);
+      (f.kids || []).map(C).filter(Boolean).forEach(c => { if (up) { c.parent = up.id; up.kids = (up.kids || []).filter(x => x !== c.id).concat([c.id]); } else delete c.parent; });
+      if (up) up.kids = (up.kids || []).filter(x => x !== f.id); L.cols = L.cols.filter(x => x !== f); break; } } }
+/* ---------- the folder page header: icon, name, how many projects, Play, Shuffle, Share ---------- */
+function fHero(f) { const can = fCan(f), n = fKids(f).length;
+  return '<div class="fh"><button class="fh-icb' + (can ? ' can' : '') + '" data-fic="' + esc(f.id) + '" aria-label="' + (can ? 'Change icon' : esc(f.name)) + '"' + (can ? '' : ' tabindex="-1"') + '>' + fArt(f, 'fh-ic') + '</button><div class="fh-t"><p class="fh-k">Folder</p>'
+    + (can ? '<input class="fh-name" data-fname="' + esc(f.id) + '" value="' + esc(f.name) + '" aria-label="Folder name" maxlength="200">' : '<h1>' + esc(f.name) + '</h1>') + '<p class="fh-sub">' + esc(fSub(f)) + '</p>'
+    + '<div class="fh-acts"><button class="rplay" data-fplay="' + esc(f.id) + '" aria-label="Play" title="Play"' + (fSongs(f) ? '' : ' disabled') + '>' + I.play.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '</button><button class="rkey" data-fshuf="' + esc(f.id) + '" aria-label="Shuffle" title="Shuffle"' + (fSongs(f) ? '' : ' disabled') + '>' + EI.shuffle + '</button>'
+    + (f.mine ? '' : '<button class="rkey" data-fshare="' + esc(f.id) + '" aria-label="Share" title="Share">' + I.share + '</button>') + '<button class="rkey" data-fmore="' + esc(f.id) + '" aria-label="More" title="More">' + I.more + '</button></div></div>' + (can ? '<div class="fout" data-fout="' + esc(f.id) + '">' + I.chevL + ' Drop here to move it out of ' + esc(f.name) + '</div>' : '') + '</div>' + (n ? '' : '<div class="empty"><p><b>This folder is empty</b></p><p>' + (can ? 'Drag projects onto it in your Library.' : 'Add projects to it in Compass Music Player.') + '</p></div>'); }
+async function playFolder(f, shuf) { const P = fProjects(f), T = P.flatMap(c => colTracks(c)), have = st.have || {}, R = T.filter(t => have[tkey(t)] !== false); if (!R.length) return toast('Nothing in this folder is in the cloud yet');
+  try { await links(R.map(tkey)); const L = R.map(t => ({ n: t.title, k: tkey(t), url: st.clinks[tkey(t)], ext: t.ext })); if (shuf) for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), k = L[i]; L[i] = L[j]; L[j] = k; }
+    Q = { rel: 'f:' + f.id, t: { title: f.name, artist: '', art: P[0] ? colArt(P[0]) : '', cover: '' }, list: L, i: -1 }; playAt(0); } catch (e) { toast(e.message); } }
+/* ---------- the folder ⋯ menu: short, in Untitled's order ---------- */
+function fMenu(f) { const can = fCan(f), rows = [], up = f.parent && colOf(f.parent);
+  if (st.folder !== f.id) rows.push({ label: 'Open', icon: I.lib, run: () => { st.folder = f.id; st.proj = null; st.open = null; render(); V.scrollTop = 0; } });
+  if (can) rows.push({ label: 'Rename', icon: EI.pen, run: () => fRename(f) }, { label: 'Change icon…', icon: EI.img, run: () => fIconOpen(f) });
+  if (!f.mine) rows.push({ label: 'Share…', icon: I.share, run: () => openShareW('folder', f.id) });
+  if (can) { rows.push({ sep: 1 }); if (up) rows.push({ label: 'Move out of ' + up.name, icon: I.chevL, run: () => fOut(f) }); rows.push({ label: 'Disband folder', icon: I.x, run: () => fDisband(f) }, { sep: 1 }, { label: 'Delete folder…', icon: EI.trash, danger: 1, run: () => fDelete(f) }); }
+  sheet(f.name, rows); }
+/* small windows: a name to type, or a choice to make (styled like the Cover window) */
+function fDialog(title, body, btns, value) { return new Promise(res => { let m = $('#fdlg'); if (!m) { m = document.createElement('div'); m.id = 'fdlg'; document.body.appendChild(m); }
+  m.hidden = false; m.innerHTML = '<div class="cvm-box fdlg-box" role="dialog" aria-modal="true" aria-labelledby="fdlgh"><div class="cvm-h"><h2 id="fdlgh">' + esc(title) + '</h2><button class="ib rb" data-fdb="x" aria-label="Close">' + I.x + '</button></div>' + body
+    + '<div class="cvm-foot"><span class="grow"></span>' + btns.map((b, i) => '<button class="btn ' + (b.cls || 'ghost') + '" data-fdb="' + i + '">' + esc(b.label) + '</button>').join('') + '</div></div>';
+  const inp = m.querySelector('input'), done = v => { m.hidden = true; m.innerHTML = ''; document.removeEventListener('keydown', key, true); res(v); }, val = b => b.value === 'input' ? (inp ? inp.value : '') : b.value;
+  const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(null); } else if (e.key === 'Enter' && inp && document.activeElement === inp) { e.preventDefault(); done(val(btns.find(b => b.main) || btns[btns.length - 1])); } };
+  document.addEventListener('keydown', key, true); m.onclick = e => { const b = e.target.closest('[data-fdb]'); if (b) return done(b.dataset.fdb === 'x' ? null : val(btns[+b.dataset.fdb])); if (e.target === m) done(null); };
+  if (inp) { inp.value = value || ''; setTimeout(() => { inp.focus(); inp.select(); }, 30); } }); }
+const fAsk = (title, value, ok) => fDialog(title, '<input class="fdlg-in" maxlength="200" aria-label="Name" autocomplete="off">', [{ label: 'Cancel', value: null }, { label: ok, value: 'input', cls: 'cvm-done', main: 1 }], value);
+async function fNew() { const v = await fAsk('New folder', 'New folder', 'Create'); if (v == null) return; const h = Math.floor(Math.random() * 360), name = String(v).trim().slice(0, 200) || 'New folder';
+  edOp({ op: 'newFolder', col: { id: edId(), name, created: Date.now(), h1: h, h2: (h + 70) % 360 } }); st.chip = 'projects'; st.folder = null; render(); toast(name + ' is ready. Drag projects onto it.'); }
+async function fRename(f) { const i = V.querySelector('[data-fname="' + CSS.escape(f.id) + '"]'); if (i) { i.focus(); i.select(); return; } const v = await fAsk('Rename folder', f.name, 'Save'); if (v == null || !String(v).trim() || String(v).trim() === f.name) return; edOp({ op: 'renameFolder', folderId: f.id, name: String(v).trim().slice(0, 200) }); render(); }
+function fOut(c) { if (!c.parent) return; const p = colOf(c.parent); edOp({ op: 'moveOutOfFolder', colId: c.id }); render(); toast(c.name + ' moved out of ' + (p ? p.name : 'the folder')); }
+function fDisband(f) { const n = fKids(f).length, up = f.parent && colOf(f.parent); edOp({ op: 'disbandFolder', folderId: f.id }); if (st.folder === f.id) st.folder = up ? up.id : null; render(); toast(f.name + ' is disbanded. ' + n + (n === 1 ? ' project' : ' projects') + ' moved ' + (up ? 'into ' + up.name : 'out') + '.'); }
+async function fDelete(f) { const n = fKids(f).length;
+  const v = await fDialog('Delete ' + f.name + '?', '<p>' + (n ? n + (n === 1 ? ' project is' : ' projects are') + ' in this folder. Keep ' + (n === 1 ? 'it' : 'them') + ' in your Library (the folder goes), or move ' + (n === 1 ? 'it' : 'them') + ' to Recently deleted with the folder.' : 'The folder is empty.') + '</p>',
+    n ? [{ label: 'Cancel', value: null }, { label: 'Move all to trash', value: 'trash', cls: 'bad' }, { label: 'Keep the projects', value: 'keep', cls: 'cvm-done' }] : [{ label: 'Cancel', value: null }, { label: 'Delete folder', value: 'trash', cls: 'bad' }]);
+  if (v === 'keep') return fDisband(f); if (v !== 'trash') return;
+  const gone = []; const walk = x => { fKids(x).forEach(k => { if (isFold(k)) walk(k); else if (edCan(k)) { edOp({ op: 'deleteProject', colId: k.id }); gone.push(k); } }); edOp({ op: 'disbandFolder', folderId: x.id }); }; /* projects to Recently deleted (on your computer), then each folder goes */
+  const up = f.parent && colOf(f.parent); walk(f); if (st.folder === f.id) st.folder = up ? up.id : null; render(); toast('Deleted ' + f.name + (gone.length ? ' and ' + gone.length + (gone.length === 1 ? ' project' : ' projects') + ' in it' : '')); }
+/* ---------- the icon window: like the Cover window. Pick a colour, an emoji or a symbol, or a picture (square-cropped); Done saves ---------- */
+const FIM = { f: null, icon: null, blob: null, url: null, busy: false };
+function fIconOpen(f) { if (!fCan(f)) return; Object.assign(FIM, { f, icon: f.icon ? Object.assign({}, f.icon) : null, blob: null, url: null, busy: false });
+  let m = $('#fim'); if (!m) { m = document.createElement('div'); m.id = 'fim'; document.body.appendChild(m); m.onclick = e => { if (e.target === m) fIconClose(); }; m.ondragover = e => e.preventDefault(); m.ondrop = e => { e.preventDefault(); e.stopPropagation(); const fl = [...((e.dataTransfer && e.dataTransfer.files) || [])].find(x => String(x.type).indexOf('image/') === 0); if (fl) fIconFile(fl); }; }
+  m.hidden = false; fIconPaint(); const ks = fIconPics(f).map(id => 'art:' + id); if (ks.length) links(ks).then(() => { if (!m.hidden) fIconPaint(); }).catch(() => {}); }
+const fIconPics = f => [...new Set(((f.covers || []).map(x => x.id)).concat(fKids(f).filter(k => !isFold(k) && k.cover).map(k => k.cover)))].slice(0, 12);
+function fIconClose() { const m = $('#fim'); if (m) { m.hidden = true; m.innerHTML = ''; } if (FIM.url) URL.revokeObjectURL(FIM.url); FIM.f = null; FIM.url = null; FIM.blob = null; }
+function fIconPaint() { const m = $('#fim'), f = FIM.f; if (!m || m.hidden || !f) return; const ic = FIM.icon, sym = ic ? (ic.kind === 'emoji' ? 'e:' + ic.e : ic.kind === 'glyph' ? 'g:' + ic.g : '') : '', L = st.clinks || {};
+  const pics = fIconPics(f).filter(id => L['art:' + id]), cap = !ic ? 'Its projects’ covers' : ic.kind === 'cover' ? (FIM.blob ? 'New picture · saved when you press Done' : 'Picture') : ic.kind === 'emoji' ? 'Emoji on colour' : 'Symbol on colour';
+  m.innerHTML = '<div class="cvm-box fim-box" role="dialog" aria-modal="true" aria-labelledby="fimh"><div class="cvm-h"><h2 id="fimh">Folder icon</h2><button class="ib rb" id="fimx" aria-label="Close">' + I.x + '</button></div>'
+    + '<div class="fim-main"><div>' + fArt(f, 'fim-pv', ic, ic && ic.kind === 'cover' && FIM.blob ? FIM.url : null) + '<p class="fim-cap"><b>' + esc(f.name) + '</b>' + esc(cap) + '</p></div><div class="fim-opts">'
+    + '<p class="lab">Colour</p><div class="fim-cols" role="radiogroup" aria-label="Colour">' + FCOLORS.map(c => { const on = !!(ic && ic.color === c); return '<button class="fim-col' + (on ? ' on' : '') + '" data-fimc="' + c + '" role="radio" aria-checked="' + on + '" aria-label="Colour ' + c + '" style="--c:' + c + '"></button>'; }).join('') + '</div>'
+    + '<p class="lab">Emoji</p><div class="fim-emo">' + FEMOJI.map(e => '<button class="fim-e' + (sym === 'e:' + e ? ' on' : '') + '" data-fime="' + e + '" aria-label="' + e + '">' + e + '</button>').join('') + '<input class="fim-in" id="fimtype" maxlength="8" placeholder="Type one" aria-label="Type an emoji" autocomplete="off"></div>'
+    + '<p class="lab">Symbol</p><div class="fim-gl">' + Object.keys(FPATHS).map(g => '<button class="fim-g' + (sym === 'g:' + g ? ' on' : '') + '" data-fimg="' + g + '" aria-label="' + g + '" title="' + g.charAt(0).toUpperCase() + g.slice(1) + '">' + fglyph(g, 24) + '</button>').join('') + '</div>'
+    + (pics.length ? '<p class="lab">Pictures</p><div class="fim-pics">' + pics.map(id => '<button class="fim-p' + (ic && ic.kind === 'cover' && !FIM.blob && ic.id === id ? ' on' : '') + '" data-fimp="' + esc(id) + '" aria-label="Use this picture" style="background-image:url(&quot;' + esc(L['art:' + id]) + '&quot;)"></button>').join('') + '</div>' : '')
+    + '<p class="cvm-err" id="fimerr" role="alert"></p></div></div>'
+    + '<div class="cvm-foot"><button class="btn ghost" id="fimup">' + EI.up + ' Upload picture</button><button class="btn ghost" id="fimdef"' + (ic ? '' : ' disabled') + '>' + I.grid + ' Use project covers</button><span class="grow"></span><button class="btn cvm-done" id="fimdone"' + (FIM.busy ? ' disabled' : '') + '>' + (FIM.busy ? 'Saving…' : 'Done') + '</button></div><input type="file" id="fimfile" accept="image/*" hidden></div>';
+  const color = () => (FIM.icon && FIM.icon.color) || FIM.last || FCOLORS[0], set = i => { if (i && i.color) FIM.last = i.color; FIM.icon = i; if (!i || i.kind !== 'cover') FIM.blob = null; fIconPaint(); };
+  $('#fimx').onclick = fIconClose; $('#fimdone').onclick = fIconDone; $('#fimup').onclick = () => $('#fimfile').click(); $('#fimfile').onchange = e => { const fl = e.target.files[0]; if (fl) fIconFile(fl); }; $('#fimdef').onclick = () => set(null);
+  m.querySelectorAll('[data-fimc]').forEach(b => b.onclick = () => { const k = b.dataset.fimc, i = FIM.icon; set(i && (i.kind === 'emoji' || i.kind === 'glyph') ? Object.assign({}, i, { color: k }) : { kind: 'glyph', g: 'folder', color: k }); });
+  m.querySelectorAll('[data-fime]').forEach(b => b.onclick = () => set({ kind: 'emoji', e: b.dataset.fime, color: color() }));
+  m.querySelectorAll('[data-fimg]').forEach(b => b.onclick = () => set({ kind: 'glyph', g: b.dataset.fimg, color: color() }));
+  m.querySelectorAll('[data-fimp]').forEach(b => b.onclick = () => set({ kind: 'cover', id: b.dataset.fimp }));
+  const t = $('#fimtype'); t.onchange = () => { const v = [...t.value.trim()].slice(0, 2).join(''); if (v) set({ kind: 'emoji', e: v, color: color() }); }; t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); t.blur(); } }; }
+async function fIconFile(fl) { if (String(fl.type).indexOf('image/') !== 0) return; if (fl.size > 40e6) { const e = $('#fimerr'); if (e) e.textContent = 'That image is too big (over 40 MB).'; return; }
+  try { const b = await edSquare(fl, 1400); if (FIM.url) URL.revokeObjectURL(FIM.url); FIM.blob = b; FIM.url = URL.createObjectURL(b); FIM.icon = { kind: 'cover', id: 'new' }; fIconPaint(); } catch (e) { const er = $('#fimerr'); if (er) er.textContent = 'Couldn’t read that image'; } }
+async function fIconDone() { const f = FIM.f; if (!f || FIM.busy) return; let ic = FIM.icon;
+  if (JSON.stringify(ic || null) === JSON.stringify(f.icon || null) && !FIM.blob) return fIconClose();
+  FIM.busy = true; fIconPaint();
+  try { if (ic && ic.kind === 'cover' && FIM.blob) { const id = edId(); await edXhr(null, 'PUT', '/v1/cloud/file/' + encodeURIComponent('art:' + id), FIM.blob, 'image/jpeg'); await links(['art:' + id], true).catch(() => {}); ic = { kind: 'cover', id }; api('/v1/cloud').then(x => { st.cinfo = x; }).catch(() => {}); } /* the picture goes up first, like a cover */
+    edOp({ op: 'setFolderIcon', folderId: f.id, icon: ic || null }); fIconClose(); render(); }
+  catch (e) { FIM.busy = false; fIconPaint(); const er = $('#fimerr'); if (er) er.textContent = edErrText(e); report('web-folder-icon', e); } }
+/* ---------- drag and drop: onto a project makes a folder with both, onto a folder puts it in, onto the bar (or Library) takes it out ---------- */
+const FD = { drag: null };
+function fTarget(e) { const t = e.target.closest && e.target.closest('.fout, [data-up], [data-fdrop]'); if (!t) return null; const c = colOf(FD.drag); if (!c) return null;
+  if (t.matches('.fout, [data-up]')) return c.parent ? t : null; const T = colOf(t.dataset.fdrop); return T && T !== c && fDragOk(T) ? t : null; }
+function fDragEnd() { FD.drag = null; document.body.classList.remove('fdrag'); document.querySelectorAll('.over, .dragging').forEach(x => x.classList.remove('over', 'dragging')); }
+function fDrop(id, t) { const c = colOf(id); if (!c) return;
+  if (t.matches('.fout, [data-up]')) return fOut(c);
+  const T = colOf(t.dataset.fdrop); if (!T) return;
+  if (isFold(T)) { const why = fRule(st.cloud, c, T); if (why) return toast(why); edOp({ op: 'moveIntoFolder', colId: c.id, folderId: T.id }); render(); return toast(c.name + ' added to ' + T.name); }
+  if (!!c.mine !== !!T.mine) return toast('An album and a project can’t share a folder'); { const why = fRule(st.cloud, c, T); if (why) return toast(why); }
+  const h = Math.floor(Math.random() * 360); edOp({ op: 'newFolder', col: { id: edId(), name: 'New folder', created: Date.now(), h1: h, h2: (h + 70) % 360 }, from: [c.id, T.id] }); render(); toast('New folder with ' + T.name + ' and ' + c.name); }
+document.addEventListener('dragstart', e => { const el = e.target.closest && e.target.closest('[data-fdrag]'); if (!el || !edWide()) return; const c = colOf(el.dataset.fdrag); if (!fDragOk(c)) return;
+  FD.drag = c.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.name || 'project'); document.body.classList.add('fdrag'); requestAnimationFrame(() => el.classList.add('dragging')); });
+document.addEventListener('dragend', fDragEnd);
+document.addEventListener('dragover', e => { if (!FD.drag) return; const t = fTarget(e); document.querySelectorAll('.over').forEach(x => { if (x !== t) x.classList.remove('over'); }); if (t) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; t.classList.add('over'); } });
+document.addEventListener('drop', e => { if (!FD.drag) return; const t = fTarget(e), id = FD.drag; fDragEnd(); if (!t) return; e.preventDefault(); e.stopPropagation(); fDrop(id, t); }, true);
+/* ---------- taps: the folder header and its name ---------- */
+document.addEventListener('click', e => { const t = e.target; if (!t.closest) return;
+  const ic = t.closest('[data-fic]'); if (ic) { const f = colOf(ic.dataset.fic); if (fCan(f)) fIconOpen(f); return; }
+  const p = t.closest('[data-fplay], [data-fshuf]'); if (p) { const f = colOf(p.dataset.fplay || p.dataset.fshuf); if (f) playFolder(f, !!p.dataset.fshuf); return; }
+  const s = t.closest('[data-fshare]'); if (s) return openShareW('folder', s.dataset.fshare);
+  const mo = t.closest('[data-fmore]'); if (mo) { const f = colOf(mo.dataset.fmore); if (f) fMenu(f); return; }
+  if (t.closest('[data-fnew]')) fNew(); });
+document.addEventListener('change', e => { const i = e.target; if (!i.dataset || !i.dataset.fname) return; const f = colOf(i.dataset.fname), v = i.value.trim().slice(0, 200); if (!f) return; if (!v) { i.value = f.name; return toast('A folder needs a name'); } if (v !== f.name) { edOp({ op: 'renameFolder', folderId: f.id, name: v }); toast('Renamed to ' + v); } });
+document.addEventListener('keydown', e => { const i = e.target; if (!i.dataset || !i.dataset.fname) return; if (e.key === 'Enter') { e.preventDefault(); i.blur(); } if (e.key === 'Escape') { const f = colOf(i.dataset.fname); if (f) i.value = f.name; i.blur(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#fim') && !$('#fim').hidden) fIconClose(); });
+const fNewBtn = () => '<button class="btn ghost pw-new fnew" data-fnew="1">' + EI.plus + ' New folder</button>';
+function fShareInfo(f, item) { /* a folder link: every project in it with songs, each a group; its icon */
+  const P = fProjects(f).filter(c => colTracks(c).length).slice(0, 100), ic = f.icon || null;
+  return { kind: 'folder', id: f.id, c: f, title: f.name, artist: '', cover: ic && ic.kind === 'cover' ? 'art:' + ic.id : null, icon: ic && ic.kind === 'emoji' ? { color: ic.color, e: ic.e } : ic && ic.kind === 'glyph' ? { color: ic.color, g: ic.g } : null,
+    groups: P.map(c => ({ id: c.id, title: c.name || 'Untitled', artist: (c.artists && c.artists[0]) || '', cover: c.cover ? 'art:' + c.cover : null })), items: P.flatMap((c, g) => colTracks(c).map(t => Object.assign(item(t), { g }))) }; }
+const fNeedTxt = (I0, need) => { const gs = I0.groups.filter((g, k) => I0.items.some(i => i.g === k && need.indexOf(i.key) >= 0)); return gs.length === 1 ? esc(gs[0].title) + ' is still only on your computer.' : gs.length + ' projects are still only on your computer: ' + esc(gs.slice(0, 3).map(g => g.title).join(', ')) + (gs.length > 3 ? '…' : '') + '.'; };
+const shwSig = x => JSON.stringify([x.title, (x.items || []).map(i => [i.id, i.title, i.key, i.g == null ? -1 : i.g]), x.folder ? [(x.folder.groups || []).map(g => [g.id, g.title, g.artist || '', g.cover || null]), x.folder.icon || null] : null]);
+/* ===== end folders ===== */
 
 /* ---------- drop audio anywhere on your project's page; Escape closes the Cover window; the layout follows the window's width ---------- */
 const edDropOk = e => { const c = st.proj && !st.acct && colOf(st.proj); return !ED.drag && edCan(c) && !($('#cvm') && !$('#cvm').hidden) && e.dataTransfer && [...e.dataTransfer.types].includes('Files'); };
