@@ -5120,6 +5120,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.34', d: '2026-11-25', items: ['Edits you make on the web app (new projects, added songs, renames, reorders, discs, covers, deletes) come into this computer on the next sync. Songs added on the web download in the background.'] },
   { v: '2.0.33', d: '2026-11-25', items: ['CD Player: Pause then Load disc carries on where you paused instead of starting from track 1.', 'View Only opens the CD without playing the music.', 'The example Movie disc no longer shows as a 0-track project anywhere (CD Player, Artists, Move/Add to menus).', 'Hidden controls (H) come back when you leave the CD Player; the tracklist no longer covers the CD in small windows.', 'Exit in the CD editor goes back to the viewer; closing the Store CD viewer no longer pauses your music.', 'The album Play button resumes a paused album instead of restarting it; Pause no longer rebuilds the CD Player panel.', 'The viewer\'s export menu has a Picture option.', 'Folders show their real song count and play all their projects.', 'Opening a project no longer highlights a song picked earlier; cancelling New project or New sequel keeps you where you were.', 'Dialogs no longer draw boxes behind their rows.', 'Light mode: switches that are on look on, and the low-space warning is readable.', 'Escape goes back on the Store album and artist pages and the FL Studio screen; the offline Store shows the right header.', 'Wording fixes: gift copies message, and the storage legend says Compass Music Player.'] },
   { v: '2.0.32', d: '2026-11-25', items: ['With the sidebar tucked away, the album\'s colour reaches the left edge of the window (no dark strip).', 'Switching pages is calm: cards fade in quickly instead of bouncing up, on desktop and web.', 'The Cover window no longer shows a shadow box around its close button and buttons.'] },
   { v: '2.0.31', d: '2026-11-25', items: ['Clicking the song that is playing starts it over from the top, with its start animation. A paused song resumes.', 'Phone and web: the menu on a project no longer has an Open row (tap the project to open it); the menu icons line up.'] },
@@ -6112,13 +6113,96 @@ async function cloud3D(C, loud) {
 }
 setTimeout(() => { const C = typeof CLD === 'function' && CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 20000); // at startup, quietly
 function cloud3DSoon() { clearTimeout(cloud3DSoon.t); cloud3DSoon.t = setTimeout(() => { const C = CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 8000); }
+/* ---------- edits made in the web app (wide screens): the web keeps them as an operation log in the cloud (GET /v1/cloud/edits).
+   cloudPull applies each one here with the app's own helpers (trashProject, addDisc's disc rules, newProject's defaults), saves,
+   sends the library up (so the web never sees an edit vanish), then acks them. Applied ids are remembered, so nothing applies twice.
+   Songs added on the web are files in the cloud only: in a web-made project the project is "remote" (download button, like another
+   device's projects); in a project on this computer the song downloads in the background (S.webDl, retried on each pull). ---------- */
+async function webEditsPull(C) {
+  const E = { ids: [], applied: 0, later: [], skip: new Set() };
+  if (webEditsPull.busy) { await webEditsPull.busy.catch(() => {}); E.skip = new Set(webEditsPull.skip || []); return E; } /* another pull is applying them: wait, and keep its removals */
+  let end; webEditsPull.busy = new Promise(r => { end = r; });
+  try {
+    let r = null; try { r = await C.json('GET', '/v1/cloud/edits'); } catch (e) { r = null; }
+    const ops = r && r.ok && r.data && Array.isArray(r.data.ops) ? r.data.ops : []; if (!ops.length) return E;
+    S.webDone = Array.isArray(S.webDone) ? S.webDone : []; const done = new Set(S.webDone);
+    for (const o of ops) {
+      if (!o || typeof o.id !== 'string') continue; E.ids.push(o.id); if (o.op === 'removeTrack') E.skip.add(o.colId + '|' + o.trackId); /* even when applied before: an older cloud list doesn't bring it back */ if (done.has(o.id)) continue;
+      let res = false; try { res = await webEditApply(C, o, E); } catch (e) { res = false; }
+      if (res === 'later') { E.later.push(o); continue; } /* its project isn't here yet: tried again after the library list comes in */
+      done.add(o.id); S.webDone.push(o.id); if (res) E.applied++;
+    }
+  } finally { webEditsPull.skip = [...E.skip]; webEditsPull.busy = null; end(); }
+  return E;
+}
+async function webEditApply(C, o, E) { /* true: changed something; false: nothing to do; 'later': its project or song isn't here yet */
+  const c = o.colId ? col(o.colId) : null, t = o.trackId ? trk(o.trackId) : null;
+  if (o.op !== 'newProject' && o.colId && !c) return 'later';
+  if (!o.colId && o.trackId && !t) return 'later';
+  if (c && (isFrozen(c) || isMine(c) || isFolder(c))) return false; /* digital albums, archived projects and folders aren't edited from the web */
+  const ensureDiscs = first => { if (!Array.isArray(c.discs) || !c.discs.length) c.discs = [{ id: first || uid(), name: '' }]; c.discOf = c.discOf || {}; c.tracks.forEach(id => { if (!c.discOf[id]) c.discOf[id] = discOf(c, id); }); };
+  switch (o.op) {
+    case 'newProject': { const x = o.col || {}; if (!x.id || col(x.id) || (S.trash || []).some(z => z.c && z.c.id === x.id)) return false;
+      const n = { ...newProject(x.name), id: x.id, name: x.name || 'Untitled project', type: KINDS[x.type] && x.type !== 'folder' ? x.type : 'album', artists: Array.isArray(x.artists) ? x.artists : [], created: x.created || Date.now(), remote: true, inCloud: true };
+      if (x.h1 != null) n.h1 = x.h1; if (x.h2 != null) n.h2 = x.h2; S.cols.push(n); return true; } /* its files are in the cloud: "remote" here until downloaded */
+    case 'renameProject': if (!o.name || c.name === o.name) return false; c.name = o.name; return true;
+    case 'setProjectMeta': { const f = o.fields || {}, oldA = projArtist(c);
+      if (Array.isArray(f.artists)) { c.artists = f.artists; if (typeof cdRenameArtist === 'function') cdRenameArtist(c.id, oldA, projArtist(c)); }
+      if (f.type && KINDS[f.type] && f.type !== 'folder') c.type = f.type;
+      if ('targetDate' in f) { c.targetDate = f.targetDate || null; c.released = !!c.targetDate; }
+      if (typeof f.desc === 'string') c.desc = f.desc;
+      if (f.meta) { const m = { ...(c.meta || {}), ...f.meta }; c.meta = Object.fromEntries(Object.entries(m).filter(x => x[1])); }
+      return true; }
+    case 'addCover': case 'setCover': { const id = o.coverId, k = 'art:' + id; c.covers = c.covers || []; /* addCover: one more cover in the project's list; setCover: and it's the cover */
+      if (!c.covers.some(cv => cv.id === id)) { let colors = null;
+        if (!srcs[k] && !(await DB.get(k))) { const f = await C.get(k).catch(() => null); if (f && f.ok) { const b = new Blob([f.data], { type: f.type }); await DB.put(k, b); srcs[k] = URL.createObjectURL(b); await makeThumb(id, b).catch(() => {}); colors = await extractColors(srcs[k]).catch(() => null); } else webDlWant(k); }
+        c.covers.push({ id, added: Date.now(), colors }); }
+      if (o.op === 'setCover') c.cover = id; return true; }
+    case 'removeCover': { const id = o.coverId; if (!(c.covers || []).some(cv => cv.id === id)) return false; /* like the app's Remove cover */
+      DB.del('art:' + id); DB.del('thumb:' + id); Reflect.deleteProperty(srcs, 'art:' + id); Reflect.deleteProperty(srcs, 'thumb:' + id); c.covers = c.covers.filter(x => x.id !== id); if (c.cover === id) c.cover = c.covers.length ? c.covers[c.covers.length - 1].id : null; return true; }
+    case 'deleteProject': trashProject(c); return true; /* Recently deleted, like the app's own Delete */
+    case 'addTrack': { const x = o.track || {}; if (!x.id) return false; let tr = trk(x.id);
+      if (!tr) { const h = hash((x.title || '') + x.id); tr = { id: x.id, title: x.title || 'Untitled', artist: x.artist || '', features: [], featInTitle: false, status: 'demo', bpm: 0, key: '', dur: x.dur || 180, h1: h % 360, h2: (h >> 3) % 360, tags: '', lyrics: '', added: x.added || Date.now(), file: true, versions: [], ver: x.id, ext: x.ext || 'mp3', size: x.size || 0 }; S.tracks.push(tr); }
+      if (!c.tracks.includes(tr.id)) c.tracks.push(tr.id);
+      if (o.disc && hasDiscs(c) && c.discs.some(d => d.id === o.disc)) { ensureDiscs(); c.discOf[tr.id] = o.disc; }
+      if (!c.remote && !srcs[tr.id]) webDlWant(tr.id); return true; }
+    case 'renameTrack': if (!o.title || t.title === o.title) return false; t.title = o.title; return true;
+    case 'setTrackMeta': { const f = o.fields || {}; ['artist', 'bpm', 'key', 'status', 'lyrics'].forEach(k => { if (k in f) t[k] = f[k]; }); if ('bpm' in f) t.bpmAuto = false; if ('key' in f) t.keyAuto = false; if (f.meta) t.meta = { ...(t.meta || {}), ...f.meta }; return true; }
+    case 'removeTrack': E.skip.add(c.id + '|' + o.trackId); if (!c.tracks.includes(o.trackId)) return false; c.tracks = c.tracks.filter(x => x !== o.trackId); if (c.discOf) Reflect.deleteProperty(c.discOf, o.trackId); return true; /* the song stays in Songs, like Remove from project */
+    case 'reorder': { const inC = new Set(c.tracks), ord = (o.order || []).filter(id => inC.has(id)), keep = new Set(ord); c.tracks = [...ord, ...c.tracks.filter(id => !keep.has(id))]; return true; } /* songs added here meanwhile stay, at the end */
+    case 'moveTrackDisc': if (!hasDiscs(c) || !c.discs.some(d => d.id === o.discId) || !c.tracks.includes(o.trackId)) return false; ensureDiscs(); c.discOf[o.trackId] = o.discId; return true;
+    case 'addDisc': if ((c.discs || []).some(d => d.id === o.discId)) return false; ensureDiscs(o.firstId); c.discs.push({ id: o.discId, name: o.name || '' }); return true;
+    case 'renameDisc': { const d = (c.discs || []).find(x => x.id === o.discId); if (!d) return false; d.name = o.name || ''; return true; }
+  }
+  return false;
+}
+async function webEditsFinish(C, E) {
+  if (!E || !E.ids.length) { webDlRun(C); return; }
+  for (const o of E.later) { let res = false; try { res = await webEditApply(C, o, E); } catch (e) { res = false; } if (res === true) E.applied++; S.webDone.push(o.id); } /* still missing: dropped (it was deleted here) */
+  S.webDone = S.webDone.slice(-3000);
+  if (E.applied) { S.webPut = true; save(); refresh(); toast(E.applied === 1 ? '1 change from the web app' : E.applied + ' changes from the web app'); }
+  if (S.webPut) { const p = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())).catch(() => null); if (!p || !p.ok) { save(); return; } S.webPut = false; } /* not acked until the cloud list has them */
+  save(); await C.json('POST', '/v1/cloud/edits/ack', { ids: E.ids }).catch(() => null); webDlRun(C);
+}
+function webDlWant(k) { S.webDl = Array.isArray(S.webDl) ? S.webDl : []; if (!S.webDl.includes(k)) S.webDl.push(k); }
+async function webDlRun(C) { /* songs and covers added on the web to projects on this computer: fetched in the background */
+  if (webDlRun.busy || !C || !Array.isArray(S.webDl) || !S.webDl.length) return; webDlRun.busy = true; let got = 0;
+  try {
+    for (const k of [...S.webDl]) {
+      const used = /^art:/.test(k) ? S.cols.some(c => (c.covers || []).some(cv => 'art:' + cv.id === k)) : !!trk(k);
+      if (used && !srcs[k]) { const have = await DB.get(k); if (have) srcs[k] = URL.createObjectURL(have); else { const f = await C.get(k).catch(() => null); if (!f || !f.ok) continue; const b = new Blob([f.data], { type: f.type }); await DB.put(k, b); srcs[k] = URL.createObjectURL(b); got++; if (/^art:/.test(k)) await makeThumb(k.slice(4), b).catch(() => {}); else queueAnalysis([k]); } }
+      S.webDl = S.webDl.filter(x => x !== k);
+    }
+  } finally { webDlRun.busy = false; if (got) { save(); refresh(); } }
+}
 async function cloudPull() { // projects, songs and albums made on another device (or the web app) come into this library
-  const C = CLD(); if (!C) return 0; const r = await C.json('GET', '/v1/cloud/library'); if (!r.ok || r.data.empty) return 0; const L = r.data; let added = 0;
+  const C = CLD(); if (!C) return 0; const E = await webEditsPull(C); /* edits made in the web app come in first */ const r = await C.json('GET', '/v1/cloud/library'); if (!r.ok || r.data.empty) { await webEditsFinish(C, E); return 0; } const L = r.data; let added = 0;
   const haveT = new Set(S.tracks.map(t => t.id)), haveC = new Map(S.cols.map(c => [c.id, c])), gone = new Set((S.trash || []).map(x => (x.t && x.t.id) || (x.c && x.c.id)));
   for (const t of L.tracks || []) if (!haveT.has(t.id) && !gone.has(t.id)) { S.tracks.push(t); added++; }
-  for (const c of L.cols || []) { const mine = haveC.get(c.id); if (!mine) { if (!gone.has(c.id)) { const n = { ...c, remote: true, inCloud: c.inCloud !== false }; Reflect.deleteProperty(n, 'cloud'); Reflect.deleteProperty(n, 'savedAt'); S.cols.push(n); added++; } } else { if (mine.remote) mine.inCloud = c.inCloud !== false; for (const id of c.tracks || []) if (!mine.tracks.includes(id) && S.tracks.some(t => t.id === id)) { mine.tracks.push(id); added++; } } } // from another device: on this one it's "remote" until you download it
+  for (const c of L.cols || []) { const mine = haveC.get(c.id); if (!mine) { if (!gone.has(c.id)) { const n = { ...c, remote: true, inCloud: c.inCloud !== false }; Reflect.deleteProperty(n, 'cloud'); Reflect.deleteProperty(n, 'savedAt'); S.cols.push(n); added++; } } else { if (mine.remote) mine.inCloud = c.inCloud !== false; for (const id of c.tracks || []) if (!mine.tracks.includes(id) && !E.skip.has(c.id + '|' + id) && S.tracks.some(t => t.id === id)) { mine.tracks.push(id); added++; } } } // from another device: on this one it's "remote" until you download it
   for (const [id, d] of Object.entries((L.cd && L.cd.designs) || {})) if (!(S.cd.designs = S.cd.designs || {})[id]) S.cd.designs[id] = d;
   for (const c of S.cols.filter(x => x.remote)) for (const cv of c.covers || []) { const k = 'art:' + cv.id; if (srcs[k] || await DB.get(k)) continue; const f = await C.get(k); if (!f || !f.ok) continue; const b = new Blob([f.data], { type: f.type }); await DB.put(k, b); srcs[k] = URL.createObjectURL(b); await makeThumb(cv.id, b).catch(() => {}); } // covers only
+  await webEditsFinish(C, E); /* saved and sent up, then acked */
   if (!added) return 0;
   save(); refresh(); toast(`${added} new item${added > 1 ? 's' : ''} from the cloud`); return added;
 }

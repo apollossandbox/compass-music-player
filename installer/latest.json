@@ -1,5 +1,5 @@
 {
-  "version": "2.0.33",
+  "version": "2.0.34",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "1d58c0dd6475ba64",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "aceeac7aba39e1231a389bba3819e6d975a195b4cb227bced353154645c0ed17",
-        "size": 1182972
+        "sha256": "07ecb0727eea3c9882975484c0c08163eeef226d6f5bf2add79c5f26e8346828",
+        "size": 1192713
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,16 @@
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "CD Player: Pause then Load disc carries on where you paused instead of starting from track 1. View Only opens the CD without playing the music. The example Movie disc no longer shows as a 0-track project anywhere (CD Player, Artists, Move/Add to menus). Hidden controls (H) come back when you leave the CD Player; the tracklist no longer covers the CD in small windows. Exit in the CD editor goes back to the viewer; closing the Store CD viewer no longer pauses your music. The album Play button resumes a paused album instead of restarting it; Pause no longer rebuilds the CD Player panel. The viewer's export menu has a Picture option. Folders show their real song count and play all their projects. Opening a project no longer highlights a song picked earlier; cancelling New project or New sequel keeps you where you were. Dialogs no longer draw boxes behind their rows. Light mode: switches that are on look on, and the low-space warning is readable. Escape goes back on the Store album and artist pages and the FL Studio screen; the offline Store shows the right header. Wording fixes: gift copies message, and the storage legend says Compass Music Player.",
+  "notes": "Edits you make on the web app (new projects, added songs, renames, reorders, discs, covers, deletes) come into this computer on the next sync. Songs added on the web download in the background.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.34",
+      "d": "2026-11-25",
+      "items": [
+        "Edits you make on the web app (new projects, added songs, renames, reorders, discs, covers, deletes) come into this computer on the next sync. Songs added on the web download in the background."
+      ]
+    },
     {
       "v": "2.0.33",
       "d": "2026-11-25",
@@ -294,18 +301,6 @@
       "items": [
         "Stats is now Wrapped: minutes listened, top song, top artist and top project in four bold panels.",
         "The Library button always opens the library, even when Stats or Archive is open."
-      ]
-    },
-    {
-      "v": "2.0.14",
-      "d": "2026-11-25",
-      "items": [
-        "Settings › Experimental build: get test versions early. Off by default.",
-        "Small fixes now install by themselves in the background and load when nothing is playing.",
-        "Library covers: 2D or 3D is set per page. Hold Shift when you right-click to apply to every page.",
-        "Changing a setting no longer makes the whole page jump. Only the button you pressed moves.",
-        "Light mode: the CD Player song list and track numbers are readable.",
-        "Button sounds stay quiet while music plays."
       ]
     }
   ]
