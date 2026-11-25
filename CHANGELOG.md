@@ -2,6 +2,17 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.8 · 2026-11-25
+
+- Playing a song no longer shakes the screen: only the song you play gives a small nudge; nothing else moves.
+- Your username stays the same every time (reserved names are never shown as yours).
+- A release date still ahead reads Releases, not Released.
+- CD viewer: the time reads 0:00 / 4:20; a click keeps the CD spinning, dragging stops it, double-click turns the spin on or off.
+- Cover window: Featured is now Cover art.
+- The Store no longer shows an Artists row.
+- Your albums no longer show Add disc.
+- The FL Studio logo shows in the Track Menu and the Launcher, and appears as soon as you link a project file.
+
 ## 2.0.7 · 2026-11-23
 
 - Album song lists are back on one line each (the menu button had dropped to its own line).
