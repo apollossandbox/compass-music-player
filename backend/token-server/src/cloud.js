@@ -7,10 +7,65 @@
 //   GET  /v1/cloud/file/:key          download a file
 //   POST /v1/cloud/links {keys}       short-lived play links for the phone
 //   POST /v1/cloud/mpu, PUT /v1/cloud/mpu/:n, POST /v1/cloud/mpu/done   big files in parts (a request can't be over 100 MB)
+//   GET  /v1/cloud/edits, POST /v1/cloud/edits {ops}, POST /v1/cloud/edits/ack {ids}   changes made in the web app, applied by the desktop
 // Free trial: 5 GB for one week. After that, uploads stop until a plan is chosen.
 // Other plans are set from the release site: a size (limit_bytes) and an end date (plan_until, NULL = always), e.g. the 500 GB supporter plan.
 export const TRIAL_BYTES = 5 * 1024 ** 3, TRIAL_MS = 7 * 864e5;
 const keyOk = k => typeof k === 'string' && /^[A-Za-z0-9:_.-]{1,120}$/.test(k);
+
+/* ---------- web edits: an operation log (users/<uid>/edits.json) the desktop applies to its library, then acks ----------
+   Each op: { id, at, op, ...args }. Ids are the desktop's own ids (letters, digits, _ and -). Only known fields get through. */
+export const EDITS_MAX = 2000;
+const OPID = /^[A-Za-z0-9_-]{4,40}$/, IDV = /^[A-Za-z0-9_-]{1,40}$/, KINDS = ['album', 'ep', 'mixtape', 'single'], TSTAT = ['demo', 'unmixed', 'final'];
+const str = (v, n = 200) => typeof v === 'string' ? v.slice(0, n) : '';
+const PMETA = ['label', 'genre', 'copyright', 'phono', 'upc', 'cat'], TMETA = ['genre', 'year', 'isrc', 'label', 'copyright'];
+function cleanOp(x) {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return 'A change must be an object';
+  if (!OPID.test(x.id || '')) return 'Each change needs an id';
+  const o = { id: x.id, op: x.op }, need = (...ks) => { for (const k of ks) { if (!IDV.test(x[k] || '')) return 'Bad ' + k; o[k] = x[k]; } return null; };
+  const named = (k, n = 200) => { if (typeof x[k] !== 'string') return 'Bad ' + k; o[k] = x[k].trim().slice(0, n); return null; };
+  switch (x.op) {
+    case 'newProject': { const c = x.col; if (!c || typeof c !== 'object' || !IDV.test(c.id || '')) return 'Bad project';
+      o.col = { id: c.id, name: str(c.name).trim() || 'Untitled project', type: KINDS.includes(c.type) ? c.type : 'album', artists: (Array.isArray(c.artists) ? c.artists : []).filter(a => typeof a === 'string' && a.trim()).slice(0, 10).map(a => a.trim().slice(0, 100)), h1: (+c.h1 || 0) % 360, h2: (+c.h2 || 0) % 360, created: +c.created || Date.now() }; return o; }
+    case 'renameProject': return need('colId') || named('name') || (o.name ? o : 'A project needs a name');
+    case 'setProjectMeta': { const e = need('colId'); if (e) return e; const f = x.fields; if (!f || typeof f !== 'object') return 'Bad fields'; const out = {};
+      if ('artists' in f) { if (!Array.isArray(f.artists)) return 'Bad artists'; out.artists = f.artists.filter(a => typeof a === 'string' && a.trim()).slice(0, 10).map(a => a.trim().slice(0, 100)); }
+      if ('type' in f) { if (!KINDS.includes(f.type)) return 'Bad type'; out.type = f.type; }
+      if ('targetDate' in f) { if (f.targetDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(f.targetDate)) return 'Bad release date'; out.targetDate = f.targetDate; }
+      if ('desc' in f) out.desc = str(f.desc, 2000);
+      if ('meta' in f) { if (!f.meta || typeof f.meta !== 'object') return 'Bad meta'; out.meta = Object.fromEntries(PMETA.filter(k => typeof f.meta[k] === 'string').map(k => [k, f.meta[k].trim().slice(0, 120)])); }
+      if (!Object.keys(out).length) return 'Nothing to change'; o.fields = out; return o; }
+    case 'setCover': case 'addCover': case 'removeCover': return need('colId', 'coverId') || o; // the art is uploaded first as art:<coverId>
+    case 'deleteProject': return need('colId') || o;
+    case 'addTrack': { const e = need('colId'); if (e) return e; const t = x.track; if (!t || typeof t !== 'object' || !IDV.test(t.id || '')) return 'Bad song';
+      if (x.disc != null) { if (!IDV.test(x.disc)) return 'Bad disc'; o.disc = x.disc; }
+      o.track = { id: t.id, title: str(t.title).trim() || 'Untitled', artist: str(t.artist, 200), ext: /^[a-z0-9]{1,5}$/.test(t.ext || '') ? t.ext : 'mp3', dur: Math.max(0, Math.min(864e2, +t.dur || 0)), size: Math.max(0, +t.size || 0), added: +t.added || Date.now() }; return o; }
+    case 'renameTrack': return need('trackId') || named('title') || (o.title ? o : 'A song needs a name');
+    case 'setTrackMeta': { const e = need('trackId'); if (e) return e; const f = x.fields; if (!f || typeof f !== 'object') return 'Bad fields'; const out = {};
+      if ('artist' in f) out.artist = str(f.artist).trim();
+      if ('bpm' in f) { const b = +f.bpm; if (!(b >= 0 && b <= 400)) return 'Bad tempo'; out.bpm = Math.round(b * 100) / 100; }
+      if ('key' in f) out.key = str(f.key, 12);
+      if ('status' in f) { if (!TSTAT.includes(f.status)) return 'Bad status'; out.status = f.status; }
+      if ('lyrics' in f) out.lyrics = str(f.lyrics, 20000);
+      if ('meta' in f) { if (!f.meta || typeof f.meta !== 'object') return 'Bad meta'; out.meta = Object.fromEntries(TMETA.filter(k => typeof f.meta[k] === 'string').map(k => [k, f.meta[k].trim().slice(0, 120)])); if ('explicit' in f.meta) out.meta.explicit = !!f.meta.explicit; }
+      if (!Object.keys(out).length) return 'Nothing to change'; o.fields = out; return o; }
+    case 'removeTrack': return need('colId', 'trackId') || o;
+    case 'reorder': { const e = need('colId'); if (e) return e; if (!Array.isArray(x.order) || x.order.length > 1000 || !x.order.every(i => IDV.test(i || ''))) return 'Bad order'; o.order = [...new Set(x.order)]; return o; }
+    case 'moveTrackDisc': return need('colId', 'trackId', 'discId') || o;
+    case 'addDisc': { const e = need('colId', 'discId'); if (e) return e; if (x.firstId != null) { if (!IDV.test(x.firstId)) return 'Bad disc'; o.firstId = x.firstId; } o.name = str(x.name, 100).trim(); return o; }
+    case 'renameDisc': return need('colId', 'discId') || (typeof x.name === 'string' ? (o.name = x.name.trim().slice(0, 100), o) : 'Bad name');
+    default: return 'Unknown change: ' + String(x.op).slice(0, 30);
+  }
+}
+async function editsRW(env, key, fn) { // read, change, write back only if nobody wrote in between (else try again)
+  for (let i = 0; i < 6; i++) {
+    const o = await env.FILES.get(key); let d = { ops: [] }; if (o) { try { d = JSON.parse(await o.text()); } catch (e) { } } if (!Array.isArray(d.ops)) d.ops = [];
+    const r = fn(d); if (r.error) return r;
+    const w = await env.FILES.put(key, JSON.stringify(d), { httpMetadata: { contentType: 'application/json' }, ...(o ? { onlyIf: { etagMatches: o.etag } } : {}) });
+    if (w) return r;
+  }
+  return { error: [503, 'The cloud is busy. Try again.'] };
+}
 
 export async function account(env, uid) {
   let a = await env.DB.prepare('SELECT * FROM cloud_users WHERE uid = ?').bind(uid).first();
@@ -34,6 +89,23 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
   // projects another device asked for: the computer that has them uploads them on its next sync
   if (p === '/v1/cloud/requests' && m === 'GET') { const o = await env.FILES.get(base + 'requests.json'); return json({ requests: o ? JSON.parse(await o.text()) : [] }); }
   if (p === '/v1/cloud/requests' && m === 'PUT') { const body = await req.json().catch(() => null); const list = Array.isArray(body) ? body.filter(x => x && typeof x.id === 'string').slice(0, 500).map(x => ({ id: x.id.slice(0, 64), at: +x.at || Date.now() })) : []; await env.FILES.put(base + 'requests.json', JSON.stringify(list), { httpMetadata: { contentType: 'application/json' } }); return json({ ok: true, requests: list }); }
+  // edits made in the web app, waiting for the desktop: GET the list, POST {ops} to add, POST /ack {ids} once applied
+  if (p === '/v1/cloud/edits' && m === 'GET') { const o = await env.FILES.get(base + 'edits.json'); const d = o ? JSON.parse(await o.text()) : { ops: [] }; return json({ ops: d.ops || [], max: EDITS_MAX }); }
+  if (p === '/v1/cloud/edits' && m === 'POST') {
+    const text = await req.text(); if (text.length > 512e3) return fail(413, 'Too many changes at once');
+    let body; try { body = JSON.parse(text); } catch (e) { return fail(400, 'Not a list of changes'); }
+    const list = Array.isArray(body && body.ops) ? body.ops : null; if (!list || !list.length || list.length > 200) return fail(400, 'Send 1 to 200 changes');
+    const clean = []; for (const x of list) { const c = cleanOp(x); if (typeof c === 'string') return fail(400, c); clean.push(c); }
+    const r = await editsRW(env, base + 'edits.json', d => { const have = new Set(d.ops.map(o => o.id)), add = clean.filter(o => !have.has(o.id)); // the same change sent twice counts once
+      if (d.ops.length + add.length > EDITS_MAX || JSON.stringify(d.ops).length + JSON.stringify(add).length > 2e6) return { error: [409, 'Too many changes are waiting for Compass Music Player on your computer. Open it to sync, then try again.'] };
+      const now = Date.now(); add.forEach(o => { o.at = now; d.ops.push(o); }); return { added: add.length, waiting: d.ops.length }; });
+    return r.error ? fail(...r.error) : json({ ok: true, ...r });
+  }
+  if (p === '/v1/cloud/edits/ack' && m === 'POST') {
+    const body = await req.json().catch(() => ({})), ids = new Set((Array.isArray(body.ids) ? body.ids : []).filter(x => typeof x === 'string' && OPID.test(x)).slice(0, EDITS_MAX));
+    const r = await editsRW(env, base + 'edits.json', d => { const before = d.ops.length; d.ops = d.ops.filter(o => !ids.has(o.id)); return { removed: before - d.ops.length, waiting: d.ops.length }; });
+    return r.error ? fail(...r.error) : json({ ok: true, ...r });
+  }
   if (p === '/v1/cloud/files' && m === 'GET') { // every file in your cloud with its size (for managing what's up there)
     const files = []; let cursor; for (let i = 0; i < 50; i++) { const l = await env.FILES.list({ prefix: base + 'files/', cursor, limit: 1000 }); for (const o of l.objects) files.push([o.key.slice(base.length + 6), o.size]); if (!l.truncated) break; cursor = l.cursor; }
     return json({ files, ...info() });

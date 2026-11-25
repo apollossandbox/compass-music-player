@@ -30,7 +30,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .top { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; } .top h1 { margin: 0; font-size: 21px; font-weight: 800; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .logo svg { width: 30px; height: 30px; } .logo { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; }
 .ib { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--ink); background: var(--btn); box-shadow: var(--btnsh); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); flex: none; } .ib:active { transform: scale(.94); }
-.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 12px; padding: 0 16px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: -8px -16px 4px; padding: 8px 16px 12px; scroll-padding-inline: 16px; scrollbar-width: none; } /* room above and below so the chips' shadows aren't cut off */
+@media (min-width: 900px) { .chips { margin-left: -8px; margin-right: -8px; padding-left: 8px; padding-right: 8px; } } /* next to the sidebar: don't slide under it */ .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; height: 34px; padding: 0 15px; border-radius: 17px; background: var(--btn); box-shadow: var(--btnsh); color: var(--ink2); font-weight: 700; font-size: 13.5px; -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); } .chip.on { background: var(--acc); color: var(--onacc); }
 .sortrow { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; color: var(--ink2); font-size: 13.5px; font-weight: 700; } .sortrow button { display: inline-flex; align-items: center; gap: 6px; height: 32px; }
 /* ---------- cards ---------- */
@@ -64,7 +65,7 @@ html[data-tone="light"] .rkey { color: #2b3038; background: linear-gradient(180d
 /* ---------- sheet (the ⋯ menu, settings) ---------- */
 #sheet { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; } #sheet > div { width: 100%; max-width: 560px; margin: 0 auto; padding: 8px 10px calc(14px + var(--safe-b)); border-radius: 20px 20px 0 0; background: var(--panel); background-color: var(--bg); background-image: var(--bgimg); box-shadow: 0 -10px 40px rgba(0,0,0,.4); max-height: 82vh; overflow-y: auto; animation: up .22s ease-out; }
 @keyframes up { from { transform: translateY(30px); opacity: .4; } }
-#sheet h3 { margin: 10px 8px 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); } #sheet .si { display: flex; align-items: center; gap: 12px; width: 100%; height: 50px; padding: 0 10px; border-radius: 12px; font-weight: 700; text-align: left; } #sheet .si:active { background: var(--panel2); } #sheet .si.on::after { content: '✓'; margin-left: auto; color: var(--acc); }
+#sheet h3 { margin: 10px 8px 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); } #sheet .si { display: flex; align-items: center; gap: 12px; width: 100%; height: 50px; padding: 0 10px; border-radius: 12px; font-weight: 700; text-align: left; } .si > svg { width: 20px; height: 20px; flex: none; } /* every menu icon the same size, so the labels line up */ #sheet .si:active { background: var(--panel2); } #sheet .si.on::after { content: '✓'; margin-left: auto; color: var(--acc); }
 #sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 2px auto 6px; }
 .sw { display: inline-flex; gap: 3px; } .sw i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(128,128,128,.4); }
 /* ---------- mini player + bottom tabs ---------- */
@@ -72,12 +73,14 @@ html[data-tone="light"] .rkey { color: #2b3038; background: linear-gradient(180d
 #mini .disc { width: 44px; height: 44px; border-radius: 50%; background: var(--panel2) center/cover; position: relative; } #mini .disc::after { content: ''; position: absolute; inset: 40%; border-radius: 50%; background: var(--bar); } #mini.live .disc { animation: spin 6s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
 #mini .mt { text-align: left; min-width: 0; } #mini b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; } #mini small { font-size: 12px; color: var(--ink3); display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #mini .ib { width: 40px; height: 40px; border-radius: 50%; background: none; box-shadow: none; } #mini .ring { --p: 0; width: 44px; height: 44px; border-radius: 50%; padding: 2.5px; background: conic-gradient(var(--ink) calc(var(--p) * 1%), color-mix(in srgb, var(--ink) 16%, transparent) 0); } #mini .ring .disc { width: 39px; height: 39px; display: block; } /* song progress: a ring around the cover */
-nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(66px + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; background: var(--bar); border-top: 1px solid var(--line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); z-index: 5; }
+nav { position: fixed; left: 0; right: 0; bottom: 0; height: calc(66px + var(--safe-b)); padding-bottom: var(--safe-b); display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; background: var(--bar); border-top: 1px solid var(--line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); z-index: 5; }
+nav > :is([data-go="search"], [data-go="account"]) { display: none; } /* phones: search and your profile live in the top bar; the bottom bar is Library, the disc in the middle, Store */
+.top .me-btn { width: 38px; height: 38px; padding: 0; overflow: hidden; border-radius: 50%; background: none !important; box-shadow: 0 0 0 1px var(--line) !important; border: 0 !important; } .me-btn .av, .me-btn img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; font-size: 10.5px; color: var(--ink3); font-weight: 700; } nav button.on { color: var(--ink); } nav .mid svg { width: 44px; height: 44px; } nav .mid span { display: none; }
 /* ---------- wide screens (the web app on a computer): the bottom bar becomes a sidebar ---------- */
 @media (min-width: 900px) {
   :root { --side: 232px; }
-  nav { top: 0; bottom: 0; right: auto; width: var(--side); height: auto; padding: 22px 14px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; border-top: 0; border-right: 1px solid var(--line); }
+  nav > :is([data-go="search"], [data-go="account"]) { display: flex !important; } nav { top: 0; bottom: 0; right: auto; width: var(--side); height: auto; padding: 22px 14px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; border-top: 0; border-right: 1px solid var(--line); }
   nav button { flex-direction: row; justify-content: flex-start; gap: 14px; height: 48px; padding: 0 14px; border-radius: 12px; font-size: 15px; color: var(--ink2); }
   nav button svg { width: 22px; height: 22px; flex: none; }
   nav button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
@@ -104,8 +107,8 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
 .cdg-tools select { height: 40px; border-radius: 20px; padding: 0 12px; border: 1px solid var(--line); background: var(--btn); color: var(--ink); font: inherit; font-weight: 700; }
 .cdg-f { width: 100%; max-width: 1100px; margin: 0 0 8px; padding: 0; }
 .cdg { width: 100%; max-width: 1100px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 16px; }
-.cdg-i { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-width: 0; padding: 8px 4px; border-radius: 14px; animation: cdgIn .35s cubic-bezier(.2,.9,.3,1.1) both; animation-delay: calc(var(--n) * 25ms); } .cdg-i:active { transform: scale(.96); } .cdg-i.now { background: color-mix(in srgb, var(--ink) 8%, transparent); }
-@keyframes cdgIn { from { opacity: 0; transform: translateY(8px); } }
+.cdg-i { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-width: 0; padding: 8px 4px; border-radius: 14px; animation: cdgIn .2s ease-out both; animation-delay: calc(var(--n) * 25ms); } .cdg-i:active { transform: scale(.96); } .cdg-i.now { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+@keyframes cdgIn { from { opacity: 0; transform: translateY(3px); } }
 .cdg-i b { font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 6px; } .cdg-i small { font-size: 12.5px; color: var(--ink3); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jc { position: relative; width: 100%; max-width: 160px; aspect-ratio: 1.1; border-radius: 4px; background: linear-gradient(135deg, rgba(255,255,255,.5), rgba(255,255,255,.12)); box-shadow: 0 2px 4px rgba(0,0,0,.3), 0 16px 30px -14px rgba(0,0,0,.85), inset 0 0 0 1px rgba(255,255,255,.35); transform: perspective(500px) rotateY(-14deg); }
 .jc-art { position: absolute; top: 4%; bottom: 4%; left: 10%; right: 3%; background: #222 center/cover; } .jc-hinge { position: absolute; left: 2.5%; top: 3%; bottom: 3%; width: 5%; background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.15)); border-radius: 2px; } .jc-gloss { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.4), transparent 36%, transparent 72%, rgba(255,255,255,.12)); border-radius: 4px; }
@@ -184,7 +187,7 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
 .dsw-foot { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; } .dsw-wide { width: 100%; height: 50px; font-size: 16px; }
 .dsw-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .dsw-stat { display: flex; flex-direction: column; gap: 2px; padding: 15px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); } .dsw-stat b { font-size: 23px; } .dsw-stat span { font-size: 14px; font-weight: 600; color: var(--ink2); }
 .dsw-note { padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-.songs li.has-more { grid-template-columns: minmax(0, 1fr) 36px 40px; } .songs .smore { width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink2); }
+.songs li.has-more { grid-template-columns: minmax(0, 1fr) 36px 40px; } .songs li.has-more:has(> .sshr) { grid-template-columns: minmax(0, 1fr) 36px 36px 40px; } .songs .smore { width: 40px; height: 40px; display: grid; place-items: center; color: var(--ink2); }
 @media (min-width: 900px) {
   #dsw { left: var(--side); align-items: center; }
   .dsw-box { width: min(900px, calc(100% - 48px)); max-height: calc(100% - 48px); border-radius: 22px; padding-bottom: 0; } .dsw-box.dsw-s { width: min(580px, calc(100% - 48px)); padding: 16px 24px 24px; }
@@ -192,6 +195,82 @@ nav button { display: flex; flex-direction: column; align-items: center; justify
   .dsw-l { justify-content: center; padding: 72px 32px 40px; border-bottom: 0; border-right: 1px solid var(--line); } .dsw-wave { height: 104px; }
   .dsw-r { padding: 24px; background: color-mix(in srgb, var(--panel2) 45%, transparent); } .dsw-row:hover { background: var(--panel2); }
 }
+.albsec + .albsec { margin-top: 26px; } .albsec-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; padding: 4px 2px; font-size: 18px; color: var(--ink); background: none; border: 0; } .albsec-h b { font-weight: 800; } .albsec-h .seal { display: inline-grid; width: 18px; height: 18px; } .albsec-h .seal svg { width: 18px; height: 18px; } .albsec-h .n { color: var(--ink3); font-size: 14px; font-weight: 700; } .albsec-h .chev { display: inline-grid; color: var(--ink3); transform: rotate(90deg); transition: transform .2s; } .albsec-h .chev svg { width: 16px; height: 16px; } .albsec-h[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+/* ---------- web editing + project page on wide screens (desktop browsers): laid out like Untitled, in Compass's look ---------- */
+@media (min-width: 900px) {
+  .pw { max-width: 1000px; margin: 0 auto; }
+  .pw-top { display: flex; align-items: center; gap: 10px; margin: 0 0 28px; } .pw-top .grow { flex: 1; } #edst { font-size: 13.5px; margin-right: 6px; }
+  .rb { width: 44px; height: 44px; border-radius: 50%; } .rb svg { width: 20px; height: 20px; } .rb[disabled] { opacity: .45; cursor: default; }
+  .pw-q { display: flex; align-items: center; gap: 8px; width: 300px; height: 44px; padding: 0 16px; border-radius: 22px; background: var(--btn); box-shadow: var(--btnsh); color: var(--ink2); }
+  .pw-q input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink); font: inherit; font-size: 16px; }
+  .pw-body { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 52px; align-items: start; }
+  .pw-cov { position: sticky; top: 8px; display: block; width: 100%; aspect-ratio: 1; border-radius: 18px; background: var(--panel2) center/cover; box-shadow: 0 34px 70px -34px rgba(0,0,0,.8), 0 10px 24px -14px rgba(0,0,0,.55); overflow: hidden; }
+  .pw-cov.can { cursor: pointer; } .pw-cov.can span { position: absolute; inset: auto 0 0 0; padding: 14px; font-weight: 800; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.55)); opacity: 0; transition: opacity .15s; text-align: center; } .pw-cov.can:hover span, .pw-cov.can:focus-visible span { opacity: 1; }
+  .pw-head { display: flex; align-items: flex-start; gap: 16px; } .pw-t { flex: 1; min-width: 0; }
+  .pw-title { display: block; width: 100%; margin: 0 0 0 -8px; padding: 2px 8px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 800 36px/1.15 Arial, Helvetica, sans-serif; overflow-wrap: anywhere; }
+  input.pw-title { text-overflow: ellipsis; } input.pw-title:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } input.pw-title:focus { outline: 2px solid var(--acc); background: var(--panel); }
+  .pw-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 8px 0 0; color: var(--ink3); font-size: 16px; } .pw-sub .upl { font-size: 14px; }
+  .pw-art { width: auto; min-width: 7ch; max-width: 100%; margin-left: -6px; padding: 3px 6px; border: 0; border-radius: 8px; background: none; color: var(--ink2); font: inherit; font-weight: 700; field-sizing: content; }
+  .pw-art::placeholder { color: var(--ink3); } .pw-art:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } .pw-art:focus { outline: 2px solid var(--acc); background: var(--panel); }
+  .pw-acts { display: flex; align-items: center; gap: 14px; flex: none; padding-top: 2px; } .rplay.pw-play { width: 64px; height: 64px; } .rplay.pw-play svg { width: 24px; height: 24px; } .rplay[disabled] { opacity: .5; }
+  .pw-ask { margin-top: 16px; }
+  .pw-add { display: flex; align-items: center; gap: 10px; width: 100%; height: 54px; margin: 26px 0 10px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink2); font-weight: 700; font-size: 16px; text-align: left; -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); }
+  .pw-add:hover { background: var(--panel2); color: var(--ink); } .pw-add svg { width: 20px; height: 20px; }
+  .pw-list { list-style: none; margin: 4px 0 0; padding: 0; } .pw-head + .pw-list, .pw-head + .pw-disc { margin-top: 26px; }
+  .pw-row { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 24px 36px; align-items: center; gap: 12px; min-height: 64px; padding: 8px 8px 8px 6px; border-radius: 14px; }
+  .pw-row:hover, .pw-row:focus-within { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+  .pw-n { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--ink3); font-size: 15.5px; font-variant-numeric: tabular-nums; }
+  .pw-n .pi, .pw-n .eq { display: none; } .pw-row:hover .pw-n:not([disabled]) .nn { display: none; } .pw-row:hover .pw-n:not([disabled]) .pi { display: grid; color: var(--ink); }
+  .pw-row.on .pw-n .nn { display: none; } .pw-row.on:not(:hover) .pw-n .eq { display: flex; } .pw-row.on .pw-tt b { color: var(--acc); }
+  .pw-n .eq { align-items: flex-end; gap: 2px; height: 16px; } .pw-n .eq i { width: 3px; height: 100%; border-radius: 1px; background: var(--acc); animation: pweq .9s ease-in-out infinite; transform-origin: bottom; } .pw-n .eq i:nth-child(2) { animation-delay: -.3s; } .pw-n .eq i:nth-child(3) { animation-delay: -.6s; }
+  .pw-row.paused .pw-n .eq i { animation-play-state: paused; } @keyframes pweq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+  .pw-tt { min-width: 0; cursor: default; } .pw-tt b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 16.5px; font-weight: 700; } .pw-tt small { display: block; margin-top: 2px; color: var(--ink3); font-size: 14px; }
+  .pw-tt input { width: 100%; margin: -4px 0 -4px -6px; padding: 3px 6px; border: 0; border-radius: 8px; outline: 2px solid var(--acc); background: var(--panel); color: var(--ink); font: 700 16.5px Arial, Helvetica, sans-serif; }
+  .pw-glb { display: grid; place-items: center; color: var(--ink3); } .pw-row .more { width: 36px; height: 36px; border-radius: 50%; } .pw-row .more:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+  .pw-row.wait { opacity: .55; } .pw-row[draggable="true"] { cursor: grab; } .pw-row.drag { opacity: .35; }
+  .pw-row.drop-b::before, .pw-row.drop-a::after { content: ''; position: absolute; left: 8px; right: 8px; height: 3px; border-radius: 2px; background: var(--acc); } .pw-row.drop-b::before { top: -2px; } .pw-row.drop-a::after { bottom: -2px; }
+  .pw-bar { display: block; height: 6px; margin-top: 7px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 14%, transparent); overflow: hidden; } .pw-bar i { display: block; height: 100%; border-radius: 3px; background: var(--acc); transition: width .2s; }
+  .pw-row.up .pw-tt small { font-variant-numeric: tabular-nums; } .pw-row.bad .pw-tt small { color: #ff6b6b; font-weight: 700; } .pw-spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--ink) 20%, transparent); border-top-color: var(--acc); animation: spin .8s linear infinite; }
+  .pw-disc { display: flex; align-items: center; gap: 8px; margin: 26px 8px 4px; color: var(--ink3); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; border-radius: 10px; }
+  .pw-disc button { letter-spacing: inherit; text-transform: inherit; padding: 4px 6px; margin-left: -6px; border-radius: 8px; } .pw-disc button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+  .pw-disc input { width: 240px; padding: 4px 6px; border: 0; border-radius: 8px; outline: 2px solid var(--acc); background: var(--panel); color: var(--ink); font: 800 13px Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .pw-disc.drop { background: color-mix(in srgb, var(--acc) 18%, transparent); color: var(--ink); } .pw-disc + .pw-list:empty::after { content: 'Drag songs here'; display: block; padding: 14px; color: var(--ink3); font-size: 14px; }
+  .pw-empty { margin-top: 8px; padding: 34px 16px; border-radius: 14px; border: 2px dashed var(--line); text-align: center; color: var(--ink2); font-size: 16px; }
+  .pw-warn { display: flex; align-items: center; gap: 12px; margin: -12px 0 22px; padding: 12px 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, #ff6b6b 55%, transparent); background: color-mix(in srgb, #ff6b6b 14%, var(--bg)); font-weight: 700; font-size: 15.5px; } .pw-warn span { flex: 1; }
+  .pw-new { height: 42px; padding: 0 18px; font-size: 15px; } .pw-new svg { width: 18px; height: 18px; }
+  #eddrop { position: fixed; inset: 14px 14px 14px calc(var(--side) + 14px); z-index: 30; display: grid; place-items: center; border: 3px dashed var(--acc); border-radius: 24px; background: color-mix(in srgb, var(--bg) 78%, transparent); color: var(--ink); font-size: 24px; font-weight: 800; pointer-events: none; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  /* Cover window */
+  #cvm { position: fixed; inset: 0 0 0 var(--side); z-index: 45; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.55); }
+  .cvm-box { width: min(880px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; padding: 20px 24px 22px; border-radius: 22px; border: 1px solid var(--line); background-color: var(--bg); background-image: var(--bgimg); box-shadow: 0 40px 90px -30px #000; } #cvm.in .cvm-box { animation: up .2s ease-out; }
+  .cvm-h { display: flex; align-items: center; gap: 12px; } .cvm-h h2 { flex: 1; margin: 0; font-size: 22px; }
+  .cvm-main { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 22px; margin-top: 14px; }
+  .cvm-strip { display: flex; flex-direction: column; gap: 12px; max-height: 500px; overflow-y: auto; padding: 5px; }
+  .cvm-th { flex: none; width: 76px; height: 76px; border-radius: 12px; background: var(--panel2) center/cover; box-shadow: 0 0 0 1px var(--line); } .cvm-th:hover { box-shadow: 0 0 0 2px var(--ink3); } .cvm-th.on { box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(0,0,0,.35); }
+  .cvm-c { min-width: 0; min-height: 520px; text-align: center; position: relative; }
+  .cvm-pv { width: min(440px, 100%); aspect-ratio: 1; margin: 0 auto; border-radius: 16px; background: var(--panel2) center/cover; box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); overflow: hidden; } .cvm-pv video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .cvm-cap { margin: 12px 0 0; color: var(--ink3); font-size: 15px; } .cvm-cap button { color: var(--ink2); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .cvm-opt { position: absolute; left: 50%; transform: translateX(-50%); bottom: 64px; z-index: 2; min-width: 220px; padding: 6px; border-radius: 14px; border: 1px solid var(--line); background-color: var(--bg); background-image: var(--bgimg); box-shadow: 0 18px 40px -12px #000; text-align: left; }
+  .cvm-opt button { display: block; width: 100%; padding: 11px 12px; border-radius: 10px; font-weight: 700; font-size: 15px; } .cvm-opt button:hover { background: var(--panel2); } .cvm-opt button[disabled] { opacity: .4; }
+  .cvm-feat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: min(440px, 100%); margin: 0 auto; } .cvm-feat button { aspect-ratio: 1; border-radius: 12px; background: var(--panel2) center/cover; box-shadow: 0 0 0 1px var(--line); } .cvm-feat button:hover { box-shadow: 0 0 0 3px var(--acc); }
+  .cvm-err { min-height: 20px; margin: 8px 0 0; color: #ff6b6b; font-weight: 700; }
+  .cvm-foot { display: flex; align-items: center; gap: 10px; margin-top: 16px; } .cvm-foot .grow { flex: 1; } .cvm-foot .btn svg { width: 18px; height: 18px; } .cvm-foot .btn.on { background: var(--acc); color: var(--onacc); }
+  .cvm-done { min-width: 110px; background: linear-gradient(180deg, #ffffff, #dfe3e8) !important; color: #0b0d11 !important; box-shadow: inset 0 -2px 0 rgba(0,0,0,.08), 0 6px 16px -8px rgba(0,0,0,.6); }
+}
+/* ===== link sharing (bh-share): the share window, and the share keys on the project page and song rows ===== */
+#sheet > .shw { padding: 8px 18px calc(18px + var(--safe-b)); font-size: 16px; }
+.shw-head { display: flex; align-items: center; gap: 14px; margin: 6px 0 12px; } .shw-head > div { flex: 1; min-width: 0; display: flex; flex-direction: column; } .shw-head b { font-size: 20px; } .shw-head span { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .shw-head small { color: var(--ink2); font-size: 14px; }
+.shw-cov { width: 64px; height: 64px; border-radius: 12px; flex: none; background: var(--panel2) center/cover; }
+.shw-p { margin: 4px 0 14px; line-height: 1.45; } .shw-hint { font-size: 13.5px; margin: 10px 0 0; }
+.shw-note { margin: 10px 0; padding: 12px 14px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); line-height: 1.45; } .shw-note .btn { display: flex; width: max-content; height: 40px; margin-top: 10px; }
+.shw-big { width: 100%; height: 50px; font-size: 16px; } .shw-row2 { display: flex; gap: 10px; margin-top: 10px; } .shw-row2 > .btn { flex: 1; }
+.shw-link { padding: 13px 14px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); overflow: hidden; } .shw-link code { font: 700 15px/1.3 Arial, sans-serif; word-break: break-all; } .shw-link.off { opacity: .6; }
+.shw .lab { margin: 18px 0 8px; } .shw .rolechips { display: grid; grid-template-columns: 1fr 1fr; } .shw .chip { height: auto; min-height: 46px; padding: 8px 12px; font-size: 14.5px; white-space: normal; line-height: 1.2; } .shw a.btn { text-decoration: none; }
+.shw-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0 0; margin-top: 14px; border-top: 1px solid var(--line); } .shw-set small { display: block; color: var(--ink2); font-size: 13.5px; } .shw-set .btn { height: 38px; padding: 0 16px; flex: none; }
+.shw-sw { position: relative; width: 52px; height: 30px; border-radius: 15px; background: var(--panel2); border: 1px solid var(--line); flex: none; } .shw-sw i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink2); transition: transform .25s; } .shw-sw[aria-checked="true"] { background: var(--acc); } .shw-sw[aria-checked="true"] i { transform: translateX(22px); background: var(--onacc); }
+.shw-danger { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); } .shw-off { color: #ff6b6b !important; } html[data-tone="light"] .shw-off { color: #c0262d !important; }
+.shw button[disabled] { opacity: .55; }
+.songs li:has(> .sshr) { grid-template-columns: minmax(0, 1fr) 36px 36px; } .songs .sshr { width: 36px; height: 36px; display: grid; place-items: center; color: var(--ink3); }
+/* ===== end of link sharing ===== */
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
@@ -269,6 +348,7 @@ const avatar = (sz = 34) => { const u = auth.currentUser; if (!u) return '<span 
 
 /* ---------- cloud library (the desktop syncs it; the phone reads it) ---------- */
 async function loadCloud() { const [lib, info] = await Promise.all([api('/v1/cloud/library'), api('/v1/cloud')]); st.cloud = lib.empty ? { cols: [], tracks: [] } : lib; st.cinfo = info; st.clinks = st.clinks || {};
+  if (auth.currentUser) await edLoad(lib).catch(e => report('edits-load', e)); /* edits made here that the computer hasn't applied yet */
   await links(st.cloud.cols.map(c => c.cover && 'art:' + c.cover).filter(Boolean)).catch(() => {}); }
 const tkey = t => (t.ver && (t.versions || []).some(v => v.id === t.ver)) ? t.ver : t.id;
 async function links(keys, fresh) { st.clinks = st.clinks || {}; st.clinkAt = st.clinkAt || {}; const old = Date.now() - 5 * 3600e3; /* cloud links last 6 hours: older ones are fetched again */ const need = keys.filter(k => k && (fresh || !st.clinks[k] || (st.clinkAt[k] || 0) < old)); if (need.length) { const r = await api('/v1/cloud/links', { keys: need }); Object.assign(st.clinks, r.links); const now = Date.now(); for (const k of Object.keys(r.links || {})) st.clinkAt[k] = now; } return st.clinks; }
@@ -296,7 +376,7 @@ function cardHTML(x) { const sub = (x.pin ? I.pin : '') + '<span>' + esc(x.sub |
 const findItem = k => { const [kind, ...r] = k.split(':'), id = r.join(':'); return items().find(x => x.kind === kind && x.id === id) || (st.store || []).map(s => ({ kind: 'store', id: s.id, title: s.title, sub: s.artist })).find(x => kind === 'store' && x.id === id); };
 
 /* ---------- screens ---------- */
-const header = (title, extra = '') => '<div class="top"><span class="logo">' + I.mp + '</span><h1>' + esc(title) + '</h1>' + extra + '<button class="ib" data-go="search" aria-label="Search">' + I.search + '</button><button class="ib" data-settings="1" aria-label="Settings">' + I.gear + '</button></div>';
+const header = (title, extra = '') => '<div class="top"><span class="logo">' + I.mp + '</span><h1>' + esc(title) + '</h1>' + extra + '<button class="ib" data-go="search" aria-label="Search">' + I.search + '</button>' + (st.acct ? '<button class="ib" data-settings="1" aria-label="Settings">' + I.gear + '</button>' : '<button class="ib me-btn" data-go="account" aria-label="Your profile">' + avatar(32) + '</button>') + '</div>'; /* like Twitter: your picture top right opens your profile; on your profile it's Settings */
 let cdHeld = false, cdHoldT = 0;
 document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('nav [data-go="cd"]'); if (!b) return; cdHeld = false; clearTimeout(cdHoldT); cdHoldT = setTimeout(() => { cdHeld = true; if (navigator.vibrate) navigator.vibrate(12); openDiscs(); }, 450); }, true);
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(cdHoldT), true));
@@ -315,11 +395,15 @@ function renderLibrary() {
   const f = st.folder && colOf(st.folder), all = items(), chips = [['projects', 'Projects'], ['albums', 'Albums']];
   let L = f ? all : all.filter(x => x.grp === (st.chip === 'albums' ? 'albums' : 'projects'));
   L = f ? sorted(L) : st.chip === 'albums' ? [...sorted(L.filter(x => x.kind === 'dig')), ...sorted(L.filter(x => x.kind !== 'dig'))] : sorted(L); /* albums: digital albums first, then local ones */ const sortName = { recent: 'Recents', name: 'Name', artist: 'Artist' }[st.sort];
-  V.innerHTML = (f ? '<button class="back" data-up="1">' + I.chevL + ' Library</button>' + '<div class="top"><h1>' + esc(f.name) + '</h1></div>' : header('Music Player'))
+  V.innerHTML = (f ? '<button class="back" data-up="1">' + I.chevL + ' Library</button>' + '<div class="top"><h1>' + esc(f.name) + '</h1></div>' : header('Music Player', edNewBtn()))
     + (f ? '' : '<div class="chips">' + chips.map(([k, l]) => '<button class="chip' + (st.chip === k ? ' on' : '') + '" data-chip="' + k + '">' + l + '</button>').join('') + '</div>')
     + '<div class="sortrow"><button data-sort="1">' + I.sort + ' ' + sortName + '</button><button data-layout="1" aria-label="Show as ' + (st.layout === 'grid' ? 'a list' : 'a grid') + '">' + (st.layout === 'grid' ? I.list : I.grid) + '</button></div>'
-    + (L.length ? '<div class="' + (st.layout === 'grid' ? 'grid' : 'list') + '">' + L.map(cardHTML).join('') + '</div>' : '<div class="empty"><p><b>Nothing here yet</b></p><p>Albums you get from the Store and the projects in your cloud library show up here. Turn on the cloud library in the Compass desktop app to see your projects.</p></div>')
+    + (L.length ? (!f && st.chip === 'albums' ? albSections(L) : '<div class="' + (st.layout === 'grid' ? 'grid' : 'list') + '">' + L.map(cardHTML).join('') + '</div>') : '<div class="empty"><p><b>Nothing here yet</b></p><p>Albums you get from the Store and the projects in your cloud library show up here. Turn on the cloud library in the Compass desktop app to see your projects.</p></div>')
     + (st.cinfo && st.cinfo.limit && !f ? '<p class="faint" style="text-align:center;font-size:12.5px;margin-top:22px">Cloud: ' + (st.cinfo.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (st.cinfo.limit / 1024 ** 3).toFixed(0) + ' GB</p>' : ''); }
+/* Albums tab: digital albums and local albums in their own sections, like the desktop Library; each folds away */
+function albSections(L) { const box = st.layout === 'grid' ? 'grid' : 'list', D = L.filter(x => x.kind === 'dig'), O = L.filter(x => x.kind !== 'dig');
+  const sec = (k, title, mark, A) => { if (!A.length) return ''; const shut = localStorage.getItem('albsec.' + k) === '0'; return '<section class="albsec"><button class="albsec-h" data-albsec="' + k + '" aria-expanded="' + !shut + '"><b>' + title + '</b>' + mark + '<span class="n">' + A.length + '</span><span class="chev">' + I.chevL + '</span></button>' + (shut ? '' : '<div class="' + box + '">' + A.map(cardHTML).join('') + '</div>') + '</section>'; };
+  return sec('dig', 'Digital albums', '<span class="seal">' + I.seal + '</span>', D) + sec('local', 'Local albums', '', O); }
 function renderSearch() { const q = st.q.trim().toLowerCase(), L = q ? items().filter(x => (x.title + ' ' + (x.sub || '')).toLowerCase().includes(q)) : [], S = q && st.store ? st.store.filter(r => (r.title + ' ' + r.artist).toLowerCase().includes(q)) : [];
   if (!st.store) loadStore().then(() => st.tab === 'search' && render()).catch(() => {}); if (auth.currentUser && (!st.mine || !st.cloud)) { Promise.all([st.mine ? 0 : loadMine(), st.cloud ? 0 : loadCloud().catch(() => { st.cloud = { cols: [], tracks: [] }; })]).then(() => st.tab === 'search' && render()); }
   V.innerHTML = header('Search') + '<label class="search">' + I.search + '<input id="sq" type="search" placeholder="Albums, projects, artists" value="' + esc(st.q) + '" autocomplete="off"></label>'
@@ -341,14 +425,15 @@ function renderAlbum() {
   if (own) { $('#pl').onclick = () => playAlbum(own, 0); $('#cdv').onclick = () => openCD(discFor('dig:' + id)); $('#dla').onclick = () => downloadAlbum(own); V.querySelectorAll('[data-song]').forEach(b => b.onclick = () => playAlbum(own, +b.dataset.song)); V.querySelectorAll('[data-sdl]').forEach(b => b.onclick = () => downloadDigital(own, [songs[+b.dataset.sdl]])); }
   const g = $('#get'); if (g) g.onclick = async () => { if (!auth.currentUser) return signIn(); g.disabled = true; try { await api('/v1/claim', { release: id }); st.mine = null; await loadMine(); toast('Added to your Library'); render(); } catch (e) { g.disabled = false; toast(e.message); } }; }
 function renderProject(id) {
+  if (edWide()) return renderProjectWide(id); /* computers: the wide project page (and editing) */
   const c = colOf(id); if (!c) { st.proj = null; return render(); } const T = colTracks(c);
   st.have = st.have || {}; const known = T.every(t => tkey(t) in st.have);
   if (!known || (st.haveAt || 0) < Date.now() - 5000) { const ks = T.map(tkey); api('/v1/cloud/have', { keys: ks }).then(r => { const h = new Set(r.have || []); ks.forEach(k => { st.have[k] = h.has(k); }); st.haveAt = Date.now(); if (st.proj === id) renderProject(id); }).catch(() => {}); }
   const ready = t => st.have[tkey(t)] !== false, missing = T.filter(t => !ready(t)).length, off = c.inCloud === false; st.asked = st.asked || {};
   clearTimeout(st.haveT); if (missing) st.haveT = setTimeout(() => { if (st.proj === id) { st.haveAt = 0; renderProject(id); } }, 5000);
   V.innerHTML = '<button class="back" data-back="1">' + I.chevL + ' ' + (st.folder ? esc((colOf(st.folder) || {}).name || 'Folder') : 'Library') + '</button><div class="alb"><span class="art" style="' + colArt(c) + '"></span><h2>' + esc(c.name) + '</h2><p>' + esc((c.artists && c.artists[0]) || '') + (c.artists && c.artists[0] ? ' · ' : '') + T.length + (T.length === 1 ? ' song' : ' songs') + (missing ? ' · <span class="upl">' + (off ? (st.asked[id] ? 'waiting for your computer' : missing + ' on your computer only') : missing + ' still uploading') + '</span>' : '') + '</p>'
-    + '<div class="acts">' + (T.length > missing ? '<button class="rkey" id="dla" aria-label="Download" title="Download">' + I.dl + '</button><button class="rplay" id="pl" aria-label="Play" title="Play">' + I.play.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '</button><button class="rkey cdk" id="cdv" aria-label="CD Player" title="CD Player">' + I.mp.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '<span>CD</span></button>' : '') + (off && missing ? '<button class="btn ghost" id="ask">' + (st.asked[id] ? 'Requested' : 'Get it from my computer') + '</button>' : '') + '</div>'
-    + discGroups(c, T).map(g => (g.name ? '<p class="disc-h"><button class="disc-play" data-ps="' + T.indexOf(g.list.find(ready) || g.list[0]) + '" aria-label="Play ' + esc(g.name) + '">' + I.mp + '</button>' + esc(g.name) + '</p>' : '') + '<ol class="songs">' + g.list.map((t, n) => { const i = T.indexOf(t); return '<li class="has-more ' + (Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t) ? 'on' : '') + (ready(t) ? '' : ' wait') + '"><button data-ps="' + i + '" ' + (ready(t) ? '' : 'disabled') + '><span>' + (n + 1) + '</span><b>' + esc(t.title) + '</b>' + (ready(t) ? '<span></span>' : '<small class="upl">' + (off ? 'On your computer' : 'Uploading…') + '</small>') + '</button>' + (ready(t) ? '<button class="sdl" data-pdl="' + i + '" aria-label="Download ' + esc(t.title) + '">' + I.dl + '</button>' : '<span></span>') + '<button class="smore" data-pmore="' + i + '" aria-label="Details for ' + esc(t.title) + '" title="Details">' + I.more + '</button></li>'; }).join('') + '</ol>').join('') + '</div>';
+    + '<div class="acts">' + (T.length > missing ? '<button class="rkey" id="dla" aria-label="Download" title="Download">' + I.dl + '</button><button class="rplay" id="pl" aria-label="Play" title="Play">' + I.play.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '</button><button class="rkey cdk" id="cdv" aria-label="CD Player" title="CD Player">' + I.mp.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '<span>CD</span></button>' : '') + (off && missing ? '<button class="btn ghost" id="ask">' + (st.asked[id] ? 'Requested' : 'Get it from my computer') + '</button>' : '') + (T.length > missing ? shwBtn('project', id, id, 'rkey', 'Share') : '') + '</div>'
+    + discGroups(c, T).map(g => (g.name ? '<p class="disc-h"><button class="disc-play" data-ps="' + T.indexOf(g.list.find(ready) || g.list[0]) + '" aria-label="Play ' + esc(g.name) + '">' + I.mp + '</button>' + esc(g.name) + '</p>' : '') + '<ol class="songs">' + g.list.map((t, n) => { const i = T.indexOf(t); return '<li class="has-more ' + (Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t) ? 'on' : '') + (ready(t) ? '' : ' wait') + '"><button data-ps="' + i + '" ' + (ready(t) ? '' : 'disabled') + '><span>' + (n + 1) + '</span><b>' + esc(t.title) + '</b>' + (ready(t) ? '<span></span>' : '<small class="upl">' + (off ? 'On your computer' : 'Uploading…') + '</small>') + '</button>' + (ready(t) ? '<button class="sdl" data-pdl="' + i + '" aria-label="Download ' + esc(t.title) + '">' + I.dl + '</button>' : '<span></span>') + (ready(t) ? shwBtn('track', t.id, id, 'sshr', 'Share ' + t.title) : '') + '<button class="smore" data-pmore="' + i + '" aria-label="Details for ' + esc(t.title) + '" title="Details">' + I.more + '</button></li>'; }).join('') + '</ol>').join('') + '</div>';
   if ($('#pl')) { $('#pl').onclick = () => playCol(c, Math.max(0, T.findIndex(ready))); $('#cdv').onclick = () => openCD(discFor('col:' + id)); $('#dla').onclick = () => downloadCol(c, T.filter(ready)); }
   V.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => playCol(c, +b.dataset.ps)); V.querySelectorAll('[data-pdl]').forEach(b => b.onclick = () => downloadCol(c, [T[+b.dataset.pdl]])); V.querySelectorAll('[data-pmore]').forEach(b => b.onclick = () => dswOpen(c, T[+b.dataset.pmore])); /* ⋯: the Details sheet (bh-details) */
   if ($('#ask')) $('#ask').onclick = async () => { // the songs are only on a computer: ask it to send them to the cloud on its next sync
@@ -375,7 +460,9 @@ function sheet(title, rows) { const s = $('#sheet'); s.hidden = false; s.innerHT
   s.onclick = e => { const b = e.target.closest('[data-si]'); if (b) { const r = rows[+b.dataset.si]; s.hidden = true; if (r.run) r.run(); return; } if (e.target === s) s.hidden = true; }; }
 function moreSheet(k) { const x = findItem(k); if (!x) return; const rows = [];
   if (x.kind === 'folder') { rows.push({ label: 'Open', icon: I.lib, run: () => { st.folder = x.id; render(); } }); }
-  else { rows.push({ label: 'Play', icon: I.play, run: () => playItem(x) }, { label: 'Open CD Player', icon: I.mp, run: () => openCD(discFor(k)) }, { label: 'Download', icon: I.dl, run: () => x.kind === 'dig' ? downloadAlbum(st.mine.find(t => t.release === x.id)) : downloadCol(colOf(x.id)) }, { label: 'Open', icon: I.lib, run: () => openItem(x) }); }
+  else { rows.push({ label: 'Play', icon: I.play, run: () => playItem(x) }, { label: 'Open CD Player', icon: I.mp, run: () => openCD(discFor(k)) }, { label: 'Download', icon: I.dl, run: () => x.kind === 'dig' ? downloadAlbum(st.mine.find(t => t.release === x.id)) : downloadCol(colOf(x.id)) }); } /* no Open row: tapping the item opens it */
+  if (x.kind === 'col' && edCan(colOf(x.id))) rows.push({ label: 'Delete', icon: EI.trash, run: () => edDelete(colOf(x.id)) }); /* wide screens: your projects */
+  if (x.kind === 'col') rows.push({ label: 'Share…', icon: I.share, run: () => openShareW('project', x.id) }); /* link sharing */
   sheet(x.title, rows); }
 function settingsSheet() { const sk = themePick(), loc = localStorage.getItem('tone') || (st.prof || {}).tone || 'auto';
   sheet('Settings', [{ head: 'Theme' }, ...THEMES.map(([k, l, sw]) => ({ label: l + (themeOk(k) ? '' : ' (comes with Movie by sxteen ways)'), on: sk === k, disabled: !themeOk(k), icon: '<span class="sw">' + sw.map(c => '<i style="background:' + c + '"></i>').join('') + '</span>', run: () => { localStorage.setItem('skin', k); applyTheme(); render(); } })),
@@ -458,6 +545,68 @@ async function dswAct(a, b) { const c = DSW.c, t = DSW.t; if (!c || !t) return;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && DSW.t && $('#sheet').hidden) dswClose(); });
 addEventListener('resize', () => { if (DSW.t) dswDraw(); });
 /* =================== end Song Details sheet (bh-details) =================== */
+/* ===== link sharing (bh-share) =====================================================================
+   The same share window as the desktop, on the same routes (/v1/shares). The web app shares what is already in
+   your cloud: songs that are still only on your computer upload from the desktop app first.
+   No template-literal syntax in here: this whole script sits inside one. */
+I.share = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 13v6h14v-6"/></svg>';
+const SHW = { x: null };
+async function shwApi(method, path, body) { const u = auth.currentUser; const r = await fetch(path, { method: method, headers: Object.assign({ Authorization: 'Bearer ' + await u.getIdToken() }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(function () { return {}; }); if (!r.ok) throw new Error(j.error || 'Error ' + r.status); return j; }
+function shwInfo(kind, id, cid) {
+  const c = colOf(cid || id); if (!c) return null; const durOf = function (t) { const v = (t.versions || []).find(function (v) { return v.id === t.ver; }); return Math.round((v && v.dur) || t.dur || 0); };
+  const item = function (t) { return { id: t.id, title: t.title || 'Untitled', key: tkey(t), dur: durOf(t) }; };
+  const base = { kind: kind, id: id, c: c, cover: c.cover ? 'art:' + c.cover : null, artist: (c.artists && c.artists[0]) || '' };
+  if (kind === 'track') { const t = st.cloud.tracks.find(function (x) { return x.id === id; }); if (!t) return null; return Object.assign(base, { title: t.title || 'Untitled', artist: t.artist || base.artist, items: [item(t)] }); }
+  return Object.assign(base, { title: c.name, items: colTracks(c).map(item) });
+}
+const shwBtn = function (kind, id, cid, cls, label) { return '<button class="' + cls + '" data-shw="' + kind + '" data-id="' + esc(id) + '" data-cid="' + esc(cid || '') + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + I.share + '</button>'; };
+async function openShareW(kind, id, cid) {
+  if (!auth.currentUser) return signIn(); const I0 = shwInfo(kind, id, cid); if (!I0) return toast('Nothing to share'); if (verified(I0.c)) return toast('Digital albums can’t be shared'); if (!I0.items.length) return toast('Add songs first');
+  SHW.x = { kind: kind, id: id, cid: cid || id, share: undefined, need: null, busy: '', err: '', arm: '' }; shwPaint();
+  const X = SHW.x; try { const keys = Array.from(new Set(I0.items.map(function (i) { return i.key; }).concat(I0.cover ? [I0.cover] : [])));
+    const r = await Promise.all([shwApi('GET', '/v1/shares?ref=' + encodeURIComponent(id) + '&kind=' + kind), shwApi('POST', '/v1/cloud/have', { keys: keys })]);
+    const have = new Set(r[1].have || []); X.share = r[0].share; X.need = keys.filter(function (k) { return !have.has(k); });
+    const audioOk = !X.need.some(function (k) { return k !== I0.cover; });
+    if (X.share && audioOk) { const b = shwBody(I0, have); if (JSON.stringify(X.share.items.map(function (i) { return [i.id, i.title, i.key]; })) !== JSON.stringify(b.items.map(function (i) { return [i.id, i.title, i.key]; })) || X.share.title !== b.title) X.share = (await shwApi('POST', '/v1/shares', b)).share; } }
+  catch (e) { X.err = e.message; if (X.share === undefined) X.share = null; if (X.need === null) X.need = []; }
+  if (SHW.x === X) shwPaint(); }
+function shwBody(I0, have) { return { kind: I0.kind, ref: I0.id, title: I0.title, artist: I0.artist, cover: I0.cover && (!have || have.has(I0.cover)) ? I0.cover : null, items: I0.items, skin: themePick() }; }
+async function shwDo(fn, msg) { const X = SHW.x; if (!X || X.busy) return; X.busy = 'y'; X.err = ''; shwPaint(); try { const r = await fn(); if (r && r.share) X.share = r.share; if (msg) toast(msg); } catch (e) { X.err = e.message; } X.busy = ''; if (SHW.x === X) shwPaint(); }
+function shwCopy(url) { if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }, function () { toast('Press and hold the link to copy it'); }); else toast('Press and hold the link to copy it'); }
+function shwPaint() {
+  const X = SHW.x, s = $('#sheet'); if (!X) { s.hidden = true; return; } const I0 = shwInfo(X.kind, X.id, X.cid); if (!I0) return; const sh = X.share, n = I0.items.length, dis = X.busy ? ' disabled' : '';
+  const missing = (X.need || []).filter(function (k) { return k !== I0.cover; }).length;
+  let h = '<div class="shw"><div class="grab"></div><div class="shw-head"><span class="shw-cov" style="' + colArt(I0.c) + '"></span><div><b>Share ' + (X.kind === 'project' ? 'project' : 'song') + '</b><span>' + esc(I0.title) + '</span><small>' + esc([X.kind === 'project' ? n + (n === 1 ? ' song' : ' songs') : 'Song', I0.artist].filter(Boolean).join(' · ')) + '</small></div><button class="ib" data-shwx="1" aria-label="Close">' + I.x + '</button></div>';
+  if (sh === undefined) h += '<p class="shw-p faint">Checking your cloud…</p>';
+  else if (!sh) h += '<p class="shw-p">Anyone with the link can listen in any browser, on any phone or computer.</p>' + (missing ? '<p class="shw-note">' + (n === 1 ? 'This song is' : missing === n ? 'These songs are' : missing === 1 ? '1 of these songs is' : missing + ' of these songs are') + ' still only on your computer. Open Compass Music Player there to upload ' + (missing === 1 ? 'it' : 'them') + ', then share.</p>' : '<button class="btn shw-big" data-shwa="make"' + dis + '>' + (X.busy ? 'Making the link…' : 'Create link') + '</button>');
+  else {
+    h += '<p class="lab">Link</p><div class="shw-link' + (sh.disabled ? ' off' : '') + '"><code>' + esc(sh.url.replace(/^https?:[/][/]/, '')) + '</code></div>'
+      + '<div class="shw-row2"><button class="btn shw-big" data-shwa="copy"' + (sh.disabled ? ' disabled' : '') + '>Copy link</button>' + (navigator.share && !sh.disabled ? '<button class="btn ghost shw-big" data-shwa="send">Send…</button>' : '') + '</div>'
+      + (sh.disabled ? '<div class="shw-note"><b>This link is off.</b> Anyone who opens it sees “This link is off”. <button class="btn ghost" data-shwa="on"' + dis + '>Turn on</button></div>' : '')
+      + '<p class="lab">Who has access</p><div class="rolechips"><button class="chip' + (sh.requireAccount ? '' : ' on') + '" data-shwa="anyone"' + dis + '>Anyone with the link</button><button class="chip' + (sh.requireAccount ? ' on' : '') + '" data-shwa="signed"' + dis + '>Only people signed in</button></div>'
+      + '<div class="shw-set"><span><b>Allow downloads</b><small>Listeners can save the ' + (n === 1 ? 'audio file' : 'audio files') + '.</small></span><button class="shw-sw" role="switch" aria-checked="' + !!sh.allowDownload + '" aria-label="Allow downloads" data-shwa="dl"' + dis + '><i></i></button></div>'
+      + '<div class="shw-set"><span><b>' + (sh.plays || 0) + (sh.plays === 1 ? ' play' : ' plays') + '</b><small>Since the link was made.</small></span>' + (sh.disabled ? '' : '<a class="btn ghost" href="' + esc(sh.url) + '" target="_blank" rel="noopener">Open page</a>') + '</div>'
+      + '<div class="shw-row2 shw-danger"><button class="btn ghost" data-shwa="reset"' + dis + '>' + (X.arm === 'reset' ? 'Tap again to reset' : 'Reset link') + '</button>' + (sh.disabled ? '' : '<button class="btn ghost shw-off" data-shwa="off"' + dis + '>' + (X.arm === 'off' ? 'Tap again to turn off' : 'Disable link') + '</button>') + '</div>'
+      + '<p class="faint shw-hint">Reset makes a new link and the old one stops working. Disable turns the link off until you turn it back on.</p>';
+  }
+  if (X.err) h += '<p class="msg bad">' + esc(X.err) + '</p>';
+  s.hidden = false; s.innerHTML = h + '</div>';
+  s.onclick = function (e) { if (e.target === s || e.target.closest('[data-shwx]')) { SHW.x = null; s.hidden = true; return; } const b = e.target.closest('[data-shwa]'); if (b) shwAct(b.dataset.shwa); };
+}
+function shwAct(a) {
+  const X = SHW.x; if (!X) return; const sh = X.share, I0 = shwInfo(X.kind, X.id, X.cid);
+  if (a === 'make') return shwDo(async function () { const r = await shwApi('POST', '/v1/shares', shwBody(I0, new Set(I0.items.map(function (i) { return i.key; }).concat(X.need.indexOf(I0.cover) < 0 && I0.cover ? [I0.cover] : [])))); shwCopy(r.share.url); return r; });
+  if (!sh) return;
+  if (a === 'copy') return shwCopy(sh.url);
+  if (a === 'send') return navigator.share({ title: I0.title, url: sh.url }).catch(function () {});
+  if (a === 'anyone' || a === 'signed') return shwDo(function () { return shwApi('PUT', '/v1/shares/' + sh.id, { requireAccount: a === 'signed' }); }, a === 'signed' ? 'Only people signed in can listen now' : 'Anyone with the link can listen now');
+  if (a === 'dl') return shwDo(function () { return shwApi('PUT', '/v1/shares/' + sh.id, { allowDownload: !sh.allowDownload }); }, sh.allowDownload ? 'Downloads are off' : 'Listeners can download now');
+  if (a === 'on') return shwDo(function () { return shwApi('PUT', '/v1/shares/' + sh.id, { disabled: false }); }, 'The link works again');
+  if (a === 'reset' || a === 'off') { if (X.arm !== a) { X.arm = a; shwPaint(); setTimeout(function () { if (X.arm === a) { X.arm = ''; shwPaint(); } }, 4000); return; } X.arm = '';
+    return shwDo(function () { return a === 'off' ? shwApi('DELETE', '/v1/shares/' + sh.id) : shwApi('POST', '/v1/shares/' + sh.id + '/reset'); }, a === 'off' ? 'Link turned off' : 'New link made. The old one no longer works.'); }
+}
+document.addEventListener('click', function (e) { const b = e.target.closest && e.target.closest('[data-shw]'); if (b) { e.stopPropagation(); openShareW(b.dataset.shw, b.dataset.id, b.dataset.cid); } }, true);
+/* ===== end of link sharing ===== */
 
 /* ---------- playback ---------- */
 function openItem(x) { if (x.kind === 'dig') { st.open = x.id; st.proj = null; } else if (x.kind === 'folder') { st.folder = x.id; } else if (x.kind === 'col') { st.proj = x.id; st.open = null; } render(); V.scrollTop = 0; }
@@ -490,9 +639,25 @@ A.onplay = A.onpause = () => { mini(); cdSync(); npPaint(); }; A.onloadedmetadat
 
 /* ---------- downloads: save songs to this phone ---------- */
 async function saveFile(url, name) { const r = await fetch(url); if (!r.ok) throw new Error('Download failed (' + r.status + ')'); const b = await r.blob(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
-async function downloadDigital(t, files) { if (!t) return; try { const r = await api('/v1/stream', { release: t.release }), L = (files || t.files.filter(n => !isImg(n))); let n = 0; for (const f of L) { toast('Downloading ' + (++n) + ' of ' + L.length + '…'); await saveFile(r.urls[f], f); } toast('Downloaded ' + L.length + (L.length === 1 ? ' song' : ' songs')); } catch (e) { toast(e.message); } }
+/* ---------- zip: a whole project or album downloads as one .zip (stored as is: audio is already compressed) ---------- */
+const CRCT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRCT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+const safeName = x => String(x || 'file').replace(/[\\\\/:*?"<>|]/g, '').trim() || 'file';
+function zipBlob(files) { const enc = new TextEncoder(), parts = [], cen = [], d = new Date(); let off = 0;
+  const dd = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), dt = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  for (const f of files) { const nm = enc.encode(f.name), crc = crc32(f.data), n = f.data.length, h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, n, true); h.setUint32(22, n, true); h.setUint16(26, nm.length, true); parts.push(h, nm, f.data);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, n, true); c.setUint32(24, n, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true); cen.push(c, nm);
+    off += 30 + nm.length + n; if (off > 4e9) throw new Error('Too big for one zip. Download the songs one by one.'); }
+  const cs = cen.reduce((a, x) => a + x.byteLength, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, e], { type: 'application/zip' }); }
+async function zipDownload(zipName, items) { const out = []; let n = 0;
+  for (const it of items) { toast('Getting ' + (++n) + ' of ' + items.length + '…'); const r = await fetch(it.url); if (!r.ok) throw new Error('Download failed (' + r.status + ')'); out.push({ name: it.name, data: new Uint8Array(await r.arrayBuffer()) }); }
+  toast('Making ' + zipName + '…'); const b = zipBlob(out), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = zipName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('Downloaded ' + zipName); }
+const pad2 = i => String(i + 1).padStart(2, '0');
+async function downloadDigital(t, files) { if (!t) return; try { const r = await api('/v1/stream', { release: t.release }), L = (files || t.files.filter(n => !isImg(n))); let n = 0; if (!files && L.length > 1) { const all = [...L, ...t.files.filter(isImg)].filter(f => r.urls[f]); return await zipDownload(safeName((t.artist ? t.artist + ' - ' : '') + (t.title || 'Album')) + '.zip', all.map(f => ({ name: f, url: r.urls[f] }))); } /* the whole album: one zip; one song: just that file */ for (const f of L) { toast('Downloading ' + (++n) + ' of ' + L.length + '…'); await saveFile(r.urls[f], f); } toast('Downloaded ' + L.length + (L.length === 1 ? ' song' : ' songs')); } catch (e) { toast(e.message); } }
 const downloadAlbum = t => downloadDigital(t);
-async function downloadCol(c, T) { if (!c) return; try { T = T || colTracks(c).filter(t => (st.have || {})[tkey(t)] !== false); if (!T.length) return toast('These songs are not in the cloud yet'); await links(T.map(tkey)); let n = 0;
+async function downloadCol(c, T) { if (!c) return; try { T = T || colTracks(c).filter(t => (st.have || {})[tkey(t)] !== false); if (!T.length) return toast('These songs are not in the cloud yet'); await links(T.map(tkey)); let n = 0; if (T.length > 1) return await zipDownload(safeName(c.name || 'Project') + '.zip', T.map((t, i) => ({ name: pad2(i) + ' ' + safeName(t.title || 'song') + '.' + (t.ext || 'mp3'), url: st.clinks[tkey(t)] }))); /* the whole project: one zip */
   for (const t of T) { toast('Downloading ' + (++n) + ' of ' + T.length + '…'); await saveFile(st.clinks[tkey(t)], (t.title || 'song').replace(/[\\\\/:*?"<>|]/g, '') + '.' + (t.ext || 'mp3')); } toast('Downloaded ' + T.length + (T.length === 1 ? ' song' : ' songs')); } catch (e) { toast(e.message); } }
 
 /* ---------- CD Player: a jewel case you turn with your finger; arrows go through your discs ---------- */
@@ -660,6 +825,271 @@ function openCD(d, fromGrid) { const c0 = $('#cd'); c0.classList.remove('grid-on
   $('#cdsongs').onclick = () => { const l = $('#cdlist'); l.hidden = !l.hidden; $('#cdsongs').classList.toggle('on', !l.hidden); };
   $('#cdlist').onclick = e => { const b = e.target.closest('[data-cdi]'); if (b) d.play(+b.dataset.cdi); }; }
 
+/* ========== web editing: wide screens only (the web app on a computer). Phones keep the read-only pages above. ==========
+   The project page is laid out like Untitled (cover on the left; title, play and the tracklist on the right) for everyone on a
+   wide screen; your own projects can be edited there: name, artist, type, cover (Cover window), songs added by drag and drop or
+   Add tracks (big files go up in parts), rename, drag to reorder, discs, remove, delete.
+   Every change is an op in the cloud's edit log (/v1/cloud/edits) that Compass Music Player on the computer applies (then acks).
+   With no desktop library yet the web keeps the library list itself (by: 'web'). Ops are applied here at once, and ops not sent
+   yet wait in this browser (localStorage) until they are. */
+const WIDE = matchMedia('(min-width: 900px)'), edWide = () => WIDE.matches;
+const EI = {
+  shuffle: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h4v4M4 20 20 4M20 16v4h-4M14.5 14.5 20 20M4 4l5 5"/></svg>',
+  link: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+  plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  globe: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>',
+  cam: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  up: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 20h14"/></svg>',
+  star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+  pen: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  img: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="m20 15-4.5-4.5L5 21"/></svg>',
+  trash: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>' };
+const ED = { q: [], busy: false, fail: 0, web: false, ups: {}, upq: [], active: 0, stop: false, warn: '', search: '', seq: 0, drag: null, playT: 0 };
+const TYPES = { album: 'Album', ep: 'EP', mixtape: 'Mixtape', single: 'Single' };
+const edCan = c => !!(c && auth.currentUser && edWide() && c.type !== 'folder' && !c.mine && !c.archived && !c.example && !c.cdOnly && !verified(c));
+const edId = () => { let s = ''; for (const x of crypto.getRandomValues(new Uint8Array(7))) s += 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]; return s; }; /* the desktop's id shape */
+const edKey = () => 'compass.edq.' + (auth.currentUser ? auth.currentUser.uid : '');
+const edKeep = () => { try { localStorage.setItem(edKey(), JSON.stringify(ED.q)); } catch (e) { } };
+const edDay = ms => { if (!ms) return ''; const d = new Date(ms); return d.toLocaleDateString('en-US', d.getFullYear() === new Date().getFullYear() ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' }); };
+const edDurTxt = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + 'h ' + m + 'm' : m + 'm ' + (s % 60) + 's'; };
+const edBytes = n => n >= 1e9 ? (n / 1e9).toFixed(2) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
+const edDiscOf = (c, id) => { const D = c.discs || [], of = c.discOf || {}; return D.some(x => x.id === of[id]) ? of[id] : D[0] && D[0].id; };
+function edGroups(c, T, all) { const D = Array.isArray(c.discs) ? c.discs : []; if (D.length < 2) return [{ id: null, name: '', list: T }];
+  return D.map((d, i) => ({ id: d.id, name: d.name || 'Disc ' + (i + 1), list: T.filter(t => edDiscOf(c, t.id) === d.id) })).filter(g => all || g.list.length); }
+async function edCall(method, path, body) { const r = await fetch(path, { method, headers: { Authorization: 'Bearer ' + await auth.currentUser.getIdToken(), ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) }, body: body !== undefined ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || 'Error ' + r.status); e.status = r.status; throw e; } return j; }
+
+/* ---------- the edit log: apply here (the same rules as the desktop), send, keep until sent ---------- */
+function edApply(L, o) { L.cols = L.cols || []; L.tracks = L.tracks || []; const c = o.colId ? L.cols.find(x => x.id === o.colId) : null, t = o.trackId ? L.tracks.find(x => x.id === o.trackId) : null;
+  const discs = first => { if (!Array.isArray(c.discs) || !c.discs.length) c.discs = [{ id: first || edId(), name: '' }]; c.discOf = c.discOf || {}; (c.tracks || []).forEach(id => { c.discOf[id] = edDiscOf(c, id); }); };
+  switch (o.op) {
+    case 'newProject': if (o.col && !L.cols.some(x => x.id === o.col.id)) L.cols.push({ ...o.col, tracks: [], covers: [], cover: null, inCloud: true, vis: 'private' }); break;
+    case 'renameProject': if (c) c.name = o.name; break;
+    case 'setProjectMeta': if (c) { const f = o.fields || {}; if (f.artists) c.artists = f.artists; if (f.type) c.type = f.type; if ('targetDate' in f) { c.targetDate = f.targetDate; c.released = !!f.targetDate; } if ('desc' in f) c.desc = f.desc; if (f.meta) c.meta = { ...(c.meta || {}), ...f.meta }; } break;
+    case 'addCover': case 'setCover': if (c) { c.covers = c.covers || []; if (!c.covers.some(x => x.id === o.coverId)) c.covers.push({ id: o.coverId, added: o.at || Date.now() }); if (o.op === 'setCover') c.cover = o.coverId; } break;
+    case 'removeCover': if (c) { c.covers = (c.covers || []).filter(x => x.id !== o.coverId); if (c.cover === o.coverId) c.cover = c.covers.length ? c.covers[c.covers.length - 1].id : null; } break;
+    case 'deleteProject': if (c) { L.cols = L.cols.filter(x => x !== c); L.cols.forEach(x => { if (Array.isArray(x.kids)) x.kids = x.kids.filter(k => k !== c.id); }); } break;
+    case 'addTrack': if (o.track) { if (!L.tracks.some(x => x.id === o.track.id)) L.tracks.push({ status: 'demo', versions: [], ...o.track }); if (c) { c.tracks = c.tracks || []; if (!c.tracks.includes(o.track.id)) c.tracks.push(o.track.id); if (o.disc && (c.discs || []).length > 1 && c.discs.some(d => d.id === o.disc)) { discs(); c.discOf[o.track.id] = o.disc; } } } break;
+    case 'renameTrack': if (t) t.title = o.title; break;
+    case 'setTrackMeta': if (t) { const f = o.fields || {}; ['artist', 'bpm', 'key', 'status', 'lyrics'].forEach(k => { if (k in f) t[k] = f[k]; }); if (f.meta) t.meta = { ...(t.meta || {}), ...f.meta }; } break;
+    case 'removeTrack': if (c) { c.tracks = (c.tracks || []).filter(x => x !== o.trackId); if (c.discOf) delete c.discOf[o.trackId]; } break;
+    case 'reorder': if (c) { const inC = new Set(c.tracks || []), ord = (o.order || []).filter(id => inC.has(id)), k = new Set(ord); c.tracks = [...ord, ...(c.tracks || []).filter(id => !k.has(id))]; } break;
+    case 'moveTrackDisc': if (c && (c.discs || []).length > 1 && c.discs.some(d => d.id === o.discId)) { discs(); c.discOf[o.trackId] = o.discId; } break;
+    case 'addDisc': if (c && !(c.discs || []).some(d => d.id === o.discId)) { discs(o.firstId); c.discs.push({ id: o.discId, name: o.name || '' }); } break;
+    case 'renameDisc': if (c) { const d = (c.discs || []).find(x => x.id === o.discId); if (d) d.name = o.name; } break; }
+}
+async function edLoad(lib) { /* called by loadCloud: the cloud list, plus edits the computer hasn't applied yet, plus ones not sent yet */
+  ED.web = !!(lib.empty || lib.by === 'web'); let q = []; try { q = JSON.parse(localStorage.getItem(edKey()) || '[]'); } catch (e) { } ED.q = Array.isArray(q) ? q : [];
+  if (!ED.web) { try { const r = await api('/v1/cloud/edits'); (r.ops || []).forEach(o => edApply(st.cloud, o)); } catch (e) { report('edits-read', e); } }
+  ED.q.forEach(o => edApply(st.cloud, o)); if (ED.q.length) edFlush(); }
+function edOp(o) { o.id = 'w' + edId() + edId(); o.at = Date.now(); edApply(st.cloud, o); ED.q.push(o); edKeep(); edFlush(); return o; }
+async function edToLib(batch) { /* no computer has saved a library yet: the web keeps the list itself */
+  const lib = await api('/v1/cloud/library'); if (!lib.empty && lib.by !== 'web') { ED.web = false; return edCall('POST', '/v1/cloud/edits', { ops: batch }); } /* a computer saved one meanwhile: the log from now on */
+  const L = lib.empty ? { cols: [], tracks: [] } : lib; delete L.empty; batch.forEach(o => edApply(L, o)); Object.assign(L, { app: 'Compass', v: 2, by: 'web', at: Date.now() }); await edCall('PUT', '/v1/cloud/library', L); }
+async function edFlush() { if (ED.busy || !ED.q.length || !auth.currentUser) return edStatus(); ED.busy = true; edStatus();
+  try { while (ED.q.length) { const batch = ED.q.slice(0, 100);
+      try { if (ED.web) await edToLib(batch); else await edCall('POST', '/v1/cloud/edits', { ops: batch }); ED.q.splice(0, batch.length); edKeep(); ED.fail = 0; }
+      catch (e) { if (e.status === 400 || e.status === 409 || e.status === 413) { ED.q.splice(0, batch.length); edKeep(); ED.warn = e.status === 409 ? e.message : "Some changes couldn't be saved: " + e.message; report('edits-send', e); st.cloud = null; render(); } /* the cloud said no: show what it has */
+        else { ED.fail++; clearTimeout(ED.retry); ED.retry = setTimeout(edFlush, Math.min(30e3, 2e3 * ED.fail)); } break; } } }
+  finally { ED.busy = false; edStatus(); } }
+function edStatus() { const e = $('#edst'); if (!e) return; e.textContent = ED.q.length ? (ED.fail ? 'Not saved yet. Trying again…' : 'Saving…') : ED.saidSaved ? 'All changes saved' : ''; if (ED.q.length) ED.saidSaved = true; }
+addEventListener('online', () => edFlush());
+
+/* ---------- adding songs: one file at a time per slot, two slots; big files in parts like the desktop ---------- */
+const AUDIO_EXT = ['mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg', 'opus', 'aif', 'aiff'], extOf = n => String(n).split('.').pop().toLowerCase();
+const isAudio = f => String(f.type || '').indexOf('audio/') === 0 || AUDIO_EXT.includes(extOf(f.name));
+const edErrText = e => e.status === 413 ? 'Your cloud storage is full. Free up space or choose a bigger plan, then try again.' : (e.message || 'Upload failed');
+function edAddFiles(c, files, disc) { files = [...files]; const L = files.filter(isAudio).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  if (!L.length) return toast('Choose audio files (MP3, WAV, FLAC, M4A or OGG)'); if (files.length > L.length) toast(files.length - L.length === 1 ? '1 file wasn’t audio and was skipped' : (files.length - L.length) + ' files weren’t audio and were skipped');
+  const i = st.cinfo, need = L.reduce((a, f) => a + f.size, 0);
+  if (i && i.canUpload === false) { ED.warn = i.plan === 'trial' ? 'Your free cloud week has ended. Choose a plan to keep uploading.' : 'Your cloud plan has ended. Choose a plan to keep uploading.'; return renderProject(c.id); }
+  if (i && i.limit && i.bytes + need > i.limit) { ED.warn = 'These songs need ' + edBytes(need) + ', but your cloud has ' + edBytes(Math.max(0, i.limit - i.bytes)) + ' left. Free up space or choose a bigger plan.'; return renderProject(c.id); }
+  if (document.activeElement && V.contains(document.activeElement)) document.activeElement.blur(); /* a name being typed is saved first */
+  ED.stop = false; ED.warn = ''; for (const f of L) { const id = edId(); ED.ups[id] = { id, colId: c.id, file: f, name: song(f.name) || f.name, size: f.size, ext: AUDIO_EXT.includes(extOf(f.name)) ? extOf(f.name) : 'mp3', pct: 0, state: 'wait', disc, seq: ++ED.seq }; ED.upq.push(id); }
+  renderProject(c.id); edPump(); }
+function edPump() { while (ED.active < 2 && ED.upq.length && !ED.stop) { const u = ED.ups[ED.upq.shift()]; if (!u) continue; ED.active++; edUpload(u).finally(() => { ED.active--; edPump(); }); } }
+const edDur = f => new Promise(res => { const a = new Audio(), u = URL.createObjectURL(f); let done = false; const fin = d => { if (done) return; done = true; URL.revokeObjectURL(u); a.removeAttribute('src'); res(isFinite(d) && d > 0 ? Math.round(d * 10) / 10 : 0); }; a.preload = 'metadata'; a.onloadedmetadata = () => fin(a.duration); a.onerror = () => fin(0); setTimeout(() => fin(0), 8000); a.src = u; });
+async function edXhr(u, method, url, body, type, onp) { const tok = await auth.currentUser.getIdToken();
+  return new Promise((res, rej) => { const x = new XMLHttpRequest(); if (u) u.xhr = x; x.open(method, url); x.setRequestHeader('Authorization', 'Bearer ' + tok); if (type) x.setRequestHeader('Content-Type', type);
+    if (onp) x.upload.onprogress = e => { if (e.lengthComputable) onp(e.loaded / e.total); };
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) { } if (x.status >= 200 && x.status < 300) return res(j); const e = new Error(j.error || 'Upload failed (' + x.status + ')'); e.status = x.status; rej(e); };
+    x.onerror = () => rej(new Error('Upload failed. Check your connection and try again.')); x.onabort = () => { const e = new Error('Cancelled'); e.cancel = true; rej(e); }; x.send(body); }); }
+async function edBig(u) { const PART = 16 * 1024 * 1024, f = u.file, s = await edCall('POST', '/v1/cloud/mpu', { key: u.id, size: f.size, type: f.type || 'application/octet-stream' }), parts = [];
+  try { for (let n = 1, off = 0; off < f.size; n++, off += PART) { const end = Math.min(f.size, off + PART); parts.push(await edXhr(u, 'PUT', '/v1/cloud/mpu/' + n + '?key=' + encodeURIComponent(u.id) + '&id=' + encodeURIComponent(s.id), f.slice(off, end), 'application/octet-stream', p => { u.pct = (off + p * (end - off)) / f.size; edUpPaint(u); })); }
+    await edCall('POST', '/v1/cloud/mpu/done', { key: u.id, id: s.id, parts }); }
+  catch (e) { edCall('POST', '/v1/cloud/mpu/abort', { key: u.id, id: s.id }).catch(() => {}); throw e; } }
+async function edUpload(u) { u.state = 'up'; edUpPaint(u);
+  try { const dur = await edDur(u.file); if (u.state !== 'up') return;
+    if (u.size > 40e6) await edBig(u); else await edXhr(u, 'PUT', '/v1/cloud/file/' + encodeURIComponent(u.id), u.file, u.file.type || 'application/octet-stream', p => { u.pct = p; edUpPaint(u); });
+    u.state = 'ready'; u.pct = 1; u.dur = dur; edUpPaint(u); edCommit(u.colId);
+  } catch (e) { if (e.cancel || !ED.ups[u.id]) { delete ED.ups[u.id]; edCommit(u.colId); if (st.proj) renderProject(st.proj); return; }
+    u.state = 'err'; u.err = edErrText(e); report('web-upload', e);
+    if (e.status === 413 || e.status === 402) { ED.stop = true; ED.warn = u.err; ED.upq.forEach(id => { const w = ED.ups[id]; if (w) { w.state = 'err'; w.err = 'Not uploaded'; } }); ED.upq = []; }
+    edCommit(u.colId); if (st.proj) renderProject(st.proj); } }
+function edCommit(colId) { /* songs join the tracklist in the order you added them, each once its file is in the cloud */
+  const L = Object.values(ED.ups).filter(u => u.colId === colId).sort((a, b) => a.seq - b.seq); let n = 0;
+  for (const u of L) { if (u.state === 'err') continue; if (u.state !== 'ready') break; delete ED.ups[u.id]; (st.have = st.have || {})[u.id] = true; n++;
+    edOp({ op: 'addTrack', colId, track: { id: u.id, title: u.name, artist: '', ext: u.ext, dur: u.dur || 0, size: u.size, added: Date.now() }, ...(u.disc ? { disc: u.disc } : {}) }); }
+  if (n) { api('/v1/cloud').then(x => { st.cinfo = x; }).catch(() => {}); if (st.proj === colId) renderProject(colId); } }
+function edUpPaint(u) { const r = V.querySelector('[data-up="' + u.id + '"]'); if (!r) return; const b = r.querySelector('.pw-bar i'), s = r.querySelector('small'); if (b) b.style.width = Math.round(u.pct * 100) + '%'; if (s) s.textContent = edUpTxt(u); const n = r.querySelector('.pw-n'); if (n && u.state === 'ready') n.innerHTML = ''; }
+const edUpTxt = u => u.state === 'wait' ? 'Waiting…' : u.state === 'ready' ? 'Uploaded' : Math.round(u.pct * 100) + '% of ' + edBytes(u.size);
+
+/* ---------- the project page on a wide screen ---------- */
+function renderProjectWide(id) {
+  const c = colOf(id); if (!c) { st.proj = null; return render(); }
+  const a = document.activeElement; if (ED.drag || (a && a.tagName === 'INPUT' && V.contains(a) && V.querySelector('.pw[data-id="' + CSS.escape(id) + '"]'))) { ED.skipped = true; return edPaintOn(c); } /* typing or dragging: the page isn't redrawn under you */
+  const T = colTracks(c), can = edCan(c); st.have = st.have || {}; st.asked = st.asked || {};
+  const known = T.every(t => tkey(t) in st.have); if (T.length && (!known || (st.haveAt || 0) < Date.now() - 5000)) { const ks = T.map(tkey); api('/v1/cloud/have', { keys: ks }).then(r => { const h = new Set(r.have || []); ks.forEach(k => { st.have[k] = h.has(k); }); st.haveAt = Date.now(); if (st.proj === id) renderProject(id); }).catch(() => {}); }
+  const ready = t => st.have[tkey(t)] !== false, missing = T.filter(t => !ready(t)).length, off = c.inCloud === false;
+  clearTimeout(st.haveT); if (missing) st.haveT = setTimeout(() => { if (st.proj === id) { st.haveAt = 0; renderProject(id); } }, 5000);
+  const ups = Object.values(ED.ups).filter(u => u.colId === id).sort((x, y) => x.seq - y.seq), secs = T.reduce((s, t) => s + (+t.dur || 0), 0), artist = (c.artists && c.artists[0]) || '';
+  const on = t => Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t);
+  const sub = [can ? '<input class="pw-art" data-ed="artist" value="' + esc(artist) + '" placeholder="Add artist" aria-label="Artist" maxlength="100" size="' + Math.max(9, artist.length + 1) + '">' : artist ? '<span>' + esc(artist) + '</span>' : '', '<span>' + T.length + (T.length === 1 ? ' track' : ' tracks') + '</span>', secs ? '<span>' + edDurTxt(secs) + '</span>' : '', missing ? '<span class="upl">' + (off ? (st.asked[id] ? 'waiting for your computer' : missing + ' on your computer only') : missing + ' still uploading') + '</span>' : ''].filter(Boolean).join('<span aria-hidden="true">·</span>');
+  const row = (t, n) => { const i = T.indexOf(t), ok = ready(t), pub = t.vis === 'public' || t.vis === 'link' || t.shared === true;
+    return '<li class="pw-row' + (on(t) ? ' on' + (A.paused ? ' paused' : '') : '') + (ok ? '' : ' wait') + '" data-tid="' + esc(t.id) + '"' + (can ? ' draggable="true"' : '') + '><button class="pw-n" data-pwplay="' + i + '"' + (ok ? '' : ' disabled') + ' aria-label="Play ' + esc(t.title) + '"><span class="nn">' + n + '</span><span class="pi">' + I.play + '</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>'
+      + '<div class="pw-tt" data-pwt="' + i + '"><b>' + esc(t.title) + '</b><small>' + (ok ? edDay(t.added) : off ? 'On your computer' : 'Uploading…') + '</small></div>' + (pub ? '<span class="pw-glb" title="Shared">' + EI.globe + '</span>' : '<span></span>')
+      + '<button class="more" data-pwmore="' + esc(t.id) + '" aria-label="More for ' + esc(t.title) + '">' + I.more + '</button></li>'; };
+  const uprow = u => '<li class="pw-row up' + (u.state === 'err' ? ' bad' : '') + '" data-up="' + u.id + '"><span class="pw-n">' + (u.state === 'err' ? '!' : u.state === 'ready' ? '' : '<i class="pw-spin"></i>') + '</span><div class="pw-tt"><b>' + esc(u.name) + '</b>' + (u.state === 'err' ? '<small>' + esc(u.err) + '</small>' : '<span class="pw-bar"><i style="width:' + Math.round(u.pct * 100) + '%"></i></span><small>' + edUpTxt(u) + '</small>') + '</div><span></span><button class="more" data-upx="' + u.id + '" aria-label="' + (u.state === 'err' ? 'Remove' : 'Cancel upload of') + ' ' + esc(u.name) + '">' + I.x + '</button></li>';
+  const G = edGroups(c, T, can), multi = G.length > 1 || (c.discs || []).length > 1, big = I.play.replace('width="16" height="16"', 'width="24" height="24"');
+  V.innerHTML = '<div class="pw" data-id="' + esc(id) + '"><div class="pw-top"><button class="ib rb" data-back="1" aria-label="Back to ' + esc(st.folder ? ((colOf(st.folder) || {}).name || 'folder') : 'Library') + '">' + I.chevL + '</button><span class="grow"></span><small class="faint" id="edst" aria-live="polite"></small>'
+    + '<label class="pw-q"' + (ED.search ? '' : ' hidden') + '>' + I.search + '<input id="pwq" type="search" placeholder="Search this project" value="' + esc(ED.search) + '" aria-label="Search this project"></label>'
+    + (typeof openShare === 'function' ? '<button class="ib rb" id="pwshare" aria-label="Share" title="Share">' + EI.link + '</button>' : '')
+    + '<button class="ib rb" id="pwsearch" aria-label="Search tracks" title="Search tracks">' + I.search + '</button><button class="ib rb" id="pwmenu" aria-label="Project menu" title="More">' + I.more + '</button></div>'
+    + (ED.warn ? '<div class="pw-warn" role="alert"><span>' + esc(ED.warn) + '</span><button class="btn ghost" id="pwwarnx">OK</button></div>' : '')
+    + '<div class="pw-body"><div class="pw-l">' + (can ? '<button class="pw-cov can" id="pwcov" style="' + colArt(c) + '" aria-label="Change cover"><span>Change cover</span></button>' : '<div class="pw-cov" style="' + colArt(c) + '"></div>') + '</div>'
+    + '<div class="pw-r"><div class="pw-head"><div class="pw-t">' + (can ? '<input class="pw-title" data-ed="title" value="' + esc(c.name) + '" aria-label="Project name" maxlength="200">' : '<h1 class="pw-title">' + esc(c.name) + '</h1>') + '<p class="pw-sub">' + sub + '</p></div>'
+    + '<div class="pw-acts"><button class="ib rb" id="pwshuf" aria-label="Shuffle" title="Shuffle"' + (T.length > missing ? '' : ' disabled') + '>' + EI.shuffle + '</button><button class="rplay pw-play" id="pwplay" aria-label="Play" title="Play"' + (T.length > missing ? '' : ' disabled') + '>' + (Q.rel === 'p:' + id && Q.i >= 0 && !A.paused ? I.pause.replace('width="16" height="16"', 'width="24" height="24"') : big) + '</button></div></div>'
+    + (off && missing ? '<button class="btn ghost pw-ask" id="ask">' + (st.asked[id] ? 'Requested' : 'Get it from my computer') + '</button>' : '')
+    + (can ? '<button class="pw-add" id="pwadd">' + EI.plus + '<span>Add tracks</span></button>' : '')
+    + G.map(g => (multi && g.id ? '<div class="pw-disc" data-disc="' + g.id + '">' + (can ? '<button data-discren="' + g.id + '" title="Rename">' + esc(g.name) + '</button>' : '<span>' + esc(g.name) + '</span>') + '</div>' : '') + '<ol class="pw-list" data-disc="' + (g.id || '') + '">' + g.list.map((t, n) => row(t, n + 1)).join('') + '</ol>').join('')
+    + (ups.length ? '<ol class="pw-list">' + ups.map(uprow).join('') + '</ol>' : '')
+    + (!T.length && !ups.length ? '<div class="pw-empty">' + (can ? 'Drag audio files here, or use <b>Add tracks</b>.' : 'No songs yet.') + '</div>' : '')
+    + '</div></div>' + (can ? '<input type="file" id="pwfile" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus,.aif,.aiff" multiple hidden>' : '') + '</div>';
+  edStatus(); edFilter();
+  const firstOk = () => Math.max(0, T.findIndex(ready));
+  $('#pwplay').onclick = () => { if (Q.rel === 'p:' + id && Q.i >= 0) return A.paused ? A.play() : A.pause(); playCol(c, firstOk()); };
+  $('#pwshuf').onclick = () => edShuffle(c); $('#pwmenu').onclick = () => edProjMenu(c);
+  if ($('#pwshare')) $('#pwshare').onclick = () => openShare('project', id);
+  $('#pwsearch').onclick = () => { const l = V.querySelector('.pw-q'); l.hidden = !l.hidden; if (l.hidden) { ED.search = ''; $('#pwq').value = ''; edFilter(); } else $('#pwq').focus(); };
+  $('#pwq').oninput = e => { ED.search = e.target.value; edFilter(); }; $('#pwq').onkeydown = e => { if (e.key === 'Escape') $('#pwsearch').click(); };
+  if ($('#pwwarnx')) $('#pwwarnx').onclick = () => { ED.warn = ''; renderProject(id); };
+  V.querySelectorAll('[data-pwplay]').forEach(b => b.onclick = () => { const t = T[+b.dataset.pwplay]; if (on(t)) return A.paused ? A.play() : A.pause(); playCol(c, +b.dataset.pwplay); });
+  V.querySelectorAll('[data-pwt]').forEach(b => { b.onclick = () => { const t = T[+b.dataset.pwt]; if (!ready(t)) return; clearTimeout(ED.playT); ED.playT = setTimeout(() => { if (!on(t)) playCol(c, +b.dataset.pwt); }, can ? 230 : 0); }; if (can) b.ondblclick = () => { clearTimeout(ED.playT); edRename(c, T[+b.dataset.pwt].id); }; }); /* click plays, double-click renames */
+  V.querySelectorAll('[data-pwmore]').forEach(b => b.onclick = () => edTrackMenu(c, T.find(t => t.id === b.dataset.pwmore)));
+  V.querySelectorAll('[data-upx]').forEach(b => b.onclick = () => { const u = ED.ups[b.dataset.upx]; if (!u) return; delete ED.ups[u.id]; ED.upq = ED.upq.filter(x => x !== u.id); if (u.xhr) u.xhr.abort(); edCommit(id); renderProject(id); });
+  if ($('#ask')) $('#ask').onclick = async () => { try { const q = await api('/v1/cloud/requests'), list = (q.requests || []).filter(x => x.id !== id); list.push({ id, at: Date.now() }); await edCall('PUT', '/v1/cloud/requests', list); st.asked[id] = true; toast('Asked your computer to send ' + c.name + ' to the cloud.'); renderProject(id); } catch (e) { report('download-ask', e); toast("Couldn't ask: " + (e.message || e)); } };
+  if (!can) return;
+  $('#pwcov').onclick = () => edCoverOpen(c); $('#pwadd').onclick = () => $('#pwfile').click(); $('#pwfile').onchange = e => { edAddFiles(c, e.target.files); e.target.value = ''; };
+  const field = (el, commit) => { let was = el.value; el.onkeydown = e => { if (e.key === 'Enter') el.blur(); if (e.key === 'Escape') { el.value = was; el.blur(); } }; el.onblur = () => { const v = el.value.trim(); if (v === was.trim()) return; if (commit(v) !== false) was = v; }; };
+  field(V.querySelector('[data-ed="title"]'), v => { if (!v) { V.querySelector('[data-ed="title"]').value = c.name; toast('A project needs a name'); return false; } edOp({ op: 'renameProject', colId: id, name: v }); });
+  field(V.querySelector('[data-ed="artist"]'), v => edOp({ op: 'setProjectMeta', colId: id, fields: { artists: [v, ...((c.artists || []).slice(1))].filter(Boolean) } }));
+  V.querySelectorAll('[data-discren]').forEach(b => b.onclick = () => edRenameDisc(c, b.dataset.discren));
+  if (ED.focusTitle) { ED.focusTitle = false; const ti = V.querySelector('[data-ed="title"]'); ti.focus(); ti.select(); }
+  /* drag a song to reorder it, or onto another disc */
+  const clear = () => V.querySelectorAll('.drop-a, .drop-b, .pw-disc.drop').forEach(x => x.classList.remove('drop-a', 'drop-b', 'drop'));
+  V.querySelectorAll('.pw-row[data-tid]').forEach(r => {
+    r.ondragstart = e => { ED.drag = r.dataset.tid; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.name); requestAnimationFrame(() => r.classList.add('drag')); };
+    r.ondragend = () => { ED.drag = null; clear(); r.classList.remove('drag'); if (ED.skipped) { ED.skipped = false; renderProject(id); } };
+    r.ondragover = e => { if (!ED.drag || ED.drag === r.dataset.tid) return; e.preventDefault(); const b = r.getBoundingClientRect(), after = e.clientY > b.top + b.height / 2; clear(); r.classList.add(after ? 'drop-a' : 'drop-b'); };
+    r.ondrop = e => { if (!ED.drag) return; e.preventDefault(); const after = r.classList.contains('drop-a'), d = ED.drag; ED.drag = null; clear(); edMove(c, d, r.dataset.tid, after); }; });
+  V.querySelectorAll('.pw-disc[data-disc]').forEach(h => { h.ondragover = e => { if (!ED.drag) return; e.preventDefault(); clear(); h.classList.add('drop'); }; h.ondrop = e => { if (!ED.drag) return; e.preventDefault(); const d = ED.drag; ED.drag = null; clear(); edMoveDisc(c, d, h.dataset.disc); }; });
+}
+function edPaintOn(c) { V.querySelectorAll('.pw-row[data-tid]').forEach(r => { const t = colTracks(c).find(x => x.id === r.dataset.tid), o = !!t && Q.rel === 'p:' + c.id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t); r.classList.toggle('on', o); r.classList.toggle('paused', o && A.paused); }); }
+function edFilter() { const q = ED.search.trim().toLowerCase(); V.querySelectorAll('.pw-row[data-tid]').forEach(r => { r.hidden = !!q && !r.querySelector('.pw-tt b').textContent.toLowerCase().includes(q); }); }
+function edMove(c, drag, target, after) { /* the dropped song goes before or after the one it was dropped on, and onto that song's disc */
+  if ((c.discs || []).length > 1 && edDiscOf(c, drag) !== edDiscOf(c, target)) edOp({ op: 'moveTrackDisc', colId: c.id, trackId: drag, discId: edDiscOf(c, target) });
+  const L = c.tracks.filter(x => x !== drag); L.splice(L.indexOf(target) + (after ? 1 : 0), 0, drag); if (L.join() !== c.tracks.join()) edOp({ op: 'reorder', colId: c.id, order: L }); renderProject(c.id); }
+function edMoveDisc(c, tid, did) { if (edDiscOf(c, tid) === did) return; edOp({ op: 'moveTrackDisc', colId: c.id, trackId: tid, discId: did });
+  const L = c.tracks.filter(x => x !== tid), last = L.map(x => edDiscOf(c, x)).lastIndexOf(did); L.splice(last < 0 ? L.length : last + 1, 0, tid); edOp({ op: 'reorder', colId: c.id, order: L }); renderProject(c.id); }
+function edInline(holder, value, commit) { const inp = document.createElement('input'); inp.value = value; inp.maxLength = 200; holder.replaceWith(inp); inp.focus(); inp.select(); let done = false;
+  const end = ok => { if (done) return; done = true; const v = inp.value.trim(); if (ok && v && v !== value) commit(v); else renderProject(st.proj); };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); end(true); } if (e.key === 'Escape') end(false); }; inp.onblur = () => end(true); inp.onclick = e => e.stopPropagation(); }
+function edRename(c, tid) { const t = colTracks(c).find(x => x.id === tid), b = V.querySelector('.pw-row[data-tid="' + CSS.escape(tid) + '"] .pw-tt b'); if (!t || !b) return; edInline(b, t.title, v => { edOp({ op: 'renameTrack', trackId: tid, title: v }); renderProject(c.id); }); }
+function edRenameDisc(c, did) { const d = (c.discs || []).find(x => x.id === did), b = V.querySelector('[data-discren="' + CSS.escape(did) + '"]'); if (!d || !b) return; edInline(b, d.name || 'Disc ' + (c.discs.indexOf(d) + 1), v => { edOp({ op: 'renameDisc', colId: c.id, discId: did, name: v === 'Disc ' + (c.discs.indexOf(d) + 1) ? '' : v }); renderProject(c.id); }); }
+async function edShuffle(c) { const T = colTracks(c), R = T.filter(t => (st.have || {})[tkey(t)] !== false); if (!R.length) return toast('These songs are not in the cloud yet');
+  await playCol(c, T.indexOf(R[Math.floor(Math.random() * R.length)])); if (Q.rel !== 'p:' + c.id || Q.i < 0) return;
+  const cur = Q.list[Q.i], rest = Q.list.filter((x, j) => j !== Q.i); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const k = rest[i]; rest[i] = rest[j]; rest[j] = k; } Q.list = [cur, ...rest]; Q.i = 0; }
+function edTrackMenu(c, t) { if (!t) return; const can = edCan(c), T = colTracks(c), i = T.indexOf(t), here = edDiscOf(c, t.id), rows = [{ label: 'Play', icon: I.play, run: () => playCol(c, i) }];
+  if (can) { rows.push({ label: 'Rename', icon: EI.pen, run: () => edRename(c, t.id) }); if ((c.discs || []).length > 1) edGroups(c, T, true).filter(g => g.id !== here).forEach(g => rows.push({ label: 'Move to ' + g.name, icon: I.cd, run: () => edMoveDisc(c, t.id, g.id) })); }
+  rows.push({ label: 'Download', icon: I.dl, run: () => downloadCol(c, [t]) });
+  if (can) rows.push({ label: 'Remove from project', icon: I.x, run: () => { edOp({ op: 'removeTrack', colId: c.id, trackId: t.id }); toast('Removed ' + t.title + (ED.web ? '' : '. It stays in Songs on your computer.')); renderProject(c.id); } });
+  sheet(t.title, rows); }
+function edProjMenu(c) { const can = edCan(c), rows = [];
+  if (can) rows.push({ label: 'Add tracks', icon: EI.plus, run: () => { const f = $('#pwfile'); if (f) f.click(); } }, { label: 'Change cover', icon: EI.img, run: () => edCoverOpen(c) }, { label: 'Rename', icon: EI.pen, run: () => { const i = V.querySelector('[data-ed="title"]'); if (i) { i.focus(); i.select(); } } },
+    { label: 'Type: ' + (TYPES[c.type] || 'Album'), icon: I.lib, run: () => sheet('Project type', Object.entries(TYPES).map(([k, l]) => ({ label: l, on: c.type === k, run: () => { edOp({ op: 'setProjectMeta', colId: c.id, fields: { type: k } }); renderProject(c.id); } }))) },
+    { label: 'Add disc', icon: I.cd, run: () => edAddDisc(c) });
+  rows.push({ label: 'Open CD Player', icon: I.mp.replace('width="44" height="44"', 'width="20" height="20"'), run: () => openCD(discFor('col:' + c.id)) }, { label: 'Download', icon: I.dl, run: () => downloadCol(c) });
+  if (can) rows.push({ label: 'Delete project', icon: EI.trash, run: () => edDelete(c) });
+  sheet(c.name, rows); }
+function edAddDisc(c) { const D = c.discs || [], first = D[0] ? D[0].id : edId(), o = edOp({ op: 'addDisc', colId: c.id, discId: edId(), name: '', ...(D.length ? {} : { firstId: first }) }); renderProject(c.id); toast('Added Disc ' + ((c.discs || []).findIndex(d => d.id === o.discId) + 1) + '. Drag songs onto it.'); }
+function edDelete(c) { sheet('Delete ' + c.name + '?', [{ label: ED.web ? 'Delete project' : 'Delete (it goes to Recently deleted on your computer)', icon: EI.trash, run: () => { edOp({ op: 'deleteProject', colId: c.id }); if (st.proj === c.id) st.proj = null; render(); toast('Deleted ' + c.name); } }, { label: 'Cancel', icon: I.x, run: () => {} }]); }
+function edNew() { const h = Math.floor(Math.random() * 360), o = edOp({ op: 'newProject', col: { id: edId(), name: 'Untitled project', type: 'album', artists: [], h1: h, h2: (h + 70) % 360, created: Date.now() } });
+  st.chip = 'projects'; st.folder = null; st.open = null; st.acct = false; st.tab = 'library'; st.proj = o.col.id; ED.focusTitle = true; render(); V.scrollTop = 0; }
+const edNewBtn = () => auth.currentUser && edWide() ? '<button class="btn pw-new" data-ednew="1">' + EI.plus + ' New project</button>' : '';
+
+/* ---------- Cover window: the project's covers on the left, a big preview, Upload / Camera / Featured, Done ---------- */
+const CV = { c: null, items: [], sel: 0, removed: new Set(), cam: null, hasCam: false, feat: false, busy: false, opt: false };
+const cvStyle = x => !x ? '' : x.kind === 'grad' ? colArt({ h1: CV.c.h1, h2: CV.c.h2 }) : x.kind === 'new' ? "background-image:url('" + x.url + "')" : (st.clinks || {})['art:' + x.id] ? "background-image:url('" + st.clinks['art:' + x.id] + "')" : '';
+const PRESETS = [['#7da2ff', '#e7b6ff'], ['#0b0f17', '#3a7be0'], ['#ff8a65', '#7b1fa2'], ['#1b2236', '#78bcff'], ['#f4f4f2', '#9aa3ae'], ['#16a085', '#0b3d2e'], ['#f5a623', '#d0021b'], ['#121214', '#4a4a50']];
+async function edCoverOpen(c) { cvCamStop(); Object.assign(CV, { c, feat: false, busy: false, opt: false, removed: new Set() });
+  CV.items = [...(c.covers || [])].reverse().map(x => ({ kind: 'cloud', id: x.id, added: x.added })); CV.items.push({ kind: 'grad' }); CV.sel = Math.max(0, CV.items.findIndex(x => x.kind === 'cloud' && x.id === c.cover)); if (!c.cover) CV.sel = CV.items.length - 1;
+  let m = $('#cvm'); if (!m) { m = document.createElement('div'); m.id = 'cvm'; document.body.appendChild(m); m.onclick = e => { if (e.target === m) cvClose(); }; m.ondragover = e => e.preventDefault(); m.ondrop = e => { e.preventDefault(); const f = [...(e.dataTransfer.files || [])].find(x => String(x.type).indexOf('image/') === 0); if (f) cvFile(f); }; }
+  m.hidden = false; m.classList.add('in'); cvPaint(); setTimeout(() => m.classList.remove('in'), 250); links(CV.items.filter(x => x.kind === 'cloud').map(x => 'art:' + x.id)).then(() => { if (!m.hidden) cvPaint(); }).catch(() => {});
+  try { CV.hasCam = !!(navigator.mediaDevices && (await navigator.mediaDevices.enumerateDevices()).some(d => d.kind === 'videoinput')); } catch (e) { CV.hasCam = false; } const cb = $('#cvcam'); if (cb) cb.hidden = !CV.hasCam; }
+function cvPaint() { const m = $('#cvm'); if (!m || m.hidden) return; const cur = CV.items[CV.sel], vis = (x, i) => !(x.kind === 'cloud' && CV.removed.has(x.id));
+  const cap = CV.feat ? 'Pick a ready-made cover' : !cur ? '' : cur.kind === 'grad' ? 'Made from the project’s colours' : cur.kind === 'new' ? 'New · saved when you press Done' : cur.added ? 'Added ' + edDay(cur.added) : 'In your cloud';
+  const others = ((st.cloud && st.cloud.cols) || []).filter(x => x !== CV.c && x.cover && (st.clinks || {})['art:' + x.cover]).slice(0, 8);
+  m.innerHTML = '<div class="cvm-box" role="dialog" aria-modal="true" aria-labelledby="cvmh"><div class="cvm-h"><h2 id="cvmh">Cover</h2><button class="ib rb" id="cvx" aria-label="Close">' + I.x + '</button></div>'
+    + '<div class="cvm-main"><div class="cvm-strip" role="listbox" aria-label="Covers">' + CV.items.map((x, i) => vis(x, i) ? '<button class="cvm-th' + (i === CV.sel && !CV.feat ? ' on' : '') + '" data-cvi="' + i + '" role="option" aria-selected="' + (i === CV.sel) + '" aria-label="' + (x.kind === 'grad' ? 'Colour cover' : 'Cover ' + (i + 1)) + '" style="' + cvStyle(x) + '"></button>' : '').join('') + '</div>'
+    + '<div class="cvm-c">' + (CV.feat ? '<div class="cvm-feat">' + others.map(x => '<button data-cvo="' + esc(x.cover) + '" aria-label="Cover of ' + esc(x.name) + '" style="background-image:url(&quot;' + st.clinks['art:' + x.cover] + '&quot;)"></button>').join('') + PRESETS.map((p, i) => '<button data-cvp="' + i + '" aria-label="Colour cover ' + (i + 1) + '" style="background:linear-gradient(135deg,' + p[0] + ',' + p[1] + ')"></button>').join('') + '</div>'
+      : CV.cam ? '<div class="cvm-pv"><video id="cvvid" autoplay playsinline muted></video></div>' : '<div class="cvm-pv" style="' + cvStyle(cur) + '"></div>')
+    + '<p class="cvm-cap">' + esc(cap) + (CV.feat || CV.cam ? '' : ' · <button id="cvopt" aria-haspopup="menu" aria-expanded="' + CV.opt + '">Options</button>') + '</p>'
+    + (CV.opt ? '<div class="cvm-opt" role="menu"><button role="menuitem" data-cvop="set">Set as cover</button><button role="menuitem" data-cvop="dl">Download</button><button role="menuitem" data-cvop="rm"' + (cur && cur.kind === 'grad' ? ' disabled' : '') + '>Remove from list</button></div>' : '')
+    + '<p class="cvm-err" id="cverr" role="alert"></p></div></div>'
+    + '<div class="cvm-foot"><button class="btn ghost" id="cvup">' + EI.up + ' Upload</button><button class="btn ghost' + (CV.cam ? ' on' : '') + '" id="cvcam"' + (CV.hasCam ? '' : ' hidden') + '>' + EI.cam + (CV.cam ? ' Take photo' : ' Camera') + '</button><button class="btn ghost' + (CV.feat ? ' on' : '') + '" id="cvfeat">' + EI.star + ' Featured</button><span class="grow"></span><button class="btn cvm-done" id="cvdone"' + (CV.busy ? ' disabled' : '') + '>' + (CV.busy ? 'Saving…' : 'Done') + '</button></div><input type="file" id="cvfile" accept="image/*" hidden></div>';
+  if (CV.cam && $('#cvvid')) $('#cvvid').srcObject = CV.cam;
+  $('#cvx').onclick = cvClose; $('#cvup').onclick = () => $('#cvfile').click(); $('#cvfile').onchange = e => { const f = e.target.files[0]; if (f) cvFile(f); };
+  $('#cvcam').onclick = cvCam; $('#cvfeat').onclick = () => { cvCamStop(); CV.feat = !CV.feat; CV.opt = false; cvPaint(); }; $('#cvdone').onclick = cvDone;
+  m.querySelectorAll('[data-cvi]').forEach(b => b.onclick = () => { cvCamStop(); CV.sel = +b.dataset.cvi; CV.feat = false; CV.opt = false; cvPaint(); });
+  if ($('#cvopt')) $('#cvopt').onclick = () => { CV.opt = !CV.opt; cvPaint(); };
+  m.querySelectorAll('[data-cvop]').forEach(b => b.onclick = () => cvOption(b.dataset.cvop));
+  m.querySelectorAll('[data-cvp]').forEach(b => b.onclick = async () => { const p = PRESETS[+b.dataset.cvp]; cvAdd(await cvGrad(p[0], p[1])); });
+  m.querySelectorAll('[data-cvo]').forEach(b => b.onclick = async () => { try { const r = await fetch(st.clinks['art:' + b.dataset.cvo]); if (!r.ok) throw new Error('That cover didn’t load'); cvAdd(await edSquare(await r.blob())); } catch (e) { $('#cverr').textContent = e.message; } }); }
+function cvAdd(blob) { CV.items.unshift({ kind: 'new', blob, url: URL.createObjectURL(blob), added: Date.now() }); CV.sel = 0; CV.feat = false; CV.opt = false; cvPaint(); }
+async function cvFile(f) { if (String(f.type).indexOf('image/') !== 0) return; if (f.size > 40e6) { const e = $('#cverr'); if (e) e.textContent = 'That image is too big (over 40 MB).'; return; } try { cvAdd(await edSquare(f)); } catch (e) { const er = $('#cverr'); if (er) er.textContent = "Couldn't read that image"; } }
+async function edSquare(blob, max = 2000) { const bm = await createImageBitmap(blob), s = Math.min(bm.width, bm.height), n = Math.min(s, max), cv = document.createElement('canvas'); cv.width = cv.height = n;
+  cv.getContext('2d').drawImage(bm, (bm.width - s) / 2, (bm.height - s) / 2, s, s, 0, 0, n, n); if (bm.close) bm.close(); return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error("Couldn't read that image")), blob.type === 'image/png' ? 'image/png' : 'image/jpeg', .92)); } /* centre square, at most 2000 px */
+function cvGrad(a, b) { const cv = document.createElement('canvas'); cv.width = cv.height = 1400; const x = cv.getContext('2d'), g = x.createLinearGradient(0, 0, 1400, 1400); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, 1400, 1400); return new Promise(res => cv.toBlob(res, 'image/jpeg', .92)); }
+async function cvCam() { if (CV.cam) { const v = $('#cvvid'), w = v.videoWidth, h = v.videoHeight, s = Math.min(w, h); if (!s) return; const n = Math.min(s, 2000), cv = document.createElement('canvas'); cv.width = cv.height = n; const x = cv.getContext('2d'); x.translate(n, 0); x.scale(-1, 1); x.drawImage(v, (w - s) / 2, (h - s) / 2, s, s, 0, 0, n, n); cvCamStop(); cv.toBlob(b => b && cvAdd(b), 'image/jpeg', .92); return; }
+  try { CV.cam = await navigator.mediaDevices.getUserMedia({ video: true }); CV.feat = false; CV.opt = false; cvPaint(); } catch (e) { CV.cam = null; const er = $('#cverr'); if (er) er.textContent = "Couldn't open the camera"; } }
+function cvCamStop() { if (CV.cam) CV.cam.getTracks().forEach(t => t.stop()); CV.cam = null; }
+function cvClose() { cvCamStop(); const m = $('#cvm'); if (m) { m.hidden = true; m.innerHTML = ''; } CV.busy = false; }
+async function cvOption(k) { const cur = CV.items[CV.sel]; CV.opt = false; if (!cur) return cvPaint();
+  if (k === 'set') return cvDone();
+  if (k === 'dl') { try { const url = cur.kind === 'new' ? cur.url : cur.kind === 'grad' ? URL.createObjectURL(await cvGradOf(CV.c)) : (await links(['art:' + cur.id], true))['art:' + cur.id]; await saveFile(url, (CV.c.name || 'cover').replace(/[^A-Za-z0-9 _.-]/g, '') + ' cover.jpg'); } catch (e) { toast(e.message); } return cvPaint(); }
+  if (k === 'rm') { if (cur.kind === 'grad') return cvPaint(); if (cur.kind === 'new') CV.items.splice(CV.sel, 1); else CV.removed.add(cur.id); CV.sel = Math.max(0, CV.items.findIndex(x => !(x.kind === 'cloud' && CV.removed.has(x.id)))); cvPaint(); } }
+const cvGradOf = c => cvGrad('hsl(' + ((c.h1 || 200) % 360) + ',45%,35%)', 'hsl(' + ((c.h2 || 260) % 360) + ',45%,22%)');
+async function cvDone() { const c = CV.c, cur = CV.items[CV.sel]; if (CV.busy) return; CV.busy = true; CV.opt = false; cvCamStop(); cvPaint();
+  try { const fresh = [], up = async b => { const id = edId(); await edXhr(null, 'PUT', '/v1/cloud/file/' + encodeURIComponent('art:' + id), b, b.type || 'image/jpeg'); fresh.push(id); return id; };
+    for (const x of CV.items.filter(x => x.kind === 'new')) x.id = await up(x.blob);
+    let pick = cur && cur.kind !== 'grad' ? cur.id : null; if (cur && cur.kind === 'grad' && c.cover) pick = await up(await cvGradOf(c)); /* the colour cover, as a picture, when another cover was on */
+    if (fresh.length) await links(fresh.map(id => 'art:' + id), true).catch(() => {});
+    fresh.forEach(id => edOp({ op: 'addCover', colId: c.id, coverId: id }));
+    [...CV.removed].filter(id => id !== pick).forEach(id => edOp({ op: 'removeCover', colId: c.id, coverId: id }));
+    if (pick && pick !== c.cover) edOp({ op: 'setCover', colId: c.id, coverId: pick });
+    api('/v1/cloud').then(x => { st.cinfo = x; }).catch(() => {}); cvClose(); renderProject(c.id); }
+  catch (e) { CV.busy = false; cvPaint(); const er = $('#cverr'); if (er) er.textContent = edErrText(e); report('web-cover', e); } }
+
+/* ---------- drop audio anywhere on your project's page; Escape closes the Cover window; the layout follows the window's width ---------- */
+const edDropOk = e => { const c = st.proj && !st.acct && colOf(st.proj); return !ED.drag && edCan(c) && !($('#cvm') && !$('#cvm').hidden) && e.dataTransfer && [...e.dataTransfer.types].includes('Files'); };
+function edDropShow(on) { let d = $('#eddrop'); if (on && !d) { d = document.createElement('div'); d.id = 'eddrop'; d.textContent = 'Drop to add to ' + ((colOf(st.proj) || {}).name || 'this project'); document.body.appendChild(d); } if (!on && d) d.remove(); }
+document.addEventListener('dragover', e => { if (!edDropOk(e)) { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files') && edWide()) e.preventDefault(); return; } e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; edDropShow(true); clearTimeout(ED.dropT); ED.dropT = setTimeout(() => edDropShow(false), 200); });
+document.addEventListener('drop', e => { if (!edDropOk(e)) { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files') && edWide() && !e.defaultPrevented) e.preventDefault(); return; } e.preventDefault(); edDropShow(false); const t = e.target.closest && e.target.closest('.pw-list[data-disc]'), c = colOf(st.proj); edAddFiles(c, e.dataTransfer.files, t && t.dataset.disc && (c.discs || []).length > 1 ? t.dataset.disc : undefined); });
+V.addEventListener('focusout', () => { if (!ED.skipped) return; clearTimeout(ED.redrawT); ED.redrawT = setTimeout(() => { const a = document.activeElement; if (ED.skipped && st.proj && !(a && a.tagName === 'INPUT' && V.contains(a))) { ED.skipped = false; renderProject(st.proj); } }, 300); }); /* what changed while you typed shows once you're done */
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#cvm') && !$('#cvm').hidden) cvClose(); });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-ednew]')) edNew(); });
+if (WIDE.addEventListener) WIDE.addEventListener('change', () => { if (!WIDE.matches) cvClose(); if (auth.currentUser) render(); });
+
 /* ---------- sign-in and taps ---------- */
 function signIn() { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); auth.signInWithPopup(p).catch(e => { if (/popup-blocked|operation-not-supported/.test(e.code || '')) return auth.signInWithRedirect(p); if (!/popup-closed|cancelled-popup/.test(e.code || '')) toast(e.message); }); }
 auth.getRedirectResult().catch(e => toast(e.message));
@@ -667,6 +1097,7 @@ document.addEventListener('click', e => { const t = e.target;
   const g = t.closest('[data-go]'); if (g) { const k = g.dataset.go; if (k === 'cd') { if (cdHeld) { cdHeld = false; return; } return Q.i >= 0 && Q.list[Q.i] && !A.paused ? openCD() : openDiscs(); } /* playing (not paused): that song's CD; otherwise every disc */ if (k === 'account') { st.acct = true; } else { st.tab = k; st.acct = false; } st.open = null; st.proj = null; if (k !== 'library') st.folder = null; render(); V.scrollTop = 0; return; }
   if (t.closest('[data-settings]')) return settingsSheet();
   const ch = t.closest('[data-chip]'); if (ch) { st.chip = ch.dataset.chip; localStorage.setItem('chip', st.chip); render(); return; }
+  { const h = t.closest('[data-albsec]'); if (h) { const k = 'albsec.' + h.dataset.albsec; localStorage.setItem(k, localStorage.getItem(k) === '0' ? '1' : '0'); render(); return; } }
   if (t.closest('[data-layout]')) { st.layout = st.layout === 'grid' ? 'list' : 'grid'; localStorage.setItem('layout', st.layout); render(); return; }
   if (t.closest('[data-sort]')) return sheet('Sort by', [['recent', 'Recents'], ['name', 'Name'], ['artist', 'Artist']].map(([k, l]) => ({ label: l, on: st.sort === k, run: () => { st.sort = k; localStorage.setItem('sort', k); render(); } })));
   if (t.closest('[data-up]')) { st.folder = null; render(); return; }

@@ -17,3 +17,17 @@ binding = "FILES"
 bucket_name = "compass-files"
 
 # Secrets (wrangler secret put): TOKEN_KEY = the Ed25519 private key (JWK) that signs tokens.
+
+# Encrypted messages: one Durable Object per chat holds its WebSockets (src/messages.js, class ChatRoom)
+[[durable_objects.bindings]]
+name = "CHATS"
+class_name = "ChatRoom"
+
+[[migrations]]
+tag = "v1-chatroom"
+new_sqlite_classes = ["ChatRoom"]
+# Optional secret (wrangler secret put): MSG_PEPPER keys the PIN-backup checks; without it the TOKEN_KEY is used.
+
+# hourly cleanup: files sent in chats are deleted after one week
+[triggers]
+crons = ["23 * * * *"]

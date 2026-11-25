@@ -1,5 +1,5 @@
 {
-  "version": "2.0.30",
+  "version": "2.0.35",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "1d58c0dd6475ba64",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "0df605656c4b57118bb654fadb1ac44f4c5d4e03e1c2fc4ccc40ae4afb6f070f",
-        "size": 1176177
+        "sha256": "33487ffc2aeb2a25632b8721c59e5a70b9ebfbbbdb23659c48f1c6bc70158aa2",
+        "size": 1211264
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -105,15 +105,66 @@
         "size": 4369844
       }
     ],
-    "shellSrc": "0faf3cfc16ac92d3",
-    "installerShell": "1d58c0dd6475ba64"
+    "installerShell": "1d58c0dd6475ba64",
+    "shellSrc": "0faf3cfc16ac92d3"
   },
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "The CD Player's disc screen no longer has a Library button; All discs is the way back. Its icon is now three Compass discs stacked. All discs no longer puts a grey box on a disc card. The CD key on a project opens the clean view (just the case, the close button and the eye). The eye shows the full toolbar. Light studio: the viewer's toolbar, arrows, caption and eye button are dark and readable. Menus, dialogs and side panels no longer show light seams around their borders (no glass blur stacked inside glass). The search box sits flat inside its pill, with no inner box. Sync now also sends your 3D cases to the cloud, with a 'Sending 3D cases' bar, so the phone shows the same cases as the desktop. Phone and web: a project's Download, CD and Play are round keys like the desktop app (the CD key has the Compass logo).",
+  "notes": "Share a song or a project with a link that plays in any browser: Copy link, who has access (anyone with the link, or only people signed in), allow downloads, play count, reset or turn off the link. From a project's ⋯ menu, the Share & export pop, and the web app. Songs or covers that aren't in the cloud yet can be uploaded and shared in one step.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.35",
+      "d": "2026-11-25",
+      "items": [
+        "Share a song or a project with a link that plays in any browser: Copy link, who has access (anyone with the link, or only people signed in), allow downloads, play count, reset or turn off the link. From a project's ⋯ menu, the Share & export pop, and the web app.",
+        "Songs or covers that aren't in the cloud yet can be uploaded and shared in one step."
+      ]
+    },
+    {
+      "v": "2.0.34",
+      "d": "2026-11-25",
+      "items": [
+        "Edits you make on the web app (new projects, added songs, renames, reorders, discs, covers, deletes) come into this computer on the next sync. Songs added on the web download in the background."
+      ]
+    },
+    {
+      "v": "2.0.33",
+      "d": "2026-11-25",
+      "items": [
+        "CD Player: Pause then Load disc carries on where you paused instead of starting from track 1.",
+        "View Only opens the CD without playing the music.",
+        "The example Movie disc no longer shows as a 0-track project anywhere (CD Player, Artists, Move/Add to menus).",
+        "Hidden controls (H) come back when you leave the CD Player; the tracklist no longer covers the CD in small windows.",
+        "Exit in the CD editor goes back to the viewer; closing the Store CD viewer no longer pauses your music.",
+        "The album Play button resumes a paused album instead of restarting it; Pause no longer rebuilds the CD Player panel.",
+        "The viewer's export menu has a Picture option.",
+        "Folders show their real song count and play all their projects.",
+        "Opening a project no longer highlights a song picked earlier; cancelling New project or New sequel keeps you where you were.",
+        "Dialogs no longer draw boxes behind their rows.",
+        "Light mode: switches that are on look on, and the low-space warning is readable.",
+        "Escape goes back on the Store album and artist pages and the FL Studio screen; the offline Store shows the right header.",
+        "Wording fixes: gift copies message, and the storage legend says Compass Music Player."
+      ]
+    },
+    {
+      "v": "2.0.32",
+      "d": "2026-11-25",
+      "items": [
+        "With the sidebar tucked away, the album's colour reaches the left edge of the window (no dark strip).",
+        "Switching pages is calm: cards fade in quickly instead of bouncing up, on desktop and web.",
+        "The Cover window no longer shows a shadow box around its close button and buttons."
+      ]
+    },
+    {
+      "v": "2.0.31",
+      "d": "2026-11-25",
+      "items": [
+        "Clicking the song that is playing starts it over from the top, with its start animation. A paused song resumes.",
+        "Phone and web: the menu on a project no longer has an Open row (tap the project to open it); the menu icons line up."
+      ]
+    },
     {
       "v": "2.0.30",
       "d": "2026-11-25",
@@ -181,7 +232,7 @@
       "d": "2026-11-25",
       "items": [
         "Plug-ins: a new Plug-ins section in Settings. Official plug-ins are bundled with the app and off until you turn them on.",
-        "Compass Soundboard is the first official plug-in: round glossy sound buttons, trim editor, global hotkeys, presets (.compasspreset files from the standalone app work), Dial Board and Drum Pad. Turn it on in Settings \u203a Plug-ins; it appears in the sidebar as Soundboard.",
+        "Compass Soundboard is the first official plug-in: round glossy sound buttons, trim editor, global hotkeys, presets (.compasspreset files from the standalone app work), Dial Board and Drum Pad. Turn it on in Settings › Plug-ins; it appears in the sidebar as Soundboard.",
         "The soundboard keeps its sounds, presets and keys when you turn it off. Turning it off stops its sounds and releases its keys and the microphone straight away.",
         "If you used the standalone Compass Soundboard app, turning the plug-in on offers to copy your library in. The original is left as it is.",
         "In the browser version the plug-in is listed with \"Available in the desktop app\".",
@@ -250,57 +301,6 @@
       "d": "2026-11-25",
       "items": [
         "Library covers menu: hold Shift for global."
-      ]
-    },
-    {
-      "v": "2.0.15",
-      "d": "2026-11-25",
-      "items": [
-        "Stats is now Wrapped: minutes listened, top song, top artist and top project in four bold panels.",
-        "The Library button always opens the library, even when Stats or Archive is open."
-      ]
-    },
-    {
-      "v": "2.0.14",
-      "d": "2026-11-25",
-      "items": [
-        "Settings \u203a Experimental build: get test versions early. Off by default.",
-        "Small fixes now install by themselves in the background and load when nothing is playing.",
-        "Library covers: 2D or 3D is set per page. Hold Shift when you right-click to apply to every page.",
-        "Changing a setting no longer makes the whole page jump. Only the button you pressed moves.",
-        "Light mode: the CD Player song list and track numbers are readable.",
-        "Button sounds stay quiet while music plays."
-      ]
-    },
-    {
-      "v": "2.0.13",
-      "d": "2026-11-25",
-      "items": [
-        "Updates install inside the app: Update and restart downloads the new version, installs it without the setup wizard and reopens Compass by itself.",
-        "Verified digital albums are read-only everywhere: details, songs, statuses, discs and the CD. Make My Version gives you your own copy to change.",
-        "3D buttons are off by default; turn them on in Settings.",
-        "The CD viewer that comes up by itself stays closed for the rest of that listening session once you close it.",
-        "Editing a project's theme turns Override project themes off, so you see your change.",
-        "Every card's menu has Open and Play, albums included.",
-        "Launcher: the project grid shows round FL Studio icons like an app grid.",
-        "CD Creator: Delete design asks and works; light-mode CD viewer text is readable.",
-        "Phone layout of the app: bottom tabs, mini player, long-press menus, centred covers."
-      ]
-    },
-    {
-      "v": "2.0.12",
-      "d": "2026-11-25",
-      "items": [
-        "Your CDs: right-click a design to open it, use it as the CD's design, or delete it.",
-        "Verified digital albums can't be edited in the CD Creator; you're offered Make My Version instead.",
-        "CD viewer: the Simple button is back to its normal size."
-      ]
-    },
-    {
-      "v": "2.0.11",
-      "d": "2026-11-25",
-      "items": [
-        "The window title and update messages also show plain version numbers."
       ]
     }
   ]

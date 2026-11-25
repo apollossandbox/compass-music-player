@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "key": "node scripts/make-key.mjs",
-    "test": "node test/run.mjs",
+    "test": "node test/run.mjs && node test/messages.mjs && node --test test/messages-unit.test.mjs ../../shared/e2e.test.js",
     "db:local": "wrangler d1 execute compass-ledger --local --file schema.sql",
     "db:remote": "wrangler d1 execute compass-ledger --remote --file schema.sql",
     "deploy": "wrangler deploy"
