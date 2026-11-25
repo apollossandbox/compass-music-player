@@ -6400,6 +6400,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.58', d: '2026-11-25', items: ['Security: Compass Music Player only opens DAWs it found or that you picked, only writes project files into folders you chose, and ignores network paths from the cloud.', 'Security: draft releases stay private; library and big uploads count toward storage correctly; share links with downloads off only stream the phone copy; reports, plays, logs and code redeeming are protected against abuse.'] },
   { v: '2.0.57', d: '2026-11-25', items: ['Vinyl: CD Creator › Template › Vinyl makes a 12 in LP design (sleeve front, back, spine, inner sleeve, side A and B labels) with print files, a 3D sleeve and record, and a CD | Vinyl switch in the CD Player. The record spins while its songs play.', 'Track menu: Rename and Edit are back, right after Details.', 'The playing queue follows the project right away when songs are added, moved, reordered or removed.', 'Duplicate songs are merged automatically, and deleting an album takes its own songs with it, so they can\'t pile up again.', 'All songs: List or Grid, song folders, Most played and Length sorts, and Delete songs in no project.', 'Faster page switching: pages you come back to are reused instead of rebuilt, and the Crystal colour fade no longer redraws the whole app.'] },
   { v: '2.0.56', d: '2026-11-25', items: ['Five new styles, each in dark and light: Visualizer, Night Shift, Aluminum, Glass Red and Space Cadet.', 'CD Creator button on the All discs page (bottom right) and in the CD viewer toolbar.', 'CD Creator: Panel closes the case (press it again to close it too); the mouse wheel resizes the selected picture under the pointer and zooms anywhere else.', 'Print sheets use the CD100 template for every design.', 'The cover viewer pages with the mouse wheel, Page Up/Down and arrow keys, without setting off Soundboard keys.'] },
   { v: '2.0.55', d: '2026-11-25', items: ['Covers load instantly: Compass Music Player keeps small display copies in memory and never shows a picture loading. Exports still use the full-quality originals.', 'Phone and web: no shadow under the 3D; new setting to show a floating 3D CD in place of the cover on Now Playing.'] },
@@ -7655,7 +7656,7 @@ async function webEditsPull(C) {
   let end; webEditsPull.busy = new Promise(r => { end = r; });
   try {
     let r = null; try { r = await C.json('GET', '/v1/cloud/edits'); } catch (e) { r = null; }
-    const ops = r && r.ok && r.data && Array.isArray(r.data.ops) ? r.data.ops : []; if (!ops.length) return E;
+    const ops = r && r.ok && r.data && Array.isArray(r.data.ops) ? cloudClean(r.data.ops).filter(o => o && typeof o === 'object') : []; if (!ops.length) return E;
     S.webDone = Array.isArray(S.webDone) ? S.webDone : []; const done = new Set(S.webDone);
     for (const o of ops) {
       if (!o || typeof o.id !== 'string') continue; E.ids.push(o.id); if (o.op === 'removeTrack') E.skip.add(o.colId + '|' + o.trackId); /* even when applied before: an older cloud list doesn't bring it back */ if (done.has(o.id)) continue;
@@ -7733,12 +7734,24 @@ async function webDlRun(C) { /* songs and covers added on the web to projects on
     }
   } finally { webDlRun.busy = false; if (got) { save(); refresh(); } }
 }
+/* security: the cloud library is someone else's data until checked. A path from it (a song's project links, a data folder) is kept
+   only when it is a plain local path: never a network share (\\host or //host: Windows would send your sign-in hash there), a device
+   path or a URL. Songs and projects must have the right shape, or they are skipped. */
+function cloudPathOk(p) { if (typeof p !== 'string' || !p || p.length > 1000 || /[\x00-\x1f]/.test(p) || /^[\\/]{2}/.test(p)) return false;
+  if (/^[a-z]:[\\/]/i.test(p)) return !/:/.test(p.slice(2)); return p.startsWith('/') && !/^[a-z][a-z0-9+.-]+:/i.test(p); }
+function cloudClean(x, d) { d = d || 0; if (!x || typeof x !== 'object' || d > 8) return x; if (Array.isArray(x)) return x.map(v => cloudClean(v, d + 1));
+  for (const k of Object.keys(x)) { const v = x[k]; if (k === '__proto__' || k === 'constructor' || k === 'prototype') { delete x[k]; continue; }
+    if (typeof v === 'string' && /^(path|file|dir|dataDir|diskDir|exe|folder)$/i.test(k) && !cloudPathOk(v)) delete x[k]; else if (v && typeof v === 'object') x[k] = cloudClean(v, d + 1); }
+  if (Array.isArray(x.links)) x.links = x.links.filter(L => L && typeof L === 'object' && cloudPathOk(L.path));
+  return x; }
+const cloudTrackOk = t => t && typeof t === 'object' && !Array.isArray(t) && typeof t.id === 'string' && t.id.length < 200 && (t.title == null || typeof t.title === 'string');
+const cloudColOk = c => c && typeof c === 'object' && !Array.isArray(c) && typeof c.id === 'string' && c.id.length < 200 && Array.isArray(c.tracks) && c.tracks.every(id => typeof id === 'string');
 async function cloudPull() { // projects, songs and albums made on another device (or the web app) come into this library
-  const C = CLD(); if (!C) return 0; const E = await webEditsPull(C); /* edits made in the web app come in first */ const r = await C.json('GET', '/v1/cloud/library'); if (!r.ok || r.data.empty) { await webEditsFinish(C, E); return 0; } const L = r.data; let added = 0;
+  const C = CLD(); if (!C) return 0; const E = await webEditsPull(C); /* edits made in the web app come in first */ const r = await C.json('GET', '/v1/cloud/library'); if (!r.ok || r.data.empty) { await webEditsFinish(C, E); return 0; } const L = cloudClean(r.data); let added = 0; L.tracks = (Array.isArray(L.tracks) ? L.tracks : []).filter(cloudTrackOk); L.cols = (Array.isArray(L.cols) ? L.cols : []).filter(cloudColOk);
   const haveT = new Set(S.tracks.map(t => t.id)), haveC = new Map(S.cols.map(c => [c.id, c])), gone = new Set([...(S.trash || []).flatMap(x => [(x.t && x.t.id) || (x.c && x.c.id), ...(x.ts || []).map(t => t.id)]), ...(S.goneT || [])]); /* deleted or merged songs don't come back */
   for (const t of L.tracks || []) if (!haveT.has(t.id) && !gone.has(t.id)) { S.tracks.push(t); added++; }
   for (const c of L.cols || []) { const mine = haveC.get(c.id); if (!mine) { if (!gone.has(c.id)) { const n = { ...c, remote: true, inCloud: c.inCloud !== false }; Reflect.deleteProperty(n, 'cloud'); Reflect.deleteProperty(n, 'savedAt'); S.cols.push(n); added++; } } else { if (mine.remote) mine.inCloud = c.inCloud !== false; for (const id of c.tracks || []) if (!mine.tracks.includes(id) && !E.skip.has(c.id + '|' + id) && S.tracks.some(t => t.id === id)) { mine.tracks.push(id); added++; } } } // from another device: on this one it's "remote" until you download it
-  for (const [id, d] of Object.entries((L.cd && L.cd.designs) || {})) if (!(S.cd.designs = S.cd.designs || {})[id]) S.cd.designs[id] = d;
+  for (const [id, d] of Object.entries((L.cd && typeof L.cd.designs === 'object' && L.cd.designs) || {})) if (d && typeof d === 'object' && !/^(__proto__|constructor|prototype)$/.test(id) && !(S.cd.designs = S.cd.designs || {})[id]) S.cd.designs[id] = d;
   for (const c of S.cols.filter(x => x.remote)) for (const cv of c.covers || []) { const k = 'art:' + cv.id; if (srcs[k] || await DB.get(k)) continue; const f = await C.get(k); if (!f || !f.ok) continue; const b = new Blob([f.data], { type: f.type }); await DB.put(k, b); srcs[k] = URL.createObjectURL(b); await makeThumb(cv.id, b).catch(() => {}); } // covers only
   await webEditsFinish(C, E); /* saved and sent up, then acked */
   if (!added) return 0;
