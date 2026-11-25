@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.32 · 2026-11-25
+
+- With the sidebar tucked away, the album's colour reaches the left edge of the window (no dark strip).
+- Switching pages is calm: cards fade in quickly instead of bouncing up, on desktop and web.
+- The Cover window no longer shows a shadow box around its close button and buttons.
+
 ## 2.0.31 · 2026-11-25
 
 - Clicking the song that is playing starts it over from the top, with its start animation. A paused song resumes.
