@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.18 · 2026-11-25
+
+- Upload and update bar: the check mark and percent sit inside the ring.
+
 ## 2.0.17 · 2026-11-25
 
 - Updates show a Downloading update bar, like uploads.
