@@ -1,5 +1,5 @@
 {
-  "version": "2.0.42",
+  "version": "2.0.43",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "1d58c0dd6475ba64",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "91ade890461cc271873bd880e8b71df3705d57520f7202982bcfcb5f4e1ba4b3",
-        "size": 1276653
+        "sha256": "da55cb0d07e8ed112f6f340a654b2ae95cf361723b37dd073251e3d40cf64f51",
+        "size": 1297389
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,20 @@
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "Folders: a short ⋯ menu (Open, Rename, Change icon…, Share…, Disband folder, Delete folder…), and + New folder in the Library. Folder icons: pick a colour with an emoji or symbol, upload a picture, or keep the grid of project covers. They show on the Library card, the sidebar and the folder page. Share a whole folder with one link: the page lists its projects and plays each in order. Delete folder asks whether to keep the projects or move everything to the trash. Folders made or changed on the web app come into this computer.",
+  "notes": "CD Player and viewer reworked for speed: the cover shows the moment you open a CD, and the 3D case fades in as soon as it's ready (about 10× faster here). The CD loads in the background as soon as you open a project or album page, pick a song or a song starts, so the CD Player opens instantly. Switching discs with the arrows keeps the page and only swaps the disc, and no longer leaks memory on every switch. Settings › Graphics › 3D quality: Auto, Smooth or Best looking. Auto switches to Smooth on slower computers if the viewer stutters. The case spins at the same speed on every screen (no more fast spin on 120/144 Hz monitors).",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.43",
+      "d": "2026-11-25",
+      "items": [
+        "CD Player and viewer reworked for speed: the cover shows the moment you open a CD, and the 3D case fades in as soon as it's ready (about 10× faster here).",
+        "The CD loads in the background as soon as you open a project or album page, pick a song or a song starts, so the CD Player opens instantly.",
+        "Switching discs with the arrows keeps the page and only swaps the disc, and no longer leaks memory on every switch.",
+        "Settings › Graphics › 3D quality: Auto, Smooth or Best looking. Auto switches to Smooth on slower computers if the viewer stutters.",
+        "The case spins at the same speed on every screen (no more fast spin on 120/144 Hz monitors)."
+      ]
+    },
     {
       "v": "2.0.42",
       "d": "2026-11-25",
@@ -304,13 +315,6 @@
       "d": "2026-11-25",
       "items": [
         "When a song ends, only the next song moves. The page no longer redraws and shakes."
-      ]
-    },
-    {
-      "v": "2.0.23",
-      "d": "2026-11-25",
-      "items": [
-        "Credits moved to a small link at the very end of Settings."
       ]
     }
   ]
