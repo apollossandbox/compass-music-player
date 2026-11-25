@@ -138,6 +138,9 @@ async function route(req, env) {
     const hash = await sha256(code), row = await env.DB.prepare('SELECT * FROM codes WHERE hash = ?').bind(hash).first();
     if (!row) return fail(404, 'That code isn\'t valid');
     if (row.used_by && row.used_by !== user.uid) return fail(409, 'That code was already used');
+    if (row.used_by) { // used by you before: it gives back the copy you have, never a new one (an album that was taken back stays taken back)
+      const have = await env.DB.prepare('SELECT * FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, row.release).first(); if (!have) return fail(409, 'That code was already used');
+      return json({ token: have.id, release: row.release, already: true, cert: await certFor(env, have) }); }
     if (!row.used_by) { const u = await env.DB.prepare('UPDATE codes SET used_by = ?, used_at = ? WHERE hash = ? AND used_by IS NULL').bind(user.uid, Date.now(), hash).run(); if (!u.meta.changes) return fail(409, 'That code was already used'); }
     const r = await mint(env, user.uid, row.release, 'card', 'code ' + (row.batch || ''));
     if (r.error) { await env.DB.prepare('UPDATE codes SET used_by = NULL, used_at = NULL WHERE hash = ? AND used_by = ?').bind(hash, user.uid).run(); return fail(409, r.error); } // the code stays usable if minting failed

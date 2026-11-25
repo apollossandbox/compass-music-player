@@ -109,12 +109,28 @@ export async function account(env, uid) {
   return a;
 }
 export const limitOf = a => a.plan === 'trial' ? TRIAL_BYTES : (a.limit_bytes || TRIAL_BYTES);
+/* ---------- storage used, safe when requests run in parallel (bh-sec2) ----------
+   take(): the check and the change are one statement, so parallel uploads can't all pass on the same old total.
+   giveBack(): space comes back only from the request that really removed a file: removeOnce() first swaps the file for an
+   empty one with an R2 write that only works if the file is still the one it read, so of several parallel removals one wins. */
+export const take = async (env, uid, n, limit) => !(n > 0) || !!(await env.DB.prepare('UPDATE cloud_users SET bytes = bytes + ?1 WHERE uid = ?2 AND bytes + ?1 <= ?3').bind(n, uid, limit).run()).meta.changes;
+export const giveBack = (env, uid, n) => n > 0 ? env.DB.prepare('UPDATE cloud_users SET bytes = MAX(0, bytes - ?) WHERE uid = ?').bind(n, uid).run() : null;
+export async function removeOnce(env, keys) { // the bytes this call removed (0 for files someone else removed first)
+  let freed = 0;
+  for (let i = 0; i < keys.length; i += 50) {
+    const part = keys.slice(i, i + 50), heads = await Promise.all(part.map(k => env.FILES.head(k)));
+    const won = await Promise.all(part.map((k, j) => heads[j] && env.FILES.put(k, new Uint8Array(0), { onlyIf: { etagMatches: heads[j].etag } }).catch(() => null)));
+    const gone = part.filter((k, j) => won[j]); won.forEach((w, j) => { if (w) freed += heads[j].size; }); if (gone.length) await env.FILES.delete(gone);
+  }
+  return freed;
+}
 export const canUpload = a => a.plan === 'trial' ? Date.now() < a.trial_start + TRIAL_MS : !a.plan_until || Date.now() < a.plan_until;
 
 export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
   if (!p.startsWith('/v1/cloud')) return null;
   if (!env.FILES) return fail(503, 'Cloud storage is not switched on');
   const a = await account(env, user.uid), base = `users/${user.uid}/`;
+  const fresh = async () => { const r = await env.DB.prepare('SELECT bytes FROM cloud_users WHERE uid = ?').bind(user.uid).first(); if (r) a.bytes = r.bytes; };
   const info = () => ({ bytes: a.bytes, limit: limitOf(a), plan: a.plan, trialEnds: a.plan === 'trial' ? a.trial_start + TRIAL_MS : null, planUntil: a.plan_until || null, canUpload: canUpload(a), libraryAt: a.library_at });
   if (p === '/v1/cloud' && m === 'GET') return json(info());
   if (p === '/v1/cloud/library' && m === 'GET') { const o = await env.FILES.get(base + 'library.json'); return o ? new Response(o.body, { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } }) : json({ empty: true }); }
@@ -147,9 +163,9 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
     return json({ files, ...info() });
   }
   if (p === '/v1/cloud/remove' && m === 'POST') { // take files out of the cloud (the projects stay listed)
-    const body = await req.json().catch(() => ({})), keys = (body.keys || []).filter(keyOk).slice(0, 5000); let freed = 0;
-    for (let i = 0; i < keys.length; i += 50) { const heads = await Promise.all(keys.slice(i, i + 50).map(k => env.FILES.head(base + 'files/' + k))); const gone = keys.slice(i, i + 50).filter((k, j) => heads[j]); heads.forEach(h => { if (h) freed += h.size; }); if (gone.length) await env.FILES.delete(gone.map(k => base + 'files/' + k)); }
-    if (freed) { await env.DB.prepare('UPDATE cloud_users SET bytes = MAX(0, bytes - ?) WHERE uid = ?').bind(freed, user.uid).run(); a.bytes = Math.max(0, a.bytes - freed); }
+    const body = await req.json().catch(() => ({})), keys = [...new Set((body.keys || []).filter(keyOk))].slice(0, 5000);
+    const freed = await removeOnce(env, keys.map(k => base + 'files/' + k)); // parallel removals of the same file give its space back once
+    if (freed) { await giveBack(env, user.uid, freed); await fresh(); }
     return json({ ok: true, freed, ...info() });
   }
   if (p === '/v1/cloud/have' && m === 'POST') {
@@ -173,11 +189,13 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
     return json({ n: part.partNumber, etag: part.etag }); } }
   if (p === '/v1/cloud/mpu/done' && m === 'POST') {
     const body = await req.json().catch(() => ({})), k = body.key; if (!keyOk(k) || !body.id || !Array.isArray(body.parts)) return fail(400, 'Bad upload');
-    const key = base + 'files/' + k, old = await env.FILES.head(key);
-    const obj = await env.FILES.resumeMultipartUpload(key, body.id).complete(body.parts.map(x => ({ partNumber: +x.n, etag: String(x.etag) })));
-    const grow = obj.size - (old ? old.size : 0);
-    if (a.bytes + grow > limitOf(a)) { await env.FILES.delete(key); if (old) await env.DB.prepare('UPDATE cloud_users SET bytes = MAX(0, bytes - ?) WHERE uid = ?').bind(old.size, user.uid).run(); return fail(413, 'Your cloud storage is full'); } // the finished file is checked too: a wrong size at the start can't get past the limit
-    await env.DB.prepare('UPDATE cloud_users SET bytes = MAX(0, bytes + ?) WHERE uid = ?').bind(grow, user.uid).run(); a.bytes += grow; return json({ ok: true, ...info() });
+    const key = base + 'files/' + k;
+    // a file being replaced is removed first (its space comes back once, even if two uploads finish together); the finished
+    // file is then counted in full, so a wrong size at the start, or parallel finishes, can't get past the limit
+    const freed = await removeOnce(env, [key]); if (freed) await giveBack(env, user.uid, freed);
+    let obj; try { obj = await env.FILES.resumeMultipartUpload(key, body.id).complete(body.parts.map(x => ({ partNumber: +x.n, etag: String(x.etag) }))); } catch (e) { return fail(400, "That upload didn't finish. Send it again."); }
+    if (!(await take(env, user.uid, obj.size, limitOf(a)))) { await env.FILES.delete(key); return fail(413, 'Your cloud storage is full'); }
+    await fresh(); return json({ ok: true, ...info() });
   }
   if (p === '/v1/cloud/mpu/abort' && m === 'POST') { const body = await req.json().catch(() => ({})); if (keyOk(body.key) && body.id) { try { await env.FILES.resumeMultipartUpload(base + 'files/' + body.key, body.id).abort(); } catch (e) { } } return json({ ok: true }); }
   const fm = p.match(/^\/v1\/cloud\/file\/([^/]+)$/); if (fm) {
@@ -187,11 +205,14 @@ export async function cloudRoute(req, env, user, p, m, json, fail, streamLink) {
       if (!canUpload(a)) return fail(402, a.plan === 'trial' ? 'Your free cloud week has ended. Choose a plan to keep uploading.' : 'Your cloud plan has ended. Choose a plan to keep uploading.');
       const len = +req.headers.get('content-length'), old = await env.FILES.head(key);
       const body = len > 0 && req.body ? req.body : await req.arrayBuffer(), size = len > 0 ? len : body.byteLength, grow = size - (old ? old.size : 0);
-      if (a.bytes + grow > limitOf(a)) return fail(413, 'Your cloud storage is full');
-      await env.FILES.put(key, body, { httpMetadata: { contentType: req.headers.get('content-type') || 'application/octet-stream' } });
-      await env.DB.prepare('UPDATE cloud_users SET bytes = MAX(0, bytes + ?) WHERE uid = ?').bind(grow, user.uid).run(); a.bytes += grow; return json({ ok: true, ...info() });
+      if (!(await take(env, user.uid, grow, limitOf(a)))) return fail(413, 'Your cloud storage is full'); // room is taken before the upload, in one step
+      // replacing a file only works if it is still the one measured above, so parallel replacements can't each give its space back
+      let w = null; try { w = await env.FILES.put(key, body, { httpMetadata: { contentType: req.headers.get('content-type') || 'application/octet-stream' }, ...(old ? { onlyIf: { etagMatches: old.etag } } : {}) }); } finally { if (!w) await giveBack(env, user.uid, grow); }
+      if (!w) return fail(409, 'This file changed while it was uploading. Try again.');
+      if (grow < 0) await giveBack(env, user.uid, -grow); else if (w.size < size) await giveBack(env, user.uid, size - w.size);
+      await fresh(); return json({ ok: true, ...info() });
     }
-    if (m === 'DELETE') { const old = await env.FILES.head(key); if (old) { await env.FILES.delete(key); await env.DB.prepare('UPDATE cloud_users SET bytes = MAX(0, bytes - ?) WHERE uid = ?').bind(old.size, user.uid).run(); } return json({ ok: true }); }
+    if (m === 'DELETE') { const freed = await removeOnce(env, [key]); if (freed) await giveBack(env, user.uid, freed); return json({ ok: true }); } // parallel deletes give the space back once
   }
   return fail(404, 'Not found');
 }

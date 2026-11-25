@@ -1,6 +1,7 @@
 // Local test of the token server with Miniflare (D1 and R2 simulated in memory). Run: npm test
 import { Miniflare } from 'miniflare';
 import { readFileSync } from 'node:fs';
+import { cloudRoute } from '../src/cloud.js';
 
 const { privateKey, publicKey } = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
 const TOKEN_KEY = JSON.stringify(await crypto.subtle.exportKey('jwk', privateKey));
@@ -316,6 +317,11 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
   // delete your profile
   { await setH(P8, 'erin'); await go('POST', '/v1/follow/alice', { as: P8 }); await go('POST', '/v1/me/avatar', { as: P8, raw: webp(400, 400) }); const n0 = (await prof('alice')).counts.followers;
     ok('delete: your profile, follows and pictures go', (await go('DELETE', '/v1/me/profile', { as: P8 })).s === 200 && (await go('GET', '/v1/u/erin')).s === 404 && (await prof('alice')).counts.followers === n0 - 1 && !(await (await mf.getR2Bucket('FILES')).list({ prefix: 'pub/avatars/p8/' })).objects.length); }
+  { // security (bh-sec2): an artist who deletes their profile keeps their handle held, so nobody can take it and show up as the artist of their albums
+    const Z = 'p9:zed@example.com'; await setH(Z, 'zedartist'); await call('/v1/admin/release', { as: A, body: { id: 'zed-ep', title: 'Zed EP', artist: 'Zed', listed: true, artistUser: 'zedartist' } });
+    ok('sec: an artist profile lists its album', (await prof('zedartist')).releases.some(r => r.id === 'zed-ep'));
+    await go('DELETE', '/v1/me/profile', { as: Z });
+    ok("sec: after the artist deletes their profile, someone else can't take their handle", (await setH('p10:yan@example.com', 'zedartist')).s === 409 && (await go('GET', '/v1/handles/zedartist')).j.reason === 'reserved'); }
 
   // admin reset: profiles, follows, blocks, pictures; nothing else
   { await go('POST', '/v1/block/dave', { as: P1 }); const bucket = await mf.getR2Bucket('FILES');
@@ -503,4 +509,44 @@ ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text())
   ok("someone else can't see your folder edits", (await J(await go(undefined, 'fe2:g@example.com'))).j.ops.length === 0);
 }
 await mf.dispose();
+{ // security (bh-sec2): storage counted right when requests run in parallel, and taken-back albums stay taken back.
+  // A fresh worker: after the refused big uploads above, the shared connection runs requests one at a time, which hides races.
+  const mf = new Miniflare({ modules: true, modulesRoot: new URL('../../..', import.meta.url).pathname, modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }], scriptPath: new URL('../src/index.js', import.meta.url).pathname, compatibilityDate: '2025-06-01',
+    d1Databases: ['DB'], r2Buckets: ['FILES'], bindings: { TOKEN_KEY, DEV_AUTH: '1', FIREBASE_PROJECT: 'compass-b7b11', ADMIN_EMAILS: 'admin@example.com' } });
+  const db = await mf.getD1Database('DB');
+  for (const st of readFileSync(new URL('../schema.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(st).run();
+  const call = async (path, { as, body } = {}) => { const r = await mf.dispatchFetch('http://x' + path, { method: body ? 'POST' : 'GET', headers: { ...(as ? { authorization: 'Bearer dev:' + as } : {}), 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { j = t; } return { s: r.status, j }; };
+  const go = (as, path, opt = {}) => mf.dispatchFetch('http://x' + path, { ...opt, headers: { authorization: 'Bearer dev:' + as, ...(opt.headers || {}) } });
+  const bytes = async uid => (await db.prepare('SELECT bytes FROM cloud_users WHERE uid = ?').bind(uid).first()).bytes;
+  const stored = async uid => (await (await mf.getR2Bucket('FILES')).list({ prefix: `users/${uid}/files/` })).objects.reduce((n, o) => n + o.size, 0);
+  // the cloud routes run here directly, with R2 slowed down when it measures a file, so parallel requests really overlap
+  const R2 = await mf.getR2Bucket('FILES'), nap = ms => new Promise(r => setTimeout(r, ms));
+  const FILES = { head: async k => { const h = await R2.head(k); await nap(40); return h; }, get: (...a) => R2.get(...a), put: (...a) => R2.put(...a), delete: (...a) => R2.delete(...a), list: (...a) => R2.list(...a),
+    createMultipartUpload: (...a) => R2.createMultipartUpload(...a), resumeMultipartUpload: (...a) => R2.resumeMultipartUpload(...a) };
+  const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json' } }), fail = (s, error) => json({ error }, s);
+  const cr = (uid, path, method = 'GET', body) => cloudRoute(new Request('http://x' + path, { method, body }), { DB: db, FILES }, { uid }, new URL('http://x' + path).pathname, method, json, fail, null);
+  const par = (n, f) => Promise.all(Array.from({ length: n }, (x, i) => f(i)));
+  { const U = 'sq1'; await cr(U, '/v1/cloud'); await cr(U, '/v1/cloud/file/A', 'PUT', 'x'.repeat(1000)); await cr(U, '/v1/cloud/file/B', 'PUT', 'y'.repeat(1000));
+    await par(6, () => cr(U, '/v1/cloud/file/B', 'DELETE'));
+    ok('sec: deleting one file in parallel gives its space back once', await bytes(U) === 1000 && await stored(U) === 1000);
+    await cr(U, '/v1/cloud/file/C', 'PUT', 'z'.repeat(1000)); await par(4, () => cr(U, '/v1/cloud/remove', 'POST', JSON.stringify({ keys: ['C', 'C'] })));
+    ok('sec: removing one file in parallel (and twice in a list) gives its space back once', await bytes(U) === 1000 && await stored(U) === 1000); }
+  { const U = 'sq2'; await cr(U, '/v1/cloud'); await db.prepare("UPDATE cloud_users SET plan = 'tiny', limit_bytes = 1000 WHERE uid = ?").bind(U).run();
+    const rs = await par(6, i => cr(U, '/v1/cloud/file/K' + i, 'PUT', 'z'.repeat(600)));
+    ok('sec: parallel uploads cannot get past the limit', rs.filter(r => r.status === 200).length === 1 && await bytes(U) === 600 && await stored(U) === 600); }
+  { const U = 'sq3'; await cr(U, '/v1/cloud'); await cr(U, '/v1/cloud/file/A', 'PUT', 'x'.repeat(1000)); await cr(U, '/v1/cloud/file/B', 'PUT', 'x'.repeat(1000));
+    await par(6, () => cr(U, '/v1/cloud/file/B', 'PUT', 'q'));
+    ok('sec: shrinking one file in parallel counts once', await bytes(U) === 1001 && await stored(U) === 1001);
+    const big = async () => { const st = await (await cr(U, '/v1/cloud/mpu', 'POST', JSON.stringify({ key: 'B', size: 10 }))).json(); const r = await R2.resumeMultipartUpload(`users/${U}/files/B`, st.id).uploadPart(1, 'm'.repeat(10)); return { id: st.id, parts: [{ n: r.partNumber, etag: r.etag }] }; };
+    await cr(U, '/v1/cloud/file/B', 'PUT', 'x'.repeat(1000)); const us = [await big(), await big(), await big()];
+    await Promise.all(us.map(u => cr(U, '/v1/cloud/mpu/done', 'POST', JSON.stringify({ key: 'B', ...u }))));
+    ok('sec: big uploads replacing one file at once never count less than is stored', await stored(U) === 1010 && await bytes(U) >= 1010); }
+  { const A = { as: 'a1:admin@example.com' }; await call('/v1/admin/release', { ...A, body: { id: 'sec-paid', title: 'Paid', artist: 'x', size: 10 } });
+    const [code] = (await call('/v1/admin/codes', { ...A, body: { release: 'sec-paid', count: 1 } })).j.codes;
+    const r1 = await call('/v1/redeem', { as: 'sv1:v@example.com', body: { code } }), again = await call('/v1/redeem', { as: 'sv1:v@example.com', body: { code } });
+    ok('sec: redeeming your own code again gives the same copy', r1.s === 200 && again.s === 200 && again.j.token === r1.j.token && again.j.already);
+    await call('/v1/admin/revoke', { ...A, body: { token: r1.j.token } });
+    ok('sec: an album that was taken back cannot be redeemed again with the same code', (await call('/v1/redeem', { as: 'sv1:v@example.com', body: { code } })).s === 409 && !(await call('/v1/tokens', { as: 'sv1:v@example.com' })).j.tokens.length); }
+  await mf.dispose();
+}
 console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);

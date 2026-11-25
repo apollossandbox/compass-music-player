@@ -34,12 +34,12 @@
 //   POST /v1/msg/report {chatId, who, reason, messages:[{id, sender, at, text}]}
 //   GET  /v1/msg/admin/reports   POST /v1/msg/admin/reports/:id {status}     (admin)
 import { verifyDevice, verifyMessage, importPublicKeys, b64u, unb64u, utf8 } from '../../../shared/e2e.js';
-import { account as cloudAccount, limitOf as cloudLimitOf, canUpload as cloudCanUpload } from './cloud.js';
+import { account as cloudAccount, limitOf as cloudLimitOf, canUpload as cloudCanUpload, take as cloudTake, giveBack as cloudGiveBack } from './cloud.js';
 
 export const MAX_DEVICES = 10, MAX_MEMBERS = 100, MAX_PIN_TRIES = 10, CHANGE_WINDOW = 24 * 3600e3;
 export const MAX_CT = 96 * 1024, MAX_ATT = 25 * 1024 * 1024, KINDS = ['msg', 'skey', 'react', 'meta'];
 /* files in chats: a file sent in a chat lasts one week and counts against nobody's storage; downloading is free. A file already in your cloud is shared by reference and lasts while it's there. Saving a shared file into your own cloud counts against your storage. */
-export const ATT_TTL = 7 * 24 * 3600e3;
+export const ATT_TTL = 7 * 24 * 3600e3, MAX_ATT_LIVE = 2 * 1024 ** 3; // per person: at most 2 GB of chat files that haven't expired yet
 const mediaType = t => { t = String(t || '').toLowerCase().split(';')[0].trim(); return /^(audio|video|model)\/[a-z0-9.+-]+$/.test(t) || (/^image\/[a-z0-9.+-]+$/.test(t) && !t.includes('svg')) ? t : 'application/octet-stream'; };
 const fileKeyOk = k => typeof k === 'string' && /^[A-Za-z0-9:._-]{1,200}$/.test(k) && !k.includes('..');
 const EXPIRED = 'This file expired. Files sent in chats last one week; ask them to send it again.';
@@ -583,8 +583,11 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     if (+(req.headers.get('content-length') || 0) > MAX_ATT) return fail(413, 'Attachments can be up to 25 MB');
     const buf = await req.arrayBuffer(); if (!buf.byteLength) return fail(400, 'Empty attachment'); if (buf.byteLength > MAX_ATT) return fail(413, 'Attachments can be up to 25 MB');
     const att = rid(18), key = `msg/${chat.id}/${att}`;
-    await env.FILES.put(key, buf, { httpMetadata: { contentType: 'application/octet-stream' } });
-    await DB.prepare('INSERT INTO msg_blobs (key, chat_id, uid, size, created, expires) VALUES (?, ?, ?, ?, ?, ?)').bind(key, chat.id, uid, buf.byteLength, now, now + ATT_TTL).run();
+    // chats aren't free storage: one person's files that haven't expired yet stay under MAX_ATT_LIVE (checked and counted in one step)
+    const held = await DB.prepare('INSERT INTO msg_blobs (key, chat_id, uid, size, created, expires) SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE (SELECT COALESCE(SUM(size), 0) FROM msg_blobs WHERE uid = ?3 AND expires > ?5) + ?4 <= ?7')
+      .bind(key, chat.id, uid, buf.byteLength, now, now + ATT_TTL, MAX_ATT_LIVE).run();
+    if (!held.meta.changes) return fail(413, 'You have sent a lot of files this week. Files sent in chats last one week; try again when some have expired, or share them from your cloud.');
+    try { await env.FILES.put(key, buf, { httpMetadata: { contentType: 'application/octet-stream' } }); } catch (e) { await DB.prepare('DELETE FROM msg_blobs WHERE key = ?').bind(key).run(); throw e; }
     return json({ att, size: buf.byteLength, expires: now + ATT_TTL });
   }
   { const am = sub.match(/^\/att\/([A-Za-z0-9_-]{16,40})$/); if (am && m === 'GET') {
@@ -622,10 +625,13 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     const src = await env.FILES.get(`users/${row.uid}/files/${row.file_key}`); if (!src) return fail(410, 'The sender removed this file from their cloud.');
     const a = await cloudAccount(env, uid), dest = `users/${uid}/files/${as}`, old = await env.FILES.head(dest), grow = src.size - (old ? old.size : 0);
     if (!cloudCanUpload(a)) { src.body.cancel(); return fail(402, 'Your cloud plan has ended. Downloading to your computer is still free.'); }
-    if (a.bytes + grow > cloudLimitOf(a)) { src.body.cancel(); return fail(413, 'Not enough room in your cloud. Downloading to your computer is still free.'); }
-    await env.FILES.put(dest, src.body, { httpMetadata: { contentType: mediaType(src.httpMetadata && src.httpMetadata.contentType) } });
-    await DB.prepare('UPDATE cloud_users SET bytes = MAX(0, bytes + ?) WHERE uid = ?').bind(grow, uid).run();
-    return json({ ok: true, key: as, size: src.size, bytes: a.bytes + grow, limit: cloudLimitOf(a) });
+    // the same rules as an upload (cloud.js): room is taken in one step, and a file being replaced must still be the one measured
+    if (!(await cloudTake(env, uid, grow, cloudLimitOf(a)))) { src.body.cancel(); return fail(413, 'Not enough room in your cloud. Downloading to your computer is still free.'); }
+    let w = null; try { w = await env.FILES.put(dest, src.body, { httpMetadata: { contentType: mediaType(src.httpMetadata && src.httpMetadata.contentType) }, ...(old ? { onlyIf: { etagMatches: old.etag } } : {}) }); } finally { if (!w) await cloudGiveBack(env, uid, grow); }
+    if (!w) return fail(409, 'That file in your cloud changed meanwhile. Try again.');
+    if (grow < 0) await cloudGiveBack(env, uid, -grow);
+    const bytes = ((await DB.prepare('SELECT bytes FROM cloud_users WHERE uid = ?').bind(uid).first()) || {}).bytes;
+    return json({ ok: true, key: as, size: src.size, bytes, limit: cloudLimitOf(a) });
   }
   return fail(404, 'Not found');
 }

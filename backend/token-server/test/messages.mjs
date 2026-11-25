@@ -286,6 +286,15 @@ ok("you can't add people to a DM", (await alice.call(`/v1/msg/chats/${dm}/member
   ok("eve can't save a file from a chat she isn't in", (await eve.call(`/v1/msg/chats/${chat}/save`, { body: { ref: ref.j.ref } })).s === 404);
   await db.prepare("UPDATE cloud_users SET bytes = limit_bytes WHERE uid = 'dave'").run().catch(() => {}); await db.prepare("UPDATE cloud_users SET bytes = 999999999999 WHERE uid = 'dave'").run();
   ok('a full cloud refuses the save (downloading stays free)', (await dave.call(`/v1/msg/chats/${chat}/save`, { body: { ref: ref.j.ref, as: 'again' } })).s === 413 && (await dave.call(`/v1/msg/chats/${chat}/ref/${ref.j.ref}`)).s === 200);
+  { // security (bh-sec2): saves in parallel can't get past the limit; chats aren't unlimited free storage
+    await db.prepare("UPDATE cloud_users SET plan = 'tiny', limit_bytes = 9000, bytes = 4000 WHERE uid = 'dave'").run();
+    const rs = await Promise.all([1, 2, 3, 4].map(i => dave.call(`/v1/msg/chats/${chat}/save`, { body: { ref: ref.j.ref, as: 'par' + i } })));
+    ok('sec: parallel saves into your cloud stop at the limit', rs.filter(r => r.s === 200).length === 1 && (await db.prepare("SELECT bytes FROM cloud_users WHERE uid = 'dave'").first()).bytes === 8000);
+    const { MAX_ATT_LIVE } = await import('../src/messages.js');
+    await db.prepare('INSERT INTO msg_blobs (key, chat_id, uid, size, created, expires) VALUES (?, ?, ?, ?, ?, ?)').bind(`msg/${chat}/filler-big-one-xyz`, chat, 'carol', MAX_ATT_LIVE - 1000, Date.now(), Date.now() + 3600e3).run();
+    ok('sec: chat files one person keeps for the week are capped', (await carol.call(`/v1/msg/chats/${chat}/att`, { method: 'PUT', raw: blob })).s === 413);
+    await db.prepare('UPDATE msg_blobs SET expires = ? WHERE key = ?').bind(Date.now() - 1, `msg/${chat}/filler-big-one-xyz`).run();
+    ok('sec: expired chat files no longer count toward the cap', (await carol.call(`/v1/msg/chats/${chat}/att`, { method: 'PUT', raw: blob })).s === 200); }
   await R2.delete('users/carol/files/song1'); ok('if the sender removes it from their cloud, the link says so', (await dave.call(`/v1/msg/chats/${chat}/ref/${ref.j.ref}`)).s === 410);
 }
 
