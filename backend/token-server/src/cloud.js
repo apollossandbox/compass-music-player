@@ -35,7 +35,7 @@ function cleanOp(x) {
       if ('desc' in f) out.desc = str(f.desc, 2000);
       if ('meta' in f) { if (!f.meta || typeof f.meta !== 'object') return 'Bad meta'; out.meta = Object.fromEntries(PMETA.filter(k => typeof f.meta[k] === 'string').map(k => [k, f.meta[k].trim().slice(0, 120)])); }
       if (!Object.keys(out).length) return 'Nothing to change'; o.fields = out; return o; }
-    case 'setCover': return need('colId', 'coverId') || o;
+    case 'setCover': case 'addCover': case 'removeCover': return need('colId', 'coverId') || o; // the art is uploaded first as art:<coverId>
     case 'deleteProject': return need('colId') || o;
     case 'addTrack': { const e = need('colId'); if (e) return e; const t = x.track; if (!t || typeof t !== 'object' || !IDV.test(t.id || '')) return 'Bad song';
       if (x.disc != null) { if (!IDV.test(x.disc)) return 'Bad disc'; o.disc = x.disc; }
