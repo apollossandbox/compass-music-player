@@ -2812,7 +2812,7 @@ LIBVIEWS.artists = () => {
         <button class="ico art-edit" data-act="art-menu" data-k="${esc(name)}" title="Change picture or header" aria-label="Change picture or header">${ico('image', 16)}</button></header>
       <div class="art-acts"><button class="playbig" data-act="art-play" data-k="${esc(name)}" aria-label="Play ${esc(name)}">${ico('play', 22)}</button><button class="ico pa" data-act="art-shuffle" data-k="${esc(name)}" title="Shuffle" aria-label="Shuffle">${ico('shuffle', 20)}</button></div>
       <div class="art-body"><div><h3 class="art-sec">${UI.artAll ? 'All songs' : 'Most played'}${ts.length > 10 ? `<button class="art-all" data-act="art-all">${UI.artAll ? 'Top 10' : `All ${ts.length}`}</button>` : ''}</h3><div id="list" class="list art-songs ${UI.artAll ? 'all' : ''}"></div></div>
-      ${(() => { const al = S.cols.filter(c => !isFolder(c) && !c.archived && projArtists(c).some(a => a.toLowerCase() === name.toLowerCase())).sort((x, y) => (y.created || 0) - (x.created || 0));
+      ${(() => { const al = S.cols.filter(c => !isFolder(c) && !c.archived && !c.example && projArtists(c).some(a => a.toLowerCase() === name.toLowerCase())).sort((x, y) => (y.created || 0) - (x.created || 0));
         return al.length ? `<aside class="art-albums"><h3 class="art-sec">Projects & albums</h3>${al.map(c => `<button class="art-al" data-act="col" data-id="${c.id}"><span class="art-alc">${albumArt(c)}</span><span><b>${esc(c.name)}</b><small>${isMine(c) ? 'Digital album' : KINDS[c.type] || ''} · ${plural(colTracks(c).length, 'song')}</small></span></button>`).join('')}</aside>` : ''; })()}</div></section></div>`;
 };
 /* a digital album stays in the CD Creator if it started as your project or has a CD design; imported albums don't */
