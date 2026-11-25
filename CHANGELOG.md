@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.66 · 2026-11-25
+
+- Drag and drop: drag songs from Explorer or within Compass Music Player onto any disc, between songs, or into the Undesignated drawer.
+- Drop songs, a selection, a disc or a cover onto another project and choose Move or Duplicate. Hold Shift to pick items up, open another project, and click where they go.
+- Selection box: drag on empty space to select several songs or projects; Ctrl adds to the selection. Hold Alt to show the grab cursor.
+
 ## 2.0.65 · 2026-11-25
 
 - Wording throughout the app, the web app and shared links is more formal and precise.
