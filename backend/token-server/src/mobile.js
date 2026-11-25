@@ -548,6 +548,40 @@ function items() { const out = [], cols = (st.cloud && st.cloud.cols) || [], inF
   if (st.folder) return out.filter(x => x.kind !== 'dig');
   return out; }
 const sorted = L => { const by = st.sort; return [...L].sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (by === 'name' ? a.title.localeCompare(b.title) : by === 'artist' ? (a.sub || '').localeCompare(b.sub || '') : (b.when || 0) - (a.when || 0))); };
+/* covers (as in the desktop app): what is shown is a display copy (webp, or jpeg where the browser can't make webp) at the size it is shown, made once in this browser
+   from the full file and kept (Cache API), and decoded ahead in memory (newest DC.max). The full file is only fetched to make the copy, or to download it. */
+const DC = { mem: new Map(), q: new Map(), max: 90, run: 0, wait: [] };
+const dcPx = el => { const w = (el.offsetWidth || 160) * Math.min(3, devicePixelRatio || 1); return w <= 256 ? 256 : w <= 512 ? 512 : 1024; };
+const dcId = u => { const L = st.clinks || {}; for (const k in L) if (L[k] === u) return 'k:' + k; return u; }; /* cloud links change, the cover id they point at does not */
+function dcUrlOf(el) { const s = el.style.backgroundImage || '', i = s.indexOf('url('); if (i < 0) return ''; let u = s.slice(i + 4, s.indexOf(')', i)).trim(); if (u[0] === '"' || u[0] === "'") u = u.slice(1, -1); return u; }
+const dcSlot = () => new Promise(r => { if (DC.run < 2) { DC.run++; r(); } else DC.wait.push(r); }); /* two copies made at once at most: phones have little memory */
+const dcFree = () => { const n = DC.wait.shift(); if (n) n(); else DC.run--; };
+async function dcMake(id, u, px) {
+  const ck = location.origin + '/__dc/' + px + '/' + encodeURIComponent(id); let c = null, r = null, b = null;
+  try { c = await caches.open('dc1'); r = await c.match(ck); if (r && !id.startsWith('k:') && Date.now() - (+r.headers.get('x-made') || 0) > 6 * 3600e3) r = null; if (r) b = await r.blob(); } catch (e) { }
+  if (!b) { await dcSlot();
+    try { const full = await (await fetch(u)).blob(), bm = await createImageBitmap(full), k = Math.min(1, px / Math.min(bm.width, bm.height)), w = Math.max(1, Math.round(bm.width * k)), h = Math.max(1, Math.round(bm.height * k));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bm, 0, 0, w, h); bm.close && bm.close();
+      b = await new Promise(res => cv.toBlob(res, 'image/webp', .9)); if (!b || b.type !== 'image/webp') b = await new Promise(res => cv.toBlob(res, 'image/jpeg', .9)); cv.width = cv.height = 0;
+    } finally { dcFree(); }
+    if (!b) throw new Error('no copy'); if (c) c.put(ck, new Response(b, { headers: { 'content-type': b.type, 'x-made': String(Date.now()) } })).catch(() => {}); }
+  const url = URL.createObjectURL(b), im = new Image(); im.src = url; try { await im.decode(); } catch (e) { URL.revokeObjectURL(url); throw e; } return { url, im };
+}
+function dcGet(id, u, px) { const k = px + '|' + id, e = DC.mem.get(k); if (e) { DC.mem.delete(k); DC.mem.set(k, e); return Promise.resolve(e); }
+  if (!DC.q.has(k)) DC.q.set(k, dcMake(id, u, px).then(e => { DC.q.delete(k); DC.mem.set(k, e); dcTrim(); return e; }, er => { DC.q.delete(k); throw er; })); return DC.q.get(k); }
+function dcTrim() { if (DC.mem.size <= DC.max) return; const used = new Set([...document.querySelectorAll('[data-dck]')].map(e => e.dataset.dck));
+  for (const [k, e] of [...DC.mem]) { if (DC.mem.size <= DC.max) break; if (used.has(k)) continue; DC.mem.delete(k); URL.revokeObjectURL(e.url); e.im.src = ''; } }
+function dcEl(el) {
+  const u = dcUrlOf(el); if (!/^https?:/.test(u) || el.dataset.dcno === u) return; /* already a copy, or the copy failed: the original stays */
+  el.style.backgroundImage = 'none'; /* first, before measuring: the full file never starts loading for display */
+  const id = dcId(u), px = dcPx(el), k = px + '|' + id, e = DC.mem.get(k); el.dataset.dck = k;
+  if (e) { DC.mem.delete(k); DC.mem.set(k, e); el.style.backgroundImage = 'url("' + e.url + '")'; return; } /* decoded already: shows in this frame */
+  dcGet(id, u, px).then(x => { if (el.dataset.dck !== k) return; el.style.backgroundImage = 'url("' + x.url + '")'; if (el.animate) el.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 110 }); })
+    .catch(() => { if (el.dataset.dck !== k) return; el.dataset.dcno = u; el.style.backgroundImage = 'url("' + u + '")'; });
+}
+const dcScan = n => { if (!(n instanceof Element)) return; if (n.style && n.style.backgroundImage) dcEl(n); n.querySelectorAll('[style*="background-image"]').forEach(dcEl); };
+/* runs before the browser draws what was just put on the page, so originals are swapped out before they load */
+new MutationObserver(ms => { for (const m of ms) { if (m.type === 'attributes') dcScan(m.target); else m.addedNodes.forEach(dcScan); } }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
 function artHTML(x, cls) { if (x.kind === 'folder') return fArt(colOf(x.id), cls); /* bh-folders: its icon, or its projects' covers */ if (x.sealed) return '<span class="' + cls + ' sealed" style="' + x.art + '"><i class="sealwrap"></i><i class="sealtag">New · Sealed</i></span>'; /* sealed: wrapped, with its badge */ return '<span class="' + cls + '" style="' + x.art + '">' + (x.off ? '<i class="dlb" title="On your computer, not in the cloud yet">' + I.dl + '</i>' : '') + '</span>'; }
 function cardHTML(x) { const sub = (x.pin ? I.pin : '') + '<span>' + esc(x.sub || '') + '</span>' + (x.sealed && st.layout === 'list' ? '<span class="sealtxt">· New · Sealed</span>' : ''), key = 'data-k="' + x.kind + ':' + esc(x.id) + '"';
   const dk = (x.kind === 'col' || x.kind === 'folder') && edWide() && fDragOk(colOf(x.id)) ? ' draggable="true" data-fdrag="' + esc(x.id) + '" data-fdrop="' + esc(x.id) + '"' : ''; /* bh-folders: drag onto another to make a folder */
