@@ -295,6 +295,7 @@ function startRaf() {
   if (rafOn) return;
   rafOn = true;
   const tick = () => {
+    if (window.sbPaused) { rafOn = false; return; } // Compass minimized or hidden: picked up again on 'sb-resume'
     const now = performance.now();
     let any = false;
     for (const v of voices.values()) {
@@ -309,6 +310,7 @@ function startRaf() {
   };
   requestAnimationFrame(tick);
 }
+window.addEventListener('sb-resume', () => { if (voices.size) startRaf(); });
 
 function visibleSounds() {
   const q = state.query.trim().toLowerCase();
@@ -618,7 +620,7 @@ const editor = (() => {
   }
   function frame() {
     raf = 0;
-    if (!buf || !dlg.open) return;
+    if (!buf || !dlg.open || window.sbPaused) return; // Compass minimized or hidden: drawn again on 'sb-resume'
     if (!colors) readColors();
     size();
     const w = W(), h = H(), top = RULER * dpr(), k = [w, h, view.t0, view.t1, colors.ink].join();
@@ -665,6 +667,7 @@ const editor = (() => {
   }
   let frames = 0;
   function schedule() { if (!raf) raf = requestAnimationFrame(frame); }
+  window.addEventListener('sb-resume', () => { if (buf && dlg.open) schedule(); });
 
   const snapOn = (e) => opt('edSnap') && !(e && e.altKey);
   const snap = (t, e, dir = 0) => (snapOn(e) ? zeroCross(buf, t, dir, Math.min(0.01, Math.max(0.0005, pxTime(6))), ch) : t);

@@ -11,6 +11,14 @@ app.setPath('userData', path.join(app.getPath('appData'), 'Tamed Player'));
 app.setAppUserModelId('com.trulytamed.tamedplayer');
 if (!app.requestSingleInstanceLock()) app.quit();
 
+/* Graphics card (Settings › Graphics): Fast (the default) asks for the high-performance card on laptops that have two;
+   Power saving asks for the built-in one. Chromium picks its card once, when its GPU process starts, so the choice is
+   read here, before the app is ready, from a small file in the data folder, and a change applies at the next start. */
+const GPU_PREFS = ['fast', 'saving'], gpuFile = () => path.join(app.getPath('userData'), 'graphics.json');
+function gpuPref() { try { const v = JSON.parse(fs.readFileSync(gpuFile(), 'utf8')).gpu; if (GPU_PREFS.includes(v)) return v; } catch (e) {} return 'fast'; }
+const gpuAtStart = gpuPref();
+app.commandLine.appendSwitch(gpuAtStart === 'saving' ? 'force_low_power_gpu' : 'force_high_performance_gpu');
+
 // Every new installer pushed to GitHub updates this file; the app compares versions against it.
 const FEED = process.env.COMPASS_FEED || 'https://raw.githubusercontent.com/apollossandbox/compass-music-player/main/installer/latest.json';
 
@@ -66,6 +74,10 @@ function createWindow() {
   liveCleanup(); win.loadFile(indexPath());
   win.webContents.on('did-fail-load', (e, code, desc, url, main) => { if (main && liveCurrent() && /[\\/]live[\\/]/.test(decodeURIComponent(url))) { try { fs.rmSync(path.join(liveRoot(), 'current.json'), { force: true }); } catch (x) {} win.loadFile(path.join(__dirname, 'app', 'index.html')); } });
   win.once('ready-to-show', () => win.show());
+  /* minimized or hidden: the page freezes all its drawing (3D, animations, clocks) until the window is back. Its own
+     visibility doesn't change on every computer when minimized, so the shell says so too. Background throttling stays on. */
+  const hiddenState = () => { if (win && !win.isDestroyed()) win.webContents.send('tp-win-hidden', win.isMinimized() || !win.isVisible()); };
+  for (const ev of ['minimize', 'restore', 'hide', 'show']) win.on(ev, hiddenState);
   win.on('close', () => { soundboard.closeWindow(); }); // the board's own window goes with Compass Music Player's
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); } });
@@ -473,6 +485,14 @@ app.whenReady().then(() => {
   ipcMain.handle('tp-exp-build', (e, on) => { expBuild = !!on; });
   ipcMain.on('tp-version', e => { e.returnValue = appVersion(); });
   ipcMain.handle('tp-live-reload', () => { if (win && liveCurrent()) win.loadFile(indexPath()); });
+  // Settings › Graphics › Graphics card: read or change the choice (main window only); it applies at the next start
+  const fromMain = e => !!win && !win.isDestroyed() && e.sender === win.webContents;
+  ipcMain.handle('tp-gpu', (e, v) => {
+    if (!fromMain(e)) return null;
+    if (v !== undefined) { if (!GPU_PREFS.includes(v)) return null; fs.mkdirSync(app.getPath('userData'), { recursive: true }); fs.writeFileSync(gpuFile(), JSON.stringify({ gpu: v })); }
+    return { pref: gpuPref(), atStart: gpuAtStart };
+  });
+  ipcMain.handle('tp-relaunch', e => { if (!fromMain(e)) return; app.relaunch(); app.exit(0); }); // "Restart to apply"
   createWindow();
   setTimeout(() => checkForUpdates(false), 6000);
   setInterval(() => checkForUpdates(false, undefined, true), 30 * 60 * 1000); // hotfixes arrive while Compass Music Player is open; installer updates wait for the next start or a manual check

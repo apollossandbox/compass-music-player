@@ -81,5 +81,8 @@
   /* Compass tells the plug-in whether it is on screen: the Soundboard page in Compass, or its own window shown and not minimized.
      By default the board's keys work only then; Dial Board and Drum Pad keys always only then. */
   window.sbVisible = true;
+  /* Compass is minimized or hidden: nothing is drawn (meters, progress bars, the trimmer, animations) until it is back; sounds and keys carry on */
+  window.sbPaused = false;
+  listen('gfx', (p) => { window.sbPaused = !!p; document.documentElement.classList.toggle('sb-paused', !!p); if (!p) { try { window.dispatchEvent(new Event('sb-resume')); } catch (e) {} } });
   listen('visible', (v) => { window.sbVisible = !!v; try { if (v && window.hardware && (state.tab === 'dial' || state.tab === 'drum')) window.hardware.show(state.tab); } catch (e) {} }); // back on screen: the Dial Board starts drawing again
 })();

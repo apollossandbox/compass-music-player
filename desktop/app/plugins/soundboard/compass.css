@@ -159,3 +159,5 @@ dialog#impDlg { width: min(900px, 95vw); }
 .dpad .dk { font-size: 12px; } .dpad .dn { font-size: 11.5px; }
 .card { background: var(--isl, var(--panel)); border-color: var(--isl-edge, var(--line)); }
 @media (max-width: 1100px) { .sb-tip { display: none; } }
+/* Compass is minimized or hidden: every animation holds where it is */
+html.sb-paused *, html.sb-paused *::before, html.sb-paused *::after { animation-play-state: paused !important; }

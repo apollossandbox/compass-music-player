@@ -33,6 +33,11 @@ if (location.protocol === 'compass-plugin:') {
   zoom: { get: () => webFrame.getZoomFactor(), set: f => webFrame.setZoomFactor(f) },
   onDownloadDone: fn => ipcRenderer.on('tp-dl-done', (e, state) => fn(state)),
   liveReload: () => ipcRenderer.invoke('tp-live-reload'),
+  // Settings › Graphics: the graphics card for the next start ('fast' or 'saving'), and restarting to apply it
+  gpu: { get: () => ipcRenderer.invoke('tp-gpu'), set: v => ipcRenderer.invoke('tp-gpu', v === 'saving' ? 'saving' : 'fast') },
+  relaunch: () => ipcRenderer.invoke('tp-relaunch'),
+  // the window was minimized or hidden (true), or is back (false): the page freezes its drawing meanwhile
+  onHidden: fn => ipcRenderer.on('tp-win-hidden', (e, h) => fn(!!h)),
   // Compass Soundboard plug-in: every call goes to a "soundboard:" handler in the main process
   soundboard: {
     scheme: true, // the plug-in is served from compass-plugin://
