@@ -21,7 +21,6 @@ const SHELL = require('./shell-hash')(__dirname, process.versions.electron);
 const sha = b => require('crypto').createHash('sha256').update(b).digest('hex');
 const liveRoot = () => path.join(app.getPath('userData'), 'live');
 function liveCurrent() {
-  return null; // instant updates are off: always run the installed version (installers only)
   try { const c = JSON.parse(fs.readFileSync(path.join(liveRoot(), 'current.json'), 'utf8'));
     if (c && c.shell === SHELL && /^v[\d.]+$/.test(c.dir) && newer(c.version, app.getVersion()) && fs.existsSync(path.join(liveRoot(), c.dir, 'index.html'))) return c; } catch (e) {}
   return null;
@@ -31,7 +30,7 @@ const verName = v => 'v' + String(v || '').replace(/^v/, ''); // plain version n
 const indexPath = () => { const c = liveCurrent(); return c ? path.join(liveRoot(), c.dir, 'index.html') : path.join(__dirname, 'app', 'index.html'); };
 function liveCleanup() { if (!liveCurrent()) { try { fs.rmSync(liveRoot(), { recursive: true, force: true }); } catch (e) {} } } // stale after an installer update
 async function liveUpdate(info) {
-  const L = info.live, dirName = 'v' + info.version, root = liveRoot(), tmp = path.join(root, dirName + '.part'), dest = path.join(root, dirName), base = new URL('app/', FEED).toString();
+  const L = info.live, dirName = 'v' + info.version, root = liveRoot(), tmp = path.join(root, dirName + '.part'), dest = path.join(root, dirName), base = new URL('app/', feedFor()).toString();
   if (!/^[\d.]+$/.test(info.version) || !Array.isArray(L.files) || !L.files.some(f => f.p === 'index.html')) throw new Error('The update file is incomplete.');
   fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
   const cur = liveCurrent(), have = [path.join(__dirname, 'app'), ...(cur ? [path.join(root, cur.dir)] : [])], total = L.files.reduce((n, f) => n + (f.size || 0), 0); let got = 0;
@@ -74,7 +73,8 @@ let checking = false;
 // the Compass Launcher that is in development. See docs/placeholders.md #3.
 let expBuild = false; // Settings › Experimental build: read the testing branch's installer instead of main
 const feedFor = () => expBuild ? FEED.replace('/main/', '/testing/') : FEED;
-async function checkForUpdates(manual, exp) {
+const say0 = t => { if (win && !win.isDestroyed()) win.webContents.executeJavaScript(`typeof toast === 'function' && toast(${JSON.stringify(t)})`).catch(() => {}); };
+async function checkForUpdates(manual, exp, quiet) {
   if (typeof exp === 'boolean') expBuild = exp;
   if (checking) return; checking = true;
   const FEED = feedFor(), BR = expBuild ? 'testing' : 'main';
@@ -84,6 +84,14 @@ async function checkForUpdates(manual, exp) {
     if (process.env.COMPASS_FEED || !r || !r.ok) r = await net.fetch(FEED + '?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status === 404 ? 'Update file not found. The tamed-player repository on GitHub must be public.' : 'GitHub returned error ' + r.status + '.');
     const info = await r.json();
+    // hotfix: only the page changed and this install's native part matches, so it downloads and loads by itself
+    if (info.version && newer(info.version, appVersion()) && info.live && info.live.shell === SHELL) {
+      if (manual) say0('Downloading a fix…');
+      await liveUpdate(info); return;
+    }
+    const instV = info.installerVersion || info.version;
+    if (info.version && !newer(instV, appVersion())) info.version = instV; // only a hotfix this install can't take: nothing to install
+    if (quiet) return;
     const showLog = () => { if (win) win.webContents.send('tp-changelog', { changelog: Array.isArray(info.changelog) ? info.changelog : [], since: app.getVersion() }); };
     if (!info.version || !newer(info.version, appVersion())) {
       if (manual) { const { response } = await dialog.showMessageBox(win, { type: 'info', buttons: ['OK', "What's new"], defaultId: 0, cancelId: 0, message: 'Compass is up to date', detail: 'You have ' + verName(appVersion()) + '.' }); if (response === 1) showLog(); }
@@ -437,6 +445,7 @@ app.whenReady().then(() => {
   ipcMain.handle('tp-live-reload', () => { if (win && liveCurrent()) win.loadFile(indexPath()); });
   createWindow();
   setTimeout(() => checkForUpdates(false), 6000);
+  setInterval(() => checkForUpdates(false, undefined, true), 30 * 60 * 1000); // hotfixes arrive while Compass is open; installer updates wait for the next start or a manual check
 });
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.on('window-all-closed', () => app.quit());

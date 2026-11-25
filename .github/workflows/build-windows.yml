@@ -48,13 +48,13 @@ jobs:
           const f = "../installer/Compass-Setup.exe", size = fs.statSync(f).size;
           if (size < 20e6) { console.error("Installer is too small (" + size + " bytes)"); process.exit(1); }
           const sha256 = require("crypto").createHash("sha256").update(fs.readFileSync(f)).digest("hex");
-          fs.writeFileSync("../installer/latest.json", JSON.stringify({ version: v, file: "Compass-Setup.exe", size, sha256, notes: top ? top.items.join(" ") : "", date: new Date().toISOString().slice(0, 10), changelog: changelog.slice(0, 20) }, null, 2) + "\n");
+          fs.writeFileSync("../installer/latest.json", JSON.stringify({ version: v, installerVersion: v, live: require("./make-live")(), file: "Compass-Setup.exe", size, sha256, notes: top ? top.items.join(" ") : "", date: new Date().toISOString().slice(0, 10), changelog: changelog.slice(0, 20) }, null, 2) + "\n");
           ' "$VERSION"
       - name: Publish
         run: |
           git config user.name "Compass build"
           git config user.email "actions@users.noreply.github.com"
-          git add installer/Compass-Setup.exe installer/latest.json desktop/package.json CHANGELOG.md
+          git add installer/Compass-Setup.exe installer/latest.json installer/app desktop/package.json CHANGELOG.md
           git commit -m "Windows installer $VERSION (built on GitHub Actions)" || exit 0
           git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"  # a newer build wins over an older one that finished first
           git push origin "HEAD:${GITHUB_REF_NAME}"

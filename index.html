@@ -1789,7 +1789,11 @@ html[data-form="phone"] .bigcov, html[data-form="phone"] .acard-art { -webkit-to
 .list.ro-ver .pill { pointer-events: none; }
 
 .viewer.vw-light .vw-list .vwl-t :is(.vwl-n, em) { color: #12161d !important; opacity: .62; } /* light viewer: numbers and times readable */
-html[data-theme="light"]:not([data-skin="dk"]) .cp-isl, html[data-theme="light"]:not([data-skin="dk"]) .cp-isl .vwl-t { color: #12161d; }
+html[data-theme="light"] .cp-isl { background: rgba(255,255,255,.82) !important; border-color: rgba(0,0,0,.1) !important; color: #12161d !important; } /* light: the song panel is always light glass with dark text, whatever the cover behind it */
+html[data-theme="light"] .cp-isl :is(.vwl-t, header, b, button, .vwl-ctl, .vwl-ctl button, em, .vwl-n) { color: #12161d !important; }
+html[data-theme="light"] .cp-isl :is(em, .vwl-n) { opacity: .6; }
+
+html.noanim *:not(.anim-ok, .anim-ok > .thumb), html.noanim *:not(.anim-ok)::before, html.noanim *:not(.anim-ok)::after { transition: none !important; animation: none !important; } /* settings change: only the pushed control moves */
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -2348,7 +2352,7 @@ function sndSynth(id, ac, t, out) { // the stand-ins. All short, quiet and dry, 
   return SND_LEN[id] || .3;
 }
 const SND_LEN = { click: .1, tick: .06, 'switch-on': .12, 'switch-off': .12, play: .3, pause: .1, skip: .15, 'tray-open': .7, 'tray-close': .65, 'disc-load': 1.2, 'disc-eject': .95, error: .35, done: .3 }; // seconds
-function sndOn(id) { const P = S.prefs || {}, row = SOUNDS.find(x => x[0] === id); return P.sounds !== false && row && !((P.sndOff || {})[row[2]]); }
+function sndOn(id) { const P = S.prefs || {}, row = SOUNDS.find(x => x[0] === id); return !S.playing /* quiet while music plays */ && P.sounds !== false && row && !((P.sndOff || {})[row[2]]); }
 async function sndFile(id) { // the designer's file, if it's there
   const row = SOUNDS.find(x => x[0] === id); if (!row || SND.tried[id]) return SND.files[id] || null; SND.tried[id] = true;
   if (SND.dir === undefined) { SND.dir = null; try { if (window.tpDesktop && tpDesktop.sounds) SND.dir = 'file:///' + String(await tpDesktop.sounds.dir()).replace(/\\/g, '/').replace(/^\/+/, '') + '/'; } catch (e) { } }
@@ -3825,7 +3829,8 @@ function cdMount() {
 /* CD Creator start screen: your CDs, open one to edit, or just look at the models */
 /* View models: each album as a small 3D jewel case or disc, drawn with CSS 3D so a full grid stays smooth */
 const ui3d = () => S.prefs.album3d !== false; // Settings › Graphics › 3D
-const lib3dFor = (c, d3) => { if (S.view !== 'library') return d3; const one = (S.lib3dOne || {})[c.id]; return one != null ? one : !!S.lib3d; }; // Library: 2D unless you choose 3D (all covers, or one)
+const lib3dFor = (c, d3) => { if (S.view !== 'library') return d3; const one = (S.lib3dOne || {})[c.id]; return one != null ? one : lib3dPage(); };
+const lib3dPage = () => { const m = S.lib3dTab || {}; return m[S.libTab] != null ? !!m[S.libTab] : !!S.lib3d; }; /* each library page keeps its own 2D/3D; S.lib3d is the default for pages never set */ // Library: 2D unless you choose 3D (all covers, or one)
 function model3d(c, art = albumArt(c), kind = S.cd.homeModel || 'case') {
   if (kind === 'disc') return `<div class="m3 m3d"><div class="m3-o"><i class="m3-dback"></i><div class="m3-disc"><span class="m3-dart">${art}</span><i class="m3-hub"></i><i class="m3-sheen"></i></div></div></div>`;
   return `<div class="m3 m3c"><div class="m3-o"><div class="m3-f m3-front"><span class="cdj-art">${art}</span><i class="cdj-hinge"></i><i class="cdj-gloss"></i></div><div class="m3-f m3-back"><span class="m3-bart">${art}</span></div><i class="m3-f m3-l"></i><i class="m3-f m3-r"></i><i class="m3-f m3-t"></i><i class="m3-f m3-b"></i></div></div>`;
@@ -5503,7 +5508,12 @@ function launcherRecentHTML(flPath) {
 
 /* ---------- settings ---------- */
 Object.assign(IC, { gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z' });
-function applyPrefs() { if (window.tpDesktop && tpDesktop.expBuild) tpDesktop.expBuild(!!S.prefs.expBuild);
+function quietSwap() { /* a setting changed: only the pushed control animates, nothing else on screen moves */
+  const r = document.documentElement, keep = UI.pushed && UI.pushed.isConnected ? [UI.pushed, UI.pushed.parentElement] : [];
+  keep.forEach(x => x && x.classList.add('anim-ok')); r.classList.add('noanim');
+  clearTimeout(quietSwap.t); quietSwap.t = setTimeout(() => { r.classList.remove('noanim'); document.querySelectorAll('.anim-ok').forEach(x => x.classList.remove('anim-ok')); }, 450);
+}
+function applyPrefs() { quietSwap(); if (window.tpDesktop && tpDesktop.expBuild) tpDesktop.expBuild(!!S.prefs.expBuild);
   const P = S.prefs || {}, r = document.documentElement;
   if (P.theme === 'light' || P.theme === 'dark') r.setAttribute('data-theme', P.theme); else r.removeAttribute('data-theme');
   document.body.classList.toggle('reduce-motion', !!P.reduceMotion); document.body.dataset.rows = P.rowPad != null ? 'custom' : P.rows || 'compact'; if (P.rowPad != null) document.body.style.setProperty('--rowpad', P.rowPad + 'px');
@@ -6756,7 +6766,7 @@ async function restoreProject(ents, metaEnt) {
 
 /* ---------- events ---------- */
 function confirmBtn(el, label) { if (el.dataset.armed) return true; el.dataset.armed = '1'; el.blur(); const old = el.innerHTML; el.classList.add('armed'); el.textContent = label; setTimeout(() => { if (el.isConnected) { delete el.dataset.armed; el.classList.remove('armed'); el.innerHTML = old; } }, 3000); return false; }
-function act(a, el, e) {
+function act(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null;
   if (UI.vw && el && el.closest && el.closest('#side') && /^(nav|col|play-col|go-|newcol)/.test(a)) closeViewer(); // leaving the viewer for somewhere else
   if (el && el.classList && ((el.classList.contains('navbtn') && a === 'nav' && el.dataset.view === S.view && !UI.vw && !(S.view === 'cd' && !S.cd.home)) || (el.parentElement && el.parentElement.classList.contains('seg') && el.classList.contains('on')))) return; // already there
   const id = el.dataset.id, k = el.dataset.k;
@@ -6857,7 +6867,7 @@ function act(a, el, e) {
       const n = newProject(($('#split-name').value || '').trim() || f.name + ' (2)'); n.type = 'folder'; n.kids = []; n.mine = f.mine; n.parent = f.parent; S.cols.push(n); if (f.parent) { const o = col(f.parent); if (o) o.kids.push(n.id); }
       pick.forEach(pid => { const c = col(pid); if (!c) return; f.kids = f.kids.filter(x => x !== pid); c.parent = n.id; n.kids.push(pid); }); closeModal(); save(); refresh(); toast(`Split ${pick.length} into ${n.name}`); break; }
     case 'nav-reset': Reflect.deleteProperty(S, 'navOrder'); save(); refresh(); break;
-    case 'lib3d-all': S.lib3d = k === '1'; S.lib3dOne = {}; save(); renderMain(); break;
+    case 'lib3d-all': if (k.endsWith('g')) { S.lib3d = k[0] === '1'; S.lib3dTab = {}; S.lib3dOne = {}; toast(S.lib3d ? 'Every library page shows covers in 3D' : 'Every library page shows covers in 2D'); } else { S.lib3dTab = { ...(S.lib3dTab || {}), [S.libTab]: k === '1' }; } save(); renderMain(); break;
     case 'lib3d-one': { const c = col(id); if (!c) break; S.lib3dOne = S.lib3dOne || {}; if (k === 'reset') delete S.lib3dOne[id]; else S.lib3dOne[id] = !lib3dFor(c); save(); renderMain(); break; }
     case 'p-search': S.view = 'library'; if (!['projects', 'mine', 'tracks'].includes(S.libTab)) S.libTab = 'projects'; refresh(); setTimeout(() => { const q = $('#libq') || $('#q'); if (q) q.focus(); }, 60); break;
     case 'fl-view': S.flView = k; save(); renderMain(); break;
@@ -6867,7 +6877,7 @@ function act(a, el, e) {
     case 'theme-gift': { const T = THEMES.find(x => x.id === k); if (!T) break; closeModal(); S.view = 'store'; UI.srvOpen = T.rel; refresh(); toast(`Gift ${T.name} by gifting ${T.how.replace(/^Comes with /, '')}: use Gift on the album page.`); break; } // PLACEHOLDER before 1.0: gift a theme on its own (needs theme items on the server)
     case 'look-skin': { const mid = UI.modal && UI.modal.id, c = mid && col(mid); if (c) { c.look = { ...(c.look || {}), skin: k || undefined }; if (!k) Reflect.deleteProperty(c.look, 'skin'); save(); applyPrefs(); refresh(); openModal('look', mid); } break; }
     case 'pref-skin': if (!themeOwned(k)) { openModal('themes'); break; } if (UI.modal && (UI.modal.kind === 'profile' || UI.modal.kind === 'themes')) setTimeout(() => openModal(UI.modal.kind), 0); S.prefs.skin = k; save(); applyPrefs(); if (UI.vw) vwBg(); if (UI.modal && UI.modal.kind === 'look') setTimeout(() => openModal('look', UI.modal.id), 0); applyLook(); projGradient(); if (C3) buildCase(); refresh(); break;
-    case 'pref-theme': S.prefs.theme = k; applyPrefs(); if (UI.vw) vwBg(); if (C3) buildCase(); refresh(); break;
+    case 'pref-theme': S.prefs.theme = k; save(); applyPrefs(); if (UI.vw) vwBg(); if (C3) buildCase(); if (S.view === 'settings' && el && el.parentElement) { [...el.parentElement.children].forEach(b => { b.classList.toggle('on', b === el); b.setAttribute && b.hasAttribute('aria-pressed') && b.setAttribute('aria-pressed', b === el); }); applySlides(); } else refresh(); break;
     case 'pref-tog': if (k.startsWith('snd-')) { const g = k.slice(4); S.prefs.sndOff = { ...(S.prefs.sndOff || {}), [g]: !(S.prefs.sndOff || {})[g] }; save(); renderMain(); break; } if (k === 'sounds' && S.prefs.sounds === undefined) S.prefs.sounds = true; if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; if (k === 'btn3d' && S.prefs.btn3d === undefined) S.prefs.btn3d = false; S.prefs[k] = !S.prefs[k]; if (k === 'dkOverride') { applyLook(); refresh(); } if (k === 'btn3d') applySkin(); if (k === 'expBuild' && window.tpDesktop) { tpDesktop.expBuild && tpDesktop.expBuild(S.prefs.expBuild); toast(S.prefs.expBuild ? 'Experimental builds on. Check for updates to get the newest test version.' : 'Back on stable builds. You get the next stable version when it comes out.'); } if (k === 'sounds') renderMain(); el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
     case 'backup': backupAll(); break;
     case 'restore': if (!confirmBtn(el, 'Click again, then choose the backup')) break; $('#restorefile').click(); break;
@@ -8041,9 +8051,9 @@ function onContext(e) {
   else if (t.closest('.cdf[data-act="cdh-variant"]')) { const v = t.closest('.cdf'), c = col(v.dataset.id); if (c) { const { D, all } = designSet(c), d = all.find(x => x.$.id === v.dataset.k); if (d) menu = [{ head: d.$.name || 'Design' }, { label: 'Open', act: 'cdh-variant', id: c.id, k: d.$.id, icon: 'edit' }, ...(D.$.id === d.$.id || cdNoEdit(c) ? [] : [{ label: 'Use as the CD’s design', act: 'cdh-vuse', id: c.id, k: d.$.id, icon: 'check' }]), ...(all.length > 1 && !(isVerified(c) && !c.cdOnly) ? [{ sep: 1 }, { label: 'Delete design', act: 'cdh-vdel', id: c.id, k: d.$.id, icon: 'trash', danger: 1 }] : [])]; } }
   else if (t.closest('.cdf[data-id]') && col(t.closest('.cdf[data-id]').dataset.id)) { menu = cdCardMenu(t.closest('.cdf[data-id]').dataset.id); }
   else if (t.closest('.acard:not(.acard-new), .colitem, .lcard, .stile')) { const n = t.closest('.acard, .colitem, .lcard, .stile'), id = (n.dataset.id || (n.querySelector('[data-id]') || {}).dataset?.id); const c = col(id); if (c) menu = projectMenu(c); }
-  if (S.view === 'library' && t.closest('#main') && !t.closest('input, textarea, select, .modal')) { const card = t.closest('.acard[data-id]:not(.acard-new)'), c = card && col(card.dataset.id), all = !!S.lib3d;
+  if (S.view === 'library' && t.closest('#main') && !t.closest('input, textarea, select, .modal')) { const card = t.closest('.acard[data-id]:not(.acard-new)'), c = card && col(card.dataset.id), all = lib3dPage();
     const one = c ? [{ sep: 1 }, { label: lib3dFor(c) ? 'Show this cover in 2D' : 'Show this cover in 3D', act: 'lib3d-one', id: c.id, icon: 'cube' }, ...((S.lib3dOne || {})[c.id] != null ? [{ label: 'Match the other covers', act: 'lib3d-one', id: c.id, k: 'reset', icon: 'undo' }] : [])] : [];
-    if (menu) menu = [...menu, ...one]; else menu = [{ head: 'Library covers' }, { label: 'Show covers in 3D', act: 'lib3d-all', k: '1', icon: all ? 'check' : 'cube' }, { label: 'Show covers in 2D', act: 'lib3d-all', k: '0', icon: all ? 'grid' : 'check' }]; }
+    if (menu) menu = [...menu, ...one]; else menu = [{ head: 'Covers on this page' }, { label: 'Show covers in 3D', act: 'lib3d-all', k: '1', icon: all ? 'check' : 'cube' }, { label: 'Show covers in 2D', act: 'lib3d-all', k: '0', icon: all ? 'grid' : 'check' }, ...(e && e.shiftKey ? [{ sep: 1 }, { head: 'Every library page' }, { label: 'Apply 3D everywhere', act: 'lib3d-all', k: '1g', icon: 'cube' }, { label: 'Apply 2D everywhere', act: 'lib3d-all', k: '0g', icon: 'grid' }] : [{ sep: 1 }, { head: 'Hold Shift for every page' }])]; }
   if (!menu) return;
   e.preventDefault(); ctxMenu(e.clientX, e.clientY, menu);
 }
