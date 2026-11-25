@@ -2,6 +2,13 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.49 · 2026-11-25
+
+- Shared links and the phone app play an MP3 copy of each song, so iPhones play every song, including 32-bit WAVs. Downloads always give the original; MP3 originals download as WAV.
+- Compass Music Player makes the phone copies in the background after uploads (shown as Preparing for phones in the uploads widget).
+- Phone and web: disc headers are smaller and quieter.
+- Security: closed several ways around the cloud storage limit, a way to re-claim an album that was taken back, unlimited chat files, and artist name squatting.
+
 ## 2.0.48 · 2026-11-25
 
 - New Chrome style (Settings › Style): polished chrome in dark and light, with the Compass Silver disc.
