@@ -78,6 +78,7 @@
       },
       theme(t) { if (frame) post({ ev: 'theme', data: t || host.theme() }); },
       visible(v) { if (frame) post({ ev: 'visible', data: !!v }); },
+      paused(v) { if (frame) post({ ev: 'gfx', data: !!v }); }, // Compass is minimized or hidden: the board stops drawing (its sounds and keys carry on)
       async unmount() {
         if (!frame) return;
         await new Promise((res) => { done = res; post({ ev: 'unmount' }); setTimeout(res, 1500); }); // the plug-in stops its sounds, mic and keys, and saves
