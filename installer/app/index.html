@@ -1487,7 +1487,7 @@ html[data-skin="dk"] .snav > .navbtn.on { background: none; box-shadow: none; }
 
 /* the viewer sits in the main area (sidebar and player stay); Full screen (F) takes the whole screen */
 .viewer:not(.vw-full) { left: var(--side, 220px); bottom: var(--barh, 0px); }
-body.side-off .viewer:not(.vw-full) { left: 0; } body.side-off .pwash { left: 0; }
+body.side-off .viewer:not(.vw-full) { left: 0; } body.side-off .pwash { left: 0; } .daw-i { display: inline-grid; place-items: center; width: var(--s); height: var(--s); flex: none; font-style: normal; } .daw-i svg, .daw-i img { width: var(--s) !important; height: var(--s) !important; } /* a DAW's own icon in menus and the song sheet */
 #main.enter :is(.acard, .pcard, .lcard, .cdcard, .cdf, .tag, .scard, .flp, .row, .wr-p) { animation: fadein .16s ease-out both !important; animation-delay: 0s !important; } /* switching pages: a calm fade, no bounce or shake */
 :is(.cov-head, .cov-foot, .tm-head) { box-shadow: none !important; } /* window header/footer strips are see-through: a shadow on them shows as a ghost box */ /* sidebar tucked away: the album's colour wash reaches the window's left edge */
 
@@ -5204,6 +5204,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.38', d: '2026-11-25', items: ['Open in FL Studio (and every other DAW) shows the DAW\'s own icon instead of a play arrow, in the song menu and the song\'s Details sheet.'] },
   { v: '2.0.37', d: '2026-11-25', items: ['Clicking the song that\'s playing (the row, its title or its play button) starts it over instantly, without reloading it.', 'The full-size cover window tilts only a little, and only while the cursor is on the cover; move off it and the cover sits flat and still.'] },
   { v: '2.0.36', d: '2026-11-25', items: ['The ⋯ on a song opens its Details sheet: share, insights, notes, replace audio, add to queue, your DAW, export, move, duplicate, more tools.', 'More info shows the song\'s versions: tap one to make it active, add a new version, rename, export or delete versions, and edit Key and BPM.', 'The song right-click menu is shorter: Play, Open in FL Studio (or Link DAW session), Add to queue, then Details…, then Export, Move, Duplicate, Add to, Status, then Remove and Delete.', 'New: Add to queue plays a song right after the one that\'s playing.', 'Versions added on the web app come into this computer and download in the background.'] },
   { v: '2.0.35', d: '2026-11-25', items: ['Share a song or a project with a link that plays in any browser: Copy link, who has access (anyone with the link, or only people signed in), allow downloads, play count, reset or turn off the link. From a project\'s ⋯ menu, the Share & export pop, and the web app.', 'Songs or covers that aren\'t in the cloud yet can be uploaded and shared in one step.'] },
@@ -8324,7 +8325,7 @@ function ctxMenu(x, y, items) {
 }
 function ctxItemHTML(it, i) {
   if (it.sep) return '<div class="ctx-sep" role="separator"></div>'; if (it.head) return `<div class="ctx-head">${esc(it.head)}</div>`;
-  const icon = it.icon ? ico(it.icon, 14) : '<span class="ctx-ic"></span>', kbd = it.kbd ? `<kbd>${esc(it.kbd)}</kbd>` : '';
+  const icon = it.svg ? `<i class="daw-i" style="--s:14px">${it.svg}</i>` : it.icon ? ico(it.icon, 14) : '<span class="ctx-ic"></span>', kbd = it.kbd ? `<kbd>${esc(it.kbd)}</kbd>` : '';
   if (it.cover != null) return `<button role="menuitem" class="ctx-i ctx-tile" data-act="${it.act}" data-id="${esc(it.id)}" title="${esc(it.label)}${it.has ? '' : ' · start a CD'}"><span class="ctx-cov" style="${it.cover}">${it.has ? '' : `<i>${ico('plus', 12)}</i>`}</span><span class="ctx-tn">${esc(it.label)}</span></button>`;
   if (it.sub) return `<button role="menuitem" aria-haspopup="menu" class="ctx-i has-sub" data-sub="${i}" ${it.sub.length ? '' : 'disabled'}>${icon}<span>${esc(it.label)}</span>${kbd}${ico('chevR', 12)}</button>`;
   return `<button role="menuitem" class="ctx-i ${it.danger ? 'danger' : ''}" data-act="${it.act}" ${it.k != null ? `data-k="${esc(it.k)}"` : ''} ${it.id ? `data-id="${esc(it.id)}"` : ''} ${it.confirm ? `data-confirm="${esc(it.confirm)}"` : ''} ${it.disabled ? 'disabled' : ''}>${icon}<span>${esc(it.label)}</span>${kbd}</button>`;
@@ -8394,7 +8395,7 @@ function trackMenu(t, inCol) { const base = trackMenuBase(t, inCol).filter(x => 
 function trackMenuBase(t, inCol) { /* grouped (bh-details): play · details & DAW · export, move, copy, status · remove, delete. The rest lives in the Details sheet */
   const on = S.cur === t.id && S.playing, L = (t.links || [])[t.linkDef] || (t.links || [])[0], dupT = targetsMenu([t.id], 'dup-to'), nv = (t.versions || []).length;
   return [{ head: dispTitle(t) }, { label: on ? 'Pause' : 'Play', act: 'play', id: t.id, icon: on ? 'pause' : 'play' },
-    ...(window.tpDesktop && tpDesktop.proj ? [L ? { label: `Open in ${dawName(L.daw)}${L.role ? ' (' + L.role + ')' : ''}`, act: 'proj-open', id: t.id, k: String(t.links.indexOf(L)), icon: 'play' } : { label: 'Link DAW session', icon: 'link', sub: dawLinkItems(t.id) }] : []),
+    ...(window.tpDesktop && tpDesktop.proj ? [L ? { label: `Open in ${dawName(L.daw)}${L.role ? ' (' + L.role + ')' : ''}`, act: 'proj-open', id: t.id, k: String(t.links.indexOf(L)), icon: 'play', svg: DAW_SVG[L.daw] || '' } /* the DAW's own icon, not a play arrow */ : { label: 'Link DAW session', icon: 'link', sub: dawLinkItems(t.id) }] : []),
     { label: 'Add to queue', act: 'ds-queue', id: t.id, icon: 'next' }, { sep: 1 },
     { label: 'Details…', act: 'ds-open', id: t.id, k: inCol ? 'col' : '', icon: 'sheet', kbd: nv ? plural(nv + 1, 'version') : '' }, { sep: 1 },
     { label: 'Export', act: 'bulk-export', k: t.id, icon: 'save' },
@@ -8436,13 +8437,13 @@ function dsHTML(id, x) {
   const X = `<button class="ds-ib" data-act="close-modal" aria-label="Close" title="Close">${ico('x', 18)}</button>`, back = `<button class="ds-ib" data-act="ds-back" data-id="${t.id}" aria-label="Back" title="Back">${ico('chevL', 18)}</button>`;
   const top = `<div class="ds-top">${back}${X}</div>`, wave = cls => `<canvas class="ds-wave ${cls || ''}" data-dswave="${t.id}" role="img" aria-label="Waveform of ${esc(dsCur(t).name)}"></canvas>`;
   if (sc === 'main') {
-    const row = (act, icon, label, o = {}) => `<button class="ds-row ${o.danger ? 'danger' : ''}" data-act="${act}" data-id="${t.id}" ${o.confirm ? `data-confirm="${esc(o.confirm)}"` : ''}>${ico(icon, 18)}<span>${esc(label)}</span>${o.small ? `<small>${esc(o.small)}</small>` : ''}${o.more ? ico('chevR', 14) : ''}</button>`;
+    const row = (act, icon, label, o = {}) => `<button class="ds-row ${o.danger ? 'danger' : ''}" data-act="${act}" data-id="${t.id}" ${o.confirm ? `data-confirm="${esc(o.confirm)}"` : ''}>${String(icon).startsWith('<') ? `<i class="daw-i" style="--s:18px">${icon}</i>` : ico(icon, 18)}<span>${esc(label)}</span>${o.small ? `<small>${esc(o.small)}</small>` : ''}${o.more ? ico('chevR', 14) : ''}</button>`;
     const card = rows => rows.filter(Boolean).length ? `<div class="ds-card">${rows.filter(Boolean).join('')}</div>` : '';
     const share = typeof openShare === 'function', stems = typeof openStemSplitter === 'function', nv = (t.versions || []).length, nl = (t.links || []).length;
     const right = [
       share ? `<div class="ds-card"><div class="ds-row ds-share"><button class="ds-rb" data-act="ds-share" data-id="${t.id}">${ico('share', 18)}<span>Share</span></button><button class="btn sm" data-act="ds-copylink" data-id="${t.id}">${ico('link', 13)} Copy link</button></div></div>` : '',
       card([row('ds-insights', 'chart', 'Insights', { small: plural(t.plays || 0, 'play'), more: 1 }), ro ? '' : row('ds-notes', 'sheet', 'Notes', { small: dsCur(t).note ? '1 note' : '', more: 1 }), ro ? '' : row('ds-replace', 'upload', 'Replace audio'), stems && !ro ? row('ds-stems', 'wave', 'Split stems') : '', row('ds-queue', 'next', 'Add to queue'),
-        window.tpDesktop && tpDesktop.proj && !ro ? ((L => L ? row('ds-daw', 'play', `Open in ${dawName(L.daw)}${L.role ? ' (' + L.role + ')' : ''}`) : row('ds-daw', 'link', 'Link DAW session', { more: 1 }))((t.links || [])[t.linkDef] || (t.links || [])[0])) : '']), /* the DAW stays one click away on the desktop */
+        window.tpDesktop && tpDesktop.proj && !ro ? ((L => L ? row('ds-daw', DAW_SVG[L.daw] || 'play', `Open in ${dawName(L.daw)}${L.role ? ' (' + L.role + ')' : ''}`) : row('ds-daw', 'link', 'Link DAW session', { more: 1 }))((t.links || [])[t.linkDef] || (t.links || [])[0])) : '']), /* the DAW stays one click away on the desktop */
       card([row('ds-export', 'save', 'Export'), here ? row('ds-move', 'move', 'Move', { more: 1 }) : '', ro ? '' : row('ds-dup', 'copy', 'Duplicate', { more: 1 })]),
       card([row('ds-tools', 'list', 'More tools', { small: nl ? plural(nl, 'project file') : '', more: 1 })]), /* the desktop's power features (Edit song, credits, DAW files, folders) behind one row */
       card([inCol && !ro ? row('ds-rm', 'x', 'Remove from project') : '', ro ? '' : row('ds-del', 'trash', 'Delete', { danger: 1, confirm: 'Click again to delete' })])].join('');

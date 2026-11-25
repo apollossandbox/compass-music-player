@@ -1,5 +1,5 @@
 {
-  "version": "2.0.37",
+  "version": "2.0.38",
   "installerVersion": "2.0.27",
   "live": {
     "shell": "1d58c0dd6475ba64",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "6c56ce3cddc4558e9c73f76085a643c38b8fae1bf96e08edccaacf1bd68ed50b",
-        "size": 1244526
+        "sha256": "b8339ca9f895c6d838a86a3b711c680b5578dca1b4e3dbfe5fb953bd3472e4cc",
+        "size": 1245199
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,16 @@
   "file": "Compass-Setup.exe",
   "size": 85020699,
   "sha256": "91a972fe32ee0bd67f5769b46b54ab05f9c5ba7f93c21cbf0ef1eb06b68e5da0",
-  "notes": "Clicking the song that's playing (the row, its title or its play button) starts it over instantly, without reloading it. The full-size cover window tilts only a little, and only while the cursor is on the cover; move off it and the cover sits flat and still.",
+  "notes": "Open in FL Studio (and every other DAW) shows the DAW's own icon instead of a play arrow, in the song menu and the song's Details sheet.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.38",
+      "d": "2026-11-25",
+      "items": [
+        "Open in FL Studio (and every other DAW) shows the DAW's own icon instead of a play arrow, in the song menu and the song's Details sheet."
+      ]
+    },
     {
       "v": "2.0.37",
       "d": "2026-11-25",
@@ -298,13 +305,6 @@
       "d": "2026-11-25",
       "items": [
         "Hidden sidebar: the button is gone. Click the left edge of the window (or Ctrl+B) to bring it back."
-      ]
-    },
-    {
-      "v": "2.0.18",
-      "d": "2026-11-25",
-      "items": [
-        "Upload and update bar: the check mark and percent sit inside the ring."
       ]
     }
   ]
