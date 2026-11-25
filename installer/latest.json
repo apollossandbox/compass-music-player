@@ -1,5 +1,5 @@
 {
-  "version": "2.0.53",
+  "version": "2.0.54",
   "installerVersion": "2.0.52",
   "live": {
     "shell": "4c72557841197fa7",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "400464923ef1cee1fc59108f08910f86eb07dab8bf89987dc27e55c647611018",
-        "size": 1363139
+        "sha256": "70d910c7b4b516febc104286ceacbdd9fc69566d6837918b1a896fdca5d6ecd1",
+        "size": 1363800
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,17 @@
   "file": "Compass-Setup.exe",
   "size": 85082401,
   "sha256": "dd84b9b70727a1dbac5a9b7720d54345df364f90105f76b49aeb72d3c75b1faf",
-  "notes": "Albums you get from the Store arrive sealed: tap Open album once to unlock them on all your devices. Albums you already own stay open.",
+  "notes": "Download and Export on phone and web work again. Recent downloads and uploads is tidy: background phone copies are one line, and the list shows the last 5 with short names.",
   "date": "2026-11-25",
   "changelog": [
+    {
+      "v": "2.0.54",
+      "d": "2026-11-25",
+      "items": [
+        "Download and Export on phone and web work again.",
+        "Recent downloads and uploads is tidy: background phone copies are one line, and the list shows the last 5 with short names."
+      ]
+    },
     {
       "v": "2.0.53",
       "d": "2026-11-25",
@@ -281,13 +289,6 @@
       "items": [
         "Share a song or a project with a link that plays in any browser: Copy link, who has access (anyone with the link, or only people signed in), allow downloads, play count, reset or turn off the link. From a project's ⋯ menu, the Share & export pop, and the web app.",
         "Songs or covers that aren't in the cloud yet can be uploaded and shared in one step."
-      ]
-    },
-    {
-      "v": "2.0.34",
-      "d": "2026-11-25",
-      "items": [
-        "Edits you make on the web app (new projects, added songs, renames, reorders, discs, covers, deletes) come into this computer on the next sync. Songs added on the web download in the background."
       ]
     }
   ]

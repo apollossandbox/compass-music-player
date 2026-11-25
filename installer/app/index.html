@@ -5725,6 +5725,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.54', d: '2026-11-25', items: ['Download and Export on phone and web work again.', 'Recent downloads and uploads is tidy: background phone copies are one line, and the list shows the last 5 with short names.'] },
   { v: '2.0.53', d: '2026-11-25', items: ['Albums you get from the Store arrive sealed: tap Open album once to unlock them on all your devices. Albums you already own stay open.'] },
   { v: '2.0.52', d: '2026-11-25', items: ['Settings › Graphics: choose Fast or Power saving graphics card (Fast by default).', '3D quality: Auto, Off, Low, Medium, High or Ultra. Off turns all 3D off and shows flat cases.', 'All graphics freeze while Compass Music Player is minimized or hidden; music keeps playing.', 'Phone: ⋯ at the top of a project to choose, upload or download its cover, or download the project.'] },
   { v: '2.0.51', d: '2026-11-25', items: ['Verified albums read Verified Digital Album #1; limited editions add the size (#1 of 500), unlimited ones show no ∞.'] },
@@ -8990,11 +8991,12 @@ function cdArrange(L, how) {
 const agoShort = t => { const s = Math.max(1, Math.round((Date.now() - t) / 1000)); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; };
 async function updMenu(x, y) {
   if (tpDesktop.updateInfo && !(UI.updAt > Date.now() - 60000)) { try { const i = await tpDesktop.updateInfo(!!S.prefs.expBuild); UI.updAt = Date.now(); UI.updAvail = i && i.available ? i.version : null; } catch (e) { } }
-  const X = (S.xferLog || []).slice(0, 8), U = (S.updLog || []).slice(0, 20);
+  const XL = S.xferLog || [], PH = XL.filter(x => /phones/i.test(x.verb || '')), X = XL.filter(x => !/phones/i.test(x.verb || '')).slice(0, 5), cut = t => (t = String(t || '')).length > 26 ? t.slice(0, 25) + '…' : t, U = (S.updLog || []).slice(0, 20);
   const items = [{ head: 'Compass Music Player ' + verName(APP_VERSION) },
     UI.updAvail ? { label: 'Install new update (' + verName(UI.updAvail) + ')', act: 'upd-check', icon: 'download' } : { label: 'Check for updates', act: 'upd-check', icon: 'repeat' },
     { sep: 1 }, { head: 'Recent downloads and uploads' },
-    ...(X.length ? X.map(x => ({ label: (x.err ? '✕ ' : '') + x.verb + ': ' + x.name + (x.n > 1 ? ' +' + (x.n - 1) : '') + ' · ' + agoShort(x.at), act: 'xfer-show', icon: /^Up/.test(x.verb) ? 'upload' : 'download' })) : [{ label: 'Nothing yet', act: 'xfer-show', icon: 'list' }]),
+    ...(PH.length ? [{ label: 'Phone copies ready · ' + PH.reduce((n, x) => n + (x.n || 1), 0) + ' songs · ' + agoShort(PH[0].at), act: 'xfer-show', icon: 'download' }] : []), /* background phone copies: one quiet line, not one per batch */
+    ...(X.length || PH.length ? X.map(x => ({ label: (x.err ? '✕ ' : '') + x.verb + ': ' + cut(x.name) + (x.n > 1 ? ' +' + (x.n - 1) : '') + ' · ' + agoShort(x.at), act: 'xfer-show', icon: /^Up/.test(x.verb) ? 'upload' : 'download' })) : [{ label: 'Nothing yet', act: 'xfer-show', icon: 'list' }]),
     { sep: 1 },
     { label: 'Background updates' + (U.length ? ' (' + U.length + ')' : ''), icon: 'update', sub: U.length ? U.map(u => ({ label: verName(u.v) + ' · ' + (u.fix ? 'fix, installed by itself' : 'installed') + ' · ' + agoShort(u.at), act: 'upd-log', icon: u.fix ? 'check' : 'download' })) : [{ label: 'None yet', act: 'upd-log', icon: 'list' }] },
     { label: "What's new", act: 'upd-log', icon: 'list' }];
