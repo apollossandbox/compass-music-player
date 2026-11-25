@@ -5097,6 +5097,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.31', d: '2026-11-25', items: ['Clicking the song that is playing starts it over from the top, with its start animation. A paused song resumes.', 'Phone and web: the menu on a project no longer has an Open row (tap the project to open it); the menu icons line up.'] },
   { v: '2.0.30', d: '2026-11-25', items: ['The CD Player\'s disc screen no longer has a Library button; All discs is the way back. Its icon is now three Compass discs stacked.', 'All discs no longer puts a grey box on a disc card.', 'The CD key on a project opens the clean view (just the case, the close button and the eye). The eye shows the full toolbar.', 'Light studio: the viewer\'s toolbar, arrows, caption and eye button are dark and readable.', 'Menus, dialogs and side panels no longer show light seams around their borders (no glass blur stacked inside glass).', 'The search box sits flat inside its pill, with no inner box.', 'Sync now also sends your 3D cases to the cloud, with a \'Sending 3D cases\' bar, so the phone shows the same cases as the desktop.', 'Phone and web: a project\'s Download, CD and Play are round keys like the desktop app (the CD key has the Compass logo).'] },
   { v: '2.0.29', d: '2026-11-25', items: ['Switching pages is smoother: the Library and project pages stay built in memory and come back instantly when nothing changed, scroll position included.', 'The sidebar no longer rebuilds on every page switch; only its highlight moves.', 'Small covers are saved on this computer, so after a restart the Library shows them right away instead of decoding full-size covers first.', 'The local database keeps one connection open instead of opening a new one for every file at startup.'] },
   { v: '2.0.28', d: '2026-11-25', items: ['The CD Player button opens the playing song\'s CD while music plays, otherwise every disc.', 'Light mode: the CD viewer\'s toolbar icons are dark and readable.'] },
@@ -7428,7 +7429,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'import': UI.importLink = ''; openModal('import'); break;
     case 'zip-pick': $('#mdropfile').click(); break;
     case 'filter': S.filter = k; refresh(); break;
-    case 'play': { if (S.cur === id) toggle(); else playTrack(id, curListIds.length ? curListIds : null); break; }
+    case 'play': { if (S.cur === id && !S.playing) toggle(); else playTrack(id, curListIds.length ? curListIds : null); /* the playing song: clicking it again starts it over (with its start animation); a paused one resumes */ break; }
     case 'toggle': toggle(); break;
     case 'prev': step(-1); break;
     case 'next': step(1); break;
@@ -7824,7 +7825,7 @@ document.addEventListener('pointerdown', e => {
 document.addEventListener('dblclick', e => {
   { const st = e.target.closest('.stile'); if (st) { clearTimeout(UI.stileT); act('col', { dataset: { id: st.dataset.id } }); return; } }
   { // double-click a song anywhere to play it
-    const r = e.target.closest('#list .row, .doc-row'); if (r && !e.target.closest('input, textarea, select, [data-rename]')) { const id = r.dataset.id; if (id && trk(id)) { if (S.cur !== id) playTrack(id); return; } }
+    const r = e.target.closest('#list .row, .doc-row'); if (r && !e.target.closest('input, textarea, select, [data-rename]')) { const id = r.dataset.id; if (id && trk(id)) { if (S.cur === id && !S.playing) toggle(); else playTrack(id); return; } }
   }
   const dn = e.target.closest('[data-discname]'); if (dn) return renameDisc(dn.dataset.discname);
   const n = e.target.closest('[data-rename]'); if (n) return startRename(n.dataset.rename); if (true) return; const f = null;

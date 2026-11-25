@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.31 · 2026-11-25
+
+- Clicking the song that is playing starts it over from the top, with its start animation. A paused song resumes.
+- Phone and web: the menu on a project no longer has an Open row (tap the project to open it); the menu icons line up.
+
 ## 2.0.30 · 2026-11-25
 
 - The CD Player's disc screen no longer has a Library button; All discs is the way back. Its icon is now three Compass discs stacked.
