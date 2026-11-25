@@ -2481,6 +2481,7 @@ html[data-look="cadet"][data-skin][data-tone] :is(h1, .title-in) { font-weight: 
 html[data-look="cadet"][data-skin][data-tone] .list .row.playing { background: linear-gradient(90deg, rgba(138,92,255,.2), rgba(138,92,255,.04)); border-color: rgba(138,92,255,.3); }
 html[data-look="cadet"][data-skin][data-tone="light"] .list .row.playing { background: linear-gradient(90deg, rgba(122,76,240,.13), rgba(122,76,240,.03)); border-color: rgba(122,76,240,.3); }
 html[data-look="cadet"][data-skin][data-tone] .switch::after { background: linear-gradient(180deg, #ffffff, #d6d9e3); }
+.cp-crfab { position: fixed; right: 32px; bottom: 112px; z-index: 60; box-shadow: var(--d-btn2, 0 6px 16px rgba(0,0,0,.25)); height: 44px; padding: 0 20px; font-size: 15px; border-radius: 22px; } /* All discs: CD Creator bottom-right (owner) */
 </style>
 
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
@@ -4240,15 +4241,17 @@ function stripXform(x, side, p) { const ex = stripEdge(side); if (side === 'R') 
 const toHex = c => { if (!c) return '#111111'; if (c[0] === '#') return c.length === 7 ? c : '#111111'; const m = c.match(/\d+(\.\d+)?/g); return m ? '#' + m.slice(0, 3).map(n => Math.round(+n).toString(16).padStart(2, '0')).join('') : '#111111'; };
 const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('');
 function cdCol() { const ok = x => cdOk(x) ? x : null; const c = ok(UI.cdForce && col(UI.cdForce)) || ok(UI.vw && UI.vwCol && col(UI.vwCol)) || ok(S.view === 'collection' && col(S.colId)) || ok(col(S.cd.colId)) || S.cols.find(x => !isFolder(x)); if (c) S.cd.colId = c.id; return c; }
-const cdFmt = c => c && (S.cd.fmts || {})[c.id] || '';
+const cdFmt = c => c ? 'cd100' : ''; /* Printer (CD100) is the only template; Classic designs were moved over (same trim, so art keeps its place) */
 const isCD100 = D => !!D && D._fmt === 'cd100';
 const T100 = { bleed: 3.175, safe: 3.175, traySafeX: 9.13, spineSafe: 1.3, spineWin: 9.52, discOff: 4.77 }; // measured from the CD100 / CDT100 / UD100 PDFs (mm)
 const FMT_NOTE = { front: 'Keep text inside the green safety line.', inside: 'Back of the booklet. Keep text inside the green safety line.',
   tray: 'Keep text inside the green lines. Spines fold at the dashes.', trayIn: 'The grey strip shows through the hinge on the front. The disc sits over the circle.',
   spineL: 'Keep text inside the green line.', spineR: 'Keep text inside the green line.', disc: 'Keep text inside the dashed rings.' };
+/* Classic is gone: every saved design moves to Printer (CD100) once. Both use the same trim sizes and layers are placed in trim mm, so artwork stays where it was; only the bleed (3 mm to 1/8 in) and the disc's print area change. */
+function cdTo100() { if (!S.cd || !S.cd.designs) return; const f = S.cd.fmts = S.cd.fmts || {}; let n = 0; for (const id of Object.keys(S.cd.designs)) if (f[id] !== 'cd100') { f[id] = 'cd100'; n++; } if (n) save(); }
 function design(c) {
   if (!S.cd.designs) S.cd.designs = {};
-  if (!S.cd.designs[c.id]) { (S.cd.fmts = S.cd.fmts || {})[c.id] = 'cd100'; } // new CDs use the CD100 set; existing ones stay Classic
+  if ((S.cd.fmts || {})[c.id] !== 'cd100') { (S.cd.fmts = S.cd.fmts || {})[c.id] = 'cd100'; } // every CD uses the CD100 set (see cdTo100)
   const D = S.cd.designs[c.id] || (S.cd.designs[c.id] = autoDesign(c));
   Object.defineProperty(D, '_fmt', { value: cdFmt(c), configurable: true, writable: true, enumerable: false });
   if (!D.trayIn) D.trayIn = { bg: '#f4f4f2', layers: [] };
@@ -5019,7 +5022,7 @@ function renderViewerBar() {
     <span class="vw-sep"></span>${ib('vw-prev', 'prev', 'Previous song (←)')}<button class="vw-ib play" data-act="vw-pp" title="Play or pause (Space)" aria-label="Play or pause">${ico(vwMine() ? 'pause' : 'play', 16)}</button>${ib('vw-next', 'next', 'Next song (→)')}
     ${fly('vol', ico(S.vol > 0 ? 'vol' : 'mute', 16), 'Volume · hold to mute', `<label class="vw-spd"><span>Volume</span><input type="range" min="0" max="1" step="0.01" value="${S.vol}" data-vol aria-label="Volume"></label>`, 'vw-mute')}
     <span class="vw-sep"></span><div class="vwp-fly ${UI.vwOpen === 'rot' ? 'open' : ''}" data-fly="rot"><button class="vw-ib vwp-trig vw-rot ${V.auto ? 'on' : ''}" data-hold="vw-auto" aria-pressed="${!!V.auto}" aria-expanded="${UI.vwOpen === 'rot'}" title="Auto-rotate (A) · hold to switch it on or off" aria-label="Auto-rotate">${logo(18)}</button><div class="vwp-pop"><button class="vwp-tog" data-act="vw-auto" aria-pressed="${!!V.auto}"><span>Auto-rotate</span><i class="vwp-sw ${V.auto ? 'on' : ''}"></i></button>${V.store ? '' : `<label class="vw-spd"><span>Case spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinCase ?? 1}" data-spin="spinCase" aria-label="Case spin speed"></label><label class="vw-spd"><span>Disc spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinDisc ?? 1}" data-spin="spinDisc" aria-label="Disc spin speed"></label>`}</div></div>${ib('vw-reset', 'undo', 'Reset view (R)')}
-    <span class="vw-sep"></span>${V.store ? `<button class="vw-ib vw-buy" data-act="store-buy" title="Buy CD${V.store.price != null ? ' · $' + V.store.price.toFixed(2) : ''}" aria-label="Buy CD">${ico('dollar', 16)}</button>` : ib('vw-bgmenu', 'image', 'Background', null, 'aria-haspopup="menu"') + ib('vw-exportmenu', 'save', 'Export', null, 'aria-haspopup="menu"')}
+    <span class="vw-sep"></span>${V.store ? `<button class="vw-ib vw-buy" data-act="store-buy" title="Buy CD${V.store.price != null ? ' · $' + V.store.price.toFixed(2) : ''}" aria-label="Buy CD">${ico('dollar', 16)}</button>` : ib('vw-bgmenu', 'image', 'Background', null, 'aria-haspopup="menu"') + ib('vw-exportmenu', 'save', 'Export', null, 'aria-haspopup="menu"') + ib('vw-edit', 'pen', 'Open in CD Creator (E)')}
     ${V.list ? '' : ib('vw-list', 'list', 'Songs (L)')}${ib('vw-full', UI.vwFull ? 'shrink' : 'fullscr', UI.vwFull ? 'Exit full screen (F)' : 'Full screen (F)', UI.vwFull)}`;
   applySlides();
 }
@@ -5200,7 +5203,7 @@ function renderPsProps() {
     const ts = colTracks(c), sec = totalSec(ts) + Math.max(0, ts.length - 1) * 2, cap = 4800, over = sec > cap;
     const bgs = [...(sh.strip ? ['none'] : []), '#ffffff', '#111111', ...pcolors(c).map(toHex), ...(sh.disc ? ['silver'] : [])];
     P.innerHTML = `<div class="psp-sec"><h4>${sh.name}</h4><p class="psp-facts"><span>Trim ${sh.size}</span><span>Bleed ${isCD100(design(c)) ? '⅛ in' : '3 mm'}</span></p><p class="psp-note">${isCD100(design(c)) ? FMT_NOTE[S.cd.sheet] || sh.note : sh.note}</p>
-        <span class="psp-lab">Template</span>${seg('cdfmt', [['', 'Classic'], ['cd100', 'Printer (CD100)']], cdFmt(c), 'cd-fmt', 'full')}
+        <span class="psp-lab">Template</span><p class="psp-note">Printer (CD100)</p>
         <span class="psp-lab">Background</span>
         <div class="swatches">${[...new Set(bgs)].map(b => `<button class="sw ${sd.bg === b ? 'on' : ''}" style="--c:${bgCss(b)}" data-act="cd-bg" data-k="${b}" aria-label="${b === 'silver' ? 'Unprinted silver' : b === 'none' ? 'None (tray card shows through)' : 'Color ' + b}" title="${b === 'none' ? 'None (tray card shows through)' : b === 'silver' ? 'Unprinted silver' : b}"></button>`).join('')}<label class="sw" style="--c:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);overflow:hidden" title="Custom color"><input type="color" id="cd-bg" value="${sd.bg === 'silver' || sd.bg === 'none' ? '#cccccc' : toHex(sd.bg)}" style="opacity:0;width:100%;height:100%;cursor:pointer" aria-label="Custom background color"></label></div></div>
       ${(() => { const { D, all } = designSet(c); return `<div class="psp-sec"><h4>Designs</h4>
@@ -5375,8 +5378,8 @@ function cdAct(a, el) {
     case 'cd-down': if (L) { const i = sd.layers.indexOf(L); if (i > 0) { [sd.layers[i], sd.layers[i - 1]] = [sd.layers[i - 1], sd.layers[i]]; renderCdPanel(); cdDirty(); save(); } } break;
     case 'cd-open': snd(S.cd.open ? 'tray-close' : 'tray-open'); S.cd.open = !S.cd.open; if (!S.cd.open) S.cd.discOut = false; renderPsOpts(); save(); break;
     case 'cd-disc': snd(S.cd.discOut ? 'disc-load' : 'disc-eject'); S.cd.discOut = !S.cd.discOut; renderPsOpts(); save(); break;
-    case 'cd-fmt': { const c = cdCol(); if (!c) break; (S.cd.fmts = S.cd.fmts || {})[c.id] = k || ''; if (!k) delete S.cd.fmts[c.id]; design(c); save(); if (C3) buildCase(); renderCD($('#main')); toast(k ? 'Template: Printer (CD100)' : 'Template: Classic'); break; }
-    case 'cd-sheet': UI.fontOpen = false; S.cd.sheet = k; UI.cdSel = { sheet: k, id: null }; if (S.cd.view === '3d') { if (k === 'inside') S.cd.open = true; if (k === 'trayIn') { S.cd.open = true; S.cd.discOut = true; } const face = { trayIn: [-.3, .35], spineL: [-.15, -1.45], spineR: [-.15, 1.45], front: [0, 0], inside: [-.25, -.4], tray: [-.25, 2.75], disc: [-.5, .2] }[k]; if (C3 && face) { C3.tx = face[0]; C3.ty = face[1] + Math.round((C3.ry - face[1]) / (Math.PI * 2)) * Math.PI * 2; } if (k === 'disc') S.cd.discOut = true; } refresh(); break;
+    case 'cd-fromplayer': { const L = cpList(), c = L[Math.min(UI.cpI || 0, L.length - 1)]; if (c) { if (cdNoEdit(c)) act('ctx-editany', { dataset: { id: c.id } }); else cdEditAny(c); }  break; }
+    case 'cd-sheet': UI.fontOpen = false; S.cd.sheet = k; UI.cdSel = { sheet: k, id: null }; if (S.cd.view === '3d') { if (k === 'front') { if (S.cd.open) snd('tray-close'); S.cd.open = false; S.cd.discOut = false; } /* Panel shows the closed case again */ if (k === 'inside') S.cd.open = true; if (k === 'trayIn') { S.cd.open = true; S.cd.discOut = true; } const face = { trayIn: [-.3, .35], spineL: [-.15, -1.45], spineR: [-.15, 1.45], front: [0, 0], inside: [-.25, -.4], tray: [-.25, 2.75], disc: [-.5, .2] }[k]; if (C3 && face) { C3.tx = face[0]; C3.ty = face[1] + Math.round((C3.ry - face[1]) / (Math.PI * 2)) * Math.PI * 2; } if (k === 'disc') S.cd.discOut = true; } refresh(); break;
     case 'cd-case': S.cd.caseType = k; if (C3) buildCase(); refresh(); break;
     case 'cd-tray': S.cd.tray = k; if (C3) buildCase(); refresh(); break;
     case 'cd-bg': sd.bg = k; renderCdPanel(); cdDirty(); save(); break;
@@ -6599,7 +6602,7 @@ function renderCDPlayer(m) {
   UI.cpI = Math.max(0, Math.min(L.length - 1, UI.cpI || 0)); UI.cpId = L[UI.cpI].id; const c = L[UI.cpI], src = cdLink(c) || c, ts = colTracks(src);
   const two = n => String(n).padStart(2, '0'), yr = (src.targetDate || '').slice(0, 4) || (src.created ? new Date(src.created).getFullYear() : '');
   const kind = (isMine(src) ? 'Digital ' : '') + (src.type === 'album' ? 'LP' : (KINDS[src.type] || 'Album'));
-  const top = `<header class="cp-top">${UI.cpGrid ? cpTools() : ''}<span class="grow"></span><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${UI.cpGrid ? ico('disc', 15) : discStack(19)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
+  const top = `<header class="cp-top">${UI.cpGrid ? cpTools() : ''}<span class="grow"></span><button class="btn sm${UI.cpGrid ? ' cp-crfab' : ''}" data-act="cd-fromplayer" title="Open ${esc(c.name)} in the CD Creator">${ico('pen', 15)} CD Creator</button><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${UI.cpGrid ? ico('disc', 15) : discStack(19)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
   if (UI.cpGrid) {
     if (UI.cpOn) { UI.cpOn = false; spLeave(); }
     if (L[UI.cpI || 0]) cdPrepare(L[Math.min(UI.cpI || 0, L.length - 1)]); /* the disc you're most likely to open is made ready while you look at the grid */
@@ -7977,7 +7980,12 @@ function coverPop(from) {
     tilt.style.transform = `perspective(1400px) rotateY(${cx * 5}deg) rotateX(${-cy * 5}deg)`; /* on the cover: a gentle tilt only */ glare.style.background = `radial-gradient(circle at ${(x + .5) * 100}% ${(y + .5) * 100}%, rgba(255,255,255,.22), transparent 55%)`; });
   el.addEventListener('pointerleave', () => { tilt.style.transform = ''; glare.style.background = ''; });
   el.addEventListener('click', e => { const d = e.target.closest('.cp-dots i'); if (d) { e.stopPropagation(); show(+d.dataset.n); } }, true);
-  el.tabIndex = -1; el.focus(); el.addEventListener('keydown', e => { if (cs.length > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); show(i + (e.key === 'ArrowRight' ? 1 : -1)); } });
+  el.tabIndex = -1; el.focus(); el.dataset.ownKeys = ''; /* while it's open its keys are its own: no Compass shortcuts, no Soundboard keybinds */
+  const NEXT = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 };
+  const onKey = e => { if (!el.isConnected) { removeEventListener('keydown', onKey, true); return; } if (e.key === 'Escape') return;
+    e.stopImmediatePropagation(); if (NEXT[e.key] || e.key === 'Home' || e.key === 'End') { e.preventDefault(); if (cs.length > 1) show(e.key === 'Home' ? 0 : e.key === 'End' ? cs.length - 1 : i + NEXT[e.key]); } };
+  addEventListener('keydown', onKey, true);
+  let wheelAt = 0; el.addEventListener('wheel', e => { e.preventDefault(); if (cs.length < 2 || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 4) return; const now = performance.now(); if (now - wheelAt < 280) return; wheelAt = now; show(i + ((e.deltaY || e.deltaX) > 0 ? 1 : -1)); }, { passive: false });
 }
 addEventListener('keydown', e => { if (e.key === 'Escape') { const p = $('#coverpop'); if (p) p.remove(); } });
 function mediaMeta(t) {
@@ -9150,7 +9158,7 @@ document.addEventListener('keydown', e => {
 /* scrubbing */
 let seeking = null;
 function seekTo(e) { const r = seeking.getBoundingClientRect(), p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); if (S.cur) { Engine.seek(p * Engine.dur()); tick(); } }
-document.addEventListener('pointerdown', e => { if (e.target.id === 'cd2d') return start2D(e); const s = e.target.closest('[data-seek]'); if (s) { seeking = s; s.setPointerCapture(e.pointerId); seekTo(e); } });
+document.addEventListener('pointerdown', e => { if (e.target.id === 'cd2d') return start2D(e); if ((e.target.id === 'psscroll' || e.target.id === 'cdview') && UI.cdSel && UI.cdSel.id && S.cd.view !== '3d' && e.button === 0) { UI.cdSel = { sheet: S.cd.sheet, id: null }; UI.cdMulti.clear(); renderCdPanel(); draw2D(); return; } /* a click beside the sheet lets go of the selection */ const s = e.target.closest('[data-seek]'); if (s) { seeking = s; s.setPointerCapture(e.pointerId); seekTo(e); } });
 document.addEventListener('pointermove', e => { if (seeking) seekTo(e); if (drag2) move2D(e); });
 document.addEventListener('pointerup', () => { seeking = null; if (drag2) { drag2 = null; save(); if (UI.guides && UI.guides.length) { UI.guides = []; cdDirty(); } } });
 /* drag: reorder (swap) inside a project, add to a project in the sidebar, or drop files */
@@ -9277,7 +9285,17 @@ document.addEventListener('dblclick', e => {
   inp.addEventListener('keydown', k => { k.stopPropagation(); if (k.key === 'Enter') done(true); if (k.key === 'Escape') done(false); });
   inp.addEventListener('blur', () => done(true), { once: true });
 });
-document.addEventListener('wheel', e => { if (e.target.id === 'cd2d' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); cdZoom(e.deltaY < 0 ? 'in' : 'out'); } }, { passive: false });
+/* CD Creator canvas wheel: over the selected image it resizes that image; anywhere else on the canvas area it zooms (Ctrl+wheel always zooms, Shift+wheel scrolls sideways) */
+let cdWheelAcc = 0;
+document.addEventListener('wheel', e => {
+  const t = e.target; if (!(t instanceof Element) || !t.closest('#psscroll') || S.cd.view === '3d' || e.shiftKey) return;
+  e.preventDefault(); if (!(e.ctrlKey || e.metaKey)) { const L = selLayer(), cv = $('#cd2d');
+    if (t === cv && L && L.type === 'img' && !L.locked && !S.cd.lock && UI.p2d) { const r = cv.getBoundingClientRect(), p = UI.p2d, key = S.cd.sheet, ls = UI.cdSel.sheet;
+      if (ls === key || onTraySpine(key, ls)) { const [mx, my] = toSheet(key, ls, (e.clientX - r.left) / p - BLEED, (e.clientY - r.top) / p - BLEED);
+        const a = -L.rot * Math.PI / 180, dx = mx - L.x, dy = my - L.y, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+        if (Math.abs(lx) <= L.w / 2 && Math.abs(ly) <= layerH(L) / 2) { L.w = Math.max(3, L.w * Math.pow(1.04, -Math.sign(e.deltaY) * Math.min(3, Math.max(1, Math.abs(e.deltaY) / 60)))); cdDirty(); syncProps(); save(); return; } } } }
+  cdWheelAcc += e.deltaMode ? e.deltaY * 40 : e.deltaY; if (Math.abs(cdWheelAcc) < 50) return; cdZoom(cdWheelAcc < 0 ? 'in' : 'out'); cdWheelAcc = 0;
+}, { passive: false });
 
 /* ---------- editor controls: history, clipboard, lock, arrange, flip, context menus ---------- */
 Object.assign(IC, {
@@ -10066,7 +10084,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   if (S.cur) Engine.load(trk(S.cur));
   if (S.view === 'collection' && !col(S.colId)) S.view = 'library';
   verifyMigrate(); ownMigrate(); try { if (localStorage.getItem('compass.pathcheck')) { localStorage.removeItem('compass.pathcheck'); setTimeout(pathCheck, 1500); } } catch (e) { } setTimeout(durAudit, 4000);
-  applyPrefs(); const vis = document.documentElement.style; vis.visibility = 'hidden'; refresh(); renderEq();
+  cdTo100(); applyPrefs(); const vis = document.documentElement.style; vis.visibility = 'hidden'; refresh(); renderEq();
   imgFirstScreen().catch(() => { }).finally(() => { vis.visibility = ''; (window.requestIdleCallback || setTimeout)(imgWarmAll, { timeout: 2000 }); }); /* the first screen shows with its pictures already decoded; then the rest warms */
   if (plugOn('soundboard')) setTimeout(() => plugStart('soundboard'), 1200); /* on: start quietly after Compass is up, so its hotkeys work everywhere */ document.body.classList.toggle('side-off', !!S.sideOff); { const b = $('.side-show'); if (b) b.innerHTML = ico('chevR', 15); }
   if (!S.tracks.length && !S.cols.length) setTimeout(() => recoverOffer(true), 900);

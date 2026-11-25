@@ -24,6 +24,7 @@
     window.addEventListener('keydown', (e) => {
       if (!env || e.repeat || e.defaultPrevented || !binds.map.size) return;
       if (!binds.everywhere && !env.visible()) return;
+      if (document.querySelector('[data-own-keys]')) return; // a full-screen overlay (cover viewer) is using the keys
       if (typing(document.activeElement) || document.activeElement === frame) return;
       const a = accel(e), id = a && binds.map.get(a); if (!id) return;
       e.preventDefault(); e.stopPropagation(); // the board's key wins over Compass's own shortcut for it
