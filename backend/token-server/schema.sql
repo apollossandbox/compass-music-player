@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS codes (
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 
 -- cloud library accounts: storage used, trial start, plan
-CREATE TABLE IF NOT EXISTS cloud_users (uid TEXT PRIMARY KEY, bytes INTEGER NOT NULL DEFAULT 0, trial_start INTEGER NOT NULL, plan TEXT NOT NULL DEFAULT 'trial', limit_bytes INTEGER, library_at INTEGER, plan_until INTEGER, plan_note TEXT);
+CREATE TABLE IF NOT EXISTS cloud_users (uid TEXT PRIMARY KEY, bytes INTEGER NOT NULL DEFAULT 0, trial_start INTEGER NOT NULL, plan TEXT NOT NULL DEFAULT 'trial', limit_bytes INTEGER, library_at INTEGER, plan_until INTEGER, plan_note TEXT, lib_bytes INTEGER NOT NULL DEFAULT 0, edits_bytes INTEGER NOT NULL DEFAULT 0);
 
 CREATE TABLE IF NOT EXISTS client_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, at INTEGER NOT NULL, app TEXT, what TEXT, detail TEXT);
 
@@ -159,3 +159,8 @@ CREATE TABLE IF NOT EXISTS shares (
 CREATE UNIQUE INDEX IF NOT EXISTS shares_owner_ref ON shares(uid, kind, ref);
 -- 013 folder links: folder = JSON {groups: [{id, title, artist, cover}], icon}; each item in a folder link has g (its project)
 ALTER TABLE shares ADD COLUMN folder TEXT;
+
+-- 016 (bh-sec3): tracked multipart uploads (reserved space, cleaned up hourly) and single-use WebSocket tickets
+CREATE TABLE IF NOT EXISTS cloud_mpu (upload_id TEXT PRIMARY KEY, uid TEXT NOT NULL, key TEXT NOT NULL, size INTEGER NOT NULL, created INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS cloud_mpu_created ON cloud_mpu (created);
+CREATE TABLE IF NOT EXISTS ws_tickets (ticket TEXT PRIMARY KEY, uid TEXT NOT NULL, chat_id TEXT NOT NULL, device TEXT NOT NULL, expires INTEGER NOT NULL);

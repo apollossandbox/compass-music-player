@@ -18,6 +18,8 @@ import { mobilePage } from './mobile.js';
 import { cloudRoute } from './cloud.js';
 import { profilesRoute } from './profiles.js';
 import { msgRoute, ChatRoom, msgCleanup } from './messages.js';
+import { hit, clientIp, slowDown, parseRange } from './limits.js';
+import { mpuCleanup } from './cloud.js';
 import { shareRoute } from './share.js'; // link sharing: /v1/shares (owner) and /s/:id (public)
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
 const fail = (status, error) => json({ error }, status);
@@ -55,9 +57,19 @@ let signKey = null, macKey = null;
 async function mac(env) { if (!macKey) { const { d } = JSON.parse(env.TOKEN_KEY); macKey = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('stream:' + d)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']); } return macKey; }
 /* files people uploaded are only ever served as media: an uploaded HTML or SVG file must never run as a page on this site */
 const safeType = t => { t = String(t || '').toLowerCase().split(';')[0].trim(); return /^(audio|video|model)\/[a-z0-9.+-]+$/.test(t) || (/^image\/[a-z0-9.+-]+$/.test(t) && !t.includes('svg')) ? t : t ? 'application/octet-stream' : 'audio/mpeg'; };
+/* the web app and admin pages (bh-sec3): never inside someone else's frame (clickjacking), HTTPS only, no plug-ins, no base hijack.
+   Script sources are left open (the pages load Firebase and three.js from CDNs and use inline scripts). */
+const PAGE_HDRS = { 'content-security-policy': "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'", 'x-frame-options': 'DENY', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-content-type-options': 'nosniff', 'permissions-policy': 'microphone=(), geolocation=()' };
+const HSTS = 'max-age=31536000; includeSubDomains';
+/* drafts (bh-sec3): an unlisted release's cover and CD design are only for admins and people who own a copy */
+async function releaseSeen(req, env, id) {
+  const rel = await env.DB.prepare('SELECT listed, cover FROM releases WHERE id = ?').bind(id).first(); if (!rel) return null; if (rel.listed) return rel;
+  const u = await firebaseUser(req, env); if (!u) return null; if (isAdmin(u, env)) return rel;
+  return (await env.DB.prepare('SELECT 1 FROM tokens WHERE owner = ? AND release = ?').bind(u.uid, id).first()) ? rel : null;
+}
 const SAFE_HDRS = { 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox" };
 async function streamLink(env, rel, name, uid) { const body = b64u(new TextEncoder().encode(JSON.stringify({ r: rel, n: name, u: uid, e: Date.now() + 6 * 3600e3 }))); return '/v1/s/' + body + '.' + b64u(await crypto.subtle.sign('HMAC', await mac(env), new TextEncoder().encode(body))); }
-async function streamCheck(env, t) { const [body, sig] = String(t).split('.'); if (!sig) return null; let ok = false; try { ok = await crypto.subtle.verify('HMAC', await mac(env), unb64u(sig), new TextEncoder().encode(body)); } catch (e) { } if (!ok) return null; const x = JSON.parse(new TextDecoder().decode(unb64u(body))); return x.e > Date.now() ? x : null; }
+async function streamCheck(env, t) { const [body, sig] = String(t).split('.'); if (!sig) return null; let ok = false; try { ok = await crypto.subtle.verify('HMAC', await mac(env), unb64u(sig), new TextEncoder().encode(body)); } catch (e) { } if (!ok) return null; try { const x = JSON.parse(new TextDecoder().decode(unb64u(body))); return x && x.e > Date.now() ? x : null; } catch (e) { return null; } }
 async function signer(env) {
   if (!signKey) { const { alg, key_ops, ...jwk } = JSON.parse(env.TOKEN_KEY); signKey = await crypto.subtle.importKey('jwk', jwk, { name: 'Ed25519' }, false, ['sign']); }
   return signKey;
@@ -95,22 +107,24 @@ async function route(req, env) {
   if (p === '/v1/health') return json({ ok: true });
   if (p === '/v1/key') return json({ alg: 'Ed25519', key: publicKey(env) });
   const fbCfg = { apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT };
-  if (p === '/app' || p === '/app/') return new Response(mobilePage(fbCfg), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+  if (p === '/app' || p === '/app/') return new Response(mobilePage(fbCfg), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...PAGE_HDRS } });
   { const sm = p.match(/^\/v1\/s\/([A-Za-z0-9_.-]+)$/); if (sm && m === 'GET') { // a signed stream link; supports Range so the player can skip
     const x = await streamCheck(env, sm[1]); if (!x) return fail(403, 'This link has expired'); if (!env.FILES) return fail(503, 'Downloads are not switched on yet');
-    const key = x.r.startsWith('@') ? `users/${x.r.slice(1)}/${x.n}` : `releases/${x.r}/${x.n}`, rg = req.headers.get('range'), mm = rg && rg.match(/bytes=(\d*)-(\d*)/);
-    if (mm) { const head = await env.FILES.head(key); if (!head) return fail(404, 'File not found'); const size = head.size, start = mm[1] ? +mm[1] : size - +mm[2], end = mm[1] && mm[2] ? Math.min(+mm[2], size - 1) : size - 1;
-      const obj = await env.FILES.get(key, { range: { offset: start, length: end - start + 1 } }); return new Response(obj.body, { status: 206, headers: { 'content-type': safeType(head.httpMetadata && head.httpMetadata.contentType), ...SAFE_HDRS, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1), 'accept-ranges': 'bytes', 'access-control-allow-origin': '*' } }); }
+    const key = x.r.startsWith('@') ? `users/${x.r.slice(1)}/${x.n}` : `releases/${x.r}/${x.n}`, rg = req.headers.get('range');
+    if (rg) { const head = await env.FILES.head(key); if (!head) return fail(404, 'File not found'); const size = head.size, R = parseRange(rg, size);
+      const hd = { 'content-type': safeType(head.httpMetadata && head.httpMetadata.contentType), ...SAFE_HDRS, 'accept-ranges': 'bytes', 'access-control-allow-origin': '*' };
+      if (R && R.bad) return new Response(null, { status: 416, headers: { ...hd, 'content-range': `bytes */${size}` } });
+      if (R) { const obj = await env.FILES.get(key, { range: { offset: R.start, length: R.end - R.start + 1 } }); return new Response(obj.body, { status: 206, headers: { ...hd, 'content-range': `bytes ${R.start}-${R.end}/${size}`, 'content-length': String(R.end - R.start + 1) } }); } }
     const obj = await env.FILES.get(key); if (!obj) return fail(404, 'File not found');
     return new Response(obj.body, { headers: { 'content-type': safeType(obj.httpMetadata && obj.httpMetadata.contentType), ...SAFE_HDRS, 'content-length': String(obj.size), 'accept-ranges': 'bytes', 'access-control-allow-origin': '*' } }); } }
-  if (p === '/admin' || p === '/admin/') return new Response(adminPage({ apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+  if (p === '/admin' || p === '/admin/') return new Response(adminPage({ apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...PAGE_HDRS } });
   // the public Store: listed releases and their covers
   if (p === '/v1/store' && m === 'GET') { const rows = (await env.DB.prepare('SELECT id, title, artist, free, price, size, minted, cover, files, description, created, updated, cdkit, artist_user, theme FROM releases WHERE listed = 1 ORDER BY created DESC').all()).results; const fr = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first().catch(() => null); return json({ front: fr ? JSON.parse(fr.value) : {}, releases: rows.map(({ files, cdkit, ...r }) => ({ ...r, songs: JSON.parse(files || '[]'), cover: r.cover ? '/v1/store/' + r.id + '/cover?v=' + (r.updated || 0) : null, cdkit: (() => { try { const k = JSON.parse(cdkit || 'null'); return k && k.keys && k.keys.length ? k : null; } catch (e) { return null; } })() })) }); }
   { const kc = p.match(/^\/v1\/store\/([^/]+)\/cd\/([a-zA-Z]{2,12})$/); if (kc && m === 'GET') { // a baked panel of a release's CD design
-    const glb = kc[2] === 'model', obj = env.FILES && await env.FILES.get(`releases/${decodeURIComponent(kc[1])}/cd/${kc[2]}.${glb ? 'glb' : 'png'}`); if (!obj) return fail(404, 'No CD design');
+    if (!(await releaseSeen(req, env, decodeURIComponent(kc[1])))) return fail(404, 'No CD design'); const glb = kc[2] === 'model', obj = env.FILES && await env.FILES.get(`releases/${decodeURIComponent(kc[1])}/cd/${kc[2]}.${glb ? 'glb' : 'png'}`); if (!obj) return fail(404, 'No CD design');
     return new Response(obj.body, { headers: { 'content-type': glb ? 'model/gltf-binary' : 'image/png', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } }); } }
   if (p === '/v1/store/banner' && m === 'GET') { const obj = env.FILES && await env.FILES.get('store/banner'); if (!obj) return fail(404, 'No banner'); return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*', ...SAFE_HDRS } }); }
-  { const sc = p.match(/^\/v1\/store\/([^/]+)\/cover$/); if (sc && m === 'GET') { const rel = await env.DB.prepare('SELECT cover FROM releases WHERE id = ?').bind(decodeURIComponent(sc[1])).first(); const obj = rel && rel.cover && env.FILES && await env.FILES.get(`releases/${decodeURIComponent(sc[1])}/${rel.cover}`); if (!obj) return fail(404, 'No cover');
+  { const sc = p.match(/^\/v1\/store\/([^/]+)\/cover$/); if (sc && m === 'GET') { const rel = await releaseSeen(req, env, decodeURIComponent(sc[1])); const obj = rel && rel.cover && env.FILES && await env.FILES.get(`releases/${decodeURIComponent(sc[1])}/${rel.cover}`); if (!obj) return fail(404, 'No cover');
     return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*', ...SAFE_HDRS } }); } }
 
   { const pr = await profilesRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env), isAdmin: u => isAdmin(u, env) }); if (pr) return pr; } // profiles, follows, blocks (src/profiles.js; some work signed out)
@@ -119,7 +133,7 @@ async function route(req, env) {
   if (!user) return fail(401, 'Sign in first');
   const body = m === 'POST' && !p.startsWith('/v1/admin/upload/') && !p.startsWith('/v1/cloud') ? await req.json().catch(() => ({})) : {};
 
-  if (p === '/v1/log' && m === 'POST') { await env.DB.prepare('INSERT INTO client_logs (uid, at, app, what, detail) VALUES (?, ?, ?, ?, ?)').bind(user.uid, Date.now(), String(body.app || '').slice(0, 20), String(body.what || '').slice(0, 80), String(body.detail || '').slice(0, 600)).run().catch(() => {}); return json({ ok: true }); } // errors the apps report
+  if (p === '/v1/log' && m === 'POST') { if (await hit(env, user.uid + ':log', 60, 60e3) || await hit(env, 'ip:' + clientIp(req) + ':log', 300, 60e3)) return slowDown(json); await env.DB.prepare('INSERT INTO client_logs (uid, at, app, what, detail) VALUES (?, ?, ?, ?, ?)').bind(user.uid, Date.now(), String(body.app || '').slice(0, 20), String(body.what || '').slice(0, 80), String(body.detail || '').slice(0, 600)).run().catch(() => {}); return json({ ok: true }); } // errors the apps report
   { const cr = await cloudRoute(req, env, user, p, m, json, fail, streamLink); if (cr) return cr; }
   if (p === '/v1/stream' && m === 'POST') {
     const rel = String(body.release || ''), own = await env.DB.prepare('SELECT id, redeemed FROM tokens WHERE owner = ? AND release = ?').bind(user.uid, rel).first(); if (!own) return fail(403, "You don't own this album"); if (own.redeemed == null) return sealedFail();
@@ -147,6 +161,7 @@ async function route(req, env) {
     return json({ token: r.token.id, release: rel.id, already: !!r.already, redeemed: r.token.redeemed ?? null, cert: await certFor(env, r.token) });
   }
   if (p === '/v1/redeem' && m === 'POST') {
+    if (await hit(env, user.uid + ':redeem', 20, 3600e3) || await hit(env, 'ip:' + clientIp(req) + ':redeem', 60, 3600e3)) return slowDown(json, 3600); // codes can't be guessed by trying many
     const code = normCode(body.code); if (code.length < 8) return fail(400, 'That code isn\'t valid');
     const hash = await sha256(code), row = await env.DB.prepare('SELECT * FROM codes WHERE hash = ?').bind(hash).first();
     if (!row) return fail(404, 'That code isn\'t valid');
@@ -258,7 +273,8 @@ async function route(req, env) {
 }
 
 export default {
-  async fetch(req, env) { try { return await route(req, env); } catch (e) { return fail(500, env.DEV_AUTH === '1' ? 'Server error: ' + e.message : 'Server error'); } },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(msgCleanup(env).catch(() => 0)); }, // hourly: files sent in chats are deleted after one week
+  async fetch(req, env) { let r; try { r = await route(req, env); } catch (e) { r = fail(500, env.DEV_AUTH === '1' ? 'Server error: ' + e.message : 'Server error'); }
+    if (r.status !== 101 && !r.webSocket) { try { r.headers.set('strict-transport-security', HSTS); } catch (e) { r = new Response(r.body, r); r.headers.set('strict-transport-security', HSTS); } } return r; },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(msgCleanup(env).catch(() => 0)); ctx.waitUntil(mpuCleanup(env).catch(() => 0)); ctx.waitUntil(env.DB.prepare('DELETE FROM ws_tickets WHERE expires < ?').bind(Date.now()).run().catch(() => 0)); }, // hourly: also abandoned big uploads and old socket tickets // hourly: files sent in chats are deleted after one week
 };
 export { ChatRoom }; // Durable Object: live events for one chat
