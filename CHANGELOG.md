@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.45 · 2026-11-25
+
+- The song's Details sheet shows the Compass disc in polished silver (it turns while the song plays) instead of a round CD.
+- Add to queue is no longer in the Details sheet (it's still in the song's right-click menu).
+
 ## 2.0.44 · 2026-11-25
 
 - New look for the song Details sheet: a silver mini CD that turns while the song plays, the waveform on a glass strip, and the actions as one menu with chrome keys.
