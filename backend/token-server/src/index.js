@@ -15,7 +15,7 @@ import { account as cloudAccount, limitOf, canUpload, TRIAL_MS } from './cloud.j
 import { mobilePage } from './mobile.js';
 import { cloudRoute } from './cloud.js';
 import { profilesRoute } from './profiles.js';
-import { msgRoute, ChatRoom } from './messages.js';
+import { msgRoute, ChatRoom, msgCleanup } from './messages.js';
 import { shareRoute } from './share.js'; // link sharing: /v1/shares (owner) and /s/:id (public)
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
 const fail = (status, error) => json({ error }, status);
@@ -242,5 +242,6 @@ async function route(req, env) {
 
 export default {
   async fetch(req, env) { try { return await route(req, env); } catch (e) { return fail(500, env.DEV_AUTH === '1' ? 'Server error: ' + e.message : 'Server error'); } },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(msgCleanup(env).catch(() => 0)); }, // hourly: files sent in chats are deleted after one week
 };
 export { ChatRoom }; // Durable Object: live events for one chat

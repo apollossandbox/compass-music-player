@@ -27,3 +27,7 @@ class_name = "ChatRoom"
 tag = "v1-chatroom"
 new_sqlite_classes = ["ChatRoom"]
 # Optional secret (wrangler secret put): MSG_PEPPER keys the PIN-backup checks; without it the TOKEN_KEY is used.
+
+# hourly cleanup: files sent in chats are deleted after one week
+[triggers]
+crons = ["23 * * * *"]

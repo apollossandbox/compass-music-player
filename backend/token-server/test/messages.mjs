@@ -261,6 +261,34 @@ ok("you can't add people to a DM", (await alice.call(`/v1/msg/chats/${dm}/member
   ok('an attachment over 25 MB is refused', (await carol.call(`/v1/msg/chats/${cd.j.chat.id}/att`, { method: 'PUT', raw: new Uint8Array(25 * 1024 * 1024 + 1) })).s === 413);
   ok('delete for everyone removes the attachment', (await carol.call(`/v1/msg/chats/${cd.j.chat.id}/messages/${m.id}/delete`, { body: {} })).s === 200 && (await dave.call(`/v1/msg/chats/${cd.j.chat.id}/att/${body.att.id}`)).s === 404); }
 
+/* ---------- files in chats: one week for files sent in a chat; cloud files by reference; saving to your cloud counts ---------- */
+{ const { msgCleanup } = await import('../src/messages.js'); const R2 = await mf.getR2Bucket('FILES'), chat = cd.j.chat.id;
+  const { blob } = await E.encryptAttachment(E.randomBytes(3000));
+  const up = await carol.call(`/v1/msg/chats/${chat}/att`, { method: 'PUT', raw: blob }); ok('a file sent in a chat lasts one week', up.s === 200 && Math.abs(up.j.expires - Date.now() - 7 * 24 * 3600e3) < 60e3);
+  ok('it downloads within the week', (await dave.call(`/v1/msg/chats/${chat}/att/${up.j.att}`)).s === 200);
+  await db.prepare('UPDATE msg_blobs SET expires = ? WHERE key = ?').bind(Date.now() - 1000, `msg/${chat}/${up.j.att}`).run();
+  ok('after the week the link says expired', (await dave.call(`/v1/msg/chats/${chat}/att/${up.j.att}`)).s === 410 && !(await R2.get(`msg/${chat}/${up.j.att}`)));
+  const up2 = await carol.call(`/v1/msg/chats/${chat}/att`, { method: 'PUT', raw: blob }); await db.prepare('UPDATE msg_blobs SET expires = ? WHERE key = ?').bind(Date.now() - 1000, `msg/${chat}/${up2.j.att}`).run();
+  const n = await msgCleanup({ DB: db, FILES: R2 }); ok('the hourly cleanup deletes expired files', n >= 1 && !(await R2.get(`msg/${chat}/${up2.j.att}`)) && !(await db.prepare('SELECT 1 FROM msg_blobs WHERE key = ?').bind(`msg/${chat}/${up2.j.att}`).first()));
+  ok('sent files count against nobody\'s storage', !(await db.prepare("SELECT 1 FROM cloud_users WHERE uid = 'carol' AND bytes > 0").first()));
+  await R2.put('users/carol/files/song1', new Uint8Array(4000).fill(5), { httpMetadata: { contentType: 'audio/mpeg' } });
+  await R2.put('users/carol/files/page1', new TextEncoder().encode('<script>alert(1)</script>'), { httpMetadata: { contentType: 'text/html' } });
+  ok("you can only share a file that's in your own cloud", (await carol.call(`/v1/msg/chats/${chat}/cloudref`, { body: { key: 'nope' } })).s === 404 && (await carol.call(`/v1/msg/chats/${chat}/cloudref`, { body: { key: '../dave/x' } })).s === 400);
+  const ref = await carol.call(`/v1/msg/chats/${chat}/cloudref`, { body: { key: 'song1', name: 'Song 1.mp3' } }); ok('share a cloud file by reference (no expiry)', ref.s === 200 && ref.j.expires === null && ref.j.size === 4000);
+  const g = await dave.call(`/v1/msg/chats/${chat}/ref/${ref.j.ref}`); ok('a member plays or downloads it', g.s === 200);
+  ok("a non-member can't get it", (await eve.call(`/v1/msg/chats/${chat}/ref/${ref.j.ref}`)).s === 404);
+  const rg = await mf.dispatchFetch(`http://x/v1/msg/chats/${chat}/ref/${ref.j.ref}`, { headers: { authorization: 'Bearer dev:' + dave.as, range: 'bytes=100-199' } }); ok('cloud files support seeking (Range)', rg.status === 206 && (await rg.arrayBuffer()).byteLength === 100);
+  const html = await carol.call(`/v1/msg/chats/${chat}/cloudref`, { body: { key: 'page1' } }); const hr = await mf.dispatchFetch(`http://x/v1/msg/chats/${chat}/ref/${html.j.ref}`, { headers: { authorization: 'Bearer dev:' + dave.as } }); await hr.arrayBuffer();
+  ok('a shared HTML file is never served as a page', hr.headers.get('content-type') === 'application/octet-stream' && /sandbox/.test(hr.headers.get('content-security-policy') || ''));
+  ok('files sent in a chat are saved on your device, not by the server', (await dave.call(`/v1/msg/chats/${chat}/save`, { body: { att: 'x' } })).s === 400);
+  const sv = await dave.call(`/v1/msg/chats/${chat}/save`, { body: { ref: ref.j.ref, as: 'from-carol' } }); const dv = await db.prepare("SELECT bytes FROM cloud_users WHERE uid = 'dave'").first();
+  ok('saving a shared cloud file to your cloud counts against your storage', sv.s === 200 && dv && dv.bytes === 4000 && !!(await R2.get('users/dave/files/from-carol')));
+  ok("eve can't save a file from a chat she isn't in", (await eve.call(`/v1/msg/chats/${chat}/save`, { body: { ref: ref.j.ref } })).s === 404);
+  await db.prepare("UPDATE cloud_users SET bytes = limit_bytes WHERE uid = 'dave'").run().catch(() => {}); await db.prepare("UPDATE cloud_users SET bytes = 999999999999 WHERE uid = 'dave'").run();
+  ok('a full cloud refuses the save (downloading stays free)', (await dave.call(`/v1/msg/chats/${chat}/save`, { body: { ref: ref.j.ref, as: 'again' } })).s === 413 && (await dave.call(`/v1/msg/chats/${chat}/ref/${ref.j.ref}`)).s === 200);
+  await R2.delete('users/carol/files/song1'); ok('if the sender removes it from their cloud, the link says so', (await dave.call(`/v1/msg/chats/${chat}/ref/${ref.j.ref}`)).s === 410);
+}
+
 /* ---------- report ---------- */
 { const r = await dave.call('/v1/msg/report', { body: { chatId: cd.j.chat.id, reason: 'spam', messages: [{ id: 'm1', sender: 'carol', at: 1, text: 'buy now' }] } });
   ok('report what you chose to attach', r.s === 200 && r.j.id > 0);

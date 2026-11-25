@@ -34,9 +34,17 @@
 //   POST /v1/msg/report {chatId, who, reason, messages:[{id, sender, at, text}]}
 //   GET  /v1/msg/admin/reports   POST /v1/msg/admin/reports/:id {status}     (admin)
 import { verifyDevice, verifyMessage, importPublicKeys, b64u, unb64u, utf8 } from '../../../shared/e2e.js';
+import { account as cloudAccount, limitOf as cloudLimitOf, canUpload as cloudCanUpload } from './cloud.js';
 
 export const MAX_DEVICES = 10, MAX_MEMBERS = 100, MAX_PIN_TRIES = 10, CHANGE_WINDOW = 24 * 3600e3;
 export const MAX_CT = 96 * 1024, MAX_ATT = 25 * 1024 * 1024, KINDS = ['msg', 'skey', 'react', 'meta'];
+/* files in chats: a file sent in a chat lasts one week and counts against nobody's storage; downloading is free. A file already in your cloud is shared by reference and lasts while it's there. Saving a shared file into your own cloud counts against your storage. */
+export const ATT_TTL = 7 * 24 * 3600e3;
+const mediaType = t => { t = String(t || '').toLowerCase().split(';')[0].trim(); return /^(audio|video|model)\/[a-z0-9.+-]+$/.test(t) || (/^image\/[a-z0-9.+-]+$/.test(t) && !t.includes('svg')) ? t : 'application/octet-stream'; };
+const fileKeyOk = k => typeof k === 'string' && /^[A-Za-z0-9:._-]{1,200}$/.test(k) && !k.includes('..');
+const EXPIRED = 'This file expired. Files sent in chats last one week; ask them to send it again.';
+/* hourly: delete files sent in chats once their week is up */
+export async function msgCleanup(env) { if (!env.DB || !env.FILES) return 0; const rows = (await env.DB.prepare('SELECT key FROM msg_blobs WHERE expires IS NOT NULL AND expires < ? LIMIT 500').bind(Date.now()).all()).results || []; if (!rows.length) return 0; const keys = rows.map(r => r.key); await env.FILES.delete(keys); await env.DB.prepare('DELETE FROM msg_blobs WHERE key IN (SELECT value FROM json_each(?))').bind(JSON.stringify(keys)).run(); return keys.length; }
 // per user: [count, window ms]
 export const LIMITS = { send: [60, 60e3], sendDay: [3000, 864e5], typing: [30, 60e3], chat: [30, 3600e3], member: [100, 3600e3], att: [60, 3600e3], unlock: [30, 3600e3], report: [20, 864e5], device: [20, 864e5], identity: [5, 864e5], other: [600, 60e3] };
 
@@ -576,12 +584,48 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     const buf = await req.arrayBuffer(); if (!buf.byteLength) return fail(400, 'Empty attachment'); if (buf.byteLength > MAX_ATT) return fail(413, 'Attachments can be up to 25 MB');
     const att = rid(18), key = `msg/${chat.id}/${att}`;
     await env.FILES.put(key, buf, { httpMetadata: { contentType: 'application/octet-stream' } });
-    await DB.prepare('INSERT INTO msg_blobs (key, chat_id, uid, size, created) VALUES (?, ?, ?, ?, ?)').bind(key, chat.id, uid, buf.byteLength, now).run();
-    return json({ att, size: buf.byteLength });
+    await DB.prepare('INSERT INTO msg_blobs (key, chat_id, uid, size, created, expires) VALUES (?, ?, ?, ?, ?, ?)').bind(key, chat.id, uid, buf.byteLength, now, now + ATT_TTL).run();
+    return json({ att, size: buf.byteLength, expires: now + ATT_TTL });
   }
   { const am = sub.match(/^\/att\/([A-Za-z0-9_-]{16,40})$/); if (am && m === 'GET') {
-    const obj = env.FILES && await env.FILES.get(`msg/${chat.id}/${am[1]}`); if (!obj) return fail(404, 'No such attachment');
-    return new Response(obj.body, { headers: { 'content-type': 'application/octet-stream', 'content-length': String(obj.size), 'cache-control': 'private, max-age=31536000, immutable', 'access-control-allow-origin': '*' } });
+    const key = `msg/${chat.id}/${am[1]}`, row = await DB.prepare('SELECT expires FROM msg_blobs WHERE key = ?').bind(key).first();
+    if (row && row.expires && now > row.expires) { if (env.FILES) await env.FILES.delete(key); await DB.prepare('DELETE FROM msg_blobs WHERE key = ?').bind(key).run(); return fail(410, EXPIRED); }
+    const obj = env.FILES && await env.FILES.get(key); if (!obj) return fail(row ? 410 : 404, row ? EXPIRED : 'No such attachment');
+    const left = row && row.expires ? Math.max(0, Math.floor((row.expires - now) / 1000)) : 31536000;
+    return new Response(obj.body, { headers: { 'content-type': 'application/octet-stream', 'content-length': String(obj.size), 'cache-control': 'private, max-age=' + left, ...(row && row.expires ? { 'x-expires': String(row.expires) } : {}), 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*' } });
   } }
+  /* a file already in your cloud, shared by reference: it lasts as long as it's in your cloud (not end-to-end encrypted: cloud files are stored as uploaded) */
+  if (sub === '/cloudref' && m === 'POST') {
+    if (!env.FILES) return fail(503, 'Storage is not switched on');
+    { const l = await limited('att'); if (l) return l; }
+    if (!fileKeyOk(body.key)) return fail(400, 'Pick a file from your cloud');
+    const head = await env.FILES.head(`users/${uid}/files/${body.key}`); if (!head) return fail(404, "That file isn't in your cloud");
+    const ref = rid(18), name = typeof body.name === 'string' ? body.name.replace(/[\u0000-\u001f]/g, '').slice(0, 200) : null;
+    await DB.prepare('INSERT INTO msg_refs (id, chat_id, uid, file_key, name, size, created) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(ref, chat.id, uid, body.key, name, head.size, now).run();
+    return json({ ref, size: head.size, name, expires: null });
+  }
+  { const rm = sub.match(/^\/ref\/([A-Za-z0-9_-]{16,40})$/); if (rm && m === 'GET') {
+    const row = await DB.prepare('SELECT * FROM msg_refs WHERE id = ? AND chat_id = ?').bind(rm[1], chat.id).first(); if (!row) return fail(404, 'No such file');
+    const key = `users/${row.uid}/files/${row.file_key}`, rg = req.headers.get('range'), mm = rg && rg.match(/bytes=(\d*)-(\d*)/);
+    const head = env.FILES && await env.FILES.head(key); if (!head) return fail(410, 'The sender removed this file from their cloud.');
+    const type = mediaType(head.httpMetadata && head.httpMetadata.contentType), safe = { 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox", 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=300', 'access-control-allow-origin': '*', ...(row.name ? { 'content-disposition': 'attachment; filename*=UTF-8\'\'' + encodeURIComponent(row.name) } : {}) };
+    if (mm && (mm[1] || mm[2])) { const size = head.size, start = mm[1] ? +mm[1] : Math.max(0, size - +mm[2]), end = mm[1] && mm[2] ? Math.min(+mm[2], size - 1) : size - 1; if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
+      const part = await env.FILES.get(key, { range: { offset: start, length: end - start + 1 } }); return new Response(part.body, { status: 206, headers: { ...safe, 'content-type': type, 'content-range': `bytes ${start}-${end}/${size}`, 'content-length': String(end - start + 1) } }); }
+    const obj = await env.FILES.get(key); return new Response(obj.body, { headers: { ...safe, 'content-type': type, 'content-length': String(obj.size) } });
+  } }
+  /* save a file someone shared into your own cloud: it counts against your storage (downloading to your computer is free) */
+  if (sub === '/save' && m === 'POST') {
+    if (!env.FILES) return fail(503, 'Storage is not switched on');
+    if (body.att) return fail(400, 'Files sent in a chat are end-to-end encrypted: the app opens them on your device and uploads them to your cloud.');
+    const row = typeof body.ref === 'string' && await DB.prepare('SELECT * FROM msg_refs WHERE id = ? AND chat_id = ?').bind(body.ref, chat.id).first(); if (!row) return fail(404, 'No such file');
+    const as = body.as === undefined ? 'shared-' + row.id : body.as; if (!fileKeyOk(as)) return fail(400, 'Bad file name');
+    const src = await env.FILES.get(`users/${row.uid}/files/${row.file_key}`); if (!src) return fail(410, 'The sender removed this file from their cloud.');
+    const a = await cloudAccount(env, uid), dest = `users/${uid}/files/${as}`, old = await env.FILES.head(dest), grow = src.size - (old ? old.size : 0);
+    if (!cloudCanUpload(a)) { src.body.cancel(); return fail(402, 'Your cloud plan has ended. Downloading to your computer is still free.'); }
+    if (a.bytes + grow > cloudLimitOf(a)) { src.body.cancel(); return fail(413, 'Not enough room in your cloud. Downloading to your computer is still free.'); }
+    await env.FILES.put(dest, src.body, { httpMetadata: { contentType: mediaType(src.httpMetadata && src.httpMetadata.contentType) } });
+    await DB.prepare('UPDATE cloud_users SET bytes = MAX(0, bytes + ?) WHERE uid = ?').bind(grow, uid).run();
+    return json({ ok: true, key: as, size: src.size, bytes: a.bytes + grow, limit: cloudLimitOf(a) });
+  }
   return fail(404, 'Not found');
 }

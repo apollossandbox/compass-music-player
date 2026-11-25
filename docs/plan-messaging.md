@@ -23,6 +23,19 @@ Messaging builds on the new profiles (docs/plan-profiles.md): handles, follows a
 - **Encryption badge:** each chat shows a lock and "End-to-end encrypted". A "Verify" screen shows a safety number (a short code to compare in person) per contact.
 - **Devices:** the same account on desktop and phone sees the same chats. A new device unlocks the chat history with a PIN (X does the same).
 
+## Sharing files in chats (owner, 2026-11-25)
+
+- **Files sent in a chat** (pictures, voice notes, any file up to 25 MB):
+  - They are end-to-end encrypted and count against nobody's cloud storage.
+  - Their download link lasts **one week**. After that the link says it expired, and an hourly cleanup deletes the file.
+- **Files already in your cloud** (songs, project files):
+  - They are shared by reference and **don't expire** while the file stays in your cloud. If you remove it, the link says so.
+  - They are not end-to-end encrypted, because cloud files are stored as uploaded. Chat members can play them, with seeking.
+- **Downloading** any shared file to your computer or phone is **free**.
+- **Saving** a shared file into **your** cloud counts against **your** storage. A full cloud refuses the save, and downloading still works.
+- Encrypted chat files are saved by the app: it decrypts them on your device and uploads them like any file.
+- Server: migration 012, `PUT /att` (sets `expires`), `POST /cloudref`, `GET /ref/:id`, `POST /save`, and the hourly cron in wrangler.toml.
+
 ## Encryption design
 
 The server only ever stores encrypted messages it cannot read.
