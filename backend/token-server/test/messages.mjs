@@ -12,7 +12,7 @@ const db = await mf.getD1Database('DB');
 for (const st of readFileSync(new URL('../schema.sql', import.meta.url), 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(st).run();
 // profiles fixture: the tables docs/plan-profiles.md describes (built on branch bh-profiles)
 for (const st of ['CREATE TABLE IF NOT EXISTS profiles (uid TEXT PRIMARY KEY, handle TEXT UNIQUE COLLATE NOCASE)', 'CREATE TABLE IF NOT EXISTS follows (follower TEXT, followee TEXT, at INTEGER, state TEXT, PRIMARY KEY (follower, followee))', 'CREATE TABLE IF NOT EXISTS blocks (uid TEXT, blocked TEXT, at INTEGER, PRIMARY KEY (uid, blocked))']) await db.prepare(st).run();
-for (const u of ['alice', 'bob', 'carol', 'dave', 'eve']) await db.prepare('INSERT INTO profiles (uid, handle) VALUES (?, ?)').bind(u, u).run();
+for (const u of ['alice', 'bob', 'carol', 'dave', 'eve']) await db.prepare('INSERT INTO profiles (uid, handle, joined, updated) VALUES (?, ?, 0, 0)').bind(u, u).run(); /* the real profiles table (migration 009) */
 const follow = (a, b) => db.prepare("INSERT OR REPLACE INTO follows (follower, followee, at, state) VALUES (?, ?, 0, 'ok')").bind(a, b).run();
 
 let fails = 0; const ok = (name, v, extra) => { console.log((v ? 'PASS ' : 'FAIL ') + name); if (!v) { fails++; if (extra !== undefined) console.log('   ', JSON.stringify(extra).slice(0, 600)); } };
