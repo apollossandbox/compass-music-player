@@ -285,7 +285,7 @@ function iconSVG(ic) { const c = ic.color, lum = [1, 3, 5].map(i => parseInt(c.s
   return `<svg class="fic" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hexMix(c, '#ffffff', .16)}"/><stop offset="1" stop-color="${hexMix(c, '#000000', .3)}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/>`
     + (ic.e ? `<text x="50" y="53" font-size="50" text-anchor="middle" dominant-baseline="middle" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${esc(ic.e)}</text>` : `<g transform="translate(25 25) scale(2.0833)" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${FPATHS[ic.g] || FPATHS.folder}"/></g>`) + '</svg>'; }
 const toneScript ="(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme: light)');function t(){r.setAttribute('data-tone',q.matches?'light':'dark')}t();q.addEventListener&&q.addEventListener('change',t)})();";
-const shell = (head, body, skin) => `<!doctype html><html lang="en" data-skin="${esc(skin || 'crystal')}" data-tone="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${head}<style>${CSS}</style><script>${toneScript}</script></head><body>${body}</body></html>`;
+const shell = (head, body, skin) => `<!doctype html><html lang="en" data-skin="${esc(skin || 'crystal')}" data-tone="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">${head}<style>${CSS}</style><script>var __name = __name || (f => f);${toneScript}</script></head><body>${body}</body></html>`;
 
 function offPage(status) {
   return new Response(shell('<title>This link is off · Compass Music Player</title><meta name="robots" content="noindex">', `<main class="off"><div><span class="mark">${LOGO}</span><h1>This link is off</h1><p>The person who shared it turned it off or made a new link. Ask them for the new one.</p><a class="btn main" href="/app">Open Compass Music Player</a></div></main>`),
@@ -319,7 +319,7 @@ ${img ? `<meta property="og:image" content="${esc(img)}"><meta property="og:imag
 <p class="msg" id="msg" role="alert"></p></section>
 <ol class="${F ? 'flist' : 'list'}" id="list" ${s.kind === 'track' ? 'hidden' : ''}></ol>
 <footer><a href="/app">${LOGO}<span>Made with Compass Music Player</span></a></footer></main><audio id="au" preload="metadata" x-webkit-airplay="allow" playsinline></audio>
-<script>${wavBytes.toString()}
+<script>var __name = __name || (f => f);${wavBytes.toString()}
 ${mp3Rate.toString()}
 ${toWav.toString()}
 (${pageMain.toString()})(${boot});</script>`;

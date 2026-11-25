@@ -447,7 +447,7 @@ html[data-skin="chrome"][data-tone="light"] [style*="linear-gradient(135deg,hsl(
 <div id="np" hidden></div><div id="cd" hidden></div><div id="sheet" hidden></div>
 <audio id="audio" preload="metadata"></audio>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script>
+<script>var __name = __name || (f => f); /* the worker bundler wraps copied functions in __name(...) */
 /* bh-stream: WAV downloads (src/wav.js) */
 ${wavBytes.toString()}
 ${mp3Rate.toString()}
