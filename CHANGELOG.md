@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.54 · 2026-11-25
+
+- Download and Export on phone and web work again.
+- Recent downloads and uploads is tidy: background phone copies are one line, and the list shows the last 5 with short names.
+
 ## 2.0.53 · 2026-11-25
 
 - Albums you get from the Store arrive sealed: tap Open album once to unlock them on all your devices. Albums you already own stay open.
