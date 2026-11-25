@@ -72,11 +72,15 @@ let checking = false;
 // PLACEHOLDER before 1.0: the updater. Today it reads installer/latest.json from the GitHub repo and runs the whole
 // ~85 MB installer for every release. 1.0 needs a true updater (signed, delta/background updates, rollback), driven by
 // the Compass Launcher that is in development. See docs/placeholders.md #3.
-async function checkForUpdates(manual) {
+let expBuild = false; // Settings › Experimental build: read the testing branch's installer instead of main
+const feedFor = () => expBuild ? FEED.replace('/main/', '/testing/') : FEED;
+async function checkForUpdates(manual, exp) {
+  if (typeof exp === 'boolean') expBuild = exp;
   if (checking) return; checking = true;
+  const FEED = feedFor(), BR = expBuild ? 'testing' : 'main';
   try {
     // GitHub's API answers without the raw-file cache, so a new version shows up right away; the raw address is the fallback
-    let r = await net.fetch('https://api.github.com/repos/apollossandbox/compass-music-player/contents/installer/latest.json?ref=main', { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw', 'User-Agent': 'Compass' } }).catch(() => null);
+    let r = await net.fetch('https://api.github.com/repos/apollossandbox/compass-music-player/contents/installer/latest.json?ref=' + BR, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw', 'User-Agent': 'Compass' } }).catch(() => null);
     if (process.env.COMPASS_FEED || !r || !r.ok) r = await net.fetch(FEED + '?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status === 404 ? 'Update file not found. The tamed-player repository on GitHub must be public.' : 'GitHub returned error ' + r.status + '.');
     const info = await r.json();
@@ -87,7 +91,7 @@ async function checkForUpdates(manual) {
     }
     const { response } = await dialog.showMessageBox(win, {
       type: 'info', buttons: ['Update and restart', "What's new", 'Later'], defaultId: 0, cancelId: 2,
-      message: `Compass ${verName(info.version)} is available`,
+      message: `Compass ${verName(info.version)}${expBuild ? ' (experimental build)' : ''} is available`,
       detail: `You have ${verName(appVersion())}.${info.notes ? '\n\n' + info.notes : ''}\n\nCompass downloads the update, installs it and restarts by itself. Your projects are kept.`
     });
     if (response === 1) { showLog(); return; }
@@ -427,7 +431,8 @@ app.whenReady().then(() => {
     item.setSaveDialogOptions({ title: 'Save from Compass Music Player', defaultPath: path.join(app.getPath('documents'), item.getFilename()) });
     item.once('done', (ev, state) => { if (win && !win.isDestroyed()) win.webContents.send('tp-dl-done', state); });
   });
-  ipcMain.handle('tp-check-updates', () => checkForUpdates(true));
+  ipcMain.handle('tp-check-updates', (e, exp) => checkForUpdates(true, !!exp));
+  ipcMain.handle('tp-exp-build', (e, on) => { expBuild = !!on; });
   ipcMain.on('tp-version', e => { e.returnValue = appVersion(); });
   ipcMain.handle('tp-live-reload', () => { if (win && liveCurrent()) win.loadFile(indexPath()); });
   createWindow();

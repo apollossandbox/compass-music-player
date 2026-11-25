@@ -2,7 +2,8 @@
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
 contextBridge.exposeInMainWorld('tpDesktop', {
   version: ipcRenderer.sendSync('tp-version') || '',
-  checkForUpdates: () => ipcRenderer.invoke('tp-check-updates'),
+  checkForUpdates: exp => ipcRenderer.invoke('tp-check-updates', !!exp),
+  expBuild: on => ipcRenderer.invoke('tp-exp-build', !!on),
   storage: dirs => ipcRenderer.invoke('tp-storage', dirs),
   sounds: { dir: () => ipcRenderer.invoke('tp-sounds-dir'), open: () => ipcRenderer.invoke('tp-sounds-open') },
   pdir: { def: () => ipcRenderer.invoke('tp-pdir-default'), pick: cur => ipcRenderer.invoke('tp-pdir-pick', cur), write: (dir, files) => ipcRenderer.invoke('tp-pdir-write', dir, files), open: dir => ipcRenderer.invoke('tp-pdir-open', dir) },
