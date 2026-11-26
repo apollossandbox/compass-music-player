@@ -8945,7 +8945,7 @@ function renderSettings(m) {
     </section>
     <section class="set-card box"><h2>General</h2>
       ${setRow('Autoplay next song', '', sw('autoNext', P.autoNext, 'Autoplay next song'))}
-      ${setRow('Playback sync', 'Off by default. Turn it on to share playback with your phone and browsers: each shows what the other plays and can control it. Songs that are only on this computer stay available to your phone either way.', sw('hubSync', P.hubSync === true, 'Playback sync'))}
+      ${setRow('Playback sync', 'Off by default: each device plays its own music independently. Turn it on to share playback with your phone and browsers: each shows what the other plays and can control it. Songs that are only on this computer stay available to your phone either way.', sw('hubSync', P.hubSync === true, 'Playback sync'))}
       ${setRow('Default project type', '', `<div class="sel box"><select id="set-deftype" aria-label="Default project type">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}" ${P.defType === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`)}
     </section>
     </div><div class="set-col">
