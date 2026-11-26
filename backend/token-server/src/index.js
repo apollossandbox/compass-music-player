@@ -8,6 +8,7 @@
 //   POST /v1/tokens/:id/redeem       open (redeem) your sealed copy; counted as the sale    (signed in, owner)
 //   GET  /v1/files/:release/:name    download a file of a release you own                  (signed in)
 // A new copy arrives sealed (redeemed NULL): its audio and files are refused (409, sealed: true) until its owner opens it.
+//   POST /v1/untitled/peek {url}     an Untitled project's title, artist, cover and tracklist (src/untitled.js)  (signed in)
 //   POST /v1/admin/release {...}     create or update a release                            (admin)
 //   POST /v1/admin/codes {release, count, batch}   make one-time codes, returned once     (admin)
 // Signed in = a Firebase ID token in "Authorization: Bearer ...".
@@ -22,6 +23,7 @@ import { hit, clientIp, slowDown, parseRange } from './limits.js';
 import { mpuCleanup } from './cloud.js';
 import { hubRoute, DeviceHub, relayCleanup } from './hub.js'; // Compass Connect: your devices play and control each other (bh-connect)
 import { shareRoute } from './share.js'; // link sharing: /v1/shares (owner) and /s/:id (public)
+import { untitledRoute } from './untitled.js'; // Match to an Untitled link: /v1/untitled/peek and its cover (bh-zipimp)
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
 const fail = (status, error) => json({ error }, status);
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -131,6 +133,7 @@ async function route(req, env) {
   { const pr = await profilesRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env), isAdmin: u => isAdmin(u, env) }); if (pr) return pr; } // profiles, follows, blocks (src/profiles.js; some work signed out)
   { const hr = await hubRoute(req, env, p, m, { firebaseUser, json, fail, streamLink }); if (hr) return hr; } // Compass Connect (src/hub.js); checks sign-in itself
   { const mr = await msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fail }); if (mr) return mr; } // encrypted messages (src/messages.js); checks sign-in itself
+  { const ur = await untitledRoute(req, env, p, m, { firebaseUser, json, fail }); if (ur) return ur; } // Match to an Untitled link (src/untitled.js); the peek checks sign-in itself, its cover link is signed
   const user = await firebaseUser(req, env);
   if (!user) return fail(401, 'Sign in first');
   const body = m === 'POST' && !p.startsWith('/v1/admin/upload/') && !p.startsWith('/v1/cloud') ? await req.json().catch(() => ({})) : {};
