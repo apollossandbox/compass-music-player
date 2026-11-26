@@ -9,6 +9,12 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - The first-run setup has a new step, Your menu: tick the pages you want in the sidebar. Library and Settings always stay. Change it later in Settings › Sidebar. Hidden pages still open from links.
 - Project and album cards in the Library show their date on its own line, so it is never cut off.
 
+## 2.0.110 · 2026-11-26
+
+- Windows (profile, settings and others) open in place with a short fade, instead of flying in from the side.
+- Recent downloads and uploads no longer lists app updates.
+- Web and phone: the drop shadow under the Projects and Albums tabs is no longer cut off into a box.
+
 ## 2.0.109 · 2026-11-26
 
 - Crystal is now the default theme for everyone: if you were on Movie, Compass Music Player moves you to Crystal once. Pick Movie again any time under Themes.
