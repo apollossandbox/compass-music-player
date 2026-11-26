@@ -1,5 +1,5 @@
 {
-  "version": "2.0.86",
+  "version": "2.0.87",
   "installerVersion": "2.0.75",
   "live": {
     "shell": "4ccb95666f2e5551",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "16d25fe32729ea76688cc345ed288933485bdb06537b2a4d2362231d6cc25d77",
-        "size": 1770132
+        "sha256": "63e7e287eee0086f91f3b5bc51d625e64ec36daeadd5dbad7c86ae6065e46771",
+        "size": 1981904
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,20 @@
   "file": "Compass-Setup.exe",
   "size": 85139750,
   "sha256": "a2239cd31e20e7f1441e0fc61edcac3f4dbefc82b3fdeb812c885a404af4397c",
-  "notes": "CD Creator: a new Content Drawer, modelled on Unreal Engine's. Press Ctrl+Space or the Content Drawer button. It has a folder per project with your own subfolders, tags (logo, back, disc and others) with filters and search, Assign to Part, and a For this part filter. Drag an asset onto the canvas or a part to place it. Dock in Layout keeps it open. Player bar: right-click it to switch between the Waveform bar and the Classic bar. The devices button stays in the player bar while Playback sync is off, and offers to turn it on (app and web player).",
+  "notes": "CD Creator works like Photoshop: a menu bar (File, Edit, Image, Layer, Select, Filter, View, Window), and panels you can dock left or right, float (up to 6), group into tabs, resize, collapse to icons and reopen from Window. Workspaces: Essentials, Painting, Typography and 3D, with Reset. New panels: History, Color, Swatches, Character, Paragraph, Adjustments, Navigator and Info. New tools with Photoshop's shortcuts: Marquee (M), Lasso (L), Magic Wand (W), Brush (B), Eraser (E), Paint Bucket and Gradient (G), Eyedropper (I), Crop (C), Free Transform with skew and flip (Ctrl+T), rulers and guides (Ctrl+R). Adjustment layers (Brightness/Contrast, Levels, Curves, Hue/Saturation, Color Balance, Black & White, Invert), layer masks, clipping masks (Ctrl+Alt+G), Merge Down, and filters (Gaussian Blur, Sharpen, Add Noise, Motion Blur). Everything shows on the 3D case and in exports. Pictures in vinyl designs and in designs kept under Designs now load at start-up, back up and sync like the rest.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.87",
+      "d": "2026-11-26",
+      "items": [
+        "CD Creator works like Photoshop: a menu bar (File, Edit, Image, Layer, Select, Filter, View, Window), and panels you can dock left or right, float (up to 6), group into tabs, resize, collapse to icons and reopen from Window. Workspaces: Essentials, Painting, Typography and 3D, with Reset.",
+        "New panels: History, Color, Swatches, Character, Paragraph, Adjustments, Navigator and Info.",
+        "New tools with Photoshop's shortcuts: Marquee (M), Lasso (L), Magic Wand (W), Brush (B), Eraser (E), Paint Bucket and Gradient (G), Eyedropper (I), Crop (C), Free Transform with skew and flip (Ctrl+T), rulers and guides (Ctrl+R).",
+        "Adjustment layers (Brightness/Contrast, Levels, Curves, Hue/Saturation, Color Balance, Black & White, Invert), layer masks, clipping masks (Ctrl+Alt+G), Merge Down, and filters (Gaussian Blur, Sharpen, Add Noise, Motion Blur). Everything shows on the 3D case and in exports.",
+        "Pictures in vinyl designs and in designs kept under Designs now load at start-up, back up and sync like the rest."
+      ]
+    },
     {
       "v": "2.0.86",
       "d": "2026-11-26",
@@ -271,15 +282,6 @@
       "d": "2026-11-25",
       "items": [
         "The cloud library can be managed from any device: Settings on the phone and web shows storage, turns the cloud library on or off, sets each project to Sync to cloud or Keep on this computer, and removes projects from the cloud. Compass Music Player on your computer applies the change."
-      ]
-    },
-    {
-      "v": "2.0.67",
-      "d": "2026-11-25",
-      "items": [
-        "Digital albums play across your devices: move an album song between your phone and computer, or control one from the other.",
-        "Fixed: songs kept only on your computer could not play on your phone.",
-        "The sidebar tab no longer appears on phones."
       ]
     }
   ]
