@@ -2,6 +2,13 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## Unreleased
+
+- Library › All songs has a Filter button: choose whether songs from projects, local albums, verified (Store) music and archived projects show, or hide album songs altogether. The song counts follow the filter, and it is remembered.
+- Library › Artists links artists to their Compass artist profiles: a linked artist shows their profile picture, name and header instead of the made-up letter picture, with an Artist page button that opens their page. Each artist is checked at most once a day; offline, the letter picture stays.
+- The first-run setup has a new step, Your menu: tick the pages you want in the sidebar. Library and Settings always stay. Change it later in Settings › Sidebar. Hidden pages still open from links.
+- Project and album cards in the Library show their date on its own line, so it is never cut off.
+
 ## 2.0.109 · 2026-11-26
 
 - Crystal is now the default theme for everyone: if you were on Movie, Compass Music Player moves you to Crystal once. Pick Movie again any time under Themes.
