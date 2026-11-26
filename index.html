@@ -2569,6 +2569,33 @@ html[data-look="cadet"][data-skin][data-tone] .switch::after { background: linea
 /* viewer song list (owner): disc headings readable in light and dark, the playing song in the accent colour, no gaps from empty discs */
 #vwlist .vwl-d { color: inherit !important; opacity: .7 !important; visibility: visible !important; } #vwlist .vwl-t.on span:nth-child(2) { color: var(--accent, #1f6fd6) !important; font-weight: 800; }
 .viewer:not(.vw-light) #vwlist .vwl-t.on span:nth-child(2) { color: #78bcff !important; } #vwlist header b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---------- bh-playerbar: the player bar is one rounded pill (cover · title / project · waveform · time · keys · volume) ----------
+   Every style keeps its own bar colour; this only sets the shape, the layout and the waveform. Phones keep their compact pill. */
+html:not([data-form="phone"]) #bar.pb { left: calc(var(--side) + 14px); right: 14px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: auto; transform: none; min-height: 64px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--line); display: grid; grid-template-columns: minmax(150px, 240px) minmax(0, 1fr) auto; gap: 18px; align-items: center; box-shadow: 0 16px 36px -18px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06); }
+html:not([data-form="phone"]) body.side-off #bar.pb { left: 14px; }
+html:not([data-form="phone"]) #bar.pb .now { gap: 12px; min-width: 0; cursor: pointer; } #bar.pb .now.swap, #bar.pb .now.swap .cov { animation: none !important; }
+html:not([data-form="phone"]) #bar.pb .now .cov { width: 46px; height: 46px; border-radius: 50%; }
+#bar.pb .meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; } #bar.pb .meta b { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 14.5px; } #bar.pb .meta b > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bar.pb .meta > span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:not([data-form="phone"]) #bar.pb .ctr { flex-direction: row; align-items: center; gap: 14px; min-width: 0; }
+html:not([data-form="phone"]) #bar.pb .scrub { flex: 1; min-width: 0; gap: 14px; }
+html:not([data-form="phone"]) #bar.pb .pbw { position: relative; flex: 1; min-width: 90px; height: 38px; cursor: pointer; touch-action: none; display: block; }
+#bar.pb .pbw-c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; color: var(--ink); }
+#bar.pb .pbw-base { opacity: .3; } #bar.pb .pbw-on { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); pointer-events: none; }
+#bar.pb .pbw-head { position: absolute; inset: 1px 0; pointer-events: none; will-change: transform; }
+#bar.pb .pbw-head::before { content: ''; position: absolute; left: -1px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: var(--accent, #ffcf3a); box-shadow: 0 0 0 .5px color-mix(in srgb, var(--accent, #ffcf3a) 40%, transparent); }
+#bar.pb .pbw::after { content: ''; position: absolute; top: 4px; bottom: 4px; left: var(--hx, 0); width: 1px; background: var(--ink3); opacity: 0; pointer-events: none; } #bar.pb .pbw.hov::after { opacity: .55; }
+#bar.pb .pbw-tip { position: absolute; left: 0; bottom: calc(100% + 8px); padding: 3px 8px; border-radius: 7px; font: 700 12.5px/1.3 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink); background: var(--panel3, var(--panel2)); border: 1px solid var(--line); box-shadow: 0 6px 16px -8px var(--shadow); white-space: nowrap; pointer-events: none; opacity: 0; } #bar.pb .pbw-tip.on { opacity: 1; }
+html:not([data-form="phone"]) #bar.pb .rail { display: none; }
+#bar.pb .pbw-t { width: auto; flex: none; font: 600 13px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--ink2); white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.01em; } #bar.pb .pbw-cur { color: var(--ink); }
+html:not([data-form="phone"]) #bar.pb .btns { gap: 2px; flex: none; } #bar.pb .btns .ico { width: 34px; height: 34px; } html:not([data-form="phone"]) #bar.pb .pbtn { width: 40px; height: 40px; margin: 0 2px; }
+#bar.pb .pb-sep { width: 1px; height: 22px; margin: 0 6px; background: var(--line); flex: none; }
+html:not([data-form="phone"]) #bar.pb .volw { gap: 2px; } #bar.pb .volw .ico { width: 34px; height: 34px; } html:not([data-form="phone"]) #bar.pb #vol { width: 86px; margin-left: 2px; }
+#bar.pb .pbtn::after { animation: none !important; } /* calm: nothing in the bar moves but the playhead */
+@media (max-width: 1280px) { html:not([data-form="phone"]) #bar.pb { grid-template-columns: minmax(120px, 180px) minmax(0, 1fr) auto; gap: 12px; } html:not([data-form="phone"]) #bar.pb .ctr { gap: 10px; } html:not([data-form="phone"]) #bar.pb .pb-sep { display: none; } html:not([data-form="phone"]) #bar.pb #vol { width: 58px; } }
+@media (max-width: 1100px) { html:not([data-form="phone"]) #bar.pb :is(.pbw-dur, .pbw-sl, #vol) { display: none; } html:not([data-form="phone"]) #bar.pb .btns .ico { width: 30px; } }
+html[data-form="phone"] #bar.pb :is(.pbw-c, .pbw-on, .pbw-head, .pbw-tip, .pbw-t, .pb-sep, .pb-shuf, .pb-q) { display: none !important; } html[data-form="phone"] #bar.pb .pbw::after { display: none; }
+/* ---------- end bh-playerbar ---------- */
 </style>
 
 <div class="cgbg" id="cgbg" aria-hidden="true"></div>
@@ -3238,7 +3265,7 @@ function hubBarDecor(b) { hubDevBtn(b); const R = hubRemote(); b.classList.toggl
   const n = b.querySelector('.now'); if (n) n.innerHTML = `<span class="cov" style="${c ? pcovSm(c) : t ? tcov(t) : cover(200, 260)}"></span><span class="meta"><b class="now-t"><span>${esc(s.title || 'Playing')}</span></b><span class="hubon">${ico('devices', 13)} Playing on ${esc(R.d.name)}</span></span>`;
   const pb = b.querySelector('.pbtn'); if (pb) { pb.innerHTML = ico(s.paused ? 'play' : 'pause', 22); pb.setAttribute('aria-label', s.paused ? 'Play' : 'Pause'); }
   const v = b.querySelector('#vol'); if (v) v.value = s.volume ?? 1;
-  const paint = () => { const R2 = hubRemote(); if (!R2) { clearInterval(HUB.tickI); return; } const p = hubPos(R2.s), d = R2.s.duration || 0; b.querySelectorAll('.js-fill').forEach(e => { e.style.width = (d ? Math.min(100, p / d * 100) : 0).toFixed(2) + '%'; }); b.querySelectorAll('.js-cur').forEach(e => { e.textContent = fmt(p); }); b.querySelectorAll('.js-dur').forEach(e => { e.textContent = fmt(d); }); };
+  const paint = () => { const R2 = hubRemote(); if (!R2) { clearInterval(HUB.tickI); return; } const p = hubPos(R2.s), d = R2.s.duration || 0; b.querySelectorAll('.js-fill').forEach(e => { e.style.width = (d ? Math.min(100, p / d * 100) : 0).toFixed(2) + '%'; }); b.querySelectorAll('.js-cur').forEach(e => { e.textContent = fmt(p); }); b.querySelectorAll('.js-dur').forEach(e => { e.textContent = fmt(d); }); pbPaint(p, d); };
   paint(); HUB.tickI = setInterval(paint, 1000); }
 const STAT = { t: Date.now(), dirty: 0 };
 function statTick() {
@@ -3262,6 +3289,7 @@ function tick() {
   const p = Engine.pos(), d = Engine.dur() || 1, pct = Math.min(100, p / d * 100);
   const put = (q, v) => { for (const e of document.querySelectorAll(q)) if (e.textContent !== v) e.textContent = v; }; /* only what changed: the times change once a second */
   { const w = pct.toFixed(2) + '%'; for (const e of document.querySelectorAll('.js-fill')) if (e.style.width !== w) e.style.width = w; }
+  pbPaint(p, Engine.dur()); /* bh-playerbar: the waveform's clip and playhead */
   put('.js-cur', fmt(p)); put('.js-rem', '-' + fmt(d - p)); put('.js-dur', fmt(d));
   const ly = $$('.js-lyr'); if (ly.length) { const a = Math.min(ly.length - 1, Math.floor(p / d * ly.length)); ly.forEach((e, i) => e.classList.toggle('on', i === a)); }
 }
@@ -5548,7 +5576,7 @@ setInterval(() => { // nothing touched for a while and music playing: bring up t
   const c = (S.view === 'collection' && col(S.colId) && col(S.colId).tracks.includes(S.cur) && col(S.colId)) || S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)); if (!c) return; if (UI.idleNo === c.id) return; /* you closed it while this project played: not again this listening session */ if (!cdOk(c)) design(c); if (!cdOk(c)) return; // an album without a CD design gets the automatic one
   viewerFor(c.id); if (UI.vw) { UI.vw.idleOpen = true; UI.vw.playing = true; $('#viewer').classList.add('bare', 'idle'); renderViewerBar(); }
 }, 4000);
-function vwDock() { const b = $('#bar'), v = $('#viewer'); if (!v) return; v.style.setProperty('--barh', (b && !S.sideOff !== undefined && b.offsetHeight ? b.getBoundingClientRect().height : 0) + 'px'); v.classList.toggle('vw-full', !!UI.vwFull); if (C3) C3.w = 0; }
+function vwDock() { const b = $('#bar'), v = $('#viewer'); if (!v) return; v.style.setProperty('--barh', (b && !S.sideOff !== undefined && b.offsetHeight ? Math.max(0, innerHeight - b.getBoundingClientRect().top) : 0) + 'px'); /* bh-playerbar: the bar floats a little above the bottom */ v.classList.toggle('vw-full', !!UI.vwFull); if (C3) C3.w = 0; }
 function vwFullSet(on) { UI.vwFull = !!on; vwDock(); try { if (on && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) { } if (UI.vw) renderViewerBar(); }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && UI.vwFull) { UI.vwFull = false; vwDock(); if (UI.vw) renderViewerBar(); } });
 addEventListener('resize', () => { if (UI.vw) vwDock(); });
@@ -8770,23 +8798,79 @@ async function restoreAll(file) {
 
 const vbadge = sz => S.concept.verified ? `<i class="vf" style="width:${sz}px;height:${sz}px">${ico('check', Math.round(sz * .6))}</i>` : '';
 /* ---------- player bar & EQ ---------- */
+/* ---------- bh-playerbar: the player bar (owner: "Revamp the waveform progress bar and playback controls. Universal.") ----------
+   One rounded pill: cover · title / project · the song's WAVEFORM as the progress strip (grey bars, the played part brighter, a thin
+   accent playhead; click or drag anywhere to jump, hover shows the time there) · 00:01 / 03:02 · previous, play, next · shuffle ·
+   repeat · queue · devices, EQ and volume. Calm: only the playhead moves.
+   The waveform is drawn once per song (and on a resize or a style change) on two canvases sized to device pixels: grey below, bright
+   on top. Playing only moves a clip on the bright one and a transform on the playhead (pbPaint, from tick and the remote clock).
+   The strip node survives renderBar (it is moved into the new markup), so play/pause never redraws it.
+   Phones (data-form="phone") keep the compact pill with its thin progress line (.rail .js-fill). */
+const pbClock = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : String(m).padStart(2, '0') + ':' + x; };
+const PB = { k: '', pk: null, dur: 0, ro: null };
 function renderBar() { { const pp = document.querySelector('#pstools [data-act="vw-pp"]'); if (pp) { const h = ico(vwMine() ? 'pause' : 'play', 16); if (pp.innerHTML !== h) pp.innerHTML = h; } } /* the CD Creator's rail */ if (document.documentElement.hasAttribute('data-crystal') && renderBar.cur !== S.cur) { renderBar.cur = S.cur; applySkin(); }
-  const t = trk(S.cur), b = $('#bar');
+  const t = trk(S.cur), b = $('#bar'), pc = t && ((UI.playColId && col(UI.playColId)) || (typeof playingCol === 'function' && playingCol())) || null, sub = t ? (pc && !isFolder(pc) ? pc.name : dispArtist(t)) : '';
+  const rep = S.rep === 'one' ? 'Repeat this song' : S.rep === 'all' ? 'Repeat album' : 'Repeat off', keep = b.querySelector('.pbw');
+  b.classList.add('pb');
   b.innerHTML = `
-  <div class="now">${t ? `<span class="cov" style="${tcov(t)}"${tcovA(t)}></span><span class="meta"><b class="now-t"><span>${esc(dispTitle(t))}</span>${UI.playColId && col(UI.playColId) && isVerified(col(UI.playColId)) ? `<i class="now-v" title="${esc(copyLabel(col(UI.playColId)))}">${seal(14)}</i>` : ''}</b><span>${esc(dispArtist(t))}</span></span>` : `<span class="cov ghost"></span><span class="meta"><b>Nothing playing</b><span></span></span>`}</div>
+  <div class="now">${t ? `<span class="cov" style="${tcov(t)}"${tcovA(t)}></span><span class="meta"><b class="now-t" title="${esc(dispTitle(t))}"><span>${esc(dispTitle(t))}</span>${UI.playColId && col(UI.playColId) && isVerified(col(UI.playColId)) ? `<i class="now-v" title="${esc(copyLabel(col(UI.playColId)))}">${seal(14)}</i>` : ''}</b><span title="${esc(sub)}">${esc(sub)}</span></span>` : `<span class="cov ghost"></span><span class="meta"><b>Nothing playing</b><span></span></span>`}</div>
   <div class="ctr">
+    <div class="scrub"><div class="seek pbw" data-seek role="slider" tabindex="-1" aria-label="Position in the song" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><canvas class="pbw-c pbw-base" aria-hidden="true"></canvas><div class="pbw-on"><canvas class="pbw-c pbw-hi" aria-hidden="true"></canvas></div><i class="pbw-head" aria-hidden="true"></i><span class="pbw-tip" aria-hidden="true"></span><div class="rail"><div class="fill js-fill"></div></div></div><span class="mono pbw-t"><span class="pbw-cur">00:00</span><span class="pbw-sl"> / </span><span class="pbw-dur">${t ? pbClock(verDur(t)) : '00:00'}</span></span></div>
     <div class="btns">
-      <button class="ico rep ${S.rep ? 'lit' : ''}" data-act="rep" aria-label="${S.rep === 'one' ? 'Repeat this song' : S.rep === 'all' ? 'Repeat album' : 'Repeat off'}" title="${S.rep === 'one' ? 'Repeat this song' : S.rep === 'all' ? 'Repeat album' : 'Repeat off'}" aria-pressed="${!!S.rep}">${ico('repeat', 18)}${S.rep === 'one' ? '<i class="rep1">1</i>' : ''}</button>
-      <button class="ico" data-act="prev" aria-label="Previous">${ico('prev', 20)}</button>
-      <button class="pbtn" data-act="toggle" aria-label="${S.playing ? 'Pause' : 'Play'}">${ico(S.playing ? 'pause' : 'play', 22)}</button>
-      <button class="ico" data-act="next" aria-label="Next">${ico('next', 20)}</button>
-
+      <button class="ico" data-act="prev" aria-label="Previous" title="Previous">${ico('prev', 19)}</button>
+      <button class="pbtn" data-act="toggle" aria-label="${S.playing ? 'Pause' : 'Play'}" title="${S.playing ? 'Pause' : 'Play'} (Space)">${ico(S.playing ? 'pause' : 'play', 20)}</button>
+      <button class="ico" data-act="next" aria-label="Next" title="Next">${ico('next', 19)}</button>
+      <i class="pb-sep" aria-hidden="true"></i>
+      <button class="ico pb-shuf ${S.shuf ? 'lit' : ''}" data-act="pb-shuf" aria-label="Shuffle" title="${S.shuf ? 'Shuffle on' : 'Shuffle off'}" aria-pressed="${!!S.shuf}">${ico('shuffle', 17)}</button>
+      <button class="ico rep ${S.rep ? 'lit' : ''}" data-act="rep" aria-label="${rep}" title="${rep}" aria-pressed="${!!S.rep}">${ico('repeat', 17)}${S.rep === 'one' ? '<i class="rep1">1</i>' : ''}</button>
+      <button class="ico pb-q" data-act="pb-queue" aria-label="Queue" title="Up next" aria-haspopup="menu">${ico('list', 17)}</button>
     </div>
-    <div class="scrub"><span class="mono js-cur">0:00</span><div class="seek" data-seek><div class="rail"><div class="fill js-fill"></div></div></div><span class="mono js-dur">${t ? fmt(verDur(t)) : '0:00'}</span></div>
   </div>
-  <div class="volw"><button class="ico ${S.eq.on ? 'lit' : ''}" data-act="eq" aria-label="Equalizer" title="Equalizer" aria-expanded="${UI.eqOpen}">${ico('eq', 17)}</button>${ico('vol', 16)}<input id="vol" type="range" min="0" max="1" step="0.01" value="${S.vol}" aria-label="Volume"></div>`;
-  tick(); hubBarDecor(b); // bh-connect: devices button; another device's song and time while it plays
+  <div class="volw"><button class="ico ${S.eq.on ? 'lit' : ''}" data-act="eq" aria-label="Equalizer" title="Equalizer" aria-expanded="${UI.eqOpen}">${ico('eq', 17)}</button><button class="ico pb-mute" data-act="pb-mute" aria-label="${S.vol > 0 ? 'Mute' : 'Unmute'}" title="${S.vol > 0 ? 'Mute' : 'Unmute'}">${ico(S.vol > 0 ? 'vol' : 'mute', 16)}</button><input id="vol" type="range" min="0" max="1" step="0.01" value="${S.vol}" aria-label="Volume"></div>`;
+  { const ph = b.querySelector('.pbw'); if (keep) { ph.replaceWith(keep); } pbMount(b.querySelector('.pbw')); } /* the drawn strip carries over */
+  pbWave(t); tick.still = false; tick(); hubBarDecor(b); // bh-connect: devices button; another device's song and time while it plays
 }
+/* the strip's hover time and its size watcher: once per strip */
+function pbMount(el) { if (!el || el.dataset.on) return; el.dataset.on = '1';
+  const tip = el.querySelector('.pbw-tip'), dur = () => { const R = hubRemote(); return R ? R.s.duration || 0 : S.cur ? Engine.dur() : 0; };
+  el.addEventListener('pointermove', e => { const d = dur(), r = el.getBoundingClientRect(); if (!d || !r.width) { tip.classList.remove('on'); return; } const f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    tip.textContent = pbClock(f * d); tip.style.transform = `translateX(${Math.round(Math.min(r.width - tip.offsetWidth / 2, Math.max(tip.offsetWidth / 2, f * r.width)))}px) translateX(-50%)`; tip.classList.add('on'); el.style.setProperty('--hx', (f * 100).toFixed(2) + '%'); el.classList.add('hov'); });
+  el.addEventListener('pointerleave', () => { tip.classList.remove('on'); el.classList.remove('hov'); });
+  if (window.ResizeObserver) { PB.ro = PB.ro || new ResizeObserver(es => { for (const x of es) if (x.target.isConnected) pbDraw(x.target); }); PB.ro.observe(el); } }
+/* which waveform: the song's own peaks (the same ones the Details sheet uses), flat until they are in */
+function pbWave(t) { const el = $('#bar .pbw'); if (!el) return; const R = hubRemote(); if (R) t = trk(hubRid(R.s.trackId));
+  const k = t ? keyOf(t) : ''; if (el.dataset.k === k && (el.dataset.pk === '1' || !k || !DS.pk[k])) return; el.dataset.k = k; el.dataset.pk = DS.pk[k] ? '1' : ''; pbDraw(el);
+  if (k && !DS.pk[k] && t && verSrc(t)) { clearTimeout(PB.wt); PB.wt = setTimeout(() => dsPeaks(k).then(p => { if (p) { DS.pk[k] = p; const e2 = $('#bar .pbw'); if (e2 && e2.dataset.k === k) { e2.dataset.pk = '1'; pbDraw(e2); } } }), 400); } } /* read after the song has started, not in its way */
+function pbDraw(el) { if (!el || !el.isConnected) return; const P = DS.pk[el.dataset.k || ''] || null, cs = [...el.querySelectorAll('canvas.pbw-c')]; if (!cs.length) return;
+  const r = el.getBoundingClientRect(), dpr = devicePixelRatio || 1, w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (!w || !h) return;
+  for (const cv of cs) { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } const x = cv.getContext('2d'), st = getComputedStyle(cv); x.clearRect(0, 0, w, h); x.fillStyle = st.color;
+    if (!P) { const lh = Math.max(2, Math.round(2 * dpr)); x.fillRect(0, Math.round((h - lh) / 2), w, lh); continue; } /* no peaks (yet, or none to read): a flat line */
+    const step = Math.max(3, Math.round(3 * dpr)), bw = Math.max(1, Math.round(step * .62)), n = Math.floor(w / step), mid = h / 2;
+    for (let i = 0; i < n; i++) { const v = P[Math.min(P.length - 1, Math.floor((i + .5) / n * P.length))] || 0, bh = Math.max(Math.round(2 * dpr), Math.round(Math.pow(v, .8) * h * .9)); x.fillRect(i * step, Math.round(mid - bh / 2), bw, bh); } } }
+/* the moving part: a clip on the bright layer and a transform on the playhead; the clock text only when it changes */
+function pbPaint(p, d) { const el = document.querySelector('#bar .pbw'); if (!el) return; const f = d ? Math.min(1, Math.max(0, p / d)) : 0, pct = (f * 100).toFixed(2);
+  if (el.dataset.p !== pct) { el.dataset.p = pct; const on = el.querySelector('.pbw-on'), hd = el.querySelector('.pbw-head'); if (on) on.style.clipPath = `inset(0 ${(100 - f * 100).toFixed(2)}% 0 0)`; if (hd) hd.style.transform = `translateX(${pct}%)`; }
+  const b = el.parentElement, c = pbClock(p), dd = pbClock(d), ce = b.querySelector('.pbw-cur'), de = b.querySelector('.pbw-dur'); if (ce && ce.textContent !== c) { ce.textContent = c; el.setAttribute('aria-valuenow', Math.round(f * 100)); el.setAttribute('aria-valuetext', c + ' of ' + dd); } if (de && de.textContent !== dd) de.textContent = dd; }
+/* a style or light/dark change recolours the bars */
+new MutationObserver(() => { const el = $('#bar .pbw'); if (el) requestAnimationFrame(() => pbDraw(el)); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-skin', 'data-theme', 'data-tone', 'data-look', 'data-chrome', 'data-crystal', 'data-form'] });
+/* shuffle: the rest of the queue in a random order (the song playing stays); off puts the order back. New queues shuffle too while it's on. */
+function pbMix(q, keep) { const rest = q.filter(x => x !== keep); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; } return keep && q.includes(keep) ? [keep, ...rest] : rest; }
+{ const pt = playTrack; playTrack = function (id, queue) { if (S.shuf && queue && queue.length > 2) { UI.pbOrder = [...queue]; queue = pbMix(queue, id); } return pt.call(this, id, queue); }; }
+function pbAct(a, el) {
+  switch (a) {
+    case 'pb-shuf': { if (hubRemote()) return toast('Shuffle works on the device that plays'); S.shuf = !S.shuf; const q = S.queue.length ? S.queue : null;
+      if (S.shuf) { if (q) { UI.pbOrder = [...q]; UI.pbCol = UI.qCol; UI.qCol = null; S.queue = pbMix(q, S.cur); } }
+      else if (UI.pbOrder) { const now = new Set(S.queue); S.queue = UI.pbOrder.filter(x => now.has(x)).concat(S.queue.filter(x => !UI.pbOrder.includes(x))); UI.qCol = UI.pbCol || null; UI.pbOrder = UI.pbCol = null; }
+      else { const c = UI.playColId && col(UI.playColId); if (c && q) { const o = colTracks(c).map(t => t.id); S.queue = o.concat(q.filter(x => !o.includes(x))); } } /* after a restart: back to the project's order */
+      if (typeof preloadNext === 'function') preloadNext(); save(); renderBar(); toast(S.shuf ? 'Shuffle on' : 'Shuffle off'); break; }
+    case 'pb-queue': { const q = S.queue.length ? S.queue : S.tracks.map(t => t.id), i = q.indexOf(S.cur), up = (i < 0 ? q : q.slice(i + 1).concat(S.rep === 'all' ? q.slice(0, i) : [])).filter(id => trk(id)).slice(0, 12);
+      const r = el.getBoundingClientRect(), now = S.cur && trk(S.cur);
+      ctxMenu(r.right - 260, r.top - 8 - Math.min(14, up.length + 3) * 34, [{ head: 'Now playing' }, now ? { act: 'pb-qplay', id: now.id, label: dispTitle(now), icon: S.playing ? 'pause' : 'play' } : { label: 'Nothing playing', disabled: true }, { head: up.length ? 'Up next' : 'Nothing up next' }, ...up.map(id => ({ act: 'pb-qplay', id, label: dispTitle(trk(id)) + ' · ' + fmt(verDur(trk(id))), icon: 'music' }))]); break; }
+    case 'pb-qplay': closeCtx(); if (el.dataset.id === S.cur) { if (!hubCtl('toggle')) toggle(); } else playTrack(el.dataset.id); break;
+    case 'pb-mute': vwMute(); break;
+  }
+}
+/* ---------- end bh-playerbar ---------- */
 function renderEq() {
   const E = S.eq, p = $('#eqpop');
   p.classList.toggle('off', !E.on);
@@ -9441,6 +9525,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
   }
   if (el.dataset.confirm && !el.dataset.armed) { el.dataset.armed = '1'; el.blur(); el.querySelector('span').textContent = el.dataset.confirm; return; }
   if (a.startsWith('ds-')) return dsAct(a, el, id, k); /* Song Details sheet (bh-details) */
+  if (a.startsWith('pb-')) return pbAct(a, el); /* the player bar (bh-playerbar) */
   switch (a) {
     case 'pref-scale': S.prefs.scale = k; save(); applyScale(); renderMain(); break;
     case 'look-text': closeCtx(); if (canTheme(col(id))) openModal('looktext', id); break;
