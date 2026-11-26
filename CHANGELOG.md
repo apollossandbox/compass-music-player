@@ -2,6 +2,14 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.101 · 2026-11-26
+
+- New Simple CD Creator for beginners: a big canvas, live part thumbnails, and seven labelled tools (Layouts, Photo, Text, Shapes, Background, Song list, Case). Tap anything to edit it in a sheet below. Eight ready layouts fill in your cover, title, artist and songs, and a copy of your design is always kept under Designs.
+- Simple editing works live on the 3D case too. Drop pictures from your computer or the Photo sheet onto the print view or the case: they snap to the part's edges, centre and safe lines. Hold Alt or Ctrl to place freely.
+- A key-binds bar under the canvas in both Simple and Advanced shows the shortcuts that apply right now. Hide it from the bar, or bring it back from View.
+- Settings › UI defaults › Editor mode: Simple by default, Advanced by default, or Dynamic (each editor remembers the mode you left it in, across restarts). The switch sits at the top right of the editor.
+- Fixed: Edit › Fill on the background now fills it, and the Fit tooltip shows its shortcut.
+
 ## 2.0.100 · 2026-11-26
 
 - Vinyl: the inner sleeve is now a real sleeve, printed on both sides. It has a new Inner sleeve back part with its own design, and its paper is closed on three sides with the open side where the record slides out. Existing vinyl designs get a plain back in the sleeve's colour, ready to design.

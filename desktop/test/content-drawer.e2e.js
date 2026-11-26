@@ -169,8 +169,9 @@ let fails = 0, passes = 0; const ok = (cond, what, info) => { if (cond) { passes
     ok(await w.evaluate(() => !$('#psdrawerp').classList.contains('open') && !S.cd.drawerDock), 'undocked, it closes again on a click elsewhere');
     console.log('Vinyl');
     await w.evaluate(() => { cdAct('cd-fmt', { dataset: { k: 'vinyl' } }); refresh(); }); /* the vinyl opens as its own tab (bh-vinsplit) */ await sleep(700); await K.press('Control+Space'); await sleep(400);
-    await w.locator('#psfaces button[data-k="vLabelA"]').click(); await sleep(400);
-    await drag(await mid(w.locator(`#cdrgrid .cdr-a[data-k="${cover}"]`)), await mid(w.locator('#cd2d')));
+    { const vis = await w.locator('#psfaces button[data-k="vLabelA"]').isVisible().catch(() => false); /* a narrow canvas folds the vinyl parts into the Parts menu */
+      if (vis) await w.locator('#psfaces button[data-k="vLabelA"]').click(); else { await w.locator('#psfaces .psf-more').click(); await sleep(250); await w.locator('#ctx [data-act="cd-face"][data-k="vLabelA"]').click(); } } await sleep(400);
+    { const b = await w.locator('#cd2d').boundingBox(); /* the visible art above the open drawer and the parts bar */ await drag(await mid(w.locator(`#cdrgrid .cdr-a[data-k="${cover}"]`)), { x: b.x + b.width / 2, y: b.y + Math.min(b.height * .25, 120) }); }
     ok(await w.evaluate(cv => S.cd.sheet === 'vLabelA' && design(cdCol()).vLabelA.layers.some(l => l.src === cv), cover), 'on a vinyl design an asset is placed on the record label');
     await rclick(w.locator(`#cdrgrid .cdr-a[data-k="${cover}"]`)); await menu(/^Assign to Part/).hover(); await sleep(300); await w.locator('#ctxsub .ctx-i', { hasText: /^Label A$/ }).click(); await sleep(250);
     await w.locator('#cdrpartf').click(); await sleep(250);
