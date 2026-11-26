@@ -11389,7 +11389,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S.
 Object.assign(IC, { addsong: 'M9 18V5l12-2v6M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM18 13v8M14 17h8', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', explore: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3', more: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12h.01M12 12h.01M16 12h.01' });
 const socLay = () => { const L = S.socLay || {}; return { mode: L.mode === 'stack' ? 'stack' : 'side', first: L.first === 'msg' ? 'msg' : 'feed' }; };
 const socMsgShown = () => S.view === 'social' && S.socFull !== 'feed' && !!$('#main > .soc');
-const socNotReady = e => /isn.t available yet|no such table|feed_not_ready/i.test(String(e || ''));
+const socNotReady = e => /isn.t available yet|no such table|feed_not_ready|^Server error$/i.test(String(e || '').trim()); /* "Server error": the worker live today, before 022/023 and this worker's 503 */
 const socErrBox = (err, again) => socNotReady(err) ? `<div class="soc-empty">${ico('social', 34)}<h3>The feed isn't available yet</h3><p>Compass is still setting it up on the server. Check back soon.</p></div>`
   : `<div class="soc-empty sm"><p>${esc(err)}</p>${again ? `<button class="btn sm" data-act="${again}">Try again</button>` : ''}</div>`;
 function msgBoxEl() { if (!UI.msgBox) { const d = document.createElement('div'); d.className = 'msgbox'; d.innerHTML = '<header class="soc-h" id="soc-mh"></header><div class="soc-mbody" id="soc-mb"></div>'; UI.msgBox = d; } return UI.msgBox; }

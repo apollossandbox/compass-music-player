@@ -330,6 +330,11 @@ const dataUrl = b => 'data:image/png;base64,' + b.toString('base64');
   await A.w.evaluate(() => { S.cd.home = true; act('nav', { dataset: { view: 'social' } }); }); await sleep(800);
   ok('message button: back on the Feed page, Messages is in the page again', await A.w.evaluate(() => document.querySelector('#msgfab').hidden && document.querySelector('#msgfloat').hidden && !!document.querySelector('#soc-mslot #soc-mb')));
   await A.w.evaluate(() => { S.msgFloat = false; save(); });
+  /* before the database update (022/023) the feed says so, whether the server answers 503 or the older "Server error" */
+  for (const err of ["The feed isn't available yet", 'Server error']) {
+    const shown = await A.w.evaluate(async err => { const real = UI.tokTest.json; UI.tokTest.json = async (m, p, b) => /^\/v1\/(feed|explore|notifications)/.test(p) ? { ok: false, error: err } : real(m, p, b);
+      UI.soc.feed = null; UI.soc.stack = []; socPaintFeed(); await socFeedLoad(); const t = document.querySelector('#soc-fb').textContent; UI.tokTest.json = real; UI.soc.feed = null; await socFeedLoad(); return t; }, err);
+    ok(`not ready: "${err}" shows "The feed isn't available yet"`, /The feed isn't available yet/.test(shown) && !/Server error/.test(shown), shown.slice(0, 200)); }
   /* ---------- screenshots: 1500x900 and 1100x700, dark and light ---------- */
   await A.w.evaluate(() => { const M = msgM(), c = M.chats.find(x => x.kind === 'dm'); act('msg-box', { dataset: { k: 'inbox' } }); msgOpenChat(c.id); });
   for (const [ww, hh] of [[1500, 900], [1100, 700]]) for (const tone of ['dark', 'light']) {
