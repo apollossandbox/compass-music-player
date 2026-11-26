@@ -19,7 +19,7 @@ import { account as cloudAccount, limitOf, canUpload, TRIAL_MS } from './cloud.j
 import { mobilePage } from './mobile.js';
 import { cloudRoute } from './cloud.js';
 import { profilesRoute } from './profiles.js';
-import { postsRoute } from './posts.js'; // the Social page's posts: /v1/posts, /v1/feed, /v1/u/:handle/posts (bh-social)
+import { postsRoute, postsCleanup } from './posts.js'; // the Social page's posts: /v1/posts, /v1/feed, /v1/u/:handle/posts (bh-social)
 import { artistsRoute, artistNames } from './artists.js';
 import { msgRoute, ChatRoom, msgCleanup } from './messages.js';
 import { hit, clientIp, slowDown, parseRange } from './limits.js';
@@ -305,7 +305,7 @@ async function route(req, env) {
 export default {
   async fetch(req, env) { let r; try { r = await route(req, env); } catch (e) { r = fail(500, env.DEV_AUTH === '1' ? 'Server error: ' + e.message : 'Server error'); }
     if (r.status !== 101 && !r.webSocket) { try { r.headers.set('strict-transport-security', HSTS); } catch (e) { r = new Response(r.body, r); r.headers.set('strict-transport-security', HSTS); } } return r; },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(msgCleanup(env).catch(() => 0)); ctx.waitUntil(mpuCleanup(env).catch(() => 0)); ctx.waitUntil(relayCleanup(env).catch(() => 0)); ctx.waitUntil(env.DB.prepare('DELETE FROM ws_tickets WHERE expires < ?').bind(Date.now()).run().catch(() => 0)); }, // hourly: also abandoned big uploads and old socket tickets // hourly: files sent in chats are deleted after one week
+  async scheduled(ev, env, ctx) { ctx.waitUntil(msgCleanup(env).catch(() => 0)); ctx.waitUntil(postsCleanup(env).catch(() => 0)); /* song uploads never posted */ ctx.waitUntil(mpuCleanup(env).catch(() => 0)); ctx.waitUntil(relayCleanup(env).catch(() => 0)); ctx.waitUntil(env.DB.prepare('DELETE FROM ws_tickets WHERE expires < ?').bind(Date.now()).run().catch(() => 0)); }, // hourly: also abandoned big uploads and old socket tickets // hourly: files sent in chats are deleted after one week
 };
 export { ChatRoom }; // Durable Object: live events for one chat
 export { DeviceHub }; // Durable Object: one per user, their devices and what is playing (Compass Connect)

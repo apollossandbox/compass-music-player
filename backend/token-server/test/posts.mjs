@@ -182,4 +182,108 @@ ok('posts of a deleted profile are not shown', (await call('/v1/u/eve/posts')).s
 { let last = 0; for (let i = 0; i < 31; i++) last = (await call('/v1/posts', { as: C, body: { text: 'flood ' + i } })).s;
   ok('posting is rate-limited (30 an hour)', last === 429); }
 
+/* ---------- song posts (023): artist-only uploads in parts, types by bytes, the player data, plays, library adds, stats, delete ---------- */
+{ const { sniffAudio, cleanTheme, postsCleanup, PART } = await import('../src/posts.js');
+  const F = 'uf:fern@example.com', G = 'ug:gus@example.com', H = 'uh:hal@example.com';
+  for (const [u, h] of [[F, 'fern'], [G, 'gus'], [H, 'hal']]) await call('/v1/me/handle', { as: u, body: { handle: h } });
+  await call('/v1/me/profile', { as: F, method: 'PUT', body: { name: 'Fern Okoye', artist: 'Fern' } });
+  const raw = async (path, as, bytes, type = 'application/octet-stream', method = 'PUT') => { const r = await mf.dispatchFetch('http://x' + path, { method, headers: { authorization: 'Bearer dev:' + as, 'content-type': type }, body: bytes }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { j = t; } return { s: r.status, j, h: r.headers }; };
+  const bytes = (head, n) => { const b = new Uint8Array(n); for (let i = 0; i < n; i++) b[i] = (i * 31 + 7) & 255; b.set(head); return b; };
+  const ascii = s => [...s].map(c => c.charCodeAt(0));
+  const mp3 = bytes([...ascii('ID3'), 3, 0, 0, 0, 0, 0, 0], 4000), wav = bytes([...ascii('RIFF'), 0, 0, 0, 0, ...ascii('WAVE')], 3000);
+  ok('song: types are read from the bytes', sniffAudio(mp3).ext === 'mp3' && sniffAudio(wav).ext === 'wav' && sniffAudio(bytes(ascii('fLaC'), 64)).ext === 'flac' && sniffAudio(bytes(ascii('OggS'), 64)).ext === 'ogg'
+    && sniffAudio(bytes([0, 0, 0, 32, ...ascii('ftypM4A ')], 64)).ext === 'm4a' && sniffAudio(bytes([0xff, 0xf1, 0x50], 64)).ext === 'aac' && sniffAudio(bytes([0xff, 0xfb, 0x90], 64)).ext === 'mp3'
+    && sniffAudio(bytes(ascii('GIF89a'), 64)) === null && sniffAudio(bytes(ascii('<html>'), 64)) === null);
+  ok('song: themes are checked', cleanTheme(null).value.kind === 'current' && cleanTheme({ kind: 'custom', accent: '#78BCFF', bg: '#06080c', text: '#eef3fa' }).value.accent === '#78bcff'
+    && !!cleanTheme({ kind: 'custom', accent: 'red', bg: '#000000', text: '#ffffff' }).error && !!cleanTheme({ kind: 'weird' }).error && !!cleanTheme({ kind: 'project', accent: '#111111', bg: '#222222', text: '#333333', bg2: 'url(x)' }).error);
+  /* artists only */
+  let r = await call('/v1/posts/audio', { as: F, body: { size: 4000 } });
+  ok('song: without the artist profile on, uploading is refused (403) with a clear message', r.s === 403 && r.j.code === 'artist_only' && /artist profile/i.test(r.j.error), r.j);
+  ok('song: and posting one too', (await call('/v1/posts', { as: F, body: { song: { audio: 'AAAAAAAAAAAAAAAA', title: 'x', duration: 10 } } })).s === 403);
+  ok('song: signed out is 401', (await call('/v1/posts/audio', { body: { size: 4000 } })).s === 401);
+  await db.prepare("UPDATE profiles SET artist_on = 1 WHERE uid = 'uf'").run();
+  ok('song: over 50 MB is refused before any upload (413)', (await call('/v1/posts/audio', { as: F, body: { size: 50 * 1024 * 1024 + 1 } })).s === 413);
+  ok('song: the size is needed', (await call('/v1/posts/audio', { as: F, body: {} })).s === 400);
+  /* a small MP3 in one raw part */
+  r = await call('/v1/posts/audio', { as: F, body: { size: mp3.length } }); const up1 = r.j;
+  ok('song: start an upload', r.s === 200 && /^[A-Za-z0-9_-]{16}$/.test(up1.id) && up1.part === PART && up1.parts === 1, r.j);
+  ok('song: not audio is refused (415)', (await raw(`/v1/posts/audio/${up1.id}/1`, F, bytes(ascii('<html><script>'), mp3.length))).s === 415);
+  ok('song: someone else cannot send parts to it', (await raw(`/v1/posts/audio/${up1.id}/1`, 'ug:gus@example.com', mp3)).s === 403);
+  ok('song: parts go in order', (await raw(`/v1/posts/audio/${up1.id}/2`, F, mp3)).s === 409);
+  r = await raw(`/v1/posts/audio/${up1.id}/1`, F, mp3); ok('song: the part goes in', r.s === 200 && r.j.type === 'audio/mpeg' && r.j.got === mp3.length, r.j);
+  r = await call(`/v1/posts/audio/${up1.id}/done`, { as: F, body: {} }); ok('song: finished', r.s === 200 && r.j.audio === up1.id && r.j.type === 'audio/mpeg', r.j);
+  /* a 6 MiB FLAC in two parts, the first as JSON base64 (how the desktop page sends it) */
+  const big = bytes(ascii('fLaC'), PART + 1024 * 1024);
+  r = await call('/v1/posts/audio', { as: F, body: { size: big.length } }); const up2 = r.j; ok('song: a bigger song comes in parts', up2.parts === 2);
+  ok('song: a first part of the wrong size is refused', (await raw(`/v1/posts/audio/${up2.id}/1`, F, big.subarray(0, 1000))).s === 400);
+  r = await call(`/v1/posts/audio/${up2.id}/1`, { as: F, method: 'PUT', body: { data: Buffer.from(big.subarray(0, PART)).toString('base64') } }); ok('song: a part as JSON base64', r.s === 200 && r.j.type === 'audio/flac' && r.j.got === PART, r.j);
+  ok('song: finishing early is refused', (await call(`/v1/posts/audio/${up2.id}/done`, { as: F, body: {} })).s === 400);
+  ok('song: more than the size is refused', (await raw(`/v1/posts/audio/${up2.id}/2`, F, bytes([1], 2 * 1024 * 1024))).s === 400);
+  r = await raw(`/v1/posts/audio/${up2.id}/2`, F, big.subarray(PART)); ok('song: the last part', r.s === 200 && r.j.got === big.length);
+  r = await call(`/v1/posts/audio/${up2.id}/done`, { as: F, body: {} }); ok('song: two parts make the whole song', r.s === 200 && r.j.size === big.length);
+  { const row = await db.prepare('SELECT key FROM post_audio WHERE id = ?').bind(up2.id).first(), obj = await r2.get(row.key); const b = new Uint8Array(await obj.arrayBuffer());
+    ok('song: R2 holds exactly the bytes sent', b.length === big.length && b[0] === big[0] && b[PART] === big[PART] && b[b.length - 1] === big[big.length - 1] && /^pub\/songs\/uf\/[a-f0-9]{24}\.flac$/.test(row.key)); }
+  /* posting it */
+  const theme = { kind: 'custom', accent: '#ff7a00', bg: '#1a0f08', bg2: '#06080c', text: '#fff4e8' };
+  ok('song: a title is needed', (await call('/v1/posts', { as: F, body: { song: { audio: up1.id, duration: 120, theme } } })).s === 400);
+  ok('song: its length is needed', (await call('/v1/posts', { as: F, body: { song: { audio: up1.id, title: 'Night Drive' } } })).s === 400);
+  ok('song: a bad theme is refused', (await call('/v1/posts', { as: F, body: { song: { audio: up1.id, title: 'Night Drive', duration: 120, theme: { kind: 'custom', accent: 'javascript:x' } } } })).s === 400);
+  ok('song: an upload that is not finished cannot be posted', (await call('/v1/posts', { as: F, body: { song: { audio: (await call('/v1/posts/audio', { as: F, body: { size: 5000 } })).j.id, title: 'x', duration: 10 } } })).s === 400);
+  const cov = png(400, 400);
+  r = await call('/v1/posts', { as: F, body: { text: 'New single out now', song: { audio: up1.id, title: 'Night Drive', duration: 187.4, theme, cover: { data: 'data:image/png;base64,' + b64(cov) } } } });
+  const sp = r.j.post;
+  ok('song: posted with its player data', r.s === 200 && sp.song && /^\/v1\/pub\/songs\/uf\/[a-f0-9]{24}\.mp3$/.test(sp.song.url) && sp.song.title === 'Night Drive' && sp.song.artist === 'Fern' && sp.song.duration === 187.4
+    && sp.song.theme.kind === 'custom' && sp.song.theme.accent === '#ff7a00' && /^\/v1\/pub\/posts\/uf\//.test(sp.song.cover) && sp.song.plays === 0 && sp.song.saves === 0 && sp.song.saved === false, r.j);
+  ok('song: an upload is used once', (await call('/v1/posts', { as: F, body: { song: { audio: up1.id, title: 'Again', duration: 10 } } })).s === 400);
+  ok('song: another person cannot post your upload', await (async () => { await db.prepare("UPDATE profiles SET artist_on = 1 WHERE uid = 'uh'").run(); const x = (await call('/v1/posts', { as: H, body: { song: { audio: up2.id, title: 'Mine now', duration: 10 } } })).s === 400; await db.prepare("UPDATE profiles SET artist_on = 0 WHERE uid = 'uh'").run(); return x; })());
+  r = await call('/v1/posts', { as: F, body: { song: { audio: up2.id, title: 'Plain', duration: 30 } } });
+  ok('song: no theme means the viewer\'s current theme; a song alone is a post', r.s === 200 && r.j.post.song.theme.kind === 'current' && r.j.post.text === '');
+  const sp2 = r.j.post;
+  ok('song: shows on the profile for anyone, signed out too', (await call('/v1/u/fern/posts')).j.posts.some(p => p.id === sp.id && p.song && p.song.title === 'Night Drive'));
+  /* streaming */
+  { const g = await call(sp.song.url); ok('song: the audio streams publicly, cached for a year', g.s === 200 && g.h.get('content-type') === 'audio/mpeg' && g.h.get('accept-ranges') === 'bytes' && /immutable/.test(g.h.get('cache-control')) && g.j.length === mp3.length);
+    const rg = await mf.dispatchFetch('http://x' + sp.song.url, { headers: { range: 'bytes=10-19' } }); const rb = new Uint8Array(await rg.arrayBuffer());
+    ok('song: Range works for seeking', rg.status === 206 && rb.length === 10 && rb[0] === mp3[10] && rg.headers.get('content-range') === `bytes 10-19/${mp3.length}`);
+    ok('song: an unknown song is 404', (await call('/v1/pub/songs/uf/0123456789abcdef01234567.mp3')).s === 404); }
+  /* plays */
+  ok('song: signed out plays are not counted (401)', (await call(`/v1/posts/${sp.id}/play`, { body: { source: 'feed' } })).s === 401);
+  r = await call(`/v1/posts/${sp.id}/play`, { as: F, body: { source: 'feed' } }); ok('song: the artist\'s own plays don\'t count', r.s === 200 && r.j.counted === false && r.j.own === true);
+  r = await call(`/v1/posts/${sp.id}/play`, { as: G, body: { source: 'feed' } }); ok('song: a listener\'s play counts', r.s === 200 && r.j.counted === true && r.j.plays === 1, r.j);
+  r = await call(`/v1/posts/${sp.id}/play`, { as: G, body: { source: 'profile' } }); ok('song: once per listener per day', r.j.counted === false && r.j.plays === 1);
+  await db.prepare("UPDATE post_plays SET day = '2000-01-01' WHERE post = ? AND uid = 'ug'").bind(sp.id).run();
+  r = await call(`/v1/posts/${sp.id}/play`, { as: G, body: { source: 'library' } }); ok('song: the next day counts again', r.j.counted === true && r.j.plays === 2);
+  await call(`/v1/posts/${sp.id}/play`, { as: A, body: { source: 'profile' } });
+  ok('song: a post without a song has no plays', (await call(`/v1/posts/${p1.id}/play`, { as: G, body: {} })).s === 404);
+  ok('song: the play count is public', (await call(`/v1/posts/${sp.id}`)).j.post.song.plays === 3);
+  /* library adds */
+  r = await call(`/v1/posts/${sp.id}/save`, { as: G, body: {} }); ok('song: add to library', r.s === 200 && r.j.saved === true && r.j.saves === 1);
+  ok('song: adding twice counts once', (await call(`/v1/posts/${sp.id}/save`, { as: G, body: {} })).j.saves === 1);
+  ok('song: the post says you added it', (await call(`/v1/posts/${sp.id}`, { as: G })).j.post.song.saved === true && (await call(`/v1/posts/${sp.id}`, { as: A })).j.post.song.saved === false);
+  r = await call('/v1/me/saves', { as: G });
+  ok('song: your library list has it, with its stream', r.s === 200 && r.j.saves.length === 1 && r.j.saves[0].post === sp.id && r.j.saves[0].gone === false && r.j.saves[0].song.url === sp.song.url && r.j.saves[0].title === 'Night Drive' && r.j.saves[0].artist === 'Fern', r.j);
+  await call(`/v1/posts/${sp2.id}/save`, { as: G, body: {} }); await call(`/v1/posts/${sp2.id}/save`, { as: G, method: 'DELETE' });
+  ok('song: remove from library', (await call('/v1/me/saves', { as: G })).j.saves.length === 1);
+  /* stats: the poster only, counts only */
+  r = await call(`/v1/posts/${sp.id}/stats`, { as: F });
+  ok('stats: plays, unique listeners, library adds, likes', r.s === 200 && r.j.plays === 3 && r.j.listeners === 2 && r.j.saves === 1 && r.j.likes === 0, r.j);
+  ok('stats: the last 7 days, day by day, and where plays came from', r.j.days === 7 && r.j.daily.length === 7 && r.j.daily[6].plays === 2 && r.j.daily[6].saves === 1 && r.j.window.plays === 2 && r.j.sources.library === 1 && r.j.sources.profile === 1, r.j);
+  ok('stats: no listener identities, not even for the poster', !/"u[ag]"|gus|alice/.test(JSON.stringify(r.j)));
+  ok('stats: the last 30 days', (await call(`/v1/posts/${sp.id}/stats?days=30`, { as: F })).j.daily.length === 30);
+  ok('stats: nobody else sees them (404)', (await call(`/v1/posts/${sp.id}/stats`, { as: G })).s === 404 && (await call(`/v1/posts/${sp.id}/stats`)).s === 401);
+  ok('stats: an admin can', (await call(`/v1/posts/${sp.id}/stats`, { as: ADMIN })).s === 200);
+  r = await call('/v1/me/songs', { as: F }); ok('stats: per song for the artist profile tab', r.s === 200 && r.j.songs.length === 2 && r.j.songs.find(x => x.id === sp.id).plays === 3 && r.j.songs.find(x => x.id === sp.id).listeners === 2 && r.j.songs.find(x => x.id === sp.id).saves === 1, r.j);
+  /* deleting */
+  const keys = [sp.song.url.slice(4), sp.song.cover.slice(4)];
+  ok('delete: the audio and cover are in R2 before', (await Promise.all(keys.map(k => r2.head(k)))).every(Boolean));
+  r = await call(`/v1/posts/${sp.id}`, { as: F, method: 'DELETE' });
+  ok('delete: removes the audio and the cover from R2', r.s === 200 && (await Promise.all(keys.map(k => r2.head(k)))).every(x => !x) && (await call(sp.song.url)).s === 404);
+  ok('delete: its plays go', !(await db.prepare('SELECT 1 FROM post_plays WHERE post = ?').bind(sp.id).first()));
+  r = await call('/v1/me/saves', { as: G }); ok('delete: library copies say it is gone instead of breaking', r.j.saves.length === 1 && r.j.saves[0].gone === true && r.j.saves[0].song === null && r.j.saves[0].title === 'Night Drive', r.j);
+  /* unused uploads go after a day */
+  r = await call('/v1/posts/audio', { as: F, body: { size: mp3.length } }); await raw(`/v1/posts/audio/${r.j.id}/1`, F, mp3); await call(`/v1/posts/audio/${r.j.id}/done`, { as: F, body: {} });
+  const left = await db.prepare('SELECT key FROM post_audio WHERE id = ?').bind(r.j.id).first();
+  await db.prepare('UPDATE post_audio SET created = ? WHERE id = ?').bind(Date.now() - 2 * 864e5, r.j.id).run();
+  const n = await postsCleanup({ DB: db, FILES: r2 }); ok('cleanup: an upload never posted is deleted after a day', n >= 1 && !(await r2.head(left.key)) && !(await db.prepare('SELECT 1 FROM post_audio WHERE id = ?').bind(r.j.id).first()));
+  ok('cleanup: posted songs stay', !!(await r2.head(sp2.song.url.slice(4)))); }
+
 console.log(fails ? `\n${fails} failed` : '\nall passed'); await mf.dispose(); process.exit(fails ? 1 : 0);
