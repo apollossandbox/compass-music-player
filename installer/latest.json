@@ -1,5 +1,5 @@
 {
-  "version": "2.0.76",
+  "version": "2.0.77",
   "installerVersion": "2.0.75",
   "live": {
     "shell": "4ccb95666f2e5551",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "235fd19683075426ce55235de1d32a3e4b97f699872afed437e8e3d0c9d88c61",
-        "size": 1598295
+        "sha256": "ed475d98e0bfd1dc9fd95fa9a4aa6b8dd8d92ed0bb496bf34b4ca0403fcbf844",
+        "size": 1598840
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,17 @@
   "file": "Compass-Setup.exe",
   "size": 85139750,
   "sha256": "a2239cd31e20e7f1441e0fc61edcac3f4dbefc82b3fdeb812c885a404af4397c",
-  "notes": "CD viewer song list: the project name at the top, readable disc headings, numbering per disc, no gaps from empty discs, and the playing song in the accent colour.",
+  "notes": "Fixed: Open in CD Creator could open a different project (often the last one saved to the cloud) instead of the one you were viewing. Web: on wide screens the mini player opens the playing project's page.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.77",
+      "d": "2026-11-26",
+      "items": [
+        "Fixed: Open in CD Creator could open a different project (often the last one saved to the cloud) instead of the one you were viewing.",
+        "Web: on wide screens the mini player opens the playing project's page."
+      ]
+    },
     {
       "v": "2.0.76",
       "d": "2026-11-26",
@@ -273,18 +281,6 @@
       "items": [
         "Security: Compass Music Player only opens DAWs it found or that you picked, only writes project files into folders you chose, and ignores network paths from the cloud.",
         "Security: draft releases stay private; library and big uploads count toward storage correctly; share links with downloads off only stream the phone copy; reports, plays, logs and code redeeming are protected against abuse."
-      ]
-    },
-    {
-      "v": "2.0.57",
-      "d": "2026-11-25",
-      "items": [
-        "Vinyl: CD Creator › Template › Vinyl makes a 12 in LP design (sleeve front, back, spine, inner sleeve, side A and B labels) with print files, a 3D sleeve and record, and a CD | Vinyl switch in the CD Player. The record spins while its songs play.",
-        "Track menu: Rename and Edit are back, right after Details.",
-        "The playing queue follows the project right away when songs are added, moved, reordered or removed.",
-        "Duplicate songs are merged automatically, and deleting an album takes its own songs with it, so they can't pile up again.",
-        "All songs: List or Grid, song folders, Most played and Length sorts, and Delete songs in no project.",
-        "Faster page switching: pages you come back to are reused instead of rebuilt, and the Crystal colour fade no longer redraws the whole app."
       ]
     }
   ]
