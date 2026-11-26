@@ -9,6 +9,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - The first-run setup has a new step, Your menu: tick the pages you want in the sidebar. Library and Settings always stay. Change it later in Settings › Sidebar. Hidden pages still open from links.
 - Project and album cards in the Library show their date on its own line, so it is never cut off.
 - The CD Player button on an album or project page also starts playing it. Right-click it (on a phone, press and hold) to turn that off or back on.
+- The Feed item in the sidebar wears your theme's accent colour.
 
 ## 2.0.111 · 2026-11-26
 
