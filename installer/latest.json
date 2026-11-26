@@ -1,5 +1,5 @@
 {
-  "version": "2.0.103",
+  "version": "2.0.104",
   "installerVersion": "2.0.102",
   "live": {
     "shell": "caad4f44004ff4c6",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "3cadabd87d96bfeeea4b6fbe11d8aa308998efee7378ade62340689869263d6a",
-        "size": 2313607
+        "sha256": "16397e87bb55619924060e9be9251f1dfe92bacf57141c43f37e11632fed0341",
+        "size": 2316662
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,17 @@
   "file": "Compass-Setup.exe",
   "size": 85310958,
   "sha256": "ac7f180a7915b78ea1da4ea60a6561dd65b28bcd9f779920eca546c65b7befd7",
-  "notes": "The CD Creator now fills the page edge to edge, in Simple and Advanced: no margins or rounded card. Simple no longer takes over the window, so the sidebar and player bar stay. Simple: the tool panel is now a compact side panel on the right. Hide or show it with the Panel button or the P key. Drag its bar to lock it into any corner of the canvas (it stays inside the editor), or drop it on the right edge to dock it again. Fonts: every font installed on your computer is now available. In Simple, Font is a drop-down list with a search box, each name shown in its own face. In Advanced, the Installed list fills in by itself. Phone and web: the CD Player shows vinyl, with a CD | Vinyl switch for projects that have a vinyl design and a main format. The desktop app now uploads the vinyl 3D model too.",
+  "notes": "Your profile is now one profile everywhere: your username, picture and roles (Artist, Producer...) save to your Compass account and show the same in the desktop app, on your phone and in messages. Before, the app and the phone each kept their own copy, so they drifted apart and roles were forgotten. Your old username, roles and picture move over by themselves the first time. Profile pictures: choosing a picture works again. In the app, click your picture in Profile; on your phone, tap your picture on the You page.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.104",
+      "d": "2026-11-26",
+      "items": [
+        "Your profile is now one profile everywhere: your username, picture and roles (Artist, Producer...) save to your Compass account and show the same in the desktop app, on your phone and in messages. Before, the app and the phone each kept their own copy, so they drifted apart and roles were forgotten. Your old username, roles and picture move over by themselves the first time.",
+        "Profile pictures: choosing a picture works again. In the app, click your picture in Profile; on your phone, tap your picture on the You page."
+      ]
+    },
     {
       "v": "2.0.103",
       "d": "2026-11-26",
@@ -267,14 +275,6 @@
       "items": [
         "CD Creator: a project's CD and its vinyl are separate documents with their own tabs, which can be open side by side. Each has its own history, selection and exports. The + menu lists every CD and vinyl separately, with New vinyl for each project.",
         "Showcase video: CDs hold on the back of the case close up; vinyl shows the jacket back, then the inner sleeve sliding out with the record, then the record on Side A and Side B."
-      ]
-    },
-    {
-      "v": "2.0.84",
-      "d": "2026-11-26",
-      "items": [
-        "Text now checks the colour behind it and adjusts automatically when it would be hard to read, on the app, the web player and shared links (for example light text over a light background picture, or the CD Player grid in Classic light). Themes that already read well are unchanged.",
-        "Settings › Playback sync: off means each device plays its own music independently."
       ]
     }
   ]
