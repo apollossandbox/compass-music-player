@@ -2028,6 +2028,143 @@ html[data-flatbtn] :is(.shead-l, .linkbtn, .lib-sub button, .colmore):hover { ba
 .mk-soon { min-height: calc(100vh - 220px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--ink); }
 .mk-soon h1 { margin: 0; font-family: Arial Black, Arial, sans-serif; font-weight: 900; font-size: clamp(40px, 9vw, 150px); line-height: .9; letter-spacing: -.01em; white-space: nowrap; }
 .mk-soon p { margin: .5em 0 0; font-family: Arial Black, Arial, sans-serif; font-weight: 900; font-size: clamp(13px, 2.3vw, 34px); letter-spacing: .01em; }
+/* ---------- Social (bh-social): the feed (left) and messages (right), each can fill the page ---------- */
+body[data-view="social"] #main { overflow: hidden; padding-top: 16px; padding-bottom: 0; padding-right: 16px; }
+.soc { --soc-bot: 92px; --soc-acc: var(--accent, #78bcff); height: calc(100% - var(--soc-bot)); display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; font-family: Arial, Helvetica, sans-serif; color: var(--ink); }
+.soc[data-full="feed"], .soc[data-full="msg"] { grid-template-columns: minmax(0, 1fr); }
+.soc[data-full="feed"] .soc-msg, .soc[data-full="msg"] .soc-feed { display: none; }
+.soc-col { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: var(--isl, var(--panel)); border: 1px solid var(--isl-edge, var(--line)); box-shadow: inset 0 1px 0 var(--isl-hi, transparent), 0 18px 40px -28px var(--shadow); }
+.soc-h { flex: none; display: flex; align-items: center; gap: 8px; min-height: 62px; padding: 10px 12px 10px 20px; border-bottom: 1px solid var(--line); }
+.soc:not([data-full="feed"]) .soc-msg .soc-h, .soc[data-full="feed"] .soc-feed .soc-h { padding-right: 50px; } /* the account button sits in the top right corner */
+.soc-h h1, .soc-h h2 { margin: 0; font: 800 23px/1.1 Arial, Helvetica, sans-serif; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.soc-h h2 { flex: none; } .soc-e2e { display: inline-flex; align-items: center; gap: 4px; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: var(--ink2); padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); }
+.soc .grow { flex: 1; }
+.soc-ib { width: 38px; height: 38px; border-radius: 50%; flex: none; display: inline-grid; place-items: center; color: var(--ink2); transition: background .15s, color .15s; }
+.soc-ib:hover { background: var(--hover); color: var(--ink); } .soc-ib.sm { width: 30px; height: 30px; } .soc-ib:disabled { opacity: .4; cursor: default; background: none; }
+.soc-back { display: inline-flex; align-items: center; gap: 2px; flex: none; padding: 7px 13px 7px 8px; border-radius: 99px; font-weight: 800; font-size: 14px; color: var(--b-ink, var(--ink)); background: var(--b-bg, var(--panel2)); border: 1px solid var(--b-edge, var(--line)); box-shadow: inset 0 1px 0 var(--b-hi, transparent), 0 3px 8px -4px var(--b-drop, var(--shadow)); }
+.soc-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.soc[data-full="feed"] #soc-fb { max-width: 760px; min-height: 100%; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.soc-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 52px 28px; color: var(--ink2); }
+.soc-empty h3 { margin: 4px 0 0; font-size: 22px; color: var(--ink); } .soc-empty p { margin: 0; max-width: 400px; font-size: 15.5px; line-height: 1.5; } .soc-empty.sm { padding: 30px 20px; }
+.soc-empty .btn { margin-top: 6px; }
+.soc-err { margin: 4px 0 0; color: #ff7a70; font-weight: 700; font-size: 14.5px; } [data-tone="light"] .soc-err, :root[data-theme="light"] .soc-err { color: #b3261e; }
+.soc-more { padding: 18px; text-align: center; font-size: 14.5px; }
+.soc-find { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .soc-find .field { width: 190px; }
+.soc-at { font-weight: 800; color: var(--ink3); font-size: 17px; }
+.soc-badge { display: inline-block; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 99px; background: var(--soc-acc); color: #06080c; font: 800 12.5px/22px Arial, sans-serif; font-style: normal; text-align: center; letter-spacing: 0; }
+[data-tone="light"] .soc-badge, :root[data-theme="light"] .soc-badge { color: #fff; }
+.soc-spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--soc-acc); animation: socSpin .8s linear infinite; }
+@keyframes socSpin { to { transform: rotate(360deg); } } @keyframes socPulse { 50% { opacity: .45; } }
+/* avatars */
+.po-av, .pof-av { width: 46px; height: 46px; border-radius: 50%; flex: none; display: grid; place-items: center; background: center/cover no-repeat hsl(var(--h, 210) 42% 40%); color: #fff; font: 800 18px Arial, sans-serif; }
+.po-av.grp { background: var(--panel3); color: var(--ink2); }
+.po-avb { flex: none; border-radius: 50%; align-self: flex-start; }
+/* composer */
+.sc { display: flex; gap: 12px; padding: 16px 20px 12px; border-bottom: 1px solid var(--line); }
+.sc-need { justify-content: space-between; align-items: center; font-size: 15.5px; } .sc-need p { margin: 0; color: var(--ink2); }
+.sc-main { flex: 1; min-width: 0; }
+.sc-t { display: block; width: 100%; resize: none; border: 0; background: transparent; font: 400 18px/1.4 Arial, Helvetica, sans-serif; color: var(--ink); padding: 10px 0 6px; outline: none; }
+.sc-t::placeholder { color: var(--ink3); }
+.sc-reply { border-top: 0; } .sc-reply .sc-t { font-size: 16.5px; }
+.sc-bar { display: flex; align-items: center; gap: 2px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+.sc-bar .soc-ib { color: var(--soc-acc); }
+.sc-n { font-size: 13.5px; font-weight: 700; color: var(--ink3); margin-right: 10px; } .sc-n.near { color: #e0a100; } .sc-n.over { color: #ff5a52; }
+.sc-go { padding: 9px 22px; font-size: 15px; }
+.sc-pics { display: grid; gap: 6px; grid-template-columns: 1fr 1fr; margin: 8px 0 4px; } .sc-pics.n1 { grid-template-columns: 1fr; }
+.sc-pic { position: relative; aspect-ratio: 16 / 10; border-radius: 14px; background: center/cover no-repeat var(--panel2); border: 1px solid var(--line); }
+.sc-pic .soc-ib, .mc-chip .soc-ib { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,.66); color: #fff; }
+.sc-rel { display: flex; align-items: center; gap: 10px; padding: 8px; margin: 8px 0 4px; border: 1px solid var(--line); border-radius: 14px; }
+.sc-rel img, .sc-relph { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex: none; display: grid; place-items: center; background: var(--panel2); color: var(--ink3); }
+.sc-rel > span { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 15px; } .sc-rel small { color: var(--ink3); font-size: 13.5px; }
+/* posts, like X */
+.po { display: flex; gap: 12px; padding: 16px 20px 10px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .15s; outline-offset: -2px; }
+.po:hover { background: color-mix(in srgb, var(--ink) 3.5%, transparent); } .po.big { cursor: default; } .po.big:hover { background: none; }
+.po-main { flex: 1; min-width: 0; }
+.po-top { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 15.5px; white-space: nowrap; }
+.po-name { font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; } .po-name:hover { text-decoration: underline; }
+.po-seal { display: inline-flex; flex: none; } .po-h { color: var(--ink3); overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; } .po-dot, .po-top time { color: var(--ink3); flex: none; }
+.po-menu { margin: -6px -6px -6px 0; }
+.po-rto { font-size: 14px; margin-top: 2px; }
+.po-text { font-size: 16.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 3px; color: var(--ink); }
+.po.big .po-text { font-size: 20px; line-height: 1.4; margin-top: 8px; }
+.po-text a, .po-at, .pof-bio a { color: var(--soc-acc); font-weight: 700; text-decoration: none; } .po-text a:hover, .po-at:hover { text-decoration: underline; }
+.po-media { margin-top: 10px; display: grid; gap: 3px; grid-template-columns: 1fr 1fr; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--line); }
+.po-media.n1 { grid-template-columns: 1fr; aspect-ratio: auto; } .po-media.n3, .po-media.n4 { grid-template-rows: 1fr 1fr; } .po-media.n3 > :first-child { grid-row: span 2; }
+.po-img { display: block; width: 100%; height: 100%; min-height: 0; overflow: hidden; background: var(--panel2); cursor: zoom-in; } .po-media.n1 .po-img { max-height: 460px; }
+.po-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.po-rel { margin-top: 10px; width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border-radius: 16px; text-align: left; border: 1px solid var(--line2, var(--line)); background: color-mix(in srgb, var(--panel2) 65%, transparent); transition: background .15s; }
+.po-rel:hover { background: var(--hover); }
+.po-rel img, .po-rel .sc-relph { width: 76px; height: 76px; border-radius: 10px; object-fit: cover; flex: none; box-shadow: 0 6px 16px -8px var(--shadow); }
+.po-rel > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; } .po-rel > span:nth-child(2) > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.po-rel small { font-size: 11.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink3); font-weight: 800; } .po-rel b { font-size: 17px; } .po-rel > span:nth-child(2) > span { color: var(--ink2); font-size: 14.5px; }
+.po-relgo { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 13.5px; font-weight: 800; color: var(--ink2); white-space: nowrap; }
+.po-acts { display: flex; gap: 26px; margin: 6px 0 0 -8px; }
+.po-act { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; padding: 6px 8px; border-radius: 99px; color: var(--ink3); font-size: 14px; font-weight: 700; transition: color .15s, background .15s; }
+.po-act:hover { color: var(--soc-acc); background: color-mix(in srgb, var(--soc-acc) 13%, transparent); }
+.po-act.like:hover, .po-act.like.on { color: #f4386d; } .po-act.like:hover { background: rgba(244,56,109,.12); } .po-act.like.on svg { fill: currentColor; }
+.po-ghost { cursor: default; } .po-ghost .po-av { background: var(--panel3); } .po-ghost .po-main i { display: block; height: 13px; border-radius: 7px; background: var(--panel3); margin: 8px 0; width: 64%; animation: socPulse 1.4s ease-in-out infinite; } .po-ghost .po-main i:nth-child(2) { width: 92%; } .po-ghost .po-main i:nth-child(3) { width: 40%; }
+/* someone's profile in the feed */
+.pof { border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.pof-ban { height: 168px; background: center/cover no-repeat, linear-gradient(135deg, hsl(var(--h, 210) 38% 34%), hsl(calc(var(--h, 210) + 50) 42% 20%)); }
+.pof-top { display: flex; align-items: flex-end; gap: 8px; padding: 0 20px; margin-top: -54px; }
+.pof-av { width: 112px; height: 112px; font-size: 42px; border: 4px solid var(--panel); box-shadow: 0 8px 20px -10px var(--shadow); }
+.pof-btns { display: flex; gap: 8px; padding-bottom: 4px; }
+.pof h2 { margin: 10px 20px 0; font: 800 25px/1.2 Arial, Helvetica, sans-serif; display: flex; align-items: center; gap: 7px; } .pof-lock { color: var(--ink3); display: inline-flex; }
+.pof-h { margin: 1px 20px 0; color: var(--ink3); font-size: 15.5px; } .pof-fy { margin-left: 8px; font-size: 12.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--panel3); color: var(--ink2); }
+.pof-bio { margin: 10px 20px 0; font-size: 16px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pof-meta { margin: 8px 20px 0; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink3); font-size: 14.5px; } .pof-meta:empty { display: none; } .pof-meta a { color: var(--soc-acc); font-weight: 700; text-decoration: none; }
+.pof-c { margin: 10px 20px 0; display: flex; gap: 18px; color: var(--ink3); font-size: 15px; } .pof-c b { color: var(--ink); }
+.pof-tab { margin: 0; padding: 14px 20px; font-size: 16px; font-weight: 800; border-bottom: 1px solid var(--line); }
+/* messages */
+.soc-mbody { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.soc-mbody > .soc-empty { flex: 1; justify-content: center; }
+.soc-setup { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 30px 26px; color: var(--ink2); }
+.soc-setup h3 { margin: 4px 0; font-size: 21px; color: var(--ink); } .soc-setup p { margin: 0; max-width: 340px; font-size: 15px; line-height: 1.5; }
+.soc-setup .lab { margin-top: 10px; font-weight: 700; color: var(--ink); } .soc-setup .field { width: 100%; max-width: 240px; text-align: center; font-size: 22px; letter-spacing: .35em; }
+.soc-setup .btn { margin-top: 8px; }
+.sm-wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.sm-list, .sm-conv { min-height: 0; min-width: 0; flex-direction: column; } .sm-list { display: flex; } .sm-conv { display: none; }
+.sm-wrap.conv > .sm-list { display: none; } .sm-wrap.conv > .sm-conv { display: flex; }
+.soc[data-full="msg"] .sm-wrap { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); }
+.soc[data-full="msg"] .sm-wrap > .sm-list { display: flex; border-right: 1px solid var(--line); } .soc[data-full="msg"] .sm-wrap > .sm-conv { display: flex; } .soc[data-full="msg"] .sm-backb { display: none; }
+.sm-pick { flex: 1; justify-content: center; }
+.sm-tabs { display: flex; flex: none; border-bottom: 1px solid var(--line); }
+.sm-tabs button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 8px 10px; font-weight: 800; font-size: 15px; color: var(--ink3); border-bottom: 3px solid transparent; }
+.sm-tabs button:hover { color: var(--ink); background: var(--hover); } .sm-tabs button.on { color: var(--ink); border-bottom-color: var(--soc-acc); }
+.sm-rows { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.sm-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); transition: background .12s; }
+.sm-row:hover { background: var(--hover); } .sm-row.on { background: var(--sel); }
+.sm-rm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sm-rt { display: flex; align-items: center; gap: 5px; font-size: 15.5px; min-width: 0; } .sm-rt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sm-rt time { flex: none; color: var(--ink3); font-size: 13px; }
+.sm-rp { color: var(--ink3); font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sm-row.unread .sm-rp { color: var(--ink); font-weight: 700; } .sm-rp i { color: var(--soc-acc); }
+.sm-new { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 12px 16px 14px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--panel2) 55%, transparent); }
+.sm-new .lab { font-weight: 700; } .sm-to { display: flex; align-items: center; gap: 6px; } .sm-to .field, .sm-new > .field { flex: 1; width: 100%; font-size: 15.5px; } .sm-newb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.mc-h { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+.mc-h .po-av { width: 40px; height: 40px; font-size: 16px; }
+.mc-who { display: flex; flex-direction: column; min-width: 0; flex: 0 1 auto; } .mc-who b { font-size: 16.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mc-who small { color: var(--ink3); font-size: 13.5px; }
+.mc-warn, .mc-safe { flex-basis: 100%; font-size: 14px; line-height: 1.45; padding: 9px 11px; border-radius: 12px; display: flex; gap: 6px; align-items: center; background: color-mix(in srgb, #e0a100 18%, transparent); }
+.mc-safe { display: block; background: var(--panel2); } .mc-safe p { margin: 0 0 6px; } .mc-safe code { display: block; margin: 2px 0 8px; font: 700 15px/1.5 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em; }
+.mc-b { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 2px; scrollbar-width: thin; }
+.mb { display: flex; flex-direction: column; align-items: flex-start; max-width: 82%; } .mb.me { align-self: flex-end; align-items: flex-end; } .mb.first { margin-top: 8px; }
+.mb-bub { display: flex; flex-direction: column; gap: 6px; padding: 9px 14px; border-radius: 20px; background: var(--panel3); color: var(--ink); font-size: 15.5px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mb.me .mb-bub { background: var(--soc-acc); color: #06111f; } [data-tone="light"] .mb.me .mb-bub, :root[data-theme="light"] .mb.me .mb-bub { color: #fff; }
+.mb.me .mb-t a, .mb.me .po-at { color: inherit; text-decoration: underline; }
+.mb-bub:has(> .mb-img:only-child) { padding: 4px; }
+.mb-img { display: grid; place-items: center; width: 250px; max-width: 100%; min-height: 90px; border-radius: 16px; overflow: hidden; background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink3); font-size: 13.5px; cursor: zoom-in; }
+.mb-img img { display: block; width: 100%; height: 100%; object-fit: cover; } .mb-img.busy { animation: socPulse 1.2s ease-in-out infinite; }
+.mb-who { margin: 0 0 2px 12px; color: var(--ink3); font-size: 12.5px; font-weight: 700; }
+.mb-st { align-self: flex-end; margin: 3px 6px 0; color: var(--ink3); font-size: 12.5px; } .mb.pend .mb-bub { opacity: .7; } .mb.fail .mb-st { color: #ff6b62; }
+.mb-day { text-align: center; margin: 16px 0 6px; } .mb-day span { padding: 3px 11px; border-radius: 99px; background: var(--panel2); color: var(--ink2); font-size: 12.5px; font-weight: 700; }
+.mb-start, .mb-more { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 20px 4px; text-align: center; color: var(--ink3); font-size: 13px; }
+.mc-req { flex: none; padding: 12px 14px; border-top: 1px solid var(--line); background: var(--panel2); } .mc-req p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.45; }
+.mc-in { flex: none; display: flex; align-items: flex-end; flex-wrap: wrap; gap: 6px; padding: 10px 12px 12px; border-top: 1px solid var(--line); } .mc-in.off { display: none; }
+.mc-in textarea { flex: 1; min-width: 0; min-height: 42px; max-height: 140px; resize: none; padding: 10px 15px; border-radius: 21px; border: 1px solid var(--line2, var(--line)); background: var(--field); color: var(--ink); font: 400 15.5px/1.35 Arial, Helvetica, sans-serif; outline: none; }
+.mc-in textarea:focus { border-color: var(--soc-acc); } .mc-in .soc-ib { color: var(--soc-acc); }
+.mc-pic { flex-basis: 100%; display: none; } .mc-pic.on { display: block; } .mc-chip { position: relative; display: inline-block; width: 88px; height: 88px; border-radius: 12px; background: center/cover no-repeat var(--panel2); border: 1px solid var(--line); }
+.soc-send { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; color: var(--s-ink, var(--onink)); background: var(--s-bg, var(--ink)); border: 1px solid var(--s-edge, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 4px 10px -4px var(--shadow); }
+.soc-send:hover { filter: brightness(1.08); } .soc-send:active { transform: scale(.95); }
+.soc-lb img { max-width: min(92vw, 1600px); max-height: 84vh; width: auto; height: auto; border-radius: 12px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.8); }
+@media (max-width: 1180px) { .soc { grid-template-columns: minmax(0, 1fr) 330px; } .po { padding: 14px 16px 8px; } .sc { padding: 14px 16px 10px; } .soc[data-full="msg"] .sm-wrap { grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); } }
 
 /* the status cell (status + DAW logo) is one column: hide it wherever the status is hidden */
 .list.ro .row .stw, .art-songs .row .stw { display: none !important; }
@@ -4696,13 +4833,13 @@ function sideFit(np, na) { const side = $('#side'), H = (side && side.clientHeig
   UI.sideFitKey = p + ':' + a; return [Math.max(3, p) * 3, Math.max(3, a) * 3]; }
 addEventListener('resize', () => { clearTimeout(sideFit.t); sideFit.t = setTimeout(() => { const k = UI.sideFitKey; sideFit(sideProjects().length, sideAlbumCount()); if (UI.sideFitKey !== k) renderSide(); }, 150); });
 /* the sidebar menu (owner): right-click it to tick which items show. The CD Creator is off until ticked; Settings always shows. Settings › Reset menu puts it back */
-const NAV_ITEMS = [['library', 'Library'], ['cdplayer', 'CD Player'], ['launcher', 'Launcher'], ['store', 'Music Store'], ['market', 'Marketplace'], ['cd', 'CD Creator'], ['settings', 'Settings'], ['plugin:soundboard', 'Soundboard']];
+const NAV_ITEMS = [['library', 'Library'], ['cdplayer', 'CD Player'], ['launcher', 'Launcher'], ['social', 'Social'], ['store', 'Music Store'], ['market', 'Marketplace'], ['cd', 'CD Creator'], ['settings', 'Settings'], ['plugin:soundboard', 'Soundboard']];
 const navShown = v => v === 'settings' || (S.navVis && v in S.navVis ? !!S.navVis[v] : v !== 'cd');
 const navLit = (v) => (S.view === v && !(v === 'library' && SIDE_TABS.has(S.libTab))) || (v === 'library' && S.view === 'cd' && !navShown('cd'));
 function navMenu(x, y, extra) { const items = NAV_ITEMS.filter(([v]) => v !== 'plugin:soundboard' || plugOn('soundboard')).map(([v, l]) => ({ label: l, act: 'nav-vis', k: v, icon: navShown(v) ? 'check' : null, disabled: v === 'settings' }));
   ctxMenu(x, y, [...(extra || []), { head: 'Show in menu' }, ...items, ...(S.navOrder || S.navVis ? [{ sep: 1 }, { label: 'Reset menu', act: 'nav-reset', icon: 'undo' }] : [])]); }
 function renderSide() {
-  const nav0 = [['library', 'lib', 'Library', projCount()], ['cdplayer', 'play', 'CD Player'], ['launcher', 'cube', 'Launcher'], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['cd', 'disc', 'CD Creator'], ['settings', 'gear', 'Settings'], ...(plugOn('soundboard') ? [['plugin:soundboard', 'vol', 'Soundboard']] : [])].filter(x => navShown(x[0])), ord = S.navOrder || [];
+  const nav0 = [['library', 'lib', 'Library', projCount()], ['cdplayer', 'play', 'CD Player'], ['launcher', 'cube', 'Launcher'], ['social', 'social', 'Social', UI.socBadge || undefined], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['cd', 'disc', 'CD Creator'], ['settings', 'gear', 'Settings'], ...(plugOn('soundboard') ? [['plugin:soundboard', 'vol', 'Soundboard']] : [])].filter(x => navShown(x[0])), ord = S.navOrder || [];
   const nav = [...nav0].sort((a, b) => { const x = ord.indexOf(a[0]), y = ord.indexOf(b[0]); return (x < 0 ? 99 + nav0.indexOf(a) : x) - (y < 0 ? 99 + nav0.indexOf(b) : y); }); // your order (drag to change)
   $('#side').innerHTML = `
   <div class="brand">${logo(26)}<span class="brand-t" aria-label="Compass Music Player">Music Player</span><button class="ico side-x" data-act="side-toggle" title="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar">${ico('chevL', 15)}</button></div>
@@ -4840,7 +4977,7 @@ function pageFail(m, what, e) { // a page that can't draw shows why (and tells u
    Same page re-drawn (sorting, filtering, adding): each item glides from its old place to its new one.
    A different page: it slides in from the side you're heading to. A window: it grows out of what you clicked. */
 const FLIP_SEL = '#main .acard[data-id], #main .row[data-id], #main .scard[data-id], #main .cdcard[data-k], #main .pcard[data-id], #main .sart, #main .cm-row, #side .colitem[data-id], #side .stile[data-id]';
-const NAV_ORDER = ['library', 'collection', 'cd', 'launcher', 'cdplayer', 'store', 'market', 'settings'];
+const NAV_ORDER = ['library', 'collection', 'cd', 'launcher', 'cdplayer', 'social', 'store', 'market', 'settings'];
 const motionOff = () => document.body.classList.contains('reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const flipKey = e => e.dataset.id || e.dataset.k || (e.querySelector('[data-k]') || {}).dataset?.k || e.textContent.slice(0, 40);
 function flipSnap() { if (motionOff() || !(UI.flipUntil > Date.now())) return null; /* only a reorder (drag, sort, move) slides things; any other redraw leaves every other button still */ const m = new Map(), H = innerHeight; for (const e of document.querySelectorAll(FLIP_SEL)) { const r = e.getBoundingClientRect(); if (r.bottom < -200 || r.top > H + 200 || m.size > 400) continue; const k = (e.closest('#side') ? 's:' : 'm:') + flipKey(e); if (!m.has(k)) m.set(k, r); } return m; }
@@ -4879,6 +5016,7 @@ function renderMainX() { requestAnimationFrame(applySlides); if (S.view === 'cd'
   else if (S.view === 'cdplayer') renderCDPlayer(m);
   else if (S.view === 'store') renderStore(m);
   else if (S.view === 'market') renderMarket(m);
+  else if (S.view === 'social') renderSocial(m); /* bh-social */
   else if (S.view === 'launcher') renderLauncher(m);
   else if (S.view === 'plugin:soundboard') { m.innerHTML = !plugOn('soundboard') ? '<p class="faint pad">The soundboard is off. Turn it on in Settings › Plug-ins.</p>' : UI.sbWin ? sbWinCard() : ''; }
   else if (S.view === 'settings') { try { renderSettings(m); } catch (e) { pageFail(m, 'Settings', e); } }
@@ -10376,6 +10514,571 @@ function renderMarket(m) {
   m.innerHTML = `<section class="mk-soon" aria-label="Marketplace"><h1>COMING SOON</h1><p>(WHENEVER ROBERT STOPS BEING LAZY)</p></section>`;
 }
 
+/* ---------- Social (bh-social): a post feed like X on the left, end-to-end encrypted messages on the right ----------
+   The feed uses /v1/feed, /v1/posts and /v1/u/:handle/posts (backend src/posts.js). Messages use shared/e2e.js (window.CompassE2E,
+   put into the page by make-page.js) and /v1/msg/* (src/messages.js). This computer's message keys are made here and kept in
+   IndexedDB ('compass-msg'); the server only ever gets ciphertext, signatures and wrapped keys. Pictures in chats are encrypted
+   attachments (sent as JSON, the only thing the shell's bridge carries). Either column can fill the page (S.socFull); Esc or
+   its button brings back both. Social is a page: no back-to-Library button. The feed's own screens (a profile, a post) have Back. */
+Object.assign(IC, { social: 'M8 10h8M8 14h5M21 12a8.6 8.6 0 0 1-12.5 7.6L3 21l1.4-5.1A8.6 8.6 0 1 1 21 12z', bubble: 'M21 12a8.6 8.6 0 0 1-12.5 7.6L3 21l1.4-5.1A8.6 8.6 0 1 1 21 12z', lock: 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11', compose: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18.5 20a6.5 6.5 0 0 0-3-5.5', refresh: 'M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4' });
+UI.soc = UI.soc || { feed: null, stack: [], people: {}, draft: { text: '', pics: [], rel: null }, m: null };
+const SOC_MAX = 500, SOC_PICS = 4;
+const socApi = () => UI.socApi || STORE_API; /* tests point this at a local worker */
+const socPic = u => !u ? '' : /^(https?:|data:|blob:)/.test(u) ? u : socApi() + u;
+const socCss = u => esc(String(u).replace(/[^A-Za-z0-9_\-.~:/?#@!$&*+,;=%]/g, c => encodeURIComponent(c))); /* a link inside url('…'): no quote, bracket or space can end it */
+const socIn = () => !!(UI.acct && UI.acct.signedIn);
+const socMe = () => (UI.acctProfile && UI.acctProfile.username) || '';
+const socAgo = t => { const s = (Date.now() - t) / 1000; if (s < 45) return 'now'; if (s < 3600) return Math.max(1, Math.round(s / 60)) + 'm'; if (s < 86400) return Math.round(s / 3600) + 'h'; if (s < 7 * 86400) return Math.round(s / 86400) + 'd'; const d = new Date(t); return d.toLocaleDateString(undefined, d.getFullYear() === new Date().getFullYear() ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' }); };
+const socWhen = t => new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const socAv = (p, cls = 'po-av') => { const a = p && p.avatar, n = (p && (p.name || p.handle)) || '?'; return `<span class="${cls}" style="${a ? `background-image:url('${socCss(socPic(a))}')` : `--h:${artHue(String(p && p.handle || n))}`}" aria-hidden="true">${a ? '' : esc(n.slice(0, 1).toUpperCase())}</span>`; };
+/* post text: escaped, with @names and https links */
+const socText = t => esc(t).replace(/(^|[\s(])@([a-z0-9_.]{2,20})/gi, (m, a, h) => `${a}<button class="po-at" data-act="soc-prof" data-k="${h.toLowerCase()}">@${h}</button>`).replace(/\bhttps:\/\/[^\s<]+[^\s<.,;:!?)'"]/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u.length > 60 ? u.slice(0, 57) + '…' : u}</a>`);
+const socDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+/** A picture ready to send: WebP, JPEG or PNG under maxBytes, at most maxSide pixels a side. { data (data: URL), w, h, type } */
+async function socPrepPic(file, maxBytes = 1.45e6, maxSide = 2048) {
+  const bm = await createImageBitmap(file), W = bm.width, H = bm.height;
+  if (/^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= maxBytes && Math.max(W, H) <= maxSide) { bm.close(); return { data: await socDataUrl(file), w: W, h: H, type: file.type }; }
+  let side = maxSide, q = .86, out = null;
+  for (let i = 0; i < 7; i++) { const k = Math.min(1, side / Math.max(W, H)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(W * k)); cv.height = Math.max(1, Math.round(H * k));
+    cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height); const d = cv.toDataURL('image/webp', q); out = { data: d, w: cv.width, h: cv.height, type: 'image/webp' };
+    if (d.length * .75 <= maxBytes) break; side = Math.round(side * .8); q = Math.max(.6, q - .07); }
+  bm.close(); return out;
+}
+
+/* ---------- the page ---------- */
+function renderSocial(m) {
+  const key = (socIn() ? 'in:' + ((UI.acct || {}).uid || '') : 'out') + ':' + socMe();
+  let root = m.querySelector(':scope > .soc');
+  if (!socIn() && (UI.soc.m || UI.soc.feed)) { UI.soc.m = null; UI.soc.feed = null; UI.soc.stack = []; UI.soc.people = {}; } /* signed out: nothing decrypted stays in memory */
+  if (!root || root.dataset.key !== key) { m.innerHTML = socFrame(key); root = m.querySelector(':scope > .soc'); socWire(root); socPaintFeed(); msgPaint(); if (socIn()) { socFeedEnsure(); msgInit(); } }
+  root.dataset.full = S.socFull || ''; socHeads(); socFit(); socTickStart();
+}
+function socFrame(key) {
+  return `<section class="soc" data-key="${esc(key)}" data-full="${esc(S.socFull || '')}" aria-label="Social">
+    <div class="soc-col soc-feed"><header class="soc-h" id="soc-fh"></header><div class="soc-scroll" id="soc-fs"><div id="soc-fb"></div></div></div>
+    <div class="soc-col soc-msg"><header class="soc-h" id="soc-mh"></header><div class="soc-mbody" id="soc-mb"></div></div></section>`;
+}
+/* the gap the floating player bar needs at the bottom */
+function socFit() { const root = $('#main > .soc'), bar = $('#bar'), m = $('#main'); if (!root || !m) return; const mr = m.getBoundingClientRect(), br = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect() : null;
+  root.style.setProperty('--soc-bot', Math.max(14, br && br.height && br.top < mr.bottom ? Math.round(mr.bottom - br.top + 12) : 14) + 'px'); }
+addEventListener('resize', () => { if (S.view === 'social') socFit(); });
+function socHeads() {
+  const fh = $('#soc-fh'), mh = $('#soc-mh'); if (!fh || !mh) return; const full = S.socFull || '', scr = socScr();
+  const fullBtn = which => `<button class="soc-ib" data-act="soc-full" data-k="${which}" title="${full === which ? 'Show feed and messages side by side (Esc)' : which === 'feed' ? 'Fill the page with the feed' : 'Fill the page with messages'}" aria-label="${full === which ? 'Show both' : 'Full canvas'}">${ico(full === which ? 'shrink' : 'fullscr', 17)}</button>`;
+  fh.innerHTML = `${scr.k !== 'feed' ? `<button class="soc-back" data-act="soc-back" aria-label="Back">${ico('chevL', 16)}<span>Back</span></button>` : ''}<h1>${scr.k === 'prof' ? '@' + esc(scr.h) : scr.k === 'post' ? 'Post' : 'Feed'}</h1><span class="grow"></span>${socIn() && scr.k === 'feed' ? `<button class="soc-ib" data-act="soc-reload" title="Refresh the feed" aria-label="Refresh">${ico('refresh', 17)}</button>` : ''}${fullBtn('feed')}`;
+  const M = UI.soc.m, ready = M && M.st === 'ready', unread = ready ? M.chats.reduce((n, c) => n + (c.muted ? 0 : c.unread || 0), 0) : 0;
+  mh.innerHTML = `<h2>Messages${unread ? `<em class="soc-badge">${unread}</em>` : ''}</h2><span class="soc-e2e" title="Only the people in a chat can read it. Not even Compass can.">${ico('lock', 13)} Encrypted</span><span class="grow"></span>${ready ? `<button class="soc-ib" data-act="msg-new" data-k="dm" title="New message" aria-label="New message">${ico('compose', 17)}</button>` : ''}${fullBtn('msg')}`;
+}
+function socWire(root) {
+  const fs = root.querySelector('#soc-fs'); fs.addEventListener('scroll', () => { if (fs.scrollTop + fs.clientHeight > fs.scrollHeight - 700) socMore(); }, { passive: true });
+}
+const socScr = () => UI.soc.stack[UI.soc.stack.length - 1] || { k: 'feed' };
+const socSignInBox = what => `<div class="soc-empty">${ico(what === 'feed' ? 'social' : 'lock', 34)}<h3>${what === 'feed' ? 'Sign in to see your feed' : 'Sign in to message people'}</h3><p>${what === 'feed' ? 'Post, follow people and see what they share. Your Compass account works on the desktop app and your phone.' : 'Messages are end-to-end encrypted: only you and the people you talk to can read them.'}</p>${UI.acct && UI.acct.available === false ? '<p class="faint">Signing in is not available in this version.</p>' : `<button class="btn primary" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in'}</button>`}</div>`;
+
+/* ---------- feed column ---------- */
+function socPaintFeed() {
+  const b = $('#soc-fb'); if (!b) return; socHeads();
+  if (!socIn()) { b.innerHTML = socSignInBox('feed'); return; }
+  const scr = socScr();
+  if (scr.k === 'prof') { b.innerHTML = socProfHTML(scr); return; }
+  if (scr.k === 'post') { b.innerHTML = socThreadHTML(scr); return; }
+  const F = UI.soc.feed || {};
+  b.innerHTML = socComposer() + (F.err && !(F.posts || []).length ? `<div class="soc-empty sm"><p>${esc(F.err)}</p><button class="btn sm" data-act="soc-reload">Try again</button></div>`
+    : !F.loaded ? socSkeleton() : !(F.posts || []).length ? `<div class="soc-empty">${ico('people', 34)}<h3>Your feed is quiet</h3><p>Follow people to see their posts here, newest first. Your own posts show up here too.</p>${socFindBox()}</div>`
+    : `<div class="po-list">${F.posts.map(socPostHTML).join('')}</div>${socMoreHTML(F)}`);
+}
+const socSkeleton = () => `<div class="po-list" aria-busy="true">${[0, 1, 2].map(() => '<div class="po po-ghost"><span class="po-av"></span><div class="po-main"><i></i><i></i><i></i></div></div>').join('')}</div>`;
+const socMoreHTML = L => L.next ? `<div class="soc-more">${L.busy ? 'Loading…' : `<button class="btn sm" data-act="soc-more">Show more</button>`}</div>` : (L.posts || []).length > 4 ? '<div class="soc-more faint">You\'re all caught up</div>' : '';
+const socFindBox = () => `<form class="soc-find" data-form="soc-find"><span class="soc-at">@</span><input class="field" id="soc-findq" placeholder="username" autocomplete="off" spellcheck="false" aria-label="Find someone by username"><button class="btn sm" data-act="soc-find">Open profile</button></form>`;
+function socComposer(reply) {
+  const me = UI.acctProfile || {}, D = reply ? (UI.soc.rdraft || (UI.soc.rdraft = { text: '', pics: [], rel: null })) : UI.soc.draft, n = [...(D.text || '')].length, id = reply ? 'soc-rtext' : 'soc-text';
+  if (!socMe()) return `<div class="sc sc-need"><p>Pick a username to post and reply.</p><button class="btn sm primary" data-act="soc-onboard">Choose a username</button></div>`;
+  const rel = D.rel && socRelInfo(D.rel);
+  return `<div class="sc${reply ? ' sc-reply' : ''}" data-reply="${reply ? 1 : ''}">${socAv({ avatar: (UI.acctSrv || {}).avatar, handle: me.username, name: me.name })}<div class="sc-main">
+    <textarea class="sc-t" id="${id}" rows="${reply ? 2 : 3}" maxlength="2000" placeholder="${reply ? 'Post your reply' : 'What\'s on your mind? Share a song, an album, a moment.'}" aria-label="${reply ? 'Reply' : 'New post'}">${esc(D.text || '')}</textarea>
+    ${D.pics.length ? `<div class="sc-pics n${D.pics.length}">${D.pics.map((p, i) => `<div class="sc-pic" style="background-image:url('${p.url}')"><button class="soc-ib sm" data-act="soc-unpic" data-k="${i}" data-reply="${reply ? 1 : ''}" aria-label="Remove picture" title="Remove">${ico('x', 14)}</button></div>`).join('')}</div>` : ''}
+    ${rel ? `<div class="sc-rel">${rel.cover ? `<img src="${esc(rel.cover)}" alt="">` : `<span class="sc-relph">${ico('disc', 18)}</span>`}<span><b>${esc(rel.title)}</b><small>${esc(rel.artist)}</small></span><button class="soc-ib sm" data-act="soc-unrel" data-reply="${reply ? 1 : ''}" aria-label="Remove album" title="Remove">${ico('x', 14)}</button></div>` : ''}
+    <div class="sc-bar"><button class="soc-ib" data-act="soc-addpic" data-reply="${reply ? 1 : ''}" title="Add pictures (up to 4)" aria-label="Add pictures" ${D.pics.length >= SOC_PICS ? 'disabled' : ''}>${ico('image', 19)}</button>${reply ? '' : `<button class="soc-ib" data-act="soc-addrel" title="Attach an album" aria-label="Attach an album">${ico('disc', 19)}</button>`}<span class="grow"></span>
+    <span class="sc-n ${n > SOC_MAX ? 'over' : n > SOC_MAX - 40 ? 'near' : ''}" id="${id}-n">${n ? SOC_MAX - n : ''}</span><button class="btn primary sc-go" data-act="soc-post" data-reply="${reply ? 1 : ''}" ${UI.soc.posting ? 'disabled' : ''}>${UI.soc.posting ? 'Posting…' : reply ? 'Reply' : 'Post'}</button></div></div></div>`;
+}
+/* a Store release (or one of your digital albums) as { id, title, artist, cover } */
+function socRelInfo(id) {
+  const s = (UI.srv || []).find(r => r.id === id); if (s) return { id, title: s.title, artist: s.artist, cover: s.cover ? socPic(s.cover) : '' };
+  const c = S.cols.find(x => x.srvTok && x.srvTok.rel === id); if (c) { const u = typeof artFull === 'function' ? artFull(c) : ''; return { id, title: c.name, artist: projArtist(c) || '', cover: u || '' }; }
+  return { id, title: id, artist: '', cover: '' };
+}
+function socPostHTML(p, opt = {}) {
+  const a = p.author || {}, mine = a.handle && a.handle === socMe(), n = p.media || [];
+  return `<article class="po${opt.big ? ' big' : ''}" data-post="${esc(p.id)}" ${opt.big ? '' : `data-act="soc-open" data-k="${esc(p.id)}" tabindex="0"`}>
+    <button class="po-avb" data-act="soc-prof" data-k="${esc(a.handle)}" aria-label="${esc(a.name || a.handle)}">${socAv(a)}</button>
+    <div class="po-main"><div class="po-top"><button class="po-name" data-act="soc-prof" data-k="${esc(a.handle)}">${esc(a.name || a.handle)}</button>${a.verified ? `<span class="po-seal" title="Verified">${seal(16)}</span>` : ''}<span class="po-h">@${esc(a.handle)}</span><span class="po-dot">·</span><time datetime="${new Date(p.created).toISOString()}" title="${esc(socWhen(p.created))}">${socAgo(p.created)}</time><span class="grow"></span>${mine ? `<button class="soc-ib sm po-menu" data-act="soc-pmenu" data-k="${esc(p.id)}" aria-label="More" title="More">${ico('dots', 16)}</button>` : ''}</div>
+      ${p.reply_to && !opt.inThread ? `<div class="po-rto faint">Replying to a post</div>` : ''}
+      ${p.text ? `<div class="po-text">${socText(p.text)}</div>` : ''}
+      ${n.length ? `<div class="po-media n${n.length}">${n.map((x, i) => `<button class="po-img" data-act="soc-img" data-k="${esc(socPic(x.url))}" aria-label="Open picture ${i + 1}" style="${n.length === 1 && x.w && x.h ? `aspect-ratio:${Math.max(.6, Math.min(2.2, x.w / x.h))}` : ''}"><img src="${esc(socPic(x.url))}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>` : ''}
+      ${p.release ? `<button class="po-rel" data-act="soc-rel" data-k="${esc(p.release.id)}">${p.release.cover ? `<img src="${esc(socPic(p.release.cover))}" alt="" loading="lazy">` : `<span class="sc-relph">${ico('disc', 22)}</span>`}<span><small>Album</small><b>${esc(p.release.title)}</b><span>${esc(p.release.artist)}</span></span><span class="po-relgo">Open in Store ${ico('chevR', 14)}</span></button>` : ''}
+      <div class="po-acts"><button class="po-act" data-act="soc-reply" data-k="${esc(p.id)}" title="Reply" aria-label="Reply, ${p.replies} so far">${ico('bubble', 18)}<span>${p.replies || ''}</span></button><button class="po-act like${p.liked ? ' on' : ''}" data-act="soc-like" data-k="${esc(p.id)}" aria-pressed="${!!p.liked}" title="${p.liked ? 'Unlike' : 'Like'}" aria-label="Like, ${p.likes} so far">${ico('heart', 18)}<span>${p.likes || ''}</span></button></div>
+    </div></article>`;
+}
+function socProfHTML(s) {
+  if (s.err) return `<div class="soc-empty">${ico('user', 34)}<h3>${esc(s.err)}</h3></div>`;
+  const P = s.data; if (!P) return socSkeleton();
+  const c = P.counts || {}, me = P.me, fl = P.following;
+  const btn = me ? `<button class="btn sm" data-act="profile-open">Edit profile</button>` : P.blocked ? `<button class="btn sm" data-act="soc-unblock" data-k="${esc(P.handle)}">Unblock</button>`
+    : `<button class="btn sm${fl ? '' : ' primary'}" data-act="soc-follow" data-k="${esc(P.handle)}">${fl === 'ok' ? 'Following' : fl === 'pending' ? 'Requested' : P.followsYou ? 'Follow back' : 'Follow'}</button><button class="btn sm" data-act="msg-with" data-k="${esc(P.handle)}" title="Send a message">${ico('mail', 15)} Message</button>`;
+  return `<div class="pof">${P.banner ? `<div class="pof-ban" style="background-image:url('${socCss(socPic(P.banner))}')"></div>` : `<div class="pof-ban" style="--h:${artHue(P.handle)}"></div>`}
+    <div class="pof-top">${socAv(P, 'pof-av')}<span class="grow"></span><div class="pof-btns">${btn}</div></div>
+    <h2>${esc(P.name || P.handle)}${P.verified ? `<span class="po-seal" title="Verified">${seal(20)}</span>` : ''}${P.private ? `<span class="pof-lock" title="Private profile">${ico('lock', 15)}</span>` : ''}</h2>
+    <p class="pof-h">@${esc(P.handle)}${P.followsYou && !me ? '<span class="pof-fy">Follows you</span>' : ''}</p>
+    ${P.bio ? `<p class="pof-bio">${socText(P.bio)}</p>` : ''}
+    <p class="pof-meta">${P.location ? `<span>${esc(P.location)}</span>` : ''}${P.website ? `<a href="${esc(P.website)}" target="_blank" rel="noopener noreferrer">${esc(P.website.replace(/^https:\/\//, ''))}</a>` : ''}${P.joined ? `<span>Joined ${new Date(P.joined).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</span>` : ''}</p>
+    <p class="pof-c"><span><b>${c.following ?? 0}</b> Following</span><span><b>${c.followers ?? 0}</b> Followers</span>${c.releases ? `<span><b>${c.releases}</b> ${c.releases === 1 ? 'Release' : 'Releases'}</span>` : ''}</p></div>
+    <h3 class="pof-tab">Posts</h3>
+    ${s.perr ? `<div class="soc-empty sm">${ico('lock', 26)}<p>${esc(s.perr)}</p></div>` : !s.loaded ? socSkeleton() : !s.posts.length ? `<div class="soc-empty sm"><p>${me ? 'You haven\'t posted yet.' : '@' + esc(P.handle) + ' hasn\'t posted yet.'}</p></div>` : `<div class="po-list">${s.posts.map(p => socPostHTML(p)).join('')}</div>${socMoreHTML(s)}`}`;
+}
+function socThreadHTML(s) {
+  if (s.err) return `<div class="soc-empty">${ico('bubble', 34)}<h3>${esc(s.err)}</h3></div>`;
+  if (!s.post) return socSkeleton();
+  return `<div class="po-list">${socPostHTML(s.post, { big: true })}</div>${socComposer(true)}<h3 class="pof-tab">Replies</h3>${s.replies.length ? `<div class="po-list">${s.replies.map(p => socPostHTML(p, { inThread: true })).join('')}</div>` : '<div class="soc-empty sm"><p>No replies yet.</p></div>'}`;
+}
+
+/* ---------- feed data ---------- */
+function socFeedEnsure() { const F = UI.soc.feed; if (!F || (!F.busy && Date.now() - (F.at || 0) > 60e3)) socFeedLoad(); }
+async function socFeedLoad(more) {
+  const F = UI.soc.feed || (UI.soc.feed = { posts: [], next: null }); if (F.busy || (more && !F.next)) return; F.busy = true; if (more) socPaintFeed();
+  const r = await srvJson('GET', '/v1/feed' + (more ? '?cursor=' + encodeURIComponent(F.next) : '')).catch(e => ({ ok: false, error: e.message }));
+  F.busy = false; F.loaded = true; F.at = Date.now();
+  if (!r || !r.ok) F.err = (r && r.error) || 'Couldn\'t load the feed'; else { F.err = null; const ps = r.data.posts || []; F.posts = more ? [...F.posts, ...ps.filter(p => !F.posts.some(q => q.id === p.id))] : ps; F.next = r.data.next || null; }
+  if (S.view === 'social' && socScr().k === 'feed') socPaintFeed();
+}
+function socMore() { const s = socScr(); if (s.k === 'feed') { const F = UI.soc.feed; if (F && F.next && !F.busy) socFeedLoad(true); } else if (s.k === 'prof' && s.next && !s.busy) socProfPosts(s, true); }
+function socPush(scr) { UI.soc.stack.push(scr); const fs = $('#soc-fs'); if (fs) fs.scrollTop = 0; socPaintFeed(); }
+/* someone's profile: the profile window when the app has one for other people, otherwise a profile screen in the feed */
+function socProfile(h) {
+  h = String(h || '').replace(/^@/, '').toLowerCase(); if (!h) return;
+  if (h === socMe()) { if (typeof window.openProfileOf === 'function') return window.openProfileOf(h); return openModal('profile'); }
+  if (typeof window.openProfileOf === 'function') return window.openProfileOf(h); /* the profile rework can take over here */
+  const s = { k: 'prof', h, posts: [], next: null }; socPush(s); socProfLoad(s);
+}
+async function socProfLoad(s) {
+  const r = await srvJson('GET', '/v1/u/' + encodeURIComponent(s.h));
+  if (!r || !r.ok) s.err = /No such/.test((r && r.error) || '') ? `@${s.h} doesn't exist` : (r && r.error) || 'Couldn\'t load this profile'; else { s.data = r.data.profile; UI.soc.people[s.h] = r.data.profile; }
+  if (socScr() === s) socPaintFeed(); if (s.data) socProfPosts(s);
+}
+async function socProfPosts(s, more) {
+  s.busy = true; const r = await srvJson('GET', '/v1/u/' + encodeURIComponent(s.h) + '/posts' + (more && s.next ? '?cursor=' + encodeURIComponent(s.next) : '')); s.busy = false; s.loaded = true;
+  if (!r || !r.ok) s.perr = /private/i.test((r && r.error) || '') ? 'These posts are only for approved followers.' : /blocked/i.test((r && r.error) || '') ? 'You blocked this profile.' : (r && r.error) || 'Couldn\'t load the posts';
+  else { s.perr = null; s.posts = more ? [...s.posts, ...r.data.posts.filter(p => !s.posts.some(q => q.id === p.id))] : r.data.posts; s.next = r.data.next; }
+  if (socScr() === s) socPaintFeed();
+}
+async function socThread(id, focus) {
+  const s = { k: 'post', id, replies: [] }; socPush(s); UI.soc.rdraft = { text: '', pics: [], rel: null };
+  const r = await srvJson('GET', '/v1/posts/' + encodeURIComponent(id)); if (!r || !r.ok) s.err = 'This post is gone'; else { s.post = r.data.post; s.replies = r.data.replies || []; }
+  if (socScr() === s) { socPaintFeed(); if (focus) { const t = $('#soc-rtext'); if (t) t.focus(); } }
+}
+/* every copy of a post (feed, profile, thread) */
+const socCopies = id => { const out = [], add = L => (L || []).forEach(p => { if (p && p.id === id) out.push(p); }); add((UI.soc.feed || {}).posts); UI.soc.stack.forEach(s => { add(s.posts); add(s.replies); if (s.post) add([s.post]); }); return out; };
+async function socLike(id) {
+  const ps = socCopies(id); if (!ps.length) return; const on = !ps[0].liked;
+  const set = (liked, likes) => { ps.forEach(p => { p.liked = liked; p.likes = likes; }); $$(`.po-act.like[data-k="${CSS.escape(id)}"]`).forEach(b => { b.classList.toggle('on', liked); b.setAttribute('aria-pressed', liked); b.querySelector('span').textContent = likes || ''; if (liked) b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 260 }); }); };
+  const before = [ps[0].liked, ps[0].likes]; set(on, Math.max(0, ps[0].likes + (on ? 1 : -1)));
+  const r = await srvJson(on ? 'POST' : 'DELETE', '/v1/posts/' + encodeURIComponent(id) + '/like', on ? {} : undefined);
+  if (!r || !r.ok) { set(...before); toast((r && r.error) || 'Couldn\'t like that post'); } else set(r.data.liked, r.data.likes);
+}
+async function socPost(reply) {
+  const D = reply ? UI.soc.rdraft : UI.soc.draft, text = (D.text || '').trim(); if (UI.soc.posting) return;
+  if (!text && !D.pics.length && !D.rel) return toast('Write something or add a picture');
+  if ([...text].length > SOC_MAX) return toast(`A post can be up to ${SOC_MAX} characters`);
+  const scr = socScr(), body = { text, media: D.pics.map(p => ({ data: p.data })), ...(D.rel ? { release: D.rel } : {}), ...(reply && scr.k === 'post' ? { reply_to: scr.id } : {}) };
+  UI.soc.posting = true; socPaintFeed();
+  const r = await srvJson('POST', '/v1/posts', body).catch(e => ({ ok: false, error: e.message })); UI.soc.posting = false;
+  if (!r || !r.ok) { socPaintFeed(); return toast((r && r.error) || 'Couldn\'t post. Try again.'); }
+  D.pics.forEach(p => URL.revokeObjectURL(p.url)); const fresh = { text: '', pics: [], rel: null }; if (reply) UI.soc.rdraft = fresh; else UI.soc.draft = fresh;
+  const p = r.data.post;
+  if (reply && scr.k === 'post') { scr.replies.push(p); if (scr.post) { scr.post.replies++; socCopies(scr.post.id).forEach(x => { if (x !== scr.post) x.replies = scr.post.replies; }); } }
+  else { const F = UI.soc.feed || (UI.soc.feed = { posts: [], next: null, loaded: true }); F.posts = [p, ...F.posts]; }
+  socPaintFeed(); toast(reply ? 'Reply posted' : 'Posted');
+}
+async function socDelete(id) {
+  if (!(await askSure('Delete this post?', 'It goes from your profile, the feed of everyone who follows you and any replies thread. This can\'t be undone.', 'Delete'))) return;
+  const r = await srvJson('DELETE', '/v1/posts/' + encodeURIComponent(id)); if (!r || !r.ok) return toast((r && r.error) || 'Couldn\'t delete the post');
+  const drop = L => L ? L.filter(p => p.id !== id) : L; if (UI.soc.feed) UI.soc.feed.posts = drop(UI.soc.feed.posts);
+  UI.soc.stack.forEach(s => { s.posts = drop(s.posts); s.replies = drop(s.replies); if (s.post && s.post.id === id) s.err = 'This post was deleted'; });
+  socPaintFeed(); toast('Post deleted');
+}
+async function socAddPics(files, reply) {
+  const D = reply ? UI.soc.rdraft : UI.soc.draft; const list = [...files].filter(f => /^image\//.test(f.type)).slice(0, SOC_PICS - D.pics.length);
+  if (!list.length) return toast(D.pics.length >= SOC_PICS ? 'Up to 4 pictures' : 'Choose a picture');
+  for (const f of list) { try { const p = await socPrepPic(f); D.pics.push({ ...p, url: URL.createObjectURL(await (await fetch(p.data)).blob()) }); } catch (e) { toast('Couldn\'t read that picture'); } }
+  socPaintFeed();
+}
+function socPickFiles(cb, multiple = true) { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = multiple; i.onchange = () => { if (i.files && i.files.length) cb(i.files); }; i.click(); }
+async function socRelMenu(el) {
+  if (!UI.srv) await storeLoad().catch(() => { });
+  const mine = [...new Map(S.cols.filter(c => c.srvTok && c.srvTok.rel).map(c => [c.srvTok.rel, c])).values()], store = (UI.srv || []).filter(r => !mine.some(c => c.srvTok.rel === r.id));
+  const r = el.getBoundingClientRect(), items = [...(mine.length ? [{ head: 'Your digital albums' }, ...mine.slice(0, 12).map(c => ({ label: c.name, act: 'soc-relpick', k: c.srvTok.rel, icon: 'disc' }))] : []), ...(store.length ? [{ head: 'Music Store' }, ...store.slice(0, 12).map(x => ({ label: x.title + (x.artist ? ' · ' + x.artist : ''), act: 'soc-relpick', k: x.id, icon: 'music' }))] : [])];
+  if (!items.length) return toast('No albums to attach yet. The Music Store has some.');
+  ctxMenu(r.left, r.bottom + 6, items);
+}
+function socLightbox(url) { let el = $('#coverpop'); if (el) el.remove(); el = document.createElement('div'); el.id = 'coverpop'; el.className = 'coverpop soc-lb'; el.innerHTML = `<div class="cp-tilt"><img src="${esc(url)}" alt=""></div><span>Click anywhere to close</span>`; document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('open')); }
+async function socFollow(h) {
+  const s = socScr(), P = s.k === 'prof' && s.data; if (!P) return; const del = !!P.following;
+  const r = await srvJson(del ? 'DELETE' : 'POST', '/v1/follow/' + encodeURIComponent(h), del ? undefined : {}); if (!r || !r.ok) return toast((r && r.error) || 'Couldn\'t follow');
+  P.following = r.data.following || null; if (P.counts && !P.me) P.counts.followers = Math.max(0, (P.counts.followers || 0) + (P.following === 'ok' ? 1 : del && !P.private ? -1 : 0));
+  toast(P.following === 'ok' ? 'Following @' + h : P.following === 'pending' ? 'Follow request sent to @' + h : 'Unfollowed @' + h); if (UI.soc.feed) UI.soc.feed.at = 0; s.loaded = false; socPaintFeed(); socProfPosts(s);
+}
+
+/* ---------- messages: keys on this computer ---------- */
+const MSGDB = { open() { return this._p = this._p || new Promise((res, rej) => { const r = indexedDB.open('compass-msg', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => { this._p = null; rej(r.error); }; }); },
+  async get(k) { const d = await this.open(); return new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async put(k, v) { const d = await this.open(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); },
+  async del(k) { const d = await this.open(); return new Promise(res => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = () => res(); t.onerror = () => res(); }); } };
+async function e2e() { if (window.CompassE2E) return window.CompassE2E; if (!UI.e2eP) UI.e2eP = import('./shared/e2e.js'); return UI.e2eP; } /* the web version loads the module itself */
+const msgSameKey = (a, b) => !!a && !!b && a.sign.x === b.sign.x && a.sign.y === b.sign.y && a.ecdh.x === b.ecdh.x && a.ecdh.y === b.ecdh.y;
+const msgM = () => UI.soc.m;
+async function msgInit(force) {
+  const uid = UI.acct && UI.acct.uid; if (!socIn() || !uid) return; let M = msgM();
+  if (M && M.uid === uid && !force && M.st !== 'err') return;
+  M = UI.soc.m = { uid, st: 'busy', box: 'inbox', chats: [], reqs: [], msgs: {}, keys: {}, plain: new Map(), names: {}, skeys: {}, known: {}, changed: {}, imgs: {}, drafts: {}, open: null, since: 0, n: 0 }; msgPaint();
+  try {
+    const E = await e2e(); if (!E) throw new Error('Encryption is not available');
+    const r = await srvJson('GET', '/v1/msg/identity'); if (!r || !r.ok) throw new Error((r && r.error) || 'Couldn\'t reach Compass');
+    const server = r.data.identity, local = await MSGDB.get('keys:' + uid).catch(() => null); M.server = server;
+    [M.names, M.skeys, M.known] = await Promise.all(['names:', 'skeys:', 'known:'].map(k => MSGDB.get(k + uid).then(v => v || {}).catch(() => ({}))));
+    if (!server) { M.st = 'new'; return msgPaint(); }
+    if (local && local.identity && msgSameKey(local.identity.pub, server)) { M.id = local.identity; M.dev = local.device; await msgDevice(); M.st = 'ready'; msgPaint(); msgRefresh(true); return; }
+    await msgBackupInfo(); M.st = M.backup.exists && !M.backup.locked ? 'pin' : 'locked'; msgPaint();
+  } catch (e) { M.st = 'err'; M.err = e.message || String(e); msgPaint(); }
+}
+async function msgBackupInfo() { const M = msgM(), b = await srvJson('GET', '/v1/msg/backup'); M.backup = b && b.ok ? b.data : { exists: false }; }
+/* this computer as a device of the account: made once, certified by the identity, registered (again) with the server */
+async function msgDevice() {
+  const E = await e2e(), M = msgM();
+  for (let i = 0; i < 2; i++) {
+    if (!M.dev) M.dev = await E.createDevice();
+    const r = await srvJson('POST', '/v1/msg/devices', { ...M.dev.pub, cert: await E.certifyDevice(M.id, M.dev.pub), name: 'Compass Music Player · desktop' });
+    if (r && r.ok) { await MSGDB.put('keys:' + M.uid, { identity: M.id, device: M.dev }); return; }
+    if (r && /taken|signed by/i.test(r.error || '') && i === 0) { M.dev = null; continue; } /* removed elsewhere: a new device */
+    throw new Error((r && r.error) || 'Couldn\'t register this computer');
+  }
+}
+async function msgSetup(pin) {
+  const E = await e2e(), M = msgM(); M.st = 'busy'; M.busyText = 'Making your keys…'; msgPaint();
+  try {
+    const id = await E.createIdentity(M.uid), r = await srvJson('POST', '/v1/msg/identity', { ecdh: id.pub.ecdh, sign: id.pub.sign, reset: !!M.resetting });
+    if (!r || !r.ok) throw new Error((r && r.error) || 'Couldn\'t save your keys');
+    M.id = id; M.server = id.pub; M.dev = null; await msgDevice(); M.resetting = false;
+    M.busyText = 'Saving the PIN backup…'; msgPaint();
+    const b = await srvJson('PUT', '/v1/msg/backup', await E.createPinBackup(id, pin)); if (!b || !b.ok) toast('Messages are on, but the PIN backup didn\'t save: ' + ((b && b.error) || 'try again later'));
+    M.st = 'ready'; M.busyText = ''; msgPaint(); msgRefresh(true); toast('Encrypted messages are on');
+  } catch (e) { M.st = M.resetting ? 'new' : 'new'; M.pinErr = e.message || String(e); msgPaint(); }
+}
+async function msgRestore(pin) {
+  const E = await e2e(), M = msgM(), B = M.backup || {}; M.st = 'busy'; M.busyText = 'Checking your PIN…'; msgPaint();
+  try {
+    const v = await E.pinVerifier(pin, B.vsalt, B.iter), r = await srvJson('POST', '/v1/msg/backup/unlock', { verifier: v });
+    if (!r || !r.ok) { await msgBackupInfo(); M.st = M.backup.locked ? 'locked' : 'pin'; M.pinErr = M.backup.locked ? 'Too many wrong PINs. The backup is locked.' : `That PIN isn't right. ${M.backup.triesLeft} ${M.backup.triesLeft === 1 ? 'try' : 'tries'} left.`; return msgPaint(); }
+    const id = await E.openPinBackup(pin, r.data); if (!msgSameKey(id.pub, M.server)) throw new Error('This backup is from older keys. Reset your message keys to start again.');
+    M.id = id; M.dev = null; await msgDevice(); M.st = 'ready'; M.pinErr = ''; msgPaint(); msgRefresh(true); toast('Your messages are unlocked on this computer');
+  } catch (e) { M.st = 'pin'; M.pinErr = e.message || String(e); msgPaint(); }
+}
+
+/* ---------- messages: chats ---------- */
+const msgOther = c => (c.members || []).find(x => x.uid !== msgM().uid) || {};
+const msgName = c => c.kind === 'group' ? (msgM().names[c.id] || (c.members || []).filter(x => x.uid !== msgM().uid).map(x => x.handle ? '@' + x.handle : 'someone').join(', ') || 'Group') : (h => h ? (((UI.soc.people[h] || {}).name) || '@' + h) : 'Someone')(msgOther(c).handle);
+async function msgRefresh(full) {
+  const M = msgM(); if (!M || M.st !== 'ready' || M.listBusy) return; M.listBusy = true;
+  try {
+    const dev = encodeURIComponent(M.dev.id), since = full ? 0 : M.since, both = full || M.n++ % 4 === 0 || M.box === 'requests';
+    const [a, q] = await Promise.all([srvJson('GET', `/v1/msg/chats?box=inbox&device=${dev}${since ? '&since=' + since : ''}`), both ? srvJson('GET', `/v1/msg/chats?box=requests&device=${dev}`) : null]);
+    if (a && a.ok) { for (const c of a.data.chats) { const i = M.chats.findIndex(x => x.id === c.id); if (i >= 0) M.chats[i] = c; else M.chats.push(c); M.reqs = M.reqs.filter(x => x.id !== c.id); } M.chats.sort((x, y) => y.updated - x.updated); M.since = a.data.now - 3000; }
+    else if (a && /Register this device/i.test(a.error || '')) { await msgDevice().catch(() => { }); }
+    if (q && q.ok) M.reqs = q.data.chats;
+    for (const c of [...M.chats, ...M.reqs]) if (c.last) await msgOpen(c.last).catch(() => { });
+    for (const c of [...M.chats, ...M.reqs]) { const h = msgOther(c).handle; if (h && !UI.soc.people[h]) socPerson(h); }
+    for (const c of [...M.chats, ...M.reqs]) if (c.kind === 'group' && !M.names[c.id] && !(M.msgs[c.id] && M.msgs[c.id].loaded)) await msgLoad(c.id).catch(() => { }); /* its name is in an encrypted message */
+    const o = M.open && [...M.chats, ...M.reqs].find(c => c.id === M.open), st = o && M.msgs[o.id];
+    if (o && st && o.ver > st.ver) await msgLoad(o.id); else if (o && a && a.ok && a.data.chats.some(c => c.id === o.id)) { msgPaintConvHead(); msgPaintConvBody(); } /* read, delivered or typing changed */
+  } finally { M.listBusy = false; }
+  msgPaintList(); socHeads(); socBadge();
+}
+/* a profile card for names and pictures in chats */
+async function socPerson(h) { if (UI.soc.people[h]) return UI.soc.people[h]; UI.soc.people[h] = { handle: h }; const r = await srvJson('GET', '/v1/u/' + encodeURIComponent(h)); if (r && r.ok) { UI.soc.people[h] = r.data.profile; if (S.view === 'social') { msgPaintList(); msgPaintConvHead(); } } return UI.soc.people[h]; }
+/* the people in a chat and their devices, with every device certificate checked against its account's identity */
+async function msgKeys(chatId, fresh) {
+  const M = msgM(), E = await e2e(); let k = M.keys[chatId]; if (k && !fresh && Date.now() - k.at < 60e3) return k;
+  const r = await srvJson('GET', `/v1/msg/chats/${chatId}/keys`); if (!r || !r.ok) throw new Error((r && r.error) || 'Couldn\'t get this chat\'s keys');
+  k = { ...(await E.verifiedRecipients(r.data)), list: r.data, at: Date.now() }; M.keys[chatId] = k;
+  let changed = false; for (const m of r.data.members) if (m.identity && m.uid !== M.uid) { const was = M.known[m.uid]; if (was && was !== m.identity.sign.x) { M.changed[m.uid] = true; changed = true; } if (was !== m.identity.sign.x) { M.known[m.uid] = m.identity.sign.x; changed = true; } }
+  if (changed) MSGDB.put('known:' + M.uid, M.known).catch(() => { });
+  return k;
+}
+async function msgSender(m) {
+  const M = msgM(), E = await e2e(); let k = await msgKeys(m.chatId); if (k.senders.has(m.device)) return k.senders.get(m.device);
+  k = await msgKeys(m.chatId, true); if (k.senders.has(m.device)) return k.senders.get(m.device);
+  const r = await srvJson('GET', '/v1/msg/keys/' + encodeURIComponent(m.sender)); if (!r || !r.ok) return null; /* someone who has left the chat */
+  const d = (r.data.devices || []).find(x => x.id === m.device); if (d && r.data.identity && r.data.identity.id === '@' + m.sender && await E.verifyDevice(r.data.identity, d, d.cert)) { k.senders.set(d.id, d); return d; }
+  return null;
+}
+/* decrypt one message (cached by id and version): { text, img, name, kind } or { deleted } / { hidden } / { bad } */
+async function msgOpen(m) {
+  const M = msgM(), key = m.id + ':' + m.ver; if (M.plain.has(key)) return M.plain.get(key);
+  let out;
+  if (m.kind === 'tomb' || m.deleted) out = { deleted: true };
+  else try {
+    const E = await e2e(), sender = await msgSender(m); if (!sender) throw new Error('Unknown sender');
+    const useId = !m.wrapped && !!m.idWrapped, me = useId ? M.id : M.dev, msg = { ...m, wrapped: m.wrapped || m.idWrapped };
+    if (m.kind === 'skey') { const rec = await E.acceptSenderKey({ me, msg, sender }); M.skeys[m.chatId + '|' + rec.device + '|' + rec.keyId] = rec; MSGDB.put('skeys:' + M.uid, M.skeys).catch(() => { }); out = { hidden: true }; }
+    else {
+      let pt; if (m.skey && m.skey.n != null && !msg.wrapped) { const rec = M.skeys[m.chatId + '|' + m.device + '|' + m.skey.keyId]; if (!rec) throw new Error('No sender key'); pt = await E.groupDecrypt({ record: rec, msg: m, sender }); }
+      else pt = await E.decryptMessage({ me, msg, sender });
+      const j = JSON.parse(E.text(pt)); out = { kind: m.kind, text: typeof j.text === 'string' ? j.text.slice(0, 20000) : '', img: j.img && typeof j.img.id === 'string' ? j.img : null, name: typeof j.name === 'string' ? j.name.slice(0, 80) : null };
+      if (m.kind === 'meta') { out.hidden = true; if (out.name && (!M.names[m.chatId + ':at'] || M.names[m.chatId + ':at'] <= m.seq)) { M.names[m.chatId] = out.name; M.names[m.chatId + ':at'] = m.seq; MSGDB.put('names:' + M.uid, M.names).catch(() => { }); } }
+    }
+  } catch (e) { out = { bad: true }; }
+  M.plain.set(key, out); return out;
+}
+async function msgLoad(chatId, older) {
+  const M = msgM(), st = M.msgs[chatId] || (M.msgs[chatId] = { list: [], ver: 0, more: false, loaded: false }); if (st.busy) return; st.busy = true;
+  try {
+    const dev = encodeURIComponent(M.dev.id), first = !st.loaded || older, minSeq = st.list.length ? st.list[0].seq : 1e15;
+    const r = await srvJson('GET', `/v1/msg/chats/${chatId}/messages?device=${dev}&` + (first ? `before=${older ? minSeq : 1e15}&limit=80` : `after=${st.ver}&limit=200`));
+    if (!r || !r.ok) { if (!st.loaded) st.err = (r && r.error) || 'Couldn\'t load messages'; return; }
+    for (const m of r.data.messages) { await msgOpen(m); const i = st.list.findIndex(x => x.id === m.id); if (i >= 0) st.list[i] = m; else st.list.push(m); }
+    st.list.sort((a, b) => a.seq - b.seq); st.pending = (st.pending || []).filter(p => !st.list.some(x => x.id === p.id));
+    if (first && !older) { st.ver = Math.max(st.ver, r.data.ver || 0); st.more = !!r.data.more; } else if (older) st.more = !!r.data.more; else st.ver = Math.max(st.ver, r.data.ver || 0, ...r.data.messages.map(x => x.ver));
+    st.loaded = true; st.err = null;
+  } finally { st.busy = false; }
+  if (M.open === chatId) { msgPaintConvBody(); msgRead(chatId); }
+}
+function msgRead(chatId) {
+  const M = msgM(), st = M.msgs[chatId], c = M.chats.find(x => x.id === chatId); if (!st || !st.list.length || document.hidden || S.view !== 'social') return;
+  const top = st.list[st.list.length - 1].seq; if (c && c.unread === 0 && (c.lastRead || 0) >= top) return; if (st.readAt >= top) return; st.readAt = top;
+  if (c) { c.unread = 0; c.lastRead = top; } srvJson('POST', `/v1/msg/chats/${chatId}/read`, { seq: top }).then(() => { msgPaintList(); socHeads(); socBadge(); });
+}
+async function msgSend(chatId, body, atts) {
+  const E = await e2e(), M = msgM();
+  for (let i = 0; i < 2; i++) {
+    const K = await msgKeys(chatId, i > 0); if (K.problems.length) console.warn('message keys', K.problems);
+    const env = await E.encryptMessage({ chatId, from: M.dev, to: K.recipients, kind: body.kind || 'msg', plaintext: JSON.stringify({ ...body, kind: undefined }) });
+    const r = await srvJson('POST', `/v1/msg/chats/${chatId}/messages`, { id: env.id, device: M.dev.id, kind: env.kind, ct: env.ct, sig: env.sig, keys: env.keys, ...(atts && atts.length ? { atts } : {}) });
+    if (r && r.ok) { M.plain.set(env.id + ':' + r.data.ver, { kind: env.kind, text: body.text || '', img: body.img || null, name: body.name || null, hidden: env.kind === 'meta' }); return { id: env.id, ...r.data }; }
+    if (!(r && /changed|Encrypt again|Register this device/i.test(r.error || '')) || i) throw new Error((r && r.error) || 'Couldn\'t send');
+    if (/Register this device/i.test(r.error)) await msgDevice();
+  }
+}
+async function msgSendNow(chatId) {
+  const M = msgM(), t = $('#soc-mtext'), text = ((t && t.value) || '').trim(), pic = (M.dpic || {})[chatId]; if (!text && !pic) return;
+  const st = M.msgs[chatId] || (M.msgs[chatId] = { list: [], ver: 0, loaded: true }), tmp = { id: 'tmp' + Date.now(), text, img: pic ? { local: pic.url, w: pic.w, h: pic.h } : null, at: Date.now() };
+  (st.pending = st.pending || []).push(tmp); M.drafts[chatId] = ''; if (M.dpic) delete M.dpic[chatId]; if (t) { t.value = ''; msgGrow(t); } msgPaintConvBody(true); msgPaintPicChip();
+  try {
+    let img = null, atts = null;
+    if (pic) { const E = await e2e(), bytes = new Uint8Array(await (await fetch(pic.data)).arrayBuffer()), { blob, ref } = await E.encryptAttachment(bytes);
+      const up = await srvJson('PUT', `/v1/msg/chats/${chatId}/att`, { data: E.b64u(blob) }); if (!up || !up.ok) throw new Error((up && up.error) || 'Couldn\'t send the picture');
+      img = { id: up.data.att, ...ref, type: pic.type, w: pic.w, h: pic.h }; atts = [up.data.att]; M.imgs[up.data.att] = pic.url; }
+    const sent = await msgSend(chatId, { text, ...(img ? { img } : {}) }, atts); tmp.id = sent.id; await msgLoad(chatId);
+  } catch (e) { tmp.failed = e.message || 'Not sent'; msgPaintConvBody(); toast(tmp.failed); }
+  msgRefresh();
+}
+/* a picture in a chat: downloaded (encrypted), decrypted here, shown from memory */
+async function msgImg(img) {
+  const M = msgM(); if (!img || M.imgs[img.id]) return; M.imgs[img.id] = 'busy';
+  try { const E = await e2e(), c = M.open, r = await srvJson('GET', `/v1/msg/chats/${c}/att/${encodeURIComponent(img.id)}?json=1`); if (!r || !r.ok) throw new Error(r && r.error);
+    const bytes = await E.decryptAttachment(E.unb64u(r.data.data), img), url = URL.createObjectURL(new Blob([bytes], { type: /^image\/(webp|jpeg|png)$/.test(img.type) ? img.type : 'image/webp' })); M.imgs[img.id] = url;
+    $$(`.mb-img[data-att="${CSS.escape(img.id)}"]`).forEach(b => { b.innerHTML = `<img src="${url}" alt="Picture">`; b.dataset.k = url; b.classList.remove('busy'); });
+  } catch (e) { M.imgs[img.id] = 'gone'; $$(`.mb-img[data-att="${CSS.escape(img.id)}"]`).forEach(b => { b.classList.remove('busy'); b.textContent = /expired/i.test(e && e.message || '') ? 'This picture expired' : 'Picture unavailable'; }); }
+}
+async function msgStart(handle) {
+  const M = msgM(), h = String(handle || '').trim().replace(/^@/, '').toLowerCase(); if (!/^[a-z0-9_.]{2,20}$/.test(h)) { M.newErr = 'Type a username, like @name'; return msgPaintList(); }
+  if (h === socMe()) { M.newErr = 'That\'s you'; return msgPaintList(); }
+  M.newBusy = true; msgPaintList();
+  const r = await srvJson('POST', '/v1/msg/chats', { kind: 'dm', with: '@' + h }); M.newBusy = false;
+  if (!r || !r.ok) { M.newErr = /not set up/i.test((r && r.error) || '') ? `@${h} hasn't turned on messages yet` : /Select a recipient/i.test((r && r.error) || '') ? `@${h} doesn't exist` : (r && r.error) || 'Couldn\'t start the chat'; return msgPaintList(); }
+  M.newOpen = null; M.newErr = ''; const c = r.data.chat; if (!M.chats.some(x => x.id === c.id)) M.chats.unshift(c); socPerson(h); msgOpenChat(c.id);
+}
+async function msgGroup(name, who) {
+  const M = msgM(), list = String(who || '').split(/[\s,]+/).map(x => x.replace(/^@/, '').toLowerCase()).filter(x => /^[a-z0-9_.]{2,20}$/.test(x) && x !== socMe());
+  if (!list.length) { M.newErr = 'Add at least one @username'; return msgPaintList(); }
+  M.newBusy = true; msgPaintList();
+  const r = await srvJson('POST', '/v1/msg/chats', { kind: 'group', members: list.map(x => '@' + x) }); M.newBusy = false;
+  if (!r || !r.ok) { M.newErr = (r && r.error) || 'Couldn\'t make the group'; return msgPaintList(); }
+  const c = r.data.chat, nm = String(name || '').trim().slice(0, 60); M.chats.unshift(c); M.newOpen = null; M.newErr = '';
+  if (nm) { M.names[c.id] = nm; MSGDB.put('names:' + M.uid, M.names).catch(() => { }); try { await msgSend(c.id, { kind: 'meta', name: nm }); } catch (e) { } }
+  const sk = (r.data.skipped || []).map(x => x.who).filter(Boolean); if (sk.length) toast(`Not added: ${sk.join(', ')} (no messages, not allowed or unknown)`);
+  msgOpenChat(c.id);
+}
+function msgOpenChat(id) { const M = msgM(); M.open = id; M.verify = false; msgPaint(); msgLoad(id); }
+async function msgChatAct(a, id) {
+  const M = msgM(), c = [...M.chats, ...M.reqs].find(x => x.id === id); if (!c) return;
+  if (a === 'block' && !(await askSure('Block ' + msgName(c) + '?', 'They won\'t be able to message you or see your posts, and you won\'t see theirs. You can unblock them from their profile.', 'Block'))) return;
+  if (a === 'leave' && !(await askSure(c.kind === 'group' ? 'Leave this group?' : 'Delete this chat?', c.kind === 'group' ? 'You stop getting its messages. Someone in it can add you again.' : 'It goes from your list. If they write again, it comes back.', c.kind === 'group' ? 'Leave' : 'Delete'))) return;
+  const r = await srvJson('POST', `/v1/msg/chats/${id}/${a}`, {}); if (!r || !r.ok) return toast((r && r.error) || 'Couldn\'t do that');
+  if (a === 'accept') { M.reqs = M.reqs.filter(x => x.id !== id); c.state = 'inbox'; if (!M.chats.some(x => x.id === id)) M.chats.unshift(c); M.box = 'inbox'; }
+  else { M.reqs = M.reqs.filter(x => x.id !== id); M.chats = M.chats.filter(x => x.id !== id); if (M.open === id) M.open = null; }
+  toast(a === 'accept' ? 'Accepted' : a === 'block' ? 'Blocked' : a === 'decline' ? 'Request deleted' : c.kind === 'group' ? 'You left the group' : 'Chat deleted'); msgPaint(); msgRefresh(true);
+}
+
+/* ---------- messages: drawing ---------- */
+function msgPaint() {
+  const b = $('#soc-mb'); if (!b) return; socHeads(); const M = msgM();
+  if (!socIn()) { b.innerHTML = socSignInBox('msg'); return; }
+  if (!M || M.st === 'busy' || M.st === 'idle') { b.innerHTML = `<div class="soc-empty sm"><span class="soc-spin"></span><p>${esc((M && M.busyText) || 'Opening your messages…')}</p></div>`; return; }
+  if (M.st === 'err') { b.innerHTML = `<div class="soc-empty sm">${ico('alert', 28)}<p>${esc(M.err || 'Something went wrong')}</p><button class="btn sm" data-act="msg-retry">Try again</button></div>`; return; }
+  if (M.st === 'new') { b.innerHTML = `<form class="soc-setup" data-form="msg-setup">${ico('lock', 34)}<h3>${M.resetting ? 'Reset your message keys' : 'Turn on encrypted messages'}</h3><p>${M.resetting ? 'New keys are made on this computer. Messages sent before can\'t be read anymore, and your other devices will need the new PIN.' : 'Your messages are encrypted on this computer before they leave it. Only the people in a chat can read them.'}</p><p>Choose a PIN. You'll need it to read your messages on a new device. Compass can't recover it.</p>
+      <label class="lab" for="msg-pin">PIN (4 to 12 digits)</label><input class="field" id="msg-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" pattern="[0-9]*">
+      <label class="lab" for="msg-pin2">PIN again</label><input class="field" id="msg-pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" pattern="[0-9]*">
+      ${M.pinErr ? `<p class="soc-err" role="alert">${esc(M.pinErr)}</p>` : ''}<button class="btn primary" data-act="msg-setup">${M.resetting ? 'Reset and turn on' : 'Turn on messages'}</button>${M.resetting ? '<button class="btn sm" data-act="msg-retry">Cancel</button>' : ''}</form>`; return; }
+  if (M.st === 'pin' || M.st === 'locked') { const B = M.backup || {}; b.innerHTML = `<form class="soc-setup" data-form="msg-unlock">${ico('lock', 34)}<h3>${M.st === 'locked' ? 'Your message backup is locked' : 'Unlock your messages'}</h3>
+      ${M.st === 'pin' ? `<p>Your account already has encrypted messages. Enter your messages PIN to read them on this computer.</p><label class="lab" for="msg-pin">PIN</label><input class="field" id="msg-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="64">${M.pinErr ? `<p class="soc-err" role="alert">${esc(M.pinErr)}</p>` : B.triesLeft != null && B.triesLeft < 10 ? `<p class="faint">${B.triesLeft} tries left.</p>` : ''}<button class="btn primary" data-act="msg-unlock">Unlock</button>`
+        : `<p>${B.exists ? 'Too many wrong PINs were tried.' : 'There is no PIN backup for your message keys.'} To use messages on this computer, reset your message keys. Messages sent before can't be read after a reset.</p>`}
+      <button class="btn sm${M.st === 'locked' ? ' primary' : ''}" data-act="msg-reset">${M.st === 'locked' ? 'Reset message keys' : 'Forgot your PIN? Reset'}</button></form>`; return; }
+  /* ready */
+  let w = b.querySelector(':scope > .sm-wrap'); if (!w) { b.innerHTML = '<div class="sm-wrap"><div class="sm-list" id="soc-ml"></div><div class="sm-conv" id="soc-mc"></div></div>'; w = b.firstChild; }
+  w.classList.toggle('conv', !!M.open); msgPaintList(); msgPaintConv();
+}
+function msgRow(c) {
+  const M = msgM(), o = msgOther(c), P = c.kind === 'dm' && o.handle ? (UI.soc.people[o.handle] || { handle: o.handle }) : null, L = c.last && M.plain.get(c.last.id + ':' + c.last.ver), mine = c.last && c.last.sender === M.uid;
+  const prev = !c.last ? (c.kind === 'group' ? 'Group created' : 'No messages yet') : !L ? '…' : L.deleted ? 'Message deleted' : L.bad ? 'Couldn\'t decrypt this message' : (mine ? 'You: ' : '') + (L.text || (L.img ? 'Picture' : ''));
+  const typing = (c.members || []).some(x => x.typing);
+  return `<button class="sm-row${M.open === c.id ? ' on' : ''}${c.unread ? ' unread' : ''}" data-act="msg-open" data-k="${esc(c.id)}">${c.kind === 'group' ? `<span class="po-av grp">${ico('people', 20)}</span>` : socAv(P || {})}<span class="sm-rm"><span class="sm-rt"><b>${esc(msgName(c))}</b>${P && P.verified ? `<span class="po-seal">${seal(14)}</span>` : ''}${c.muted ? `<span class="faint" title="Muted">${ico('mute', 13)}</span>` : ''}<span class="grow"></span><time>${c.last ? socAgo(c.last.at) : ''}</time></span><span class="sm-rp">${typing ? '<i>typing…</i>' : esc(prev.slice(0, 120))}</span></span>${c.unread ? `<em class="soc-badge">${c.unread}</em>` : ''}</button>`;
+}
+function msgPaintList() {
+  const el = $('#soc-ml'), M = msgM(); if (!el || !M || M.st !== 'ready') return; const L = M.box === 'requests' ? M.reqs : M.chats;
+  const ae = document.activeElement, keep = ae && el.contains(ae) && ae.id ? [ae.id, ae.value, ae.selectionStart] : null;
+  const form = M.newOpen ? `<form class="sm-new" data-form="msg-new">${M.newOpen === 'group' ? `<label class="lab" for="msg-gname">Group name</label><input class="field" id="msg-gname" maxlength="60" placeholder="Optional" value="${esc(M.gname || '')}"><label class="lab" for="msg-to">People</label><input class="field" id="msg-to" placeholder="@name, @name" autocomplete="off" spellcheck="false" value="${esc(M.to || '')}">`
+    : `<label class="lab" for="msg-to">To</label><div class="sm-to"><span class="soc-at">@</span><input class="field" id="msg-to" placeholder="username" autocomplete="off" spellcheck="false" value="${esc(M.to || '')}"></div>`}
+    ${M.newErr ? `<p class="soc-err" role="alert">${esc(M.newErr)}</p>` : ''}<div class="sm-newb"><button class="btn sm primary" data-act="${M.newOpen === 'group' ? 'msg-mkgroup' : 'msg-start'}" ${M.newBusy ? 'disabled' : ''}>${M.newBusy ? 'Starting…' : M.newOpen === 'group' ? 'Make group' : 'Chat'}</button><button class="btn sm" data-act="msg-new" data-k="${M.newOpen === 'group' ? 'dm' : 'group'}">${M.newOpen === 'group' ? 'One person' : 'New group'}</button><button class="btn sm" data-act="msg-new" data-k="">Cancel</button></div></form>` : '';
+  el.innerHTML = `<div class="sm-tabs" role="tablist"><button role="tab" class="${M.box === 'inbox' ? 'on' : ''}" aria-selected="${M.box === 'inbox'}" data-act="msg-box" data-k="inbox">Chats</button><button role="tab" class="${M.box === 'requests' ? 'on' : ''}" aria-selected="${M.box === 'requests'}" data-act="msg-box" data-k="requests">Requests${M.reqs.length ? `<em class="soc-badge">${M.reqs.length}</em>` : ''}</button></div>${form}
+    <div class="sm-rows">${L.length ? L.map(msgRow).join('') : `<div class="soc-empty sm">${M.box === 'requests' ? '<p>No message requests. When someone you don\'t follow writes to you, it waits here.</p>' : `${ico('mail', 28)}<p>No chats yet.</p><button class="btn sm primary" data-act="msg-new" data-k="dm">Start a chat</button>`}</div>`}</div>`;
+  if (keep) { const n = document.getElementById(keep[0]); if (n) { n.focus(); try { n.setSelectionRange(keep[2], keep[2]); } catch (e) { } } }
+}
+function msgPaintConv() {
+  const el = $('#soc-mc'), M = msgM(); if (!el || !M) return; const c = M.open && [...M.chats, ...M.reqs].find(x => x.id === M.open);
+  if (!c) { el.dataset.chat = ''; el.innerHTML = `<div class="soc-empty sm sm-pick">${ico('bubble', 30)}<p>Choose a chat, or start a new one.</p><button class="btn sm" data-act="msg-new" data-k="dm">New message</button></div>`; return; }
+  if (el.dataset.chat !== c.id + ':' + c.state) { /* a request that was accepted gets its message box */
+    el.dataset.chat = c.id + ':' + c.state; const req = c.state === 'request';
+    el.innerHTML = `<div class="mc-h" id="soc-mch"></div><div class="mc-b" id="soc-mcb"></div>${req ? `<div class="mc-req"><p>${c.kind === 'group' ? 'You were added to this group.' : esc(msgName(c)) + ' wants to message you.'} They won't know you've seen it until you accept.</p><div class="crow"><button class="btn sm primary" data-act="msg-accept" data-k="${esc(c.id)}">Accept</button><button class="btn sm" data-act="msg-decline" data-k="${esc(c.id)}">Delete</button><button class="btn sm danger" data-act="msg-block" data-k="${esc(c.id)}">Block</button></div></div>` : ''}
+      <div class="mc-in${req ? ' off' : ''}"><div class="mc-pic" id="soc-mpic"></div><button class="soc-ib" data-act="msg-pic" title="Send a picture" aria-label="Send a picture">${ico('image', 19)}</button><textarea id="soc-mtext" rows="1" maxlength="4000" placeholder="Write a message" aria-label="Message">${esc(M.drafts[c.id] || '')}</textarea><button class="soc-send" data-act="msg-send" aria-label="Send" title="Send (Enter)">${ico('send', 18)}</button></div>`;
+    const b = $('#soc-mcb'); b.addEventListener('scroll', () => { if (b.scrollTop < 60) { const st = M.msgs[c.id]; if (st && st.more && !st.busy) { const h = b.scrollHeight; msgLoad(c.id, true).then(() => { b.scrollTop = b.scrollHeight - h; }); } } }, { passive: true });
+    msgPaintPicChip(); const t = $('#soc-mtext'); if (t) msgGrow(t);
+  }
+  msgPaintConvHead(); msgPaintConvBody(true);
+}
+function msgPaintConvHead() {
+  const el = $('#soc-mch'), M = msgM(); if (!el || !M || !M.open) return; const c = [...M.chats, ...M.reqs].find(x => x.id === M.open); if (!c) return;
+  const o = msgOther(c), P = c.kind === 'dm' && o.handle ? UI.soc.people[o.handle] || { handle: o.handle } : null, typing = (c.members || []).some(x => x.typing), warn = (c.members || []).some(x => M.changed[x.uid]);
+  el.innerHTML = `<button class="soc-ib sm-backb" data-act="msg-close" aria-label="Back to chats" title="Back to chats">${ico('chevL', 18)}</button>${c.kind === 'group' ? `<span class="po-av grp">${ico('people', 20)}</span>` : `<button class="po-avb" data-act="soc-prof" data-k="${esc(o.handle || '')}">${socAv(P || {})}</button>`}
+    <div class="mc-who"><b>${esc(msgName(c))}</b><small>${typing ? 'typing…' : c.kind === 'group' ? plural((c.members || []).length, 'member') : o.handle ? '@' + esc(o.handle) : ''}</small></div><span class="grow"></span>
+    <button class="soc-ib" data-act="msg-verify" title="Safety number" aria-label="Safety number">${ico('lock', 17)}</button><button class="soc-ib" data-act="msg-cmenu" data-k="${esc(c.id)}" title="More" aria-label="More">${ico('dots', 18)}</button>
+    ${warn ? `<div class="mc-warn">${ico('alert', 15)} Someone's message keys changed since you last talked. Check the safety number.</div>` : ''}${M.verify ? `<div class="mc-safe" id="soc-safe">Working out the safety number…</div>` : ''}`;
+  if (M.verify) msgSafety(c);
+}
+async function msgSafety(c) {
+  const E = await e2e(), M = msgM(), box = $('#soc-safe'); if (!box) return; const k = await msgKeys(c.id).catch(() => null), others = k ? k.list.members.filter(x => x.uid !== M.uid && x.identity) : [];
+  if (!others.length) { box.textContent = 'Nobody else in this chat has message keys yet.'; return; }
+  const rows = []; for (const x of others.slice(0, 8)) rows.push(`<div><b>${x.handle ? '@' + esc(x.handle) : 'Member'}</b><code>${esc(E.formatSafetyNumber(await E.safetyNumber(M.id.pub, x.identity)))}</code></div>`);
+  if ($('#soc-safe')) $('#soc-safe').innerHTML = `<p>Compare these numbers with the other person (in person or on a call). If they match, nobody is in the middle.</p>${rows.join('')}<button class="btn sm" data-act="msg-verified">Done</button>`;
+}
+function msgPaintPicChip() { const el = $('#soc-mpic'), M = msgM(); if (!el || !M) return; const p = (M.dpic || {})[M.open]; el.innerHTML = p ? `<span class="mc-chip" style="background-image:url('${p.url}')"><button class="soc-ib sm" data-act="msg-unpic" aria-label="Remove picture">${ico('x', 13)}</button></span>` : ''; el.classList.toggle('on', !!p); }
+function msgGrow(t) { t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight + 2) + 'px'; t.style.overflowY = t.scrollHeight + 2 > 140 ? 'auto' : 'hidden'; } /* + the border */
+const msgDay = t => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? 'Today' : new Date(n - 864e5).toDateString() === d.toDateString() ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', ...(d.getFullYear() !== n.getFullYear() ? { year: 'numeric' } : {}) }); };
+function msgPaintConvBody(stick) {
+  const el = $('#soc-mcb'), M = msgM(); if (!el || !M || !M.open) return; const c = [...M.chats, ...M.reqs].find(x => x.id === M.open), st = M.msgs[M.open];
+  const atBottom = stick || el.scrollTop + el.clientHeight > el.scrollHeight - 80;
+  if (!st || !st.loaded) { el.innerHTML = st && st.err ? `<div class="soc-empty sm"><p>${esc(st.err)}</p></div>` : '<div class="soc-empty sm"><span class="soc-spin"></span></div>'; return; }
+  const people = Object.fromEntries((c && c.members || []).map(x => [x.uid, x])), group = c && c.kind === 'group', other = c && msgOther(c);
+  const seenBy = other && other.lastRead, out = []; let day = '', prev = null;
+  for (const m of st.list) {
+    const p = M.plain.get(m.id + ':' + m.ver); if (!p || p.hidden) continue; const mine = m.sender === M.uid, d = msgDay(m.at);
+    if (d !== day) { out.push(`<div class="mb-day"><span>${esc(d)}</span></div>`); day = d; prev = null; }
+    const first = !prev || prev.sender !== m.sender || m.at - prev.at > 5 * 60e3; prev = m;
+    const body = p.deleted ? '<i class="faint">Message deleted</i>' : p.bad ? '<i class="faint">This message couldn\'t be decrypted on this computer.</i>'
+      : `${p.img ? `<button class="mb-img${M.imgs[p.img.id] && !/^(busy|gone)$/.test(M.imgs[p.img.id]) ? '' : ' busy'}" data-act="soc-img" data-att="${esc(p.img.id)}" ${M.imgs[p.img.id] && !/^(busy|gone)$/.test(M.imgs[p.img.id]) ? `data-k="${M.imgs[p.img.id]}"` : ''} style="${p.img.w && p.img.h ? `aspect-ratio:${Math.max(.5, Math.min(2.4, p.img.w / p.img.h))}` : ''}">${M.imgs[p.img.id] && !/^(busy|gone)$/.test(M.imgs[p.img.id]) ? `<img src="${M.imgs[p.img.id]}" alt="Picture">` : M.imgs[p.img.id] === 'gone' ? 'Picture unavailable' : ''}</button>` : ''}${p.text ? `<span class="mb-t">${socText(p.text)}</span>` : ''}`;
+    out.push(`<div class="mb${mine ? ' me' : ''}${first ? ' first' : ''}">${group && !mine && first ? `<small class="mb-who">${esc(people[m.sender] && people[m.sender].handle ? '@' + people[m.sender].handle : 'Someone')}</small>` : ''}<div class="mb-bub" title="${esc(socWhen(m.at))}${m.edited ? ' · edited' : ''}">${body}</div></div>`);
+    if (p.img && !M.imgs[p.img.id]) setTimeout(() => msgImg(p.img), 0);
+  }
+  for (const t of st.pending || []) out.push(`<div class="mb me first pend${t.failed ? ' fail' : ''}"><div class="mb-bub">${t.img ? `<span class="mb-img"><img src="${t.img.local}" alt=""></span>` : ''}${t.text ? `<span class="mb-t">${socText(t.text)}</span>` : ''}</div><small class="mb-st">${t.failed ? esc(t.failed) : 'Sending…'}</small></div>`);
+  const last = [...st.list].reverse().find(m => { const p = M.plain.get(m.id + ':' + m.ver); return p && !p.hidden; });
+  if (!group && last && last.sender === M.uid && !(st.pending || []).length) out.push(`<small class="mb-st">${seenBy >= last.seq ? 'Seen' : (other && other.delivered >= last.seq) ? 'Delivered' : 'Sent'}</small>`);
+  el.innerHTML = (st.more ? '<div class="mb-more faint">Scroll up for older messages</div>' : '<div class="mb-start">' + ico('lock', 14) + ' Messages are end-to-end encrypted. Only the people in this chat can read them.</div>') + (out.length ? out.join('') : '<div class="soc-empty sm"><p>Say hi.</p></div>');
+  if (atBottom) el.scrollTop = el.scrollHeight;
+}
+
+/* ---------- polling: the open chat and the chat list while Social is on screen; the sidebar count now and then ---------- */
+function socTickStart() { if (UI.socT) return; UI.socT = setInterval(socTick, 3000); }
+async function socTick() {
+  if (!socIn()) return; const M = msgM(), on = S.view === 'social' && !document.hidden;
+  if (on) { if (M && M.st === 'ready') msgRefresh().catch(() => { }); if (socScr().k === 'feed' && UI.soc.feed && Date.now() - (UI.soc.feed.at || 0) > 120e3) socFeedLoad(); return; }
+  if (M && M.st === 'ready' && Date.now() - (UI.socUnAt || 0) > 60e3) { UI.socUnAt = Date.now(); const r = await srvJson('GET', '/v1/msg/unread'); if (r && r.ok) socBadge(r.data.unread + r.data.requests); }
+}
+function socBadge(n) {
+  const M = msgM(); if (n == null) n = M && M.st === 'ready' ? M.chats.reduce((a, c) => a + (c.muted ? 0 : c.unread || 0), 0) + M.reqs.length : 0; UI.socBadge = n;
+  const b = $('#side .navbtn[data-view="social"]'); if (!b) return; let em = b.querySelector('em'); if (!n) { if (em) em.remove(); return; } if (!em) { em = document.createElement('em'); b.appendChild(em); } em.textContent = n > 99 ? '99+' : n;
+}
+
+/* ---------- actions ---------- */
+async function socAct(a, el, e) {
+  const k = el && el.dataset ? el.dataset.k : null, reply = !!(el && el.dataset && el.dataset.reply), M = msgM();
+  switch (a) {
+    case 'soc-full': S.socFull = S.socFull === k ? '' : k; save(); { const r = $('#main > .soc'); if (r) r.dataset.full = S.socFull; } socHeads(); socFit(); if (M && M.st === 'ready') msgPaint(); break;
+    case 'soc-back': UI.soc.stack.pop(); socPaintFeed(); if (socScr().k === 'feed') socFeedEnsure(); break;
+    case 'soc-reload': if (UI.soc.feed) UI.soc.feed.at = 0; socFeedLoad(); break;
+    case 'soc-more': socMore(); break;
+    case 'soc-onboard': openModal('onboard'); break;
+    case 'soc-prof': if (e) e.stopPropagation(); socProfile(k); break;
+    case 'soc-find': { if (e) e.preventDefault(); const v = ($('#soc-findq') || {}).value || ''; if (v.trim()) socProfile(v.trim()); break; }
+    case 'soc-open': { if (e && e.target.closest('a, button:not([data-act="soc-open"]), .po-text button')) break; if (window.getSelection && String(getSelection()).length > 2) break; socThread(k); break; }
+    case 'soc-reply': if (socScr().k === 'post' && socScr().id === k) { const t = $('#soc-rtext'); if (t) t.focus(); } else socThread(k, true); break;
+    case 'soc-like': socLike(k); break;
+    case 'soc-img': if (k) socLightbox(k); break;
+    case 'soc-rel': act('srv-open', { dataset: { id: k } }); break;
+    case 'soc-pmenu': { const r = el.getBoundingClientRect(); ctxMenu(r.left - 150, r.bottom + 4, [{ label: 'Delete post', act: 'soc-del', k, icon: 'trash', danger: 1 }]); break; }
+    case 'soc-del': socDelete(k); break;
+    case 'soc-post': socPost(reply); break;
+    case 'soc-addpic': socPickFiles(f => socAddPics(f, reply)); break;
+    case 'soc-unpic': { const D = reply ? UI.soc.rdraft : UI.soc.draft, p = D.pics.splice(+k, 1)[0]; if (p) URL.revokeObjectURL(p.url); socPaintFeed(); break; }
+    case 'soc-addrel': socRelMenu(el); break;
+    case 'soc-relpick': UI.soc.draft.rel = k; socPaintFeed(); break;
+    case 'soc-unrel': UI.soc.draft.rel = null; socPaintFeed(); break;
+    case 'soc-follow': socFollow(k); break;
+    case 'soc-unblock': { const r = await srvJson('DELETE', '/v1/block/' + encodeURIComponent(k)); if (!r || !r.ok) return toast((r && r.error) || 'Couldn\'t unblock'); const s = socScr(); if (s.k === 'prof') { s.data = null; s.loaded = false; socPaintFeed(); socProfLoad(s); } break; }
+    case 'msg-retry': if (M) M.resetting = false; msgInit(true); break;
+    case 'msg-setup': { if (e) e.preventDefault(); const p = ($('#msg-pin') || {}).value || '', p2 = ($('#msg-pin2') || {}).value || ''; M.pinErr = !/^\d{4,12}$/.test(p) ? 'Use 4 to 12 digits' : p !== p2 ? 'The two PINs don\'t match' : ''; if (M.pinErr) return msgPaint(); msgSetup(p); break; }
+    case 'msg-unlock': { if (e) e.preventDefault(); const p = ($('#msg-pin') || {}).value || ''; if (p.length < 4) { M.pinErr = 'Enter your PIN'; return msgPaint(); } msgRestore(p); break; }
+    case 'msg-reset': if (await askSure('Reset your message keys?', 'Messages sent before can\'t be read anymore, on any device. People you talk to will see that your keys changed.', 'Reset')) { M.resetting = true; M.st = 'new'; M.pinErr = ''; msgPaint(); } break;
+    case 'msg-new': if (!M || M.st !== 'ready') break; M.newOpen = k || null; M.newErr = ''; M.box = 'inbox'; if (M.open && !S.socFull) M.open = null; msgPaint(); { const i = $('#msg-gname') || $('#msg-to'); if (i) i.focus(); } break;
+    case 'msg-start': if (e) e.preventDefault(); msgStart(($('#msg-to') || {}).value); break;
+    case 'msg-mkgroup': if (e) e.preventDefault(); msgGroup(($('#msg-gname') || {}).value, ($('#msg-to') || {}).value); break;
+    case 'msg-with': if (!M || M.st !== 'ready') { if (S.socFull === 'feed') { S.socFull = ''; save(); renderMain(); } toast(M && (M.st === 'new' || M.st === 'pin') ? 'Turn on messages first (right)' : 'Messages are getting ready'); break; } if (S.socFull === 'feed') { S.socFull = ''; save(); renderMain(); } msgStart(k); break;
+    case 'msg-box': M.box = k; M.open = M.open && (k === 'requests' ? M.reqs : M.chats).some(c => c.id === M.open) ? M.open : null; msgPaint(); if (k === 'requests') msgRefresh(); break;
+    case 'msg-open': msgOpenChat(k); break;
+    case 'msg-close': M.open = null; msgPaint(); break;
+    case 'msg-send': msgSendNow(M.open); break;
+    case 'msg-pic': socPickFiles(async f => { try { const p = await socPrepPic(f[0], 3e6, 2048); (M.dpic = M.dpic || {})[M.open] = { ...p, url: URL.createObjectURL(await (await fetch(p.data)).blob()) }; msgPaintPicChip(); const t = $('#soc-mtext'); if (t) t.focus(); } catch (x) { toast('Couldn\'t read that picture'); } }, false); break;
+    case 'msg-unpic': if (M.dpic) delete M.dpic[M.open]; msgPaintPicChip(); break;
+    case 'msg-accept': case 'msg-decline': case 'msg-block': msgChatAct(a.slice(4), k); break;
+    case 'msg-cmenu': { const c = [...M.chats, ...M.reqs].find(x => x.id === k); if (!c) break; const r = el.getBoundingClientRect(), o = msgOther(c);
+      ctxMenu(r.right - 200, r.bottom + 4, [...(c.kind === 'dm' && o.handle ? [{ label: 'View profile', act: 'soc-prof', k: o.handle, icon: 'user' }] : []), { label: c.muted ? 'Unmute' : 'Mute', act: 'msg-mute', k, icon: c.muted ? 'vol' : 'mute' }, { sep: 1 }, { label: c.kind === 'group' ? 'Leave group' : 'Delete chat', act: 'msg-leave', k, icon: 'trash' }, ...(c.kind === 'dm' ? [{ label: 'Block', act: 'msg-block', k, icon: 'x', danger: 1 }] : [])]); break; }
+    case 'msg-mute': { const c = M.chats.find(x => x.id === k); if (!c) break; const r = await srvJson('POST', `/v1/msg/chats/${k}/mute`, { muted: !c.muted }); if (r && r.ok) { c.muted = r.data.muted; msgPaintList(); socHeads(); socBadge(); } break; }
+    case 'msg-leave': msgChatAct('leave', k); break;
+    case 'msg-verify': M.verify = !M.verify; msgPaintConvHead(); break;
+    case 'msg-verified': { M.verify = false; const c = [...M.chats, ...M.reqs].find(x => x.id === M.open); (c && c.members || []).forEach(x => { delete M.changed[x.uid]; }); msgPaintConvHead(); break; }
+  }
+}
+document.addEventListener('input', e => { const t = e.target; if (!t || !t.id || !t.id.startsWith('soc-') && !t.id.startsWith('msg-')) return;
+  if (t.id === 'soc-text' || t.id === 'soc-rtext') { const D = t.id === 'soc-rtext' ? UI.soc.rdraft : UI.soc.draft; if (D) D.text = t.value; const n = [...t.value].length, c = $('#' + t.id + '-n'); if (c) { c.textContent = n ? SOC_MAX - n : ''; c.className = 'sc-n ' + (n > SOC_MAX ? 'over' : n > SOC_MAX - 40 ? 'near' : ''); } return; }
+  const M = msgM(); if (!M) return;
+  if (t.id === 'soc-mtext') { M.drafts[M.open] = t.value; msgGrow(t); if (Date.now() - (M.typAt || 0) > 4000 && t.value) { M.typAt = Date.now(); srvJson('POST', `/v1/msg/chats/${M.open}/typing`, {}).catch(() => { }); } return; }
+  if (t.id === 'msg-to') M.to = t.value; if (t.id === 'msg-gname') M.gname = t.value; });
+document.addEventListener('keydown', e => { const t = e.target; if (!t || !t.id) return;
+  if (t.id === 'soc-mtext' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); act('msg-send', t); }
+  else if ((t.id === 'soc-text' || t.id === 'soc-rtext') && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); socPost(t.id === 'soc-rtext'); } }); /* Enter in the small forms submits them: the browser clicks their first button */
+document.addEventListener('submit', e => { if (e.target.closest && e.target.closest('.soc')) e.preventDefault(); });
+document.addEventListener('paste', e => { const t = e.target; if (!t || !/^(soc-text|soc-rtext|soc-mtext)$/.test(t.id)) return; const fs = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => /^image\//.test(f.type)); if (!fs.length) return; e.preventDefault();
+  if (t.id === 'soc-mtext') { socPrepPic(fs[0], 3e6, 2048).then(async p => { const M = msgM(); (M.dpic = M.dpic || {})[M.open] = { ...p, url: URL.createObjectURL(await (await fetch(p.data)).blob()) }; msgPaintPicChip(); }); } else socAddPics(fs, t.id === 'soc-rtext'); });
+/* Esc: back to both columns. Runs before the other Esc handlers, and leaves the picture viewer, menus and windows to them */
+addEventListener('keydown', e => { if (e.key !== 'Escape' || S.view !== 'social' || !S.socFull || UI.modal || $('#ctx') || $('#coverpop') || UI.vw) return; e.preventDefault(); act('soc-full', { dataset: { k: S.socFull } }); }, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.view === 'social' && msgM() && msgM().open) msgRead(msgM().open); });
+
 
 /* ---------- Launcher: find the DAWs on this computer and open them ---------- */
 const dawName = k => (DAWS.find(d => d[0] === k) || [, k])[1];
@@ -13186,6 +13889,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     return;
   }
   if (el.dataset.confirm && !el.dataset.armed) { el.dataset.armed = '1'; el.blur(); el.querySelector('span').textContent = el.dataset.confirm; return; }
+  if (a.startsWith('soc-') || a.startsWith('msg-')) return socAct(a, el, e); /* Social: the feed and messages (bh-social) */
   if (a.startsWith('ds-')) return dsAct(a, el, id, k); /* Song Details sheet (bh-details) */
   if (a.startsWith('pb-')) return pbAct(a, el); /* the player bar (bh-playerbar) */
   if (a === 'bar-style') { const k = el.dataset.k === 'classic' ? 'classic' : 'wave'; if ((S.prefs.barStyle || 'wave') !== k) { S.prefs.barStyle = k; save(); renderBar(); if (UI.vw) vwDock(); } closeCtx(); return; }

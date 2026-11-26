@@ -28,6 +28,13 @@ window.claude = { use: async name => name === 'downloads' ? { save: async ({ fil
 } } : null };
 </script>`;
 body = swap(body, '<script src="lib/jszip.min.js"></script>', bridge + '\n<script src="lib/jszip.min.js"></script>');
+// The message encryption (shared/e2e.js, an ES module the phone app and the server use too) goes into the page as a plain script:
+// window.CompassE2E holds its exports, so Messages works from file:// and in hotfixes without loading another file (bh-social).
+{ const e2e = fs.readFileSync(path.join(__dirname, '..', 'shared', 'e2e.js'), 'utf8'), names = [];
+  if (/^\s*(import|export\s+(default|\{|\*))/m.test(e2e)) throw new Error('shared/e2e.js: only "export const/function" can be turned into a page script');
+  const plain = e2e.replace(/^export\s+((?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)|(?:const|let|class)\s+([A-Za-z_$][\w$]*))/gm, (m, decl, fn, v) => { names.push(fn || v); return decl; });
+  if (!names.includes('encryptMessage') || /^export\b/m.test(plain)) throw new Error('shared/e2e.js: could not read its exports');
+  body = swap(body, '<script src="lib/jszip.min.js"></script>', `<script>/* shared/e2e.js */\nwindow.CompassE2E = Object.freeze((() => {\n${plain.replace(/<\/script/gi, '<\\/script')}\nreturn { ${names.join(', ')} };\n})());</script>\n<script src="lib/jszip.min.js"></script>`); }
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 ${body}
 </body></html>`;
