@@ -809,7 +809,11 @@ body.dg-alt :is(#list .row, #main .acard[data-id], .dischead, #covwrap .bigcov) 
 .viewer .vw-list .vwl-t.on { background: rgba(255,255,255,.16); }
 .vw-xb { position: absolute; z-index: 5; top: calc(18px + env(safe-area-inset-top, 0px)); left: max(18px, env(safe-area-inset-left, 0px)); display: none; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); opacity: .55; transition: opacity .2s, background .2s; } .vw-xb:hover { opacity: 1; background: rgba(255,255,255,.14); } .viewer.bare .vw-xb { display: grid; }
 .vw-cap { position: absolute; left: 50%; top: 80%; transform: translateX(-50%); display: none; text-align: center; color: #fff; font: 700 clamp(15px, min(1.5vw, 2.6vh), 28px)/1.3 Arial, sans-serif; text-shadow: 0 2px 6px rgba(0,0,0,.75), 0 0 18px var(--capglow, rgba(255,255,255,.35)), 0 0 34px var(--capglow, rgba(255,255,255,.2)); transition: top .25s; pointer-events: none; white-space: nowrap; } .vw-cap span { display: block; } .viewer.bare .vw-cap { display: block; }
-.vw-top, .vw-bar, .vw-hint, .vw-list { transition: opacity .3s; } .vw-hint kbd, .vw-unhide kbd { font: inherit; padding: 0 5px; border-radius: 4px; background: rgba(255,255,255,.14); }
+.vw-top, .vw-bar, .vw-hint, .vw-list, .vw-fmt { transition: opacity .3s; }
+/* the viewer's CD | Vinyl switch (a project with a vinyl design): top centre, over the background */
+.vw-fmt { position: absolute; z-index: 3; top: calc(18px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); } .vw-fmt:empty { display: none; }
+.vw-fmt .seg { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); } /* the theme's own switch, as in the CD Player */
+.viewer.bare .vw-fmt { opacity: 0; pointer-events: none; } .vw-hint kbd, .vw-unhide kbd { font: inherit; padding: 0 5px; border-radius: 4px; background: rgba(255,255,255,.14); }
 .cdgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 30px 24px; padding: 8px 4px; }
 .cdcard { position: relative; display: flex; flex-direction: column; gap: 4px; cursor: pointer; min-width: 0; animation: pop .5s var(--ease) both; animation-delay: calc(var(--n) * 35ms); } .cdcard b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cdcard > span { color: var(--ink2); font-size: 13px; }
 .cdjewel { position: relative; width: 100%; padding-bottom: 88%; border-radius: 4px; background: linear-gradient(135deg, rgba(255,255,255,.5), rgba(255,255,255,.12)); box-shadow: 0 14px 30px -12px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.35); transition: transform .35s var(--ease); margin-bottom: 8px; }
@@ -2587,6 +2591,7 @@ html[data-look="cadet"][data-skin][data-tone] .switch::after { background: linea
   <div class="vw-stage" id="vwstage"></div>
   <header class="vw-top"><div class="vw-title" id="vwtitle"></div><button class="vw-x" data-act="vw-close" aria-label="Close viewer">Close <kbd>Esc</kbd></button></header>
   <div class="vw-bar" id="vwbar"></div>
+  <div class="vw-fmt" id="vwfmt"></div>
   <aside class="vw-list" id="vwlist" hidden></aside>
   <button class="vw-eye" data-act="vw-ui" title="Show or hide controls (H)" aria-label="Show or hide controls"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <div class="vw-cap vw-capt" id="vwcapt" aria-live="off"></div>
@@ -5637,7 +5642,7 @@ function cdRailAct(a, el) {
   return true;
 }
 function vwStepCD(k) { const L = UI.vwList || [], i = L.indexOf(UI.vwCol || (cdCol() || {}).id), n = L[(i + k + L.length) % L.length]; if (n && L.length > 1) viewerFor(n, { play: UI.vw && UI.vw.playing }); }
-function vwTitle() { const c = cdCol(); if (!c) return; { const v = $('#viewer'); if (v) v.classList.toggle('ro', cdNoEdit(c)); } $('#vwtitle').innerHTML = `${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-prevcd" title="Previous CD ([)" aria-label="Previous CD">${ico('chevL', 18)}</button>` : logo(28)}<span>${c.logo && srcs[c.logo] ? `<img class="vw-logo" src="${srcs[c.logo]}" alt="${esc(c.name)}">` : `<b>${esc(c.name)}</b>`}<small>${esc(projArtist(c))}${projArtist(c) ? ' · ' : ''}${c.example && !colTracks(c).length ? 'Example disc' : plural(colTracks(c).length, 'song')}</small></span>${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-nextcd" title="Next CD (])" aria-label="Next CD">${ico('chevR', 18)}</button>` : ''}`; }
+function vwTitle() { const c = cdCol(); if (!c) return; { const v = $('#viewer'); if (v) v.classList.toggle('ro', cdNoEdit(c)); } vwFmt(); requestAnimationFrame(applySlides); /* the CD | Vinyl switch follows the disc shown */ $('#vwtitle').innerHTML = `${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-prevcd" title="Previous CD ([)" aria-label="Previous CD">${ico('chevL', 18)}</button>` : logo(28)}<span>${c.logo && srcs[c.logo] ? `<img class="vw-logo" src="${srcs[c.logo]}" alt="${esc(c.name)}">` : `<b>${esc(c.name)}</b>`}<small>${esc(projArtist(c))}${projArtist(c) ? ' · ' : ''}${c.example && !colTracks(c).length ? 'Example disc' : plural(colTracks(c).length, 'song')}</small></span>${(UI.vwList || []).length > 1 ? `<button class="vw-cd" data-act="vw-nextcd" title="Next CD (])" aria-label="Next CD">${ico('chevR', 18)}</button>` : ''}`; }
 const vwMine = () => { const c = cdCol(); return !!(S.playing && S.cur && c && colTracks(c).some(t => t.id === S.cur)); }; // the play button only shows pause when this CD is what's playing
 function renderVwList() {
   const el = $('#vwlist'), c = cdCol(); if (!el || !c) return; el.hidden = !(UI.vw && UI.vw.list); if (el.hidden) return; el.classList.toggle('min', !!S.cd.vwlMin);
@@ -5724,7 +5729,7 @@ function vwCtlHTML(V, ed) {
   const ib = (act, icon, label, on, extra = '') => `<button class="${B} ${on ? 'on' : ''}" data-act="${act}" title="${label}" aria-label="${label}" ${on != null ? `aria-pressed="${!!on}"` : ''} ${extra}>${ico(icon, sz)}</button>`;
   /* tap opens the icon's panel; holding does its quick action (hold Auto-rotate to switch it, hold Volume to mute) */
   const fly = (k, iconHTML, label, inner, hold, cls = '') => `<div class="vwp-fly ${UI.vwOpen === k ? 'open' : ''}" data-fly="${k}"><button class="${B} vwp-trig ${cls}" data-hold="${hold}" title="${label}" aria-label="${label}" aria-expanded="${UI.vwOpen === k}">${iconHTML}</button><div class="vwp-pop">${inner}</div></div>`;
-  const three = !V.flat && !(ed && S.cd.view !== '3d'), vin = ed && vinOn(cdCol()), fullOn = ed ? UI.psFull : UI.vwFull;
+  const three = !V.flat && !(ed && S.cd.view !== '3d'), vin = vinOn(cdCol()), fullOn = ed ? UI.psFull : UI.vwFull;
   const play = `${ib('vw-prev', 'prev', 'Previous song' + key('←'))}<button class="${ed ? 'pst ' : ''}vw-ib play" data-act="vw-pp" title="Play or pause${key('Space')}" aria-label="Play or pause">${ico(vwMine() ? 'pause' : 'play', 16)}</button>${ib('vw-next', 'next', 'Next song' + key('→'))}
     ${fly('vol', ico(S.vol > 0 ? 'vol' : 'mute', sz), 'Volume · hold to mute', `<label class="vw-spd"><span>Volume</span><input type="range" min="0" max="1" step="0.01" value="${S.vol}" data-vol aria-label="Volume"></label>`, 'vw-mute')}`;
   const buy = V.store ? `<button class="vw-ib vw-buy" data-act="store-buy" title="Buy CD${V.store.price != null ? ' · $' + V.store.price.toFixed(2) : ''}" aria-label="Buy CD">${ico('dollar', 16)}</button>` : '';
@@ -5741,8 +5746,10 @@ function vwCtlHTML(V, ed) {
 }
 function renderViewerBar() {
   const b = $('#vwbar'), V = UI.vw; if (!V) { if ($('#pstools')) renderPsTools(); return; } if (!b) return; /* no viewer: the Creator's rail carries the same controls */
-  b.innerHTML = vwCtlHTML(V, false); applySlides();
+  b.innerHTML = vwCtlHTML(V, false); vwFmt(); applySlides();
 }
+/* CD | Vinyl in the viewer, for a project that has a vinyl design: the model is rebuilt in place, the music carries on */
+function vwFmt() { const el = $('#vwfmt'), c = cdCol(); if (!el) return; const html = UI.vw && c && vinHas(c) && !UI.vw.flat && !UI.vw.store ? `<div title="Show this album as a CD or as a vinyl record">${seg('vwfmt', [['cd', 'CD'], ['vinyl', 'Vinyl']], vinOn(c) ? 'vinyl' : 'cd', 'vw-fmt')}</div>` : ''; if (el.innerHTML !== html) el.innerHTML = html; }
 let cdQueued = false;
 function cdDirty() { if (cdQueued) return; cdQueued = true; requestAnimationFrame(() => { cdQueued = false; if (!cdActive() && !UI.vw && !document.getElementById('sp-3d')) return; cdPaintTex(); if (S.cd.view === '2d' && cdActive()) draw2D(); }); }
 
@@ -9478,6 +9485,8 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     else if (a === 'vw-list') { V.list = !V.list; if (V.list) S.cd.vwlMin = false; renderViewerBar(); renderVwList(); }
     else if (a === 'vw-lfold') { S.cd.vwlMin = !S.cd.vwlMin; save(); renderVwList(); }
     else if (a === 'vw-ui') { $('#viewer').classList.toggle('bare'); vwWake(); }
+    else if (a === 'vw-fmt') { const c = cdCol(), on = el.dataset.k === 'vinyl'; if (!c || !vinHas(c) || vinOn(c) === on) return; vinSet(c, on); if (on) S.cd.sheet = 'vFront'; else { if (!sheetKeys().includes(S.cd.sheet)) S.cd.sheet = 'front'; design(c); } UI.cdSel = null; if (UI.cdIso) cdIsoSet(null);
+      S.cd.open = S.cd.discOut = false; V.mode = 'case'; save(); if (C3 && !V.flat) { buildCase(); cdPaintTex(true); } renderViewerBar(); vwTitle(); }
     else if (a === 'vw-full') vwFullSet(!UI.vwFull);
     else if (a === 'vw-video') exportShowcase();
     else if (a === 'vw-reset') { C3.tx = 0; C3.ty = Math.round(C3.ry / (Math.PI * 2)) * Math.PI * 2; C3.tz = V.mode === 'disc' ? 34 : 42; renderViewerBar(); }
