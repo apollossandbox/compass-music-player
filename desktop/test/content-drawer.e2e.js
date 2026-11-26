@@ -22,7 +22,7 @@ let fails = 0, passes = 0; const ok = (cond, what, info) => { if (cond) { passes
   const tile = (kind, k) => w.locator(`#cdrgrid .cdr-a[data-kind="${kind}"][data-k="${k}"]`);
   const rclick = async loc => { await loc.scrollIntoViewIfNeeded(); await sleep(250); await loc.click({ button: 'right' }); await sleep(250); }; /* scrolled first: a scroll closes menus */
   const menu = re => w.locator('#ctx .ctx-i, #ctxsub .ctx-i', { hasText: re }).first();
-  const openCreator = async id => { await ev(async id => { const t = ms => new Promise(r => setTimeout(r, ms)); S.cd.lock = false; act('nav', { dataset: { view: 'cd' } }); await t(700); act('cdh-open', { dataset: { id } }); await t(1200); if (S.cd.view !== '2d') cdAct('cd-view', { dataset: { k: '2d' } }); await t(500); }, id); };
+  const openCreator = async id => { await ev(async id => { const t = ms => new Promise(r => setTimeout(r, ms)); S.prefs.uiMode = 'advanced'; S.cd.lock = false; act('nav', { dataset: { view: 'cd' } }); await t(700); act('cdh-open', { dataset: { id } }); await t(1200); if (S.cd.view !== '2d') cdAct('cd-view', { dataset: { k: '2d' } }); await t(500); }, id); };
   const png = await ev(() => { const c = document.createElement('canvas'); c.width = 320; c.height = 120; const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, 320, 120); x.fillStyle = '#1060d0'; x.font = 'bold 64px Arial'; x.fillText('LOGO', 70, 85); return c.toDataURL('image/png').split(',')[1]; });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdr-')), file = path.join(tmp, 'Band Logo.png'); fs.writeFileSync(file, Buffer.from(png, 'base64'));
   try {

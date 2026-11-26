@@ -28,7 +28,7 @@ const menuItem = (p, label) => p.locator('#ctx .ctx-i', { hasText: label }).firs
   let c = null;
   try {
     ok(await ev(() => cdList().length > 0 && cdwOk() && !CDW.child), 'there is a CD to edit, and the desktop bridge for the window');
-    const CID = await ev(async () => { const t = ms => new Promise(r => setTimeout(r, ms)); S.cd.tool = 'move'; S.cd.lock = false; act('nav', { dataset: { view: 'cd' } }); await t(800); act('cdh-open', { dataset: { id: cdList()[0].id } }); await t(1500); cdAct('cd-view', { dataset: { k: '2d' } }); await t(600); cdAct('cd-sheet', { dataset: { k: 'inside' } }); await t(300); return cdCol().id; });
+    const CID = await ev(async () => { const t = ms => new Promise(r => setTimeout(r, ms)); S.cd.tool = 'move'; S.prefs.uiMode = 'advanced'; S.cd.lock = false; act('nav', { dataset: { view: 'cd' } }); await t(800); act('cdh-open', { dataset: { id: cdList()[0].id } }); await t(1500); cdAct('cd-view', { dataset: { k: '2d' } }); await t(600); cdAct('cd-sheet', { dataset: { k: 'inside' } }); await t(300); return cdCol().id; });
     /* a layer made in the main window: its undo step must travel with the editor */
     const LID = await ev(async () => { const L = addLayer({ type: 'shape', shape: 'rect', color: '#3a7', w: 24, ar: 1, x: 40, y: 40, name: 'Window test' }); await new Promise(r => setTimeout(r, 900)); save(); return L.id; });
     const steps0 = await ev(() => { cdHist(); return H.stack.length; });
