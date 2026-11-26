@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.83 · 2026-11-26
+
+- Playback sync is now off by default on the app and the web player. Turn it on in Settings to share playback between your devices.
+
 ## 2.0.82 · 2026-11-26
 
 - CD Creator › Export › CD kit: export all panels or the ones you choose, as PNG or JPEG, with or without the guides, plus an editable .compasscd file. Import it again (CD Creator › Import) to keep editing every layer.

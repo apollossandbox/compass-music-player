@@ -870,7 +870,7 @@ function renderAccount() {
     + '<p class="lab">I am a</p><div class="rolechips">' + ROLES.map(([k, l]) => '<button class="chip' + (roles.includes(k) ? ' on' : '') + '" data-role="' + k + '">' + l + '</button>').join('') + '</div>'
     + '<button class="btn" id="psave" style="width:100%;margin-top:18px">Save</button><div class="msg" id="pmsg"></div>'
     + '<div class="acc-box"><b>Theme</b><p>' + esc((THEMES.find(t => t[0] === themePick()) || [])[1] || '') + ' · ' + (tonePick() === 'light' ? 'Light' : 'Dark') + '. It follows the Compass desktop app; change it here for this phone.</p><button class="btn ghost" data-settings="1" style="margin-top:10px">Change theme</button></div>'
-    + '<div class="acc-box"><div class="cs-row"><div><b>Playback sync</b><p>Play on your computer and other devices from here, and control them. Songs that are only on your computer still play either way.</p></div><button class="cs-sw" id="hubsw" role="switch" aria-checked="' + hubSyncOn() + '" aria-label="Playback sync"></button></div></div>'
+    + '<div class="acc-box"><div class="cs-row"><div><b>Playback sync</b><p>Off by default. Turn it on to share playback with your computer and other devices: each shows what the other plays and can control it. Songs that are only on your computer still play either way.</p></div><button class="cs-sw" id="hubsw" role="switch" aria-checked="' + hubSyncOn() + '" aria-label="Playback sync"></button></div></div>'
     + '<div class="acc-box"><b>Cloud library</b><p>' + (i.limit ? (i.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (i.limit / 1024 ** 3).toFixed(0) + ' GB used' : 'Your projects on every device.') + '</p><button class="btn ghost" data-cset="1" style="margin-top:10px">Manage cloud library</button></div>'
     + '<button class="btn ghost" id="out" style="width:100%;margin-top:18px">Sign out</button>';
   $('#hubsw').onclick = () => { const on = !hubSyncOn(); try { localStorage.setItem('compass.hubSync', on ? '1' : '0'); } catch (e) { } $('#hubsw').setAttribute('aria-checked', String(on)); hubResync(); toast(on ? 'Playback sync is on' : 'Playback sync is off on this device'); };
@@ -1999,9 +1999,9 @@ document.addEventListener('click', e => { const t = e.target;
    WebSocket to it (or polls every 3 s when sockets fail), reports what it plays, runs commands sent to it, and while another
    device is the active player the mini player and Now Playing show and control that device ("Playing on Windows PC"). */
 const HUB = { id: '', snap: null, ws: null, v: 0, back: 2000, pollT: null, pingT: null, pushT: null, waits: {}, on: false, seq: 0, skews: [], follow: null, quiet: 0, handoff: null };
-/* bh-connect3: Playback sync (Settings, per device, on by default). Off: this page neither shows nor controls your other devices
+/* bh-connect3: Playback sync (Settings, per device, off until turned on). Off: this page neither shows nor controls your other devices
    and ignores their commands; songs that are only on your computer still play through it. */
-const hubSyncOn = () => { try { return localStorage.getItem('compass.hubSync') !== '0'; } catch (e) { return true; } };
+const hubSyncOn = () => { try { return localStorage.getItem('compass.hubSync') === '1'; } catch (e) { return false; } }; /* off until you turn it on (owner) */
 const HUB_ALWAYS = new Set(['file-req', 'file-ready', 'cloud-on']);
 function hubSkew(now) { const t = Date.now(); HUB.skews = HUB.skews.filter(x => t - x[0] < 600e3).concat([[t, now - t]]).slice(-12); HUB.skew = Math.max(...HUB.skews.map(x => x[1])); } /* server clock: the largest offset seen lately (delays only shrink it) */
 const hubNow = () => Date.now() + (HUB.skew || 0);
