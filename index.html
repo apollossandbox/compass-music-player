@@ -9337,7 +9337,25 @@ const vbadge = sz => S.concept.verified ? `<i class="vf" style="width:${sz}px;he
    Phones (data-form="phone") keep the compact pill with its thin progress line (.rail .js-fill). */
 const pbClock = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : String(m).padStart(2, '0') + ':' + x; };
 const PB = { k: '', pk: null, dur: 0, ro: null };
-function renderBar() { { const pp = document.querySelector('#pstools [data-act="vw-pp"]'); if (pp) { const h = ico(vwMine() ? 'pause' : 'play', 16); if (pp.innerHTML !== h) pp.innerHTML = h; } } /* the CD Creator's rail */ if (document.documentElement.hasAttribute('data-crystal') && renderBar.cur !== S.cur) { renderBar.cur = S.cur; applySkin(); }
+function renderBarClassic() { /* the classic bar (Player bar › Classic, right-click the bar) */ { const pp = document.querySelector('#pstools [data-act="vw-pp"]'); if (pp) { const h = ico(vwMine() ? 'pause' : 'play', 16); if (pp.innerHTML !== h) pp.innerHTML = h; } } /* the CD Creator's rail */ if (document.documentElement.hasAttribute('data-crystal') && renderBar.cur !== S.cur) { renderBar.cur = S.cur; applySkin(); }
+  const t = trk(S.cur), b = $('#bar'); b.classList.remove('pb');
+  b.innerHTML = `
+  <div class="now">${t ? `<span class="cov" style="${tcov(t)}"${tcovA(t)}></span><span class="meta"><b class="now-t"><span>${esc(dispTitle(t))}</span>${UI.playColId && col(UI.playColId) && isVerified(col(UI.playColId)) ? `<i class="now-v" title="${esc(copyLabel(col(UI.playColId)))}">${seal(14)}</i>` : ''}</b><span>${esc(dispArtist(t))}</span></span>` : `<span class="cov ghost"></span><span class="meta"><b>Nothing playing</b><span></span></span>`}</div>
+  <div class="ctr">
+    <div class="btns">
+      <button class="ico rep ${S.rep ? 'lit' : ''}" data-act="rep" aria-label="${S.rep === 'one' ? 'Repeat this song' : S.rep === 'all' ? 'Repeat album' : 'Repeat off'}" title="${S.rep === 'one' ? 'Repeat this song' : S.rep === 'all' ? 'Repeat album' : 'Repeat off'}" aria-pressed="${!!S.rep}">${ico('repeat', 18)}${S.rep === 'one' ? '<i class="rep1">1</i>' : ''}</button>
+      <button class="ico" data-act="prev" aria-label="Previous">${ico('prev', 20)}</button>
+      <button class="pbtn" data-act="toggle" aria-label="${S.playing ? 'Pause' : 'Play'}">${ico(S.playing ? 'pause' : 'play', 22)}</button>
+      <button class="ico" data-act="next" aria-label="Next">${ico('next', 20)}</button>
+
+    </div>
+    <div class="scrub"><span class="mono js-cur">0:00</span><div class="seek" data-seek><div class="rail"><div class="fill js-fill"></div></div></div><span class="mono js-dur">${t ? fmt(verDur(t)) : '0:00'}</span></div>
+  </div>
+  <div class="volw"><button class="ico ${S.eq.on ? 'lit' : ''}" data-act="eq" aria-label="Equalizer" title="Equalizer" aria-expanded="${UI.eqOpen}">${ico('eq', 17)}</button>${ico('vol', 16)}<input id="vol" type="range" min="0" max="1" step="0.01" value="${S.vol}" aria-label="Volume"></div>`;
+  tick(); hubBarDecor(b); // bh-connect: devices button; another device's song and time while it plays
+}
+const barClassic = () => !!(S.prefs && S.prefs.barStyle === 'classic');
+function renderBar() { if (barClassic()) return renderBarClassic(); { const pp = document.querySelector('#pstools [data-act="vw-pp"]'); if (pp) { const h = ico(vwMine() ? 'pause' : 'play', 16); if (pp.innerHTML !== h) pp.innerHTML = h; } } /* the CD Creator's rail */ if (document.documentElement.hasAttribute('data-crystal') && renderBar.cur !== S.cur) { renderBar.cur = S.cur; applySkin(); }
   const t = trk(S.cur), b = $('#bar'), pc = t && ((UI.playColId && col(UI.playColId)) || (typeof playingCol === 'function' && playingCol())) || null, sub = t ? (pc && !isFolder(pc) ? pc.name : dispArtist(t)) : '';
   const rep = S.rep === 'one' ? 'Repeat this song' : S.rep === 'all' ? 'Repeat album' : 'Repeat off', keep = b.querySelector('.pbw');
   b.classList.add('pb');
@@ -10057,6 +10075,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
   if (el.dataset.confirm && !el.dataset.armed) { el.dataset.armed = '1'; el.blur(); el.querySelector('span').textContent = el.dataset.confirm; return; }
   if (a.startsWith('ds-')) return dsAct(a, el, id, k); /* Song Details sheet (bh-details) */
   if (a.startsWith('pb-')) return pbAct(a, el); /* the player bar (bh-playerbar) */
+  if (a === 'bar-style') { const k = el.dataset.k === 'classic' ? 'classic' : 'wave'; if ((S.prefs.barStyle || 'wave') !== k) { S.prefs.barStyle = k; save(); renderBar(); if (UI.vw) vwDock(); } closeCtx(); return; }
   switch (a) {
     case 'pref-scale': S.prefs.scale = k; save(); applyScale(); renderMain(); break;
     case 'look-text': closeCtx(); if (canTheme(col(id))) openModal('looktext', id); break;
@@ -11684,6 +11703,7 @@ function projectMenuInner(c) {
 function onContext(e) {
   if (e.target.closest('input, textarea, select, [contenteditable]')) return;
   const t = e.target; let menu = null;
+  if (t.closest('#bar') && !t.closest('#ctx')) { e.preventDefault(); const c = barClassic(); return ctxMenu(e.clientX, e.clientY - 120, [{ head: 'Player bar' }, { label: 'Waveform', act: 'bar-style', k: 'wave', icon: c ? null : 'check' }, { label: 'Classic', act: 'bar-style', k: 'classic', icon: c ? 'check' : null }]); } /* owner: switch to the classic bar from the bar's right-click menu */
   { const cvEl = t.closest('.bigcov, #coverpop'); if (cvEl && S.view === 'collection' && col(S.colId)) { e.preventDefault(); const c = col(S.colId); return ctxMenu(e.clientX, e.clientY, [{ head: c.name + ' cover' }, ...(c.cover ? [{ label: 'Export cover', act: 'cov-export', id: c.id, k: c.cover, icon: 'save' }] : []), { label: 'Get CD kit', act: 'kit-export', id: c.id, icon: 'disc' }, { label: 'Select cover…', act: 'cov-open', id: c.id, icon: 'image' }]); } }
   { const nb = t.closest('#side .navbtn'); const sb = !!nb && nb.dataset.view === 'plugin:soundboard' && plugOn('soundboard') && !!(window.tpDesktop && tpDesktop.soundboard && tpDesktop.soundboard.on); if (nb && (S.navOrder || sb)) { e.preventDefault(); return ctxMenu(e.clientX, e.clientY, [...(sb ? [{ label: UI.sbWin ? 'Show its window' : 'Open in its own window', act: 'sb-window', icon: 'expand' }, UI.sbWin ? { label: 'Put it back in Compass Music Player', act: 'sb-popin', icon: 'undo' } : null] : []), ...(S.navOrder ? [sb ? { sep: 1 } : null, { label: 'Reset menu order', act: 'nav-reset', icon: 'undo' }] : [])]); } } /* the Soundboard item: its own window */
   { const sh = t.closest('#side .ssec > .shead'); if (sh) { e.preventDefault(); return sideSecMenu(sh.parentElement.dataset.sec, e.clientX, e.clientY); } }
