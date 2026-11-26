@@ -7209,6 +7209,134 @@ PSU_KEYS.push(e => { const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   return false; });
 /* the sheet changes or the editor is drawn again: the ants follow */
 { const base = draw2D; draw2D = function () { const r = base.apply(this, arguments); psuOverlay(); psuAnts(); return r; }; }
+/* ---------- bh-psui part 3: pixel layers and the paint tools. Brush (B), Eraser (E), Gradient and Paint Bucket (G), Edit › Fill
+   (Shift+F5, Alt+Backspace, Ctrl+Backspace), Delete inside a selection, Layer › New › Layer (Shift+Ctrl+N), Rasterize.
+   A pixel layer is an image layer (type 'img', px: 1) whose picture is a canvas while it is being painted: every stroke ends with a
+   new PNG under a new 'cdimg:' key, so it saves, syncs and exports like any picture, and Undo simply goes back to the older key.
+   The tools work on the print sheet and on the 3D case (the pointer is mapped through the model's UV). ---------- */
+Object.assign(PSU_T, { brush: { n: 'Brush', ic: 'psBrush', key: 'B', g: 'brush', d2: 1, d3: 1 }, eraser: { n: 'Eraser', ic: 'psEraser', key: 'E', g: 'eraser', d2: 1, d3: 1 },
+  grad: { n: 'Gradient', ic: 'psGrad', key: 'G', g: 'fill', d2: 1 }, bucket: { n: 'Paint Bucket', ic: 'psBucket', key: 'G', g: 'fill', d2: 1 } });
+const PX = CIE.px = { live: new Map(), busy: Promise.resolve() };
+{ const base = getImg; getImg = function (key) { const c = key && PX.live.get(key); return c || base.apply(this, arguments); }; }
+function psuLive(key, cv) { PX.live.delete(key); PX.live.set(key, cv); if (PX.live.size > 16) for (const k of PX.live.keys()) { if (PX.live.size <= 16) break; if (srcs[k] && !(PSU.paint && PSU.paint.key === k)) PX.live.delete(k); } }
+/* a layer's matrix from its own pixels (cw × ch; the mask's when box) to sheet mm: position, turn, flip, skew, crop */
+function psuLM(L, cw, ch, box) { const w = L.w, h = layerH(L), cr = !box && L.crop || [0, 0, 1, 1]; let m = new DOMMatrix().translate(L.x, L.y).rotate(L.rot || 0).scale(L.flipX ? -1 : 1, L.flipY ? -1 : 1);
+  if (L.skx || L.sky) m = m.multiply(new DOMMatrix([1, Math.tan((L.sky || 0) * Math.PI / 180), Math.tan((L.skx || 0) * Math.PI / 180), 1, 0, 0]));
+  return m.translate(-w / 2, -h / 2).scale(w / ((cr[2] - cr[0]) * cw), h / ((cr[3] - cr[1]) * ch)).translate(-cr[0] * cw, -cr[1] * ch); }
+const psuCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const psuCopy = cv => { const c = psuCanvas(cv.width, cv.height); c.getContext('2d').drawImage(cv, 0, 0); return c; };
+/* the canvas holding a layer's pixels (made from its picture the first time) */
+function psuPx(key) { if (!key) return null; const lv = PX.live.get(key); if (lv) return lv; const im = getImg(key); if (!im) return null; const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; if (!iw || !ih) return null;
+  const k = Math.min(1, 3000 / Math.max(iw, ih)), cv = psuCanvas(iw * k, ih * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); psuLive(key, cv); return cv; }
+const psuStore = (key, cv) => new Promise(r => cv.toBlob(r, 'image/png')).then(async b => { if (!b) return null; await DB.put(key, b); if (srcs[key] && srcs[key].startsWith('blob:') && !PX.keep) { /* the old URL may still be drawn */ } srcs[key] = URL.createObjectURL(b); return key; });
+/* a stroke or fill is done: its pixels go under a new key (in order, one at a time), then the layer points at it and the step is saved */
+function psuCommit(id, mask, label) { const f0 = findLayer(id); if (!f0) return; const old = mask ? f0.L.mask && f0.L.mask.src : f0.L.src, cv = PX.live.get(old); if (!cv) return;
+  PX.busy = PX.busy.then(async () => { const key = 'cdimg:' + uid(); if (!(await psuStore(key, cv))) return; const f = findLayer(id); psuLive(key, cv); if (PX.live.get(old) === cv) PX.live.delete(old);
+    if (f) { if (mask) { if (f.L.mask && f.L.mask.src === old) f.L.mask.src = key; } else if (f.L.src === old) f.L.src = key; } UI.psStep = label; save(); renderPsLayers(); cdDirty(); }).catch(e => toast("Couldn't save the painting: " + (e.message || e))); }
+const psuLayerN = () => 1 + Math.max(0, ...cdLayers(design(cdCol())).map(l => +(((l.name || '').match(/^Layer (\d+)$/) || [0, 0])[1])));
+/* Layer › New › Layer: an empty pixel layer the size of the sheet (bleed included), just above the selected layer */
+function psuNewPx(sheet, name, quiet) { sheet = sheet || S.cd.sheet; const sh = SHEETS[sheet], TW = sh.w + 2 * BLEED, TH = sh.h + 2 * BLEED, k = Math.min(10, 2400 / Math.max(TW, TH)), cv = psuCanvas(TW * k, TH * k), key = 'cdimg:' + uid();
+  psuLive(key, cv); psuStore(key, cv); const sd = design(cdCol())[sheet], cur = selLayer(), at = cur && UI.cdSel.sheet === sheet ? sd.layers.indexOf(cur) + 1 : sd.layers.length;
+  const L = { id: uid(), op: 1, rot: 0, type: 'img', px: 1, src: key, name: name || 'Layer ' + psuLayerN(), ar: TW / TH, w: TW, x: sh.w / 2, y: sh.h / 2 }; sd.layers.splice(at, 0, L); S.cd.sheet = sheet; cdPick(sheet, [L.id]);
+  if (!quiet) { UI.psStep = 'New Layer'; save(); renderCdPanel(); cdDirty(); } return L; }
+/* text and shapes become pixels (Layer › Rasterize) */
+function psuRasterize(L) { const f = findLayer(L.id); if (!f || L.type === 'img' || L.type === 'adj') return null; const w = L.w, h = layerH(L), k = Math.min(10, 3000 / Math.max(w, h)), cv = psuCanvas(w * k, h * k), x = cv.getContext('2d');
+  x.translate(cv.width / 2, cv.height / 2); if (L.type === 'text') { fixText(L); ensureFont(L); } layerBody(x, L, k, w * k, h * k); const key = 'cdimg:' + uid(); psuLive(key, cv); psuStore(key, cv);
+  ['text', 'font', 'weight', 'size', 'lh', 'ls', 'italic', 'caps', 'align', 'fit', 'sy', 'tl', 'tlText', 'color', 'shape', 'radius', 'bold'].forEach(p => delete L[p]);
+  Object.assign(L, { type: 'img', px: 1, src: key, ar: w / h, name: L.name || 'Layer ' + psuLayerN() }); UI.psStep = 'Rasterize Layer'; save(); renderCdPanel(); cdDirty(); return L; }
+const psuAskRaster = L => askSure(`Rasterize this ${L.type === 'text' ? 'type' : 'shape'} layer?`, L.type === 'text' ? 'It becomes pixels that can be painted on. Its text can no longer be edited.' : 'It becomes pixels that can be painted on.', 'Rasterize').then(ok => { if (ok) waitFonts([L]).then(() => { const f = findLayer(L.id); if (f) psuRasterize(f.L); }); });
+/* what a paint tool works on: the selected layer's pixels (or its mask while the mask is picked), or a new layer */
+function psuPaintTarget(sheet, erase) { const L = selLayer(), s = UI.cdSel && UI.cdSel.sheet;
+  if (L && s === sheet) {
+    if (L.locked) { lockedToast(); return null; }
+    if (UI.psMask === L.id && L.mask) { const mc = psuPx(L.mask.src); if (!mc) { toast('The mask is still loading. Try again in a moment.'); return null; } return { L, mask: 1, cv: mc }; }
+    if (L.type === 'img') { const cv = psuPx(L.src); if (!cv) { toast('The picture is still loading. Try again in a moment.'); return null; } return { L, cv }; }
+    if (L.type === 'text' || L.type === 'shape') { psuAskRaster(L); return null; }
+    if (L.type === 'adj') { toast('An adjustment layer has no pixels. Paint on its mask, or pick another layer.'); return null; } }
+  if (erase) { toast('Pick a layer to erase.'); return null; }
+  const N = psuNewPx(sheet, null, true); return { L: N, cv: PX.live.get(N.src), fresh: 1 }; }
+const psuRgba = (hex, a) => { const [r, g, b] = psuRGB(hex); return `rgba(${r},${g},${b},${a})`; };
+const psuBr = t => { const o = psuTO(), d = { size: 40, hard: 80, op: 100, flow: 100 }, b = o[t] || (o[t] = {}); for (const k in d) if (b[k] == null) b[k] = d[k]; return b; };
+/* ---------- Brush and Eraser: dabs along the stroke into a stroke buffer (Flow), laid over the layer at Opacity, kept to the selection ---------- */
+const PSU_PAINT = t => ({ d2: 1, d3: 1,
+  down(e, at, P) { const T = psuPaintTarget(at.sheet, t === 'eraser'); if (!T) return; const { L, cv } = T, B = psuBr(t), m = T.mask ? psuLM(L, cv.width, cv.height, 1) : psuLM(L, cv.width, cv.height);
+    const sc = Math.hypot(m.a, m.b) ? 1 / Math.hypot(m.a, m.b) : 1, maskCol = T.mask ? (psuHSB(...psuRGB(psuC().fg))[2] >= 50 ? '#ffffff' : null) : null;
+    P.S = PSU.paint = { L, id: L.id, key: T.mask ? L.mask.src : L.src, mask: !!T.mask, cv, base: psuCopy(cv), buf: psuCanvas(cv.width, cv.height), inv: m.inverse(), r: Math.max(.5, B.size / PRINTMM / 2 * sc), hard: B.hard / 100, flow: B.flow / 100, op: B.op / 100,
+      erase: t === 'eraser' || (T.mask && !maskCol), color: T.mask ? '#ffffff' : psuC().fg, sel: PSU.sel && PSU.sel.sheet === at.sheet ? CIE.sel.forLayer(m, cv.width, cv.height) : null, sheet: at.sheet, last: null, fresh: T.fresh };
+    if (T.fresh) renderCdPanel(); this.dab(P.S, at); },
+  dab(S0, at) { if (!at || at.sheet !== S0.sheet) { S0.last = null; return; } const q = S0.inv.transformPoint({ x: at.x, y: at.y }), bx = S0.buf.getContext('2d'), sp = Math.max(.6, S0.r * .18);
+    const one = (x, y) => { const g = bx.createRadialGradient(x, y, 0, x, y, S0.r); g.addColorStop(0, psuRgba(S0.color, S0.flow)); g.addColorStop(Math.min(.98, S0.hard), psuRgba(S0.color, S0.flow)); g.addColorStop(1, psuRgba(S0.color, 0)); bx.fillStyle = g; bx.beginPath(); bx.arc(x, y, S0.r, 0, Math.PI * 2); bx.fill(); };
+    if (!S0.last) one(q.x, q.y); else { const dx = q.x - S0.last.x, dy = q.y - S0.last.y, d = Math.hypot(dx, dy); let t = S0.rest || 0; for (t = sp - t; t <= d; t += sp) one(S0.last.x + dx * t / d, S0.last.y + dy * t / d); S0.rest = d - (t - sp); }
+    S0.last = q; if (S0.sel) { bx.globalCompositeOperation = 'destination-in'; bx.drawImage(S0.sel, 0, 0); bx.globalCompositeOperation = 'source-over'; }
+    const x = S0.cv.getContext('2d'); x.globalCompositeOperation = 'copy'; x.globalAlpha = 1; x.drawImage(S0.base, 0, 0); x.globalCompositeOperation = S0.erase ? 'destination-out' : 'source-over'; x.globalAlpha = S0.op; x.drawImage(S0.buf, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; cdDirty(); },
+  move(e, at, P) { if (P.S) this.dab(P.S, at); psuHover(e, at); },
+  up(e, at, P) { const S0 = P.S; PSU.paint = null; if (!S0) return; psuCommit(S0.id, S0.mask, t === 'eraser' ? 'Eraser' : S0.mask ? 'Brush (Mask)' : 'Brush Tool'); } });
+PSU_PTR.brush = PSU_PAINT('brush'); PSU_PTR.eraser = PSU_PAINT('eraser');
+/* the brush outline under the pointer */
+function psuHover(e, at) { if (!/^(brush|eraser)$/.test(S.cd.tool) || S.cd.view === '3d') { if (PSU.hov) { PSU.hov = null; psuOverlay(); } return; } PSU.hov = at; if (!PSU.hq) PSU.hq = requestAnimationFrame(() => { PSU.hq = 0; psuOverlay(); }); }
+document.addEventListener('pointermove', e => { if (PSU.ptr || !/^(brush|eraser)$/.test(S.cd.tool) || !(e.target instanceof Element)) return; const t = e.target; if (t.id === 'cd2d' || t.id === 'psscroll') psuHover(e, psuAt(e)); else if (PSU.hov) psuHover(e, null); }, { passive: true });
+PSU_LIVE.push((x, map, dpr, p) => { const h = PSU.hov; if (!h || !/^(brush|eraser)$/.test(S.cd.tool) || h.sheet !== S.cd.sheet) return; const B = psuBr(S.cd.tool), [cx, cy] = map(h.x, h.y), r = Math.max(2, B.size / PRINTMM / 2 * p * dpr);
+  x.lineWidth = 1; x.strokeStyle = 'rgba(0,0,0,.8)'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke(); x.strokeStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.arc(cx, cy, r + 1, 0, Math.PI * 2); x.stroke(); });
+/* ---------- fills: Paint Bucket, Gradient, Edit › Fill, Delete inside a selection ---------- */
+function psuFillWith(T, paint, label) { const { L, cv } = T, m = T.mask ? psuLM(L, cv.width, cv.height, 1) : psuLM(L, cv.width, cv.height), tmp = psuCanvas(cv.width, cv.height), tx = tmp.getContext('2d'); paint(tx, m);
+  if (PSU.sel && PSU.sel.sheet === (findLayer(L.id) || {}).sheet) { tx.globalCompositeOperation = 'destination-in'; tx.drawImage(CIE.sel.forLayer(m, cv.width, cv.height), 0, 0); }
+  const x = cv.getContext('2d'), o = T.op ?? 1, sel = PSU.sel && PSU.sel.sheet === (findLayer(L.id) || {}).sheet; if (T.replace) { x.globalCompositeOperation = 'destination-out'; if (sel) x.drawImage(CIE.sel.forLayer(m, cv.width, cv.height), 0, 0); else x.clearRect(0, 0, cv.width, cv.height); } x.globalAlpha = o; x.globalCompositeOperation = T.erase ? 'destination-out' : 'source-over'; x.drawImage(tmp, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  if (T.fresh) renderCdPanel(); cdDirty(); psuCommit(L.id, !!T.mask, label); }
+PSU_PTR.bucket = { d2: 1, down(e, at) { const T = psuPaintTarget(at.sheet); if (!T) return; const o = psuTO(), { L, cv } = T, m = T.mask ? psuLM(L, cv.width, cv.height, 1) : psuLM(L, cv.width, cv.height), q = m.inverse().transformPoint({ x: at.x, y: at.y }), W = cv.width, Hh = cv.height, sx = Math.floor(q.x), sy = Math.floor(q.y);
+    if (sx < 0 || sy < 0 || sx >= W || sy >= Hh) return toast('Click inside the layer.');
+    const d = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, Hh).data, tol = o.bucketTol ?? 32, i0 = (sy * W + sx) * 4, ref = [d[i0], d[i0 + 1], d[i0 + 2], d[i0 + 3]], like = i => Math.max(Math.abs(d[i] - ref[0]), Math.abs(d[i + 1] - ref[1]), Math.abs(d[i + 2] - ref[2]), Math.abs(d[i + 3] - ref[3])) <= tol;
+    const hit = new Uint8Array(W * Hh); if (o.bucketCont === false) { for (let i = 0; i < W * Hh; i++) hit[i] = like(i * 4) ? 1 : 0; } else { const st = new Int32Array(W * Hh); let n = 0; st[n++] = sy * W + sx; hit[sy * W + sx] = 1; while (n) { const j = st[--n], x = j % W, y = (j / W) | 0; for (const q2 of [x > 0 ? j - 1 : -1, x < W - 1 ? j + 1 : -1, y > 0 ? j - W : -1, y < Hh - 1 ? j + W : -1]) if (q2 >= 0 && !hit[q2] && like(q2 * 4)) { hit[q2] = 1; st[n++] = q2; } } }
+    const [r, g, b] = psuRGB(T.mask ? (psuHSB(...psuRGB(psuC().fg))[2] >= 50 ? '#ffffff' : '#000000') : psuC().fg);
+    psuFillWith({ ...T, op: (o.bucketOp ?? 100) / 100, erase: T.mask && r < 128 }, tx => { const img = tx.createImageData(W, Hh), od = img.data; for (let i = 0; i < W * Hh; i++) if (hit[i]) { od[i * 4] = r; od[i * 4 + 1] = g; od[i * 4 + 2] = b; od[i * 4 + 3] = 255; } tx.putImageData(img, 0, 0); }, 'Paint Bucket'); } };
+PSU_PTR.grad = { d2: 1, down(e, at, P) { P.a = at; P.b = at; P.grad = 1; PSU.live = P; }, move(e, at, P) { if (at) { P.b = at; psuOverlay(); } },
+  up(e, at, P) { PSU.live = null; psuOverlay(); if (!P.b || Math.hypot(P.b.x - P.a.x, P.b.y - P.a.y) * UI.p2d < 4) return; const T = psuPaintTarget(P.a.sheet); if (!T) return; const o = psuTO(), C = psuC();
+    psuFillWith({ ...T, op: (o.gradOp ?? 100) / 100, replace: !!T.mask }, (tx, m) => { const inv = m.inverse(), a = inv.transformPoint({ x: P.a.x, y: P.a.y }), b = inv.transformPoint({ x: P.b.x, y: P.b.y }), rev = !!o.gradRev, c0 = T.mask ? (rev ? '#ffffff' : 'rgba(255,255,255,0)') : rev ? C.bg : C.fg, c1 = T.mask ? (rev ? 'rgba(255,255,255,0)' : '#ffffff') : rev ? C.fg : C.bg;
+      const g = o.gradKind === 'radial' ? tx.createRadialGradient(a.x, a.y, 0, a.x, a.y, Math.hypot(b.x - a.x, b.y - a.y)) : tx.createLinearGradient(a.x, a.y, b.x, b.y); g.addColorStop(0, c0); g.addColorStop(1, c1); tx.fillStyle = g; tx.fillRect(0, 0, tx.canvas.width, tx.canvas.height); }, 'Gradient'); } };
+PSU_LIVE.push((x, map) => { const P = PSU.live; if (!P || !P.grad || !P.b) return; const [a, b] = map(P.a.x, P.a.y), [c, d] = map(P.b.x, P.b.y); x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,.6)'; x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); x.lineWidth = 1.5; x.strokeStyle = '#fff'; x.stroke(); [[a, b], [c, d]].forEach(([u, v]) => { x.beginPath(); x.arc(u, v, 4, 0, Math.PI * 2); x.fillStyle = '#fff'; x.fill(); x.stroke(); }); });
+/* fill the selection (or the whole layer) with a colour; clear it */
+function psuFillSel(color, op = 1, label = 'Fill') { const T = psuPaintTarget(S.cd.sheet); if (!T) return; const col = T.mask ? (psuHSB(...psuRGB(color))[2] >= 50 ? '#ffffff' : '#000000') : color;
+  psuFillWith({ ...T, op, erase: T.mask && col === '#000000' }, tx => { tx.fillStyle = col; tx.fillRect(0, 0, tx.canvas.width, tx.canvas.height); }, label); }
+function psuClearSel() { const L = selLayer(); if (!L || !PSU.sel || UI.cdSel.sheet !== PSU.sel.sheet || L.type === 'adj' && !(UI.psMask === L.id)) return false; if (L.locked) { lockedToast(); return true; }
+  if (L.type !== 'img' && !(UI.psMask === L.id && L.mask)) { toast('Rasterize the layer to delete pixels from it (Layer › Rasterize).'); return true; }
+  const T = psuPaintTarget(S.cd.sheet); if (!T) return true; psuFillWith({ ...T, erase: true }, tx => { tx.fillStyle = '#fff'; tx.fillRect(0, 0, tx.canvas.width, tx.canvas.height); }, 'Clear'); return true; }
+const PSU_FILLS = [['fg', 'Foreground Color'], ['bg', 'Background Color'], ['black', 'Black'], ['gray', '50% Gray'], ['white', 'White']];
+function psuFillDlg() { psuDlg({ title: 'Fill', body: `<label class="psu-sl"><span>Contents</span><select data-k="what" aria-label="Contents" style="grid-column:2/-1">${PSU_FILLS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>${psuSl('op', 'Opacity', 1, 100, 1, 100, ' %')}<p class="psu-note">${PSU.sel ? 'Fills the selection on the selected layer.' : 'Fills the whole selected layer.'}</p>`,
+  ok: d => { const k = d.querySelector('[data-k="what"]').value, C = psuC(); psuFillSel({ fg: C.fg, bg: C.bg, black: '#000000', gray: '#808080', white: '#ffffff' }[k], psuDlgVal(d, 'op') / 100); } }); }
+/* ---------- options ---------- */
+const psuBrushOpts = t => { const B = psuBr(t); return `<label class="pso-opt" title="Size, in pixels at 300 dpi ([ and ] change it)"><b>Size</b><input type="range" min="1" max="500" step="1" data-psopt="${t}.size" value="${B.size}" aria-label="Size"><output data-pso="${t}.size" data-u=" px">${B.size} px</output></label>`
+  + `<label class="pso-opt" title="Hardness (Shift+[ and Shift+])"><b>Hardness</b><input type="range" min="0" max="100" step="1" data-psopt="${t}.hard" value="${B.hard}" aria-label="Hardness"><output data-pso="${t}.hard" data-u="%">${B.hard}%</output></label><span class="pso-sep"></span>`
+  + `<label class="pso-opt" title="Opacity (number keys: 1 is 10%, 0 is 100%)"><b>Opacity</b><input type="range" min="1" max="100" step="1" data-psopt="${t}.op" value="${B.op}" aria-label="Opacity"><output data-pso="${t}.op" data-u="%">${B.op}%</output></label>`
+  + `<label class="pso-opt" title="Flow"><b>Flow</b><input type="range" min="1" max="100" step="1" data-psopt="${t}.flow" value="${B.flow}" aria-label="Flow"><output data-pso="${t}.flow" data-u="%">${B.flow}%</output></label>`; };
+PSU_OPTS.brush = () => psuBrushOpts('brush'); PSU_OPTS.eraser = () => psuBrushOpts('eraser');
+PSU_OPTS.bucket = () => { const o = psuTO(); return `<label class="pso-opt"><b>Opacity</b><input type="range" min="1" max="100" step="1" data-psopt="bucketOp" value="${o.bucketOp ?? 100}" aria-label="Opacity"><output data-pso="bucketOp" data-u="%">${o.bucketOp ?? 100}%</output></label><label class="pso-opt"><b>Tolerance</b><input type="number" min="0" max="255" step="1" data-psopt="bucketTol" value="${o.bucketTol ?? 32}" aria-label="Tolerance"></label>${psuChk('bucketCont', o.bucketCont !== false, 'Contiguous')}<span class="pso-hint">Fills with the foreground color.</span>`; };
+PSU_OPTS.grad = () => { const o = psuTO(); return `<div class="psu-row" role="group" aria-label="Gradient type" style="gap:2px">${[['linear', 'Linear'], ['radial', 'Radial']].map(([k, l]) => `<button class="psu-btn ${(o.gradKind || 'linear') === k ? 'on' : ''}" data-act="cd-ps-gkind" data-k="${k}" style="height:26px">${l}</button>`).join('')}</div><label class="pso-opt"><b>Opacity</b><input type="range" min="1" max="100" step="1" data-psopt="gradOp" value="${o.gradOp ?? 100}" aria-label="Opacity"><output data-pso="gradOp" data-u="%">${o.gradOp ?? 100}%</output></label>${psuChk('gradRev', !!o.gradRev, 'Reverse')}<span class="pso-hint">Drag to draw from the foreground to the background color.</span>`; };
+PSU.optHook = (k, v) => { const m = k.match(/^(brush|eraser)\.(\w+)$/); if (m) { const o = psuTO(); psuBr(m[1])[m[2]] = v; delete o[k]; if (PSU.hov) psuOverlay(); } };
+PSU_ACTS['cd-ps-gkind'] = el => { psuTO().gradKind = el.dataset.k; save(); renderPsOpts(); };
+function psuBrushSet(f) { const t = S.cd.tool; if (!/^(brush|eraser)$/.test(t)) return false; const B = psuBr(t); f(B); renderPsOpts(); save(); if (PSU.hov) psuOverlay(); return true; }
+PSU_KEYS.push(e => { const c = e.ctrlKey || e.metaKey;
+  if (!c && !e.altKey && (e.code === 'BracketLeft' || e.code === 'BracketRight')) return psuBrushSet(B => { const up = e.code === 'BracketRight'; if (e.shiftKey) B.hard = Math.max(0, Math.min(100, B.hard + (up ? 25 : -25))); else { const s = B.size, st = s < 10 ? 1 : s < 50 ? 5 : s < 100 ? 10 : 25; B.size = Math.max(1, Math.min(500, up ? s + st : s - st)); } });
+  if (!c && !e.altKey && !e.shiftKey && /^[0-9]$/.test(e.key) && /^(brush|eraser)$/.test(S.cd.tool)) return psuBrushSet(B => { B.op = e.key === '0' ? 100 : +e.key * 10; });
+  if (c && e.shiftKey && !e.altKey && e.key.toLowerCase() === 'n') { psuNewPx(S.cd.sheet); return true; }
+  if (e.shiftKey && e.key === 'F5') { psuFillDlg(); return true; }
+  if (e.key === 'Backspace' && e.altKey && !c) { psuFillSel(psuC().fg); return true; }
+  if (e.key === 'Backspace' && c && !e.altKey) { psuFillSel(psuC().bg); return true; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && !c && !e.altKey && PSU.sel) return psuClearSel(); /* with a selection, Delete clears pixels (no selection: it deletes the layer, as before) */
+  return false; });
+Object.assign(PSU_ACTS, { 'cd-ps-newlayer': () => psuNewPx(S.cd.sheet), 'cd-ps-raster': () => { const L = selLayer(); if (L) psuRasterize(L); }, 'cd-ps-fill': () => psuFillDlg(), 'cd-ps-clear': () => { if (!psuClearSel()) toast('Make a selection first.'); } });
+psuMenuAdd('edit', () => [{ sep: 1 }, { label: 'Fill…', act: 'cd-ps-fill', kbd: 'Shift+F5' }, { label: 'Clear', act: 'cd-ps-clear', kbd: 'Delete', disabled: !PSU.sel }]);
+psuMenuAdd('layer', () => { const L = selLayer(); return [{ sep: 1 }, { label: 'New Layer', act: 'cd-ps-newlayer', icon: 'psNewL', kbd: 'Shift+' + MOD + 'N' }, { label: 'Rasterize', act: 'cd-ps-raster', disabled: !L || !(L.type === 'text' || L.type === 'shape') || L.locked }]; });
+/* a pixel layer is picked by its pixels, not its whole box (so an empty part of it doesn't hide the layers below) */
+function psuAlphaAt(L, mx, my) { const cv = PX.live.get(L.src) || getImg(L.src); if (!cv) return 1; const iw = cv.naturalWidth || cv.width, ih = cv.naturalHeight || cv.height, q = psuLM(L, iw, ih).inverse().transformPoint({ x: mx, y: my });
+  const k = Math.min(1, 256 / Math.max(iw, ih)), id = L.src + ':' + (cv.width || 0) + ':' + PSU.ver; let A = PX.alpha && PX.alpha.id === id ? PX.alpha : null;
+  if (!A) { const c = psuCanvas(iw * k, ih * k), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(cv, 0, 0, c.width, c.height); A = PX.alpha = { id, w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data, k }; }
+  const px = Math.floor(q.x * A.k), py = Math.floor(q.y * A.k); if (px < 0 || py < 0 || px >= A.w || py >= A.h) return 0; return A.d[(py * A.w + px) * 4 + 3]; }
+{ const base = hitLayer; hitLayer = function (sd, mx, my) {
+    for (let i = sd.layers.length - 1; i >= 0; i--) { const L = sd.layers[i]; if (L.hidden || L.type === 'adj') continue; const a = -(L.rot || 0) * Math.PI / 180, dx = mx - L.x, dy = my - L.y, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+      if (Math.abs(lx) <= L.w / 2 && Math.abs(ly) <= layerH(L) / 2 && (!L.px || psuAlphaAt(L, mx, my) > 10)) return L; }
+    return null; }; }
+/* the Layers panel: a New Layer button in the footer */
+const PSU_LFOOT = [() => `<button data-act="cd-ps-newlayer" title="Create a new layer (Shift+${MOD}N)" aria-label="New layer">${ico('psNewL', 15)}</button>`];
+{ const base = renderPsLayers; renderPsLayers = function () { const r = base.apply(this, arguments); if (!$('#ps.psui')) return r; const f = $('#pslfoot'), g = f && f.querySelector('.grow'); if (g) g.insertAdjacentHTML('afterend', PSU_LFOOT.map(x => x()).join('')); if (PSU.lrow) PSU.lrow(); return r; }; }
 /* ==== bh-psui:js:end ==== */
 /* ---------- 3D export: one zip with the case as a .glb (art built in, lid + disc animations), print files and a preview ---------- */
 const GLTF_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js';
