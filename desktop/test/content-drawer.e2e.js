@@ -168,14 +168,14 @@ let fails = 0, passes = 0; const ok = (cond, what, info) => { if (cond) { passes
     await w.locator('#cdrdock').click(); await sleep(200); await M.click(cb2.x + 30, cb2.y + 30); await sleep(300);
     ok(await w.evaluate(() => !$('#psdrawerp').classList.contains('open') && !S.cd.drawerDock), 'undocked, it closes again on a click elsewhere');
     console.log('Vinyl');
-    await w.evaluate(() => { vinSet(cdCol(), true); refresh(); }); await sleep(700); await K.press('Control+Space'); await sleep(400);
+    await w.evaluate(() => { cdAct('cd-fmt', { dataset: { k: 'vinyl' } }); refresh(); }); /* the vinyl opens as its own tab (bh-vinsplit) */ await sleep(700); await K.press('Control+Space'); await sleep(400);
     await w.locator('#psfaces button[data-k="vLabelA"]').click(); await sleep(400);
     await drag(await mid(w.locator(`#cdrgrid .cdr-a[data-k="${cover}"]`)), await mid(w.locator('#cd2d')));
     ok(await w.evaluate(cv => S.cd.sheet === 'vLabelA' && design(cdCol()).vLabelA.layers.some(l => l.src === cv), cover), 'on a vinyl design an asset is placed on the record label');
     await rclick(w.locator(`#cdrgrid .cdr-a[data-k="${cover}"]`)); await menu(/^Assign to Part/).hover(); await sleep(300); await w.locator('#ctxsub .ctx-i', { hasText: /^Label A$/ }).click(); await sleep(250);
     await w.locator('#cdrpartf').click(); await sleep(250);
     ok(await w.evaluate(cv => /Label A/.test($('#cdrpartf').textContent) && $$('#cdrgrid .cdr-a').length === 1 && !!$(`#cdrgrid .cdr-a[data-k="${cv}"]`), cover), 'For this part works on vinyl parts (Label A)');
-    await w.locator('#cdrpartf').click(); await w.evaluate(() => { vinSet(cdCol(), false); refresh(); }); await sleep(500);
+    await w.locator('#cdrpartf').click(); await w.evaluate(() => { cdAct('cd-fmt', { dataset: { k: 'cd100' } }); refresh(); }); await sleep(500);
     ok(!errs.length, 'no page errors', errs);
   } catch (e) { fails++; console.log('  FAIL ' + (e.stack || e)); await shot('drawer-failed').catch(() => { }); console.log('  page errors', JSON.stringify(errs)); }
   fs.rmSync(tmp, { recursive: true, force: true });

@@ -3353,7 +3353,8 @@ function hubCtl(cmd, args) { const R = hubRemote(); if (!R || HUB.local) return 
   if (cmd === 'volume') { R.s.volume = args.volume; clearTimeout(HUB.volT); HUB.volT = setTimeout(() => hubSend(R.d.id, 'volume', args).catch(e => toast(e.message)), 200); return true; }
   hubSend(R.d.id, cmd, args).catch(e => toast(e.message)); hubBarPaint(); return true; }
 /* the devices menu in the player bar */
-function hubMenu(el) { const s = HUB.snap, R = hubRemote(), others = ((s && s.devices) || []).filter(d => !d.self && d.online && d.canPlay && d.sync !== false);
+function hubMenu(el) { if (!hubSyncOn()) { const r = el.getBoundingClientRect(); return ctxMenu(r.right - 260, r.top - 12 - 3 * 40, [{ head: 'Playback sync is off' }, { label: 'Turn on Playback sync', act: 'hub-sync-on', icon: 'devices' }, { label: 'Open Settings', act: 'hub-settings', icon: 'gear' }]); } /* owner: the devices button stays, and turns sync on */
+  const s = HUB.snap, R = hubRemote(), others = ((s && s.devices) || []).filter(d => !d.self && d.online && d.canPlay && d.sync !== false);
   const items = [{ head: 'Play on' }, { label: 'This computer' + (R ? '' : ' · playing here'), act: 'hub-here', icon: R ? 'list' : 'check' },
     ...others.map(d => ({ label: d.name + (d.near ? ' (this computer)' : '') + (R && R.d.id === d.id ? (R.s.paused ? ' · paused' : ' · playing') : ''), act: 'hub-to', id: d.id, icon: 'devices' }))];
   if (!others.length) items.push({ label: HUB.on ? 'No other devices are online. Open Compass Music Player on your phone or in a browser.' : 'Sign in to play on your other devices', disabled: true });
@@ -3368,7 +3369,7 @@ async function hubHere() { const R = hubRemote(); HUB.follow = null; if (!R) ret
   await hubCmd({ cmd: 'play', args: { colId: R.s.colId, trackIds: R.s.trackIds, index: R.s.index, position: R.s.position || 0, at: R.s.paused ? undefined : R.s.updatedAt, paused: false, volume: R.s.volume, repeat: R.s.repeat } }); hubSend(R.d.id, 'pause').catch(() => {}); }
 /* the player bar while another device plays: its song, its time, "Playing on <device>" */
 function hubBarPaint() { const b = $('#bar'); if (!b) return; const R = hubRemote(); b.classList.toggle('hub-remote', !!R); if (!R && !b.querySelector('.hubon')) { hubDevBtn(b); return; } renderBar(); }
-function hubDevBtn(b) { const v = b.querySelector('.volw'); if (!hubSyncOn()) { const x = v && v.querySelector('[data-act="hub-devs"]'); if (x) x.remove(); return; } if (v && !v.querySelector('[data-act="hub-devs"]')) v.insertAdjacentHTML('afterbegin', `<button class="ico ${hubRemote() ? 'lit hubc' : ''}" data-act="hub-devs" aria-label="Devices" title="Play on another device">${ico('devices', 17)}</button>`); }
+function hubDevBtn(b) { const v = b.querySelector('.volw'); if (v && !v.querySelector('[data-act="hub-devs"]')) v.insertAdjacentHTML('afterbegin', `<button class="ico ${hubRemote() ? 'lit hubc' : ''}" data-act="hub-devs" aria-label="Devices" title="Play on another device">${ico('devices', 17)}</button>`); }
 function hubBarDecor(b) { hubDevBtn(b); const R = hubRemote(); b.classList.toggle('hub-remote', !!R); clearInterval(HUB.tickI); if (!R) return; const s = R.s, t = trk(hubRid(s.trackId)), c = (s.colId && hubRcol(s.colId)) || (t && ownerCol(t));
   const n = b.querySelector('.now'); if (n) n.innerHTML = `<span class="cov" style="${c ? pcovSm(c) : t ? tcov(t) : cover(200, 260)}"></span><span class="meta"><b class="now-t"><span>${esc(s.title || 'Playing')}</span></b><span class="hubon">${ico('devices', 13)} Playing on ${esc(R.d.name)}</span></span>`;
   const pb = b.querySelector('.pbtn'); if (pb) { pb.innerHTML = ico(s.paused ? 'play' : 'pause', 22); pb.setAttribute('aria-label', s.paused ? 'Play' : 'Pause'); }
@@ -7689,6 +7690,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.86', d: '2026-11-26', items: ['CD Creator: a new Content Drawer, modelled on Unreal Engine\'s. Press Ctrl+Space or the Content Drawer button. It has a folder per project with your own subfolders, tags (logo, back, disc and others) with filters and search, Assign to Part, and a For this part filter. Drag an asset onto the canvas or a part to place it. Dock in Layout keeps it open.', 'Player bar: right-click it to switch between the Waveform bar and the Classic bar.', 'The devices button stays in the player bar while Playback sync is off, and offers to turn it on (app and web player).'] },
   { v: '2.0.85', d: '2026-11-26', items: ['CD Creator: a project\'s CD and its vinyl are separate documents with their own tabs, which can be open side by side. Each has its own history, selection and exports. The + menu lists every CD and vinyl separately, with New vinyl for each project.', 'Showcase video: CDs hold on the back of the case close up; vinyl shows the jacket back, then the inner sleeve sliding out with the record, then the record on Side A and Side B.'] },
   { v: '2.0.84', d: '2026-11-26', items: ['Text now checks the colour behind it and adjusts automatically when it would be hard to read, on the app, the web player and shared links (for example light text over a light background picture, or the CD Player grid in Classic light). Themes that already read well are unchanged.', 'Settings › Playback sync: off means each device plays its own music independently.'] },
   { v: '2.0.83', d: '2026-11-26', items: ['Playback sync is now off by default on the app and the web player. Turn it on in Settings to share playback between your devices.'] },
@@ -10941,7 +10943,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'toggle': if (!hubCtl('toggle')) toggle(); break;
     case 'prev': if (!hubCtl('prev')) step(-1); break;
     case 'next': if (!hubCtl('next')) step(1); break;
-    case 'hub-devs': hubMenu(el); break; case 'hub-to': hubTo(id); break; case 'hub-here': hubHere(); break; // bh-connect
+    case 'hub-devs': hubMenu(el); break; case 'hub-settings': closeCtx(); S.view = 'settings'; refresh(); break; case 'hub-sync-on': S.prefs.hubSync = true; save(); closeCtx(); hubResync(); toast('Playback sync is on'); if (S.view === 'settings') renderMain(); break; case 'hub-to': hubTo(id); break; case 'hub-here': hubHere(); break; // bh-connect
     case 'rep': { const R = hubRemote(); if (R) { const m = { off: 'all', all: 'one', one: 'off' }[R.s.repeat || 'off']; hubCtl('repeat', { mode: m }); toast(m === 'all' ? 'Repeat album' : m === 'one' ? 'Repeat this song' : 'Repeat off'); break; } } S.rep = !S.rep ? 'all' : S.rep === 'all' ? 'one' : false; save(); refresh(); toast(S.rep === 'all' ? 'Repeat album' : S.rep === 'one' ? 'Repeat this song' : 'Repeat off'); break;
     case 'edit': openDrawer(id); break;
     case 'tr-rename': renameTrack(id); break;

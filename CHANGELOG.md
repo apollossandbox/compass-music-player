@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.86 · 2026-11-26
+
+- CD Creator: a new Content Drawer, modelled on Unreal Engine's. Press Ctrl+Space or the Content Drawer button. It has a folder per project with your own subfolders, tags (logo, back, disc and others) with filters and search, Assign to Part, and a For this part filter. Drag an asset onto the canvas or a part to place it. Dock in Layout keeps it open.
+- Player bar: right-click it to switch between the Waveform bar and the Classic bar.
+- The devices button stays in the player bar while Playback sync is off, and offers to turn it on (app and web player).
+
 ## 2.0.85 · 2026-11-26
 
 - CD Creator: a project's CD and its vinyl are separate documents with their own tabs, which can be open side by side. Each has its own history, selection and exports. The + menu lists every CD and vinyl separately, with New vinyl for each project.
