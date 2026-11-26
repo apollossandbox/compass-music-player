@@ -1844,7 +1844,56 @@ html[data-crystal] body[data-view="cdplayer"] #main { background: none; }
 .th-card b { font-size: 15px; } .th-card small { font-size: 12px; color: var(--ink3); } .th-card p { margin: 2px 0 8px; font-size: 12.5px; color: var(--ink2); line-height: 1.45; min-height: 3em; }
 .th-sw { position: relative; display: grid; grid-template-columns: 2fr 1fr 1fr; height: 70px; border-radius: 12px; overflow: hidden; margin-bottom: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
 .th-sw i:nth-child(1) { background: linear-gradient(160deg, var(--a), color-mix(in srgb, var(--a) 60%, #000)); } .th-sw i:nth-child(2) { background: linear-gradient(180deg, #fff, var(--b) 50%, color-mix(in srgb, var(--b) 70%, #000)); } .th-sw i:nth-child(3) { background: var(--c); }
-.th-card.locked .th-sw { filter: grayscale(.5) brightness(.7); } .th-sw em { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-style: normal; }
+.th-card.locked .th-sw { filter: grayscale(.5) brightness(.7); }
+/* bh-themeed: your own app theme on top of its style (set as variables on <html> by applyMyTheme) */
+html[data-mybg] body { background: var(--my-bgimg) fixed !important; } html[data-mybg] .cgbg { display: none !important; }
+html[data-myfont] :is(.soc, .ag, #modal.pfm) { font-family: var(--f); }
+html[data-myr] :is(.btn, .tbtn, .pso-btn, .chip, .field, .sel, .search, .seg, .lk-chip) { border-radius: var(--my-r) !important; }
+html[data-myr] :is(.seg > .thumb, .seg > button) { border-radius: max(0px, calc(var(--my-r) - 3px)) !important; }
+html[data-myr] :is(.box, .set-card, #modal, .th-card, .te-pv, .te-warn, .te-fpick, .ds-card) { border-radius: calc(var(--my-r) * 1.4) !important; }
+.th-head { display: flex; align-items: center; gap: 12px; } .th-head h2 { flex: 1; }
+.lk-asapp { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; } .lk-asapp .faint { flex: 1 1 220px; }
+.te { max-width: 1500px; font-size: 15px; }
+.te .te-back { font-size: 15px; margin: 0 0 10px -6px; }
+.te-head { align-items: flex-start; } .te-head h1 { font-size: 34px; } .te-lead { font-size: 15px; margin-top: 6px; color: var(--ink2); }
+.te-acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; } .te-acts .btn { font-size: 15px; min-height: 42px; }
+.te-wrap { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.te-col { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.te-side { flex: 0 1 440px; position: sticky; top: 0; }
+.te-card .set-txt b { font-size: 15.5px; } .te-card .set-txt .te-sub { font-size: 13.5px; color: var(--ink2); white-space: normal; max-width: 40ch; }
+.te-card h2 { font-size: 14px !important; }
+.te-name { width: 240px !important; font-size: 15px; }
+.te-which select { font-size: 15px; min-width: 220px; }
+.te-baserow { flex-wrap: wrap; } .te-baserow .set-ctl { flex: 1 1 100%; justify-content: flex-start; margin: 0; } .te-baserow .seg button { font-size: 14px; }
+.te-fbtn { min-width: 230px; justify-content: space-between; font-size: 17px; font-weight: 600; } .te-fbtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+.te-fpick { margin: 0 0 12px; padding: 10px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); }
+.te-fpick .search { max-width: none; height: 44px; font-size: 16px; }
+.te-flist { margin-top: 8px; max-height: 320px; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+.te-fi { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; text-align: left; padding: 9px 12px; border-radius: 9px; font-size: 19px; line-height: 1.25; color: var(--ink); }
+.te-fi:hover { background: var(--hover); } .te-fi.on { background: var(--sel); box-shadow: inset 3px 0 0 var(--accent, var(--ink)); }
+.te-fi small { font: 700 12.5px Arial, Helvetica, sans-serif; color: var(--ink2); text-transform: uppercase; letter-spacing: .05em; }
+.te-fmore { font-size: 14px; padding: 8px 12px; }
+.te-sw { position: relative; width: 44px; height: 34px; border-radius: 10px; background: var(--sw, #000); box-shadow: inset 0 0 0 1px rgba(127,127,127,.55); cursor: pointer; flex: none; }
+.te-sw input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.te-hex { min-width: 74px; font: 700 14px Consolas, "Courier New", monospace; color: var(--ink2); }
+.te-rad { display: flex; align-items: center; gap: 10px; } .te-rad output { min-width: 60px; font-weight: 700; }
+.te-warn { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 6px; padding: 12px 14px; border-radius: 12px; font-size: 15px; border: 1px solid var(--line); }
+.te-warn > div { display: flex; flex-direction: column; gap: 2px; } .te-warn ul { margin: 4px 0 0; padding-left: 18px; } .te-warn li { margin: 2px 0; }
+.te-warn.bad { background: color-mix(in srgb, #e5484d 16%, var(--panel)); border-color: #e5484d; } .te-warn.bad > .ic { color: #ff6b6b; }
+.te-warn.ok { background: color-mix(in srgb, #30a46c 14%, var(--panel)); border-color: color-mix(in srgb, #30a46c 70%, transparent); } .te-warn.ok > .ic { color: #3dd68c; }
+html[data-tone="light"] .te-warn.bad > .ic { color: #c62828; } html[data-tone="light"] .te-warn.ok > .ic { color: #1a7f4b; }
+.te-pv { display: flex; margin-top: 8px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--my-bgimg, var(--bg)); min-height: 300px; }
+.te-pv-side { flex: 0 0 116px; display: flex; flex-direction: column; gap: 4px; padding: 12px 8px; background: var(--panel); border-right: 1px solid var(--line); font-size: 14px; color: var(--ink2); }
+.te-pv-side b { font-family: var(--fd); color: var(--ink); font-size: 15px; margin-bottom: 4px; } .te-pv-side span { padding: 5px 8px; border-radius: 8px; } .te-pv-side span.on { background: var(--sel); color: var(--ink); font-weight: 700; }
+.te-pv-main { flex: 1; min-width: 0; padding: 14px; display: flex; flex-direction: column; gap: 12px; color: var(--ink); }
+.te-pv-top { display: flex; gap: 12px; align-items: center; } .te-pv-top small { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--ink2); } .te-pv-top p { margin: 2px 0 0; color: var(--ink2); font-size: 14px; }
+.te-pv-art { flex: none; width: 72px; height: 72px; border-radius: 8px; background: linear-gradient(135deg, var(--accent, #78bcff), color-mix(in srgb, var(--accent, #78bcff) 30%, #000)); box-shadow: var(--art-sh); }
+.te-pv-t { font-family: var(--fd); font-size: 24px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+.te-pv-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .te-pv-btns .chip.on { background: var(--accent, var(--ink)); color: var(--onink); }
+.te-pv-list { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.te-pv-list li { display: flex; justify-content: space-between; padding: 8px 12px; font-size: 15px; border-top: 1px solid var(--line); } .te-pv-list li:first-child { border-top: 0; }
+.te-pv-list li span { color: var(--ink2); } .te-pv-list li.on b { color: var(--accent, var(--ink)); }
+.te-pv-2 { margin: 0; font-size: 14px; color: var(--ink2); } .th-sw em { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-style: normal; }
 .th-mods { display: flex; flex-wrap: wrap; gap: 6px; }
 
 .pf-h { display: flex; align-items: center; gap: 8px; margin: 16px 0 8px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); } .pf-h .faint { color: var(--ink3); }
@@ -5215,6 +5264,7 @@ function renderMainX() { requestAnimationFrame(applySlides); if (S.view === 'cd'
   if (enter && keepable(prevKey) && m.firstChild && !UI.vw) { const f = document.createDocumentFragment(); const y = m.scrollTop; while (m.firstChild) f.appendChild(m.firstChild); PAGES.set(prevKey, { f, v: pver(), y }); if (PAGES.size > 8) PAGES.delete(PAGES.keys().next().value); }
   const kept = enter && keepable(vkey) && PAGES.get(vkey); PAGES.delete(vkey);
   if (enter && S.view === 'collection' && window.tpDesktop && tpDesktop.pdir) { const c = col(S.colId); if (c && !c.remote && !c.savedAt && !isFolder(c) && !(UI.autoSaved = UI.autoSaved || new Set()).has(c.id)) { UI.autoSaved.add(c.id); setTimeout(() => saveToDataFolder(c, { quiet: true }).then(() => { if (S.view === 'collection' && S.colId === c.id) renderMain(); }).catch(() => { }), 800); } }
+  if (S.view !== 'settings' && UI.te) { UI.te = null; applyPrefs(); } /* leaving Settings closes the App theme editor (unsaved changes go) */
   if (S.view !== 'launcher') { UI.flScreen = false; if (UI.lRecent && UI.lRecent !== 'busy') UI.lRecentStale = true; else UI.lRecent = null; }
   if (S.view !== 'store' && (UI.spId || UI.spArtist || UI.srvOpen || UI.ag)) { UI.spId = null; UI.spArtist = null; UI.ag = null; spLeave(); }
   if (S.view !== 'cdplayer') UI.cpBare = false; /* hidden controls (H) come back once you leave the CD Player */
@@ -5534,8 +5584,11 @@ function openModal(kind, id, x = {}) {
       <div class="split-list">${ks.map(c => `<label class="split-i"><input type="checkbox" value="${c.id}"><span class="split-c">${albumArt(c)}</span><span><b>${esc(c.name)}</b><small>${esc(KINDS[c.type] || '')}</small></span></label>`).join('')}</div>
       <div class="crow" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" data-act="fold-split-go">Split</button></div>`;
   } else if (kind === 'themes') {
-    const cur = curSkin(), mods = modThemes();
-    h = `<h2>Themes</h2><p class="faint small" style="margin:-4px 0 10px">Your styles, and the ones you can get. Some come with an album; all of them can be shared and gifted.</p><div class="th-grid">${THEMES.map(t => { const own = themeOwned(t.id);
+    const cur = curThemeKey(), mods = modThemes(), mine = myThemes();
+    h = `<div class="th-head"><h2>Themes</h2><button class="btn sm" data-act="te-open">${ico('theme', 14)} App theme editor…</button></div><p class="faint small" style="margin:-4px 0 10px">Your styles, and the ones you can get. Some come with an album; all of them can be shared and gifted.</p>
+      ${mine.length ? `<h3 class="cdimp-h">Your themes</h3><div class="th-grid th-mine">${mine.map(t => { const on = cur === 'my:' + t.id, bs = (THEMES.find(x => x.id === t.base) || THEMES[0]), v = t.dark || {};
+        return `<div class="th-card ${on ? 'on' : ''}" data-my="${esc(t.id)}"><span class="th-sw" style="--a:${esc(safeColor(v.bg || '') || bs.sw[0])};--b:${esc(safeColor(v.panel || '') || bs.sw[1])};--c:${esc(safeColor(v.accent || '') || bs.sw[2])}"><i></i><i></i><i></i></span><b style="font-family:${esc(myFontStack(t.tfont || t.font))}">${esc(t.name)}</b><small>${on ? 'In use' : 'Yours'} · built on ${esc(bs.name)}</small><p style="font-family:${esc(myFontStack(t.font))}">${esc(t.font ? t.font : 'Arial')}${t.btn3d === false ? ' · flat buttons' : ' · 3D buttons'}</p>
+          <div class="crow"><button class="btn sm ${on ? '' : 'primary'}" data-act="pref-skin" data-k="my:${esc(t.id)}" ${on ? 'disabled' : ''}>${on ? 'In use' : 'Use'}</button><button class="btn sm" data-act="te-open" data-k="${esc(t.id)}">${ico('edit', 13)} Edit</button></div></div>`; }).join('')}</div><h3 class="cdimp-h">Styles</h3>` : ''}<div class="th-grid">${THEMES.map(t => { const own = themeOwned(t.id);
       return `<div class="th-card ${cur === t.id ? 'on' : ''} ${own ? '' : 'locked'}"><span class="th-sw" style="--a:${t.sw[0]};--b:${t.sw[1]};--c:${t.sw[2]}"><i></i><i></i><i></i>${own ? '' : `<em>${ico('lock', 14)}</em>`}</span><b>${esc(t.name)}</b><small>${esc(own ? (cur === t.id ? 'In use' : t.how === 'Free' ? 'Free' : 'Yours · ' + t.how.toLowerCase()) : t.how)}</small><p>${esc(t.desc)}</p>
         <div class="crow">${own ? `<button class="btn sm ${cur === t.id ? '' : 'primary'}" data-act="pref-skin" data-k="${t.id}" ${cur === t.id ? 'disabled' : ''}>${cur === t.id ? 'In use' : 'Use'}</button>` : `<button class="btn sm primary" data-act="theme-get" data-k="${t.id}">Get it</button>`}<button class="btn sm" data-act="theme-share" data-k="${t.id}" title="Copy a link to this theme">${ico('link', 13)} Share</button>${t.rel ? `<button class="btn sm" data-act="theme-gift" data-k="${t.id}" title="Gift this theme">${ico('gift', 13)} Gift</button>` : ''}</div></div>`; }).join('')}</div>
       ${mods.length ? `<h3 class="cdimp-h">From your mods</h3><div class="th-mods">${mods.map(m => `<span class="chip">${esc(m.name || m.key)}</span>`).join('')}</div>` : ''}`;
@@ -11494,7 +11547,7 @@ function applyLook() {
   if (el.childElementCount !== (bg ? 1 : 0)) el.innerHTML = bg ? '<i></i>' : ''; el.style.setProperty('--abg', bg && !bg.startsWith('url') ? 'none' : bg || 'none'); el.style.backgroundColor = kind === 'color' ? b.color : '';
   el.style.setProperty('--dim', String(b.dim ?? (kind === 'color' ? 0 : .45)));
   let st = $('#lookcss'); if (!st) { st = document.createElement('style'); st.id = 'lookcss'; document.head.appendChild(st); }
-  const tx = c && c.look && c.look.text || {}, rcs = Object.values(tx).some(v => v && v.color) ? getComputedStyle(document.documentElement) : null, rootInk = rcs ? rcs.getPropertyValue('--ink').trim() : '', rootInk2 = rcs ? rcs.getPropertyValue('--ink2').trim() : '', rootInk3 = rcs ? rcs.getPropertyValue('--ink3').trim() : ''; const css = LOOK_PARTS.map(([k, , sel]) => { const v0 = tx[k], v = v0 && { font: safeFont(v0.font), color: safeColor(v0.color) }; if (!v || (!v.font && !v.color)) return ''; const f = v.font ? fontStack(v.font) : '';
+  const tc = S.view === 'collection' && col(S.colId) || null, tx = tc && tc.look && tc.look.text || {}, rcs = /* a project's own Text & fonts choices always apply, even while your style overrides project themes */ Object.values(tx).some(v => v && v.color) ? getComputedStyle(document.documentElement) : null, rootInk = rcs ? rcs.getPropertyValue('--ink').trim() : '', rootInk2 = rcs ? rcs.getPropertyValue('--ink2').trim() : '', rootInk3 = rcs ? rcs.getPropertyValue('--ink3').trim() : ''; const css = LOOK_PARTS.map(([k, , sel]) => { const v0 = tx[k], v = v0 && { font: safeFont(v0.font), color: safeColor(v0.color) }; if (!v || (!v.font && !v.color)) return ''; const f = v.font ? fontStack(v.font) : '';
     if (v.font) { const fe = fontEntry(v.font); if (fe) linkFont(fe); }
     if (k === 'playing') return `body[data-view="collection"] #main .list .row.playing .meta b { ${f ? `font-family: ${f};` : ''} ${v.color ? `color: ${v.color};` : ''} }${v.color ? `\nbody[data-view="collection"] #main { --play: ${v.color}; } body[data-view="collection"] #main .list .row.playing { background: color-mix(in srgb, ${v.color} 14%, transparent); }` : ''}`;
     return `body[data-view="collection"] ${sel} { ${f ? `--f: ${f}; --fd: ${f}; font-family: ${f};` : ''} ${v.color ? `--ink: ${v.color}; --ink2: color-mix(in srgb, ${v.color} 82%, transparent); --ink3: color-mix(in srgb, ${v.color} 62%, transparent); color: ${v.color};` : ''} }${v.color ? `\nbody[data-view="collection"] ${sel.split(',').filter(x => !x.includes(':not')).map(x => x.trim() + ' :is(button, .btn, .playbig)').join(', ')} { --ink: ${rootInk}; --ink2: ${rootInk2}; --ink3: ${rootInk3}; }` : ''}`; }).join('\n'); if (st.textContent !== css) st.textContent = css;
@@ -11527,6 +11580,7 @@ function lookModalHTML(id) {
   return `<h2>Theme & background</h2><p class="faint small" style="margin:0">${id ? `For ${esc(c.name)} while it's open. App uses your app settings.` : 'For the whole app. Projects and albums can set their own from their ··· menu.'}</p>
     <label class="lab">Style</label>${id ? seg('lk-pskin', [['', 'App'], ...SKINS()], (c.look || {}).skin || '', 'look-skin', 'wrap') : seg('lk-skin', SKINS(), curSkin(), 'pref-skin', 'wrap')}
     ${id ? '<p class="faint small" style="margin:4px 0 0">The style travels with the project: it shows for anyone who opens it (when their style isn\'t overriding projects).</p>' : ''}
+    ${id ? `<div class="lk-asapp"><button class="btn sm" data-act="look-asapp" data-id="${esc(id)}">${ico('theme', 14)} Use as app theme</button><span class="faint small">Makes an app theme from this project's colours, gradient and fonts, for the whole app. Edit it in Settings › App theme editor.</span></div>` : ''}
     ${id && skinOver() ? '<p class="faint small" style="margin:8px 0 0">Your style is overriding project themes. Turn that off in Settings › Appearance to use this.</p>' : ''}
     <label class="lab">Theme</label>${seg('lk-theme', tOpts, th.startsWith('mod:') ? '' : th, 'look-theme')}
     ${mods.length ? `<div class="sel box" style="margin-top:6px"><select id="lk-modtheme" aria-label="Custom theme"><option value="">No custom theme</option>${mods.map(t => `<option value="${esc(t.key)}" ${th === 'mod:' + t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>` : ''}
@@ -11543,7 +11597,7 @@ async function lookClone(L, key) {
   if (out.bg && out.bg.img) { let b = null; try { b = await DB.get(out.bg.img); } catch (e) { } if (b) { await DB.put(key, b); if (srcs[key]) URL.revokeObjectURL(srcs[key]); srcs[key] = URL.createObjectURL(b); out.bg.img = key; } else { delete out.bg.img; if (out.bg.kind === 'image') out.bg.kind = ''; } }
   return out;
 }
-function lookSet(id, f) { if (id) { const c = col(id); if (!c) return; c.look = c.look || {}; f(c.look); if (skinOver()) { S.prefs.dkOverride = false; applySkin(); toast('Project themes have been turned back on to show this change'); } } /* editing a project's theme turns the override off */ else { S.prefs.look = S.prefs.look || {}; f(S.prefs.look); } applyLook(); }
+function lookSet(id, f, text) { if (id) { const c = col(id); if (!c) return; c.look = c.look || {}; f(c.look); if (skinOver() && !text) { /* Text & fonts always apply, override or not */ S.prefs.dkOverride = false; applySkin(); toast('Project themes have been turned back on to show this change'); } } /* editing a project's theme turns the override off */ else { S.prefs.look = S.prefs.look || {}; f(S.prefs.look); } applyLook(); }
 const THEMES = [ // style items. 'dk' is Movie (it was called Dark Knight)
   { id: 'crystal', name: 'Crystal', by: 'Compass', how: 'Free', sw: ['#7da2ff', '#e7b6ff', '#1b2236'], desc: 'Liquid glass. The open or playing project\'s colors fill the whole app.' },
   { id: 'dk', name: 'Movie', by: 'sxteen ways', how: 'Comes with Movie by sxteen ways', rel: 'sxteen-ways-movie', sw: ['#0b0f17', '#c9ced6', '#3a7be0'], desc: 'Chrome glass and tactile Discman buttons; silver chrome in light.' },
@@ -11559,21 +11613,202 @@ const themeOwned = id => { const T = THEMES.find(x => x.id === id); if (!T) retu
 const SKINS = () => THEMES.filter(t => themeOwned(t.id)).map(t => [t.id, t.name]);
 const defSkin = () => 'crystal'; // the app starts in Crystal
 const playingCol = () => S.cur ? (S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)) || null) : null;
-function curSkin() { const P = S.prefs || {}, c = S.view === 'collection' && col(S.colId), own = c && c.look && c.look.skin; if (own && !skinOver()) return own; const sk = P.skin || defSkin(); return themeOwned(sk) ? sk : defSkin(); } // a project shows its bundled style; your own style must be one you have // a project can bundle its style; the app's style wins while it overrides projects
-const artShOn = () => { const v = (S.prefs || {}).artShadow; return v == null ? !['classic', 'nightshift'].includes(curSkin()) : v === true; }; /* owner: album covers cast a drop shadow; off in Classic and Night Shift unless you turn it on, and switchable in Settings */
-const btn3dOn = () => { const v = (S.prefs || {}).btn3d; return v == null ? !['classic', 'nightshift'].includes(curSkin()) : v === true; }; /* 3D buttons: on by default; Classic and Night Shift start flat */
+function curSkin() { const P = S.prefs || {}, c = S.view === 'collection' && col(S.colId), own = c && c.look && c.look.skin; if (own && !skinOver()) return own; const sk = teOn() ? UI.te.d.base : P.skin || defSkin(); return themeOwned(sk) ? sk : defSkin(); } // a project shows its bundled style; your own style must be one you have // a project can bundle its style; the app's style wins while it overrides projects
+const artShOn = () => { if (teOn()) return UI.te.d.artShadow !== false; /* the theme editor previews its own */ const v = (S.prefs || {}).artShadow; return v == null ? !['classic', 'nightshift'].includes(curSkin()) : v === true; }; /* owner: album covers cast a drop shadow; off in Classic and Night Shift unless you turn it on, and switchable in Settings */
+const btn3dOn = () => { if (teOn()) return UI.te.d.btn3d !== false; const v = (S.prefs || {}).btn3d; return v == null ? !['classic', 'nightshift'].includes(curSkin()) : v === true; }; /* 3D buttons: on by default; Classic and Night Shift start flat */
 function applySkin() { document.documentElement.toggleAttribute('data-noartsh', !artShOn()); document.documentElement.toggleAttribute('data-flatbtn', !btn3dOn()); document.documentElement.toggleAttribute('data-btn3d', btn3dOn()); /* flat buttons unless you turn 3D on */ // Movie (default), Crystal, Chrome or Classic; tone follows light/dark; Crystal fills the whole app with the open (or playing) project's colors
   const r = document.documentElement, sk = curSkin(); if (sk === 'classic') r.removeAttribute('data-skin'); else r.setAttribute('data-skin', 'dk'); r.toggleAttribute('data-crystal', sk === 'crystal'); r.toggleAttribute('data-chrome', sk === 'chrome'); /* Chrome is Movie's chrome made polished: data-skin dk plus data-chrome */
   if (LOOKS.includes(sk)) r.setAttribute('data-look', sk); else r.removeAttribute('data-look'); /* Visualizer, Night Shift, Aluminum, Glass Red and Space Cadet: data-skin dk plus data-look */
+  if (teOn()) r.setAttribute('data-theme', UI.te.tone); /* the theme editor shows the light or dark version it is editing */
   const th = r.getAttribute('data-theme'), light = th ? th === 'light' : matchMedia('(prefers-color-scheme: light)').matches; r.setAttribute('data-tone', light ? 'light' : 'dark');
   if (UI.acct && UI.acct.signedIn) setTimeout(themePush, 0);
   r.style.removeProperty('--sb1'); r.style.removeProperty('--sb2'); // no project tint on the sidebar in any style
   if (sk === 'crystal') { const c = (S.view === 'collection' && col(S.colId) && !isFolder(col(S.colId)) && col(S.colId)) || playingCol(), k = c ? pcolors(c) : ['#5b6b8a', '#2c3346'], g = $('#cgbg') || r; g.style.setProperty('--cg1', k[0] || '#5b6b8a'); g.style.setProperty('--cg2', k[1] || k[0] || '#2c3346');
     { const e = (S.view === 'cd' && S.cd && S.cd.home === false && typeof cdCol === 'function' && cdCol()) || c, q = e ? pcolors(e) : k; r.style.setProperty('--sxc1', q[0] || '#5b6b8a'); r.style.setProperty('--sxc2', q[1] || q[0] || '#2c3346'); } } /* the CD Creator's solid colours under Crystal's glass: the open project's colours */
+  applyMyTheme(); /* your own app theme (bh-themeed) on top of its style */
   plugTheme(); // the soundboard (in its frame or its own window) follows the style, light or dark and Crystal's colors, live
 }
 const skinOver = () => (S.prefs.skin || defSkin()) !== 'classic' && S.prefs.dkOverride !== false; // Movie, Crystal and Chrome override project themes and gradients (switchable)
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => applySkin());
+/* ---------- your own app themes (bh-themeed) ----------
+   A custom theme sits on top of one of the built-in styles (its base): fonts, text colours, accent, background and panel colours, corner
+   roundness, and whether it uses 3D buttons and the cover shadow, with a light and a dark version. Kept in S.prefs.myThemes; the one in use
+   is S.prefs.myTheme (S.prefs.skin holds its base, so everything that asks for the style, the phone included, still gets a built-in one).
+   It is applied as CSS variables on <html>. The App theme editor is a screen inside Settings. */
+function teOn() { return !!(typeof UI !== 'undefined' && UI.te && S.view === 'settings'); } /* the editor is open: it previews its draft */
+const myThemes = () => Array.isArray((S.prefs || {}).myThemes) ? S.prefs.myThemes : [];
+const myTheme = id => id ? myThemes().find(t => t.id === id) || null : null;
+const myActive = () => myTheme((S.prefs || {}).myTheme);
+const curThemeKey = () => myActive() ? 'my:' + S.prefs.myTheme : curSkin(); /* what Settings and the Themes window show as in use */
+const baseDef3d = sk => !['classic', 'nightshift'].includes(sk); /* Classic and Night Shift are flat and without the cover shadow */
+const fontClean = n => String(n || '').replace(/["\\;{}<>\n\r\t]/g, '').trim().slice(0, 80);
+const myFontStack = n => { n = fontClean(n); return n && n !== 'Arial' ? `"${n}", Arial, Helvetica, sans-serif` : 'Arial, Helvetica, sans-serif'; }; /* a font that isn't installed falls back to Arial */
+const MY_COLS = [['ink', 'Text', 'The main text colour.'], ['ink2', 'Secondary text', 'Details, captions and quieter text.'], ['accent', 'Accent', 'Highlights, links, selection and progress.'], ['bg', 'Background', 'Behind everything.'], ['bg2', 'Background gradient', 'A second colour: the background fades into it. Leave it on the theme\'s for a flat background.'], ['panel', 'Panels', 'Cards, the sidebar, windows and fields.']];
+/* any CSS colour → [r, g, b, a] */
+function teRGB(s) { s = String(s || '').trim(); if (!s) return null; const x = (teRGB.cx = teRGB.cx || document.createElement('canvas').getContext('2d'));
+  x.fillStyle = '#010203'; x.fillStyle = s; const f = x.fillStyle; if (f === '#010203' && !/^#010203$/i.test(s)) return null;
+  let m; if ((m = /^#([0-9a-f]{6})$/i.exec(f))) { const n = parseInt(m[1], 16); return [n >> 16 & 255, n >> 8 & 255, n & 255, 1]; }
+  if ((m = /^rgba?\(([^)]+)\)$/i.exec(f))) { const p = m[1].split(/[,\s/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] == null ? 1 : p[3]]; } return null; }
+const teHex = c => c ? '#' + c.slice(0, 3).map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('') : '';
+const teOver = (fg, bg) => !fg ? bg : !bg || fg[3] >= 1 ? fg : [0, 1, 2].map(i => fg[i] * fg[3] + bg[i] * (1 - fg[3])).concat(1); /* a see-through colour on its background */
+const teMix = (a, b, t) => [0, 1, 2].map(i => a[i] * (1 - t) + b[i] * t).concat(1);
+function teLum(c) { const l = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * l(c[0]) + .7152 * l(c[1]) + .0722 * l(c[2]); }
+const teRatio = (a, b) => { const x = teLum(a), y = teLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+function applyMyTheme() {
+  const r = document.documentElement, t = teOn() ? UI.te.d : (() => { const m = myActive(); if (!m) return null; const c = S.view === 'collection' && !skinOver() && col(S.colId); return c && c.look && c.look.skin ? null : m; })(); /* a project showing its own style keeps it */
+  const was = applyMyTheme.set || []; was.forEach(k => r.style.removeProperty(k)); applyMyTheme.set = [];
+  ['data-myth', 'data-mybg', 'data-myr', 'data-myfont'].forEach(a => r.removeAttribute(a));
+  if (!t) { if (was.some(k => THEME_VARS.includes(k.slice(2))) && !applyMyTheme.busy) { applyMyTheme.busy = true; try { applyModTheme(); } finally { applyMyTheme.busy = false; } } return; } /* a mod's theme colours come back */
+  const tone = r.getAttribute('data-tone') === 'light' ? 'light' : 'dark', v = t[tone] || {}, c = k => safeColor(v[k] || ''), set = (k, x) => { if (x) { r.style.setProperty(k, x); applyMyTheme.set.push(k); } };
+  r.setAttribute('data-myth', t.id || 'draft');
+  const ink = c('ink'), ink2 = c('ink2'), panel = c('panel'), bg = c('bg'), bg2 = c('bg2');
+  if (ink) set('--ink', ink);
+  if (ink2) { set('--ink2', ink2); set('--ink3', `color-mix(in srgb, ${ink2} 84%, transparent)`); } else if (ink) { set('--ink2', `color-mix(in srgb, ${ink} 84%, transparent)`); set('--ink3', `color-mix(in srgb, ${ink} 70%, transparent)`); }
+  if (c('accent')) set('--accent', c('accent'));
+  if (bg) { set('--bg', bg); set('--my-bgimg', bg2 ? `linear-gradient(160deg, ${bg}, ${bg2})` : bg); r.setAttribute('data-mybg', ''); }
+  if (panel) { const lt = tone === 'light', to = lt ? '#000' : '#fff';
+    set('--panel', panel); set('--panel2', `color-mix(in srgb, ${panel} 93%, ${to})`); set('--panel3', `color-mix(in srgb, ${panel} 85%, ${to})`);
+    set('--field', `color-mix(in srgb, ${panel} 82%, ${lt ? '#fff' : '#000'})`); set('--hover', `color-mix(in srgb, ${panel} 90%, ${to})`); set('--sel', `color-mix(in srgb, ${panel} 82%, ${to})`);
+    set('--g1', panel); set('--g2', `color-mix(in srgb, ${panel} 93%, ${to})`);
+    set('--isl', `linear-gradient(160deg, color-mix(in srgb, ${panel} 88%, #fff), ${panel} 46%, color-mix(in srgb, ${panel} 94%, #000))`); }
+  if (t.radius != null && isFinite(t.radius)) { set('--my-r', Math.max(0, Math.min(28, +t.radius)) + 'px'); r.setAttribute('data-myr', ''); }
+  const f = fontClean(t.font), tf = fontClean(t.tfont);
+  if (f || tf) { set('--f', myFontStack(f)); set('--fd', myFontStack(tf || f)); r.setAttribute('data-myfont', '');
+    [f, tf].forEach(n => { const fe = n && FONT_LIB.find(x => x.n === n); if (fe && !fe.sys) linkFont(fe); }); } /* a project's Google font loads from the web */
+}
+const teNextName = () => { const ns = new Set(myThemes().map(t => t.name)); for (let i = 1; ; i++) { const n = i === 1 ? 'My theme' : 'My theme ' + i; if (!ns.has(n)) return n; } };
+const teBlank = base => ({ id: null, name: teNextName(), base, font: '', tfont: '', radius: null, btn3d: baseDef3d(base), artShadow: baseDef3d(base), dark: {}, light: {} });
+/* open the editor on a saved theme, or on a new one that starts from the theme in use */
+function teOpen(id) {
+  const P = S.prefs, src = id === '' ? null : myTheme(id) || (id == null ? myActive() : null), tone = document.documentElement.getAttribute('data-tone') === 'light' ? 'light' : 'dark';
+  const base = P.skin && themeOwned(P.skin) ? P.skin : defSkin(), now = id === '' && myActive(); /* a new theme starts from the theme in use */
+  const d = src ? JSON.parse(JSON.stringify(src)) : now ? { ...JSON.parse(JSON.stringify(now)), id: null, name: teNextName() } : { ...teBlank(base), btn3d: btn3dOn(), artShadow: artShOn() };
+  d.dark = d.dark || {}; d.light = d.light || {};
+  if (S.view !== 'settings') { UI.te = null; act('nav', { dataset: { view: 'settings' } }); }
+  UI.te = { id: src ? src.id : null, d, tone, fk: null, fq: '', saved: JSON.stringify(d) };
+  applySkin(); renderMain(); const m = $('#main'); if (m) m.scrollTop = 0;
+}
+function teClose() { UI.te = null; applyPrefs(); applyLook(); projGradient(); renderMain(); }
+const teDirty = () => !!UI.te && JSON.stringify(UI.te.d) !== UI.te.saved;
+/* the colours on screen now, read back through a probe (custom properties don't resolve on their own) */
+function teResolve() {
+  let p = $('#te-probe'); if (!p) { p = document.createElement('i'); p.id = 'te-probe'; p.setAttribute('aria-hidden', 'true'); p.style.cssText = 'position:fixed;width:0;height:0;overflow:hidden;pointer-events:none'; document.body.appendChild(p); }
+  const g = k => { p.style.color = `var(${k})`; return teRGB(getComputedStyle(p).color); };
+  const bg = teOver(g('--bg'), [0, 0, 0, 1]), panel = teOver(g('--panel'), bg), v = UI.te ? UI.te.d[UI.te.tone] || {} : {}, bg2 = v.bg2 ? teRGB(v.bg2) : null;
+  return { bg, bg2, panel, ink: g('--ink'), ink2: g('--ink2'), accent: teOver(g('--accent') || g('--ink'), panel) };
+}
+function teWarnHTML() {
+  const c = teResolve(), pairs = [['Text', 'ink', 'the background', 'bg'], ['Text', 'ink', 'panels', 'panel'], ['Secondary text', 'ink2', 'the background', 'bg'], ['Secondary text', 'ink2', 'panels', 'panel']];
+  if (c.bg2) pairs.push(['Text', 'ink', 'the gradient', 'bg2'], ['Secondary text', 'ink2', 'the gradient', 'bg2']);
+  const bad = pairs.map(([a, ka, b, kb]) => { if (!c[ka] || !c[kb]) return ''; const on = c[kb], q = teRatio(teOver(c[ka], on), on); return q < 4.5 ? `<li><b>${a} on ${b}: ${q.toFixed(1)}:1.</b> Under 4.5:1 is hard to read.</li>` : ''; }).filter(Boolean);
+  return bad.length ? `<div class="te-warn bad" role="alert">${ico('alert', 18)}<div><b>Low contrast</b><ul>${bad.join('')}</ul></div></div>` : `<div class="te-warn ok">${ico('check', 18)}<div><b>Easy to read</b><span>All text is at least 4.5:1 on its background.</span></div></div>`;
+}
+const teFonts = () => { const lib = FONT_LIB.filter(f => f.sys && f.n !== 'Arial' && fontInstalled(f.n)).map(f => f.n);
+  return ['Arial', ...[...new Set([...lib, ...(SYS.names || []), ...localFonts()])].filter(n => n && n !== 'Arial').sort((a, b) => a.localeCompare(b))]; };
+function teFontList() {
+  const T = UI.te; if (!T) return ''; const q = (T.fq || '').trim().toLowerCase(), all = teFonts(), m = all.filter(n => !q || n.toLowerCase().includes(q)), cur = T.d[T.fk] || '';
+  if (!SYS.names && window.queryLocalFonts) sysFontsLoad().then(() => { const el = $('#te-flist'); if (el && UI.te) el.innerHTML = teFontList(); });
+  const same = T.fk === 'tfont' ? `<button class="te-fi ${!cur ? 'on' : ''}" data-act="te-font" data-k="" role="option" aria-selected="${!cur}">Same as the app font</button>` : '';
+  const on = n => T.fk === 'tfont' ? cur === n : (cur || 'Arial') === n;
+  return same + m.slice(0, 400).map(n => `<button class="te-fi ${on(n) ? 'on' : ''}" data-act="te-font" data-k="${esc(n)}" role="option" aria-selected="${on(n)}" style="font-family:${esc(myFontStack(n))}" title="${esc(n)}">${esc(n)}${n === 'Arial' ? '<small>Default</small>' : ''}</button>`).join('')
+    + (m.length > 400 ? `<p class="faint te-fmore">${m.length - 400} more. Type to narrow the list.</p>` : '') + (!m.length ? '<p class="faint te-fmore">No installed font has that name.</p>' : '')
+    + (!SYS.names && window.queryLocalFonts ? '<p class="faint te-fmore">Finding the fonts on this computer…</p>' : '');
+}
+function teFontRow(k, l, desc) { const T = UI.te, n = T.d[k] || '', shown = n || (k === 'tfont' ? T.d.font || 'Arial' : 'Arial');
+  return `<div class="te-frow"><div class="set-row"><div class="set-txt"><b>${l}</b><span class="te-sub">${desc}</span></div><div class="set-ctl"><button class="btn te-fbtn" data-act="te-fopen" data-k="${k}" aria-expanded="${T.fk === k}" style="font-family:${esc(myFontStack(shown))}"><span>${esc(n || (k === 'tfont' ? 'Same as the app font' : 'Arial (default)'))}</span>${ico('chevD', 13)}</button></div></div>
+    ${T.fk === k ? `<div class="te-fpick"><label class="search box">${ico('search', 16)}<input id="te-fq" type="search" placeholder="Search installed fonts" value="${esc(T.fq || '')}" autocomplete="off" aria-label="Search installed fonts"></label><div class="te-flist" id="te-flist" role="listbox" aria-label="${l}">${teFontList()}</div></div>` : ''}</div>`; }
+function teColRow([k, l, desc], cur) { const T = UI.te, v = safeColor((T.d[T.tone] || {})[k] || ''), val = teHex(teRGB(v)) || (k === 'bg2' ? teHex(cur.bg) : teHex(cur[k])) || '#000000';
+  return `<div class="set-row te-crow" title="${esc(desc)}"><div class="set-txt"><b>${l}</b><span class="te-sub">${v ? 'Your colour' : k === 'bg2' ? 'None: a flat background' : 'From ' + esc(((THEMES.find(x => x.id === T.d.base) || {}).name) || 'the style')}</span></div><div class="set-ctl"><label class="te-sw" style="--sw:${esc(val)}"><input type="color" data-tec="${k}" value="${esc(val)}" aria-label="${l} colour"></label><code class="te-hex" data-teh="${k}">${esc(val)}</code><button class="btn sm" data-act="te-creset" data-k="${k}" ${v ? '' : 'disabled'} title="Use the style's own colour">${ico('undo', 13)} Reset</button></div></div>`; }
+function tePrevHTML() {
+  return `<h2>Preview</h2><div class="te-pv"><div class="te-pv-side"><b>Library</b><span class="on">Projects</span><span>Albums</span><span>CD Player</span><span>Settings</span></div>
+    <div class="te-pv-main"><div class="te-pv-top"><span class="te-pv-art"></span><div><small>ALBUM</small><h3 class="te-pv-t">Night Drive</h3><p>Your Artist · 12 songs</p></div></div>
+      <div class="te-pv-btns"><button class="btn primary" tabindex="-1">${ico('play', 15)} Play</button><button class="btn" tabindex="-1">Shuffle</button><span class="chip on">Accent</span></div>
+      <ol class="te-pv-list"><li class="on"><b>First song</b><span>3:41</span></li><li><b>Second song</b><span>4:02</span></li><li><b>Third song</b><span>2:58</span></li></ol>
+      <p class="te-pv-2">Secondary text, like the song's details, looks like this.</p></div></div>
+    <div id="te-warn">${teWarnHTML()}</div>`;
+}
+function teHTML() {
+  const T = UI.te, d = T.d, cur = teResolve(), saved = T.id && myTheme(T.id), list = myThemes(), inUse = saved && S.prefs.myTheme === T.id, r = d.radius;
+  return `<button class="fl-back te-back" data-act="te-back">${ico('chevL', 15)} Settings</button>
+  <header class="head te-head"><div><h1>App theme editor</h1><p class="faint te-lead">Make your own app theme from any style: fonts, colours, corners and buttons. Changes show right away.</p></div>
+    <div class="te-acts"><button class="btn" data-act="te-reset" title="Put everything back the way the style has it">${ico('undo', 15)} Reset to ${esc(((THEMES.find(x => x.id === d.base) || {}).name) || 'style')}</button>${saved ? `<button class="btn" data-act="te-del">${ico('trash', 15)} Delete</button><button class="btn" data-act="te-saveas">${ico('copy', 15)} Save as new</button>` : ''}<button class="btn" data-act="te-save">${ico('save', 15)} Save</button><button class="btn primary" data-act="te-apply">${ico('check', 15)} ${inUse ? 'Save and use' : 'Use as app theme'}</button></div></header>
+  <div class="te-wrap"><div class="te-col">
+    <section class="set-card box te-card"><h2>Theme</h2>
+      ${setRow('Editing', 'Pick one of your themes, or start a new one from the theme you use now.', `<div class="sel box te-which"><select id="te-which" aria-label="Theme to edit"><option value="" ${saved ? '' : 'selected'}>${saved ? 'New theme' : esc(d.name) + ' (not saved)'}</option>${list.map(t => `<option value="${esc(t.id)}" ${t.id === T.id ? 'selected' : ''}>${esc(t.name)}${S.prefs.myTheme === t.id ? ' (in use)' : ''}</option>`).join('')}</select></div>`)}
+      ${setRow('Name', '', `<input class="field te-name" id="te-name" value="${esc(d.name || '')}" maxlength="40" autocomplete="off" aria-label="Theme name">`)}
+      <div class="set-row te-baserow"><div class="set-txt"><b>Built on</b><span class="te-sub">The style underneath: its glass, chrome and button shapes.</span></div><div class="set-ctl">${seg('tebase', SKINS(), d.base, 'te-base', 'wrap')}</div></div>
+    </section>
+    <section class="set-card box te-card"><h2>Fonts</h2>
+      ${teFontRow('font', 'App font', 'Menus, lists, buttons and text. Any font installed on this computer.')}
+      ${teFontRow('tfont', 'Title font', 'Page names and headings.')}
+    </section>
+    <section class="set-card box te-card"><h2>Colours</h2>
+      <div class="set-row"><div class="set-txt"><b>Version</b><span class="te-sub">Light and dark each have their own colours. The app shows the one you are editing.</span></div><div class="set-ctl">${seg('tetone', [['dark', 'Dark'], ['light', 'Light']], T.tone, 'te-tone')}</div></div>
+      ${MY_COLS.map(x => teColRow(x, cur)).join('')}
+    </section>
+    <section class="set-card box te-card"><h2>Shape</h2>
+      ${setRow('Corner roundness', 'How round buttons, fields, cards and windows are.', `<div class="set-slide te-rad"><input type="range" class="set-rng" id="te-r" min="0" max="24" step="1" value="${r != null ? r : 10}" aria-label="Corner roundness"><output id="te-rv">${r != null ? r + ' px' : 'Style\'s'}</output><button class="btn sm" data-act="te-rreset" ${r != null ? '' : 'disabled'}>${ico('undo', 13)} Reset</button></div>`)}
+      ${setRow('3D buttons', 'Raised buttons that press in. Saved with the theme: picking it turns them on or off.', `<button class="switch" role="switch" aria-checked="${d.btn3d !== false}" aria-label="3D buttons" data-act="te-tog" data-k="btn3d"></button>`)}
+      ${setRow('Cover shadow', 'Album covers cast a soft drop shadow. Saved with the theme.', `<button class="switch" role="switch" aria-checked="${d.artShadow !== false}" aria-label="Cover shadow" data-act="te-tog" data-k="artShadow"></button>`)}
+    </section>
+  </div>
+  <div class="te-col te-side"><section class="set-card box te-card te-prev" id="te-prev">${tePrevHTML()}</section></div></div>`;
+}
+function teRender() { if (!teOn()) return; const m = $('#main'); if (!m) return; const y = m.scrollTop, q = $('#te-fq'), qa = q && document.activeElement === q ? q.selectionStart : null, fl = $('#te-flist'), fy = fl ? fl.scrollTop : 0;
+  renderMain(); m.scrollTop = y; const fl2 = $('#te-flist'); if (fl2) fl2.scrollTop = fy; if (qa != null) { const n = $('#te-fq'); if (n) { n.focus(); n.setSelectionRange(qa, qa); } } }
+function teLive() { applySkin(); const w = $('#te-warn'); if (w) w.innerHTML = teWarnHTML(); } /* a colour or font changed: preview it */
+function teStore(asNew) { const T = UI.te, d = T.d; d.name = (d.name || '').trim().slice(0, 40) || teNextName(); const list = S.prefs.myThemes = myThemes().slice();
+  if (asNew || !T.id || !myTheme(T.id)) { if (asNew) { const ns = new Set(list.map(t => t.name)); let n = d.name + ' copy', i = 2; while (ns.has(n)) n = d.name + ' copy ' + i++; d.name = n; } d.id = 'mt' + Date.now().toString(36) + uid().slice(0, 3); list.push(JSON.parse(JSON.stringify(d))); T.id = d.id; }
+  else { const i = list.findIndex(t => t.id === T.id); d.id = T.id; list[i] = JSON.parse(JSON.stringify(d)); }
+  T.saved = JSON.stringify(d); save(); return myTheme(T.id); }
+/* use one of your themes as the app theme: its base style, and 3D buttons and the cover shadow as it was saved with them */
+function myUse(t) { S.prefs.myTheme = t.id; S.prefs.skin = themeOwned(t.base) ? t.base : defSkin(); S.prefs.btn3d = t.btn3d !== false; S.prefs.artShadow = t.artShadow !== false; }
+/* a project's look as an app theme: its colours (its background colour or its cover's), gradient and fonts */
+function myFromProject(c) {
+  const L = c.look || {}, tx = L.text || {}, pc = (pcolors(c) || []).map(teRGB).filter(Boolean), a = pc[0] || [120, 188, 255, 1], b = pc[1] || a, K = [0, 0, 0, 1], W = [255, 255, 255, 1];
+  const lb = L.bg && L.bg.kind === 'color' && teRGB(L.bg.color), base = L.skin && themeOwned(L.skin) ? L.skin : S.prefs.skin && themeOwned(S.prefs.skin) ? S.prefs.skin : defSkin();
+  const acc = (on, tone) => { let x = a; for (let i = 0; i < 12 && teRatio(x, on) < 3; i++) x = teMix(x, tone === 'dark' ? W : K, .18); return teHex(x); }; /* the cover's colour, made readable */
+  const dbg = lb && teLum(lb) < .2 ? lb : teMix(a, K, .8), lbg = lb && teLum(lb) > .5 ? lb : teMix(a, W, .84);
+  const dark = { bg: teHex(dbg), bg2: lb ? '' : teHex(teMix(b, K, .88)), panel: teHex(teMix(dbg, teMix(a, W, .5), .08)) }, light = { bg: teHex(lbg), bg2: lb ? '' : teHex(teMix(b, W, .9)), panel: teHex(teMix(lbg, W, .6)) };
+  dark.accent = acc(teRGB(dark.panel), 'dark'); light.accent = acc(teRGB(light.panel), 'light');
+  const ink = safeColor(((tx.all || {}).color) || ''), ik = ink && teRGB(ink); if (ik) { if (teRatio(ik, teRGB(dark.bg)) >= 4.5 && teRatio(ik, teRGB(dark.panel)) >= 4.5) dark.ink = teHex(ik); if (teRatio(ik, teRGB(light.bg)) >= 4.5 && teRatio(ik, teRGB(light.panel)) >= 4.5) light.ink = teHex(ik); }
+  const ns = new Set(myThemes().map(t => t.name)); let name = (c.name || 'Project').slice(0, 34), n = name, i = 2; while (ns.has(n)) n = name + ' ' + i++;
+  return { id: 'mt' + Date.now().toString(36) + uid().slice(0, 3), name: n, base, font: fontClean(safeFont((tx.all || {}).font || '')), tfont: fontClean(safeFont((tx.title || {}).font || '')), radius: null, btn3d: baseDef3d(base), artShadow: baseDef3d(base), dark, light, from: c.id };
+}
+function myFromProjectUse(id) { const c = col(id); if (!c) return; const t = myFromProject(c); S.prefs.myThemes = [...myThemes(), t]; myUse(t); save(); applyPrefs(); applyLook(); projGradient(); refresh(); return t; }
+function teAct(a, el) {
+  const T = UI.te, k = el && el.dataset ? el.dataset.k : '';
+  if (a === 'te-open') { closeModal(); closeCtx(); teOpen(k == null ? undefined : k); return true; }
+  if (!T) return true;
+  const d = T.d, v = d[T.tone] = d[T.tone] || {};
+  switch (a) {
+    case 'te-back': if (teDirty()) askSure('Leave without saving?', 'Your changes to ' + (d.name || 'this theme') + ' are not saved.', 'Leave').then(ok => { if (ok) teClose(); }); else teClose(); break;
+    case 'te-tone': T.tone = k === 'light' ? 'light' : 'dark'; applySkin(); teRender(); break;
+    case 'te-base': if (!themeOwned(k)) break; d.base = k; d.btn3d = d.artShadow = baseDef3d(k); applySkin(); teRender(); break; /* each style brings its own 3D buttons and cover shadow */
+    case 'te-fopen': T.fk = T.fk === k ? null : k; T.fq = ''; teRender(); if (T.fk) setTimeout(() => { const q = $('#te-fq'); if (q) q.focus(); }, 0); break;
+    case 'te-font': if (T.fk) { d[T.fk] = k === 'Arial' && T.fk === 'font' ? '' : fontClean(k); T.fk = null; applySkin(); teRender(); } break;
+    case 'te-creset': Reflect.deleteProperty(v, k); applySkin(); teRender(); break;
+    case 'te-rreset': d.radius = null; applySkin(); teRender(); break;
+    case 'te-tog': d[k] = d[k] === false; applySkin(); el.setAttribute('aria-checked', d[k] !== false); break;
+    case 'te-reset': Object.assign(d, { font: '', tfont: '', radius: null, btn3d: baseDef3d(d.base), artShadow: baseDef3d(d.base), dark: {}, light: {} }); T.fk = null; applySkin(); teRender(); toast('Back to ' + (((THEMES.find(x => x.id === d.base) || {}).name) || 'the style') + '. Save to keep it.'); break;
+    case 'te-save': { const t = teStore(false); if (S.prefs.myTheme === t.id) { myUse(t); save(); } teRender(); toast('Saved ' + t.name); break; }
+    case 'te-saveas': { const t = teStore(true); teRender(); toast('Saved as ' + t.name); break; }
+    case 'te-apply': { const t = teStore(false); myUse(t); save(); applyPrefs(); teRender(); toast(t.name + ' is your app theme'); break; }
+    case 'te-del': { const t = myTheme(T.id); if (!t) break; askSure('Delete ' + t.name + '?', 'The theme is removed from this computer.' + (S.prefs.myTheme === t.id ? ' The app goes back to ' + (((THEMES.find(x => x.id === t.base) || {}).name) || 'its style') + '.' : ''), 'Delete').then(ok => { if (!ok) return;
+      S.prefs.myThemes = myThemes().filter(x => x.id !== t.id); if (S.prefs.myTheme === t.id) { S.prefs.myTheme = null; S.prefs.btn3d = null; S.prefs.artShadow = null; } save(); if (UI.te) teOpen(''); applyPrefs(); toast('Deleted ' + t.name); }); break; }
+    default: return false;
+  }
+  return true;
+}
+document.addEventListener('input', e => { const t = e.target; if (!UI.te || !t || !t.closest || !t.closest('#main')) return;
+  if (t.dataset.tec) { const k = t.dataset.tec, d = UI.te.d, v = d[UI.te.tone] = d[UI.te.tone] || {}; v[k] = t.value; const sw = t.closest('.te-sw'); if (sw) sw.style.setProperty('--sw', t.value); const h = $(`[data-teh="${k}"]`); if (h) h.textContent = t.value; teLive(); }
+  else if (t.id === 'te-r') { UI.te.d.radius = +t.value; const o = $('#te-rv'); if (o) o.textContent = t.value + ' px'; teLive(); }
+  else if (t.id === 'te-fq') { UI.te.fq = t.value; const l = $('#te-flist'); if (l) l.innerHTML = teFontList(); }
+  else if (t.id === 'te-name') UI.te.d.name = t.value; });
+document.addEventListener('change', e => { const t = e.target; if (!UI.te || !t || !t.closest || !t.closest('#main')) return;
+  if (t.dataset.tec || t.id === 'te-r') teRender(); /* the labels ("Your colour", Reset) catch up */
+  else if (t.id === 'te-which') { const go = () => teOpen(t.value); if (teDirty()) askSure('Leave without saving?', 'Your changes to ' + (UI.te.d.name || 'this theme') + ' are not saved.', 'Leave').then(ok => { if (ok) go(); else teRender(); }); else go(); }
+  else if (t.id === 'te-name') { const n = t.value.trim().slice(0, 40); if (!n) { t.value = UI.te.d.name = (myTheme(UI.te.id) || {}).name || teNextName(); return; } UI.te.d.name = n; const s = myTheme(UI.te.id); if (s && s.name !== n) { s.name = n; const was = JSON.parse(UI.te.saved); was.name = n; UI.te.saved = JSON.stringify(was); save(); toast('Renamed to ' + n); teRender(); } } }); /* renaming a saved theme saves the new name */
 /* inkguard:start (the same function as backend/token-server/src/inkguard.js) */
 function inkGuard(opt) {
   /* Regions: { sel } re-inks text with CSS variables (--ink, --ink2, --ink3 and any hard-coded colour that fails; strict: true also
@@ -13110,14 +13345,16 @@ document.addEventListener('change', e => { if (e.target.id === 'cm-sort') { UI.c
 function storagePaint() { const el = $('#storecard'); if (el) el.innerHTML = '<h2>Storage</h2>' + storageHTML(); }
 function renderSettings(m) {
   const P = S.prefs;
+  if (UI.te) { m.innerHTML = `<div class="te">${teHTML()}</div>`; return; } /* the App theme editor: a screen inside Settings, with its back button */
   m.innerHTML = `<header class="head"><div><h1>Settings</h1></div></header>
   <div class="settings"><div class="set-col">
     ${cloudCardHTML()}
     <section class="set-card box"><h2>Appearance</h2>
       ${setRow('Background', 'An image or color behind the app. Projects and albums can set their own theme and background from their ··· menu.', `<button class="btn sm" data-act="look-open">${ico('image', 14)} Theme & background…</button>`)}
-      ${setRow('Style', 'Movie: chrome glass and tactile buttons (silver chrome in light). Crystal: liquid glass, with the open or playing project\'s colors filling the whole app. Chrome: polished chrome and brushed metal with red alarm-light play keys. Visualizer: midnight glass and aqua light. Night Shift: flat black with green. Aluminum: brushed metal and striped rows. Glass Red: frosted white or dark with pink-red. Space Cadet: white armour with lime and violet. Classic: the old flat look.', seg('setskin', SKINS(), curSkin(), 'pref-skin', 'wrap'))}
-      ${setRow('3D buttons', 'Raised buttons that press in. On by default; Classic and Night Shift start flat.', sw('btn3d', btn3dOn(), '3D buttons'))}
-      ${setRow('Cover shadow', 'Album covers cast a soft drop shadow. On by default; Classic and Night Shift start without it.', sw('artShadow', artShOn(), 'Cover shadow'))}
+      ${setRow('Style', 'Your own themes from the App theme editor are at the end. Movie: chrome glass and tactile buttons (silver chrome in light). Crystal: liquid glass, with the open or playing project\'s colors filling the whole app. Chrome: polished chrome and brushed metal with red alarm-light play keys. Visualizer: midnight glass and aqua light. Night Shift: flat black with green. Aluminum: brushed metal and striped rows. Glass Red: frosted white or dark with pink-red. Space Cadet: white armour with lime and violet. Classic: the old flat look.', seg('setskin', [...SKINS(), ...myThemes().map(t => ['my:' + t.id, esc(t.name)])], curThemeKey(), 'pref-skin', 'wrap'))}
+      ${setRow('App theme editor', 'Make your own app theme: fonts installed on this computer, text colours, accent, background, panels, corners, 3D buttons and the cover shadow, light and dark.', `<button class="btn sm" data-act="te-open">${ico('theme', 14)} App theme editor…</button>`)}
+      ${setRow('3D buttons', 'Raised buttons that press in. Each theme sets its own: picking a theme turns them on, or off for Classic and Night Shift. You can switch them after.', sw('btn3d', btn3dOn(), '3D buttons'))}
+      ${setRow('Cover shadow', 'Album covers cast a soft drop shadow. Each theme sets its own: picking a theme turns it on, or off for Classic and Night Shift. You can switch it after.', sw('artShadow', artShOn(), 'Cover shadow'))}
       ${curSkin() !== 'classic' ? setRow('Override project themes', 'Your style replaces projects\' own styles, themes, backgrounds and gradients. Turn off to let projects use theirs.', sw('dkOverride', P.dkOverride !== false, 'Override project themes')) : ''}
       ${setRow('Theme', '', seg('settheme', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']], P.theme, 'pref-theme'))}
       ${modThemes().length ? setRow('Custom theme', 'From the Themes mod.', `<div class="sel box"><select id="set-modtheme" aria-label="Custom theme"><option value="">None</option>${modThemes().map(t => `<option value="${esc(t.key)}" ${P.modTheme === t.key ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>`) : ''}
@@ -14432,6 +14669,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     if (roCol && isVerifiedRO(roCol)) { askSure(roCol.name + ' is a verified digital album', 'Its songs, details and CD can\u2019t be changed. Make My Version gives you your own project from it to change.', 'Make My Version').then(ok => { if (ok) act('ctx-myver', { dataset: { id: roCol.id } }); }); return; } }
   if (CD_EDIT_ACTS.has(a) && cdNoEdit(col(id))) { const c = col(id), src = c.cdOnly ? col(c.linkTo || c.copyOf) || c : c; askSure('Make your own version to edit the CD?', src.name + ' is a verified digital album, so its CD can\u2019t be changed. Make My Version gives you your own project from it, with a CD you can edit.', 'Make My Version').then(ok => { if (ok) act('ctx-myver', { dataset: { id: src.id } }); }); return; }
   if (a.startsWith('cdr-') && drwAct(a, el)) return;
+  if (a.startsWith('te-') && teAct(a, el)) return; /* the App theme editor (bh-themeed) */
   if (a.startsWith('cd-') && cdAct(a, el)) return;
   if (a === 'vw-open-case' || a === 'vw-open-disc') return openViewer(a === 'vw-open-disc' ? 'disc' : 'case');
   if (a.startsWith('doc-')) { docAct(a, el); return; }
@@ -14480,8 +14718,8 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
   switch (a) {
     case 'pref-scale': S.prefs.scale = k; save(); applyScale(); renderMain(); break;
     case 'look-text': closeCtx(); if (canTheme(col(id))) openModal('looktext', id); break;
-    case 'look-sw': { const mid = UI.modal && UI.modal.id; lookSet(mid, L => { L.text = L.text || {}; L.text[id] = { ...(L.text[id] || {}), color: k }; }); save(); openModal('looktext', mid); break; }
-    case 'look-txreset': { const mid = UI.modal && UI.modal.id; lookSet(mid, L => { if (L.text) delete L.text[k]; }); save(); openModal('looktext', mid); break; }
+    case 'look-sw': { const mid = UI.modal && UI.modal.id; lookSet(mid, L => { L.text = L.text || {}; L.text[id] = { ...(L.text[id] || {}), color: k }; }, true); save(); openModal('looktext', mid); break; }
+    case 'look-txreset': { const mid = UI.modal && UI.modal.id; lookSet(mid, L => { if (L.text) delete L.text[k]; }, true); save(); openModal('looktext', mid); break; }
     case 'look-bgq': { closeCtx(); const c = col(id); if (!canTheme(c)) break; if (k === 'color') { lookSet(id, L => { L.bg = { ...(L.bg || {}), kind: 'color', color: (L.bg || {}).color || '#1d1d22' }; }); save(); openModal('look', id); break; }
       if (k === 'image') { act('look-img', { dataset: { id } }); break; } lookSet(id, L => { L.bg = { ...(L.bg || {}), kind: k }; }); save(); break; }
     case 'look-psave': { const mid = UI.modal && UI.modal.id, c = col(mid); if (!c || !c.look) { toast('Change the theme or background first'); break; }
@@ -14494,6 +14732,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
       if (UI.vw || (C3 && C3.r.domElement.isConnected)) c3Remount(); else { c3Reset(); renderMain(); } break; } /* the graphics context and its memory are freed at once; the 3D is made again at the new quality where it shows (Off: never) */
     case 'pref-gpu': if (!(window.tpDesktop && tpDesktop.gpu) || !['fast', 'saving'].includes(k)) break; tpDesktop.gpu.set(k).then(g => { if (g) { UI.gpu = g; gpuPaint(); if (g.pref !== g.atStart) toast('Restart Compass Music Player to switch graphics card'); } }).catch(() => toast("Couldn't save the graphics card setting")); break;
     case 'gpu-restart': if (window.tpDesktop && tpDesktop.relaunch) { saveFlush(); save(); tpDesktop.relaunch(); } break; /* everything is saved first */
+    case 'look-asapp': { const t = myFromProjectUse(id); if (t) { closeModal(); toast(t.name + ' is your app theme. Change it in Settings › App theme editor.'); } break; }
     case 'look-open': closeCtx(); if (id && !canTheme(col(id))) break; openModal('look', id || null); break;
     case 'look-theme': { const mid = UI.modal && UI.modal.id; if (mid) lookSet(mid, L => { L.theme = k; }); else { S.prefs.modTheme = ''; S.prefs.theme = k; applyPrefs(); } save(); refresh(); openModal('look', mid); break; }
     case 'look-bg': { const mid = UI.modal && UI.modal.id; lookSet(mid, L => { L.bg = { ...(L.bg || {}), kind: k }; }); save(); openModal('look', mid); if (k === 'image' && !lookBg(mid).img) act('look-img', { dataset: {} }); break; }
@@ -14548,7 +14787,8 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'theme-share': { const T = THEMES.find(x => x.id === k); if (!T) break; const link = STORE_API + '/app' + (T.rel ? '#store/' + T.rel : ''); try { navigator.clipboard.writeText(`The ${T.name} theme for Compass${T.rel ? ' (comes with ' + T.how.replace(/^Comes with /, '') + ')' : ''}: ${link}`); toast('Link copied'); } catch (e) { toast(link); } break; }
     case 'theme-gift': { const T = THEMES.find(x => x.id === k); if (!T) break; closeModal(); S.view = 'store'; UI.srvOpen = T.rel; refresh(); toast(`Gift ${T.name} by gifting ${T.how.replace(/^Comes with /, '')}: use Gift on the album page.`); break; } // PLACEHOLDER before 1.0: gift a theme on its own (needs theme items on the server)
     case 'look-skin': { const mid = UI.modal && UI.modal.id, c = mid && col(mid); if (c) { c.look = { ...(c.look || {}), skin: k || undefined }; if (!k) Reflect.deleteProperty(c.look, 'skin'); save(); applyPrefs(); refresh(); openModal('look', mid); } break; }
-    case 'pref-skin': if (!themeOwned(k)) { openModal('themes'); break; } if (UI.modal && (UI.modal.kind === 'profile' || UI.modal.kind === 'themes')) setTimeout(() => openModal(UI.modal.kind), 0); S.prefs.skin = k; save(); applyPrefs(); if (vwBgOn()) vwBg(); if (UI.modal && UI.modal.kind === 'look') setTimeout(() => openModal('look', UI.modal.id), 0); applyLook(); projGradient(); if (C3) buildCase(); refresh(); break;
+    case 'pref-skin': { const mt = k.startsWith('my:') && myTheme(k.slice(3)); if (k.startsWith('my:') && !mt) break; if (!mt && !themeOwned(k)) { openModal('themes'); break; } if (UI.modal && (UI.modal.kind === 'profile' || UI.modal.kind === 'themes')) setTimeout(() => openModal(UI.modal.kind), 0);
+      if (mt) myUse(mt); else { S.prefs.skin = k; S.prefs.myTheme = null; S.prefs.btn3d = null; S.prefs.artShadow = null; } /* owner: 3D buttons and the cover shadow are theme specific: picking a theme puts them back to its own (Classic and Night Shift: off; your themes: as saved); you can still switch them after */ save(); applyPrefs(); if (vwBgOn()) vwBg(); if (UI.modal && UI.modal.kind === 'look') setTimeout(() => openModal('look', UI.modal.id), 0); applyLook(); projGradient(); if (C3) buildCase(); refresh(); break; }
     case 'pref-theme': S.prefs.theme = k; save(); applyPrefs(); if (vwBgOn()) vwBg(); if (C3) buildCase(); if (S.view === 'settings' && el && el.parentElement) { [...el.parentElement.children].forEach(b => { b.classList.toggle('on', b === el); b.setAttribute && b.hasAttribute('aria-pressed') && b.setAttribute('aria-pressed', b === el); }); applySlides(); } else refresh(); break;
     case 'plug-tog': plugToggle(k, el); break;
     case 'sb-window': sbPopOut(); break;
@@ -15053,7 +15293,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   if (e.target.id === 'cp-q') { UI.cpQ = e.target.value; clearTimeout(UI.cpQt); UI.cpQt = setTimeout(() => { renderMain(); const i = $('#cp-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 220); return; }
   if (e.target.id === 'lk-color' || e.target.id === 'lk-dim') { const mid = UI.modal && UI.modal.id, v = e.target.value; lookSet(mid, L => { L.bg = { ...(L.bg || {}), ...(e.target.id === 'lk-color' ? { color: v } : { dim: +v / 100 }) }; }); clearTimeout(applyLook.st); applyLook.st = setTimeout(save, 300); return; }
-  if (e.target.dataset && e.target.dataset.lkpart) { const mid = UI.modal && UI.modal.id, { lkpart: pt, lkprop: pr } = e.target.dataset, v = e.target.value; lookSet(mid, L => { L.text = L.text || {}; L.text[pt] = { ...(L.text[pt] || {}), [pr]: v || undefined }; }); const rb = $(`#modal [data-act="look-txreset"][data-k="${pt}"]`); if (rb) rb.disabled = false; { const cc = col(mid), pv = $('#lt-prev'); if (cc && pv) pv.outerHTML = ltPrevHTML(cc); } if (pr === 'color') { const lb = e.target.closest('.lt-custom'); if (lb) { lb.style.setProperty('--sw', v); $$('.lt-sw.on', lb.parentElement).forEach(x => x.classList.remove('on')); lb.classList.add('on'); } } if (pr === 'font') e.target.style.fontFamily = v ? fontStack(v) : ''; clearTimeout(applyLook.st); applyLook.st = setTimeout(save, 300); return; }
+  if (e.target.dataset && e.target.dataset.lkpart) { const mid = UI.modal && UI.modal.id, { lkpart: pt, lkprop: pr } = e.target.dataset, v = e.target.value; lookSet(mid, L => { L.text = L.text || {}; L.text[pt] = { ...(L.text[pt] || {}), [pr]: v || undefined }; }, true); const rb = $(`#modal [data-act="look-txreset"][data-k="${pt}"]`); if (rb) rb.disabled = false; { const cc = col(mid), pv = $('#lt-prev'); if (cc && pv) pv.outerHTML = ltPrevHTML(cc); } if (pr === 'color') { const lb = e.target.closest('.lt-custom'); if (lb) { lb.style.setProperty('--sw', v); $$('.lt-sw.on', lb.parentElement).forEach(x => x.classList.remove('on')); lb.classList.add('on'); } } if (pr === 'font') e.target.style.fontFamily = v ? fontStack(v) : ''; clearTimeout(applyLook.st); applyLook.st = setTimeout(save, 300); return; }
   if (e.target.id === 'lk-modtheme') { const mid = UI.modal && UI.modal.id, v = e.target.value; if (mid) lookSet(mid, L => { L.theme = v ? 'mod:' + v : ''; }); else { S.prefs.modTheme = v; applyPrefs(); } save(); refresh(); openModal('look', mid); return; }
   if (e.target.id === 'pl-q') { const l = $('#pl-list'); if (l) l.innerHTML = plRows(e.target.value); return; }
   if (e.target.id === 'at-q') { const l = $('#at-list'); if (l && UI.modal) l.innerHTML = addTrackResults(UI.modal.id, e.target.value); return; }
