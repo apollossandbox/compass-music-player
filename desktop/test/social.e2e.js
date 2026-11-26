@@ -205,7 +205,7 @@ const dataUrl = b => 'data:image/png;base64,' + b.toString('base64');
   const sOut = await A.w.evaluate(async () => { const keep = UI.acct; UI.acct = { available: true, signedIn: false }; renderMain(); await new Promise(r => setTimeout(r, 300)); const t = [...document.querySelectorAll('.soc .soc-empty h3')].map(e => e.textContent), b = document.querySelectorAll('.soc [data-act="acct-in"]').length; UI.acct = keep; return { t, b }; });
   ok('signed out: a sign-in prompt in both columns', sOut.b === 2 && sOut.t.length === 2, sOut);
   await A.w.evaluate(async () => { renderMain(); });
-  await until(A, () => !!document.querySelector('#soc-ml'), null, 20000);
+  await until(A, () => !!document.querySelector('#soc-ml') && msgM().chats.some(x => x.kind === 'dm'), null, 30000); /* the chats load again after signing back in (slow on a busy machine) */
 
   /* ---------- screenshots: 1500x900 and 1100x700, dark and light ---------- */
   await A.w.evaluate(() => { const M = msgM(), c = M.chats.find(x => x.kind === 'dm'); act('msg-box', { dataset: { k: 'inbox' } }); msgOpenChat(c.id); });
