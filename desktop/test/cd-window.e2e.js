@@ -91,16 +91,19 @@ const menuItem = (p, label) => p.locator('#ctx .ctx-i', { hasText: label }).firs
 
     console.log('Playback');
     ok(await cev(() => players.every(p => !p.getAttribute('src'))), 'the window has no audio loaded');
-    const pp = c.locator('#pstools [data-act="vw-pp"]');
-    ok(await pp.count() === 1, "the editor's play button");
+    ok(await c.locator('#pstools [data-act="vw-pp"], #pstools [data-act="vw-prev"], #pstools [data-act="vw-next"]').count() === 0, 'Advanced has no playback buttons in its tool column');
+    const wasMode = await cev(() => edMode('cd')); await cev(() => { edModeSet('cd', 'simple'); refresh(); }); await sleep(1200);
+    const pp = c.locator('#sxplay [data-act="cd-sx-pp"]');
+    ok(await pp.count() === 1, "Simple's playback island has a play button");
     await pp.click(); await sleep(1500);
     const ms = await ev(() => ({ playing: S.playing, cur: S.cur, inCd: colTracks(col(S.cd.colId)).some(t => t.id === S.cur), loaded: audio.dataset.tid === S.cur }));
     ok(ms.playing && ms.inCd && ms.loaded, "play in the window starts the main window's player, on this CD", ms);
-    ok(await cev(() => { const d = document.createElement('div'); d.innerHTML = ico('pause', 16); return S.playing && vwMine() && $('#pstools [data-act="vw-pp"]').innerHTML === d.innerHTML; }), 'the window shows it playing');
+    ok(await cev(() => { const d = document.createElement('div'); d.innerHTML = ico('pause', 16); return S.playing && vwMine() && $('#sxplay [data-act="cd-sx-pp"]').innerHTML === d.innerHTML; }), 'the window shows it playing');
     await sleep(1200); ok(await cev(() => Engine.pos()) > 0.3 || !(await ev(() => audio.currentTime > 0.3)), 'and follows the time', [await cev(() => Engine.pos()), await ev(() => audio.currentTime)]);
     await pp.click(); await sleep(900);
     ok(await ev(() => !S.playing && audio.paused), "pause in the window pauses the main window's player");
     ok(await cev(() => !S.playing && players.every(p => !p.getAttribute('src'))), 'still no audio in the window');
+    await cev(m => { edModeSet('cd', m); refresh(); }, wasMode); await sleep(1000);
 
     console.log('Size and place');
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(x => /^CD Creator/.test(x.getTitle())).setBounds({ x: 70, y: 50, width: 1120, height: 730 })); await sleep(1000);

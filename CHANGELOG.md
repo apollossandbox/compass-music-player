@@ -9,6 +9,15 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Artists can post songs in the feed: from a project (its current version) or a file, with their own player in your current theme, the project's theme or your own colours. Anyone can play them, add them to their Library (they stream from the post) and see how many plays they have. Artists see plays, listeners, library adds and likes per song, from the post and from the Artist profile tab.
 - A Message button floats above the player bar on every other page: it opens your messages in a small window.
 
+## 2.0.106 · 2026-11-26
+
+- Size your pictures: choosing a profile picture or a header picture now lets you zoom and move it inside the frame (a circle for your profile picture) before it's saved, in the app and on your phone.
+- Feed: the sidebar item is now called Feed. Your profile button sits in the Messages header instead of over it, and the Encrypted label shrinks to a lock instead of being cut off when space is tight.
+- Windows like Edit profile are sharp again: they no longer sit on half pixels, which made their text and pictures look blurry.
+- Artist pages: add a separate hero picture for phones (a tall 4:5 picture), sized in the same frame tool. Wide screens and the app use the wide one, so the hero is no longer zoomed in on phones. Set both from your artist page editor, in the app or on your phone.
+- CD Creator, Simple: in 3D, the vinyl's inner sleeves and the spines pop out on their own when you pick them, like in Advanced. Part alone, under the 3D view, shows whichever part you pick by itself.
+- CD Creator: the play, previous, next and volume buttons are gone from Advanced's tool column. Simple has its own small playback bar at the top left of the canvas; press M to hide or show it.
+
 ## 2.0.105 · 2026-11-26
 
 - Artist pages: a big hero picture fading into the page, the name large and centred, Play between a CD Player button and Follow, the latest release, Top Songs, Albums and About. Clicking a linked artist anywhere in the Store opens it; artists without a Compass profile keep the old artist view.

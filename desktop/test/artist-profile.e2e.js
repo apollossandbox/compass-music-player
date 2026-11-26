@@ -206,11 +206,11 @@ let fails = 0, passes = 0; const ok = (c, what, info) => { if (c) { passes++; co
     await w.locator('.pfe-roles input[value="producer"]').check({ force: true });
     await shot('profile-edit', [[1500, 900], [1100, 700]], BOTH);
     const [fc] = await Promise.all([w.waitForEvent('filechooser', { timeout: 5000 }).catch(() => null), w.click('[data-act="pfx-banner"]')]);
-    ok(!!fc, 'Change header opens the file picker'); if (fc) await fc.setFiles(AG + 'banner.jpg'); await sleep(1500);
+    ok(!!fc, 'Change header opens the file picker'); if (fc) await fc.setFiles(AG + 'banner.jpg'); await sleep(800); ok(await ev(() => !!document.querySelector('.pcrop-fr:not(.round)')), 'the header picture can be sized first (3:1 frame)'); await w.click('.pcrop-ok'); await sleep(1500);
     ok(await ev(() => __srv.bannerHead === 'data:image/webp;base64,' && __srv.bannerSize && __srv.bannerSize[0] === 1500 && __srv.bannerSize[1] === 500), 'the header goes up as a 1500 × 500 WebP (POST /v1/me/banner)', await ev(() => [__srv.bannerHead, __srv.bannerSize, __srv.bannerLen]));
     ok(await ev(() => !!$('.pfe') && $('#pfe-name').value === 'Idris Q'), 'the sheet keeps what you typed while the header uploads', await ev(() => $('#pfe-name') && $('#pfe-name').value));
     const [fc2] = await Promise.all([w.waitForEvent('filechooser', { timeout: 5000 }).catch(() => null), w.click('.pfe [data-act="acct-pic"]')]);
-    if (fc2) await fc2.setFiles(AG + 'avatar.jpg'); await sleep(1500);
+    if (fc2) await fc2.setFiles(AG + 'avatar.jpg'); await sleep(800); ok(await ev(() => !!document.querySelector('.pcrop-fr.round')), 'the profile picture can be sized first (round guide)'); await w.click('.pcrop-ok'); await sleep(1500);
     ok(await ev(() => /^data:image\/webp/.test(__srv.me.avatar || '') && /^data:image\/webp/.test(UI.acctProfile.avatar)), 'the picture goes up (POST /v1/me/avatar)', await ev(() => (__srv.me.avatar || '').slice(0, 30)));
     await w.click('[data-act="pfx-save"]'); await sleep(700);
     ok(await ev(() => __srv.me.name === 'Idris Q' && __srv.me.location === 'Atlanta, GA' && __srv.me.roles.join() === 'listener,producer' && /CDs on the shelf/.test(__srv.me.bio)), 'Save: PUT /v1/me/profile with name, bio, location, website, roles', await ev(() => __srv.me));
@@ -242,7 +242,7 @@ let fails = 0, passes = 0; const ok = (c, what, info) => { if (c) { passes++; co
     await shot('artist-editor', ALL, BOTH);
     // hero upload + focus slider
     const [fc] = await Promise.all([w.waitForEvent('filechooser', { timeout: 5000 }).catch(() => null), w.click('[data-act="pfa-pic"][data-k="hero"]')]);
-    if (fc) await fc.setFiles(AG + 'hero.jpg'); await sleep(1800);
+    if (fc) await fc.setFiles(AG + 'hero.jpg'); await sleep(800); ok(await ev(() => { const f = document.querySelector('.pcrop-fr'); return !!f && Math.abs(f.offsetWidth / f.offsetHeight - 2400 / 900) < .02; }), 'the hero picture can be sized first (8:3 frame)'); await w.click('.pcrop-ok'); await sleep(1800);
     ok(await ev(() => __srv.heroHead === 'data:image/webp;base64,' && !!__srv.art.hero), 'the hero picture goes up as JSON (PUT /v1/me/artist/hero {data})', await ev(() => [__srv.heroHead, __srv.heroLen]));
     ok(await ev(() => /url\(/.test($('#pfa-hprev').style.backgroundImage) && !$('#pfa-pos').disabled), 'the preview shows it and the focus slider is on');
     await ev(() => { const r = $('#pfa-pos'); r.value = '72'; r.dispatchEvent(new Event('input', { bubbles: true })); }); await sleep(200);

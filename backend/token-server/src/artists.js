@@ -6,7 +6,7 @@
 //
 //   GET    /v1/artist/:handle                 the artist page (optional sign-in: says if you follow them)          (public)
 //   PUT    /v1/me/artist  {artist_on?, artist?, page?}   your artist profile: switch it on or off, the name, the page settings
-//   PUT    /v1/me/artist/(hero|cdbg)          upload the hero picture or the CD Player background: raw WebP, JPEG or PNG bytes,
+//   PUT    /v1/me/artist/(hero|herom|cdbg)    upload the hero picture (herom: the phone one, portrait) or the CD Player background: raw WebP, JPEG or PNG bytes,
 //                                             or JSON { data: 'data:image/(webp|jpeg|png);base64,...' } (the desktop app)
 //   DELETE /v1/me/artist/(hero|cdbg)          remove it
 //   GET    /v1/pub/artist/:uid/:file          a picture, cached for a year                                           (public)
@@ -22,7 +22,7 @@
 //   cdbg { kind: 'color'|'gradient'|'image', color '#rrggbb', color2 '#rrggbb' } }
 
 const YEAR = 365 * 864e5, HANDLE = /^[a-z0-9_.]{2,20}$/, HEX = /^#[0-9a-f]{6}$/i, CTRL = /[\u0000-\u001f\u007f-\u009f‪-‮⁦-⁩]/;
-const PICS = { hero: { col: 'artist_hero', max: 3e6 }, cdbg: { col: 'artist_cdbg', max: 3e6 } };
+const PICS = { hero: { col: 'artist_hero', max: 3e6 }, herom: { page: 'heroM', max: 3e6 }, cdbg: { col: 'artist_cdbg', max: 3e6 } }; /* herom: the hero for phones (portrait), kept in artist_page */
 const TYPES = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
 const rand = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
 const normHandle = h => typeof h === 'string' ? h.trim().replace(/^@+/, '').toLowerCase() : '';
@@ -34,6 +34,7 @@ export const songTitle = n => String(n).replace(/\.[^.]+$/, '').replace(/^\s*\d{
 export const artistNext = row => { if (!row || !row.artist || row.artist_unlock || !row.artist_changed) return null; const t = row.artist_changed + YEAR; return t > Date.now() ? t : null; };
 
 /* ---------- the page settings: checked and cleaned ---------- */
+const pageOut = pg => { const o = { ...pg }; delete o.heroM; return o; };
 export function cleanPage(v, old) {
   const o = { ...{ tagline: '', accent: '', heroPos: 30, featured: '', top: [], sections: { latest: true, top: true, albums: true, about: true }, cdbg: { kind: 'gradient', color: '#0f131a', color2: '#06080c' } }, ...(old || {}) };
   if (!v || typeof v !== 'object' || Array.isArray(v)) return { error: 'page must be an object' };
@@ -79,8 +80,8 @@ async function pageOf(env, handle, viewer) {
   if (row) { followers = (await DB.prepare("SELECT COUNT(*) n FROM follows WHERE followee = ? AND state = 'ok'").bind(row.uid).first()).n;
     if (viewer) { self = viewer === row.uid; const f = await DB.prepare('SELECT state FROM follows WHERE follower = ? AND followee = ?').bind(viewer, row.uid).first(); following = f ? f.state : null; } }
   return { handle, profile: !!row, self, name, verified: !!(row && row.verified), avatar: row && row.avatar ? '/v1/pub/' + row.avatar.split('/').slice(1).join('/') : null,
-    hero: pic(row && row.artist_hero), cdbgImage: pic(row && row.artist_cdbg), bio: row ? row.bio : '', location: row ? row.location : '', website: row ? row.website : '',
-    page, followers, following, latest, top, releases: out, cds: out.filter(r => r.cdkit).map(r => r.id) };
+    hero: pic(row && row.artist_hero), heroPhone: pic(page.heroM), cdbgImage: pic(row && row.artist_cdbg), bio: row ? row.bio : '', location: row ? row.location : '', website: row ? row.website : '',
+    page: pageOut(page), followers, following, latest, top, releases: out, cds: out.filter(r => r.cdkit).map(r => r.id) };
 }
 
 async function audit(env, user, action, target, detail) { try { await env.DB.prepare('INSERT INTO admin_audit (at, uid, email, action, target, detail) VALUES (?, ?, ?, ?, ?, ?)').bind(Date.now(), user.uid, user.email || null, action, target || null, detail ? JSON.stringify(detail).slice(0, 2000) : null).run(); } catch (e) { } }
@@ -114,10 +115,13 @@ async function putPic(env, row, kind, req) {
   if (!b.byteLength) return { status: 400, error: 'No picture sent' }; if (b.byteLength > P.max) return { status: 413, error: 'Keep the picture under 3 MB' };
   const head = new Uint8Array(b.slice(0, 12)), okSig = ext === 'png' ? head[0] === 0x89 && head[1] === 0x50 : ext === 'jpg' ? head[0] === 0xff && head[1] === 0xd8 : head[0] === 0x52 && head[8] === 0x57; if (!okSig) return { status: 415, error: 'That file is not a ' + ext.toUpperCase() + ' picture' };
   const key = `pub/artist/${row.uid}/${rand()}.${ext}`; await env.FILES.put(key, b, { httpMetadata: { contentType: ct, cacheControl: 'public, max-age=31536000, immutable' } });
+  if (P.page) { const pg = jparse(row.artist_page, {}) || {}, old = pg[P.page]; pg[P.page] = key; await env.DB.prepare('UPDATE profiles SET artist_page = ?, updated = ? WHERE uid = ?').bind(JSON.stringify(pg), Date.now(), row.uid).run(); if (old && old !== key) await env.FILES.delete(old); return { ok: true, url: pic(key) }; }
   await env.DB.prepare(`UPDATE profiles SET ${P.col} = ?, updated = ? WHERE uid = ?`).bind(key, Date.now(), row.uid).run(); if (row[P.col] && row[P.col] !== key) await env.FILES.delete(row[P.col]);
   return { ok: true, url: pic(key) };
 }
-async function delPic(env, row, kind) { const P = PICS[kind]; await env.DB.prepare(`UPDATE profiles SET ${P.col} = NULL, updated = ? WHERE uid = ?`).bind(Date.now(), row.uid).run(); if (row[P.col] && env.FILES) await env.FILES.delete(row[P.col]); return { ok: true, url: null }; }
+async function delPic(env, row, kind) { const P = PICS[kind];
+  if (P.page) { const pg = jparse(row.artist_page, {}) || {}, old = pg[P.page]; delete pg[P.page]; await env.DB.prepare('UPDATE profiles SET artist_page = ?, updated = ? WHERE uid = ?').bind(JSON.stringify(pg), Date.now(), row.uid).run(); if (old && env.FILES) await env.FILES.delete(old); return { ok: true, url: null }; }
+  await env.DB.prepare(`UPDATE profiles SET ${P.col} = NULL, updated = ? WHERE uid = ?`).bind(Date.now(), row.uid).run(); if (row[P.col] && env.FILES) await env.FILES.delete(row[P.col]); return { ok: true, url: null }; }
 const has021 = row => row && 'artist_on' in row;
 
 export async function artistsRoute(req, env, p, m, { json, fail, firebaseUser, isAdmin }) {
@@ -133,17 +137,17 @@ export async function artistsRoute(req, env, p, m, { json, fail, firebaseUser, i
     const pg = await pageOf(env, h, viewer); if (!pg) return fail(404, 'No such artist'); return json(pg); } }
 
   /* ---------- your own artist profile ---------- */
-  if (p === '/v1/me/artist' || /^\/v1\/me\/artist\/(hero|cdbg)$/.test(p)) {
+  if (p === '/v1/me/artist' || /^\/v1\/me\/artist\/(hero|herom|cdbg)$/.test(p)) {
     const u = await firebaseUser(req, env); if (!u) return fail(401, 'Sign in first');
     const row = await DB.prepare('SELECT * FROM profiles WHERE uid = ?').bind(u.uid).first(); if (!row) return fail(409, 'Open your profile first');
     if (!has021(row)) return fail(500, NEED021);
     if (p === '/v1/me/artist') {
-      if (m === 'GET') return json({ artist_on: !!row.artist_on, artist: row.artist, artist_next: artistNext(row), page: cleanPage({}, jparse(row.artist_page, null)).value, hero: pic(row.artist_hero), cdbg: pic(row.artist_cdbg) });
+      if (m === 'GET') return json({ artist_on: !!row.artist_on, artist: row.artist, artist_next: artistNext(row), page: pageOut(cleanPage({}, jparse(row.artist_page, null)).value), hero: pic(row.artist_hero), heroPhone: pic((jparse(row.artist_page, {}) || {}).heroM), cdbg: pic(row.artist_cdbg) });
       if (m !== 'PUT' && m !== 'POST') return fail(405, 'Not allowed');
       if (!row.handle) return fail(409, 'Pick a username first');
       const r = await applyArtist(env, row, await jbody(), false); if (r.error) return json({ error: r.error, code: r.code || null, next: r.next || null }, r.code === 'artist_locked' ? 409 : 400);
       const now = await DB.prepare('SELECT * FROM profiles WHERE uid = ?').bind(u.uid).first();
-      return json({ ok: true, artist_on: !!now.artist_on, artist: now.artist, artist_next: artistNext(now), page: cleanPage({}, jparse(now.artist_page, null)).value, hero: pic(now.artist_hero), cdbg: pic(now.artist_cdbg) });
+      return json({ ok: true, artist_on: !!now.artist_on, artist: now.artist, artist_next: artistNext(now), page: pageOut(cleanPage({}, jparse(now.artist_page, null)).value), hero: pic(now.artist_hero), heroPhone: pic((jparse(now.artist_page, {}) || {}).heroM), cdbg: pic(now.artist_cdbg) });
     }
     if (!env.FILES) return fail(503, 'Storage is not enabled'); const kind = p.split('/').pop();
     const r = m === 'PUT' || m === 'POST' ? await putPic(env, row, kind, req) : m === 'DELETE' ? await delPic(env, row, kind) : { status: 405, error: 'Not allowed' };
@@ -167,12 +171,12 @@ export async function artistsRoute(req, env, p, m, { json, fail, firebaseUser, i
     const rels = (await DB.prepare('SELECT id, title, artist, artist_user, listed FROM releases ORDER BY created DESC').all()).results, by = {};
     for (const r of rels) if (r.artist_user) (by[r.artist_user] = by[r.artist_user] || []).push(r.id);
     const artists = profs.map(r => ({ uid: r.uid, handle: r.handle, name: r.name, artist: r.artist, verified: !!r.verified, artist_on: !!r.artist_on, avatar: r.avatar ? '/v1/pub/' + r.avatar.split('/').slice(1).join('/') : null, hero: pic(r.artist_hero), cdbg: pic(r.artist_cdbg),
-      page: cleanPage({}, jparse(r.artist_page, null)).value, artist_changed: r.artist_changed || null, artist_next: artistNext(r), artist_unlock: !!r.artist_unlock, releases: by[r.handle] || [] }));
+      page: pageOut(cleanPage({}, jparse(r.artist_page, null)).value), heroPhone: pic((jparse(r.artist_page, {}) || {}).heroM), artist_changed: r.artist_changed || null, artist_next: artistNext(r), artist_unlock: !!r.artist_unlock, releases: by[r.handle] || [] }));
     const known = new Set(profs.map(r => r.handle)); for (const h of Object.keys(by)) if (!known.has(h)) artists.push({ uid: null, handle: h, name: '', artist: '', verified: false, artist_on: false, avatar: null, hero: null, cdbg: null, page: cleanPage({}, null).value, artist_changed: null, artist_next: null, artist_unlock: false, releases: by[h], noProfile: true });
     const un = {}; for (const r of rels) if (!r.artist_user) (un[r.artist] = un[r.artist] || []).push(r.id);
     return json({ artists, unlinked: Object.entries(un).map(([artist, releases]) => ({ artist, releases })) });
   }
-  const am = p.match(/^\/v1\/admin\/artist\/([^/]+)(?:\/(hero|cdbg|unlock))?$/); if (!am) return fail(404, 'Not found');
+  const am = p.match(/^\/v1\/admin\/artist\/([^/]+)(?:\/(hero|herom|cdbg|unlock))?$/); if (!am) return fail(404, 'Not found');
   const h = normHandle(dec(am[1])), row = HANDLE.test(h) && await DB.prepare('SELECT * FROM profiles WHERE handle = ?').bind(h).first();
   if (!row) return fail(404, `@${h} has no profile yet: that account must open its profile once (Compass app › Profile)`);
   if (!has021(row)) return fail(500, NEED021);
