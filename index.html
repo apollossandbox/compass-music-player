@@ -3316,7 +3316,7 @@ const ROLES = ['Producer', 'Co-producer', 'Executive producer', 'Songwriter', 'C
 const creditLine = t => { const g = {}; (t.credits || []).forEach(c => { if (c.role && c.name) (g[c.role] = g[c.role] || []).push(c.name); }); return Object.entries(g).map(([r, n]) => `${r}: ${n.join(', ')}`).join(' · '); };
 function stampAdds() { const now = Date.now(); for (const c of S.cols) { c.addedAt = c.addedAt || {}; for (const id of c.tracks) if (!c.addedAt[id]) { const t = trk(id); c.addedAt[id] = (t && t.added) || now; } } }
 let LOADED = false;
-const save = () => { if (!LOADED) return; if (!UI.inNav && !save.quiet) UI.pv = (UI.pv || 0) + 1; /* a change: kept pages and the sidebar redraw; a quiet save (the deferred one, play state, listening time) only writes */  /* a changed CD design goes to the cloud a few seconds later */ if (typeof cloudSoon === 'function' && !cloudSync.busy) cloudSoon(); if (typeof acctLibSync === 'function' && UI.acct && UI.acct.signedIn && !save.inLib) { save.inLib = true; acctLibSync(); save.inLib = false; } stampAdds(); if (typeof cdTrack === 'function') cdTrack(); try { localStorage.setItem(KEY, JSON.stringify({ ...S, playing: false, q: '', libQ: '', editId: null, cx: { ...S.cx, open: false } })); const f = document.getElementById('savefail'); if (f) f.remove(); } catch (e) { if (!document.getElementById('savefail')) document.body.insertAdjacentHTML('beforeend', `<div id="savefail" role="alert">Couldn't save your changes. Your disk may be full.<button class="btn" data-act="save-retry">Try again</button></div>`); } };
+const save = () => { if (!LOADED) return; if (!UI.inNav && !save.quiet) UI.pv = (UI.pv || 0) + 1; /* a change: kept pages and the sidebar redraw; a quiet save (the deferred one, play state, listening time) only writes */ if (CDW.child) return cdwSave(); if (CDW.on) cdwSoon(); /* bh-cdwin: the CD Creator's own window sends its changes here; only this window writes */  /* a changed CD design goes to the cloud a few seconds later */ if (typeof cloudSoon === 'function' && !cloudSync.busy) cloudSoon(); if (typeof acctLibSync === 'function' && UI.acct && UI.acct.signedIn && !save.inLib) { save.inLib = true; acctLibSync(); save.inLib = false; } stampAdds(); if (typeof cdTrack === 'function') cdTrack(); try { localStorage.setItem(KEY, JSON.stringify({ ...S, playing: false, q: '', libQ: '', editId: null, cx: { ...S.cx, open: false } })); const f = document.getElementById('savefail'); if (f) f.remove(); } catch (e) { if (!document.getElementById('savefail')) document.body.insertAdjacentHTML('beforeend', `<div id="savefail" role="alert">Couldn't save your changes. Your disk may be full.<button class="btn" data-act="save-retry">Try again</button></div>`); } };
 
 /* saving the whole library takes a few ms: redraws and plays gather into one save when the app is idle; leaving or hiding the window saves at once */
 function saveSoon(keep) { if (!UI.inNav && !keep) UI.pv = (UI.pv || 0) + 1; if (saveSoon.t) return; saveSoon.t = setTimeout(() => { const go = () => { saveSoon.t = null; saveQuiet(); }; window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : go(); }, 700); } /* keep: nothing shown changed (the playing song, the window), so kept pages stay */
@@ -13229,6 +13229,271 @@ async function sbPopOut() {
 async function sbPopIn() { if (!UI.sbWin) return; try { await tpDesktop.soundboard.call('window:close'); } catch (e) { } } /* the main process tells us once it closed (sbWinClosed) */
 function sbWinClosed() { if (!UI.sbWin) return; UI.sbWin = false; if (plugOn('soundboard')) plugStart('soundboard'); refresh(); }
 if (window.tpDesktop && tpDesktop.soundboard && tpDesktop.soundboard.on) tpDesktop.soundboard.on('window', v => { if (!(v && v.open)) sbWinClosed(); });
+/* ===== the CD Creator in its own window (bh-cdwin) ==================================================================
+   Right-click CD Creator in the sidebar, the Creator's tabs or its menu bar, or use Window in its menu bar: "Open in its own window".
+   The window (desktop/cdwin-main.js) loads this same page with ?cdwin=1 and shows only the CD Creator (CDW.child). Like the
+   Soundboard, the editor runs in one place at a time: the main window leaves the CD Creator while the window is open.
+   One library, one owner: the main window alone saves (localStorage, cloud, account sync). The window starts from the saved library
+   and keeps a copy; each side's changes go to the other as small patches (paths in S: top keys, then sub-keys, then each project,
+   song or design by id), so two edits in different places never overwrite each other. When both change the same thing at once
+   the main window wins and the window takes its value. Pictures and fonts are in IndexedDB, written key by key (one transaction each,
+   a new key for every new image), and a patch is only sent once the files it names are written; the picture cache (display copies
+   and their index) is written by the main window only. Playback stays in the main window:
+   the window's play, previous, next, seek and volume controls are commands to it, and it reports what plays. The undo history,
+   selection and clipboard go with the editor both ways. Closing the window puts the editor back (Save / Revert changes when a
+   dialog still holds unsaved changes); quitting closes it after it handed over its changes. */
+const CDW = { child: !!(window.tpDesktop && tpDesktop.cdwin && tpDesktop.cdwin.child), on: false, base: null, seq: 0, ack: 0, log: [], t: 0, ready: false, pend: new Set(), play: null, going: false, rt: 0, ctxEl: null };
+const cdwOk = () => !!(window.tpDesktop && tpDesktop.cdwin);
+const CDW_SEP = '\u0001', CDW_BAD = /^(__proto__|constructor|prototype)$/;
+/* kept apart in each window: what page it shows, and the player (the window gets the player's state through its own messages) */
+const CDW_SKIP = new Set(['view', 'libTab', 'colId', 'filter', 'sort', 'q', 'libQ', 'editId', 'cx', 'projTab', 'cur', 'playing', 'queue', 'rep', 'vol', 'volPrev']);
+/* changes that never change what the CD Creator shows (listening time, the update log): no redraw in the window for those */
+const CDW_QUIET = new Set(['an', 'updLog', 'lastVer', 'pendingFix', 'dedupV', 'trash', 'side', 'navOrder', 'navVis', 'sideOff', 'lib3dOne', 'daws', 'dawPick', 'flTemplate', 'ledger', 'cloud']);
+const cdwPlain = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const cdwIdArr = v => Array.isArray(v) && v.length > 0 && v.every(cdwPlain);
+/* an item's name in its list: its id (a second item with the same id, or one without, also gets its place among those) */
+function cdwKeys(arr) { const n = new Map(); return arr.map(x => { const id = typeof x.id === 'string' ? x.id : '', k = n.get(id) || 0; n.set(id, k + 1); return k || !id ? id + '\u0002' + k : id; }); }
+/* the state as paths: 'k' + key for object keys (three levels: S, S.cd, S.cd.designs), 'i' + id for a project, song or CD, 'o' for their order */
+function cdwFlat() {
+  const out = new Map(), put = (p, v) => { if (v !== undefined && typeof v !== 'function') out.set(p, JSON.stringify(v)); };
+  const obj = (o, p, d) => { for (const k of Object.keys(o)) { if (CDW_BAD.test(k) || (d === 0 && CDW_SKIP.has(k))) continue; const v = o[k], q = p + CDW_SEP + 'k' + k;
+    if (cdwPlain(v) && d < 2) obj(v, q, d + 1);
+    else if (d === 0 && cdwIdArr(v)) { const ks = cdwKeys(v); out.set(q + CDW_SEP + 'o', JSON.stringify(ks)); v.forEach((it, i) => obj(it, q + CDW_SEP + 'i' + ks[i], 2)); }
+    else put(q, v); } };
+  obj(S, '', 0); return out;
+}
+function cdwDiff(base, cur) { const ch = []; for (const [p, j] of cur) if (!base || base.get(p) !== j) ch.push([p, j]); if (base) for (const p of base.keys()) if (!cur.has(p)) ch.push([p, null]); return ch; }
+function cdwWalk(segs, make, KC) {
+  let o = S;
+  for (let i = 0; i < segs.length; i++) { const s = segs[i], nx = segs[i + 1], kind = s[0], name = s.slice(1); let v;
+    if (kind === 'k') { if (!cdwPlain(o) || CDW_BAD.test(name)) return null; v = o[name]; if (!(v && typeof v === 'object')) { if (!make) return null; v = o[name] = nx && nx[0] === 'i' ? [] : {}; } else if (make && nx && (nx[0] === 'i') !== Array.isArray(v)) v = o[name] = nx[0] === 'i' ? [] : {}; }
+    else if (kind === 'i') { if (!Array.isArray(o)) return null; let km = KC && KC.get(o); if (!km) { km = new Map(cdwKeys(o.map(x => cdwPlain(x) ? x : {})).map((k, j) => [k, j])); if (KC) KC.set(o, km); }
+      v = km.has(name) ? o[km.get(name)] : null; if (!cdwPlain(v)) { if (!make) return null; const id = name.split('\u0002')[0]; v = id ? { id } : {}; o.push(v); km.set(name, o.length - 1); } }
+    else return null;
+    o = v; }
+  return o;
+}
+/* a patch, applied in place (objects keep who they are): removed keys, then set ones, then each list's order (which also drops removed items) */
+function cdwApply(ch) {
+  const dels = [], sets = [], ords = [], top = new Set(), KC = new WeakMap();
+  for (const [p, j] of ch) { const segs = p.split(CDW_SEP).slice(1); if (!segs.length) continue; top.add(segs[0].slice(1)); if (segs[segs.length - 1] === 'o') ords.push([segs.slice(0, -1), j]); else if (j == null) dels.push(segs); else sets.push([segs, j]); }
+  for (const segs of dels) { const r = cdwWalk(segs.slice(0, -1), false, KC), l = segs[segs.length - 1]; if (r && l[0] === 'k' && cdwPlain(r) && !CDW_BAD.test(l.slice(1))) delete r[l.slice(1)]; }
+  for (const [segs, j] of sets) { const r = cdwWalk(segs.slice(0, -1), true, KC), l = segs[segs.length - 1]; if (r && l[0] === 'k' && cdwPlain(r) && !CDW_BAD.test(l.slice(1))) { try { r[l.slice(1)] = JSON.parse(j); } catch (e) { } } }
+  for (const [segs, j] of ords) { if (j == null) continue; const par = cdwWalk(segs.slice(0, -1), true), l = segs[segs.length - 1]; if (!par || l[0] !== 'k' || !cdwPlain(par)) continue; let ids; try { ids = JSON.parse(j); } catch (e) { continue; } if (!Array.isArray(ids)) continue;
+    const k = l.slice(1), arr = Array.isArray(par[k]) ? par[k] : (par[k] = []), items = arr.filter(cdwPlain), ks = cdwKeys(items), by = new Map(ks.map((x, i) => [x, items[i]]));
+    arr.splice(0, arr.length, ...ids.map(key => by.get(key) || ((id => id ? { id } : {})(String(key).split('\u0002')[0])))); KC.delete(arr); }
+  return top;
+}
+/* files a patch names are written first (DB.put is tracked while a window is open) */
+{ const put0 = DB.put.bind(DB); DB.put = (id, b) => { const p = put0(id, b); CDW.pend.add(p); p.finally(() => CDW.pend.delete(p)); return p; }; }
+async function cdwSend() {
+  CDW.t = 0; if (!(CDW.child ? CDW.ready && !CDW.going : CDW.on && CDW.base)) return;
+  if (CDW.pend.size) await Promise.all([...CDW.pend]).catch(() => { });
+  const cur = cdwFlat(), ch = cdwDiff(CDW.base, cur); if (!ch.length) return; CDW.base = cur;
+  if (CDW.child) tpDesktop.cdwin.send({ t: 'patch', ack: CDW.ack, ch });
+  else { const seq = ++CDW.seq; CDW.log.push({ seq, paths: new Set(ch.map(c => c[0])) }); if (CDW.log.length > 200) CDW.log.shift(); tpDesktop.cdwin.send({ t: 'patch', seq, ch }); }
+}
+const cdwSoon = () => { if (!CDW.t) CDW.t = setTimeout(cdwSend, 120); };
+const cdwFlush = () => { clearTimeout(CDW.t); return cdwSend(); };
+/* save() in the window: the undo history and the patch for the main window; nothing is written here */
+function cdwSave() { stampAdds(); if (typeof cdTrack === 'function') cdTrack(); cdwSoon(); }
+/* pictures, logos and fonts the other window added: loaded from IndexedDB (the same files) */
+async function cdwFiles(fonts) {
+  const want = new Set(), add = k => { if (k && typeof k === 'string' && !srcs[k]) want.add(k); };
+  for (const c of [...S.cols, ...(S.cds || [])]) { add(c.logo); for (const cv of c.covers || []) { add('art:' + cv.id); add('thumb:' + cv.id); } const D = c.drawer; if (D && Array.isArray(D.ups)) D.ups.forEach(u => add(u && u.src)); }
+  for (const [n, a] of Object.entries(S.artists || {})) for (const k of ['pic', 'bg']) if (a && a[k]) add('artist:' + k + ':' + n);
+  for (const dd of designsAll()) for (const sd of sheetsOf(dd)) for (const l of (sd.layers || [])) for (const k of [l.src, l.mask && l.mask.src]) if (k && String(k).startsWith('cdimg:')) add(k);
+  let n = 0; for (const k of want) { const b = await DB.get(k); if (!b || srcs[k]) continue; srcs[k] = URL.createObjectURL(b); if (/^(art|thumb):/.test(k)) lodRegister(k.split(':')[1]); n++; }
+  if (fonts) await loadCustomFonts();
+  return n;
+}
+/* after a patch from the other window: redraw (in the window: not in the middle of a drag, a typed field or a dialog) */
+function cdwAfter(top, ch) {
+  const fonts = ch.some(c => c[0].startsWith(CDW_SEP + 'kcd' + CDW_SEP + 'kfonts'));
+  if (top.has('prefs') || top.has('looks') || top.has('skin')) { try { applyPrefs(); } catch (e) { } }
+  const quiet = [...top].every(k => CDW_QUIET.has(k));
+  cdwFiles(fonts).then(n => { if (n || !quiet) cdwRedraw(); }).catch(() => { });
+}
+function cdwRedraw() {
+  clearTimeout(CDW.rt); CDW.rt = setTimeout(() => {
+    const ae = document.activeElement, busy = UI.modal || PSU.dlg || CDW.down || $('.inl-edit') || $('#ctx') || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae.closest('#main'));
+    if (busy) return cdwRedraw();
+    refresh(); if (cdActive()) cdDirty();
+  }, CDW.child ? 250 : 600);
+}
+addEventListener('pointerdown', () => { CDW.down = true; }, true); addEventListener('pointerup', () => { CDW.down = false; }, true); addEventListener('blur', () => { CDW.down = false; });
+/* a patch from the window, in the main window: anything the main window changed since the window last heard from it stays (main wins) */
+function cdwTake(m) {
+  const P = m && m.patch ? m.patch : m; if (!P || !Array.isArray(P.ch) || !P.ch.length) return null;
+  const mine = new Set(); CDW.log = CDW.log.filter(x => x.seq > (P.ack || 0)); CDW.log.forEach(x => x.paths.forEach(p => mine.add(p)));
+  const ch = P.ch.filter(c => Array.isArray(c) && typeof c[0] === 'string' && !mine.has(c[0]));
+  if (!ch.length) return null;
+  const top = cdwApply(ch); if (CDW.base) for (const [p, j] of ch) { if (j == null) CDW.base.delete(p); else CDW.base.set(p, j); }
+  save(); return { top, ch };
+}
+/* ---------- the main window ---------- */
+function cdwItems() {
+  if (!cdwOk()) return [];
+  if (CDW.child) return [{ label: 'Put it back in Compass Music Player', act: 'cdw-back', icon: 'undo' }];
+  return CDW.on ? [{ label: 'Show its window', act: 'cdw-show', icon: 'expand' }, { label: 'Put it back in Compass Music Player', act: 'cdw-back', icon: 'undo' }] : [{ label: 'Open in its own window', act: 'cdw-open', icon: 'expand' }];
+}
+function cdwLeave() { /* the main window leaves the CD Creator for the page it came from */
+  if (cdInProject()) S.projTab = 'tracks';
+  if (S.view !== 'cd') return; const f = renderMain.lastView && renderMain.lastView !== 'cd' ? { view: renderMain.lastView, colId: renderMain.lastCol } : UI.cdFrom || { view: 'library' };
+  S.view = f.view && f.view !== 'cd' ? f.view : 'library'; if (f.colId) S.colId = f.colId; if (S.view === 'collection' && !col(S.colId)) S.view = 'library';
+}
+async function cdwOpen() {
+  if (!cdwOk() || CDW.child) return; if (CDW.on) { tpDesktop.cdwin.call('show').catch(() => { }); return; }
+  closeCtx(); if (UI.vw) closeViewer(); if (PSU.dlg) psuDlgClose(true); try { cdHist(); } catch (e) { } /* an open Image dialog keeps what it shows */
+  saveFlush(); save(); /* the window starts from the saved library */
+  const r = document.documentElement, tone = r.dataset.tone || (r.dataset.theme === 'light' ? 'light' : 'dark');
+  const hand = { H: JSON.parse(JSON.stringify(H)), HM: JSON.parse(JSON.stringify(HM)), ui: { cdSel: UI.cdSel || null, cdClip: UI.cdClip || null }, dark: tone !== 'light' };
+  CDW.on = true; CDW.base = null; CDW.log = []; CDW.seq = 0;
+  try { await tpDesktop.cdwin.call('open', hand); } catch (e) { CDW.on = false; toast('The CD Creator window could not open: ' + (e.message || e)); return; }
+  cdwLeave(); refresh();
+}
+const cdwShow = () => { if (CDW.on) tpDesktop.cdwin.call('show').catch(() => { }); };
+function cdwClosed(m) { /* the window is gone; with open, the CD Creator page opens here again */
+  if (!CDW.on) return; CDW.on = false; CDW.base = null; CDW.log = [];
+  if (m && m.hand && m.hand.H && typeof m.hand.H === 'object') { H = m.hand.H; HM = m.hand.HM && typeof m.hand.HM === 'object' ? m.hand.HM : {}; const u = m.hand.ui || {}; UI.cdSel = u.cdSel || null; if (u.cdClip) UI.cdClip = u.cdClip; }
+  if (m && m.open) { closeCtx(); if (UI.vw) closeViewer(); S.view = 'cd'; }
+  save(); refresh();
+}
+/* what plays, for the window's controls: sent when it changes, and the position about once a second while playing */
+function cdwPlayPush(force) {
+  if (!CDW.on) return; const q = S.queue || [], qk = q.length + ':' + q[0] + ':' + q[q.length - 1], key = [S.cur, !!S.playing, S.rep, S.vol, qk].join('|'), now = Date.now();
+  if (!force && key === CDW.pk && !(S.playing && now - CDW.pt > 1000)) return;
+  const sendQ = force || qk !== CDW.qk; CDW.pk = key; CDW.qk = qk; CDW.pt = now;
+  tpDesktop.cdwin.send({ t: 'pstate', cur: S.cur, playing: !!S.playing, rep: S.rep, vol: S.vol, ...(sendQ ? { queue: q } : {}), pos: Engine.pos(), dur: Engine.dur() });
+}
+function cdwCmd(m) { /* the window's play controls, run here */
+  const c = m.cmd;
+  if (c === 'play' && trk(m.id)) { if (m.restart && S.cur === m.id) restartCur(m.id); else playTrack(m.id, Array.isArray(m.queue) ? m.queue.filter(trk) : null); }
+  else if (c === 'toggle') { if (Array.isArray(m.queue) && m.queue.join() !== (S.queue || []).join()) S.queue = m.queue.filter(trk); if (!hubCtl('toggle')) toggle(); }
+  else if (c === 'step') { if (!hubCtl(m.d > 0 ? 'next' : 'prev')) step(m.d > 0 ? 1 : -1); }
+  else if (c === 'seek' && Number.isFinite(m.x)) { Engine.seek(Math.max(0, m.x)); renderBar(); }
+  else if (c === 'vol' && Number.isFinite(m.v)) { S.vol = Math.min(1, Math.max(0, m.v)); Engine.vol(S.vol); $$('input[type=range][data-vol], #vol').forEach(r => { r.value = S.vol; }); renderBar(); saveSoon(true); }
+  cdwPlayPush(true);
+}
+function cdwHost(m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'ready') { CDW.on = true; CDW.base = cdwFlat(); const seq = ++CDW.seq; CDW.log = [{ seq, paths: new Set(CDW.base.keys()) }]; tpDesktop.cdwin.send({ t: 'full', seq, map: [...CDW.base] }); cdwPlayPush(true); return; }
+  if (m.t === 'patch') { const r = cdwTake(m); if (r) cdwAfter(r.top, r.ch); return; }
+  if (m.t === 'play') return cdwCmd(m);
+  if (m.t === 'saveNow') { save(); send3D(); return; }
+  if (m.t === 'nav' && typeof m.view === 'string' && m.view !== 'cd') { closeCtx(); if (UI.vw) closeViewer(); S.view = m.view; if (m.colId && col(m.colId)) S.colId = m.colId; if (m.libTab) S.libTab = m.libTab; if (S.view === 'collection' && !col(S.colId)) S.view = 'library'; refresh(); return; }
+  if (m.t === 'back') { const r = cdwTake(m); cdwClosed(m); if (r) cdwFiles(r.ch.some(c => c[0].startsWith(CDW_SEP + 'kcd' + CDW_SEP + 'kfonts'))).then(n => { if (n) refresh(); }).catch(() => { }); tpDesktop.cdwin.call('saved').catch(() => { }); return; }
+  if (m.t === 'closed') { cdwClosed(null); return; } /* closed without handing over (it stopped): what it sent is kept */
+}
+/* ---------- the window ---------- */
+async function cdwPlay(cmd, a) { tpDesktop.cdwin.send({ t: 'play', cmd, ...(a || {}) }); }
+function cdwChild(m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'full' && Array.isArray(m.map)) { const full = new Map(m.map), ch = cdwDiff(cdwFlat(), full); const top = cdwApply(ch); CDW.base = full; CDW.ack = m.seq || 0; CDW.ready = true; if (ch.length) cdwAfter(top, ch); return; }
+  if (m.t === 'patch' && Array.isArray(m.ch)) { const top = cdwApply(m.ch); if (CDW.base) for (const [p, j] of m.ch) { if (j == null) CDW.base.delete(p); else CDW.base.set(p, j); } CDW.ack = Math.max(CDW.ack, m.seq || 0); cdwAfter(top, m.ch); return; }
+  if (m.t === 'pstate') { const was = S.cur + ':' + S.playing; S.cur = m.cur || null; S.playing = !!m.playing; if (m.rep !== undefined) S.rep = m.rep; if (Number.isFinite(m.vol)) { S.vol = m.vol; $$('input[type=range][data-vol]').forEach(r => { if (document.activeElement !== r) r.value = S.vol; }); } if (Array.isArray(m.queue)) S.queue = m.queue;
+    CDW.play = { pos: +m.pos || 0, dur: +m.dur || 0, at: performance.now() }; if (was !== S.cur + ':' + S.playing) { renderBar(); if (UI.vw) { renderViewerBar(); renderVwList(); } } tick.still = false; return; }
+  if (m.t === 'need') { cdwFlush().finally(() => tpDesktop.cdwin.send({ t: 'ready' })); return; } /* the main window's page started again */
+  if (m.t === 'close' || m.t === 'putback') return cdwClosing(m);
+}
+/* unsaved changes a dialog still holds: an edit window (Revert changes), Blending Options, or an Image adjustment dialog */
+function cdwUnsaved() {
+  const m = UI.modal;
+  if (m && EDIT_KINDS.includes(m.kind) && UI.editSnap) { const t = editTarget(UI.editSnap.kind, UI.editSnap.id); if (t && JSON.stringify(t) !== UI.editSnap.data) return { kind: 'edit', m: { ...m }, snap: UI.editSnap }; }
+  if (m && m.kind === 'lstyle' && UI.lsSnap) { const f = findLayer(m.id); if (f && JSON.stringify(f.L) !== UI.lsSnap) return { kind: 'ls', m: { ...m }, snap: UI.lsSnap }; }
+  if (PSU.dlg) return { kind: 'dlg', d: PSU.dlg };
+  return null;
+}
+function cdwAsk() { return new Promise(res => {
+  openModal('confirm', null, { title: 'Save your changes before the window closes?', text: 'The CD Creator goes back to the main window either way.', ok: 'Save' });
+  UI.nameResolve = v => res(v === 'save' || v === 'revert' ? v : 'cancel');
+  const row = $('#modal > .crow:last-child'); if (row) row.innerHTML = `<button class="btn edit-rev" data-act="cdw-revert" title="Put everything back the way it was when the dialog opened">Revert changes</button><span class="grow"></span><button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" data-act="cdw-save">Save</button>`;
+  setTimeout(() => { const b = $('#modal [data-act="cdw-save"]'); if (b) b.focus(); }, 0); }); }
+function cdwResolve(u, ans) {
+  if (u.kind === 'edit') { if (ans === 'revert') { UI.editSnap = u.snap; editRevert(); } UI.editSnap = null; if (UI.modal) closeModal(); save(); }
+  else if (u.kind === 'ls') { if (ans === 'revert') { const f = findLayer(u.m.id); if (f) { Object.keys(f.L).forEach(k => delete f.L[k]); Object.assign(f.L, JSON.parse(u.snap)); } } UI.lsKeep = true; if (UI.modal) closeModal(); UI.lsSnap = null; save(); renderCdPanel(); cdDirty(); }
+  else if (u.kind === 'dlg') { PSU.dlg = u.d; psuDlgClose(ans !== 'revert'); save(); }
+}
+async function cdwClosing(m) {
+  if (CDW.going || CDW.asking) return;
+  const u = cdwUnsaved();
+  if (u) {
+    if (m.t === 'close' && !m.quit) { /* the window's close button: ask, like an edit window's Save and Revert changes */
+      tpDesktop.cdwin.call('stay').catch(() => { }); CDW.asking = true; if (u.kind === 'dlg') PSU.dlg = null; /* its keys must not answer the question */
+      if (UI.modal && u.kind !== 'dlg') { UI.modal = null; } let ans; try { ans = await cdwAsk(); } finally { CDW.asking = false; }
+      if (ans === 'cancel') { if (u.kind === 'dlg') PSU.dlg = u.d; else if (u.kind === 'edit') openModal(u.m.kind, u.m.id, u.m.x); else if (u.kind === 'ls') { UI.lsSnap = u.snap; openModal('lstyle', u.m.id, u.m.x); UI.lsSnap = u.snap; } tpDesktop.cdwin.call('cancel').catch(() => { }); return; }
+      cdwResolve(u, ans);
+    } else cdwResolve(u, 'save'); /* quitting, or put back from the main window: what you changed is kept */
+  }
+  return cdwBack(m.t === 'putback' ? m.open !== false : true);
+}
+async function cdwBack(open) { /* hands the editor back: its last changes, undo history, selection and clipboard */
+  if (CDW.going) return; CDW.going = true; clearTimeout(CDW.t); CDW.t = 0;
+  try { const a = document.activeElement; if (a && a.classList && a.classList.contains('inl-edit')) a.blur(); } catch (e) { } /* a name being typed is kept */
+  saveFlush();
+  if (CDW.pend.size) await Promise.all([...CDW.pend]).catch(() => { });
+  const ch = CDW.ready ? cdwDiff(CDW.base, cdwFlat()) : [];
+  try { cdHist(); } catch (e) { }
+  const hand = { H: JSON.parse(JSON.stringify(H)), HM: JSON.parse(JSON.stringify(HM)), ui: { cdSel: UI.cdSel || null, cdClip: UI.cdClip || null } };
+  try { await tpDesktop.cdwin.call('back', { open: !!open, hand, patch: { ack: CDW.ack, ch } }); } catch (e) { CDW.going = false; }
+}
+if (cdwOk() && CDW.child) {
+  document.body.classList.add('cdwin', 'side-off');
+  { const st = document.createElement('style'); st.id = 'cdwin-css'; st.textContent = 'body.cdwin #side, body.cdwin .side-show, body.cdwin #bar, body.cdwin #ptabs, body.cdwin .acct-chip { display: none !important; } body.cdwin .app { grid-template-columns: minmax(0, 1fr); padding-left: max(16px, env(safe-area-inset-left, 0px)); } body.cdwin .app > :not(#side) { grid-column: 1 / -1; } body.cdwin .toast { right: auto; left: 20px; } body.cdwin .viewer:not(.vw-full), body.cdwin .pwash { left: 0; } body.cdwin .main[data-cd="page"] { padding-top: 8px; padding-bottom: 0; } @media (min-width: 901px) { body.cdwin .ps { height: max(520px, calc(100vh - 16px)); } } body.cdwin .viewer:not(.vw-full) { bottom: 0; }'; document.body.appendChild(st); }
+  Object.defineProperty(UI, 'lastInput', { get: () => Date.now(), set() { }, configurable: true }); /* the idle CD viewer belongs to the main window */
+  addEventListener('unhandledrejection', e => { const r = e.reason; if (/Not allowed/.test(String(r && r.message || r))) e.preventDefault(); }); /* the main window's own calls, refused here on purpose */
+  /* playback: commands to the main window; this window never loads audio */
+  Object.assign(Engine, { load() { }, play() { }, pause() { }, seek: x => { cdwPlay('seek', { x }); if (CDW.play) CDW.play = { ...CDW.play, pos: x, at: performance.now() }; }, vol: v => cdwPlay('vol', { v: S.vol }),
+    pos: () => { const P = CDW.play; return P ? Math.min(P.dur || Infinity, P.pos + (S.playing ? (performance.now() - P.at) / 1000 : 0)) : 0; }, dur: () => (CDW.play && CDW.play.dur) || (trk(S.cur) ? verDur(trk(S.cur)) : 0) });
+  playTrack = (id, queue) => { if (trk(id)) cdwPlay('play', { id, queue: Array.isArray(queue) ? queue : null }); };
+  restartCur = id => cdwPlay('play', { id, restart: true });
+  statTick = () => { }; /* listening time and plays are counted where the music plays */
+  /* the picture cache (display copies and their index) is kept by the main window; this window makes its copies in memory only */
+  imgMetaSave = () => { };
+  { const p0 = DB.put, d0 = DB.del, cache = id => /^(img\d+|lod\d+):|^imgmeta$/.test(String(id)); DB.put = (id, b) => cache(id) ? Promise.resolve() : p0(id, b); DB.del = id => cache(id) ? Promise.resolve() : d0.call(DB, id); }
+  toggle = () => cdwPlay('toggle', { queue: S.queue });
+  step = d => cdwPlay('step', { d });
+  { const l0 = load; load = function () { const r = l0.apply(this, arguments); S.view = 'cd'; return r; }; }
+  { const s0 = saveNow; saveNow = function () { const r = s0.apply(this, arguments); cdwFlush().then(() => tpDesktop.cdwin.send({ t: 'saveNow' })); return r; }; }
+  CDW.hello = tpDesktop.cdwin.call('hello').catch(() => ({}));
+  tpDesktop.cdwin.on(cdwChild);
+} else if (cdwOk()) {
+  tpDesktop.cdwin.on(cdwHost);
+  tpDesktop.cdwin.call('state').then(s => { if (!(s && s.open)) return; CDW.on = true; const go = () => { if (!LOADED || !$('#side .snav')) return setTimeout(go, 200); cdwLeave(); refresh(); tpDesktop.cdwin.send({ t: 'need' }); }; go(); }).catch(() => { }); /* this page started again while the window is open */
+  setInterval(() => cdwPlayPush(), 400);
+  { const c0 = cloud3DSoon; cloud3DSoon = Object.assign(function () { if (CDW.on) { clearTimeout(cloud3DSoon.t); cloud3DSoon.t = setTimeout(() => cloud3DSoon(), 15000); return; } return c0.apply(this, arguments); }, c0); } /* not while the CD is being edited in its window */
+}
+/* the window, once the page is up: what the main window handed over, then the library as the main window has it */
+async function cdwBoot() {
+  setInterval(tick, 250);
+  try { if (tpDesktop.mods) { MODS.list = (await tpDesktop.mods.list()).map(m => ({ ...m, js: '' })); MODS.list.forEach(modStart); applyModTheme(); } } catch (e) { } /* mods' looks and themes; their scripts run in the main window */
+  const h = await CDW.hello, d = h && h.hand;
+  if (d && d.H && typeof d.H === 'object' && Array.isArray(d.H.stack)) { H = d.H; HM = d.HM && typeof d.HM === 'object' ? d.HM : {}; const u = d.ui || {}; if (u.cdSel) UI.cdSel = u.cdSel; if (u.cdClip) UI.cdClip = u.cdClip; }
+  tpDesktop.cdwin.send({ t: 'ready' }); refresh();
+}
+/* where the editor is: in the main window the CD Creator (and a project's CD tab) brings its window forward instead; in the window
+   every other page opens in the main window */
+function cdwRoute() {
+  if (!LOADED || !cdwOk()) return;
+  if (CDW.child && S.view !== 'cd') { const to = { t: 'nav', view: S.view, colId: S.colId, libTab: S.libTab }; S.view = 'cd'; tpDesktop.cdwin.send(to); tpDesktop.cdwin.call('focusMain').catch(() => { }); }
+  else if (!CDW.child && CDW.on && (S.view === 'cd' || cdInProject())) { cdwLeave(); cdwFlush(); cdwShow(); }
+}
+{ const f0 = refresh; refresh = Object.assign(function () { cdwRoute(); return f0.apply(this, arguments); }, f0); }
+{ const f0 = renderMain; renderMain = Object.assign(function () { cdwRoute(); return f0.apply(this, arguments); }, f0); }
+{ const a0 = act; act = function (a, el, e) {
+  if (a === 'cdw-open') return cdwOpen();
+  if (a === 'cdw-show') return cdwShow();
+  if (a === 'cdw-back') { if (CDW.child) return cdwClosing({ t: 'close' }); if (CDW.on) tpDesktop.cdwin.call('close', true).catch(() => { }); return; }
+  if (a === 'cdw-save' || a === 'cdw-revert') return closeModal(a === 'cdw-save' ? 'save' : 'revert');
+  if (CDW.child && a === 'cdc-back') return cdwClosing({ t: 'putback', open: false }); /* Exit: the window closes and the main window stays where it is */
+  if (CDW.child && a === 'side-toggle') return;
+  if (!CDW.child && CDW.on && ((a === 'nav' && el && el.dataset && el.dataset.view === 'cd') || a === 'go-cdcreator')) return cdwShow();
+  return a0.apply(this, arguments); }; }
+/* the menus: the sidebar's CD Creator item, the Creator's tabs and menu bar, and its Window menu */
+document.addEventListener('contextmenu', e => { CDW.ctxEl = e.target; }, true);
+{ const n0 = navMenu; navMenu = function (x, y, extra) { const t = CDW.ctxEl; if (!CDW.child && cdwOk() && t instanceof Element && t.closest('#side .navbtn[data-view="cd"]')) extra = [...cdwItems(), { sep: 1 }, ...(extra || [])]; return n0.call(this, x, y, extra); }; }
+document.addEventListener('contextmenu', e => { const t = e.target instanceof Element && e.target.closest('.ps-docs, #psumenu'); if (!t || !cdwOk() || e.target.closest('input, textarea, .inl-edit')) return; e.preventDefault(); e.stopImmediatePropagation(); ctxMenu(e.clientX, e.clientY, [{ head: 'CD Creator' }, ...cdwItems()]); });
+psuMenuAdd('window', () => cdwOk() ? [{ sep: 1 }, ...cdwItems()] : []);
 /* the plug-in's frame lives outside the page so moving between views never reloads it: sounds and hotkeys keep going */
 function plugBox() {
   if (PLUG.box) return PLUG.box;
@@ -13957,9 +14222,10 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   if (S.cur && !trk(S.cur)) S.cur = null;
   if (S.cur) Engine.load(trk(S.cur));
   if (S.view === 'collection' && !col(S.colId)) S.view = 'library';
-  verifyMigrate(); ownMigrate(); setTimeout(() => dedupeSongs(S.dedupV === 1).then(() => { S.dedupV = 1; save(); }), 2500); /* once with a note, then quietly at each start */ try { if (localStorage.getItem('compass.pathcheck')) { localStorage.removeItem('compass.pathcheck'); setTimeout(pathCheck, 1500); } } catch (e) { } setTimeout(durAudit, 4000);
+  if (!CDW.child) { verifyMigrate(); ownMigrate(); } if (!CDW.child) setTimeout(() => dedupeSongs(S.dedupV === 1).then(() => { S.dedupV = 1; save(); }), 2500); /* once with a note, then quietly at each start */ try { if (localStorage.getItem('compass.pathcheck')) { localStorage.removeItem('compass.pathcheck'); setTimeout(pathCheck, 1500); } } catch (e) { } if (!CDW.child) setTimeout(durAudit, 4000);
   cdTo100(); cdTabsMig(); applyPrefs(); const vis = document.documentElement.style; vis.visibility = 'hidden'; refresh(); renderEq();
   imgFirstScreen().catch(() => { }).finally(() => { vis.visibility = ''; (window.requestIdleCallback || setTimeout)(imgWarmAll, { timeout: 2000 }); }); /* the first screen shows with its pictures already decoded; then the rest warms */
+  if (CDW.child) return cdwBoot(); /* bh-cdwin: the CD Creator's own window does none of what follows: the main window does */
   if (plugOn('soundboard')) setTimeout(() => plugStart('soundboard'), 1200); /* on: start quietly after Compass is up, so its hotkeys work everywhere */ document.body.classList.toggle('side-off', !!S.sideOff); { const b = $('.side-show'); if (b) b.innerHTML = ico('chevR', 15); }
   if (!S.tracks.length && !S.cols.length) setTimeout(() => recoverOffer(true), 900);
   setInterval(tick, 250); setInterval(modTick, 500); setInterval(tokenTick, 20000); setTimeout(tokenTick, 1500);
