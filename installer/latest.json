@@ -1,5 +1,5 @@
 {
-  "version": "2.0.83",
+  "version": "2.0.84",
   "installerVersion": "2.0.75",
   "live": {
     "shell": "4ccb95666f2e5551",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "9cf51d08b3430146d607b1c5d18059f72cbbc1a9633fbacd3082a49525df505a",
-        "size": 1666176
+        "sha256": "8d4e14c7a162ddd4515b43acfdae4f694e2f985170a4a583fadb3497fa20ab2f",
+        "size": 1696637
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,17 @@
   "file": "Compass-Setup.exe",
   "size": 85139750,
   "sha256": "a2239cd31e20e7f1441e0fc61edcac3f4dbefc82b3fdeb812c885a404af4397c",
-  "notes": "Playback sync is now off by default on the app and the web player. Turn it on in Settings to share playback between your devices.",
+  "notes": "Text now checks the colour behind it and adjusts automatically when it would be hard to read, on the app, the web player and shared links (for example light text over a light background picture, or the CD Player grid in Classic light). Themes that already read well are unchanged. Settings › Playback sync: off means each device plays its own music independently.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.84",
+      "d": "2026-11-26",
+      "items": [
+        "Text now checks the colour behind it and adjusts automatically when it would be hard to read, on the app, the web player and shared links (for example light text over a light background picture, or the CD Player grid in Classic light). Themes that already read well are unchanged.",
+        "Settings › Playback sync: off means each device plays its own music independently."
+      ]
+    },
     {
       "v": "2.0.83",
       "d": "2026-11-26",
@@ -271,13 +279,6 @@
       "d": "2026-11-25",
       "items": [
         "Wording throughout the app, the web app and shared links is more formal and precise."
-      ]
-    },
-    {
-      "v": "2.0.64",
-      "d": "2026-11-25",
-      "items": [
-        "Updates finish quietly: the download progress closes on its own and a single notice says the update is ready."
       ]
     }
   ]
