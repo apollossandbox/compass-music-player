@@ -5,12 +5,18 @@
 name: Build Mac app
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Mac runner (macos-latest is Apple Silicon; macos-15-intel is Intel, for when Apple Silicon runners are short). Either one builds both .dmg files.
+        type: choice
+        options: [macos-latest, macos-15-intel, macos-15, macos-14]
+        default: macos-latest
 permissions:
   contents: write
 concurrency: build-mac
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
