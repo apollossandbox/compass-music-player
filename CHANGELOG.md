@@ -11,6 +11,15 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - A version's ⋯ on the versions screen now has Make active, Rename, Export and Delete.
 - Web: Status › and Add to › in the song menu, and Duplicate makes a real copy of the song (like the desktop app). Phones can switch, add and manage versions.
 
+## 2.0.111 · 2026-11-26
+
+- Full-size cover: the cover you scroll to and close on becomes the cover art. Right-click does nothing there.
+- Cover window: Done is now Save cover. It makes the picture you're looking at the cover art and closes the window.
+- Publish to the Music Store is turned off (greyed out) while it's reworked.
+- CD Creator: the tabs are only the CDs and vinyls you opened. Playing a disc in the CD Player or the viewer no longer adds a tab for it, and going to another page closes the CD Player's full viewer instead of leaving it open behind.
+- Web: the CD Player button shows on the project page in the simple view too.
+- Vinyl on phones and the web: the 3D vinyl is always sent assembled and facing front, even if a part was shown alone or laid out when it was saved. Every vinyl is sent again once.
+
 ## 2.0.110 · 2026-11-26
 
 - Windows (profile, settings and others) open in place with a short fade, instead of flying in from the side.
