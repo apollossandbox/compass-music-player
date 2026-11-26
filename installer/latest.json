@@ -1,5 +1,5 @@
 {
-  "version": "2.0.107",
+  "version": "2.0.108",
   "installerVersion": "2.0.102",
   "live": {
     "shell": "caad4f44004ff4c6",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "0e4ee41f45eb6efe705c06fde33fc790cb933367ad743823bdb59c8432addb5f",
-        "size": 2539935
+        "sha256": "a7d9cee7fe822caf85f6590a2fd879bc3c12fa953dadc2ea6e4710276cf06a87",
+        "size": 2544686
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,19 @@
   "file": "Compass-Setup.exe",
   "size": 85310958,
   "sha256": "ac7f180a7915b78ea1da4ea60a6561dd65b28bcd9f779920eca546c65b7befd7",
-  "notes": "CD Player: any project with a vinyl can switch between its CD and its vinyl. Main format in Project details now only picks which one shows first. Same on your phone. The CD that comes up when you're idle no longer goes blank when the next song starts. If the next song is from another album, that album's CD comes up instead. Smoother 3D: opening the case, flipping and changing discs in the CD Player run at full frame rate (they were held to 30 frames a second). Auto 3D quality no longer drops to Low because of the short pause while a new disc loads, and never goes below Medium by itself.",
+  "notes": "Crystal is the default theme, on your computer and on your phone (also if you own Movie; you can still pick Movie). Cover window: the picture shows on its own (no jewel case) and the pictures under it are a plain row (no filmstrip). New: Replace puts a new picture in place of the one you're looking at. It keeps its place and its Cover art star, and CD designs and folder icons that used the old picture use the new one. Album pages: the cover is a 3D card with a drop shadow, and it tilts a little toward your mouse while it's over it. Classic and Night Shift start without the shadow; turn it on or off in Settings › Cover shadow. The CD Creator follows your theme: its buttons use the theme's accent colour, and under Crystal its bars take the open project's colours instead of a fixed dark grey.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.108",
+      "d": "2026-11-26",
+      "items": [
+        "Crystal is the default theme, on your computer and on your phone (also if you own Movie; you can still pick Movie).",
+        "Cover window: the picture shows on its own (no jewel case) and the pictures under it are a plain row (no filmstrip). New: Replace puts a new picture in place of the one you're looking at. It keeps its place and its Cover art star, and CD designs and folder icons that used the old picture use the new one.",
+        "Album pages: the cover is a 3D card with a drop shadow, and it tilts a little toward your mouse while it's over it. Classic and Night Shift start without the shadow; turn it on or off in Settings › Cover shadow.",
+        "The CD Creator follows your theme: its buttons use the theme's accent colour, and under Crystal its bars take the open project's colours instead of a fixed dark grey."
+      ]
+    },
     {
       "v": "2.0.107",
       "d": "2026-11-26",
@@ -283,14 +293,6 @@
       "items": [
         "Drop a project zip onto a project page, onto a project in the sidebar, or choose it in Add songs. The songs are added in order (from the numbers in the file names and the tags), disc folders become discs, and the zip's cover is used if the project has none. Untitled downloads and Compass exports both work.",
         "Match to an Untitled link (project ⋯ menu, or after a zip import): paste the Untitled project link to put the tracklist in Untitled's order and use its current cover art. A preview shows the new order, any unmatched songs and the cover before anything changes. Also on the web player."
-      ]
-    },
-    {
-      "v": "2.0.88",
-      "d": "2026-11-26",
-      "items": [
-        "A Mac version of Compass Music Player (test build), for Apple Silicon and Intel Macs.",
-        "On a Mac, a new full version opens the download page instead of the Windows installer. Fixes still install by themselves."
       ]
     }
   ]
