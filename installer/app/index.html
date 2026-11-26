@@ -2570,6 +2570,7 @@ html[data-look="cadet"][data-skin][data-tone] .switch::after { background: linea
 /* viewer song list (owner): disc headings readable in light and dark, the playing song in the accent colour, no gaps from empty discs */
 #vwlist .vwl-d { color: inherit !important; opacity: .7 !important; visibility: visible !important; } #vwlist .vwl-t.on span:nth-child(2) { color: var(--accent, #1f6fd6) !important; font-weight: 800; }
 .viewer:not(.vw-light) #vwlist .vwl-t.on span:nth-child(2) { color: #78bcff !important; } #vwlist header b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-tabk { margin-left: 5px; font-size: 11.5px; opacity: .65; white-space: nowrap; flex: none; } /* the tab says which format is being edited */
 </style>
 
 <div class="cgbg" id="cgbg" aria-hidden="true"></div>
@@ -5783,7 +5784,7 @@ function cdGridHTML(c) {
   return `<div class="ps ${UI.psFull ? 'full' : ''} ${S.cd.lock ? 'locked' : ''}" id="ps">
     <div class="ps-opts" id="psopts"></div>
     <div class="ps-tools" id="pstools"></div>
-    <div class="ps-docs" role="tablist">${cdTabs(c).map(id => { const x = col(id); return `<button class="psd ${id === c.id ? 'on' : ''}" role="tab" aria-selected="${id === c.id}" data-act="cd-tab" data-id="${id}" title="${esc(x.name)}">${ico('disc', 13)}<span>${esc(x.name)}</span>${cdTabs(c).length > 1 ? `<i class="psd-close" data-act="cd-tabx" data-id="${id}" role="button" aria-label="Close ${esc(x.name)}" title="Close">${ico('x', 11)}</i>` : ''}</button>`; }).join('')}${cdList().some(x => !cdTabs(c).includes(x.id)) ? `<button class="psd-add" data-act="cd-tabadd" title="Open project" aria-label="Open project">${ico('plus', 13)}</button>` : ''}
+    <div class="ps-docs" role="tablist">${cdTabs(c).map(id => { const x = col(id); return `<button class="psd ${id === c.id ? 'on' : ''}" role="tab" aria-selected="${id === c.id}" data-act="cd-tab" data-id="${id}" title="${esc(x.name)} (${vinOn(x) ? 'Vinyl' : 'CD'})">${ico('disc', 13)}<span>${esc(x.name)}</span><small class="cd-tabk">(${vinOn(x) ? 'Vinyl' : 'CD'})</small>${cdTabs(c).length > 1 ? `<i class="psd-close" data-act="cd-tabx" data-id="${id}" role="button" aria-label="Close ${esc(x.name)}" title="Close">${ico('x', 11)}</i>` : ''}</button>`; }).join('')}${cdList().some(x => !cdTabs(c).includes(x.id)) ? `<button class="psd-add" data-act="cd-tabadd" title="Open project" aria-label="Open project">${ico('plus', 13)}</button>` : ''}
       <span class="grow"></span><div class="psd-view">${seg('cdv', c3Off() ? [['2d', 'Print sheet']] : [['3d', '3D case'], ['2d', 'Print sheet']], three ? '3d' : '2d', 'cd-view')}</div></div>
     <div class="ps-canvas" id="cdview">${three ? '<div class="vw-bgl" id="psbg" aria-hidden="true"></div>' : ''}<div class="ps-faces" id="psfaces" role="toolbar" aria-label="Case parts"></div>${three ? '' : '<div class="ps-scroll" id="psscroll"><canvas id="cd2d"></canvas></div>'}
       <section class="ps-drawer ${S.cd.drawer === false ? 'shut' : ''}" id="psdrawerp" aria-label="Content drawer"><button class="ps-drt" data-act="cd-drawer" aria-expanded="${S.cd.drawer !== false}" aria-controls="psdrawer" title="${S.cd.drawer === false ? 'Show the content drawer' : 'Hide the content drawer'}">${ico('folder', 14)}<b>Content drawer</b>${ico('chevD', 14)}</button><div class="ps-drw" id="psdrawer" aria-label="Project assets: click or drag onto the sheet"></div></section></div>
@@ -6914,6 +6915,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.78', d: '2026-11-26', items: ['CD Creator tabs show which format is being edited: (CD) or (Vinyl).'] },
   { v: '2.0.77', d: '2026-11-26', items: ['Fixed: Open in CD Creator could open a different project (often the last one saved to the cloud) instead of the one you were viewing.', 'Web: on wide screens the mini player opens the playing project\'s page.'] },
   { v: '2.0.76', d: '2026-11-26', items: ['CD viewer song list: the project name at the top, readable disc headings, numbering per disc, no gaps from empty discs, and the playing song in the accent colour.'] },
   { v: '2.0.75', d: '2026-11-26', items: ['The File / Edit / View / Window / Help menu bar no longer appears when you press Alt; its keyboard shortcuts still work.'] },

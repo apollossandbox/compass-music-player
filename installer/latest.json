@@ -1,5 +1,5 @@
 {
-  "version": "2.0.77",
+  "version": "2.0.78",
   "installerVersion": "2.0.75",
   "live": {
     "shell": "4ccb95666f2e5551",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "ed475d98e0bfd1dc9fd95fa9a4aa6b8dd8d92ed0bb496bf34b4ca0403fcbf844",
-        "size": 1598840
+        "sha256": "896fd45f08adc1d398221ab9fa52e85c151636f442779834520c6f7b84b303e7",
+        "size": 1599193
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,16 @@
   "file": "Compass-Setup.exe",
   "size": 85139750,
   "sha256": "a2239cd31e20e7f1441e0fc61edcac3f4dbefc82b3fdeb812c885a404af4397c",
-  "notes": "Fixed: Open in CD Creator could open a different project (often the last one saved to the cloud) instead of the one you were viewing. Web: on wide screens the mini player opens the playing project's page.",
+  "notes": "CD Creator tabs show which format is being edited: (CD) or (Vinyl).",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.78",
+      "d": "2026-11-26",
+      "items": [
+        "CD Creator tabs show which format is being edited: (CD) or (Vinyl)."
+      ]
+    },
     {
       "v": "2.0.77",
       "d": "2026-11-26",
@@ -273,14 +280,6 @@
       "d": "2026-11-25",
       "items": [
         "Fixes Compass Music Player 2.0.58 not starting (\"Cannot find module ./guard\"): the missing file is now in the installer, and the build checks for this."
-      ]
-    },
-    {
-      "v": "2.0.58",
-      "d": "2026-11-25",
-      "items": [
-        "Security: Compass Music Player only opens DAWs it found or that you picked, only writes project files into folders you chose, and ignores network paths from the cloud.",
-        "Security: draft releases stay private; library and big uploads count toward storage correctly; share links with downloads off only stream the phone copy; reports, plays, logs and code redeeming are protected against abuse."
       ]
     }
   ]
