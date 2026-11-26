@@ -11660,21 +11660,39 @@ function cloudRow() {
   const scope = c.on ? setRow('What syncs', cloudPick() ? `Only what you choose: ${plural(cloudCols().length, 'project')} so far. Add more from a project's cloud badge or ··· menu.` : 'Full sync: your whole data folder (every project, album and CD design) stays in the cloud.', seg('cloudscope', [['pick', 'Chosen'], ['all', 'Full sync']], cloudPick() ? 'pick' : 'all', 'cloud-scope')) : '';
   return `<div id="cloudrow">${setRow('Cloud library', desc, c.on ? `<div class="crow"><button class="btn sm" data-act="cloud-now">Sync now</button><button class="btn sm" data-act="cloud-off">Turn off</button></div>` : `<button class="btn sm primary" data-act="cloud-on">Turn on</button>`)}${scope}</div>`;
 }
-async function acctLoad() { if (!(window.tpDesktop && tpDesktop.account)) return; try { UI.acct = await tpDesktop.account.status(); } catch (e) { UI.acct = null; } if (UI.acct && UI.acct.signedIn && !UI.acctProfile) { try { const r = await tpDesktop.account.profile(); if (r && r.ok) { UI.acctProfile = r.profile || {}; if (!UI.acctProfile._partial && (!UI.acctProfile.username || !UI.acctProfile.roles)) setTimeout(() => { if (!UI.modal) openModal('onboard'); }, 1500); } } catch (e) {} } acctChip(); if (UI.acct && UI.acct.signedIn) { tokSync(); cloudStart(); hubStart(); } else hubStop(); if (S.view === 'settings') renderMain(); }
+async function acctLoad() { if (!(window.tpDesktop && tpDesktop.account)) return; try { UI.acct = await tpDesktop.account.status(); } catch (e) { UI.acct = null; } if (UI.acct && UI.acct.signedIn && !UI.acctProfile) { if (await profSync() && (!UI.acctProfile.username || !UI.acctProfile.roles)) setTimeout(() => { if (!UI.modal) openModal('onboard'); }, 1500); } if (UI.acct && !UI.acct.signedIn) UI.acctProfile = null; acctChip(); if (UI.acct && UI.acct.signedIn) { tokSync(); cloudStart(); hubStart(); } else hubStop(); if (S.view === 'settings') renderMain(); }
 const myArtist = () => (S.concept.artist && S.concept.artist !== 'Artist Name' ? S.concept.artist.trim() : '');
 async function acctSignIn() {
   toast('Finish signing in in your browser…'); UI.acctBusy = true; if (S.view === 'settings') renderMain();
   const r = await tpDesktop.account.signIn(); UI.acctBusy = false;
   if (!r || !r.ok) { toast("Couldn't sign in: " + ((r && r.error) || 'unknown error')); return acctLoad(); }
-  UI.acctProfile = r.profile || {}; if (!UI.acctProfile._partial && (!UI.acctProfile.username || !UI.acctProfile.roles)) setTimeout(() => openModal('onboard'), 500);
-  const remote = r.profile && r.profile.artist;
+  UI.acctProfile = null; UI.acct = { ...(UI.acct || {}), signedIn: true, uid: r.uid || (UI.acct || {}).uid }; if (await profSync() && (!UI.acctProfile.username || !UI.acctProfile.roles)) setTimeout(() => openModal('onboard'), 500);
+  const remote = UI.acctProfile && UI.acctProfile.artist;
   if (remote && !myArtist()) { S.concept.artist = remote; save(); } else if (myArtist() && myArtist() !== remote) acctPush();
   toast('Signed in as ' + (r.name || r.email)); await acctLoad(); acctLibSync(true);
 }
 let acctT = 0;
-function acctPush() { clearTimeout(acctT); acctT = setTimeout(async () => { if (!(UI.acct && UI.acct.signedIn)) return; let r = await tpDesktop.account.save({ artist: myArtist(), ...themeOut() });
-  if (r && !r.ok && /permission/i.test(r.error || '')) { const t = themeOut(); r = await tpDesktop.account.save({ artist: myArtist(), ...Object.fromEntries(Object.entries(t).filter(([k]) => k !== 'skin' && k !== 'tone')), skin: null, tone: null }); } // the database doesn't take the theme fields yet: save the rest
-  if (r && !r.ok) console.warn('profile save', r.error); }, 900); } /* a background save: never a message on screen */
+function acctPush() { clearTimeout(acctT); acctT = setTimeout(async () => { if (!(UI.acct && UI.acct.signedIn)) return; const t = themeOut(), body = {};
+  if (PROF_SKINS.includes(t.skin)) body.skin = t.skin; body.tone = t.tone === 'light' || t.tone === 'dark' ? t.tone : null;
+  const r = await srvJson('PUT', '/v1/me/profile', body); if (r && r.ok && r.data && r.data.profile) profSet(r.data.profile); else if (r && !r.ok) console.warn('profile save', r.error); }, 900); } /* a background save: never a message on screen */
+/* ---------- one profile: the Compass server's, the same on the desktop app, the phone and in messages ----------
+   It used to live in two places (this app and the phone kept a separate copy), so usernames, pictures and roles drifted apart.
+   The old copy is moved over once per account: its username, roles and picture fill in whatever the server profile lacks. */
+const PROF_SKINS = ['crystal', 'dk', 'chrome', 'visualizer', 'nightshift', 'aluminum', 'glassred', 'cadet', 'classic'], PROF_ROLES = ['listener', 'artist', 'producer', 'manager'];
+const profPic = u => !u ? '' : /^(https?:|data:)/.test(u) ? u : STORE_API + u;
+function profSet(p) { UI.acctSrv = p; UI.acctProfile = { username: p.handle || '', roles: (p.roles || []).join(','), avatar: profPic(p.avatar), banner: profPic(p.banner), name: p.name || '', bio: p.bio || '', artist: p.artist || '', artist_on: !!p.artist_on, artist_next: p.artist_next || null, verified: !!p.verified, counts: p.counts || {}, skin: p.skin || '', tone: p.tone || '' }; acctChip(); return UI.acctProfile; }
+async function profSync() { const r = await srvJson('GET', '/v1/me/profile'); if (!(r && r.ok && r.data && r.data.profile)) { if (!UI.acctProfile) UI.acctProfile = { _partial: true }; return false; }
+  let p = r.data.profile; const moved = S.profMoved || (S.profMoved = {});
+  if (!moved[p.uid] && (!p.handle || !(p.roles || []).length || !p.avatar) && window.tpDesktop && tpDesktop.account && tpDesktop.account.profile) {
+    const o = await tpDesktop.account.profile().then(x => x && x.ok && x.profile || {}).catch(() => ({})), call = async (m, path, b) => { const x = await srvJson(m, path, b); if (x && x.ok && x.data && x.data.profile) p = x.data.profile; return x; };
+    if (!p.handle && o.username) await call('POST', '/v1/me/handle', { handle: o.username });
+    const roles = String(o.roles || '').split(',').filter(x => PROF_ROLES.includes(x)); if (!(p.roles || []).length && roles.length) await call('PUT', '/v1/me/profile', { roles });
+    if (!p.avatar && /^data:image\/(jpeg|png|webp);base64,/.test(o.avatar || '')) { const x = await srvJson('POST', '/v1/me/avatar', { data: await picSquare(o.avatar).catch(() => o.avatar) }); if (x && x.ok && x.data) p = { ...p, avatar: x.data.avatar }; }
+    moved[p.uid] = 1; save(); }
+  profSet(p); return true; }
+/* any picture to a square WebP (400 px; the server takes 200 to 800) */
+async function picSquare(src, size = 400) { const bm = await createImageBitmap(src instanceof Blob ? src : await (await fetch(src)).blob()), k = size / Math.min(bm.width, bm.height), cv = document.createElement('canvas'); cv.width = cv.height = size;
+  cv.getContext('2d').drawImage(bm, (size - bm.width * k) / 2, (size - bm.height * k) / 2, bm.width * k, bm.height * k); bm.close(); let d = cv.toDataURL('image/webp', .86); if (d.length > 380000) d = cv.toDataURL('image/webp', .7); return d; }
 const themeOut = () => { const r = document.documentElement; return { skin: (S.prefs || {}).skin || curSkin(), tone: r.getAttribute('data-theme') || 'auto' }; }; // the phone (/app) reads these to match your theme
 function themePush() { const t = JSON.stringify(themeOut()); if (t === UI.themeSent) return; UI.themeSent = t; acctPush(); }
 /* the library list, saved to the account: what this computer's Compass Music Player holds (no audio) */
@@ -13361,12 +13379,12 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'ap-settings': { const p = $('#acctpop'); if (p) p.remove(); S.view = 'settings'; refresh(); break; }
     case 'ob-ok': (async () => { const err = m => { const e = $('#ob-err'); if (e) e.textContent = m; }, P = UI.acctProfile || {}, roles = $$('.ob-role input:checked').map(x => x.value);
       if (!roles.length) return err('Pick at least one.'); el.disabled = true;
-      if (!P.username) { const r = await tpDesktop.account.username(($('#ob-name') || {}).value || ''); if (!r || !r.ok) { el.disabled = false; return err((r && r.error) || "Couldn't claim that name"); } P.username = r.username; }
-      const r2 = await tpDesktop.account.save({ artist: myArtist(), username: P.username, roles: roles.join(',') }); if (!r2 || !r2.ok) { el.disabled = false; return err((r2 && r2.error) || "Couldn't save"); }
-      UI.acctProfile = { ...P, roles: roles.join(',') }; acctChip(); closeModal(); toast('Welcome, @' + P.username); if (S.view === 'settings') renderMain(); })(); break;
+      if (!P.username) { const r = await srvJson('POST', '/v1/me/handle', { handle: ($('#ob-name') || {}).value || '' }); if (!r || !r.ok) { el.disabled = false; return err((r && r.error) || "Couldn't claim that name"); } profSet(r.data.profile); }
+      const r2 = await srvJson('PUT', '/v1/me/profile', { roles }); if (!r2 || !r2.ok) { el.disabled = false; return err((r2 && r2.error) || "Couldn't save"); }
+      const P2 = profSet(r2.data.profile); closeModal(); toast('Welcome, @' + P2.username); if (S.view === 'settings') renderMain(); })(); break;
     case 'acct-roles': openModal('onboard'); break;
     case 'acct-pic': $('#acctpic').click(); break;
-    case 'acct-name': { const v = ($('#acct-name') || {}).value || ''; tpDesktop.account.username(v, (UI.acctProfile || {}).username).then(r => { if (!r || !r.ok) return toast((r && r.error) || "Couldn't claim that name"); UI.acctProfile = { ...(UI.acctProfile || {}), username: r.username }; toast('You are @' + r.username); renderMain(); acctChip(); }); break; }
+    case 'acct-name': { const v = ($('#acct-name') || {}).value || ''; srvJson('POST', '/v1/me/handle', { handle: v }).then(r => { if (!r || !r.ok) return toast((r && r.error) || "Couldn't claim that name"); const P = profSet(r.data.profile); toast('You are @' + P.username); renderMain(); }); break; }
     case 'trash-more': UI.trashAll = !UI.trashAll; renderMain(); break;
     case 'recover': recoverOffer(false); break;
     case 'mine-f': S.mineF = k; save(); renderMain(); break;
@@ -13667,7 +13685,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'fx-ok': fxSave(); break;
     case 'confirm-ok': closeModal(true); break;
     case 'acct-in': if (window.tpDesktop && tpDesktop.account) acctSignIn(); break;
-    case 'acct-out': if (window.tpDesktop && tpDesktop.account) tpDesktop.account.signOut().then(() => { toast('Signed out'); acctLoad(); }); break;
+    case 'acct-out': if (window.tpDesktop && tpDesktop.account) tpDesktop.account.signOut().then(() => { UI.acctProfile = null; UI.acctSrv = null; toast('Signed out'); acctLoad(); }); break;
     case 'mod-get': if (window.tpDesktop && tpDesktop.mods && tpDesktop.mods.get) tpDesktop.mods.get(k).then(async r => { if (!r || !r.ok) return toast("Couldn't install the mod" + (r && r.error ? ': ' + r.error : ''));
       S.mods = { ...(S.mods || {}), [r.id]: true }; save(); await modsLoad(); renderMain(); toast('Themes installed. Pick one under Appearance › Custom theme.'); }); break;
     case 'mods-folder': if (window.tpDesktop && tpDesktop.mods) tpDesktop.mods.folder().then(() => setTimeout(() => modsLoad().then(() => { if (S.view === 'settings') renderMain(); }), 800)); break;
@@ -13763,9 +13781,8 @@ document.addEventListener('change', e => {
   else if (t.id === 'mcoverfile') { const f = t.files[0]; t.value = ''; if (f) setModalCover(f); }
   else if (t.id === 'mdropfile') { const fl = [...t.files]; t.value = ''; if (fl.length) importFiles(fl); }
   else if (t.id === 'acctpic') { const f = t.files[0]; t.value = ''; if (f) (async () => { // 256 px JPEG kept in the profile
-      try { const bm = await createImageBitmap(f), k = 256 / Math.min(bm.width, bm.height), cv = document.createElement('canvas'); cv.width = cv.height = 256; cv.getContext('2d').drawImage(bm, (256 - bm.width * k) / 2, (256 - bm.height * k) / 2, bm.width * k, bm.height * k); bm.close();
-        const url = cv.toDataURL('image/jpeg', .82), r = await tpDesktop.account.save({ artist: myArtist(), avatar: url }); if (!r || !r.ok) return toast("Couldn't save the picture: " + ((r && r.error) || ''));
-        UI.acctProfile = { ...(UI.acctProfile || {}), avatar: url }; acctChip(); toast('Profile picture saved'); if (UI.modal && UI.modal.kind === 'onboard') { const b = $('.ob-av'); if (b) { b.style.backgroundImage = `url(${url})`; b.innerHTML = ''; } } else renderMain(); } catch (e) { toast("Couldn't read that image"); } })(); }
+      try { const data = await picSquare(f), r = await srvJson('POST', '/v1/me/avatar', { data }); if (!r || !r.ok) return toast("Couldn't save the picture: " + ((r && r.error) || ''));
+        const url = profPic(r.data.avatar); UI.acctProfile = { ...(UI.acctProfile || {}), avatar: url }; if (UI.acctSrv) UI.acctSrv.avatar = r.data.avatar; acctChip(); toast('Profile picture saved'); if (UI.modal && UI.modal.kind === 'onboard') { const b = $('.ob-av'); if (b) { b.style.backgroundImage = `url(${url})`; b.innerHTML = ''; } } else renderMain(); } catch (e) { toast("Couldn't read that image"); } })(); }
   else if (t.id === 'vwbgfile') { const f = t.files[0]; t.value = ''; if (f) (async () => { await DB.put('vwbg', f); if (srcs.vwbg) URL.revokeObjectURL(srcs.vwbg); srcs.vwbg = URL.createObjectURL(f); S.cd.vwBg = { ...(S.cd.vwBg || {}), kind: 'image' }; save(); vwBg(); toast('Background set'); })(); }
   else if (t.id === 'artimg') { const f = t.files[0], A = UI.artFor; t.value = ''; if (f && A) (async () => { const key = 'artist:' + A.kind + ':' + A.name; await DB.put(key, f); if (srcs[key]) URL.revokeObjectURL(srcs[key]); srcs[key] = URL.createObjectURL(f); S.artists = S.artists || {}; S.artists[A.name] = { ...(S.artists[A.name] || {}), [A.kind]: true }; save(); refresh(); toast(A.kind === 'pic' ? 'Artist picture updated' : 'Header image updated'); })(); }
   else if (t.id === 'logofile') { const f0 = t.files[0]; t.value = ''; if (f0) logoPrep(f0).then(f => logoEdit(f)).catch(e => toast(String(e.message || e))); }

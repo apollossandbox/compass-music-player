@@ -218,7 +218,7 @@ html.is-phone .side-x { display: none !important; } .side-x[hidden] { display: n
 .signin { text-align: center; padding-top: 16vh; } .signin h1 { font-size: 30px; margin: 10px 0 6px; } .signin p { color: var(--ink2); margin: 0 0 22px; }
 .search { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; border-radius: 14px; background: var(--btn); box-shadow: var(--btnsh); margin-bottom: 14px; } .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink); font: inherit; font-size: 16px; }
 .av { display: grid; place-items: center; border-radius: 50%; object-fit: cover; background: var(--panel2); color: var(--ink); font-weight: 800; flex: none; }
-.acc-top { display: flex; align-items: center; gap: 16px; margin: 6px 0 22px; } .acc-top h2 { margin: 0; font-size: 22px; } .acc-top p { margin: 2px 0 0; color: var(--ink2); }
+.acc-top { display: flex; align-items: center; gap: 16px; margin: 6px 0 22px; } .av-pick { position: relative; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; flex: none; } .av-pick .av { display: block; } .av-cam { position: absolute; right: -2px; bottom: -2px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--acc, #78bcff); color: #06080c; box-shadow: 0 0 0 3px var(--bg, #06080c); } .acc-top h2 { margin: 0; font-size: 22px; } .acc-top p { margin: 2px 0 0; color: var(--ink2); }
 .fld { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink3); } .inrow { display: flex; align-items: center; gap: 4px; height: 46px; padding: 0 14px; border-radius: 12px; background: var(--panel2); color: var(--ink2); font-size: 16px; text-transform: none; letter-spacing: 0; font-weight: 700; }
 .inrow input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--ink); font: inherit; font-size: 16px; } .lab { margin: 18px 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink3); }
 .rolechips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -725,18 +725,34 @@ const profKeep = p => { try { localStorage.setItem(profKey(), JSON.stringify(p))
 function report(what, e) { api('/v1/log', { app: 'web', what, detail: String((e && (e.status ? e.status + ' ' : '') + (e.message || e)) || '') }).catch(() => {}); }
 async function nameFromList() { const r = await fsReq(':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'usernames' }], where: { fieldFilter: { field: { fieldPath: 'uid' }, op: 'EQUAL', value: { stringValue: auth.currentUser.uid } } } } }) });
   const names = (Array.isArray(r) ? r : []).filter(x => x.document && ((x.document.fields || {}).held || {}).stringValue !== '1').map(x => ({ n: x.document.name.split('/').pop(), at: ((x.document.fields || {}).at || {}).stringValue || '' })); const prev = (profCache() || {}).username; if (prev && names.some(x => x.n === prev)) return prev; names.sort((a, b) => a.at.localeCompare(b.at) || a.n.localeCompare(b.n)); return names.length ? names[0].n : null; } // reserved names are never shown as yours
-async function loadProfile() { const u = auth.currentUser; st.profErr = null;
-  for (let i = 0; i < 3; i++) { try { const j = await fsReq('/users/' + u.uid); st.prof = Object.fromEntries(Object.entries(j.fields || {}).map(([k, v]) => [k, v.stringValue ?? null])); profKeep(st.prof); break; } catch (e) { if (e.status === 404) { st.prof = {}; profKeep(st.prof); break; } /* no profile on the server is the truth (new account or a reset): never bring back an old copy from this phone */ st.profErr = e; if (i < 2) await new Promise(r => setTimeout(r, 700 * (i + 1))); } }
-  if (st.profErr) { report('profile-read', st.profErr); st.prof = profCache() || {}; }
-  /* no guessing a username from the names this account holds: reserved names would show up as yours. With no username the app asks for one. */
-  applyTheme(); return st.prof; }
-async function saveProfile(p) { const u = auth.currentUser, f = { ...p, name: p.name || u.displayName || '', email: u.email || '', photo: u.photoURL || '', updated: new Date().toISOString() }, keys = Object.keys(f).filter(k => f[k] != null);
-  await fsReq('/users/' + u.uid + '?' + keys.map(k => 'updateMask.fieldPaths=' + k).join('&'), { method: 'PATCH', body: JSON.stringify({ fields: Object.fromEntries(keys.map(k => [k, { stringValue: String(f[k]).slice(0, 200) }])) }) }).catch(e => { report('profile-save', e); throw e; }); Object.assign(st.prof, f); profKeep(st.prof); }
+/* one profile: the Compass server's, the same here, on the desktop app and in messages. The old copy (kept by the phone and the
+   desktop separately, so usernames, pictures and roles drifted apart) fills in whatever the server profile lacks, once per account. */
+async function apiM(method, path, body) { const u = auth.currentUser; const r = await fetch(path, { method, headers: { ...(u ? { Authorization: 'Bearer ' + await u.getIdToken() } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || 'Error ' + r.status); e.status = r.status; e.code = j.code || null; throw e; } return j; }
+const PROF_SKINS = ['crystal', 'dk', 'chrome', 'visualizer', 'nightshift', 'aluminum', 'glassred', 'cadet', 'classic'];
+const profMap = p => ({ uid: p.uid, username: p.handle || '', roles: (p.roles || []).join(','), avatar: p.avatar || '', banner: p.banner || '', name: p.name || '', bio: p.bio || '', location: p.location || '', website: p.website || '', artist: p.artist || '', artist_on: !!p.artist_on, artist_next: p.artist_next || null, verified: !!p.verified, private: !!p.private, joined: p.joined || null, counts: p.counts || {}, skin: p.skin || '', tone: p.tone || '' });
+async function oldProfile() { try { const j = await fsReq('/users/' + auth.currentUser.uid); return Object.fromEntries(Object.entries(j.fields || {}).map(([k, v]) => [k, v.stringValue ?? null])); } catch (e) { return {}; } }
+async function loadProfile() { const u = auth.currentUser; st.profErr = null; let p = null;
+  for (let i = 0; i < 3; i++) { try { p = (await apiM('GET', '/v1/me/profile')).profile; break; } catch (e) { st.profErr = e; if (i < 2) await new Promise(r => setTimeout(r, 700 * (i + 1))); } }
+  if (!p) { report('profile-read', st.profErr); st.prof = profCache() || {}; applyTheme(); return st.prof; } st.profErr = null;
+  const mk = 'compass.profmoved.' + u.uid; let moved = false; try { moved = localStorage.getItem(mk) === '1'; } catch (e) { }
+  if (!moved && (!p.handle || !(p.roles || []).length || !p.avatar)) { const o = await oldProfile(), keep = j => { if (j && j.profile) p = j.profile; };
+    if (!p.handle && o.username) await apiM('POST', '/v1/me/handle', { handle: o.username }).then(keep).catch(() => {});
+    const roles = String(o.roles || '').split(',').filter(x => ROLES.some(r => r[0] === x)); if (!(p.roles || []).length && roles.length) await apiM('PUT', '/v1/me/profile', { roles }).then(keep).catch(() => {});
+    if (!p.avatar && /^data:image\\/(jpeg|png|webp);base64,/.test(o.avatar || '')) await apiM('POST', '/v1/me/avatar', { data: o.avatar }).then(j => { p = { ...p, avatar: j.avatar }; }).catch(() => {});
+    try { localStorage.setItem(mk, '1'); } catch (e) { } }
+  st.prof = profMap(p); profKeep(st.prof); applyTheme(); return st.prof; }
+async function saveProfile(p) { const b = {};
+  if ('roles' in p) b.roles = String(p.roles || '').split(',').filter(Boolean); if ('name' in p) b.name = p.name; if ('bio' in p) b.bio = p.bio; if ('artist' in p) b.artist = p.artist;
+  if ('skin' in p && PROF_SKINS.includes(p.skin)) b.skin = p.skin; if ('tone' in p) b.tone = p.tone === 'light' || p.tone === 'dark' ? p.tone : null;
+  if (!Object.keys(b).length) return; const j = await apiM('PUT', '/v1/me/profile', b).catch(e => { report('profile-save', e); throw e; }); st.prof = profMap(j.profile); profKeep(st.prof); }
 async function claimName(raw) { const n = String(raw || '').trim().replace(/^@+/, '').toLowerCase(); if (!/^[a-z0-9_.]{2,20}$/.test(n)) throw new Error('Use 2 to 20 letters, numbers, _ or .'); if (n === st.prof.username) return n;
-  try { await fsReq('/usernames?documentId=' + encodeURIComponent(n), { method: 'POST', body: JSON.stringify({ fields: { uid: { stringValue: auth.currentUser.uid }, at: { stringValue: new Date().toISOString() } } }) }); }
-  catch (e) { if (e.status === 409) { let mine = false; try { const d = await fsReq('/usernames/' + encodeURIComponent(n)); mine = d.fields && d.fields.uid && d.fields.uid.stringValue === auth.currentUser.uid; } catch (x) { } if (!mine) throw new Error('@' + n + ' is taken'); } else throw new Error(e.status === 403 ? '@' + n + ' is reserved' : e.message); }
-  const old = st.prof.username; await saveProfile({ username: n }); if (old) fsReq('/usernames/' + encodeURIComponent(old), { method: 'DELETE' }).catch(() => {}); return n; }
+  const j = await apiM('POST', '/v1/me/handle', { handle: n }); st.prof = profMap(j.profile); profKeep(st.prof); return st.prof.username; }
+/* a picture from this phone: square, 400 px; WebP where the browser makes it, else JPEG (Safari) */
+async function picSquare(file, size = 400) { const bm = await createImageBitmap(file), k = size / Math.min(bm.width, bm.height), cv = document.createElement('canvas'); cv.width = cv.height = size;
+  cv.getContext('2d').drawImage(bm, (size - bm.width * k) / 2, (size - bm.height * k) / 2, bm.width * k, bm.height * k); if (bm.close) bm.close(); let d = cv.toDataURL('image/webp', .86); if (!/^data:image\\/webp/.test(d)) d = cv.toDataURL('image/jpeg', .86); return d; }
+async function setAvatar(file) { const d = await picSquare(file), j = await apiM('POST', '/v1/me/avatar', { data: d }); st.prof.avatar = j.avatar; profKeep(st.prof); return j.avatar; }
 const avatar = (sz = 34) => { const u = auth.currentUser; if (!u) return '<span class="av" style="width:' + sz + 'px;height:' + sz + 'px">' + I.user + '</span>';
+  const pp = st.prof && st.prof.avatar; if (pp) return '<img class="av" src="' + esc(pp) + '" alt="" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:cover">';
   return u.photoURL ? '<img class="av" src="' + esc(u.photoURL) + '" alt="" referrerpolicy="no-referrer" style="width:' + sz + 'px;height:' + sz + 'px">' : '<span class="av" style="width:' + sz + 'px;height:' + sz + 'px">' + esc((u.displayName || u.email || '?')[0].toUpperCase()) + '</span>'; };
 
 /* ---------- cloud library (the desktop syncs it; the phone reads it) ---------- */
@@ -930,7 +946,7 @@ function renderAccount() {
   const u = auth.currentUser; if (!u) { V.innerHTML = header('You') + '<div class="signin" style="padding-top:8vh"><h1>Your account</h1><p>Sign in to see your albums and projects.</p><button class="btn" id="si">Sign in with Google</button></div>'; $('#si').onclick = signIn; return; }
   if (!st.prof) { V.innerHTML = header('You') + '<div class="empty">Loading…</div>'; loadProfile().then(render); return; }
   const P = st.prof, roles = (P.roles || '').split(',').filter(Boolean), i = st.cinfo || {};
-  V.innerHTML = header('You') + '<div class="acc-top">' + avatar(72) + '<div><h2>' + esc(P.name || u.displayName || 'You') + '</h2><p>' + (P.username ? '@' + esc(P.username) : 'No username') + '</p><p class="faint">' + esc(u.email || '') + '</p></div></div>'
+  V.innerHTML = header('You') + '<div class="acc-top"><button class="av-pick" id="avpick" title="Change your picture" aria-label="Change your picture">' + avatar(72) + '<span class="av-cam" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></span></button><input type="file" id="avfile" accept="image/*" hidden><div><h2>' + esc(P.name || u.displayName || 'You') + '</h2><p>' + (P.username ? '@' + esc(P.username) : 'No username') + '</p><p class="faint">' + esc(u.email || '') + '</p></div></div>'
     + '<label class="fld">Username<span class="inrow"><span>@</span><input id="un" value="' + esc(P.username || '') + '" placeholder="yourname" autocomplete="off" autocapitalize="none"></span></label>'
     + '<p class="lab">I am a</p><div class="rolechips">' + ROLES.map(([k, l]) => '<button class="chip' + (roles.includes(k) ? ' on' : '') + '" data-role="' + k + '">' + l + '</button>').join('') + '</div>'
     + '<button class="btn" id="psave" style="width:100%;margin-top:18px">Save</button><div class="msg" id="pmsg"></div>'
@@ -941,6 +957,8 @@ function renderAccount() {
     + '<button class="btn ghost" id="out" style="width:100%;margin-top:18px">Sign out</button>';
   $('#hubsw').onclick = () => { const on = !hubSyncOn(); try { localStorage.setItem('compass.hubSync', on ? '1' : '0'); } catch (e) { } $('#hubsw').setAttribute('aria-checked', String(on)); hubResync(); toast(on ? 'Playback sync is on' : 'Playback sync is off on this device'); };
   $('#out').onclick = () => auth.signOut().then(() => { st.acct = false; st.prof = null; render(); });
+  $('#avpick').onclick = () => $('#avfile').click();
+  $('#avfile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; toast('Saving your picture…'); try { await setAvatar(f); toast('Profile picture saved'); render(); } catch (x) { report('avatar', x); toast("Couldn't save the picture: " + (x.message || x)); } };
   V.querySelectorAll('[data-role]').forEach(b => b.onclick = () => b.classList.toggle('on'));
   $('#psave').onclick = async () => { const m = $('#pmsg'); m.textContent = 'Saving…'; m.className = 'msg'; try { await claimName($('#un').value); await saveProfile({ roles: [...V.querySelectorAll('[data-role].on')].map(b => b.dataset.role).join(',') }); m.textContent = 'Saved'; m.className = 'msg ok'; setTimeout(render, 600); } catch (e) { m.textContent = e.message; m.className = 'msg bad'; } };
   if (!st.cinfo) api('/v1/cloud').then(x => { st.cinfo = x; if (st.acct) render(); }).catch(() => {}); }

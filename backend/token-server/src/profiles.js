@@ -5,7 +5,7 @@
 //   DELETE /v1/me/profile                    delete your profile, your follows (both ways), your blocks and your pictures
 //   POST   /v1/me/handle   {handle}          claim or change your @handle; the old one is freed at once
 //   GET    /v1/handles/:h                    is a handle free?                                              (optional)
-//   POST   /v1/me/avatar, /v1/me/banner      upload a picture: the raw WebP bytes as the body
+//   POST   /v1/me/avatar, /v1/me/banner      upload a picture: the raw WebP bytes as the body, or JSON { webp: base64 } (the desktop app)
 //   DELETE /v1/me/avatar, /v1/me/banner      remove it
 //   GET    /v1/pub/(avatars|banners)/:uid/:file.webp   the picture, cached for a year                       (public)
 //   GET    /v1/u/:handle                     a profile                                                       (optional)
@@ -59,6 +59,13 @@ async function readCapped(req, max) { // the body, or null when it is bigger tha
   const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.byteLength; } return out;
 }
 
+// pictures: WebP (the desktop app), JPEG and PNG (phones: Safari can't make WebP)
+const IMG_TYPES = { 'image/webp': 1, 'image/jpeg': 1, 'image/png': 1 }, EXT_TYPES = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
+export function pngSize(b) { if (b.length < 24 || b[0] !== 0x89 || b[1] !== 0x50 || b[2] !== 0x4e || b[3] !== 0x47 || b[12] !== 0x49 || b[13] !== 0x48) return null; const dv = new DataView(b.buffer, b.byteOffset, b.byteLength); return { w: dv.getUint32(16), h: dv.getUint32(20), animated: false, ext: 'png' }; }
+export function jpegSize(b) { if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) return null; let i = 2;
+  while (i + 9 < b.length) { if (b[i] !== 0xff) { i++; continue; } const mk = b[i + 1]; if (mk === 0xff) { i++; continue; } if (mk === 0xd8 || mk === 0x01 || (mk >= 0xd0 && mk <= 0xd7)) { i += 2; continue; }
+    const len = (b[i + 2] << 8) | b[i + 3]; if (mk >= 0xc0 && mk <= 0xcf && mk !== 0xc4 && mk !== 0xc8 && mk !== 0xcc) return { h: (b[i + 5] << 8) | b[i + 6], w: (b[i + 7] << 8) | b[i + 8], animated: false, ext: 'jpg' }; i += 2 + len; }
+  return null; }
 // WebP header: size of the picture, or null when it isn't a (still) WebP
 export function webpSize(b) {
   const s = (o, n) => String.fromCharCode(...b.subarray(o, o + n));
@@ -166,10 +173,10 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
   const cardOf = x => ({ handle: x.handle, name: x.name, bio: x.bio, avatar: pic(x.avatar), verified: !!x.verified, private: !!x.private });
 
   /* ---------- public pictures ---------- */
-  { const pm = p.match(/^\/v1\/pub\/(avatars|banners)\/([A-Za-z0-9_-]{1,128})\/([a-f0-9]{24})\.webp$/); if (pm) {
+  { const pm = p.match(/^\/v1\/pub\/(avatars|banners)\/([A-Za-z0-9_-]{1,128})\/([a-f0-9]{24})\.(webp|jpg|png)$/); if (pm) {
     if (m !== 'GET') return fail(405, 'Not allowed');
-    const obj = env.FILES && await env.FILES.get(`pub/${pm[1]}/${pm[2]}/${pm[3]}.webp`); if (!obj) return fail(404, 'No picture');
-    return new Response(obj.body, { headers: { 'content-type': 'image/webp', 'content-length': String(obj.size), 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*' } }); }
+    const obj = env.FILES && await env.FILES.get(`pub/${pm[1]}/${pm[2]}/${pm[3]}.${pm[4]}`); if (!obj) return fail(404, 'No picture');
+    return new Response(obj.body, { headers: { 'content-type': EXT_TYPES[pm[4]], 'content-length': String(obj.size), 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*' } }); }
     if (p.startsWith('/v1/pub/')) return fail(404, 'No picture'); }
 
   /* ---------- handle availability ---------- */
@@ -262,12 +269,17 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
     if (!env.FILES) return fail(503, 'Storage is not enabled');
     const row = await ensure(u);
     if (m === 'POST' || m === 'PUT') {
-      const ct = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase(); if (ct && ct !== 'image/webp') return fail(415, 'Use a WebP picture');
-      const b = await readCapped(req, kind.max); if (!b) return fail(413, `Keep the ${col === 'avatar' ? 'picture' : 'header'} under ${kind.max / 1024} KB`);
-      const sz = webpSize(b); if (!sz) return fail(415, 'Use a WebP picture'); if (sz.animated) return fail(415, 'Animated images are not supported');
+      const ct = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase(), big = `Keep the ${col === 'avatar' ? 'picture' : 'header'} under ${kind.max / 1024} KB`;
+      if (ct && !IMG_TYPES[ct] && ct !== 'application/json') return fail(415, 'Use a WebP, JPEG or PNG picture');
+      let b; if (ct === 'application/json') { // the desktop app sends JSON only: { data: 'data:image/...;base64,...' } (or { webp: base64 })
+        const t = await readCapped(req, Math.ceil(kind.max * 4 / 3) + 200); if (!t) return fail(413, big); let j = null; try { j = JSON.parse(new TextDecoder().decode(t)); } catch (e) { }
+        const d = j && (typeof j.data === 'string' ? j.data : typeof j.webp === 'string' ? j.webp : null); if (!d) return fail(400, 'Send { data: a data: URL of the picture }');
+        try { b = Uint8Array.from(atob(d.replace(/^data:image\/(webp|jpeg|png);base64,/, '')), c => c.charCodeAt(0)); } catch (e) { return fail(400, 'That picture is not valid base64'); } if (b.byteLength > kind.max) return fail(413, big); }
+      else { b = await readCapped(req, kind.max); if (!b) return fail(413, big); }
+      const sz = (w => w && { ...w, ext: 'webp' })(webpSize(b)) || pngSize(b) || jpegSize(b); if (!sz) return fail(415, 'Use a WebP, JPEG or PNG picture'); if (sz.animated) return fail(415, 'Animated images are not supported');
       const r = sz.w / sz.h; if (sz.w < kind.w[0] || sz.w > kind.w[1] || r < kind.ratio * 0.95 || r > kind.ratio * 1.05) return fail(400, col === 'avatar' ? 'The picture should be approximately 400 × 400 pixels' : 'The header should be approximately 1500 × 500 pixels');
-      const key = `pub/${kind.dir}/${u.uid}/${rand()}.webp`;
-      await env.FILES.put(key, b, { httpMetadata: { contentType: 'image/webp', cacheControl: 'public, max-age=31536000, immutable' } });
+      const key = `pub/${kind.dir}/${u.uid}/${rand()}.${sz.ext}`;
+      await env.FILES.put(key, b, { httpMetadata: { contentType: EXT_TYPES[sz.ext], cacheControl: 'public, max-age=31536000, immutable' } });
       await DB.prepare(`UPDATE profiles SET ${col} = ?, updated = ? WHERE uid = ?`).bind(key, Date.now(), u.uid).run();
       if (row[col] && row[col] !== key) await env.FILES.delete(row[col]);
       return json({ ok: true, [col]: pic(key) });

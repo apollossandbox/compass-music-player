@@ -97,4 +97,20 @@ const r302 = await call('/artist/sxteenways');
 ok('/artist/<handle> opens the web app on the artist', r302.s === 302 && r302.h.get('location') === '/app#/artist/sxteenways', [r302.s, r302.h.get('location')]);
 ok('unlinking works', (await call('/v1/admin/relink', { as: ADMIN, body: { ids: ['sxteen-ways-big-hater'], handle: null } })).s === 200 && (await call('/v1/artist/sxteenways')).j.releases.length === 1);
 
+// profile pictures: the desktop sends JSON (a data: URL), phones send JPEG or PNG
+{ const png = (w, h) => { const b = new Uint8Array(40); b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]); const dv = new DataView(b.buffer); dv.setUint32(16, w); dv.setUint32(20, h); return b; };
+  const jpg = (w, h) => new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0xff, 0xc0, 0, 17, 8, h >> 8, h & 255, w >> 8, w & 255, 3, 1, 0x22, 0, 2, 0x11, 1, 3, 0x11, 1, 0xff, 0xd9]);
+  const b64 = u => Buffer.from(u).toString('base64');
+  let r = await call('/v1/me/avatar', { as: ART, body: { data: 'data:image/png;base64,' + b64(png(400, 400)) } });
+  ok('the desktop sets a picture with JSON', r.s === 200 && /^\/v1\/pub\/avatars\/u2\/[a-f0-9]{24}\.png$/.test(r.j.avatar), r.j);
+  const g = await call(r.j.avatar); ok('the PNG picture is served as PNG', g.s === 200 && g.h.get('content-type') === 'image/png');
+  r = await call('/v1/me/avatar', { as: ART, raw: jpg(512, 512), type: 'image/jpeg' });
+  ok('a phone sets a JPEG picture', r.s === 200 && /\.jpg$/.test(r.j.avatar), r.j);
+  ok('the profile shows the new picture', (await call('/v1/me/profile', { as: ART })).j.profile.avatar === r.j.avatar);
+  ok('a wide picture is refused for the avatar', (await call('/v1/me/avatar', { as: ART, raw: jpg(900, 300), type: 'image/jpeg' })).s === 400);
+  ok('junk is refused', (await call('/v1/me/avatar', { as: ART, body: { data: 'data:image/png;base64,' + b64(new Uint8Array(30)) } })).s === 415);
+  ok('a header picture can be JPEG too', (await call('/v1/me/banner', { as: ART, raw: jpg(1500, 500), type: 'image/jpeg' })).s === 200);
+  r = await call('/v1/me/profile', { as: ART, method: 'PUT', body: { roles: ['artist', 'producer'] } });
+  ok('roles save and come back', r.s === 200 && (await call('/v1/me/profile', { as: ART })).j.profile.roles.join() === 'artist,producer'); }
+
 console.log(fails ? `\n${fails} failed` : '\nall passed'); await mf.dispose(); process.exit(fails ? 1 : 0);
