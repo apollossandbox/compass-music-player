@@ -1,5 +1,5 @@
 {
-  "version": "2.0.106",
+  "version": "2.0.107",
   "installerVersion": "2.0.102",
   "live": {
     "shell": "caad4f44004ff4c6",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "9fb0c264087be1e9cbc8b00c945d7ab0fe6ea087be80201d7012f1635288555b",
-        "size": 2538184
+        "sha256": "0e4ee41f45eb6efe705c06fde33fc790cb933367ad743823bdb59c8432addb5f",
+        "size": 2539935
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,18 @@
   "file": "Compass-Setup.exe",
   "size": 85310958,
   "sha256": "ac7f180a7915b78ea1da4ea60a6561dd65b28bcd9f779920eca546c65b7befd7",
-  "notes": "Size your pictures: choosing a profile picture or a header picture now lets you zoom and move it inside the frame (a circle for your profile picture) before it's saved, in the app and on your phone. Feed: the sidebar item is now called Feed. Your profile button sits in the Messages header instead of over it, and the Encrypted label shrinks to a lock instead of being cut off when space is tight. Windows like Edit profile are sharp again: they no longer sit on half pixels, which made their text and pictures look blurry. Artist pages: add a separate hero picture for phones (a tall 4:5 picture), sized in the same frame tool. Wide screens and the app use the wide one, so the hero is no longer zoomed in on phones. Set both from your artist page editor, in the app or on your phone. CD Creator, Simple: in 3D, the vinyl's inner sleeves and the spines pop out on their own when you pick them, like in Advanced. Part alone, under the 3D view, shows whichever part you pick by itself. CD Creator: the play, previous, next and volume buttons are gone from Advanced's tool column. Simple has its own small playback bar at the top left of the canvas; press M to hide or show it.",
+  "notes": "CD Player: any project with a vinyl can switch between its CD and its vinyl. Main format in Project details now only picks which one shows first. Same on your phone. The CD that comes up when you're idle no longer goes blank when the next song starts. If the next song is from another album, that album's CD comes up instead. Smoother 3D: opening the case, flipping and changing discs in the CD Player run at full frame rate (they were held to 30 frames a second). Auto 3D quality no longer drops to Low because of the short pause while a new disc loads, and never goes below Medium by itself.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.107",
+      "d": "2026-11-26",
+      "items": [
+        "CD Player: any project with a vinyl can switch between its CD and its vinyl. Main format in Project details now only picks which one shows first. Same on your phone.",
+        "The CD that comes up when you're idle no longer goes blank when the next song starts. If the next song is from another album, that album's CD comes up instead.",
+        "Smoother 3D: opening the case, flipping and changing discs in the CD Player run at full frame rate (they were held to 30 frames a second). Auto 3D quality no longer drops to Low because of the short pause while a new disc loads, and never goes below Medium by itself."
+      ]
+    },
     {
       "v": "2.0.106",
       "d": "2026-11-26",
@@ -282,17 +291,6 @@
       "items": [
         "A Mac version of Compass Music Player (test build), for Apple Silicon and Intel Macs.",
         "On a Mac, a new full version opens the download page instead of the Windows installer. Fixes still install by themselves."
-      ]
-    },
-    {
-      "v": "2.0.87",
-      "d": "2026-11-26",
-      "items": [
-        "CD Creator works like Photoshop: a menu bar (File, Edit, Image, Layer, Select, Filter, View, Window), and panels you can dock left or right, float (up to 6), group into tabs, resize, collapse to icons and reopen from Window. Workspaces: Essentials, Painting, Typography and 3D, with Reset.",
-        "New panels: History, Color, Swatches, Character, Paragraph, Adjustments, Navigator and Info.",
-        "New tools with Photoshop's shortcuts: Marquee (M), Lasso (L), Magic Wand (W), Brush (B), Eraser (E), Paint Bucket and Gradient (G), Eyedropper (I), Crop (C), Free Transform with skew and flip (Ctrl+T), rulers and guides (Ctrl+R).",
-        "Adjustment layers (Brightness/Contrast, Levels, Curves, Hue/Saturation, Color Balance, Black & White, Invert), layer masks, clipping masks (Ctrl+Alt+G), Merge Down, and filters (Gaussian Blur, Sharpen, Add Noise, Motion Blur). Everything shows on the 3D case and in exports.",
-        "Pictures in vinyl designs and in designs kept under Designs now load at start-up, back up and sync like the rest."
       ]
     }
   ]
