@@ -1,5 +1,5 @@
 {
-  "version": "2.0.100",
+  "version": "2.0.101",
   "installerVersion": "2.0.95",
   "live": {
     "shell": "caad4f44004ff4c6",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "c6a078d8e48795ecc76cb182a3bb62a0d6d568b36482b6d78a0f9d9184b79dff",
-        "size": 2147537
+        "sha256": "ae880882cacbbdcf1eb466d331490f963e933ada06c217ce80f461773b57e65d",
+        "size": 2288784
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,20 @@
   "file": "Compass-Setup.exe",
   "size": 85274252,
   "sha256": "dc81188ebaca8ad57a1ad942cd82256f5ab24292c315baacb5f19e06d63adb5a",
-  "notes": "Vinyl: the inner sleeve is now a real sleeve, printed on both sides. It has a new Inner sleeve back part with its own design, and its paper is closed on three sides with the open side where the record slides out. Existing vinyl designs get a plain back in the sleeve's colour, ready to design.",
+  "notes": "New Simple CD Creator for beginners: a big canvas, live part thumbnails, and seven labelled tools (Layouts, Photo, Text, Shapes, Background, Song list, Case). Tap anything to edit it in a sheet below. Eight ready layouts fill in your cover, title, artist and songs, and a copy of your design is always kept under Designs. Simple editing works live on the 3D case too. Drop pictures from your computer or the Photo sheet onto the print view or the case: they snap to the part's edges, centre and safe lines. Hold Alt or Ctrl to place freely. A key-binds bar under the canvas in both Simple and Advanced shows the shortcuts that apply right now. Hide it from the bar, or bring it back from View. Settings › UI defaults › Editor mode: Simple by default, Advanced by default, or Dynamic (each editor remembers the mode you left it in, across restarts). The switch sits at the top right of the editor. Fixed: Edit › Fill on the background now fills it, and the Fit tooltip shows its shortcut.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.101",
+      "d": "2026-11-26",
+      "items": [
+        "New Simple CD Creator for beginners: a big canvas, live part thumbnails, and seven labelled tools (Layouts, Photo, Text, Shapes, Background, Song list, Case). Tap anything to edit it in a sheet below. Eight ready layouts fill in your cover, title, artist and songs, and a copy of your design is always kept under Designs.",
+        "Simple editing works live on the 3D case too. Drop pictures from your computer or the Photo sheet onto the print view or the case: they snap to the part's edges, centre and safe lines. Hold Alt or Ctrl to place freely.",
+        "A key-binds bar under the canvas in both Simple and Advanced shows the shortcuts that apply right now. Hide it from the bar, or bring it back from View.",
+        "Settings › UI defaults › Editor mode: Simple by default, Advanced by default, or Dynamic (each editor remembers the mode you left it in, across restarts). The switch sits at the top right of the editor.",
+        "Fixed: Edit › Fill on the background now fills it, and the Fit tooltip shows its shortcut."
+      ]
+    },
     {
       "v": "2.0.100",
       "d": "2026-11-26",
@@ -264,17 +275,6 @@
         "CD Creator layers: Ctrl-click and Shift-click select several layers in the Layers panel and on the canvas, drag on empty space to box-select, Ctrl+A selects all. Moving, resizing, nudging, deleting, duplicating, hiding, locking, opacity and blend now apply to every selected layer. Layer groups: Ctrl+G and Ctrl+Shift+G.",
         "CD Creator: right-drag or middle-drag pans the print sheet and the 3D camera. Selection handles are no longer cut off on thin spines. Slider values can be typed. The parts bar and the content drawer sit above the scrollbar.",
         "New player bar: one rounded bar with the song's waveform as the progress line (click or drag to jump), shuffle, queue, devices, EQ and volume. The web player uses the same bar on wide screens; phones get compact controls with a thin progress line."
-      ]
-    },
-    {
-      "v": "2.0.81",
-      "d": "2026-11-26",
-      "items": [
-        "Opening a CD shows its cover at once, then the 3D case fades in over it.",
-        "Showcase video: CDs turn to show the back of the case, then the disc comes out to show its label; vinyl shows the jacket back, then the record comes out on Side A and turns to Side B.",
-        "Spines are shown straight on and readable. A record inside its jacket is centred in the CD Player, viewer and CD Creator.",
-        "New part buttons: Record out (vinyl) and Disc out (CD). Records are smoother to show.",
-        "Vinyl stays off until you make one. Project details has a Main format: None (CD only, no switch), CD or Vinyl. The CD Player shows a CD | Vinyl switch only when one is chosen."
       ]
     }
   ]

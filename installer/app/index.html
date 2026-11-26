@@ -3250,6 +3250,177 @@ body:has(#ps.psui) :is(#ctx, #ctxsub) .ctx-i.has-sub.open { box-shadow: inset 3p
 @container cdr (max-width: 680px) { .ps.psui .cdr-body { grid-template-columns: minmax(0, 1fr); } }
 body:has(#ps.psui) .cdr-tip { font-size: 13px; } body:has(#ps.psui) .cdr-ghost { font-size: 14px; }
 /* ==== bh-readable:css:end ==== */
+/* ==== bh-simple:css:start ==== */
+/* bh-simple: the Simple CD Creator (a second layout over the same document as the Advanced editor) and the Simple | Advanced switch.
+   Simple fills the window (no sidebar, player bar or card margins: Exit is the way out), uses solid panels (Crystal's glass would sit
+   over artwork), 16 px type, 44 px targets, one selected look (the theme accent), one silver main button (Export) and three radii (8, 12, 16). */
+.edm { display: inline-flex; flex: none; align-items: center; gap: 2px; padding: 3px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); }
+.edm button { min-height: 38px; padding: 0 14px; border-radius: 8px; font: 700 15px/1 var(--f); color: var(--ink); background: transparent; }
+.edm button.on { background: var(--sx-acc); color: var(--sx-onacc); }
+.edm button:not(.on):hover { background: var(--hover); }
+.edm button:active { transform: scale(.96); }
+.uid-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; padding: 2px 0 12px; }
+.uid-o { text-align: left; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); color: var(--ink); display: flex; flex-direction: column; gap: 4px; }
+.uid-o b { font-size: 15px; } .uid-o span { font-size: 14px; line-height: 1.35; color: var(--ink2); }
+.uid-o:hover { background: var(--hover); } .uid-o.on { box-shadow: inset 0 0 0 2px var(--sx-acc); } .uid-o.on b::before { content: '✓ '; color: var(--sx-acct); }
+.edm.edm-adv { margin: 3px 0 3px 8px; padding: 2px; border-radius: 9px; }
+.edm.edm-adv button { min-height: 0; padding: 0 12px; font-size: 14px; border-radius: 7px; }
+:root { --sx-acc: var(--accent, #78bcff); --sx-onacc: #06080c; --sx-acct: var(--accent, #78bcff); --sxsolid: #0f131a; --sxstage: #06080c; }
+html[data-tone="light"] { --sxsolid: #eef1f4; --sxstage: #d9dee4; } /* under see-through panels (Crystal and the glass styles), so Simple's bars stay solid */
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --sx-acc: #1f6fd6; --sx-onacc: #ffffff; --sx-acct: #1858a8; } }
+:root[data-theme="light"] { --sx-acc: #1f6fd6; --sx-onacc: #ffffff; --sx-acct: #1858a8; }
+html[data-tone="light"] { --sx-acc: #1f6fd6; --sx-onacc: #ffffff; --sx-acct: #1858a8; }
+html[data-tone="dark"] { --sx-acc: #78bcff; --sx-onacc: #06080c; --sx-acct: #78bcff; }
+
+.sx { --r1: 8px; --r2: 12px; --r3: 16px; --sxp: var(--panel); --sxp2: var(--panel2); --sxbg: var(--bg); --sxpb: linear-gradient(var(--sxp), var(--sxp)), var(--sxsolid);
+  position: fixed; inset: 0; z-index: 66; display: grid; grid-template-columns: 132px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto;
+  background: var(--sxpb); color: var(--ink); font: 16px/1.35 var(--f); letter-spacing: 0; color-scheme: inherit; overflow: hidden; }
+/* solid, never see-through (Crystal and the glass styles make panels translucent) */
+.sx, .sx-top, .sx-rail, .sx-slot, .sx-exp > section, .sx-z, .sx-3dc, .sx-lyr { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.sx-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 8px 14px; min-height: 60px; background: var(--sxpb); border-bottom: 1px solid var(--line); min-width: 0; }
+.sx-top .grow { flex: 1 1 0; min-width: 8px; }
+.sx .btn { min-height: 44px; border-radius: var(--r2); font-size: 15px; padding: 0 14px; gap: 7px; }
+.sx .btn .ic { width: 20px; height: 20px; flex: none; }
+.sx .btn:disabled { opacity: .45; cursor: default; }
+.sx .btn.on { box-shadow: inset 0 0 0 2px var(--sx-acc); }
+.sx-name { display: flex; align-items: center; gap: 10px; min-width: 0; margin-left: 6px; }
+.sx-name b { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26vw; }
+.sx-seg { display: inline-flex; flex: none; padding: 3px; gap: 2px; border-radius: var(--r2); background: var(--sxp2); border: 1px solid var(--line); }
+.sx-seg button { min-height: 38px; padding: 0 13px; border-radius: var(--r1); font: 700 15px/1 var(--f); color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+.sx-seg button.on { background: var(--sx-acc); color: var(--sx-onacc); }
+.sx-seg button:not(.on):hover { background: var(--hover); }
+.sx-seg .ic { width: 18px; height: 18px; }
+.sx-partbtn { display: none; }
+.sx.narrow .sx-partbtn { display: inline-flex; }
+.sx.narrow { grid-template-columns: 0 minmax(0, 1fr); } .sx.narrow .sx-rail { display: none; }
+.sx.tight .sx-top { gap: 5px; padding: 8px 10px; } .sx.tight .sx-top .btn { padding: 0 10px; } .sx.tight .sx-seg button { padding: 0 10px; } .sx.tight .sx-name b { max-width: 14vw; } .sx.tight .edm button { padding: 0 11px; }
+
+/* the parts rail */
+.sx-rail { grid-row: 2 / 4; grid-column: 1; overflow-y: auto; overflow-x: hidden; padding: 10px 8px; display: flex; flex-direction: column; gap: 6px; background: var(--sxpb); border-right: 1px solid var(--line); }
+.sx-part { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 7px 4px 6px; border-radius: var(--r2); border: 2px solid transparent; color: var(--ink); font: 700 15px/1.2 var(--f); text-align: center; }
+.sx-part:hover { background: var(--hover); }
+.sx-part.on { border-color: var(--sx-acc); background: var(--sxp2); }
+.sx-part.on::after { content: ''; position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--sx-acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.sx-pth { width: 96px; height: 80px; display: grid; place-items: center; }
+.sx-pth canvas { max-width: 96px; max-height: 80px; border-radius: 3px; box-shadow: 0 1px 5px rgba(0,0,0,.35); }
+.sx-pth .sx-sp2 { display: grid; gap: 6px; }
+
+/* the canvas */
+.sx-stage { grid-row: 2; grid-column: 2; position: relative; min-width: 0; min-height: 0; background: linear-gradient(var(--sxbg), var(--sxbg)), var(--sxstage); overflow: hidden; }
+.sx-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+.sx-stage > #cdview { position: absolute; inset: 0; }
+.sx-stage > #cdview canvas.cd3d { width: 100%; height: 100%; display: block; }
+.sx-note { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: calc(100% - 260px); padding: 7px 14px; border-radius: var(--r2); background: var(--sxpb); border: 1px solid var(--line); color: var(--ink2); font-size: 14.5px; text-align: center; pointer-events: none; }
+.sx-note b { color: var(--ink); }
+.sx-z { position: absolute; right: 12px; bottom: 10px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: var(--r2); background: var(--sxpb); border: 1px solid var(--line); }
+.sx-z button { min-width: 40px; min-height: 40px; border-radius: var(--r1); font: 700 15px/1 var(--f); color: var(--ink); padding: 0 8px; }
+.sx-z button:hover { background: var(--hover); }
+.sx-droptip { position: absolute; z-index: 6; pointer-events: none; padding: 5px 10px; border-radius: 8px; background: rgba(10,12,16,.92); color: #fff; font: 700 14px/1.2 var(--f); white-space: nowrap; }
+/* the key-binds bar: its own row under the canvas, in Simple and in Advanced */
+.sx-keys, .ps.psui > .kbar { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 34px; padding: 4px 10px 4px 14px; background: var(--sxp, var(--p1)); border-top: 1px solid var(--line); color: var(--ink2); overflow: hidden; }
+.sx-keys[hidden], .ps.psui > .kbar[hidden] { display: none; }
+.kb-list { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 16px; overflow: hidden; } /* items that don't fit are left out whole, from the end (kbFit) */
+/* toasts in Simple: at the top, under the bar, never over the sheet */
+body.sx-on .toast { left: 50%; right: auto; top: 70px; bottom: auto; transform: translate(-50%, -12px); z-index: 90; }
+body.sx-on .toast.show { transform: translate(-50%, 0); }
+.kb-i { flex: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font: 14px/1.2 var(--f); color: var(--ink); }
+.kb-i kbd { display: inline-block; min-width: 22px; padding: 1px 7px; border-radius: 5px; border: 1px solid var(--kb-edge, rgba(128,128,128,.55)); border-bottom-width: 2px; background: var(--kb-cap, rgba(128,128,128,.16)); color: var(--ink); font: 700 13.5px/1.35 var(--f); text-align: center; }
+.kb-x { flex: none; margin-left: 8px; padding: 4px 10px; border-radius: 8px; color: var(--ink); font: 700 13.5px/1 var(--f); border: 1px solid var(--kb-edge, rgba(128,128,128,.55)); background: transparent; }
+.kb-x:hover { background: var(--hover); color: var(--ink); }
+.ps.psui > .kbar { grid-column: 3; grid-row: 6; background: linear-gradient(var(--p1), var(--p1)), var(--sxsolid); }
+.sx-keys { background: linear-gradient(var(--sxp), var(--sxp)), var(--sxsolid); } .sx-keys kbd, .sx-keys .kb-x { font-size: 14px; }
+.ps.psui > .kbar .kb-i { font-size: calc(14px / var(--appz, 1)); } .ps.psui > .kbar kbd { font-size: calc(13.5px / var(--appz, 1)); } .ps.psui > .kbar .kb-x { font-size: calc(13.5px / var(--appz, 1)); }
+.ps.psui.kb-on { grid-template-rows: 36px 46px 38px minmax(0, 1fr) 32px auto; }
+.ps.psui.kb-on > .ps-tools, .ps.psui.kb-on > .psu-col { grid-row-end: 7; }
+.sx-z output { min-width: 50px; text-align: center; font-size: 14.5px; font-weight: 700; }
+.sx-lyr { position: absolute; right: 12px; top: 12px; }
+.sx-lyr .btn { background: var(--sxpb); }
+.sx-3dc { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 6px; padding: 4px; border-radius: var(--r2); background: var(--sxpb); border: 1px solid var(--line); }
+.sx-intro { margin: 10px 16px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 14px; border-radius: var(--r3); background: var(--sxpb); border: 1px solid var(--sx-acc); font-size: 15px; }
+.sx-intro p { margin: 0; flex: 1 1 280px; }
+
+/* the bottom: tool strip, or a sheet */
+.sx-keys { grid-row: 3; grid-column: 2; }
+.sx-slot { grid-row: 4; grid-column: 1 / -1; background: var(--sxpb); border-top: 1px solid var(--line); min-width: 0; }
+.sx-tools { display: flex; justify-content: center; gap: 6px; padding: 8px 12px; overflow-x: auto; }
+.sx-tool { flex: 0 0 auto; width: 96px; min-height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: var(--r2); color: var(--ink); font: 700 15px/1.1 var(--f); }
+.sx-tool .ic { width: 24px; height: 24px; }
+.sx-tool:hover { background: var(--hover); }
+.sx-tool.on { background: var(--sxp2); box-shadow: inset 0 0 0 2px var(--sx-acc); }
+.sx-sheet { padding: 10px 16px 12px; display: flex; flex-direction: column; gap: 10px; max-height: min(300px, 42vh); }
+.sx-sh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sx-sh h2 { margin: 0; font-size: 18px; font-weight: 800; }
+.sx-sh .sub { color: var(--ink2); font-size: 15px; }
+.sx-sh .grow { flex: 1; }
+.sx-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.sx-pill { min-height: 40px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--line); background: var(--sxp2); color: var(--ink); font: 700 15px/1 var(--f); display: inline-flex; align-items: center; gap: 6px; }
+.sx-pill.on { background: var(--sx-acc); color: var(--sx-onacc); border-color: var(--sx-acc); }
+.sx-pill:not(.on):hover { background: var(--hover); }
+.sx-body { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 2px 2px 4px; }
+.sx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sx-lab { font-size: 15px; font-weight: 700; color: var(--ink2); min-width: 64px; }
+.sx-chip { min-height: 44px; padding: 0 16px; border-radius: var(--r2); border: 1px solid var(--line); background: var(--sxp2); color: var(--ink); font: 700 15px/1.1 var(--f); display: inline-flex; align-items: center; gap: 8px; }
+.sx-chip:hover { background: var(--hover); }
+.sx-chip.on { box-shadow: inset 0 0 0 2px var(--sx-acc); }
+.sx-chip.on::before { content: '✓'; color: var(--sx-acct); font-weight: 800; }
+.sx-chip .ic { width: 20px; height: 20px; }
+.sx-chip.big { min-height: 52px; font-size: 16px; }
+.sx-chip.danger { color: #e5484d; }
+.sx-chip small { font-weight: 400; color: var(--ink2); font-size: 14px; }
+.sx-font { font-size: 18px; font-weight: 400; min-width: 0; }
+.sx-sw { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--line); box-shadow: inset 0 0 0 1px rgba(128,128,128,.4); flex: none; position: relative; }
+.sx-sw.on { box-shadow: 0 0 0 3px var(--sxp), 0 0 0 5px var(--sx-acc); }
+.sx-sw.on::after { content: '✓'; position: absolute; inset: 0; display: grid; place-items: center; font-weight: 900; color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; }
+.sx-cust { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: var(--r2); border: 1px solid var(--line); background: var(--sxp2); font-weight: 700; font-size: 15px; }
+.sx-cust input { width: 34px; height: 30px; border: 0; padding: 0; background: none; }
+.sx-sl { display: flex; align-items: center; gap: 8px; flex: 1 1 320px; max-width: 560px; }
+.sx-sl > span { font-size: 15px; font-weight: 700; color: var(--ink2); min-width: 92px; }
+.sx-sl input[type=range] { flex: 1; min-width: 120px; height: 28px; accent-color: var(--sx-acc); }
+.sx-sl output { min-width: 44px; text-align: right; font-size: 16px; font-weight: 700; }
+.sx-sl button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--sxp2); color: var(--ink); font: 800 18px/1 var(--f); flex: none; }
+.sx-ta { width: min(640px, 100%); min-height: 64px; max-height: 120px; resize: vertical; padding: 10px 12px; border-radius: var(--r2); border: 1px solid var(--line); background: var(--sxbg); color: var(--ink); font: 18px/1.35 var(--f); }
+.sx-in { min-height: 44px; padding: 0 12px; border-radius: var(--r2); border: 1px solid var(--line); background: var(--sxbg); color: var(--ink); font: 17px var(--f); width: min(520px, 100%); }
+.sx-sel { min-height: 44px; padding: 0 10px; border-radius: var(--r2); border: 1px solid var(--line); background: var(--sxp2); color: var(--ink); font: 15px var(--f); }
+.sx-note2 { color: var(--ink2); font-size: 15px; margin: 0; }
+.sx-tiles { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.sx-tile { flex: none; width: 112px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px; border-radius: var(--r2); border: 2px solid transparent; color: var(--ink); font: 700 15px/1.2 var(--f); text-align: center; }
+.sx-tile:hover { background: var(--hover); }
+.sx-tile.on { border-color: var(--sx-acc); background: var(--sxp2); }
+.sx-tile .th { width: 96px; height: 96px; border-radius: var(--r1); background: var(--sxp2) center / cover no-repeat; display: grid; place-items: center; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.sx-tile .th canvas, .sx-tile .th img { width: 96px; height: 96px; object-fit: contain; display: block; }
+.sx-tile span { max-width: 104px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sx-tiles.small .sx-tile { width: 92px; } .sx-tiles.small .sx-tile .th, .sx-tiles.small .sx-tile .th canvas, .sx-tiles.small .sx-tile .th img { width: 76px; height: 76px; }
+.sx-grp { display: flex; flex-direction: column; gap: 6px; }
+.sx-grp > h3 { margin: 0; font-size: 15px; font-weight: 800; color: var(--ink2); }
+.sx-lrow { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 8px; border-radius: var(--r2); border: 1px solid var(--line); background: var(--sxp2); }
+.sx-lrow.on { box-shadow: inset 0 0 0 2px var(--sx-acc); }
+.sx-lrow .nm { flex: 1; min-width: 0; text-align: left; font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); min-height: 44px; }
+.sx-lrow .nm small { font-weight: 400; color: var(--ink2); font-size: 14px; margin-left: 6px; }
+.sx-lrow .ty { width: 36px; height: 36px; border-radius: var(--r1); display: grid; place-items: center; background: var(--sxbg); flex: none; }
+.sx-lrow .btn { min-height: 40px; padding: 0 11px; font-size: 14.5px; }
+.sx-lrow.off .nm { opacity: .55; }
+
+/* Export */
+.sx-exp { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: var(--scrim); }
+.sx-exp > section { width: min(620px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow-y: auto; padding: 18px 20px; border-radius: var(--r3); background: var(--sxpb); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.7); }
+.sx-exp h2 { margin: 0; font-size: 20px; }
+.sx-eo { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 12px 14px; min-height: 64px; border-radius: var(--r2); border: 1px solid var(--line); background: var(--sxp2); color: var(--ink); }
+.sx-eo:hover { box-shadow: inset 0 0 0 2px var(--sx-acc); }
+.sx-eo .ic { width: 26px; height: 26px; flex: none; }
+.sx-eo b { display: block; font-size: 17px; }
+.sx-eo span { display: block; font-size: 15px; color: var(--ink2); margin-top: 2px; }
+.sx-eo:disabled { opacity: .5; }
+.sx-chk { border-radius: var(--r2); padding: 10px 12px; border: 1px solid #e0a030; background: var(--sxp2); display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.sx-chk > div { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.sx-chk .btn { min-height: 38px; }
+.sx-pdot { position: absolute; top: 6px; left: 6px; width: 12px; height: 12px; border-radius: 50%; background: #e0a030; box-shadow: 0 0 0 2px var(--sxp); }
+.sx-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: var(--ink2); }
+.sx-tool:active, .sx-part:active, .sx-chip:active, .sx-pill:active, .sx-tile:active, .sx-sw:active, .sx-seg button:active, .sx-eo:active, .sx-z button:active { transform: scale(.96); }
+.sx :focus-visible { outline: 3px solid var(--sx-acc); outline-offset: 2px; }
+body.reduce-motion .sx :active { transform: none !important; }
+body.cdwin .sx { z-index: 66; }
+body.sx-on #bar, body.sx-on .side-show, body.sx-on #upw { display: none !important; } /* Simple fills the window: no player bar over it */
+/* ==== bh-simple:css:end ==== */
 </style>
 
 <div class="cgbg" id="cgbg" aria-hidden="true"></div>
@@ -6554,7 +6725,7 @@ function vwTrack(k) { if (UI.vw && UI.vw.store) { const c = cdCol(), ts = colTra
 function vwHelp() { toast('Space play · ←/→ song · [ ] CD · O open · D disc · A spin · -/= speed · R reset · L songs · H hide · F full screen · V video · Esc close'); }
 function closeViewer() { if (UI.vwPend && !UI.vw) { UI.vwPend = 0; const v = $('#viewer'); v.classList.remove('open'); v.inert = true; $('#vwstage').classList.remove('c3-wait'); return; } /* closed before the 3D was made */
   if (UI.vw && UI.vw.idleOpen) UI.idleNo = UI.vwCol || (UI.vw && UI.vw.colId) || UI.idleNo; /* closed the CD that came up by itself */
-  if (UI.vw && UI.vw.fromCp) { S.cpAdv = false; UI.cpId = UI.vwCol || UI.cpId; save(); const b = $('#vwsimple'); if (b) b.hidden = true; setTimeout(() => { if (S.view === 'cdplayer') renderMain(); }, 0); } // back to the simple player
+  if (UI.vw && UI.vw.fromCp) { S.cpAdv = false; edModeSet('cdplayer', 'simple'); /* bh-simple */ UI.cpId = UI.vwCol || UI.cpId; save(); const b = $('#vwsimple'); if (b) b.hidden = true; setTimeout(() => { if (S.view === 'cdplayer') renderMain(); }, 0); } // back to the simple player
   if (!UI.vw) return; if (UI.vw.store) { clearTimeout(UI.prevT); if (S.playing && S.cur && S.cur === UI.vw.prevId) toggle(); } /* stop a preview, never music you were already playing */ const sv = UI.vw.saved; UI.vw = null; UI.vwCol = null; vwEnv(); $('#viewer').classList.remove('bare', 'flat'); $$('#vwstage > .c3-flat').forEach(x => x.remove()); const vl = $('#vwlist'); if (vl) vl.hidden = true;
   const v = $('#viewer'); v.classList.remove('open'); v.inert = true; if (UI.vwFull) vwFullSet(false);
   if (C3 && sv) { C3.tx = sv.tx; C3.ty = sv.ty; C3.tz = sv.tz; S.cd.open = sv.open; S.cd.discOut = sv.disc; C3.r.domElement.remove(); C3.w = 0; UI.texLazy = true; try { buildCase(); } finally { UI.texLazy = false; } } /* art is painted when a case next shows */
@@ -7388,7 +7559,7 @@ function renderPsStatus() { renderPsFaces();
   const el = $('#psstatus'), c = cdCol(); if (!el || !c) return;
   const three = S.cd.view === '3d', sh = SHEETS[S.cd.sheet], ts = colTracks(c), sec = totalSec(ts) + Math.max(0, ts.length - 1) * 2;
   const z = three ? Math.round(44 / ((C3 && C3.tz) || 44) * 100) : Math.round((S.cd.zoom || 1) * 100);
-  el.innerHTML = `${three ? '' : `<button class="pss-b txt ${S.cd.grid ? 'on' : ''}" data-act="cd-grid" title="Grid (${MOD}')">Grid</button><button class="pss-b txt ${S.cd.snap === false ? '' : 'on'}" data-act="cd-snapt" title="Snap (${MOD};). Hold Alt while dragging to flip it.">Snap</button><button class="pss-b txt ${sgOn() ? 'on' : ''}" data-act="cd-sguides" title="Smart guides: pink lines when a layer lines up with another layer or the panel, and equal gaps">Smart guides</button><span class="pso-sep"></span>`}<button class="pss-b" data-act="cd-zoom" data-k="out" aria-label="Zoom out" title="Zoom Out (${MOD}-)">${ico('minus', 12)}</button><span class="pss-z">${z}%</span><button class="pss-b" data-act="cd-zoom" data-k="in" aria-label="Zoom in" title="Zoom In (${MOD}+)">${ico('plus', 12)}</button>${three ? '' : '<button class="pss-b txt" data-act="cd-zoom" data-k="fit" title="Fit on Screen (${MOD}0)">Fit</button>'}
+  el.innerHTML = `${three ? '' : `<button class="pss-b txt ${S.cd.grid ? 'on' : ''}" data-act="cd-grid" title="Grid (${MOD}')">Grid</button><button class="pss-b txt ${S.cd.snap === false ? '' : 'on'}" data-act="cd-snapt" title="Snap (${MOD};). Hold Alt while dragging to flip it.">Snap</button><button class="pss-b txt ${sgOn() ? 'on' : ''}" data-act="cd-sguides" title="Smart guides: pink lines when a layer lines up with another layer or the panel, and equal gaps">Smart guides</button><span class="pso-sep"></span>`}<button class="pss-b" data-act="cd-zoom" data-k="out" aria-label="Zoom out" title="Zoom Out (${MOD}-)">${ico('minus', 12)}</button><span class="pss-z">${z}%</span><button class="pss-b" data-act="cd-zoom" data-k="in" aria-label="Zoom in" title="Zoom In (${MOD}+)">${ico('plus', 12)}</button>${three ? '' : '<button class="pss-b txt" data-act="cd-zoom" data-k="fit" title="Fit on Screen (' + MOD + '0)">Fit</button>'}
     <span class="pso-sep"></span><span>${three ? (vinOn(c) ? '12 in LP jacket, inner sleeve and record' : `${S.cd.caseType === 'slim' ? 'Slim jewel case' : 'Jewel case'}, ${S.cd.tray} tray`) : `${sh.size} trim + ${isCD100(design(c)) || isVinD(design(c)) ? '⅛ in' : '3 mm'} bleed · 300 dpi`}</span><span class="grow"></span>`;
 }
 function renderFontDrop() {
@@ -8352,13 +8523,14 @@ PSU_PTR.grad = { d2: 1, down(e, at, P) { P.a = at; P.b = at; P.grad = 1; PSU.liv
       const g = o.gradKind === 'radial' ? tx.createRadialGradient(a.x, a.y, 0, a.x, a.y, Math.hypot(b.x - a.x, b.y - a.y)) : tx.createLinearGradient(a.x, a.y, b.x, b.y); g.addColorStop(0, c0); g.addColorStop(1, c1); tx.fillStyle = g; tx.fillRect(0, 0, tx.canvas.width, tx.canvas.height); }, 'Gradient'); } };
 PSU_LIVE.push((x, map) => { const P = PSU.live; if (!P || !P.grad || !P.b) return; const [a, b] = map(P.a.x, P.a.y), [c, d] = map(P.b.x, P.b.y); x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,.6)'; x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); x.lineWidth = 1.5; x.strokeStyle = '#fff'; x.stroke(); [[a, b], [c, d]].forEach(([u, v]) => { x.beginPath(); x.arc(u, v, 4, 0, Math.PI * 2); x.fillStyle = '#fff'; x.fill(); x.stroke(); }); });
 /* fill the selection (or the whole layer) with a colour; clear it */
-function psuFillSel(color, op = 1, label = 'Fill') { const T = psuPaintTarget(S.cd.sheet); if (!T) return; const col = T.mask ? (psuHSB(...psuRGB(color))[2] >= 50 ? '#ffffff' : '#000000') : color;
+function psuFillSel(color, op = 1, label = 'Fill') { if (!selLayer() && !(PSU.sel && PSU.sel.sheet === S.cd.sheet) && op >= 1) { const sd = design(cdCol())[S.cd.sheet]; if (!sd) return; sd.bg = color; UI.psStep = label; save(); renderCdPanel(); cdDirty(); return; } /* the Background is selected: fill it, not a new layer */
+  const T = psuPaintTarget(S.cd.sheet); if (!T) return; const col = T.mask ? (psuHSB(...psuRGB(color))[2] >= 50 ? '#ffffff' : '#000000') : color;
   psuFillWith({ ...T, op, erase: T.mask && col === '#000000' }, tx => { tx.fillStyle = col; tx.fillRect(0, 0, tx.canvas.width, tx.canvas.height); }, label); }
 function psuClearSel() { const L = selLayer(); if (!L || !PSU.sel || UI.cdSel.sheet !== PSU.sel.sheet || L.type === 'adj' && !(UI.psMask === L.id)) return false; if (L.locked) { lockedToast(); return true; }
   if (L.type !== 'img' && !(UI.psMask === L.id && L.mask)) { toast('Rasterize the layer to delete pixels from it (Layer › Rasterize).'); return true; }
   const T = psuPaintTarget(S.cd.sheet); if (!T) return true; psuFillWith({ ...T, erase: true }, tx => { tx.fillStyle = '#fff'; tx.fillRect(0, 0, tx.canvas.width, tx.canvas.height); }, 'Clear'); return true; }
 const PSU_FILLS = [['fg', 'Foreground Color'], ['bg', 'Background Color'], ['black', 'Black'], ['gray', '50% Gray'], ['white', 'White']];
-function psuFillDlg() { psuDlg({ title: 'Fill', body: `<label class="psu-sl"><span>Contents</span><select data-k="what" aria-label="Contents" style="grid-column:2/-1">${PSU_FILLS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>${psuSl('op', 'Opacity', 1, 100, 1, 100, ' %')}<p class="psu-note">${PSU.sel ? 'Fills the selection on the selected layer.' : 'Fills the whole selected layer.'}</p>`,
+function psuFillDlg() { psuDlg({ title: 'Fill', body: `<label class="psu-sl"><span>Contents</span><select data-k="what" aria-label="Contents" style="grid-column:2/-1">${PSU_FILLS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>${psuSl('op', 'Opacity', 1, 100, 1, 100, ' %')}<p class="psu-note">${PSU.sel ? 'Fills the selection on the selected layer.' : selLayer() ? 'Fills the whole selected layer.' : 'Fills the background of this part (at 100% opacity; less makes a new layer).'}</p>`,
   ok: d => { const k = d.querySelector('[data-k="what"]').value, C = psuC(); psuFillSel({ fg: C.fg, bg: C.bg, black: '#000000', gray: '#808080', white: '#ffffff' }[k], psuDlgVal(d, 'op') / 100); } }); }
 /* ---------- options ---------- */
 const psuBrushOpts = t => { const B = psuBr(t); return `<label class="pso-opt" title="Size, in pixels at 300 dpi ([ and ] change it)"><b>Size</b><input type="range" min="1" max="500" step="1" data-psopt="${t}.size" value="${B.size}" aria-label="Size"><output data-pso="${t}.size" data-u=" px">${B.size} px</output></label>`
@@ -9532,6 +9704,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.101', d: '2026-11-26', items: ['New Simple CD Creator for beginners: a big canvas, live part thumbnails, and seven labelled tools (Layouts, Photo, Text, Shapes, Background, Song list, Case). Tap anything to edit it in a sheet below. Eight ready layouts fill in your cover, title, artist and songs, and a copy of your design is always kept under Designs.', 'Simple editing works live on the 3D case too. Drop pictures from your computer or the Photo sheet onto the print view or the case: they snap to the part\'s edges, centre and safe lines. Hold Alt or Ctrl to place freely.', 'A key-binds bar under the canvas in both Simple and Advanced shows the shortcuts that apply right now. Hide it from the bar, or bring it back from View.', 'Settings › UI defaults › Editor mode: Simple by default, Advanced by default, or Dynamic (each editor remembers the mode you left it in, across restarts). The switch sits at the top right of the editor.', 'Fixed: Edit › Fill on the background now fills it, and the Fit tooltip shows its shortcut.'] },
   { v: '2.0.100', d: '2026-11-26', items: ['Vinyl: the inner sleeve is now a real sleeve, printed on both sides. It has a new Inner sleeve back part with its own design, and its paper is closed on three sides with the open side where the record slides out. Existing vinyl designs get a plain back in the sleeve\'s colour, ready to design.'] },
   { v: '2.0.99', d: '2026-11-26', items: ['The CD Creator in its own window now fills the whole window, edge to edge.'] },
   { v: '2.0.98', d: '2026-11-26', items: ['Music Store: albums can be sold with paid checkout (Stripe). Buy $X.XX opens a short check in your browser, then Stripe; the sealed copy arrives in your library after payment. Free albums and redeem codes work as before. Checkout turns on per album once the store owner enables it.'] },
@@ -10046,7 +10219,7 @@ function renderCDPlayer(m) {
   { const k = pcolors(src); m.style.setProperty('--cpg1', k[0] || '#222'); m.style.setProperty('--cpg2', k[1] || k[0] || '#111'); } // background: the project's colors
   UI.cpOn = true; spMount3D(c); if (C3) { S.cd.open = !!UI.cpOpen; S.cd.discOut = !!UI.cpDisc; } cpPrefetch(); [L[UI.cpI - 1], L[UI.cpI + 1]].forEach(x => x && imgW(artOf(x) || artFull(x), 420, 1)); /* the discs either side: their stand-in covers ready */
   UI.cpCur = S.cur; UI.cpPlay = S.playing;
-  if (S.cpAdv && !UI.vw) setTimeout(() => { if (S.view === 'cdplayer' && S.cpAdv && !UI.vw && !UI.cpGrid) act('cp-adv', { dataset: {} }); }, 0); // you last used the advanced player
+  if (edMode('cdplayer') === 'advanced' /* bh-simple */ && !UI.vw) setTimeout(() => { if (S.view === 'cdplayer' && edMode('cdplayer') === 'advanced' && !UI.vw && !UI.cpGrid) act('cp-adv', { dataset: {} }); }, 0); // you last used the advanced player
 }
 /* the song list island in the simple CD Player (same look as the viewer's) */
 function cpIslHTML(c) {
@@ -11582,6 +11755,7 @@ function renderSettings(m) {
       ${setRow('Project gradient', 'Cover colors behind the project page.', sw('gradient', P.gradient, 'Project gradient'))}
       ${setRow('Undesignated drawer', 'Under a project’s tracklist: songs made for it that aren’t on it. Projects can hide theirs.', sw('cutsDrawer', P.cutsDrawer !== false, 'Undesignated drawer'))}
     </section>
+    ${/* bh-simple */ uiDefaultsCardHTML()}
     <section class="set-card box"><h2>Graphics</h2>
       ${setRow('3D cases', 'Albums and Your CDs show as small 3D jewel cases. Turn off for flat covers.', sw('album3d', S.prefs.album3d !== false, '3D cases'))}
       ${setRow('3D quality', 'The CD Player, the CD viewer, the Store and the CD Creator\'s 3D case. Auto picks for your computer and steps down if the 3D gets choppy. Off: no 3D at all, flat covers instead, frees the graphics card. Low: simple glass and art, 30 frames a second, for any computer. Medium: reflections and smooth edges. High: the full studio look. Ultra: sharper than the screen, bigger art and softer shadows, for strong graphics cards. Changes apply right away.', seg('setcdperf', ['auto', ...C3_LEVELS].map(k => [k, C3_NAMES[k]]), c3Pref(), 'pref-cdperf'), c3Pref() === 'auto' ? 'Auto is using ' + C3_NAMES[c3Tier()] + ' on this computer.' : c3Off() ? 'Flat covers everywhere. No 3D.' : '')}
@@ -15054,6 +15228,743 @@ document.addEventListener('pointermove', e => {
   const m = $('#main'), mr = m.getBoundingClientRect(); if (e.clientY > mr.bottom - 40) m.scrollTop += 12; else if (e.clientY < mr.top + 40) m.scrollTop -= 12; /* near the edge the page scrolls */
 }, true);
 document.addEventListener('pointerup', () => { const b = DG.box; DG.box = null; if (!b || !b.el) return; b.el.remove(); document.body.classList.remove('dg-boxing'); DG.skip = Date.now() + 400; if (!b.cards && UI.sel.size) UI.selAnchor = [...UI.sel][0]; }, true);
+/* ==== bh-simple:js:start ==== */
+/* =====================================================================================================================
+   bh-simple. Part 1: Simple and Advanced editor modes, for any editor or menu.
+   Settings › UI defaults › Editor mode is S.prefs.uiMode:
+     'simple' (the default): every editor opens in Simple. Its Simple | Advanced switch lasts until you leave that editor (UI.edSess).
+     'advanced': the same, opening in Advanced.
+     'dynamic': each editor opens the way you last left it, remembered per editor across restarts (S.prefs.uiModeBy[key]).
+   edMode(key) reads the mode, edModeSet(key, mode) changes it, edLeave(key) ends a visit, edSwitchHTML(key) is the labelled switch
+   (always at the top right of the editor's own header). An editor joins by adding itself to ED_LIST, calling edMode() when it draws,
+   and calling edLeave() when you leave it (edWatch does it for the CD Creator and the CD Player).
+   ===================================================================================================================== */
+const ED_LIST = { cd: { n: 'CD Creator', first: () => Object.keys((S.cd && S.cd.mod) || {}).length ? 'advanced' : 'simple', redraw: () => refresh() },
+  cdplayer: { n: 'CD Player', first: () => S.cpAdv ? 'advanced' : 'simple', redraw: () => { if (edMode('cdplayer') === 'advanced') act('cp-adv', { dataset: {} }); else if (UI.vw && UI.vw.fromCp) closeViewer(); } } };
+const uiModePref = () => { const m = (S.prefs || {}).uiMode; return m === 'advanced' || m === 'dynamic' ? m : 'simple'; };
+UI.edSess = {};
+function edMode(key) {
+  const P = uiModePref(); if (P !== 'dynamic') return UI.edSess[key] || P;
+  const m = ((S.prefs || {}).uiModeBy || {})[key]; return m === 'advanced' || m === 'simple' ? m : ED_LIST[key] ? ED_LIST[key].first() : 'simple'; /* never set: people who already design keep their editor */
+}
+function edModeSet(key, mode) { if (mode !== 'simple' && mode !== 'advanced') return;
+  if (uiModePref() === 'dynamic') { S.prefs.uiModeBy = { ...(S.prefs.uiModeBy || {}), [key]: mode }; save(); } else UI.edSess[key] = mode; }
+function edLeave(key) { delete UI.edSess[key]; }
+function edSwitchHTML(key, cls = '') { const m = edMode(key);
+  return `<div class="edm ${cls}" role="group" aria-label="Editor view: Simple or Advanced">${[['simple', 'Simple', 'Simple: big buttons and the main tools, for quick designs'], ['advanced', 'Advanced', 'Advanced: every tool, with layers, panels and menus']].map(([k, l, t]) => `<button class="${m === k ? 'on' : ''}" data-act="edm-set" data-ed="${key}" data-k="${k}" aria-pressed="${m === k}" title="${t}">${l}</button>`).join('')}</div>`; }
+/* leaving an editor ends its visit (only Simple by default / Advanced by default use visits) */
+function edWatch() { document.body.classList.toggle('sx-on', sxOn()); if (!(S.view === 'cd' && S.cd && S.cd.home === false)) edLeave('cd'); if (S.view !== 'cdplayer') edLeave('cdplayer'); }
+{ const f0 = renderMain; renderMain = Object.assign(function () { const r = f0.apply(this, arguments); edWatch(); return r; }, f0); }
+const ED_MODE_TXT = { simple: 'Editors open in Simple. The Simple | Advanced switch in an editor changes it until you leave that editor.',
+  advanced: 'Editors open in Advanced. The Simple | Advanced switch in an editor changes it until you leave that editor.',
+  dynamic: 'Each editor opens the way you last left it, even after Compass Music Player restarts.' };
+function uiDefaultsCardHTML() { const P = uiModePref(), by = (S.prefs && S.prefs.uiModeBy) || {};
+  const rem = P === 'dynamic' ? `<div class="set-row"><div class="set-txt"><b>Remembered</b><span>How each editor opens next time.</span></div><div class="set-ctl crow">${Object.entries(ED_LIST).map(([k, e]) => `<span class="faint" style="font-weight:700">${esc(e.n)}</span>${seg('edrem' + k, [['simple', 'Simple'], ['advanced', 'Advanced']], edMode(k), 'edm-rem" data-ed="' + k)}`).join('')}${Object.keys(by).length ? '<button class="btn sm" data-act="edm-reset">Reset all to Simple</button>' : ''}</div></div>` : '';
+  const opts = [['simple', 'Simple by default'], ['advanced', 'Advanced by default'], ['dynamic', 'Dynamic']];
+  return `<section class="set-card box" id="uidefs"><h2>UI defaults</h2><div class="set-row"><div class="set-txt"><b>Editor mode</b><span>How editors such as the CD Creator open.</span></div></div>
+    <div class="uid-opts" role="radiogroup" aria-label="Editor mode">${opts.map(([k, l]) => `<button class="uid-o ${P === k ? 'on' : ''}" role="radio" aria-checked="${P === k}" data-act="pref-uimode" data-k="${k}"><b>${l}</b><span>${ED_MODE_TXT[k]}</span></button>`).join('')}</div>${rem}</section>`; }
+{ const a0 = act; act = function (a, el, e) {
+  if (a === 'edm-set') { const key = el.dataset.ed || el.dataset.id, m = el.dataset.k; if (!ED_LIST[key] || m === edMode(key)) return; if (typeof H !== 'undefined') H.t = 0; edModeSet(key, m); ED_LIST[key].redraw(); return; }
+  if (a === 'edm-rem') { const key = el.dataset.ed; if (!ED_LIST[key]) return; S.prefs.uiModeBy = { ...(S.prefs.uiModeBy || {}), [key]: el.dataset.k }; save(); renderMain(); return; }
+  if (a === 'edm-reset') { S.prefs.uiModeBy = Object.fromEntries(Object.keys(ED_LIST).map(k => [k, 'simple'])); save(); renderMain(); return; }
+  if (a === 'pref-uimode') { if (!['simple', 'advanced', 'dynamic'].includes(el.dataset.k)) return; S.prefs.uiMode = el.dataset.k; UI.edSess = {}; save(); renderMain(); return; }
+  if (a === 'cp-adv') edModeSet('cdplayer', 'advanced'); /* the CD Player's advanced (3D) player: the same setting, key cdplayer */
+  return a0.apply(this, arguments); }; }
+
+/* =====================================================================================================================
+   bh-simple. Part 2: the Simple CD Creator, for beginners (PicsArt mobile style). It is a second layout over the SAME document as
+   Advanced: design(c)[sheet].layers, S.cd.sheet, UI.cdSel and the per-tab undo history (H). Nothing is converted when you switch:
+   everything Simple makes is an ordinary layer (text, img, shape, or an adjustment layer clipped to a photo), and the layers it
+   can't edit (masks, blend modes, groups, pixel layers) are drawn and kept as they are. Simple fills the window (Exit leaves).
+   Its own fields: L.sm (what a layer is for: 'title', 'look:<photo id>', 'adj:<photo id>', 'bg'), L.smStyle (the text style preset).
+   ===================================================================================================================== */
+Object.assign(IC, { smLay: 'M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z', smShape: 'M4 13h8v8H4zM16.5 3.5l4.5 8h-9z M17 14a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',
+  smBg: 'M3 3h18v18H3zM3 15l5-5 4 4 3-3 6 6', smSongs: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', smCase: 'M4 4h16v16H4zM8 4v16',
+  smMore: 'M5 12h.01M12 12h.01M19 12h.01', smFwd: 'M12 19V5M5 12l7-7 7 7', smBack: 'M12 5v14M5 12l7 7 7-7', smFlat: 'M4 5h16v14H4z', smFit: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M9 9h6v6H9z' });
+const SX_TOOLS = [['layouts', 'Layouts', 'smLay'], ['photo', 'Photo', 'image'], ['text', 'Text', 'type'], ['shapes', 'Shapes', 'smShape'], ['bg', 'Background', 'smBg'], ['songs', 'Song list', 'smSongs'], ['case', 'Case', 'smCase']];
+/* one name for each part, everywhere in Simple */
+const SX_PARTS_CD = [['front', 'Front'], ['inside', 'Inside'], ['tray', 'Back'], ['trayIn', 'Under tray'], ['spines', 'Spines'], ['disc', 'Disc']];
+const SX_PARTS_VIN = [['vFront', 'Jacket front'], ['vBack', 'Jacket back'], ['vSpine', 'Spine'], ['vInner', 'Inner sleeve front'], ['vInnerB', 'Inner sleeve back'], ['vLabelA', 'Label A'], ['vLabelB', 'Label B']];
+const SX = { st: null };
+UI.sx = UI.sx || { tool: null, pill: {}, z: 1, pan: [0, 0] };
+const sxOn = () => !!document.getElementById('sx');
+const sxRoot = () => document.getElementById('sx');
+function sxParts(c) { if (vinOn(c)) return SX_PARTS_VIN.filter(([k]) => SHEETS[k] && VIN_KEYS.includes(k)); const keys = sheetKeys(); return SX_PARTS_CD.filter(([k]) => k === 'spines' ? keys.includes('spineL') : keys.includes(k) && (k !== 'trayIn' || S.cd.tray !== 'black')); }
+const sxPartOf = k => k === 'spineL' || k === 'spineR' ? 'spines' : k;
+const sxPartName = k => { const p = [...SX_PARTS_CD, ...SX_PARTS_VIN].find(x => x[0] === sxPartOf(k)); return p ? p[1] : (SHEETS[k] || {}).short || k; };
+const sxIsSpine = k => k === 'spineL' || k === 'spineR' || k === 'vSpine';
+const sxLum = h => { const x = toHex(h); return (parseInt(x.slice(1, 3), 16) * 299 + parseInt(x.slice(3, 5), 16) * 587 + parseInt(x.slice(5, 7), 16) * 114) / 1000; };
+const sxInk = bg => bg === 'silver' || bg === 'none' ? '#111111' : sxLum(bg) > 150 ? '#111111' : '#ffffff';
+const sxSel = () => { const L = selLayer(); return L && UI.cdSel.sheet === S.cd.sheet ? L : null; };
+const sxKind = L => !L ? null : L.type === 'text' ? 'text' : L.type === 'img' ? 'photo' : L.type === 'shape' ? 'shape' : 'other';
+/* a photo and the adjustment layers clipped to it move, copy and go together */
+function sxBlock(sd, L) { const i = sd.layers.indexOf(L); if (i < 0) return []; const out = [L]; for (let j = i + 1; j < sd.layers.length && sd.layers[j].clip; j++) out.push(sd.layers[j]); return out; }
+function sxBlocks(sd) { const out = []; sd.layers.forEach(l => { if (l.clip && out.length) out[out.length - 1].push(l); else out.push([l]); }); return out; }
+
+/* ---------- entering and leaving Simple ---------- */
+function sxEnter() { if (UI.sxIn) return; UI.sxIn = true; UI.sx.tool = null; UI.sx.prev = null; UI.sx.exp = false; UI.sx.z = 1; UI.sx.pan = [0, 0];
+  if (typeof PSU !== 'undefined') { try { if (PSU.mode && PSU.mode.end) PSU.mode.end(true); if (PSU.dlg) psuDlgClose(false); } catch (e) { } }
+  S.cd.advTool = S.cd.tool; S.cd.tool = 'move'; UI.fontOpen = false; UI.sxAdvView = S.cd.view; S.cd.view = '2d'; /* flat is easier to edit; Advanced gets its view back */
+  if (UI.cdIso) cdIsoSet(null); const c = cdCol(); UI.sxAllWas = c && cdAll() ? cdTabCur(c) : null; if (UI.sxAllWas) cdAllSet(false); }
+function sxExit() { if (!UI.sxIn) return; UI.sxIn = false; S.cd.tool = S.cd.advTool || 'move'; if (UI.sxAdvView && !c3Off()) S.cd.view = UI.sxAdvView;
+  const c = cdCol(); if (UI.sxAllWas && c && cdTabCur(c) === UI.sxAllWas) cdAllSet(true); UI.sxAllWas = null; }
+{ const base = renderCD; renderCD = function (m) {
+  const c = S.cd.home !== false && !cdInProject() ? null : cdCol();
+  if (c && edMode('cd') === 'simple') { sxEnter(); cdTabs(c); m.innerHTML = sxHTML(c); sxMount(); return; }
+  document.body.classList.remove('sx-on'); if (c) sxExit(); const r = base.apply(this, arguments); if (c) sxAdvSwitch(); return r; }; }
+/* Advanced: the switch sits at the right end of the menu bar */
+function sxAdvSwitch() { const put = () => { const m = $('#psumenu'); if (!m) return false; const o = m.querySelector('.edm'); if (o) o.remove(); m.insertAdjacentHTML('beforeend', edSwitchHTML('cd', 'edm-adv')); return true; };
+  if (!put()) requestAnimationFrame(put); }
+psuMenuAdd('view', () => [{ sep: 1 }, { label: 'Simple mode', act: 'edm-set', id: 'cd', k: 'simple', icon: 'expand' }]);
+/* the editor's own redraws go to Simple's while it is shown */
+{ const base = renderCdPanel; renderCdPanel = function () { if (sxOn()) return sxPanel(); return base.apply(this, arguments); }; }
+{ const base = draw2D; draw2D = function () { if (sxOn()) return sxPaint(); return base.apply(this, arguments); }; }
+
+/* ---------- the shell ---------- */
+function sxHTML(c) {
+  design(c); const parts = sxParts(c), keys = sheetKeys(); if (!keys.includes(S.cd.sheet)) S.cd.sheet = keys[0];
+  if (S.cd.view === '3d' && c3Off()) S.cd.view = '2d'; const three = S.cd.view === '3d', vin = vinOn(c), X = UI.sx;
+  const undoN = cdHistN();
+  return `<div class="sx" id="sx" data-fmt="${vin ? 'vinyl' : 'cd'}" role="application" aria-label="CD Creator, Simple">
+    <header class="sx-top">
+      <button class="btn sx-exit" data-act="cdc-back" title="Leave the CD Creator. Your work is saved.">${ico('x', 18)}<span>Exit</span></button>
+      <button class="btn sx-b" data-act="cd-sx-undo" ${undoN[0] ? '' : 'disabled'} title="Undo (${MOD}Z)">${ico('undo', 18)}<span>Undo</span></button>
+      <button class="btn sx-b" data-act="cd-sx-redo" ${undoN[1] ? '' : 'disabled'} title="Redo (${MOD}Shift+Z)">${ico('redo', 18)}<span>Redo</span></button>
+      <div class="sx-name"><b title="${esc(c.name)}">${esc(c.name)}</b>${cdList().length > 1 ? `<button class="btn sx-swi" data-act="cd-sx-switch" aria-haspopup="menu" title="Open another project's CD">Switch ${ico('down', 14)}</button>` : ''}<div class="sx-seg" role="group" aria-label="Document">${[['cd', 'CD'], ['vinyl', 'Vinyl']].map(([k, l]) => `<button class="${(k === 'vinyl') === vin ? 'on' : ''}" data-act="cd-sx-fmt" data-k="${k}" aria-pressed="${(k === 'vinyl') === vin}">${l}</button>`).join('')}</div></div>
+      <button class="btn sx-partbtn" data-act="cd-sx-partmenu" aria-haspopup="menu">Part: ${esc(sxPartName(S.cd.sheet))} ${ico('down', 14)}</button>
+      <span class="grow"></span>
+      ${c3Off() ? '' : `<div class="sx-seg" role="group" aria-label="View">${[['2d', 'Flat', 'smFlat'], ['3d', '3D', 'cube']].map(([k, l, i]) => `<button class="${(k === '3d') === three ? 'on' : ''}" data-act="cd-sx-view" data-k="${k}" aria-pressed="${(k === '3d') === three}">${ico(i, 18)}${l}</button>`).join('')}</div>`}
+      ${edSwitchHTML('cd', 'sx-edm')}
+      <button class="btn primary sx-b" data-act="cd-sx-export">${ico('save', 18)}<span>Export</span></button>
+    </header>
+    <nav class="sx-rail" id="sxrail" role="listbox" aria-label="Parts">${parts.map(([k, l]) => sxPartHTML(k, l)).join('')}</nav>
+    <div class="sx-stage" id="sxstage">${three ? '<div id="cdview" class="sx-3d"></div>' : '<canvas id="sxcv" tabindex="0" aria-label="The part you are designing. Click something to change it."></canvas>'}
+      ${three ? sx3dCtlHTML(c) : ''}<div class="sx-lyr"><button class="btn" data-act="cd-sx-tool" data-k="layers">${ico('psLayers', 18)} Layers</button></div>
+      ${!three ? `<div class="sx-note" id="sxnote">${sxNote()}</div><div class="sx-z" role="group" aria-label="Zoom"><button data-act="cd-sx-zoom" data-k="out" aria-label="Zoom out">−</button><output id="sxzv">${Math.round(X.z * 100)}%</output><button data-act="cd-sx-zoom" data-k="in" aria-label="Zoom in">+</button><button data-act="cd-sx-zoom" data-k="fit">Fit</button><button id="sxkeyson" data-act="kb-toggle" ${kbOn() ? 'hidden' : ''}>Keys</button></div>` : ''}
+      <div aria-live="polite" class="sr-only" id="sxlive" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></div></div>
+    <div class="sx-keys" id="sxkeys" role="note" aria-label="Keys you can use now" ${kbOn() ? '' : 'hidden'}></div>
+    <div class="sx-slot" id="sxslot">${sxSlotHTML(c)}</div>
+    ${X.exp ? sxExportHTML(c) : ''}
+  </div>`;
+}
+function sxPartHTML(k, l) { const on = sxPartOf(S.cd.sheet) === k, warn = (SX.warn || {})[k];
+  return `<button class="sx-part ${on ? 'on' : ''}" role="option" aria-selected="${on}" data-act="cd-sx-part" data-k="${k}"><span class="sx-pth">${k === 'spines' ? '<span class="sx-sp2"><canvas data-pk="spineL"></canvas><canvas data-pk="spineR"></canvas></span>' : `<canvas data-pk="${k}"></canvas>`}</span>${l}${warn ? '<i class="sx-pdot" title="Words near the edge"></i>' : ''}</button>`; }
+const cdHistN = () => { try { cdHist(); return [H.stack.length, H.redo.length]; } catch (e) { return [0, 0]; } };
+function sxNote() { const k = S.cd.sheet; if (sxIsSpine(k)) return 'The spine is the thin edge of the case. Change its words below.';
+  return SHEETS[k] && SHEETS[k].disc ? '<b>Keep words inside the dotted rings.</b> Colours and photos can go to the edge.' : '<b>Keep words inside the dotted line.</b> Colours and photos can go to the edge.'; }
+function sxIntroHTML() { if (S.prefs.sxSeen || !UI.sxHadWork) return '';
+  return `<div class="sx-intro" role="note"><p><b>This is the new Simple view.</b> Your designs are unchanged, and the full editor is one click away: <b>Advanced</b>, at the top right. To always open it, choose Advanced by default in Settings › UI defaults.</p><button class="btn" data-act="edm-set" data-ed="cd" data-k="advanced">Open Advanced</button><button class="btn" data-act="cd-sx-intro">Got it</button></div>`; }
+function sx3dCtlHTML(c) { const vin = vinOn(c), V = cdV();
+  return `<div class="sx-3dc" role="group" aria-label="Case">${vin ? '' : `<button class="btn ${S.cd.open ? 'on' : ''}" data-act="cd-sx-3d" data-k="vw-open">${S.cd.open ? 'Close case' : 'Open case'}</button>`}<button class="btn ${S.cd.discOut ? 'on' : ''}" data-act="cd-sx-3d" data-k="vw-disc">${vin ? (S.cd.discOut ? 'Record in' : 'Record out') : (S.cd.discOut ? 'Disc in' : 'Disc out')}</button><button class="btn ${V.auto ? 'on' : ''}" data-act="cd-sx-3d" data-k="vw-auto">${V.auto ? 'Stop spin' : 'Spin'}</button></div>`; }
+function sxMount() { const root = sxRoot(); if (!root) return; const c = cdCol(); document.body.classList.add('sx-on');
+  if (UI.sxHadWork == null) UI.sxHadWork = Object.keys(S.cd.mod || {}).length > 0;
+  sxZoom(); if (!SX.ro) { SX.ro = new ResizeObserver(() => { const r = sxRoot(); if (!r) return; sxLayoutFit(); sxPaint(); }); } SX.ro.disconnect(); SX.ro.observe(root);
+  sxLayoutFit();
+  if (S.cd.view === '3d') sx3D($('#cdview'), c); else requestAnimationFrame(sxPaint);
+  sxThumbs(); sxAfterSlot(); kbPaint();
+  if (UI.canDl == null && window.claude && claude.use) claude.use('downloads').then(d => { UI.canDl = !!d; }).catch(() => { UI.canDl = false; });
+}
+/* the app shrinks itself in small windows (Interface size Auto); Simple undoes that shrink so its type stays at its real size */
+function sxZoom() { const r = sxRoot(); if (!r) return; const z = window.tpDesktop && tpDesktop.zoom; if (!z) { r.style.zoom = ''; return; }
+  const cur = z.get() || 1, auto = Math.min(1, Math.max(.85, innerWidth * cur / 1560)); r.style.zoom = auto < 1 ? String(Math.round(1000 / auto) / 1000) : ''; }
+addEventListener('resize', () => { if (sxOn()) { clearTimeout(SX.zt); SX.zt = setTimeout(() => { sxZoom(); sxLayoutFit(); sxPaint(); }, 140); } });
+function sxLayoutFit() { const r = sxRoot(); if (!r) return; const w = r.clientWidth; r.classList.toggle('narrow', w < 940); r.classList.toggle('tight', w < 1180); }
+function sx3D(v, c) { if (!v) return;
+  if (!C3 && window.THREE && !UI.vw) { c3Cover(v, c); nextFrame().then(() => { if (!v.isConnected || UI.vw) return; const g = init3D(); if (!g) return; v.appendChild(g.r.domElement); if (!!C3.vinyl !== vinOn(cdCol())) buildCase(); cdPaintTex(); vwBg(); if (!g.running) { g.running = true; requestAnimationFrame(loop3D); } c3Reveal(v); }); return; }
+  const g = init3D(); if (g && !UI.vw) { v.appendChild(g.r.domElement); if (!!C3.vinyl !== vinOn(c)) buildCase(); cdPaintTex(); vwBg(); if (!g.running) { g.running = true; requestAnimationFrame(loop3D); } }
+  else v.innerHTML = `<div class="sx-empty"><div><b>${esc(c3Why())}</b><p>Use Flat instead.</p></div></div>`; }
+/* a redraw of everything but the canvas (after undo, a new selection, a change from elsewhere) */
+function sxPanel() { const root = sxRoot(), c = cdCol(); if (!root || !c) return;
+  if (!sheetKeys().includes(S.cd.sheet)) { refresh(); return; }
+  const n = cdHistN(), u = root.querySelector('[data-act="cd-sx-undo"]'), r = root.querySelector('[data-act="cd-sx-redo"]'); if (u) u.disabled = !n[0]; if (r) r.disabled = !n[1];
+  const rail = $('#sxrail'); if (rail) { const y = rail.scrollTop; rail.innerHTML = sxParts(c).map(([k, l]) => sxPartHTML(k, l)).join(''); rail.scrollTop = y; }
+  const ae = document.activeElement, slot = $('#sxslot'); if (slot && !(ae && slot.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))) { const y = (slot.querySelector('.sx-body') || {}).scrollTop || 0; slot.innerHTML = sxSlotHTML(c); const b = slot.querySelector('.sx-body'); if (b) b.scrollTop = y; sxAfterSlot(); }
+  const note = $('#sxnote'); if (note) note.innerHTML = sxNote();
+  sxPaint(); sxThumbsSoon(); sxAnnounce(); kbSoon(); }
+function sxAnnounce() { const el = $('#sxlive'), L = sxSel(); if (!el) return; const t = L ? `${{ text: 'Text', photo: 'Photo', shape: 'Shape' }[sxKind(L)] || 'Item'} selected: ${L.type === 'text' ? String(L.text).split('\n')[0].slice(0, 40) : layerName(L)}, on ${sxPartName(S.cd.sheet)}` : ''; if (el.textContent !== t) el.textContent = t; }
+
+/* ---------- the canvas: the open part, drawn flat, with big handles ---------- */
+const SX_HR = 11, SX_HIT = 22, SX_ROT = 34;
+function sxView(st, key) { const sh = SHEETS[key], W = st.clientWidth, Hh = st.clientHeight, TW = sh.w + 2 * BLEED, TH = sh.h + 2 * BLEED;
+  const fit = Math.max(.4, Math.min((W - 80) / TW, (Hh - 120) / TH, 14)), p = fit * (UI.sx.z || 1);
+  return { p, ox: (W - TW * p) / 2 + UI.sx.pan[0], oy: (Hh - TH * p) / 2 - 18 + UI.sx.pan[1], W, Hh, TW, TH }; }
+function sxSafe(key, D) { const sh = SHEETS[key]; if (isVinD(D)) return sh.disc ? { ring: [sh.w / 2 - VIN.labelSafe, (sh.hole || 3.62) + 3] } : { x: sxIsSpine(key) ? 6 : VIN.safe, y: sxIsSpine(key) ? VIN.spineSafe : VIN.safe };
+  if (sh.disc) return { ring: [56.5, 12] }; if (key === 'tray') return { x: T100.traySafeX, y: T100.safe }; if (sh.strip) return { x: 3, y: T100.spineSafe }; return { x: T100.safe, y: T100.safe }; }
+function sxPaint() {
+  const cv = $('#sxcv'), c = cdCol(); if (!cv || !c) return; const st = cv.parentElement; if (!st.clientWidth || !st.clientHeight) return;
+  const key = S.cd.sheet; if (sxIsSpine(key)) return sxPaintSpines(cv, c);
+  const P = UI.sx.prev, D = P ? P.D : design(c), sd = D[key] || design(c)[key], sh = SHEETS[key], V = sxView(st, key), dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(V.W * dpr) || cv.height !== Math.round(V.Hh * dpr)) { cv.width = Math.round(V.W * dpr); cv.height = Math.round(V.Hh * dpr); }
+  SX.v = { ...V, key };
+  /* the part goes onto its own canvas first (adjustment layers read back only what is under them), then onto the stage */
+  const off = SX.off || (SX.off = document.createElement('canvas')), sw = Math.max(1, Math.round(V.TW * V.p * dpr)), shh = Math.max(1, Math.round(V.TH * V.p * dpr)); if (off.width !== sw || off.height !== shh) { off.width = sw; off.height = shh; }
+  const o = off.getContext('2d'); o.setTransform(dpr, 0, 0, dpr, 0, 0); paintSheet(o, key, sd, V.p, D);
+  const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const B = BLEED * V.p, X0 = V.ox, Y0 = V.oy;
+  x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.fillStyle = 'rgba(0,0,0,.01)';
+  if (sh.disc) { x.beginPath(); x.arc(X0 + V.TW * V.p / 2, Y0 + V.TH * V.p / 2, sh.w / 2 * V.p, 0, Math.PI * 2); x.fill(); } else x.fillRect(X0 + B, Y0 + B, sh.w * V.p, sh.h * V.p); x.restore();
+  /* only the part as it will be cut: the bleed is left off (and the disc is round, with its hole) */
+  x.save(); x.beginPath(); if (sh.disc) { x.arc(X0 + V.TW * V.p / 2, Y0 + V.TH * V.p / 2, sh.w / 2 * V.p, 0, Math.PI * 2); x.arc(X0 + V.TW * V.p / 2, Y0 + V.TH * V.p / 2, (sh.hole || 7.5) * V.p, 0, Math.PI * 2, true); } else x.rect(X0 + B, Y0 + B, sh.w * V.p, sh.h * V.p); x.clip('evenodd');
+  x.drawImage(off, X0, Y0, V.TW * V.p, V.TH * V.p); x.restore();
+  /* the dotted safe line, and the folds on the back */
+  const sf = sxSafe(key, D), dark = sd.bg && sd.bg !== 'none' && sd.bg !== 'silver' && sxLum(sd.bg) < 140; x.save(); x.lineWidth = 1.5; x.setLineDash([5, 5]); x.strokeStyle = dark ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.45)';
+  if (sf.ring) { const cx = X0 + V.TW * V.p / 2, cy = Y0 + V.TH * V.p / 2; sf.ring.forEach(r => { x.beginPath(); x.arc(cx, cy, r * V.p, 0, Math.PI * 2); x.stroke(); }); }
+  else x.strokeRect(X0 + B + sf.x * V.p, Y0 + B + sf.y * V.p, (sh.w - 2 * sf.x) * V.p, (sh.h - 2 * sf.y) * V.p);
+  if (key === 'tray') { x.setLineDash([3, 4]); [SHEETS.tray.spine, sh.w - SHEETS.tray.spine].forEach(fx => { x.beginPath(); x.moveTo(X0 + B + fx * V.p, Y0 + B); x.lineTo(X0 + B + fx * V.p, Y0 + B + sh.h * V.p); x.stroke(); }); }
+  x.restore();
+  /* the centre guide while dragging */
+  if (SX.drag && SX.drag.snap) { x.save(); x.strokeStyle = 'rgba(255,64,160,.9)'; x.lineWidth = 1.5; SX.drag.snap.forEach(([ax, v]) => { x.beginPath(); if (ax === 'x') { x.moveTo(X0 + B + v * V.p, Y0); x.lineTo(X0 + B + v * V.p, Y0 + V.TH * V.p); } else { x.moveTo(X0, Y0 + B + v * V.p); x.lineTo(X0 + V.TW * V.p, Y0 + B + v * V.p); } x.stroke(); }); x.restore(); }
+  /* the selection: a box in the accent colour, round corner handles (size) and a top handle (turn) */
+  const L = !P && sxSel(); if (L && !L.hidden) { const acc = getComputedStyle(sxRoot()).getPropertyValue('--sx-acc').trim() || '#78bcff', q = sxBox(L);
+    x.save(); x.strokeStyle = acc; x.lineWidth = 2; x.beginPath(); q.c.forEach((pt, i) => x[i ? 'lineTo' : 'moveTo'](pt[0], pt[1])); x.closePath(); x.stroke();
+    if (!L.locked) { x.beginPath(); x.moveTo(q.tm[0], q.tm[1]); x.lineTo(q.r[0], q.r[1]); x.stroke();
+      [...q.c, q.r].forEach((pt, i) => { x.beginPath(); x.arc(pt[0], pt[1], SX_HR, 0, Math.PI * 2); x.fillStyle = '#ffffff'; x.fill(); x.lineWidth = 2.5; x.stroke(); if (i === 4) { x.beginPath(); x.arc(pt[0], pt[1], 5, -.6, 4.2); x.lineWidth = 2; x.stroke(); } }); }
+    x.restore(); }
+}
+/* the selected layer's box on screen: corners (clockwise from top left), the top middle and the turn handle */
+function sxBox(L) { const V = SX.v, p = V.p, B = BLEED * p, cx = V.ox + B + L.x * p, cy = V.oy + B + L.y * p, w = L.w * p / 2, h = layerH(L) * p / 2, a = (L.rot || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+  const T = (dx, dy) => [cx + dx * ca - dy * sa, cy + dx * sa + dy * ca];
+  return { cx, cy, c: [T(-w, -h), T(w, -h), T(w, h), T(-w, h)], tm: T(0, -h), r: T(0, -h - SX_ROT), top: Math.min(T(-w, -h)[1], T(w, -h)[1], T(w, h)[1], T(-w, h)[1], T(0, -h - SX_ROT)[1]), bottom: Math.max(T(-w, -h)[1], T(w, -h)[1], T(w, h)[1], T(-w, h)[1]) }; }
+function sxPaintSpines(cv, c) { const st = cv.parentElement, D = UI.sx.prev ? UI.sx.prev.D : design(c), keys = vinOn(c) ? ['vSpine'] : ['spineL', 'spineR'], dpr = Math.min(2, devicePixelRatio || 1), W = st.clientWidth, Hh = st.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
+  const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(dpr, 0, 0, dpr, 0, 0); SX.v = null;
+  const sh = SHEETS[keys[0]], p = Math.min((W - 80) / sh.w, 14), gap = 46, tot = keys.length * sh.h * p + (keys.length - 1) * gap; let y = (Hh - tot) / 2 - 30;
+  keys.forEach(k => { const s = SHEETS[k], o = document.createElement('canvas'); o.width = Math.round((s.w + 2 * BLEED) * p * dpr); o.height = Math.round((s.h + 2 * BLEED) * p * dpr); const ox = o.getContext('2d'); ox.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const sd = D[k], fill = sd.bg === 'none' && !isVinD(D) ? { ...sd, bg: D.tray.bg } : sd; paintSheet(ox, k, fill, p, D);
+    const x0 = (W - s.w * p) / 2; x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 14; x.shadowOffsetY = 4; x.fillStyle = '#000'; x.fillRect(x0, y, s.w * p, s.h * p); x.restore();
+    x.drawImage(o, BLEED * p * dpr, BLEED * p * dpr, s.w * p * dpr, s.h * p * dpr, x0, y, s.w * p, s.h * p);
+    if (keys.length > 1) { x.fillStyle = getComputedStyle(sxRoot()).color; x.font = '700 15px Arial'; x.textAlign = 'center'; x.fillText(k === 'spineL' ? 'Left spine' : 'Right spine', W / 2, y - 10); }
+    y += s.h * p + gap; }); }
+/* the parts rail: a live picture of every part */
+function sxThumbs() { const c = cdCol(); if (!c) return; const D = design(c);
+  $$('#sxrail canvas[data-pk]').forEach(cv => { const k = cv.dataset.pk, sh = SHEETS[k], sd = D[k]; if (!sh || !sd) return;
+    const box = sxIsSpine(k) ? [92, 7] : [92, 76], TW = sh.w + 2 * BLEED, TH = sh.h + 2 * BLEED, p = Math.min(box[0] / sh.w, box[1] / sh.h), dpr = Math.min(2, devicePixelRatio || 1);
+    const o = SX.toff || (SX.toff = document.createElement('canvas')); o.width = Math.ceil(TW * p * dpr); o.height = Math.ceil(TH * p * dpr); const ox = o.getContext('2d'); ox.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const fill = sd.bg === 'none' && sh.strip ? { ...sd, bg: D.tray.bg } : sd; paintSheet(ox, k, fill, p, D);
+    cv.width = Math.max(1, Math.round(sh.w * p * dpr)); cv.height = Math.max(1, Math.round(sh.h * p * dpr)); cv.style.width = sh.w * p + 'px'; cv.style.height = Math.max(2, sh.h * p) + 'px'; if (sh.disc) cv.style.borderRadius = '50%';
+    cv.getContext('2d').drawImage(o, BLEED * p * dpr, BLEED * p * dpr, sh.w * p * dpr, sh.h * p * dpr, 0, 0, cv.width, cv.height); }); }
+function sxThumbsSoon() { clearTimeout(SX.tt); SX.tt = setTimeout(sxThumbs, 260); }
+{ const base = cdDirty; cdDirty = function () { const r = base.apply(this, arguments); if (sxOn()) { sxThumbsSoon(); } return r; }; }
+
+/* ---------- pointer: tap selects, drag moves, corners resize, the top handle turns; tap again picks what is under ---------- */
+function sxStackAt(sd, mx, my) { const out = []; for (let i = sd.layers.length - 1; i >= 0; i--) { const L = sd.layers[i]; if (L.hidden || L.type === 'adj') continue; const a = -(L.rot || 0) * Math.PI / 180, dx = mx - L.x, dy = my - L.y, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+    if (Math.abs(lx) <= L.w / 2 && Math.abs(ly) <= layerH(L) / 2 && (!L.px || psuAlphaAt(L, mx, my) > 10)) out.push(L); } return out; }
+function sxPt(e) { const cv = $('#sxcv'), r = cv.getBoundingClientRect(), k = r.width / cv.clientWidth || 1; return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; }
+function sxMm(px, py) { const V = SX.v; return [(px - V.ox) / V.p - BLEED, (py - V.oy) / V.p - BLEED]; }
+function sxHandleAt(px, py) { const L = sxSel(); if (!L || L.locked || L.hidden || !SX.v) return null; const q = sxBox(L), d = pt => Math.hypot(pt[0] - px, pt[1] - py);
+  if (d(q.r) < SX_HIT) return 'rot'; const i = q.c.findIndex(pt => d(pt) < SX_HIT); return i >= 0 ? i : null; }
+document.addEventListener('pointerdown', e => { if (e.target.id !== 'sxcv' || e.button !== 0 || !SX.v) return; const cv = e.target, c = cdCol(); if (!c) return; e.preventDefault(); cv.focus({ preventScroll: true });
+  if (UI.sx.prev) return; H.t = 0; const [px, py] = sxPt(e), [mx, my] = sxMm(px, py), key = S.cd.sheet, sd = design(c)[key], L0 = sxSel(), hk = sxHandleAt(px, py);
+  try { cv.setPointerCapture(e.pointerId); } catch (er) { }
+  if (hk != null) { const L = L0, q = sxBox(L); SX.drag = { kind: hk === 'rot' ? 'rot' : 'size', L, cx: q.cx, cy: q.cy, d0: Math.hypot(px - q.cx, py - q.cy), w0: L.w, s0: L.size, ar0: L.ar, moved: false, x0: px, y0: py }; return; }
+  const stack = sxStackAt(sd, mx, my); let L = stack[0] || null;
+  SX.tapAgain = L0 && stack.includes(L0) ? { stack, L0 } : null; if (SX.tapAgain) L = L0; /* a tap on the selected one, without moving, picks the one under it */
+  if (!L) { if (L0 || UI.sx.tool === 'sel') { cdPick(key, []); if (UI.sx.tool === 'sel') UI.sx.tool = null; sxPanel(); } if (UI.sx.z > 1) SX.drag = { kind: 'pan', x0: px, y0: py, p0: [...UI.sx.pan], moved: false }; return; }
+  if (L !== L0) { cdPick(key, [L.id]); UI.sx.tool = 'sel'; UI.sx.pill.sel = null; sxPanel(); }
+  SX.drag = { kind: 'move', L, x0: px, y0: py, lx: L.x, ly: L.y, moved: false }; });
+document.addEventListener('pointermove', e => { const cv = $('#sxcv'); if (!cv || !SX.v) return; const [px, py] = sxPt(e), D = SX.drag;
+  if (!D) { if (e.target === cv) { const hk = sxHandleAt(px, py); cv.style.cursor = hk === 'rot' ? 'grab' : hk != null ? (hk % 2 ? 'nesw-resize' : 'nwse-resize') : sxStackAt(design(cdCol())[S.cd.sheet] || { layers: [] }, ...sxMm(px, py)).length ? 'move' : UI.sx.z > 1 ? 'grab' : 'default'; } return; }
+  if (!D.moved && Math.hypot(px - D.x0, py - D.y0) < 4) return; D.moved = true; const L = D.L, sh = SHEETS[S.cd.sheet], p = SX.v.p;
+  if (D.kind === 'pan') { UI.sx.pan = [D.p0[0] + px - D.x0, D.p0[1] + py - D.y0]; sxPaint(); return; }
+  if (L.locked) { if (!D.warned) { D.warned = true; toast('This item is locked. Unlock it from its ⋯ menu to move it.'); } return; }
+  SX.ptr = [px, py];
+  if (D.kind === 'move') { let nx = D.lx + (px - D.x0) / p, ny = D.ly + (py - D.y0) / p; D.G = null; D.what = '';
+    if (sxSnapOn(e)) { const fd = findLayer(L.id), bx = lbox({ ...L, x: nx, y: ny }), s = sxSnapBox(S.cd.sheet, bx, new Set(fd ? sxBlock(fd.sd, L) : [L]), 8 / p); nx += s.dx; ny += s.dy; D.G = s.G; D.what = s.what; }
+    L.x = nx; L.y = ny; }
+  else if (D.kind === 'size') { if (e.shiftKey && !D.L.locked) { /* Shift: free resize, any shape */ const a = -(L.rot || 0) * Math.PI / 180, dx = px - D.cx, dy = py - D.cy, lx = Math.abs(dx * Math.cos(a) - dy * Math.sin(a)) / p, ly = Math.abs(dx * Math.sin(a) + dy * Math.cos(a)) / p;
+      L.w = Math.max(2, lx * 2); if (L.type !== 'text') L.ar = Math.max(.02, lx / Math.max(.5, ly)); }
+    else { const f = Math.max(.05, Math.hypot(px - D.cx, py - D.cy) / Math.max(1, D.d0)); L.w = Math.max(2, D.w0 * f); if (L.type === 'text') L.size = Math.max(.8, D.s0 * f); if (D.ar0 && L.type !== 'text') L.ar = D.ar0; } }
+  else if (D.kind === 'rot') { let a = Math.atan2(py - D.cy, px - D.cx) * 180 / Math.PI + 90; a = ((a + 540) % 360) - 180; if (e.shiftKey) a = Math.round(a / 15) * 15; else if (sxSnapOn(e)) { const s = Math.round(a / 45) * 45; if (Math.abs(a - s) < 4) a = s; } L.rot = Math.round(a * 10) / 10; }
+  cdDirty(); if (!D.kb) { D.kb = 1; kbPaint(); } });
+function sxUp(e) { const D = SX.drag; if (!D) return; SX.drag = null; kbSoon();
+  if (D.moved && D.kind !== 'pan') { save(); sxPaint(); sxThumbsSoon(); return; }
+  if (!D.moved && D.kind === 'move' && SX.tapAgain) { const { stack, L0 } = SX.tapAgain, i = stack.indexOf(L0), nx = stack[(i + 1) % stack.length]; if (nx && nx !== L0) { cdPick(S.cd.sheet, [nx.id]); sxPanel(); } }
+  SX.tapAgain = null; sxPaint(); }
+document.addEventListener('pointerup', sxUp); document.addEventListener('pointercancel', sxUp);
+document.addEventListener('dblclick', e => { if (e.target.id !== 'sxcv') return; const L = sxSel(); if (L && L.type === 'text') sxOpenEdit(); });
+document.addEventListener('wheel', e => { if (e.target.id !== 'sxcv' || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); sxZoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+function sxZoomBy(f) { UI.sx.z = Math.max(1, Math.min(5, (UI.sx.z || 1) * f)); if (UI.sx.z === 1) UI.sx.pan = [0, 0]; const o = $('#sxzv'); if (o) o.textContent = Math.round(UI.sx.z * 100) + '%'; sxPaint(); }
+
+/* ---------- keys: Simple's own, and none of the Photoshop tool letters ---------- */
+addEventListener('keydown', e => { if (!sxOn() || UI.modal || $('#ctx') || UI.vw) return; const t = e.target, typing = t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable), L = sxSel();
+  const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  if (e.key === 'Escape') { stop(); if (typing) { t.blur(); return; } if (UI.sx.exp) return sxAct('cd-sx-expclose'); if (UI.sx.prev) return sxAct('cd-sx-lcancel'); if (UI.sx.tool && UI.sx.tool !== 'sel') return sxAct('cd-sx-done'); if (L) { cdPick(S.cd.sheet, []); UI.sx.tool = null; return sxPanel(); } return; }
+  if (typing) return;
+  if ((e.key === 'Delete' || e.key === 'Backspace') && L) { stop(); return sxDel(L); }
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[jd]$/i.test(e.key) && L) { stop(); return sxDup(L); }
+  if ((e.ctrlKey || e.metaKey) && (e.code === 'BracketRight' || e.code === 'BracketLeft') && L) { stop(); return sxMove(L, e.code === 'BracketRight' ? (e.shiftKey ? 'front' : 'up') : (e.shiftKey ? 'back' : 'down')); }
+  if ((e.ctrlKey || e.metaKey) && (e.key === '0' || e.key === '=' || e.key === '+' || e.key === '-')) { stop(); return sxZoomBy(e.key === '0' ? 0 : e.key === '-' ? 1 / 1.25 : 1.25); }
+  if (e.key === 'Tab' && document.activeElement && document.activeElement.id === 'sxcv') { const sd = design(cdCol())[S.cd.sheet], ls = sd.layers.filter(l => !l.hidden && l.type !== 'adj' && !l.clip); if (!ls.length) return; stop(); const i = ls.indexOf(L), n = ls[((i < 0 ? (e.shiftKey ? 0 : -1) : i) + (e.shiftKey ? -1 : 1) + ls.length) % ls.length]; cdPick(S.cd.sheet, [n.id]); UI.sx.tool = 'sel'; return sxPanel(); }
+  if (e.key === 'Enter' && L && L.type === 'text') { stop(); return sxOpenEdit(); }
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && /[a-z]/i.test(e.key)) e.stopImmediatePropagation(); /* the single-letter tool keys stay in Advanced; every Ctrl shortcut works in Simple too */
+}, true);
+
+/* ---------- editing: one place for every change, so each tap is one undo step ---------- */
+function sxEdit(f, quiet) { const L = sxSel(); if (!L) return; if (L.locked) return lockedToast(); if (SX.lastEd !== quiet) { H.t = 0; SX.lastEd = quiet; } f(L); cdDirty(); if (!quiet) { save(); SX.lastEd = null; sxPanel(); } else { clearTimeout(SX.st); SX.st = setTimeout(() => { save(); SX.lastEd = null; }, 450); } }
+/* text boxes grow and shrink with their words (the side the words are aligned to stays put) */
+function sxFitW(L) { if (L.type !== 'text') return; fixText(L); const x = (SX.mx || (SX.mx = document.createElement('canvas').getContext('2d'))); x.font = fontSpec(L, 40);
+  const lines = String(L.text).split('\n').map(t => L.caps ? t.toUpperCase() : t), sp = (L.ls || 0) * 40, m = Math.max(1, ...lines.map(t => x.measureText(t).width + sp * Math.max(0, [...t].length - 1))) / 40 * L.size;
+  const sh = SHEETS[UI.cdSel.sheet], nw = Math.max(L.size, Math.min(sh.w * .96, m * 1.06 + L.size * .3)), d = (nw - L.w) / 2, a = (L.rot || 0) * Math.PI / 180;
+  if (L.align === 'left') { L.x += d * Math.cos(a); L.y += d * Math.sin(a); } else if (L.align === 'right') { L.x -= d * Math.cos(a); L.y -= d * Math.sin(a); } L.w = nw; }
+function sxAfterAdd(kind) { UI.sx.tool = 'sel'; UI.sx.pill.sel = kind === 'text' ? 'edit' : null; sxPanel(); if (kind === 'text') { const t = $('#sxslot textarea'); if (t) { t.focus(); t.select(); } } } /* typing starts at once */
+function sxAddText(o) { const c = cdCol(), key = S.cd.sheet, sh = SHEETS[key], sd = design(c)[key], bg = sd.bg === 'none' && sh.strip ? design(c).tray.bg : sd.bg; H.t = 0;
+  const s = sh.w / 120.65, L = addLayer({ type: 'text', text: o.text, size: o.size * s, lh: o.lh || 1.3, ls: o.ls || 0, italic: false, caps: !!o.caps, color: sxInk(bg), font: o.font || 'Archivo', weight: o.weight || 400, align: o.align || 'center', w: sh.w * .8, y: sh.h * (o.y || .5), name: o.name, sm: o.sm, ...(o.tl ? { tl: o.tl, tlText: o.text } : {}) });
+  sxFitW(L); if (o.align === 'left') L.x = Math.max(L.w / 2 + 8 * s, sh.w * .1 + L.w / 2); save(); sxAfterAdd('text'); return L; }
+function sxDel(L) { const f = findLayer(L.id); if (!f) return; if (L.locked) return lockedToast(); H.t = 0; const gone = new Set(sxBlock(f.sd, L).map(l => l.id)); f.sd.layers = f.sd.layers.filter(l => !gone.has(l.id)); grpFix(f.sd); cdPick(f.sheet, []); UI.sx.tool = null; cdDirty(); save(); sxPanel(); }
+function sxDup(L) { const f = findLayer(L.id); if (!f) return; H.t = 0; const bl = sxBlock(f.sd, L), map = {}, cp = bl.map(l => { const n = JSON.parse(JSON.stringify(l)); n.id = uid(); map[l.id] = n.id; n.locked = false; delete n.g; delete n.gn; if (n.name) n.name += ' copy'; return n; });
+  cp.forEach(n => { if (n.sm && /:/.test(n.sm)) { const [k, id, ...r] = n.sm.split(':'); n.sm = [k, map[id] || id, ...r].join(':'); } }); cp[0].x += 3; cp[0].y += 3; cp.slice(1).forEach(n => { n.x += 3; n.y += 3; });
+  f.sd.layers.splice(f.sd.layers.indexOf(bl[bl.length - 1]) + 1, 0, ...cp); cdPick(f.sheet, [cp[0].id]); cdDirty(); save(); sxPanel(); }
+function sxMove(L, how) { const f = findLayer(L.id); if (!f) return; H.t = 0; const bl = sxBlocks(f.sd), i = bl.findIndex(b => b.includes(L)); if (i < 0) return;
+  const j = how === 'up' ? Math.min(bl.length - 1, i + 1) : how === 'down' ? Math.max(0, i - 1) : how === 'front' ? bl.length - 1 : 0; if (j === i) return toast(how === 'up' || how === 'front' ? 'It is already at the front.' : 'It is already at the back.');
+  const b = bl.splice(i, 1)[0]; bl.splice(j, 0, b); f.sd.layers.splice(0, f.sd.layers.length, ...bl.flat()); grpFix(f.sd); cdDirty(); save(); sxPanel(); }
+
+
+/* ---------- the bottom: the tool strip, or a sheet ---------- */
+function sxSlotHTML(c) { return sxIntroHTML() + sxSlotHTML2(c); } /* the one-time note sits above the tools, not over the art */
+function sxSlotHTML2(c) { const t = UI.sx.tool, L = sxSel();
+  if (sxIsSpine(S.cd.sheet) && t !== 'layouts' && t !== 'case' && t !== 'songs') return sxSheet('spines', c);
+  if ((t === 'sel' || !t) && L) return sxSheet(sxKind(L), c, L); /* also a selection made on the 3D case */
+  if (t && t !== 'sel') return sxSheet(t, c, L);
+  return `<nav class="sx-tools" role="toolbar" aria-label="Tools">${SX_TOOLS.filter(x => x[0] !== 'case' || !vinOn(c)).map(([k, l, i]) => `<button class="sx-tool" data-act="cd-sx-tool" data-k="${k}">${ico(i, 24)}<span>${l}</span></button>`).join('')}</nav>`; }
+const SX_PILLS = { text: [['edit', 'Edit'], ['font', 'Font'], ['colour', 'Colour'], ['style', 'Style'], ['size', 'Size'], ['align', 'Align'], ['spacing', 'Spacing'], ['opacity', 'Opacity']],
+  photo: [['replace', 'Replace'], ['fit', 'Fit'], ['looks', 'Looks'], ['adjust', 'Adjust'], ['border', 'Border'], ['shadow', 'Shadow'], ['opacity', 'Opacity']],
+  shape: [['colour', 'Colour'], ['shape', 'Shape'], ['corners', 'Corners'], ['border', 'Border'], ['shadow', 'Shadow'], ['opacity', 'Opacity']],
+  photos: [['project', 'This project'], ['logos', 'Logos'], ['other', 'Other projects'], ['computer', 'From your computer']] };
+const SX_TITLES = { text: 'Text', photo: 'Photo', shape: 'Shape', other: 'Item', layouts: 'Layouts', photos: 'Add a photo', addtext: 'Add text', shapes: 'Add a shape', bg: 'Background', songs: 'Song list', case: 'Case', layers: 'Layers on this part', spines: 'Spines' };
+function sxSheet(kind, c, L) { if (kind === 'photo' && !L) kind = 'photos'; if (kind === 'text' && !L) kind = 'addtext';
+  const pills = SX_PILLS[kind], pk = kind === 'photos' && UI.sx.replace ? 'photos' : kind, pill = pills ? (UI.sx.pill[pk] && pills.some(p => p[0] === UI.sx.pill[pk]) ? UI.sx.pill[pk] : pills[0][0]) : null;
+  const sub = kind === 'layouts' ? 'Your title, artist, cover and songs fill them in.' : kind === 'photos' && UI.sx.replace ? 'Pick the photo to put in its place.' : kind === 'bg' || kind === 'layers' ? 'On the ' + sxPartName(S.cd.sheet) + '.' : '';
+  const done = kind === 'spines' ? '' : kind === 'layouts' && UI.sx.prev ? `<button class="btn" data-act="cd-sx-lcancel">Cancel</button><button class="btn primary" data-act="cd-sx-luse">${ico('check', 18)} Use this layout</button>` : `<button class="btn" data-act="cd-sx-done">${ico('check', 18)} Done</button>`;
+  const obj = L && UI.sx.tool === 'sel' && ['text', 'photo', 'shape', 'other'].includes(kind), acts = obj ? `<div class="sx-row" role="toolbar" aria-label="Selected ${esc(SX_TITLES[kind])}">${kind === 'text' ? `<button class="sx-chip" data-act="cd-sx-edit">${ico('edit', 18)}Edit words</button>` : kind === 'photo' ? `<button class="sx-chip" data-act="cd-sx-replace">${ico('image', 18)}Replace</button>` : ''}<button class="sx-chip" data-act="cd-sx-dup">${ico('copy', 18)}Duplicate</button><button class="sx-chip" data-act="cd-sx-move" data-k="up">${ico('smFwd', 18)}Forward</button><button class="sx-chip" data-act="cd-sx-move" data-k="down">${ico('smBack', 18)}Back</button><button class="sx-chip danger" data-act="cd-sx-del">${ico('trash', 18)}Delete</button><button class="sx-chip" data-act="cd-sx-more" aria-haspopup="menu">${ico('smMore', 18)}More</button></div>` : '';
+  return `<section class="sx-sheet" role="region" aria-label="${esc(SX_TITLES[kind] || kind)}">${obj ? `<div class="sx-sh"><h2>${esc(SX_TITLES[kind])}</h2>${acts}<span class="grow"></span>${done}</div>` : ''}<div class="sx-sh">${obj ? '' : '<h2>'}${obj ? '' : esc(kind === 'photos' && UI.sx.replace ? 'Replace the photo' : SX_TITLES[kind] || kind) + '</h2>'}${sub ? `<span class="sub">${sub}</span>` : ''}${pills ? `<div class="sx-pills" role="tablist">${pills.map(([k, l]) => `<button class="sx-pill ${k === pill ? 'on' : ''}" role="tab" aria-selected="${k === pill}" data-act="cd-sx-pill" data-ed="${pk}" data-k="${k}">${l}</button>`).join('')}</div>` : ''}${obj ? '' : `<span class="grow"></span>${done}`}</div>
+    <div class="sx-body">${(SX_BODY[kind] || (() => '<p class="sx-note2">Change this one in Advanced.</p>'))(c, L, pill)}</div></section>`; }
+/* controls */
+const sxSlider = (k, label, v, mn, mx, st, show) => `<label class="sx-sl"><span>${label}</span><button type="button" data-act="cd-sx-step" data-k="${k}" data-d="-1" aria-label="Less ${label}">−</button><input type="range" data-sx="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}" aria-label="${label}"><button type="button" data-act="cd-sx-step" data-k="${k}" data-d="1" aria-label="More ${label}">+</button><output>${show != null ? show : Math.round(v)}</output></label>`;
+function sxPal(c) { const p = (pcolors(c) || []).filter(Boolean).map(toHex); return [...new Set(p)].slice(0, 6); }
+const sxSwatches = (act, cur, c, extra = []) => { const cols = [...new Set([...extra, ...sxPal(c), '#ffffff', '#111111', '#8a8f98', '#e5484d', '#f5c542', '#2f9e6a', '#2f6fde'])];
+  return `<div class="sx-row" role="group" aria-label="Colours">${cols.map(x => x === 'none' ? `<button class="sx-chip ${cur === 'none' ? 'on' : ''}" data-act="${act}" data-k="none">Wrap the back art</button>` : x === 'silver' ? `<button class="sx-chip ${cur === 'silver' ? 'on' : ''}" data-act="${act}" data-k="silver">Unprinted silver</button>` : `<button class="sx-sw ${toHex(cur || '') === x && cur !== 'none' && cur !== 'silver' ? 'on' : ''}" style="background:${x}" data-act="${act}" data-k="${x}" aria-label="Colour ${x}" title="${x}"></button>`).join('')}<label class="sx-cust">Custom <input type="color" data-sx="${act}" value="${toHex(cur && cur !== 'none' && cur !== 'silver' ? cur : '#ffffff')}" aria-label="Custom colour"></label></div>`; };
+const SX_FONTS = ['Archivo', 'Work Sans', 'Space Grotesk', 'Oswald', 'Anton', 'Bebas Neue', 'Archivo Black', 'Unbounded', 'Playfair Display', 'Fraunces', 'Cormorant Garamond', 'DM Serif Display', 'Righteous', 'Bungee', 'Monoton', 'Permanent Marker', 'Caveat', 'Courier New'];
+const sxFonts = () => SX_FONTS.filter(n => fontEntry(n));
+const SX_STYLES = [['none', 'None'], ['outline', 'Outline'], ['shadow', 'Shadow'], ['glow', 'Glow'], ['neon', 'Neon']];
+const SX_BODY = {
+  addtext(c) { const A = projArtist(c);
+    return `<div class="sx-row">${[['title', 'Title', c.name], ['artist', 'Artist', A || 'Artist'], ['songs', 'Songs', 'The song list'], ['credits', 'Credits', 'Songs with who made them'], ['legal', 'Year & ©', `© ${yearOf(c)} ${A}`], ['own', 'Your own words', 'Type anything']].map(([k, l, s]) => `<button class="sx-chip big" data-act="cd-sx-addtext" data-k="${k}"><span>${l}<br><small>${esc(String(s).slice(0, 32))}</small></span></button>`).join('')}</div>`; },
+  text(c, L, pill) {
+    if (pill === 'edit') return `<textarea class="sx-ta" data-sx="text" aria-label="Words" rows="2">${esc(L.text)}</textarea>${L.tl ? '<p class="sx-note2">This is a song list. Songs › Update song list rewrites it from your songs.</p>' : ''}${sxEverywhere(c, L)}`;
+    if (pill === 'font') { sxFonts().forEach(n => linkFont(fontEntry(n))); const all = [...FONT_LIB.map(f => f.n), ...(S.cd.fonts || []).map(f => f.n)];
+      return `<div class="sx-row">${sxFonts().map(n => `<button class="sx-chip sx-font ${L.font === n ? 'on' : ''}" data-act="cd-sx-font" data-k="${esc(n)}" style="font-family:${esc(fontStack(n))}">${esc(n)}</button>`).join('')}</div><div class="sx-row"><label class="sx-lab" for="sxallf">All fonts</label><select class="sx-sel" id="sxallf" data-sx="font">${[...new Set(all)].map(n => `<option ${n === L.font ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><button class="sx-chip ${(L.weight || 400) >= 600 ? 'on' : ''}" data-act="cd-sx-bold">Bold</button></div>`; }
+    if (pill === 'colour') return sxSwatches('cd-sx-color', L.color, c);
+    if (pill === 'style') { const S2 = L.smStyle || { k: sxStyleOf(L), s: 50 };
+      return `<div class="sx-row">${SX_STYLES.map(([k, l]) => `<button class="sx-chip ${S2.k === k ? 'on' : ''}" data-act="cd-sx-style" data-k="${k}">${l}</button>`).join('')}<button class="sx-chip ${L.caps ? 'on' : ''}" data-act="cd-sx-caps">Capitals</button><button class="sx-chip ${L.italic ? 'on' : ''}" data-act="cd-sx-italic">Italic</button></div>${S2.k !== 'none' ? `<div class="sx-row">${sxSlider('strength', 'Strength', S2.s, 0, 100, 1)}</div>` : ''}`; }
+    if (pill === 'size') return `<div class="sx-row">${sxSlider('size', 'Size', +(L.size * 2.835).toFixed(0), 3, Math.round(SHEETS[UI.cdSel.sheet].w * .45 * 2.835), 1)}</div>`;
+    if (pill === 'align') return `<div class="sx-row">${[['left', 'Left', 'alignL'], ['center', 'Centre', 'alignC'], ['right', 'Right', 'alignR']].map(([k, l, i]) => `<button class="sx-chip ${L.align === k ? 'on' : ''}" data-act="cd-sx-align" data-k="${k}">${ico(i, 20)}${l}</button>`).join('')}<button class="sx-chip" data-act="cd-sx-center">Centre on the part</button></div>`;
+    if (pill === 'spacing') return `<div class="sx-row">${sxSlider('ls', 'Letters', Math.round((L.ls || 0) * 100), -10, 100, 1)}${sxSlider('lh', 'Lines', Math.round((L.lh || 1.3) * 100), 70, 300, 1)}</div>`;
+    return `<div class="sx-row">${sxSlider('op', 'Opacity', Math.round((L.op ?? 1) * 100), 0, 100, 1)}</div>`; },
+  photos(c, L, pill) { const tile = (src, name, act = 'cd-sx-pick') => { const u = srcs[src]; return u ? `<button class="sx-tile" data-act="${act}" data-k="${esc(src)}" draggable="true" data-sxdrag="${esc(src)}" title="${esc(name)}: click to add it, or drag it onto the part or the case"><span class="th"><img src="${esc(lod(u, 192))}" alt="" draggable="false"></span><span>${esc(name)}</span></button>` : ''; };
+    if (pill === 'computer') return `<div class="sx-row"><button class="sx-chip big" data-act="cd-sx-file">${ico('upload', 20)} Choose a picture on this computer…</button><p class="sx-note2">JPG, PNG, WebP or GIF. You can also drop pictures onto the part.</p></div>`;
+    if (pill === 'logos') { const ex = colTracks(c).some(t => t.meta && t.meta.explicit), sx = sxStickers();
+      return `<div class="sx-tiles">${c.logo ? tile(c.logo, 'Project logo') : ''}${sx.filter(s => s.k !== 'explicit' || ex).map(s => `<button class="sx-tile" data-act="cd-sx-sticker" data-k="${s.k}"><span class="th" style="background:${s.bg}">${s.svg}</span><span>${s.n}</span></button>`).join('')}</div>${c.logo ? '' : '<p class="sx-note2">Add a logo to the project (its ⋯ menu) and it shows here too.</p>'}`; }
+    if (pill === 'other') { const os = drwProjects().filter(x => x !== c).slice(0, 30), t = os.flatMap(x => drwAssets(x).filter(a => a.type === 'cover' || a.type === 'upload' || a.type === 'logo').slice(0, 3).map(a => tile(a.src, x.name))).filter(Boolean).join('');
+      return t ? `<div class="sx-tiles small">${t}</div>` : '<p class="sx-note2">Other projects have no photos yet.</p>'; }
+    const as = drwAssets(c).filter(a => a.type !== 'logo'), sorted = [...as.filter(a => drwForPart(a, S.cd.sheet)), ...as.filter(a => !drwForPart(a, S.cd.sheet))];
+    return sorted.length ? `<div class="sx-tiles">${sorted.map(a => tile(a.src, a.name)).join('')}</div>` : '<p class="sx-note2">This project has no photos yet. Use From your computer.</p>'; },
+  photo(c, L, pill) {
+    if (pill === 'replace') return SX_BODY.photos(c, L, UI.sx.pill.photos || 'project') + `<div class="sx-row"><button class="sx-chip" data-act="cd-sx-replfile">${ico('upload', 20)} From your computer…</button></div>`;
+    if (pill === 'fit') return `<div class="sx-row"><button class="sx-chip big" data-act="cd-sx-fit" data-k="fill">${ico('expand', 20)} Fill the part</button><button class="sx-chip big" data-act="cd-sx-fit" data-k="fit">${ico('smFit', 20)} Fit inside</button><button class="sx-chip big" data-act="cd-sx-center">Centre</button><button class="sx-chip big" data-act="cd-sx-flip">${ico('flipx', 20)} Flip</button><button class="sx-chip big" data-act="cd-sx-turn">Turn 90°</button></div>`;
+    if (pill === 'looks') { const cur = sxLookOf(L);
+      return `<div class="sx-tiles small">${SX_LOOKS.map(([k, n]) => `<button class="sx-tile ${(cur ? cur.sm.split(':')[2] : 'none') === k ? 'on' : ''}" data-act="cd-sx-look" data-k="${k}"><span class="th"><canvas data-look="${k}" width="152" height="152"></canvas></span><span>${n}</span></button>`).join('')}</div>${cur ? `<div class="sx-row">${sxSlider('lookop', 'Strength', Math.round((cur.op ?? 1) * 100), 0, 100, 1)}</div>` : ''}`; }
+    if (pill === 'adjust') { const A = (sxAdjOf(L) || { adj: {} }).adj; return `<div class="sx-row">${[['b', 'Brightness'], ['c', 'Contrast'], ['s', 'Saturation'], ['w', 'Warmth']].map(([k, l]) => sxSlider('adj.' + k, l, A[k] || 0, -100, 100, 1)).join('')}</div><p class="sx-note2">Double-click a slider to put it back to 0.</p>`; }
+    if (pill === 'border') return sxFxBody(L, 'stroke', c);
+    if (pill === 'shadow') return sxFxBody(L, 'shadow', c);
+    return `<div class="sx-row">${sxSlider('op', 'Opacity', Math.round((L.op ?? 1) * 100), 0, 100, 1)}</div>`; },
+  shapes() { return `<div class="sx-row">${[['rect', 'Rectangle'], ['round', 'Rounded'], ['ellipse', 'Circle'], ['line', 'Line']].map(([k, l]) => `<button class="sx-chip big" data-act="cd-sx-addshape" data-k="${k}">${l}</button>`).join('')}</div>`; },
+  shape(c, L, pill) {
+    if (pill === 'colour') return sxSwatches('cd-sx-color', L.color, c);
+    if (pill === 'shape') return `<div class="sx-row">${[['rect', 'Rectangle'], ['ellipse', 'Circle']].map(([k, l]) => `<button class="sx-chip ${(L.shape || 'rect') === k ? 'on' : ''}" data-act="cd-sx-shape" data-k="${k}">${l}</button>`).join('')}</div>`;
+    if (pill === 'corners') return L.shape === 'ellipse' ? '<p class="sx-note2">A circle has no corners.</p>' : `<div class="sx-row">${sxSlider('radius', 'Corners', Math.round((L.radius || 0) * 10), 0, Math.round(Math.min(L.w, layerH(L)) * 5), 1)}</div>`;
+    if (pill === 'border') return sxFxBody(L, 'stroke', c);
+    if (pill === 'shadow') return sxFxBody(L, 'shadow', c);
+    return `<div class="sx-row">${sxSlider('op', 'Opacity', Math.round((L.op ?? 1) * 100), 0, 100, 1)}</div>`; },
+  other(c, L) { return `<p class="sx-note2">${esc(layerName(L))} was made in Advanced. You can move, resize and turn it here.</p><div class="sx-row">${sxSlider('op', 'Opacity', Math.round((L.op ?? 1) * 100), 0, 100, 1)}<button class="sx-chip" data-act="edm-set" data-ed="cd" data-k="advanced">Edit in Advanced</button></div>`; },
+  layouts(c) { const sc = UI.sx.lscope || 'all';
+    return `<div class="sx-tiles">${SX_LAYOUTS.map(l => `<button class="sx-tile ${UI.sx.prev && UI.sx.prev.id === l.id ? 'on' : ''}" data-act="cd-sx-layout" data-k="${l.id}"><span class="th"><canvas data-lay="${l.id}" width="192" height="192"></canvas></span><span>${l.n}</span></button>`).join('')}</div>
+      <div class="sx-row"><span class="sx-lab">Use on</span><div class="sx-seg" role="group" aria-label="Use on">${[['all', 'The whole ' + (vinOn(c) ? 'record' : 'CD')], ['part', 'Only the ' + sxPartName(S.cd.sheet)]].map(([k, l]) => `<button class="${sc === k ? 'on' : ''}" data-act="cd-sx-lscope" data-k="${k}" aria-pressed="${sc === k}">${l}</button>`).join('')}</div><span class="sx-note2">${UI.sx.prev ? 'This is a preview. Use this layout keeps it; your current design is kept under Designs.' : 'Click a layout to preview it.'}</span></div>`; },
+  bg(c) { const key = S.cd.sheet, sd = design(c)[key], sh = SHEETS[key], ex = sh.strip ? ['none'] : sh.disc && !sh.vinyl ? ['silver'] : [], has = sd.layers.find(l => l.sm === 'bg'), cov = sxCovering(sd, sh);
+    return `${cov ? `<div class="sx-chk" role="note"><b>Your photo “${esc(layerName(cov))}” covers the whole background, so a new colour won't show.</b><div class="sx-row"><button class="sx-chip" data-act="cd-sx-bgcov" data-id="${cov.id}" data-k="dim">Dim the photo</button><button class="sx-chip" data-act="cd-sx-bgcov" data-id="${cov.id}" data-k="blur">Blur the photo</button><button class="sx-chip" data-act="cd-sx-bgcov" data-id="${cov.id}" data-k="small">Make the photo smaller</button><button class="sx-chip danger" data-act="cd-sx-bgcov" data-id="${cov.id}" data-k="del">Remove the photo</button></div></div>` : ''}<div class="sx-grp"><h3>Colour</h3>${sxSwatches('cd-sx-bg', sd.bg, c, ex)}</div><div class="sx-row"><button class="sx-chip" data-act="cd-sx-bgphoto" data-k="cover" ${c.cover && srcs['art:' + c.cover] ? '' : 'disabled'}>${ico('image', 20)} The cover</button><button class="sx-chip" data-act="cd-sx-bgphoto" data-k="blur" ${c.cover && srcs['art:' + c.cover] ? '' : 'disabled'}>Blurred cover</button><button class="sx-chip" data-act="cd-sx-bgphoto" data-k="grad">Cover-colour gradient</button>${has ? '<button class="sx-chip danger" data-act="cd-sx-bgphoto" data-k="off">Remove background picture</button>' : ''}<button class="sx-chip" data-act="cd-sx-bgall">Same colour on every part</button></div>`; },
+  songs(c) { const ts = colTracks(c), sec = ts.reduce((a, t) => a + (verDur(t) || 0), 0), lim = vinOn(c) ? 44 * 60 : 80 * 60, ok = sec <= lim, D = design(c), has = Object.values(D).some(sd => sd && sd.layers && sd.layers.some(l => l.tl));
+    return `<p class="sx-note2">${plural(ts.length, 'song')} · ${fmt(sec)} of ${fmt(lim)}${vinOn(c) ? ' (about 22 minutes a side)' : ''}${ok ? '' : ` · <b style="color:#e5484d">Over by ${fmt(sec - lim)}</b>`}</p><div class="sx-row">${has ? `<button class="sx-chip big" data-act="cd-sx-tlupdate">${ico('repeat', 20)} Update song list from this project</button>` : ''}<button class="sx-chip big" data-act="cd-sx-addtext" data-k="songs">Add a song list</button><button class="sx-chip big" data-act="cd-sx-addtext" data-k="credits">Add songs with credits</button></div>`; },
+  case(c) { return `<div class="sx-row"><span class="sx-lab">Case</span><div class="sx-seg">${[['jewel', 'Jewel case'], ['slim', 'Slim case']].map(([k, l]) => `<button class="${(S.cd.caseType || 'jewel') === k ? 'on' : ''}" data-act="cd-sx-case" data-k="${k}">${l}</button>`).join('')}</div>${S.cd.caseType !== 'slim' ? `<span class="sx-lab">Tray</span><div class="sx-seg">${[['clear', 'Clear'], ['black', 'Black']].map(([k, l]) => `<button class="${(S.cd.tray || 'clear') === k ? 'on' : ''}" data-act="cd-sx-tray" data-k="${k}">${l}</button>`).join('')}</div>` : ''}</div><p class="sx-note2">${S.cd.caseType === 'slim' ? 'A slim case has a front, an inside and the disc.' : 'A jewel case has a back with spines. With a clear tray, the part under it shows.'}</p>`; },
+  layers(c) { const sd = design(c)[S.cd.sheet], bl = sxBlocks(sd).reverse(), L0 = sxSel();
+    if (!bl.length) return '<p class="sx-note2">Nothing on this part yet. Add a photo or text from the tools.</p>';
+    return `<div class="sx-body" style="padding:0">${bl.map(b => { const L = b[0], k = sxKind(L), fx = b.slice(1).filter(l => l.type === 'adj').length;
+      return `<div class="sx-lrow ${L === L0 ? 'on' : ''} ${L.hidden ? 'off' : ''}"><span class="ty">${ico(k === 'text' ? 'type' : k === 'photo' ? 'image' : k === 'shape' ? 'smShape' : 'psAdj', 20)}</span><button class="nm" data-act="cd-sx-lpick" data-id="${L.id}">${esc(L.type === 'text' ? String(L.text).split('\n')[0].slice(0, 40) || 'Text' : layerName(L))}${fx ? `<small>+${fx} effect${fx > 1 ? 's' : ''}</small>` : ''}${L.locked ? '<small>🔒 locked</small>' : ''}</button><button class="btn" data-act="cd-sx-lmove" data-id="${L.id}" data-k="up">${ico('smFwd', 18)} Up</button><button class="btn" data-act="cd-sx-lmove" data-id="${L.id}" data-k="down">${ico('smBack', 18)} Down</button><button class="btn" data-act="cd-sx-lhide" data-id="${L.id}">${ico('eye', 18)} ${L.hidden ? 'Show' : 'Hide'}</button><button class="btn" data-act="cd-sx-ldel" data-id="${L.id}">${ico('trash', 18)} Delete</button></div>`; }).join('')}</div>`; },
+  spines(c) { const vin = vinOn(c), keys = vin ? ['vSpine'] : ['spineL', 'spineR'], D = design(c), L = sxSpineText(D[keys[0]], keys[0], false), same = UI.sx.spSame !== false;
+    sxFonts().slice(0, 8).forEach(n => linkFont(fontEntry(n)));
+    return `<div class="sx-row"><label class="sx-lab" for="sxspt">Spine words</label><input class="sx-in" id="sxspt" data-sx="spinetext" value="${esc(L ? L.text : '')}" placeholder="${esc((projArtist(c) + '  ·  ' + c.name).toUpperCase())}">${vin ? '' : `<button class="sx-chip ${same ? 'on' : ''}" data-act="cd-sx-spsame">Same on both spines</button>`}</div>
+      <div class="sx-row"><span class="sx-lab">Font</span>${sxFonts().slice(0, 8).map(n => `<button class="sx-chip sx-font ${L && L.font === n ? 'on' : ''}" data-act="cd-sx-spfont" data-k="${esc(n)}" style="font-family:${esc(fontStack(n))}">${esc(n)}</button>`).join('')}</div>
+      <div class="sx-row">${sxSlider('spsize', 'Size', L ? Math.round(L.size * 2.835) : 8, 3, vin ? 10 : 16, 1)}</div>
+      <div class="sx-grp"><h3>Words colour</h3>${sxSwatches('cd-sx-spcolor', L ? L.color : '#ffffff', c)}</div>
+      <div class="sx-grp"><h3>Spine colour</h3>${sxSwatches('cd-sx-spbg', D[keys[0]].bg, c, vin ? [] : ['none'])}</div>`; }
+};
+/* a photo (not a background picture made here) that covers the whole part hides its background colour */
+function sxCovering(sd, sh) { return [...sd.layers].reverse().find(l => !l.hidden && l.type === 'img' && l.sm !== 'bg' && !l.clip && (l.op ?? 1) > .85 && (() => { const b = lbox(l); return b.x0 <= .5 && b.y0 <= .5 && b.x1 >= sh.w - .5 && b.y1 >= sh.h - .5; })()) || null; }
+function sxEverywhere(c, L) { const t = String(L.text).trim(); if (!t || !(t === c.name || t === projArtist(c) || t.toUpperCase() === c.name.toUpperCase())) return '';
+  const n = sxSameText(c, L, t).length; return n ? `<div class="sx-row"><button class="sx-chip" data-act="cd-sx-everywhere">Also change it on ${plural(n, 'other part')}</button></div>` : ''; }
+function sxSameText(c, L, t) { const D = design(c), was = SX.origText && SX.origText.id === L.id ? SX.origText.t : t; return Object.entries(D).filter(([k, sd]) => SHEETS[k] && sd && sd.layers).flatMap(([k, sd]) => sd.layers.filter(l => l !== L && l.type === 'text' && String(l.text).trim().toUpperCase() === String(was).trim().toUpperCase())); }
+function sxStyleOf(L) { const f = L.fx || {}; return f.glow && f.glow.on ? 'glow' : f.shadow && f.shadow.on ? 'shadow' : f.stroke && f.stroke.on ? 'outline' : 'none'; }
+function sxFxBody(L, k, c) { const f = (L.fx || {})[k], on = !!(f && f.on), mx = Math.max(L.w, layerH(L));
+  return `<div class="sx-row"><button class="sx-chip ${on ? '' : 'on'}" data-act="cd-sx-fxon" data-k="${k}" data-v="0">None</button><button class="sx-chip ${on ? 'on' : ''}" data-act="cd-sx-fxon" data-k="${k}" data-v="1">${k === 'stroke' ? 'Border' : 'Shadow'}</button>${on ? sxSlider('fx.' + k, k === 'stroke' ? 'Thickness' : 'Strength', Math.round((k === 'stroke' ? f.size / (mx * .06) : (f.size || 1) / (mx * .08)) * 100), 1, 100, 1) : ''}</div>${on && k === 'stroke' ? sxSwatches('cd-sx-fxcol', f.c || '#000000', c) : ''}`; }
+
+/* ---------- photos: looks and adjust are adjustment layers clipped to the photo (at most 2 per photo), so Advanced shows and edits them ---------- */
+PSU_ADJ.sxadj = { n: 'Photo adjust', d: { b: 0, c: 0, s: 0, w: 0 }, ui: [['b', 'Brightness', -100, 100, 1], ['c', 'Contrast', -100, 100, 1], ['s', 'Saturation', -100, 100, 1], ['w', 'Warmth', -100, 100, 1]],
+  run(d, o) { const off = (o.b || 0) * .9, k = (o.c || 0) >= 0 ? 1 + o.c / 60 : 1 + o.c / 110, sa = 1 + (o.s || 0) / 100, w = (o.w || 0) * .35;
+    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; let r = d[i], g = d[i + 1], b = d[i + 2]; const l = .299 * r + .587 * g + .114 * b; r = l + (r - l) * sa; g = l + (g - l) * sa; b = l + (b - l) * sa; r += w; b -= w;
+      d[i] = (r + off - 128) * k + 128; d[i + 1] = (g + off - 128) * k + 128; d[i + 2] = (b + off - 128) * k + 128; } } };
+PSU_ADJ.sxblur = { n: 'Blur', d: { r: 1.5 }, ui: [['r', 'Radius (mm)', 0, 20, .1]], run() { } }; /* drawn with the canvas blur below: no pixels are rewritten */
+{ const base = psuAdjDraw; psuAdjDraw = function (x, L, p, under) { if (!L || !L.adj || L.adj.k !== 'sxblur') return base.apply(this, arguments);
+  const cv = x.canvas, T = x.getTransform(), sc = Math.hypot(T.a, T.b) || 1, o = psuOff(cv), ox = o.getContext('2d'); ox.filter = `blur(${Math.max(0, (L.adj.r ?? 1.5) * p * sc)}px)`; ox.drawImage(cv, 0, 0); ox.filter = 'none';
+  if (psuMaskOn(L)) psuMaskApply(ox, T, L, p); if (under) { ox.globalCompositeOperation = 'destination-in'; ox.drawImage(under, 0, 0); ox.globalCompositeOperation = 'source-over'; }
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = L.op ?? 1; x.globalCompositeOperation = L.blend || 'source-over'; x.drawImage(o, 0, 0); x.restore(); psuFree(o); }; }
+const SX_LOOKS = [['none', 'None'], ['vivid', 'Vivid', () => ({ k: 'hs', h: 0, s: 45, l: 0, col: false })], ['mono', 'Mono', () => ({ k: 'bw', ...psuAdjDef('bw') })], ['warm', 'Warm', () => ({ k: 'cb', s: [0, 0, 0], m: [26, 0, -26], h: [8, 0, -12], lum: true })],
+  ['cool', 'Cool', () => ({ k: 'cb', s: [0, 0, 0], m: [-20, 0, 26], h: [-8, 0, 12], lum: true })], ['fade', 'Fade', () => ({ k: 'lv', i0: 0, g: 1.12, i1: 255, o0: 60, o1: 230 })], ['dim', 'Dim', () => ({ k: 'sxadj', b: -45, c: 0, s: -15, w: 0 })], ['blur', 'Blur', sh => ({ k: 'sxblur', r: Math.round(sh.w * .012 * 10) / 10 })],
+  ['duo', 'Duotone', c => ({ k: 'hs', h: Math.round(psuRGB2HSL(...[1, 3, 5].map(i => parseInt(toHex(sxPal(c)[0] || '#3366cc').slice(i, i + 2), 16)))[0] * 360), s: 0, l: 0, col: true })]];
+const sxLookOf = L => { const f = findLayer(L.id); return f ? sxBlock(f.sd, L).find(l => l.sm && l.sm.startsWith('look:' + L.id + ':')) || null : null; };
+const sxAdjOf = L => { const f = findLayer(L.id); return f ? sxBlock(f.sd, L).find(l => l.sm === 'adj:' + L.id) || null : null; };
+function sxAdjLayer(L, sheet, adj, name, sm) { const sh = SHEETS[sheet], TW = sh.w + 2 * BLEED, TH = sh.h + 2 * BLEED; return { id: uid(), type: 'adj', name, adj, op: 1, rot: 0, x: sh.w / 2, y: sh.h / 2, w: TW, ar: TW / TH, clip: true, sm }; }
+function sxLookSet(L, k) { const f = findLayer(L.id); if (!f) return; if (L.locked) return lockedToast(); H.t = 0; const cur = sxLookOf(L), c = cdCol();
+  if (cur) f.sd.layers.splice(f.sd.layers.indexOf(cur), 1);
+  const def = SX_LOOKS.find(x => x[0] === k); if (def && def[2]) { const adj = def[2](k === 'duo' ? c : SHEETS[f.sheet]), n = sxAdjLayer(L, f.sheet, adj, def[1] + ' look', `look:${L.id}:${k}`); if (cur) n.op = cur.op; f.sd.layers.splice(f.sd.layers.indexOf(L) + 1, 0, n); }
+  cdDirty(); save(); sxPanel(); }
+function sxAdjSet(L, k, v) { const f = findLayer(L.id); if (!f) return; let A = sxAdjOf(L);
+  if (!A) { A = sxAdjLayer(L, f.sheet, { k: 'sxadj', b: 0, c: 0, s: 0, w: 0 }, 'Photo adjust', 'adj:' + L.id); const bl = sxBlock(f.sd, L); f.sd.layers.splice(f.sd.layers.indexOf(bl[bl.length - 1]) + 1, 0, A); }
+  A.adj[k] = v; if (['b', 'c', 's', 'w'].every(q => !A.adj[q])) f.sd.layers.splice(f.sd.layers.indexOf(A), 1); }
+/* previews of the looks, on this photo */
+function sxLookThumbs() { const L = sxSel(); if (!L || L.type !== 'img') return; const im = PX.live.get(L.src) || getImg(L.src); if (!im) return; const c = cdCol();
+  $$('#sxslot canvas[data-look]').forEach(cv => { const k = cv.dataset.look, x = cv.getContext('2d', { willReadFrequently: true }), W = cv.width, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, s = Math.max(W / iw, W / ih);
+    x.clearRect(0, 0, W, W); const def = SX_LOOKS.find(q => q[0] === k), adj = def && def[2] ? def[2](k === 'duo' ? c : SHEETS[S.cd.sheet]) : null;
+    if (adj && adj.k === 'sxblur') x.filter = `blur(${W / 40}px)`; x.drawImage(im, (W - iw * s) / 2, (W - ih * s) / 2, iw * s, ih * s); x.filter = 'none';
+    if (adj && adj.k !== 'sxblur') { try { const id = x.getImageData(0, 0, W, W); psuAdjRun(id.data, adj); x.putImageData(id, 0, 0); } catch (e) { } } }); }
+/* logos and stickers made here: the Compass logo (light and dark) and an Explicit label */
+function sxStickers() { const L = logo(100).replace(/<svg class="[^"]*"/, '<svg xmlns="http://www.w3.org/2000/svg"');
+  return [{ k: 'compassW', n: 'Compass logo (white)', bg: '#1b1f27', svg: L.replace(/currentColor/g, '#ffffff').replace('width="100" height="100"', 'width="70" height="70"') }, { k: 'compassD', n: 'Compass logo (dark)', bg: '#eef1f4', svg: L.replace(/currentColor/g, '#111111').replace('width="100" height="100"', 'width="70" height="70"') },
+    { k: 'explicit', n: 'Explicit label', bg: '#eef1f4', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="84" height="40" viewBox="0 0 210 100"><rect x="4" y="4" width="202" height="92" fill="#fff" stroke="#000" stroke-width="8"/><rect x="4" y="52" width="202" height="44" fill="#000"/><text x="105" y="40" font-family="Arial" font-weight="700" font-size="30" text-anchor="middle">EXPLICIT</text><text x="105" y="84" font-family="Arial" font-weight="700" font-size="26" fill="#fff" text-anchor="middle">CONTENT</text></svg>' }]; }
+async function sxStickerSrc(k) { const key = 'cdimg:sx-' + k; if (srcs[key]) return key; const b0 = await DB.get(key); if (b0) { srcs[key] = URL.createObjectURL(b0); return key; }
+  const s = sxStickers().find(x => x.k === k); let svg = s.svg; if (k !== 'explicit') svg = svg.replace('width="70" height="70"', 'width="800" height="800"'); else svg = svg.replace('width="84" height="40"', 'width="840" height="400"');
+  const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(svg); await im.decode(); const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext('2d').drawImage(im, 0, 0);
+  const b = await new Promise(r => cv.toBlob(r, 'image/png')); await DB.put(key, b); srcs[key] = URL.createObjectURL(b); return key; }
+
+/* ---------- layouts: eight starters filled with the project's cover, title, artist and songs ---------- */
+const SX_LAYOUTS = [{ id: 'classic', n: 'Classic' }, { id: 'big', n: 'Big title' }, { id: 'framed', n: 'Framed' }, { id: 'words', n: 'Words only' }, { id: 'mixtape', n: 'Mixtape' }, { id: 'moody', n: 'Moody' }, { id: 'split', n: 'Split' }, { id: 'badge', n: 'Badge' }];
+const SX_LSTYLE = { classic: { f: 'Archivo', t: 'Archivo', look: 'dark' }, big: { f: 'Archivo', t: 'Anton', look: 'black' }, framed: { f: 'Work Sans', t: 'Playfair Display', look: 'paper' }, words: { f: 'Archivo', t: 'Archivo Black', look: 'color' },
+  mixtape: { f: 'Caveat', t: 'Permanent Marker', look: 'paper' }, moody: { f: 'Work Sans', t: 'Playfair Display', look: 'night' }, split: { f: 'Space Grotesk', t: 'Space Grotesk', look: 'color' }, badge: { f: 'Righteous', t: 'Bungee', look: 'color2' } };
+function sxLayoutBuild(id, c, vin) { const st = SX_LSTYLE[id], B = vin ? autoVinyl(c) : autoDesign(c), pal = sxPal(c), cov = c.cover && srcs['art:' + c.cover] ? 'art:' + c.cover : null, A = projArtist(c);
+  const acc = pal[0] || '#2f6fde', acc2 = pal[1] || shade(acc, .6), bgOf = { dark: shade(toHex(pal[2] || acc), .45), black: '#0b0b0d', paper: '#f4f4f2', color: acc, night: '#0d0f14', color2: acc2 }[st.look];
+  const has = f => !!fontEntry(f), F = has(st.f) ? st.f : 'Archivo', TF = has(st.t) ? st.t : 'Archivo', disp = ['Anton', 'Archivo Black', 'Bungee', 'Permanent Marker', 'Bebas Neue', 'Righteous', 'Caveat'];
+  const L = o => ({ id: uid(), op: 1, rot: 0, ...o }), T = (text, o) => L({ type: 'text', text, size: 4, color: '#ffffff', font: F, weight: 400, lh: 1.3, ls: 0, align: 'center', w: 100, ...o });
+  const IMG = (sh, o) => L({ type: 'img', src: cov, name: 'Project cover', ar: 1, x: sh.w / 2, y: sh.h / 2, w: Math.max(sh.w, sh.h) + 2 * BLEED + 1, sm: 'cover', ...o });
+  const SHP = (o) => L({ type: 'shape', shape: 'rect', color: '#000000', ...o });
+  const ADJ = (img, sheet, adj, n) => sxAdjLayer(img, sheet, adj, n, 'look:' + img.id + ':' + n.toLowerCase());
+  const restyle = (sd, bg) => { sd.bg = bg; const ink = sxInk(bg); sd.layers.forEach(l => { if (l.type !== 'text') return; l.color = ink; const big = (l.weight || 400) >= 700; l.font = big ? TF : F; if (big && disp.includes(l.font)) l.weight = 400; if (st.look === 'paper' && l.color === '#ffffff') l.color = '#111111'; }); };
+  const keys = Object.keys(B).filter(k => SHEETS[k]); keys.forEach(k => restyle(B[k], k === 'spineL' || k === 'spineR' ? 'none' : k === 'trayIn' ? '#f4f4f2' : (k === 'inside' || k === 'vInner' || k === 'vInnerB') && id === 'classic' ? B[k].bg : bgOf));
+  if (B.inside && id === 'classic') restyle(B.inside, '#f4f4f2');
+  const fk = vin ? 'vFront' : 'front', bk = vin ? 'vBack' : 'tray', dks = vin ? ['vLabelA', 'vLabelB'] : ['disc'], fs = SHEETS[fk], s = fs.w / 120.65, fw = fs.w, title = c.name;
+  const tSize = (txt, w, mx) => Math.min(mx, w / Math.max(3, [...txt].length * .56));
+  const F0 = B[fk];
+  const front = () => { const im = cov ? IMG(fs) : null;
+    switch (id) {
+      case 'classic': return cov ? { bg: bgOf, layers: [im] } : { bg: bgOf, layers: [T(title, { size: 10 * s, weight: 700, font: TF, x: fw / 2, y: fw / 2 - 6 * s, w: fw - 16 * s, sm: 'title' }), T(A, { size: 5 * s, x: fw / 2, y: fw / 2 + 8 * s, w: fw - 16 * s, sm: 'artist' })] };
+      case 'big': return { bg: cov ? '#000000' : acc, layers: [...(im ? [im] : [SHP({ name: 'Gradient', w: fw + 8, ar: 1, x: fw / 2, y: fw / 2, color: acc, fx: { grad: { on: true, c1: acc, c2: shade(acc2, .5), angle: -90, op: 1 } }, sm: 'bg' })]), SHP({ name: 'Band', w: fw + 8, ar: (fw + 8) / (fw * .34), x: fw / 2, y: fw * .83, op: .62 }), T(title.toUpperCase(), { size: tSize(title, fw - 14 * s, 18 * s), font: TF, x: fw / 2, y: fw * .79, w: fw - 12 * s, sm: 'title' }), T(A, { size: 4.6 * s, x: fw / 2, y: fw * .925, w: fw - 20 * s, sm: 'artist' })] };
+      case 'framed': return { bg: '#f4f4f2', layers: [...(im ? [IMG(fs, { w: fw * .74, x: fw / 2, y: fw * .42, fx: { stroke: { on: true, size: .5 * s, c: '#111111', op: 1 } } })] : []), T(title, { size: (im ? 7 : 12) * s, font: TF, weight: 700, color: '#111111', x: fw / 2, y: im ? fw * .86 : fw * .45, w: fw - 20 * s, sm: 'title' }), T(A, { size: 4.4 * s, font: TF, italic: true, color: '#333333', x: fw / 2, y: im ? fw * .93 : fw * .58, w: fw - 20 * s, sm: 'artist' })] };
+      case 'words': return { bg: acc, layers: [T(title.toUpperCase(), { size: tSize(title, fw - 14 * s, 26 * s), font: TF, color: sxInk(acc), x: fw / 2, y: fw * .45, w: fw - 12 * s, sm: 'title' }), T(A, { size: 5 * s, align: 'left', color: sxInk(acc), x: 10 * s + (fw * .6) / 2, y: fw * .88, w: fw * .6, sm: 'artist' })] };
+      case 'mixtape': return { bg: '#f4f4f2', layers: [...(im ? [SHP({ name: 'Photo paper', color: '#ffffff', w: fw * .7, ar: .86, x: fw / 2, y: fw * .45, rot: -4, fx: { shadow: { on: true, dist: 1.2 * s, size: 2 * s, op: .35, angle: 120, c: '#000000' } } }), IMG(fs, { w: fw * .6, x: fw / 2 - .4 * s, y: fw * .41, rot: -4 })] : []), T(title, { size: tSize(title, fw - 20 * s, 11 * s), font: TF, color: '#111111', x: fw / 2, y: im ? fw * .86 : fw * .45, w: fw - 16 * s, rot: -3, sm: 'title' }), T(A, { size: 4.5 * s, color: '#333333', font: F, x: fw / 2, y: im ? fw * .94 : fw * .6, w: fw - 20 * s, sm: 'artist' })] };
+      case 'moody': { const ls = [T(title, { size: tSize(title, fw - 20 * s, 12 * s), font: TF, weight: 700, color: '#ffffff', x: fw / 2, y: fw / 2, w: fw - 16 * s, fx: { glow: { on: true, size: 2.5 * s, c: '#ffffff', op: .55 } }, sm: 'title' }), T(A.toUpperCase(), { size: 3.6 * s, ls: .2, color: '#e6e6e6', x: fw / 2, y: fw / 2 + 11 * s, w: fw - 20 * s, sm: 'artist' })];
+        return im ? { bg: '#000000', layers: [im, ADJ(im, fk, { k: 'sxadj', b: -38, c: 10, s: -60, w: 0 }, 'Moody'), ...ls] } : { bg: '#0d0f14', layers: ls }; }
+      case 'split': return { bg: acc, layers: [...(im ? [im] : []), SHP({ name: 'Colour block', color: acc, w: fw + 8, ar: (fw + 8) / (fw * (im ? .36 : 1) + 4), x: fw / 2, y: im ? fw * .82 + 1 : fw / 2 }), T(title, { size: 8 * s, font: TF, weight: 700, align: 'left', color: sxInk(acc), x: 8 * s + fw * .4, y: im ? fw * .77 : fw * .45, w: fw * .8, sm: 'title' }), T(A, { size: 4.6 * s, font: F, align: 'left', color: sxInk(acc), x: 8 * s + fw * .4, y: im ? fw * .87 : fw * .55, w: fw * .8, sm: 'artist' })] };
+      case 'badge': return { bg: acc2, layers: [SHP({ name: 'Badge', shape: 'ellipse', color: acc, w: fw * .74, ar: 1, x: fw / 2, y: fw * .46 }), T(title.toUpperCase(), { size: tSize(title, fw * .6, 12 * s), font: TF, color: sxInk(acc), x: fw / 2, y: fw * .46, w: fw * .62, sm: 'title' }), T(A, { size: 5 * s, font: F, color: sxInk(acc2), x: fw / 2, y: fw * .91, w: fw - 20 * s, sm: 'artist' })] };
+    } };
+  B[fk] = front() || F0;
+  /* the back: the layout's colours; Moody puts the darkened cover behind the songs */
+  if (id === 'moody' && cov) { const bs = SHEETS[bk], im = IMG(bs, { w: Math.max(bs.w, bs.h) + 8 }); B[bk].layers.unshift(im, ADJ(im, bk, { k: 'sxadj', b: -60, c: 0, s: -70, w: 0 }, 'Moody')); }
+  if (id === 'split' && !vin) { const bs = SHEETS[bk]; B[bk].bg = acc2; restyle(B[bk], acc2); }
+  /* the disc (or the record's labels) */
+  dks.forEach(dk => { const ds = SHEETS[dk], dw = ds.w, sd = B[dk], k2 = dw / 120;
+    if (vin) { if (id === 'badge') restyle(sd, acc); return; }
+    if (id === 'classic') return; /* autoDesign's disc */
+    if (id === 'mixtape') { B[dk] = { bg: 'silver', layers: [T(title, { font: has('Permanent Marker') ? 'Permanent Marker' : TF, size: 7, color: '#111111', x: 60, y: 30, w: 90, rot: -6, sm: 'title' }), T(A, { font: has('Permanent Marker') ? 'Permanent Marker' : TF, size: 4.5, color: '#111111', x: 60, y: 40, w: 90, rot: -6, sm: 'artist' })] }; return; }
+    if (id === 'moody' && cov) { const im = IMG(ds, { w: 122 }); B[dk] = { bg: '#000000', layers: [im, ADJ(im, dk, { k: 'sxadj', b: -38, c: 10, s: -60, w: 0 }, 'Moody'), T(title, { size: 6, font: TF, weight: 700, x: 60, y: 30, w: 80, fx: { glow: { on: true, size: 1.5, c: '#ffffff', op: .5 } }, sm: 'title' })] }; return; }
+    if (id === 'big' && cov) { const im = IMG(ds, { w: 122 }); B[dk] = { bg: '#000000', layers: [im, T(title.toUpperCase(), { size: 7, font: TF, x: 60, y: 96, w: 70, sm: 'title' })] }; return; }
+    const bg = id === 'framed' ? '#ffffff' : id === 'badge' ? acc2 : bgOf, ink = sxInk(bg), ls = [];
+    if (id === 'badge') ls.push(SHP({ name: 'Badge ring', shape: 'ellipse', color: acc, w: 76, ar: 1, x: 60, y: 60 }));
+    ls.push(T(id === 'words' || id === 'badge' || id === 'big' ? title.toUpperCase() : title, { size: 6.5 * k2, font: TF, weight: 700, color: id === 'badge' ? sxInk(acc) : ink, x: 60, y: 31, w: 74, sm: 'title' }), T(A, { size: 4 * k2, font: F, color: id === 'badge' ? sxInk(acc) : ink, x: 60, y: 40, w: 74, sm: 'artist' }), T(`© ${yearOf(c)} ${A}`, { size: 2.6, font: F, color: ink, x: 60, y: 98, w: 60, sm: 'legal' }));
+    B[dk] = { bg, layers: ls }; });
+  keys.forEach(k => B[k].layers.forEach(l => { if (!l.sm && l.type === 'text') l.sm = l.tl === 'credits' ? 'credits' : l.tl ? 'songs' : (l.weight || 400) >= 700 || l.font === TF ? 'title' : 'artist'; }));
+  return B; }
+function sxLayoutThumbs() { const c = cdCol(); if (!c) return; const vin = vinOn(c), fk = vin ? 'vFront' : 'front', key = UI.sx.lscope === 'part' && !sxIsSpine(S.cd.sheet) ? S.cd.sheet : fk;
+  [...new Set(SX_LAYOUTS.map(l => SX_LSTYLE[l.id]).flatMap(s => [s.f, s.t]))].forEach(n => { const f = fontEntry(n); if (f) linkFont(f); });
+  $$('#sxslot canvas[data-lay]').forEach(cv => { const id = cv.dataset.lay, B = (SX.lcache = SX.lcache || {})[id + ':' + c.id + ':' + vin] || (SX.lcache[id + ':' + c.id + ':' + vin] = sxLayoutBuild(id, c, vin)), sh = SHEETS[key], sd = B[key]; if (!sd) return;
+    const W = cv.width, p = W / Math.max(sh.w, sh.h), o = document.createElement('canvas'); o.width = Math.ceil((sh.w + 2 * BLEED) * p); o.height = Math.ceil((sh.h + 2 * BLEED) * p); paintSheet(o.getContext('2d'), key, sd, p, B);
+    const x = cv.getContext('2d'); x.clearRect(0, 0, W, W); x.save(); if (sh.disc) { x.beginPath(); x.arc(W / 2, W / 2, W / 2, 0, Math.PI * 2); x.clip(); } x.drawImage(o, BLEED * p, BLEED * p, sh.w * p, sh.h * p, (W - sh.w * p) / 2, (W - sh.h * p) / 2, sh.w * p, sh.h * p); x.restore(); }); }
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if (sxOn()) { sxLayoutThumbs(); sxThumbsSoon(); } });
+function sxLayoutApply(id) { const c = cdCol(), vin = vinOn(c), nd = sxLayoutBuild(id, c, vin), D = design(c), set = designSet(c), lay = SX_LAYOUTS.find(l => l.id === id);
+  const num = Math.max(0, ...set.all.map(x => (x.$ && x.$.n) || 0)) + 1, copy = JSON.parse(JSON.stringify(set.D)); copy.$ = { id: uid(), name: 'Before ' + lay.n, n: num, cover: set.D.$.cover || null }; set.alts.push(copy); /* a copy first, kept under Designs */
+  H.t = 0; const part = UI.sx.lscope === 'part', keys = part ? (sxIsSpine(S.cd.sheet) ? (vin ? ['vSpine'] : ['spineL', 'spineR']) : [S.cd.sheet]) : Object.keys(nd).filter(k => SHEETS[k] && D[k]);
+  keys.forEach(k => { if (nd[k]) { D[k].bg = nd[k].bg; D[k].layers = nd[k].layers; } });
+  UI.sx.prev = null; SX.lcache = {}; cdPick(S.cd.sheet, []); UI.sx.tool = null; save(); if (C3) cdPaintTex(); cdDirty(); sxPanel();
+  toast(`${lay.n} layout applied${part ? ' to the ' + sxPartName(S.cd.sheet) : ''}. Your previous design is kept under Designs. Undo takes it back.`); }
+
+/* ---------- actions ---------- */
+{ const base = cdAct; cdAct = function (a, el) { if (a.startsWith('cd-sx-')) { sxAct(a, el); return true; } return base.apply(this, arguments); }; }
+function sxAct(a, el = { dataset: {} }) {
+  const c = cdCol(); if (!c) return; const k = el.dataset.k, id = el.dataset.id, L = sxSel(), key = S.cd.sheet, sd = design(c)[key], sh = SHEETS[key];
+  const tool = t => { UI.sx.tool = t; UI.sx.replace = false; UI.sx.prev = null; if (t !== 'sel' && t !== 'layers' && L && t !== 'bg') cdPick(key, []); sxPanel(); }; /* every tool works on the 3D case too */
+  switch (a) {
+    case 'cd-sx-undo': cdUndo(); break;
+    case 'cd-sx-redo': cdRedo(); break;
+    case 'cd-sx-intro': S.prefs.sxSeen = 1; save(); { const i = $('.sx-intro'); if (i) i.remove(); requestAnimationFrame(sxPaint); } break;
+    case 'cd-sx-fmt': { const v = k === 'vinyl'; if (v === vinOn(c)) break; const go = () => { UI.sx.tool = null; cdAct('cd-fmt', { dataset: { k } }); };
+      if (v && !vinHas(c)) askSure('Make a vinyl record design?', 'Vinyl makes a 12 in record design for ' + c.name + ': a jacket, an inner sleeve and two labels. Your CD stays as it is, and CD | Vinyl switches between them.', 'Make vinyl').then(ok => { if (ok) go(); }); else go(); break; }
+    case 'cd-sx-view': if (k === '3d' && c3Off()) { toast(c3Why()); break; } if (UI.cdIso) cdIsoSet(null); S.cd.view = k; refresh(); break; /* the selection stays: 3D is live and editable */
+    case 'cd-sx-3d': cdRailAct(k, el); { const g = $('.sx-3dc'); if (g) g.outerHTML = sx3dCtlHTML(c); } break;
+    case 'cd-sx-part': { const to = k === 'spines' ? 'spineL' : k; UI.sx.prev = null; if (UI.sx.tool === 'sel') UI.sx.tool = null; UI.sx.z = 1; UI.sx.pan = [0, 0]; cdAct('cd-sheet', { dataset: { k: to } }); break; }
+    case 'cd-sx-switch': { const r = el.getBoundingClientRect(); setTimeout(() => ctxMenu(r.left, r.bottom + 4, [{ head: 'Open another project' }, ...cdList().filter(x => x !== c).slice(0, 40).map(x => ({ label: x.name, act: 'cd-tabopen', id: x.id, icon: 'disc' }))]), 0); break; }
+    case 'cd-sx-partmenu': { const r = el.getBoundingClientRect(); setTimeout(() => ctxMenu(r.left, r.bottom + 4, [{ head: 'Part' }, ...sxParts(c).map(([pk, l]) => ({ label: l, act: 'cd-sx-part', k: pk, icon: sxPartOf(key) === pk ? 'check' : 'sheet' }))]), 0); break; }
+    case 'cd-sx-tool': if (UI.sx.tool === k) { UI.sx.tool = null; sxPanel(); break; } if (k === 'photo') { UI.sx.tool = 'photo'; UI.sx.replace = false; if (L) cdPick(key, []); sxPanel(); break; }
+      if (k === 'text') { if (L) cdPick(key, []); tool('text'); break; } tool(k); break;
+    case 'cd-sx-done': if (UI.sx.tool === 'sel' && L) cdPick(key, []); UI.sx.tool = null; UI.sx.replace = false; UI.sx.prev = null; sxPanel(); break;
+    case 'cd-sx-pill': UI.sx.pill[el.dataset.ed] = k; if (el.dataset.ed === 'photo' && k === 'replace') UI.sx.replace = true; sxPanel(); break;
+    case 'cd-sx-zoom': if (k === 'fit') { UI.sx.z = 1; UI.sx.pan = [0, 0]; sxZoomBy(1); } else sxZoomBy(k === 'in' ? 1.25 : 1 / 1.25); break;
+    case 'cd-sx-export': UI.sx.exp = true; sxExpOpen(); break;
+    case 'cd-sx-expclose': UI.sx.exp = false; { const e = $('.sx-exp'); if (e) e.remove(); } break;
+    case 'cd-sx-exp': sxExport(k); break;
+    case 'cd-sx-show': { UI.sx.exp = false; const f = findLayer(id); if (f) { S.cd.sheet = f.sheet; cdPick(f.sheet, [id]); UI.sx.tool = 'sel'; } S.cd.view = '2d'; refresh(); break; }
+    /* selection bar */
+    case 'cd-sx-edit': UI.sx.tool = 'sel'; UI.sx.pill.text = 'edit'; sxPanel(); sxOpenEdit(); break;
+    case 'cd-sx-replace': UI.sx.tool = 'sel'; UI.sx.pill.photo = 'replace'; UI.sx.replace = true; sxPanel(); break;
+    case 'cd-sx-dup': if (L) sxDup(L); break;
+    case 'cd-sx-del': if (L) sxDel(L); break;
+    case 'cd-sx-move': if (L) sxMove(L, k); break;
+    case 'cd-sx-more': { if (!L) break; const r = el.getBoundingClientRect(); setTimeout(() => ctxMenu(r.left, r.bottom + 4, [{ label: L.locked ? 'Unlock' : 'Lock', act: 'cd-sx-lock', icon: L.locked ? 'unlock' : 'lock' }, { label: 'Hide', act: 'cd-sx-lhide', id: L.id, icon: 'eye' }, { label: 'Flip', act: 'cd-sx-flip', icon: 'flipx' }, { sep: 1 }, { label: 'Bring to front', act: 'cd-sx-move', k: 'front', icon: 'front' }, { label: 'Send to back', act: 'cd-sx-move', k: 'back', icon: 'back' }, { sep: 1 }, { label: 'Straighten', act: 'cd-sx-straight', icon: 'repeat' }, { label: 'Turn 90°', act: 'cd-sx-turn', icon: 'repeat' }, { label: 'Centre on the part', act: 'cd-sx-center', icon: 'expand' }, { sep: 1 }, { label: 'Edit in Advanced', act: 'edm-set', id: 'cd', k: 'advanced', icon: 'edit' }]), 0); break; }
+    case 'cd-sx-lock': if (L) { H.t = 0; L.locked = !L.locked; save(); sxPanel(); } break;
+    case 'cd-sx-flip': sxEdit(l => { l.flipX = !l.flipX; }); break;
+    case 'cd-sx-straight': sxEdit(l => { l.rot = 0; }); break;
+    case 'cd-sx-turn': sxEdit(l => { l.rot = ((l.rot + 90 + 180) % 360) - 180; }); break;
+    case 'cd-sx-center': sxEdit(l => { l.x = sh.w / 2; l.y = sh.h / 2; }); break;
+    /* text */
+    case 'cd-sx-addtext': { const A = projArtist(c), o = { title: { text: c.name, size: 9, weight: 700, y: .2, name: 'Title', sm: 'title' }, artist: { text: A || 'Artist', size: 5, y: .3, name: 'Artist', sm: 'artist' }, songs: { text: tracklistText(c, false), size: 3.3, align: 'left', y: .55, name: 'Songs', sm: 'songs', tl: 'simple' },
+        credits: { text: tracklistText(c, true), size: 3, align: 'left', y: .55, name: 'Credits', sm: 'credits', tl: 'credits' }, legal: { text: `© ${yearOf(c)} ${A}${c.meta && c.meta.label ? '  ·  ' + c.meta.label : ''}`, size: 2.6, y: .92, name: 'Year & ©', sm: 'legal' }, own: { text: 'Your words', size: 6, y: .5, name: 'Text' } }[k];
+      if (!o) break; if (sxIsSpine(key)) { toast('The spines have their own words below.'); break; } sxAddText(o); toast(`${o.name} added to the ${sxPartName(key)}. Type your words in the box below.`); break; }
+    case 'cd-sx-font': sxEdit(l => { l.font = k; const ws = fontWeights(fontEntry(k)); if (!ws.includes(l.weight || 400)) l.weight = ws.reduce((b, w) => Math.abs(w - (l.weight || 400)) < Math.abs(b - (l.weight || 400)) ? w : b, ws[0]); ensureFont(l); sxFitW(l); }); setTimeout(() => sxEdit(l => sxFitW(l), 'fontfit'), 400); break;
+    case 'cd-sx-bold': sxEdit(l => { const ws = fontWeights(fontEntry(l.font)), want = (l.weight || 400) >= 600 ? 400 : 700; l.weight = ws.reduce((b, w) => Math.abs(w - want) < Math.abs(b - want) ? w : b, ws[0]); if (l.weight === want || ws.length > 1) { } else toast(l.font + ' has one weight.'); sxFitW(l); }); break;
+    case 'cd-sx-color': sxEdit(l => { l.color = k; }); break;
+    case 'cd-sx-caps': sxEdit(l => { l.caps = !l.caps; sxFitW(l); }); break;
+    case 'cd-sx-italic': sxEdit(l => { l.italic = !l.italic; sxFitW(l); }); break;
+    case 'cd-sx-align': sxEdit(l => { l.align = k; }); break;
+    case 'cd-sx-style': sxEdit(l => sxStyleSet(l, k, (l.smStyle || {}).s ?? 50)); break;
+    case 'cd-sx-everywhere': { if (!L) break; const n = sxSameText(c, L, String(L.text)); H.t = 0; n.forEach(l => { if (!l.locked) l.text = l.caps || l.text === l.text.toUpperCase() && /[a-z]/i.test(l.text) ? String(L.text).toUpperCase() : L.text; }); SX.origText = { id: L.id, t: L.text }; cdDirty(); save(); sxPanel(); toast(`Changed on ${plural(n.length, 'other part')}.`); break; }
+    /* photos */
+    case 'cd-sx-file': if (UI.sx.replace && L) { UI.replImg = L.id; $('#replimg').click(); } else $('#cdimg').click(); break;
+    case 'cd-sx-replfile': if (L) { UI.replImg = L.id; $('#replimg').click(); } break;
+    case 'cd-sx-pick': case 'cd-sx-sticker': (async () => { const src = a === 'cd-sx-sticker' ? await sxStickerSrc(k) : k; if (!srcs[src]) return toast('That picture is still loading. Try again in a moment.'); const ar = await imgAR(srcs[src]), sx = a === 'cd-sx-sticker', T = sxSel();
+      if (sxIsSpine(S.cd.sheet)) return toast('Pick a part other than the spines to add a photo.');
+      if (!sx && UI.sx.replace && T && T.type === 'img') { H.t = 0; const h0 = layerH(T); T.src = src; T.ar = ar; T.w = Math.max(T.w, 1); if (T.crop) delete T.crop; T.w = Math.sqrt(T.w * h0 * ar); UI.sx.replace = false; UI.sx.pill.photo = 'fit'; save(); cdDirty(); sxPanel(); return toast('Photo replaced.'); }
+      H.t = 0; const s2 = SHEETS[S.cd.sheet], name = sx ? sxStickers().find(x => x.k === k).n : (drwFind(c, src) || {}).name || 'Photo';
+      addLayer({ type: 'img', src, name, ar, w: sx ? s2.w * (k === 'explicit' ? .22 : .2) : Math.min(s2.w * .7, s2.h * .7 * ar), ...(sx ? { x: s2.w * (k === 'explicit' ? .82 : .85), y: s2.h * .87 } : {}) }); sxAfterAdd('photo'); toast(`${sx ? name : 'Photo'} added to the ${sxPartName(S.cd.sheet)}.`); })(); break;
+    case 'cd-sx-fit': sxEdit(l => { const W = sh.w + 2 * BLEED, Hh = sh.h + 2 * BLEED, a = l.type === 'text' ? l.w / layerH(l) : (l.ar || 1), turned = Math.abs(Math.round((l.rot || 0) / 90)) % 2 === 1; l.x = sh.w / 2; l.y = sh.h / 2;
+      if (l.type === 'text') { if (k === 'fit') l.w = Math.min(l.w, sh.w * .9); return; } /* words: just centred, and kept inside */
+      l.w = k === 'fill' ? (turned ? Math.max(Hh, W * a) : Math.max(W, Hh * a)) : (turned ? Math.min(sh.h, sh.w * a) : Math.min(sh.w, sh.h * a)); }); break;
+    case 'cd-sx-look': if (L) sxLookSet(L, k); break;
+    case 'cd-sx-fxon': sxEdit(l => { const f = l.fx = l.fx || {}, mx = Math.max(l.w, layerH(l)); if (el.dataset.v === '1') f[k] = k === 'stroke' ? { on: true, size: mx * .015, c: (f[k] || {}).c || '#000000', op: 1 } : { on: true, dist: mx * .02, size: mx * .03, op: .55, angle: 120, c: '#000000' }; else if (f[k]) f[k].on = false; }); break;
+    case 'cd-sx-fxcol': sxEdit(l => { l.fx = l.fx || {}; l.fx.stroke = { ...(l.fx.stroke || {}), on: true, c: k }; }); break;
+    /* shapes */
+    case 'cd-sx-addshape': { if (sxIsSpine(key)) break; H.t = 0; const bg = sd.bg, col = sxPal(c)[0] || (sxInk(bg) === '#ffffff' ? '#ffffff' : '#111111'), m = Math.min(sh.w, sh.h);
+      const o = { rect: { shape: 'rect', w: m * .5, ar: 1.4 }, round: { shape: 'rect', w: m * .5, ar: 1.4, radius: m * .05 }, ellipse: { shape: 'ellipse', w: m * .4, ar: 1 }, line: { shape: 'rect', w: m * .6, ar: 60 } }[k];
+      addLayer({ type: 'shape', color: col, name: { rect: 'Rectangle', round: 'Rounded rectangle', ellipse: 'Circle', line: 'Line' }[k], ...o }); sxAfterAdd('shape'); toast(`Shape added to the ${sxPartName(key)}.`); break; }
+    case 'cd-sx-shape': sxEdit(l => { l.shape = k; if (k === 'ellipse') delete l.radius; }); break;
+    /* background */
+    case 'cd-sx-bg': { H.t = 0; sd.bg = k; cdDirty(); save(); sxPanel(); if (sxCovering(sd, sh)) toast('The colour is behind your photo. Dim, blur, shrink or remove the photo to see it.'); break; }
+    case 'cd-sx-bgcov': { const f = findLayer(id); if (!f) break; if (k === 'dim' || k === 'blur') { sxLookSet(f.L, k); break; } if (k === 'del') { sxDel(f.L); UI.sx.tool = 'bg'; sxPanel(); break; }
+      H.t = 0; f.L.w *= .7; f.L.x = sh.w / 2; f.L.y = sh.h / 2; cdDirty(); save(); sxPanel(); break; }
+    case 'cd-sx-bgall': { H.t = 0; const D = design(c), bg = sd.bg; let n = 0; sheetKeys().forEach(k2 => { const s2 = SHEETS[k2], d2 = D[k2]; if (!d2 || k2 === key) return; if (s2.strip && d2.bg === 'none') return; if (s2.disc && d2.bg === 'silver') return; if (bg === 'none' || (bg === 'silver' && !s2.disc)) return; d2.bg = bg; n++; }); cdDirty(); save(); sxPanel(); toast(n ? `Same background on ${plural(n + 1, 'part')}.` : 'Nothing to change.'); break; }
+    case 'cd-sx-bgphoto': { H.t = 0; const W = sh.w + 2 * BLEED, Hh = sh.h + 2 * BLEED, old = sd.layers.filter(l => l.sm === 'bg' || (l.sm && l.sm.startsWith('look:') && sd.layers.some(b => b.sm === 'bg' && l.sm.startsWith('look:' + b.id + ':')))); sd.layers = sd.layers.filter(l => !old.includes(l));
+      const cov = c.cover && 'art:' + c.cover, pal = sxPal(c), mk = [];
+      if (k === 'cover' || k === 'blur') { const im = { id: uid(), op: 1, rot: 0, type: 'img', src: cov, name: 'Background photo', ar: 1, x: sh.w / 2, y: sh.h / 2, w: Math.max(W, Hh) + 1, sm: 'bg' }; mk.push(im); if (k === 'blur') mk.push(sxAdjLayer(im, key, { k: 'sxblur', r: Math.round(sh.w * .03 * 10) / 10 }, 'Blur look', `look:${im.id}:blur`)); }
+      if (k === 'grad') mk.push({ id: uid(), op: 1, rot: 0, type: 'shape', shape: 'rect', color: pal[0] || '#333333', name: 'Background gradient', w: W + 1, ar: (W + 1) / (Hh + 1), x: sh.w / 2, y: sh.h / 2, sm: 'bg', fx: { grad: { on: true, c1: pal[0] || '#334455', c2: pal[1] || shade(pal[0] || '#334455', .4), angle: -90, op: 1 } } });
+      sd.layers.unshift(...mk); cdDirty(); save(); sxPanel(); break; }
+    /* songs and case */
+    case 'cd-sx-tlupdate': H.t = 0; updateTracklist(c); sxPanel(); break;
+    case 'cd-sx-case': cdAct('cd-case', { dataset: { k } }); break;
+    case 'cd-sx-tray': cdAct('cd-tray', { dataset: { k } }); break;
+    /* layers */
+    case 'cd-sx-lpick': { const f = findLayer(id); if (f) { cdPick(f.sheet, [id]); UI.sx.tool = 'layers'; sxPanel(); } break; }
+    case 'cd-sx-lmove': { const f = findLayer(id); if (f) sxMove(f.L, k); break; }
+    case 'cd-sx-lhide': { const f = findLayer(id); if (f) { H.t = 0; f.L.hidden = !f.L.hidden; cdDirty(); save(); sxPanel(); } break; }
+    case 'cd-sx-ldel': { const f = findLayer(id); if (f) { sxDel(f.L); UI.sx.tool = 'layers'; sxPanel(); } break; }
+    /* layouts */
+    case 'cd-sx-layout': { const B = (SX.lcache = SX.lcache || {})[k + ':' + c.id + ':' + vinOn(c)] || sxLayoutBuild(k, c, vinOn(c)); UI.sx.prev = { id: k, D: B }; cdPick(key, []); sxPanel(); break; }
+    case 'cd-sx-lcancel': UI.sx.prev = null; sxPanel(); break;
+    case 'cd-sx-luse': if (UI.sx.prev) sxLayoutApply(UI.sx.prev.id); break;
+    case 'cd-sx-lscope': UI.sx.lscope = k; sxPanel(); break;
+    /* spines */
+    case 'cd-sx-spsame': UI.sx.spSame = UI.sx.spSame === false; sxPanel(); break;
+    case 'cd-sx-spfont': sxSpine(l => { l.font = k; ensureFont(l); }); break;
+    case 'cd-sx-spcolor': sxSpine(l => { l.color = k; }); break;
+    case 'cd-sx-spbg': sxSpine(null, sd2 => { sd2.bg = k; }); break;
+    case 'cd-sx-step': { const inp = $(`#sxslot input[data-sx="${k}"]`); if (!inp) break; inp.value = Math.max(+inp.min, Math.min(+inp.max, +inp.value + (+el.dataset.d) * (+inp.step || 1) * (k === 'size' || k === 'spsize' ? 1 : 5))); H.t = 0; sxInput(inp, true); break; }
+  }
+}
+function sxOpenEdit() { const L = sxSel(); if (!L || L.type !== 'text') return; UI.sx.tool = 'sel'; UI.sx.pill.text = 'edit'; SX.origText = { id: L.id, t: L.text }; sxPanel(); setTimeout(() => { const t = $('#sxslot textarea'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 20); }
+function sxStyleSet(l, k, s) { const f = l.fx = l.fx || {}, z = l.size, q = s / 50; ['stroke', 'shadow', 'glow'].forEach(x => { if (f[x]) f[x].on = false; }); l.smStyle = { k, s };
+  if (k === 'outline') f.stroke = { on: true, size: z * .06 * q, c: sxLum(l.color) > 140 ? '#000000' : '#ffffff', op: 1 };
+  if (k === 'shadow') f.shadow = { on: true, dist: z * .1 * q, size: z * .12 * q, op: Math.min(1, .45 * q + .2), angle: 120, c: '#000000' };
+  if (k === 'glow') f.glow = { on: true, size: z * .25 * q, c: l.color, op: Math.min(1, .5 * q + .2) };
+  if (k === 'neon') { const a = sxPal(cdCol())[0] || '#2fd3ff'; l.color = '#ffffff'; f.glow = { on: true, size: z * .35 * q, c: sxLum(a) < 60 ? '#2fd3ff' : a, op: Math.min(1, .6 * q + .3) }; }
+  if (k === 'none') delete l.smStyle; }
+function sxSpineText(sd, key, make) { let L = sd.layers.find(l => l.type === 'text'); if (!L && make) { const sh = SHEETS[key], c = cdCol(); L = { id: uid(), op: 1, rot: 0, type: 'text', text: (projArtist(c) + '  ·  ' + c.name).toUpperCase(), size: sh.h * .47, color: '#ffffff', font: 'Archivo', weight: 700, lh: 1.3, ls: 0, align: 'center', x: sh.w / 2, y: sh.h / 2, w: sh.w - 12, name: 'Spine' }; sd.layers.push(L); } return L; }
+function sxSpine(f, fbg, quiet) { const c = cdCol(), vin = vinOn(c), D = design(c), keys = vin ? ['vSpine'] : UI.sx.spSame === false ? [S.cd.sheet === 'spineR' ? 'spineR' : 'spineL'] : ['spineL', 'spineR'];
+  if (SX.lastEd !== (quiet || 'sp')) { H.t = 0; SX.lastEd = quiet || 'sp'; }
+  keys.forEach(k => { const sd = D[k]; if (fbg) fbg(sd); if (f) { const L = sxSpineText(sd, k, true); if (!L.locked) f(L); } });
+  if (!vin && UI.sx.spSame !== false && f) { const a = sxSpineText(D.spineL, 'spineL'), b = sxSpineText(D.spineR, 'spineR'); if (a && b) { b.text = a.text; b.font = a.font; b.color = a.color; b.size = a.size; b.weight = a.weight; } }
+  cdDirty(); if (!quiet) { save(); SX.lastEd = null; sxPanel(); } else { clearTimeout(SX.st); SX.st = setTimeout(() => { save(); SX.lastEd = null; sxThumbsSoon(); }, 450); } }
+/* sliders, text boxes and the custom colours */
+function sxInput(t, final) { const k = t.dataset.sx, v = +t.value, out = t.parentElement && t.parentElement.querySelector('output');
+  if (k === 'text') { sxEdit(l => { l.text = t.value; if (l.tl && t.value !== l.tlText) { } sxFitW(l); }, 'text'); return; }
+  if (k === 'spinetext') { sxSpine(l => { l.text = t.value; }, null, 'sptext'); return; }
+  if (k === 'font') { sxAct('cd-sx-font', { dataset: { k: t.value } }); return; }
+  if (k === 'cd-sx-color' || k === 'cd-sx-bg' || k === 'cd-sx-spcolor' || k === 'cd-sx-spbg' || k === 'cd-sx-fxcol') { if (!final) { if (k === 'cd-sx-color') sxEdit(l => { l.color = t.value; }, 'col'); return; } sxAct(k, { dataset: { k: t.value } }); return; }
+  const q = final ? undefined : 'sl:' + k;
+  if (out) out.textContent = Math.round(v);
+  if (k === 'spsize') return sxSpine(l => { l.size = v / 2.835; }, null, q);
+  if (k === 'size') return sxEdit(l => { const f = (v / 2.835) / l.size; l.size = v / 2.835; l.w *= f; sxFitW(l); }, q);
+  if (k === 'op') return sxEdit(l => { l.op = v / 100; }, q);
+  if (k === 'ls') return sxEdit(l => { l.ls = v / 100; sxFitW(l); }, q);
+  if (k === 'lh') return sxEdit(l => { l.lh = v / 100; }, q);
+  if (k === 'radius') return sxEdit(l => { l.radius = v / 10; }, q);
+  if (k === 'strength') return sxEdit(l => sxStyleSet(l, (l.smStyle || { k: sxStyleOf(l) }).k, v), q);
+  if (k === 'lookop') { const L = sxSel(), A = L && sxLookOf(L); if (A) { if (SX.lastEd !== q) { H.t = 0; SX.lastEd = q; } A.op = v / 100; cdDirty(); if (final) { save(); SX.lastEd = null; } else { clearTimeout(SX.st); SX.st = setTimeout(() => { save(); SX.lastEd = null; }, 450); } } return; }
+  if (k.startsWith('adj.')) return sxEdit(l => sxAdjSet(l, k.slice(4), v), q);
+  if (k.startsWith('fx.')) { const fk = k.slice(3); return sxEdit(l => { const f = l.fx && l.fx[fk], mx = Math.max(l.w, layerH(l)); if (!f) return; if (fk === 'stroke') f.size = mx * .06 * v / 100; else { f.size = mx * .08 * v / 100; f.dist = mx * .05 * v / 100; } }, q); }
+}
+document.addEventListener('input', e => { const t = e.target; if (!(t instanceof Element) || !t.dataset.sx || !t.closest('#sx')) return; sxInput(t, false); });
+document.addEventListener('change', e => { const t = e.target; if (!(t instanceof Element) || !t.dataset.sx || !t.closest('#sx')) return; if (t.dataset.sx === 'text' || t.dataset.sx === 'spinetext') { save(); SX.lastEd = null; sxThumbsSoon(); return; } sxInput(t, true); });
+document.addEventListener('dblclick', e => { const t = e.target; if (!(t instanceof Element) || t.type !== 'range' || !t.dataset.sx || !t.closest('#sx')) return; const d = { op: 100, lookop: 100, lh: 130, ls: 0, strength: 50 }[t.dataset.sx] ?? (t.dataset.sx.startsWith('adj.') ? 0 : null); if (d == null) return; t.value = d; H.t = 0; sxInput(t, true); });
+/* after a sheet is drawn: its previews */
+function sxAfterSlot() { if ($('#sxslot canvas[data-lay]')) requestAnimationFrame(sxLayoutThumbs); if ($('#sxslot canvas[data-look]')) requestAnimationFrame(sxLookThumbs); }
+/* a picture from the computer that was added or swapped in: select it and show its sheet */
+for (const id of ['cdimg', 'replimg']) { const inp = document.getElementById(id); if (inp) inp.addEventListener('change', () => { if (!sxOn()) return; setTimeout(() => { if (!sxOn()) return; UI.sx.replace = false; if (selLayer()) { UI.sx.tool = 'sel'; UI.sx.pill.photo = id === 'replimg' ? 'fit' : null; } sxPanel(); }, 400); }); }
+
+/* ---------- Export: one button, three choices, and a check before print files ---------- */
+function sxCheck(c) { const D = design(c), out = []; for (const k of printKeys()) { const sd = D[k], sh = SHEETS[k]; if (!sd) continue; const sf = sxSafe(k, D);
+    for (const L of sd.layers) { if (L.hidden || L.type === 'adj') continue; const b = lbox(L);
+      if (L.type === 'text' && String(L.text).trim()) { const bad = sf.ring ? Math.hypot(Math.max(Math.abs(b.x0 - sh.w / 2), Math.abs(b.x1 - sh.w / 2)), Math.max(Math.abs(b.y0 - sh.h / 2), Math.abs(b.y1 - sh.h / 2))) > sf.ring[0] + 1 : b.x0 < sf.x - .5 || b.y0 < sf.y - .5 || b.x1 > sh.w - sf.x + .5 || b.y1 > sh.h - sf.y + .5; if (bad) out.push({ k, L, t: `Words near the edge on the ${sxPartName(k)}` }); }
+      if (L.type === 'img') { const im = getImg(L.src); if (im && im.naturalWidth && L.w > 0 && im.naturalWidth / (L.w / 25.4) < 150) out.push({ k, L, t: `A photo on the ${sxPartName(k)} may print blurry` }); } } }
+  const sec = colTracks(c).reduce((a, t) => a + (verDur(t) || 0), 0); if (!vinOn(c) && sec > 80 * 60) out.push({ t: `The songs run over 80 minutes (${fmt(sec)})` });
+  return out.slice(0, 6); }
+function sxExportHTML(c) { const three = !c3Off(), chk = sxCheck(c), SX2 = SX.warn = {}; chk.forEach(x => { if (x.k) SX2[sxPartOf(x.k)] = 1; });
+  return `<div class="sx-exp" data-act="cd-sx-expbg"><section role="dialog" aria-modal="true" aria-label="Export"><div class="sx-sh"><h2>Export ${vinOn(c) ? 'your record' : 'your CD'}</h2><span class="grow"></span><button class="btn" data-act="cd-sx-expclose">${ico('x', 18)} Close</button></div>
+    ${chk.length ? `<div class="sx-chk"><b>Before you print, take a look:</b>${chk.map(x => `<div><span>${esc(x.t)}</span>${x.L ? `<button class="btn" data-act="cd-sx-show" data-id="${x.L.id}">Show me</button>` : ''}</div>`).join('')}<span class="faint">You can still export.</span></div>` : ''}
+    <button class="sx-eo" data-act="cd-sx-exp" data-k="print">${ico('save', 26)}<span><b>Print files (PNG)</b><span>300 dpi pictures of every part, ready for a print shop, in one zip.</span></span></button>
+    <button class="sx-eo" data-act="cd-sx-exp" data-k="front">${ico('image', 26)}<span><b>Picture of the ${vinOn(c) ? 'jacket front' : 'front'}</b><span>A PNG of the cover, to share or upload.</span></span></button>
+    <button class="sx-eo" data-act="cd-sx-exp" data-k="video" ${three ? '' : 'disabled'}>${ico('play', 26)}<span><b>3D video</b><span>${three ? 'A short video of your ' + (vinOn(c) ? 'record' : 'CD') + ' turning.' : esc(c3Why())}</span></span></button>
+    <button class="sx-eo" data-act="cd-sx-exp" data-k="more">${ico('dots', 26)}<span><b>More…</b><span>The CD kit with its choices, and a 3D model.</span></span></button></section></div>`; }
+function sxExpOpen() { const r = sxRoot(), c = cdCol(); if (!r || !c) return; const o = r.querySelector('.sx-exp'); if (o) o.remove(); r.insertAdjacentHTML('beforeend', sxExportHTML(c)); const b = r.querySelector('.sx-eo'); if (b) b.focus(); const rail = $('#sxrail'); if (rail) rail.innerHTML = sxParts(c).map(([k, l]) => sxPartHTML(k, l)).join(''); sxThumbs(); }
+document.addEventListener('click', e => { if (e.target instanceof Element && e.target.classList.contains('sx-exp')) sxAct('cd-sx-expclose'); });
+async function sxExport(k) { const c = cdCol(); if (!c) return; sxAct('cd-sx-expclose');
+  if (k === 'print') { const ks = printKeys(); UI.kit = { scope: 'all', fmt: 'png', guides: 'off', edit: false, sel: new Set(ks) }; return cdKitExport(); }
+  if (k === 'video') return exportShowcase();
+  if (k === 'more') { setTimeout(() => ctxMenu(innerWidth / 2 - 120, innerHeight / 2 - 60, [{ head: 'More ways to export' }, { label: 'CD kit (choose parts, JPEG, guides)…', act: 'cd-kitdlg', icon: 'save' }, { label: '3D model (.glb) and print files', act: 'cd-export3d', icon: 'cube' }]), 0); return; }
+  if (k === 'front') { let dl = null; try { dl = await claude.use('downloads'); } catch (e) { } if (!dl) return toast('Saving files is not available in this view');
+    const d = design(c), fk = vinOn(c) ? 'vFront' : 'front', sh = SHEETS[fk], P = PRINTMM, ls = d[fk].layers; await waitFonts(ls); await Promise.all(ls.filter(l => l.type === 'img' && srcs[l.src]).map(l => { getImg(l.src); const im = imgCache[l.src]; return im && im.decode ? im.decode().catch(() => { }) : null; }));
+    const cv = document.createElement('canvas'); cv.width = Math.round(sh.w * P); cv.height = Math.round(sh.h * P); const x = cv.getContext('2d'); x.translate(-BLEED * P, -BLEED * P); paintSheet(x, fk, d[fk], P, d);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png')), nm = `${c.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'CD'} - ${vinOn(c) ? 'jacket front' : 'front'}.png`;
+    try { await dl.save({ filename: nm, data: blob }); toast('Picture of the front saved.'); } catch (e) { if (e && e.code !== 'declined') toast("Couldn't save the picture"); } }
+}
+/* =====================================================================================================================
+   bh-simple. Part 3: the key-binds bar (Simple and Advanced), live 3D editing in Simple, and dropping pictures onto the
+   print view or the 3D case with smart snapping (Alt, Ctrl or Cmd held: no snapping, in both modes).
+   The bar sits under the canvas (its own row, never over the art) and lists the keys that work right now: nothing
+   selected, something selected, while dragging, while typing (only the text keys) and in 3D. View › Key binds bar
+   (Advanced) or the bar's own Hide button turns it off (S.prefs.kbarOff); the Keys button brings it back.
+   ===================================================================================================================== */
+const KB_MOD = MOD.replace(/\+$/, '');
+const kbOn = () => !(S.prefs && S.prefs.kbarOff);
+function kbCtx() { const ae = document.activeElement, typing = ae && (/^(INPUT|TEXTAREA)$/.test(ae.tagName) && !/^(range|color|checkbox|radio|button|file)$/.test(ae.type || '') || ae.isContentEditable) && !!ae.closest('#sx, #ps');
+  if (typing) return 'typing'; if (SX.drag && SX.drag.moved || SX.drop || (typeof C3 !== 'undefined' && C3 && C3.drag) || (typeof drag2 !== 'undefined' && drag2 && drag2.moved !== false && drag2.kind !== 'pan')) return 'drag';
+  if (S.cd.view === '3d') return '3d'; return (sxOn() ? sxSel() : selLayer()) ? 'sel' : 'none'; }
+function kbKeys(ctx, simple) { const M = KB_MOD, D = SX.drag || {}, three = S.cd.view === '3d';
+  if (ctx === 'typing') return [['Enter', 'New line'], ['Esc', 'Done typing'], [M + '+A', 'Select all words'], [M + '+Z', 'Undo typing'], [M + '+C / V', 'Copy, paste']];
+  if (ctx === 'drag') { if (SX.drop) return [['Alt', 'Snap off'], ['Release', 'Place it here'], ['Esc', 'Cancel']];
+    if (D.kind === 'rot') return [['Shift', 'Turn in 15° steps'], ['Alt', 'Snap off']];
+    if (D.kind === 'size') return [['Shift', simple ? 'Free resize (any shape)' : 'Keep proportions on or off'], ['Alt', 'Snap off']];
+    return [['Alt / ' + M, 'Snap off'], ...(simple ? [] : [['Alt+drag', 'Copy'], ['Shift', 'Keep proportions']])]; }
+  if (ctx === '3d') return [['Drag case', 'Turn it'], ['Drag art', 'Move it'], ['Right-drag', 'Pan'], ['Wheel', selLayer() ? 'Resize' : 'Zoom'], ['Alt+drag', 'Snap off'], [M + '+Z', 'Undo'], ['Esc', selLayer() ? 'Deselect' : 'Whole case']];
+  /* most needed first: when the bar is short, the last ones are left out */
+  if (ctx === 'sel') return [['Drag', 'Move'], ['Del', 'Delete'], [M + '+Z', 'Undo'], ['Alt+drag', 'Snap off'], ['Arrows', 'Nudge (Shift ×10)'], [M + '+J', 'Duplicate'], ...(simple ? [] : [[M + '+T', 'Free transform']]), [M + '+]  ' + M + '+[', 'Forward, back'], ['Esc', 'Deselect'], ...(simple ? [['Enter', 'Edit words'], ['Tab', 'Next item']] : []), [M + '+C / V', 'Copy, paste'], [M + '+/', 'Lock']];
+  return [['Click', 'Select'], [M + '+Z', 'Undo'], [M + '+Shift+Z', 'Redo'], ...(simple ? [['Drop a picture', 'Add it (snaps into place)']] : [['Right-drag', 'Pan']]), [M + '+0', 'Fit'], [M + '+= / −', 'Zoom'], [M + '+V', 'Paste'], ['Tab', 'First item'], ...(simple ? [] : [[M + '+\'', 'Grid'], [M + '+;', 'Snap']])]; }
+function kbHTML(simple) { if (!kbOn()) return ''; const ctx = kbCtx(), ks = kbKeys(ctx, simple);
+  return `<div class="kb-list" aria-label="Keys you can use now">${ks.map(([k, l]) => `<span class="kb-i">${k.split(/(?<=\S)\s{2}(?=\S)/).map(x => `<kbd>${esc(x)}</kbd>`).join('')}<span>${esc(l)}</span></span>`).join('')}</div><button class="kb-x" data-act="kb-toggle" title="Hide the keys bar (View › Key binds bar brings it back)">Hide keys</button>`; }
+function kbPaint() { const z = window.tpDesktop && tpDesktop.zoom; document.documentElement.style.setProperty('--appz', z ? String(z.get() || 1) : '1');
+  const sx = $('#sxkeys'); if (sx) { sx.hidden = !kbOn(); sx.innerHTML = kbHTML(true); const b = $('#sxkeyson'); if (b) b.hidden = kbOn(); }
+  const ps = $('#ps.psui'); if (ps) { let k = ps.querySelector(':scope > .kbar'); if (!k) { k = document.createElement('div'); k.className = 'kbar'; k.id = 'pskeys'; ps.appendChild(k); } ps.classList.toggle('kb-on', kbOn()); k.hidden = !kbOn(); if (kbOn()) k.innerHTML = kbHTML(false); } }
+/* leave out whole items from the end (the least needed) until the rest fit on the line: none is ever cut */
+function kbFit(bar) { const L = bar && bar.querySelector('.kb-list'); if (!L || !L.clientWidth) return; let n = 0; while (L.scrollWidth > L.clientWidth + 1 && L.children.length > 1 && n++ < 40) L.lastElementChild.remove(); }
+{ const base = kbPaint; kbPaint = function () { base.apply(this, arguments); kbFit($('#sxkeys')); kbFit($('#pskeys')); }; }
+addEventListener('resize', () => { clearTimeout(SX.kbr); SX.kbr = setTimeout(() => { if (sxOn() || $('#ps.psui')) kbPaint(); }, 160); });
+const kbSoon = () => { clearTimeout(SX.kbt); SX.kbt = setTimeout(kbPaint, 30); };
+['focusin', 'focusout', 'pointerdown', 'pointerup', 'keyup'].forEach(t => document.addEventListener(t, () => { if (sxOn() || $('#ps.psui')) kbSoon(); }, true));
+{ const base = renderCdPanel; renderCdPanel = function () { const r = base.apply(this, arguments); kbSoon(); return r; }; }
+{ const base = cdMount; cdMount = function () { const r = base.apply(this, arguments); kbPaint(); return r; }; }
+psuMenuAdd('view', () => [{ label: kbOn() ? 'Hide key binds bar' : 'Show key binds bar', act: 'kb-toggle', icon: kbOn() ? 'check' : 'grid' }]);
+{ const a0 = act; act = function (a, el, e) { if (a === 'kb-toggle') { S.prefs.kbarOff = kbOn(); save(); kbPaint(); if (sxOn()) requestAnimationFrame(sxPaint); else if (S.cd.view !== '3d') requestAnimationFrame(draw2D); return; } return a0.apply(this, arguments); }; }
+
+/* ---------- Simple: snapping while moving, with the same lines Advanced uses (the middle, edges, safe lines, other items) ---------- */
+const sxSnapOn = e => !(e && (e.altKey || e.ctrlKey || e.metaKey)); /* Simple always snaps; Alt, Ctrl or Cmd held: not this time */
+function sxSnapWhat(sheet, ax, v) { const sh = SHEETS[sheet], n = ax === 'x' ? sh.w : sh.h, e = .01; if (Math.abs(v - n / 2) < e) return 'Centre'; if (Math.abs(v) < e || Math.abs(v - n) < e) return 'Edge'; if (Math.abs(v - 3) < e || Math.abs(v - (n - 3)) < e) return 'Safe line'; return 'Lined up'; }
+/* shift (dx, dy) of box B so its edges or middle meet the nearest line; guides G to draw, and what it snapped to */
+function sxSnapBox(sheet, B, skip, tol) { const C = snapLines(sheet, skip), al = (lo, hi, list) => { let r = null; for (const v of [(lo + hi) / 2, lo, hi]) { const b = snapBest(v, list, tol); if (b && (!r || Math.abs(b.d) < Math.abs(r.d))) r = b; } return r; };
+  const ax = al(B.x0, B.x1, C.xs), ay = al(B.y0, B.y1, C.ys), dx = ax ? ax.d : 0, dy = ay ? ay.d : 0, P = [B.x0 + dx, B.x1 + dx, B.y0 + dy, B.y1 + dy];
+  const G = sgShow(C, P, [0, 1, 2], [0, 1, 2], .05, sgOn()), what = [ax && sxSnapWhat(sheet, 'x', ax.at), ay && sxSnapWhat(sheet, 'y', ay.at)].filter(Boolean);
+  return { dx, dy, G, what: [...new Set(what)].join(' · ') }; }
+/* the move drag (replaces the simple centre snap) */
+{ const base = sxPaint; sxPaint = function () { base.apply(this, arguments); const cv = $('#sxcv'), V = SX.v, G = (SX.drag && SX.drag.G) || (SX.drop && SX.drop.G); if (!cv || !V || !G) return;
+    const dpr = cv.width / cv.clientWidth, x = cv.getContext('2d'); x.save(); sgPaint(x, (a, b) => [(V.ox + (a + BLEED) * V.p) * dpr, (V.oy + (b + BLEED) * V.p) * dpr], dpr, G); x.restore();
+    const lab = (SX.drag && SX.drag.what) || (SX.drop && SX.drop.what); if (lab && SX.ptr) { x.save(); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.font = '700 14px Arial'; const t = lab, w = x.measureText(t).width + 18, px = Math.min(SX.ptr[0] + 16, cv.clientWidth - w - 6), py = Math.max(6, SX.ptr[1] - 34);
+      x.fillStyle = 'rgba(10,12,16,.92)'; x.beginPath(); x.roundRect(px, py, w, 26, 8); x.fill(); x.fillStyle = '#ffffff'; x.textBaseline = 'middle'; x.fillText(t, px + 9, py + 13); x.restore(); } }; }
+
+/* ---------- dropping pictures: files from the computer, the Photo sheet's tiles, the project cover ---------- */
+/* where it lands: over the 3D case the part under the pointer, on the print view the part shown; near an edge it fills the part,
+   in the middle it fits inside, elsewhere it sits under the pointer with its edges snapped */
+function sxDropAt(e, ar) { if (sxIsSpine(S.cd.sheet) && S.cd.view !== '3d') return null; let sheet, mx, my;
+  if (S.cd.view === '3d') { if (!C3 || !(e.target && e.target.classList && e.target.classList.contains('cd3d'))) return null; const h = pick(e); if (!h || sxIsSpine(h.sheet)) return null; sheet = h.sheet; mx = h.x; my = h.y; }
+  else { if (!SX.v) return null; const pt = sxPt(e); [mx, my] = sxMm(...pt); sheet = S.cd.sheet; SX.ptr = pt; }
+  const sh = SHEETS[sheet], W = sh.w + 2 * BLEED, Hh = sh.h + 2 * BLEED, snap = sxSnapOn(e), a = ar || 1, part = sxPartName(sheet);
+  if (snap) { const ex = Math.min(mx, sh.w - mx) / sh.w, ey = Math.min(my, sh.h - my) / sh.h;
+    if (ex < .1 || ey < .1) return { sheet, x: sh.w / 2, y: sh.h / 2, w: Math.max(W, Hh * a), what: part + ' · Fill the part' };
+    if (Math.abs(mx - sh.w / 2) < sh.w * .08 && Math.abs(my - sh.h / 2) < sh.h * .08) return { sheet, x: sh.w / 2, y: sh.h / 2, w: Math.min(sh.w - 6.4, (sh.h - 6.4) * a), what: part + ' · Fit inside, centred' }; }
+  const w = Math.min(sh.w * .6, sh.h * .6 * a), h = w / a; let x = mx, y = my, G = null, what = part;
+  if (snap) { const s = sxSnapBox(sheet, { x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 }, new Set(), Math.max(1.5, sh.w * .03)); x += s.dx; y += s.dy; G = s.G; if (s.what) what += ' · ' + s.what; }
+  return { sheet, x, y, w, G, what: snap ? what : part + ' · No snapping' }; }
+function sxDropTip(t, e) { let el = $('#sxdroptip'); if (!t) { if (el) el.remove(); return; } if (!el) { el = document.createElement('div'); el.id = 'sxdroptip'; el.className = 'sx-droptip'; sxRoot().appendChild(el); } el.textContent = t; const r = sxRoot().getBoundingClientRect(), k = r.width / sxRoot().clientWidth || 1; el.style.left = ((e.clientX - r.left) / k + 16) + 'px'; el.style.top = ((e.clientY - r.top) / k - 36) + 'px'; }
+const sxDragSrc = dt => dt && [...(dt.types || [])].includes('text/x-sx-src');
+const sxDragFiles = dt => dt && [...(dt.types || [])].includes('Files');
+document.addEventListener('dragstart', e => { const t = e.target instanceof Element && e.target.closest('#sx [data-sxdrag]'); if (!t) return; e.dataTransfer.setData('text/x-sx-src', t.dataset.sxdrag); e.dataTransfer.setData('text/plain', t.dataset.sxdrag); e.dataTransfer.effectAllowed = 'copy'; SX.dragAr = null; imgAR(srcs[t.dataset.sxdrag] || '').then(a => { SX.dragAr = a; }); });
+document.addEventListener('dragover', e => { if (!sxOn() || !(e.target instanceof Element) || !e.target.closest('#sxstage')) return; const dt = e.dataTransfer; if (!sxDragSrc(dt) && !sxDragFiles(dt)) return; e.preventDefault(); e.stopPropagation(); dt.dropEffect = 'copy';
+  const a = sxDragSrc(dt) && SX.dragAr || 1, P = sxDropAt(e, a); SX.drop = P ? { ...P, a } : null; /* a file's shape is known only once dropped: a square stands in */ if (S.cd.view === '3d') sxDropTip(P ? P.what : 'Drop onto the case', e); else { sxDropTip(null); sxPaint(); sxDropGhost(); } if (!SX.kbd) { SX.kbd = 1; kbPaint(); } }, true);
+document.addEventListener('dragleave', e => { if (!sxOn() || !(e.target instanceof Element) || e.target.closest('#sxstage') && e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#sxstage')) return; SX.drop = null; SX.kbd = 0; sxDropTip(null); if ($('#sxcv')) sxPaint(); kbPaint(); }, true);
+function sxDropGhost() { const cv = $('#sxcv'), V = SX.v, P = SX.drop; if (!cv || !V || !P || P.sheet !== S.cd.sheet) return; const dpr = cv.width / cv.clientWidth, x = cv.getContext('2d'), a = P.a || 1, h = P.w / a;
+  x.save(); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.strokeStyle = getComputedStyle(sxRoot()).getPropertyValue('--sx-acc').trim() || '#78bcff'; x.lineWidth = 2; x.setLineDash([7, 5]); x.fillStyle = 'rgba(120,188,255,.14)';
+  const X = V.ox + (P.x - P.w / 2 + BLEED) * V.p, Y = V.oy + (P.y - h / 2 + BLEED) * V.p; x.fillRect(X, Y, P.w * V.p, h * V.p); x.strokeRect(X, Y, P.w * V.p, h * V.p); x.restore();
+  if (P.what && SX.ptr) { x.save(); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.font = '700 14px Arial'; const w = x.measureText(P.what).width + 18, px = Math.min(SX.ptr[0] + 16, cv.clientWidth - w - 6), py = Math.max(6, SX.ptr[1] - 34); x.fillStyle = 'rgba(10,12,16,.92)'; x.beginPath(); x.roundRect(px, py, w, 26, 8); x.fill(); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(P.what, px + 9, py + 13); x.restore(); } }
+document.addEventListener('drop', e => { if (!sxOn() || !(e.target instanceof Element) || !e.target.closest('#sxstage')) return; const dt = e.dataTransfer, src = sxDragSrc(dt) ? dt.getData('text/x-sx-src') : null, fs = src ? [] : [...((dt && dt.files) || [])].filter(isImg);
+  e.preventDefault(); e.stopImmediatePropagation(); SX.drop = null; SX.kbd = 0; sxDropTip(null);
+  if (!src && !fs.length) { if ($('#sxcv')) sxPaint(); return toast('Drop a JPG, PNG, WebP or GIF.'); }
+  (async () => { let key = src, ar; if (!key) { const f = fs[0]; key = 'cdimg:' + uid(); await DB.put(key, f); srcs[key] = URL.createObjectURL(f); }
+    if (!srcs[key]) return toast('That picture is still loading. Try again in a moment.'); ar = await imgAR(srcs[key]);
+    const P = sxDropAt(e, ar); if (!P) { if ($('#sxcv')) sxPaint(); return toast(S.cd.view === '3d' ? 'Drop the picture onto the case.' : 'Pick a part other than the spines to add a photo.'); }
+    H.t = 0; const sd = design(cdCol())[P.sheet], L = { id: uid(), op: 1, rot: 0, type: 'img', src: key, name: src ? ((drwFind(cdCol(), key) || {}).name || 'Photo') : (fs[0].name || 'Photo').replace(/\.[^.]+$/, ''), ar, x: P.x, y: P.y, w: P.w };
+    sd.layers.push(L); S.cd.sheet = P.sheet; cdPick(P.sheet, [L.id]); UI.sx.tool = 'sel'; UI.sx.pill.photo = 'fit'; save(); cdDirty(); if (S.cd.view === '3d') refresh(); else sxPanel();
+    toast(`Photo added to the ${sxPartName(P.sheet)}${/Fill/.test(P.what) ? ', filling it' : /Fit/.test(P.what) ? ', fitted inside' : ''}.`);
+    for (const f of fs.slice(1)) await cdAddImageTo(f, P.sheet); })(); }, true);
+/* ==== bh-simple:js:end ==== */
 </script>
 
 </body></html>
