@@ -22,6 +22,7 @@ const HANDLE = /^[a-z0-9_.]{2,20}$/;
 const ROLES = ['listener', 'artist', 'producer', 'manager'], SKINS = ['crystal', 'dk', 'chrome', 'visualizer', 'nightshift', 'aluminum', 'glassred', 'cadet', 'classic'], TONES = ['light', 'dark'], VIS = ['public', 'followers', 'me'];
 const MAX_JSON = 8 * 1024, PICS = { avatar: { dir: 'avatars', max: 300 * 1024, w: [200, 800], ratio: 1 }, banner: { dir: 'banners', max: 900 * 1024, w: [750, 3000], ratio: 3 } };
 const ADMIN_HANDLE = 'sxteenways';
+import { artistNext } from './artists.js';
 const uidOk = u => typeof u === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(u);
 const rand = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
 const len = s => [...s].length;
@@ -144,7 +145,8 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
     const c = await counts(row);
     return { uid: row.uid, handle: row.handle || null, name: row.name, bio: row.bio, location: row.location, website: row.website, birth: row.birth || null, birth_vis: row.birth_vis, joined: row.joined,
       avatar: pic(row.avatar), banner: pic(row.banner), verified: !!row.verified, private: !!row.private, roles: row.roles ? row.roles.split(',') : [], artist: row.artist, skin: row.skin || null, tone: row.tone || null,
-      show_collection: !!row.show_collection, updated: row.updated, counts: countsOut(c), requests: c.requests };
+      show_collection: !!row.show_collection, updated: row.updated, counts: countsOut(c), requests: c.requests,
+      artist_on: !!row.artist_on, artist_next: artistNext(row) }; // 021: the artist profile is switched on here; its page settings are at /v1/me/artist
   }
   // claim or change a handle in one step; the old one is free as soon as this returns. Releases follow their artist to the new handle.
   async function setHandle(row, raw, admin) {
@@ -210,7 +212,7 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
     if (see) {
       const birthOk = self || row.birth_vis === 'public' || (row.birth_vis === 'followers' && r && r.following === 'ok');
       const rels = (await DB.prepare('SELECT id, title, artist, cover, free, price, created FROM releases WHERE artist_user = ? AND listed = 1 ORDER BY created DESC').bind(row.handle).all()).results;
-      Object.assign(out, { location: row.location, website: row.website, birth: birthOk ? row.birth || null : null, joined: row.joined, banner: pic(row.banner), roles: row.roles ? row.roles.split(',') : [], artist: row.artist,
+      Object.assign(out, { location: row.location, website: row.website, birth: birthOk ? row.birth || null : null, joined: row.joined, banner: pic(row.banner), roles: row.roles ? row.roles.split(',') : [], artist: row.artist, artist_on: !!row.artist_on,
         releases: rels.map(x => ({ id: x.id, title: x.title, artist: x.artist, cover: x.cover ? `/v1/store/${encodeURIComponent(x.id)}/cover` : null, free: !!x.free, price: x.price, created: x.created })) });
       if (seeCollection) { const cp = await collectionPage(DB, row.uid, 20, null); out.collection = cp.items; out.collectionNext = cp.next; } else out.collectionHidden = true; // the first 20; more from /collection
     } else out.limited = true; // private (or blocked by you): only the card
@@ -229,7 +231,11 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
       const keys = Object.keys(v); if (!keys.length) return bad('Nothing to change');
       const set = {};
       for (const k of keys) { const chk = FIELDS[k]; if (!chk) return bad(k === 'handle' ? 'Change the username with POST /v1/me/handle' : 'Unknown field: ' + String(k).slice(0, 40), k); const r = chk(v[k]); if (r.error) return bad(r.error, k); set[k] = r.value; }
-      const row = await ensure(u), now = Date.now(), cols = Object.keys(set);
+      const row = await ensure(u), now = Date.now();
+      if ('artist' in set) { set.artist = String(set.artist || '').trim().replace(/\s+/g, ' '); if (set.artist === row.artist) delete set.artist; else if ('artist_changed' in row) { // 021: the artist name changes once a year (the first one is free)
+        const next = artistNext(row); if (next) return json({ error: `You can change your artist name once a year. Next change: ${new Date(next).toISOString().slice(0, 10)}. To change it sooner, contact support.`, field: 'artist', code: 'artist_locked', next }, 409);
+        set.artist_changed = row.artist ? now : (row.artist_changed || now); if (row.artist_unlock) set.artist_unlock = 0; } }
+      const cols = Object.keys(set); if (!cols.length) return json({ ok: true, profile: await ownJson(row) });
       const st = [DB.prepare(`UPDATE profiles SET ${cols.map(c => c + ' = ?').join(', ')}, updated = ? WHERE uid = ?`).bind(...cols.map(c => set[c]), now, u.uid)];
       if (set.private === 0 && row.private) st.push(DB.prepare("UPDATE follows SET state = 'ok' WHERE followee = ? AND state = 'pending'").bind(u.uid)); // going public approves waiting requests, like X
       await DB.batch(st);

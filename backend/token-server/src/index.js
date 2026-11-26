@@ -19,6 +19,7 @@ import { account as cloudAccount, limitOf, canUpload, TRIAL_MS } from './cloud.j
 import { mobilePage } from './mobile.js';
 import { cloudRoute } from './cloud.js';
 import { profilesRoute } from './profiles.js';
+import { artistsRoute, artistNames } from './artists.js';
 import { msgRoute, ChatRoom, msgCleanup } from './messages.js';
 import { hit, clientIp, slowDown, parseRange } from './limits.js';
 import { mpuCleanup } from './cloud.js';
@@ -126,7 +127,7 @@ async function route(req, env) {
   if (p === '/admin' || p === '/admin/') return new Response(adminPage({ apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...PAGE_HDRS } });
   // the public Store: listed releases and their covers
   if (p === '/v1/store' && m === 'GET') { const pay = payConfig(env); // SELECT *: the Store keeps working before migration 020 adds checkout
-    const rows = (await env.DB.prepare('SELECT * FROM releases WHERE listed = 1 ORDER BY created DESC').all()).results; const fr = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first().catch(() => null);
+    const rows = (await env.DB.prepare('SELECT * FROM releases WHERE listed = 1 ORDER BY created DESC').all()).results, names = await artistNames(env, rows.map(r => r.artist_user)); for (const r of rows) if (names[r.artist_user]) r.artist = names[r.artist_user]; const fr = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first().catch(() => null);
     return json({ front: fr ? JSON.parse(fr.value) : {}, pay: { on: pay.on, turnstile: pay.on ? pay.siteKey : null }, releases: rows.map(({ id, title, artist, free, price, size, minted, cover, files, description, created, updated, cdkit, artist_user, theme, checkout }) => ({ id, title, artist, free, price, size, minted, cover: cover ? '/v1/store/' + id + '/cover?v=' + (updated || 0) : null, description, created, updated, artist_user, theme, songs: JSON.parse(files || '[]'), checkout: !!(pay.on && checkout && !free && price > 0), cdkit: (() => { try { const k = JSON.parse(cdkit || 'null'); return k && k.keys && k.keys.length ? k : null; } catch (e) { return null; } })() })) }); }
   { const kc = p.match(/^\/v1\/store\/([^/]+)\/cd\/([a-zA-Z]{2,12})$/); if (kc && m === 'GET') { // a baked panel of a release's CD design
     if (!(await releaseSeen(req, env, decodeURIComponent(kc[1])))) return fail(404, 'No CD design'); const glb = kc[2] === 'model', obj = env.FILES && await env.FILES.get(`releases/${decodeURIComponent(kc[1])}/cd/${kc[2]}.${glb ? 'glb' : 'png'}`); if (!obj) return fail(404, 'No CD design');
@@ -136,6 +137,7 @@ async function route(req, env) {
     return new Response(obj.body, { headers: { 'content-type': obj.httpMetadata && obj.httpMetadata.contentType || 'image/jpeg', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*', ...SAFE_HDRS } }); } }
 
   { const ch = await chartsRoute(req, env, p, m, { json, fail, firebaseUser, isAdmin, mint, hit, clientIp, slowDown, PAGE_HDRS }); if (ch) return ch; } // checkout, Stripe webhook, buy page, sales (src/charts.js); each checks sign-in itself
+  { const ar = await artistsRoute(req, env, p, m, { json, fail, firebaseUser, isAdmin: u => isAdmin(u, env) }); if (ar) return ar; } // artist pages (src/artists.js)
   { const pr = await profilesRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env), isAdmin: u => isAdmin(u, env) }); if (pr) return pr; } // profiles, follows, blocks (src/profiles.js; some work signed out)
   { const hr = await hubRoute(req, env, p, m, { firebaseUser, json, fail, streamLink }); if (hr) return hr; } // Compass Connect (src/hub.js); checks sign-in itself
   { const mr = await msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fail }); if (mr) return mr; } // encrypted messages (src/messages.js); checks sign-in itself
