@@ -12,6 +12,24 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - A project's text colours no longer leak into lists on other pages.
 - Fixed: changing a project's Text & fonts colour or font could make its page flicker between two colours (and keep flickering after the window closed).
 
+## 2.0.112 · 2026-11-26
+
+- Library › All songs has a Filter button: choose whether songs from projects, local albums, verified (Store) music and archived projects show, or hide album songs altogether. The song counts follow the filter, and it is remembered.
+- Library › Artists links artists to their Compass artist profiles: a linked artist shows their profile picture, name and header instead of the made-up letter picture, with an Artist page button that opens their page. Each artist is checked at most once a day; offline, the letter picture stays.
+- The first-run setup has a new step, Your menu: tick the pages you want in the sidebar. Library and Settings always stay. Change it later in Settings › Sidebar. Hidden pages still open from links.
+- Project and album cards in the Library show their date on its own line, so it is never cut off.
+- The CD Player button on an album or project page also starts playing it. Right-click it (on a phone, press and hold) to turn that off or back on.
+- The Feed item in the sidebar wears your theme's accent colour.
+
+## 2.0.111 · 2026-11-26
+
+- Full-size cover: the cover you scroll to and close on becomes the cover art. Right-click does nothing there.
+- Cover window: Done is now Save cover. It makes the picture you're looking at the cover art and closes the window.
+- Publish to the Music Store is turned off (greyed out) while it's reworked.
+- CD Creator: the tabs are only the CDs and vinyls you opened. Playing a disc in the CD Player or the viewer no longer adds a tab for it, and going to another page closes the CD Player's full viewer instead of leaving it open behind.
+- Web: the CD Player button shows on the project page in the simple view too.
+- Vinyl on phones and the web: the 3D vinyl is always sent assembled and facing front, even if a part was shown alone or laid out when it was saved. Every vinyl is sent again once.
+
 ## 2.0.110 · 2026-11-26
 
 - Windows (profile, settings and others) open in place with a short fade, instead of flying in from the side.

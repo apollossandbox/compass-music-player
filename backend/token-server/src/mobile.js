@@ -586,7 +586,7 @@ html[data-skin="visualizer"][data-tone="light"] nav { background: linear-gradien
 .pw.simple { display: grid; grid-template-columns: minmax(240px, 400px) minmax(0, 560px); column-gap: 48px; justify-content: center; align-items: start; }
 .pw.simple > * { grid-column: 2; } .pw.simple > .pw-wash { grid-column: 1 / -1; grid-row: 1; } .pw.simple > .pw-view { grid-column: auto; } .pw.simple > .pw-top { grid-column: 1 / -1; grid-row: 1; }
 .pw.simple .pw-hero { display: contents; } .pw.simple .pw-l { grid-column: 1; grid-row: 2 / span 3; position: sticky; top: 24px; } .pw.simple .pw-l .pw-cov { width: 100% !important; height: auto !important; aspect-ratio: 1; }
-.pw.simple .pw-r { grid-column: 2; grid-row: 2; } .pw.simple > .pw-discs { grid-row: 3; } .pw.simple > .pw-list { grid-row: 4; } .pw.simple .pw-kick, .pw.simple #pwcd, .pw.simple #pwdl, .pw.simple #pwshare, .pw.simple #pwadd, .pw.simple .pw-cloud { display: none !important; } .pw.simple .pw-title { font-size: 30px !important; }
+.pw.simple .pw-r { grid-column: 2; grid-row: 2; } .pw.simple > .pw-discs { grid-row: 3; } .pw.simple > .pw-list { grid-row: 4; } .pw.simple .pw-kick, .pw.simple #pwdl, .pw.simple #pwshare, .pw.simple #pwadd, .pw.simple .pw-cloud { display: none !important; } .pw.simple .pw-title { font-size: 30px !important; }
 .pw.simple .pw-discs { grid-template-columns: 1fr !important; } .pw.simple .pw-st { display: none !important; } .pw.simple .pw-dk { width: auto !important; } .pw.simple .pw-l { width: 100% !important; max-width: 400px; } .pw.simple .pw-l .pw-cov { width: 100% !important; max-width: 400px; border-radius: 14px; }
 .pw.simple .pw-row { grid-template-columns: 34px minmax(0, 1fr) 36px !important; row-gap: 0 !important; min-height: 58px; } .pw.simple .pw-n { grid-row: 1 / span 2; } .pw.simple .pw-tt { grid-column: 2; grid-row: 1; } .pw.simple .pw-tt small, .pw.simple .pw-len { display: none !important; }
 .pw.simple .pw-d { display: block !important; grid-column: 2; grid-row: 2; font-size: 13px !important; color: var(--ink3) !important; } .pw.simple .pw-row > .more { grid-column: 3; grid-row: 1 / span 2; } .pw.simple .pw-disc { border-bottom: 0 !important; margin-top: 14px; }
@@ -2044,7 +2044,8 @@ function renderProjectWide(id) {
   const firstOk = () => Math.max(0, T.findIndex(ready));
   $('#pwplay').onclick = () => { if (Q.rel === 'p:' + id && Q.i >= 0) return A.paused ? A.play() : A.pause(); playCol(c, firstOk()); };
   cutsWire(c); /* bh-addlib */ $('#pwshuf').onclick = () => edShuffle(c); document.querySelectorAll('body > .pw-view').forEach(x => x.remove()); document.body.appendChild($('#pwview')); if (!window.__pwvObs) { window.__pwvObs = new MutationObserver(() => { if (!V.querySelector('.pw')) document.querySelectorAll('body > .pw-view').forEach(x => x.remove()); }); window.__pwvObs.observe(V, { childList: true }); } /* fixed to the window, not the page (the page animates) */ $('#pwview').onclick = () => { try { localStorage.setItem('pwSimple', pwSimple() ? '' : '1'); } catch (e) { } renderProject(c.id); }; $('#pwmenu').onclick = () => edProjMenu(c);
-  $('#pwcd').onclick = () => openCD(discFor('col:' + id)); $('#pwdl').onclick = () => downloadCol(c, T.filter(ready)); /* the phone page's CD and Download keys */
+  $('#pwcd').onclick = () => { openCD(discFor('col:' + id)); if (cdKeyPlay() && T.some(ready) && !(Q.rel === 'p:' + id && Q.i >= 0 && !A.paused)) playCol(c, firstOk()); }; /* owner: the CD Player button also starts the album (right-click or hold it to turn that off) */
+  $('#pwcd').oncontextmenu = e => { e.preventDefault(); sheet('CD Player button', [{ label: 'Start playing when opened', on: cdKeyPlay(), run: () => { try { localStorage.setItem('cdKeyPlay', cdKeyPlay() ? '0' : '1'); } catch (x) { } toast(cdKeyPlay() ? 'The CD Player button starts playing' : 'The CD Player button only shows the CD'); } }]); }; $('#pwdl').onclick = () => downloadCol(c, T.filter(ready)); /* the phone page's CD and Download keys */
   if ($('#pwshare')) $('#pwshare').onclick = () => openShare('project', id);
   $('#pwsearch').onclick = () => { const l = V.querySelector('.pw-q'); l.hidden = !l.hidden; if (l.hidden) { ED.search = ''; $('#pwq').value = ''; edFilter(); } else $('#pwq').focus(); };
   $('#pwq').oninput = e => { ED.search = e.target.value; edFilter(); }; $('#pwq').onkeydown = e => { if (e.key === 'Escape') $('#pwsearch').click(); };
@@ -2126,6 +2127,7 @@ function phoneProjMenu(c, R) { sheet(c.name, [...coverRows(c), ...logoRows(c), {
 const pwSimple = () => { try { return localStorage.getItem('pwSimple') === '1'; } catch (e) { return false; } }; /* simple view of a project (bottom-right eye, like the desktop viewer) */
 /* owner: one menu for ⋯, the same order everywhere and like the desktop's: Rename, Settings, Share, Export, then Move and Duplicate */
 const edOther = c => (st.cloud.cols || []).filter(o => o.id !== c.id && o.type !== 'folder' && edCan(o));
+const cdKeyPlay = () => { try { return localStorage.getItem('cdKeyPlay') !== '0'; } catch (e) { return true; } };
 function songMenu(c, t) { if (!c || !t) return; const can = edCan(c), ready = dswReady(t), rows = [];
   if (can) rows.push({ label: 'Rename', icon: EI.pen, run: () => edRename(c, t.id) });
   rows.push({ label: 'Settings', icon: DSWI.tools, run: () => dswOpen(c, t) });

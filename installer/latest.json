@@ -1,5 +1,5 @@
 {
-  "version": "2.0.110",
+  "version": "2.0.111",
   "installerVersion": "2.0.102",
   "live": {
     "shell": "caad4f44004ff4c6",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "9d01f614de7b833f3b8638bdedfaa0a871f3f2ceda30c2f6dc1de4a089957254",
-        "size": 2547402
+        "sha256": "676c245c4750484fd1e8c7dcb378a195e216f66d070cbfa083ce11adf250e808",
+        "size": 2550842
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,21 @@
   "file": "Compass-Setup.exe",
   "size": 85310958,
   "sha256": "ac7f180a7915b78ea1da4ea60a6561dd65b28bcd9f779920eca546c65b7befd7",
-  "notes": "Windows (profile, settings and others) open in place with a short fade, instead of flying in from the side. Recent downloads and uploads no longer lists app updates. Web and phone: the drop shadow under the Projects and Albums tabs is no longer cut off into a box.",
+  "notes": "Full-size cover: the cover you scroll to and close on becomes the cover art. Right-click does nothing there. Cover window: Done is now Save cover. It makes the picture you're looking at the cover art and closes the window. Publish to the Music Store is turned off (greyed out) while it's reworked. CD Creator: the tabs are only the CDs and vinyls you opened. Playing a disc in the CD Player or the viewer no longer adds a tab for it, and going to another page closes the CD Player's full viewer instead of leaving it open behind. Web: the CD Player button shows on the project page in the simple view too. Vinyl on phones and the web: the 3D vinyl is always sent assembled and facing front, even if a part was shown alone or laid out when it was saved. Every vinyl is sent again once.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.111",
+      "d": "2026-11-26",
+      "items": [
+        "Full-size cover: the cover you scroll to and close on becomes the cover art. Right-click does nothing there.",
+        "Cover window: Done is now Save cover. It makes the picture you're looking at the cover art and closes the window.",
+        "Publish to the Music Store is turned off (greyed out) while it's reworked.",
+        "CD Creator: the tabs are only the CDs and vinyls you opened. Playing a disc in the CD Player or the viewer no longer adds a tab for it, and going to another page closes the CD Player's full viewer instead of leaving it open behind.",
+        "Web: the CD Player button shows on the project page in the simple view too.",
+        "Vinyl on phones and the web: the 3D vinyl is always sent assembled and facing front, even if a part was shown alone or laid out when it was saved. Every vinyl is sent again once."
+      ]
+    },
     {
       "v": "2.0.110",
       "d": "2026-11-26",
@@ -292,13 +304,6 @@
       "items": [
         "Web player: discs can be moved up or down and removed (their songs move to the disc above), songs can be added to a chosen disc, and Add disc shows in the simple view too. The app applies these changes; Move disc up and down are also in its disc menu.",
         "Web player: Settings in the sidebar (themes, Playback sync, cloud library), and a Get desktop app button with downloads for Windows and Mac."
-      ]
-    },
-    {
-      "v": "2.0.91",
-      "d": "2026-11-26",
-      "items": [
-        "Right-click the sidebar menu to choose which items show: tick or untick each one. The CD Creator can be added to the menu. Settings always shows, and Settings › Reset menu restores the default items and order."
       ]
     }
   ]
