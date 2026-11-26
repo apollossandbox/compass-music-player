@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.73 · 2026-11-26
+
+- CD Creator: smart guides. Thin pink lines show when a layer lines up with another layer or the panel's edges, centre or safe lines, with equal-spacing markers; layers snap to them. Turn them off with Smart guides next to Snap.
+- Web and phone: songs start on the click, with no wait.
+
 ## 2.0.72 · 2026-11-26
 
 - Vinyl 3D: the record sits inside the jacket and slides out from the open edge; the inner sleeve stays inside and matches the jacket's colours.
