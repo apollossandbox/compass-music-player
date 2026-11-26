@@ -10,6 +10,8 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Project and album cards in the Library show their date on its own line, so it is never cut off.
 - The CD Player button on an album or project page also starts playing it. Right-click it (on a phone, press and hold) to turn that off or back on.
 - The Feed item in the sidebar wears your theme's accent colour.
+- An album card's play button starts at Disc 1, song 1. It only carries on from where you stopped when you were already playing that album (it used to pick up a Disc 3 song you'd played from somewhere else).
+- Web and phone: if an album's first song isn't in your cloud yet, a message says so and names the song that plays instead.
 
 ## 2.0.111 · 2026-11-26
 
