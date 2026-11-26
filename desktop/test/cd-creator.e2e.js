@@ -142,7 +142,7 @@ let fails = 0, passes = 0; const ok = (cond, what, info) => { if (cond) { passes
     await rv('w').click(); await K.type('999'); await K.press('Enter'); ok((await lay(I.A)).w === 260, "typed width is held to the slider's range", (await lay(I.A)).w);
     await rv('rot').click(); await K.press('ArrowUp'); ok((await lay(I.A)).rot === -159, 'Up adds 1'); await K.press('Shift+ArrowUp'); ok((await lay(I.A)).rot === -149, 'Shift+Up adds 10');
     await K.type('45'); await K.press('Escape'); ok((await lay(I.A)).rot === -149 && await rv('rot').inputValue() === '-149', 'Esc cancels');
-    await rv('w').click(); await K.type('42.5'); await w.locator('#pslayers').click({ position: { x: 5, y: 5 } }).catch(() => { }); await sleep(100); ok((await lay(I.A)).w === 42.5, 'clicking away applies', (await lay(I.A)).w);
+    await rv('w').click(); await K.type('42.5'); await w.locator('#pslayers .psl-top').first().click({ position: { x: 5, y: 5 } }).catch(() => { }); /* the empty strip at the top of the layer list (not a panel tab) */ await sleep(100); ok((await lay(I.A)).w === 42.5, 'clicking away applies', (await lay(I.A)).w);
     ok(await ev(() => $('#cdpanel input[data-rv="w"] + em').textContent) === 'mm', 'the unit follows the number');
     await rv('rot').click(); await K.type('12'); await shot('cd-typeable-value'); await K.press('Enter');
 
