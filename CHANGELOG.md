@@ -2,6 +2,13 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.108 · 2026-11-26
+
+- Crystal is the default theme, on your computer and on your phone (also if you own Movie; you can still pick Movie).
+- Cover window: the picture shows on its own (no jewel case) and the pictures under it are a plain row (no filmstrip). New: Replace puts a new picture in place of the one you're looking at. It keeps its place and its Cover art star, and CD designs and folder icons that used the old picture use the new one.
+- Album pages: the cover is a 3D card with a drop shadow, and it tilts a little toward your mouse while it's over it. Classic and Night Shift start without the shadow; turn it on or off in Settings › Cover shadow.
+- The CD Creator follows your theme: its buttons use the theme's accent colour, and under Crystal its bars take the open project's colours instead of a fixed dark grey.
+
 ## 2.0.107 · 2026-11-26
 
 - CD Player: any project with a vinyl can switch between its CD and its vinyl. Main format in Project details now only picks which one shows first. Same on your phone.
