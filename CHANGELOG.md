@@ -2,6 +2,13 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.103 · 2026-11-26
+
+- The CD Creator now fills the page edge to edge, in Simple and Advanced: no margins or rounded card. Simple no longer takes over the window, so the sidebar and player bar stay.
+- Simple: the tool panel is now a compact side panel on the right. Hide or show it with the Panel button or the P key. Drag its bar to lock it into any corner of the canvas (it stays inside the editor), or drop it on the right edge to dock it again.
+- Fonts: every font installed on your computer is now available. In Simple, Font is a drop-down list with a search box, each name shown in its own face. In Advanced, the Installed list fills in by itself.
+- Phone and web: the CD Player shows vinyl, with a CD | Vinyl switch for projects that have a vinyl design and a main format. The desktop app now uploads the vinyl 3D model too.
+
 ## 2.0.102 · 2026-11-26
 
 - Windows: updates no longer remove Compass Music Player from the taskbar. This takes effect from the update after this one: this update still unpins it once, so pin it again (right-click the icon while the app is open › Pin to taskbar).
