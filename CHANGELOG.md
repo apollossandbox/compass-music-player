@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.78 · 2026-11-26
+
+- CD Creator tabs show which format is being edited: (CD) or (Vinyl).
+
 ## 2.0.77 · 2026-11-26
 
 - Fixed: Open in CD Creator could open a different project (often the last one saved to the cloud) instead of the one you were viewing.
