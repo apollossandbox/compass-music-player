@@ -1,5 +1,5 @@
 {
-  "version": "2.0.99",
+  "version": "2.0.100",
   "installerVersion": "2.0.95",
   "live": {
     "shell": "caad4f44004ff4c6",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "334a5928909c7b34a45cbf914f5be8d598a36d74a64c5030bc47d52a8f03003b",
-        "size": 2145635
+        "sha256": "c6a078d8e48795ecc76cb182a3bb62a0d6d568b36482b6d78a0f9d9184b79dff",
+        "size": 2147537
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,16 @@
   "file": "Compass-Setup.exe",
   "size": 85274252,
   "sha256": "dc81188ebaca8ad57a1ad942cd82256f5ab24292c315baacb5f19e06d63adb5a",
-  "notes": "The CD Creator in its own window now fills the whole window, edge to edge.",
+  "notes": "Vinyl: the inner sleeve is now a real sleeve, printed on both sides. It has a new Inner sleeve back part with its own design, and its paper is closed on three sides with the open side where the record slides out. Existing vinyl designs get a plain back in the sleeve's colour, ready to design.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.100",
+      "d": "2026-11-26",
+      "items": [
+        "Vinyl: the inner sleeve is now a real sleeve, printed on both sides. It has a new Inner sleeve back part with its own design, and its paper is closed on three sides with the open side where the record slides out. Existing vinyl designs get a plain back in the sleeve's colour, ready to design."
+      ]
+    },
     {
       "v": "2.0.99",
       "d": "2026-11-26",
@@ -268,13 +275,6 @@
         "Spines are shown straight on and readable. A record inside its jacket is centred in the CD Player, viewer and CD Creator.",
         "New part buttons: Record out (vinyl) and Disc out (CD). Records are smoother to show.",
         "Vinyl stays off until you make one. Project details has a Main format: None (CD only, no switch), CD or Vinyl. The CD Player shows a CD | Vinyl switch only when one is chosen."
-      ]
-    },
-    {
-      "v": "2.0.80",
-      "d": "2026-11-26",
-      "items": [
-        "The app and the web player on the same computer now share playback: each shows what the other plays, and pausing or skipping on one controls the other (unless Playback sync is off). Starting a new song plays it where you pressed it."
       ]
     }
   ]
