@@ -566,6 +566,11 @@ html[data-skin="visualizer"][data-tone="light"] nav { background: linear-gradien
 .cuts-list { list-style: none; margin: 10px 0 0; padding: 6px 0; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); } .cuts-list li { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 8px 0 14px; } .cuts-list li b { display: block; font-size: 16px; } .cuts-list li small { display: block; color: var(--ink2); font-size: 13px; } .cuts-list li .grow { flex: 1; min-width: 0; } .cuts-list .cuts-empty { color: var(--ink2); font-size: 14px; padding: 8px 14px; }
 .pw.simple .daw-tag { display: none !important; } /* simple view: no DAW icons on the songs */
 .pw-row[data-tid] { cursor: pointer; }
+
+/* project rows like untitled.stream (owner): no motion at all; the playing song is marked only by its bars; the row under the pointer gets a quiet rounded highlight; instant response */
+.pw-row, .pw-row * { transition: none !important; animation-duration: 0s; } .pw-row { border-radius: 8px; }
+.pw-row.on { background: transparent !important; box-shadow: none !important; } .pw-row:hover, .pw-row.on:hover { background: color-mix(in srgb, var(--ink) 7%, transparent) !important; }
+.pw-row.on .pw-tt b { color: var(--ink) !important; } .pw-row .pw-n .eq i { animation-duration: .9s; }
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
@@ -1151,7 +1156,7 @@ async function playCol(c, i) { if (hubRemote() && !HUB.here) { hubCtl('play', { 
 const cmarkMask = () => cmarkMask.v || (cmarkMask.v = "url('data:image/svg+xml," + encodeURIComponent(I.mp.replace(/<svg [^>]*?viewBox/, '<svg xmlns="http://www.w3.org/2000/svg" viewBox').replace(/currentColor/g, '#000').replace(/stroke-width="[0-9.]+"/, 'stroke-width="9.5"')) + "')");
 /* the Compass mark printed in dark: the Chrome theme's Compass Silver disc carries it round the hub */
 { const st = document.createElement('style'); st.textContent = ':root{--csd-mark:url("data:image/svg+xml,' + encodeURIComponent(I.mp.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/currentColor/g, '#161b23')) + '")}'; document.head.appendChild(st); }
-function nudgeRow(el) { if (!el || !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return; el.animate([{ transform: 'none' }, { transform: 'translateX(3px)' }, { transform: 'translateX(-1.5px)' }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }); } /* only the song that just started moves, a little (same as the desktop) */
+function nudgeRow(el) { if (el && el.classList && el.classList.contains('pw-row')) return; if (!el || !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return; el.animate([{ transform: 'none' }, { transform: 'translateX(3px)' }, { transform: 'translateX(-1.5px)' }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }); } /* only the song that just started moves, a little (same as the desktop) */
 /* the album or project page's big key: Pause while this page's music plays, Play otherwise (like Apple Music / Spotify) */
 const pageLive = () => Q.i >= 0 && !!Q.list[Q.i] && ((st.open && Q.rel === st.open) || (st.proj && Q.rel === 'p:' + st.proj));
 function paintPw() { const b = $('#pwplay'); if (!b) return; const on = pageLive() && !A.paused; if (b.dataset.on === String(on)) return; b.dataset.on = String(on); b.innerHTML = (on ? I.pause : I.play).replace(/width="\d+" height="\d+"/, 'width="24" height="24"'); b.setAttribute('aria-label', on ? 'Pause' : 'Play'); b.title = on ? 'Pause' : 'Play'; } /* rule: a page's main play key always shows the playback state */
