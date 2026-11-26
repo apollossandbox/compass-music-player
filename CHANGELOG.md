@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.71 · 2026-11-26
+
+- A browser on the same computer as Compass Music Player plays on its own by default; switch to the app from the devices button.
+- Playback sync switch (desktop Settings and the web/phone You page) to keep a device out of syncing.
+- Moving playback between devices continues at the same moment with no gap; repeat, mute, equalizer and autoplay settings are synced too.
+
 ## 2.0.70 · 2026-11-26
 
 - Autosave: every minute, anything you changed is saved; nothing is saved or sent when nothing changed.
