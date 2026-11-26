@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.84 · 2026-11-26
+
+- Text now checks the colour behind it and adjusts automatically when it would be hard to read, on the app, the web player and shared links (for example light text over a light background picture, or the CD Player grid in Classic light). Themes that already read well are unchanged.
+- Settings › Playback sync: off means each device plays its own music independently.
+
 ## 2.0.83 · 2026-11-26
 
 - Playback sync is now off by default on the app and the web player. Turn it on in Settings to share playback between your devices.
