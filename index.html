@@ -6045,7 +6045,7 @@ function openViewer(mode = 'case') {
 }
 function viewerFor(id, opts = {}) {
   const c = col(id); if (!c) return; UI.vwList = opts.list || UI.vwList || cdList().map(x => x.id);
-  if (UI.vw) { UI.vwCol = id; S.cd.colId = id; if (UI.vw.flat) c3Flat($('#vwstage'), c); else buildCase(); vwTitle(); renderVwList(); vwBg(); } else { UI.vwCol = id; S.cd.colId = id; openViewer('case'); UI.vw.list = true; renderVwList(); renderViewerBar(); $('#viewer').classList.remove('bare'); }
+  if (UI.vw) { UI.vwCol = id; S.cd.colId = id; if (UI.vw.flat) c3Flat($('#vwstage'), c); else buildCase(); vwTitle(); renderVwList(); vwBg(); } else { UI.vwCol = id; S.cd.colId = id; openViewer.now = true; try { openViewer('case'); } finally { openViewer.now = false; } if (!UI.vw) return; UI.vw.list = true; renderVwList(); renderViewerBar(); $('#viewer').classList.remove('bare'); }
   if (opts.store) { UI.vw.store = { price: c.release && c.release.cd }; UI.vw.auto = true; UI.vw.list = true; renderViewerBar(); renderVwList(); }
   if (opts.play) { UI.vw.auto = true; UI.vw.playing = true; const ts = colTracks(c); if (ts.length) { if (S.cur && ts.some(t => t.id === S.cur)) { S.queue = ts.map(t => t.id); if (!S.playing) toggle(); } else playTrack(ts[0].id, ts.map(t => t.id)); } renderViewerBar(); }
   { const d = design(c), ls = Object.values(d).flatMap(sd => (sd && sd.layers) || []); ls.filter(l => l.type === 'img').forEach(l => getImg(l.src)); waitFonts(ls).then(() => { if (UI.vw) cdPaintTex(); }); }
@@ -8247,13 +8247,23 @@ Object.assign(CIE, {
 const GLTF_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js';
 const MUXER_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js';
 function loadMuxer() { if (window.Mp4Muxer) return Promise.resolve(true); return new Promise(res => { const sc = document.createElement('script'); sc.src = MUXER_URL; sc.onload = () => res(!!window.Mp4Muxer); sc.onerror = () => res(false); document.head.appendChild(sc); }); }
-async function encodeMP4(N, FPS, W, H, draw, onProg) {
+/* owner: every exported video stays under 18 MB. The bitrate is set from the length so it fits; if the encoder still overshoots, it is made again at a lower rate */
+const VIDEO_MAX = 18e6, vidRate = sec => Math.max(4e5, Math.min(8e6, Math.floor(VIDEO_MAX * 0.85 * 8 / Math.max(1, sec))));
+async function encodeMP4(N, FPS, W, H, draw, onProg) { /* some encoders ignore the bitrate, so an oversized result is made again smaller: lower rate, then 24 fps, then lower resolution */
+  UI.vidBig = false;
+  const sec = N / FPS, steps = [[1, FPS], [1, Math.min(FPS, 24)], [.75, 24], [2 / 3, 24], [.5, 24]]; let rate = vidRate(sec), b = null;
+  for (let k = 0; k < steps.length; k++) { const [sc, fps] = steps[k], w = Math.round(W * sc / 2) * 2, hh = Math.round(H * sc / 2) * 2, n = Math.round(sec * fps);
+    let cv = null; const dr = sc === 1 && fps === FPS ? draw : j => { const src = draw(Math.min(N - 1, Math.round(j * FPS / fps))); if (sc === 1) return src; cv = cv || Object.assign(document.createElement('canvas'), { width: w, height: hh }); const x = cv.getContext('2d'); x.drawImage(src, 0, 0, w, hh); return cv; };
+    b = await encodeMP4At(n, fps, w, hh, dr, onProg, k === 0 ? rate : Math.floor(rate * .7)); if (!b || b.size <= VIDEO_MAX) return b;
+    if (k === 0) { rate = Math.max(4e5, Math.floor(rate * VIDEO_MAX / b.size * 0.88)); const b2 = await encodeMP4At(N, FPS, W, H, draw, onProg, rate); if (b2 && b2.size <= VIDEO_MAX) return b2; } }
+  UI.vidBig = true; return null; /* never hand back a file over the limit */ }
+async function encodeMP4At(N, FPS, W, H, draw, onProg, rate) {
   if (!window.VideoEncoder || !(await loadMuxer())) return null;
   let codec = null; for (const c of ['avc1.640028', 'avc1.4d0028', 'avc1.42001f']) { try { const r = await VideoEncoder.isConfigSupported({ codec: c, width: W, height: H, bitrate: 8e6, framerate: FPS }); if (r.supported) { codec = c; break; } } catch (e) { } }
   if (!codec) return null;
   const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: W, height: H }, fastStart: 'in-memory' }); let err = null;
   const enc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => { err = e; } });
-  enc.configure({ codec, width: W, height: H, bitrate: 8e6, framerate: FPS, avc: { format: 'avc' } });
+  enc.configure({ codec, width: W, height: H, bitrate: rate, framerate: FPS, avc: { format: 'avc' } });
   for (let i = 0; i < N && !err; i++) {
     const f = new VideoFrame(draw(i), { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); enc.encode(f, { keyFrame: i % (FPS * 2) === 0 }); f.close();
     if (enc.encodeQueueSize > 8) await new Promise(r => enc.addEventListener('dequeue', r, { once: true })); if (onProg && i % 15 === 0) onProg(i / N);
@@ -8262,8 +8272,8 @@ async function encodeMP4(N, FPS, W, H, draw, onProg) {
 }
 async function recordRealtime(N, FPS, draw) { // fallback when WebCodecs H.264 isn't available
   const cv = C3.r.domElement, st = cv.captureStream(FPS), mt = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)); if (!mt) return null;
-  const rec = new MediaRecorder(st, { mimeType: mt, videoBitsPerSecond: 8e6 }), parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
-  const done = new Promise(r => rec.onstop = r); rec.start(); for (let i = 0; i < N; i++) { draw(i); await new Promise(r => setTimeout(r, 1000 / FPS)); } rec.stop(); await done; return new Blob(parts, { type: mt.split(';')[0] });
+  const rec = new MediaRecorder(st, { mimeType: mt, videoBitsPerSecond: Math.floor(vidRate(N / FPS) * 0.9) }), parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
+  const done = new Promise(r => rec.onstop = r); rec.start(); for (let i = 0; i < N; i++) { draw(i); await new Promise(r => setTimeout(r, 1000 / FPS)); } rec.stop(); await done; const b = new Blob(parts, { type: mt.split(';')[0] }); return b.size <= VIDEO_MAX ? b : null;
 }
 /* Export › Showcase video: one calm take that ends where it began, so it loops (CD 18 s, vinyl 26 s).
    CD: the front with the disc inside → a slow turn to the back, where the view moves in and holds so the tray card is centred and readable →
@@ -8302,7 +8312,7 @@ function showcasePose(t) {
 }
 async function exportShowcase() {
   if (UI.recBusy) return; const c = cdCol(); if (!c) return toast('Make a project first');
-  if (c3Off()) return toast(c3Why()); if (!UI.vw) openViewer('case'); if (!C3) return; UI.recBusy = true;
+  if (c3Off()) return toast(c3Why()); if (!UI.vw || UI.vwPend) { openViewer.now = true; try { openViewer('case'); } finally { openViewer.now = false; } $('#vwstage') && $('#vwstage').classList.remove('c3-wait'); } if (!C3) return toast(c3Why()); UI.recBusy = true; /* the 3D is needed now, not a frame later */
   const d = design(c), ls = Object.values(d).flatMap(sd => (sd && sd.layers) || []); await waitFonts(ls); await Promise.all(ls.filter(l => l.type === 'img' && srcs[l.src]).map(l => { getImg(l.src); const im = imgCache[l.src]; return im && im.decode ? im.decode().catch(() => { }) : null; })); cdPaintTex(true);
   const W = 1280, H = 720, FPS = 30, N = FPS * SHOW_T[C3.vinyl ? 'vinyl' : 'cd'], r = C3.r, keep = { pr: r.getPixelRatio(), aspect: C3.cam.aspect };
   C3.rec = true; C3.cam.clearViewOffset(); C3.offKey = null; r.setPixelRatio(1); r.setSize(W, H, false); C3.cam.aspect = W / H; C3.cam.updateProjectionMatrix();
@@ -8311,7 +8321,7 @@ async function exportShowcase() {
   try { blob = await encodeMP4(N, FPS, W, H, draw, p => toast(`Rendering video… ${Math.round(p * 100)}%`)); if (!blob) blob = await recordRealtime(N, FPS, draw); }
   catch (e) { try { blob = await recordRealtime(N, FPS, draw); } catch (e2) { blob = null; } }
   finally { C3.rec = false; UI.recBusy = false; r.setPixelRatio(keep.pr); C3.w = 0; C3.cam.aspect = keep.aspect; C3.cam.updateProjectionMatrix(); C3.dirty = true; }
-  if (!blob) return toast("This browser cannot export video. Use Compass Music Player for Windows.");
+  if (!blob) return toast(UI.vidBig ? "The video could not be made smaller than 18 MB." : "This browser cannot export video. Use Compass Music Player for Windows.");
   const ext = /mp4/.test(blob.type) ? 'mp4' : 'webm', name = `${safeName(c.name)} - ${C3.vinyl ? 'Vinyl' : 'CD'} showcase.${ext}`; UI.lastVideo = { ms: performance.now() - t0, type: blob.type, size: blob.size };
   if (window.tpDesktop && tpDesktop.saveToDownloads) { const fp = await tpDesktop.saveToDownloads(name, await blob.arrayBuffer()); toast(fp ? 'Saved to Downloads: ' + name : 'The video could not be saved'); return; }
   let dl = null; try { dl = await claude.use('downloads'); } catch (e) { } if (!dl) return toast('Saving files is not available in this view');
@@ -9021,6 +9031,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.94', d: '2026-11-26', items: ['Exported videos (showcase videos and CD animations) are always under 18 MB: the quality is set from the length, and a video that still comes out larger is made again smaller.', 'Fixed: Export › Showcase video did nothing, and opening a disc\'s song list in the viewer could fail, when no 3D view had been opened yet.'] },
   { v: '2.0.93', d: '2026-11-26', items: ['The transfer status box (downloads, uploads and saves, bottom right) can be turned off: right-click it and choose Hide transfer status, or use Settings › Transfer status.'] },
   { v: '2.0.92', d: '2026-11-26', items: ['Web player: discs can be moved up or down and removed (their songs move to the disc above), songs can be added to a chosen disc, and Add disc shows in the simple view too. The app applies these changes; Move disc up and down are also in its disc menu.', 'Web player: Settings in the sidebar (themes, Playback sync, cloud library), and a Get desktop app button with downloads for Windows and Mac.'] },
   { v: '2.0.91', d: '2026-11-26', items: ['Right-click the sidebar menu to choose which items show: tick or untick each one. The CD Creator can be added to the menu. Settings always shows, and Settings › Reset menu restores the default items and order.'] },

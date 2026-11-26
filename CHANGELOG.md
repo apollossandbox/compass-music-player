@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.94 · 2026-11-26
+
+- Exported videos (showcase videos and CD animations) are always under 18 MB: the quality is set from the length, and a video that still comes out larger is made again smaller.
+- Fixed: Export › Showcase video did nothing, and opening a disc's song list in the viewer could fail, when no 3D view had been opened yet.
+
 ## 2.0.93 · 2026-11-26
 
 - The transfer status box (downloads, uploads and saves, bottom right) can be turned off: right-click it and choose Hide transfer status, or use Settings › Transfer status.
