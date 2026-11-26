@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.89 · 2026-11-26
+
+- Drop a project zip onto a project page, onto a project in the sidebar, or choose it in Add songs. The songs are added in order (from the numbers in the file names and the tags), disc folders become discs, and the zip's cover is used if the project has none. Untitled downloads and Compass exports both work.
+- Match to an Untitled link (project ⋯ menu, or after a zip import): paste the Untitled project link to put the tracklist in Untitled's order and use its current cover art. A preview shows the new order, any unmatched songs and the cover before anything changes. Also on the web player.
+
 ## 2.0.88 · 2026-11-26
 
 - A Mac version of Compass Music Player (test build), for Apple Silicon and Intel Macs.
