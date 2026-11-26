@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.85 · 2026-11-26
+
+- CD Creator: a project's CD and its vinyl are separate documents with their own tabs, which can be open side by side. Each has its own history, selection and exports. The + menu lists every CD and vinyl separately, with New vinyl for each project.
+- Showcase video: CDs hold on the back of the case close up; vinyl shows the jacket back, then the inner sleeve sliding out with the record, then the record on Side A and Side B.
+
 ## 2.0.84 · 2026-11-26
 
 - Text now checks the colour behind it and adjusts automatically when it would be hard to read, on the app, the web player and shared links (for example light text over a light background picture, or the CD Player grid in Classic light). Themes that already read well are unchanged.
