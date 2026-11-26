@@ -2571,6 +2571,7 @@ html[data-look="cadet"][data-skin][data-tone] .switch::after { background: linea
 #vwlist .vwl-d { color: inherit !important; opacity: .7 !important; visibility: visible !important; } #vwlist .vwl-t.on span:nth-child(2) { color: var(--accent, #1f6fd6) !important; font-weight: 800; }
 .viewer:not(.vw-light) #vwlist .vwl-t.on span:nth-child(2) { color: #78bcff !important; } #vwlist header b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cd-tabk { margin-left: 5px; font-size: 11.5px; opacity: .65; white-space: nowrap; flex: none; } /* the tab says which format is being edited */
+body.pg-in #main * { transition: none !important; } /* buttons appear in their final look; no shadow or colour animations while a page is drawn */
 </style>
 
 <div class="cgbg" id="cgbg" aria-hidden="true"></div>
@@ -3693,6 +3694,7 @@ function sndWav(id) { // render one sound to a WAV file (48 kHz, 16-bit, mono): 
   return ac.startRendering().then(buf => { const d = buf.getChannelData(0), n = d.length, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab), w = (o, t) => [...t].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
     w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 48000, true); v.setUint32(28, 96000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
     for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true); return new Blob([ab], { type: 'audio/wav' }); }); }
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-slide]'); UI.slideKey = b ? b.dataset.slide : null; }, true);
 function applySlides() {
   const L = []; /* every read first, then every write: one layout for all the sliding keys instead of one each */
   for (const box of document.querySelectorAll('[data-slide]')) { const th = box.querySelector(':scope > .thumb'); if (!th) continue;
@@ -3703,12 +3705,12 @@ function applySlides() {
     box.classList.add('slid');
     const set = p => { th.style.transform = `translate(${p.x}px,${p.y}px)`; th.style.width = p.w + 'px'; th.style.height = p.h + 'px'; };
     const prev = slideMemo[key];
-    if (prev && (prev.x !== r.x || prev.y !== r.y || prev.w !== r.w || prev.h !== r.h)) {
+    if (prev && UI.slideKey === key && (prev.x !== r.x || prev.y !== r.y || prev.w !== r.w || prev.h !== r.h)) { /* only the control you just changed slides; every other one is placed still (owner: one animation per button) */
       th.style.transition = 'none'; set(prev); th.style.opacity = 1; after.push(() => { th.style.transition = ''; requestAnimationFrame(() => set(r)); });
-    } else { if (!prev) { th.style.transition = 'none'; set(r); after.push(() => { th.style.transition = ''; }); } else set(r); th.style.opacity = 1; }
+    } else { if (!prev || UI.slideKey !== key) { th.style.transition = 'none'; set(r); after.push(() => { th.style.transition = ''; }); } else set(r); th.style.opacity = 1; }
     slideMemo[key] = r;
   }
-  if (after.length) { getComputedStyle(L[0][1]).opacity; after.forEach(f => f()); } /* one style pass places the jumping thumbs before their transitions come back */
+  if (after.length) { getComputedStyle(L[0][1]).opacity; after.forEach(f => f()); } setTimeout(() => { UI.slideKey = null; }, 400); /* one style pass places the jumping thumbs before their transitions come back */
 }
 const seg = (key, items, cur, act, extra = '') => `<div class="seg ${extra}" data-slide="${key}" role="group"><i class="thumb"></i>${items.map(([k, l]) => `<button class="${k === cur ? 'on' : ''}" data-act="${act}" data-k="${k}" aria-pressed="${k === cur}">${l}</button>`).join('')}</div>`;
 const picker = (key, label, opts, cur, act) => `<div class="pick" data-pick="${key}"><button class="pick-btn" data-act="pick" aria-expanded="false"><small>${label}</small><b>${opts[cur]}</b>${ico('chevR', 14)}</button><div class="pick-opts">${Object.entries(opts).map(([k, l], i) => `<button class="${k === cur ? 'on' : ''}" style="--i:${i}" data-act="${act}" data-k="${k}" tabindex="-1">${l}</button>`).join('')}</div></div>`;
@@ -3939,7 +3941,7 @@ function flipPlay(snap) { if (!snap || !snap.size) return;
     if (Math.abs(dx) + Math.abs(dy) < 3 || Math.abs(dx) + Math.abs(dy) > 1600) continue; e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' }); } }
 function pageIn(fromView) { if (motionOff()) return; const a = NAV_ORDER.indexOf(fromView), b = NAV_ORDER.indexOf(S.view), dir = a < 0 || b < 0 ? 1 : b >= a ? 1 : -1;
   const kids = [...$('#main').children].filter(ch => getComputedStyle(ch).position !== 'fixed'); /* all reads, then all animations: one style pass */
-  for (const ch of kids) { ch.animate([{ transform: `translateX(${dir * 34}px)`, opacity: .55 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.85,.25,1)' }); } }
+  for (const ch of kids) { ch.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' }); } /* a quiet fade: nothing moves when you switch pages (owner: only the pressed button animates) */ document.body.classList.add('pg-in'); clearTimeout(pageIn.t); pageIn.t = setTimeout(() => document.body.classList.remove('pg-in'), 120); }
 function renderMain() { const vk = S.view + ':' + (S.view === 'collection' ? S.colId : S.view === 'library' ? S.libTab : ''), same = renderMain.last === vk, from = (renderMain.last || '').split(':')[0], snap = same ? flipSnap() : null; if (same) calmRedraw();
   renderMainX(); if (snap) requestAnimationFrame(() => flipPlay(snap)); else if (from && from !== S.view || !same) pageIn(from); }
 const PAGES = new Map();
@@ -6915,6 +6917,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.79', d: '2026-11-26', items: ['Switching pages no longer moves buttons; only the control you press animates.'] },
   { v: '2.0.78', d: '2026-11-26', items: ['CD Creator tabs show which format is being edited: (CD) or (Vinyl).'] },
   { v: '2.0.77', d: '2026-11-26', items: ['Fixed: Open in CD Creator could open a different project (often the last one saved to the cloud) instead of the one you were viewing.', 'Web: on wide screens the mini player opens the playing project\'s page.'] },
   { v: '2.0.76', d: '2026-11-26', items: ['CD viewer song list: the project name at the top, readable disc headings, numbering per disc, no gaps from empty discs, and the playing song in the accent colour.'] },
