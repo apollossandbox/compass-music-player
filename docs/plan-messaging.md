@@ -129,3 +129,14 @@ The server only ever stores encrypted messages it cannot read.
 4. Web/phone Messages tab.
 5. Desktop Messages page (talks to the server through the existing cloud bridge, so no new installer is needed if WebSockets work from the page; otherwise polling).
 6. Requests, groups, attachments, safety numbers.
+
+## Desktop client (bh-social, 2026-11-26)
+
+The Social page in index.html (`renderSocial`, `msg*` functions) is the first messaging client.
+- **Crypto:** shared/e2e.js, put into the built page as `window.CompassE2E` by `desktop/make-page.js` (no separate file, so it works from file:// and in hotfixes). The web version imports `./shared/e2e.js`.
+- **Keys on this computer:** IndexedDB `compass-msg`, store `kv`: `keys:<uid>` = { identity, device } (CryptoKeys; the device's private keys are not extractable), `names:<uid>` (group names), `skeys:<uid>` (sender keys received), `known:<uid>` (each contact's identity key, to warn when it changes).
+- **Setup:** no identity on the server → choose a PIN (4–12 digits) → identity + device + PIN backup. An identity on the server but not here → enter the PIN (tries left shown; a locked backup offers only a reset). Reset = new identity (`reset: true`).
+- **Sending:** every message, in DMs and groups, is wrapped for every member device and identity (`keys`), like a DM; the desktop doesn't send sender keys. Sender-key messages from other clients are accepted and read.
+- **Plaintext:** JSON. `kind: 'msg'` → `{ text, img? }`, where `img` = `{ id: <att>, k, size, cs, hash, type, w, h }` (an `encryptAttachment` ref plus the attachment id). `kind: 'meta'` → `{ name }`: a group's name, sent by whoever names it; the newest one wins. The server's `nameEnc` isn't used (there is no key every member shares).
+- **Pictures:** re-encoded to at most 2048 px, encrypted with `encryptAttachment` and sent as JSON (`PUT .../att {data}`, `GET .../att/:att?json=1`), because the page reaches the server only through the shell's JSON bridge.
+- **Polling:** while Social is open, the inbox every 3 s with `since`, requests every 12 s, the open chat's messages when its `ver` moves; the sidebar count every minute otherwise.

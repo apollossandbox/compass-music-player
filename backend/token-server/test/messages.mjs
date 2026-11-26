@@ -269,6 +269,19 @@ ok("you can't add people to a DM", (await alice.call(`/v1/msg/chats/${dm}/member
   ok('an attachment over 25 MB is refused', (await carol.call(`/v1/msg/chats/${cd.j.chat.id}/att`, { method: 'PUT', raw: new Uint8Array(25 * 1024 * 1024 + 1) })).s === 413);
   ok('delete for everyone removes the attachment', (await carol.call(`/v1/msg/chats/${cd.j.chat.id}/messages/${m.id}/delete`, { body: {} })).s === 200 && (await dave.call(`/v1/msg/chats/${cd.j.chat.id}/att/${body.att.id}`)).s === 404); }
 
+/* ---------- bh-social: the desktop page sends and reads attachments as JSON (base64url), still encrypted ---------- */
+{ const chat = cd.j.chat.id, file = E.randomBytes(30000), { blob, ref } = await E.encryptAttachment(file);
+  const up = await carol.call(`/v1/msg/chats/${chat}/att`, { method: 'PUT', body: { data: E.b64u(blob) } });
+  ok('json attachment: upload as base64url', up.s === 200 && up.j.size === blob.length && !!up.j.att && up.j.expires > Date.now(), up.j);
+  const stored = new Uint8Array(await (await (await mf.getR2Bucket('FILES')).get(`msg/${chat}/${up.j.att}`)).arrayBuffer());
+  ok('json attachment: R2 holds the same encrypted bytes', stored.length === blob.length && stored.every((b, i) => b === blob[i]));
+  const g = await dave.call(`/v1/msg/chats/${chat}/att/${up.j.att}?json=1`);
+  ok('json attachment: a member reads it back as JSON and decrypts it', g.s === 200 && typeof g.j.data === 'string' && g.j.size === blob.length && (await E.decryptAttachment(E.unb64u(g.j.data), ref)).every((b, i) => b === file[i]), g.j && g.j.size);
+  ok('json attachment: the raw download still works', (await dave.call(`/v1/msg/chats/${chat}/att/${up.j.att}`)).j.length === blob.length);
+  ok("json attachment: a non-member can't read it", (await eve.call(`/v1/msg/chats/${chat}/att/${up.j.att}?json=1`)).s === 404);
+  ok('json attachment: bad base64 is refused', (await carol.call(`/v1/msg/chats/${chat}/att`, { method: 'PUT', body: { data: 'not base64!' } })).s === 400);
+  ok('json attachment: missing data is refused', (await carol.call(`/v1/msg/chats/${chat}/att`, { method: 'PUT', body: {} })).s === 400); }
+
 /* ---------- files in chats: one week for files sent in a chat; cloud files by reference; saving to your cloud counts ---------- */
 { const { msgCleanup } = await import('../src/messages.js'); const R2 = await mf.getR2Bucket('FILES'), chat = cd.j.chat.id;
   const { blob } = await E.encryptAttachment(E.randomBytes(3000));

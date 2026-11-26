@@ -27,7 +27,7 @@
 //   GET  /v1/msg/chats/:id/messages?device=&after=<ver>|before=<seq>&limit=
 //   POST /v1/msg/chats/:id/messages/:mid/edit {device, ct, sig, keys | skey}   POST .../:mid/delete
 //   POST /v1/msg/chats/:id/read {seq}   POST /v1/msg/chats/:id/typing
-//   PUT  /v1/msg/chats/:id/att (raw bytes)   GET /v1/msg/chats/:id/att/:att
+//   PUT  /v1/msg/chats/:id/att (raw bytes, or JSON {data: base64url})   GET /v1/msg/chats/:id/att/:att (?json=1: {data, size, expires, preview})
 //   PUT  /v1/msg/chats/:id/att?previewOf=:att  an encrypted MP3 preview of one of my attachments (bh-stream): it expires with it,
 //                                             and GET .../att/:att names it in x-preview
 //   POST /v1/msg/chats/:id/cloudref {key, name}   GET /v1/msg/chats/:id/ref/:ref (plays the MP3 copy s:<key> when there is one)
@@ -608,7 +608,10 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     if (!env.FILES) return fail(503, 'Storage is not enabled');
     { const l = await limited('att'); if (l) return l; }
     if (+(req.headers.get('content-length') || 0) > MAX_ATT) return fail(413, 'Attachments can be up to 25 MB');
-    const buf = await req.arrayBuffer(); if (!buf.byteLength) return fail(400, 'Empty attachment'); if (buf.byteLength > MAX_ATT) return fail(413, 'Attachments can be up to 25 MB');
+    /* bh-social: the desktop app's page can only send JSON, so it may send { data: <base64url of the encrypted blob> } instead of the raw bytes */
+    let buf; if (/^application\/json/i.test(req.headers.get('content-type') || '')) { let j = null; try { j = await req.json(); } catch (e) { } let b = null; try { b = j && typeof j.data === 'string' && j.data && unb64u(j.data); } catch (e) { } if (!b) return fail(400, 'Send { data: the encrypted file as base64url }'); buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }
+    else buf = await req.arrayBuffer();
+    if (!buf.byteLength) return fail(400, 'Empty attachment'); if (buf.byteLength > MAX_ATT) return fail(413, 'Attachments can be up to 25 MB');
     /* bh-stream: ?previewOf=<att> is a small encrypted MP3 of one of my attachments in this chat, for playing (the server can't
        read either, so the sender's app makes it). One per attachment; it expires when the original does. */
     const of = new URL(req.url).searchParams.get('previewOf'); let exp = now + ATT_TTL;
@@ -631,6 +634,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     if (row && row.expires && now > row.expires) { if (env.FILES) await env.FILES.delete(key); await DB.prepare('DELETE FROM msg_blobs WHERE key = ?').bind(key).run(); return fail(410, EXPIRED); }
     const obj = env.FILES && await env.FILES.get(key); if (!obj) return fail(row ? 410 : 404, row ? EXPIRED : 'No such attachment');
     const left = row && row.expires ? Math.max(0, Math.floor((row.expires - now) / 1000)) : 31536000;
+    if (q('json') === '1') return json({ data: b64u(new Uint8Array(await obj.arrayBuffer())), size: obj.size, expires: row && row.expires || null, preview: row && row.preview || null }); // bh-social: for pages that only read JSON
     return new Response(obj.body, { headers: { 'content-type': 'application/octet-stream', 'content-length': String(obj.size), 'cache-control': 'private, max-age=' + left, ...(row && row.expires ? { 'x-expires': String(row.expires) } : {}), ...(row && row.preview ? { 'x-preview': row.preview } : {}), 'access-control-expose-headers': 'x-expires, x-preview', 'x-content-type-options': 'nosniff', 'access-control-allow-origin': '*' } });
   } }
   /* a file already in your cloud, shared by reference: it lasts as long as it's in your cloud (not end-to-end encrypted: cloud files are stored as uploaded) */
