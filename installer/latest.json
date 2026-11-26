@@ -1,5 +1,5 @@
 {
-  "version": "2.0.96",
+  "version": "2.0.97",
   "installerVersion": "2.0.95",
   "live": {
     "shell": "caad4f44004ff4c6",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "73a720e8cef4e14f61b4eda111882470ba6d7da6a655fac39bbf39c5b8e0be52",
-        "size": 2139619
+        "sha256": "0d8ebad651e3cacff07d28835cd5152f49361af681af441345b493fda1a4f471",
+        "size": 2142000
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,16 @@
   "file": "Compass-Setup.exe",
   "size": 85274252,
   "sha256": "dc81188ebaca8ad57a1ad942cd82256f5ab24292c315baacb5f19e06d63adb5a",
-  "notes": "CD Creator readability: larger text throughout (at least 13 px, most 14 px), stronger contrast in every style, light and dark, larger rows, tools and inputs, plain-case section labels, clearer selected states (accent plus a bar or ring), visible keyboard focus, and a tooltip with its shortcut on every icon button. On shorter screens the tool rail uses two columns so the tools keep their size.",
+  "notes": "CD Creator on narrow windows: the document tabs shorten (only the open one shows, 3D and Sheet labels), so the 3D case / Print sheet switch is never cut off; the parts bar moves above the Content Drawer button when there is no room beside it.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.97",
+      "d": "2026-11-26",
+      "items": [
+        "CD Creator on narrow windows: the document tabs shorten (only the open one shows, 3D and Sheet labels), so the 3D case / Print sheet switch is never cut off; the parts bar moves above the Content Drawer button when there is no room beside it."
+      ]
+    },
     {
       "v": "2.0.96",
       "d": "2026-11-26",
@@ -268,14 +275,6 @@
       "d": "2026-11-26",
       "items": [
         "CD Creator tabs show which format is being edited: (CD) or (Vinyl)."
-      ]
-    },
-    {
-      "v": "2.0.77",
-      "d": "2026-11-26",
-      "items": [
-        "Fixed: Open in CD Creator could open a different project (often the last one saved to the cloud) instead of the one you were viewing.",
-        "Web: on wide screens the mini player opens the playing project's page."
       ]
     }
   ]
