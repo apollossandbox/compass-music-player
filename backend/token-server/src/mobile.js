@@ -4,6 +4,7 @@
 // Playing (bh-stream): songs play from their MP3 streaming copy (s:<key>) when the desktop has made one (plinks); downloads and
 // zips always get the original, and an MP3 original is saved as a WAV made in the browser (src/wav.js).
 import { wavBytes, mp3Rate, toWav } from './wav.js';
+import { inkGuardJS } from './inkguard.js'; // bh-contrast: text checks the background it sits on
 export const mobilePage = cfg => `<!doctype html><html lang="en" data-skin="crystal" data-tone="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Compass</title>
@@ -107,7 +108,7 @@ html[data-tone="light"] .rkey { color: #2b3038; background: linear-gradient(180d
 .sw { display: inline-flex; gap: 3px; } .sw i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(128,128,128,.4); }
 /* ---------- mini player + bottom tabs ---------- */
 #mini { position: fixed; left: 8px; right: 8px; bottom: calc(72px + var(--safe-b)); z-index: 6; display: grid; grid-template-columns: 44px minmax(0, 1fr) 40px 40px; gap: 8px; align-items: center; height: 54px; padding: 5px 6px 5px 5px; border-radius: 27px; background: var(--bar); box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); border: 1px solid var(--line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); overflow: hidden; }
-#mini { grid-template-columns: 44px minmax(0, 1fr) 40px 40px 40px; } #mini.remote { border-color: color-mix(in srgb, #3ddc97 55%, var(--line)); } .hubon { color: #3ddc97 !important; } html.hub-off :is(#mdev, #npdev) { display: none !important; } html[data-tone="light"] .hubon, html[data-tone="light"] #np .hubbar { color: #0b7a49 !important; } #mini .hubon { display: flex !important; align-items: center; gap: 4px; font-weight: 700; } #mini .hubon svg { width: 13px; height: 13px; flex: none; } /* bh-connect: Playing on another device */
+#mini { grid-template-columns: 44px minmax(0, 1fr) 40px 40px 40px; } #mini.remote { border-color: color-mix(in srgb, #3ddc97 55%, var(--line)); } .hubon { color: #3ddc97 !important; } html[data-tone="light"] .hubon, html[data-tone="light"] #np .hubbar { color: #0b7a49 !important; } #mini .hubon { display: flex !important; align-items: center; gap: 4px; font-weight: 700; } #mini .hubon svg { width: 13px; height: 13px; flex: none; } /* bh-connect: Playing on another device */
 #np .hubbar { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; border-radius: 14px; border: 0; background: color-mix(in srgb, #3ddc97 18%, var(--panel2)); color: #3ddc97; font: 700 15px Arial, sans-serif; } .si .hubon { margin-left: auto; font-weight: 700; }
 #mini .disc { width: 44px; height: 44px; border-radius: 50%; background: var(--panel2) center/cover; position: relative; } #mini .disc::after { content: ''; position: absolute; inset: 40%; border-radius: 50%; background: var(--bar); } #mini.live .disc { animation: spin 6s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
 #mini .mt { text-align: left; min-width: 0; } #mini b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; } #mini small { font-size: 12px; color: var(--ink3); display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -632,6 +633,11 @@ html .cvm-jc { padding: 0 !important; border: 0 !important; background: none !im
 ${wavBytes.toString()}
 ${mp3Rate.toString()}
 ${toWav.toString()}
+/* bh-contrast: the contrast guard (src/inkguard.js). The page, the mini player, the tabs, Now playing, the CD Player and sheets check
+   the background their text really sits on (the project's colour wash, the theme's gradients) and switch to a readable ink if needed. */
+${inkGuardJS}
+var INK = inkGuard({ layers: '.pw-wash', regions: [{ sel: '#view' }, { sel: '#mini:not([hidden])' }, { sel: '#nav' }, { sel: '#np:not([hidden])' }, { sel: '#cd:not([hidden])' }, { sel: '#sheet:not([hidden]) > div' }],
+  watch: [['html', { attributes: true, attributeFilter: ['data-skin', 'data-tone', 'style'] }], ['body', { attributes: true, attributeFilter: ['class', 'style'] }], ['#view, #mini, #np, #cd, #sheet', { childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] }]] });
 firebase.initializeApp(${JSON.stringify(cfg)});
 const auth = firebase.auth(), $ = s => document.querySelector(s), A = $('#audio'), V = $('#view');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -870,7 +876,7 @@ function renderAccount() {
     + '<p class="lab">I am a</p><div class="rolechips">' + ROLES.map(([k, l]) => '<button class="chip' + (roles.includes(k) ? ' on' : '') + '" data-role="' + k + '">' + l + '</button>').join('') + '</div>'
     + '<button class="btn" id="psave" style="width:100%;margin-top:18px">Save</button><div class="msg" id="pmsg"></div>'
     + '<div class="acc-box"><b>Theme</b><p>' + esc((THEMES.find(t => t[0] === themePick()) || [])[1] || '') + ' · ' + (tonePick() === 'light' ? 'Light' : 'Dark') + '. It follows the Compass desktop app; change it here for this phone.</p><button class="btn ghost" data-settings="1" style="margin-top:10px">Change theme</button></div>'
-    + '<div class="acc-box"><div class="cs-row"><div><b>Playback sync</b><p>Play on your computer and other devices from here, and control them. Songs that are only on your computer still play either way.</p></div><button class="cs-sw" id="hubsw" role="switch" aria-checked="' + hubSyncOn() + '" aria-label="Playback sync"></button></div></div>'
+    + '<div class="acc-box"><div class="cs-row"><div><b>Playback sync</b><p>Off by default: each device plays its own music independently. Turn it on to share playback with your computer and other devices: each shows what the other plays and can control it. Songs that are only on your computer still play either way.</p></div><button class="cs-sw" id="hubsw" role="switch" aria-checked="' + hubSyncOn() + '" aria-label="Playback sync"></button></div></div>'
     + '<div class="acc-box"><b>Cloud library</b><p>' + (i.limit ? (i.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (i.limit / 1024 ** 3).toFixed(0) + ' GB used' : 'Your projects on every device.') + '</p><button class="btn ghost" data-cset="1" style="margin-top:10px">Manage cloud library</button></div>'
     + '<button class="btn ghost" id="out" style="width:100%;margin-top:18px">Sign out</button>';
   $('#hubsw').onclick = () => { const on = !hubSyncOn(); try { localStorage.setItem('compass.hubSync', on ? '1' : '0'); } catch (e) { } $('#hubsw').setAttribute('aria-checked', String(on)); hubResync(); toast(on ? 'Playback sync is on' : 'Playback sync is off on this device'); };
@@ -1999,9 +2005,9 @@ document.addEventListener('click', e => { const t = e.target;
    WebSocket to it (or polls every 3 s when sockets fail), reports what it plays, runs commands sent to it, and while another
    device is the active player the mini player and Now Playing show and control that device ("Playing on Windows PC"). */
 const HUB = { id: '', snap: null, ws: null, v: 0, back: 2000, pollT: null, pingT: null, pushT: null, waits: {}, on: false, seq: 0, skews: [], follow: null, quiet: 0, handoff: null };
-/* bh-connect3: Playback sync (Settings, per device, on by default). Off: this page neither shows nor controls your other devices
+/* bh-connect3: Playback sync (Settings, per device, off until turned on). Off: this page neither shows nor controls your other devices
    and ignores their commands; songs that are only on your computer still play through it. */
-const hubSyncOn = () => { try { return localStorage.getItem('compass.hubSync') !== '0'; } catch (e) { return true; } };
+const hubSyncOn = () => { try { return localStorage.getItem('compass.hubSync') === '1'; } catch (e) { return false; } }; /* off until you turn it on (owner) */
 const HUB_ALWAYS = new Set(['file-req', 'file-ready', 'cloud-on']);
 function hubSkew(now) { const t = Date.now(); HUB.skews = HUB.skews.filter(x => t - x[0] < 600e3).concat([[t, now - t]]).slice(-12); HUB.skew = Math.max(...HUB.skews.map(x => x[1])); } /* server clock: the largest offset seen lately (delays only shrink it) */
 const hubNow = () => Date.now() + (HUB.skew || 0);
@@ -2093,7 +2099,8 @@ async function relayUrl(key, name) { try { const r = await api('/v1/hub/relay-li
   const r = await api('/v1/hub/relay-link', { key }); toast('Ready'); return r.url; }
 const relayable = c => !!(c && c.inCloud === false && hubDesktop());
 /* ---------- the devices button and sheet ---------- */
-function hubSheet() { const s = HUB.snap, R = hubRemote(), others = ((s && s.devices) || []).filter(d => !d.self && d.online && d.canPlay && d.sync !== false);
+function hubSheet() { if (!hubSyncOn()) return sheet('', [{ head: 'Playback sync is off' }, { label: 'Each device plays its own music. Turn it on to see and control what your other devices play.', disabled: true }, { label: 'Turn on Playback sync', icon: DEVI, run: () => { try { localStorage.setItem('compass.hubSync', '1'); } catch (e) { } hubResync(); toast('Playback sync is on'); } }]); /* owner: the devices button stays, and turns sync on */
+  const s = HUB.snap, R = hubRemote(), others = ((s && s.devices) || []).filter(d => !d.self && d.online && d.canPlay && d.sync !== false);
   const me = hubMobile ? 'This phone' : 'This browser', rows = [{ head: 'Play on' }, { label: me, icon: DEVI, on: !R, right: !R ? '<small class="hubon">Playing here</small>' : '', run: () => R && hubPull(R) }];
   others.forEach(d => rows.push({ label: hubLabel(d) + (d.near ? ' (this computer)' : ''), icon: DEVI, on: !!R && R.d.id === d.id, right: R && R.d.id === d.id ? '<small class="hubon">' + (R.s.paused ? 'Paused' : 'Playing') + '</small>' : '', run: () => hubTo(d) }));
   if (!others.length) rows.push({ label: 'No other devices are online. Open Compass Music Player on your computer or this page on another device.', disabled: true });

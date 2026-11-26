@@ -2,6 +2,26 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.86 · 2026-11-26
+
+- CD Creator: a new Content Drawer, modelled on Unreal Engine's. Press Ctrl+Space or the Content Drawer button. It has a folder per project with your own subfolders, tags (logo, back, disc and others) with filters and search, Assign to Part, and a For this part filter. Drag an asset onto the canvas or a part to place it. Dock in Layout keeps it open.
+- Player bar: right-click it to switch between the Waveform bar and the Classic bar.
+- The devices button stays in the player bar while Playback sync is off, and offers to turn it on (app and web player).
+
+## 2.0.85 · 2026-11-26
+
+- CD Creator: a project's CD and its vinyl are separate documents with their own tabs, which can be open side by side. Each has its own history, selection and exports. The + menu lists every CD and vinyl separately, with New vinyl for each project.
+- Showcase video: CDs hold on the back of the case close up; vinyl shows the jacket back, then the inner sleeve sliding out with the record, then the record on Side A and Side B.
+
+## 2.0.84 · 2026-11-26
+
+- Text now checks the colour behind it and adjusts automatically when it would be hard to read, on the app, the web player and shared links (for example light text over a light background picture, or the CD Player grid in Classic light). Themes that already read well are unchanged.
+- Settings › Playback sync: off means each device plays its own music independently.
+
+## 2.0.83 · 2026-11-26
+
+- Playback sync is now off by default on the app and the web player. Turn it on in Settings to share playback between your devices.
+
 ## 2.0.82 · 2026-11-26
 
 - CD Creator › Export › CD kit: export all panels or the ones you choose, as PNG or JPEG, with or without the guides, plus an editable .compasscd file. Import it again (CD Creator › Import) to keep editing every layer.
