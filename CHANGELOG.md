@@ -2,6 +2,14 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.81 · 2026-11-26
+
+- Opening a CD shows its cover at once, then the 3D case fades in over it.
+- Showcase video: CDs turn to show the back of the case, then the disc comes out to show its label; vinyl shows the jacket back, then the record comes out on Side A and turns to Side B.
+- Spines are shown straight on and readable. A record inside its jacket is centred in the CD Player, viewer and CD Creator.
+- New part buttons: Record out (vinyl) and Disc out (CD). Records are smoother to show.
+- Vinyl stays off until you make one. Project details has a Main format: None (CD only, no switch), CD or Vinyl. The CD Player shows a CD | Vinyl switch only when one is chosen.
+
 ## 2.0.80 · 2026-11-26
 
 - The app and the web player on the same computer now share playback: each shows what the other plays, and pausing or skipping on one controls the other (unless Playback sync is off). Starting a new song plays it where you pressed it.

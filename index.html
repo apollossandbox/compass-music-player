@@ -1091,8 +1091,8 @@ body[data-view="cdplayer"] #main { background: radial-gradient(120% 85% at 50% 2
 .sp-main img { width: 100%; height: 100%; object-fit: contain; } .sp-main .acard-ph { position: absolute; inset: 0; }
 .sp-3d { position: absolute; inset: 0; } .sp-3d canvas { width: 100% !important; height: 100% !important; display: block; cursor: grab; }
 /* while a 3D case is being made, its cover stands in (never a blank or frozen frame); then the case fades in */
-.c3-ph { position: absolute; left: 50%; top: 50%; height: 68%; width: auto; max-width: 90%; aspect-ratio: 1; object-fit: cover; transform: translate(-50%, -50%); border-radius: 2px; box-shadow: 0 22px 44px -18px rgba(0,0,0,.65); opacity: 0; transition: opacity .2s; pointer-events: none; }
-.c3-wait > .c3-ph { opacity: 1; } .vw-stage > .c3-ph { height: 56%; } canvas.cd3d { transition: opacity .2s; } .c3-wait > canvas.cd3d { opacity: 0; }
+.c3-ph { position: absolute; left: 50%; top: 50%; height: 68%; width: auto; max-width: 90%; aspect-ratio: 1; object-fit: cover; transform: translate(-50%, -50%) scale(1.05); border-radius: 2px; box-shadow: 0 22px 44px -18px rgba(0,0,0,.65); opacity: 0; transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); pointer-events: none; }
+.c3-wait > .c3-ph { opacity: 1; transform: translate(-50%, -50%); transition: none; } .vw-stage > .c3-ph { height: 56%; } canvas.cd3d { transition: opacity .55s ease, transform .65s cubic-bezier(.2,.7,.2,1); } .c3-wait > canvas.cd3d { opacity: 0; transform: scale(.94); transition: none; } /* the cover shows at once; the 3D case fades and settles in over it */
 /* 3D off (Settings › Graphics): the flat jewel case, the booklet front in a thin clear case, sized to fit whatever box the 3D had */
 .c3-flat { position: absolute; inset: 0; container-type: size; display: grid; place-items: center; pointer-events: none; }
 .c3f-case { position: relative; width: min(80cqw, 62cqh * 1.136); aspect-ratio: 142 / 125; border-radius: 3px; background: linear-gradient(135deg, rgba(255,255,255,.2), rgba(255,255,255,.05) 45%, rgba(255,255,255,.12)); box-shadow: 0 24px 48px -16px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.35); }
@@ -4189,6 +4189,7 @@ function saveDetails() {
     const c = col(M.id); if (!c) return closeModal();
     const oldA = projArtist(c); c.name = v('m-pname') || c.name; c.artists = list('partist'); cdRenameArtist(c.id, oldA, projArtist(c)); c.type = v('m-ptype') || c.type; c.targetDate = isFolder(c) ? null : v('m-pdate') || null; c.released = !isFolder(c) && !!c.targetDate;
     if (M.x && M.x.isNew) syncApply(c, syncPickVal()); // bh-connect: Sync to cloud or Keep on this computer
+    { const f = $('#m-pfmt'); if (f) { const k = f.value === 'vinyl' && !vinHas(c) ? '' : f.value; if (k) c.mainFmt = k; else delete c.mainFmt; vinSet(c, k === 'vinyl'); } }
     c.meta = Object.fromEntries(['label', 'genre', 'copyright', 'phono', 'upc', 'cat'].map(k => [k, v('m-meta-' + k)]).filter(x => x[1]));
     if (UI.mLogo === false) { if (c.logo) DB.del(c.logo); delete c.logo; } else if (UI.mLogo && UI.mLogo.file) { const k = 'logo:' + uid(); if (c.logo) { DB.del(c.logo); Reflect.deleteProperty(srcs, c.logo); } DB.put(k, UI.mLogo.file); srcs[k] = UI.mLogo.url; c.logo = k; } UI.mLogo = null;
     if (UI.mCover && UI.mCover.file) { const f = UI.mCover.file; addCover(c, f).then(() => { refresh(); }); }
@@ -4297,6 +4298,7 @@ function openModal(kind, id, x = {}) {
     <details class="mdet" ${c.meta && Object.values(c.meta).some(Boolean) ? 'open' : ''}><summary>Label, copyright and codes</summary>
       <div class="two">${[['label', 'Record label', 'Independent'], ['genre', 'Genre', 'Hip-Hop/Rap'], ['copyright', '© Copyright', 'Artist or label name'], ['phono', '℗ Sound recording', 'Artist or label name'], ['upc', 'UPC / EAN', '12 or 13 digits'], ['cat', 'Catalog number', 'ABC-001']].map(([k, l, ph]) => `<div><label class="lab" for="m-meta-${k}">${l}</label><input class="field" id="m-meta-${k}" value="${esc((c.meta || {})[k] || '')}" placeholder="${ph}" autocomplete="off"></div>`).join('')}</div></details>
     ${x.isNew || isFolder(c) || isMine(c) ? '' : `<div class="shr-row"><span><b>Show undesignated drawer</b><small class="faint">Songs made for this project that aren’t on its tracklist.</small></span><button class="switch" role="switch" aria-checked="${!c.cutsHidden}" aria-label="Show undesignated drawer" data-act="cuts-proj" data-id="${c.id}"></button></div>`}
+    ${x.isNew || isFolder(c) || isMine(c) ? '' : `<label class="lab" for="m-pfmt">Main format <span class="faint">(optional)</span></label><div class="sel box wide"><select id="m-pfmt"><option value="" ${!c.mainFmt ? 'selected' : ''}>None: CD only</option><option value="cd" ${c.mainFmt === 'cd' ? 'selected' : ''}>CD</option><option value="vinyl" ${c.mainFmt === 'vinyl' ? 'selected' : ''} ${vinHas(c) ? '' : 'disabled'}>Vinyl${vinHas(c) ? '' : ' (make one in the CD Creator first)'}</option></select></div><span class="faint small">${vinHas(c) ? 'The format the CD Player shows first. Choose CD or Vinyl to show a CD | Vinyl switch there.' : 'This project has no vinyl design. Make one in the CD Creator (Template: Vinyl) to choose it here.'}</span>`}
     <div class="mlogo"><div><b>Project logo</b><span class="faint small">Shows on the CD and on shared links. PNG, WebP or SVG; transparent works best.</span></div>
       <button class="mlogo-pv" data-act="m-logo" style="${UI.mLogo ? `background-image:url(${UI.mLogo.url})` : c.logo && srcs[c.logo] ? `background-image:url(${srcs[c.logo]})` : ''}">${UI.mLogo || (c.logo && srcs[c.logo]) ? '' : ico('image', 20)}</button><button class="btn sm" data-act="m-logo">${ico('upload', 13)} ${c.logo || UI.mLogo ? 'Replace' : 'Upload'}</button>${c.logo || UI.mLogo ? `<button class="btn sm" data-act="m-logo-edit">${ico('edit', 13)} Edit</button>` : ''}${c.logo || UI.mLogo ? `<button class="btn sm" data-act="m-logo-clear">${ico('x', 13)} Remove</button>` : ''}</div>`;
   } else if (kind === 'meta') {
@@ -4591,7 +4593,9 @@ const cdFmt = c => c ? 'cd100' : ''; /* Printer (CD100) is the only template; Cl
 const isCD100 = D => !!D && D._fmt === 'cd100';
 const isVinD = D => !!D && D._fmt === 'vinyl';
 const vinHas = c => !!(c && S.cd.designs && S.cd.designs[c.id] && S.cd.designs[c.id].vinyl);
-const vinOn = c => !!(c && S.cd.vin && S.cd.vin[c.id]) && vinHas(c);
+/* vinyl shows outside the CD Creator only once the project names a main format (Project details); blank = CD only, no switch (owner) */
+const vinMain = c => !!(c && (c.mainFmt === 'cd' || c.mainFmt === 'vinyl') && vinHas(c));
+const vinOn = c => !!(c && S.cd.vin && S.cd.vin[c.id]) && vinHas(c) && (vinMain(c) || cdActive());
 function vinSet(c, on) { S.cd.vin = S.cd.vin || {}; if (on) { vinylOf(c); S.cd.vin[c.id] = 1; } else delete S.cd.vin[c.id]; }
 function vinylOf(c, D = cdDesign(c)) {
   const V = D.vinyl || (D.vinyl = autoVinyl(c));
@@ -5404,6 +5408,9 @@ function texBind() { if (C3.vinyl) vinTex(); (C3.panelMats || []).forEach(m => {
 const x3Keys = k => SHEETS[k] && SHEETS[k].strip ? ['tray'] : [k]; /* the texture a sheet is painted into (spines are part of the tray card) */
 const texKeys = c => Object.keys(C3.tex).filter(k => !!SHEETS[k].vinyl === !!vinOn(c)); /* the art canvases this disc's model shows */
 function texPaint(c, d, keys) { (keys || texKeys(c)).forEach(k => { const t = C3.tex[k]; if (!d[k] || SHEETS[k].strip || !t) return; paintSheet(t.cv.getContext('2d'), k, d[k], t.mm || C3.texmm, d); t.tex.needsUpdate = true; }); }
+/* the cover shows first while the 3D is made a frame later (owner: cover art, then the 3D with a smooth transition) */
+function c3Cover(box, c) { if (!box || !c) return; const u = artOf(c) || artFull(c); let ph = box.querySelector(':scope > .c3-ph'); if (u) { if (!ph) { ph = document.createElement('img'); ph.className = 'c3-ph'; ph.alt = ''; ph.draggable = false; box.appendChild(ph); } lodEl(ph, u, 420); } box.classList.add('c3-wait'); }
+function c3Reveal(box) { nextFrame().then(() => { if (box && !(C3 && C3.stage && C3.stage.box === box)) box.classList.remove('c3-wait'); }); } /* unless a build is still painting it */
 function cdPaintTex(now) { const c = cdCol(); if (!C3 || !c) return; C3.dirty = true; if (UI.texLazy) return; /* a build paints a sheet at a time itself */
   const d = design(c), sig = texSig(c, d), cv = C3.r.domElement;
   if (C3.texSigCur === sig && !cdActive()) { if (C3.stage && C3.stage.id !== c.id) { C3.stage = null; C3.building = false; if (cv.parentNode) cv.parentNode.classList.remove('c3-wait'); } return; } /* this disc's art is already on the graphics card: nothing to paint or send (the CD Creator always repaints) */
@@ -5601,7 +5608,9 @@ function openViewer(mode = 'case') {
   if (c3Off()) { /* 3D off: the flat case on the studio background; songs, backgrounds and full screen still work */
     UI.vw = { mode: 'case', flat: true, auto: false, spin: false, saved: null }; const v = $('#viewer'); v.classList.add('flat'); ['vwcap', 'vwcapt'].forEach(k => { const e = $('#' + k); if (e) { e.style.top = ''; delete e.dataset.top; } });
     c3Flat($('#vwstage'), c); v.inert = false; vwDock(); v.classList.add('open'); renderViewerBar(); vwBg(); vwWake(); vwTitle(); return; }
-  const g = init3D(); if (!g) return toast(c3Why());
+  if (!C3 && window.THREE && !openViewer.now) { const v = $('#viewer'), st = $('#vwstage'); c3Cover(st, c); v.inert = false; vwDock(); v.classList.add('open'); UI.vwPend = 1;
+    nextFrame().then(() => { if (!UI.vwPend || !v.classList.contains('open')) return; UI.vwPend = 0; openViewer.now = true; try { openViewer(mode); } finally { openViewer.now = false; } c3Reveal(st); }); return; }
+  UI.vwPend = 0; const g = init3D(); if (!g) return toast(c3Why());
   UI.vw = { mode, auto: true, spin: true, saved: { tx: C3.tx, ty: C3.ty, tz: C3.tz, open: S.cd.open, disc: S.cd.discOut } }; S.cd.open = false; S.cd.discOut = false; // always starts closed and slowly turning
   C3.tx = 0; C3.ty = 0; C3.tz = mode === 'disc' ? 34 : 42; C3.rx = 0; C3.ry = 0;
   const v = $('#viewer'); $('#vwstage').appendChild(g.r.domElement); C3.w = 0; buildCase();
@@ -5667,7 +5676,8 @@ function storePreview(id) {
 }
 function vwTrack(k) { if (UI.vw && UI.vw.store) { const c = cdCol(), ts = colTracks(c), i = ts.findIndex(t => t.id === S.cur), n = ts[i < 0 ? 0 : (i + k + ts.length) % ts.length]; if (n) storePreview(n.id); return; } const c = cdCol(); if (!c) return; const ts = colTracks(c), i = ts.findIndex(t => t.id === S.cur), n = ts[i < 0 ? 0 : (i + k + ts.length) % ts.length]; if (n) { playTrack(n.id, ts.map(t => t.id)); if (UI.vw) UI.vw.playing = true; renderViewerBar(); renderVwList(); } }
 function vwHelp() { toast('Space play · ←/→ song · [ ] CD · O open · D disc · A spin · -/= speed · R reset · L songs · H hide · F full screen · V video · Esc close'); }
-function closeViewer() { if (UI.vw && UI.vw.idleOpen) UI.idleNo = UI.vwCol || (UI.vw && UI.vw.colId) || UI.idleNo; /* closed the CD that came up by itself */
+function closeViewer() { if (UI.vwPend && !UI.vw) { UI.vwPend = 0; const v = $('#viewer'); v.classList.remove('open'); v.inert = true; $('#vwstage').classList.remove('c3-wait'); return; } /* closed before the 3D was made */
+  if (UI.vw && UI.vw.idleOpen) UI.idleNo = UI.vwCol || (UI.vw && UI.vw.colId) || UI.idleNo; /* closed the CD that came up by itself */
   if (UI.vw && UI.vw.fromCp) { S.cpAdv = false; UI.cpId = UI.vwCol || UI.cpId; save(); const b = $('#vwsimple'); if (b) b.hidden = true; setTimeout(() => { if (S.view === 'cdplayer') renderMain(); }, 0); } // back to the simple player
   if (!UI.vw) return; if (UI.vw.store) { clearTimeout(UI.prevT); if (S.playing && S.cur && S.cur === UI.vw.prevId) toggle(); } /* stop a preview, never music you were already playing */ const sv = UI.vw.saved; UI.vw = null; UI.vwCol = null; vwEnv(); $('#viewer').classList.remove('bare', 'flat'); $$('#vwstage > .c3-flat').forEach(x => x.remove()); const vl = $('#vwlist'); if (vl) vl.hidden = true;
   const v = $('#viewer'); v.classList.remove('open'); v.inert = true; if (UI.vwFull) vwFullSet(false);
@@ -5759,7 +5769,7 @@ function renderViewerBar() {
   b.innerHTML = vwCtlHTML(V, false); vwFmt(); applySlides();
 }
 /* CD | Vinyl in the viewer, for a project that has a vinyl design: the model is rebuilt in place, the music carries on */
-function vwFmt() { const el = $('#vwfmt'), c = cdCol(); if (!el) return; const html = UI.vw && c && vinHas(c) && !UI.vw.flat && !UI.vw.store ? `<div title="Show this album as a CD or as a vinyl record">${seg('vwfmt', [['cd', 'CD'], ['vinyl', 'Vinyl']], vinOn(c) ? 'vinyl' : 'cd', 'vw-fmt')}</div>` : ''; if (el.innerHTML !== html) el.innerHTML = html; }
+function vwFmt() { const el = $('#vwfmt'), c = cdCol(); if (!el) return; const html = UI.vw && c && vinHas(c) && (vinMain(c) || cdActive()) && !UI.vw.flat && !UI.vw.store ? `<div title="Show this album as a CD or as a vinyl record">${seg('vwfmt', [['cd', 'CD'], ['vinyl', 'Vinyl']], vinOn(c) ? 'vinyl' : 'cd', 'vw-fmt')}</div>` : ''; if (el.innerHTML !== html) el.innerHTML = html; }
 let cdQueued = false;
 function cdDirty() { if (cdQueued) return; cdQueued = true; requestAnimationFrame(() => { cdQueued = false; if (!cdActive() && !UI.vw && !document.getElementById('sp-3d')) return; cdPaintTex(); if (S.cd.view === '2d' && cdActive()) draw2D(); }); }
 
@@ -5827,9 +5837,10 @@ function cdGridHTML(c) {
 function cdMount() {
   const three = S.cd.view === '3d', v = $('#cdview'); if (!v) return;
   if (three) {
-    const g = init3D();
+    if (!C3 && window.THREE && !UI.vw) { c3Cover(v, cdCol()); nextFrame().then(() => { if (!v.isConnected || UI.vw) return; const g = init3D(); if (!g) return; if (g.r.domElement.parentNode !== v) v.appendChild(g.r.domElement); cdPaintTex(); vwBg(); if (!g.running) { g.running = true; requestAnimationFrame(loop3D); } c3Reveal(v); }); }
+    else { const g = init3D();
     if (g && !UI.vw) { v.appendChild(g.r.domElement); cdPaintTex(); vwBg(); if (!g.running) { g.running = true; requestAnimationFrame(loop3D); } }
-    else v.innerHTML = `<div class="ps-empty"><b>${esc(c3Why())}</b><span>Use the print sheet instead.</span><button class="pso-btn" data-act="cd-view" data-k="2d">Open print sheet</button></div>`;
+    else v.innerHTML = `<div class="ps-empty"><b>${esc(c3Why())}</b><span>Use the print sheet instead.</span><button class="pso-btn" data-act="cd-view" data-k="2d">Open print sheet</button></div>`; }
   } else requestAnimationFrame(draw2D);
   renderCdPanel();
   if (UI.canDl == null && window.claude && claude.use) claude.use('downloads').then(d => { UI.canDl = !!d; renderPsOpts(); renderPsTools(); }).catch(() => { UI.canDl = false; });
@@ -6140,7 +6151,7 @@ function cdAct(a, el) {
     case 'cd-open': if (UI.cdIso) { cdIsoSet(null); renderPsFaces(); } snd(S.cd.open ? 'tray-close' : 'tray-open'); S.cd.open = !S.cd.open; if (!S.cd.open) S.cd.discOut = false; renderPsOpts(); renderPsTools(); save(); break;
     case 'cd-disc': if (UI.cdIso) { cdIsoSet(null); renderPsFaces(); } snd(S.cd.discOut ? 'disc-load' : 'disc-eject'); S.cd.discOut = !S.cd.discOut; renderPsOpts(); renderPsTools(); save(); break;
     case 'cd-fromplayer': { const L = cpList(), c = L[Math.min(UI.cpI || 0, L.length - 1)]; if (c) { if (cdNoEdit(c)) act('ctx-editany', { dataset: { id: c.id } }); else cdEditAny(c); }  break; }
-    case 'cd-fmt': { const c = cdCol(); if (!c) break; if (k === 'vinyl') { vinSet(c, true); S.cd.sheet = 'vFront'; UI.cdSel = null; save(); if (C3) buildCase(); renderCD($('#main')); toast('Template: Vinyl (12 in LP)'); break; } vinSet(c, false); if (!sheetKeys().includes(S.cd.sheet)) S.cd.sheet = 'front'; (S.cd.fmts = S.cd.fmts || {})[c.id] = k || ''; if (!k) delete S.cd.fmts[c.id]; design(c); save(); if (C3) buildCase(); renderCD($('#main')); toast(k ? 'Template: Printer (CD100)' : 'Template: Classic'); break; }
+    case 'cd-fmt': { const c = cdCol(); if (!c) break; if (k === 'vinyl') { vinSet(c, true); S.cd.sheet = 'vFront'; UI.cdSel = null; save(); if (C3) buildCase(); renderCD($('#main')); toast(vinMain(c) ? 'Template: Vinyl (12 in LP)' : 'Template: Vinyl (12 in LP). To show it in the CD Player, set Main format in Project details.'); break; } vinSet(c, false); if (!sheetKeys().includes(S.cd.sheet)) S.cd.sheet = 'front'; (S.cd.fmts = S.cd.fmts || {})[c.id] = k || ''; if (!k) delete S.cd.fmts[c.id]; design(c); save(); if (C3) buildCase(); renderCD($('#main')); toast(k ? 'Template: Printer (CD100)' : 'Template: Classic'); break; }
     case 'cd-face': if (ISO_OUT[k] && (S.cd.view !== '3d' || !C3)) break; if (S.cd.view !== '3d' || !C3) { if (k) cdAct('cd-sheet', el); break; }
       if (ISO_OUT[k]) { if (UI.cdIso === k) cdIsoSet(null); else cdIsoSet(k); renderPsFaces(); renderPsTools(); setTimeout(renderPsStatus, 400); break; } /* not a sheet: the panel keeps its sheet */ /* 3D: show that part alone, or (pressed again, Show all) the whole model */
       if (!k || UI.cdIso === k) { cdIsoSet(null); renderPsFaces(); renderPsTools(); break; }
@@ -6961,6 +6972,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.81', d: '2026-11-26', items: ['Opening a CD shows its cover at once, then the 3D case fades in over it.', 'Showcase video: CDs turn to show the back of the case, then the disc comes out to show its label; vinyl shows the jacket back, then the record comes out on Side A and turns to Side B.', 'Spines are shown straight on and readable. A record inside its jacket is centred in the CD Player, viewer and CD Creator.', 'New part buttons: Record out (vinyl) and Disc out (CD). Records are smoother to show.', 'Vinyl stays off until you make one. Project details has a Main format: None (CD only, no switch), CD or Vinyl. The CD Player shows a CD | Vinyl switch only when one is chosen.'] },
   { v: '2.0.80', d: '2026-11-26', items: ['The app and the web player on the same computer now share playback: each shows what the other plays, and pausing or skipping on one controls the other (unless Playback sync is off). Starting a new song plays it where you pressed it.'] },
   { v: '2.0.79', d: '2026-11-26', items: ['Switching pages no longer moves buttons; only the control you press animates.'] },
   { v: '2.0.78', d: '2026-11-26', items: ['CD Creator tabs show which format is being edited: (CD) or (Vinyl).'] },
@@ -7424,7 +7436,7 @@ function renderCDPlayer(m) {
     <div class="cp-info"><small>DISC ${two(UI.cpI + 1)} / ${two(L.length)} · ${vinOn(c) ? '12 IN VINYL' : (S.cd.caseType || 'jewel') === 'jewel' ? 'JEWEL CASE' : String(S.cd.caseType).toUpperCase()}</small>
       <h1>${esc(c.name)}</h1>
       <p>${[projArtist(src), c.example && !ts.length ? 'Example disc' : kind, yr, c.example && !ts.length ? '' : plural(ts.length, 'track'), src.release && src.release.digital === 0 ? 'Free' : ''].filter(Boolean).map(esc).join(' · ')}</p>
-      ${vinHas(c) ? `<div class="cp-fmt" title="Show this album as a CD or as a vinyl record">${seg('cpfmt', [['cd', 'CD'], ['vinyl', 'Vinyl']], vinOn(c) ? 'vinyl' : 'cd', 'cp-fmt')}</div>` : ''}
+      ${vinMain(c) ? `<div class="cp-fmt" title="Show this album as a CD or as a vinyl record">${seg('cpfmt', [['cd', 'CD'], ['vinyl', 'Vinyl']], vinOn(c) ? 'vinyl' : 'cd', 'cp-fmt')}</div>` : ''}
       ${c3Off() ? '' : `<div class="cp-btns"><button class="btn" data-act="cp-open">${ico('expand', 15)} ${vinOn(c) ? (UI.cpOpen ? 'Put record back' : 'Take out record') : S.cd.open ? 'Close case' : 'Open case'}</button><button class="btn" data-act="cp-flip">${ico('flip', 15)} Flip</button><button class="btn" data-act="cp-reset">${ico('undo', 15)} Reset</button></div>`}
       <aside class="cp-isl ${S.cd.cpIslMin ? 'min' : ''}" id="cp-isl" aria-label="Songs">${cpIslHTML(src)}</aside>
       <button class="cp-mode" data-act="cp-adv" title="The full viewer: backgrounds, recording and more">${ico('cube', 15)} Advanced</button>
@@ -9607,7 +9619,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'cp-clear': UI.cpQ = ''; S.cpF = 'all'; save(); renderMain(); break;
     case 'cp-pick': UI.cpI = +k; UI.cpId = (cpList()[+k] || {}).id; UI.cpGrid = false; UI.cpOpen = UI.cpDisc = false; renderMain(); break;
     case 'cp-open': { const vc = col(S.cd.colId), vn = vinOn(vc); snd(S.cd.open ? 'tray-close' : 'tray-open'); UI.cpOpen = !S.cd.open; S.cd.open = UI.cpOpen; if (vn) UI.cpDisc = S.cd.discOut = UI.cpOpen; if (!UI.cpOpen) { UI.cpDisc = false; S.cd.discOut = false; } el.innerHTML = ico('expand', 15) + (vn ? (UI.cpOpen ? ' Put record back' : ' Take out record') : UI.cpOpen ? ' Close case' : ' Open case'); } { const st = $('.cp-stage'); if (st) st.classList.toggle('wide', UI.cpOpen); } break;
-    case 'cp-fmt': { const c = cpList()[UI.cpI || 0]; if (!c || !vinHas(c)) break; vinSet(c, k === 'vinyl'); UI.cpOpen = UI.cpDisc = false; S.cd.open = S.cd.discOut = false; save(); renderMain(); requestAnimationFrame(applySlides); break; }
+    case 'cp-fmt': { const c = cpList()[UI.cpI || 0]; if (!c || !vinMain(c)) break; vinSet(c, k === 'vinyl'); UI.cpOpen = UI.cpDisc = false; S.cd.open = S.cd.discOut = false; save(); renderMain(); requestAnimationFrame(applySlides); break; }
 case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'cp-reset': if (C3) { C3.tx = .06; C3.ty = 0; C3.tz = 36; } UI.swayBase = 0; UI.spT = 0; UI.cpOpen = UI.cpDisc = false; S.cd.open = S.cd.discOut = false; UI.spHeld = false; renderMain(); break;
     case 'cp-load': { const c = cpList()[UI.cpI || 0]; if (!c) break; snd('disc-load'); const src = cdLink(c) || c, ids = colTracks(src).map(t => t.id); if (!ids.length) { if (c.example) toast('An example disc: it has no songs here. Get ' + c.name + ' in the Music Store to play it.'); break; }
