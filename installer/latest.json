@@ -1,5 +1,5 @@
 {
-  "version": "2.0.89",
+  "version": "2.0.91",
   "installerVersion": "2.0.88",
   "live": {
     "shell": "ccb273785b0928fa",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "998fb8a8da68404cfc625be7b3c22b6b0e4f52f29a90bc7a23aa3590e6a499a7",
-        "size": 2017053
+        "sha256": "1830756b861bedfd6c2fa9e8946b0c0122384acfedc52293c8b771a3a8eaf2d9",
+        "size": 2019030
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,23 @@
   "file": "Compass-Setup.exe",
   "size": 85229543,
   "sha256": "cd270baf2c49663327fc293855891017697b2faf7808e7f67fcfd3b5f50b8986",
-  "notes": "Drop a project zip onto a project page, onto a project in the sidebar, or choose it in Add songs. The songs are added in order (from the numbers in the file names and the tags), disc folders become discs, and the zip's cover is used if the project has none. Untitled downloads and Compass exports both work. Match to an Untitled link (project ⋯ menu, or after a zip import): paste the Untitled project link to put the tracklist in Untitled's order and use its current cover art. A preview shows the new order, any unmatched songs and the cover before anything changes. Also on the web player.",
+  "notes": "Right-click the sidebar menu to choose which items show: tick or untick each one. The CD Creator can be added to the menu. Settings always shows, and Settings › Reset menu restores the default items and order.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.91",
+      "d": "2026-11-26",
+      "items": [
+        "Right-click the sidebar menu to choose which items show: tick or untick each one. The CD Creator can be added to the menu. Settings always shows, and Settings › Reset menu restores the default items and order."
+      ]
+    },
+    {
+      "v": "2.0.90",
+      "d": "2026-11-26",
+      "items": [
+        "The CD Creator no longer opens on another project (such as The Blueprint) after a 3D case was saved to the cloud in the background."
+      ]
+    },
     {
       "v": "2.0.89",
       "d": "2026-11-26",
@@ -262,25 +276,6 @@
       "items": [
         "Vinyl 3D: the record sits inside the jacket and slides out from the open edge; the inner sleeve stays inside and matches the jacket's colours.",
         "Web: project song rows respond instantly with no animation; the playing song is marked by its bars."
-      ]
-    },
-    {
-      "v": "2.0.71",
-      "d": "2026-11-26",
-      "items": [
-        "A browser on the same computer as Compass Music Player plays on its own by default; switch to the app from the devices button.",
-        "Playback sync switch (desktop Settings and the web/phone You page) to keep a device out of syncing.",
-        "Moving playback between devices continues at the same moment with no gap; repeat, mute, equalizer and autoplay settings are synced too."
-      ]
-    },
-    {
-      "v": "2.0.70",
-      "d": "2026-11-26",
-      "items": [
-        "Autosave: every minute, anything you changed is saved; nothing is saved or sent when nothing changed.",
-        "CD designs go to the cloud after you save, not after every edit, and only when they changed. The library list is no longer re-sent when it has not changed.",
-        "The progress notice now only appears for saving, autosaving, uploading and downloading, with no sound. Background jobs run quietly.",
-        "Recent downloads and uploads use correct wording (Sent, Saved) and no longer list background jobs."
       ]
     }
   ]
