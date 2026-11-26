@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.72 · 2026-11-26
+
+- Vinyl 3D: the record sits inside the jacket and slides out from the open edge; the inner sleeve stays inside and matches the jacket's colours.
+- Web: project song rows respond instantly with no animation; the playing song is marked by its bars.
+
 ## 2.0.71 · 2026-11-26
 
 - A browser on the same computer as Compass Music Player plays on its own by default; switch to the app from the devices button.
