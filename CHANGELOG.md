@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.93 · 2026-11-26
+
+- The transfer status box (downloads, uploads and saves, bottom right) can be turned off: right-click it and choose Hide transfer status, or use Settings › Transfer status.
+
 ## 2.0.92 · 2026-11-26
 
 - Web player: discs can be moved up or down and removed (their songs move to the disc above), songs can be added to a chosen disc, and Add disc shows in the simple view too. The app applies these changes; Move disc up and down are also in its disc menu.
