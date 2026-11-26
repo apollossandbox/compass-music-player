@@ -30,6 +30,7 @@
       "fl/**/*",
       "online.js",
       "guard.js",
+      "untitled-win.js",
       "recover.js",
       "shell-hash.js",
       "soundboard-main.js",
