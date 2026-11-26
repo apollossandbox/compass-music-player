@@ -1,5 +1,5 @@
 {
-  "version": "2.0.73",
+  "version": "2.0.74",
   "installerVersion": "2.0.59",
   "live": {
     "shell": "f20bdd86da3b301a",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "3d5ad6c24b69826e911bc76488b62b5d670346790173b69652a43ab93acc6b0c",
-        "size": 1585376
+        "sha256": "e10bb931acb70296b4f4d186b31b6d31fbd5c4c59c675dc3915b358eab2ad129",
+        "size": 1597419
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,20 @@
   "file": "Compass-Setup.exe",
   "size": 85108430,
   "sha256": "896ec4026b101febeb62e896cecd6dd5214ccc85792ec563913942681b39cb87",
-  "notes": "CD Creator: smart guides. Thin pink lines show when a layer lines up with another layer or the panel's edges, centre or safe lines, with equal-spacing markers; layers snap to them. Turn them off with Smart guides next to Snap. Web and phone: songs start on the click, with no wait.",
+  "notes": "CD Creator: up to 6 project tabs; opening another closes the one used least recently, after saving. CD Creator: changeable background, the same choices as the CD viewer. CD Creator: one left toolbar with the edit tools and the CD viewer's controls (play, open case, reset view, background, export, full screen); duplicate buttons were removed. CD Creator: the Content drawer floats at the bottom left and can be shown or hidden. CD Creator: each part button (Panel, Disc, Front, Side A and so on) shows only that part, framed by the camera. Press it again, choose Show all or press Esc to see everything.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.74",
+      "d": "2026-11-26",
+      "items": [
+        "CD Creator: up to 6 project tabs; opening another closes the one used least recently, after saving.",
+        "CD Creator: changeable background, the same choices as the CD viewer.",
+        "CD Creator: one left toolbar with the edit tools and the CD viewer's controls (play, open case, reset view, background, export, full screen); duplicate buttons were removed.",
+        "CD Creator: the Content drawer floats at the bottom left and can be shown or hidden.",
+        "CD Creator: each part button (Panel, Disc, Front, Side A and so on) shows only that part, framed by the camera. Press it again, choose Show all or press Esc to see everything."
+      ]
+    },
     {
       "v": "2.0.73",
       "d": "2026-11-26",
@@ -279,14 +290,6 @@
       "items": [
         "Covers load instantly: Compass Music Player keeps small display copies in memory and never shows a picture loading. Exports still use the full-quality originals.",
         "Phone and web: no shadow under the 3D; new setting to show a floating 3D CD in place of the cover on Now Playing."
-      ]
-    },
-    {
-      "v": "2.0.54",
-      "d": "2026-11-25",
-      "items": [
-        "Download and Export on phone and web work again.",
-        "Recent downloads and uploads is tidy: background phone copies are one line, and the list shows the last 5 with short names."
       ]
     }
   ]
