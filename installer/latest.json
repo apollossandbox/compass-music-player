@@ -1,5 +1,5 @@
 {
-  "version": "2.0.80",
+  "version": "2.0.81",
   "installerVersion": "2.0.75",
   "live": {
     "shell": "4ccb95666f2e5551",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "e45b8e339b9e0d892f3b3423f078a72e9fe175c5e794839cf100ef2f410f99a0",
-        "size": 1600553
+        "sha256": "c4cc76707a47dbb3c21fa081492edc452ed8079fcdca3ef10359ea5da7b8666e",
+        "size": 1613418
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,20 @@
   "file": "Compass-Setup.exe",
   "size": 85139750,
   "sha256": "a2239cd31e20e7f1441e0fc61edcac3f4dbefc82b3fdeb812c885a404af4397c",
-  "notes": "The app and the web player on the same computer now share playback: each shows what the other plays, and pausing or skipping on one controls the other (unless Playback sync is off). Starting a new song plays it where you pressed it.",
+  "notes": "Opening a CD shows its cover at once, then the 3D case fades in over it. Showcase video: CDs turn to show the back of the case, then the disc comes out to show its label; vinyl shows the jacket back, then the record comes out on Side A and turns to Side B. Spines are shown straight on and readable. A record inside its jacket is centred in the CD Player, viewer and CD Creator. New part buttons: Record out (vinyl) and Disc out (CD). Records are smoother to show. Vinyl stays off until you make one. Project details has a Main format: None (CD only, no switch), CD or Vinyl. The CD Player shows a CD | Vinyl switch only when one is chosen.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.81",
+      "d": "2026-11-26",
+      "items": [
+        "Opening a CD shows its cover at once, then the 3D case fades in over it.",
+        "Showcase video: CDs turn to show the back of the case, then the disc comes out to show its label; vinyl shows the jacket back, then the record comes out on Side A and turns to Side B.",
+        "Spines are shown straight on and readable. A record inside its jacket is centred in the CD Player, viewer and CD Creator.",
+        "New part buttons: Record out (vinyl) and Disc out (CD). Records are smoother to show.",
+        "Vinyl stays off until you make one. Project details has a Main format: None (CD only, no switch), CD or Vinyl. The CD Player shows a CD | Vinyl switch only when one is chosen."
+      ]
+    },
     {
       "v": "2.0.80",
       "d": "2026-11-26",
@@ -270,16 +281,6 @@
         "Project logo: upload it in the project's details (desktop) or the project menu (web), with a logo editor (trim, rotate, size, white or black, remove background).",
         "Shared links show the project logo with the artist name under it above the song list.",
         "CD Creator: a Content drawer with the project's logo, covers and artist picture; click or drag one onto the CD."
-      ]
-    },
-    {
-      "v": "2.0.61",
-      "d": "2026-11-25",
-      "items": [
-        "Web (wide): the project page uses the desktop layout: compact header, discs side by side, no column headers, + Add disc.",
-        "Web and phone: songs show their DAW project (e.g. FL Studio); opening it asks you to get the desktop app.",
-        "Share a whole project (default), just some discs, or a custom ordered playlist of songs; each gets its own link.",
-        "Shared links: controls, then the timeline with total time; on iPad, foldables and computers the song list sits beside the player; on phones swipe or tap the dots to switch between cover and songs."
       ]
     }
   ]
