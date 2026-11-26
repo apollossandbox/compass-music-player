@@ -3273,7 +3273,7 @@ html[data-tone="light"] { --sx-acc: #1f6fd6; --sx-onacc: #ffffff; --sx-acct: #18
 html[data-tone="dark"] { --sx-acc: #78bcff; --sx-onacc: #06080c; --sx-acct: #78bcff; }
 
 .sx { --r1: 8px; --r2: 12px; --r3: 16px; --sxp: var(--panel); --sxp2: var(--panel2); --sxbg: var(--bg); --sxpb: linear-gradient(var(--sxp), var(--sxp)), var(--sxsolid);
-  position: fixed; inset: 0; z-index: 66; display: grid; grid-template-columns: 132px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto;
+  position: absolute; inset: 0; z-index: 2; padding-bottom: calc(var(--edbot, 0px) / var(--sxz, 1)); display: grid; grid-template-columns: 132px minmax(0, 1fr) 0; grid-template-rows: auto minmax(0, 1fr) auto;
   background: var(--sxpb); color: var(--ink); font: 16px/1.35 var(--f); letter-spacing: 0; color-scheme: inherit; overflow: hidden; }
 /* solid, never see-through (Crystal and the glass styles make panels translucent) */
 .sx, .sx-top, .sx-rail, .sx-slot, .sx-exp > section, .sx-z, .sx-3dc, .sx-lyr { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
@@ -3292,7 +3292,8 @@ html[data-tone="dark"] { --sx-acc: #78bcff; --sx-onacc: #06080c; --sx-acct: #78b
 .sx-seg .ic { width: 18px; height: 18px; }
 .sx-partbtn { display: none; }
 .sx.narrow .sx-partbtn { display: inline-flex; }
-.sx.narrow { grid-template-columns: 0 minmax(0, 1fr); } .sx.narrow .sx-rail { display: none; }
+.sx.narrow { grid-template-columns: 0 minmax(0, 1fr) 0; } .sx.narrow .sx-rail { display: none; }
+.sx.dk-right:not(.dk-off) { grid-template-columns: 132px minmax(0, 1fr) var(--sxdw, 360px); } .sx.narrow.dk-right:not(.dk-off) { grid-template-columns: 0 minmax(0, 1fr) var(--sxdw, 320px); }
 .sx.tight .sx-top { gap: 5px; padding: 8px 10px; } .sx.tight .sx-top .btn { padding: 0 10px; } .sx.tight .sx-seg button { padding: 0 10px; } .sx.tight .sx-name b { max-width: 14vw; } .sx.tight .edm button { padding: 0 11px; }
 
 /* the parts rail */
@@ -3341,7 +3342,7 @@ body.sx-on .toast.show { transform: translate(-50%, 0); }
 
 /* the bottom: tool strip, or a sheet */
 .sx-keys { grid-row: 3; grid-column: 2; }
-.sx-slot { grid-row: 4; grid-column: 1 / -1; background: var(--sxpb); border-top: 1px solid var(--line); min-width: 0; }
+.sx-slot { background: var(--sxpb); min-width: 0; }
 .sx-tools { display: flex; justify-content: center; gap: 6px; padding: 8px 12px; overflow-x: auto; }
 .sx-tool { flex: 0 0 auto; width: 96px; min-height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: var(--r2); color: var(--ink); font: 700 15px/1.1 var(--f); }
 .sx-tool .ic { width: 24px; height: 24px; }
@@ -3418,8 +3419,67 @@ body.sx-on .toast.show { transform: translate(-50%, 0); }
 .sx-tool:active, .sx-part:active, .sx-chip:active, .sx-pill:active, .sx-tile:active, .sx-sw:active, .sx-seg button:active, .sx-eo:active, .sx-z button:active { transform: scale(.96); }
 .sx :focus-visible { outline: 3px solid var(--sx-acc); outline-offset: 2px; }
 body.reduce-motion .sx :active { transform: none !important; }
-body.cdwin .sx { z-index: 66; }
-body.sx-on #bar, body.sx-on .side-show, body.sx-on #upw { display: none !important; } /* Simple fills the window: no player bar over it */
+body.cdwin .sx { position: fixed; z-index: 66; padding-bottom: 0; }
+/* the editor fills the page area edge to edge (beside the sidebar, behind the floating player bar), in Simple and in Advanced */
+.main:has(> #sx), .main:has(> .ps.psui:not(.full)) { position: relative; padding: 0 !important; overflow: hidden; scrollbar-gutter: auto; }
+.main > .ps.psui:not(.full) { height: 100% !important; max-height: none; margin: 0 !important; border: 0; border-radius: 0; box-shadow: none; padding-bottom: var(--edbot, 0px); box-sizing: border-box; }
+body.cdwin .main > .ps.psui:not(.full) { padding-bottom: 0; }
+
+/* Simple's panel: docked at the right by default; it can float in any corner of the canvas (it stays inside it) or be hidden (P) */
+.sx-slot { display: flex; flex-direction: column; min-height: 0; overflow: hidden; z-index: 4; }
+.sx-slot[hidden], .sx.dk-off .sx-slot { display: none; }
+.sx.dk-right .sx-slot { grid-row: 2 / 4; grid-column: 3; border-top: 0; border-left: 1px solid var(--line); }
+.sx.dk-float .sx-slot { grid-row: 2; grid-column: 2; width: min(360px, calc(100% - 24px)); max-height: calc(100% - 24px); margin: 12px; border: 1px solid var(--line); border-radius: var(--r3); box-shadow: 0 18px 50px -12px rgba(0,0,0,.6); }
+.sx.dk-tl .sx-slot { justify-self: start; align-self: start; } .sx.dk-tr .sx-slot { justify-self: end; align-self: start; }
+.sx.dk-bl .sx-slot { justify-self: start; align-self: end; } .sx.dk-br .sx-slot { justify-self: end; align-self: end; }
+.sx.dk-tr .sx-lyr { right: 384px; } .sx.dk-br .sx-z { right: 384px; } .sx.dk-bl .sx-3dc { left: 384px; }
+/* the hint sits bottom-left, clear of the zoom box at the right */
+.sx-note { left: 12px; transform: none; max-width: calc(100% - 240px); text-align: left; }
+.sx.dk-bl .sx-note { left: 384px; max-width: calc(100% - 624px); } .sx.dk-br .sx-note { max-width: calc(100% - 624px); } .sx.dk-bl .sx-note, .sx.dk-br .sx-note { min-width: 0; } .sx.dk-float .sx-note:empty { display: none; }
+/* small windows: the top bar's buttons drop their words (their tips still say them), and it wraps rather than overlap */
+.sx-top { flex-wrap: wrap; row-gap: 6px; }
+.sx.narrow .sx-top .sx-b:not(.primary) > span, .sx.narrow .sx-top .sx-exit > span { display: none; }
+.sx.narrow .sx-name b, .sx.narrow .sx-pl { display: none; } .sx.narrow .sx-top .sx-b.primary > span { display: none; } .sx.narrow .sx-seg button { padding: 0 9px; } .sx.narrow .sx-top .btn { padding: 0 10px; } .sx.narrow .sx-top { gap: 5px; padding: 8px; }
+.sx-slot.dragging { position: absolute; margin: 0; z-index: 30; justify-self: auto; align-self: auto; box-shadow: 0 24px 60px -10px rgba(0,0,0,.7); opacity: .96; }
+.sx-dh { flex: none; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 3px 6px 3px 10px; border-bottom: 1px solid var(--line); cursor: grab; user-select: none; touch-action: none; color: var(--ink2); font: 700 14px/1 var(--f); }
+.sx-dh:active { cursor: grabbing; }
+.sx-dh .grip { letter-spacing: -2px; font-size: 16px; opacity: .8; }
+.sx-dh .grow { flex: 1; }
+.sx-dh button { min-width: 32px; min-height: 30px; padding: 0 8px; border-radius: 8px; color: var(--ink); font: 700 13.5px/1 var(--f); display: inline-flex; align-items: center; gap: 5px; }
+.sx-dh button:hover { background: var(--hover); }
+.sx-dh button .ic { width: 16px; height: 16px; }
+.sx-dk-zones { position: absolute; inset: 0; pointer-events: none; z-index: 29; }
+.sx-dk-zones i { position: absolute; border: 2px dashed var(--sx-acc); border-radius: var(--r3); background: color-mix(in srgb, var(--sx-acc) 12%, transparent); opacity: .35; transition: opacity .12s; }
+.sx-dk-zones i.on { opacity: 1; }
+/* compact: everything in the panel is a size smaller than the old bottom sheet */
+.sx-slot > .sx-intro { margin: 8px 8px 0; padding: 8px 10px; font-size: 14px; gap: 6px; } .sx-slot > .sx-intro p { flex-basis: 100%; } .sx-slot > .sx-intro .btn { min-height: 34px; font-size: 14px; padding: 0 10px; }
+.sx-slot .sx-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; padding: 8px; overflow-y: auto; justify-content: stretch; }
+.sx-slot .sx-tool { width: auto; min-height: 58px; font-size: 14px; gap: 4px; }
+.sx-slot .sx-sheet { flex: 1 1 auto; min-height: 0; max-height: none; padding: 8px 10px 10px; gap: 8px; }
+.sx-slot .sx-sh { gap: 6px; } .sx-slot .sx-sh h2 { font-size: 16px; } .sx-slot .sx-sh .sub { font-size: 14px; flex-basis: 100%; }
+.sx-slot .sx-sh .btn { min-height: 34px; font-size: 14px; padding: 0 10px; }
+.sx-slot .sx-pill { min-height: 32px; padding: 0 11px; font-size: 14px; }
+.sx-slot .sx-body { flex: 1 1 auto; gap: 8px; }
+.sx-slot .sx-chip { min-height: 36px; padding: 0 11px; font-size: 14px; gap: 6px; } .sx-slot .sx-chip.big { min-height: 44px; font-size: 14.5px; } .sx-slot .sx-chip .ic { width: 17px; height: 17px; }
+.sx-slot .sx-sw { width: 32px; height: 32px; } .sx-slot .sx-cust { min-height: 36px; font-size: 14px; }
+.sx-slot .sx-sl { flex: 1 1 100%; max-width: none; } .sx-slot .sx-sl > span { min-width: 64px; font-size: 14px; } .sx-slot .sx-sl input[type=range] { min-width: 60px; } .sx-slot .sx-sl button { width: 30px; height: 30px; font-size: 16px; }
+.sx-slot .sx-tiles { flex-wrap: wrap; overflow: visible; gap: 6px; } .sx-slot .sx-tile { width: calc(33.33% - 4px); padding: 4px; font-size: 13.5px; } .sx-slot .sx-tile .th, .sx-slot .sx-tile .th canvas, .sx-slot .sx-tile .th img { width: 100%; height: auto; aspect-ratio: 1; } .sx-slot .sx-tile span { max-width: 100%; }
+.sx-slot .sx-lrow { min-height: 44px; } .sx-slot .sx-lrow .nm { font-size: 14.5px; min-height: 36px; } .sx-slot .sx-lrow .btn { min-height: 32px; padding: 0 8px; font-size: 13.5px; }
+.sx-slot .sx-in, .sx-slot .sx-ta { font-size: 15px; } .sx-slot .sx-in { min-height: 38px; } .sx-slot .sx-sel { min-height: 38px; font-size: 14px; max-width: 100%; }
+.sx-slot .sx-lab { min-width: 0; font-size: 14px; }
+/* every font: a drop-down list with a search box, each name in its own face */
+.sx-fdd { position: relative; flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.sx-fddb { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; padding: 0 12px; border-radius: var(--r2); border: 1px solid var(--line); background: var(--sxp2); color: var(--ink); font-size: 18px; text-align: left; }
+.sx-fddb span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sx-fddb .ic { flex: none; width: 16px; height: 16px; }
+.sx-fdd.open .sx-fddb { box-shadow: inset 0 0 0 2px var(--sx-acc); }
+.sx-fdl { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: var(--r2); border: 1px solid var(--line); background: var(--sxbg); }
+.sx-fdl .sx-in { width: 100%; }
+.sx-fls { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; }
+.sx-fls h3 { margin: 8px 6px 4px; font: 800 13px/1 var(--f); color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
+.sx-fls h3:first-child { margin-top: 2px; }
+.sx-fi { min-height: 36px; padding: 2px 10px; border-radius: 8px; text-align: left; color: var(--ink); font-size: 18px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+.sx-fi:hover, .sx-fi.kb { background: var(--hover); } .sx-fi.on { box-shadow: inset 0 0 0 2px var(--sx-acc); }
+.sx-fi[hidden], .sx-fls h3[hidden] { display: none; }
 /* ==== bh-simple:css:end ==== */
 </style>
 
@@ -5393,13 +5453,19 @@ const FONT_CATS = ['All', 'Installed', 'Sans', 'Serif', 'Display', 'Script', 'Mo
 /* fonts already on this computer work without uploading: common ones are found by measuring, and the full list comes from the browser when allowed */
 const LOCAL_CANDIDATES = ['Arial Black', 'Arial Narrow', 'Arial Rounded MT Bold', 'Bahnschrift', 'Calibri', 'Cambria', 'Candara', 'Century Gothic', 'Comic Sans MS', 'Consolas', 'Constantia', 'Corbel', 'Franklin Gothic Medium', 'Gabriola', 'Gadugi', 'Ink Free', 'Impact', 'Leelawadee UI', 'Lucida Console', 'Lucida Sans Unicode', 'Malgun Gothic', 'Microsoft Sans Serif', 'MS Gothic', 'Palatino Linotype', 'Segoe Print', 'Segoe Script', 'Segoe UI', 'Segoe UI Black', 'Sitka', 'Sylfaen', 'Tahoma', 'Trebuchet MS', 'Verdana', 'Book Antiqua', 'Bookman Old Style', 'Century Schoolbook', 'Garamond', 'Gill Sans MT', 'Haettenschweiler', 'Rockwell', 'Rockwell Extra Bold', 'Stencil', 'Algerian', 'Bauhaus 93', 'Bodoni MT', 'Britannic Bold', 'Broadway', 'Brush Script MT', 'Castellar', 'Chiller', 'Colonna MT', 'Cooper Black', 'Copperplate Gothic Bold', 'Curlz MT', 'Edwardian Script ITC', 'Elephant', 'Engravers MT', 'Felix Titling', 'Footlight MT Light', 'Forte', 'Freestyle Script', 'Gigi', 'Goudy Old Style', 'Harlow Solid Italic', 'Harrington', 'High Tower Text', 'Jokerman', 'Juice ITC', 'Kristen ITC', 'Magneto', 'Matura MT Script Capitals', 'Mistral', 'Modern No. 20', 'Niagara Solid', 'OCR A Extended', 'Old English Text MT', 'Onyx', 'Papyrus', 'Parchment', 'Playbill', 'Poor Richard', 'Ravie', 'Showcard Gothic', 'Snap ITC', 'Tw Cen MT', 'Viner Hand ITC', 'Vivaldi', 'Wide Latin', 'Helvetica Neue', 'Avenir', 'Avenir Next', 'Futura', 'Gill Sans', 'Optima', 'Didot', 'Bodoni 72', 'Baskerville', 'Hoefler Text', 'American Typewriter', 'Menlo', 'Monaco', 'Marker Felt', 'Chalkboard', 'Noteworthy', 'Copperplate', 'Big Caslon', 'Rockwell', 'SF Pro Display', 'Roboto', 'Open Sans', 'Montserrat', 'Lato', 'Poppins', 'Helvetica'];
 const LOCAL = { names: null };
+/* every font installed on this computer (Chromium's Local Font Access; the desktop app grants it), loaded once */
+const SYS = { names: null, busy: null };
+function sysFontsLoad() { if (SYS.names) return Promise.resolve(SYS.names); if (SYS.busy) return SYS.busy; if (!window.queryLocalFonts) { SYS.names = []; return Promise.resolve([]); }
+  SYS.busy = window.queryLocalFonts().then(fl => { SYS.names = [...new Set(fl.map(f => f.family).filter(Boolean))]; }).catch(() => { SYS.names = []; }).then(() => { SYS.busy = null; LOCAL.names = null; return SYS.names || []; });
+  return SYS.busy; }
+if (window.tpDesktop) setTimeout(() => sysFontsLoad(), 2500);
 function fontInstalled(n) {
   const x = (fontInstalled.cv = fontInstalled.cv || document.createElement('canvas').getContext('2d')), t = 'mmmmmmmmmlliWW@#0123QqgÅ';
   return ['monospace', 'serif', 'sans-serif'].some(b => { x.font = `72px ${b}`; const w0 = x.measureText(t).width; x.font = `72px "${n.replace(/"/g, '')}", ${b}`; return Math.abs(x.measureText(t).width - w0) > .5; });
 }
 function localFonts() {
   if (LOCAL.names) return LOCAL.names; const lib = new Set(FONT_LIB.map(f => f.n));
-  LOCAL.names = [...new Set([...LOCAL_CANDIDATES.filter(n => !lib.has(n) && fontInstalled(n)), ...(S.cd.localNames || []).filter(n => !lib.has(n))])].sort((a, b) => a.localeCompare(b));
+  LOCAL.names = [...new Set([...LOCAL_CANDIDATES.filter(n => !lib.has(n) && fontInstalled(n)), ...(S.cd.localNames || []).filter(n => !lib.has(n)), ...(SYS.names || []).filter(n => !lib.has(n))])].sort((a, b) => a.localeCompare(b));
   return LOCAL.names;
 }
 const isLocalFont = n => (S.cd.localNames || []).includes(n) || (LOCAL.names || []).includes(n);
@@ -5454,7 +5520,8 @@ function fontListHTML() {
   const lib = new Set(FONT_LIB.map(f => f.n)), all = [...FONT_LIB, ...(S.cd.fonts || []).map(f => fontEntry(f.n)), ...localFonts().filter(n => !lib.has(n)).map(n => ({ n, c: 'Installed' }))];
   const list = all.filter(f => (cat === 'All' || f.c === cat || (cat === 'Installed' && f.sys)) && (!q || f.n.toLowerCase().includes(q)));
   const raw = (UI.fontQ || '').trim(), typed = raw && !all.some(f => f.n.toLowerCase() === raw.toLowerCase()) && fontInstalled(raw) ? `<button class="fontitem" data-act="cd-font" data-k="${esc(raw)}" style="font-family:${esc('"' + raw + '", Arial')}"><span>${esc(raw)}</span><small>Installed</small></button>` : '';
-  const more = cat === 'Installed' && window.queryLocalFonts && !UI.localAsked ? `<button class="pso-btn" data-act="cd-fontlocal" style="margin:6px 8px">${ico('search', 13)} Show all installed fonts</button>` : '';
+  if (!SYS.names && window.queryLocalFonts) sysFontsLoad().then(() => { const fl = UI.fontOpen && $('#fontlist'); if (fl) fl.innerHTML = fontListHTML(); });
+  const more = cat === 'Installed' && window.queryLocalFonts && !UI.localAsked && !(SYS.names && SYS.names.length) ? `<button class="pso-btn" data-act="cd-fontlocal" style="margin:6px 8px">${ico('search', 13)} Show all installed fonts</button>` : '';
   return typed + (list.map(f => `<button class="fontitem ${L && L.font === f.n ? 'on' : ''}" data-act="cd-font" data-k="${esc(f.n)}" style="font-family:${esc(fontStack(f.n))}"><span>${esc(f.n)}</span><small>${f.c === 'Yours' ? 'Uploaded' : f.c === 'Installed' || f.sys ? 'Installed' : f.c}</small></button>`).join('')
     || (typed ? '' : `<p class="faint small" style="padding:8px">${cat === 'Yours' ? 'Upload a .ttf, .otf, .woff or .woff2 file.' : raw ? 'No matches. For an installed font, type its exact name.' : 'No fonts match.'}</p>`)) + more;
 }
@@ -5479,7 +5546,7 @@ const vinMain = c => !!(c && (c.mainFmt === 'cd' || c.mainFmt === 'vinyl') && vi
 const tabKey = (id, v) => id + (v ? '~v' : '');
 const tabOf = k => { const v = /~v$/.test(k || ''); return { id: v ? k.slice(0, -2) : k, v }; };
 const cdVinEd = c => !!(c && S.cd.cv && S.cd.cv[c.id]) && vinHas(c);
-const vinOn = c => !!c && vinHas(c) && (cdActive() ? cdVinEd(c) : !!(S.cd.vin && S.cd.vin[c.id]) && vinMain(c)); /* the Creator: the open tab's format; elsewhere: the CD Player's switch */
+const vinOn = c => !!c && vinHas(c) && (UI.cdForceFmt && UI.cdForce === c.id && !(UI.cdForceBg && (S.view === 'cd' || UI.vw)) ? UI.cdForceFmt === 'vinyl' : cdActive() ? cdVinEd(c) : !!(S.cd.vin && S.cd.vin[c.id]) && vinMain(c)); /* the Creator: the open tab's format; elsewhere: the CD Player's switch. A cloud 3D save names the format it builds (UI.cdForceFmt) and never changes the project you have open */
 function vinSet(c, on) { S.cd.vin = S.cd.vin || {}; if (on) { vinylOf(c); S.cd.vin[c.id] = 1; } else delete S.cd.vin[c.id]; }
 function vinylOf(c, D = cdDesign(c)) {
   const V = D.vinyl || (D.vinyl = autoVinyl(c));
@@ -9017,14 +9084,17 @@ async function exportCD3D(cid) {
 /* writes the GLB (art baked in), the 300 dpi print sheets, a preview and a README into a zip folder */
 async function addCD3D(c, root) { UI.cdForce = c.id; try { return await addCD3Dx(c, root); } finally { UI.cdForce = null; if (C3 && C3.r.domElement.isConnected) buildCase(); } }
 /* the case exactly as the CD editor shows it, as a .glb (art baked in). maxTex: texture size (smaller for phones) */
-async function caseGLB(c, maxTex, quiet) { UI.cdForce = c.id; try { return await caseGLBx(c, maxTex, quiet); } finally { UI.cdForce = null; if (C3 && C3.r.domElement.isConnected) buildCase(); } }
-async function caseGLBx(c, maxTex, quiet) {
+/* fmt: 'cd' or 'vinyl' builds that format whatever the CD Player's switch shows (the cloud saves both); left out, the format on screen */
+async function caseGLB(c, maxTex, quiet, fmt) { UI.cdForce = c.id; UI.cdForceFmt = fmt || null; try { return await caseGLBx(c, maxTex, quiet, fmt); } finally { UI.cdForce = null; UI.cdForceFmt = null; if (C3 && C3.r.domElement.isConnected) buildCase(); } }
+async function caseGLBx(c, maxTex, quiet, fmt) {
   const g = init3D(); if (!g) { if (!quiet) toast(c3Why()); return null; }
   if (!(await loadGLTFExporter())) { if (!quiet) toast("Could not load the 3D exporter. Check your connection."); return null; }
   const d = design(c), layers = Object.values(d).flatMap(sd => sd.layers || []);
   await waitFonts(layers);
   await Promise.all(layers.filter(l => l.type === 'img' && srcs[l.src]).map(l => { getImg(l.src); const im = imgCache[l.src]; return im && im.decode ? im.decode().catch(() => { }) : null; }));
   buildCase();
+  if (fmt && (cdCol() !== c || !!C3.vinyl !== (fmt === 'vinyl'))) return null; /* you opened a project meanwhile: nothing is built from it under this one's name */
+  if (fmt === 'vinyl') return vinylGLB(c, maxTex, quiet);
   const R = C3.root, keep = { rot: R.rotation.clone(), lid: C3.lid.rotation.y, dpos: C3.disc.position.clone(), drot: C3.disc.rotation.z, vis: R.children.map(o => o.visible) };
   R.rotation.set(0, 0, 0); C3.lid.rotation.y = 0; C3.disc.position.set(C3.discX || 0, 0, C3.discZ); C3.disc.rotation.z = 0; R.children.forEach(o => o.visible = true);
   R.name = `${c.name} CD`; C3.lid.name = 'Lid'; C3.disc.name = 'Disc';
@@ -9038,6 +9108,25 @@ async function caseGLBx(c, maxTex, quiet) {
   try { glb = await new Promise((res, rej) => { try { new THREE.GLTFExporter().parse(R, res, { binary: true, onlyVisible: true, animations: clips, maxTextureSize: maxTex || 4096 }); } catch (e) { rej(e); } }); }
   catch (e) { if (!quiet) toast("Couldn't build the 3D model"); }
   finally { R.userData = {}; R.rotation.copy(keep.rot); C3.lid.rotation.y = keep.lid; C3.disc.position.copy(keep.dpos); C3.disc.rotation.z = keep.drot; R.children.forEach((o, i) => o.visible = keep.vis[i]); }
+  return glb;
+}
+/* the vinyl as a .glb for the web app: the jacket ("Jacket": front, back, spine), the inner sleeve ("Sleeve") and the record ("Record", a label each side),
+   placed as the CD Player shows them (the record peeking out of the open edge, jacket and record centred as one). The "Take out record" clip slides
+   the record all the way out and keeps the two centred, like the desktop. extras.compassKit.vinyl gives the width in and out (for the camera). */
+async function vinylGLB(c, maxTex, quiet) {
+  const R = C3.root, J = C3.vJacket, I = C3.vInner, D = C3.disc, keep = { rot: R.rotation.clone(), vis: R.children.map(o => o.visible), drot: D.rotation.clone(), pos: [J, I, D].map(o => o.position.clone()) };
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, T = 1.6, N = 12;
+  R.rotation.set(0, 0, 0); D.rotation.set(0, 0, 0); R.children.forEach(o => o.visible = o !== C3.lid); /* a jacket has no lid: the empty one is left out */
+  R.name = `${c.name} Vinyl`; J.name = 'Jacket'; I.name = 'Sleeve'; D.name = 'Record'; C3.print.forEach(m => { m.name = ({ vFront: 'Front', vBack: 'Back', vSpine: 'Spine', vInner: 'Sleeve front', vInnerB: 'Sleeve back', vLabelA: 'Side A', vLabelB: 'Side B' })[m.userData.sheet] || m.name; });
+  const times = [], tr = { J: [], I: [], D: [] }; let wOut = 0;
+  for (let i = 0; i <= N; i++) { const t = i / N; times.push(+(t * T).toFixed(4)); wOut = vinPlace(1, ease(t)); tr.J.push(...J.position.toArray()); tr.I.push(...I.position.toArray()); tr.D.push(...D.position.toArray()); }
+  const wIn = vinPlace(1, 0), keys = VIN_KEYS.filter(k => C3.tex[k]);
+  R.userData = { compassKit: { v: 1, app: 'Compass', kind: 'vinyl', bleed: BLEED, keys, sheets: Object.fromEntries(keys.map(k => [k, [SHEETS[k].w, SHEETS[k].h]])), vinyl: { wIn: +wIn.toFixed(3), wOut: +wOut.toFixed(3), size: +(C3.vS0 || 12.6).toFixed(3) } } };
+  const clips = [new THREE.AnimationClip('Take out record', T, [new THREE.VectorKeyframeTrack('Record.position', times, tr.D), new THREE.VectorKeyframeTrack('Sleeve.position', times, tr.I), new THREE.VectorKeyframeTrack('Jacket.position', times, tr.J)])];
+  let glb = null;
+  try { glb = await new Promise((res, rej) => { try { new THREE.GLTFExporter().parse(R, res, { binary: true, onlyVisible: true, animations: clips, maxTextureSize: maxTex || 4096 }); } catch (e) { rej(e); } }); }
+  catch (e) { if (!quiet) toast("Couldn't build the 3D model"); }
+  finally { R.userData = {}; R.rotation.copy(keep.rot); D.rotation.copy(keep.drot); [J, I, D].forEach((o, i) => o.position.copy(keep.pos[i])); R.children.forEach((o, i) => o.visible = keep.vis[i]); }
   return glb;
 }
 async function addCD3Dx(c, root) {
@@ -9704,6 +9793,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.103', d: '2026-11-26', items: ['The CD Creator now fills the page edge to edge, in Simple and Advanced: no margins or rounded card. Simple no longer takes over the window, so the sidebar and player bar stay.', 'Simple: the tool panel is now a compact side panel on the right. Hide or show it with the Panel button or the P key. Drag its bar to lock it into any corner of the canvas (it stays inside the editor), or drop it on the right edge to dock it again.', 'Fonts: every font installed on your computer is now available. In Simple, Font is a drop-down list with a search box, each name shown in its own face. In Advanced, the Installed list fills in by itself.', 'Phone and web: the CD Player shows vinyl, with a CD | Vinyl switch for projects that have a vinyl design and a main format. The desktop app now uploads the vinyl 3D model too.'] },
   { v: '2.0.102', d: '2026-11-26', items: ['Windows: updates no longer remove Compass Music Player from the taskbar. This takes effect from the update after this one: this update still unpins it once, so pin it again (right-click the icon while the app is open › Pin to taskbar).'] },
   { v: '2.0.101', d: '2026-11-26', items: ['New Simple CD Creator for beginners: a big canvas, live part thumbnails, and seven labelled tools (Layouts, Photo, Text, Shapes, Background, Song list, Case). Tap anything to edit it in a sheet below. Eight ready layouts fill in your cover, title, artist and songs, and a copy of your design is always kept under Designs.', 'Simple editing works live on the 3D case too. Drop pictures from your computer or the Photo sheet onto the print view or the case: they snap to the part\'s edges, centre and safe lines. Hold Alt or Ctrl to place freely.', 'A key-binds bar under the canvas in both Simple and Advanced shows the shortcuts that apply right now. Hide it from the bar, or bring it back from View.', 'Settings › UI defaults › Editor mode: Simple by default, Advanced by default, or Dynamic (each editor remembers the mode you left it in, across restarts). The switch sits at the top right of the editor.', 'Fixed: Edit › Fill on the background now fills it, and the Fit tooltip shows its shortcut.'] },
   { v: '2.0.100', d: '2026-11-26', items: ['Vinyl: the inner sleeve is now a real sleeve, printed on both sides. It has a new Inner sleeve back part with its own design, and its paper is closed on three sides with the open side where the record slides out. Existing vinyl designs get a plain back in the sleeve\'s colour, ready to design.'] },
@@ -10907,7 +10997,7 @@ function cloudKeys() { // every stored file the synced part of the library uses
 async function libPut(C) { const body = JSON.stringify(libDoc()), sig = (() => { const t = body.replace(/"(at|savedAt|updated|sent)":\d+,?/g, ''); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ':' + h; })();
   if (S.cloud && S.cloud.libSig === sig) return { ok: true, data: { same: true } }; const r = await C.json('PUT', '/v1/cloud/library', body); if (r && r.ok && S.cloud) { S.cloud.libSig = sig; saveSoon(); } return r; }
 const libDoc = () => { const files = new Set(cloudCols().map(c => c.id)); // every project's metadata always goes up; songs and files only for the chosen ones
-  return { app: 'Compass', v: 2, at: Date.now(), cols: S.cols.filter(c => !c.example && !c.offList).map(c => ({ ...c, inCloud: c.remote ? !!c.inCloud : files.has(c.id), local: !!c.noCloud && !c.remote })), tracks: S.tracks, cd: { designs: S.cd.designs || {}, fmts: S.cd.fmts || {}, fonts: S.cd.fonts || [] }, lookPresets: S.lookPresets || [] }; };
+  return { app: 'Compass', v: 2, at: Date.now(), cols: S.cols.filter(c => !c.example && !c.offList).map(c => ({ ...c, inCloud: c.remote ? !!c.inCloud : files.has(c.id), local: !!c.noCloud && !c.remote, vinyl3d: c.remote ? c.vinyl3d : S.cloud && S.cloud.fp3dv && S.cloud.fp3dv[c.id] && vinMain(c) ? S.cloud.fp3dv[c.id] : undefined })), /* vinyl3d: its vinyl is in the cloud (cd3dv:<id>) */ tracks: S.tracks, cd: { designs: S.cd.designs || {}, fmts: S.cd.fmts || {}, fonts: S.cd.fonts || [] }, lookPresets: S.lookPresets || [] }; };
 /* per-project sync state: a fingerprint of what syncs (details, songs, covers, CD design; not play counts) at the last sync */
 function cloudFp(c) {
   if (!c) return ''; const strip = t => { const { plays, listened, lastPlayed, ...r } = t; return r; };
@@ -11351,22 +11441,31 @@ async function strmBackfill(force) { /* songs already in the cloud without a cop
 }
 /* ===== end streaming copies ===== */
 /* every synced project's 3D case, exactly as the CD editor shows it, goes to the cloud as cd3d:<id> so the phone shows the real case.
-   Rebuilt only when the design, cover or name changed; one at a time, at phone texture size. */
-const fp3d = c => { const t = JSON.stringify([c.name, (c.covers || []).map(x => x.id), c.cover || null, S.cd.designs && S.cd.designs[c.id] || null, S.cd.caseType || 'jewel']); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+   A project with a vinyl and a main format (Project details) also sends its vinyl as cd3dv:<id>; the library list then names it (vinyl3d), so the web
+   app shows the CD | Vinyl switch. Rebuilt only when that design, cover or name changed; one at a time, at phone texture size. */
+const fpHash = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+const fp3d = c => { const D = S.cd.designs && S.cd.designs[c.id] || null, { vinyl, ...cd } = D || {}; return fpHash(JSON.stringify([c.name, (c.covers || []).map(x => x.id), c.cover || null, D ? cd : null, S.cd.caseType || 'jewel'])); }; /* the vinyl has its own (a vinyl edit does not send the CD again) */
+const fp3dV = c => vinMain(c) ? fpHash(JSON.stringify(['vinyl', c.name, (c.covers || []).map(x => x.id), c.cover || null, S.cd.designs[c.id].vinyl])) : null;
+const v3dNeed = c => !!fp3dV(c) && S.cloud.fp3dv[c.id] !== fp3dV(c);
 async function cloud3D(C, loud) {
-  if (cloud3D.busy || !C || !C.put) return; S.cloud.fp3d = S.cloud.fp3d || {};
-  if (c3Off()) { if (loud) toast('3D cases go to the cloud while 3D is on (Settings › Graphics)'); return; } /* 3D off: no graphics context to make them; they go when it is back on */
-  const todo = cloudCols().filter(c => !isFolder(c) && !c.remote && !c.archived && S.cloud.fp3d[c.id] !== fp3d(c)); if (!todo.length) { if (loud) toast('Every 3D case is in the cloud'); return; }
-  cloud3D.busy = true; const shown = true; /* background case syncing is silent; only a sync you asked for shows progress */ if (shown && !cloudSync.busy) upStart(todo.map(c => ({ k: 'cd3d:' + c.id, name: c.name + ' · CD design', size: 1 })), 'Saving to cloud'); // you see each case go up
+  if (cloud3D.busy || !C || !C.put) return; S.cloud.fp3d = S.cloud.fp3d || {}; S.cloud.fp3dv = S.cloud.fp3dv || {};
+  let libDirty = false; for (const id of Object.keys(S.cloud.fp3dv)) { const c = col(id); if (!c || !vinMain(c)) { Reflect.deleteProperty(S.cloud.fp3dv, id); libDirty = true; } } /* no vinyl or no main format any more: the web shows the CD only */
+  const libSend = () => { if (!libDirty) return; libDirty = false; save(); const put = () => cloudSync.busy ? setTimeout(put, 30000) : libPut(C).catch(() => { }); put(); }; /* the library list says which vinyls are up */
+  if (c3Off()) { libSend(); if (loud) toast('3D cases go to the cloud while 3D is on (Settings › Graphics)'); return; } /* 3D off: no graphics context to make them; they go when it is back on */
+  const todo = cloudCols().filter(c => !isFolder(c) && !c.remote && !c.archived && (S.cloud.fp3d[c.id] !== fp3d(c) || v3dNeed(c))); if (!todo.length) { libSend(); if (loud) toast('Every 3D case is in the cloud'); return; }
+  const steps = todo.flatMap(c => [...(S.cloud.fp3d[c.id] !== fp3d(c) ? [{ k: 'cd3d:' + c.id, name: c.name + ' · CD design', size: 1 }] : []), ...(v3dNeed(c) ? [{ k: 'cd3dv:' + c.id, name: c.name + ' · Vinyl design', size: 1 }] : [])]);
+  cloud3D.busy = true; const shown = true; /* background case syncing is silent; only a sync you asked for shows progress */ if (shown && !cloudSync.busy) upStart(steps, 'Saving to cloud'); // you see each case go up
   let sent = 0;
+  const one = async (c, k, f, fmt, store) => { upStep(k, 'up');
+    await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 2000 })); await gfxWait(); /* never while you're doing something, minimized or hidden */
+    if (UI.vw || S.view === 'cd' || S.view === 'cdplayer' || C3 && C3.rec) { cloud3DSoon(); return 'busy'; } // the 3D view is in use: try again in a moment
+    const glb = (UI.cdForceBg = true, await caseGLB(c, 1024, true, fmt).finally(() => { UI.cdForceBg = false; })); if (!glb) { upStep(k, 'err'); return; }
+    const r = await C.put(k, new Uint8Array(glb), 'model/gltf-binary').catch(e => ({ ok: false, error: String(e.message || e) }));
+    if (r && r.ok) { store[c.id] = f; sent++; upStep(k, 'done'); save(); return 'ok'; } upStep(k, 'err'); };
   try { for (const c of todo) {
-      const f = fp3d(c); if (S.cloud.fp3d[c.id] === f) continue; upStep('cd3d:' + c.id, 'up');
-      await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 2000 })); await gfxWait(); /* never while you're doing something, minimized or hidden */
-      if (UI.vw || S.view === 'cd' || S.view === 'cdplayer' || C3 && C3.rec) { cloud3DSoon(); break; } // the 3D view is in use: try again in a moment
-      const glb = (UI.cdForceBg = true, await caseGLB(c, 1024, true).finally(() => { UI.cdForceBg = false; })); if (!glb) { upStep('cd3d:' + c.id, 'err'); continue; }
-      const r = await C.put('cd3d:' + c.id, new Uint8Array(glb), 'model/gltf-binary').catch(e => ({ ok: false, error: String(e.message || e) }));
-      if (r && r.ok) { S.cloud.fp3d[c.id] = f; sent++; upStep('cd3d:' + c.id, 'done'); save(); } else upStep('cd3d:' + c.id, 'err');
-    } } finally { cloud3D.busy = false; if (UP.label === 'Saving to cloud') upEnd(sent < todo.length && !(UI.vw || S.view === 'cd' || S.view === 'cdplayer') ? (todo.length - sent) + ' case' + (todo.length - sent === 1 ? '' : 's') + " was not sent. Sync again to retry." : null); }
+      { const f = fp3d(c); if (S.cloud.fp3d[c.id] !== f && await one(c, 'cd3d:' + c.id, f, 'cd', S.cloud.fp3d) === 'busy') break; }
+      { const f = fp3dV(c); if (f && S.cloud.fp3dv[c.id] !== f) { const r = await one(c, 'cd3dv:' + c.id, f, 'vinyl', S.cloud.fp3dv); if (r === 'ok') libDirty = true; if (r === 'busy') break; } }
+    } } finally { cloud3D.busy = false; libSend(); if (UP.label === 'Saving to cloud') upEnd(sent < steps.length && !(UI.vw || S.view === 'cd' || S.view === 'cdplayer') ? (steps.length - sent) + ' case' + (steps.length - sent === 1 ? '' : 's') + " was not sent. Sync again to retry." : null); }
 }
 setTimeout(() => { const C = typeof CLD === 'function' && CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 20000); // at startup, quietly
 function cloud3DSoon() { clearTimeout(cloud3DSoon.t); cloud3DSoon.t = setTimeout(() => { if (S.view === 'cd') return cloud3DSoon(); /* not while you are still editing in the CD Creator: the case goes up once you leave */ const C = CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 20000); }
@@ -11730,7 +11829,7 @@ function cmHTML() { const M = UI.cm || {}, q = (M.q || '').toLowerCase().trim(),
 function cmPaint() { const el = $('#cmbox'); if (el) { const q = $('#cm-q'), at = q && document.activeElement === q ? q.selectionStart : null; el.innerHTML = cmHTML(); if (at != null) { const n = $('#cm-q'); n.focus(); n.setSelectionRange(at, at); } } }
 async function cmRemove(c, everywhere) { const C = CLD(); if (!C) return; const F = (UI.cm && UI.cm.files) || new Map();
   const others = new Set(S.cols.filter(o => o !== c && cloudCols().includes(o)).flatMap(o => [...projKeys(o)])); // files another project in the cloud still uses stay
-  const keys = [...projKeys(c)].filter(k => (everywhere || !/^art:/.test(k)) && !others.has(k) && (!F.size || F.has(k))); keys.push('cd3d:' + c.id); if (S.cloud.fp3d) Reflect.deleteProperty(S.cloud.fp3d, c.id); // its 3D case goes too
+  const keys = [...projKeys(c)].filter(k => (everywhere || !/^art:/.test(k)) && !others.has(k) && (!F.size || F.has(k))); keys.push('cd3d:' + c.id, 'cd3dv:' + c.id); if (S.cloud.fp3d) Reflect.deleteProperty(S.cloud.fp3d, c.id); if (S.cloud.fp3dv) Reflect.deleteProperty(S.cloud.fp3dv, c.id); // its 3D case (and vinyl) go too
   const r = await C.json('POST', '/v1/cloud/remove', { keys }); if (!r.ok) throw new Error(r.error || "Couldn't remove it from the cloud");
   keys.forEach(k => F.delete(k)); if (S.cloud) S.cloud.info = { ...(S.cloud.info || {}), ...r.data }; return r.data.freed || 0; }
 document.addEventListener('input', e => { if (e.target.id === 'cm-q') { UI.cm.q = e.target.value; cmPaint(); } });
@@ -15326,17 +15425,18 @@ function sxHTML(c) {
   design(c); const parts = sxParts(c), keys = sheetKeys(); if (!keys.includes(S.cd.sheet)) S.cd.sheet = keys[0];
   if (S.cd.view === '3d' && c3Off()) S.cd.view = '2d'; const three = S.cd.view === '3d', vin = vinOn(c), X = UI.sx;
   const undoN = cdHistN();
-  return `<div class="sx" id="sx" data-fmt="${vin ? 'vinyl' : 'cd'}" role="application" aria-label="CD Creator, Simple">
+  return `<div class="sx ${sxDockCls()}" id="sx" data-fmt="${vin ? 'vinyl' : 'cd'}" role="application" aria-label="CD Creator, Simple">
     <header class="sx-top">
       <button class="btn sx-exit" data-act="cdc-back" title="Leave the CD Creator. Your work is saved.">${ico('x', 18)}<span>Exit</span></button>
       <button class="btn sx-b" data-act="cd-sx-undo" ${undoN[0] ? '' : 'disabled'} title="Undo (${MOD}Z)">${ico('undo', 18)}<span>Undo</span></button>
       <button class="btn sx-b" data-act="cd-sx-redo" ${undoN[1] ? '' : 'disabled'} title="Redo (${MOD}Shift+Z)">${ico('redo', 18)}<span>Redo</span></button>
       <div class="sx-name"><b title="${esc(c.name)}">${esc(c.name)}</b>${cdList().length > 1 ? `<button class="btn sx-swi" data-act="cd-sx-switch" aria-haspopup="menu" title="Open another project's CD">Switch ${ico('down', 14)}</button>` : ''}<div class="sx-seg" role="group" aria-label="Document">${[['cd', 'CD'], ['vinyl', 'Vinyl']].map(([k, l]) => `<button class="${(k === 'vinyl') === vin ? 'on' : ''}" data-act="cd-sx-fmt" data-k="${k}" aria-pressed="${(k === 'vinyl') === vin}">${l}</button>`).join('')}</div></div>
-      <button class="btn sx-partbtn" data-act="cd-sx-partmenu" aria-haspopup="menu">Part: ${esc(sxPartName(S.cd.sheet))} ${ico('down', 14)}</button>
+      <button class="btn sx-partbtn" data-act="cd-sx-partmenu" aria-haspopup="menu"><span class="sx-pl">Part: </span>${esc(sxPartName(S.cd.sheet))} ${ico('down', 14)}</button>
       <span class="grow"></span>
       ${c3Off() ? '' : `<div class="sx-seg" role="group" aria-label="View">${[['2d', 'Flat', 'smFlat'], ['3d', '3D', 'cube']].map(([k, l, i]) => `<button class="${(k === '3d') === three ? 'on' : ''}" data-act="cd-sx-view" data-k="${k}" aria-pressed="${(k === '3d') === three}">${ico(i, 18)}${l}</button>`).join('')}</div>`}
+      <button class="btn sx-b sx-pnl ${sxDock().off ? '' : 'on'}" data-act="cd-sx-panel" aria-pressed="${!sxDock().off}" title="Show or hide the panel (P)">${ico('sxPanelR', 18)}<span>Panel</span></button>
       ${edSwitchHTML('cd', 'sx-edm')}
-      <button class="btn primary sx-b" data-act="cd-sx-export">${ico('save', 18)}<span>Export</span></button>
+      <button class="btn primary sx-b" data-act="cd-sx-export" title="Export">${ico('save', 18)}<span>Export</span></button>
     </header>
     <nav class="sx-rail" id="sxrail" role="listbox" aria-label="Parts">${parts.map(([k, l]) => sxPartHTML(k, l)).join('')}</nav>
     <div class="sx-stage" id="sxstage">${three ? '<div id="cdview" class="sx-3d"></div>' : '<canvas id="sxcv" tabindex="0" aria-label="The part you are designing. Click something to change it."></canvas>'}
@@ -15367,9 +15467,46 @@ function sxMount() { const root = sxRoot(); if (!root) return; const c = cdCol()
 }
 /* the app shrinks itself in small windows (Interface size Auto); Simple undoes that shrink so its type stays at its real size */
 function sxZoom() { const r = sxRoot(); if (!r) return; const z = window.tpDesktop && tpDesktop.zoom; if (!z) { r.style.zoom = ''; return; }
-  const cur = z.get() || 1, auto = Math.min(1, Math.max(.85, innerWidth * cur / 1560)); r.style.zoom = auto < 1 ? String(Math.round(1000 / auto) / 1000) : ''; }
+  const cur = z.get() || 1, auto = Math.min(1, Math.max(.85, innerWidth * cur / 1560)); r.style.zoom = auto < 1 ? String(Math.round(1000 / auto) / 1000) : ''; r.style.setProperty('--sxz', r.style.zoom || '1'); }
 addEventListener('resize', () => { if (sxOn()) { clearTimeout(SX.zt); SX.zt = setTimeout(() => { sxZoom(); sxLayoutFit(); sxPaint(); }, 140); } });
-function sxLayoutFit() { const r = sxRoot(); if (!r) return; const w = r.clientWidth; r.classList.toggle('narrow', w < 940); r.classList.toggle('tight', w < 1180); }
+function sxLayoutFit() { const r = sxRoot(); if (!r) return; const w = r.clientWidth; r.classList.toggle('narrow', w < 940); r.classList.toggle('tight', w < 1180); edBot(); }
+/* ---------- the panel: docked at the right (default), floating in a corner, or hidden ---------- */
+Object.assign(IC, { sxPanelR: 'M4 4h16v16H4zM15 4v16', sxFloat: 'M4 4h16v16H4zM12 12h5v5h-5z' });
+const SX_CORNERS = ['tl', 'tr', 'bl', 'br'];
+const sxDock = () => { const d = S.prefs.sxDock || {}; return { m: d.m === 'right' || SX_CORNERS.includes(d.m) ? d.m : 'right', off: !!d.off }; };
+const sxDockCls = () => { const d = sxDock(); return d.m === 'right' ? 'dk-right' + (d.off ? ' dk-off' : '') : 'dk-float dk-' + d.m + (d.off ? ' dk-off' : ''); };
+function sxDockSet(ch) { S.prefs.sxDock = Object.assign(sxDock(), ch); save(); const r = sxRoot(); if (!r) return;
+  r.classList.remove('dk-right', 'dk-float', 'dk-off', ...SX_CORNERS.map(k => 'dk-' + k)); r.classList.add(...sxDockCls().split(' '));
+  const b = r.querySelector('.sx-pnl'); if (b) { b.classList.toggle('on', !sxDock().off); b.setAttribute('aria-pressed', String(!sxDock().off)); }
+  const bar = $('#sxdh'); if (bar) bar.outerHTML = sxDockBarHTML(); sxLayoutFit(); sxPaint(); }
+function sxDockBarHTML() { const d = sxDock(), right = d.m === 'right';
+  return `<div class="sx-dh" id="sxdh" title="Drag to move the panel: it locks into a corner, or back to the right side"><span class="grip" aria-hidden="true">⋮⋮</span><span>Panel</span><span class="grow"></span><button data-act="cd-sx-dock" data-k="${right ? 'tr' : 'right'}" title="${right ? 'Float the panel over the canvas' : 'Dock the panel at the right'}">${ico(right ? 'sxFloat' : 'sxPanelR', 16)}<span>${right ? 'Float' : 'Dock'}</span></button><button data-act="cd-sx-panel" aria-label="Hide the panel" title="Hide the panel (P)">${ico('x', 16)}</button></div>`; }
+/* drag by the bar: it follows the pointer inside the canvas; let go and it locks into the nearest corner, or docks when dropped on the right edge */
+document.addEventListener('pointerdown', e => { const h = e.target instanceof Element && e.target.closest('#sxdh'); if (!h || e.button !== 0 || e.target.closest('button')) return;
+  const r = sxRoot(), slot = $('#sxslot'), st = $('#sxstage'); if (!r || !slot || !st) return; e.preventDefault();
+  const z = parseFloat(r.style.zoom) || 1, R = r.getBoundingClientRect(), s0 = slot.getBoundingClientRect(), dx = e.clientX - s0.left, dy = e.clientY - s0.top;
+  let moved = false, target = null; const w = Math.min(360, s0.width), hgt = Math.min(s0.height, st.getBoundingClientRect().height - 24);
+  const zones = document.createElement('div'); zones.className = 'sx-dk-zones';
+  const zone = () => { const S2 = st.getBoundingClientRect(), m = 12, rr = (x, y, ww, hh) => `left:${(x - R.left) / z}px;top:${(y - R.top) / z}px;width:${ww / z}px;height:${hh / z}px`, zw = Math.min(w, S2.width / 2 - 2 * m), zh = Math.min(hgt, S2.height / 2 - 2 * m);
+    return { tl: rr(S2.left + m, S2.top + m, zw, zh), tr: rr(S2.right - m - zw, S2.top + m, zw, zh), bl: rr(S2.left + m, S2.bottom - m - zh, zw, zh), br: rr(S2.right - m - zw, S2.bottom - m - zh, zw, zh), right: rr(R.right - 46 * z, S2.top, 40 * z, S2.height) }; };
+  const move = ev => { if (!moved && Math.hypot(ev.clientX - e.clientX - 0, ev.clientY - e.clientY) < 5) return;
+    const S2 = st.getBoundingClientRect();
+    if (!moved) { moved = true; r.classList.remove('dk-right'); r.classList.add('dk-float'); slot.classList.add('dragging'); slot.style.width = w / z + 'px'; slot.style.maxHeight = hgt / z + 'px'; r.appendChild(zones); const Z = zone(); zones.innerHTML = Object.entries(Z).map(([k, v]) => `<i data-k="${k}" style="${v}"></i>`).join(''); }
+    const S3 = $('#sxstage').getBoundingClientRect(), x = Math.max(S3.left, Math.min(S3.right - w, ev.clientX - dx)), y = Math.max(S3.top, Math.min(S3.bottom - Math.min(hgt, slot.getBoundingClientRect().height), ev.clientY - dy));
+    slot.style.left = (x - S3.left) / z + 'px'; slot.style.top = (y - S3.top) / z + 'px'; /* placed in the canvas's grid cell */
+    target = ev.clientX > R.right - 70 ? 'right' : (ev.clientY < (S3.top + S3.bottom) / 2 ? 't' : 'b') + (ev.clientX < (S3.left + S3.right) / 2 ? 'l' : 'r'); /* the corner nearest the pointer */
+    zones.querySelectorAll('i').forEach(i => i.classList.toggle('on', i.dataset.k === target)); };
+  const up = () => { removeEventListener('pointermove', move, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); zones.remove();
+    slot.classList.remove('dragging'); slot.style.left = slot.style.top = slot.style.width = slot.style.maxHeight = '';
+    if (moved && target) sxDockSet({ m: target }); else if (moved) sxDockSet({}); };
+  addEventListener('pointermove', move, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); }, true);
+/* the player bar floats over the bottom of the page: the editor reaches the window's bottom edge, and its own content stops above the bar */
+function edBot() { const b = document.getElementById('bar'), m = document.getElementById('main'); let v = 0;
+  if (b && m && !document.body.classList.contains('cdwin')) { const br = b.getBoundingClientRect(), mr = m.getBoundingClientRect(); if (br.height && getComputedStyle(b).display !== 'none' && br.left < mr.right && br.right > mr.left) v = Math.max(0, Math.round(mr.bottom - br.top + 8)); }
+  const cur = document.documentElement.style.getPropertyValue('--edbot'); if (cur !== v + 'px') document.documentElement.style.setProperty('--edbot', v + 'px'); }
+addEventListener('resize', () => requestAnimationFrame(edBot));
+{ const go = () => { const b = document.getElementById('bar'); if (!b || !window.ResizeObserver) return; new ResizeObserver(() => edBot()).observe(b); new MutationObserver(() => requestAnimationFrame(edBot)).observe(b, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] }); edBot(); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0); }
+{ const base = renderCD; renderCD = function () { const r = base.apply(this, arguments); requestAnimationFrame(edBot); return r; }; }
 function sx3D(v, c) { if (!v) return;
   if (!C3 && window.THREE && !UI.vw) { c3Cover(v, c); nextFrame().then(() => { if (!v.isConnected || UI.vw) return; const g = init3D(); if (!g) return; v.appendChild(g.r.domElement); if (!!C3.vinyl !== vinOn(cdCol())) buildCase(); cdPaintTex(); vwBg(); if (!g.running) { g.running = true; requestAnimationFrame(loop3D); } c3Reveal(v); }); return; }
   const g = init3D(); if (g && !UI.vw) { v.appendChild(g.r.domElement); if (!!C3.vinyl !== vinOn(c)) buildCase(); cdPaintTex(); vwBg(); if (!g.running) { g.running = true; requestAnimationFrame(loop3D); } }
@@ -15489,7 +15626,7 @@ function sxZoomBy(f) { UI.sx.z = Math.max(1, Math.min(5, (UI.sx.z || 1) * f)); i
 /* ---------- keys: Simple's own, and none of the Photoshop tool letters ---------- */
 addEventListener('keydown', e => { if (!sxOn() || UI.modal || $('#ctx') || UI.vw) return; const t = e.target, typing = t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable), L = sxSel();
   const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-  if (e.key === 'Escape') { stop(); if (typing) { t.blur(); return; } if (UI.sx.exp) return sxAct('cd-sx-expclose'); if (UI.sx.prev) return sxAct('cd-sx-lcancel'); if (UI.sx.tool && UI.sx.tool !== 'sel') return sxAct('cd-sx-done'); if (L) { cdPick(S.cd.sheet, []); UI.sx.tool = null; return sxPanel(); } return; }
+  if (e.key === 'Escape') { stop(); if (UI.sx.fdd) { UI.sx.fdd = null; sxPanel(); return; } if (typing) { t.blur(); return; } if (UI.sx.exp) return sxAct('cd-sx-expclose'); if (UI.sx.prev) return sxAct('cd-sx-lcancel'); if (UI.sx.tool && UI.sx.tool !== 'sel') return sxAct('cd-sx-done'); if (L) { cdPick(S.cd.sheet, []); UI.sx.tool = null; return sxPanel(); } return; }
   if (typing) return;
   if ((e.key === 'Delete' || e.key === 'Backspace') && L) { stop(); return sxDel(L); }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[jd]$/i.test(e.key) && L) { stop(); return sxDup(L); }
@@ -15497,6 +15634,7 @@ addEventListener('keydown', e => { if (!sxOn() || UI.modal || $('#ctx') || UI.vw
   if ((e.ctrlKey || e.metaKey) && (e.key === '0' || e.key === '=' || e.key === '+' || e.key === '-')) { stop(); return sxZoomBy(e.key === '0' ? 0 : e.key === '-' ? 1 / 1.25 : 1.25); }
   if (e.key === 'Tab' && document.activeElement && document.activeElement.id === 'sxcv') { const sd = design(cdCol())[S.cd.sheet], ls = sd.layers.filter(l => !l.hidden && l.type !== 'adj' && !l.clip); if (!ls.length) return; stop(); const i = ls.indexOf(L), n = ls[((i < 0 ? (e.shiftKey ? 0 : -1) : i) + (e.shiftKey ? -1 : 1) + ls.length) % ls.length]; cdPick(S.cd.sheet, [n.id]); UI.sx.tool = 'sel'; return sxPanel(); }
   if (e.key === 'Enter' && L && L.type === 'text') { stop(); return sxOpenEdit(); }
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'p' || e.key === 'P')) { stop(); return sxAct('cd-sx-panel'); }
   if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && /[a-z]/i.test(e.key)) e.stopImmediatePropagation(); /* the single-letter tool keys stay in Advanced; every Ctrl shortcut works in Simple too */
 }, true);
 
@@ -15521,7 +15659,7 @@ function sxMove(L, how) { const f = findLayer(L.id); if (!f) return; H.t = 0; co
 
 
 /* ---------- the bottom: the tool strip, or a sheet ---------- */
-function sxSlotHTML(c) { return sxIntroHTML() + sxSlotHTML2(c); } /* the one-time note sits above the tools, not over the art */
+function sxSlotHTML(c) { return sxDockBarHTML() + sxIntroHTML() + sxSlotHTML2(c); } /* the one-time note sits above the tools, not over the art */
 function sxSlotHTML2(c) { const t = UI.sx.tool, L = sxSel();
   if (sxIsSpine(S.cd.sheet) && t !== 'layouts' && t !== 'case' && t !== 'songs') return sxSheet('spines', c);
   if ((t === 'sel' || !t) && L) return sxSheet(sxKind(L), c, L); /* also a selection made on the 3D case */
@@ -15546,6 +15684,23 @@ const sxSwatches = (act, cur, c, extra = []) => { const cols = [...new Set([...e
   return `<div class="sx-row" role="group" aria-label="Colours">${cols.map(x => x === 'none' ? `<button class="sx-chip ${cur === 'none' ? 'on' : ''}" data-act="${act}" data-k="none">Wrap the back art</button>` : x === 'silver' ? `<button class="sx-chip ${cur === 'silver' ? 'on' : ''}" data-act="${act}" data-k="silver">Unprinted silver</button>` : `<button class="sx-sw ${toHex(cur || '') === x && cur !== 'none' && cur !== 'silver' ? 'on' : ''}" style="background:${x}" data-act="${act}" data-k="${x}" aria-label="Colour ${x}" title="${x}"></button>`).join('')}<label class="sx-cust">Custom <input type="color" data-sx="${act}" value="${toHex(cur && cur !== 'none' && cur !== 'silver' ? cur : '#ffffff')}" aria-label="Custom colour"></label></div>`; };
 const SX_FONTS = ['Archivo', 'Work Sans', 'Space Grotesk', 'Oswald', 'Anton', 'Bebas Neue', 'Archivo Black', 'Unbounded', 'Playfair Display', 'Fraunces', 'Cormorant Garamond', 'DM Serif Display', 'Righteous', 'Bungee', 'Monoton', 'Permanent Marker', 'Caveat', 'Courier New'];
 const sxFonts = () => SX_FONTS.filter(n => fontEntry(n));
+/* the font drop-down: Popular, your uploads, every font on this computer, then the rest of the library; type to search */
+function sxFontDD(cur, act) { cur = cur || 'Arial'; const open = UI.sx.fdd === act;
+  return `<div class="sx-fdd ${open ? 'open' : ''}"><button class="sx-fddb" data-act="cd-sx-fdd" data-k="${act}" aria-haspopup="listbox" aria-expanded="${open}" title="Choose a font" style="font-family:${esc(fontStack(cur))}"><span>${esc(cur)}</span>${ico('down', 16)}</button>${open ? sxFontListHTML(cur, act) : ''}</div>`; }
+function sxFontListHTML(cur, act) { const pop = sxFonts(), seen = new Set(pop), up = (S.cd.fonts || []).map(f => f.n).filter(n => !seen.has(n) && seen.add(n)), sys = localFonts().filter(n => !seen.has(n) && seen.add(n)), rest = FONT_LIB.map(f => f.n).filter(n => !seen.has(n) && seen.add(n));
+  const groups = [['Popular', pop], ['Uploaded', up], ['On this computer', sys], ['More fonts', rest]], n = seen.size;
+  const wait = !SYS.names && window.queryLocalFonts ? '<p class="sx-note2" style="padding:4px 6px">Finding the fonts on this computer…</p>' : '';
+  return `<div class="sx-fdl"><input class="sx-in sx-fq" type="search" placeholder="Search ${n} fonts" aria-label="Search fonts" autocomplete="off" spellcheck="false"><div class="sx-fls" role="listbox" aria-label="Fonts">${groups.map(([h, ns]) => ns.length ? `<h3>${h}</h3>` + ns.map(f => `<button class="sx-fi ${f === cur ? 'on' : ''}" role="option" aria-selected="${f === cur}" data-act="${act}" data-k="${esc(f)}" data-n="${esc(f.toLowerCase())}" style="font-family:${esc(fontStack(f))}">${esc(f)}</button>`).join('') : '').join('')}${wait}</div></div>`; }
+function sxFddOpen(q) { const i = $('#sxslot .sx-fq'); if (!i) return; if (q) { i.value = q; sxFddFilter(i); } i.focus({ preventScroll: true }); const on = $('#sxslot .sx-fi.on'); if (on && !q) on.scrollIntoView({ block: 'center' }); }
+function sxFddFilter(i) { const q = i.value.trim().toLowerCase(), box = i.closest('.sx-fdl'); if (!box) return; let h = null, any = false;
+  for (const el of box.querySelectorAll('.sx-fls > *')) { if (el.tagName === 'H3') { if (h) h.hidden = !any; h = el; any = false; continue; } if (!el.classList.contains('sx-fi')) continue; const ok = !q || el.dataset.n.includes(q); el.hidden = !ok; if (ok) any = true; }
+  if (h) h.hidden = !any; box.querySelectorAll('.sx-fi.kb').forEach(x => x.classList.remove('kb')); const f = q && box.querySelector('.sx-fi:not([hidden])'); if (f) f.classList.add('kb'); }
+document.addEventListener('input', e => { const t = e.target; if (t instanceof Element && t.classList.contains('sx-fq')) sxFddFilter(t); });
+document.addEventListener('keydown', e => { const t = e.target; if (!(t instanceof Element) || !t.classList.contains('sx-fq')) return;
+  if (e.key === 'Enter') { const f = t.closest('.sx-fdl').querySelector('.sx-fi.kb') || t.closest('.sx-fdl').querySelector('.sx-fi:not([hidden])'); if (f) { e.preventDefault(); f.click(); } }
+  if (e.key === 'ArrowDown') { const f = t.closest('.sx-fdl').querySelector('.sx-fi:not([hidden])'); if (f) { e.preventDefault(); f.focus(); } } }, true);
+/* a click anywhere else closes the list (without redrawing under the pointer) */
+document.addEventListener('pointerdown', e => { if (!UI.sx || !UI.sx.fdd || !(e.target instanceof Element) || e.target.closest('.sx-fdd')) return; UI.sx.fdd = null; document.querySelectorAll('.sx-fdd.open').forEach(d => { d.classList.remove('open'); const l = d.querySelector('.sx-fdl'); if (l) l.remove(); const b = d.querySelector('.sx-fddb'); if (b) b.setAttribute('aria-expanded', 'false'); }); }, true);
 const SX_STYLES = [['none', 'None'], ['outline', 'Outline'], ['shadow', 'Shadow'], ['glow', 'Glow'], ['neon', 'Neon']];
 const SX_BODY = {
   addtext(c) { const A = projArtist(c);
@@ -15553,7 +15708,7 @@ const SX_BODY = {
   text(c, L, pill) {
     if (pill === 'edit') return `<textarea class="sx-ta" data-sx="text" aria-label="Words" rows="2">${esc(L.text)}</textarea>${L.tl ? '<p class="sx-note2">This is a song list. Songs › Update song list rewrites it from your songs.</p>' : ''}${sxEverywhere(c, L)}`;
     if (pill === 'font') { sxFonts().forEach(n => linkFont(fontEntry(n))); const all = [...FONT_LIB.map(f => f.n), ...(S.cd.fonts || []).map(f => f.n)];
-      return `<div class="sx-row">${sxFonts().map(n => `<button class="sx-chip sx-font ${L.font === n ? 'on' : ''}" data-act="cd-sx-font" data-k="${esc(n)}" style="font-family:${esc(fontStack(n))}">${esc(n)}</button>`).join('')}</div><div class="sx-row"><label class="sx-lab" for="sxallf">All fonts</label><select class="sx-sel" id="sxallf" data-sx="font">${[...new Set(all)].map(n => `<option ${n === L.font ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><button class="sx-chip ${(L.weight || 400) >= 600 ? 'on' : ''}" data-act="cd-sx-bold">Bold</button></div>`; }
+      return `<div class="sx-row" style="align-items:flex-start">${sxFontDD(L.font, 'cd-sx-font')}<button class="sx-chip ${(L.weight || 400) >= 600 ? 'on' : ''}" data-act="cd-sx-bold">Bold</button></div>`; }
     if (pill === 'colour') return sxSwatches('cd-sx-color', L.color, c);
     if (pill === 'style') { const S2 = L.smStyle || { k: sxStyleOf(L), s: 50 };
       return `<div class="sx-row">${SX_STYLES.map(([k, l]) => `<button class="sx-chip ${S2.k === k ? 'on' : ''}" data-act="cd-sx-style" data-k="${k}">${l}</button>`).join('')}<button class="sx-chip ${L.caps ? 'on' : ''}" data-act="cd-sx-caps">Capitals</button><button class="sx-chip ${L.italic ? 'on' : ''}" data-act="cd-sx-italic">Italic</button></div>${S2.k !== 'none' ? `<div class="sx-row">${sxSlider('strength', 'Strength', S2.s, 0, 100, 1)}</div>` : ''}`; }
@@ -15602,7 +15757,7 @@ const SX_BODY = {
   spines(c) { const vin = vinOn(c), keys = vin ? ['vSpine'] : ['spineL', 'spineR'], D = design(c), L = sxSpineText(D[keys[0]], keys[0], false), same = UI.sx.spSame !== false;
     sxFonts().slice(0, 8).forEach(n => linkFont(fontEntry(n)));
     return `<div class="sx-row"><label class="sx-lab" for="sxspt">Spine words</label><input class="sx-in" id="sxspt" data-sx="spinetext" value="${esc(L ? L.text : '')}" placeholder="${esc((projArtist(c) + '  ·  ' + c.name).toUpperCase())}">${vin ? '' : `<button class="sx-chip ${same ? 'on' : ''}" data-act="cd-sx-spsame">Same on both spines</button>`}</div>
-      <div class="sx-row"><span class="sx-lab">Font</span>${sxFonts().slice(0, 8).map(n => `<button class="sx-chip sx-font ${L && L.font === n ? 'on' : ''}" data-act="cd-sx-spfont" data-k="${esc(n)}" style="font-family:${esc(fontStack(n))}">${esc(n)}</button>`).join('')}</div>
+      <div class="sx-row" style="align-items:flex-start"><span class="sx-lab" style="padding-top:12px">Font</span>${sxFontDD(L && L.font, 'cd-sx-spfont')}</div>
       <div class="sx-row">${sxSlider('spsize', 'Size', L ? Math.round(L.size * 2.835) : 8, 3, vin ? 10 : 16, 1)}</div>
       <div class="sx-grp"><h3>Words colour</h3>${sxSwatches('cd-sx-spcolor', L ? L.color : '#ffffff', c)}</div>
       <div class="sx-grp"><h3>Spine colour</h3>${sxSwatches('cd-sx-spbg', D[keys[0]].bg, c, vin ? [] : ['none'])}</div>`; }
@@ -15718,7 +15873,12 @@ function sxLayoutApply(id) { const c = cdCol(), vin = vinOn(c), nd = sxLayoutBui
 function sxAct(a, el = { dataset: {} }) {
   const c = cdCol(); if (!c) return; const k = el.dataset.k, id = el.dataset.id, L = sxSel(), key = S.cd.sheet, sd = design(c)[key], sh = SHEETS[key];
   const tool = t => { UI.sx.tool = t; UI.sx.replace = false; UI.sx.prev = null; if (t !== 'sel' && t !== 'layers' && L && t !== 'bg') cdPick(key, []); sxPanel(); }; /* every tool works on the 3D case too */
+  if (a === 'cd-sx-font' || a === 'cd-sx-spfont') { UI.sx.fdd = null; const ae = document.activeElement; if (ae && ae.closest && ae.closest('.sx-fdd')) ae.blur(); }
   switch (a) {
+    case 'cd-sx-panel': sxDockSet({ off: !sxDock().off }); return;
+    case 'cd-sx-dock': sxDockSet({ m: k, off: false }); return;
+    case 'cd-sx-fdd': UI.sx.fdd = UI.sx.fdd === k ? null : k; if (UI.sx.fdd) { FONT_LIB.forEach(linkFont); if (!SYS.names) sysFontsLoad().then(() => { if (UI.sx.fdd) { const q = $('#sxslot .sx-fq'), v = q ? q.value : ''; sxPanel(); sxFddOpen(v); } }); }
+      sxPanel(); if (UI.sx.fdd) sxFddOpen(); return;
     case 'cd-sx-undo': cdUndo(); break;
     case 'cd-sx-redo': cdRedo(); break;
     case 'cd-sx-intro': S.prefs.sxSeen = 1; save(); { const i = $('.sx-intro'); if (i) i.remove(); requestAnimationFrame(sxPaint); } break;
