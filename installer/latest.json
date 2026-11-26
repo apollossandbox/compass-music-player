@@ -1,5 +1,5 @@
 {
-  "version": "2.0.98",
+  "version": "2.0.99",
   "installerVersion": "2.0.95",
   "live": {
     "shell": "caad4f44004ff4c6",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "585ee3fbffadaede6457dae65a2d336112241e5d0588cd7746381ddf135033b0",
-        "size": 2145206
+        "sha256": "334a5928909c7b34a45cbf914f5be8d598a36d74a64c5030bc47d52a8f03003b",
+        "size": 2145635
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,16 @@
   "file": "Compass-Setup.exe",
   "size": 85274252,
   "sha256": "dc81188ebaca8ad57a1ad942cd82256f5ab24292c315baacb5f19e06d63adb5a",
-  "notes": "Music Store: albums can be sold with paid checkout (Stripe). Buy $X.XX opens a short check in your browser, then Stripe; the sealed copy arrives in your library after payment. Free albums and redeem codes work as before. Checkout turns on per album once the store owner enables it.",
+  "notes": "The CD Creator in its own window now fills the whole window, edge to edge.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.99",
+      "d": "2026-11-26",
+      "items": [
+        "The CD Creator in its own window now fills the whole window, edge to edge."
+      ]
+    },
     {
       "v": "2.0.98",
       "d": "2026-11-26",
@@ -268,13 +275,6 @@
       "d": "2026-11-26",
       "items": [
         "The app and the web player on the same computer now share playback: each shows what the other plays, and pausing or skipping on one controls the other (unless Playback sync is off). Starting a new song plays it where you pressed it."
-      ]
-    },
-    {
-      "v": "2.0.79",
-      "d": "2026-11-26",
-      "items": [
-        "Switching pages no longer moves buttons; only the control you press animates."
       ]
     }
   ]
