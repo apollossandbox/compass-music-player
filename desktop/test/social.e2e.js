@@ -142,7 +142,7 @@ const dataUrl = b => 'data:image/png;base64,' + b.toString('base64');
   ok('server: the picture is stored encrypted (no PNG/WebP header)', blobs.length === 1 && !/PNG|WEBP|RIFF/.test(blobText.slice(0, 64)), blobs.length);
   /* bob: a request (he doesn't follow alice) */
   ok('bob: the chat lands in Requests', await until(B, () => /Requests\s*1/.test((document.querySelector('#soc-ml .sm-tabs') || {}).textContent || ''), null, 20000));
-  ok('bob: the sidebar shows a count on Social', await until(B, () => (document.querySelector('#side .navbtn[data-view="social"] em') || {}).textContent === '1'));
+  ok('bob: the sidebar shows a count on Feed (the request plus his new notifications)', await until(B, () => { const t = (document.querySelector('#side .navbtn[data-view="social"] em') || {}).textContent; return UI.socBadge === 1 && +t === 1 + (UI.socNotifN || 0); }));
   await B.w.click('#soc-ml [data-act="msg-box"][data-k="requests"]');
   ok('bob: the request preview is decrypted on his computer', await until(B, () => /You: |Cover idea|pineapple/.test((document.querySelector('#soc-ml .sm-row') || {}).textContent || '')));
   await B.w.click('#soc-ml .sm-row');
