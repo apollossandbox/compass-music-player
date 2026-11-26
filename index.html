@@ -7479,6 +7479,85 @@ PSU.lrow = () => { const sd = design(cdCol())[S.cd.sheet]; if (!sd) return; $$('
   if (L.type === 'adj' && th) { th.className = 'th adj'; th.innerHTML = ico('psAdj', 16); th.title = PSU_ADJ[L.adj.k] ? PSU_ADJ[L.adj.k].n : 'Adjustment'; }
   if (L.mask && L.mask.src && th) { const u = srcs[L.mask.src]; th.insertAdjacentHTML('afterend', `<span class="psu-mth ${UI.psMask === L.id ? 'on' : ''} ${L.mask.off ? 'off' : ''}" data-mask="${L.id}" style="${u ? `background-image:url(${u})` : ''}" title="Layer mask${L.mask.off ? ' (disabled)' : ''}. Click to paint on it; Shift-click to turn it off or on" role="button" aria-label="Layer mask"></span>`); }
   r.classList.toggle('psu-clip', !!L.clip); }); };
+/* ---------- bh-psui part 5: layer masks (paint black or white on them), clipping masks (Alt-click a layer row, Alt+Ctrl+G),
+   Merge Down (Ctrl+E) and filters on pixel layers: Gaussian Blur, Motion Blur, Sharpen, Add Noise (Filter menu, Alt+Ctrl+F repeats). ---------- */
+/* a mask covers the layer's box (it moves, turns and scales with it): white shows, black hides */
+function psuMaskMake(L, how) { if (!L || L.locked) return lockedToast(); const w = L.w, h = layerH(L), k = Math.min(8, 2048 / Math.max(w, h)), cv = psuCanvas(w * k, h * k), x = cv.getContext('2d'), sheet = (findLayer(L.id) || {}).sheet;
+  const sel = PSU.sel && PSU.sel.sheet === sheet ? CIE.sel.forLayer(psuLM(L, cv.width, cv.height, 1), cv.width, cv.height) : null; if ((how === 'sel' || how === 'hidesel') && !sel) how = how === 'sel' ? 'all' : 'none';
+  if (how !== 'none') { if (how === 'sel') x.drawImage(sel, 0, 0); else { x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); if (how === 'hidesel') { x.globalCompositeOperation = 'destination-out'; x.drawImage(sel, 0, 0); } } }
+  const key = 'cdimg:' + uid(); psuLive(key, cv); psuStore(key, cv).then(() => renderPsLayers()); L.mask = { src: key }; UI.psMask = L.id; UI.psStep = 'Add Layer Mask'; save(); renderCdPanel(); cdDirty(); }
+function psuMaskApplyPx(L) { if (!L.mask) return; if (L.type !== 'img') return toast('Rasterize the layer first (Layer › Rasterize), then apply its mask.'); const cv = psuPx(L.src), mc = psuPx(L.mask.src); if (!cv || !mc) return toast('The layer is still loading. Try again in a moment.');
+  const m = psuLM(L, cv.width, cv.height), bm = psuLM(L, mc.width, mc.height, 1), x = cv.getContext('2d'); x.save(); x.setTransform(m.inverse().multiply(bm)); x.globalCompositeOperation = 'destination-in'; x.drawImage(mc, 0, 0); x.restore(); delete L.mask; UI.psMask = null; psuCommit(L.id, false, 'Apply Layer Mask'); renderCdPanel(); }
+Object.assign(PSU_ACTS, {
+  'cd-ps-mask': el => { const L = selLayer(); if (!L) return toast('Pick a layer to add a mask to.'); if (L.mask) { UI.psMask = L.id; renderPsLayers(); return; } psuMaskMake(L, el.dataset.k || (PSU.sel ? 'sel' : 'all')); },
+  'cd-ps-maskdel': () => { const L = selLayer(); if (!L || !L.mask) return; if (L.locked) return lockedToast(); delete L.mask; UI.psMask = null; UI.psStep = 'Delete Layer Mask'; save(); renderCdPanel(); cdDirty(); },
+  'cd-ps-maskapply': () => { const L = selLayer(); if (L && L.mask && !L.locked) psuMaskApplyPx(L); },
+  'cd-ps-maskoff': () => { const L = selLayer(); if (!L || !L.mask) return; L.mask.off = !L.mask.off; UI.psStep = L.mask.off ? 'Disable Layer Mask' : 'Enable Layer Mask'; save(); renderPsLayers(); cdDirty(); },
+  'cd-ps-clip': () => psuClip(), 'cd-ps-merge': () => psuMergeDown()
+});
+PSU_LFOOT.unshift(() => `<button data-act="cd-ps-mask" title="Add a layer mask (from the selection when there is one)" aria-label="Add layer mask">${ico('psMask', 15)}</button>`);
+/* the mask thumbnail: click paints on the mask, Shift-click turns it off or on; the layer thumbnail goes back to the pixels */
+document.addEventListener('click', e => { const t = e.target instanceof Element && e.target.closest('#pslayers .psu-mth, #pslayers .psl .th'); if (!t) return; const row = t.closest('.psl[data-psl]'), f = row && findLayer(row.dataset.psl); if (!f) return;
+  if (t.classList.contains('psu-mth')) { e.stopPropagation(); e.preventDefault(); if (e.shiftKey) { f.L.mask.off = !f.L.mask.off; UI.psStep = 'Layer Mask'; save(); } else { UI.psMask = f.L.id; if (!selIds().includes(f.L.id)) cdPick(f.sheet, [f.L.id]); } renderCdPanel(); cdDirty(); return; }
+  if (UI.psMask === f.L.id) { UI.psMask = null; } }, true);
+/* clipping masks: a clipped layer shows only where the layer under it (its base) has pixels */
+function psuClip() { const ls = selLayers().filter(l => !l.locked), f = ls[0] && findLayer(ls[0].id); if (!f) return toast('Pick the layer to clip to the one below it.'); const on = !ls.every(l => l.clip);
+  if (on && ls.every(l => f.sd.layers.indexOf(l) === 0)) return toast('There is no layer below to clip to.'); ls.forEach(l => { if (on) l.clip = true; else delete l.clip; }); UI.psStep = on ? 'Create Clipping Mask' : 'Release Clipping Mask'; save(); renderPsLayers(); renderPsProps(); cdDirty(); }
+document.addEventListener('click', e => { if (!e.altKey) return; const row = e.target instanceof Element && e.target.closest('#pslayers .psl[data-psl]'); if (!row || e.target.closest('.eye, .lk')) return; const f = findLayer(row.dataset.psl); if (!f) return; e.stopPropagation(); e.preventDefault();
+  if (f.L.locked) return lockedToast(); if (!f.L.clip && f.sd.layers.indexOf(f.L) === 0) return toast('There is no layer below to clip to.'); if (f.L.clip) delete f.L.clip; else f.L.clip = true; UI.psStep = f.L.clip ? 'Create Clipping Mask' : 'Release Clipping Mask'; save(); renderPsLayers(); cdDirty(); }, true);
+PSR_DRAW.push((x, L, p, arr, i) => { if (!arr || i < 0) return false;
+  if (L.clip) { let j = i - 1; while (j >= 0 && arr[j].clip) j--; return j >= 0 && !arr[j].hidden ? true : j >= 0; } /* drawn with its base (hidden base: hidden too) */
+  if (!(arr[i + 1] && arr[i + 1].clip)) return false;
+  const T = x.getTransform(), o = psuOff(x.canvas), ox = o.getContext('2d'); ox.setTransform(T); drawLayer(ox, { ...L, op: 1, blend: undefined }, p); ox.setTransform(1, 0, 0, 1, 0, 0);
+  const a = psuOff(x.canvas); a.getContext('2d').drawImage(o, 0, 0); /* the base's shape */
+  for (let j = i + 1; j < arr.length && arr[j].clip; j++) { const C = arr[j]; if (C.hidden) continue;
+    if (C.type === 'adj') { ox.setTransform(T); psuAdjDraw(ox, C, p, a); ox.setTransform(1, 0, 0, 1, 0, 0); continue; }
+    const t = psuOff(x.canvas), tx = t.getContext('2d'); tx.setTransform(T); drawLayer(tx, { ...C, clip: false, op: 1, blend: undefined }, p); tx.setTransform(1, 0, 0, 1, 0, 0); tx.globalCompositeOperation = 'destination-in'; tx.drawImage(a, 0, 0);
+    ox.globalAlpha = C.op ?? 1; ox.globalCompositeOperation = C.blend || 'source-over'; ox.drawImage(t, 0, 0); ox.globalAlpha = 1; ox.globalCompositeOperation = 'source-over'; psuFree(t); }
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = L.op ?? 1; x.globalCompositeOperation = L.blend || 'source-over'; x.drawImage(o, 0, 0); x.restore(); psuFree(o); psuFree(a); return true; });
+/* Merge Down (Ctrl+E): the layer and the one under it become one pixel layer, as they look */
+function psuMergeDown() { const L = selLayer(), f = L && findLayer(L.id); if (!f) return; const ls = f.sd.layers, i = ls.indexOf(L); if (i <= 0) return toast('There is no layer below to merge with.'); const B = ls[i - 1]; if (L.locked || B.locked) return lockedToast();
+  const sheet = f.sheet, sh = SHEETS[sheet], TW = sh.w + 2 * BLEED, TH = sh.h + 2 * BLEED, k = Math.min(10, 2400 / Math.max(TW, TH)), cv = psuCanvas(TW * k, TH * k), x = cv.getContext('2d', { willReadFrequently: true });
+  const pair = [B, L].filter(l => !l.hidden); pair.forEach(l => PSR.arr.set(l, pair)); x.translate(BLEED * k, BLEED * k); pair.forEach(l => drawLayer(x, l, k)); /* the two as they stack (a clipped or adjustment layer works on the one under it) */
+  const key = 'cdimg:' + uid(); psuLive(key, cv); psuStore(key, cv).then(() => renderPsLayers());
+  const N = { id: B.id, op: 1, rot: 0, type: 'img', px: 1, src: key, name: B.name || layerName(B), ar: TW / TH, w: TW, x: sh.w / 2, y: sh.h / 2 }; if (B.g) { N.g = B.g; N.gn = B.gn; }
+  ls.splice(i - 1, 2, N); grpFix(f.sd); cdPick(sheet, [N.id]); UI.psMask = null; UI.psStep = 'Merge Down'; save(); renderCdPanel(); cdDirty(); }
+/* ---------- filters ---------- */
+const psuGauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const PSU_FX = {
+  gblur: { n: 'Gaussian Blur', sub: 'Blur', d: { r: 4 }, ui: [['r', 'Radius', .1, 100, .1, ' px']], run(src, dst, o) { const x = dst.getContext('2d'); x.filter = `blur(${o.r}px)`; x.drawImage(src, 0, 0); x.filter = 'none'; } },
+  mblur: { n: 'Motion Blur', sub: 'Blur', d: { a: 0, dist: 20 }, ui: [['a', 'Angle', -90, 90, 1, '°'], ['dist', 'Distance', 1, 300, 1, ' px']],
+    run(src, dst, o) { const x = dst.getContext('2d'), n = Math.max(2, Math.min(64, Math.round(o.dist))), r = o.a * Math.PI / 180; for (let i = 0; i < n; i++) { const t = (i / (n - 1) - .5) * o.dist; x.globalAlpha = 1 / (i + 1); x.drawImage(src, Math.cos(r) * t, -Math.sin(r) * t); } x.globalAlpha = 1; } },
+  sharpen: { n: 'Sharpen', sub: 'Sharpen', d: { amt: 100, r: 1.5 }, ui: [['amt', 'Amount', 1, 500, 1, ' %'], ['r', 'Radius', .1, 20, .1, ' px']],
+    run(src, dst, o) { const W = src.width, Hh = src.height, b = psuCanvas(W, Hh), bx = b.getContext('2d', { willReadFrequently: true }); bx.filter = `blur(${o.r}px)`; bx.drawImage(src, 0, 0); const bd = bx.getImageData(0, 0, W, Hh).data, id = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, Hh), d = id.data, a = o.amt / 100;
+      for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; for (let c = 0; c < 3; c++) d[i + c] = psuClamp(d[i + c] + a * (d[i + c] - bd[i + c])); } dst.getContext('2d').putImageData(id, 0, 0); } },
+  noise: { n: 'Add Noise', sub: 'Noise', d: { amt: 12, gauss: true, mono: false }, ui: [['amt', 'Amount', .1, 100, .1, ' %'], ['gauss', 'Gaussian Distribution'], ['mono', 'Monochromatic']],
+    run(src, dst, o) { const W = src.width, Hh = src.height, id = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, Hh), d = id.data, s = o.amt / 100 * 255 * (o.gauss ? .5 : 1), rn = () => o.gauss ? psuGauss() : Math.random() * 2 - 1;
+      for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; if (o.mono) { const n = rn() * s; d[i] = psuClamp(d[i] + n); d[i + 1] = psuClamp(d[i + 1] + n); d[i + 2] = psuClamp(d[i + 2] + n); } else for (let c = 0; c < 3; c++) d[i + c] = psuClamp(d[i + c] + rn() * s); } dst.getContext('2d').putImageData(id, 0, 0); } }
+};
+function psuFxTarget() { const L = selLayer(); if (!L) { toast('Pick a pixel layer to filter.'); return null; } if (L.locked) { lockedToast(); return null; } if (L.type === 'text' || L.type === 'shape') { psuAskRaster(L); return null; } if (L.type === 'adj' && UI.psMask !== L.id) { toast('Filters work on pixels: pick a pixel layer or a mask.'); return null; } return psuPaintTarget(UI.cdSel.sheet); }
+function psuFxRun(k, o, T, base, selC) { const { cv } = T, out = psuCanvas(cv.width, cv.height); PSU_FX[k].run(base, out, o); const x = cv.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(base, 0, 0); x.globalCompositeOperation = 'source-over';
+  if (selC) { const ox = out.getContext('2d'); ox.globalCompositeOperation = 'destination-in'; ox.drawImage(selC, 0, 0); x.globalCompositeOperation = 'destination-out'; x.drawImage(selC, 0, 0); x.globalCompositeOperation = 'lighter'; x.drawImage(out, 0, 0); x.globalCompositeOperation = 'source-over'; }
+  else { x.globalCompositeOperation = 'copy'; x.drawImage(out, 0, 0); x.globalCompositeOperation = 'source-over'; } cdDirty(); }
+function psuFilter(k, again) { const T = psuFxTarget(); if (!T) return; const F = PSU_FX[k], { L, cv } = T, base = psuCopy(cv), m = T.mask ? psuLM(L, cv.width, cv.height, 1) : psuLM(L, cv.width, cv.height), selC = PSU.sel && PSU.sel.sheet === UI.cdSel.sheet ? CIE.sel.forLayer(m, cv.width, cv.height) : null;
+  const done = o => { psuFxRun(k, o, T, base, selC); PSU.lastFx = { k, o: { ...o } }; psuCommit(L.id, !!T.mask, F.n); }, restore = () => { const x = cv.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(base, 0, 0); x.globalCompositeOperation = 'source-over'; cdDirty(); };
+  if (again) return done({ ...F.d, ...again }); const o = { ...F.d, ...((PSU.lastFx && PSU.lastFx.k === k) ? PSU.lastFx.o : {}) };
+  const read = d => F.ui.forEach(([q]) => { const t = d.querySelector(`[data-k="${q}"][type=number]`) || d.querySelector(`[data-k="${q}"]`); if (t) o[q] = t.type === 'checkbox' ? t.checked : +t.value; });
+  psuDlg({ title: F.n, preview: true, body: F.ui.map(([q, l, mn, mx, st, u]) => mn == null ? `<label class="pso-chk"><input type="checkbox" data-k="${q}" ${o[q] ? 'checked' : ''}>${l}</label>` : psuSl(q, l, mn, mx, st, o[q], u)).join('') + '<p class="psu-note">Pixels are measured on the layer.</p>',
+    input(d) { read(d); clearTimeout(PSU.fxT); PSU.fxT = setTimeout(() => { if (!PSU.dlg) return; if (d.querySelector('[data-dlgprev]').checked) psuFxRun(k, o, T, base, selC); else restore(); }, 60); }, ok(d) { clearTimeout(PSU.fxT); read(d); done(o); }, cancel() { clearTimeout(PSU.fxT); restore(); } }); }
+PSU_ACTS['cd-ps-filter'] = el => psuFilter(el.dataset.k); PSU_ACTS['cd-ps-lastfx'] = () => { if (PSU.lastFx) psuFilter(PSU.lastFx.k, PSU.lastFx.o); };
+psuMenuAdd('filter', () => { const L = selLayer(), ok = !!L && (L.type === 'img' || UI.psMask === L.id), subs = {}; Object.entries(PSU_FX).forEach(([k, F]) => (subs[F.sub] = subs[F.sub] || []).push({ label: F.n + '…', act: 'cd-ps-filter', k, disabled: !ok }));
+  return [{ label: PSU.lastFx ? 'Last Filter: ' + PSU_FX[PSU.lastFx.k].n : 'Last Filter', act: 'cd-ps-lastfx', kbd: 'Alt+' + MOD + 'F', disabled: !ok || !PSU.lastFx }, { sep: 1 }, ...Object.entries(subs).map(([s, items]) => ({ label: s, sub: items })), ...(ok ? [] : [{ sep: 1 }, { label: 'Filters change pixels: pick a pixel layer or a mask.', act: 'cd-ps-none', disabled: true }])]; });
+psuMenuAdd('layer', () => { const L = selLayer(), has = !!(L && L.mask); return [{ sep: 1 },
+  { label: 'Layer Mask', icon: 'psMask', sub: [{ label: 'Reveal All', act: 'cd-ps-mask', k: 'all', disabled: !L || has }, { label: 'Hide All', act: 'cd-ps-mask', k: 'none', disabled: !L || has }, { label: 'Reveal Selection', act: 'cd-ps-mask', k: 'sel', disabled: !L || has || !PSU.sel }, { label: 'Hide Selection', act: 'cd-ps-mask', k: 'hidesel', disabled: !L || has || !PSU.sel }, { sep: 1 },
+    { label: 'Delete', act: 'cd-ps-maskdel', disabled: !has }, { label: 'Apply', act: 'cd-ps-maskapply', disabled: !has || L.type !== 'img' }, { label: has && L.mask.off ? 'Enable' : 'Disable', act: 'cd-ps-maskoff', disabled: !has }] },
+  { label: L && L.clip ? 'Release Clipping Mask' : 'Create Clipping Mask', act: 'cd-ps-clip', icon: 'psClip', kbd: 'Alt+' + MOD + 'G', disabled: !L }, { label: 'Merge Down', act: 'cd-ps-merge', kbd: MOD + 'E', disabled: !L }]; });
+PSU_KEYS.push(e => { const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (c && e.altKey && !e.shiftKey && k === 'g') { psuClip(); return true; }
+  if (c && e.altKey && !e.shiftKey && k === 'f') { PSU_ACTS['cd-ps-lastfx'](); return true; }
+  if (c && !e.altKey && !e.shiftKey && k === 'e') { psuMergeDown(); return true; }
+  if (!c && !e.altKey && e.key === '\\' && UI.psMask) { UI.psMask = null; renderPsLayers(); return true; }
+  return false; });
 /* ==== bh-psui:js:end ==== */
 /* ---------- 3D export: one zip with the case as a .glb (art built in, lid + disc animations), print files and a preview ---------- */
 const GLTF_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js';
