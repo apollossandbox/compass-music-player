@@ -2,6 +2,14 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.95 · 2026-11-26
+
+- The CD Creator can open in its own window: right-click CD Creator in the menu, or use the editor's Window menu, and choose Open in its own window. Edits show in the main app at once, its play buttons control the main player, and Put it back in Compass Music Player (or closing the window) brings it back.
+- Match to an Untitled link now opens your project in an Untitled window inside the app. Sign in to Untitled if asked, open the project, and choose Use this project: the tracklist order and cover go into the preview, and nothing changes until you apply. If the tracklist cannot be read, Save details for support writes a small file you can send us.
+- CD Creator parts bar: new Assembled and All parts views. All parts lays every part out at once, each facing you with its name; on the print sheet it shows every sheet on one board. Click a part to edit it.
+- Fixed: single-part views (such as Inner sleeve, Jacket front and back, Side A and B) could end turned sideways when Auto-rotate was on. Every part now ends facing you.
+- A short setup walkthrough for new users (theme, account, cloud, adding music, the menu, your phone). It can be replayed from Settings › Setup walkthrough › Start again. The web player has a short version too.
+
 ## 2.0.94 · 2026-11-26
 
 - Exported videos (showcase videos and CD animations) are always under 18 MB: the quality is set from the length, and a video that still comes out larger is made again smaller.
