@@ -1092,6 +1092,7 @@ body[data-view="cdplayer"] #main { background: radial-gradient(120% 85% at 50% 2
 .sp-3d { position: absolute; inset: 0; } .sp-3d canvas { width: 100% !important; height: 100% !important; display: block; cursor: grab; }
 /* while a 3D case is being made, its cover stands in (never a blank or frozen frame); then the case fades in */
 .c3-ph { position: absolute; left: 50%; top: 50%; height: 68%; width: auto; max-width: 90%; aspect-ratio: 1; object-fit: cover; transform: translate(-50%, -50%) scale(1.05); border-radius: 2px; box-shadow: 0 22px 44px -18px rgba(0,0,0,.65); opacity: 0; transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); pointer-events: none; }
+.kit-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; margin: 8px 0 2px; } .kit-list.off { display: none; } .kit-i { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; } .kit-i input { width: 16px; height: 16px; accent-color: var(--accent, #78bcff); } .kit-ed { align-items: flex-start; margin: 12px 0 4px; } .kit-ed span { display: grid; gap: 2px; }
 .c3-wait > .c3-ph { opacity: 1; transform: translate(-50%, -50%); transition: none; } .vw-stage > .c3-ph { height: 56%; } canvas.cd3d { transition: opacity .55s ease, transform .65s cubic-bezier(.2,.7,.2,1); } .c3-wait > canvas.cd3d { opacity: 0; transform: scale(.94); transition: none; } /* the cover shows at once; the 3D case fades and settles in over it */
 /* 3D off (Settings › Graphics): the flat jewel case, the booklet front in a thin clear case, sized to fit whatever box the 3D had */
 .c3-flat { position: absolute; inset: 0; container-type: size; display: grid; place-items: center; pointer-events: none; }
@@ -4223,10 +4224,16 @@ function openModal(kind, id, x = {}) {
     <label class="lab" for="m-name">Name</label><input class="field" id="m-name" value="${esc(x.def)}" placeholder="${esc(x.def)}" autocomplete="off">
     <label class="lab" for="m-artist">Artist</label><input class="field" id="m-artist" value="${esc(myArtist())}" placeholder="Artist name" autocomplete="off">${syncPickHTML()}
     ${coverPickHTML(UI.mCoverDef, UI.mCoverHint)}`;
+  } else if (kind === 'cdkit') { const c = col(id), K = UI.kit, ks = printKeys(), vin = vinOn(c);
+    h = `<h2>Export ${vin ? 'vinyl' : 'CD'} kit</h2><p class="faint small" style="margin:-4px 0 6px">${esc(c.name)}: every panel at 300 dpi with bleed, ready to print. The editable file opens again in the CD Creator with every layer.</p>
+    <label class="lab">Panels</label>${seg('kitscope', [['all', 'All panels'], ['sel', 'Selected panels']], K.scope, 'cd-kitscope', 'full')}
+    <div class="kit-list ${K.scope === 'sel' ? '' : 'off'}" id="kitlist">${ks.map(k => `<label class="kit-i"><input type="checkbox" data-kitk="${k}" ${K.sel.has(k) ? 'checked' : ''}><span>${esc(SHEETS[k].name)}</span></label>`).join('')}</div>
+    <div class="two"><div><label class="lab">File type</label>${seg('kitfmt', [['png', 'PNG'], ['jpg', 'JPEG']], K.fmt, 'cd-kitfmt', 'full')}</div><div><label class="lab">Guides</label>${seg('kitguides', [['off', 'Without guides'], ['on', 'With guides']], K.guides, 'cd-kitguides', 'full')}</div></div>
+    <label class="kit-i kit-ed"><input type="checkbox" id="kit-edit" ${K.edit ? 'checked' : ''}><span><b>Include the editable file (.compasscd)</b><small class="faint">Import it later (CD Creator › Import) to keep editing every layer.</small></span></label>`;
   } else if (kind === 'cdimport') {
     const c = col(id), others = S.cols.filter(o => o.id !== id && cdOk(o) && !o.archived && S.cd.designs && S.cd.designs[o.id]);
     h = `<h2>Import a CD case</h2><p class="faint small" style="margin:-4px 0 6px">A copy replaces the case on ${esc(c.name)} so you can edit it. The design you have now stays under <b>Designs</b>.</p>
-    <div class="exp-opts"><label class="exp-o" role="button" tabindex="0">${ico('import', 22)}<b>From a file</b><span>A 3D CD (.glb), an Export for release (.zip), or kit.json with its panels from a <i>3D CD/kit</i> folder.</span><input type="file" id="cdimp-file" accept=".glb,.zip,.png,.json" multiple hidden></label></div>
+    <div class="exp-opts"><label class="exp-o" role="button" tabindex="0">${ico('import', 22)}<b>From a file</b><span>An editable CD file (.compasscd, or a CD kit zip that has one) keeps every layer. Also: a 3D CD (.glb), an Export for release (.zip), or kit.json with its panels from a <i>3D CD/kit</i> folder.</span><input type="file" id="cdimp-file" accept=".compasscd,.glb,.zip,.png,.json" multiple hidden></label></div>
     ${others.length ? `<h3 class="cdimp-h">From a project</h3><div class="cdimp-list">${others.map(o => `<button class="cdimp-o" data-act="cdimp-col" data-k="${o.id}"><span class="cdimp-art">${albumArt(o)}</span><b>${esc(o.name)}</b><small>${esc(projArtist(o) || '')}${o.example ? ' · example' : ''}</small></button>`).join('')}</div>` : ''}`;
   } else if (kind === 'delproj') {
     const c = col(id); h = `<h2>Delete ${esc(c.name)}</h2><p class="faint small" style="margin:-4px 0 6px">Where from?</p><div class="exp-opts del-opts">
@@ -4456,7 +4463,7 @@ function openModal(kind, id, x = {}) {
     <div class="dropzone" id="m-drop">${ico('import', 26)}<b>Drop the .zip here</b><span class="faint small">or loose audio and image files</span><button class="btn sm primary" data-act="zip-pick">Choose files</button></div>
     <p class="faint small" id="m-status" role="status"></p>`;
   }
-  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end">${EDIT_KINDS.includes(kind) && !x.isNew ? '<button class="btn edit-rev" data-act="edit-revert" title="Put everything back the way it was when this window opened">Revert changes</button><span class="grow"></span>' : ''}<button class="btn" data-act="${EDIT_KINDS.includes(kind) && !x.isNew ? 'edit-cancel' : 'close-modal'}">${kind === 'import' || kind === 'profile' || kind === 'cloudmgr' || kind === 'themes' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'folddel' ? folderDelBtns(id) : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}${kind === 'look' || kind === 'looktext' ? '<button class="btn primary" data-act="edit-save">Save</button>' : ''}</div>`;
+  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end">${EDIT_KINDS.includes(kind) && !x.isNew ? '<button class="btn edit-rev" data-act="edit-revert" title="Put everything back the way it was when this window opened">Revert changes</button><span class="grow"></span>' : ''}<button class="btn" data-act="${EDIT_KINDS.includes(kind) && !x.isNew ? 'edit-cancel' : 'close-modal'}">${kind === 'import' || kind === 'profile' || kind === 'cloudmgr' || kind === 'themes' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'cdkit' ? `<button class="btn primary" data-act="cd-kitgo">${ico('down', 14)} Export</button>` : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'folddel' ? folderDelBtns(id) : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}${kind === 'look' || kind === 'looktext' ? '<button class="btn primary" data-act="edit-save">Save</button>' : ''}</div>`;
   md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle' || kind === 'family' || kind === 'cloudmgr'); md.classList.toggle('xwide', kind === 'cloudmgr' || kind === 'themes'); md.classList.toggle('covm', kind === 'covers' || kind === 'covcam' || kind === 'trackmenu' || kind === 'ficon'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
   md.classList.toggle('dsm', kind === 'details'); if (kind !== 'details') md.classList.remove('dsv'); /* Song Details sheet (bh-details) */
   if (kind === 'qr') qrStart();
@@ -4815,7 +4822,7 @@ function paintSheet(x, key, sd, p, D, mode) { // mode: 'edit' | 'print' | undefi
 /* CD100 / CDT100 / UD100 guides, in the templates' own colours: blue bleed, pink trim, green safety, pink dashed folds */
 function paintGuides100(x, key, p) {
   const sh = SHEETS[key], B = BLEED * p, W = (sh.w + 2 * BLEED) * p, H = (sh.h + 2 * BLEED) * p, BL = '#5aa9e6', PK = '#ff5fa8', GR = '#5fd394', s = T100.safe;
-  x.save(); x.globalAlpha = .6; x.lineWidth = 1; // guides stay quieter than the art
+  x.save(); x.globalAlpha = .6; x.lineWidth = UI.gLW || 1; // guides stay quieter than the art
   const ring = (d, col, dash, cx = W / 2, cy = H / 2) => { x.strokeStyle = col; x.setLineDash(dash ? [5, 4] : []); x.beginPath(); x.arc(cx, cy, d / 2 * p, 0, Math.PI * 2); x.stroke(); };
   const box = (x0, y0, w, h, col, dash) => { x.strokeStyle = col; x.setLineDash(dash ? [5, 4] : []); x.strokeRect(B + x0 * p, B + y0 * p, w * p, h * p); };
   if (sh.disc) {
@@ -4838,7 +4845,7 @@ function paintGuides100(x, key, p) {
 /* vinyl guides, in the same colours as CD100: pink trim, green safety, blue hole; outside the trim is shaded */
 function paintGuidesVin(x, key, p) {
   const sh = SHEETS[key], B = BLEED * p, W = (sh.w + 2 * BLEED) * p, H = (sh.h + 2 * BLEED) * p, BL = '#5aa9e6', PK = '#ff5fa8', GR = '#5fd394';
-  x.save(); x.globalAlpha = .6; x.lineWidth = 1;
+  x.save(); x.globalAlpha = .6; x.lineWidth = UI.gLW || 1;
   const ring = (d, col, dash) => { x.strokeStyle = col; x.setLineDash(dash ? [5, 4] : []); x.beginPath(); x.arc(W / 2, H / 2, d / 2 * p, 0, Math.PI * 2); x.stroke(); };
   const box = (x0, y0, w, h, col, dash) => { x.strokeStyle = col; x.setLineDash(dash ? [5, 4] : []); x.strokeRect(B + x0 * p, B + y0 * p, w * p, h * p); };
   if (sh.disc) { x.fillStyle = 'rgba(12,12,14,.3)'; x.beginPath(); x.rect(0, 0, W, H); x.arc(W / 2, H / 2, sh.w / 2 * p, 0, Math.PI * 2, true); x.fill();
@@ -4850,15 +4857,16 @@ function paintGuidesVin(x, key, p) {
   x.restore();
 }
 /* print-ready canvas for one sheet: Classic keeps 3 mm bleed; CD100 uses the templates' 1/8 in bleed and a 122 mm disc square */
-function printSheetCanvas(k, d) {
+const sheetGuides = (x, k, p, d) => { UI.gLW = Math.max(1, Math.round(p / 4)); try { if (isVinD(d)) paintGuidesVin(x, k, p); else if (isCD100(d)) paintGuides100(x, k, p); else paintGuides(x, k, p); } finally { UI.gLW = 0; } }; /* the editor's trim, bleed and safety lines, drawn thick enough to read at 300 dpi */
+function printSheetCanvas(k, d, guides) {
   const sh = SHEETS[k], P = PRINTMM, cv = document.createElement('canvas'), x = cv.getContext('2d');
-  if (!isCD100(d) && !isVinD(d)) { cv.width = Math.round((sh.w + 2 * BLEED) * P); cv.height = Math.round((sh.h + 2 * BLEED) * P); paintSheet(x, k, d[k], P, d); return cv; }
+  if (!isCD100(d) && !isVinD(d)) { cv.width = Math.round((sh.w + 2 * BLEED) * P); cv.height = Math.round((sh.h + 2 * BLEED) * P); paintSheet(x, k, d[k], P, d); if (guides) sheetGuides(x, k, P, d); return cv; }
   const bl = isVinD(d) ? VIN.bleed : sh.disc ? 1 : T100.bleed, off = (bl - BLEED) * P; cv.width = Math.round((sh.w + 2 * bl) * P); cv.height = Math.round((sh.h + 2 * bl) * P);
-  if (d[k].bg && d[k].bg !== 'none') paintBg(x, d[k].bg, cv.width, cv.height); x.translate(off, off); paintSheet(x, k, d[k], P, d, 'print'); return cv;
+  if (d[k].bg && d[k].bg !== 'none') paintBg(x, d[k].bg, cv.width, cv.height); x.translate(off, off); paintSheet(x, k, d[k], P, d, 'print'); if (guides) sheetGuides(x, k, P, d); return cv;
 }
 function paintGuides(x, key, p) {
   const sh = SHEETS[key], B = BLEED * p, W = (sh.w + 2 * BLEED) * p, H = (sh.h + 2 * BLEED) * p;
-  x.save(); x.lineWidth = 1;
+  x.save(); x.lineWidth = UI.gLW || 1;
   const ring = (r, col, dash) => { x.strokeStyle = col; x.setLineDash(dash ? [5, 4] : []); x.beginPath(); x.arc(W / 2, H / 2, r * p, 0, Math.PI * 2); x.stroke(); };
   if (sh.disc) {
     x.fillStyle = 'rgba(12,12,14,.55)'; x.beginPath(); x.rect(0, 0, W, H); x.arc(W / 2, H / 2, 60 * p, 0, Math.PI * 2, true); x.fill();
@@ -6181,8 +6189,11 @@ function cdAct(a, el) {
     case 'cd-rot90': if (L && L.locked) { lockedToast(); break; } if (L) { L.rot = ((L.rot + 90 + 180) % 360) - 180; syncProps(); cdDirty(); save(); } break;
     case 'cd-tracklist': updateTracklist(c); break;
     case 'cd-reset': if (!confirmBtn(el, 'Click again to replace all panels')) break; if (vinOn(c)) cdDesign(c).vinyl = autoVinyl(c); else S.cd.designs[c.id] = autoDesign(c); UI.cdSel = null; refresh(); toast('Reset to ' + c.name + ' art'); break;
-    case 'cd-exportmenu': { const r = el.getBoundingClientRect(); ctxMenu(r.right - 240, r.bottom + 4, [{ head: 'Export' }, { label: 'Print files (300 dpi PNGs)', act: 'cd-print', icon: 'save' }, { label: '3D model (.glb) + print files', act: 'cd-export3d', icon: 'cube' }, ...(S.cd.view === '3d' ? [{ label: 'Picture of this view (PNG)', act: 'cd-snap', icon: 'image' }] : [])]); break; }
+    case 'cd-exportmenu': { const r = el.getBoundingClientRect(); ctxMenu(r.right - 240, r.bottom + 4, [{ head: 'Export' }, { label: 'CD kit… (PNG or JPEG, editable file)', act: 'cd-kitdlg', icon: 'down' }, { label: 'Print files (300 dpi PNGs)', act: 'cd-print', icon: 'save' }, { label: '3D model (.glb) + print files', act: 'cd-export3d', icon: 'cube' }, ...(S.cd.view === '3d' ? [{ label: 'Picture of this view (PNG)', act: 'cd-snap', icon: 'image' }] : [])]); break; }
     case 'cd-print': cdPrint(); break;
+    case 'cd-kitdlg': { const c = cdCol(); if (!c) break; const ks = printKeys(); UI.kit = { scope: UI.kit && UI.kit.scope || 'all', fmt: UI.kit && UI.kit.fmt || 'png', guides: UI.kit && UI.kit.guides || 'off', edit: UI.kit ? UI.kit.edit : true, sel: new Set(ks.includes(S.cd.sheet) ? [S.cd.sheet] : ks.slice(0, 1)) }; openModal('cdkit', c.id); requestAnimationFrame(applySlides); break; }
+    case 'cd-kitscope': case 'cd-kitfmt': case 'cd-kitguides': { if (!UI.kit) break; UI.kit[a.slice(6)] = k; $$('[data-act="' + a + '"]', el.parentElement).forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); }); applySlides(); if (a === 'cd-kitscope') { const l = $('#kitlist'); if (l) l.classList.toggle('off', k !== 'sel'); } break; }
+    case 'cd-kitgo': cdKitExport(); break;
     case 'cd-snap': cdSnap(); break;
     case 'cd-export3d': exportCD3D(); break;
     default: return false;
@@ -6205,6 +6216,40 @@ async function cdPrint() {
   const blob = await z.generateAsync({ type: 'blob' });
   try { await dl.save({ filename: slug(c.name) + (isVinD(d) ? '-vinyl-print-files.zip' : '-cd-print-files.zip'), data: blob }); toast('Print files saved'); } catch (e) { if (e && e.code !== 'declined') toast("Couldn't save print files"); }
 }
+/* ---------- CD kit (owner): all or chosen panels as PNG or JPEG, with or without the guides, plus an editable .compasscd
+   (the design as JSON and its pictures) that CD Creator › Import opens again with every layer ---------- */
+function kitSrcs(o, out = new Set()) { if (Array.isArray(o)) o.forEach(v => kitSrcs(v, out)); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { if (k === 'src' && typeof v === 'string' && v) out.add(v); else kitSrcs(v, out); } return out; }
+function kitSwap(o, map) { if (Array.isArray(o)) o.forEach(v => kitSwap(v, map)); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) { if (k === 'src' && typeof v === 'string' && map[v]) o[k] = map[v]; else kitSwap(v, map); } return o; }
+async function cdEditableBlob(c) { const D = JSON.parse(JSON.stringify(cdDesign(c))), z = new JSZip(), imgs = [];
+  let i = 0; for (const key of kitSrcs(D)) { let b = null; try { b = await DB.get(key); } catch (e) { } if (!b && srcs[key]) { try { b = await (await fetch(srcs[key])).blob(); } catch (e) { } } if (!b || !b.size) continue;
+    const ext = /png/.test(b.type) ? 'png' : /webp/.test(b.type) ? 'webp' : /svg/.test(b.type) ? 'svg' : /gif/.test(b.type) ? 'gif' : 'jpg', f = 'images/' + (i++) + '.' + ext; z.file(f, b); imgs.push([key, f, b.type || '']); }
+  z.file('design.json', JSON.stringify({ app: 'Compass Music Player', kind: 'cd-design', v: 1, name: c.name, artist: projArtist(c), at: Date.now(), fmt: (S.cd.fmts || {})[c.id] || '', vinyl: !!vinOn(c), caseType: S.cd.caseType || 'jewel', tray: S.cd.tray || '', design: D, images: imgs }));
+  return z.generateAsync({ type: 'blob' }); }
+async function cdEditableFrom(files) { if (!window.JSZip) return null;
+  for (const f of files) { if (!/\.(compasscd|zip)$/i.test(f.name)) continue; let z; try { z = await JSZip.loadAsync(f); } catch (e) { continue; }
+    if (z.file('design.json')) return z; const inner = Object.values(z.files).find(e => !e.dir && /\.compasscd$/i.test(e.name)); if (inner) { try { const z2 = await JSZip.loadAsync(await inner.async('blob')); if (z2.file('design.json')) return z2; } catch (e) { } } }
+  return null; }
+async function cdEditableImport(c, z, name) { let m; try { m = JSON.parse(await z.file('design.json').async('string')); } catch (e) { throw new Error('That file is not a CD design from Compass Music Player.'); }
+  if (!m || m.kind !== 'cd-design' || !m.design || typeof m.design !== 'object') throw new Error('That file is not a CD design from Compass Music Player.');
+  const map = {}; for (const [old, f, type] of (m.images || []).slice(0, 400)) { const e = typeof f === 'string' && z.file(f); if (!e) continue; let b = await e.async('blob'); if (type && /^image\/[a-z0-9.+-]+$/i.test(type)) b = new Blob([b], { type }); const key = 'cdimg:' + uid(); await DB.put(key, b); srcs[key] = URL.createObjectURL(b); map[old] = key; }
+  const nd = kitSwap(JSON.parse(JSON.stringify(m.design)), map); Reflect.deleteProperty(nd, '$'); if (nd.vinyl) Reflect.deleteProperty(nd.vinyl, '$');
+  designReplace(c, nd, 'Imported ' + (m.name || name || 'design'), m.fmt || ''); if (m.vinyl && nd.vinyl) vinSet(c, true); save(); if (C3) { buildCase(); cdPaintTex(); }
+  return Object.values(nd).filter(x => x && x.layers).reduce((n, sd) => n + sd.layers.length, 0) + (nd.vinyl ? Object.values(nd.vinyl).filter(x => x && x.layers).reduce((n, sd) => n + sd.layers.length, 0) : 0); }
+async function cdKitExport() { const c = cdCol(), K = UI.kit; if (!c || !K) return; if (!window.JSZip) return toast('Could not load zip support. The CD kit is unavailable.');
+  const all = printKeys(), keys = K.scope === 'sel' ? all.filter(k => $$('#modal [data-kitk]').some(i => i.checked && i.dataset.kitk === k)) : all, edit = !!($('#kit-edit') || {}).checked; K.edit = edit;
+  if (!keys.length) return toast('Choose at least one panel');
+  let dl = null; try { dl = await claude.use('downloads'); } catch (e) { } if (!dl) return toast('Saving files is not available in this view');
+  closeModal(); toast('Rendering the ' + (vinOn(c) ? 'vinyl' : 'CD') + ' kit…');
+  try { const d = design(c), z = new JSZip(), jpg = K.fmt === 'jpg', ext = jpg ? 'jpg' : 'png';
+    await Promise.all(Object.values(d).flatMap(sd => (sd && sd.layers) || []).filter(l => l.type === 'img' && srcs[l.src]).map(l => { const im = getImg(l.src) || imgCache[l.src]; return im && im.decode ? im.decode().catch(() => { }) : null; }));
+    await waitFonts(Object.values(d).flatMap(sd => (sd && sd.layers) || []));
+    for (const k of keys) { await nextFrame(); let cv = printSheetCanvas(k, d, K.guides === 'on');
+      if (jpg) { const w = document.createElement('canvas'); w.width = cv.width; w.height = cv.height; const x = w.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, w.width, w.height); x.drawImage(cv, 0, 0); cv = w; } /* JPEG has no see-through: white behind */
+      z.file(`${all.indexOf(k) + 1} ${SHEETS[k].name}.${ext}`, await new Promise(r => cv.toBlob(r, jpg ? 'image/jpeg' : 'image/png', .95))); }
+    if (edit) z.file(slug(c.name) + '.compasscd', await cdEditableBlob(c));
+    const blob = await z.generateAsync({ type: 'blob' }), nm = `${c.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'CD'} - ${vinOn(c) ? 'vinyl' : 'CD'} kit${K.guides === 'on' ? ' (guides)' : ''}.zip`;
+    try { await dl.save({ filename: nm, data: blob }); toast('CD kit saved: ' + plural(keys.length, 'panel') + (edit ? ' and the editable file' : '')); } catch (e) { if (e && e.code !== 'declined') toast("Couldn't save the CD kit"); }
+  } catch (e) { toast("Couldn't export the CD kit: " + (e.message || e)); } }
 /* ---------- 3D export: one zip with the case as a .glb (art built in, lid + disc animations), print files and a preview ---------- */
 const GLTF_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js';
 const MUXER_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js';
@@ -8529,7 +8574,8 @@ async function cloudMeta() { // name, tracklist, cover and details of every proj
   } catch (e) { } finally { cloudMeta.busy = false; }
 }
 document.addEventListener('change', async e => { if (e.target.id !== 'cdimp-file' || !e.target.files.length) return; const c = UI.modal && col(UI.modal.id); if (!c) return; const fl = [...e.target.files]; closeModal(); toast('Reading the CD…');
-  try { const { panels, meta } = await kitFromFiles(fl); if (!panels.length) throw new Error('No CD panels found. Select the .glb, the Export for release zip, or kit.json together with its panels.');
+  try { { const z = await cdEditableFrom(fl); if (z) { const n = await cdEditableImport(c, z, fl[0].name.replace(/\.[^.]+$/, '')); refresh(); toast(`Imported the editable design onto ${c.name} (${plural(n, 'layer')}). Your old design is under Designs.`); return; } }
+    const { panels, meta } = await kitFromFiles(fl); if (!panels.length) throw new Error('No CD panels found. Select the .glb, the Export for release zip, or kit.json together with its panels.');
     await kitDesign(c, panels, meta, 'Imported ' + fl[0].name.replace(/\.[^.]+$/, '')); refresh(); toast(`Imported ${plural(panels.length, 'panel')} onto ${c.name}. Your old design is under Designs.`); }
   catch (err) { toast(err.message || String(err)); } });
 document.addEventListener('input', e => { const t = e.target;
