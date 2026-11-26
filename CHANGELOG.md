@@ -2,6 +2,14 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.74 · 2026-11-26
+
+- CD Creator: up to 6 project tabs; opening another closes the one used least recently, after saving.
+- CD Creator: changeable background, the same choices as the CD viewer.
+- CD Creator: one left toolbar with the edit tools and the CD viewer's controls (play, open case, reset view, background, export, full screen); duplicate buttons were removed.
+- CD Creator: the Content drawer floats at the bottom left and can be shown or hidden.
+- CD Creator: each part button (Panel, Disc, Front, Side A and so on) shows only that part, framed by the camera. Press it again, choose Show all or press Esc to see everything.
+
 ## 2.0.73 · 2026-11-26
 
 - CD Creator: smart guides. Thin pink lines show when a layer lines up with another layer or the panel's edges, centre or safe lines, with equal-spacing markers; layers snap to them. Turn them off with Smart guides next to Snap.
