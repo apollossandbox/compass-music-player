@@ -3071,7 +3071,7 @@ const Engine = {
 };
 function playTrack(id, queue) { UI.playAt = Date.now(); UI.playNudge = id; // starting a song: only that row moves, and only a little
   const t = trk(id); if (!t) return;
-  if (!HUB.local && hubRemote()) { const q = (queue || [id]).slice(0, 500), vc = S.view === 'collection' && col(S.colId); hubCtl('play', { colId: vc ? hubCid(vc) : null, trackIds: q.map(hubSid), index: Math.max(0, q.indexOf(id)) }); return; } // bh-connect: another device is the player, so it plays there
+  if (!HUB.local && hubDrive()) { const q = (queue || [id]).slice(0, 500), vc = S.view === 'collection' && col(S.colId); hubCtl('play', { colId: vc ? hubCid(vc) : null, trackIds: q.map(hubSid), index: Math.max(0, q.indexOf(id)) }); return; } // bh-connect: another device is the player, so it plays there
   { const sc = sealedHit(id); if (sc) return sealedGo(sc); } // a sealed album's songs play once it is opened
   // which album this play belongs to: the album page you're on, or the album the queue came from
   const ctx = S.view === 'collection' && col(S.colId) && col(S.colId).tracks.includes(id) ? col(S.colId) : UI.playColId && col(UI.playColId) && col(UI.playColId).tracks.includes(id) ? col(UI.playColId) : null;
@@ -3141,8 +3141,11 @@ const hubOs = () => /Win/.test(navigator.platform) ? 'windows' : /Mac/.test(navi
 /* server time: each answer carries the server's clock; the largest offset seen lately is the closest to the truth (delays only shrink it) */
 function hubSkew(now) { const t = Date.now(); HUB.skews = HUB.skews.filter(x => t - x[0] < 600e3).concat([[t, now - t]]).slice(-12); HUB.skew = Math.max(...HUB.skews.map(x => x[1])); }
 const hubNow = () => Date.now() + (HUB.skew || 0);
-/* a browser on this same computer (near) is its own player: it shows here only once you move playback to it */
-function hubRemote() { const s = HUB.snap; if (!HUB.on || !hubSyncOn() || !s || !s.active || s.active === HUB.id || !s.state) return null; const d = hubDev(s.active); if (!d || !d.online || (d.near && HUB.follow !== d.id)) return null; return { d, s: s.state }; }
+/* every client shows what plays on any of your devices and controls it, unless Playback sync is off */
+function hubRemote() { const s = HUB.snap; if (!HUB.on || !hubSyncOn() || !s || !s.active || s.active === HUB.id || !s.state) return null; const d = hubDev(s.active); if (!d || !d.online) return null; return { d, s: s.state }; }
+/* starting a new song while another device plays: sent to it, except a browser on this same computer (near): then it plays
+   here and the browser stops; pause, next and seek still control whichever one plays (owner: both share it) */
+const hubDrive = () => { const R = hubRemote(); return R && !R.d.near ? R : null; };
 const hubPos = s => Math.min(s.duration || 1e9, (s.position || 0) + (s.paused ? 0 : Math.max(0, hubNow() - (s.updatedAt || hubNow())) / 1000));
 const hubWait = (f, ms) => new Promise(res => { const t0 = Date.now(), k = () => f() ? res(true) : Date.now() - t0 > ms ? res(false) : setTimeout(k, 25); k(); });
 const hubSeekTo = x => new Promise(res => { const t = setTimeout(res, 1500); audio.addEventListener('seeked', () => { clearTimeout(t); res(); }, { once: true }); audio.currentTime = x; });
@@ -6917,6 +6920,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.80', d: '2026-11-26', items: ['The app and the web player on the same computer now share playback: each shows what the other plays, and pausing or skipping on one controls the other (unless Playback sync is off). Starting a new song plays it where you pressed it.'] },
   { v: '2.0.79', d: '2026-11-26', items: ['Switching pages no longer moves buttons; only the control you press animates.'] },
   { v: '2.0.78', d: '2026-11-26', items: ['CD Creator tabs show which format is being edited: (CD) or (Vinyl).'] },
   { v: '2.0.77', d: '2026-11-26', items: ['Fixed: Open in CD Creator could open a different project (often the last one saved to the cloud) instead of the one you were viewing.', 'Web: on wide screens the mini player opens the playing project\'s page.'] },

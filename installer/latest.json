@@ -1,5 +1,5 @@
 {
-  "version": "2.0.79",
+  "version": "2.0.80",
   "installerVersion": "2.0.75",
   "live": {
     "shell": "4ccb95666f2e5551",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "556210855c874578c75a9de35fc4d15ff55b97e30f8b008030f9fca4a401840a",
-        "size": 1599995
+        "sha256": "e45b8e339b9e0d892f3b3423f078a72e9fe175c5e794839cf100ef2f410f99a0",
+        "size": 1600553
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,16 @@
   "file": "Compass-Setup.exe",
   "size": 85139750,
   "sha256": "a2239cd31e20e7f1441e0fc61edcac3f4dbefc82b3fdeb812c885a404af4397c",
-  "notes": "Switching pages no longer moves buttons; only the control you press animates.",
+  "notes": "The app and the web player on the same computer now share playback: each shows what the other plays, and pausing or skipping on one controls the other (unless Playback sync is off). Starting a new song plays it where you pressed it.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.80",
+      "d": "2026-11-26",
+      "items": [
+        "The app and the web player on the same computer now share playback: each shows what the other plays, and pausing or skipping on one controls the other (unless Playback sync is off). Starting a new song plays it where you pressed it."
+      ]
+    },
     {
       "v": "2.0.79",
       "d": "2026-11-26",
@@ -273,13 +280,6 @@
         "Web and phone: songs show their DAW project (e.g. FL Studio); opening it asks you to get the desktop app.",
         "Share a whole project (default), just some discs, or a custom ordered playlist of songs; each gets its own link.",
         "Shared links: controls, then the timeline with total time; on iPad, foldables and computers the song list sits beside the player; on phones swipe or tap the dots to switch between cover and songs."
-      ]
-    },
-    {
-      "v": "2.0.60",
-      "d": "2026-11-25",
-      "items": [
-        "Shared links: Compass logo, song title with project and artist under it, shuffle / previous / play / next / repeat, Share and Export buttons, and disc names in the song list."
       ]
     }
   ]
