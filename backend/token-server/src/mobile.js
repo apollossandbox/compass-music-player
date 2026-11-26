@@ -105,6 +105,19 @@ html[data-tone="light"] .rkey { color: #2b3038; background: linear-gradient(180d
 @keyframes up { from { transform: translateY(30px); opacity: .4; } }
 #sheet h3 { margin: 10px 8px 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); } #sheet .si { display: flex; align-items: center; gap: 12px; width: 100%; height: 50px; padding: 0 10px; border-radius: 12px; font-weight: 700; text-align: left; } .si > svg { width: 20px; height: 20px; flex: none; } /* every menu icon the same size, so the labels line up */ #sheet .si:active { background: var(--panel2); } #sheet .si.on::after { content: '✓'; margin-left: auto; color: var(--acc); }
 #sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 2px auto 6px; }
+/* ---------- bh-onboard: first-visit walkthrough (start) ---------- above the page, bars and sheets (40); under toasts (50) */
+#walk { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 16px 16px calc(16px + var(--safe-b)); background: rgba(0,0,0,.55); }
+html[data-tone="light"] #walk { background: rgba(20,26,38,.4); } #walk[hidden] { display: none; }
+.wk-card { transition: opacity .18s ease; } .wk-card.wk-fade { opacity: 0; transition-duration: .12s; } @media (prefers-reduced-motion: reduce) { .wk-card { transition: none; } }
+.wk-card { width: min(420px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 18px 20px 16px; border-radius: 22px; border: 1px solid var(--line); background-color: var(--bg); background-image: var(--bgimg); color: var(--ink); box-shadow: 0 24px 60px -20px rgba(0,0,0,.6); text-align: left; }
+.wk-top { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 700; color: var(--ink2); }
+.wk-dots { display: flex; gap: 6px; } .wk-dots i { width: 22px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 22%, transparent); } .wk-dots i.was { background: color-mix(in srgb, var(--ink) 50%, transparent); } .wk-dots i.on { background: var(--ink); }
+.wk-ic { width: 56px; height: 56px; margin: 18px 0 10px; border-radius: 16px; display: grid; place-items: center; background: var(--panel2); color: var(--ink); } .wk-ic svg { width: 30px; height: 30px; }
+.wk-card h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; color: var(--ink); } .wk-card p { margin: 0; font-size: 16.5px; line-height: 1.5; color: var(--ink); }
+.wk-act { margin-top: 14px; }
+.wk-foot { display: flex; align-items: center; gap: 8px; margin-top: 20px; } .wk-grow { flex: 1; } .wk-foot .btn { height: 44px; }
+.wk-skip { height: 44px; padding: 0 10px; font-weight: 700; color: var(--ink2); }
+/* ---------- bh-onboard: first-visit walkthrough (end) ---------- */
 .sw { display: inline-flex; gap: 3px; } .sw i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(128,128,128,.4); }
 /* ---------- mini player + bottom tabs ---------- */
 #mini { position: fixed; left: 8px; right: 8px; bottom: calc(72px + var(--safe-b)); z-index: 6; display: grid; grid-template-columns: 44px minmax(0, 1fr) 40px 40px; gap: 8px; align-items: center; height: 54px; padding: 5px 6px 5px 5px; border-radius: 27px; background: var(--bar); box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); border: 1px solid var(--line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); overflow: hidden; }
@@ -645,7 +658,7 @@ ${toWav.toString()}
 /* bh-contrast: the contrast guard (src/inkguard.js). The page, the mini player, the tabs, Now playing, the CD Player and sheets check
    the background their text really sits on (the project's colour wash, the theme's gradients) and switch to a readable ink if needed. */
 ${inkGuardJS}
-var INK = inkGuard({ layers: '.pw-wash', regions: [{ sel: '#view' }, { sel: '#mini:not([hidden])' }, { sel: '#nav' }, { sel: '#np:not([hidden])' }, { sel: '#cd:not([hidden])' }, { sel: '#sheet:not([hidden]) > div' }],
+var INK = inkGuard({ layers: '.pw-wash', regions: [{ sel: '#view' }, { sel: '#mini:not([hidden])' }, { sel: '#nav' }, { sel: '#np:not([hidden])' }, { sel: '#cd:not([hidden])' }, { sel: '#sheet:not([hidden]) > div' }, { sel: '#walk:not([hidden]) .wk-card' } /* bh-onboard */],
   watch: [['html', { attributes: true, attributeFilter: ['data-skin', 'data-tone', 'style'] }], ['body', { attributes: true, attributeFilter: ['class', 'style'] }], ['#view, #mini, #np, #cd, #sheet', { childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] }]] });
 firebase.initializeApp(${JSON.stringify(cfg)});
 const auth = firebase.auth(), $ = s => document.querySelector(s), A = $('#audio'), V = $('#view');
@@ -918,8 +931,42 @@ function settingsSheet() { const sk = themePick(), loc = localStorage.getItem('t
     { label: 'Use my desktop theme', icon: I.logo.replace(/30/g, '20'), run: () => { localStorage.removeItem('skin'); localStorage.removeItem('tone'); applyTheme(); render(); toast('Following your desktop theme'); } },
     { head: 'Now Playing' }, { label: '3D CD on Now Playing', on: np3dOn(), icon: I.mp.replace(/width="\\d+" height="\\d+"/, 'width="20" height="20"'), run: () => { localStorage.setItem('np3d', np3dOn() ? '0' : '1'); toast(np3dOn() ? '3D CD on Now Playing is on' : '3D CD on Now Playing is off'); if (!$('#np').hidden) npPaint(true); } },
     { head: 'Cloud library' }, { label: 'Cloud library', icon: I.lib, run: () => { if (!auth.currentUser) return signIn(); csOpen(); } }, /* bh-cloudset */
+    { head: 'Help' }, { label: 'Show the walkthrough again', icon: I.logo.replace(/30/g, '20'), run: () => walkStart() }, /* bh-onboard */
     { head: 'Account' }, { label: auth.currentUser ? 'Your account' : 'Sign in', icon: I.user, run: () => { if (!auth.currentUser) return signIn(); st.acct = true; render(); } }]); }
 
+/* ===== bh-onboard: first-visit walkthrough (start) =====
+   After the first sign-in in this browser, four short cards: your library from the cloud, playing on your devices, the CD Player and
+   the desktop app. Remembered in localStorage (compass.walk); Settings › Show the walkthrough again replays it. It changes nothing.
+   Enter: next · Esc: skip. (This code sits inside the page's template string: no backticks or dollar-brace here.) */
+const WALK = { i: 0, fade: 0 };
+(function () { if (document.getElementById('walk')) return; const d = document.createElement('div'); d.id = 'walk'; d.hidden = true; document.body.appendChild(d); })();
+const walkSeen = () => { try { return !!localStorage.getItem('compass.walk'); } catch (e) { return true; } };
+const walkPhone = () => document.documentElement.classList.contains('is-phone') || !matchMedia('(min-width: 900px)').matches;
+const WALK_CARDS = [
+  { t: 'Your library, from the cloud', ic: I.lib, p: () => 'Projects and albums you sync from Compass Music Player on your computer appear here. Play them, download them or share them.' },
+  { t: 'Play on your devices', ic: () => DEVI, p: () => 'With Playback sync on, your phone and computer each show what the other plays and can control it. It is off until you turn it on in Settings.' },
+  { t: 'The CD Player', ic: I.cd, p: () => (walkPhone() ? 'Tap the disc in the middle of the bar' : 'Choose CD Player in the sidebar') + ' to see your albums as CDs in 3D. Load one and press play.' },
+  { t: 'Get the desktop app', ic: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    p: () => 'Add your music, design CDs in the CD Creator and send your library to the cloud with Compass Music Player for Windows or Mac.', act: ['Download the desktop app', () => { walkClose(); getAppSheet(); }] }];
+function walkAuto() { if (!auth.currentUser || walkSeen() || !$('#walk').hidden) return; if (!$('#sheet').hidden) return setTimeout(walkAuto, 1500); walkStart(); }
+function walkStart() { const w = $('#walk'); WALK.i = 0; w.hidden = false; $('#sheet').hidden = true; walkPaint(true); }
+function walkClose() { const w = $('#walk'); if (!w || w.hidden) return; w.hidden = true; w.innerHTML = ''; clearTimeout(WALK.fade); try { localStorage.setItem('compass.walk', String(Date.now())); } catch (e) { } }
+function walkGo(d) { const j = WALK.i + d; if (j < 0) return; if (j >= WALK_CARDS.length) return walkClose(); WALK.i = j; walkPaint(true); }
+function walkPaint(fresh) { const w = $('#walk'), C = WALK_CARDS[WALK.i], n = WALK_CARDS.length, last = WALK.i === n - 1;
+  const html = '<div class="wk-card" role="dialog" aria-modal="true" aria-labelledby="wk-h"><div class="wk-top"><span>' + (WALK.i + 1) + ' of ' + n + '</span><span class="wk-dots" aria-hidden="true">' + WALK_CARDS.map((x, j) => '<i class="' + (j === WALK.i ? 'on' : j < WALK.i ? 'was' : '') + '"></i>').join('') + '</span></div>'
+    + '<div class="wk-ic" aria-hidden="true">' + (typeof C.ic === 'function' ? C.ic() : C.ic) + '</div><h2 id="wk-h">' + esc(C.t) + '</h2><p>' + esc(C.p()) + '</p>'
+    + (C.act ? '<button class="btn ghost wk-act" data-wk="act">' + esc(C.act[0]) + '</button>' : '')
+    + '<div class="wk-foot"><button class="wk-skip" data-wk="skip">Skip</button><span class="wk-grow"></span>' + (WALK.i ? '<button class="btn ghost" data-wk="back">Back</button>' : '') + '<button class="btn" data-wk="next">' + (last ? 'Done' : 'Next') + '</button></div></div>';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, old = w.querySelector('.wk-card'), soft = fresh && !calm && !!old;
+  const put = () => { w.innerHTML = html; const c = w.querySelector('.wk-card'), b = w.querySelector('[data-wk="next"]'); if (b) b.focus({ preventScroll: true }); if (soft) { c.classList.add('wk-fade'); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('wk-fade'))); } try { INK.soon(); } catch (e) { } };
+  if (!soft) return put(); old.classList.add('wk-fade'); clearTimeout(WALK.fade); WALK.fade = setTimeout(put, 140); } /* a calm fade of the card between steps; the dimmed page stays */
+document.addEventListener('click', e => { const w = $('#walk'); if (!w || w.hidden) return; const b = e.target.closest && e.target.closest('[data-wk]'); if (!b) return; const k = b.dataset.wk;
+  if (k === 'next') walkGo(1); else if (k === 'back') walkGo(-1); else if (k === 'skip') walkClose(); else if (k === 'act') { const a = WALK_CARDS[WALK.i].act; if (a) a[1](); } });
+document.addEventListener('keydown', e => { const w = $('#walk'); if (!w || w.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); walkClose(); }
+  else if (e.key === 'Enter') { const a = document.activeElement; if (a && a.dataset && a.dataset.wk && a.dataset.wk !== 'next' && a.matches(':focus-visible')) return; e.preventDefault(); e.stopImmediatePropagation(); walkGo(1); } }, true);
+auth.onAuthStateChanged(u => { if (u) setTimeout(walkAuto, 1400); }); /* after sign-in, once per browser */
+/* ===== bh-onboard: first-visit walkthrough (end) ===== */
 /* ===================== Cloud library in Settings (bh-cloudset) =====================
    The same controls as the desktop's Settings, for any client: storage and plan, the cloud library switch (an account setting,
    GET/PUT /v1/cloud/settings, which the desktop applies on start and on every sync, or at once over Compass Connect: 'cloud-on'),

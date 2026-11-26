@@ -1813,6 +1813,48 @@ html[data-crystal] body[data-view="cdplayer"] #main { background: none; }
 .pf-cov { display: block; aspect-ratio: 1; border-radius: 8px; overflow: hidden; } .pf-cov img, .pf-cov .acard-ph { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pf-a b, .pf-t b { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pf-a small, .pf-t small { font-size: 11.5px; color: var(--ink3); }
 .pf-th { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; } .pf-t .th-sw { height: 46px; margin: 0 0 4px; width: 100%; } .th-card .th-sw { width: 100%; } .pf-t.on .th-sw { box-shadow: 0 0 0 2px var(--accent, var(--ink)); }
+/* ===== bh-onboard: first-run setup walkthrough (start) ===== above the app (60), under windows (scrim 70, modal 71), toasts and menus */
+.obw { position: fixed; inset: 0; z-index: 65; pointer-events: none; } .obw[hidden] { display: none; }
+.ob-dim { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: auto; background: rgba(3,5,9,.62); }
+html[data-tone="light"] .ob-dim { background: rgba(22,28,40,.45); }
+.ob-ring { position: fixed; border-radius: 14px; pointer-events: none; box-shadow: 0 0 0 2px var(--accent, #78bcff), 0 0 0 6px color-mix(in srgb, var(--accent, #78bcff) 30%, transparent); }
+.ob-wrap { position: fixed; left: 50%; top: 50%; pointer-events: auto; border-radius: 20px; background: #0f131a; transition: opacity .18s ease; } html[data-tone="light"] .ob-wrap { background: #f1f3f6; }
+.ob-wrap.ob-fade { opacity: 0; transition-duration: .12s; }
+.ob-card { position: relative; width: min(var(--obw, 480px), calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; padding: 20px 24px 18px; border-radius: 20px;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 30px 80px -24px var(--shadow); font: 15.5px/1.5 var(--f); text-align: left; }
+.ob-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.ob-step { font-size: 13.5px; font-weight: 700; color: var(--ink2); letter-spacing: .02em; }
+.ob-card { --ob-edge: color-mix(in srgb, var(--ink) 22%, transparent); } /* edges that show on any panel, light or dark */
+.ob-bars { display: flex; gap: 5px; } .ob-bars i { width: 22px; height: 5px; border-radius: 3px; background: var(--ob-edge); }
+.ob-bars i.was { background: color-mix(in srgb, var(--accent, #78bcff) 55%, transparent); } .ob-bars i.on { background: var(--accent, #78bcff); }
+.ob-card h2 { margin: 0 0 8px; font-size: 25px; line-height: 1.2; font-weight: 800; color: var(--ink); }
+.ob-card .ob-h3 { margin: 16px 0 8px; font-size: 13.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); }
+.ob-p { margin: 0 0 10px; color: var(--ink); } .ob-p.ob-sm { font-size: 14.5px; } .ob-p b, .ob-dl dt { color: var(--ink); }
+.ob-note { margin: 8px 0 0; font-size: 14px; color: var(--ink2); }
+.ob-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 10px 0 4px; }
+.ob-count, .ob-found { font-size: 14px; color: var(--ink2); }
+.ob-path { min-width: 0; flex: 1 1 200px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--ob-edge); background: var(--field, transparent); font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+.ob-url { font-weight: 700; } .ob-url > span { white-space: nowrap; }
+.ob-th { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; } .ob-th .pf-t b { font-size: 14px; color: var(--ink); } .ob-th .pf-t { cursor: pointer; border-radius: 12px; }
+.ob-card .seg { max-width: 100%; }
+.ob-opts { display: grid; gap: 10px; margin: 4px 0 2px; }
+.ob-opt { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--ob-edge); background: var(--field, transparent); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.ob-opt b { display: block; font-size: 16px; } .ob-opt small { display: block; margin-top: 2px; font-size: 14px; color: var(--ink2); }
+.ob-opt.on { border-color: var(--accent, #78bcff); box-shadow: 0 0 0 1px var(--accent, #78bcff) inset; }
+.ob-opt:disabled { cursor: default; opacity: .6; }
+.ob-dot { flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--ink2); }
+.ob-opt.on .ob-dot { border-color: var(--accent, #78bcff); background: radial-gradient(circle, var(--accent, #78bcff) 0 45%, transparent 50%); }
+.ob-dl { margin: 0 0 10px; display: grid; gap: 2px 0; } .ob-dl dt { font-weight: 800; margin-top: 6px; } .ob-dl dd { margin: 0; font-size: 14.5px; color: var(--ink2); }
+.ob-sw { justify-content: space-between; flex-wrap: nowrap; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--ob-edge); } .ob-card .switch { border-color: var(--ob-edge); }
+.ob-sw > span { font-weight: 700; } .ob-sw small { display: block; font-weight: 400; font-size: 13.5px; color: var(--ink2); margin-top: 2px; }
+.ob-phone { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; }
+.ob-qr { width: 132px; height: 132px; padding: 8px; border-radius: 12px; background: #fff; display: grid; place-items: center; } .ob-qr svg { width: 100%; height: 100%; display: block; }
+.ob-qr:empty { background: var(--field, rgba(127,127,127,.15)); }
+.ob-foot { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ob-edge); } .ob-foot .grow { flex: 1; }
+.ob-foot kbd { margin-left: 6px; font: 700 11px/1 var(--f); padding: 3px 5px; border-radius: 5px; border: 1px solid currentColor; opacity: .7; }
+@media (max-width: 560px) { .ob-phone { grid-template-columns: 1fr; } .ob-qr { width: 112px; height: 112px; } .ob-foot kbd { display: none; } }
+.reduce-motion .ob-wrap { transition: none; } @media (prefers-reduced-motion: reduce) { .ob-wrap { transition: none; } }
+/* ===== bh-onboard: first-run setup walkthrough (end) ===== */
 
 .vw-xb { right: auto !important; left: max(18px, env(safe-area-inset-left, 0px)) !important; } /* close on the left; the CD title and its arrows on the right */
 .viewer .vw-top { justify-content: flex-end; } .viewer .vw-title { text-align: right; } .viewer .vw-title span { align-items: flex-end; }
@@ -2948,6 +2990,7 @@ canvas.psu-ru.y { left: 0; top: 16px; width: 16px; cursor: e-resize; border-righ
 <button class="side-show" data-act="side-toggle" title="Show sidebar (Ctrl+B)" aria-label="Show sidebar"></button>
 <button class="acct-chip" id="acctchip" data-act="acct-pop" aria-label="Account" title="Account"></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="obw" id="obw" hidden></div><!-- bh-onboard: the first-run setup walkthrough -->
 <div class="drop" id="drop" hidden>Drop audio, or an Untitled download (.zip), to import it</div>
 <input type="file" id="file" accept="audio/*" multiple hidden>
 <input type="file" id="art" accept="image/*" hidden>
@@ -10084,9 +10127,9 @@ function inkGuard(opt) {
    their text really sits on (album colours, the cover-tinted wash, Crystal's colours, background pictures, the viewer's background)
    and switch to a readable light or dark ink when the theme's own ink can't be read there. Normal themes are left as they are. */
 const INK = inkGuard({ layers: '.cgbg, .bg, .appbg, .pwash, .vw-bgl',
-  regions: [{ sel: '#side' }, { sel: '#main' }, { sel: '#bar' }, { sel: '#modal.open' }, { sel: '#drawer.open' }, { sel: '#viewer.open', cls: 'vw-light' }, { sel: '.ps-canvas:has(> .vw-bgl)', cls: 'vw-light' }],
+  regions: [{ sel: '#side' }, { sel: '#main' }, { sel: '#bar' }, { sel: '#modal.open' }, { sel: '#drawer.open' }, { sel: '#viewer.open', cls: 'vw-light' }, { sel: '.ps-canvas:has(> .vw-bgl)', cls: 'vw-light' }, { sel: '#obw:not([hidden]) .ob-card' } /* bh-onboard */],
   watch: [['html', { attributes: true, attributeFilter: ['data-theme', 'data-tone', 'data-skin', 'data-look', 'data-crystal', 'data-chrome', 'data-form', 'style'] }], ['body', { attributes: true, attributeFilter: ['class', 'data-view', 'style'] }],
-    ['#main, #side, #bar, #modal, #drawer, #appbg', { childList: true }], ['#main, #viewer, #modal, #drawer, #appbg, #pwash, #cgbg, #vwbg', { attributes: true, attributeFilter: ['class', 'style'] }]] });
+    ['#main, #side, #bar, #modal, #drawer, #appbg', { childList: true }], ['#main, #viewer, #modal, #drawer, #appbg, #pwash, #cgbg, #vwbg', { attributes: true, attributeFilter: ['class', 'style'] }], ['#obw', { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }] /* bh-onboard */] });
 function inkSoon() { try { INK.soon(); } catch (e) { } } /* (safe before INK exists) */
 /* inkguard:conf:end */
 function applyModTheme() {
@@ -11057,6 +11100,7 @@ function renderSettings(m) {
       ${setRow('Autoplay next song', '', sw('autoNext', P.autoNext, 'Autoplay next song'))}
       ${setRow('Transfer status', 'The box at the bottom right that shows downloads, uploads and saves while they run.', sw('upShow', !S.prefs.upHide, 'Transfer status'))}
       ${setRow('Sidebar menu', 'Right-click the menu to choose which items show, such as the CD Creator. Drag items to reorder them.', `<button class="btn sm" data-act="nav-reset">${ico('undo', 13)} Reset menu</button>`)}
+      ${/* bh-onboard */ setRow('Setup walkthrough', 'The short setup new users see the first time. Start it again at any time: it changes only what you choose in it and removes nothing.', `<button class="btn sm" data-act="ob-again">${ico('repeat', 13)} Start again</button>`)}
       ${setRow('Playback sync', 'Off by default: each device plays its own music independently. Turn it on to share playback with your phone and browsers: each shows what the other plays and can control it. Songs that are only on this computer stay available to your phone either way.', sw('hubSync', P.hubSync === true, 'Playback sync'))}
       ${setRow('Default project type', '', `<div class="sel box"><select id="set-deftype" aria-label="Default project type">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}" ${P.defType === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`)}
     </section>
@@ -11098,6 +11142,142 @@ function renderSettings(m) {
   </div></div>`;
   storageCheck();
 }
+/* ===== bh-onboard: first-run setup walkthrough (start) =====
+   New users get a short, skippable setup the first time Compass Music Player opens: the style and light or dark, the Compass
+   account, where the music lives (the cloud or this computer, and the data folder), adding music (projects and albums), the
+   sidebar (CD Player, Launcher, right-click to choose pages), the phone and Playback sync, and the CD Creator. A step that sets
+   something sets it at once; a step that teaches points at the real control with a spotlight. It is drawn in #obw, above the app
+   and below windows (#modal), so a window a step opens (signing in, importing, the cloud) shows on top of it.
+   Who sees it: nobody with S.ob (seen or skipped). Otherwise a first start (no saved library before this start), or a library
+   with no songs and no projects that has never run an earlier version. Existing users who update have both, so they never see it.
+   Settings › General › Setup walkthrough › Start again replays it at any time; replaying or skipping never removes anything. */
+UI.obHad = (() => { try { return localStorage.getItem(KEY) != null; } catch (e) { return true; } })(); /* read before anything is saved this start */
+const OB = { on: false, i: 0, replay: false, from: null, put: null, sig: '', t: 0, qr: null, daws: null };
+function obBoot() { UI.obVer = S.lastVer || null; } /* boot calls this before it records this version */
+const obData = () => S.tracks.length > 0 || S.cols.some(c => !c.example && !c.offList);
+const obNew = () => !S.ob && (!UI.obHad || (!obData() && !UI.obVer));
+function obAuto() { if (!obNew()) return; const go = (n = 0) => { if (OB.on || S.ob) return; if ((UI.modal || UI.vw || $('#ctx')) && n < 120) return setTimeout(() => go(n + 1), 1000); obStart(false); }; go(); } /* waits for a window that is already open (a restore offer) */
+const OB_APP = STORE_API + '/app';
+const obSignedIn = () => !!(UI.acct && UI.acct.signedIn);
+const obLink = (l, act, extra = '') => `<button class="btn sm" data-ob="${act}" ${extra}>${l}</button>`;
+const OB_STEPS = [
+  { k: 'look', title: 'Welcome to Compass Music Player', w: 580,
+    body: () => { const P = S.prefs || {}, cur = P.skin && themeOwned(P.skin) ? P.skin : defSkin();
+      return `<p class="ob-p">A short setup, about a minute. You can change all of it later in Settings.</p>
+      <h3 class="ob-h3">Style</h3><div class="pf-th ob-th">${THEMES.filter(t => themeOwned(t.id)).map(t => `<button class="pf-t ${cur === t.id ? 'on' : ''}" data-act="pref-skin" data-k="${t.id}" aria-pressed="${cur === t.id}" title="${esc(t.desc)}"><span class="th-sw" style="--a:${t.sw[0]};--b:${t.sw[1]};--c:${t.sw[2]}"><i></i><i></i><i></i></span><b>${esc(t.name)}</b></button>`).join('')}</div>
+      <p class="ob-note">${esc((THEMES.find(t => t.id === cur) || {}).desc || '')}</p>
+      <h3 class="ob-h3">Light or dark</h3>${seg('obtheme', [['system', 'Match this computer'], ['light', 'Light'], ['dark', 'Dark']], P.theme === 'light' || P.theme === 'dark' ? P.theme : 'system', 'pref-theme')}`; },
+    sig: () => [(S.prefs || {}).skin, (S.prefs || {}).theme].join() },
+  { k: 'acct', title: 'Your Compass account', w: 520,
+    body: () => { const A = UI.acct;
+      if (!A) return '<p class="ob-p">Checking your account…</p>';
+      if (!A.available) return '<p class="ob-p">Signing in isn\'t set up in this copy of Compass Music Player. Everything else works on this computer, so you can go on.</p>';
+      if (A.signedIn) return `<p class="ob-p">You're signed in${A.name || A.email ? ' as <b>' + esc(A.name || A.email) + '</b>' : ''}. Your profile, cloud library and phone use this account.</p><p class="ob-note">Your username, picture and roles are in your profile: your picture, top right.</p>`;
+      return `<p class="ob-p">Sign in to keep your library in the cloud, play it on your phone and claim a username. Signing in opens your browser.</p>
+      <div class="ob-row"><button class="btn primary" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${ico('user', 16)} ${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button><button class="btn" data-ob="next">Later</button></div>
+      <p class="ob-note">You can sign in at any time from Settings or your picture, top right.</p>`; },
+    sig: () => [UI.acct && UI.acct.available, obSignedIn(), UI.acctBusy, UI.acct && UI.acct.name].join() },
+  { k: 'home', title: 'Where your music lives', w: 560,
+    body: () => { const on = !!(S.cloud && S.cloud.on), ok = obSignedIn(), opt = (k, sel, t, d, dis) => `<button class="ob-opt ${sel ? 'on' : ''}" role="radio" aria-checked="${sel}" data-ob="cloud" data-k="${k}" ${dis ? 'disabled' : ''}><i class="ob-dot" aria-hidden="true"></i><span><b>${t}</b><small>${d}</small></span></button>`;
+      return `<div class="ob-opts" role="radiogroup" aria-label="Where your music lives">
+        ${opt('cloud', on, 'Sync to cloud', ok ? 'Turns on your cloud library. Each project can sync to the cloud or stay on this computer, and your phone plays what is synced.' : 'Sign in on the previous step to use the cloud library.', !ok && !on)}
+        ${opt('local', !on, 'Keep on this computer', 'Songs and files stay here. While you are signed in, names, covers and tracklists still sync.')}</div>
+      <p class="ob-note">Your plan and the space you use are in Settings › Storage.</p>
+      ${window.tpDesktop && tpDesktop.pdir ? `<h3 class="ob-h3">Data folder</h3><div class="ob-row ob-dir"><span class="ob-path" title="Songs you add are copied here">${esc(S.pdirDefault || 'Documents\\Compass\\Projects')}</span>${obLink('Change…', 'pdir')}</div><p class="ob-note">Songs you add are copied here, and Download saves each project in a folder of its own.</p>` : ''}`; },
+    sig: () => [obSignedIn(), S.cloud && S.cloud.on, S.pdirDefault].join() },
+  { k: 'add', title: 'Add your music', w: 440, view: 'library', target: () => $('#main .hact [data-act="add"]'),
+    body: () => { const P = S.cols.filter(c => !isMine(c) && !isFolder(c) && !c.archived && !c.example), ids = new Set(P.flatMap(c => c.tracks)), n = S.tracks.filter(t => ids.has(t.id)).length; /* counted like the Library's own heading */
+      return `<p class="ob-p">Choose <b>Add music</b>, or drag audio files or whole folders onto the window. A project .zip, such as an Untitled download, comes in with its song order and cover.</p>
+      <div class="ob-row"><button class="btn primary" data-act="add">${ico('upload', 16)} Add music…</button><span class="ob-count">${P.length || n ? `In your library: ${plural(P.length, 'project')}, ${plural(n, 'song')}` : S.tracks.length ? `${plural(S.tracks.length, 'song')} added. They are under All songs.` : 'Your library is empty'}</span></div>
+      <h3 class="ob-h3">Projects and albums</h3><p class="ob-p ob-sm">A <b>project</b> is music you are working on: songs, versions, notes and a CD design. An <b>album</b> is finished: one you published, or one from the Music Store. The Library keeps them under Projects and Albums.</p>`; },
+    sig: () => S.tracks.length + ':' + S.cols.length },
+  { k: 'side', title: 'Find your way around', w: 430, target: () => $('#side .snav'),
+    body: () => { const sc = OB.daws, found = sc && sc !== 'busy' ? DAWS.filter(([id]) => sc[id] || (S.daws || {})[id]).map(([, n]) => n) : [];
+      return `<p class="ob-p">Pages open from the sidebar.</p><dl class="ob-dl"><dt>CD Player</dt><dd>Your discs in 3D. Load one and press play.</dd>
+      <dt>Launcher</dt><dd>Finds the music programs on this computer and opens your projects in them.${window.tpDesktop && tpDesktop.daw ? ` <span class="ob-found">${sc === 'busy' || !sc ? 'Looking…' : found.length ? 'Found: ' + esc(found.join(', ')) + '.' : 'None found yet. Add yours in the Launcher.'}</span>` : ''}</dd>
+      <dt>Music Store and Marketplace</dt><dd>Albums, themes and more.</dd></dl>
+      <p class="ob-p ob-sm"><b>Right-click the menu</b> to choose which pages it shows, and drag items to reorder them.</p>
+      <div class="ob-row ob-sw"><span>Show the CD Creator in the menu</span><button class="switch" role="switch" aria-checked="${navShown('cd')}" aria-label="Show the CD Creator in the menu" data-ob="cdnav"></button></div>`; },
+    enter: () => { if (window.tpDesktop && tpDesktop.daw && !OB.daws) { if (UI.dawScan && UI.dawScan !== 'busy') OB.daws = UI.dawScan; else { OB.daws = 'busy'; tpDesktop.daw.scan().then(r => { OB.daws = r || {}; if (!UI.dawScan || UI.dawScan === 'busy') UI.dawScan = OB.daws; }).catch(() => { OB.daws = {}; }); } } },
+    sig: () => [navShown('cd'), OB.daws === 'busy' ? 'b' : JSON.stringify(OB.daws || '')].join() },
+  { k: 'phone', title: 'Your phone and other devices', w: 540, target: () => $('#bar [data-act="hub-devs"]'),
+    body: () => `<div class="ob-phone"><div class="ob-qr" aria-hidden="true">${OB.qr || ''}</div><div>
+      <p class="ob-p">Open Compass Music Player on your phone or in any browser and sign in with the same account. Your cloud library and the CD Player are there.</p>
+      <div class="ob-row"><span class="ob-path ob-url">${OB_APP.replace(/^https:\/\//, '').split('.').map(esc).map(x => `<span>${x}</span>`).join('.<wbr>')}</span></div>
+      <div class="ob-row"><button class="btn sm" data-ob="copy">${ico('link', 14)} Copy link</button><a class="btn sm" href="${esc(OB_APP)}" target="_blank" rel="noopener">Open</a></div></div></div>
+      ${$('#bar [data-act="hub-devs"]') ? '<p class="ob-note">With Playback sync on, the devices button in the player bar (highlighted) moves playback between this computer and your phone.</p>' : ''}
+      <div class="ob-row ob-sw"><span><b>Playback sync</b><small>Off unless you turn it on. When on, this computer and your phone show what the other plays and can control it.</small></span>${sw('hubSync', (S.prefs || {}).hubSync === true, 'Playback sync')}</div>`,
+    enter: () => { if (OB.qr) return; loadQrGen().then(ok => { if (!ok || !window.qrcode) return; try { const g = qrcode(0, 'M'); g.addData(OB_APP); g.make(); OB.qr = g.createSvgTag(4, 0); obPaint(); } catch (e) { } }); },
+    sig: () => String((S.prefs || {}).hubSync === true) },
+  { k: 'done', title: 'You\'re all set', w: 460, target: () => navShown('cd') ? $('#side .navbtn[data-view="cd"]') : S.view === 'library' ? $('#main .hact [data-act="go-cdcreator"]') : null, view: () => navShown('cd') ? null : 'library',
+    body: () => `<p class="ob-p">One more thing to try: the <b>CD Creator</b>. Design the case, disc and booklet for any project and see it in 3D.</p>
+      <div class="ob-row"><button class="btn" data-ob="cdgo">${ico('disc', 16)} Open the CD Creator</button></div>
+      <p class="ob-note">To see this setup again: Settings › General › Setup walkthrough.</p>` }];
+function obStart(replay) {
+  if (OB.on) return obPaint(true); const box = $('#obw'); if (!box) return;
+  Object.assign(OB, { on: true, i: 0, replay: !!replay, from: { view: S.view, colId: S.colId, libTab: S.libTab }, put: null, sig: '' });
+  closeCtx(); box.hidden = false; box.innerHTML = '<div class="ob-dim"></div><div class="ob-dim"></div><div class="ob-dim"></div><div class="ob-dim"></div><div class="ob-ring" hidden></div><div class="ob-wrap"><div class="ob-card glass box" role="dialog" aria-modal="false" aria-labelledby="ob-h"></div></div>'; /* the wrap is a solid base: see-through styles (Crystal) stay readable over the page */
+  document.body.classList.add('ob-open'); obEnter(); clearInterval(OB.t); OB.t = setInterval(obTick, 400);
+}
+function obEnter() { const s = OB_STEPS[OB.i], v = typeof s.view === 'function' ? s.view() : s.view;
+  if (v && S.view !== v) { act('nav', { dataset: { view: v } }); OB.put = v; } if (s.enter) s.enter(); obPaint(true); }
+function obPaint(fresh) { if (!OB.on) return; const box = $('#obw'), card = box && box.querySelector('.ob-card'); if (!card) return; const s = OB_STEPS[OB.i], n = OB_STEPS.length, last = OB.i === n - 1;
+  const ae = document.activeElement, fk = ae && card.contains(ae) ? ['ob', 'act', 'k'].map(a => ae.dataset[a] || '').join('|') : '';
+  const build = () => `<div class="ob-top"><span class="ob-step">Step ${OB.i + 1} of ${n}</span><span class="ob-bars" aria-hidden="true">${OB_STEPS.map((x, j) => `<i class="${j < OB.i ? 'was' : j === OB.i ? 'on' : ''}"></i>`).join('')}</span></div>
+    <div class="ob-body"><h2 id="ob-h">${esc(s.title)}</h2>${s.body()}</div>
+    <div class="ob-foot"><button class="btn ob-skip" data-ob="skip" title="Close the setup (Esc). Nothing you chose is undone.">Skip setup <kbd>Esc</kbd></button><span class="grow"></span>${OB.i ? '<button class="btn" data-ob="back">Back</button>' : ''}<button class="btn primary" data-ob="${last ? 'finish' : 'next'}">${last ? 'Finish' : 'Next'} <kbd>Enter</kbd></button></div>`;
+  const put = () => { if (!OB.on || OB_STEPS[OB.i] !== s) return; OB.sig = s.sig ? s.sig() : ''; card.innerHTML = build(); /* built when shown, so nothing that arrived meanwhile (the QR code) is lost */ card.style.setProperty('--obw', (s.w || 480) + 'px'); requestAnimationFrame(applySlides); obPlace();
+    const back = fk && fk !== '||' && [...card.querySelectorAll('button, a')].find(b => ['ob', 'act', 'k'].map(a => b.dataset[a] || '').join('|') === fk);
+    (back || (fresh ? card.querySelector(`[data-ob="${last ? 'finish' : 'next'}"]`) : null) || { focus() { } }).focus({ preventScroll: true }); inkSoon(); };
+  if (!fresh || !card.innerHTML || obCalm()) return put();
+  const wr = card.parentElement; wr.classList.add('ob-fade'); clearTimeout(OB.fade); OB.fade = setTimeout(() => { put(); requestAnimationFrame(() => wr.classList.remove('ob-fade')); }, 140); /* a calm fade between steps */
+}
+const obCalm = () => !!(S.prefs || {}).reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* the spotlight: four dim panes around the real control (it stays clickable), a ring on it, the card beside it */
+function obPlace() { const box = $('#obw'); if (!OB.on || !box) return; const s = OB_STEPS[OB.i], card = box.querySelector('.ob-wrap'), ring = box.querySelector('.ob-ring'), D = box.querySelectorAll('.ob-dim'), W = innerWidth, H = innerHeight;
+  let t = s.target ? s.target() : null, r = t && (t.offsetWidth || t.offsetHeight) ? t.getBoundingClientRect() : null; const pad = 6; if (r && (r.right <= 0 || r.left >= W || r.bottom <= 0 || r.top >= H)) r = null; /* hidden or off screen: no spotlight */
+  const h = r && { l: Math.max(0, r.left - pad), t: Math.max(0, r.top - pad), r: Math.min(W, r.right + pad), b: Math.min(H, r.bottom + pad) };
+  const set = (e, l, tp, w, hh) => { e.style.left = l + 'px'; e.style.top = tp + 'px'; e.style.width = Math.max(0, w) + 'px'; e.style.height = Math.max(0, hh) + 'px'; };
+  if (!h) { set(D[0], 0, 0, W, H); [1, 2, 3].forEach(j => set(D[j], 0, 0, 0, 0)); ring.hidden = true; }
+  else { set(D[0], 0, 0, W, h.t); set(D[1], 0, h.b, W, H - h.b); set(D[2], 0, h.t, h.l, h.b - h.t); set(D[3], h.r, h.t, W - h.r, h.b - h.t); ring.hidden = false; set(ring, h.l, h.t, h.r - h.l, h.b - h.t); }
+  const cw = card.offsetWidth, ch = card.offsetHeight, m = 16, gap = 18, cl = (v, a, b) => Math.max(a, Math.min(b, v)); let x, y;
+  if (!h) { x = (W - cw) / 2; y = (H - ch) / 2; }
+  else if (h.r + gap + cw + m <= W) { x = h.r + gap; y = cl(h.t, m, H - ch - m); } /* beside it (the sidebar) */
+  else if (h.b + gap + ch + m <= H) { x = cl(h.r - cw, m, W - cw - m); y = h.b + gap; } /* under it (a header button) */
+  else if (h.t - gap - ch >= m) { x = cl(h.r - cw, m, W - cw - m); y = h.t - gap - ch; } /* above it (the player bar) */
+  else { x = cl(h.l - gap - cw, m, W - cw - m); y = cl(h.t, m, H - ch - m); }
+  card.style.left = Math.round(Math.max(m, x)) + 'px'; card.style.top = Math.round(Math.max(m, y)) + 'px'; card.classList.toggle('ob-spot', !!h); }
+function obTick() { if (!OB.on) return; const s = OB_STEPS[OB.i]; if (s.sig && s.sig() !== OB.sig && !UI.modal) obPaint(); else obPlace(); } /* what a step shows follows the app (signing in, an import); the spotlight follows its control */
+function obGo(d) { if (!OB.on) return; const j = OB.i + d; if (j < 0) return; if (j >= OB_STEPS.length) return obClose('done'); OB.i = j; obEnter(); }
+function obClose(how, go) { if (!OB.on) return; OB.on = false; clearInterval(OB.t); clearTimeout(OB.fade); const box = $('#obw'); if (box) { box.hidden = true; box.innerHTML = ''; } document.body.classList.remove('ob-open');
+  S.ob = { at: Date.now(), how, v: 1 }; save();
+  if (go) return act(go, { dataset: {} });
+  const f = OB.from; if (OB.put && S.view === OB.put && f && (f.view !== S.view || f.libTab !== S.libTab)) { if (f.view === 'collection' && !col(f.colId)) return; S.view = f.view; S.colId = f.colId; S.libTab = f.libTab; refresh(); } /* back to the page it started on, if a step moved you */
+  if (how === 'done' && !OB.replay) toast('Setup done. You can run it again from Settings.'); }
+function obCloud(k) { const on = !!(S.cloud && S.cloud.on);
+  if (k === 'cloud' && !on) { if (!obSignedIn()) return; if (S.cols.some(c => !c.example && !isFolder(c))) return act('cloud-on', { dataset: {} }); /* projects: the usual window asks which ones upload */
+    S.cloud = { ...(S.cloud || {}), on: true, asked: true, scope: S.cloud && S.cloud.scope === 'all' ? 'all' : 'pick' }; save(); cloudSetPut(); cloudStart(); cloudSync(true); cloudPaint(); toast('The cloud library is on'); }
+  else if (k === 'local') { if (on) act('cloud-off', { dataset: {} }); else if (!(S.cloud && S.cloud.asked)) { S.cloud = { ...(S.cloud || {}), on: false, asked: true }; save(); cloudSetPut(); } }
+  obPaint(); }
+function obAct(b) { const a = b.dataset.ob, k = b.dataset.k;
+  if (a === 'next') obGo(1); else if (a === 'back') obGo(-1); else if (a === 'finish') obClose('done'); else if (a === 'skip') obClose('skip');
+  else if (a === 'cloud') obCloud(k);
+  else if (a === 'pdir') tpDesktop.pdir.pick(S.pdirDefault).then(d => { if (!d) return; S.pdirDefault = d; save(); obPaint(); if (S.view === 'settings') renderMain(); toast('Projects save to ' + d); });
+  else if (a === 'cdnav') { act('nav-vis', { dataset: { k: 'cd' } }); obPaint(); }
+  else if (a === 'cdgo') obClose('done', 'go-cdcreator');
+  else if (a === 'copy') { if (navigator.clipboard) navigator.clipboard.writeText(OB_APP).then(() => toast('Link copied'), () => toast('Select the link and copy it')); } }
+document.addEventListener('click', e => { const box = $('#obw'); if (!OB.on || !box || !(e.target instanceof Element) || !box.contains(e.target)) return;
+  const b = e.target.closest('[data-ob]'); if (b) { if (!b.disabled) obAct(b); return; }
+  if (e.target.closest('.ob-card [data-act]')) setTimeout(() => { obPaint(); if (S.view === 'settings') renderMain(); }, 0); /* a real setting (style, light or dark, Playback sync): redraw the step after it applies */ }, true);
+addEventListener('keydown', e => { if (!OB.on || UI.modal || UI.vw || $('#ctx') || e.ctrlKey || e.metaKey || e.altKey) return; const ae = document.activeElement;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); obClose('skip'); return; }
+  if (e.key !== 'Enter' || e.shiftKey || e.repeat) return; if (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
+  if (OB.kb && ae && ae !== document.body && ae.matches && ae.matches('button, a, [role="button"], [tabindex]') && !ae.matches('.ob-card [data-ob="next"], .ob-card [data-ob="finish"]')) return; /* a control reached with Tab or the arrows: Enter presses it */
+  e.preventDefault(); e.stopImmediatePropagation(); obGo(1); }, true);
+addEventListener('resize', () => { if (OB.on) obPlace(); });
+addEventListener('pointerdown', () => { OB.kb = false; }, true); addEventListener('keydown', e => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) OB.kb = true; }, true); /* how the focus got there: a click, or the keyboard */
+/* ===== bh-onboard: first-run setup walkthrough (end) ===== */
+
 /* Find an older copy of the library list in this computer's storage files and offer to restore it.
    Audio, covers and fonts are stored separately and are not affected. */
 async function recoverOffer(auto) {
@@ -12213,6 +12393,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'fold-split-go': { const f = UI.modal && col(UI.modal.id); if (!f) break; const pick = [...document.querySelectorAll('.split-list input:checked')].map(x => x.value); if (!pick.length) { toast('Pick at least one project'); break; } if (pick.length === f.kids.length) { toast('Leave at least one project in ' + f.name); break; }
       const n = newProject(($('#split-name').value || '').trim() || f.name + ' (2)'); n.type = 'folder'; n.kids = []; n.mine = f.mine; n.parent = f.parent; S.cols.push(n); if (f.parent) { const o = col(f.parent); if (o) o.kids.push(n.id); }
       pick.forEach(pid => { const c = col(pid); if (!c) return; f.kids = f.kids.filter(x => x !== pid); c.parent = n.id; n.kids.push(pid); }); closeModal(); save(); refresh(); toast(`Split ${pick.length} into ${n.name}`); break; }
+    case 'ob-again': obStart(true); break; /* bh-onboard: Settings › Setup walkthrough › Start again */
     case 'nav-reset': Reflect.deleteProperty(S, 'navOrder'); Reflect.deleteProperty(S, 'navVis'); save(); closeCtx(); refresh(); toast('The menu is back to its default items and order'); break;
     case 'nav-vis': { const v = el.dataset.k; if (!v || v === 'settings') break; S.navVis = { ...(S.navVis || {}), [v]: !navShown(v) }; save(); closeCtx(); refresh(); break; }
     case 'lib3d-all': if (k.endsWith('g')) { S.lib3d = k[0] === '1'; S.lib3dTab = {}; S.lib3dOne = {}; toast(S.lib3d ? 'Every library page shows covers in 3D' : 'Every library page shows covers in 2D'); } else { S.lib3dTab = { ...(S.lib3dTab || {}), [S.libTab]: k === '1' }; } save(); renderMain(); break;
@@ -13857,6 +14038,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   if (!S.tracks.length && !S.cols.length) setTimeout(() => recoverOffer(true), 900);
   setInterval(tick, 250); setInterval(modTick, 500); setInterval(tokenTick, 20000); setTimeout(tokenTick, 1500);
   modsLoad(); acctLoad(); setTimeout(storeKits, 4000); setTimeout(() => storageCheck(), 8000);
+  obBoot(); setTimeout(obAuto, 1800); /* bh-onboard: the first-run setup, for new users only (before this version is recorded) */
   if (window.tpDesktop) { const was = S.lastVer, now = APP_VERSION; if (was && was !== now) { S.updLog = [{ v: now, from: was, at: Date.now(), fix: !!S.pendingFix && S.pendingFix === now }, ...(S.updLog || [])].slice(0, 40); S.pendingFix = null; } S.lastVer = now; saveSoon(); }
   if (window.tpDesktop && tpDesktop.onLiveReady) tpDesktop.onLiveReady(v => { S.pendingFix = String(v); saveSoon(); const go = () => { if (S.playing || UI.modal || UI.vw || document.querySelector('.inl-edit')) return setTimeout(go, 5000); save(); tpDesktop.liveReload(); }; toast('Update ready: Compass Music Player ' + v + '. It will be applied when playback stops.'); setTimeout(go, 3000); });
   setTimeout(checkWhatsNew, 1200);
