@@ -571,6 +571,10 @@ html[data-skin="visualizer"][data-tone="light"] nav { background: linear-gradien
 .pw-row, .pw-row * { transition: none !important; animation-duration: 0s; } .pw-row { border-radius: 8px; }
 .pw-row.on { background: transparent !important; box-shadow: none !important; } .pw-row:hover, .pw-row.on:hover { background: color-mix(in srgb, var(--ink) 7%, transparent) !important; }
 .pw-row.on .pw-tt b { color: var(--ink) !important; } .pw-row .pw-n .eq i { animation-duration: .9s; }
+
+/* cover window, plain (owner): no film-strip edges, no jewel-case frame; just the cover and a simple row of thumbnails */
+html .cvm-strip { background: none !important; padding: 10px 2px !important; } html .cvm-th { border-radius: 8px; opacity: .8; } html .cvm-th.on { box-shadow: 0 0 0 2px var(--hl) !important; }
+html .cvm-jc { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; } html .cvm-jc::after, html .cvm-hinge { display: none !important; } html .cvm-pv { border-radius: 12px !important; box-shadow: 0 18px 40px -22px rgba(0,0,0,.55); }
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
@@ -1715,7 +1719,7 @@ const CV = { c: null, items: [], sel: 0, removed: new Set(), cam: null, hasCam: 
 const cvStyle = x => !x ? '' : x.kind === 'grad' ? colArt({ h1: CV.c.h1, h2: CV.c.h2 }) : x.kind === 'new' ? "background-image:url('" + x.url + "')" : (st.clinks || {})['art:' + x.id] ? "background-image:url('" + st.clinks['art:' + x.id] + "')" : '';
 const PRESETS = [['#7da2ff', '#e7b6ff'], ['#0b0f17', '#3a7be0'], ['#ff8a65', '#7b1fa2'], ['#1b2236', '#78bcff'], ['#f4f4f2', '#9aa3ae'], ['#16a085', '#0b3d2e'], ['#f5a623', '#d0021b'], ['#121214', '#4a4a50']];
 async function edCoverOpen(c) { cvCamStop(); Object.assign(CV, { c, feat: false, busy: false, opt: false, removed: new Set() });
-  CV.items = [...(c.covers || [])].reverse().map(x => ({ kind: 'cloud', id: x.id, added: x.added })); CV.items.push({ kind: 'grad' }); CV.sel = Math.max(0, CV.items.findIndex(x => x.kind === 'cloud' && x.id === c.cover)); if (!c.cover) CV.sel = CV.items.length - 1;
+  CV.items = [...(c.covers || [])].reverse().map(x => ({ kind: 'cloud', id: x.id, added: x.added })); if (!c.cover || !(c.covers || []).length) CV.items.push({ kind: 'grad' }) /* the colour cover is offered only while the project has no picture cover */; CV.sel = Math.max(0, CV.items.findIndex(x => x.kind === 'cloud' && x.id === c.cover)); if (!c.cover) CV.sel = CV.items.length - 1;
   let m = $('#cvm'); if (!m) { m = document.createElement('div'); m.id = 'cvm'; document.body.appendChild(m); m.onclick = e => { if (e.target === m) cvClose(); }; m.ondragover = e => e.preventDefault(); m.ondrop = e => { e.preventDefault(); const f = [...(e.dataTransfer.files || [])].find(x => String(x.type).indexOf('image/') === 0); if (f) cvFile(f); }; }
   m.hidden = false; m.classList.add('in'); cvPaint(); setTimeout(() => m.classList.remove('in'), 250); links(CV.items.filter(x => x.kind === 'cloud').map(x => 'art:' + x.id)).then(() => { if (!m.hidden) cvPaint(); }).catch(() => {});
   try { CV.hasCam = !!(navigator.mediaDevices && (await navigator.mediaDevices.enumerateDevices()).some(d => d.kind === 'videoinput')); } catch (e) { CV.hasCam = false; } const cb = $('#cvcam'); if (cb) cb.hidden = !CV.hasCam; }
@@ -1750,7 +1754,7 @@ function cvClose() { cvCamStop(); const m = $('#cvm'); if (m) { m.hidden = true;
 async function cvOption(k) { const cur = CV.items[CV.sel]; CV.opt = false; if (!cur) return cvPaint();
   if (k === 'set') return cvDone();
   if (k === 'dl') { try { const url = cur.kind === 'new' ? cur.url : cur.kind === 'grad' ? URL.createObjectURL(await cvGradOf(CV.c)) : (await links(['art:' + cur.id], true))['art:' + cur.id]; await saveFile(url, (CV.c.name || 'cover').replace(/[^A-Za-z0-9 _.-]/g, '') + ' cover.jpg'); } catch (e) { toast(e.message); } return cvPaint(); }
-  if (k === 'rm') { if (cur.kind === 'grad') return cvPaint(); if (cur.kind === 'new') CV.items.splice(CV.sel, 1); else CV.removed.add(cur.id); CV.sel = Math.max(0, CV.items.findIndex(x => !(x.kind === 'cloud' && CV.removed.has(x.id)))); cvPaint(); } }
+  if (k === 'rm') { if (cur.kind === 'grad') { if (CV.items.filter(x => x.kind !== 'grad' && !(x.kind === 'cloud' && CV.removed.has(x.id))).length) { CV.items.splice(CV.sel, 1); CV.sel = Math.max(0, CV.items.findIndex(x => !(x.kind === 'cloud' && CV.removed.has(x.id)))); } return cvPaint(); } /* the colour cover can be removed while another cover exists */ if (cur.kind === 'new') CV.items.splice(CV.sel, 1); else CV.removed.add(cur.id); CV.sel = Math.max(0, CV.items.findIndex(x => !(x.kind === 'cloud' && CV.removed.has(x.id)))); cvPaint(); } }
 const cvGradOf = c => cvGrad('hsl(' + ((c.h1 || 200) % 360) + ',45%,35%)', 'hsl(' + ((c.h2 || 260) % 360) + ',45%,22%)');
 async function cvDone() { const c = CV.c, cur = CV.items[CV.sel]; if (CV.busy) return; CV.busy = true; CV.opt = false; cvCamStop(); cvPaint();
   try { const fresh = [], up = async b => { const id = edId(); await edXhr(null, 'PUT', '/v1/cloud/file/' + encodeURIComponent('art:' + id), b, b.type || 'image/jpeg'); fresh.push(id); return id; };
