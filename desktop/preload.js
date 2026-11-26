@@ -20,6 +20,9 @@ if (location.protocol === 'compass-plugin:') {
   flTpl: { list: dirs => ipcRenderer.invoke('tp-fl-templates', dirs || []), newFrom: (tpl, exe) => ipcRenderer.invoke('tp-fl-newfrom', tpl, exe) },
   flp: { recent: (dirs, opened, n) => ipcRenderer.invoke('tp-fl-recent', dirs, opened, n), all: (dirs, kind, bdir) => ipcRenderer.invoke('tp-fl-all', dirs, kind, bdir), reveal: file => ipcRenderer.invoke('tp-fl-reveal', file), open: (file, exe) => ipcRenderer.invoke('tp-fl-open', file, exe), pick: what => ipcRenderer.invoke('tp-fl-pick', what) },
   daw: { scan: () => ipcRenderer.invoke('tp-daw-scan'), icon: f => ipcRenderer.invoke('tp-daw-icon', f), open: f => ipcRenderer.invoke('tp-daw-open', f), locate: n => ipcRenderer.invoke('tp-daw-locate', n) },
+  // Match to an Untitled link: a window on untitled.stream in the person's own Untitled session; the page gets back only the project it read
+  untitled: { open: url => ipcRenderer.invoke('tp-ut-open', String(url || '')), use: () => ipcRenderer.invoke('tp-ut-use'), close: () => ipcRenderer.invoke('tp-ut-close'), show: () => ipcRenderer.invoke('tp-ut-show'), details: () => ipcRenderer.invoke('tp-ut-details'),
+    onState: fn => { const f = (e, st) => fn(st); ipcRenderer.on('tp-ut-state', f); return () => ipcRenderer.removeListener('tp-ut-state', f); } },
   saveToDownloads: (name, data) => ipcRenderer.invoke('tp-save-downloads', name, data),
   conv: { link: url => ipcRenderer.invoke('tp-conv-link', url), save: (name, data, dir, pick) => ipcRenderer.invoke('tp-conv-save', name, data, dir, pick), reveal: f => ipcRenderer.invoke('tp-conv-reveal', f) },
   recover: () => ipcRenderer.invoke('tp-recover'),

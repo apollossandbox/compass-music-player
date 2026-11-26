@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
 const G = require('./guard');
+const UTW = require('./untitled-win'); // Match to an Untitled link: the project read in the person's own Untitled window (bh-untitled2)
 
 // Same data folder as before the rename (%APPDATA%\Tamed Player), so updates keep your projects.
 app.setName('Compass Music Player');
@@ -403,6 +404,7 @@ app.whenReady().then(() => {
       const base = path.join(path.dirname(indexPath()), 'plugins', name), f = path.resolve(base, '.' + decodeURIComponent(u.pathname));
       if (!f.startsWith(path.resolve(base) + path.sep) || !fs.existsSync(f)) return new Response('', { status: 404 });
       return net.fetch(require('url').pathToFileURL(f).toString()); } catch (e) { return new Response('', { status: 400 }); } });
+  UTW.register(ipcMain, { getWin: () => win, icon: path.join(__dirname, 'app', 'icon.png') }); // tp-ut-* calls (main window only, like every tp- call)
   ipcMain.handle('tp-conv-link', async (e, url) => { try { if (typeof url !== 'string' || !/^https?:\/\/\S+$/i.test(url.trim())) throw new Error('Paste a full link starting with http'); const r = await ytGet(url.trim()); return { ok: true, name: r.name, data: r.data }; } catch (err) { return { ok: false, error: String(err && err.message || err) }; } });
   // project data folders: each project's files saved unzipped, in Documents\Compass\Projects\<name> unless chosen otherwise
   ipcMain.handle('tp-storage', async (e, dirs) => { // how full the disk is, and how much Compass and the data folders take

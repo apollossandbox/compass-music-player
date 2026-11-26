@@ -421,6 +421,17 @@ textarea.field { resize: vertical; }
 .ut-n { width: 24px; text-align: right; color: var(--ink2); font-variant-numeric: tabular-nums; flex: none; }
 .ut-t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ut-t b { font-weight: 600; overflow-wrap: anywhere; } .ut-t small { color: var(--ink2); font-size: 12.5px; }
 .ut-list li.miss .ut-t small { font-style: italic; }
+.ut-diag { align-items: center; gap: 10px; flex-wrap: nowrap; margin: 4px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); } .ut-diag span { flex: 1; min-width: 0; color: var(--ink2); }
+/* bh-untitled2: the bar at the top while the Untitled window is open (the window sits just under it); theme colours, no entrance motion */
+.ut-bar { position: fixed; z-index: 33; left: 16px; right: 16px; top: 12px; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 18px; background: var(--panel); color: var(--ink); border: 1px solid var(--line2, var(--line)); box-shadow: 0 14px 34px -14px var(--shadow); font-size: 15px; }
+.ut-bar-i { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); color: var(--ink); }
+.ut-bar-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .ut-bar-t b { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.ut-bar-s { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .ut-bar-s .btn { flex: none; }
+.ut-bar-st { color: var(--ink2); line-height: 1.35; min-height: 1.35em; flex: 1 1 260px; } .ut-bar-st.err { color: var(--ink); font-weight: 600; }
+.ut-bar.found .ut-bar-st { color: var(--ink); font-weight: 600; }
+.ut-bar-b { flex: none; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 50%; }
+@media (max-width: 860px) { .ut-bar { flex-wrap: wrap; } .ut-bar-b { max-width: none; width: 100%; } }
+body:has(#utbar) .acct-chip { display: none; } /* the bar takes the top edge while it is there */
 
 /* credits */
 .credits { position: fixed; inset: 0; z-index: 100; background: #000; color: #fff; display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; cursor: pointer; overflow: hidden; }
@@ -12016,7 +12027,8 @@ document.addEventListener('drop', e => {
 }, true);
 
 /* ---------- bh-zipimp: Match to an Untitled link ----------
-   The worker reads the Untitled project page (POST /v1/untitled/peek); the songs here are matched to its tracklist by title (case,
+   On the desktop the project is read in the person's own Untitled window (bh-untitled2, below utLook); elsewhere the worker reads the
+   Untitled project page (POST /v1/untitled/peek). The songs here are matched to its tracklist by title (case,
    punctuation, accents, "feat." parts, version tags such as "v2", "(final)", "- master", and track numbers do not count), then a preview
    shows the new order, the songs that did not match on either side, and the new cover. Nothing changes until Apply. */
 const utFold = s => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\u2018\u2019'`\u00b4]/g, '').replace(/\s*&\s*/g, ' and ');
@@ -12041,13 +12053,14 @@ function utMatch(c, tracks) {
 function utOpen(id, link) {
   const c = col(id); if (!c) return; if (!dgEditable(c)) return toast("This project can't be changed");
   if (UI.ut && UI.ut.res && UI.ut.res.coverUrl) URL.revokeObjectURL(UI.ut.res.coverUrl);
+  if (UI.ut && UI.ut.win) { UI.ut.win = null; utBar(); tpDesktop.untitled.close().catch(() => { }); } // bh-untitled2: one Untitled window at a time
   UI.ut = { id, link: link ?? (c.source && /untitled\.stream/i.test(c.source) ? c.source : ''), res: null, m: null, busy: false, msg: '' }; openModal('utmatch', id);
 }
 function utHTML(id) {
   const c = col(id), U = UI.ut || {};
-  return `<h2>Match to an Untitled link</h2><p class="faint small" style="margin:-4px 0 4px">Compass Music Player reads the tracklist, title, artist and cover of the project on Untitled. You can review every change before it is applied to ${esc(c ? c.name : 'this project')}.</p>
+  return `<h2>Match to an Untitled link</h2><p class="faint small" style="margin:-4px 0 4px">${utWinOk() ? 'Look up opens the project in an Untitled window, where you can sign in to Untitled. Compass Music Player then reads its tracklist, title, artist and cover.' : 'Compass Music Player reads the tracklist, title, artist and cover of the project on Untitled.'} You can review every change before it is applied to ${esc(c ? c.name : 'this project')}.</p>
     <label class="lab" for="ut-link">Untitled link</label><div class="crow ut-row"><input class="field" id="ut-link" placeholder="https://untitled.stream/library/project/…" value="${esc(U.link || '')}" autocomplete="off" spellcheck="false"${U.res ? ' data-nofocus' : ''}><button class="btn" data-act="ut-look">${ico('search', 15)} Look up</button></div>
-    <p class="small ut-st" id="ut-st" role="status" aria-live="polite">${esc(U.msg || '')}</p><div id="ut-body">${c ? utBodyHTML(c) : ''}</div>`;
+    <p class="small ut-st" id="ut-st" role="status" aria-live="polite">${esc(U.msg || '')}</p>${U.diag ? `<div class="crow ut-diag"><span class="faint small">If the project shows songs on Untitled, a file with the page's layout (no private details) helps Compass support fix this.</span><button class="btn sm" data-act="ut-details">Save details for support</button></div>` : ''}<div id="ut-body">${c ? utBodyHTML(c) : ''}</div>`;
 }
 function utBodyHTML(c) {
   const U = UI.ut, R = U && U.res; if (!R) return ''; const M = U.m, matched = M.map.filter(m => m.tid).length;
@@ -12056,7 +12069,7 @@ function utBodyHTML(c) {
   return `<div class="ut-sec ut-top">
       <div class="ut-covs">${R.coverBlob ? `<figure><span class="ut-cv" style="${pcovFull(c, 200)}"></span><figcaption>Now</figcaption></figure>${ico('chevR', 20)}<figure><img class="ut-cv" src="${R.coverUrl}" alt="The cover on Untitled"><figcaption>On Untitled</figcaption></figure>` : `<p class="faint small">${esc(R.coverErr || 'The Untitled page has no cover that Compass Music Player can use.')}</p>`}</div>
       <div class="ut-opts">
-        ${opt('ut-o-order', matched > 0, !matched || !R.tracks.length, "Put the tracklist in Untitled's order", R.tracks.length ? `${matched} of ${plural(R.tracks.length, 'song')} on Untitled match songs in this project.${hasDiscs(c) ? ' Each song stays on its disc.' : ''}` : 'Untitled did not list the tracks on this page, so the order cannot be matched.')}
+        ${opt('ut-o-order', matched > 0, !matched || !R.tracks.length, "Put the tracklist in Untitled's order", R.tracks.length ? `${matched} of ${plural(R.tracks.length, 'song')} on Untitled match songs in this project.${hasDiscs(c) ? ' Each song stays on its disc.' : ''}` : 'The track order could not be read from Untitled, so the tracklist stays as it is.')}
         ${opt('ut-o-cover', canCov, !canCov, 'Use the cover from Untitled', R.same ? 'The project already uses this cover.' : R.coverBlob ? (c.cover ? 'The current cover is kept under Select cover.' : 'The project has no cover yet.') : 'No cover to use.')}
         ${nameDiff ? opt('ut-o-name', false, false, `Use the title “${esc(R.title)}”`, `Now “${esc(c.name)}”`) : ''}
         ${artDiff ? opt('ut-o-artist', false, false, `Use the artist “${esc(R.artist)}”`, projArtist(c) ? `Now “${esc(projArtist(c))}”` : 'The project has no artist yet.') : ''}
@@ -12072,25 +12085,104 @@ async function utCoverBlob(path) { // through the worker: the desktop page can't
   return b;
 }
 async function utSameCover(c, b) { if (!c.cover) return false; try { const old = await DB.get('art:' + c.cover); if (!old || old.size !== b.size) return false; const h = async x => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await x.arrayBuffer()))].join(','); return (await h(old)) === (await h(b)); } catch (e) { return false; } }
+/* bh-untitled2: on the desktop the project is read in the person's own Untitled window (desktop/untitled-win.js). untitled.stream asks
+   every browser to pass Cloudflare's check, and its /library/project/ pages belong to the signed-in Untitled user, so the worker can't
+   read them. The app's own bar (top of this window) says what to do and has Use this project and Cancel; the button turns on when the
+   window has loaded an Untitled page, and the bar says when a project has been recognised. The worker path stays for the stubbed tests
+   (UI.utTest) and for an older desktop shell without the window. */
+const utWinOk = () => !UI.utTest && !!(window.tpDesktop && tpDesktop.untitled && tpDesktop.untitled.open);
+function utResult(d, link) {
+  const tracks = (Array.isArray(d.tracks) ? d.tracks : []).filter(x => x && typeof x.title === 'string' && x.title.trim()).slice(0, 300).map((x, i) => ({ n: i + 1, title: x.title.trim().slice(0, 200) }));
+  return { title: String(d.title || '').trim().slice(0, 120), artist: String(d.artist || '').trim().slice(0, 120), tracks, url: typeof d.url === 'string' && /^https:\/\/(www\.)?untitled\.stream\//i.test(d.url) ? d.url : link, coverBlob: null, coverUrl: '', same: false, coverErr: '' };
+}
+async function utCoverSet(res, c, get) { try { const b = await get(); await createImageBitmap(b).then(bm => bm.close()); res.coverBlob = b; res.coverUrl = URL.createObjectURL(b); res.same = await utSameCover(c, b); } catch (e) { res.coverErr = 'The cover could not be used: ' + (e.message || e); } }
+function utSetRes(U, c, res, fromWin) {
+  if (U.res && U.res.coverUrl) URL.revokeObjectURL(U.res.coverUrl);
+  U.res = res; U.m = utMatch(c, res.tracks); U.diag = !!fromWin && !res.tracks.length; const n = U.m.map.filter(m => m.tid).length, name = `“${res.title || 'Untitled project'}”${res.artist ? ' by ' + res.artist : ''}`;
+  U.msg = res.tracks.length ? `Found ${name}, ${plural(res.tracks.length, 'song')} (${n} matched). Review the changes, then choose Apply.`
+    : `Found ${name}. The track order could not be read from Untitled, so the tracklist stays as it is.${res.coverBlob ? ' The title and cover are shown below.' : ''}`;
+}
 async function utLook() {
   const U = UI.ut; if (!U || U.busy) return; const c = col(U.id); if (!c) return;
   const inp = $('#ut-link'), link = (inp ? inp.value : U.link || '').trim(); U.link = link;
   const say = m => { U.msg = m; const e = $('#ut-st'); if (e) e.textContent = m; };
   if (!link) return say('Paste the link to the project on Untitled first.');
   if (!/^(https:\/\/)?(www\.)?untitled\.stream\/\S+$/i.test(link)) return say('That is not an Untitled project link. It starts with https://untitled.stream/');
+  if (utWinOk()) return utWinOpen(U, link);
   const C = UI.utTest || CLD(); if (!C) return say('Sign in to your Compass account to look up Untitled links.');
   U.busy = true; say('Reading the project on Untitled…'); const btn = $('#modal [data-act="ut-look"]'); if (btn) btn.disabled = true;
   try {
     const r = await C.json('POST', '/v1/untitled/peek', { url: link }); if (!r || !r.ok) throw new Error((r && r.error) || 'Untitled could not be read');
-    const d = r.data || {}, tracks = (Array.isArray(d.tracks) ? d.tracks : []).filter(x => x && typeof x.title === 'string' && x.title.trim()).slice(0, 300).map((x, i) => ({ n: i + 1, title: x.title.trim().slice(0, 200) }));
-    const res = { title: String(d.title || '').trim().slice(0, 120), artist: String(d.artist || '').trim().slice(0, 120), tracks, url: typeof d.url === 'string' && /^https:\/\/(www\.)?untitled\.stream\//i.test(d.url) ? d.url : link, coverBlob: null, coverUrl: '', same: false, coverErr: '' };
-    if (typeof d.cover === 'string' && d.cover) { say('Downloading the cover…'); try { const b = await utCoverBlob(d.cover); await createImageBitmap(b).then(bm => bm.close()); res.coverBlob = b; res.coverUrl = URL.createObjectURL(b); res.same = await utSameCover(c, b); } catch (e) { res.coverErr = 'The cover could not be used: ' + (e.message || e); } }
-    if (U.res && U.res.coverUrl) URL.revokeObjectURL(U.res.coverUrl);
-    U.res = res; U.m = utMatch(c, tracks); const n = U.m.map.filter(m => m.tid).length;
-    say(`Found “${res.title || 'Untitled project'}”${res.artist ? ' by ' + res.artist : ''}${tracks.length ? `, ${plural(tracks.length, 'song')} (${n} matched)` : ''}. Review the changes, then choose Apply.`);
+    const d = r.data || {}, res = utResult(d, link);
+    if (typeof d.cover === 'string' && d.cover) { say('Downloading the cover…'); await utCoverSet(res, c, () => utCoverBlob(d.cover)); }
+    utSetRes(U, c, res, false); say(U.msg);
   } catch (e) { say(e.message || String(e)); }
   finally { U.busy = false; if (btn && btn.isConnected) btn.disabled = false; }
   if (UI.modal && UI.modal.kind === 'utmatch' && UI.ut === U && U.res) { const b = $('#ut-body'); if (b) b.innerHTML = utBodyHTML(c); const a = $('#ut-apply'); if (a) a.disabled = false; applySlides(); }
+}
+/* the Untitled window: open it, then this window's bar follows what it has loaded */
+async function utWinOpen(U, link) {
+  const say = m => { U.msg = m; const e = $('#ut-st'); if (e) e.textContent = m; }, btn = $('#modal [data-act="ut-look"]');
+  U.busy = true; if (btn) btn.disabled = true; say('Opening Untitled…');
+  let r; try { r = await tpDesktop.untitled.open(link); } catch (e) { r = { ok: false, error: e.message || String(e) }; }
+  U.busy = false; if (btn && btn.isConnected) btn.disabled = false;
+  if (UI.ut !== U) return; if (!r || !r.ok) return say((r && r.error) || 'The Untitled window could not be opened.');
+  if (!UI.utListen) { UI.utListen = true; tpDesktop.untitled.onState(utWinState); }
+  if (U.res && U.res.coverUrl) URL.revokeObjectURL(U.res.coverUrl);
+  Object.assign(U, { res: null, m: null, diag: false, msg: '', win: { phase: 'opening', title: '', count: 0, err: '', errAt: '', busy: false, diag: false } });
+  if (UI.modal && UI.modal.kind === 'utmatch') closeModal();
+  utBar();
+}
+function utWinState(st) {
+  const U = UI.ut, W = U && U.win; if (!W || !st || typeof st.phase !== 'string') return;
+  if (st.phase === 'done') return; // Use this project closed it; utUse carries on
+  if (st.phase === 'closed' || st.phase === 'cancelled') { if (W.busy) return; U.win = null; utBar(); if (st.phase === 'closed' && !UI.modal) { U.msg = 'The Untitled window was closed. Choose Look up to open it again.'; openModal('utmatch', U.id); } return; }
+  if (st.phase === 'failed') { W.phase = 'failed'; W.err = String(st.error || 'Untitled could not be opened.').slice(0, 300); W.errAt = 'failed'; return utBarSync(); }
+  if (W.err && st.phase !== W.errAt) W.err = '';
+  Object.assign(W, { phase: st.phase, title: String(st.title || '').slice(0, 120), count: st.count | 0 }); utBarSync();
+}
+function utBarText(W) {
+  if (W.busy) return 'Reading the project in the Untitled window…';
+  if (W.err) return W.err;
+  const t = W.title ? `“${W.title}”` : 'a project';
+  return { opening: 'Opening untitled.stream…', loading: 'Untitled is loading…', check: 'Untitled is checking the browser. Complete the check in the Untitled window.',
+    signin: 'Complete the sign-in in the Untitled window. Untitled remembers it for next time.', found: `Project found: ${t}, ${plural(W.count, 'song')}. Choose Use this project.`,
+    partial: `Found ${t}. The track order has not been recognised yet. If the project is open, choose Use this project.`,
+    nothing: 'No project has been recognised on this page yet. Open the project, then choose Use this project.' }[W.phase] || '';
+}
+const utBarReady = W => !W.busy && ['found', 'partial', 'nothing'].includes(W.phase);
+function utBar() {
+  const U = UI.ut, W = U && U.win; let el = $('#utbar');
+  if (!W) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'utbar'; el.className = 'ut-bar'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Match to an Untitled link'); document.body.appendChild(el);
+    el.innerHTML = `<span class="ut-bar-i">${ico('link', 22)}</span><div class="ut-bar-t"><b>Sign in to Untitled if asked and open the project. Then choose Use this project.</b><span class="ut-bar-s"><span class="ut-bar-st" id="utbar-st" role="status" aria-live="polite"></span><button class="btn sm" data-act="ut-details" id="utbar-det" hidden>Save details for support</button></span></div>
+      <div class="ut-bar-b"><button class="btn" data-act="ut-show" title="Bring the Untitled window to the front">Show window</button><button class="btn" data-act="ut-cancel">Cancel</button><button class="btn primary" data-act="ut-use" id="utbar-use" disabled>Use this project</button></div>`; }
+  utBarSync();
+}
+function utBarSync() { // only the text and the button states change, so nothing in the bar moves
+  const U = UI.ut, W = U && U.win, el = $('#utbar'); if (!W || !el) return;
+  const st = $('#utbar-st'), t = utBarText(W); if (st.textContent !== t) st.textContent = t; st.classList.toggle('err', !!W.err);
+  const u = $('#utbar-use'), on = utBarReady(W); if (u.disabled === on) u.disabled = !on; el.classList.toggle('found', W.phase === 'found' && !W.err);
+  $('#utbar-det').hidden = !W.diag;
+}
+async function utUse() {
+  const U = UI.ut, W = U && U.win, c = U && col(U.id); if (!W || W.busy || !c) return;
+  W.busy = true; W.err = ''; utBarSync();
+  let r; try { r = await tpDesktop.untitled.use(); } catch (e) { r = { ok: false, error: e.message || String(e) }; }
+  W.busy = false; if (UI.ut !== U || U.win !== W) return;
+  if (!r || !r.ok) { W.err = (r && r.error) || 'The project could not be read.'; W.errAt = W.phase; W.diag = W.diag || !!(r && r.diag); return utBarSync(); }
+  U.win = null; utBar();
+  const d = r.data || {}, res = utResult(d, U.link);
+  if (d.cover && d.cover.bytes && /^image\/(jpeg|png|webp|gif|avif)$/.test(d.cover.type)) await utCoverSet(res, c, async () => new Blob([d.cover.bytes], { type: d.cover.type }));
+  else if (d.coverErr) res.coverErr = 'The cover could not be used: ' + d.coverErr;
+  utSetRes(U, c, res, true); if (UI.modal) closeModal(); openModal('utmatch', U.id);
+}
+function utCancel() { const U = UI.ut; if (!U || !U.win) return; U.win = null; utBar(); tpDesktop.untitled.close().catch(() => { }); U.msg = ''; if (!UI.modal) openModal('utmatch', U.id); }
+async function utDetails(el) {
+  if (!(window.tpDesktop && tpDesktop.untitled)) return; if (el) el.disabled = true;
+  let r; try { r = await tpDesktop.untitled.details(); } catch (e) { r = { ok: false, error: e.message }; }
+  if (el && el.isConnected) el.disabled = false;
+  toast(r && r.ok ? `Saved ${r.name} in Downloads. It holds the page's layout and titles only. Send it to Compass support.` : (r && r.error) || 'The details could not be saved');
 }
 async function utApply() {
   const U = UI.ut, c = U && col(U.id); if (!c || !U.res || U.busy) return; const R = U.res, on = id => { const e = $('#' + id); return !!(e && e.checked && !e.disabled); };
@@ -12547,6 +12639,10 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'ut-open': if (UI.modal) closeModal(); utOpen(id || S.colId); break;
     case 'ut-look': utLook(); break;
     case 'ut-apply': utApply(); break;
+    case 'ut-use': utUse(); break; /* bh-untitled2: the bar while the Untitled window is open */
+    case 'ut-cancel': utCancel(); break;
+    case 'ut-show': if (window.tpDesktop && tpDesktop.untitled) tpDesktop.untitled.show(); break;
+    case 'ut-details': utDetails(el); break;
     case 'zip-cover': { const c = col(id), R = UI.zipRes; if (c && R && R.zipCover) addCover(c, R.zipCover).then(() => { R.zipCover = null; R.cover = 'set'; save(); refresh(); toast('Cover changed for ' + c.name + '. The previous cover is kept under Select cover.'); if (UI.modal && UI.modal.kind === 'zipdone') openModal('zipdone', c.id); }); break; }
     case 'import': UI.importLink = ''; openModal('import'); break;
     case 'zip-pick': $('#mdropfile').click(); break;
@@ -13869,7 +13965,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   setInterval(tick, 250); setInterval(modTick, 500); setInterval(tokenTick, 20000); setTimeout(tokenTick, 1500);
   modsLoad(); acctLoad(); setTimeout(storeKits, 4000); setTimeout(() => storageCheck(), 8000);
   if (window.tpDesktop) { const was = S.lastVer, now = APP_VERSION; if (was && was !== now) { S.updLog = [{ v: now, from: was, at: Date.now(), fix: !!S.pendingFix && S.pendingFix === now }, ...(S.updLog || [])].slice(0, 40); S.pendingFix = null; } S.lastVer = now; saveSoon(); }
-  if (window.tpDesktop && tpDesktop.onLiveReady) tpDesktop.onLiveReady(v => { S.pendingFix = String(v); saveSoon(); const go = () => { if (S.playing || UI.modal || UI.vw || document.querySelector('.inl-edit')) return setTimeout(go, 5000); save(); tpDesktop.liveReload(); }; toast('Update ready: Compass Music Player ' + v + '. It will be applied when playback stops.'); setTimeout(go, 3000); });
+  if (window.tpDesktop && tpDesktop.onLiveReady) tpDesktop.onLiveReady(v => { S.pendingFix = String(v); saveSoon(); const go = () => { if (S.playing || UI.modal || UI.vw || (UI.ut && UI.ut.win) || document.querySelector('.inl-edit')) return setTimeout(go, 5000); save(); tpDesktop.liveReload(); }; toast('Update ready: Compass Music Player ' + v + '. It will be applied when playback stops.'); setTimeout(go, 3000); });
   setTimeout(checkWhatsNew, 1200);
   setInterval(() => { if (UI.autoPv === UI.pv) return; UI.autoPv = UI.pv; if (!UP.items.length || UP.done) { upStart([{ k: 'auto', name: 'All changes', size: 1 }], 'Auto-saving'); save(); upStep('auto', 'done'); upEnd(); } else save(); setTimeout(send3D, 1500); }, 60000); /* autosave: every minute, anything changed is saved and changed CD designs are sent */
   setTimeout(async () => { let n = 0; for (const c of S.cols) for (const cv of c.covers) { if (srcs['thumb:' + cv.id] || cv.noThumb) continue; const b = await DB.get('art:' + cv.id); if (!b) continue; await makeThumb(cv.id, b); if (srcs['thumb:' + cv.id]) n++; else cv.noThumb = true; } if (n) refresh(); }, 1500);
