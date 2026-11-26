@@ -123,4 +123,13 @@ ok('unlinking works', (await call('/v1/admin/relink', { as: ADMIN, body: { ids: 
   r = await call('/v1/me/profile', { as: ART, method: 'PUT', body: { roles: ['artist', 'producer'] } });
   ok('roles save and come back', r.s === 200 && (await call('/v1/me/profile', { as: ART })).j.profile.roles.join() === 'artist,producer'); }
 
+// the hero for phones: kept with the page settings, handed out as heroPhone (never as a storage key)
+{ const png2 = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 1, 0, 0, 0, 1, 0]);
+  const hm = await call('/v1/me/artist/herom', { as: ADMIN, method: 'PUT', raw: png2, type: 'image/png' });
+  ok('upload a phone hero picture', hm.s === 200 && /^\/v1\/pub\/artist\/a1\/[a-f0-9]{24}\.png$/.test(hm.j.url), hm.j);
+  const ap = await call('/v1/artist/sxteenways');
+  ok('the artist page carries heroPhone, and no storage key in page', ap.j.heroPhone === hm.j.url && !('heroM' in ap.j.page), [ap.j.heroPhone, ap.j.page]);
+  ok('page settings saved later keep the phone picture', (await call('/v1/me/artist', { as: ADMIN, method: 'PUT', body: { page: { tagline: 'kept' } } })).j.heroPhone === hm.j.url);
+  ok('remove the phone hero', (await call('/v1/me/artist/herom', { as: ADMIN, method: 'DELETE' })).s === 200 && (await call('/v1/artist/sxteenways')).j.heroPhone === null); }
+
 console.log(fails ? `\n${fails} failed` : '\nall passed'); await mf.dispose(); process.exit(fails ? 1 : 0);

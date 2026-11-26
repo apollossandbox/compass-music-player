@@ -803,6 +803,21 @@ html[data-tone="light"] .ap-hero { -webkit-mask-image: linear-gradient(180deg, #
 #cd.artbg.bglt { --ink: #0e131b; --ink2: rgba(14,19,27,.8); --ink3: rgba(14,19,27,.62); --panel: rgba(255,255,255,.55); --panel2: rgba(255,255,255,.78); --line: rgba(14,19,27,.16); --acc: #10151f; --onacc: #fff; --btn: linear-gradient(180deg, #ffffff, #dde2e8); --btnsh: inset 0 1px 0 #fff, 0 1px 0 rgba(0,0,0,.16), 0 3px 6px -3px rgba(30,45,70,.4); color: var(--ink); }
 .cdg-sub { display: block; font-size: 13px; font-weight: 700; color: var(--ink3); letter-spacing: .04em; text-transform: uppercase; }
 /* ---------- end bh-artist-web ---------- */
+.pcrop { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: rgba(0,0,0,.62); padding: 16px; }
+.pcrop-box { background: var(--panel, #0f131a); color: var(--ink, #eef3fa); border: 1px solid var(--line, #2a3240); border-radius: 18px; padding: 18px 20px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.8); display: flex; flex-direction: column; gap: 12px; max-width: calc(100vw - 32px); font-family: Arial, Helvetica, sans-serif; }
+.pcrop-box h3 { margin: 0; font-size: 19px; }
+.pcrop-box p { margin: -6px 0 0; font-size: 14px; color: var(--ink2, #b7c2d3); }
+.pcrop-fr { position: relative; overflow: hidden; border-radius: 12px; background: #000; cursor: grab; touch-action: none; align-self: center; }
+.pcrop-fr:active { cursor: grabbing; }
+.pcrop-fr img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
+.pcrop-fr.round::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 9999px rgba(0,0,0,.55); pointer-events: none; outline: 2px solid rgba(255,255,255,.85); outline-offset: -2px; }
+.pcrop-fr:not(.round)::after { content: ''; position: absolute; inset: 0; border: 2px solid rgba(255,255,255,.85); border-radius: 12px; pointer-events: none; }
+.pcrop-z { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+.pcrop-z input { flex: 1; accent-color: var(--acc, #78bcff); }
+.pcrop-z button, .pcrop-act button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line, #3d4a5e); background: var(--panel2, #171d27); color: inherit; font: 700 15px Arial, Helvetica, sans-serif; cursor: pointer; }
+.pcrop-act { display: flex; justify-content: flex-end; gap: 8px; }
+.pcrop-act .pcrop-ok { background: linear-gradient(#ffffff, #d6dce4 48%, #b5bfcb 52%, #e6eaef); color: #0b0f17; border-color: #8792a3; }
+.aed-hm { width: 40px; height: 50px; border-radius: 8px; background: center/cover; flex: none; }
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
@@ -900,7 +915,55 @@ async function claimName(raw) { const n = String(raw || '').trim().replace(/^@+/
 /* a picture from this phone: square, 400 px; WebP where the browser makes it, else JPEG (Safari) */
 async function picSquare(file, size = 400) { const bm = await createImageBitmap(file), k = size / Math.min(bm.width, bm.height), cv = document.createElement('canvas'); cv.width = cv.height = size;
   cv.getContext('2d').drawImage(bm, (size - bm.width * k) / 2, (size - bm.height * k) / 2, bm.width * k, bm.height * k); if (bm.close) bm.close(); let d = cv.toDataURL('image/webp', .86); if (!/^data:image\\/webp/.test(d)) d = cv.toDataURL('image/jpeg', .86); return d; }
-async function setAvatar(file) { const d = await picSquare(file), j = await apiM('POST', '/v1/me/avatar', { data: d }); st.prof.avatar = j.avatar; profKeep(st.prof); return j.avatar; }
+/* ---------- picture crop: size and place a picture before it's saved (owner: "allow us to size the profiles") ----------
+   picCrop(file, { w, h, round, title }) shows the picture in a frame of the output's shape (a circle guide for a profile picture).
+   Drag to move it, the slider, the mouse wheel or a pinch to zoom, Fit to start again. Resolves a w×h canvas, or null on Cancel.
+   Written without template literals so the same code runs in the web app (backend/token-server/src/mobile.js). */
+function picCrop(file, o) {
+  o = o || {}; var W = o.w || 400, H = o.h || 400;
+  return new Promise(function (resolve) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
+    img.onload = function () {
+      var vw = Math.min(innerWidth - 48, o.round ? 380 : W >= H ? 560 : 420), fw = Math.round(Math.min(vw, W >= H ? vw : vw * W / H)), fh = Math.round(fw * H / W);
+      if (fh > innerHeight - 260) { fh = Math.max(160, innerHeight - 260); fw = Math.round(fh * W / H); }
+      var base = Math.max(fw / img.naturalWidth, fh / img.naturalHeight), z = 1, x = 0, y = 0; /* z: zoom on top of "cover"; x, y: offset of the picture's centre from the frame's, in frame pixels */
+      var ov = document.createElement('div'); ov.className = 'pcrop'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', o.title || 'Size your picture');
+      ov.innerHTML = '<div class="pcrop-box"><h3>' + (o.title || 'Size your picture') + '</h3><p>Drag to move it. Zoom with the slider or the mouse wheel.</p>'
+        + '<div class="pcrop-fr' + (o.round ? ' round' : '') + '" style="width:' + fw + 'px;height:' + fh + 'px"><img alt="" draggable="false"></div>'
+        + '<div class="pcrop-z"><span aria-hidden="true">−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span><button type="button" class="pcrop-fit">Fit</button></div>'
+        + '<div class="pcrop-act"><button type="button" class="pcrop-no">Cancel</button><button type="button" class="pcrop-ok">Use picture</button></div></div>';
+      document.body.appendChild(ov);
+      var fr = ov.querySelector('.pcrop-fr'), im = fr.querySelector('img'), sl = ov.querySelector('input'); im.src = url;
+      var clamp = function () { var s = base * z, iw = img.naturalWidth * s, ih = img.naturalHeight * s, mx = Math.max(0, (iw - fw) / 2), my = Math.max(0, (ih - fh) / 2); x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y)); };
+      var paint = function () { clamp(); var s = base * z; im.style.width = img.naturalWidth * s + 'px'; im.style.height = img.naturalHeight * s + 'px'; im.style.left = (fw / 2 + x - img.naturalWidth * s / 2) + 'px'; im.style.top = (fh / 2 + y - img.naturalHeight * s / 2) + 'px'; sl.value = z; };
+      var zoomTo = function (nz, cx, cy) { nz = Math.max(1, Math.min(4, nz)); if (cx == null) { cx = 0; cy = 0; } x = cx - (cx - x) * nz / z; y = cy - (cy - y) * nz / z; z = nz; paint(); };
+      paint();
+      var pts = {}, last = null;
+      fr.addEventListener('pointerdown', function (e) { fr.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY }; last = null; e.preventDefault(); });
+      fr.addEventListener('pointermove', function (e) { if (!pts[e.pointerId]) return; var ids = Object.keys(pts), p = pts[e.pointerId];
+        if (ids.length === 1) { x += e.clientX - p.x; y += e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; paint(); return; }
+        p.x = e.clientX; p.y = e.clientY; var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y); if (last) zoomTo(z * d / last); last = d; });
+      var up = function (e) { delete pts[e.pointerId]; last = null; }; fr.addEventListener('pointerup', up); fr.addEventListener('pointercancel', up);
+      fr.addEventListener('wheel', function (e) { e.preventDefault(); var r = fr.getBoundingClientRect(); zoomTo(z * Math.pow(1.0015, -e.deltaY), e.clientX - r.left - fw / 2, e.clientY - r.top - fh / 2); }, { passive: false });
+      sl.addEventListener('input', function () { zoomTo(+sl.value); });
+      ov.querySelector('.pcrop-fit').onclick = function () { z = 1; x = 0; y = 0; paint(); };
+      var done = function (ok) { removeEventListener('keydown', key, true); var cv = null;
+        if (ok) { cv = document.createElement('canvas'); cv.width = W; cv.height = H; var k = W / fw, s = base * z * k, g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
+          g.drawImage(img, W / 2 + x * k - img.naturalWidth * s / 2, H / 2 + y * k - img.naturalHeight * s / 2, img.naturalWidth * s, img.naturalHeight * s); }
+        ov.remove(); URL.revokeObjectURL(url); resolve(cv); };
+      var key = function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); done(false); } if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); done(true); } };
+      addEventListener('keydown', key, true);
+      ov.querySelector('.pcrop-no').onclick = function () { done(false); }; ov.querySelector('.pcrop-ok').onclick = function () { done(true); };
+      ov.addEventListener('pointerdown', function (e) { if (e.target === ov) done(false); });
+      setTimeout(function () { ov.querySelector('.pcrop-ok').focus(); }, 0);
+    };
+    img.src = url;
+  });
+}
+/* a cropped canvas as WebP (JPEG where the browser can't make WebP), under max bytes */
+function picOut(cv, max) { var qs = [0.88, 0.78, 0.66, 0.52, 0.4]; for (var i = 0; i < qs.length; i++) { var d = cv.toDataURL('image/webp', qs[i]); if (d.indexOf('data:image/webp') !== 0) d = cv.toDataURL('image/jpeg', qs[i]); if (d.length * 0.75 < max) return d; } throw new Error('That picture is too big'); }
+async function setAvatar(file) { const cv = await picCrop(file, { w: 400, h: 400, round: true, title: 'Size your profile picture' }); if (!cv) return null; const d = picOut(cv, 290 * 1024), j = await apiM('POST', '/v1/me/avatar', { data: d }); st.prof.avatar = j.avatar; profKeep(st.prof); return j.avatar; }
 const avatar = (sz = 34) => { const u = auth.currentUser; if (!u) return '<span class="av" style="width:' + sz + 'px;height:' + sz + 'px">' + I.user + '</span>';
   const pp = st.prof && st.prof.avatar; if (pp) return '<img class="av" src="' + esc(pp) + '" alt="" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:cover">';
   return u.photoURL ? '<img class="av" src="' + esc(u.photoURL) + '" alt="" referrerpolicy="no-referrer" style="width:' + sz + 'px;height:' + sz + 'px">' : '<span class="av" style="width:' + sz + 'px;height:' + sz + 'px">' + esc((u.displayName || u.email || '?')[0].toUpperCase()) + '</span>'; };
@@ -2640,10 +2703,10 @@ const apBar = ar => '<div class="ap-bar"><button class="ap-fb" id="apback" aria-
 function renderArtist() { const h = st.artist, c = artData(h), ar = c.data; mineSoon(() => { if (st.artist === h) render(); });
   if (!ar) { V.innerHTML = '<div class="ap ap-nodata">' + apBar(null) + (c.err ? '<div class="empty"><p><b>' + (c.err.status === 404 ? 'No artist page here' : 'This page didn’t load') + '</b></p><p>' + esc(c.err.status === 404 ? 'Nobody on Compass has the artist page @' + h + '.' : c.err.message) + '</p><button class="btn" id="apstore">Go to the Store</button></div>' : '<div class="empty">Loading…</div>') + '</div>';
     $('#apback').onclick = rBack; const s = $('#apstore'); if (s) s.onclick = () => rHome('store'); apBarPaint(); return; }
-  const P = ar.page || {}, S = P.sections || {}, acc = hexOk(P.accent) ? P.accent : '', R = ar.releases || [], L = ar.latest || R[0] || null, pos = Math.max(0, Math.min(100, P.heroPos == null ? 30 : +P.heroPos || 0));
-  const hero = ar.hero ? '<i class="ap-ph" data-dcno="' + esc(absU(ar.hero)) + '" style="' + bgu(ar.hero) + ';background-position:50% ' + pos + '%"></i>' : L ? '<i class="ap-ph ap-blur" style="' + bgu(L.cover || coverUrl(L.id)) + '"></i><span class="ap-cov" style="' + bgu(L.cover || coverUrl(L.id)) + '" role="img" aria-label="' + esc(L.title) + '"></span>' : '<i class="ap-ph ap-none"></i>';
+  const P = ar.page || {}, S = P.sections || {}, acc = hexOk(P.accent) ? P.accent : '', R = ar.releases || [], L = ar.latest || R[0] || null, pos = Math.max(0, Math.min(100, P.heroPos == null ? 30 : +P.heroPos || 0)); const HU = (!(PBW.wide && PBW.wide.matches) && ar.heroPhone) || ar.hero, hpos = HU === ar.hero ? pos : 50; /* phones: the phone picture when there is one */
+  const hero = HU ? '<i class="ap-ph" data-dcno="' + esc(absU(HU)) + '" style="' + bgu(HU) + ';background-position:50% ' + hpos + '%"></i>' : L ? '<i class="ap-ph ap-blur" style="' + bgu(L.cover || coverUrl(L.id)) + '"></i><span class="ap-cov" style="' + bgu(L.cover || coverUrl(L.id)) + '" role="img" aria-label="' + esc(L.title) + '"></span>' : '<i class="ap-ph ap-none"></i>';
   const fo = ar.following, fLab = ar.self ? 'Edit page' : fo === 'ok' ? 'Following' : fo === 'pending' ? 'Requested' : 'Follow', top = S.top === false ? [] : (ar.top || []), cds = (ar.cds || []).length;
-  let x = '<div class="ap' + (ar.hero ? '' : ' ap-noimg') + '"' + (acc ? ' style="--apacc:' + acc + '"' : '') + '>' + apBar(ar) + '<div class="ap-hero">' + hero + '</div>'
+  let x = '<div class="ap' + (HU ? '' : ' ap-noimg') + '"' + (acc ? ' style="--apacc:' + acc + '"' : '') + '>' + apBar(ar) + '<div class="ap-hero">' + hero + '</div>'
     + '<div class="ap-head"><h1 class="ap-name">' + esc(ar.name) + (ar.verified ? '<span class="ap-ver" title="Verified artist" aria-label="Verified artist">' + icn(I.seal, 26) + '</span>' : '') + '</h1>' + (P.tagline ? '<p class="ap-tag">' + esc(P.tagline) + '</p>' : '')
     + '<div class="ap-acts"><span class="ap-k"><button class="rkey" id="apcd" aria-label="CD Player: ' + esc(ar.name) + '’s CDs" title="' + (cds ? 'CD Player: ' + cds + (cds === 1 ? ' CD' : ' CDs') : 'No CDs yet') + '"' + (cds ? '' : ' aria-disabled="true"') + '>' + icn(I.mp, 28) + '</button><small>CD Player</small></span>'
     + '<button class="rplay ap-play" id="applay" aria-label="Play" title="Play">' + icn(I.play, 30) + '</button>'
@@ -2800,7 +2863,7 @@ async function picBanner(file) { const bm = await createImageBitmap(file), W = 1
   cv.getContext('2d').drawImage(bm, (W - bm.width * k) / 2, (H - bm.height * k) / 2, bm.width * k, bm.height * k); if (bm.close) bm.close();
   let q = .86, d = ''; for (let i = 0; i < 6; i++) { d = cv.toDataURL('image/webp', q); if (d.indexOf('data:image/webp') !== 0) d = cv.toDataURL('image/jpeg', q); if (d.length * .75 < 860 * 1024) break; q -= .1; } return d; }
 async function pfPic(kind, f) { toast(kind === 'avatar' ? 'Saving your picture…' : 'Saving your header…');
-  try { if (kind === 'avatar') await setAvatar(f); else { const j = await apiM('POST', '/v1/me/banner', { data: await picBanner(f) }); st.prof.banner = j.banner || ''; profKeep(st.prof); }
+  try { if (kind === 'avatar') await setAvatar(f); else { const cv = await picCrop(f, { w: 1500, h: 500, title: 'Size your header picture' }); if (!cv) return; const j = await apiM('POST', '/v1/me/banner', { data: picOut(cv, 880 * 1024) }); st.prof.banner = j.banner || ''; profKeep(st.prof); }
     if (st.pubC && st.prof.username) delete st.pubC[st.prof.username]; toast(kind === 'avatar' ? 'Profile picture saved' : 'Header picture saved'); }
   catch (x) { report(kind, x); toast('Couldn’t save the picture: ' + (x.message || x)); }
   if ($('#pfe') && !$('#sheet').hidden) pfEditPaint(); render(); }
@@ -2854,7 +2917,7 @@ async function aedLoad() { if (aedLoad.busy) return; aedLoad.busy = true; const 
   aedLoad.busy = false;
   if (!me) st.aedS = { err: err || new Error('Your artist profile didn’t load') };
   else { const pg = Object.assign(JSON.parse(JSON.stringify(PAGE0)), JSON.parse(JSON.stringify(me.page || {}))); pg.sections = Object.assign({}, PAGE0.sections, pg.sections); pg.cdbg = Object.assign({}, PAGE0.cdbg, pg.cdbg); pg.top = Array.isArray(pg.top) ? pg.top : [];
-    st.aedS = { me, rels, hero: me.hero || null, cdbg: me.cdbg || null, d: { artist_on: !!me.artist_on, artist: me.artist || '', page: pg }, msg: null }; }
+    st.aedS = { me, rels, hero: me.hero || null, heroPhone: me.heroPhone || null, cdbg: me.cdbg || null, d: { artist_on: !!me.artist_on, artist: me.artist || '', page: pg }, msg: null }; }
   if (st.acct && st.aed) render(); }
 function aedClose() { st.aed = false; st.aedS = null; st.aedNeed = false; render(); V.scrollTop = 0; }
 const aedRe = () => { const y = V.scrollTop; renderArtEd(); V.scrollTop = y; };
@@ -2870,6 +2933,7 @@ function renderArtEd() { const P = st.prof, S = st.aedS, back = '<button class="
     + '<p class="aed-note">The Store shows this name on your releases. It can change once a year.' + (next ? ' <b>Your next change: ' + esc(dateLong(next)) + '.</b>' : S.me.artist ? ' You can change it now.' : ' Your first name is free to set now.') + '</p></div>'
     + '<div class="acc-box"><b>Hero picture</b><p>The big picture at the top of your artist page. Without one, your newest cover is shown, large and blurred.</p><div class="aed-hero' + (S.hero ? '' : ' none') + '" id="aedhero" style="' + heroBg + '"><span class="aed-hn">' + esc(d.artist || P.name || '') + '</span></div>'
     + '<div class="aed-row"><button class="btn ghost sm" id="aedheroc">' + AI.cam + (S.hero ? ' Change picture' : ' Add picture') + '</button>' + (S.hero ? '<button class="btn ghost sm" id="aedherox">Remove</button>' : '') + '</div>'
+    + '<div class="aed-row"><b style="flex:1 1 100%">Phone picture</b>' + (S.heroPhone ? '<span class="aed-hm" style="' + bgu(S.heroPhone) + '"></span>' : '') + '<button class="btn ghost sm" id="aedhmc">' + AI.cam + (S.heroPhone ? ' Change' : ' Add a tall picture for phones') + '</button>' + (S.heroPhone ? '<button class="btn ghost sm" id="aedhmx">Remove</button>' : '') + '</div>'
     + (S.hero ? '<label class="fld aed-f">Focus · top to bottom<input type="range" id="aedpos" min="0" max="100" step="1" value="' + g.heroPos + '" aria-label="Hero picture focus, top to bottom"></label>' : '') + '</div>'
     + '<div class="acc-box"><label class="fld">Tagline<span class="inrow"><input id="aedtag" maxlength="120" value="' + esc(g.tagline) + '" placeholder="A line under your name"></span></label>'
     + '<p class="lab">Accent colour</p><div class="aed-acc">' + ACCS.map(c => '<button class="aed-sw' + (g.accent === c ? ' on' : '') + '" data-acc="' + c + '" style="background:' + c + '" aria-label="Accent ' + c + '" aria-pressed="' + (g.accent === c) + '"></button>').join('')
@@ -2894,7 +2958,7 @@ function aedWire() { const S = st.aedS, d = S.d, g = d.page, on = (id, ev, f) =>
   on('aedacc', 'oninput', e => { g.accent = e.target.value; const p = e.target.parentNode; p.style.background = g.accent; V.querySelectorAll('.aed-acc .on').forEach(x => x.classList.remove('on')); p.classList.add('on'); });
   on('aedfeat', 'onchange', e => { g.featured = e.target.value; });
   on('aedc1', 'oninput', e => { g.cdbg.color = e.target.value; aedCdPaint(); }); on('aedc2', 'oninput', e => { g.cdbg.color2 = e.target.value; aedCdPaint(); });
-  on('aedheroc', 'onclick', () => pickFile(f => aedPic('hero', f))); on('aedherox', 'onclick', () => aedPicDel('hero'));
+  on('aedheroc', 'onclick', () => pickFile(f => aedPic('hero', f))); on('aedherox', 'onclick', () => aedPicDel('hero')); on('aedhmc', 'onclick', () => pickFile(f => aedPic('herom', f))); on('aedhmx', 'onclick', () => aedPicDel('herom'));
   on('aedcdc', 'onclick', () => pickFile(f => aedPic('cdbg', f))); on('aedcdx', 'onclick', () => aedPicDel('cdbg'));
   on('aedtopc', 'onclick', aedTopSheet); on('aedsave', 'onclick', aedSave); on('aedview', 'onclick', () => rGo('#/artist/' + encodeURIComponent(st.prof.username)));
   V.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { g.accent = b.dataset.acc; aedRe(); });
@@ -2916,13 +2980,16 @@ async function picBlob(file, max) { const bm = await createImageBitmap(file), k 
   cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height); if (bm.close) bm.close();
   const make = (t, q) => new Promise(r => cv.toBlob(r, t, q)); let q = .86, b = null;
   for (let i = 0; i < 6; i++) { b = await make('image/webp', q); if (!b || b.type !== 'image/webp') b = await make('image/jpeg', q); if (b && b.size < 2.9e6) break; q -= .12; } return b; }
-async function aedPic(kind, f) { const S = st.aedS; toast(kind === 'hero' ? 'Saving your hero picture…' : 'Saving the background…');
-  try { const b = await picBlob(f, kind === 'hero' ? 2400 : 2000), u = auth.currentUser; if (!b) throw new Error('That picture could not be read');
+async function aedPic(kind, f) { const S = st.aedS, key = kind === 'herom' ? 'heroPhone' : kind;
+  let b = null; if (kind === 'hero' || kind === 'herom') { const cv = await picCrop(f, kind === 'hero' ? { w: 2400, h: 900, title: 'Size your hero picture (wide screens)' } : { w: 1080, h: 1350, title: 'Size your hero picture for phones' }); if (!cv) return;
+    for (const q of [.86, .74, .6, .48]) { b = await new Promise(r => cv.toBlob(r, 'image/webp', q)); if (!b || b.type !== 'image/webp') b = await new Promise(r => cv.toBlob(r, 'image/jpeg', q)); if (b && b.size < 2.9e6) break; } }
+  toast(kind === 'cdbg' ? 'Saving the background…' : 'Saving your hero picture…');
+  try { if (!b) b = await picBlob(f, kind === 'hero' ? 2400 : 2000); const u = auth.currentUser; if (!b) throw new Error('That picture could not be read');
     const r = await fetch('/v1/me/artist/' + kind, { method: 'PUT', headers: { Authorization: 'Bearer ' + await u.getIdToken(), 'Content-Type': b.type }, body: b }), j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || 'Error ' + r.status); S[kind] = j.url || null; S.me[kind] = j.url || null; apMeSet(S.me); toast(kind === 'hero' ? 'Hero picture saved' : 'Background picture saved'); }
+    if (!r.ok) throw new Error(j.error || 'Error ' + r.status); S[key] = j.url || null; S.me[key] = j.url || null; apMeSet(S.me); toast(kind === 'cdbg' ? 'Background picture saved' : 'Hero picture saved'); }
   catch (e) { report('artist-' + kind, e); toast('Couldn’t save the picture: ' + (e.message || e)); }
   if (st.aed && st.aedS === S) aedRe(); }
-async function aedPicDel(kind) { const S = st.aedS; try { await apiM('DELETE', '/v1/me/artist/' + kind); S[kind] = null; S.me[kind] = null; apMeSet(S.me); toast('Picture removed'); } catch (e) { toast(e.message); } if (st.aed && st.aedS === S) aedRe(); }
+async function aedPicDel(kind) { const S = st.aedS, key = kind === 'herom' ? 'heroPhone' : kind; try { await apiM('DELETE', '/v1/me/artist/' + kind); S[key] = null; S.me[key] = null; apMeSet(S.me); toast('Picture removed'); } catch (e) { toast(e.message); } if (st.aed && st.aedS === S) aedRe(); }
 async function aedSave() { const S = st.aedS, d = S.d, b = $('#aedsave'), m = $('#aedmsg'), name = d.artist.trim().replace(/\\s+/g, ' '); b.disabled = true; m.className = 'msg'; m.textContent = 'Saving…'; let nameErr = null;
   if (name !== (S.me.artist || '')) { try { apMeSet(S.me = Object.assign(S.me, await apiM('PUT', '/v1/me/artist', { artist: name }))); } catch (e) { nameErr = e; } } /* the name first: a refused name (once a year) still saves the rest */
   try { const j = await apiM('PUT', '/v1/me/artist', { artist_on: !!d.artist_on, page: d.page }); S.me = Object.assign(S.me, j); apMeSet(S.me); d.artist = nameErr ? d.artist : (j.artist || ''); d.artist_on = !!j.artist_on; if (j.page) { d.page = Object.assign(d.page, j.page); } st.aedNeed = false;
