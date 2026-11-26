@@ -123,7 +123,10 @@ for (const dev of [false, true]) { const html = adminPage({ apiKey: 'k', authDom
   ok('page (' + (dev ? 'dev' : 'production') + '): its scripts compile', inline.length === 2 && compiles);
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]); ok('page (' + (dev ? 'dev' : 'production') + '): ids are unique', ids.length === new Set(ids).size);
   if (!dev) ok('page (production): Google sign-in only, no dev token', !html.includes('id="dev-uid"') && html.includes('firebase-auth-compat') && html.includes('const CFG = {"apiKey":"k"') && html.includes('DEV = false'));
-  ok('page (' + (dev ? 'dev' : 'production') + '): every sidebar page has a section', ['overview', 'releases', 'artists', 'store', 'codes', 'accounts', 'profiles', 'reports', 'sales', 'logs', 'audit', 'settings'].every(p => html.includes('href="#/' + p + '"') && html.includes('data-page="' + p + '"'))); }
+  ok('page (' + (dev ? 'dev' : 'production') + '): every sidebar page has a section', ['overview', 'releases', 'artists', 'store', 'codes', 'accounts', 'profiles', 'reports', 'sales', 'logs', 'audit', 'settings'].every(p => html.includes('href="#/' + p + '"') && html.includes('data-page="' + p + '"')));
+  const secs = [...html.matchAll(/<details class="sec[^"]*" data-sec="([^"]+)" id="sec-\1"( open)?>/g)].map(m => [m[1], !!m[2]]), open = k => (secs.find(x => x[0] === k) || [])[1];
+  ok('page: the release editor is collapsible groups, Details open', ['r-details', 'r-artist', 'r-checkout', 'r-chart', 'r-songs', 'r-cover', 'r-kit'].every(k => secs.some(x => x[0] === k)) && open('r-details') && !['r-artist', 'r-checkout', 'r-chart', 'r-songs', 'r-cover', 'r-kit'].some(open));
+  ok('page: every group has a summary line', secs.length > 20 && secs.every(([k]) => html.includes('id="sum-' + k + '"'))); }
 await mf.dispose();
 
 /* ---------- before migration 021: clear message, the rest keeps working ---------- */
