@@ -8190,6 +8190,22 @@ PSU_KEYS.push(e => { const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
 { const base = renderPsTools; renderPsTools = function () { const r = base.apply(this, arguments); const t = S.cd.tool; if (t === 'crop' && !PSU.mode && selLayer() && selLayer().type === 'img' && !PSU.cropping) { PSU.cropping = 1; requestAnimationFrame(() => { PSU.cropping = 0; if (S.cd.tool === 'crop' && !PSU.mode) psuCropStart(); }); } if (PSU.mode && PSU.mode.n === 'Crop' && t !== 'crop') PSU.mode.end(true); return r; }; }
 /* a cropped picture draws only its kept part (L.crop: [left, top, right, bottom] as fractions of the picture) */
 { const base = layerBody; layerBody = function (x, L, p, w, h) { if (L.type === 'img' && L.crop) { const im = getImg(L.src); if (im) { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, [a, b, c, d] = L.crop; x.drawImage(im, a * iw, b * ih, Math.max(1e-3, (c - a) * iw), Math.max(1e-3, (d - b) * ih), -w / 2, -h / 2, w, h); return; } } return base.apply(this, arguments); }; }
+/* ---------- bh-psui part 7: the core's API, in one place. This is the boundary docs/plan-3d-editor.md describes: Compass 3D Image Editor
+   takes everything under CIE and gives it a new document adapter (CIE.doc) for its own objects; the CD Creator keeps its sheets and case. ---------- */
+Object.assign(CIE, {
+  /* documents: CIE.doc (above) answers keys(), size(key), sheet(key), design(), flat(key, k, layer), rgb(key, x, y) for the CD's sheets */
+  layers: { newPixel: (sheet, name) => psuNewPx(sheet, name), rasterize: L => psuRasterize(L), mask: (L, how) => psuMaskMake(L, how), clip: () => psuClip(), mergeDown: () => psuMergeDown(), matrix: (L, w, h, box) => psuLM(L, w, h, box), frame: L => psuFrame(L), commit: (id, mask, label) => psuCommit(id, mask, label) },
+  adjust: { kinds: PSU_ADJ, order: PSU_ADJ_ORDER, run: (data, settings) => psuAdjRun(data, settings), addLayer: k => psuAddAdj(k), onPixels: k => psuAdjPixels(k) },
+  filters: { kinds: PSU_FX, run: (k, settings) => psuFilter(k, settings) },
+  tools: { list: PSU_T, pointer: PSU_PTR, options: PSU_OPTS, rail: PSU_RAIL, keys: PSU_KEYS, add(id, def, ptr, opts) { PSU_T[id] = def; if (ptr) PSU_PTR[id] = ptr; if (opts) PSU_OPTS[id] = opts; if (!PSU_RAIL.includes(def.g)) PSU_RAIL.push(def.g); } },
+  panels: { list: PSU_P, add(id, def) { PSU_P[id] = def; }, open: id => psuOpen(id), close: id => psuClose(id), shown: id => psuVis(id), render: id => psuRender(id) },
+  workspace: { get: () => psuWs(), presets: PSU_WS, use: k => psuUseWs(k), layout: () => psuLayout(), maxFloating: PSU.maxF },
+  menus: { add: (name, items) => psuMenuAdd(name, items), acts: PSU_ACTS },
+  color: { get: () => psuC(), set: (which, hex) => psuSetColor(which, hex) },
+  history: { undo: () => cdUndo(), redo: () => cdRedo(), state: () => { psuHist(); return { steps: H.labs.slice(), current: H.lastLab, redo: H.redoLabs.slice().reverse() }; } },
+  overlay: { painters: PSU_LIVE, paint: () => psuOverlay() },
+  dialog: (o) => psuDlg(o)
+});
 /* ==== bh-psui:js:end ==== */
 /* ---------- 3D export: one zip with the case as a .glb (art built in, lid + disc animations), print files and a preview ---------- */
 const GLTF_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js';
@@ -10128,7 +10144,7 @@ const cloudCols = () => !(S.cloud && S.cloud.on) ? [] : cloudPick() ? S.cols.fil
 const cloudTracks = () => { if (!cloudPick()) return S.tracks; const ids = new Set(cloudCols().flatMap(c => [...(c.tracks || []), ...(c.cuts || [])])); /* bh-addlib: undesignated songs too */ return S.tracks.filter(t => ids.has(t.id)); };
 function cloudKeys() { // every stored file the synced part of the library uses
   const k = new Set(), cols = cloudCols(), colIds = new Set(cols.map(c => c.id)); cloudTracks().forEach(t => { k.add(t.id); (t.versions || []).forEach(v => k.add(v.id)); }); cols.forEach(c => { (c.covers || []).forEach(cv => k.add('art:' + cv.id)); if (c.logo) k.add(c.logo); const b = c.look && c.look.bg; if (b && b.img) k.add(b.img); drwOf(c).ups.forEach(u => k.add(u.src)); /* bh-drawer: images imported into the Content Drawer */ });
-  Object.entries(S.cd.designs || {}).filter(([id]) => !cloudPick() || colIds.has(id)).map(([, d]) => d).forEach(d => Object.values(d).forEach(sd => (sd.layers || []).forEach(l => { if (l.src && /^cdimg:/.test(l.src)) k.add(l.src); }))); (S.cd.fonts || []).forEach(f => k.add('cdfont:' + f.id));
+  Object.entries(S.cd.designs || {}).filter(([id]) => !cloudPick() || colIds.has(id)).map(([, d]) => d).forEach(d => Object.values(d).forEach(sd => (sd.layers || []).forEach(l => { if (l.src && /^cdimg:/.test(l.src)) k.add(l.src); if (l.mask && /^cdimg:/.test(l.mask.src || '')) k.add(l.mask.src); /* bh-psui: layer masks */ }))); (S.cd.fonts || []).forEach(f => k.add('cdfont:' + f.id));
   S.cols.filter(c => !c.noCloud).forEach(c => (c.covers || []).forEach(cv => k.add('art:' + cv.id))); // covers for every project, except those kept on this computer (bh-connect)
   return [...k].filter(x => /^[A-Za-z0-9:_.-]{1,120}$/.test(x));
 }
@@ -11067,7 +11083,7 @@ async function backupAll() {
   S.tracks.forEach(t => { keys.add(t.id); (t.versions || []).forEach(v => keys.add(v.id)); });
   S.cols.forEach(c => (c.covers || []).forEach(cv => keys.add('art:' + cv.id)));
   S.cols.forEach(c => { if (c.logo) keys.add(c.logo); drwOf(c).ups.forEach(u => keys.add(u.src)); });
-  Object.values(S.cd.designs || {}).forEach(d => Object.values(d).forEach(sd => (sd.layers || []).forEach(l => { if (l.src && l.src.startsWith('cdimg:')) keys.add(l.src); })));
+  Object.values(S.cd.designs || {}).forEach(d => Object.values(d).forEach(sd => (sd.layers || []).forEach(l => { if (l.src && l.src.startsWith('cdimg:')) keys.add(l.src); if (l.mask && /^cdimg:/.test(l.mask.src || '')) keys.add(l.mask.src); /* bh-psui: layer masks */ })));
   (S.cd.fonts || []).forEach(f => keys.add('cdfont:' + f.id));
   S.cols.forEach(c => { const b = c.look && c.look.bg; if (b && b.img) keys.add(b.img); }); (S.lookPresets || []).forEach(p => { const b = p.look && p.look.bg; if (b && b.img) keys.add(b.img); });
   { const b = S.prefs.look && S.prefs.look.bg; if (b && b.img) keys.add(b.img); } keys.add('vwbg');
@@ -13521,7 +13537,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   await loadCustomFonts();
   { const b = await DB.get('vwbg'); if (b) srcs.vwbg = URL.createObjectURL(b); }
   for (const [n, a] of Object.entries(S.artists || {})) for (const k of ['pic', 'bg']) if (a[k]) { const b = await DB.get('artist:' + k + ':' + n); if (b) srcs['artist:' + k + ':' + n] = URL.createObjectURL(b); }
-  for (const dd of Object.values(S.cd.designs || {})) for (const sd of Object.values(dd)) for (const l of (sd.layers || [])) if (l.src && l.src.startsWith('cdimg:') && !srcs[l.src]) { const b = await DB.get(l.src); if (b) srcs[l.src] = URL.createObjectURL(b); }
+  for (const dd of Object.values(S.cd.designs || {})) for (const sd of Object.values(dd)) for (const l of (sd.layers || [])) for (const k of [l.src, l.mask && l.mask.src] /* bh-psui: layer masks too */) if (k && k.startsWith('cdimg:') && !srcs[k]) { const b = await DB.get(k); if (b) srcs[k] = URL.createObjectURL(b); }
   S.cols.forEach(c => { c.covers = c.covers.filter(cv => srcs['art:' + cv.id]); if (!c.covers.some(cv => cv.id === c.cover)) c.cover = c.covers.length ? c.covers[0].id : null; });
   if (S.cur && !trk(S.cur)) S.cur = null;
   if (S.cur) Engine.load(trk(S.cur));
