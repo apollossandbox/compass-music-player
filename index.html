@@ -6964,7 +6964,7 @@ const PSU_ACTS = {
 { const base = cdAct; cdAct = function (a, el) {
     if (a.startsWith('cd-ps-')) { const f = PSU_ACTS[a]; if (!f) return false; H.t = 0; f(el || { dataset: {} }); return true; }
     if (PSU_STEPS[a]) UI.psStep = PSU_STEPS[a];
-    if (a === 'cd-tool' && el && el.dataset.k) { const T = PSU_T[el.dataset.k]; if (T) (S.cd.tg = S.cd.tg || {})[T.g] = el.dataset.k; if (PSU.mode && PSU.mode.end) PSU.mode.end(false); }
+    if (a === 'cd-tool' && el && el.dataset.k) { const T = PSU_T[el.dataset.k]; if (T) (S.cd.tg = S.cd.tg || {})[T.g] = el.dataset.k; if (PSU.mode && PSU.mode.end) PSU.mode.end(true); }
     return base.apply(this, arguments); }; }
 
 /* ---------- keys: tool letters (Shift cycles a group), D, X, F6, F7, F8; the parts below add theirs ---------- */
@@ -6991,8 +6991,8 @@ document.addEventListener('pointerdown', e => {
   if (on2) { const sc = $('#psscroll'); if (sc) { const q = sc.getBoundingClientRect(); if (e.clientX - q.left >= sc.clientWidth || e.clientY - q.top >= sc.clientHeight) return; } }
   const tool = S.cd.tool || 'move';
   if (tool === 'move' && on2) { const sc = $('#psscroll'), cu = sc && sc.style.cursor; UI.psStep = cu && /resize|grab/.test(cu) ? 'Free Transform' : e.altKey ? 'Duplicate Layer' : 'Move'; }
-  const Hd = (PSU.mode && PSU.mode.ptr) || PSU_PTR[tool]; if (!Hd || (three ? !Hd.d3 : !Hd.d2)) return;
-  const at = psuAt(e); if (three && !at && !Hd.any) return; /* off the model: the case turns, as before */
+  const at = psuAt(e), Hs = [PSU.mode && PSU.mode.ptr, PSU_PTR[tool], PSU_PTR['*']].filter(h => h && (three ? h.d3 : h.d2) && (!h.want || h.want(e, at))), Hd = Hs[0]; if (!Hd) return; /* want: a tool can let a press through to the CD Creator's own handling */
+  if (three && !at && !Hd.any) return; /* off the model: the case turns, as before */
   e.preventDefault(); e.stopPropagation(); try { t.setPointerCapture(e.pointerId); } catch (er) { }
   const P = PSU.ptr = { tool, H: Hd, id: e.pointerId, t, sheet: at && at.sheet };
   if (three && at) { const F = x3Frame(at.sheet, at.x, at.y); if (F) P.F = { F, sheet: at.sheet }; }
@@ -7558,6 +7558,116 @@ PSU_KEYS.push(e => { const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   if (c && !e.altKey && !e.shiftKey && k === 'e') { psuMergeDown(); return true; }
   if (!c && !e.altKey && e.key === '\\' && UI.psMask) { UI.psMask = null; renderPsLayers(); return true; }
   return false; });
+/* ---------- bh-psui part 6: Free Transform (Ctrl+T: scale, rotate, skew with Ctrl-drag on a side handle, flip, exact numbers),
+   Crop (C: trims an image or pixel layer; the print size is set by the template), rulers (Ctrl+R) with guides dragged out of them
+   (saved in the sheet as sd.guides; Snap and Smart guides use them too). ---------- */
+PSU_T.crop = { n: 'Crop', ic: 'psCrop', key: 'C', g: 'crop', d2: 1 };
+const psuRad = d => (d || 0) * Math.PI / 180, psuDeg = r => Math.round(r * 180 / Math.PI * 10) / 10;
+/* a layer's frame before its picture is scaled: position, turn, flip, skew (mm in the layer's own axes → sheet mm) */
+const psuFrame = L => { let m = new DOMMatrix().translate(L.x, L.y).rotate(L.rot || 0).scale(L.flipX ? -1 : 1, L.flipY ? -1 : 1); if (L.skx || L.sky) m = m.multiply(new DOMMatrix([1, Math.tan(psuRad(L.sky)), Math.tan(psuRad(L.skx)), 1, 0, 0])); return m; };
+/* handles on a skewed layer: the pointer is unskewed before the CD Creator's own hit test, and the box is drawn skewed */
+{ const base = xfHitLocal; xfHitLocal = function (lx, ly, w, h) { const L = selLayer(); if (L && (L.skx || L.sky) && selLayers().length === 1) { const fx = L.flipX ? -1 : 1, fy = L.flipY ? -1 : 1, a = Math.tan(psuRad(L.skx)), b = Math.tan(psuRad(L.sky)), d = 1 - a * b || 1e-6, x = lx * fx, y = ly * fy; lx = (x - a * y) / d * fx; ly = (y - b * x) / d * fy; } return base.call(this, lx, ly, w, h); }; }
+{ const base = paintSel; paintSel = function (x, L, p) { if (!(L.skx || L.sky) || !xfShown()) return base.apply(this, arguments); const w = L.w * p, h = layerH(L) * p;
+    x.save(); x.translate((L.x + BLEED) * p, (L.y + BLEED) * p); x.rotate(psuRad(L.rot)); x.scale(L.flipX ? -1 : 1, L.flipY ? -1 : 1); x.transform(1, Math.tan(psuRad(L.sky)), Math.tan(psuRad(L.skx)), 1, 0, 0);
+    x.strokeStyle = L.locked ? '#9a9aa2' : '#4fb3ff'; x.lineWidth = 1.5; x.strokeRect(-w / 2, -h / 2, w, h); if (!L.locked) { x.fillStyle = '#fff'; XF_H.forEach(([a, b]) => { const s = a && b ? 5 : 4; x.fillRect(a * w / 2 - s, b * h / 2 - s, s * 2, s * 2); x.strokeRect(a * w / 2 - s, b * h / 2 - s, s * 2, s * 2); }); } x.restore(); }; }
+/* ---------- Free Transform ---------- */
+function psuXfStart() { const ls = selLayers().filter(l => !l.locked && l.type !== 'adj'); if (!ls.length) return toast(selLayer() ? 'The layer is locked.' : 'Pick a layer to transform.');
+  if (PSU.mode) PSU.mode.end(true); S.cd.tool = 'move'; const was = S.cd.xform; S.cd.xform = true; const n0 = psuHist().stack.length;
+  PSU.mode = { n: 'Free Transform', ic: 'xform', ls, n0, was,
+    opts() { const one = this.ls.length === 1 ? this.ls[0] : null, d = one ? '' : 'disabled', v = (k, f = r1) => one ? f(k === 'h' ? layerH(one) : one[k] || 0) : '';
+      const f = (k, l, u, st = .1, t = l) => `<label class="pso-num" title="${t}"><b>${l}</b><input type="number" step="${st}" data-psxf="${k}" value="${v(k)}" aria-label="${t}" ${d}>${u ? `<em>${u}</em>` : ''}</label>`;
+      return `${f('x', 'X', 'mm', .5, 'Horizontal position')}${f('y', 'Y', 'mm', .5, 'Vertical position')}<span class="pso-sep"></span>${f('w', 'W', 'mm', .1, 'Width')}${f('h', 'H', 'mm', .1, 'Height')}<span class="pso-sep"></span>${f('rot', '∠', '°', 1, 'Rotate')}${f('skx', 'H', '°', 1, 'Horizontal skew')}${f('sky', 'V', '°', 1, 'Vertical skew')}
+        <button class="pso-ib" data-act="cd-flipx" title="Flip Horizontal" aria-label="Flip horizontal">${ico('flipx', 15)}</button><button class="pso-ib" data-act="cd-flipy" title="Flip Vertical" aria-label="Flip vertical">${ico('flipy', 15)}</button><span class="grow"></span>
+        <span class="pso-hint">Drag a corner to scale, outside it to rotate; ${MOD}drag a side handle to skew.</span><button class="pso-btn" data-act="cd-ps-xfend" data-k="0" title="Cancel transform (Esc)">${ico('x', 13)} Cancel</button><button class="pso-btn primary" data-act="cd-ps-xfend" data-k="1" title="Commit transform (Enter)">${ico('check', 13)} Commit</button>`; },
+    end(ok) { if (PSU.mode !== this) return; PSU.mode = null; S.cd.xform = this.was; clearTimeout(PSU.xs); if (PSU.xsDue) { PSU.xsDue = 0; save(); } psuHist();
+      if (!ok) { while (H.stack.length > this.n0) cdUndo(); H.redo = []; H.redoLabs = []; } else if (H.stack.length > this.n0 + 1) { H.stack.splice(this.n0 + 1); H.labs.splice(this.n0 + 1); H.lastLab = 'Free Transform'; } else if (H.stack.length > this.n0) H.lastLab = 'Free Transform';
+      renderPsOpts(); renderPsTools(); cdDirty(); psuRender('history'); },
+    /* Ctrl-drag a side handle: skew, the opposite side stays put */
+    ptr: { d2: 1, want(e, at) { const M = PSU.mode, L = selLayer(); if (!M || !(e.ctrlKey || e.metaKey) || !at || !L || M.ls.length !== 1 || L !== M.ls[0]) return false; const p = UI.p2d, q = -psuRad(L.rot), dx = (at.x - L.x) * p, dy = (at.y - L.y) * p, hk = xfHitLocal(dx * Math.cos(q) - dy * Math.sin(q), dx * Math.sin(q) + dy * Math.cos(q), L.w * p, layerH(L) * p); return Array.isArray(hk) && (!hk[0] !== !hk[1]); },
+      down(e, at, P) { const L = selLayer(), p = UI.p2d, q = -psuRad(L.rot), dx = (at.x - L.x) * p, dy = (at.y - L.y) * p; P.hk = xfHitLocal(dx * Math.cos(q) - dy * Math.sin(q), dx * Math.sin(q) + dy * Math.cos(q), L.w * p, layerH(L) * p); P.L = L; P.a = at; P.s0 = { x: L.x, y: L.y, ta: Math.tan(psuRad(L.skx)), tb: Math.tan(psuRad(L.sky)) }; },
+      move(e, at, P) { if (!at) return; const L = P.L, s0 = P.s0, q = psuRad(L.rot), fx = L.flipX ? -1 : 1, fy = L.flipY ? -1 : 1, Dx = at.x - P.a.x, Dy = at.y - P.a.y, rx = (Dx * Math.cos(q) + Dy * Math.sin(q)) * fx, ry = (-Dx * Math.sin(q) + Dy * Math.cos(q)) * fy, w = L.w, h = layerH(L);
+        let sx = 0, sy = 0; if (!P.hk[0]) { const sb = P.hk[1] * fy; L.skx = Math.max(-80, Math.min(80, psuDeg(Math.atan(s0.ta + sb * rx / h)))); sx = rx / 2; } else { const sa = P.hk[0] * fx; L.sky = Math.max(-80, Math.min(80, psuDeg(Math.atan(s0.tb + sa * ry / w)))); sy = ry / 2; }
+        if (!L.skx) delete L.skx; if (!L.sky) delete L.sky; const ux = sx * fx, uy = sy * fy; L.x = s0.x + ux * Math.cos(q) - uy * Math.sin(q); L.y = s0.y + ux * Math.sin(q) + uy * Math.cos(q); cdDirty(); syncProps(); renderPsOpts(); },
+      up() { UI.psStep = 'Skew'; save(); } } };
+  renderPsTools(); renderPsOpts(); cdDirty(); }
+document.addEventListener('input', e => { const t = e.target; if (!(t instanceof Element) || !t.dataset.psxf || !PSU.mode || PSU.mode.n !== 'Free Transform') return; const L = PSU.mode.ls[0], k = t.dataset.psxf, v = +t.value; if (!L || !isFinite(v)) return;
+  if (k === 'w' || k === 'h') { const w0 = L.w, h0 = layerH(L); let w = k === 'w' ? v : w0, h = k === 'h' ? v : h0; if (arLocked(L)) { if (k === 'w') h = h0 * w / w0; else w = w0 * h / h0; } if (w > 0 && h > 0) setSize(L, w, h); }
+  else if (k === 'rot') L.rot = ((v + 180) % 360 + 360) % 360 - 180; else if (k === 'skx' || k === 'sky') { L[k] = Math.max(-80, Math.min(80, v)); if (!L[k]) delete L[k]; } else L[k] = v;
+  UI.psStep = 'Free Transform'; cdDirty(); syncProps(); clearTimeout(PSU.xs); PSU.xsDue = 1; PSU.xs = setTimeout(() => { PSU.xsDue = 0; save(); }, 300); });
+PSU_ACTS['cd-ps-xf'] = () => psuXfStart(); PSU_ACTS['cd-ps-xfend'] = el => PSU.mode && PSU.mode.end(el.dataset.k === '1');
+/* ---------- Crop: the selected image or pixel layer is trimmed (not destroyed: Crop again can bring the edges back) ---------- */
+function psuCropStart() { const L = selLayer(); if (!L || L.type !== 'img') { PSU.cropHint = 1; renderPsOpts(); return; } if (L.locked) return lockedToast(); if (PSU.mode) PSU.mode.end(true);
+  const w = L.w, h = layerH(L), c = L.crop || [0, 0, 1, 1], W = w / (c[2] - c[0]), Hh = h / (c[3] - c[1]);
+  PSU.mode = { n: 'Crop', ic: 'psCrop', L, r: [-w / 2, -h / 2, w / 2, h / 2], full: [-w / 2 - c[0] * W, -h / 2 - c[1] * Hh, -w / 2 - c[0] * W + W, -h / 2 - c[1] * Hh + Hh], W, Hh,
+    opts() { return `<span class="pso-hint">Drag the handles to trim ${esc(layerName(this.L))}. Enter applies, Esc cancels.</span><span class="grow"></span>${this.L.crop ? '<button class="pso-btn" data-act="cd-ps-cropclear" title="Show the whole picture again">Clear Crop</button>' : ''}<button class="pso-btn" data-act="cd-ps-cropend" data-k="0">${ico('x', 13)} Cancel</button><button class="pso-btn primary" data-act="cd-ps-cropend" data-k="1">${ico('check', 13)} Commit</button>`; },
+    end(ok) { if (PSU.mode !== this) return; PSU.mode = null; const L = this.L, f = findLayer(L.id); if (ok && f) { const [x0, y0, x1, y1] = this.r, fl = this.full, u = x => (x - fl[0]) / this.W, v = y => (y - fl[1]) / this.Hh;
+        if (x1 - x0 > .5 && y1 - y0 > .5) { const cr = [u(x0), v(y0), u(x1), v(y1)].map(n => Math.round(Math.max(0, Math.min(1, n)) * 1e5) / 1e5), F = psuFrame(L), cc = F.transformPoint({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 });
+          if (cr[0] === 0 && cr[1] === 0 && cr[2] === 1 && cr[3] === 1) delete L.crop; else L.crop = cr; L.x = cc.x; L.y = cc.y; L.w = x1 - x0; L.ar = (x1 - x0) / (y1 - y0); delete L.sy; UI.psStep = 'Crop'; save(); } }
+      renderPsOpts(); renderCdPanel(); cdDirty(); psuOverlay(); },
+    ptr: { d2: 1, down(e, at, P) { const M = PSU.mode, F = psuFrame(M.L).inverse(), q = F.transformPoint({ x: at.x, y: at.y }), tol = 9 / UI.p2d, [x0, y0, x1, y1] = M.r;
+        P.ex = Math.abs(q.x - x0) < tol ? 0 : Math.abs(q.x - x1) < tol ? 2 : -1; P.ey = Math.abs(q.y - y0) < tol ? 1 : Math.abs(q.y - y1) < tol ? 3 : -1; P.in = q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1; P.q0 = q; P.r0 = M.r.slice(); },
+      move(e, at, P) { if (!at) return; const M = PSU.mode, q = psuFrame(M.L).inverse().transformPoint({ x: at.x, y: at.y }), fl = M.full, r = M.r, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+        if (P.ex >= 0) r[P.ex] = P.ex === 0 ? cl(q.x, fl[0], r[2] - .5) : cl(q.x, r[0] + .5, fl[2]); if (P.ey >= 0) r[P.ey] = P.ey === 1 ? cl(q.y, fl[1], r[3] - .5) : cl(q.y, r[1] + .5, fl[3]);
+        if (P.ex < 0 && P.ey < 0 && P.in) { const dx = cl(q.x - P.q0.x, fl[0] - P.r0[0], fl[2] - P.r0[2]), dy = cl(q.y - P.q0.y, fl[1] - P.r0[1], fl[3] - P.r0[3]); M.r = [P.r0[0] + dx, P.r0[1] + dy, P.r0[2] + dx, P.r0[3] + dy]; } psuOverlay(); } } };
+  renderPsOpts(); psuOverlay(); }
+PSU_LIVE.push((x, map, dpr) => { const M = PSU.mode; if (!M || M.n !== 'Crop' || (findLayer(M.L.id) || {}).sheet !== S.cd.sheet) return; const F = psuFrame(M.L), pt = (a, b) => { const q = F.transformPoint({ x: a, y: b }); return map(q.x, q.y); }, poly = rc => { const [a, b, c, d] = rc; return [pt(a, b), pt(c, b), pt(c, d), pt(a, d)]; };
+  const full = poly(M.full), box = poly(M.r); x.fillStyle = 'rgba(0,0,0,.5)'; x.beginPath(); full.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); x.closePath(); box.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); x.closePath(); x.fill('evenodd');
+  const im = getImg(M.L.src); if (im) { x.save(); x.globalAlpha = .35; const tl = full[0], tr = full[1], bl = full[3]; x.setTransform((tr[0] - tl[0]) / (im.naturalWidth || im.width), (tr[1] - tl[1]) / (im.naturalWidth || im.width), (bl[0] - tl[0]) / (im.naturalHeight || im.height), (bl[1] - tl[1]) / (im.naturalHeight || im.height), tl[0], tl[1]); x.drawImage(im, 0, 0); x.restore(); } /* the trimmed-off parts, faint */
+  x.strokeStyle = '#fff'; x.lineWidth = 1.5 * dpr; x.beginPath(); box.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](...q)); x.closePath(); x.stroke();
+  x.globalAlpha = .5; x.lineWidth = dpr; [1, 2].forEach(i => { const [a, b, c, d] = M.r, fx = a + (c - a) * i / 3, fy = b + (d - b) * i / 3; x.beginPath(); x.moveTo(...pt(fx, b)); x.lineTo(...pt(fx, d)); x.moveTo(...pt(a, fy)); x.lineTo(...pt(c, fy)); x.stroke(); }); x.globalAlpha = 1; /* thirds */
+  x.fillStyle = '#fff'; [[0, 1], [2, 1], [2, 3], [0, 3], [1, 1], [2, 2], [1, 3], [0, 2]].forEach(([i, j]) => { const r = M.r, ax = i === 1 ? (r[0] + r[2]) / 2 : r[i], ay = j === 2 ? (r[1] + r[3]) / 2 : r[j], [u, v] = pt(ax, ay); x.fillRect(u - 4 * dpr, v - 4 * dpr, 8 * dpr, 8 * dpr); }); });
+PSU_OPTS.crop = () => PSU.cropHint || !(selLayer() && selLayer().type === 'img') ? '<span class="pso-hint">Pick an image or pixel layer to crop it. The print size of each panel is set by the template.</span>' : '<span class="pso-hint">Click the sheet to start cropping the selected layer.</span>';
+PSU_PTR.crop = { d2: 1, down() { PSU.cropHint = 0; psuCropStart(); } };
+Object.assign(PSU_ACTS, { 'cd-ps-cropend': el => PSU.mode && PSU.mode.n === 'Crop' && PSU.mode.end(el.dataset.k === '1'), 'cd-ps-cropclear': () => { const M = PSU.mode; if (M && M.n === 'Crop') { M.r = M.full.slice(); M.end(true); } } });
+/* ---------- rulers and guides ---------- */
+const psuGuides = (sheet = S.cd.sheet) => { const sd = design(cdCol())[sheet]; return sd ? (sd.guides = sd.guides || []) : []; };
+const psuGOn = () => S.cd.guidesOff !== true;
+function psuRulers() { const v = $('#cdview'), cv = $('#cd2d'), sc = $('#psscroll'); if (!v) return; const on = !!S.cd.rulers && S.cd.view !== '3d' && !!cv && !!sc; v.classList.toggle('psu-rul', on);
+  let rx = $('#psurx'), ry = $('#psury'), rc = v.querySelector('.psu-ruc'); if (!on) { [rx, ry, rc].forEach(e => e && e.remove()); return; }
+  if (!rx) { v.insertAdjacentHTML('beforeend', '<canvas id="psurx" class="psu-ru x" aria-label="Ruler: drag down to make a guide"></canvas><canvas id="psury" class="psu-ru y" aria-label="Ruler: drag right to make a guide"></canvas><i class="psu-ruc"></i>'); rx = $('#psurx'); ry = $('#psury'); }
+  const dpr = Math.min(2, devicePixelRatio || 1), vr = v.getBoundingClientRect(), cr = cv.getBoundingClientRect(), p = UI.p2d, W = sc.clientWidth - 16, Hh = sc.clientHeight - 16, ink = getComputedStyle(v).getPropertyValue('--pt').trim() || '#ccc';
+  const steps = [1, 2, 5, 10, 20, 50, 100], major = steps.find(s => s * p >= 46) || 100, minor = major / (major === 2 || major === 20 ? 4 : major === 1 ? 2 : 5);
+  [[rx, W, 16, cr.left - vr.left - 16, 'x'], [ry, 16, Hh, cr.top - vr.top - 16, 'y']].forEach(([c, w, h, o0, ax]) => { if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); c.style.width = w + 'px'; c.style.height = h + 'px'; }
+    const x = c.getContext('2d'), L = ax === 'x' ? w : h; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); x.strokeStyle = ink; x.fillStyle = ink; x.globalAlpha = .75; x.lineWidth = 1; x.font = '9px Arial'; x.beginPath();
+    const z = o0 + BLEED * p, m0 = Math.floor(-z / p / minor) * minor; for (let m = m0; (z + m * p) < L; m += minor) { const pos = Math.round(z + m * p) + .5; if (pos < 0) continue; const big = Math.abs(m / major - Math.round(m / major)) < 1e-6, len = big ? 16 : 5;
+      if (ax === 'x') { x.moveTo(pos, 16); x.lineTo(pos, 16 - len); if (big) x.fillText(String(Math.round(m)), pos + 2, 8); } else { x.moveTo(16, pos); x.lineTo(16 - len, pos); if (big) { x.save(); x.translate(8, pos + 2); x.rotate(-Math.PI / 2); x.textAlign = 'right'; x.fillText(String(Math.round(m)), 0, 0); x.restore(); } } }
+    x.stroke(); }); }
+PSU_LIVE.push((x, map, dpr) => { if (!psuGOn()) return; const sh = SHEETS[S.cd.sheet], g = [...psuGuides()], D = PSU.gdrag; if (D && D.sheet === S.cd.sheet && D.at != null) g.push(D); if (!g.length) return; x.strokeStyle = '#00c8ff'; x.lineWidth = Math.max(1, dpr);
+  const [l, t] = map(-BLEED - 200, -BLEED - 200), [r, b] = map(sh.w + BLEED + 200, sh.h + BLEED + 200); x.beginPath(); g.forEach(G => { if (G === D && D.drop === false) return; if (G.o === 'v') { const [u] = map(G.at, 0), uu = Math.round(u) + .5; x.moveTo(uu, t); x.lineTo(uu, b); } else { const [, v] = map(0, G.at), vv = Math.round(v) + .5; x.moveTo(l, vv); x.lineTo(r, vv); } }); x.stroke(); });
+/* a guide comes out of a ruler; with the Move tool a guide can be dragged, or dragged off the sheet area to remove it */
+function psuGuideAt(at) { if (!at || !psuGOn() || S.cd.guideLock) return -1; const tol = 4 / UI.p2d; return psuGuides(at.sheet).findIndex(G => Math.abs((G.o === 'v' ? at.x : at.y) - G.at) < tol); }
+const psuSnapG = (v, e) => snapOn(e) ? Math.round(v * 2) / 2 : Math.round(v * 100) / 100;
+function psuInView(e) { const sc = $('#psscroll'); if (!sc) return false; const q = sc.getBoundingClientRect(); return e.clientX > q.left + 16 && e.clientY > q.top + 16 && e.clientX < q.left + sc.clientWidth && e.clientY < q.top + sc.clientHeight; }
+function psuGuideMove(e) { const D = PSU.gdrag, a = psuAt(e); if (!D || !a) return; D.at = psuSnapG(D.o === 'v' ? a.x : a.y, e); D.drop = psuInView(e); psuOverlay(); psuInfo(e, a); }
+function psuGuideEnd(e) { const D = PSU.gdrag; PSU.gdrag = null; if (!D) return; const gs = psuGuides(D.sheet); if (D.i != null) gs.splice(D.i, 1); if (D.drop && D.at != null) gs.push({ o: D.o, at: D.at }); UI.psStep = D.i != null ? (D.drop ? 'Move Guide' : 'Clear Guide') : 'New Guide'; save(); psuOverlay(); }
+PSU_PTR['*'] = { d2: 1, want(e, at) { return (S.cd.tool || 'move') === 'move' && !PSU.mode && psuGuideAt(at) >= 0; },
+  down(e, at) { const i = psuGuideAt(at), G = psuGuides(at.sheet)[i]; PSU.gdrag = { sheet: at.sheet, o: G.o, at: G.at, i }; }, move(e) { psuGuideMove(e); }, up(e) { psuGuideEnd(e); } };
+document.addEventListener('pointerdown', e => { const r = e.target instanceof Element && e.target.closest('#psurx, #psury'); if (!r || e.button !== 0) return; e.preventDefault(); e.stopPropagation(); try { r.setPointerCapture(e.pointerId); } catch (er) { }
+  if (S.cd.guidesOff) { S.cd.guidesOff = false; } PSU.gdrag = { sheet: S.cd.sheet, o: r.id === 'psurx' ? 'h' : 'v', at: null, ruler: 1 }; }, true);
+document.addEventListener('pointermove', e => { if (PSU.gdrag && PSU.gdrag.ruler) psuGuideMove(e); }, true);
+document.addEventListener('pointerup', e => { if (PSU.gdrag && PSU.gdrag.ruler) psuGuideEnd(e); }, true);
+document.addEventListener('pointermove', e => { if (PSU.ptr || PSU.gdrag || (S.cd.tool || 'move') !== 'move' || S.cd.view === '3d' || !(e.target instanceof Element) || !(e.target.id === 'cd2d' || e.target.id === 'psscroll')) return; const at = psuAt(e), i = psuGuideAt(at); if (i < 0) return; const G = psuGuides()[i], c = G.o === 'v' ? 'col-resize' : 'row-resize'; $('#psscroll').style.cursor = c; $('#cd2d').style.cursor = c; }, { passive: true });
+/* Snap and Smart guides line up with the guides too */
+{ const base = snapLines; snapLines = function (sheet) { const r = base.apply(this, arguments); if (psuGOn()) (design(cdCol())[sheet].guides || []).forEach(G => { const sh = SHEETS[sheet]; if (G.o === 'v') r.xs.push({ v: G.at, a: -BLEED, b: sh.h + BLEED }); else r.ys.push({ v: G.at, a: -BLEED, b: sh.w + BLEED }); }); return r; }; }
+{ const base = draw2Dx; draw2Dx = function () { const r = base.apply(this, arguments); psuRulers(); return r; }; }
+function psuNewGuide() { psuDlg({ title: 'New Guide', body: `<div class="psu-row" role="group" aria-label="Orientation"><label class="pso-chk"><input type="radio" name="psug" value="h" checked>Horizontal</label><label class="pso-chk"><input type="radio" name="psug" value="v">Vertical</label></div>${psuSl('at', 'Position', -BLEED, Math.max(SHEETS[S.cd.sheet].w, SHEETS[S.cd.sheet].h) + BLEED, .5, 10, ' mm')}`,
+  ok: d => { const o = d.querySelector('input[name="psug"]:checked').value, at = psuDlgVal(d, 'at'); psuGuides().push({ o, at }); S.cd.guidesOff = false; UI.psStep = 'New Guide'; save(); psuOverlay(); } }); }
+Object.assign(PSU_ACTS, { 'cd-ps-rulers': () => { S.cd.rulers = !S.cd.rulers; save(); draw2D(); }, 'cd-ps-guides': () => { S.cd.guidesOff = psuGOn(); save(); psuOverlay(); }, 'cd-ps-glock': () => { S.cd.guideLock = !S.cd.guideLock; save(); },
+  'cd-ps-gclear': () => { const g = psuGuides(); if (!g.length) return; g.length = 0; UI.psStep = 'Clear Guides'; save(); psuOverlay(); }, 'cd-ps-gnew': () => psuNewGuide() });
+psuMenuAdd('edit', () => { const L = selLayer(); return [{ sep: 1 }, { label: 'Free Transform', act: 'cd-ps-xf', icon: 'xform', kbd: MOD + 'T', disabled: !L || L.locked || L.type === 'adj' }]; });
+psuMenuAdd('image', () => { const L = selLayer(); return [{ sep: 1 }, { label: 'Crop', act: 'cd-tool', k: 'crop', icon: 'psCrop', kbd: 'C', disabled: !L || L.type !== 'img' }]; });
+psuMenuAdd('view', () => S.cd.view === '3d' ? [] : [{ sep: 1 }, { label: 'Rulers', act: 'cd-ps-rulers', icon: psuCk(!!S.cd.rulers), kbd: MOD + 'R' }, { label: 'Guides', act: 'cd-ps-guides', icon: psuCk(psuGOn()) }, { label: 'Lock Guides', act: 'cd-ps-glock', icon: psuCk(!!S.cd.guideLock) },
+  { label: 'Clear Guides', act: 'cd-ps-gclear', disabled: !psuGuides().length }, { label: 'New Guide…', act: 'cd-ps-gnew' }]);
+PSU_KEYS.push(e => { const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (c && !e.shiftKey && !e.altKey && k === 't') { if (PSU.mode && PSU.mode.n === 'Free Transform') PSU.mode.end(true); else psuXfStart(); return true; }
+  if (c && !e.shiftKey && !e.altKey && k === 'r' && S.cd.view !== '3d') { PSU_ACTS['cd-ps-rulers'](); return true; }
+  if (PSU.mode && e.key === 'Enter') { PSU.mode.end(true); return true; }
+  if (PSU.mode && e.key === 'Escape') { PSU.mode.end(false); return true; }
+  return false; });
+/* switching tools or sheets ends a crop or a transform (committed); choosing Crop starts one */
+{ const base = renderPsTools; renderPsTools = function () { const r = base.apply(this, arguments); const t = S.cd.tool; if (t === 'crop' && !PSU.mode && selLayer() && selLayer().type === 'img' && !PSU.cropping) { PSU.cropping = 1; requestAnimationFrame(() => { PSU.cropping = 0; if (S.cd.tool === 'crop' && !PSU.mode) psuCropStart(); }); } if (PSU.mode && PSU.mode.n === 'Crop' && t !== 'crop') PSU.mode.end(true); return r; }; }
+/* a cropped picture draws only its kept part (L.crop: [left, top, right, bottom] as fractions of the picture) */
+{ const base = layerBody; layerBody = function (x, L, p, w, h) { if (L.type === 'img' && L.crop) { const im = getImg(L.src); if (im) { const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, [a, b, c, d] = L.crop; x.drawImage(im, a * iw, b * ih, Math.max(1e-3, (c - a) * iw), Math.max(1e-3, (d - b) * ih), -w / 2, -h / 2, w, h); return; } } return base.apply(this, arguments); }; }
 /* ==== bh-psui:js:end ==== */
 /* ---------- 3D export: one zip with the case as a .glb (art built in, lid + disc animations), print files and a preview ---------- */
 const GLTF_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js';
