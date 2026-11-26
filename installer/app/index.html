@@ -4583,7 +4583,10 @@ function vinSet(c, on) { S.cd.vin = S.cd.vin || {}; if (on) { vinylOf(c); S.cd.v
 function vinylOf(c, D = cdDesign(c)) {
   const V = D.vinyl || (D.vinyl = autoVinyl(c));
   Object.defineProperty(V, '_fmt', { value: 'vinyl', configurable: true, writable: true, enumerable: false });
-  VIN_KEYS.forEach(k => { if (!V[k]) V[k] = { bg: '#111111', layers: [] }; }); return V;
+  VIN_KEYS.forEach(k => { if (!V[k]) V[k] = { bg: '#111111', layers: [] }; });
+  if (!V.inner2) { V.inner2 = 1; const I = V.vInner, bb = toHex(V.vBack.bg === 'none' || V.vBack.bg === 'silver' ? '#111111' : V.vBack.bg); /* the old stark white default paper takes the jacket back's colour */
+    if (I.bg === '#f4f4f2') { I.bg = bb; if ((parseInt(bb.slice(1, 3), 16) * 299 + parseInt(bb.slice(3, 5), 16) * 587 + parseInt(bb.slice(5, 7), 16) * 114) / 1000 < 150) I.layers.forEach(L => { if (L.color === '#111111') L.color = '#ffffff'; else if (L.color === '#222222') L.color = '#e6e6e6'; }); } }
+  return V;
 }
 /* the design the CD Creator, the 3D and the print files work on: the vinyl one while it is shown, else the CD one */
 function design(c) { const D = cdDesign(c); return vinOn(c) ? vinylOf(c, D) : D; }
@@ -4654,8 +4657,8 @@ function autoVinyl(c) {
     vFront: { bg: dark, layers: cov ? [L({ type: 'img', src: cov, name: 'Project cover', ar: 1, x: fw / 2, y: fw / 2, w: fw + 8 })] : [T(c.name, { size: 26, weight: 700, x: fw / 2, y: fw / 2 - 14, w: fw - 40 }), T(A, { size: 12, x: fw / 2, y: fw / 2 + 18, w: fw - 40 })] },
     vBack: { bg: dark, layers: [T(c.name.toUpperCase(), { size: 12, weight: 800, ls: .08, x: fw / 2, y: 32, w: fw - 60 }), sideCol(0, fw * .27), sideCol(1, fw * .73), T(`© ${yearOf(c)} ${A}`, { size: 5, x: fw / 2, y: fw - 22, w: fw - 60 })] },
     vSpine: { bg: dark, layers: [T(spineTxt, { size: 2.6, weight: 700, x: fw / 2, y: 2, w: fw - 24 })] },
-    vInner: { bg: '#f4f4f2', layers: [T(c.name, { size: 12, weight: 700, color: '#111111', x: iw / 2, y: 30, w: iw - 40 }), T(tracklistText(c, true) + `\n\nAll songs by ${A}\n© ${yearOf(c)} ${A}`, { name: 'Credits', size: 5.5, color: '#222222', align: 'left', x: iw / 2, y: iw / 2 + 10, w: iw - 60 })] },
-    vLabelA: label(0), vLabelB: label(1)
+    vInner: { bg: dark, layers: [T(c.name, { size: 12, weight: 700, color: '#ffffff', x: iw / 2, y: 30, w: iw - 40 }), T(tracklistText(c, true) + `\n\nAll songs by ${A}\n© ${yearOf(c)} ${A}`, { name: 'Credits', size: 5.5, color: '#e6e6e6', align: 'left', x: iw / 2, y: iw / 2 + 10, w: iw - 60 })] },
+    vLabelA: label(0), vLabelB: label(1), inner2: 1
   };
 }
 function autoDesign(c) {
@@ -5274,7 +5277,7 @@ function buildVinyl(root, lightUI) {
   const sub = key => { const sh = SHEETS[key], TW = sh.w + 2 * BLEED, TH = sh.h + 2 * BLEED; return [BLEED / TW, (BLEED + sh.w) / TW, BLEED / TH, (BLEED + sh.h) / TH]; };
   const plane = (key, geo, m, parent, o = {}) => { const me = new T3.Mesh(uvRemap(geo, ...sub(key)), m || printM(key, o)); me.userData.sheet = key; parent.add(me); C3.print.push(me); return me; };
   C3.print = []; C3.occ = [];
-  const S0 = SHEETS.vFront.w * k, t = SHEETS.vSpine.h * k, jacket = new T3.Group(); root.add(jacket); jacket.position.x = VIN.x0; /* a little left, so the record peeking out of the open edge fits */
+  const S0 = SHEETS.vFront.w * k, t = Math.max(.32, SHEETS.vSpine.h * k), jacket = new T3.Group(); /* a little deeper than the 4 mm spine, so record, paper and card never share a depth */ root.add(jacket); jacket.position.x = VIN.x0; /* a little left, so the record peeking out of the open edge fits */
   const card = lo ? new T3.MeshPhongMaterial({ color: 0xd8d2c4, shininess: 8 }) : new T3.MeshStandardMaterial({ color: 0xd8d2c4, roughness: .9 });
   [1, -1].forEach(sy => { const e = new T3.Mesh(new T3.BoxGeometry(S0, .03, t), card); e.position.set(0, sy * (S0 / 2 - .015), 0); jacket.add(e); }); // top and bottom edges
   const f = plane('vFront', new T3.PlaneGeometry(S0, S0), null, jacket); f.position.z = t / 2;
@@ -5282,7 +5285,7 @@ function buildVinyl(root, lightUI) {
   const sp = plane('vSpine', new T3.PlaneGeometry(S0, t), null, jacket); sp.position.x = -S0 / 2; sp.rotation.set(0, -Math.PI / 2, -Math.PI / 2); // letter tops face the front
   // inner sleeve: printed paper, both faces
   const inner = new T3.Group(); root.add(inner); const iw = SHEETS.vInner.w * k, im = printM('vInner');
-  const i1 = plane('vInner', new T3.PlaneGeometry(iw, iw), im, inner); i1.position.z = .056; const i2 = plane('vInner', new T3.PlaneGeometry(iw, iw), im, inner); i2.position.z = -.056; i2.rotation.y = Math.PI;
+  const i1 = plane('vInner', new T3.PlaneGeometry(iw, iw), im, inner); i1.position.z = .1; const i2 = plane('vInner', new T3.PlaneGeometry(iw, iw), im, inner); i2.position.z = -.1; i2.rotation.y = Math.PI; inner.position.x = VIN.x0;
   // the record: grooved black vinyl, a label each side, a 7.24 mm hole
   const disc = new T3.Group(); root.add(disc); const R = 150.5 * k, lr = SHEETS.vLabelA.w / 2 * k;
   const gt = C3.grooveTex || (C3.grooveTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 1024; const x = cv.getContext('2d'), c0 = 512; x.fillStyle = '#0c0c0e'; x.fillRect(0, 0, 1024, 1024);
@@ -5294,11 +5297,13 @@ function buildVinyl(root, lightUI) {
   const ringUV = g => { const uv = g.attributes.uv, pos = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / R / 2 + .5, pos.getY(i) / R / 2 + .5); return g; };
   [.04, -.04].forEach((z, i) => { const m = new T3.Mesh(ringUV(new T3.RingGeometry(lr * .97, R, 160, 1)), vm); m.position.z = z; if (i) m.rotation.y = Math.PI; disc.add(m); });
   const rim = new T3.Mesh(new T3.CylinderGeometry(R, R, .08, 160, 1, true), lo ? new T3.MeshPhongMaterial({ color: 0x0c0c0e, shininess: 60 }) : new T3.MeshStandardMaterial({ color: 0x0c0c0e, roughness: .35, metalness: .2 })); rim.rotation.x = Math.PI / 2; disc.add(rim);
-  const la = plane('vLabelA', new T3.CircleGeometry(lr, 96), null, disc, { transparent: true }); la.position.z = .042;
-  const lb = plane('vLabelB', new T3.CircleGeometry(lr, 96), null, disc, { transparent: true }); lb.position.z = -.042; lb.rotation.y = Math.PI;
+  const la = plane('vLabelA', new T3.CircleGeometry(lr, 96), null, disc, { transparent: true }); la.position.z = .046;
+  const lb = plane('vLabelB', new T3.CircleGeometry(lr, 96), null, disc, { transparent: true }); lb.position.z = -.046; lb.rotation.y = Math.PI;
+  [la, lb].forEach(m => Object.assign(m.material, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })); /* labels always draw over the vinyl under them */
+  disc.position.x = VIN.x0; const vOut = S0 / 2 + R + .5; /* fully out: clear of the open edge */
   const lid = new T3.Group(); root.add(lid); // a jacket has no lid: Open case only lets the record out
-  Object.assign(C3, { disc, discX: VIN.x0, discZ: 0, lid, vinyl: true, vInner: inner, panelMats });
-  C3.cases.set(ck, { kids: root.children.slice(), refs: { print: C3.print.slice(), occ: C3.occ.slice(), disc, discX: VIN.x0, discZ: 0, lid, panelMats, vinyl: true, vInner: inner } });
+  Object.assign(C3, { disc, discX: VIN.x0, discZ: 0, lid, vinyl: true, vInner: inner, vOut, panelMats });
+  C3.cases.set(ck, { kids: root.children.slice(), refs: { print: C3.print.slice(), occ: C3.occ.slice(), disc, discX: VIN.x0, discZ: 0, lid, panelMats, vinyl: true, vInner: inner, vOut } });
   if (C3.cases.size > 2) { const [k0, v0] = C3.cases.entries().next().value; C3.cases.delete(k0); const g = new Set(), m = new Set(); v0.kids.forEach(o => o.traverse(x => { if (x.geometry) g.add(x.geometry); if (x.material) m.add(x.material); })); g.forEach(x => x.dispose()); m.forEach(x => x.dispose()); }
   cdPaintTex();
 }
@@ -5400,12 +5405,16 @@ function loop3D() {
   C3.shadow.scale.set(discOnly ? .55 : S.cd.discOut && !discOnly ? 1.9 : 1, 1, discOnly ? .6 : 1); C3.shadow.position.x = discOnly ? 0 : da * 6;
   const c = col(S.cd.colId), syncing = V && V.spin !== false && S.playing && c && c.tracks.includes(S.cur);
   const vSpin = C3.vinyl && S.playing && c && (cdLink(c) || c).tracks.includes(S.cur) && !(V && V.spin === false); /* a record turns whenever its songs play (33⅓ rpm) */
-  if (C3.vinyl) { if (!discOnly) { C3.disc.position.x = C3.discX + da * 12.5 + (1 - da) * 4.2; C3.disc.position.z = Math.sin(da * Math.PI) * 1.2 + da * .4; if (C3.vInner) C3.vInner.position.x = C3.discX + da * 5.5; }
-    const fy = S.cd.sheet === 'vLabelB' && cdActive() && S.cd.view === '3d' ? Math.PI : 0; C3.disc.rotation.y += (fy - C3.disc.rotation.y) * lerp(.12); }
+  if (C3.vinyl) { /* the record stays in the jacket's middle plane (between front and back, inside the inner sleeve) and only slides along the open edge:
+      in (CD Creator, nothing playing), peeking (CD Player, viewer, or its songs playing), or all the way out (Take out record) */
+    const pkGoal = cdActive() && !vSpin ? 0 : 1; C3.vPk = (C3.vPk ?? pkGoal) + (pkGoal - (C3.vPk ?? pkGoal)) * lerp(.1); if (Math.abs(pkGoal - C3.vPk) < .001) C3.vPk = pkGoal;
+    const pk = ease(Math.min(1, Math.max(0, C3.vPk))) * 4.2, out = C3.vOut || 12.8;
+    if (!discOnly) { C3.disc.position.set(C3.discX + pk + da * (out - pk), 0, 0); if (C3.vInner) C3.vInner.position.set(C3.discX + .42 * Math.min(1, pk / 4.2 + da), 0, 0); /* a sliver of paper at the open edge */ }
+    const fy = S.cd.sheet === 'vLabelB' && cdActive() && S.cd.view === '3d' && da > .97 ? Math.PI : 0; C3.disc.rotation.y += (fy - C3.disc.rotation.y) * lerp(.12); } /* side B turns over only once the record is clear of the jacket */
   if (vSpin) C3.disc.rotation.z -= .058 * F * (S.cd.spinDisc ?? 1);
   else if (syncing || (V && V.playing && S.playing)) C3.disc.rotation.z -= .04 * F * (S.cd.spinDisc ?? 1); else if (!V) C3.disc.rotation.z = 0;
   { // skip the draw when nothing moved (saves most of the GPU on still screens); a gentle idle sway draws every other frame
-    const sig = [C3.rx, C3.ry, C3.z, C3.lidA, C3.discA, C3.disc.rotation.z, C3.disc.rotation.y, C3.offCur || 0, C3.zCur || 1, C3.root.position.x, C3.root.position.y, C3.root.position.z].map(x => x.toFixed(4)).join() + (C3.scene.background ? 'b' : '') + (C3.studio.visible ? 's' : '') + (C3.scene.environment && C3.scene.environment.uuid || '');
+    const sig = [C3.rx, C3.ry, C3.z, C3.lidA, C3.discA, C3.disc.rotation.z, C3.disc.rotation.y, C3.disc.position.x, C3.offCur || 0, C3.zCur || 1, C3.root.position.x, C3.root.position.y, C3.root.position.z].map(x => x.toFixed(4)).join() + (C3.scene.background ? 'b' : '') + (C3.studio.visible ? 's' : '') + (C3.scene.environment && C3.scene.environment.uuid || '');
     const moved = sig !== C3.lastSig; C3.frameN = (C3.frameN || 0) + 1;
     const slow = moved && !C3.dirty && !C3.orbit && !C3.drag && C3.idleSway && !UI.srvSpin;
     if (cdActive() || ((moved || C3.dirty) && !(slow && C3.frameN % 2))) { /* the CD Creator editor always draws: selection and tools change without notice */ C3.r.render(C3.scene, C3.cam); C3.lastSig = sig; C3.dirty = false; c3Pace(); }
@@ -6726,6 +6735,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.72', d: '2026-11-26', items: ['Vinyl 3D: the record sits inside the jacket and slides out from the open edge; the inner sleeve stays inside and matches the jacket\'s colours.', 'Web: project song rows respond instantly with no animation; the playing song is marked by its bars.'] },
   { v: '2.0.71', d: '2026-11-26', items: ['A browser on the same computer as Compass Music Player plays on its own by default; switch to the app from the devices button.', 'Playback sync switch (desktop Settings and the web/phone You page) to keep a device out of syncing.', 'Moving playback between devices continues at the same moment with no gap; repeat, mute, equalizer and autoplay settings are synced too.'] },
   { v: '2.0.70', d: '2026-11-26', items: ['Autosave: every minute, anything you changed is saved; nothing is saved or sent when nothing changed.', 'CD designs go to the cloud after you save, not after every edit, and only when they changed. The library list is no longer re-sent when it has not changed.', 'The progress notice now only appears for saving, autosaving, uploading and downloading, with no sound. Background jobs run quietly.', 'Recent downloads and uploads use correct wording (Sent, Saved) and no longer list background jobs.'] },
   { v: '2.0.69', d: '2026-11-25', items: ['CD Creator: transform controls in the 3D view: move, resize and rotate layers directly on the case, disc, tray, spines and vinyl.', 'CD Creator tools: Show transform controls and Snap switches; hold Alt to flip snapping for one drag.', 'Transform panel: values no longer wrap, and new W and H fields with an aspect-ratio lock.', 'Web: the project\'s main play button follows playback, and clicking anywhere on a song row plays it.'] },
