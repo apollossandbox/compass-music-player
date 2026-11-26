@@ -26,6 +26,7 @@ import { hubRoute, DeviceHub, relayCleanup } from './hub.js'; // Compass Connect
 import { shareRoute } from './share.js'; // link sharing: /v1/shares (owner) and /s/:id (public)
 import { untitledRoute } from './untitled.js'; // Match to an Untitled link: /v1/untitled/peek and its cover (bh-zipimp)
 import { chartsRoute, payConfig, chartStatus, checkUpc, checkIsrcs, songsOf } from './charts.js'; // chart tracking (bh-charts): Stripe checkout, sales, UPC/ISRC, weekly report
+import { panelRoute } from './panel-api.js'; // the admin panel's own routes: overview, logs, reports, audit, album folders (src/admin.js is the page)
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' } });
 const fail = (status, error) => json({ error }, status);
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -123,7 +124,7 @@ async function route(req, env) {
       if (R) { const obj = await env.FILES.get(key, { range: { offset: R.start, length: R.end - R.start + 1 } }); return new Response(obj.body, { status: 206, headers: { ...hd, 'content-range': `bytes ${R.start}-${R.end}/${size}`, 'content-length': String(R.end - R.start + 1) } }); } }
     const obj = await env.FILES.get(key); if (!obj) return fail(404, 'File not found');
     return new Response(obj.body, { headers: { 'content-type': safeType(obj.httpMetadata && obj.httpMetadata.contentType), ...SAFE_HDRS, 'content-length': String(obj.size), 'accept-ranges': 'bytes', 'access-control-allow-origin': '*' } }); } }
-  if (p === '/admin' || p === '/admin/') return new Response(adminPage({ apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT }), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...PAGE_HDRS } });
+  if (p === '/admin' || p === '/admin/') return new Response(adminPage({ apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT }, env.DEV_AUTH === '1'), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...PAGE_HDRS } });
   // the public Store: listed releases and their covers
   if (p === '/v1/store' && m === 'GET') { const pay = payConfig(env); // SELECT *: the Store keeps working before migration 020 adds checkout
     const rows = (await env.DB.prepare('SELECT * FROM releases WHERE listed = 1 ORDER BY created DESC').all()).results; const fr = await env.DB.prepare("SELECT value FROM settings WHERE key = 'front'").first().catch(() => null);
@@ -199,6 +200,7 @@ async function route(req, env) {
 
   if (p.startsWith('/v1/admin/')) {
     if (!isAdmin(user, env)) return fail(403, 'Admins only');
+    { const pr = await panelRoute(req, env, p, m, body, user, { json, fail }); if (pr) return pr; }
     if (p === '/v1/admin/release' && m === 'POST') {
       const id = String(body.id || '').trim(); if (!/^[a-z0-9-]{3,64}$/.test(id) || !body.title || !body.artist) return fail(400, 'Need id (a-z, 0-9, -), title and artist');
       const now = Date.now(); // files and cover are managed by the upload routes; saving details never drops them
