@@ -203,10 +203,138 @@ const dataUrl = b => 'data:image/png;base64,' + b.toString('base64');
 
   /* signed out */
   const sOut = await A.w.evaluate(async () => { const keep = UI.acct; UI.acct = { available: true, signedIn: false }; renderMain(); await new Promise(r => setTimeout(r, 300)); const t = [...document.querySelectorAll('.soc .soc-empty h3')].map(e => e.textContent), b = document.querySelectorAll('.soc [data-act="acct-in"]').length; UI.acct = keep; return { t, b }; });
-  ok('signed out: a sign-in prompt in both columns', sOut.b === 2 && sOut.t.length === 2, sOut);
+  ok('signed out: a sign-in prompt in both columns (and the sidebar)', sOut.b >= 2 && sOut.t.length === 2, sOut);
   await A.w.evaluate(async () => { renderMain(); });
   await until(A, () => !!document.querySelector('#soc-ml'), null, 20000);
 
+
+  /* ---------- song posts (bh-songposts): artists only, the player box in its theme, plays, library adds, stats ---------- */
+  const wav = (secs, rate = 8000, hz = 440) => { const n = Math.round(secs * rate), b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+    for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / rate * hz * 2 * Math.PI) * 9000 * (1 - (i % rate) / rate * .5)), 44 + i * 2); return b; };
+  const longWav = path.join(TMP, 'Night Drive.wav'), shortWav = path.join(TMP, 'Short Loop.wav'); fs.writeFileSync(longWav, wav(380)); fs.writeFileSync(shortWav, wav(7, 8000, 330));
+  ok('songs: a long test song (over one 5 MiB part)', fs.statSync(longWav).size > 5.5 * 1024 * 1024);
+  /* alice is not an artist: the song button explains and opens the Artist profile tab */
+  await go(A, 'social'); await A.w.evaluate(() => { UI.soc.stack = []; S.socFull = ''; save(); renderMain(); socPaintFeed(); }); await sleep(500);
+  await A.w.click('#soc-fb [data-act="sb-pick"]');
+  ok('songs: a listener sees why songs are locked', await until(A, () => /Switch on your artist profile to post songs/.test((document.querySelector('.scs-lock') || {}).textContent || '')));
+  await shot(A, 'song-locked-1500');
+  await A.w.click('.scs-lock [data-act="sb-artist"]');
+  ok('songs: its button opens the profile at the Artist profile tab', await until(A, () => UI.modal && UI.modal.kind === 'profile' && UI.pf && UI.pf.tab === 'artist'));
+  await A.w.evaluate(() => closeModal()); await sleep(300);
+  ok('songs: the server refuses a listener\'s upload too', await A.w.evaluate(async () => { const r = await srvJson('POST', '/v1/posts/audio', { size: 1000 }); return !r.ok && /artist profile/i.test(r.error); }));
+  /* bob is an artist */
+  await db.prepare("UPDATE profiles SET artist_on = 1, artist = 'Bob O' WHERE handle = 'bob'").run();
+  await B.w.evaluate(async () => { await profSync(); UI.soc.stack = []; S.socFull = ''; renderMain(); socPaintFeed(); }); await sleep(500);
+  const pickFile = async (o, file) => { await o.w.click('#soc-fb [data-act="sb-pick"]'); await until(o, () => !!document.querySelector('#ctx [data-act="sb-file"]'));
+    const [fc] = await Promise.all([o.w.waitForEvent('filechooser', { timeout: 5000 }).catch(() => null), o.w.click('#ctx [data-act="sb-file"]')]); if (fc) await fc.setFiles(file); return !!fc; };
+  ok('songs: an artist picks a song file', await pickFile(B, longWav));
+  ok('songs: the title is filled in from the file', await until(B, () => (document.querySelector('#soc-stitle') || {}).value === 'Night Drive'));
+  ok('songs: the player look starts at Current theme, with a preview', await B.w.evaluate(() => document.querySelector('.scs [data-act="sb-theme"][data-k="current"]').classList.contains('on') && !!document.querySelector('.scs-prev .sbx') && !document.querySelector('.scs-prev .sbx').getAttribute('style')));
+  await B.w.click('.scs [data-act="sb-theme"][data-k="custom"]');
+  await B.w.evaluate(() => { const set = (k, v) => { const i = document.querySelector('#soc-sc-' + k); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }; set('accent', '#ff7a00'); set('bg', '#2a1406'); set('bg2', '#06080c'); set('text', '#fff4e8'); });
+  ok('songs: custom colours change the preview live', await B.w.evaluate(() => { const st = document.querySelector('.scs-prev .sbx').getAttribute('style'); return /--sb-acc:#ff7a00/.test(st) && /#2a1406/.test(st) && getComputedStyle(document.querySelector('.scs-prev .sbx-play')).backgroundColor === 'rgb(255, 122, 0)'; }));
+  await shot(B, 'song-composer-1500');
+  await B.w.click('#soc-text'); await B.w.keyboard.type('Night Drive, out now.'); await B.w.click('[data-act="soc-post"]:not([data-reply="1"])');
+  ok('songs: uploading shows progress', await until(B, () => !!document.querySelector('.scs-up'), null, 8000));
+  ok('songs: the song post appears with its player in custom colours', await until(B, () => { const b = document.querySelector('#soc-fb .po .sbx'); return b && b.dataset.kind === 'custom' && /--sb-acc:#ff7a00/.test(b.getAttribute('style')) && /Night Drive/.test(b.textContent); }, null, 60000));
+  const songRow = await db.prepare("SELECT x.id, x.song FROM posts x WHERE x.uid = 'ub' AND x.song IS NOT NULL ORDER BY x.created DESC").first();
+  ok('songs: on the server, a 2-part WAV with its theme', songRow && JSON.parse(songRow.song).size === fs.statSync(longWav).size && JSON.parse(songRow.song).type === 'audio/wav' && JSON.parse(songRow.song).theme.accent === '#ff7a00', songRow && songRow.song);
+  /* a short song from a project in the library, with the project's theme (when this test profile has a song with audio) */
+  const proj = await B.w.evaluate(async () => { for (const c of S.cols.filter(c => !isFolder(c) && !c.example)) for (const t of colTracks(c)) { if (t.post) continue; const b = await DB.get(keyOf(t)); if (b && b.size < 45e6) return { tid: t.id, cid: c.id, name: c.name, title: t.title }; } return null; });
+  if (proj) { await B.w.evaluate(p => sbPickTrack(p.tid, p.cid), proj); await until(B, () => !!document.querySelector('#soc-stitle'));
+    ok('songs: from a project, its theme can be chosen', await B.w.evaluate(() => !document.querySelector('.scs [data-act="sb-theme"][data-k="project"]').disabled));
+    await B.w.click('.scs [data-act="sb-theme"][data-k="project"]'); await B.w.click('[data-act="soc-post"]:not([data-reply="1"])');
+    ok('songs: a project-theme song is posted', await until(B, () => { const b = document.querySelector('#soc-fb .po .sbx'); return b && b.dataset.kind === 'project'; }, null, 120000)); }
+  else ok('songs: (this test profile has no project song with audio; project theme checked in the unit of the composer only)', true);
+  ok(await pickFile(B, shortWav) && await until(B, () => (document.querySelector('#soc-stitle') || {}).value === 'Short Loop'), 'songs: a short song, current theme');
+  await B.w.click('[data-act="soc-post"]:not([data-reply="1"])');
+  ok('songs: posted in the viewer\'s current theme', await until(B, () => { const b = document.querySelector('#soc-fb .po .sbx'); return b && b.dataset.kind === 'current' && /Short Loop/.test(b.textContent) && !b.getAttribute('style'); }, null, 30000));
+  const shortId = await B.w.evaluate(() => document.querySelector('#soc-fb .po .sbx').dataset.song), nightId = songRow.id;
+  /* alice listens */
+  await A.w.evaluate(() => { UI.soc.feed.at = 0; socFeedLoad(); });
+  ok('songs: the listener\'s feed shows the song posts', await until(A, id => !!document.querySelector(`#soc-fb .sbx[data-song="${id}"]`), shortId, 20000));
+  ok('songs: "current" uses the listener\'s own theme, custom uses the poster\'s colours', await A.w.evaluate(([s, n]) => { const a = document.querySelector(`#soc-fb .sbx[data-song="${s}"]`), b = document.querySelector(`#soc-fb .sbx[data-song="${n}"]`); return !!a && !!b && !a.getAttribute('style') && getComputedStyle(b.querySelector('.sbx-play')).backgroundColor === 'rgb(255, 122, 0)' && getComputedStyle(a).backgroundImage !== getComputedStyle(b).backgroundImage; }, [shortId, nightId]));
+  await A.w.evaluate(id => document.querySelector(`#soc-fb .sbx[data-song="${id}"]`).scrollIntoView({ block: 'center' }), nightId); await sleep(400); await shot(A, 'song-feed-1500');
+  await A.w.click(`#soc-fb .sbx[data-song="${shortId}"] [data-act="sb-play"]`);
+  ok('songs: the box plays', await until(A, () => !SB.a.paused && SB.a.currentTime > 0.3, null, 10000));
+  ok('songs: the button turns to pause and time moves', await until(A, id => { const b = document.querySelector(`#soc-fb .sbx[data-song="${id}"]`); return b.classList.contains('playing') && /Pause/.test(b.querySelector('.sbx-play').getAttribute('aria-label')) && b.querySelector('.sbx-cur').textContent !== '0:00' && +b.querySelector('.sbx-seek').value > 1; }, shortId, 8000));
+  ok('songs: the app\'s own player starting stops the song box', await A.w.evaluate(async () => { players[0].dispatchEvent(new Event('play')); await new Promise(r => setTimeout(r, 200)); const p = SB.a.paused; SB.a.play(); return p; }));
+  ok('songs: a short song counts as a play once it has been heard to the end', await until(A, () => SB.counted, null, 15000) && await (async () => { await sleep(800); return !!(await db.prepare("SELECT 1 FROM post_plays WHERE post = ? AND uid = 'ua' AND source = 'feed'").bind(shortId).first()); })());
+  ok('songs: the public play count goes up in the box', await until(A, id => /1 play/.test(document.querySelector(`#soc-fb .sbx[data-song="${id}"] .sbx-plays`).textContent), shortId));
+  await A.w.click(`#soc-fb .sbx[data-song="${shortId}"] [data-act="sb-save"]`); await A.w.click(`#soc-fb .sbx[data-song="${nightId}"] [data-act="sb-save"]`);
+  ok('songs: added to the library, streaming from the post', await until(A, ([s, n]) => [s, n].every(id => S.tracks.some(t => t.post && t.post.id === id && srcs[t.id] && /\/v1\/pub\/songs\//.test(srcs[t.id]))), [shortId, nightId]));
+  ok('songs: the box says it is in your library', await A.w.evaluate(id => /In your library/.test(document.querySelector(`#soc-fb .sbx[data-song="${id}"] [data-act="sb-save"]`).textContent), shortId));
+  ok('songs: it plays from the Library through the main player', await A.w.evaluate(async id => { const t = S.tracks.find(t => t.post && t.post.id === id); playTrack(t.id); await new Promise(r => setTimeout(r, 1500)); return audio.dataset.tid === t.id && /\/v1\/pub\/songs\//.test(audio.src) && !audio.error && SB.a.paused; }, shortId));
+  await A.w.evaluate(() => { if (S.playing) toggle(); });
+  await A.w.click(`#soc-fb .sbx[data-song="${nightId}"] .po-act.like, #soc-fb .po[data-post="${nightId}"] .po-act.like`).catch(() => { });
+  /* the artist removes Night Drive: library copies say so */
+  ok('songs: the artist deletes a song post', await B.w.evaluate(async id => (await srvJson('DELETE', '/v1/posts/' + id)).ok, nightId));
+  ok('songs: its audio is gone from the server', !(await (await mf.getR2Bucket('FILES')).head(JSON.parse(songRow.song).key)));
+  await A.w.evaluate(async () => { UI.sbSyncAt = 0; await sbLibSync(); });
+  ok('songs: the library copy is marked no longer available', await A.w.evaluate(id => { const t = S.tracks.find(t => t.post && t.post.id === id); return !!t && t.post.gone === true && !srcs[t.id]; }, nightId));
+  ok('songs: playing it says so instead of failing', await A.w.evaluate(async id => { const t = S.tracks.find(t => t.post && t.post.id === id); playTrack(t.id); await new Promise(r => setTimeout(r, 200)); return /no longer available/.test(document.querySelector('#toast').textContent); }, nightId));
+  /* stats for the artist */
+  await B.w.evaluate(id => { UI.soc.feed.at = 0; return socFeedLoad(); }, shortId); await until(B, id => !!document.querySelector(`#soc-fb .sbx[data-song="${id}"] [data-act="sb-stats"]`), shortId);
+  ok('stats: the listener has no Stats button', await A.w.evaluate(id => !document.querySelector(`.sbx[data-song="${id}"] [data-act="sb-stats"]`), shortId));
+  await B.w.click(`#soc-fb .sbx[data-song="${shortId}"] [data-act="sb-stats"]`);
+  ok('stats: plays, listeners, library adds and likes for the poster', await until(B, () => { const t = [...document.querySelectorAll('.sgs-t')].map(x => x.textContent); return t.length === 4 && /^1Plays/.test(t[0]) && /^1Listeners/.test(t[1]) && /^1Library adds/.test(t[2]); }, null, 15000), await B.w.evaluate(() => [...document.querySelectorAll('.sgs-t')].map(x => x.textContent)));
+  ok('stats: a 7-day chart', await B.w.evaluate(() => document.querySelectorAll('.sgs-ch .sgs-b').length === 7));
+  await shot(B, 'song-stats-1500');
+  await B.w.click('[data-act="sb-days"][data-k="30"]'); ok('stats: 30 days', await until(B, () => document.querySelectorAll('.sgs-ch .sgs-b').length === 30));
+  await B.w.evaluate(() => openProfile(null, 'artist'));
+  ok('stats: per song in the artist profile tab', await until(B, () => /Short Loop/.test((document.querySelector('.pfa-songs') || {}).textContent || '') && !!document.querySelector('.pfa-songs [data-act="sb-statsgo"]'), null, 15000));
+  await shot(B, 'song-artist-tab-1500'); await B.w.evaluate(() => closeModal());
+  /* Explore and Notifications from the right sidebar */
+  await B.w.click('#soc-side [data-act="soc-nav"][data-k="notif"]');
+  ok('notifications: alice\'s follow shows for bob', await until(B, () => [...document.querySelectorAll('.nt')].some(x => /Alice Moreno/.test(x.textContent) && /followed you/.test(x.textContent)), null, 15000));
+  await shot(B, 'notifications-1500');
+  await A.w.click('#soc-side [data-act="soc-nav"][data-k="explore"]');
+  ok('explore: latest posts and people to follow', await until(A, () => document.querySelectorAll('#soc-fb .po').length > 0 && /Latest posts/.test(document.querySelector('#soc-fb').textContent), null, 15000));
+  await shot(A, 'explore-1500');
+  await A.w.click('#soc-side [data-act="soc-nav"][data-k="home"]'); await until(A, () => !!document.querySelector('#soc-text'));
+
+  /* ---------- panels: swap by dragging a header, stack, and the right sidebar ---------- */
+  ok('panels: the sidebar sits on the right of the canvas, the app sidebar stays on the left', await A.w.evaluate(() => { const s = document.querySelector('#soc-side').getBoundingClientRect(), c = document.querySelector('.soc-canvas').getBoundingClientRect(), app = document.querySelector('#side').getBoundingClientRect(); return s.left > c.right - 1 && app.right <= c.left + 1; }));
+  ok('panels: the account row is at the bottom of the social sidebar, the floating account button is hidden', await A.w.evaluate(() => { const me = document.querySelector('#soc-side .ss-me').getBoundingClientRect(), side = document.querySelector('#soc-side').getBoundingClientRect(); return me.bottom > side.bottom - 80 && getComputedStyle(document.querySelector('#acctchip')).display === 'none'; }));
+  await A.w.dragAndDrop('#soc-fh h1', '#soc-mslot .sm-tabs');
+  ok('panels: dragging the feed header onto Messages swaps them', await until(A, () => socLay().first === 'msg' && document.querySelector('.soc-msg').getBoundingClientRect().left < document.querySelector('.soc-feed').getBoundingClientRect().left));
+  await shot(A, 'swapped-1500');
+  await A.w.evaluate(() => socLaySet('stack')); await sleep(400);
+  ok('panels: stacked, one above the other', await A.w.evaluate(() => { const a = document.querySelector('.soc-msg').getBoundingClientRect(), b = document.querySelector('.soc-feed').getBoundingClientRect(); return document.querySelector('.soc').dataset.mode === 'stack' && Math.abs(a.left - b.left) < 2 && a.bottom <= b.top + 1; }));
+  await shot(A, 'stacked-1500');
+  await A.w.evaluate(() => { socLaySet('side'); socLaySet('swap'); }); await sleep(300);
+  ok('panels: the arrangement is remembered', await A.w.evaluate(() => S.socLay.mode === 'side' && S.socLay.first === 'feed'));
+
+  /* ---------- the floating Message button ---------- */
+  ok('message button: hidden while Messages shows on the Feed page', await A.w.evaluate(() => document.querySelector('#msgfab').hidden));
+  await A.w.evaluate(() => socLaySet('feed')); await sleep(400);
+  ok('message button: shown on the Feed page when Messages is hidden', await A.w.evaluate(() => !document.querySelector('#msgfab').hidden && /Message/.test(document.querySelector('#msgfab').textContent)));
+  await A.w.click('#msgfab'); await sleep(400);
+  ok('message button: there it brings Messages back into the page', await A.w.evaluate(() => !S.socFull && document.querySelector('#msgfab').hidden && !!document.querySelector('#soc-mslot #soc-mb')));
+  await go(A, 'library'); await sleep(600);
+  ok('message button: on other pages it shows, as a compact pill above the player bar', await A.w.evaluate(() => { const f = document.querySelector('#msgfab'), r = f.getBoundingClientRect(), bar = document.querySelector('#bar').getBoundingClientRect(); return !f.hidden && r.height >= 44 && r.height <= 52 && r.bottom <= bar.top && r.right > innerWidth - 60; }));
+  await A.w.click('#msgfab');
+  ok('message button: opens Messages as a floating panel (the same element, no doubled ids)', await until(A, () => !document.querySelector('#msgfloat').hidden && !!document.querySelector('#msgfloat #soc-mb #soc-ml') && document.querySelectorAll('#soc-mb').length === 1 && document.querySelectorAll('#soc-mh').length === 1));
+  await A.w.click('#msgfloat .sm-row'); ok('message button: chat list, then a conversation', await until(A, () => !!document.querySelector('#msgfloat #soc-mtext') && [...document.querySelectorAll('#msgfloat .mb-t')].length > 0));
+  await shot(A, 'float-1500');
+  await B.w.evaluate(async () => { const M = msgM(), c = M.chats.find(x => x.kind === 'dm'); msgOpenChat(c.id); await new Promise(r => setTimeout(r, 800)); const t = document.querySelector('#soc-mtext'); t.value = 'Ping from the Feed page'; msgSendNow(c.id); });
+  ok('message button: the floating panel polls like the page does', await until(A, () => [...document.querySelectorAll('#msgfloat .mb-t')].some(e => /Ping from the Feed page/.test(e.textContent)), null, 20000));
+  await A.w.keyboard.press('Escape'); await sleep(300);
+  ok('message button: Esc closes it, and it is remembered closed', await A.w.evaluate(() => document.querySelector('#msgfloat').hidden && S.msgFloat === false));
+  await A.w.click('#msgfab'); await sleep(300); ok('message button: remembered open', await A.w.evaluate(() => S.msgFloat === true && !document.querySelector('#msgfloat').hidden));
+  await A.w.evaluate(() => openModal('profile')); await sleep(500);
+  ok('message button: hidden while a window is open', await A.w.evaluate(() => document.querySelector('#msgfab').hidden && document.querySelector('#msgfloat').hidden));
+  await A.w.evaluate(() => closeModal()); await sleep(500);
+  await A.w.evaluate(() => { S.cd.home = false; S.view = 'cd'; refresh(); }); await sleep(900);
+  ok('message button: hidden in the CD Creator editor', await A.w.evaluate(() => document.querySelector('#msgfab').hidden));
+  await A.w.evaluate(() => { S.cd.home = true; act('nav', { dataset: { view: 'social' } }); }); await sleep(800);
+  ok('message button: back on the Feed page, Messages is in the page again', await A.w.evaluate(() => document.querySelector('#msgfab').hidden && document.querySelector('#msgfloat').hidden && !!document.querySelector('#soc-mslot #soc-mb')));
+  await A.w.evaluate(() => { S.msgFloat = false; save(); });
+  /* before the database update (022/023) the feed says so, whether the server answers 503 or the older "Server error" */
+  for (const err of ["The feed isn't available yet", 'Server error']) {
+    const shown = await A.w.evaluate(async err => { const real = UI.tokTest.json; UI.tokTest.json = async (m, p, b) => /^\/v1\/(feed|explore|notifications)/.test(p) ? { ok: false, error: err } : real(m, p, b);
+      UI.soc.feed = null; UI.soc.stack = []; socPaintFeed(); await socFeedLoad(); const t = document.querySelector('#soc-fb').textContent; UI.tokTest.json = real; UI.soc.feed = null; await socFeedLoad(); return t; }, err);
+    ok(`not ready: "${err}" shows "The feed isn't available yet"`, /The feed isn't available yet/.test(shown) && !/Server error/.test(shown), shown.slice(0, 200)); }
   /* ---------- screenshots: 1500x900 and 1100x700, dark and light ---------- */
   await A.w.evaluate(() => { const M = msgM(), c = M.chats.find(x => x.kind === 'dm'); act('msg-box', { dataset: { k: 'inbox' } }); msgOpenChat(c.id); });
   for (const [ww, hh] of [[1500, 900], [1100, 700]]) for (const tone of ['dark', 'light']) {
@@ -219,10 +347,14 @@ const dataUrl = b => 'data:image/png;base64,' + b.toString('base64');
     const lay = await A.w.evaluate(() => { const r = e => e && e.getBoundingClientRect(), main = r(document.querySelector('#main')), soc = r(document.querySelector('.soc')), bar = r(document.querySelector('#bar')); return { mainW: main.width, socBottom: soc.bottom, barTop: bar && bar.top, hScroll: document.querySelector('#main').scrollWidth > document.querySelector('#main').clientWidth + 1 }; });
     ok(`layout ${tag}: no sideways scroll, clear of the player bar`, !lay.hScroll && (!lay.barTop || lay.socBottom <= lay.barTop + 1), lay);
     await A.w.evaluate(() => { S.socFull = ''; save(); renderMain(); });
+    await A.w.evaluate(() => { UI.soc.stack = []; renderMain(); socPaintFeed(); const b = document.querySelector('#soc-fb .sbx'); if (b) b.scrollIntoView({ block: 'center' }); }); await sleep(600); await shot(A, 'songs-split-' + tag);
+    await A.w.evaluate(() => { document.querySelector('#soc-fs').scrollTop = 0; act('nav', { dataset: { view: 'library' } }); }); await sleep(500); await A.w.evaluate(() => { S.msgFloat = true; save(); mfSync(); }); await sleep(700); await shot(A, 'float-' + tag);
+    ok(`message button ${tag}: the floating panel stays clear of the player bar and inside the window`, await A.w.evaluate(() => { const p = document.querySelector('#msgfloat').getBoundingClientRect(), bar = document.querySelector('#bar').getBoundingClientRect(); return p.bottom <= bar.top && p.top >= 0 && p.left >= 0; }));
+    await A.w.evaluate(() => { S.msgFloat = false; save(); act('nav', { dataset: { view: 'social' } }); }); await sleep(600);
   }
   await A.w.evaluate(() => act('pref-theme', { dataset: { k: 'dark' } }));
-  /* not ours: the account button shows the avatar from the real server (profPic), and this test profile has no button sounds */
-  for (const o of apps) { const e = o.errs.filter(x => !/sounds\/button-press|ERR_FILE_NOT_FOUND|compassmusicplayer\.workers\.dev\/v1\/pub\/(avatars|posts)|status of 404/.test(x)); ok(`no page errors (${o.who})`, !e.length, e); }
+  /* not ours: the account button shows the avatar from the real server (profPic), and this test profile has no UI sounds */
+  for (const o of apps) { const e = o.errs.filter(x => !/\/sounds\/|ERR_FILE_NOT_FOUND|compassmusicplayer\.workers\.dev\/v1\/pub\/(avatars|posts)|status of 40[34]|\/v1\/artist\//.test(x)); /* 403: the test's own refused upload; /v1/artist/: the profile window asks for a listener's artist page */ ok(`no page errors (${o.who})`, !e.length, e); }
   for (const o of apps) await o.app.close().catch(() => { });
   fs.rmSync(TMP, { recursive: true, force: true });
   await mf.dispose();
