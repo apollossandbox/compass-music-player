@@ -3264,18 +3264,19 @@ body:has(#ps.psui) .cdr-tip { font-size: 13px; } body:has(#ps.psui) .cdr-ghost {
 .uid-o:hover { background: var(--hover); } .uid-o.on { box-shadow: inset 0 0 0 2px var(--sx-acc); } .uid-o.on b::before { content: '✓ '; color: var(--sx-acct); }
 .edm.edm-adv { margin: 3px 0 3px 8px; padding: 2px; border-radius: 9px; }
 .edm.edm-adv button { min-height: 0; padding: 0 12px; font-size: 14px; border-radius: 7px; }
-:root { --sx-acc: var(--accent, #78bcff); --sx-onacc: #06080c; --sx-acct: var(--accent, #78bcff); }
+:root { --sx-acc: var(--accent, #78bcff); --sx-onacc: #06080c; --sx-acct: var(--accent, #78bcff); --sxsolid: #0f131a; --sxstage: #06080c; }
+html[data-tone="light"] { --sxsolid: #eef1f4; --sxstage: #d9dee4; } /* under see-through panels (Crystal and the glass styles), so Simple's bars stay solid */
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --sx-acc: #1f6fd6; --sx-onacc: #ffffff; --sx-acct: #1858a8; } }
 :root[data-theme="light"] { --sx-acc: #1f6fd6; --sx-onacc: #ffffff; --sx-acct: #1858a8; }
 html[data-tone="light"] { --sx-acc: #1f6fd6; --sx-onacc: #ffffff; --sx-acct: #1858a8; }
 html[data-tone="dark"] { --sx-acc: #78bcff; --sx-onacc: #06080c; --sx-acct: #78bcff; }
 
-.sx { --r1: 8px; --r2: 12px; --r3: 16px; --sxp: var(--panel); --sxp2: var(--panel2); --sxbg: var(--bg);
+.sx { --r1: 8px; --r2: 12px; --r3: 16px; --sxp: var(--panel); --sxp2: var(--panel2); --sxbg: var(--bg); --sxpb: linear-gradient(var(--sxp), var(--sxp)), var(--sxsolid);
   position: fixed; inset: 0; z-index: 66; display: grid; grid-template-columns: 132px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto;
-  background: var(--sxp); color: var(--ink); font: 16px/1.35 var(--f); letter-spacing: 0; color-scheme: inherit; overflow: hidden; }
+  background: var(--sxpb); color: var(--ink); font: 16px/1.35 var(--f); letter-spacing: 0; color-scheme: inherit; overflow: hidden; }
 /* solid, never see-through (Crystal and the glass styles make panels translucent) */
 .sx, .sx-top, .sx-rail, .sx-slot, .sx-exp > section, .sx-z, .sx-3dc, .sx-lyr { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-.sx-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 8px 14px; min-height: 60px; background: var(--sxp); border-bottom: 1px solid var(--line); min-width: 0; }
+.sx-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 8px 14px; min-height: 60px; background: var(--sxpb); border-bottom: 1px solid var(--line); min-width: 0; }
 .sx-top .grow { flex: 1 1 0; min-width: 8px; }
 .sx .btn { min-height: 44px; border-radius: var(--r2); font-size: 15px; padding: 0 14px; gap: 7px; }
 .sx .btn .ic { width: 20px; height: 20px; flex: none; }
@@ -3294,7 +3295,7 @@ html[data-tone="dark"] { --sx-acc: #78bcff; --sx-onacc: #06080c; --sx-acct: #78b
 .sx.tight .sx-top { gap: 5px; padding: 8px 10px; } .sx.tight .sx-top .btn { padding: 0 10px; } .sx.tight .sx-seg button { padding: 0 10px; } .sx.tight .sx-name b { max-width: 14vw; } .sx.tight .edm button { padding: 0 11px; }
 
 /* the parts rail */
-.sx-rail { grid-row: 2 / 4; grid-column: 1; overflow-y: auto; overflow-x: hidden; padding: 10px 8px; display: flex; flex-direction: column; gap: 6px; background: var(--sxp); border-right: 1px solid var(--line); }
+.sx-rail { grid-row: 2 / 4; grid-column: 1; overflow-y: auto; overflow-x: hidden; padding: 10px 8px; display: flex; flex-direction: column; gap: 6px; background: var(--sxpb); border-right: 1px solid var(--line); }
 .sx-part { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 7px 4px 6px; border-radius: var(--r2); border: 2px solid transparent; color: var(--ink); font: 700 15px/1.2 var(--f); text-align: center; }
 .sx-part:hover { background: var(--hover); }
 .sx-part.on { border-color: var(--sx-acc); background: var(--sxp2); }
@@ -3304,41 +3305,42 @@ html[data-tone="dark"] { --sx-acc: #78bcff; --sx-onacc: #06080c; --sx-acct: #78b
 .sx-pth .sx-sp2 { display: grid; gap: 6px; }
 
 /* the canvas */
-.sx-stage { grid-row: 2; grid-column: 2; position: relative; min-width: 0; min-height: 0; background: var(--sxbg); overflow: hidden; }
+.sx-stage { grid-row: 2; grid-column: 2; position: relative; min-width: 0; min-height: 0; background: linear-gradient(var(--sxbg), var(--sxbg)), var(--sxstage); overflow: hidden; }
 .sx-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
 .sx-stage > #cdview { position: absolute; inset: 0; }
 .sx-stage > #cdview canvas.cd3d { width: 100%; height: 100%; display: block; }
-.sx-note { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: calc(100% - 260px); padding: 7px 14px; border-radius: var(--r2); background: var(--sxp); border: 1px solid var(--line); color: var(--ink2); font-size: 14.5px; text-align: center; pointer-events: none; }
+.sx-note { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: calc(100% - 260px); padding: 7px 14px; border-radius: var(--r2); background: var(--sxpb); border: 1px solid var(--line); color: var(--ink2); font-size: 14.5px; text-align: center; pointer-events: none; }
 .sx-note b { color: var(--ink); }
-.sx-z { position: absolute; right: 12px; bottom: 10px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: var(--r2); background: var(--sxp); border: 1px solid var(--line); }
+.sx-z { position: absolute; right: 12px; bottom: 10px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: var(--r2); background: var(--sxpb); border: 1px solid var(--line); }
 .sx-z button { min-width: 40px; min-height: 40px; border-radius: var(--r1); font: 700 15px/1 var(--f); color: var(--ink); padding: 0 8px; }
 .sx-z button:hover { background: var(--hover); }
 .sx-droptip { position: absolute; z-index: 6; pointer-events: none; padding: 5px 10px; border-radius: 8px; background: rgba(10,12,16,.92); color: #fff; font: 700 14px/1.2 var(--f); white-space: nowrap; }
 /* the key-binds bar: its own row under the canvas, in Simple and in Advanced */
 .sx-keys, .ps.psui > .kbar { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 34px; padding: 4px 10px 4px 14px; background: var(--sxp, var(--p1)); border-top: 1px solid var(--line); color: var(--ink2); overflow: hidden; }
 .sx-keys[hidden], .ps.psui > .kbar[hidden] { display: none; }
-.kb-list { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 16px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+.kb-list { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; align-items: center; gap: 16px; overflow: hidden; } /* items that don't fit are left out whole, from the end (kbFit) */
 /* toasts in Simple: at the top, under the bar, never over the sheet */
 body.sx-on .toast { left: 50%; right: auto; top: 70px; bottom: auto; transform: translate(-50%, -12px); z-index: 90; }
 body.sx-on .toast.show { transform: translate(-50%, 0); }
-.kb-i { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font: 14px/1.2 var(--f); color: var(--ink2); }
-.kb-i kbd { display: inline-block; min-width: 22px; padding: 1px 7px; border-radius: 5px; border: 1px solid var(--line); border-bottom-width: 2px; background: var(--panel2); color: var(--ink); font: 700 13.5px/1.35 var(--f); text-align: center; }
-.kb-x { flex: none; padding: 4px 10px; border-radius: 8px; color: var(--ink2); font: 700 13.5px/1 var(--f); border: 1px solid var(--line); background: transparent; }
+.kb-i { flex: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font: 14px/1.2 var(--f); color: var(--ink); }
+.kb-i kbd { display: inline-block; min-width: 22px; padding: 1px 7px; border-radius: 5px; border: 1px solid var(--kb-edge, rgba(128,128,128,.55)); border-bottom-width: 2px; background: var(--kb-cap, rgba(128,128,128,.16)); color: var(--ink); font: 700 13.5px/1.35 var(--f); text-align: center; }
+.kb-x { flex: none; margin-left: 8px; padding: 4px 10px; border-radius: 8px; color: var(--ink); font: 700 13.5px/1 var(--f); border: 1px solid var(--kb-edge, rgba(128,128,128,.55)); background: transparent; }
 .kb-x:hover { background: var(--hover); color: var(--ink); }
-.ps.psui > .kbar { grid-column: 3; grid-row: 6; background: var(--p1); }
+.ps.psui > .kbar { grid-column: 3; grid-row: 6; background: linear-gradient(var(--p1), var(--p1)), var(--sxsolid); }
+.sx-keys { background: linear-gradient(var(--sxp), var(--sxp)), var(--sxsolid); }
 .ps.psui > .kbar .kb-i { font-size: calc(14px / var(--appz, 1)); } .ps.psui > .kbar kbd { font-size: calc(13.5px / var(--appz, 1)); } .ps.psui > .kbar .kb-x { font-size: calc(13.5px / var(--appz, 1)); }
 .ps.psui.kb-on { grid-template-rows: 36px 46px 38px minmax(0, 1fr) 32px auto; }
 .ps.psui.kb-on > .ps-tools, .ps.psui.kb-on > .psu-col { grid-row-end: 7; }
 .sx-z output { min-width: 50px; text-align: center; font-size: 14.5px; font-weight: 700; }
 .sx-lyr { position: absolute; right: 12px; top: 12px; }
-.sx-lyr .btn { background: var(--sxp); }
-.sx-3dc { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 6px; padding: 4px; border-radius: var(--r2); background: var(--sxp); border: 1px solid var(--line); }
-.sx-intro { margin: 10px 16px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 14px; border-radius: var(--r3); background: var(--sxp); border: 1px solid var(--sx-acc); font-size: 15px; }
+.sx-lyr .btn { background: var(--sxpb); }
+.sx-3dc { position: absolute; left: 12px; bottom: 10px; display: flex; gap: 6px; padding: 4px; border-radius: var(--r2); background: var(--sxpb); border: 1px solid var(--line); }
+.sx-intro { margin: 10px 16px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 12px 14px; border-radius: var(--r3); background: var(--sxpb); border: 1px solid var(--sx-acc); font-size: 15px; }
 .sx-intro p { margin: 0; flex: 1 1 280px; }
 
 /* the bottom: tool strip, or a sheet */
 .sx-keys { grid-row: 3; grid-column: 2; }
-.sx-slot { grid-row: 4; grid-column: 1 / -1; background: var(--sxp); border-top: 1px solid var(--line); min-width: 0; }
+.sx-slot { grid-row: 4; grid-column: 1 / -1; background: var(--sxpb); border-top: 1px solid var(--line); min-width: 0; }
 .sx-tools { display: flex; justify-content: center; gap: 6px; padding: 8px 12px; overflow-x: auto; }
 .sx-tool { flex: 0 0 auto; width: 96px; min-height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: var(--r2); color: var(--ink); font: 700 15px/1.1 var(--f); }
 .sx-tool .ic { width: 24px; height: 24px; }
@@ -3399,7 +3401,7 @@ body.sx-on .toast.show { transform: translate(-50%, 0); }
 
 /* Export */
 .sx-exp { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: var(--scrim); }
-.sx-exp > section { width: min(620px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow-y: auto; padding: 18px 20px; border-radius: var(--r3); background: var(--sxp); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.7); }
+.sx-exp > section { width: min(620px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow-y: auto; padding: 18px 20px; border-radius: var(--r3); background: var(--sxpb); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.7); }
 .sx-exp h2 { margin: 0; font-size: 20px; }
 .sx-eo { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 12px 14px; min-height: 64px; border-radius: var(--r2); border: 1px solid var(--line); background: var(--sxp2); color: var(--ink); }
 .sx-eo:hover { box-shadow: inset 0 0 0 2px var(--sx-acc); }
@@ -15266,12 +15268,12 @@ Object.assign(IC, { smLay: 'M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z
 const SX_TOOLS = [['layouts', 'Layouts', 'smLay'], ['photo', 'Photo', 'image'], ['text', 'Text', 'type'], ['shapes', 'Shapes', 'smShape'], ['bg', 'Background', 'smBg'], ['songs', 'Song list', 'smSongs'], ['case', 'Case', 'smCase']];
 /* one name for each part, everywhere in Simple */
 const SX_PARTS_CD = [['front', 'Front'], ['inside', 'Inside'], ['tray', 'Back'], ['trayIn', 'Under tray'], ['spines', 'Spines'], ['disc', 'Disc']];
-const SX_PARTS_VIN = [['vFront', 'Jacket front'], ['vBack', 'Jacket back'], ['vSpine', 'Spine'], ['vInner', 'Inner sleeve'], ['vLabelA', 'Label A'], ['vLabelB', 'Label B']];
+const SX_PARTS_VIN = [['vFront', 'Jacket front'], ['vBack', 'Jacket back'], ['vSpine', 'Spine'], ['vInner', 'Inner sleeve front'], ['vInnerB', 'Inner sleeve back'], ['vLabelA', 'Label A'], ['vLabelB', 'Label B']];
 const SX = { st: null };
 UI.sx = UI.sx || { tool: null, pill: {}, z: 1, pan: [0, 0] };
 const sxOn = () => !!document.getElementById('sx');
 const sxRoot = () => document.getElementById('sx');
-function sxParts(c) { if (vinOn(c)) return SX_PARTS_VIN; const keys = sheetKeys(); return SX_PARTS_CD.filter(([k]) => k === 'spines' ? keys.includes('spineL') : keys.includes(k) && (k !== 'trayIn' || S.cd.tray !== 'black')); }
+function sxParts(c) { if (vinOn(c)) return SX_PARTS_VIN.filter(([k]) => SHEETS[k] && VIN_KEYS.includes(k)); const keys = sheetKeys(); return SX_PARTS_CD.filter(([k]) => k === 'spines' ? keys.includes('spineL') : keys.includes(k) && (k !== 'trayIn' || S.cd.tray !== 'black')); }
 const sxPartOf = k => k === 'spineL' || k === 'spineR' ? 'spines' : k;
 const sxPartName = k => { const p = [...SX_PARTS_CD, ...SX_PARTS_VIN].find(x => x[0] === sxPartOf(k)); return p ? p[1] : (SHEETS[k] || {}).short || k; };
 const sxIsSpine = k => k === 'spineL' || k === 'spineR' || k === 'vSpine';
@@ -15488,7 +15490,7 @@ function sxFitW(L) { if (L.type !== 'text') return; fixText(L); const x = (SX.mx
   const lines = String(L.text).split('\n').map(t => L.caps ? t.toUpperCase() : t), sp = (L.ls || 0) * 40, m = Math.max(1, ...lines.map(t => x.measureText(t).width + sp * Math.max(0, [...t].length - 1))) / 40 * L.size;
   const sh = SHEETS[UI.cdSel.sheet], nw = Math.max(L.size, Math.min(sh.w * .96, m * 1.06 + L.size * .3)), d = (nw - L.w) / 2, a = (L.rot || 0) * Math.PI / 180;
   if (L.align === 'left') { L.x += d * Math.cos(a); L.y += d * Math.sin(a); } else if (L.align === 'right') { L.x -= d * Math.cos(a); L.y -= d * Math.sin(a); } L.w = nw; }
-function sxAfterAdd(kind) { UI.sx.tool = 'sel'; UI.sx.pill.sel = kind === 'text' ? 'edit' : null; sxPanel(); if (kind === 'text') setTimeout(() => { const t = $('#sxslot textarea'); if (t) { t.focus(); t.select(); } }, 30); }
+function sxAfterAdd(kind) { UI.sx.tool = 'sel'; UI.sx.pill.sel = kind === 'text' ? 'edit' : null; sxPanel(); if (kind === 'text') { const t = $('#sxslot textarea'); if (t) { t.focus(); t.select(); } } } /* typing starts at once */
 function sxAddText(o) { const c = cdCol(), key = S.cd.sheet, sh = SHEETS[key], sd = design(c)[key], bg = sd.bg === 'none' && sh.strip ? design(c).tray.bg : sd.bg; H.t = 0;
   const s = sh.w / 120.65, L = addLayer({ type: 'text', text: o.text, size: o.size * s, lh: o.lh || 1.3, ls: o.ls || 0, italic: false, caps: !!o.caps, color: sxInk(bg), font: o.font || 'Archivo', weight: o.weight || 400, align: o.align || 'center', w: sh.w * .8, y: sh.h * (o.y || .5), name: o.name, sm: o.sm, ...(o.tl ? { tl: o.tl, tlText: o.text } : {}) });
   sxFitW(L); if (o.align === 'left') L.x = Math.max(L.w / 2 + 8 * s, sh.w * .1 + L.w / 2); save(); sxAfterAdd('text'); return L; }
@@ -15647,7 +15649,7 @@ function sxLayoutBuild(id, c, vin) { const st = SX_LSTYLE[id], B = vin ? autoVin
   const SHP = (o) => L({ type: 'shape', shape: 'rect', color: '#000000', ...o });
   const ADJ = (img, sheet, adj, n) => sxAdjLayer(img, sheet, adj, n, 'look:' + img.id + ':' + n.toLowerCase());
   const restyle = (sd, bg) => { sd.bg = bg; const ink = sxInk(bg); sd.layers.forEach(l => { if (l.type !== 'text') return; l.color = ink; const big = (l.weight || 400) >= 700; l.font = big ? TF : F; if (big && disp.includes(l.font)) l.weight = 400; if (st.look === 'paper' && l.color === '#ffffff') l.color = '#111111'; }); };
-  const keys = Object.keys(B).filter(k => SHEETS[k]); keys.forEach(k => restyle(B[k], k === 'spineL' || k === 'spineR' ? 'none' : k === 'trayIn' ? '#f4f4f2' : (k === 'inside' || k === 'vInner') && id === 'classic' ? B[k].bg : bgOf));
+  const keys = Object.keys(B).filter(k => SHEETS[k]); keys.forEach(k => restyle(B[k], k === 'spineL' || k === 'spineR' ? 'none' : k === 'trayIn' ? '#f4f4f2' : (k === 'inside' || k === 'vInner' || k === 'vInnerB') && id === 'classic' ? B[k].bg : bgOf));
   if (B.inside && id === 'classic') restyle(B.inside, '#f4f4f2');
   const fk = vin ? 'vFront' : 'front', bk = vin ? 'vBack' : 'tray', dks = vin ? ['vLabelA', 'vLabelB'] : ['disc'], fs = SHEETS[fk], s = fs.w / 120.65, fw = fs.w, title = c.name;
   const tSize = (txt, w, mx) => Math.min(mx, w / Math.max(3, [...txt].length * .56));
@@ -15877,15 +15879,20 @@ function kbKeys(ctx, simple) { const M = KB_MOD, D = SX.drag || {}, three = S.cd
   if (ctx === 'drag') { if (SX.drop) return [['Alt', 'Snap off'], ['Release', 'Place it here'], ['Esc', 'Cancel']];
     if (D.kind === 'rot') return [['Shift', 'Turn in 15° steps'], ['Alt', 'Snap off']];
     if (D.kind === 'size') return [['Shift', simple ? 'Free resize (any shape)' : 'Keep proportions on or off'], ['Alt', 'Snap off']];
-    return [['Alt', 'Snap off'], [M, 'Snap off'], ...(simple ? [] : [['Alt+drag', 'Copy'], ['Shift', 'Keep proportions']])]; }
+    return [['Alt / ' + M, 'Snap off'], ...(simple ? [] : [['Alt+drag', 'Copy'], ['Shift', 'Keep proportions']])]; }
   if (ctx === '3d') return [['Drag case', 'Turn it'], ['Drag art', 'Move it'], ['Right-drag', 'Pan'], ['Wheel', selLayer() ? 'Resize' : 'Zoom'], ['Alt+drag', 'Snap off'], [M + '+Z', 'Undo'], ['Esc', selLayer() ? 'Deselect' : 'Whole case']];
-  if (ctx === 'sel') return [['Drag', 'Move'], ['Alt+drag', 'Snap off'], ['Arrows', 'Nudge (Shift ×10)'], [M + '+J', 'Duplicate'], ['Del', 'Delete'], [M + '+]  ' + M + '+[', 'Forward, back'], ...(simple ? [['Tab', 'Next item'], ['Enter', 'Edit words']] : [[M + '+T', 'Free transform']]), [M + '+C / V', 'Copy, paste'], [M + '+/', 'Lock'], [M + '+Z', 'Undo'], ['Esc', 'Deselect']];
-  return [['Click', 'Select'], ['Tab', 'First item'], [M + '+Z', 'Undo'], [M + '+Shift+Z', 'Redo'], [M + '+V', 'Paste'], [M + '+0', 'Fit'], [M + '+= / −', 'Zoom'], ...(simple ? [['Drop a picture', 'Add it (snaps into place)']] : [['Right-drag', 'Pan'], [M + '+\'', 'Grid'], [M + '+;', 'Snap']])]; }
+  /* most needed first: when the bar is short, the last ones are left out */
+  if (ctx === 'sel') return [['Drag', 'Move'], ['Del', 'Delete'], [M + '+Z', 'Undo'], ['Alt+drag', 'Snap off'], ['Arrows', 'Nudge (Shift ×10)'], [M + '+J', 'Duplicate'], ...(simple ? [] : [[M + '+T', 'Free transform']]), [M + '+]  ' + M + '+[', 'Forward, back'], ['Esc', 'Deselect'], ...(simple ? [['Enter', 'Edit words'], ['Tab', 'Next item']] : []), [M + '+C / V', 'Copy, paste'], [M + '+/', 'Lock']];
+  return [['Click', 'Select'], [M + '+Z', 'Undo'], [M + '+Shift+Z', 'Redo'], ...(simple ? [['Drop a picture', 'Add it (snaps into place)']] : [['Right-drag', 'Pan']]), [M + '+0', 'Fit'], [M + '+= / −', 'Zoom'], [M + '+V', 'Paste'], ['Tab', 'First item'], ...(simple ? [] : [[M + '+\'', 'Grid'], [M + '+;', 'Snap']])]; }
 function kbHTML(simple) { if (!kbOn()) return ''; const ctx = kbCtx(), ks = kbKeys(ctx, simple);
   return `<div class="kb-list" aria-label="Keys you can use now">${ks.map(([k, l]) => `<span class="kb-i">${k.split(/(?<=\S)\s{2}(?=\S)/).map(x => `<kbd>${esc(x)}</kbd>`).join('')}<span>${esc(l)}</span></span>`).join('')}</div><button class="kb-x" data-act="kb-toggle" title="Hide the keys bar (View › Key binds bar brings it back)">Hide keys</button>`; }
 function kbPaint() { const z = window.tpDesktop && tpDesktop.zoom; document.documentElement.style.setProperty('--appz', z ? String(z.get() || 1) : '1');
   const sx = $('#sxkeys'); if (sx) { sx.hidden = !kbOn(); sx.innerHTML = kbHTML(true); const b = $('#sxkeyson'); if (b) b.hidden = kbOn(); }
   const ps = $('#ps.psui'); if (ps) { let k = ps.querySelector(':scope > .kbar'); if (!k) { k = document.createElement('div'); k.className = 'kbar'; k.id = 'pskeys'; ps.appendChild(k); } ps.classList.toggle('kb-on', kbOn()); k.hidden = !kbOn(); if (kbOn()) k.innerHTML = kbHTML(false); } }
+/* leave out whole items from the end (the least needed) until the rest fit on the line: none is ever cut */
+function kbFit(bar) { const L = bar && bar.querySelector('.kb-list'); if (!L || !L.clientWidth) return; let n = 0; while (L.scrollWidth > L.clientWidth + 1 && L.children.length > 1 && n++ < 40) L.lastElementChild.remove(); }
+{ const base = kbPaint; kbPaint = function () { base.apply(this, arguments); kbFit($('#sxkeys')); kbFit($('#pskeys')); }; }
+addEventListener('resize', () => { clearTimeout(SX.kbr); SX.kbr = setTimeout(() => { if (sxOn() || $('#ps.psui')) kbPaint(); }, 160); });
 const kbSoon = () => { clearTimeout(SX.kbt); SX.kbt = setTimeout(kbPaint, 30); };
 ['focusin', 'focusout', 'pointerdown', 'pointerup', 'keyup'].forEach(t => document.addEventListener(t, () => { if (sxOn() || $('#ps.psui')) kbSoon(); }, true));
 { const base = renderCdPanel; renderCdPanel = function () { const r = base.apply(this, arguments); kbSoon(); return r; }; }
@@ -15925,9 +15932,9 @@ const sxDragSrc = dt => dt && [...(dt.types || [])].includes('text/x-sx-src');
 const sxDragFiles = dt => dt && [...(dt.types || [])].includes('Files');
 document.addEventListener('dragstart', e => { const t = e.target instanceof Element && e.target.closest('#sx [data-sxdrag]'); if (!t) return; e.dataTransfer.setData('text/x-sx-src', t.dataset.sxdrag); e.dataTransfer.setData('text/plain', t.dataset.sxdrag); e.dataTransfer.effectAllowed = 'copy'; SX.dragAr = null; imgAR(srcs[t.dataset.sxdrag] || '').then(a => { SX.dragAr = a; }); });
 document.addEventListener('dragover', e => { if (!sxOn() || !(e.target instanceof Element) || !e.target.closest('#sxstage')) return; const dt = e.dataTransfer; if (!sxDragSrc(dt) && !sxDragFiles(dt)) return; e.preventDefault(); e.stopPropagation(); dt.dropEffect = 'copy';
-  const P = sxDropAt(e, sxDragSrc(dt) ? SX.dragAr : 1.4); SX.drop = P ? { ...P, ghost: true } : null; if (S.cd.view === '3d') sxDropTip(P ? P.what : 'Drop onto the case', e); else { sxDropTip(null); sxPaint(); sxDropGhost(); } if (!SX.kbd) { SX.kbd = 1; kbPaint(); } }, true);
+  const a = sxDragSrc(dt) && SX.dragAr || 1, P = sxDropAt(e, a); SX.drop = P ? { ...P, a } : null; /* a file's shape is known only once dropped: a square stands in */ if (S.cd.view === '3d') sxDropTip(P ? P.what : 'Drop onto the case', e); else { sxDropTip(null); sxPaint(); sxDropGhost(); } if (!SX.kbd) { SX.kbd = 1; kbPaint(); } }, true);
 document.addEventListener('dragleave', e => { if (!sxOn() || !(e.target instanceof Element) || e.target.closest('#sxstage') && e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#sxstage')) return; SX.drop = null; SX.kbd = 0; sxDropTip(null); if ($('#sxcv')) sxPaint(); kbPaint(); }, true);
-function sxDropGhost() { const cv = $('#sxcv'), V = SX.v, P = SX.drop; if (!cv || !V || !P || P.sheet !== S.cd.sheet) return; const dpr = cv.width / cv.clientWidth, x = cv.getContext('2d'), a = SX.dragAr || 1.4, h = P.w / a;
+function sxDropGhost() { const cv = $('#sxcv'), V = SX.v, P = SX.drop; if (!cv || !V || !P || P.sheet !== S.cd.sheet) return; const dpr = cv.width / cv.clientWidth, x = cv.getContext('2d'), a = P.a || 1, h = P.w / a;
   x.save(); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.strokeStyle = getComputedStyle(sxRoot()).getPropertyValue('--sx-acc').trim() || '#78bcff'; x.lineWidth = 2; x.setLineDash([7, 5]); x.fillStyle = 'rgba(120,188,255,.14)';
   const X = V.ox + (P.x - P.w / 2 + BLEED) * V.p, Y = V.oy + (P.y - h / 2 + BLEED) * V.p; x.fillRect(X, Y, P.w * V.p, h * V.p); x.strokeRect(X, Y, P.w * V.p, h * V.p); x.restore();
   if (P.what && SX.ptr) { x.save(); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.font = '700 14px Arial'; const w = x.measureText(P.what).width + 18, px = Math.min(SX.ptr[0] + 16, cv.clientWidth - w - 6), py = Math.max(6, SX.ptr[1] - 34); x.fillStyle = 'rgba(10,12,16,.92)'; x.beginPath(); x.roundRect(px, py, w, 26, 8); x.fill(); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(P.what, px + 9, py + 13); x.restore(); } }
