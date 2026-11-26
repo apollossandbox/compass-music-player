@@ -2621,6 +2621,197 @@ html:not([data-form="phone"]) #bar.pb .volw { gap: 2px; } #bar.pb .volw .ico { w
 @media (max-width: 1100px) { html:not([data-form="phone"]) #bar.pb :is(.pbw-dur, .pbw-sl, #vol) { display: none; } html:not([data-form="phone"]) #bar.pb .btns .ico { width: 30px; } }
 html[data-form="phone"] #bar.pb :is(.pbw-c, .pbw-on, .pbw-head, .pbw-tip, .pbw-t, .pb-sep, .pb-shuf, .pb-q) { display: none !important; } html[data-form="phone"] #bar.pb .pbw::after { display: none; }
 /* ---------- end bh-playerbar ---------- */
+/* ==== bh-psui:css:start ==== */
+/* ===== bh-psui: the CD Creator as a Photoshop-style workspace. A menu bar, the tool rail, dock columns on the left and right, and
+   floating panel windows. Every panel (Properties, Layers, Content, History, Color, Swatches, Character, Paragraph, Adjustments,
+   Navigator, Info) docks, floats, stacks into tab groups, collapses to icons and resizes. The layout is S.cd.ws (see psuWs). ===== */
+.ps.psui { grid-template-columns: 44px var(--psl, 0px) minmax(0, 1fr) var(--psr, 0px); grid-template-rows: 30px 40px 30px minmax(0, 1fr) 26px; }
+.ps.psui > .psu-menu { grid-column: 1 / -1; grid-row: 1; }
+.ps.psui > .ps-opts { grid-column: 1 / -1; grid-row: 2; }
+.ps.psui > .ps-tools { grid-column: 1; grid-row: 3 / 6; }
+.ps.psui > .psu-col[data-side="L"] { grid-column: 2; grid-row: 3 / 6; border-right: 1px solid var(--p0); }
+.ps.psui > .ps-docs { grid-column: 3; grid-row: 3; }
+.ps.psui > .ps-canvas { grid-column: 3; grid-row: 4; }
+.ps.psui > .ps-status { grid-column: 3; grid-row: 5; }
+.ps.psui > .psu-col[data-side="R"] { grid-column: 4; grid-row: 3 / 6; border-left: 1px solid var(--p0); }
+.ps.psui.locked { grid-template-columns: 44px 0 minmax(0, 1fr) 0; }
+.ps.psui.locked > .psu-col, .ps.psui.locked > .psu-float, .ps.psui.locked > .psu-fly { display: none; }
+.ps.psui.locked > .ps-docs, .ps.psui.locked > .ps-canvas, .ps.psui.locked > .ps-status { grid-column: 3; }
+@media (max-width: 900px) { .ps.psui { grid-template-rows: 30px 40px 30px minmax(360px, 1fr) 26px; height: clamp(560px, calc(100vh - 150px), 1000px); } .ps.psui.full { height: auto; } }
+.psu-park { display: none !important; }
+/* menu bar */
+.psu-menu { display: flex; align-items: stretch; gap: 1px; padding: 0 6px; background: var(--p1); border-bottom: 1px solid var(--p0); min-width: 0; overflow: hidden; }
+.psu-mi { flex: none; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 6px; margin: 3px 0; font-size: 13px; font-weight: 600; color: var(--pt); background: none; border: 0; cursor: default; }
+.psu-mi:hover, .psu-mi.on { background: var(--p3); }
+.psu-mi.on { box-shadow: inset 0 0 0 1px var(--p0); }
+.psu-ws { flex: none; margin: 3px 0 3px auto; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--p0); background: var(--p2); color: var(--pt); font-size: 12.5px; font-weight: 600; }
+.psu-ws:hover { background: var(--p3); }
+/* dock columns */
+.psu-col { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--p2); }
+.psu-cbar { flex: none; display: flex; justify-content: flex-end; height: 14px; background: var(--p1); border-bottom: 1px solid var(--p0); }
+.psu-col[data-side="L"] .psu-cbar { justify-content: flex-start; }
+.psu-cbar button { width: 26px; height: 14px; padding: 0; display: grid; place-items: center; color: var(--pt3); border-radius: 0; }
+.psu-cbar button:hover { color: var(--pt); background: var(--p3); }
+.psu-cbar .ic { width: 12px; height: 12px; }
+.psu-grp { position: relative; display: flex; flex-direction: column; min-height: 0; background: var(--p2); }
+.psu-col > .psu-grp { flex: var(--h, 1) 1 0; min-height: 62px; }
+.psu-col > .psu-grp.min { flex: none; min-height: 0; }
+.psu-tabs { flex: none; display: flex; align-items: flex-end; gap: 1px; height: 30px; padding: 0 4px 0 6px; background: var(--p1); border-bottom: 1px solid var(--p0); cursor: grab; touch-action: none; user-select: none; }
+.psu-tab { flex: 0 1 auto; min-width: 0; height: 26px; padding: 0 10px; border-radius: 6px 6px 0 0; font-size: 12.5px; font-weight: 600; color: var(--pt2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; border: 0; cursor: grab; touch-action: none; }
+.psu-tab:hover { color: var(--pt); }
+.psu-tab.on { color: var(--pt); background: var(--p2); box-shadow: inset 0 2px 0 var(--acc, #78bcff); }
+.psu-tabs .grow { flex: 1; min-width: 8px; align-self: stretch; }
+.psu-gm { flex: none; align-self: center; width: 24px; height: 22px; display: grid; place-items: center; border-radius: 6px; color: var(--pt2); }
+.psu-gm:hover { background: var(--p3); color: var(--pt); }
+.psu-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.psu-body[hidden], .psu-grp.min > .psu-body { display: none; }
+.psu-body > .ps-pb { flex: 1; min-height: 0; }
+.psu-body > .ps-pf { flex: none; }
+.psu-sc > * { flex: none; }
+.psu-sc { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.psu-hsplit { flex: none; height: 5px; margin: -2px 0; position: relative; z-index: 2; cursor: row-resize; touch-action: none; }
+.psu-hsplit::after { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 1px; background: var(--p0); }
+.psu-hsplit:hover::after, .psu-hsplit.on::after { height: 3px; top: 1px; background: var(--acc, #78bcff); }
+.psu-vsplit { position: absolute; top: 0; bottom: 0; width: 7px; z-index: 9; cursor: col-resize; touch-action: none; }
+.psu-col[data-side="R"] > .psu-vsplit { left: -4px; } .psu-col[data-side="L"] > .psu-vsplit { right: -4px; }
+.psu-vsplit:hover, .psu-vsplit.on { background: color-mix(in srgb, var(--acc, #78bcff) 55%, transparent); }
+/* the content drawer (bh-plogo) as a panel: its own header and collapse give way to the panel's */
+.psu-body > .ps-drawer { position: static; width: auto; flex: 1; min-height: 0; border: 0; border-radius: 0; box-shadow: none; background: none; }
+.psu-body > .ps-drawer > .ps-drt { display: none; }
+.psu-body > .ps-drawer .ps-drw, .psu-body > .ps-drawer.shut .ps-drw { display: grid; flex: 1; max-height: none; border-top: 0; }
+.psu-float.anch .psu-body > .ps-drawer .ps-drw { max-height: 200px; }
+/* icon strips (a collapsed column) and their fly-out */
+.psu-col.ic { align-items: stretch; }
+.psu-icg { display: flex; flex-direction: column; gap: 2px; padding: 4px 3px; border-bottom: 1px solid var(--p0); }
+.psu-icb { display: grid; place-items: center; height: 30px; border-radius: 7px; color: var(--pt2); }
+.psu-icb:hover, .psu-icb.on { background: var(--p3); color: var(--pt); }
+.psu-fly { position: absolute; z-index: 30; width: 290px; height: min(460px, 70%); display: flex; flex-direction: column; border: 1px solid var(--p0); border-radius: 10px; overflow: hidden; background: var(--p2); box-shadow: 0 24px 60px -22px rgba(0,0,0,.55); }
+.psu-fly > .psu-grp { flex: 1; }
+/* floating windows */
+.psu-float { position: absolute; z-index: 24; display: flex; flex-direction: column; min-width: 180px; min-height: 64px; border: 1px solid var(--p0); border-radius: 10px; overflow: hidden; background: var(--p2); box-shadow: 0 22px 56px -20px rgba(0,0,0,.55), 0 0 0 1px color-mix(in srgb, var(--pt) 6%, transparent); }
+.psu-float.top { z-index: 25; }
+.psu-float > .psu-grp { flex: 1; }
+.psu-float.auto { height: auto !important; }
+.psu-float.auto > .psu-grp { flex: none; }
+.psu-ft { flex: none; display: flex; align-items: center; gap: 2px; height: 16px; padding: 0 2px 0 6px; background: var(--p1); cursor: grab; touch-action: none; user-select: none; }
+.psu-ft .grow { flex: 1; align-self: stretch; }
+.psu-ft button { width: 22px; height: 14px; display: grid; place-items: center; color: var(--pt3); border-radius: 4px; }
+.psu-ft button:hover { color: var(--pt); background: var(--p3); }
+.psu-ft .ic { width: 11px; height: 11px; }
+.psu-float.ic { min-width: 0; min-height: 0; width: auto !important; height: auto !important; }
+.psu-float.ic > .psu-grp > .psu-body, .psu-float.ic > .psu-grp > .psu-tabs { display: none; }
+.psu-float.ic .psu-icg { border: 0; }
+.psu-rz { position: absolute; z-index: 3; touch-action: none; }
+.psu-rz[data-rz="e"] { top: 16px; right: 0; bottom: 8px; width: 6px; cursor: ew-resize; }
+.psu-rz[data-rz="s"] { left: 0; right: 8px; bottom: 0; height: 6px; cursor: ns-resize; }
+.psu-rz[data-rz="se"] { right: 0; bottom: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+.psu-rz[data-rz="w"] { top: 16px; left: 0; bottom: 8px; width: 6px; cursor: ew-resize; }
+/* dragging: the ghost that follows the pointer and the drop-zone highlight */
+.psu-ghost { position: fixed; z-index: 400; pointer-events: none; display: flex; align-items: flex-start; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--acc, #78bcff); background: color-mix(in srgb, var(--p2, #222) 88%, transparent); color: var(--pt, #eee); font: 600 12.5px var(--f, Arial); box-shadow: 0 16px 40px -16px rgba(0,0,0,.6); }
+.psu-dz { position: absolute; z-index: 60; pointer-events: none; border-radius: 6px; background: color-mix(in srgb, var(--acc, #78bcff) 26%, transparent); box-shadow: inset 0 0 0 2px var(--acc, #78bcff); }
+.psu-dz.bar { border-radius: 3px; background: var(--acc, #78bcff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc, #78bcff) 35%, transparent); }
+body.psu-dragging, body.psu-dragging * { cursor: grabbing !important; user-select: none !important; }
+body.psu-sizing-x, body.psu-sizing-x * { cursor: col-resize !important; user-select: none !important; }
+body.psu-sizing-y, body.psu-sizing-y * { cursor: row-resize !important; user-select: none !important; }
+/* the tool rail: tool groups (a small corner mark: more tools there), foreground and background colours */
+.ps-tools .pst.psu-tg { position: relative; }
+.ps-tools .pst.psu-tg::after { content: ""; position: absolute; right: 3px; bottom: 3px; border: 3px solid transparent; border-right-color: currentColor; border-bottom-color: currentColor; opacity: .6; }
+.psu-fgbg { flex: none; position: relative; width: 36px; height: 34px; margin: 4px 0 2px; }
+.psu-fgbg button.c { position: absolute; width: 20px; height: 20px; border-radius: 4px; border: 1px solid var(--pt); box-shadow: 0 0 0 1px var(--p2); padding: 0; }
+.psu-fgbg .fg { left: 2px; top: 2px; z-index: 2; } .psu-fgbg .bg { right: 2px; bottom: 0; }
+.psu-fgbg .sw { position: absolute; right: 0; top: 0; width: 13px; height: 13px; padding: 0; display: grid; place-items: center; color: var(--pt2); }
+.psu-fgbg .df { position: absolute; left: 0; bottom: 0; width: 11px; height: 11px; padding: 0; }
+.psu-fgbg .df::before, .psu-fgbg .df::after { content: ""; position: absolute; width: 7px; height: 7px; border: 1px solid var(--pt2); }
+.psu-fgbg .df::before { left: 0; top: 0; background: #000; z-index: 1; } .psu-fgbg .df::after { right: 0; bottom: 0; background: #fff; }
+.psu-fgbg .sw .ic { width: 11px; height: 11px; }
+/* panels: shared bits */
+.psu-note { margin: 0; color: var(--pt2); font-size: 12.5px; }
+.psu-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.psu-row > label { display: inline-flex; align-items: center; gap: 5px; color: var(--pt2); font-size: 12.5px; }
+.psu-row input[type=number], .psu-row input[type=text] { width: 58px; }
+.psu-hd { margin: 0; font: 700 11px var(--fd, var(--f)); letter-spacing: .06em; text-transform: uppercase; color: var(--pt2); }
+.psu-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 7px; background: var(--p3); border: 1px solid var(--p0); color: var(--pt); font-size: 12.5px; font-weight: 600; }
+.psu-btn:hover { background: var(--p4); } .psu-btn.on { background: var(--pt); color: var(--p2); border-color: var(--pt); }
+.psu-btn:disabled { opacity: .45; cursor: default; }
+.psu-btn.primary { background: var(--ink); color: var(--onink); border-color: var(--ink); }
+.psu-ib { flex: none; width: 28px; height: 26px; display: grid; place-items: center; border-radius: 7px; color: var(--pt2); }
+.psu-ib:hover { background: var(--p3); color: var(--pt); } .psu-ib.on { background: var(--p4); color: var(--pt); box-shadow: inset 0 0 0 1px var(--p0); }
+.psu-ib:disabled { opacity: .42; }
+/* History */
+.psu-hist { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+.psu-hi { display: flex; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 10px; border-bottom: 1px solid var(--p1); text-align: left; color: var(--pt); font-size: 12.5px; }
+.psu-hi:hover { background: var(--p3); } .psu-hi.on { background: var(--p4); font-weight: 700; } .psu-hi.redo { color: var(--pt3); font-style: italic; }
+.psu-hi .ic { color: var(--pt2); flex: none; }
+.psu-hi .snap { width: 26px; height: 20px; border-radius: 3px; border: 1px solid var(--p0); background: var(--p1); }
+/* Color */
+.psu-chips { position: relative; width: 46px; height: 42px; flex: none; }
+.psu-chips button { position: absolute; width: 28px; height: 28px; border-radius: 5px; border: 1px solid var(--pt3); padding: 0; }
+.psu-chips .fg { left: 0; top: 0; z-index: 2; } .psu-chips .bg { right: 0; bottom: 0; }
+.psu-chips button.cur { box-shadow: 0 0 0 2px var(--acc, #78bcff); }
+.psu-cpick { display: flex; gap: 8px; height: 112px; }
+.psu-sb { position: relative; flex: 1; min-width: 0; border-radius: 4px; touch-action: none; cursor: crosshair; background: linear-gradient(to top, #000, rgba(0,0,0,0)), linear-gradient(to right, #fff, hsl(var(--hue, 0) 100% 50%)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+.psu-hue { position: relative; width: 16px; border-radius: 4px; touch-action: none; cursor: ns-resize; background: linear-gradient(to bottom, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00); }
+.psu-sb i { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #000; pointer-events: none; }
+.psu-hue i { position: absolute; left: -3px; right: -3px; height: 6px; margin-top: -3px; border-radius: 3px; border: 2px solid #fff; box-shadow: 0 0 0 1px #000; pointer-events: none; }
+.psu-cf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.psu-cf label { display: flex; align-items: center; gap: 4px; color: var(--pt2); font-size: 12px; font-weight: 700; }
+.psu-cf input { width: 100%; min-width: 0; }
+.psu-hex { display: flex; align-items: center; gap: 6px; color: var(--pt2); font-weight: 700; font-size: 12px; } .psu-hex input { width: 90px; font-family: Consolas, "Courier New", monospace; }
+/* Swatches */
+.psu-sws { display: grid; grid-template-columns: repeat(auto-fill, minmax(22px, 1fr)); gap: 4px; }
+.psu-sws button { aspect-ratio: 1; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--pt) 25%, transparent); padding: 0; min-width: 0; }
+.psu-sws button:hover { box-shadow: 0 0 0 2px var(--acc, #78bcff); }
+.psu-sws .add { display: grid; place-items: center; background: var(--p3); color: var(--pt2); }
+/* Adjustments */
+.psu-adjg { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.psu-adjg button { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--p0); background: var(--p3); color: var(--pt); font-size: 12.5px; text-align: left; }
+.psu-adjg button:hover { background: var(--p4); }
+/* Navigator */
+.psu-nav { position: relative; flex: 1; min-height: 80px; display: grid; place-items: center; background: var(--p1); border-radius: 6px; overflow: hidden; }
+.psu-nav canvas { max-width: 100%; max-height: 100%; display: block; }
+.psu-nav .vr { position: absolute; border: 2px solid #ff3b30; box-shadow: 0 0 0 1px rgba(0,0,0,.4); cursor: move; touch-action: none; }
+.psu-zr { display: flex; align-items: center; gap: 6px; } .psu-zr input[type=range] { flex: 1; accent-color: var(--pt); } .psu-zr output { min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; color: var(--pt); }
+/* Info */
+.psu-info { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.psu-info dt { color: var(--pt2); font-weight: 700; } .psu-info dd { margin: 0; color: var(--pt); }
+.psu-info .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--pt3); vertical-align: -2px; margin-right: 4px; }
+/* options bar additions */
+.pso-opt { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--pt2); font-size: 12.5px; }
+.pso-opt input[type=range] { width: 86px; accent-color: var(--pt); }
+.pso-opt input[type=number] { width: 58px; }
+.pso-opt b { font-weight: 600; color: var(--pt2); }
+.pso-opt output { min-width: 3.2em; color: var(--pt); font-variant-numeric: tabular-nums; }
+.pso-chk { flex: none; display: inline-flex; align-items: center; gap: 5px; color: var(--pt2); font-size: 12.5px; } .pso-chk input { accent-color: var(--pt); }
+/* overlay over the canvas: marching ants, guides, the crop box, a stroke in progress; rulers along the top and left */
+canvas.psu-ov { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
+canvas.psu-ru { position: absolute; z-index: 4; background: var(--p1); touch-action: none; }
+canvas.psu-ru.x { left: 16px; top: 0; height: 16px; cursor: s-resize; border-bottom: 1px solid var(--p0); }
+canvas.psu-ru.y { left: 0; top: 16px; width: 16px; cursor: e-resize; border-right: 1px solid var(--p0); }
+.psu-ruc { position: absolute; left: 0; top: 0; width: 16px; height: 16px; z-index: 4; background: var(--p1); border-right: 1px solid var(--p0); border-bottom: 1px solid var(--p0); }
+.ps-canvas.psu-rul > .ps-scroll { padding-left: 52px; padding-top: 52px; }
+.ps-canvas.psu-bl > .ps-faces { left: calc(50% + 113px); }
+/* dialogs (filters, adjustments applied to pixels): a small window over the editor */
+.psu-dlg { position: absolute; z-index: 50; left: 50%; top: 96px; transform: translateX(-50%); width: min(340px, calc(100% - 24px)); display: flex; flex-direction: column; border: 1px solid var(--p0); border-radius: 12px; background: var(--p2); box-shadow: 0 30px 80px -24px rgba(0,0,0,.65); }
+.psu-dlg > header { display: flex; align-items: center; height: 34px; padding: 0 12px; border-bottom: 1px solid var(--p0); background: var(--p1); border-radius: 12px 12px 0 0; font-weight: 700; color: var(--pt); cursor: grab; touch-action: none; }
+.psu-dlg .psu-sc { padding: 12px 14px; }
+.psu-dlg > footer { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--p0); }
+.psu-dlg .pso-chk { font-size: 13px; }
+/* adjustment and filter sliders */
+.psu-sl { display: grid; grid-template-columns: minmax(84px, max-content) minmax(60px, 1fr) 54px; align-items: center; gap: 8px; font-size: 12.5px; color: var(--pt2); }
+.psu-sl input[type=range] { width: 100%; accent-color: var(--pt); }
+.psu-sl input[type=number] { width: 54px; height: 24px; }
+.psu-curve { width: 100%; aspect-ratio: 1; max-width: 240px; align-self: center; border-radius: 6px; background: var(--p1); touch-action: none; cursor: crosshair; }
+.psu-hist-c { width: 100%; height: 70px; border-radius: 6px; background: var(--p1); }
+/* the Layers panel: adjustment, pixel and mask thumbnails, clipped layers */
+.psl .th.adj { background: var(--p1); color: var(--pt); }
+.psl .th.adj .ic { width: 16px; height: 16px; }
+.psl .psu-mth { flex: none; width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--p0); background: #000 center / contain no-repeat; margin-left: -4px; }
+.psl .psu-mth.on { box-shadow: 0 0 0 2px var(--acc, #78bcff); }
+.psl .psu-mth.off { opacity: .4; }
+.psl.psu-clip .psl-m { padding-left: 34px; }
+.psl.psu-clip .psl-m::before { content: "↳"; position: absolute; margin-left: -16px; color: var(--pt2); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .psu-hsplit::after { transition: none; } }
+/* ==== bh-psui:css:end ==== */
 </style>
 
 <div class="cgbg" id="cgbg" aria-hidden="true"></div>
@@ -6396,6 +6587,512 @@ async function cdKitExport() { const c = cdCol(), K = UI.kit; if (!c || !K) retu
     const blob = await z.generateAsync({ type: 'blob' }), nm = `${c.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'CD'} - ${vinOn(c) ? 'vinyl' : 'CD'} kit${K.guides === 'on' ? ' (guides)' : ''}.zip`;
     try { await dl.save({ filename: nm, data: blob }); toast('CD kit saved: ' + plural(keys.length, 'panel') + (edit ? ' and the editable file' : '')); } catch (e) { if (e && e.code !== 'declined') toast("Couldn't save the CD kit"); }
   } catch (e) { toast("Couldn't export the CD kit: " + (e.message || e)); } }
+/* ==== bh-psui:js:start ==== */
+/* =====================================================================================================================
+   bh-psui: the CD Creator as a Photoshop-style editor. This block is the groundwork for Compass 3D Image Editor
+   (docs/plan-3d-editor.md): a document and layer model with pixel, adjustment and mask layers, tools, panels and a renderer,
+   reached through a small API (CIE below). The CD-specific parts (the print sheets and the jewel case) stay where they were
+   and are used through an adapter (CIE.doc).
+   Part 1: the workspace. A menu bar; dock columns on the left and right; floating windows (at most 6); every panel docks,
+   floats, stacks into tab groups, collapses (a group to its tabs, a column or a window to icons), resizes and closes, and
+   the Window menu opens it again. The layout is S.cd.ws, saved with save(). Existing panels are hosted, not rewritten:
+   Properties (#cdpanel), Layers (#pslayers, #pslfoot) and the Content drawer (#psdrawerp) are moved into panel bodies.
+   ===================================================================================================================== */
+Object.assign(IC, {
+  psMarq: 'M4 7V4h3M10 4h4M17 4h3v3M20 10v4M20 17v3h-3M14 20h-4M7 20H4v-3M4 14v-4', psEmarq: 'M12 3a9 9 0 0 1 4.5 1.2M19.8 7.5A9 9 0 0 1 21 12M19.8 16.5a9 9 0 0 1-3.3 3.3M12 21a9 9 0 0 1-4.5-1.2M4.2 16.5A9 9 0 0 1 3 12M4.2 7.5a9 9 0 0 1 3.3-3.3',
+  psLasso: 'M8 15.5C4.5 14.5 3 12 4.5 9.5S11 5 15.5 5.5 21 8.5 19.5 11s-6 4-10.5 4.2M8 15.5c-1.2 1.4-.5 3.5 1.5 3.6M9.5 19c0 1.4-1 2.3-2.5 2.3', psWand: 'M4 20L14.5 9.5M17 3v3M17 12v3M11.5 6l2 2M23 9h-3M20.5 5.5l-2 2',
+  psCrop: 'M6 2v16h16M2 6h16v16', psBrush: 'M19 3.5l1.5 1.5-8.5 9-2-2zM9.5 12.5c-2 0-3.5 1.5-3.5 3.5 0 1.5-1 2.5-2.5 2.5 1 1.5 3 2 5 2 3 0 5-2 5-4.5', psEraser: 'M15.5 3.5L20.5 8.5 10.5 18.5H6.5L3.5 15.5zM10 9l5 5M10.5 20.5h10',
+  psBucket: 'M5 11.5l7-7 7 7-7 7zM5 11.5h14M20 15s1.8 2.2 1.8 3.6a1.8 1.8 0 0 1-3.6 0c0-1.4 1.8-3.6 1.8-3.6z', psGrad: 'M4 4h16v16H4zM9 4v16M14 4v16M18 4v16',
+  psAdj: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M12 7h5M12 11h7M12 15h7M12 19h4', psHist: 'M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3 4v4.5h4.5M12 7.5V12l3 2', psColor: 'M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.9 0-1.2-1-1.5-1-2.6s.9-1.5 2-1.5h2.2A3.8 3.8 0 0 0 21 11.2C21 6.6 17 3 12 3zM7.5 12h.01M9.5 7.5h.01M14.5 7.5h.01',
+  psSw: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', psNav: 'M3 5h18v14H3zM8.5 9h7v6h-7z', psInfo: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5.5M12 7.5h.01',
+  psProps: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4', psLayers: 'M12 4l9 4.5-9 4.5-9-4.5zM3 13l9 4.5 9-4.5M3 17.5l9 4.5 9-4.5',
+  psPara: 'M10 4h10M14 4v16M18 4v16M10 4a4 4 0 0 0 0 8h4', psMask: 'M4 4h16v16H4zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', psClip: 'M9 4v10a4 4 0 0 0 8 0V6a2.5 2.5 0 0 0-5 0v8',
+  psNewL: 'M5 3h10l4 4v14H5zM12 10v6M9 13h6', psSwap: 'M8 5h7a4 4 0 0 1 4 4v7M16 13l3 3 3-3M8 2L5 5l3 3', psRuler: 'M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4', psChar: 'M4 19L9.5 5h1L16 19M6.5 14h7M17 19v-6.5a2.5 2.5 0 0 1 5 0V19'
+});
+const PSU = { bodies: {}, host: {}, maxF: 6, z: 26, ver: 0, fly: null };
+const CIE = { v: 1 }; /* Compass Image Editor: the core's API; filled in by the parts below (see docs/plan-3d-editor.md) */
+/* the panels. host: an existing panel moved in (its own code renders it) */
+const PSU_P = {
+  props: { t: 'Properties', ic: 'psProps', host: 1 }, layers: { t: 'Layers', ic: 'psLayers', key: 'F7', host: 1 }, content: { t: 'Content', ic: 'folder', host: 1 },
+  history: { t: 'History', ic: 'psHist' }, color: { t: 'Color', ic: 'psColor', key: 'F6' }, swatches: { t: 'Swatches', ic: 'psSw' },
+  char: { t: 'Character', ic: 'psChar' }, para: { t: 'Paragraph', ic: 'psPara' }, nav: { t: 'Navigator', ic: 'psNav' }, info: { t: 'Info', ic: 'psInfo', key: 'F8' }
+};
+const psuG = (tabs, h = 1, o = {}) => ({ id: uid(), tabs, on: tabs[0], h, ...o });
+const psuCF = () => ({ id: uid(), tabs: ['content'], on: 'content', anch: 'bl', w: 214 }); /* the content drawer: bottom-left of the canvas, as before */
+const PSU_WS = {
+  essentials: ['Essentials', () => ({ L: { w: 250, g: [] }, R: { w: 300, g: [psuG(['color', 'swatches'], .8), psuG(['props', 'adjust'], 1.25), psuG(['layers', 'history'], 1.2)] }, F: [psuCF()] })],
+  painting: ['Painting', () => ({ L: { w: 230, g: [psuG(['nav'], .8), psuG(['history', 'info'], 1)] }, R: { w: 290, g: [psuG(['color', 'swatches'], 1), psuG(['layers'], 1.3), psuG(['props', 'adjust'], .9)] }, F: [psuCF()] })],
+  type: ['Typography', () => ({ L: { w: 250, g: [] }, R: { w: 300, g: [psuG(['char', 'para'], 1.25), psuG(['props', 'swatches'], 1), psuG(['layers', 'history'], 1.1)] }, F: [psuCF()] })],
+  three: ['3D', () => ({ L: { w: 240, ic: true, g: [psuG(['color', 'swatches']), psuG(['history', 'info'])] }, R: { w: 300, g: [psuG(['props', 'adjust'], 1.1), psuG(['layers'], 1), psuG(['nav', 'content'], .8)] }, F: [] })]
+};
+function psuPreset(k) { const p = PSU_WS[k] || PSU_WS.essentials, w = p[1](); w.v = 1; w.preset = PSU_WS[k] ? k : 'essentials'; psuFix(w); return w; }
+/* the saved layout, checked: known panels, each once; no empty groups; at most 6 floating windows */
+function psuFix(w) {
+  const seen = new Set(), ok = id => !!PSU_P[id] && !seen.has(id) && !!seen.add(id), grp = g => { g.tabs = (g.tabs || []).filter(ok); if (!g.tabs.includes(g.on)) g.on = g.tabs[0]; if (!g.id) g.id = uid(); return g.tabs.length > 0; };
+  for (const s of ['L', 'R']) { const c = w[s] = w[s] || { w: 280, g: [] }; c.w = Math.max(200, Math.min(520, +c.w || 280)); c.g = (c.g || []).filter(g => g && !g.ph && grp(g)); }
+  w.F = (w.F || []).filter(f => f && grp(f)).slice(0, PSU.maxF); w.last = w.last || {}; return w; }
+function psuWs() { let w = S.cd.ws; if (!w || w.v !== 1) w = S.cd.ws = psuPreset('essentials'); return w; }
+/* where a group is: { kind: 'L' | 'R' | 'F', g, i } */
+function psuGrpLoc(id) { const w = psuWs(); for (const s of ['L', 'R']) { const i = w[s].g.findIndex(g => g.id === id); if (i >= 0) return { kind: s, g: w[s].g[i], i }; } const i = w.F.findIndex(f => f.id === id); return i >= 0 ? { kind: 'F', g: w.F[i], i } : null; }
+function psuWhere(pid) { const w = psuWs(); for (const s of ['L', 'R']) for (const g of w[s].g) if (g.tabs.includes(pid)) return { kind: s, g }; for (const f of w.F) if (f.tabs.includes(pid)) return { kind: 'F', g: f }; return null; }
+const psuIsOpen = pid => !!($('#ps.psui') && psuWhere(pid));
+/* a panel's body is shown when its tab is the front one in a group that isn't collapsed */
+function psuVis(pid) { const b = PSU.bodies[pid]; return !!(b && b.isConnected && !b.hidden && !b.closest('.psu-park, .psu-grp.min, .psu-float.ic')); }
+
+/* ---------- building the workspace ---------- */
+const PSU_MENUS = [['file', 'File'], ['edit', 'Edit'], ['image', 'Image'], ['layer', 'Layer'], ['select', 'Select'], ['filter', 'Filter'], ['view', 'View'], ['window', 'Window']];
+function psuMount() {
+  const ps = $('#ps'); if (!ps || ps.classList.contains('psui')) return; ps.classList.add('psui'); PSU.bodies = {}; PSU.fly = null;
+  const ws = psuWs(), dock = ps.querySelector(':scope > .ps-dock');
+  ps.insertAdjacentHTML('afterbegin', `<nav class="psu-menu" id="psumenu" role="menubar" aria-label="Menu bar">${PSU_MENUS.map(([k, l]) => `<button class="psu-mi" role="menuitem" aria-haspopup="menu" data-act="cd-ps-menu" data-k="${k}">${l}</button>`).join('')}<button class="psu-ws" data-act="cd-ps-menu" data-k="ws" aria-haspopup="menu" title="Workspace">${ico('grid', 13)}<span id="psuwsn">${esc((PSU_WS[ws.preset] || PSU_WS.essentials)[0])}</span>${ico('down', 11)}</button></nav>`);
+  ps.insertAdjacentHTML('beforeend', '<div class="psu-park" aria-hidden="true"></div>');
+  const park = ps.querySelector(':scope > .psu-park');
+  PSU.host = { props: [$('#cdpanel')], layers: [$('#pslayers'), $('#pslfoot')], content: [$('#psdrawerp')] };
+  Object.values(PSU.host).flat().forEach(n => { if (n) park.appendChild(n); });
+  if (dock) dock.remove();
+  psuLayout();
+  if (PSU.ro) PSU.ro.disconnect(); PSU.ro = new ResizeObserver(() => { if (PSU.roQ) return; PSU.roQ = requestAnimationFrame(() => { PSU.roQ = 0; psuOnResize(); }); });
+  PSU.ro.observe(ps); const cv = $('#cdview'); if (cv) PSU.ro.observe(cv);
+}
+function psuBody(pid) {
+  let b = PSU.bodies[pid]; if (b) return b; b = PSU.bodies[pid] = document.createElement('div'); b.className = 'psu-body'; b.dataset.pb = pid;
+  const P = PSU_P[pid]; if (P.host) (PSU.host[pid] || []).forEach(n => { if (n) b.appendChild(n); }); else if (P.build) P.build(b);
+  return b; }
+function psuTabsHTML(g) { return `<header class="psu-tabs" data-g="${g.id}" role="tablist">${g.tabs.map(p => `<button class="psu-tab ${p === g.on ? 'on' : ''}" role="tab" aria-selected="${p === g.on}" data-ptab="${p}" data-g="${g.id}" title="${PSU_P[p].t}${PSU_P[p].key ? ' (' + PSU_P[p].key + ')' : ''}. Drag to move; double-click to collapse">${PSU_P[p].t}</button>`).join('')}<span class="grow"></span><button class="psu-gm" data-act="cd-ps-gmenu" data-k="${g.id}" aria-label="Panel menu" title="Panel menu">${ico('dots', 14)}</button></header>`; }
+const psuIcons = (g, flyOn) => `<div class="psu-icg" data-g="${g.id}">${g.tabs.map(p => `<button class="psu-icb ${flyOn === p ? 'on' : ''}" data-act="cd-ps-fly" data-k="${p}" title="${PSU_P[p].t}" aria-label="${PSU_P[p].t}">${ico(PSU_P[p].ic, 18)}</button>`).join('')}</div>`;
+function psuFill(sec, g) { g.tabs.forEach(p => { const b = psuBody(p); b.hidden = p !== g.on; sec.appendChild(b); }); }
+function psuLayout() {
+  const ps = $('#ps.psui'); if (!ps) return; const w = psuWs(), park = ps.querySelector(':scope > .psu-park'), narrow = ps.clientWidth > 0 && ps.clientWidth < 900; PSU.narrow = narrow;
+  Object.values(PSU.bodies).forEach(b => park.appendChild(b));
+  ps.querySelectorAll(':scope > .psu-col, :scope > .psu-float, :scope > .psu-fly').forEach(e => e.remove());
+  for (const s of ['L', 'R']) {
+    const c = w[s], ic = !!(c.ic || narrow); ps.style.setProperty(s === 'L' ? '--psl' : '--psr', c.g.length ? (ic ? 40 : c.w) + 'px' : '0px'); if (!c.g.length) continue;
+    const col = document.createElement('aside'); col.className = 'psu-col' + (ic ? ' ic' : ''); col.dataset.side = s; col.setAttribute('aria-label', s === 'L' ? 'Left panels' : 'Right panels');
+    const arrow = (s === 'R') === ic ? 'chevL' : 'chevR';
+    col.innerHTML = `<div class="psu-cbar"><button data-act="cd-ps-colic" data-k="${s}" title="${ic ? 'Expand panels' : 'Collapse to icons'}" aria-label="${ic ? 'Expand panels' : 'Collapse to icons'}" ${narrow ? 'disabled' : ''}>${ico(arrow, 12)}</button></div>`
+      + (ic ? c.g.map(g => psuIcons(g, PSU.fly)).join('') : c.g.map((g, i) => (i ? `<div class="psu-hsplit" role="separator" aria-orientation="horizontal" title="Drag to resize"></div>` : '') + `<section class="psu-grp ${g.min ? 'min' : ''}" data-g="${g.id}" style="--h:${g.h || 1}">${psuTabsHTML(g)}</section>`).join('') + `<i class="psu-vsplit" role="separator" aria-orientation="vertical" title="Drag to resize"></i>`);
+    if (!ic) c.g.forEach(g => psuFill(col.querySelector(`.psu-grp[data-g="${g.id}"]`), g));
+    ps.appendChild(col);
+    if (ic && PSU.fly) { const g = c.g.find(x => x.tabs.includes(PSU.fly)); if (g) psuFlyBuild(ps, col, g); }
+  }
+  w.F.forEach(f => {
+    const el = document.createElement('div'); el.className = `psu-float ${f.anch ? 'anch' : ''} ${f.anch || !f.h ? 'auto' : ''} ${f.ic ? 'ic' : ''}`; el.dataset.f = f.id; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', f.tabs.map(p => PSU_P[p].t).join(', '));
+    el.innerHTML = `<div class="psu-ft" data-f="${f.id}" title="Drag to move"><span class="grow"></span><button data-act="cd-ps-fic" data-k="${f.id}" title="${f.ic ? 'Expand' : 'Collapse to icons'}" aria-label="${f.ic ? 'Expand' : 'Collapse to icons'}">${ico(f.ic ? 'chevR' : 'chevL', 11)}</button><button data-act="cd-ps-fx" data-k="${f.id}" title="Close" aria-label="Close">${ico('x', 11)}</button></div>${f.ic ? psuIcons(f, null) : ''}<section class="psu-grp ${f.min ? 'min' : ''}" data-g="${f.id}">${psuTabsHTML(f)}</section>${f.ic ? '' : '<i class="psu-rz" data-rz="e"></i><i class="psu-rz" data-rz="w"></i><i class="psu-rz" data-rz="s"></i><i class="psu-rz" data-rz="se"></i>'}`;
+    if (!f.ic) psuFill(el.querySelector('.psu-grp'), f);
+    el.style.width = (f.w || 280) + 'px'; if (!f.anch) { el.style.left = (f.x || 0) + 'px'; el.style.top = (f.y || 0) + 'px'; if (f.h) el.style.height = f.h + 'px'; }
+    ps.appendChild(el);
+  });
+  psuAnchor(); psuClampAll(); const n = $('#psuwsn'); if (n) n.textContent = (PSU_WS[w.preset] || PSU_WS.essentials)[0];
+  psuRenderAll();
+}
+function psuFlyBuild(ps, col, g) {
+  const fl = document.createElement('div'); fl.className = 'psu-fly'; const pr = ps.getBoundingClientRect(), b = col.querySelector(`.psu-icb[data-k="${PSU.fly}"]`), br = b ? b.getBoundingClientRect() : col.getBoundingClientRect(), cr = col.getBoundingClientRect();
+  const gg = { ...g, on: PSU.fly, min: false }; fl.innerHTML = `<section class="psu-grp" data-g="${g.id}">${psuTabsHTML(gg)}</section>`; psuFill(fl.querySelector('.psu-grp'), gg);
+  fl.style.top = Math.max(32, Math.min(br.top - pr.top, pr.height - Math.min(460, pr.height * .7) - 8)) + 'px';
+  if (col.dataset.side === 'R') fl.style.right = (pr.right - cr.left + 4) + 'px'; else fl.style.left = (cr.right - pr.left + 4) + 'px';
+  ps.appendChild(fl); }
+function psuFlyClose() { if (!PSU.fly) return; PSU.fly = null; psuLayout(); }
+/* the anchored window (the content drawer) sits 12px inside the canvas's bottom-left, above the scroll bar */
+function psuAnchor() {
+  const ps = $('#ps.psui'), cv = $('#cdview'); if (!ps || !cv) return; const pr = ps.getBoundingClientRect(), r = cv.getBoundingClientRect(), sc = $('#psscroll'), sb = sc ? sc.offsetHeight - sc.clientHeight : 0; let bl = false;
+  ps.querySelectorAll(':scope > .psu-float.anch').forEach(el => { if (el.classList.contains('ic')) return; bl = true; el.style.left = (r.left - pr.left + 12) + 'px'; el.style.top = 'auto'; el.style.bottom = (pr.bottom - r.bottom + sb + 12) + 'px'; });
+  cv.classList.toggle('psu-bl', bl); }
+function psuClampF(f) { const ps = $('#ps'); if (!ps) return; const W = ps.clientWidth, Hh = ps.clientHeight; f.w = Math.max(180, Math.min(f.w || 280, W - 20)); if (f.h) f.h = Math.max(64, Math.min(f.h, Hh - 40)); f.x = Math.max(0, Math.min(f.x || 0, W - 80)); f.y = Math.max(30, Math.min(f.y || 0, Hh - 40)); }
+function psuClampAll() { const ps = $('#ps.psui'); if (!ps || !ps.clientWidth) return; psuWs().F.forEach(f => { if (f.anch) return; const o = [f.x, f.y]; psuClampF(f); if (o[0] !== f.x || o[1] !== f.y) { const el = ps.querySelector(`.psu-float[data-f="${f.id}"]`); if (el) { el.style.left = f.x + 'px'; el.style.top = f.y + 'px'; } } }); }
+function psuOnResize() { const ps = $('#ps.psui'); if (!ps) return; const narrow = ps.clientWidth > 0 && ps.clientWidth < 900; if (narrow !== PSU.narrow) return psuLayout(); psuAnchor(); psuClampAll(); if (S.cd.view !== '3d' && $('#cd2d')) draw2D(); psuDirty(); }
+function psuFront(el) { if (++PSU.z > 46) { PSU.z = 26; $$('#ps .psu-float').forEach(f => { f.style.zIndex = ''; }); } el.style.zIndex = PSU.z; }
+/* opening and closing panels (Window menu, F6, F7, F8) */
+function psuOpen(pid, quiet) {
+  const w = psuWs(), at = psuWhere(pid); if (at) { at.g.on = pid; at.g.min = false; if (at.g.ic && at.kind === 'F') at.g.ic = false; if (at.kind !== 'F' && (w[at.kind].ic || PSU.narrow)) PSU.fly = pid; save(); psuLayout(); return; }
+  const last = w.last[pid], lg = last && psuGrpLoc(last.g);
+  if (lg) { lg.g.tabs.push(pid); lg.g.on = pid; lg.g.min = false; }
+  else if (last && last.kind === 'F' && w.F.length < PSU.maxF) w.F.push({ id: uid(), tabs: [pid], on: pid, x: last.x ?? 120, y: last.y ?? 90, w: last.w || 280, h: last.h || 320 });
+  else { const s = last && (last.kind === 'L' || last.kind === 'R') ? last.kind : 'R'; w[s].g.push(psuG([pid], 1)); }
+  psuFix(w); save(); psuLayout(); if (!quiet) psuRender(pid); }
+function psuClose(pid) { const w = psuWs(), at = psuWhere(pid); if (!at) return; const f = at.kind === 'F' ? at.g : null; w.last[pid] = { kind: at.kind, g: at.g.id, ...(f ? { x: f.x, y: f.y, w: f.w, h: f.h } : {}) };
+  at.g.tabs = at.g.tabs.filter(p => p !== pid); if (at.g.on === pid) at.g.on = at.g.tabs[0]; if (PSU.fly === pid) PSU.fly = null; psuFix(w); save(); psuLayout(); renderPsProps(); }
+const psuToggle = pid => psuWhere(pid) ? psuClose(pid) : psuOpen(pid);
+function psuUseWs(k) { S.cd.ws = psuPreset(k); PSU.fly = null; save(); psuLayout(); renderCdPanel(); toast('Workspace: ' + PSU_WS[S.cd.ws.preset][0]); }
+
+/* ---------- moving panels: drag a tab (one panel) or a tab bar or a window's title strip (the whole group) ---------- */
+function psuDZ(T) { const ps = $('#ps'); if (!ps) return; let d = ps.querySelector(':scope > .psu-dz'); if (!T || !T.r) { if (d) d.remove(); return; }
+  if (!d) { d = document.createElement('div'); d.className = 'psu-dz'; ps.appendChild(d); } const pr = ps.getBoundingClientRect(); d.classList.toggle('bar', T.k === 'ins');
+  Object.assign(d.style, { left: (T.r.left - pr.left) + 'px', top: (T.r.top - pr.top) + 'px', width: T.r.width + 'px', height: T.r.height + 'px' }); }
+function psuTarget(e, D) {
+  const ps = $('#ps'), w = psuWs(), el = document.elementFromPoint(e.clientX, e.clientY); if (!ps || !el || !ps.contains(el)) return { k: 'float' };
+  const self = D.mode === 'group' ? D.g.id : null, tabs = el.closest('.psu-tabs, .psu-icg');
+  if (tabs) { const gid = tabs.dataset.g; if (gid === self || (D.mode === 'panel' && gid === D.g.id)) return { k: 'none' }; return { k: 'tabs', gid, r: tabs.getBoundingClientRect() }; }
+  const col = el.closest('.psu-col');
+  if (col) { const side = col.dataset.side, cr = col.getBoundingClientRect(), bar = (at, y) => ({ k: 'ins', side, at, r: { left: cr.left + 2, width: cr.width - 4, top: y - 3, height: 6 } });
+    if (col.classList.contains('ic')) return { k: 'ins', side, at: w[side].g.length, r: cr };
+    const gs = [...col.querySelectorAll(':scope > .psu-grp')]; for (let i = 0; i < gs.length; i++) { const r = gs[i].getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) return bar(i, r.top); }
+    const last = gs[gs.length - 1]; return bar(gs.length, last ? last.getBoundingClientRect().bottom : cr.top + 16); }
+  const cv = ps.querySelector(':scope > .ps-canvas'), r = cv && cv.getBoundingClientRect();
+  if (r && e.clientY > r.top - 34 && e.clientY < r.bottom + 30) { /* near the canvas's left or right edge: dock into that column (an empty one too) */
+    if (e.clientX < r.left + 40) return { k: 'ins', side: 'L', at: w.L.g.length, r: { left: r.left, top: r.top, width: 8, height: r.height } };
+    if (e.clientX > r.right - 40) return { k: 'ins', side: 'R', at: w.R.g.length, r: { left: r.right - 8, top: r.top, width: 8, height: r.height } }; }
+  return { k: 'float' }; }
+function psuDragBegin(e) {
+  const P = PSU.pd, loc = psuGrpLoc(P.gid); if (!loc) { PSU.pd = null; return; }
+  const g = loc.g, isF = loc.kind === 'F', single = !P.pid || g.tabs.length === 1, ps = $('#ps'), pr = ps.getBoundingClientRect();
+  const D = PSU.drag = { mode: single ? 'group' : 'panel', pid: P.pid, g, kind: loc.kind, live: isF && single };
+  if (D.live) { const el = ps.querySelector(`.psu-float[data-f="${g.id}"]`), r = el.getBoundingClientRect(); D.el = el; D.dx = e.clientX - r.left; D.dy = e.clientY - r.top; el.style.pointerEvents = 'none'; psuFront(el);
+    if (g.anch) { delete g.anch; g.x = r.left - pr.left; g.y = r.top - pr.top; el.classList.remove('anch'); el.style.bottom = ''; } }
+  else { D.gh = document.createElement('div'); D.gh.className = 'psu-ghost'; D.gh.textContent = single ? g.tabs.map(p => PSU_P[p].t).join(' · ') : PSU_P[P.pid].t; document.body.appendChild(D.gh); }
+  document.body.classList.add('psu-dragging'); }
+function psuDragMove(e) { const D = PSU.drag, ps = $('#ps'); if (!D || !ps) return; const pr = ps.getBoundingClientRect();
+  if (D.live) { D.nx = e.clientX - pr.left - D.dx; D.ny = e.clientY - pr.top - D.dy; D.el.style.left = D.nx + 'px'; D.el.style.top = D.ny + 'px'; }
+  else { D.gh.style.left = (e.clientX + 14) + 'px'; D.gh.style.top = (e.clientY + 12) + 'px'; }
+  D.tgt = psuTarget(e, D); psuDZ(D.tgt && D.tgt.k !== 'float' ? D.tgt : null); }
+function psuTake(D) { const w = psuWs(); if (D.mode === 'panel') { D.g.tabs = D.g.tabs.filter(p => p !== D.pid); if (D.g.on === D.pid) D.g.on = D.g.tabs[0]; return [D.pid]; }
+  for (const s of ['L', 'R']) w[s].g = w[s].g.filter(x => x !== D.g); w.F = w.F.filter(x => x !== D.g); return D.g.tabs.slice(); }
+const psuLimit = () => toast(`Up to ${PSU.maxF} floating windows can be open at once. Dock or close one, then try again.`);
+function psuDragEnd(e) {
+  const D = PSU.drag; PSU.drag = null; PSU.pd = null; document.body.classList.remove('psu-dragging'); if (D.gh) D.gh.remove(); psuDZ(null); if (D.el) D.el.style.pointerEvents = '';
+  const w = psuWs(), T = D.tgt || { k: 'none' }, ps = $('#ps'), pr = ps.getBoundingClientRect(), on = D.mode === 'panel' ? D.pid : D.g.on;
+  if (T.k === 'none') { if (D.live) { D.g.x = D.nx; D.g.y = D.ny; psuClampF(D.g); save(); } psuLayout(); return; }
+  if (T.k === 'float') {
+    if (D.live) { D.g.x = D.nx; D.g.y = D.ny; psuClampF(D.g); save(); psuLayout(); return; }
+    if (w.F.length >= PSU.maxF) { psuLimit(); psuLayout(); return; }
+    const tabs = psuTake(D), f = { id: uid(), tabs, on, x: e.clientX - pr.left - 40, y: e.clientY - pr.top - 12, w: 290, h: tabs.includes('content') ? 0 : 340 }; psuClampF(f); w.F.push(f);
+  } else if (T.k === 'tabs') { const tg = psuGrpLoc(T.gid); if (!tg) { psuLayout(); return; } const tabs = psuTake(D); tg.g.tabs.push(...tabs); tg.g.on = on; tg.g.min = false; tg.g.ic = false; }
+  else if (T.k === 'ins') { const col = w[T.side], ph = { ph: 1 }; col.g.splice(Math.min(T.at, col.g.length), 0, ph); const tabs = psuTake(D), ng = psuG(tabs, D.mode === 'group' ? D.g.h || 1 : 1); ng.on = on; col.g[col.g.indexOf(ph)] = ng; }
+  psuFix(w); save(); psuLayout(); renderPsProps(); }
+/* splitters and window edges */
+function psuSizeStart(e, kind, el) {
+  e.preventDefault(); e.stopPropagation(); const w = psuWs(), ps = $('#ps'), pr = ps.getBoundingClientRect(); let Z = null;
+  if (kind === 'col') { const side = el.parentElement.dataset.side; Z = { kind, side, x0: e.clientX, w0: w[side].w }; document.body.classList.add('psu-sizing-x'); }
+  else if (kind === 'grp') { const a = el.previousElementSibling, b = el.nextElementSibling, la = a && psuGrpLoc(a.dataset.g), lb = b && psuGrpLoc(b.dataset.g); if (!la || !lb) return; Z = { kind, y0: e.clientY, a, b, ga: la.g, gb: lb.g, ha: a.offsetHeight, hb: b.offsetHeight, f: (la.g.h || 1) + (lb.g.h || 1) }; document.body.classList.add('psu-sizing-y'); }
+  else { const fl = el.closest('.psu-float'), L = fl && psuGrpLoc(fl.dataset.f); if (!L) return; const f = L.g, r = fl.getBoundingClientRect();
+    if (f.anch) { delete f.anch; fl.classList.remove('anch'); fl.style.bottom = ''; } f.x = r.left - pr.left; f.y = r.top - pr.top; fl.style.left = f.x + 'px'; fl.style.top = f.y + 'px'; fl.style.height = r.height + 'px'; fl.classList.remove('auto');
+    Z = { kind, dir: el.dataset.rz, fl, f, x0: e.clientX, y0: e.clientY, r0: { x: f.x, y: f.y, w: r.width, h: r.height } }; }
+  Z.el = el; el.classList.add('on'); PSU.sz = Z; try { el.setPointerCapture(e.pointerId); } catch (er) { } }
+function psuSizeMove(e) { const Z = PSU.sz, ps = $('#ps'); if (!Z || !ps) return;
+  if (Z.kind === 'col') { const c = psuWs()[Z.side], dx = e.clientX - Z.x0; c.w = Math.max(200, Math.min(520, Z.w0 + (Z.side === 'R' ? -dx : dx))); ps.style.setProperty(Z.side === 'L' ? '--psl' : '--psr', c.w + 'px'); }
+  else if (Z.kind === 'grp') { const t = Z.ha + Z.hb, na = Math.max(62, Math.min(t - 62, Z.ha + e.clientY - Z.y0)); Z.ga.h = Math.round(Z.f * na / t * 1000) / 1000; Z.gb.h = Math.round((Z.f - Z.ga.h) * 1000) / 1000; Z.a.style.setProperty('--h', Z.ga.h); Z.b.style.setProperty('--h', Z.gb.h); }
+  else { const { r0, dir, fl, f } = Z, dx = e.clientX - Z.x0, dy = e.clientY - Z.y0;
+    if (dir.includes('e')) f.w = Math.max(180, r0.w + dx); if (dir === 'w') { f.w = Math.max(180, r0.w - dx); f.x = r0.x + r0.w - f.w; fl.style.left = f.x + 'px'; } if (dir.includes('s')) f.h = Math.max(64, r0.h + dy);
+    fl.style.width = f.w + 'px'; if (f.h) fl.style.height = f.h + 'px'; } }
+function psuSizeEnd() { const Z = PSU.sz; PSU.sz = null; if (!Z) return; Z.el.classList.remove('on'); document.body.classList.remove('psu-sizing-x', 'psu-sizing-y'); if (Z.kind === 'rz') psuClampF(Z.f); save(); if (Z.kind === 'col' && S.cd.view !== '3d') requestAnimationFrame(draw2D); psuAnchor(); psuDirty(); }
+document.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !(e.target instanceof Element)) return; const t = e.target; if (!t.closest('#ps.psui')) return;
+  const fl = t.closest('.psu-float'); if (fl) psuFront(fl);
+  if (PSU.fly && !t.closest('.psu-fly, .psu-icb, #psfontdrop')) { PSU.fly = null; requestAnimationFrame(psuLayout); }
+  const rz = t.closest('.psu-rz'); if (rz) return psuSizeStart(e, 'rz', rz);
+  const vs = t.closest('.psu-vsplit'); if (vs) return psuSizeStart(e, 'col', vs);
+  const hs = t.closest('.psu-hsplit'); if (hs) return psuSizeStart(e, 'grp', hs);
+  const tab = t.closest('.psu-tab'), head = t.closest('.psu-tabs, .psu-ft'); if (!head || (!tab && t.closest('button'))) return;
+  PSU.pd = { x0: e.clientX, y0: e.clientY, pid: tab ? tab.dataset.ptab : null, gid: head.dataset.g || head.dataset.f, id: e.pointerId };
+}, true);
+document.addEventListener('pointermove', e => { if (PSU.sz) { psuSizeMove(e); return; } const P = PSU.pd; if (!P || e.pointerId !== P.id) return; if (!PSU.drag) { if (Math.hypot(e.clientX - P.x0, e.clientY - P.y0) < 5) return; psuDragBegin(e); } if (PSU.drag) psuDragMove(e); }, true);
+document.addEventListener('pointerup', e => { if (PSU.sz) return psuSizeEnd(); if (PSU.drag) return psuDragEnd(e); const P = PSU.pd; PSU.pd = null; if (P && P.pid) psuTabPick(P.gid, P.pid); }, true);
+document.addEventListener('pointercancel', () => { if (PSU.sz) psuSizeEnd(); if (PSU.drag) { const D = PSU.drag; D.tgt = { k: 'none' }; psuDragEnd({ clientX: 0, clientY: 0 }); } PSU.pd = null; }, true);
+document.addEventListener('dblclick', e => { const t = e.target instanceof Element && e.target.closest('#ps.psui .psu-tab'); if (!t) return; const L = psuGrpLoc(t.dataset.g); if (!L) return; L.g.min = !L.g.min; save(); psuLayout(); });
+function psuTabPick(gid, pid) { const L = psuGrpLoc(gid); if (!L) return; const was = L.g.on === pid && !L.g.min; L.g.on = pid; if (L.g.min) L.g.min = false; if (was) return; save();
+  const sec = $(`#ps .psu-grp[data-g="${gid}"]`); if (!sec || sec.closest('.psu-fly')) { if (sec && sec.closest('.psu-fly')) PSU.fly = pid; psuLayout(); return; }
+  sec.classList.remove('min'); sec.querySelectorAll(':scope > .psu-tabs .psu-tab').forEach(b => { const on = b.dataset.ptab === pid; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  sec.querySelectorAll(':scope > .psu-body').forEach(b => { b.hidden = b.dataset.pb !== pid; }); psuRender(pid); }
+
+/* ---------- panel rendering ---------- */
+function psuRender(pid) { const P = PSU_P[pid]; if (P && P.render && psuVis(pid)) { try { P.render(PSU.bodies[pid]); } catch (e) { console.warn('panel ' + pid, e); } } }
+function psuRenderAll() { if (!$('#ps.psui')) return; Object.keys(PSU_P).forEach(psuRender); }
+/* changes to the art: the Navigator and Info follow, a few times a second at most, and only while they are shown */
+function psuDirty() { PSU.ver++; if (PSU.dq) return; PSU.dq = setTimeout(() => { PSU.dq = 0; if (psuVis('nav')) psuNavPaint(true); }, 160); }
+
+/* ---------- foreground and background colours ---------- */
+const psuC = () => S.cd.psc || (S.cd.psc = { fg: '#000000', bg: '#ffffff' });
+const psuRGB = h => { h = toHex(h); return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const psuHex = (r, g, b) => '#' + [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+function psuHSB(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx * 100 : 0, mx * 100]; }
+function psuFromHSB(h, s, v) { s /= 100; v /= 100; const f = n => { const k = (n + h / 60) % 6; return (v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255; }; return [f(5), f(3), f(1)]; }
+function psuSetColor(which, hex, keepHue) { hex = toHex(hex); const C = psuC(); C[which] = hex; if (!keepHue) { const [r, g, b] = psuRGB(hex), hsb = psuHSB(r, g, b); if (hsb[1] > 0 && hsb[2] > 0) UI.psHue = hsb[0]; }
+  $$('#ps .psu-fgbg .' + which).forEach(b => { b.style.background = hex; }); psuRender('color'); clearTimeout(PSU.cs); PSU.cs = setTimeout(save, 400); }
+
+/* ---------- options bar and tool rail ---------- */
+/* the tools. g: the rail button (a group shows one of its tools; right-click or Shift+key picks another), d2 / d3: print sheet / 3D */
+const PSU_T = {
+  move: { n: 'Move', ic: 'move', key: 'V', g: 'move', d2: 1, d3: 1 }, orbit: { n: 'Rotate case', ic: 'orbit', key: 'R', g: 'orbit', d3: 1 },
+  text: { n: 'Horizontal Type', ic: 'type', key: 'T', g: 'text', d2: 1, d3: 1 }, rect: { n: 'Rectangle', ic: 'rect', key: 'U', g: 'shape', d2: 1 }, ellipse: { n: 'Ellipse', ic: 'ellipse', key: 'U', g: 'shape', d2: 1 },
+  picker: { n: 'Eyedropper', ic: 'picker', key: 'I', g: 'picker', d2: 1, d3: 1 }, hand: { n: 'Hand', ic: 'hand', key: 'H', g: 'hand', d2: 1 }, zoom: { n: 'Zoom', ic: 'search', key: 'Z', g: 'zoom', d2: 1 }
+};
+const PSU_RAIL = ['move', 'orbit', 'marq', 'lasso', 'wand', 'crop', 'picker', 'brush', 'eraser', 'fill', 'text', 'shape', 'hand', 'zoom'];
+const psuTools = (g, three) => Object.keys(PSU_T).filter(k => PSU_T[k].g === g && (three ? PSU_T[k].d3 : PSU_T[k].d2));
+function psuRailHTML() {
+  const three = S.cd.view === '3d', t = S.cd.tool || 'move', TG = S.cd.tg || {}; let h = '';
+  for (const g of PSU_RAIL) { const ms = psuTools(g, three); if (!ms.length) continue; const cur = ms.includes(t) ? t : ms.includes(TG[g]) ? TG[g] : ms[0], T = PSU_T[cur], on = ms.includes(t);
+    h += `<button class="pst ${on ? 'on' : ''} ${ms.length > 1 ? 'psu-tg' : ''}" data-act="cd-tool" data-k="${cur}" data-tg="${g}" title="${T.n} (${ms.length > 1 ? 'Shift+' : ''}${T.key})${ms.length > 1 ? '. Right-click for ' + ms.filter(m => m !== cur).map(m => PSU_T[m].n).join(', ') : ''}" aria-label="${T.n}" aria-pressed="${on}">${ico(T.ic, 18)}</button>`; }
+  const C = psuC();
+  h += `<div class="psu-fgbg" role="group" aria-label="Colors"><button class="c fg" data-act="cd-ps-cpick" data-k="fg" style="background:${C.fg}" title="Set foreground color" aria-label="Foreground color"></button><button class="c bg" data-act="cd-ps-cpick" data-k="bg" style="background:${C.bg}" title="Set background color" aria-label="Background color"></button><button class="sw" data-act="cd-ps-cswap" title="Switch foreground and background colors (X)" aria-label="Switch colors">${ico('psSwap', 11)}</button><button class="df" data-act="cd-ps-cdef" title="Default foreground and background colors (D)" aria-label="Default colors"></button></div>`;
+  return h + '<span class="pst-sep" role="separator"></span>' + vwCtlHTML(cdV(), true); }
+{ const base = renderPsTools; renderPsTools = function () { const el = $('#pstools'); if (!el || !$('#ps.psui') || S.cd.lock) return base.apply(this, arguments); el.innerHTML = psuRailHTML(); const v = $('#cdview'); if (v) v.dataset.tool = S.cd.tool || 'move'; }; }
+document.addEventListener('contextmenu', e => { const b = e.target instanceof Element && e.target.closest('#pstools .pst.psu-tg'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); const r = b.getBoundingClientRect(), cur = S.cd.tool;
+  ctxMenu(r.right + 6, r.top, psuTools(b.dataset.tg, S.cd.view === '3d').map(k => ({ label: PSU_T[k].n, act: 'cd-tool', k, icon: PSU_T[k].ic, kbd: PSU_T[k].key }))); }, true);
+let psuLongT = 0; document.addEventListener('pointerdown', e => { const b = e.target instanceof Element && e.target.closest('#pstools .pst.psu-tg'); clearTimeout(psuLongT); if (!b || e.button !== 0) return; /* hold a tool group to see its tools */
+  psuLongT = setTimeout(() => { b.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })); UI.noClick = Date.now(); }, 480); }, true);
+document.addEventListener('pointerup', () => clearTimeout(psuLongT), true);
+/* the options bar holds the tool's options, like Photoshop's (Save, Undo, Import and Update tracklist are in the menus) */
+const psuChk = (act, on, label, extra = '') => `<label class="pso-chk"><input type="checkbox" data-psopt="${act}" ${on ? 'checked' : ''} ${extra}>${label}</label>`;
+const psuOpt = (k, label, min, max, step, v, unit = '', extra = '') => `<label class="pso-opt" title="${label}"><b>${label}</b><input type="range" data-psopt="${k}" min="${min}" max="${max}" step="${step}" value="${v}" ${extra}><output data-pso="${k}">${v}${unit}</output></label>`;
+const PSU_OPTS = {
+  move: () => `${psuChk('xform', xfShown(), 'Show Transform Controls')}<span class="pso-hint">${S.cd.view === '3d' ? 'Drag art to move it, or empty space to turn the case. Ctrl+T: Free Transform.' : 'Drag a layer to move it. Alt-drag copies it. Ctrl+T: Free Transform.'}</span>`,
+  orbit: () => '<span class="pso-hint">Drag to turn the case. Scroll to zoom.</span>', text: () => `<span class="pso-hint">${S.cd.view === '3d' ? 'Click a panel to add type.' : 'Click to add type.'} The Character and Paragraph panels set it.</span>`,
+  rect: () => '<span class="pso-hint">Click to add a rectangle.</span>', ellipse: () => '<span class="pso-hint">Click to add an ellipse.</span>',
+  picker: () => `<label class="pso-opt"><b>Sample</b><select data-psopt="pksz" aria-label="Sample size"><option value="1" ${(S.cd.topt || {}).pksz == 3 ? '' : 'selected'}>Point sample</option><option value="3" ${(S.cd.topt || {}).pksz == 3 ? 'selected' : ''}>3 by 3 average</option></select></label><span class="pso-hint">Click to set the foreground color; Alt-click sets the background color.</span>`,
+  hand: () => '<span class="pso-hint">Drag to scroll the sheet.</span>', zoom: () => '<span class="pso-hint">Click to zoom in; Alt-click zooms out.</span>'
+};
+const psuTO = () => S.cd.topt || (S.cd.topt = {});
+{ const base = renderPsOpts; renderPsOpts = function () { base.apply(this, arguments); const el = $('#psopts'); if (!el || !$('#ps.psui') || S.cd.lock || !cdCol()) return;
+    const t = S.cd.tool || 'move', T = PSU_T[t] || PSU_T.move, M = PSU.mode; /* a mode (Free Transform, Crop) has its own options */
+    el.innerHTML = `<span class="pso-tool" title="${esc(M ? M.n : T.n)}">${ico(M ? M.ic : T.ic, 15)}</span><span class="pso-sep"></span>${M ? M.opts() : (PSU_OPTS[t] || (() => ''))()}`; }; }
+document.addEventListener('input', e => { const t = e.target; if (!(t instanceof Element) || !t.dataset.psopt || !t.closest('#psopts, .psu-dlg')) return; const o = psuTO(), k = t.dataset.psopt;
+  if (k === 'xform') { S.cd.xform = t.checked; save(); cdDirty(); return; }
+  o[k] = t.type === 'checkbox' ? t.checked : t.tagName === 'SELECT' ? t.value : +t.value; const out = t.parentElement.querySelector(`output[data-pso="${k}"]`); if (out) out.textContent = t.value + (out.dataset.u || out.textContent.replace(/^[-\d.]+/, ''));
+  if (PSU.optHook) PSU.optHook(k, o[k]); clearTimeout(PSU.os); PSU.os = setTimeout(save, 400); });
+document.addEventListener('change', e => { const t = e.target; if (t instanceof Element && t.dataset.psopt && t.tagName === 'SELECT' && t.closest('#psopts')) { psuTO()[t.dataset.psopt] = t.value; save(); } });
+
+/* ---------- hooks into the CD Creator (wrapped, so its own code stays as it was) ---------- */
+{ const base = cdMount; cdMount = function () { psuMount(); const r = base.apply(this, arguments); psuAfterMount(); return r; }; }
+{ const base = renderCdPanel; renderCdPanel = function () { const r = base.apply(this, arguments); psuRenderAll(); return r; }; }
+{ const base = cdDirty; cdDirty = function () { const r = base.apply(this, arguments); if ($('#ps.psui')) psuDirty(); return r; }; }
+{ const base = closeCtx; closeCtx = function () { const r = base.apply(this, arguments); if (UI.psMenuK) { UI.psMenuK = null; $$('#psumenu .on').forEach(b => b.classList.remove('on')); } return r; }; }
+/* the Properties panel leaves out what the Character and Paragraph panels show, so no control is there twice */
+{ const base = renderPsProps; renderPsProps = function () { const r = base.apply(this, arguments); const P = $('#cdpanel'), L = selLayer(); if (!P || !L || L.type !== 'text' || !$('#ps.psui')) return r;
+    const ta = P.querySelector('#cdl-text'), sec = ta && ta.closest('.psp-sec'); if (!sec) return r; const al = sec.querySelector('[data-act="cd-align"]'), alr = al && al.closest('.psp-row');
+    if (psuIsOpen('char')) { [...sec.children].forEach(n => { if (n.tagName !== 'H4' && n !== ta && n !== alr) n.remove(); }); const h = sec.querySelector('h4'); if (h) h.textContent = 'Text'; }
+    if (psuIsOpen('para') && alr) alr.remove(); return r; }; }
+function psuAfterMount() { psuPaste(); const v = $('#cdview'); if (v) v.dataset.tool = S.cd.tool || 'move'; requestAnimationFrame(() => { psuAnchor(); psuRenderAll(); }); }
+/* the pasteboard (the canvas area around the sheet) colour: View › Pasteboard, or right-click it */
+const PSU_PASTE = [['', 'Default'], ['#d4d4d4', 'Light Gray'], ['#808080', 'Medium Gray'], ['#3a3a3a', 'Dark Gray'], ['#000000', 'Black']];
+function psuPaste() { const v = $('#cdview'); if (!v) return; const c = S.cd.paste; v.style.background = c && S.cd.view !== '3d' ? c : ''; }
+function psuPasteItems() { const c = S.cd.paste || ''; return [...PSU_PASTE.map(([k, l]) => ({ label: l, act: 'cd-ps-paste', k: k || 'default', icon: c === k ? 'check' : null })), { label: 'Select Custom Color…', act: 'cd-ps-pastec', icon: c && !PSU_PASTE.some(p => p[0] === c) ? 'check' : 'picker' }]; }
+{ const base = panelMenu; panelMenu = function (sheet, at) { const r = base.apply(this, arguments); return S.cd.view === '3d' || !$('#ps.psui') ? r : [...r, { sep: 1 }, { label: 'Pasteboard color', icon: 'image', sub: psuPasteItems() }]; }; }
+
+/* ---------- history: a label for each step (shown in the History panel) ---------- */
+const PSU_STEPS = { 'cd-dup': 'Duplicate Layer', 'cd-del': 'Delete Layer', 'cd-addtext': 'New Type Layer', 'cd-texthere': 'New Type Layer', 'cd-addimg': 'Place', 'cd-addcover': 'Place', 'cd-asset': 'Place', 'cd-group': 'Group Layers', 'cd-ungroup': 'Ungroup Layers',
+  'cd-up': 'Arrange', 'cd-down': 'Arrange', 'cd-front': 'Arrange', 'cd-back': 'Arrange', 'cd-flipx': 'Flip Horizontal', 'cd-flipy': 'Flip Vertical', 'cd-rot90': 'Rotate 90°', 'cd-center': 'Align Center', 'cd-fill': 'Fill Panel', 'cd-bg': 'Background Color',
+  'cd-eye': 'Layer Visibility', 'cd-geye': 'Layer Visibility', 'cd-lockl': 'Lock Layer', 'cd-glock': 'Lock Layer', 'cd-cut': 'Cut', 'cd-paste': 'Paste', 'cd-pastehere': 'Paste', 'cd-font': 'Font', 'cd-tog': 'Character', 'cd-align': 'Paragraph Alignment',
+  'cd-tracklist': 'Update Tracklist', 'cd-reset': 'Reset to Project Art', 'cd-dsg': 'Switch Design' };
+const PSU_FIELD = { text: 'Edit Type', size: 'Font Size', color: 'Color', ls: 'Tracking', lh: 'Leading', weight: 'Font Style', rot: 'Rotate', w: 'Transform', x: 'Move', y: 'Move', W: 'Transform', H: 'Transform', op: 'Opacity', blend: 'Blending Change' };
+document.addEventListener('input', e => { const t = e.target; if (!(t instanceof Element) || !t.closest('#ps')) return; const k = t.dataset.cdl || t.dataset.lsf || t.dataset.rv; if (k) UI.psStep = PSU_FIELD[k] || 'Properties'; }, true);
+function psuHist() { if (!H.labs || H.labsCol !== H.col) { H.labs = H.stack.map((s, i) => i ? 'Edit' : 'Open'); H.lastLab = H.stack.length ? 'Edit' : 'Open'; H.redoLabs = H.redo.map(() => 'Edit'); H.labsCol = H.col; } return H; }
+{ const base = cdTrack; cdTrack = function () { const c0 = H.col, n0 = H.stack.length, l0 = H.last, t0 = H.stack[n0 - 1], r = base.apply(this, arguments);
+    if (H.col !== c0 || !H.labs) { UI.psStep = null; psuHist(); return r; }
+    if (H.last !== l0) { const pushed = H.stack.length > n0 || (n0 > 0 && H.stack[n0 - 1] !== t0); if (pushed) { if (H.stack.length === n0) H.labs.shift(); H.labs.push(H.lastLab || 'Edit'); H.lastLab = UI.psStep || 'Edit'; } else if (UI.psStep) H.lastLab = UI.psStep; H.redoLabs = []; UI.psStep = null; psuRender('history'); }
+    return r; }; }
+{ const u = cdUndo, rd = cdRedo;
+  cdUndo = function () { psuHist(); if (H.stack.length) { H.redoLabs.push(H.lastLab); H.lastLab = H.labs.pop() || 'Edit'; } const r = u.apply(this, arguments); psuRender('history'); return r; };
+  cdRedo = function () { psuHist(); if (H.redo.length) { H.labs.push(H.lastLab); H.lastLab = H.redoLabs.pop() || 'Edit'; } const r = rd.apply(this, arguments); psuRender('history'); return r; }; }
+
+/* ---------- the menu bar ---------- */
+const PSU_MENU = {}; /* name → [() => items]; each part adds its own */
+const psuMenuAdd = (k, f) => (PSU_MENU[k] = PSU_MENU[k] || []).push(f);
+const psuCk = on => on ? 'check' : null;
+function psuMenuOpen(k, btn) { if (!btn || !btn.isConnected) return; const r = btn.getBoundingClientRect(), items = (PSU_MENU[k] || []).flatMap(f => f() || []).filter(Boolean);
+  const clean = []; items.forEach(it => { if (it.sep && (!clean.length || clean[clean.length - 1].sep)) return; clean.push(it); }); while (clean.length && clean[clean.length - 1].sep) clean.pop();
+  UI.psMenuK = k; $$('#psumenu .psu-mi, #psumenu .psu-ws').forEach(b => b.classList.toggle('on', b === btn)); ctxMenu(k === 'ws' ? r.right - 230 : r.left, r.bottom + 2, clean); UI.psMenuK = k; $$('#psumenu .psu-mi, #psumenu .psu-ws').forEach(b => b.classList.toggle('on', b === btn)); }
+document.addEventListener('mouseover', e => { const b = e.target instanceof Element && e.target.closest('#psumenu .psu-mi'); if (b && UI.psMenuK && UI.psMenuK !== 'ws' && $('#ctx') && b.dataset.k !== UI.psMenuK) psuMenuOpen(b.dataset.k, b); });
+const MENU_WS = () => [...Object.entries(PSU_WS).map(([k, [n]]) => ({ label: n, act: 'cd-ps-ws', k, icon: psuCk(psuWs().preset === k) })), { sep: 1 }, { label: `Reset ${(PSU_WS[psuWs().preset] || PSU_WS.essentials)[0]}`, act: 'cd-ps-wsreset', icon: 'repeat' }];
+psuMenuAdd('ws', MENU_WS);
+psuMenuAdd('window', () => [{ label: 'Workspace', icon: 'grid', sub: MENU_WS() }, { sep: 1 },
+  ...Object.keys(PSU_P).sort((a, b) => PSU_P[a].t.localeCompare(PSU_P[b].t)).map(p => ({ label: PSU_P[p].t, act: 'cd-ps-win', k: p, icon: psuCk(!!psuWhere(p)), kbd: PSU_P[p].key || '' })),
+  { sep: 1 }, { label: 'Collapse Right Panels to Icons', act: 'cd-ps-colic', k: 'R', icon: psuCk(psuWs().R.ic), disabled: !psuWs().R.g.length }, { label: 'Collapse Left Panels to Icons', act: 'cd-ps-colic', k: 'L', icon: psuCk(psuWs().L.ic), disabled: !psuWs().L.g.length }]);
+psuMenuAdd('file', () => { const c = cdCol(), open = cdTabs(c), dl = UI.canDl !== false; return [
+  { label: 'New Design', act: 'cd-dsg-new', icon: 'plus' }, { label: 'Duplicate Design', act: 'cd-dsg-dup', icon: 'copy' }, { label: 'Open…', act: 'cd-ps-open', icon: 'folder', disabled: !cdList().some(x => !open.includes(x.id)) },
+  { label: 'Close', act: 'cd-tabx', id: c && c.id, icon: 'x', kbd: MOD + 'W', disabled: open.length < 2 }, { sep: 1 },
+  { label: 'Save', act: 'save-now', icon: 'check', kbd: MOD + 'S' }, { label: 'Import…', act: 'cd-import', icon: 'import' }, { sep: 1 },
+  { label: 'Place Embedded…', act: 'cd-addimg', icon: 'image', kbd: MOD + 'Shift+P' }, ...(c && c.cover && srcs['art:' + c.cover] ? [{ label: 'Place Project Cover', act: 'cd-addcover', icon: 'plus' }] : []), { sep: 1 },
+  { label: 'Export', icon: 'save', sub: dl ? [{ label: 'CD Kit… (PNG or JPEG, editable file)', act: 'cd-kitdlg', icon: 'down' }, { label: 'Print Files (300 dpi PNGs)', act: 'cd-print', icon: 'save' }, { label: '3D Model (.glb) and Print Files', act: 'cd-export3d', icon: 'cube' }, ...(S.cd.view === '3d' ? [{ label: 'Picture of This View (PNG)', act: 'cd-snap', icon: 'image' }] : [])] : [] },
+  { sep: 1 }, { label: 'Exit CD Creator', act: 'cdc-back', icon: 'x' }]; });
+psuMenuAdd('edit', () => { const L = selLayer(), lk = !L || L.locked; return [
+  { label: 'Undo', act: 'cd-undo', icon: 'undo', kbd: MOD + 'Z', disabled: !H.stack.length }, { label: 'Redo', act: 'cd-redo', icon: 'redo', kbd: MOD + 'Shift+Z', disabled: !H.redo.length },
+  { label: 'Step Backward', act: 'cd-undo', kbd: 'Alt+' + MOD + 'Z', disabled: !H.stack.length }, { sep: 1 },
+  { label: 'Cut', act: 'cd-cut', icon: 'cut', kbd: MOD + 'X', disabled: lk }, { label: 'Copy', act: 'cd-copy', icon: 'copy', kbd: MOD + 'C', disabled: !L }, { label: 'Paste', act: 'cd-paste', icon: 'paste', kbd: MOD + 'V', disabled: !UI.cdClip }, { sep: 1 },
+  { label: 'Transform', icon: 'xform', sub: [{ label: 'Rotate 180°', act: 'cd-ps-rot', k: '180', disabled: lk }, { label: 'Rotate 90° Clockwise', act: 'cd-ps-rot', k: '90', disabled: lk }, { label: 'Rotate 90° Counter Clockwise', act: 'cd-ps-rot', k: '-90', disabled: lk }, { sep: 1 },
+    { label: 'Flip Horizontal', act: 'cd-flipx', icon: 'flipx', disabled: lk }, { label: 'Flip Vertical', act: 'cd-flipy', icon: 'flipy', disabled: lk }] }]; });
+psuMenuAdd('image', () => { const c = cdCol(), vin = vinOn(c); return [{ sep: 1 },
+  { label: 'Template', icon: 'sheet', sub: [{ label: 'Printer (CD100)', act: 'cd-fmt', k: 'cd100', icon: psuCk(!vin) }, { label: 'Vinyl (12 in LP)', act: 'cd-fmt', k: 'vinyl', icon: psuCk(vin) }] },
+  ...(vin ? [] : [{ label: 'Case', icon: 'cube', sub: [{ label: 'Jewel Case', act: 'cd-case', k: 'jewel', icon: psuCk(S.cd.caseType !== 'slim') }, { label: 'Slim Jewel Case', act: 'cd-case', k: 'slim', icon: psuCk(S.cd.caseType === 'slim') }, { sep: 1 }, { label: 'Clear Tray', act: 'cd-tray', k: 'clear', icon: psuCk(S.cd.tray !== 'black') }, { label: 'Black Tray', act: 'cd-tray', k: 'black', icon: psuCk(S.cd.tray === 'black') }] }]),
+  { sep: 1 }, { label: 'Update Tracklist', act: 'cd-tracklist', icon: 'list' }, { label: 'Reset to Project Art…', act: 'cd-ps-reset', icon: 'repeat' }]; });
+psuMenuAdd('layer', () => { const L = selLayer(), n = selLayers().length, lk = !L || L.locked, gr = selLayers().some(l => l.g); return [
+  { label: 'New', icon: 'plus', sub: [{ label: 'Type Layer', act: 'cd-addtext', icon: 'type' }, { label: 'Place Embedded…', act: 'cd-addimg', icon: 'image' }] },
+  { label: n > 1 ? 'Duplicate Layers' : 'Duplicate Layer', act: 'cd-dup', icon: 'copy', kbd: MOD + 'J', disabled: !L }, { label: n > 1 ? 'Delete Layers' : 'Delete Layer', act: 'cd-del', id: L && L.id, icon: 'trash', disabled: !L || (lk && n < 2) }, { sep: 1 },
+  { label: 'Layer Style', icon: 'edit', sub: [{ label: 'Blending Options…', act: 'cd-lstyle', disabled: !L }] }, { sep: 1 },
+  { label: 'Group Layers', act: 'cd-group', icon: 'folder', kbd: MOD + 'G', disabled: !L }, { label: 'Ungroup Layers', act: 'cd-ungroup', kbd: MOD + 'Shift+G', disabled: !gr },
+  { label: L && L.hidden ? 'Show Layers' : 'Hide Layers', act: 'cd-eye', id: L && L.id, icon: 'eye', kbd: MOD + ',', disabled: !L },
+  { label: 'Arrange', icon: 'front', sub: [{ label: 'Bring to Front', act: 'cd-front', kbd: MOD + 'Shift+]', disabled: !L }, { label: 'Bring Forward', act: 'cd-up', id: L && L.id, kbd: MOD + ']', disabled: !L }, { label: 'Send Backward', act: 'cd-down', kbd: MOD + '[', disabled: !L }, { label: 'Send to Back', act: 'cd-back', kbd: MOD + 'Shift+[', disabled: !L }] },
+  { label: lk && L ? 'Unlock Layers' : 'Lock Layers', act: 'cd-lockl', id: L && L.id, icon: 'lock', kbd: MOD + '/', disabled: !L }]; });
+psuMenuAdd('select', () => [{ label: 'All Layers', act: 'cd-selall', kbd: 'Alt+' + MOD + 'A' }, { label: 'Deselect Layers', act: 'cd-selnone', disabled: !selLayer() }]);
+psuMenuAdd('view', () => { const three = S.cd.view === '3d'; return [
+  { label: 'Zoom In', act: 'cd-zoom', k: 'in', icon: 'plus', kbd: MOD + '+' }, { label: 'Zoom Out', act: 'cd-zoom', k: 'out', icon: 'minus', kbd: MOD + '-' }, { label: 'Fit on Screen', act: 'cd-zoom', k: 'fit', icon: 'expand', kbd: MOD + '0' }, { sep: 1 },
+  { label: 'Print Sheet', act: 'cd-view', k: '2d', icon: psuCk(!three) }, ...(c3Off() ? [] : [{ label: '3D Case', act: 'cd-view', k: '3d', icon: psuCk(three) }]), { sep: 1 },
+  { label: 'Show', icon: 'eye', sub: [{ label: 'Transform Controls', act: 'cd-xform', icon: psuCk(xfShown()) }, { label: 'Grid', act: 'cd-grid', icon: psuCk(!!S.cd.grid), kbd: MOD + "'" }, { label: 'Smart Guides', act: 'cd-sguides', icon: psuCk(sgOn()) }] },
+  { label: 'Snap', act: 'cd-snapt', icon: psuCk(S.cd.snap !== false), kbd: MOD + ';' }, { sep: 1 },
+  ...(three ? [] : [{ label: 'Pasteboard Color', icon: 'image', sub: psuPasteItems() }]),
+  { label: UI.psFull ? 'Exit Full Screen' : 'Full Screen', act: 'cd-full', icon: UI.psFull ? 'shrink' : 'fullscr' }, { label: S.cd.lock ? 'Turn Editing On' : 'View Only', act: 'cd-lock', icon: 'lock' }]; });
+psuMenuAdd('filter', () => [{ label: 'Filters work on pixel layers. Add one with Layer › New › Layer.', act: 'cd-ps-none', disabled: true }]);
+
+/* ---------- actions ---------- */
+const PSU_ACTS = {
+  'cd-ps-menu': el => { const k = el.dataset.k; if ($('#ctx') && UI.psMenuK === k) return; setTimeout(() => psuMenuOpen(k, el), 0); },
+  'cd-ps-gmenu': el => { const L = psuGrpLoc(el.dataset.k); if (!L) return; const g = L.g, r = el.getBoundingClientRect(), w = psuWs();
+    setTimeout(() => ctxMenu(r.right - 220, r.bottom + 2, [{ head: g.tabs.map(p => PSU_P[p].t).join(' · ') }, { label: 'Close ' + PSU_P[g.on].t, act: 'cd-ps-win', k: g.on, icon: 'x' }, { label: 'Close Tab Group', act: 'cd-ps-closeg', k: g.id },
+      { label: g.min ? 'Expand Panel' : 'Collapse Panel', act: 'cd-ps-min', k: g.id }, { sep: 1 },
+      ...(L.kind === 'F' ? [{ label: 'Dock on the Right', act: 'cd-ps-dock', k: g.id + ':R', icon: 'chevR' }, { label: 'Dock on the Left', act: 'cd-ps-dock', k: g.id + ':L', icon: 'chevL' }] : [{ label: 'Float in Window', act: 'cd-ps-float', k: g.id, disabled: w.F.length >= PSU.maxF }, { label: L.kind === 'R' ? 'Move to the Left' : 'Move to the Right', act: 'cd-ps-dock', k: g.id + ':' + (L.kind === 'R' ? 'L' : 'R') }])]), 0); },
+  'cd-ps-win': el => psuToggle(el.dataset.k),
+  'cd-ps-closeg': el => { const L = psuGrpLoc(el.dataset.k); if (!L) return; [...L.g.tabs].forEach(p => { psuWs().last[p] = { kind: L.kind, g: null }; }); L.g.tabs = []; psuFix(psuWs()); save(); psuLayout(); renderPsProps(); },
+  'cd-ps-min': el => { const L = psuGrpLoc(el.dataset.k); if (!L) return; L.g.min = !L.g.min; save(); psuLayout(); },
+  'cd-ps-float': el => { const w = psuWs(), L = psuGrpLoc(el.dataset.k); if (!L || L.kind === 'F') return; if (w.F.length >= PSU.maxF) return psuLimit(); w[L.kind].g = w[L.kind].g.filter(g => g !== L.g);
+    const ps = $('#ps'); const n = w.F.filter(f => !f.anch).length; w.F.push({ ...L.g, x: Math.max(60, ps.clientWidth / 2 - 150) + n * 26, y: 100 + n * 26, w: 290, h: L.g.tabs.includes('content') ? 0 : 340 }); psuFix(w); save(); psuLayout(); },
+  'cd-ps-dock': el => { const [id, s] = el.dataset.k.split(':'), w = psuWs(), L = psuGrpLoc(id); if (!L) return; for (const x of ['L', 'R']) w[x].g = w[x].g.filter(g => g !== L.g); w.F = w.F.filter(g => g !== L.g);
+    const g = psuG(L.g.tabs, 1); g.on = L.g.on; w[s].g.push(g); psuFix(w); save(); psuLayout(); },
+  'cd-ps-fx': el => { const w = psuWs(), L = psuGrpLoc(el.dataset.k); if (!L) return; L.g.tabs.forEach(p => { w.last[p] = { kind: 'F', g: null, x: L.g.x, y: L.g.y, w: L.g.w, h: L.g.h }; }); w.F = w.F.filter(f => f !== L.g); save(); psuLayout(); renderPsProps(); },
+  'cd-ps-fic': el => { const L = psuGrpLoc(el.dataset.k); if (!L) return; L.g.ic = !L.g.ic; save(); psuLayout(); },
+  'cd-ps-colic': el => { const c = psuWs()[el.dataset.k]; c.ic = !c.ic; PSU.fly = null; save(); psuLayout(); if (S.cd.view !== '3d') requestAnimationFrame(draw2D); },
+  'cd-ps-fly': el => { const p = el.dataset.k, fl = el.closest('.psu-float'); if (fl) { const L = psuGrpLoc(fl.dataset.f); if (L) { L.g.ic = false; L.g.on = p; save(); psuLayout(); } return; } PSU.fly = PSU.fly === p ? null : p; psuLayout(); },
+  'cd-ps-ws': el => psuUseWs(el.dataset.k), 'cd-ps-wsreset': () => psuUseWs(psuWs().preset || 'essentials'),
+  'cd-ps-open': () => { const b = $('#psumenu [data-k="file"]'), r = b ? b.getBoundingClientRect() : { left: 80, bottom: 80 }, open = cdTabs(cdCol()); setTimeout(() => ctxMenu(r.left + 160, r.bottom + 30, [{ head: 'Open a project' }, ...cdList().filter(x => !open.includes(x.id)).map(x => ({ label: x.name, act: 'cd-tabopen', id: x.id, icon: 'disc' }))]), 0); },
+  'cd-ps-reset': () => askSure('Reset to project art?', 'Every panel is replaced with fresh art from this project. Undo brings it back.', 'Reset').then(ok => { if (!ok) return; const c = cdCol(); if (!c) return; UI.psStep = 'Reset to Project Art'; if (vinOn(c)) cdDesign(c).vinyl = autoVinyl(c); else S.cd.designs[c.id] = autoDesign(c); UI.cdSel = null; save(); refresh(); }),
+  'cd-ps-rot': el => { const ls = selLayers().filter(l => !l.locked); if (!ls.length) return lockedToast(); ls.forEach(l => { l.rot = ((((l.rot || 0) + +el.dataset.k) % 360) + 540) % 360 - 180; }); UI.psStep = 'Rotate'; syncProps(); cdDirty(); save(); },
+  'cd-ps-cpick': el => { UI.psCT = el.dataset.k; psuOpen('color', true); psuRender('color'); },
+  'cd-ps-cswap': () => { const C = psuC(); [C.fg, C.bg] = [C.bg, C.fg]; psuSetColor('fg', C.fg); psuSetColor('bg', C.bg); },
+  'cd-ps-cdef': () => { psuSetColor('fg', '#000000'); psuSetColor('bg', '#ffffff'); },
+  'cd-ps-ct': el => { UI.psCT = el.dataset.k; psuRender('color'); },
+  'cd-ps-paste': el => { S.cd.paste = el.dataset.k === 'default' ? '' : el.dataset.k; psuPaste(); save(); },
+  'cd-ps-pastec': () => { const i = document.createElement('input'); i.type = 'color'; i.value = toHex(S.cd.paste || '#808080'); i.style.cssText = 'position:fixed;left:50%;top:40%;opacity:0;width:1px;height:1px'; document.body.appendChild(i); i.addEventListener('input', () => { S.cd.paste = i.value; psuPaste(); }); i.addEventListener('change', () => { save(); i.remove(); }); i.click(); },
+  'cd-ps-hist': el => { psuHist(); const k = +el.dataset.k, n = H.stack.length; if (k < n) for (let i = 0; i < n - k; i++) cdUndo(); else for (let i = 0; i < k - n; i++) cdRedo(); },
+  'cd-ps-none': () => { }
+};
+{ const base = cdAct; cdAct = function (a, el) {
+    if (a.startsWith('cd-ps-')) { const f = PSU_ACTS[a]; if (!f) return false; f(el || { dataset: {} }); return true; }
+    if (PSU_STEPS[a]) UI.psStep = PSU_STEPS[a];
+    if (a === 'cd-tool' && el && el.dataset.k) { const T = PSU_T[el.dataset.k]; if (T) (S.cd.tg = S.cd.tg || {})[T.g] = el.dataset.k; if (PSU.mode && PSU.mode.end) PSU.mode.end(false); }
+    return base.apply(this, arguments); }; }
+
+/* ---------- keys: tool letters (Shift cycles a group), D, X, F6, F7, F8; the parts below add theirs ---------- */
+const PSU_KEYS = [];
+function psuKeyOk(e) { const t = e.target; return cdActive() && !!$('#ps.psui') && !S.cd.lock && !UI.vw && !UI.modal && !$('#ctx') && !(t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)); }
+document.addEventListener('keydown', e => { if (!psuKeyOk(e)) return; for (const f of PSU_KEYS) { if (f(e)) { e.preventDefault(); e.stopPropagation(); return; } } }, true);
+PSU_KEYS.push(e => { if (e.ctrlKey || e.metaKey || e.altKey) return false; const fk = { F6: 'color', F7: 'layers', F8: 'info' }[e.key]; if (fk) { psuToggle(fk); return true; }
+  if (e.key.length !== 1) return false; const K = e.key.toUpperCase(), three = S.cd.view === '3d';
+  if (K === 'D' && !e.shiftKey) { PSU_ACTS['cd-ps-cdef'](); return true; } if (K === 'X' && !e.shiftKey) { PSU_ACTS['cd-ps-cswap'](); return true; }
+  const ms = Object.keys(PSU_T).filter(k => PSU_T[k].key === K && (three ? PSU_T[k].d3 : PSU_T[k].d2)); if (!ms.length) return false;
+  const cur = S.cd.tool || 'move', TG = S.cd.tg || {}; let next;
+  if (e.shiftKey) { const i = ms.indexOf(cur); next = ms[(i + 1) % ms.length]; } else next = ms.includes(cur) ? cur : ms.find(m => TG[PSU_T[m].g] === m) || ms[0];
+  cdAct('cd-tool', { dataset: { k: next } }); return true; });
+PSU_KEYS.push(e => { if (e.key === 'Escape' && PSU.fly) { PSU.fly = null; psuLayout(); return true; } return false; });
+
+/* ---------- pointer tools: a tool can own pointer drags on the sheet (2D) or on the case (3D) ---------- */
+const PSU_PTR = {}; /* tool → { d2, d3, down(e, at), move(e, at), up(e, at) }; at = { sheet, x, y } in sheet mm (null off the model in 3D) */
+function psuAt(e, P) {
+  if (S.cd.view === '3d') { if (!C3) return null; const h = pick(e); if (h) return h; const D = P && P.F; if (D) { const m = x3Sheet(e, D.F); if (m) return { sheet: D.sheet, x: m[0], y: m[1] }; } return null; }
+  const cv = $('#cd2d'), p = UI.p2d; if (!cv || !p) return null; const r = cv.getBoundingClientRect(); return { sheet: S.cd.sheet, x: (e.clientX - r.left) / p - BLEED, y: (e.clientY - r.top) / p - BLEED }; }
+document.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !(e.target instanceof Element) || !cdActive() || S.cd.lock || UI.vw || !$('#ps.psui')) return;
+  const t = e.target, three = S.cd.view === '3d', on2 = !three && (t.id === 'cd2d' || t.id === 'psscroll' || t.id === 'cdview'), on3 = three && C3 && t === C3.r.domElement; if (!on2 && !on3) return;
+  if (on2) { const sc = $('#psscroll'); if (sc) { const q = sc.getBoundingClientRect(); if (e.clientX - q.left >= sc.clientWidth || e.clientY - q.top >= sc.clientHeight) return; } }
+  const tool = S.cd.tool || 'move';
+  if (tool === 'move' && on2) { const sc = $('#psscroll'), cu = sc && sc.style.cursor; UI.psStep = cu && /resize|grab/.test(cu) ? 'Free Transform' : e.altKey ? 'Duplicate Layer' : 'Move'; }
+  const Hd = (PSU.mode && PSU.mode.ptr) || PSU_PTR[tool]; if (!Hd || (three ? !Hd.d3 : !Hd.d2)) return;
+  const at = psuAt(e); if (three && !at && !Hd.any) return; /* off the model: the case turns, as before */
+  e.preventDefault(); e.stopPropagation(); try { t.setPointerCapture(e.pointerId); } catch (er) { }
+  const P = PSU.ptr = { tool, H: Hd, id: e.pointerId, t, sheet: at && at.sheet };
+  if (three && at) { const F = x3Frame(at.sheet, at.x, at.y); if (F) P.F = { F, sheet: at.sheet }; }
+  Hd.down(e, at, P); }, true);
+document.addEventListener('pointermove', e => { const P = PSU.ptr; if (!P || e.pointerId !== P.id) return; e.stopPropagation(); if (P.H.move) P.H.move(e, psuAt(e, P), P); }, true);
+const psuPtrEnd = e => { const P = PSU.ptr; if (!P || e.pointerId !== P.id) return; PSU.ptr = null; e.stopPropagation(); if (P.H.up) P.H.up(e, e.type === 'pointercancel' ? null : psuAt(e, P), P); };
+document.addEventListener('pointerup', psuPtrEnd, true); document.addEventListener('pointercancel', psuPtrEnd, true);
+
+/* ---------- the document adapter: what a sheet looks like, flattened (the eyedropper, the magic wand and Info read it) ---------- */
+CIE.doc = {
+  keys: () => sheetKeys(), size: k => { const sh = SHEETS[k]; return { w: sh.w, h: sh.h, bleed: BLEED, name: sh.name }; },
+  sheet: k => design(cdCol())[k], design: () => design(cdCol()),
+  /* the sheet's art (no guides) at k px per mm, bleed included; cached until the art changes */
+  flat(key, k = 4, only) { const c = cdCol(); if (!c) return null; const D = design(c), sh = SHEETS[key], id = [key, k, PSU.ver, only ? only.id : ''].join(':'); if (PSU.flat && PSU.flat.id === id) return PSU.flat.cv;
+    const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round((sh.w + 2 * BLEED) * k)); cv.height = Math.max(1, Math.round((sh.h + 2 * BLEED) * k)); const x = cv.getContext('2d', { willReadFrequently: true });
+    if (only) { x.translate(BLEED * k, BLEED * k); drawLayer(x, only, k); } else paintSheet(x, key, D[key], k, D, 'edit'); PSU.flat = { id, cv }; return cv; },
+  /* the colour at a point (mm), averaged over n × n samples */
+  rgb(key, mx, my, n = 1) { const k = 6, cv = this.flat(key, k); if (!cv) return null; const px = Math.round((mx + BLEED) * k), py = Math.round((my + BLEED) * k), h = Math.floor(n / 2);
+    if (px < 0 || py < 0 || px >= cv.width || py >= cv.height) return null; const d = cv.getContext('2d', { willReadFrequently: true }).getImageData(Math.max(0, px - h), Math.max(0, py - h), n, n).data; let r = 0, g = 0, b = 0, a = 0, m = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; a += d[i + 3]; m++; } return m ? [r / m, g / m, b / m, a / m] : null; }
+};
+/* Eyedropper (I): the colour under the pointer becomes the foreground colour (Alt: the background colour), like Photoshop */
+PSU_PTR.picker = { d2: 1, d3: 1, down(e, at) { this.move(e, at); }, move(e, at) { if (!at) return; const v = CIE.doc.rgb(at.sheet, at.x, at.y, +(psuTO().pksz || 1)); if (v && v[3] > 8) psuSetColor(e.altKey ? 'bg' : 'fg', psuHex(v[0], v[1], v[2])); psuInfo(e, at); }, up() { save(); } };
+
+/* ---------- panels: History, Color, Swatches, Character, Paragraph, Navigator, Info ---------- */
+Object.assign(PSU_P.history, { build(b) { b.innerHTML = '<div class="psu-hist" role="list"></div>'; },
+  render(b) { psuHist(); const n = H.stack.length, c = cdCol(), rows = [...H.labs.slice(0, n).map((l, i) => [i, i === 0 && l === 'Open' ? 'Open' : l]), [n, H.lastLab || (n ? 'Edit' : 'Open')], ...H.redoLabs.slice().reverse().map((l, i) => [n + 1 + i, l, 1])];
+    const L = b.firstChild; L.innerHTML = `<div class="psu-hi" style="height:38px;font-weight:700">${c ? `<span class="snap" style="${pcovSm(c)}"></span>${esc(c.name)}` : ''}</div>` + rows.map(([k, l, redo]) => `<button class="psu-hi ${k === n ? 'on' : ''} ${redo ? 'redo' : ''}" role="listitem" data-act="cd-ps-hist" data-k="${k}" title="${k === n ? 'The current state' : redo ? 'Redo to here' : 'Step back to here'}">${ico(k === 0 ? 'sheet' : 'edit', 13)}<span>${esc(l)}</span></button>`).join('');
+    const on = L.querySelector('.psu-hi.on'); if (on) on.scrollIntoView({ block: 'nearest' }); } });
+Object.assign(PSU_P.color, { build(b) { b.innerHTML = `<div class="psu-sc"><div class="psu-row" style="align-items:flex-start;flex-wrap:nowrap;gap:12px"><div class="psu-chips"><button class="fg" data-act="cd-ps-ct" data-k="fg" title="Foreground color" aria-label="Edit the foreground color"></button><button class="bg" data-act="cd-ps-ct" data-k="bg" title="Background color" aria-label="Edit the background color"></button></div>
+    <div style="display:flex;flex-direction:column;gap:6px;min-width:0"><button class="psu-btn" data-act="cd-ps-cswap" title="Switch colors (X)">${ico('psSwap', 13)} Switch</button><button class="psu-btn" data-act="cd-ps-cdef" title="Default colors (D)">Default</button></div></div>
+    <div class="psu-cpick"><div class="psu-sb" role="slider" aria-label="Saturation and brightness" tabindex="0"><i></i></div><div class="psu-hue" role="slider" aria-label="Hue" tabindex="0"><i></i></div></div>
+    <div class="psu-cf">${[['h', 'H', '°', 359], ['s', 'S', '%', 100], ['v', 'B', '%', 100], ['r', 'R', '', 255], ['g', 'G', '', 255], ['b', 'B', '', 255]].map(([k, l, u, m]) => `<label title="${{ h: 'Hue', s: 'Saturation', v: 'Brightness', r: 'Red', g: 'Green', b: 'Blue' }[k]}">${l}<input type="number" min="0" max="${m}" step="1" data-psc="${k}" aria-label="${{ h: 'Hue', s: 'Saturation', v: 'Brightness', r: 'Red', g: 'Green', b: 'Blue' }[k]}">${u}</label>`).join('')}</div>
+    <label class="psu-hex">#<input type="text" maxlength="7" spellcheck="false" data-psc="hex" aria-label="Hex color"></label></div>`; },
+  render(b) { const C = psuC(), w = UI.psCT === 'bg' ? 'bg' : 'fg', hex = C[w], [r, g, bl] = psuRGB(hex), hsb = psuHSB(r, g, bl), hue = hsb[1] > 0 && hsb[2] > 0 ? hsb[0] : UI.psHue || 0;
+    const fg = b.querySelector('.psu-chips .fg'), bg = b.querySelector('.psu-chips .bg'); fg.style.background = C.fg; bg.style.background = C.bg; fg.classList.toggle('cur', w === 'fg'); bg.classList.toggle('cur', w === 'bg');
+    const sb = b.querySelector('.psu-sb'), hu = b.querySelector('.psu-hue'); sb.style.setProperty('--hue', hue); sb.firstChild.style.left = hsb[1] + '%'; sb.firstChild.style.top = (100 - hsb[2]) + '%'; hu.firstChild.style.top = (hue / 360 * 100) + '%';
+    const vals = { h: Math.round(hue), s: Math.round(hsb[1]), v: Math.round(hsb[2]), r, g, b: bl, hex: hex.slice(1) }; b.querySelectorAll('[data-psc]').forEach(i => { if (document.activeElement !== i) i.value = vals[i.dataset.psc]; }); } });
+function psuColorDrag(e, el) { const C = psuC(), w = UI.psCT === 'bg' ? 'bg' : 'fg', r = el.getBoundingClientRect(), fx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), fy = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+  const [R, G, B] = psuRGB(C[w]), hsb = psuHSB(R, G, B), hue = hsb[1] > 0 && hsb[2] > 0 ? hsb[0] : UI.psHue || 0;
+  if (el.classList.contains('psu-hue')) { UI.psHue = Math.min(359.9, fy * 360); psuSetColor(w, psuHex(...psuFromHSB(UI.psHue, Math.max(hsb[1], hsb[2] ? hsb[1] : 0), hsb[2])), true); }
+  else { UI.psHue = hue; psuSetColor(w, psuHex(...psuFromHSB(hue, fx * 100, (1 - fy) * 100)), true); } }
+document.addEventListener('pointerdown', e => { const el = e.target instanceof Element && e.target.closest('#ps .psu-sb, #ps .psu-hue'); if (!el || e.button !== 0) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (er) { } PSU.cd = el; psuColorDrag(e, el); }, true);
+document.addEventListener('pointermove', e => { if (PSU.cd) psuColorDrag(e, PSU.cd); }, true);
+document.addEventListener('pointerup', () => { if (PSU.cd) { PSU.cd = null; save(); } }, true);
+document.addEventListener('change', e => { const t = e.target; if (!(t instanceof Element) || !t.dataset.psc || !t.closest('#ps')) return; const C = psuC(), w = UI.psCT === 'bg' ? 'bg' : 'fg', k = t.dataset.psc;
+  if (k === 'hex') { const v = t.value.replace(/[^0-9a-f]/gi, ''); if (/^[0-9a-f]{6}$/i.test(v)) psuSetColor(w, '#' + v); else if (/^[0-9a-f]{3}$/i.test(v)) psuSetColor(w, '#' + v.split('').map(x => x + x).join('')); else psuRender('color'); return; }
+  const [r, g, b] = psuRGB(C[w]), hsb = psuHSB(r, g, b), v = Math.max(0, +t.value || 0);
+  if ('rgb'.includes(k)) { const a = [r, g, b]; a['rgb'.indexOf(k)] = Math.min(255, v); psuSetColor(w, psuHex(...a)); }
+  else { const h = [hsb[1] > 0 && hsb[2] > 0 ? hsb[0] : UI.psHue || 0, hsb[1], hsb[2]]; h['hsv'.indexOf(k)] = Math.min(k === 'h' ? 359 : 100, v); if (k === 'h') UI.psHue = h[0]; psuSetColor(w, psuHex(...psuFromHSB(...h)), k === 'h'); } });
+const PSU_SW = ['#ff0000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff', '#ffffff', '#e6e6e6', '#cccccc', '#b3b3b3', '#999999', '#808080', '#666666', '#4d4d4d', '#333333', '#1a1a1a', '#000000',
+  '#f7977a', '#fbad82', '#fdc68c', '#fff799', '#c6df9c', '#a4d49d', '#81ca9d', '#7bcdc8', '#6ccff7', '#7ca6d8', '#8293ca', '#8881be', '#a286bd', '#bc8cbf', '#f49bc1', '#f5999d', '#ed1c24', '#f26522', '#f7941d', '#fff200', '#8dc63f', '#39b54a', '#00a651', '#00a99d', '#00aeef', '#0072bc', '#0054a6', '#2e3192', '#662d91', '#92278f', '#ec008c', '#ed145b'];
+Object.assign(PSU_P.swatches, { build(b) { b.innerHTML = '<div class="psu-sc"></div>'; },
+  render(b) { const c = cdCol(), mine = S.cd.swatches || [], sw = (h, i, kind) => `<button style="background:${h}" data-psw="${h}" ${kind ? `data-mine="${i}"` : ''} title="${h}${kind ? '. Alt-click to delete' : ''}" aria-label="Swatch ${h}"></button>`;
+    b.firstChild.innerHTML = `<p class="psu-note">Click: foreground color. ${MOD.replace('+', '')}-click: background color.</p>${c ? `<span class="psu-hd">This project</span><div class="psu-sws">${[...new Set(pcolors(c).map(toHex))].map(h => sw(h)).join('')}</div>` : ''}
+      <span class="psu-hd">Your swatches</span><div class="psu-sws">${mine.map((h, i) => sw(h, i, 1)).join('')}<button class="add" data-act="cd-ps-swadd" title="New swatch from the foreground color" aria-label="New swatch">${ico('plus', 13)}</button></div>
+      <span class="psu-hd">Basic</span><div class="psu-sws">${PSU_SW.map(h => sw(h)).join('')}</div>`; } });
+PSU_ACTS['cd-ps-swadd'] = () => { const s = S.cd.swatches = S.cd.swatches || [], f = psuC().fg; if (!s.includes(f)) s.push(f); if (s.length > 60) s.shift(); save(); psuRender('swatches'); };
+document.addEventListener('click', e => { const b = e.target instanceof Element && e.target.closest('#ps .psu-sws [data-psw]'); if (!b) return; e.stopPropagation();
+  if (e.altKey && b.dataset.mine != null) { (S.cd.swatches || []).splice(+b.dataset.mine, 1); save(); psuRender('swatches'); return; }
+  psuSetColor(e.ctrlKey || e.metaKey ? 'bg' : 'fg', b.dataset.psw); }, true);
+const psuRng = (L, k, lab, min, max, st, unit, dis) => `<label class="rng"><span>${lab}</span><input type="range" data-cdl="${k}" min="${min}" max="${max}" step="${st}" value="${L ? L[k] : min}" ${dis}><span class="rng-vw"><input class="rng-v" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" data-rv="${k}" value="${L ? fmtv(k, L[k]) : ''}" aria-label="${lab}" ${dis}><em>${unit}</em></span></label>`;
+Object.assign(PSU_P.char, { build(b) { b.innerHTML = '<div class="psu-sc"></div>'; },
+  render(b) { const L0 = selLayer(), L = L0 && L0.type === 'text' ? fixText(L0) : null, d = L && !L.locked ? '' : 'disabled', f = fontEntry(L ? L.font : 'Arial');
+    b.firstChild.innerHTML = `${L ? (L.locked ? `<p class="psu-note">${ico('lock', 12)} The layer is locked.</p>` : '') : '<p class="psu-note">Select a type layer to set its font, size, leading, tracking and color.</p>'}<fieldset class="psp-fs" ${d}>
+      <button class="pso-font wide" data-act="cd-fontpick" data-from="char" style="font-family:${esc(fontStack(L ? L.font : 'Arial'))}" aria-label="Font family" ${d}><span>${esc(L ? L.font : 'Arial')}</span><small>${f ? f.c : ''}</small>${ico('down', 12)}</button>
+      <div class="psu-row"><select class="pso-sel" data-cdl="weight" aria-label="Font style" ${d}>${fontWeights(f).map(wt => `<option value="${wt}" ${L && L.weight === wt ? 'selected' : ''}>${WEIGHT_NAMES[wt] || wt}</option>`).join('')}</select>
+        <button class="psu-ib ${L && L.italic ? 'on' : ''}" data-act="cd-tog" data-k="italic" title="Faux Italic" aria-label="Italic" aria-pressed="${!!(L && L.italic)}" ${d}><i style="font:italic 700 14px Georgia,serif">T</i></button><button class="psu-ib ${L && L.caps ? 'on' : ''}" data-act="cd-tog" data-k="caps" title="All Caps" aria-label="All caps" aria-pressed="${!!(L && L.caps)}" ${d}><b style="font-size:12px">TT</b></button>
+        <label class="pso-swatch" style="--c:${toHex(L ? L.color : '#000000')}" title="Color"><input type="color" data-cdl="color" value="${toHex(L ? L.color : '#000000')}" aria-label="Type color" ${d}></label></div>
+      ${psuRng(L, 'size', 'Size', 1.5, 30, .1, 'mm', d)}${psuRng(L, 'lh', 'Leading', .7, 3, .05, '×', d)}${psuRng(L, 'ls', 'Tracking', -.1, 1, .01, 'em', d)}</fieldset>`; } });
+Object.assign(PSU_P.para, { build(b) { b.innerHTML = '<div class="psu-sc"></div>'; },
+  render(b) { const L0 = selLayer(), L = L0 && L0.type === 'text' ? fixText(L0) : null, d = L && !L.locked ? '' : 'disabled';
+    b.firstChild.innerHTML = `${L ? '' : '<p class="psu-note">Select a type layer to set its alignment.</p>'}<div class="psu-row" role="group" aria-label="Alignment">${[['left', 'Left Align Text'], ['center', 'Center Text'], ['right', 'Right Align Text']].map(([a, t]) => `<button class="psu-ib ${L && L.align === a ? 'on' : ''}" data-act="cd-align" data-k="${a}" title="${t}" aria-label="${t}" aria-pressed="${!!(L && L.align === a)}" ${d}>${ico('align' + a[0].toUpperCase(), 16)}</button>`).join('')}</div>
+      <label class="pso-chk"><input type="checkbox" data-cdl="fit" ${L && L.fit !== false ? 'checked' : ''} ${d}>Squeeze long lines to fit the box</label>`; } });
+Object.assign(PSU_P.nav, { build(b) { b.innerHTML = `<div class="psu-sc" style="gap:8px"><div class="psu-nav"><canvas aria-label="Navigator preview"></canvas><i class="vr" hidden></i></div><div class="psu-zr"><button class="psu-ib" data-act="cd-zoom" data-k="out" aria-label="Zoom out" title="Zoom out">${ico('minus', 13)}</button><input type="range" min="25" max="800" step="1" data-psnz aria-label="Zoom"><button class="psu-ib" data-act="cd-zoom" data-k="in" aria-label="Zoom in" title="Zoom in">${ico('plus', 13)}</button><output></output></div></div>`; },
+  render() { psuNavPaint(true); } });
+function psuNavPaint(full) { const b = PSU.bodies.nav; if (!psuVis('nav')) return; const c = cdCol(); if (!c) return; const box = b.querySelector('.psu-nav'), cv = box.querySelector('canvas'), key = S.cd.sheet, sh = SHEETS[key], D = design(c), TW = sh.w + 2 * BLEED, TH = sh.h + 2 * BLEED;
+  const bw = Math.max(40, box.clientWidth - 12), bh = Math.max(40, box.clientHeight - 12), p = Math.min(bw / TW, bh / TH), dpr = Math.min(2, devicePixelRatio || 1);
+  if (full) { cv.width = Math.round(TW * p * dpr); cv.height = Math.round(TH * p * dpr); cv.style.width = TW * p + 'px'; cv.style.height = TH * p + 'px'; const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); try { paintSheet(x, key, D[key], p, D, 'edit'); } catch (e) { } }
+  const three = S.cd.view === '3d', z = three ? Math.round(44 / ((C3 && C3.tz) || 44) * 100) : Math.round((S.cd.zoom || 1) * 100), zi = b.querySelector('[data-psnz]'); if (zi && document.activeElement !== zi) zi.value = Math.max(25, Math.min(800, z)); const o = b.querySelector('.psu-zr output'); if (o) o.textContent = z + '%';
+  const vr = box.querySelector('.vr'), sc = $('#psscroll'), dc = $('#cd2d'); if (three || !sc || !dc) { vr.hidden = true; return; }
+  const a = dc.getBoundingClientRect(), s = sc.getBoundingClientRect(), x0 = Math.max(0, (s.left - a.left) / a.width), y0 = Math.max(0, (s.top - a.top) / a.height), x1 = Math.min(1, (s.left + sc.clientWidth - a.left) / a.width), y1 = Math.min(1, (s.top + sc.clientHeight - a.top) / a.height);
+  const cr = cv.getBoundingClientRect(), br = box.getBoundingClientRect(); vr.hidden = false; Object.assign(vr.style, { left: (cr.left - br.left + x0 * cr.width) + 'px', top: (cr.top - br.top + y0 * cr.height) + 'px', width: Math.max(4, (x1 - x0) * cr.width) + 'px', height: Math.max(4, (y1 - y0) * cr.height) + 'px' }); }
+document.addEventListener('input', e => { const t = e.target; if (!(t instanceof Element) || !t.hasAttribute('data-psnz')) return; const v = +t.value;
+  if (S.cd.view === '3d') { if (C3) C3.tz = Math.max(20, Math.min(80, 44 * 100 / v)); } else { S.cd.zoom = v / 100; draw2D(); } renderPsStatus(); const o = t.parentElement.querySelector('output'); if (o) o.textContent = Math.round(v) + '%'; clearTimeout(PSU.zs); PSU.zs = setTimeout(save, 400); });
+function psuNavGo(e) { const b = PSU.bodies.nav, cv = b && b.querySelector('.psu-nav canvas'), sc = $('#psscroll'), dc = $('#cd2d'); if (!cv || !sc || !dc) return; const r = cv.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, a = dc.getBoundingClientRect(), s = sc.getBoundingClientRect();
+  sc.scrollLeft += a.left + fx * a.width - (s.left + sc.clientWidth / 2); sc.scrollTop += a.top + fy * a.height - (s.top + sc.clientHeight / 2); }
+document.addEventListener('pointerdown', e => { const n = e.target instanceof Element && e.target.closest('#ps .psu-nav'); if (!n || e.button !== 0 || S.cd.view === '3d') return; e.preventDefault(); PSU.navd = 1; try { n.setPointerCapture(e.pointerId); } catch (er) { } psuNavGo(e); }, true);
+document.addEventListener('pointermove', e => { if (PSU.navd) psuNavGo(e); }, true); document.addEventListener('pointerup', () => { PSU.navd = 0; }, true);
+Object.assign(PSU_P.info, { build(b) { b.innerHTML = '<div class="psu-sc"><dl class="psu-info"></dl></div>'; }, render() { psuInfo(null, PSU.lastAt); } });
+function psuInfo(e, at) { PSU.lastAt = at; if (!psuVis('info')) return; const dl = PSU.bodies.info.querySelector('.psu-info'), v = at ? CIE.doc.rgb(at.sheet, at.x, at.y) : null, L = selLayer(), sh = SHEETS[(at && at.sheet) || S.cd.sheet], sel = PSU.sel && PSU.sel.b, f = n => n == null ? '' : (Math.round(n * 10) / 10).toFixed(1);
+  const hex = v && v[3] > 8 ? psuHex(v[0], v[1], v[2]) : '', box = sel ? { w: sel.w, h: sel.h } : L && L.type !== 'adj' ? { w: L.w, h: layerH(L) } : null;
+  dl.innerHTML = `<dt>R</dt><dd>${hex ? Math.round(v[0]) : ''}</dd><dt>X</dt><dd>${at ? f(at.x) + ' mm' : ''}</dd><dt>G</dt><dd>${hex ? Math.round(v[1]) : ''}</dd><dt>Y</dt><dd>${at ? f(at.y) + ' mm' : ''}</dd><dt>B</dt><dd>${hex ? Math.round(v[2]) : ''}</dd><dt>W</dt><dd>${box ? f(box.w) + ' mm' : ''}</dd>
+    <dt>#</dt><dd>${hex ? `<span class="sw" style="background:${hex}"></span>${hex.slice(1)}` : ''}</dd><dt>H</dt><dd>${box ? f(box.h) + ' mm' : ''}</dd><dt style="grid-column:1/-1;margin-top:6px">${esc(sh.name)}: ${sh.size}, bleed ${isCD100(design(cdCol())) || isVinD(design(cdCol())) ? '⅛ in' : '3 mm'}</dt>`; }
+document.addEventListener('pointermove', e => { if (PSU.infoQ || !psuVis('info') || !(e.target instanceof Element)) return; const t = e.target; if (!(t.id === 'cd2d' || t.id === 'psscroll' || (C3 && t === C3.r.domElement))) return;
+  PSU.infoQ = requestAnimationFrame(() => { PSU.infoQ = 0; psuInfo(e, psuAt(e)); }); }, { passive: true });
+{ const base = draw2Dx; draw2Dx = function () { const r = base.apply(this, arguments); if (psuVis('nav')) psuNavPaint(false); if (PSU.ov) PSU.ov(); return r; }; }
+{ const base = draw2D; draw2D = function () { const r = base.apply(this, arguments); psuPaste(); psuAnchor(); return r; }; }
+/* ==== bh-psui:js:end ==== */
 /* ---------- 3D export: one zip with the case as a .glb (art built in, lid + disc animations), print files and a preview ---------- */
 const GLTF_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js';
 const MUXER_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js';
