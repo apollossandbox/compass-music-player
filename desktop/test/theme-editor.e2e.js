@@ -135,7 +135,17 @@ const errs = [];
     ok(await ev(() => getComputedStyle($('#main .title-in')).color) === 'rgb(255, 34, 102)' && await ev(() => skinOver()), 'a Text & fonts colour shows on the page as you pick it, while Crystal overrides project themes');
     await w.locator('#modal select[data-lkpart="title"]').selectOption('Courier New'); await sleep(300);
     ok((await ev(() => getComputedStyle($('#main .title-in')).fontFamily)).includes('Courier New'), 'and so does a font');
+    const steady = async what => { const s = []; await ev(() => { window.__inkN = 0; window.__inkMo = window.__inkMo || new MutationObserver(m => { window.__inkN += m.length; }); __inkMo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['data-ink', 'data-ink-k', 'data-ink-s'] }); });
+      for (let i = 0; i < 20; i++) { s.push(await ev(() => [$('#lookcss').textContent, ($('#inkguard') || {}).textContent, getComputedStyle($('#main .title-in')).color, ...[...document.querySelectorAll('#main .pmeta, #main .list .row .meta b, #main .playbig, #main .pbtn')].slice(0, 6).map(e => getComputedStyle(e).color)].join('|'))); await sleep(100); }
+      const n = await ev(() => window.__inkN); ok(new Set(s).size === 1 && n < 4, what + ': the page stays steady for 2 seconds (no flicker)', { states: new Set(s).size, inkChanges: n }); };
+    await steady('after a title colour and font');
+    await w.locator('#modal .lt-sw[data-act="look-sw"][data-id="all"]').first().click(); await sleep(300); /* the cover's own colour for the whole page: dark on a dark page, so the contrast guard steps in */
+    await steady('after a whole-page colour');
+    await w.locator('#modal select[data-lkpart="all"]').selectOption('Georgia'); await sleep(300);
+    await steady('after a whole-page font');
+    ok(await ev(() => getComputedStyle($('#main .pmeta')).fontFamily.includes('Georgia') && skinOver()), 'the whole-page font applies while Crystal overrides project themes');
     await ev(() => closeModal()); await sleep(300);
+    await steady('with the window closed');
     await nav('library');
     ok(await ev(() => !document.getElementById('lookcss').textContent.includes('body[data-view="collection"]') || [...document.querySelectorAll('#main .list .row .meta b')].every(b => getComputedStyle(b).color !== 'rgb(255, 34, 102)')), 'a project\'s text colours stay on its own page');
 

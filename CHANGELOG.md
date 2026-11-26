@@ -10,6 +10,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - 3D buttons and the cover shadow now follow the theme you pick: Classic and Night Shift turn them off, the others turn them on, and your own themes use what they were saved with. You can still switch them afterwards.
 - A project's Text & fonts colours and fonts now show as you pick them, and they apply even while Crystal, Movie or Chrome override project themes.
 - A project's text colours no longer leak into lists on other pages.
+- Fixed: changing a project's Text & fonts colour or font could make its page flicker between two colours (and keep flickering after the window closed).
 
 ## 2.0.110 · 2026-11-26
 

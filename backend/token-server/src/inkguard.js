@@ -170,10 +170,14 @@ export function inkGuard(opt) {
     return parts.join(' > '); };
   const report = [], mem = new Map(); let lastKey = null, clean = false;
   const same = (a, b) => !!(a && b) && ratio(a, b) < 1.03 && Math.abs(a[3] - b[3]) < .03;
+  const ownInk = (R, was) => { /* the region's own --ink, --ink2, --ink3 as the page draws them. Re-inked: read with this guard's rules off (not from the
+     parent: a region can set its own ink, like a project page's Text & fonts colour, and reading the parent's made the fix switch on and off) */
+    if (!was || !st || st.disabled) return ['--ink', '--ink2', '--ink3'].map(v => gcs(R).getPropertyValue(v).trim());
+    st.disabled = true; const cs = getComputedStyle(R), t = ['--ink', '--ink2', '--ink3'].map(v => cs.getPropertyValue(v).trim()); st.disabled = false; return t; };
   function region(R, mode, out, depth, TT) {
     const k = String(++keyN), info = { sel: mode.sel, key: k }; report.push(info);
     const sc = scan(R, false), cs = gcs(R), was = !clean && R.getAttribute('data-ink'); /* already re-inked: the theme's ink is read from outside */
-    const T = TT || ['--ink', '--ink2', '--ink3'].map(v => gcs(was && R.parentElement ? R.parentElement : R).getPropertyValue(v).trim()), TV = T.map(col), t1 = TV[0];
+    const T = TT || ownInk(R, was), TV = T.map(col), t1 = TV[0];
     const S = sc.probes.map(p => { const [x, y] = sample(p), bg = bgAt(p.el, x, y); let c = col(p.cs.webkitTextFillColor) || col(p.cs.color); if (!bg || !c || c[3] <= .05) return null;
       const g = sigOf(p.el, R), m = g && mem.get(mode.sel + '|' + g); if (m && same(c, m.ours)) c = m.clean; /* it shows our fix: judge its own colour */
       return { el: p.el, bg, c, g, large: bigText(p.cs) }; }).filter(Boolean);
