@@ -400,6 +400,28 @@ textarea.field { resize: vertical; }
 .toast { position: fixed; z-index: 90; left: 50%; top: calc(18px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -90px); padding: 10px 18px; border-radius: 999px; background: var(--ink); color: var(--onink); font-weight: 700; box-shadow: 0 12px 30px -10px var(--shadow); transition: transform .5s var(--ease); max-width: calc(100% - 32px); text-align: center; }
 .toast.show { transform: translate(-50%, 0); }
 .drop { position: fixed; inset: 12px; z-index: 80; display: grid; place-items: center; border-radius: 32px; border: 2px dashed var(--ink); background: var(--scrim); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: var(--ink); font-size: 24px; font-weight: 700; pointer-events: none; text-align: center; padding: 20px; }
+/* bh-zipimp: a zip over a project page, the import result, Match to an Untitled link (theme colours only, so every skin reads) */
+.zdrop { border-width: 3px; }
+.zd-in { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 580px; }
+.zd-in b { font-size: 26px; line-height: 1.25; } .zd-in b span { text-decoration: underline; text-underline-offset: 5px; overflow-wrap: anywhere; }
+.zd-in small { font-size: 16px; font-weight: 400; color: var(--ink2); line-height: 1.45; }
+.zd-list { margin: 8px 0 0; padding-left: 28px; max-height: 260px; overflow: auto; } .zd-list li { padding: 3px 0; } .zd-list li b { font-weight: 600; } .zd-list li small { color: var(--ink2); margin-left: 8px; font-variant-numeric: tabular-nums; }
+.zd-cov { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+.zd-ut { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 16px; background: var(--panel2); border: 1px solid var(--line); }
+.zd-ut > span { flex: 1; display: flex; flex-direction: column; min-width: 0; } .zd-ut small { color: var(--ink2); font-size: 13px; }
+.ut-row { flex-wrap: nowrap; } .ut-row .field { flex: 1; min-width: 0; } .ut-row .btn { flex: none; }
+.ut-st { margin: 6px 0 0; color: var(--ink2); min-height: 1.5em; }
+.ut-sec { margin-top: 12px; } .ut-top { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+.ut-covs { display: flex; align-items: center; gap: 10px; color: var(--ink2); } .ut-covs figure { margin: 0; text-align: center; } .ut-covs figcaption { font-size: 12.5px; color: var(--ink2); margin-top: 4px; }
+.ut-cv { display: block; width: 108px; height: 108px; border-radius: 10px; object-fit: cover; background: var(--panel2); box-shadow: 0 0 0 1px var(--line); }
+.ut-opts { flex: 1; min-width: 250px; display: flex; flex-direction: column; gap: 2px; }
+.ut-o { align-items: flex-start; } .ut-o input { margin-top: 3px; } .ut-o span { display: flex; flex-direction: column; } .ut-o b { font-weight: 600; } .ut-o small { color: var(--ink2); font-size: 12.5px; } .ut-o input:disabled + span { opacity: .6; cursor: default; }
+.ut-h { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); margin: 0 0 6px; }
+.ut-list { list-style: none; margin: 0; padding: 0; max-height: 250px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); }
+.ut-list li { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-top: 1px solid var(--line); } .ut-list li:first-child { border-top: 0; }
+.ut-n { width: 24px; text-align: right; color: var(--ink2); font-variant-numeric: tabular-nums; flex: none; }
+.ut-t { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ut-t b { font-weight: 600; overflow-wrap: anywhere; } .ut-t small { color: var(--ink2); font-size: 12.5px; }
+.ut-list li.miss .ut-t small { font-style: italic; }
 
 /* credits */
 .credits { position: fixed; inset: 0; z-index: 100; background: #000; color: #fff; display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; cursor: pointer; overflow: hidden; }
@@ -4223,7 +4245,7 @@ function renderList() {
   if (pc && isFolder(pc)) { el.innerHTML = ''; return; }
   if (pc && cutsShown(pc) && cutIds(pc).length) { el.innerHTML = `<div class="empty"><p><b>No songs on the tracklist</b></p></div>` + cutsHTML(pc); return; } /* bh-addlib */
   const filtered = S.tracks.length > 0;
-  el.innerHTML = `<div class="empty"><p><b>${inCol ? 'No songs' : filtered ? 'No matches' : 'Your library is empty'}</b></p><p class="faint">${inCol ? 'Add audio files, or drag songs onto this project in the sidebar.' : filtered ? 'Try another search or filter.' : 'Drag audio files here or click Add music.'}</p>${filtered && !inCol ? (S.libQ ? '<div class="crow"><button class="btn" data-act="libq-clear">Clear search</button></div>' : '') : `<div class="crow"><button class="btn primary" data-act="add">${inCol ? 'Add songs' : 'Add music'}</button></div>`}</div>`;
+  el.innerHTML = `<div class="empty"><p><b>${inCol ? 'No songs' : filtered ? 'No matches' : 'Your library is empty'}</b></p><p class="faint">${inCol ? 'Drop audio files or a project .zip here (an Untitled download works too), or choose Add songs.' : filtered ? 'Try another search or filter.' : 'Drag audio files here or click Add music.'}</p>${filtered && !inCol ? (S.libQ ? '<div class="crow"><button class="btn" data-act="libq-clear">Clear search</button></div>' : '') : `<div class="crow"><button class="btn primary" data-act="add">${inCol ? 'Add songs' : 'Add music'}</button></div>`}</div>`;
 }
 
 const albumArt = c => isFolder(c) ? folderFace(c, 210) /* bh-folders: its icon or its projects' covers */ : artOf(c) ? `<img src="${lod(artOf(c), 210)}"${lodAttr(artOf(c), 210)} alt="" draggable="false">` : isFolder(c) && kidsOf(c).length ? folderArt(c) : `<span class="acard-ph" style="${cover(c.h1, c.h2)}"></span>${isMine(c) ? `<span class="acard-disc">${ico('disc', 44)}</span>` : ''}`;
@@ -4786,6 +4808,8 @@ function openModal(kind, id, x = {}) {
     <div class="qrbox"><video id="qr-video" playsinline muted></video><div class="qr-frame"><i></i></div><p class="qr-msg" id="qr-msg">Starting camera…</p></div>
     <div class="crow"><div class="sel box wide" style="flex:1;min-width:0"><select id="qr-cam" aria-label="Camera"><option value="">Default camera</option></select></div><button class="btn sm" data-act="qr-photo">${ico('image', 14)} Use a photo</button></div>
     <div id="qr-result"></div>`;
+  } else if (kind === 'zipdone') { h = zipDoneHTML(id); /* bh-zipimp */
+  } else if (kind === 'utmatch') { h = utHTML(id);
   } else if (kind === 'import') {
     h = `<h2>Import from Untitled</h2>
     <p class="faint">Browsers cannot read untitled.stream pages directly, so this requires two steps. The link is saved on the project.</p>
@@ -4795,8 +4819,8 @@ function openModal(kind, id, x = {}) {
     <div class="dropzone" id="m-drop">${ico('import', 26)}<b>Drop the .zip here</b><span class="faint small">or loose audio and image files</span><button class="btn sm primary" data-act="zip-pick">Choose files</button></div>
     <p class="faint small" id="m-status" role="status"></p>`;
   }
-  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end">${EDIT_KINDS.includes(kind) && !x.isNew ? '<button class="btn edit-rev" data-act="edit-revert" title="Put everything back the way it was when this window opened">Revert changes</button><span class="grow"></span>' : ''}<button class="btn" data-act="${EDIT_KINDS.includes(kind) && !x.isNew ? 'edit-cancel' : 'close-modal'}">${kind === 'import' || kind === 'profile' || kind === 'cloudmgr' || kind === 'themes' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'cdkit' ? `<button class="btn primary" data-act="cd-kitgo">${ico('down', 14)} Export</button>` : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'folddel' ? folderDelBtns(id) : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}${kind === 'look' || kind === 'looktext' ? '<button class="btn primary" data-act="edit-save">Save</button>' : ''}</div>`;
-  md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle' || kind === 'family' || kind === 'cloudmgr'); md.classList.toggle('xwide', kind === 'cloudmgr' || kind === 'themes'); md.classList.toggle('covm', kind === 'covers' || kind === 'covcam' || kind === 'trackmenu' || kind === 'ficon'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
+  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end">${EDIT_KINDS.includes(kind) && !x.isNew ? '<button class="btn edit-rev" data-act="edit-revert" title="Put everything back the way it was when this window opened">Revert changes</button><span class="grow"></span>' : ''}<button class="btn" data-act="${EDIT_KINDS.includes(kind) && !x.isNew ? 'edit-cancel' : 'close-modal'}">${kind === 'import' || kind === 'profile' || kind === 'cloudmgr' || kind === 'themes' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' || kind === 'zipdone' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'utmatch' ? `<button class="btn primary" data-act="ut-apply" id="ut-apply" ${UI.ut && UI.ut.res ? '' : 'disabled'}>Apply</button>` : ''}${kind === 'cdkit' ? `<button class="btn primary" data-act="cd-kitgo">${ico('down', 14)} Export</button>` : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'folddel' ? folderDelBtns(id) : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}${kind === 'look' || kind === 'looktext' ? '<button class="btn primary" data-act="edit-save">Save</button>' : ''}</div>`;
+  md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle' || kind === 'family' || kind === 'cloudmgr' || kind === 'utmatch'); md.classList.toggle('xwide', kind === 'cloudmgr' || kind === 'themes'); md.classList.toggle('covm', kind === 'covers' || kind === 'covcam' || kind === 'trackmenu' || kind === 'ficon'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
   md.classList.toggle('dsm', kind === 'details'); if (kind !== 'details') md.classList.remove('dsv'); /* Song Details sheet (bh-details) */
   if (kind === 'qr') qrStart();
   if (kind === 'addtrack') setTimeout(() => { const i = $('#at-q'); if (i) i.focus(); }, 60);
@@ -9006,6 +9030,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.89', d: '2026-11-26', items: ['Drop a project zip onto a project page, onto a project in the sidebar, or choose it in Add songs. The songs are added in order (from the numbers in the file names and the tags), disc folders become discs, and the zip\'s cover is used if the project has none. Untitled downloads and Compass exports both work.', 'Match to an Untitled link (project ⋯ menu, or after a zip import): paste the Untitled project link to put the tracklist in Untitled\'s order and use its current cover art. A preview shows the new order, any unmatched songs and the cover before anything changes. Also on the web player.'] },
   { v: '2.0.88', d: '2026-11-26', items: ['A Mac version of Compass Music Player (test build), for Apple Silicon and Intel Macs.', 'On a Mac, a new full version opens the download page instead of the Windows installer. Fixes still install by themselves.'] },
   { v: '2.0.87', d: '2026-11-26', items: ['CD Creator works like Photoshop: a menu bar (File, Edit, Image, Layer, Select, Filter, View, Window), and panels you can dock left or right, float (up to 6), group into tabs, resize, collapse to icons and reopen from Window. Workspaces: Essentials, Painting, Typography and 3D, with Reset.', 'New panels: History, Color, Swatches, Character, Paragraph, Adjustments, Navigator and Info.', 'New tools with Photoshop\'s shortcuts: Marquee (M), Lasso (L), Magic Wand (W), Brush (B), Eraser (E), Paint Bucket and Gradient (G), Eyedropper (I), Crop (C), Free Transform with skew and flip (Ctrl+T), rulers and guides (Ctrl+R).', 'Adjustment layers (Brightness/Contrast, Levels, Curves, Hue/Saturation, Color Balance, Black & White, Invert), layer masks, clipping masks (Ctrl+Alt+G), Merge Down, and filters (Gaussian Blur, Sharpen, Add Noise, Motion Blur). Everything shows on the 3D case and in exports.', 'Pictures in vinyl designs and in designs kept under Designs now load at start-up, back up and sync like the rest.'] },
   { v: '2.0.86', d: '2026-11-26', items: ['CD Creator: a new Content Drawer, modelled on Unreal Engine\'s. Press Ctrl+Space or the Content Drawer button. It has a folder per project with your own subfolders, tags (logo, back, disc and others) with filters and search, Assign to Part, and a For this part filter. Drag an asset onto the canvas or a part to place it. Dock in Layout keeps it open.', 'Player bar: right-click it to switch between the Waveform bar and the Classic bar.', 'The devices button stays in the player bar while Playback sync is off, and offers to turn it on (app and web player).'] },
@@ -10195,7 +10220,7 @@ function cloudProgHTML() { const P = UI.cloudProg; if (!P) return ''; const pct 
 /* upload widget, bottom right: each file as it goes up, with its own bar. A file goes up in one piece, so its bar is
    estimated from the speed so far and waits at 95% until the cloud confirms it; the bar at the top is exact. */
 const UP = { items: [], t: null, rate: 2e3, min: true }; // min: the compact pill (song + its bar); click it for the list
-function upStart(items, label) { clearTimeout(UP.hide); UP.label = label || ''; UP.quiet = !/^(Uploading|Downloading|Downloading update|Saving|Saving to cloud|Auto-saving)$/.test(UP.label); /* the widget only shows for saving, uploading and downloading; other jobs run quietly */ UP.items = items.map(x => ({ ...x, st: 'wait', pct: 0 })); UP.done = false; UP.err = null; upPaint(); clearInterval(UP.t); UP.t = setInterval(upTick, 150); }
+function upStart(items, label) { clearTimeout(UP.hide); UP.label = label || ''; UP.quiet = !/^(Uploading|Downloading|Downloading update|Saving|Saving to cloud|Auto-saving|Importing)$/.test(UP.label); /* the widget only shows for saving, uploading and downloading; other jobs run quietly */ UP.items = items.map(x => ({ ...x, st: 'wait', pct: 0 })); UP.done = false; UP.err = null; upPaint(); clearInterval(UP.t); UP.t = setInterval(upTick, 150); }
 function upStep(k, st) { const it = UP.items.find(x => x.k === k); if (!it) return; const now = performance.now();
   if (st === 'up') { it.st = 'up'; it.t0 = now; it.pct = 0; }
   if (st === 'done') { if (it.t0 && it.size) { const r = it.size * Math.max(1, UP.items.filter(x => x.st === 'up').length) / Math.max(1, now - it.t0); UP.rate = UP.rate * .6 + r * .4; } it.st = 'done'; it.pct = 100; }
@@ -10220,7 +10245,7 @@ function upPaint() { if (UP.quiet) { const q = document.getElementById('upw'); i
   if (UP.min) { const it = L[cur >= 0 ? cur : Math.max(0, done - 1)] || L[0], p2 = UP.done && !UP.err ? 100 : it.st === 'done' ? 100 : Math.round(it.pct);
     const verb = UP.label || 'Uploading', n2 = UP.done ? all : Math.min(all, done + 1);
     el.innerHTML = `<button class="up-pill" data-act="up-min" title="${UP.err ? esc(UP.err) : verb + ' · ' + n2 + ' of ' + all + ' · click for details'}"><span class="up-pt"><b>${UP.err ? verb + ' stopped' : UP.done ? (all > 1 ? 'All done' : 'Done') : esc(it.name)}</b><small>${UP.done && !UP.err ? esc(all > 1 ? all + ' files' : it.name) : verb + (all > 1 ? ' · ' + n2 + ' of ' + all : '')}</small></span><span class="up-rw ${UP.err ? 'err' : UP.done ? 'ok' : ''}"><span class="up-ring" style="--p:${UP.done ? 100 : p2}"></span><span class="up-in">${UP.err ? ico('x', 13) : UP.done ? ico('check', 14) : p2 + '<small>%</small>'}</span></span></button>${UP.done ? `<button class="up-x" data-act="up-close" aria-label="Close" title="Close">${ico('x', 12)}</button>` : ''}`; return; }
-  const verb = UP.label || 'Uploading', what = { Uploading: 'Uploading to the cloud', Downloading: 'Downloading from the cloud', Exporting: 'Exporting', Saving: 'Saving' }[verb] || verb; el.innerHTML = `<header><b>${UP.err ? verb + ' stopped' : UP.done ? 'All done' : what}</b><small>${UP.err ? esc(UP.err) : `${done} of ${all}`}</small><button class="ico" data-act="up-min" aria-label="Fold" title="Fold">${ico('down', 14)}</button>${UP.done ? `<button class="ico" data-act="up-close" aria-label="Close" title="Close">${ico('x', 13)}</button>` : ''}</header>
+  const verb = UP.label || 'Uploading', what = { Uploading: 'Uploading to the cloud', Downloading: 'Downloading from the cloud', Exporting: 'Exporting', Saving: 'Saving', Importing: 'Importing into the project' }[verb] || verb; el.innerHTML = `<header><b>${UP.err ? verb + ' stopped' : UP.done ? 'All done' : what}</b><small>${UP.err ? esc(UP.err) : `${done} of ${all}`}</small><button class="ico" data-act="up-min" aria-label="Fold" title="Fold">${ico('down', 14)}</button>${UP.done ? `<button class="ico" data-act="up-close" aria-label="Close" title="Close">${ico('x', 13)}</button>` : ''}</header>
     <span class="up-all"><i style="width:${pct}%"></i></span>${UP.min ? '' : `<ul>${show.map(row).join('')}</ul>${all > from + 4 ? `<p class="faint small">${all - from - 4} more waiting</p>` : ''}`}`;
   { const el = $('#upw'); if (el) document.body.style.setProperty('--upwh', el.offsetHeight + 'px'); } // toasts sit above the upload widget
 }
@@ -10679,6 +10704,7 @@ async function webEditApply(C, o, E) { /* true: changed something; false: nothin
       if (typeof f.desc === 'string') c.desc = f.desc;
       if (f.meta) { const m = { ...(c.meta || {}), ...f.meta }; c.meta = Object.fromEntries(Object.entries(m).filter(x => x[1])); }
       if ('cutsHidden' in f) c.cutsHidden = !!f.cutsHidden; /* bh-addlib */
+      if (typeof f.source === 'string' && /^https:\/\/(www\.)?untitled\.stream\//i.test(f.source)) c.source = f.source; /* bh-zipimp: the Untitled link a project was matched to on the web */
       if ('noCloud' in f) { syncApply(c, f.noCloud ? 'local' : 'cloud'); if (f.noCloud && S.cloud && S.cloud.fp) Reflect.deleteProperty(S.cloud.fp, c.id); } /* bh-cloudset: Keep on this computer / Sync to cloud, chosen in another client's Settings */
       return true; }
     case 'addCover': case 'setCover': { const id = o.coverId, k = 'art:' + id; c.covers = c.covers || []; /* addCover: one more cover in the project's list; setCover: and it's the cover */
@@ -11800,6 +11826,18 @@ async function saveToDataFolder(c, o = {}) {
   const r = await tpDesktop.pdir.write(dir, files); if (!r || !r.ok) return toast("Couldn't save: " + ((r && r.error) || 'unknown error'));
   if (!o.dir) c.savedAt = Date.now(); save(); if (!o.quiet) toast((o.dir ? 'Copy saved to ' : 'Saved to ') + dir);
 }
+/* the songs of a project.json (and their versions) into project c; also used to import a project download into an open project (bh-zipimp) */
+async function restoreTracks(c, meta, byPath, opt = {}) {
+  const ids = [];
+  for (const [i, mt] of meta.tracks.entries()) {
+    if (!mt || typeof mt !== 'object' || (opt.skip && opt.skip(mt))) continue;
+    const e = mt.file && byPath(mt.file); const t = newTrack(e ? e.blob : null, mt.title, mt.artist, { features: mt.features || [], featInTitle: !!mt.featInTitle, status: ST[mt.status] ? mt.status : 'demo', bpm: +mt.bpm || 0, /* a number, never text: an imported project.json can't carry markup in here */ key: mt.key || '', tags: mt.tags || '', lyrics: mt.lyrics || '', ext: mt.ext });
+    if (e) { const u = URL.createObjectURL(e.blob); srcs[t.id] = u; t.dur = await probeDur(u); await DB.put(t.id, e.blob); t.size = e.blob.size; if (opt.added) opt.added.push([t, new File([e.blob], e.name || (safeName(mt.title || 'Song') + '.' + (t.ext || 'mp3')), { type: e.blob.type })]); } else { t.file = false; t.dur = mt.dur || 180; }
+    for (const v of mt.versions || []) { const ve = byPath(v.file); if (!ve) continue; const id = uid(), u = URL.createObjectURL(ve.blob); srcs[id] = u; await DB.put(id, ve.blob); t.versions.push({ id, name: v.name, dur: v.dur || await probeDur(u), added: v.added || Date.now() }); if (mt.ver === v.id) t.ver = id; }
+    S.tracks.push(t); c.tracks.push(t.id); ids.push(t.id); if (opt.prog) opt.prog((i + 1) / meta.tracks.length);
+  }
+  return ids;
+}
 async function restoreProject(ents, metaEnt) {
   const meta = JSON.parse(await metaEnt.blob.text()), base = metaEnt.path.replace(/project\.json$/, '');
   const byPath = p => ents.find(e => e.path === base + p);
@@ -11808,16 +11846,255 @@ async function restoreProject(ents, metaEnt) {
   const c = newProject(chosen.name); syncApply(c, chosen.sync); Object.assign(c, { type: meta.project.type, desc: meta.project.desc || '', tags: meta.project.tags || [], viz: meta.project.viz || 'bars', vis: meta.project.vis || 'private', source: meta.project.source, targetDate: meta.project.targetDate || ((meta.timeline || []).find(i => i.kind === 'release' && i.date) || {}).date || null });
   if (meta.project.look) { const L = JSON.parse(JSON.stringify(meta.project.look)), bf = L.bg && L.bg.file && byPath(L.bg.file); if (L.bg) { delete L.bg.file; delete L.bg.img; }
     if (bf) { const key = 'bg:' + c.id; await DB.put(key, bf.blob); srcs[key] = URL.createObjectURL(bf.blob); L.bg.img = key; } else if (L.bg && L.bg.kind === 'image') L.bg.kind = ''; c.look = L; }
-  for (const mt of meta.tracks) {
-    const e = mt.file && byPath(mt.file); const t = newTrack(e ? e.blob : null, mt.title, mt.artist, { features: mt.features || [], featInTitle: !!mt.featInTitle, status: ST[mt.status] ? mt.status : 'demo', bpm: +mt.bpm || 0, /* a number, never text: an imported project.json can't carry markup in here */ key: mt.key || '', tags: mt.tags || '', lyrics: mt.lyrics || '', ext: mt.ext });
-    if (e) { const u = URL.createObjectURL(e.blob); srcs[t.id] = u; t.dur = await probeDur(u); await DB.put(t.id, e.blob); } else { t.file = false; t.dur = mt.dur || 180; }
-    for (const v of mt.versions || []) { const ve = byPath(v.file); if (!ve) continue; const id = uid(), u = URL.createObjectURL(ve.blob); srcs[id] = u; await DB.put(id, ve.blob); t.versions.push({ id, name: v.name, dur: v.dur || await probeDur(u), added: v.added || Date.now() }); if (mt.ver === v.id) t.ver = id; }
-    S.tracks.push(t); c.tracks.push(t.id);
-  }
+  await restoreTracks(c, meta, byPath);
   for (const cv of meta.project.covers || []) { const e = byPath(cv.file); if (e) { const keep = c.cover; await addCover(c, e.blob); if (!cv.active && keep) c.cover = keep; } }
   if (chosen.cover && chosen.cover.file) await addCover(c, chosen.cover.file); else if (chosen.cover === false) c.cover = null;
   if (meta.artist && (S.concept.artist === 'Artist Name' || !S.concept.artist)) S.concept.artist = meta.artist;
   S.cols.push(c); S.view = 'collection'; S.colId = c.id; closeModal(); toast('Restored ' + c.name); refresh();
+}
+
+/* ---------- bh-zipimp: a zip dropped on a project page (or chosen with Add songs) goes into that project ----------
+   Audio at any folder depth, zips inside the zip, disc folders ("Disc 2", "CD2"), the track order from the file names ("01 ", "1. ",
+   "01 - ") or their tags, the cover (cover/front/artwork/folder.*, else the largest square picture), a Compass Music Player download
+   (project.json) or Export for release (release.json), and Untitled downloads. macOS leftovers (__MACOSX, ._*, .DS_Store) are skipped.
+   The songs are stored, measured, copied to the data folder and analysed the same way as songs added with Add songs. */
+const ZJUNK = p => /(^|\/)__MACOSX\//i.test(p) || /(^|\/)(\._[^/]*|\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(p);
+const ZIMG = /\.(jpe?g|png|webp|gif)$/i, ZDISC = /^(?:disc|disk|cd)[\s._-]*(\d{1,2})(?!\d)/i, ZCOVER = /^(cover|front|artwork|folder|album ?art)\b/i;
+const zipWanted = n => AUD.test(n) || ZIMG.test(n) || /^(project|release)\.json$/i.test(n) || /\.zip$/i.test(n);
+const zipMime = n => { const x = (n.match(/\.([a-z0-9]+)$/i) || [, ''])[1].toLowerCase(); return ({ mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac', ogg: 'audio/ogg', opus: 'audio/ogg', aif: 'audio/aiff', aiff: 'audio/aiff', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', json: 'application/json' })[x] || ''; };
+async function zipEnts(src, pre, depth, st) { // the files we can use in a zip, and in the zips inside it
+  const z = await JSZip.loadAsync(src), list = Object.values(z.files).filter(e => !e.dir && !ZJUNK(e.name) && zipWanted(e.name.split('/').pop())), out = [];
+  for (const e of list) {
+    const name = e.name.split('/').pop(), path = pre + e.name, D = e._data || {};
+    if ((st.bytes += D.uncompressedSize || 0) > 6e9 || ++st.n > 3000) throw Object.assign(new Error('That zip holds more than Compass Music Player can import at once. Unzip it and add the songs in parts.'), { big: 1 });
+    if (/\.zip$/i.test(name)) { if (depth < 3) { try { out.push(...await zipEnts(await e.async('blob'), path.replace(/\.zip$/i, '') + '/', depth + 1, st)); } catch (x) { if (x.big) throw x; st.bad++; } } continue; }
+    const b = await e.async('blob'); out.push({ name, path, blob: new File([b], name, { type: zipMime(name) }) });
+    st.done += D.compressedSize || 0; if (st.prog) st.prog();
+  }
+  return out;
+}
+async function zipSquare(imgs) { // the largest square picture
+  let best = null, area = 0;
+  for (const e of imgs.slice(0, 40)) { try { const bm = await createImageBitmap(e.blob), w = bm.width, h = bm.height; bm.close(); if (Math.abs(w - h) <= .03 * Math.max(w, h) && w * h > area) { area = w * h; best = e; } } catch (x) { } }
+  return best;
+}
+const zipDup = c => new Set(c.tracks.map(trk).filter(t => t && t.size).map(t => utK1(t.title) + '|' + t.size)); // the same song (title and size) is not added twice
+async function importZipInto(c, files) {
+  files = [...files]; if (!c || !files.length) return;
+  if (!window.JSZip && files.some(f => /\.zip$/i.test(f.name))) return toast('Zip support did not load. Unzip the download and drop the files instead.');
+  if (UI.zipBusy) return toast('An import is already running. Please wait for it to finish.');
+  UI.zipBusy = true; const total = files.reduce((a, f) => a + (f.size || 0), 0), label = files.length === 1 ? files[0].name : plural(files.length, 'file');
+  const k = 'zimp:' + uid(), widget = total > 5e6 && !(UP.items.length && !UP.done), st = { bytes: 0, n: 0, bad: 0, done: 0 }; // the upload widget, unless it is busy with the cloud
+  const prog = f => { if (widget) upProg(k, Math.max(0, Math.min(1, f))); };
+  st.prog = () => prog(Math.min(.5, st.done / Math.max(1, total) * .5));
+  if (widget) { upStart([{ k, name: label, size: total }], 'Importing'); upStep(k, 'up'); } else toast('Opening ' + label + '…');
+  let R = null, err = null;
+  try {
+    const ents = [];
+    for (const f of files) { if (/\.zip$/i.test(f.name)) { try { ents.push(...await zipEnts(f, f.name.replace(/\.zip$/i, '') + '/', 0, st)); } catch (e) { if (e.big) throw e; st.bad++; } }
+      else if (!ZJUNK(f.name) && zipWanted(f.name)) ents.push({ name: f.name, path: f.webkitRelativePath || f.name, blob: f }); }
+    R = await zipFill(c, ents, prog, st);
+  } catch (e) { err = e.message || String(e); }
+  finally { UI.zipBusy = false; }
+  if (widget) { upStep(k, err ? 'err' : 'done'); upEnd(err); }
+  if (err) return toast(err);
+  UI.zipRes = R; if (!UI.modal) { clearTimeout(toast.t); $('#toast').classList.remove('show'); openModal('zipdone', c.id); } else toast(`Added ${plural(R.ids.length, 'song')} to ${c.name}`); // the result replaces the "Opening…" notice
+}
+async function zipFill(c, ents, prog, st) {
+  const had = c.tracks.length, R = { id: c.id, ids: [], dup: 0, failed: 0, bad: st.bad, cover: 'none', zipCover: null, renamed: null, artist: null, kind: 'files' }, have = zipDup(c);
+  const pj = ents.find(e => /^project\.json$/i.test(e.name));
+  if (pj) { let meta = null; try { meta = JSON.parse(await pj.blob.text()); } catch (e) { } if (meta && meta.project && Array.isArray(meta.tracks)) return zipRestore(c, ents, pj, meta, R, prog, have); }
+  const auds = ents.filter(e => AUD.test(e.name));
+  if (!auds.length) throw new Error(st.bad ? 'That zip could not be opened' : 'No audio found in that zip');
+  let rel = null; { const rj = ents.find(e => /^release\.json$/i.test(e.name)); if (rj) { try { const j = JSON.parse(await rj.blob.text()); if (j && Array.isArray(j.tracks)) { rel = j; R.kind = 'release'; } } catch (e) { } } } // Export for release: its exact titles
+  const dirOf = p => p.split('/').slice(0, -1).join('/'), dirs = [...new Set(auds.map(a => dirOf(a.path)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const discOfDir = d => { const sg = d.split('/'); for (let i = sg.length - 1; i >= 0; i--) { const m = sg[i].match(ZDISC); if (m) return +m[1]; } return null; };
+  const seq = {}; dirs.forEach(d => { seq[d] = startsNumbered(auds.filter(a => dirOf(a.path) === d).map(a => a.name)); });
+  const P = [];
+  for (const e of auds) {
+    const tags = /\.mp3$/i.test(e.name) ? await readID3(e.blob) : {}, d = dirOf(e.path), pn = parseName(e.name, { seq: seq[d], artists: [tags.TPE1, tags.TPE2, rel && rel.artist] });
+    const num = tags.TRCK ? parseInt(tags.TRCK, 10) : pn.num, disc = discOfDir(d) || (tags.TPOS ? parseInt(tags.TPOS, 10) : null) || pn.disc;
+    let title = tags.TIT2 ? parseName(tags.TIT2, { artists: [tags.TPE1] }).title : pn.title;
+    if (rel && num > 0 && rel.tracks[num - 1] && typeof rel.tracks[num - 1].title === 'string' && dirs.length === 1) title = rel.tracks[num - 1].title.slice(0, 200);
+    P.push({ e, tags, num: Number.isFinite(num) ? num : null, disc: Number.isFinite(disc) && disc > 0 ? disc : null, dir: dirs.indexOf(d), title });
+  }
+  P.sort((a, b) => ((a.disc || 1) - (b.disc || 1)) || (a.dir - b.dir) || ((a.num ?? 999) - (b.num ?? 999)) || a.e.name.localeCompare(b.e.name, undefined, { numeric: true }));
+  const partist = modeOf(P.map(p => p.tags.TPE2 || p.tags.TPE1).filter(Boolean)) || (rel && typeof rel.artist === 'string' ? rel.artist : '');
+  const album = modeOf(P.map(p => p.tags.TALB).filter(Boolean)) || (rel && typeof rel.title === 'string' ? rel.title : '');
+  const added = [], discNo = {}, SPLIT = /\s*(?:,|&|\bfeat\.?|\bft\.?|\bfeaturing)\s*/i;
+  for (const [i, p] of P.entries()) {
+    const f = p.e.blob; prog(.5 + .5 * i / P.length);
+    if (have.has(utK1(p.title) + '|' + f.size)) { R.dup++; continue; }
+    const people = (p.tags.TPE1 || partist || '').split(SPLIT).map(s => s.trim()).filter(Boolean); let title = p.title, inT = [];
+    const fm = title.match(/\s*[\(\[](?:feat\.?|ft\.?|featuring)\s+([^\)\]]+)[\)\]]\s*$/i); if (fm) { inT = fm[1].split(/\s*(?:,|&)\s*/).filter(Boolean); title = title.slice(0, fm.index).trim(); }
+    const main = people[0] || '', ft = [...new Set([...people.slice(1), ...inT])].filter(x => x && x !== main);
+    const t = newTrack(f, title, main, { features: ft, featInTitle: !!inT.length, status: 'final' }), url = URL.createObjectURL(f);
+    try { await DB.put(t.id, f); } catch (x) { URL.revokeObjectURL(url); R.failed++; continue; }
+    t.dur = await probeDur(url); t.size = f.size; srcs[t.id] = url; S.tracks.push(t); c.tracks.push(t.id); (c.addedAt = c.addedAt || {})[t.id] = Date.now();
+    R.ids.push(t.id); added.push([t, f]); discNo[t.id] = p.disc || 1; have.add(utK1(t.title) + '|' + f.size);
+  }
+  const nums = [...new Set(R.ids.map(id => discNo[id]))].sort((a, b) => a - b);
+  if (nums.length > 1) { // disc folders
+    if (!had) { c.discs = nums.map(() => ({ id: uid(), name: '' })); c.discOf = {}; R.ids.forEach(id => { c.discOf[id] = c.discs[nums.indexOf(discNo[id])].id; }); }
+    else nums.forEach(n => addDisc(c, '', R.ids.filter(id => discNo[id] === n)));
+  } else if (had && hasDiscs(c) && R.ids.length) { const last = c.discs[c.discs.length - 1]; c.discOf = c.discOf || {}; c.tracks.forEach(id => { if (!c.discOf[id]) c.discOf[id] = discOf(c, id); }); R.ids.forEach(id => { c.discOf[id] = last.id; }); } // after the last disc's songs
+  const imgs = ents.filter(e => ZIMG.test(e.name) && !/(^|\/)(3D CD|kit)\//i.test(e.path)), depth = e => e.path.split('/').length;
+  const named = imgs.filter(e => ZCOVER.test(e.name.replace(/\.[^.]+$/, ''))).sort((a, b) => depth(a) - depth(b) || (/^cover/i.test(b.name) - /^cover/i.test(a.name)) || b.blob.size - a.blob.size)[0];
+  const cov = named || await zipSquare(imgs), cb = cov ? cov.blob : ((P.find(p => p.tags.APIC) || {}).tags || {}).APIC || null;
+  await zipCoverName(c, R, cb, had, album, partist);
+  zipDone(c, R, added); return R;
+}
+async function zipCoverName(c, R, cb, had, album, artist) { // the zip's cover if the project has none; its name and artist if the project has none yet
+  if (cb) { if (!c.cover) { try { await addCover(c, cb); R.cover = 'set'; } catch (e) { } } else { R.cover = 'kept'; R.zipCover = cb; } }
+  if (!had && R.ids.length && c.name === 'Untitled project' && album) { c.name = String(album).slice(0, 120); R.renamed = c.name; }
+  if (!(c.artists || []).filter(Boolean).length && artist) { c.artists = [String(artist).split(/\s*(?:,|&|\bfeat\.?|\bft\.?|\bfeaturing)\s*/i)[0].trim().slice(0, 120)].filter(Boolean); R.artist = c.artists[0] || null; }
+}
+function zipDone(c, R, added) {
+  save(); refresh();
+  if (R.ids.length) { setTimeout(() => queueAnalysis(R.ids.map(trk).filter(Boolean).map(keyOf)), 500); copyToDataFolder(c, added); }
+}
+/* our own project download (project.json): the same reading as importing it as a new project, into this one */
+async function zipRestore(c, ents, pj, meta, R, prog, have) {
+  const base = pj.path.replace(/project\.json$/i, ''), byPath = p => ents.find(e => e.path === base + p), had = c.tracks.length, added = []; R.kind = 'project';
+  R.ids = await restoreTracks(c, meta, byPath, { added, prog: f => prog(.5 + .5 * f), skip: mt => { const e = mt.file && byPath(mt.file); if (e && have.has(utK1(String(mt.title || '')) + '|' + e.blob.size)) { R.dup++; return true; } return false; } });
+  R.ids.forEach(id => { (c.addedAt = c.addedAt || {})[id] = Date.now(); });
+  const covs = (meta.project.covers || []).filter(cv => cv && cv.file && byPath(cv.file));
+  if (!c.cover && covs.length) { for (const cv of covs) { const keep = c.cover; await addCover(c, byPath(cv.file).blob); if (!cv.active && keep) c.cover = keep; } R.cover = 'set'; }
+  else if (covs.length) { R.cover = 'kept'; R.zipCover = byPath((covs.find(cv => cv.active) || covs[0]).file).blob; }
+  const pa = Array.isArray(meta.project.artists) ? meta.project.artists.filter(s => typeof s === 'string' && s.trim()) : [];
+  await zipCoverName(c, R, null, had, typeof meta.project.name === 'string' ? meta.project.name : '', pa[0] || (typeof meta.artist === 'string' ? meta.artist : ''));
+  zipDone(c, R, added); return R;
+}
+function zipDoneHTML(id) {
+  const c = col(id), R = UI.zipRes && UI.zipRes.id === id ? UI.zipRes : { ids: [], dup: 0, failed: 0, bad: 0, cover: 'none' }, ts = R.ids.map(trk).filter(Boolean), more = ts.length - 12;
+  const bits = [R.dup ? `${plural(R.dup, 'song')} already in the project ${R.dup === 1 ? 'was' : 'were'} skipped` : '', R.failed ? `${plural(R.failed, 'song')} could not be saved (the disk may be full)` : '', R.bad ? `${plural(R.bad, 'zip')} inside could not be opened` : ''].filter(Boolean);
+  const from = R.kind === 'project' ? ' from a Compass Music Player project download' : R.kind === 'release' ? ' from a Compass Music Player export' : '';
+  return `<h2>Imported into ${esc(c ? c.name : 'the project')}</h2>
+    <p class="faint">${ts.length ? `${plural(ts.length, 'song')} added${from}.` : R.dup ? 'Every song in the zip is already in this project.' : 'No songs were added.'}${bits.length ? ' ' + esc(bits.join('. ')) + '.' : ''}</p>
+    ${ts.length ? `<ol class="zd-list">${ts.slice(0, 12).map(t => `<li><b>${esc(dispTitle(t))}</b><small>${fmt(t.dur || 0)}</small></li>`).join('')}</ol>${more > 0 ? `<p class="faint small">and ${plural(more, 'more song')}</p>` : ''}` : ''}
+    <p class="small zd-cov">${R.cover === 'set' ? `${ico('image', 15)} The cover from the zip is now the project cover.` : R.cover === 'kept' ? `${ico('image', 15)} The project already has a cover, so the cover in the zip was not used. <button class="linkbtn" data-act="zip-cover" data-id="${id}">Use the cover from the zip</button>` : `${ico('image', 15)} The zip has no cover.`}</p>
+    ${R.renamed || R.artist ? `<p class="small" style="margin:0">${R.renamed ? `The project is now named <b>${esc(R.renamed)}</b>${R.artist ? ', by <b>' + esc(R.artist) + '</b>' : ''}.` : `The project artist is now <b>${esc(R.artist)}</b>.`}</p>` : ''}
+    <div class="zd-ut">${ico('link', 20)}<span><b>From Untitled?</b><small>Paste the project's Untitled link to put this tracklist in Untitled's order and get its current cover.</small></span><button class="btn sm" data-act="ut-open" data-id="${id}">Match to an Untitled link…</button></div>`;
+}
+/* the drop overlay: a zip dragged over a project page (or a project in the sidebar) */
+function zipTarget(e) {
+  const el = e.target; if (!el || !el.closest || el.closest('#modal, #ps, #ctx, .dg-ask, #bar')) return null;
+  const pj = el.closest('#side [data-act="col"][data-id]'); if (pj) { const c = col(pj.dataset.id); return dgEditable(c) ? c : null; }
+  const c = S.view === 'collection' && col(S.colId); return c && dgEditable(c) && !cdActive() && el.closest('#main') ? c : null;
+}
+const zipDragging = e => !!e.dataTransfer && [...(e.dataTransfer.items || [])].some(i => i.kind === 'file' && /zip/i.test(i.type || ''));
+function zipOverlay(c) {
+  let o = $('#zdrop'); if (!c) { if (o) o.hidden = true; return; }
+  if (!o) { o = document.createElement('div'); o.id = 'zdrop'; o.className = 'drop zdrop'; o.setAttribute('aria-live', 'polite'); document.body.appendChild(o); }
+  if (o.dataset.id !== c.id) { o.dataset.id = c.id; o.innerHTML = `<div class="zd-in">${ico('import', 44)}<b>Drop to import into <span>${esc(c.name)}</span></b><small>Audio files or a project .zip. Untitled downloads and Compass Music Player exports keep their track order and cover.</small></div>`; }
+  o.hidden = false; $('#drop').hidden = true;
+}
+document.addEventListener('dragover', e => {
+  if (UI.modal || DG.p || !(e.dataTransfer && [...e.dataTransfer.types].includes('Files'))) return;
+  const c = zipDragging(e) && zipTarget(e); if (!c) { zipOverlay(null); return; } // songs alone: the placement handlers show where they go
+  e.preventDefault(); e.stopImmediatePropagation(); e.dataTransfer.dropEffect = 'copy'; zipOverlay(c);
+}, true);
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) zipOverlay(null); }, true);
+document.addEventListener('dragend', () => zipOverlay(null), true);
+document.addEventListener('drop', e => {
+  zipOverlay(null);
+  if (UI.modal || DG.p || !e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+  const fs = [...e.dataTransfer.files]; if (!fs.some(f => /\.zip$/i.test(f.name))) return;
+  const c = zipTarget(e); if (!c) return;
+  e.preventDefault(); e.stopImmediatePropagation(); $('#drop').hidden = true; if (typeof dgOn === 'function') dgOn(false); $$('.dragging, .over, .dropping, .dg-over').forEach(x => x.classList.remove('dragging', 'over', 'dropping', 'dg-over'));
+  importZipInto(c, fs);
+}, true);
+
+/* ---------- bh-zipimp: Match to an Untitled link ----------
+   The worker reads the Untitled project page (POST /v1/untitled/peek); the songs here are matched to its tracklist by title (case,
+   punctuation, accents, "feat." parts, version tags such as "v2", "(final)", "- master", and track numbers do not count), then a preview
+   shows the new order, the songs that did not match on either side, and the new cover. Nothing changes until Apply. */
+const utFold = s => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\u2018\u2019'`\u00b4]/g, '').replace(/\s*&\s*/g, ' and ');
+const UT_FEAT = /\s*[(\[{]\s*(?:feat|ft|featuring|with)\b\.?[^)\]}]*[)\]}]|\s+[-\u2013\u2014]?\s*(?:feat|ft|featuring)\b\.?\s.*$/gi;
+const UT_VER = /\s*[(\[{][^)\]}]*\b(?:demo|final|master(?:ed)?|unmastered|premaster|mix(?:ed|down)?|rough|bounce|wip|draft|explicit|clean|dirty|edit|remaster(?:ed)?|v\s?\d+|ver(?:sion)?\s?\d*|take\s?\d+|alt(?:ernate)?|prod|produced|\d{2,3}\s?bpm|copy|\d{1,2})\b[^)\]}]*[)\]}]/gi;
+const UT_VER_END = /(?:\s+|\s*[-_\u2013\u2014]\s*)(?:v\s?\d+|ver(?:sion)?\s?\d+|final|demo|master(?:ed)?|unmastered|mix\s?\d*|rough|bounce|wip|draft|take\s?\d+|alt)$/i;
+const UT_EXT = /\.(mp3|wav|m4a|aac|flac|ogg|opus|aif|aiff)$/i;
+const utK1 = s => utFold(String(s ?? '').replace(UT_EXT, '')).replace(UT_FEAT, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const utK2 = s => { let x = utFold(String(s ?? '').replace(UT_EXT, '')).replace(UT_FEAT, '').replace(UT_VER, '').replace(/^\s*(?:track\s*)?\d{1,3}\s*[-._)\]]+\s*|^\s*0\d{1,2}\s+/, '').replace(/[_]+/g, ' ').trim(); for (let i = 0; i < 3; i++) x = x.replace(UT_VER_END, '').trim(); return x.replace(/[^a-z0-9]+/g, ' ').trim(); };
+const utK3 = s => utK2(s).replace(/ /g, '');
+function utSim(a, b) { if (a === b) return 1; if (a.length < 2 || b.length < 2) return 0; const bg = s => { const m = new Map(); for (let i = 0; i < s.length - 1; i++) { const g = s.slice(i, i + 2); m.set(g, (m.get(g) || 0) + 1); } return m; }, A = bg(a), B = bg(b); let n = 0; for (const [g, k] of A) n += Math.min(k, B.get(g) || 0); return 2 * n / (a.length + b.length - 2); }
+function utMatch(c, tracks) {
+  const songs = colTracks(c), free = new Set(songs.map(t => t.id)), map = tracks.map(x => ({ n: x.n, title: x.title, tid: null, close: false }));
+  for (const f of [utK1, utK2, utK3]) { // exact first, then without version tags, then without spaces
+    const idx = new Map(); songs.forEach(t => { if (!free.has(t.id)) return; [t.title, dispTitle(t)].forEach(s => { const k = f(s); if (!k) return; const a = idx.get(k) || []; if (!a.includes(t.id)) a.push(t.id); idx.set(k, a); }); });
+    for (const m of map) { if (m.tid) continue; const a = idx.get(f(m.title)), id = a && a.find(x => free.has(x)); if (id) { m.tid = id; free.delete(id); } }
+  }
+  const pairs = []; map.forEach((m, i) => { if (m.tid) return; const a = utK3(m.title); if (a.length < 4) return; songs.forEach(t => { if (!free.has(t.id)) return; const b = utK3(t.title); if (b.length < 4) return; const s = utSim(a, b); if (s >= .84) pairs.push([s, i, t.id]); }); }); // close spellings, most alike first
+  pairs.sort((x, y) => y[0] - x[0]).forEach(([, i, id]) => { if (map[i].tid || !free.has(id)) return; map[i].tid = id; map[i].close = true; free.delete(id); });
+  return { map, extra: songs.filter(t => free.has(t.id)).map(t => t.id) };
+}
+function utOpen(id, link) {
+  const c = col(id); if (!c) return; if (!dgEditable(c)) return toast("This project can't be changed");
+  if (UI.ut && UI.ut.res && UI.ut.res.coverUrl) URL.revokeObjectURL(UI.ut.res.coverUrl);
+  UI.ut = { id, link: link ?? (c.source && /untitled\.stream/i.test(c.source) ? c.source : ''), res: null, m: null, busy: false, msg: '' }; openModal('utmatch', id);
+}
+function utHTML(id) {
+  const c = col(id), U = UI.ut || {};
+  return `<h2>Match to an Untitled link</h2><p class="faint small" style="margin:-4px 0 4px">Compass Music Player reads the tracklist, title, artist and cover of the project on Untitled. You can review every change before it is applied to ${esc(c ? c.name : 'this project')}.</p>
+    <label class="lab" for="ut-link">Untitled link</label><div class="crow ut-row"><input class="field" id="ut-link" placeholder="https://untitled.stream/library/project/…" value="${esc(U.link || '')}" autocomplete="off" spellcheck="false"${U.res ? ' data-nofocus' : ''}><button class="btn" data-act="ut-look">${ico('search', 15)} Look up</button></div>
+    <p class="small ut-st" id="ut-st" role="status" aria-live="polite">${esc(U.msg || '')}</p><div id="ut-body">${c ? utBodyHTML(c) : ''}</div>`;
+}
+function utBodyHTML(c) {
+  const U = UI.ut, R = U && U.res; if (!R) return ''; const M = U.m, matched = M.map.filter(m => m.tid).length;
+  const nameDiff = !!R.title && R.title !== c.name, artDiff = !!R.artist && R.artist !== projArtist(c), canCov = !!R.coverBlob && !R.same;
+  const opt = (id, on, dis, label, small) => `<label class="check ut-o"><input type="checkbox" id="${id}" ${on && !dis ? 'checked' : ''} ${dis ? 'disabled' : ''}><span><b>${label}</b>${small ? `<small>${small}</small>` : ''}</span></label>`;
+  return `<div class="ut-sec ut-top">
+      <div class="ut-covs">${R.coverBlob ? `<figure><span class="ut-cv" style="${pcovFull(c, 200)}"></span><figcaption>Now</figcaption></figure>${ico('chevR', 20)}<figure><img class="ut-cv" src="${R.coverUrl}" alt="The cover on Untitled"><figcaption>On Untitled</figcaption></figure>` : `<p class="faint small">${esc(R.coverErr || 'The Untitled page has no cover that Compass Music Player can use.')}</p>`}</div>
+      <div class="ut-opts">
+        ${opt('ut-o-order', matched > 0, !matched || !R.tracks.length, "Put the tracklist in Untitled's order", R.tracks.length ? `${matched} of ${plural(R.tracks.length, 'song')} on Untitled match songs in this project.${hasDiscs(c) ? ' Each song stays on its disc.' : ''}` : 'Untitled did not list the tracks on this page, so the order cannot be matched.')}
+        ${opt('ut-o-cover', canCov, !canCov, 'Use the cover from Untitled', R.same ? 'The project already uses this cover.' : R.coverBlob ? (c.cover ? 'The current cover is kept under Select cover.' : 'The project has no cover yet.') : 'No cover to use.')}
+        ${nameDiff ? opt('ut-o-name', false, false, `Use the title “${esc(R.title)}”`, `Now “${esc(c.name)}”`) : ''}
+        ${artDiff ? opt('ut-o-artist', false, false, `Use the artist “${esc(R.artist)}”`, projArtist(c) ? `Now “${esc(projArtist(c))}”` : 'The project has no artist yet.') : ''}
+      </div></div>
+    ${R.tracks.length ? `<div class="ut-sec"><h3 class="ut-h">Tracklist on Untitled</h3><ol class="ut-list">${M.map.map(m => { const t = m.tid && trk(m.tid); return `<li class="${t ? (m.close ? 'close' : 'ok') : 'miss'}"><span class="ut-n">${m.n}</span><span class="ut-t"><b>${esc(m.title)}</b><small>${t ? (m.close ? 'Close match: ' : 'Matches ') + esc(dispTitle(t)) : 'Not in this project'}</small></span>${t ? ico(m.close ? 'alert' : 'check', 15) : ''}</li>`; }).join('')}</ol></div>` : ''}
+    ${R.tracks.length && M.extra.length ? `<div class="ut-sec"><h3 class="ut-h">In this project, not on Untitled</h3><ul class="ut-list">${M.extra.map(id => trk(id)).filter(Boolean).map(t => `<li class="miss"><span class="ut-n">·</span><span class="ut-t"><b>${esc(dispTitle(t))}</b><small>Stays after the matched songs</small></span></li>`).join('')}</ul></div>` : ''}`;
+}
+async function utCoverBlob(path) { // through the worker: the desktop page can't read untitled.stream itself
+  if (UI.utTest && UI.utTest.cover) return UI.utTest.cover(path);
+  if (!/^\/v1\/untitled\/cover\/[A-Za-z0-9_.-]+$/.test(String(path))) throw new Error('The cover link from Untitled is not valid');
+  const r = await fetch(STORE_API + path); if (!r.ok) { let m = ''; try { m = (await r.json()).error; } catch (e) { } throw new Error(m || 'The cover could not be downloaded'); }
+  const b = await r.blob(); if (!/^image\/(jpeg|png|webp|gif|avif)$/.test(b.type) || b.size > 15 * 1024 * 1024) throw new Error('The cover on Untitled is not a picture Compass Music Player can use');
+  return b;
+}
+async function utSameCover(c, b) { if (!c.cover) return false; try { const old = await DB.get('art:' + c.cover); if (!old || old.size !== b.size) return false; const h = async x => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await x.arrayBuffer()))].join(','); return (await h(old)) === (await h(b)); } catch (e) { return false; } }
+async function utLook() {
+  const U = UI.ut; if (!U || U.busy) return; const c = col(U.id); if (!c) return;
+  const inp = $('#ut-link'), link = (inp ? inp.value : U.link || '').trim(); U.link = link;
+  const say = m => { U.msg = m; const e = $('#ut-st'); if (e) e.textContent = m; };
+  if (!link) return say('Paste the link to the project on Untitled first.');
+  if (!/^(https:\/\/)?(www\.)?untitled\.stream\/\S+$/i.test(link)) return say('That is not an Untitled project link. It starts with https://untitled.stream/');
+  const C = UI.utTest || CLD(); if (!C) return say('Sign in to your Compass account to look up Untitled links.');
+  U.busy = true; say('Reading the project on Untitled…'); const btn = $('#modal [data-act="ut-look"]'); if (btn) btn.disabled = true;
+  try {
+    const r = await C.json('POST', '/v1/untitled/peek', { url: link }); if (!r || !r.ok) throw new Error((r && r.error) || 'Untitled could not be read');
+    const d = r.data || {}, tracks = (Array.isArray(d.tracks) ? d.tracks : []).filter(x => x && typeof x.title === 'string' && x.title.trim()).slice(0, 300).map((x, i) => ({ n: i + 1, title: x.title.trim().slice(0, 200) }));
+    const res = { title: String(d.title || '').trim().slice(0, 120), artist: String(d.artist || '').trim().slice(0, 120), tracks, url: typeof d.url === 'string' && /^https:\/\/(www\.)?untitled\.stream\//i.test(d.url) ? d.url : link, coverBlob: null, coverUrl: '', same: false, coverErr: '' };
+    if (typeof d.cover === 'string' && d.cover) { say('Downloading the cover…'); try { const b = await utCoverBlob(d.cover); await createImageBitmap(b).then(bm => bm.close()); res.coverBlob = b; res.coverUrl = URL.createObjectURL(b); res.same = await utSameCover(c, b); } catch (e) { res.coverErr = 'The cover could not be used: ' + (e.message || e); } }
+    if (U.res && U.res.coverUrl) URL.revokeObjectURL(U.res.coverUrl);
+    U.res = res; U.m = utMatch(c, tracks); const n = U.m.map.filter(m => m.tid).length;
+    say(`Found “${res.title || 'Untitled project'}”${res.artist ? ' by ' + res.artist : ''}${tracks.length ? `, ${plural(tracks.length, 'song')} (${n} matched)` : ''}. Review the changes, then choose Apply.`);
+  } catch (e) { say(e.message || String(e)); }
+  finally { U.busy = false; if (btn && btn.isConnected) btn.disabled = false; }
+  if (UI.modal && UI.modal.kind === 'utmatch' && UI.ut === U && U.res) { const b = $('#ut-body'); if (b) b.innerHTML = utBodyHTML(c); const a = $('#ut-apply'); if (a) a.disabled = false; applySlides(); }
+}
+async function utApply() {
+  const U = UI.ut, c = U && col(U.id); if (!c || !U.res || U.busy) return; const R = U.res, on = id => { const e = $('#' + id); return !!(e && e.checked && !e.disabled); };
+  const want = { order: on('ut-o-order'), cover: on('ut-o-cover'), name: on('ut-o-name'), artist: on('ut-o-artist') }, done = [];
+  U.busy = true; const btn = $('#ut-apply'); if (btn) btn.disabled = true;
+  try {
+    if (want.order) { const ids = U.m.map.map(m => m.tid).filter(id => id && c.tracks.includes(id)); if (ids.length) { const before = c.tracks.join(); c.tracks = [...ids, ...c.tracks.filter(id => !ids.includes(id))]; if (c.tracks.join() !== before) done.push('the tracklist is in Untitled’s order'); else done.push('the tracklist already matched'); } }
+    if (want.cover && R.coverBlob) { await addCover(c, R.coverBlob); done.push('the cover is updated'); }
+    if (want.name && R.title) { c.name = R.title; done.push('the title is changed'); }
+    if (want.artist && R.artist) { const oldA = projArtist(c); c.artists = [R.artist]; cdRenameArtist(c.id, oldA, projArtist(c)); done.push('the artist is changed'); }
+    if (done.length) c.source = R.url; // the link stays on the project (Share › Open on Untitled)
+  } catch (e) { U.busy = false; if (btn) btn.disabled = false; return toast(e.message || 'The changes could not be applied'); }
+  U.busy = false; const url = R.coverUrl; UI.ut = null; save(); closeModal(); refresh(); if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(done.length ? 'Matched to Untitled: ' + done.join(', ') + '.' : 'Nothing was changed');
 }
 
 /* ---------- events ---------- */
@@ -12253,7 +12530,11 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'libtab': S.libTab = k; UI.libArtist = null; S.libQ = ''; refresh(); break;
     case 'ptab': S.projTab = k; UI.cdSel = null; refresh(); if (k === 'cd') requestAnimationFrame(() => { const ps = $('#ps'); if (ps) ps.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); break;
     case 'newcol': { closeDrawer(); const from = { view: S.view, colId: S.colId }, c = newProject(); S.cols.push(c); S.view = 'collection'; S.colId = c.id; refresh(); UI.mCover = null; openModal('proj', c.id, { isNew: true, from }); break; }
-    case 'add': $('#file').accept = S.view === 'library' ? 'audio/*,.zip,application/zip' : 'audio/*'; $('#file').click(); break;
+    case 'add': $('#file').accept = S.view === 'library' || (S.view === 'collection' && dgEditable(col(S.colId))) ? 'audio/*,.zip,application/zip,application/x-zip-compressed' : 'audio/*'; $('#file').click(); break; /* bh-zipimp: a project takes a zip too */
+    case 'ut-open': if (UI.modal) closeModal(); utOpen(id || S.colId); break;
+    case 'ut-look': utLook(); break;
+    case 'ut-apply': utApply(); break;
+    case 'zip-cover': { const c = col(id), R = UI.zipRes; if (c && R && R.zipCover) addCover(c, R.zipCover).then(() => { R.zipCover = null; R.cover = 'set'; save(); refresh(); toast('Cover changed for ' + c.name + '. The previous cover is kept under Select cover.'); if (UI.modal && UI.modal.kind === 'zipdone') openModal('zipdone', c.id); }); break; }
     case 'import': UI.importLink = ''; openModal('import'); break;
     case 'zip-pick': $('#mdropfile').click(); break;
     case 'filter': S.filter = k; refresh(); break;
@@ -12444,7 +12725,7 @@ document.addEventListener('change', e => {
   if (t.dataset.flv) { S.flView = { ...(S.flView || {}), [t.dataset.flv]: t.value }; UI.flPage = 1; save(); flAllPaint(); return; }
   if (t.id === 'qr-cam') { qrStart(t.value); return; }
   if (t.id === 'sort') { S.sort = t.value; renderList(); save(); }
-  else if (t.id === 'file') { const fl = [...t.files], zs = fl.filter(f => /\.zip$/i.test(f.name)), au = fl.filter(f => !/\.zip$/i.test(f.name)); t.value = ''; if (zs.length) { UI.importMine = S.view === 'library' && S.libTab === 'mine'; importFiles(zs); } if (au.length) handleFiles(au); }
+  else if (t.id === 'file') { const fl = [...t.files], zs = fl.filter(f => /\.zip$/i.test(f.name)), au = fl.filter(f => !/\.zip$/i.test(f.name)); t.value = ''; if (zs.length && S.view === 'collection' && dgEditable(col(S.colId))) { importZipInto(col(S.colId), fl); return; } /* bh-zipimp */ if (zs.length) { UI.importMine = S.view === 'library' && S.libTab === 'mine'; importFiles(zs); } if (au.length) handleFiles(au); }
   else if (t.id === 'zipfile') { importFiles(t.files); t.value = ''; }
   else if (t.id === 'art') { const f = t.files[0], c = col(UI.coverFor || S.colId); UI.coverFor = null; if (f && c) addCover(c, f).then(() => { refresh(); toast('Cover changed for ' + c.name); if (UI.covReopen === c.id) { UI.covSel = c.cover; openModal('covers', c.id); } UI.covReopen = null; }); t.value = ''; }
   else if (t.id === 'docfile') { const fl = [...t.files]; t.value = ''; if (fl.length) docUpload(fl); }
@@ -12493,6 +12774,7 @@ document.addEventListener('keydown', e => {
   if (S.view === 'cdplayer' && !UI.modal && !UI.vw && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) { if (e.key === 'h' || e.key === 'H') { const p = $('.cp'); if (p) { UI.cpBare = !UI.cpBare; p.classList.toggle('bare', UI.cpBare); } return; } if (e.key === 'ArrowLeft' && !UI.cpGrid) { e.preventDefault(); return cpStep(-1); } if (e.key === 'ArrowRight' && !UI.cpGrid) { e.preventDefault(); return cpStep(1); } if (e.key === 'g' || e.key === 'G') return act('cp-grid', { dataset: {} }); }
   if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !UI.modal && !UI.vw && ($('.cdh .m3, .m3grid .m3') || $('#srv-stage'))) { if ($('#srv-stage')) { act('srv-disc', { dataset: { k: UI.srvDisc ? '0' : '1' } }); return; } S.cd.homeModel = (S.cd.homeModel || 'case') === 'case' ? 'disc' : 'case'; save(); renderMain(); return; }
   if (e.target.id === 'fx-in' && (e.key === 'Enter' || e.key === ',')) { e.preventDefault(); const b = $('#fx-sug button'); fxAdd(e.target.value.includes('@') && b && e.key === 'Enter' ? b.dataset.k : e.target.value); return; }
+  if (e.key === 'Enter' && e.target.id === 'ut-link') { e.preventDefault(); utLook(); return; } /* bh-zipimp */
   if (e.key === 'Enter' && e.target.id === 'm-ask') { e.preventDefault(); closeModal(e.target.value); return; }
   if (UI.vw && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
     const V = UI.vw, k = e.key, go = a => { e.preventDefault(); act(a, { dataset: {} }, e); };
@@ -12656,7 +12938,7 @@ document.addEventListener('drop', e => {
   if (e.dataTransfer.files && e.dataTransfer.files.length) {
     e.preventDefault(); const fs = [...e.dataTransfer.files];
     if (S.view === 'library' && S.libTab === 'mine') UI.importMine = true;
-    if (S.view === 'collection' && col(S.colId) && !isMine(col(S.colId)) && fs.some(f => /\.zip$/i.test(f.name))) UI.importInto = S.colId;
+    if (S.view === 'collection' && dgEditable(col(S.colId)) && fs.some(f => /\.zip$/i.test(f.name))) { importZipInto(col(S.colId), fs); return; } /* bh-zipimp (the capture handler normally takes it first) */
     if (UI.modal && UI.modal.kind === 'import' || fs.some(f => /\.zip$/i.test(f.name))) importFiles(fs); else handleFiles(fs);
   }
 });
@@ -13466,7 +13748,7 @@ function projectMenu(c) { if (isFolder(c)) return folderMenu(c); /* bh-folders: 
 /* the project ⋯ / right-click menu, compact: the everyday actions stay on top, the rest is grouped into a few submenus */
 const MENU_TOP = new Set(['col', 'play-col', 'add-track', 'ctx-dupcol', 'ctx-deluxe', 'ctx-sequel', 'ctx-delcol', 'ctx-newver']);
 const MENU_GROUPS = [
-  ['Edit', 'edit', ['proj-edit', 'look-open', 'cov-open']],
+  ['Edit', 'edit', ['proj-edit', 'ut-open', 'look-open', 'cov-open']],
   ['Cover & CD', 'disc', ['cov-export', 'kit-export', 'ctx-editcd']],
   ['Export & files', 'save', ['ctx-disc', 'ctx-dlproj', 'pdir-open', 'pdir-pick', 'pdir-reset', 'cloud-keep']],
   ['Release', 'upload', ['publish', 'ctx-myver', 'ctx-arch']],
@@ -13491,7 +13773,7 @@ function projectMenuBase(c) {
 function projectMenuInner(c) {
   if (c.archived && !isMine(c)) return [{ head: c.name }, { label: 'Open', act: 'col', id: c.id, icon: 'grid' }, { label: 'Play', act: 'play-col', id: c.id, icon: 'play' }, { sep: 1 }, { label: 'New version', act: 'ctx-newver', id: c.id, icon: 'copy' }, { label: 'Unarchive', act: 'ctx-arch', id: c.id, icon: 'save' }, { sep: 1 }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
   return [{ head: c.name + (projArtist(c) ? ' · ' + projArtist(c) : '') }, ...(S.view === 'collection' && S.colId === c.id ? [] : [{ label: 'Open', act: 'col', id: c.id, icon: 'grid' }, { label: 'Play', act: 'play-col', id: c.id, icon: 'play' }, { sep: 1 }]),
-    { label: 'Edit details…', act: 'proj-edit', id: c.id, icon: 'edit' }, { sep: 1 },
+    { label: 'Edit details…', act: 'proj-edit', id: c.id, icon: 'edit' }, ...(dgEditable(c) ? [{ label: 'Match to an Untitled link…', act: 'ut-open', id: c.id, icon: 'link' }] : []), { sep: 1 },
     ...(isFolder(c) && kidsOf(c).length > 1 ? [{ label: 'Split folder…', act: 'fold-split', id: c.id, icon: 'folder' }] : []), ...(isFolder(c) ? [{ label: 'Disband folder', act: 'fold-disband', id: c.id, icon: 'x' }] : []), { label: 'Duplicate', act: 'ctx-dupcol', id: c.id, icon: 'copy' }, ...(isFolder(c) ? [] : [{ label: 'Make deluxe', act: 'ctx-deluxe', id: c.id, icon: 'disc' }]), { label: 'New sequel…', act: 'ctx-sequel', id: c.id, icon: 'plus' }, { sep: 1 },
     ...(isFolder(c) ? [] : [{ label: 'Select cover…', act: 'cov-open', id: c.id, icon: 'image' }, ...(c.cover ? [{ label: 'Export cover', act: 'cov-export', id: c.id, k: c.cover, icon: 'save' }] : []), { label: 'Get CD kit', act: 'kit-export', id: c.id, icon: 'disc' }]),
     ...(c.covers.length > 1 ? [{ sep: 1 }] : []),
