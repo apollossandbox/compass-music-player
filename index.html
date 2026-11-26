@@ -9858,6 +9858,24 @@ async function storeLoad(force) {
   try { const r = await fetch(STORE_API + '/v1/store'); const j = await r.json(); UI.srv = j.releases || []; UI.srvFront = j.front || {}; UI.srvErr = null; try { localStorage.setItem('compass.storeFront', JSON.stringify(UI.srvFront)); } catch (e) {} } catch (e) { UI.srvErr = "Couldn't reach the Music Store. Check your connection."; if (!UI.srv) UI.srv = []; if (!UI.srvFront) UI.srvFront = srvFrontSaved(); }
   UI.srvAt = Date.now(); UI.srvBusy = false; if (S.view === 'store' && !UI.srvErr) await Promise.race([Promise.all(imgWarmView('store', 2)), new Promise(r => setTimeout(r, 400))]); /* the first covers decoded before the cards show */ if (S.view === 'store') renderMain();
 }
+/* paid checkout (bh-charts): the server gives a short-lived buy link for this account; the browser shows the security check (Turnstile
+   cannot run in this file:// page) and then Stripe Checkout. The copy arrives through the usual library refresh: this checks every 5 seconds
+   for 3 minutes, and Check for your purchase asks again any time. */
+const srvJson = (m, p, b) => UI.tokTest && UI.tokTest.json ? UI.tokTest.json(m, p, b) : window.tpDesktop && tpDesktop.cloud ? tpDesktop.cloud.json(m, p, b) : Promise.resolve({ ok: false, error: 'Sign in first' });
+async function srvBuyStart(id) {
+  const r = await srvJson('POST', '/v1/store/checkout/ticket', { release: id }).catch(e => ({ ok: false, error: e && e.message }));
+  if (!r || !r.ok || !r.data || !/^https:\/\//.test(r.data.url || '')) return toast((r && r.error) || "Couldn't start checkout. Try again.");
+  window.open(r.data.url, '_blank'); // the shell opens web links in the default browser
+  UI.srvBuy = { id, until: Date.now() + 180e3 }; clearInterval(UI.srvBuyT); UI.srvBuyT = setInterval(() => srvBuyCheck(false), 5000);
+  toast('Checkout opened in your browser. Finish paying there.'); if (S.view === 'store') renderMain();
+}
+async function srvBuyCheck(asked) { const b = UI.srvBuy; if (!b) return clearInterval(UI.srvBuyT);
+  await tokSync(); const c = S.cols.find(x => x.srvTok && x.srvTok.rel === b.id), rel = (UI.srv || []).find(r => r.id === b.id);
+  if (c) { clearInterval(UI.srvBuyT); UI.srvBuy = null; toast('Thank you. ' + (rel ? rel.title : 'The album') + ' is in your library, sealed. Open it to play.');
+    if (S.view === 'store' && UI.srvOpen === b.id) { S.view = 'collection'; S.colId = c.id; UI.sealFocus = { id: c.id, at: Date.now() }; refresh(); } return; }
+  if (Date.now() > b.until) clearInterval(UI.srvBuyT); // stop asking on its own; the button still asks
+  if (asked) toast('Not here yet. If you finished paying, the album arrives within a minute.');
+}
 const srvCover = (r, px) => r.cover ? `background:url('${lod(STORE_API + r.cover, px || 200)}') center/cover` : cover(200, 260); // single quotes: this sits inside a double-quoted style attribute; the smaller copy shows from the next draw
 const srvOwned = r => S.cols.find(c => c.srvTok && c.srvTok.rel === r.id);
 const srvPrice = r => r.free ? 'Free' : usd((r.price || 0) / 100);
@@ -10028,6 +10046,8 @@ function renderStore(m) {
         + (open.free ? '<p class="srv-fine">It’s free, so friends can get their own copy here.</p>' : soldOut ? '' : `<div class="srv-row">${qty}<button class="srv-cta srv-gift" data-act="srv-gift" data-id="${open.id}">${ico('gift', 16)} Gift ${q > 1 ? q + ' copies' : 'a copy'} · ${tot}</button></div><p class="srv-fine">Each gift is a code your friend redeems in Compass Music Player.</p>`)
       : soldOut ? '<button class="srv-cta" disabled>Sold out</button>'
       : open.free ? `<button class="srv-cta" data-act="srv-get" data-id="${open.id}">${srvOn() ? 'Get it free' : 'Sign in to get it'}</button>`
+      : open.checkout ? (UI.srvBuy && UI.srvBuy.id === open.id && srvOn() ? `<button class="srv-cta" data-act="srv-paycheck" data-id="${open.id}">Check for your purchase</button><p class="srv-fine">Finish paying in your browser. The album arrives here, sealed, once the payment goes through.</p>`
+        : `<button class="srv-cta" data-act="srv-pay" data-id="${open.id}">${srvOn() ? 'Buy ' + usd((open.price || 0) / 100) : 'Sign in to buy'}</button><p class="srv-fine">Card payment through Stripe, in your browser. One copy per account.</p>`) // paid checkout (bh-charts)
       : `<div class="srv-row">${qty}<button class="srv-cta" data-act="srv-buy" data-id="${open.id}">Buy${q > 1 ? ' ' + q + ' copies' : ''} · ${tot}</button></div>${q > 1 ? `<p class="srv-fine">One is yours. ${q > 2 ? 'The other ' + (q - 1) + ' come as gift codes' : 'The other one comes as a gift code'} to send to friends.</p>` : ''}`;
     m.innerHTML = `<nav class="srv-crumbs"><button data-act="srv-back">Music Store</button>${ico('chevR', 12)}<button data-act="srv-artist" data-k="${esc(open.artist)}">${esc(open.artist)}</button>${ico('chevR', 12)}<span>${esc(open.title)}</span></nav>
       <section class="srv-pd">
@@ -13099,6 +13119,8 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'aw-open': awardClose(); S.view = 'collection'; S.colId = id; refresh(); if (isSealed(col(id))) unsealCol(col(id)); break; /* its key says Open album: a sealed one is opened */
     case 'unseal': if (col(id)) unsealCol(col(id)); break;
     case 'srv-qty': UI.srvQty = Math.max(1, (UI.srvQty || 1) + (+k || 0)); renderMain(); break;
+    case 'srv-pay': if (!srvOn()) { acctPop(); break; } el.disabled = true; srvBuyStart(id).finally(() => { if (el.isConnected) el.disabled = false; }); break; // paid checkout: the buy step and Stripe open in the browser
+    case 'srv-paycheck': el.disabled = true; srvBuyCheck(true).finally(() => { if (el.isConnected) el.disabled = false; }); break;
     case 'srv-buy': case 'srv-gift': toast('Checkout will be available when payments are connected. You have not been charged.'); break;
     case 'srv-disc': UI.srvDisc = k === '1'; S.cd.discOut = UI.srvDisc; $$('#srv-mk button').forEach(b => b.classList.toggle('on', (b.dataset.k === '1') === UI.srvDisc)); break;
     case 'srv-open': if (UI.srvOpen !== id) spLeave(); UI.srvQty = 1; UI.srvOpen = id; S.view = 'store'; refresh(); $('#main').scrollTop = 0; break;
