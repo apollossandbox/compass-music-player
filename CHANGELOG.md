@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.100 · 2026-11-26
+
+- Vinyl: the inner sleeve is now a real sleeve, printed on both sides. It has a new Inner sleeve back part with its own design, and its paper is closed on three sides with the open side where the record slides out. Existing vinyl designs get a plain back in the sleeve's colour, ready to design.
+
 ## 2.0.99 · 2026-11-26
 
 - The CD Creator in its own window now fills the whole window, edge to edge.
