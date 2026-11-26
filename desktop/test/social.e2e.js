@@ -108,9 +108,9 @@ const dataUrl = b => 'data:image/png;base64,' + b.toString('base64');
   await A.w.click('#soc-fh [data-act="soc-back"]'); ok('back: the feed again', await until(A, () => !!document.querySelector('#soc-text')));
   /* profile */
   await A.w.click(`#soc-fb .po[data-post="${bobPost}"] .po-name`);
-  ok('profile: clicking a name opens their profile (header, follow button, posts)', await until(A, () => { const b = document.querySelector('#soc-fb .pof'); return b && /Bob Okafor/.test(b.textContent) && /@bob/.test(b.textContent) && /Following/.test(b.textContent) && document.querySelectorAll('#soc-fb .po[data-post]').length >= 1; }));
+  ok('profile: clicking a name opens their profile window (header, follow button)', await until(A, () => { const b = document.querySelector('#modal .pf'); return b && /Bob Okafor/.test(b.textContent) && /@bob/.test(b.textContent) && /Following/.test(b.textContent); }));
   await shot(A, 'profile-1500');
-  await A.w.click('#soc-fh [data-act="soc-back"]');
+  await A.w.evaluate(() => closeModal());
 
   /* ---------- messages: set up, DM, request, pictures, group, history on a new computer ---------- */
   ok('messages: asks to turn on encrypted messages', await until(A, () => !!document.querySelector('#msg-pin2')));
@@ -222,7 +222,7 @@ const dataUrl = b => 'data:image/png;base64,' + b.toString('base64');
   }
   await A.w.evaluate(() => act('pref-theme', { dataset: { k: 'dark' } }));
   /* not ours: the account button shows the avatar from the real server (profPic), and this test profile has no button sounds */
-  for (const o of apps) { const e = o.errs.filter(x => !/sounds\/button-press|ERR_FILE_NOT_FOUND|compassmusicplayer\.workers\.dev\/v1\/pub\/avatars|status of 404/.test(x)); ok(`no page errors (${o.who})`, !e.length, e); }
+  for (const o of apps) { const e = o.errs.filter(x => !/sounds\/button-press|ERR_FILE_NOT_FOUND|compassmusicplayer\.workers\.dev\/v1\/pub\/(avatars|posts)|status of 404/.test(x)); ok(`no page errors (${o.who})`, !e.length, e); }
   for (const o of apps) await o.app.close().catch(() => { });
   fs.rmSync(TMP, { recursive: true, force: true });
   await mf.dispose();

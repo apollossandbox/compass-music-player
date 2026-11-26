@@ -86,7 +86,8 @@ const zipOf = async files => { const z = new JSZip(); for (const [p, d] of Objec
     ok(JSON.stringify((await coverRGB(B)).slice(0, 5)) === '[300,300,20,160,60]', 'with no named cover, the largest square picture is the cover', await coverRGB(B));
     await ev(() => act('close-modal', { dataset: {} }));
 
-    /* a big zip shows its progress in the upload widget */
+    /* a big zip shows its progress in the upload widget (off by default since 2.0.105: switched on here) */
+    await ev(() => { S.prefs.upHide = false; });
     const G = await newProj(), big = await zipOf({ 'Long Take.wav': wav(800000) }), seen = w.waitForSelector('#upw', { timeout: 20000 }).then(() => ev(() => ({ label: UP.label, text: $('#upw').textContent }))).catch(() => null);
     await drag('#list .empty', 'Big.zip', big, 'drop'); const up = await seen; await done();
     ok(up && up.label === 'Importing' && /Big\.zip|Importing/.test(up.text) && (await ev(() => S.xferLog[0].verb + ' ' + S.xferLog[0].name)) === 'Imported Big.zip', 'a zip over 5 MB shows its progress in the upload widget', up);

@@ -2,7 +2,7 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
-## Unreleased
+## 2.0.105 · 2026-11-26
 
 - Artist pages: a big hero picture fading into the page, the name large and centred, Play between a CD Player button and Follow, the latest release, Top Songs, Albums and About. Clicking a linked artist anywhere in the Store opens it; artists without a Compass profile keep the old artist view.
 - The artist page's CD Player shows only that artist's CDs, over the background they chose (a colour, a two-colour gradient or a picture).
@@ -13,6 +13,14 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Social: a new page in the sidebar, right above the Music Store. Post to the people who follow you (text, up to 4 pictures, an album from the Store), like and reply, and see posts from the people you follow, newest first. Click a name to see their profile and follow them.
 - Messages, on the right side of Social: end-to-end encrypted chats and groups, with pictures. Turn them on with a PIN; on another computer the same PIN unlocks your earlier messages. Messages from people you don't follow wait under Requests until you accept them.
 - Either side of Social can fill the window (the button in its corner); Esc brings both back, and Compass Music Player remembers your choice.
+- Phone and web: the same artist pages and X/Instagram-style profiles, with the CD Player button, Follow, and an editor for your artist page. A link like /artist/sxteenways opens straight to it.
+- CD Creator: an open project stays open when you go to another page. Coming back to the CD Creator puts you right where you left off. The Exit button is now Projects, which takes you to your projects in the CD Creator.
+- CD Creator: Simple or Advanced, whichever you pick stays picked, also after a restart. Projects open in 3D.
+- Simple: the Layers panel is a compact layer list (show or hide, lock, drag to reorder) with transform controls: exact position, size and turn, To front, Forward, Back, To back, centre and line up on the part, turn 90°, flip and Fill the part. The old big list is still there under Simple.
+- Simple: a photo's options are Replace, Fit, Adjust and Border.
+- Advanced: Solid Color fill layers, from the half-circle button under Layers or Layer › New Fill Layer.
+- The transfer status bar at the bottom right is off. Turn it on in Settings › Transfer status.
+- A project's name box is as long as the name, and grows as you type.
 
 ## 2.0.104 · 2026-11-26
 

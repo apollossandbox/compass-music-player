@@ -216,8 +216,9 @@ button.pill:hover { background: var(--hover); color: var(--ink); } button.pill:a
 .viz { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 26px; pointer-events: none; }
 .cinfo { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .trow { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; }
-.title-in { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-weight: 700; letter-spacing: -.02em; font-size: clamp(28px, 4vw, 42px); line-height: 1.1; padding: 0; border-radius: 8px; }
-.title-in:focus, .desc-in:focus { box-shadow: 0 0 0 2px var(--ink); }
+.title-in { flex: 0 1 auto; field-sizing: content; min-width: 3ch; max-width: 100%; /* the box is as long as the name in it */ background: none; border: 0; outline: 0; font-weight: 700; letter-spacing: -.02em; font-size: clamp(28px, 4vw, 42px); line-height: 1.1; padding: 0; border-radius: 8px; }
+.title-in:focus, .desc-in:focus { box-shadow: 0 0 0 2px var(--ink); } .title-in:focus { padding: 0 6px; margin-left: -6px; }
+.inl-edit { field-sizing: content; min-width: 80px; max-width: 100%; } .tcard .inl-edit { field-sizing: fixed; }
 .desc-in { background: none; border: 0; outline: 0; resize: none; color: var(--ink2); padding: 0; width: 100%; max-width: 60ch; border-radius: 8px; }
 .stat { margin: 0; display: flex; gap: 14px; flex-wrap: wrap; font-weight: 700; font-size: 13.5px; }
 .stat span { display: inline-flex; align-items: center; gap: 7px; } .stat .pill { padding: 0; font-weight: 700; color: var(--ink); }
@@ -3537,6 +3538,27 @@ body.sx-on .toast.show { transform: translate(-50%, 0); }
 .sx-lrow .btn { min-height: 40px; padding: 0 11px; font-size: 14.5px; }
 .sx-lrow.off .nm { opacity: .55; }
 
+/* traditional layers and transform controls */
+.sx-lmode { margin-bottom: 2px; }
+.sx-tl { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r2); padding: 3px; background: var(--sxbg); }
+.sx-tlr { display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 2px 4px; border-radius: 8px; }
+.sx-tlr:hover { background: var(--hover); } .sx-tlr.on { background: var(--sxp2); box-shadow: inset 0 0 0 2px var(--sx-acc); }
+.sx-tlr.off .nm, .sx-tlr.off .ty { opacity: .45; } .sx-tlr.off .eye { opacity: .45; }
+.sx-tlr.drag { opacity: .5; } .sx-tlr.dropa { box-shadow: inset 0 -3px 0 var(--sx-acc); } .sx-tlr.dropb { box-shadow: inset 0 3px 0 var(--sx-acc); }
+.sx-tlr .gr { cursor: grab; color: var(--ink2); display: grid; place-items: center; width: 16px; }
+.sx-tlr .eye, .sx-tlr .lk { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; color: var(--ink); flex: none; }
+.sx-tlr .eye:hover, .sx-tlr .lk:hover { background: var(--hover); } .sx-tlr .lk { opacity: .55; } .sx-tlr .lk.on { opacity: 1; color: var(--sx-acct); }
+.sx-tlr .ty { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; background: var(--sxp2); flex: none; }
+.sx-tlr .nm { flex: 1; min-width: 0; text-align: left; font: 700 14px/1.2 var(--f); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 30px; }
+.sx-xf { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+.sx-xf h3 { margin: 4px 0 0; font-size: 15px; } .sx-xf h3 small { font-weight: 400; color: var(--ink2); }
+.sx-xg { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 6px; }
+.sx-xn { display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--sxbg); }
+.sx-xn span { font: 700 13px/1 var(--f); color: var(--ink2); min-width: 14px; } .sx-xn em { font-style: normal; font-size: 12px; color: var(--ink2); }
+.sx-xn input { width: 100%; min-width: 0; border: 0; background: none; color: var(--ink); font: 15px var(--f); padding: 0; -moz-appearance: textfield; } .sx-xn input::-webkit-inner-spin-button { opacity: .5; }
+.sx-xr { display: flex; flex-wrap: wrap; gap: 4px; }
+.sx-xb { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--sxp2); color: var(--ink); font: 700 13px/1 var(--f); }
+.sx-xb:hover { background: var(--hover); } .sx-xb:disabled { opacity: .45; } .sx-xb .ic { width: 15px; height: 15px; }
 /* Export */
 .sx-exp { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: var(--scrim); }
 .sx-exp > section { width: min(620px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow-y: auto; padding: 18px 20px; border-radius: var(--r3); background: var(--sxpb); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.7); }
@@ -7218,7 +7240,7 @@ function cdTabSet(c, v) { if (!c) return; if (v === undefined) v = cdVinEd(c); v
   const keys = v ? VIN_KEYS : S.cd.caseType === 'slim' ? ['front', 'inside', 'disc'] : ['front', 'inside', 'tray', 'trayIn', 'spineL', 'spineR', 'disc'], want = sh[v ? 'v' : 'c'];
   S.cd.sheet = keys.includes(want) ? want : keys.includes(S.cd.sheet) ? S.cd.sheet : keys[0];
   UI.cdSel = null; if (wasAll !== cdAll() || cdAll()) cdPvApply(wasAll); }
-function cdOpenTab(id, v) { const c = col(id); if (!c) return; if (UI.cdForceBg) UI.cdForce = null; /* stop a background cloud save from showing its project here */ cdTabSet(c, v); refresh(); }
+function cdOpenTab(id, v) { const c = col(id); if (!c) return; if (UI.cdForceBg) UI.cdForce = null; /* stop a background cloud save from showing its project here */ cdTabSet(c, v); if (!c3Off()) S.cd.view = '3d'; /* owner: a project opens in 3D */ refresh(); }
 /* the + menu: every project's CD and vinyl that is not open yet, then a new vinyl for projects without one */
 function cdTabMenu(c) { const open = cdTabs(c), L = cdList(), docs = [], nv = L.filter(x => !vinHas(x) && !cdNoEdit(x)), mine = c && nv.includes(c);
   [...(c ? [c] : []), ...L.filter(x => x !== c)].forEach(x => { if (!open.includes(x.id)) docs.push({ label: x.name + ' (CD)', act: 'cd-tabopen', id: x.id, icon: 'disc' }); if (vinHas(x) && !open.includes(tabKey(x.id, 1))) docs.push({ label: x.name + ' (Vinyl)', act: 'cd-tabopen', id: tabKey(x.id, 1), icon: 'disc' }); });
@@ -7347,7 +7369,7 @@ function renderCD(m) {
   if (!c) { m.innerHTML = head + `<div class="empty"><p><b>No projects</b></p><p class="faint">Make a project to start a CD.</p><div class="crow"><button class="btn primary" data-act="newcol">New project</button></div></div>`; return; }
   m.innerHTML = cdGridHTML(c);
   cdMount();
-  { const d = $('.ps-docs'); if (d && !d.querySelector('.psd-home')) d.insertAdjacentHTML('afterbegin', `<button class="btn sm cdc-exit" data-act="cdc-back" title="Leave the CD Creator (your work is saved)">${ico('x', 13)} Exit</button><button class="psd-home" data-act="cdh-home" title="All CDs" aria-label="All CDs">${ico('grid', 13)}</button>`); }
+  { const d = $('.ps-docs'); if (d && !d.querySelector('.cdc-exit')) d.insertAdjacentHTML('afterbegin', cdExitHTML('btn sm cdc-exit', 13)); }
 }
 /* bh-drawer: the CD Creator's Content Drawer, modeled on Unreal Engine's Content Drawer and Content Browser. The launcher at the bottom left
    of the canvas (or Ctrl+Space) slides the drawer up over the canvas; it closes on a click elsewhere unless it is docked (Dock in Layout).
@@ -9051,10 +9073,13 @@ document.addEventListener('input', e => { const t = e.target; if (t instanceof E
 PSU_P.adjust = { t: 'Adjustments', ic: 'psAdj', build(b) { b.innerHTML = `<div class="psu-sc"><p class="psu-note">Add an adjustment layer. It changes the layers under it on this panel${'' }.</p><div class="psu-adjg">${PSU_ADJ_ORDER.map(k => `<button data-act="cd-ps-adj" data-k="${k}" title="New ${PSU_ADJ[k].n} adjustment layer">${ico('psAdj', 15)}<span>${PSU_ADJ[k].n}</span></button>`).join('')}</div></div>`; } };
 Object.assign(PSU_ACTS, { 'cd-ps-adj': el => psuAddAdj(el.dataset.k), 'cd-ps-adjpx': el => psuAdjPixels(el.dataset.k), 'cd-ps-tone': el => { UI.psTone = el.dataset.k; const D = PSU.dlg; if (D && el.closest('.psu-dlg')) { const sc = D.el.querySelector('.psu-sc'); sc.innerHTML = psuAdjUI('cb', D.o.params, 'psadjd'); } else renderPsProps(); },
   'cd-ps-adjreset': () => { const L = selLayer(); if (!L || L.type !== 'adj') return; L.adj = { k: L.adj.k, ...psuAdjDef(L.adj.k) }; UI.psStep = 'Reset ' + PSU_ADJ[L.adj.k].n; save(); renderPsProps(); cdDirty(); },
-  'cd-ps-adjmenu': el => { const r = el.getBoundingClientRect(); setTimeout(() => ctxMenu(r.left, r.top - 8 - 32 * PSU_ADJ_ORDER.length, [{ head: 'New adjustment layer' }, ...PSU_ADJ_ORDER.map(k => ({ label: PSU_ADJ[k].n + '…', act: 'cd-ps-adj', k, icon: 'psAdj' }))]), 0); } });
+  'cd-ps-adjmenu': el => { const r = el.getBoundingClientRect(); setTimeout(() => ctxMenu(r.left, r.top - 8 - 32 * (PSU_ADJ_ORDER.length + 2), [{ head: 'New fill layer' }, { label: 'Solid Color', act: 'cd-ps-solid', icon: 'psFill' in IC ? 'psFill' : 'smBg' }, { head: 'New adjustment layer' }, ...PSU_ADJ_ORDER.map(k => ({ label: PSU_ADJ[k].n + '…', act: 'cd-ps-adj', k, icon: 'psAdj' }))]), 0); },
+  /* Solid Color: a fill layer of the foreground colour over the whole part, bleed included (its colour is in Properties) */
+  'cd-ps-solid': () => { const k = S.cd.sheet, sh = SHEETS[k]; if (!sh) return; const W = sh.w + 2 * BLEED + 1, Hh = sh.h + 2 * BLEED + 1, n = design(cdCol())[k].layers.filter(l => /^Color Fill/.test(l.name || '')).length;
+    addLayer({ type: 'shape', shape: 'rect', color: psuC().fg, name: 'Color Fill ' + (n + 1), w: W, ar: W / Hh, x: sh.w / 2, y: sh.h / 2, fill: 1 }); UI.psStep = 'New Color Fill'; save(); cdDirty(); toast('Color Fill added. Change its colour in Properties.'); } });
 PSU_LFOOT.unshift(() => `<button data-act="cd-ps-adjmenu" title="Create New Fill or Adjustment Layer" aria-label="New adjustment layer" aria-haspopup="menu">${ico('psAdj', 15)}</button>`);
 psuMenuAdd('image', () => { const L = selLayer(), px = L && L.type === 'img'; return [{ label: 'Adjustments', icon: 'psAdj', sub: PSU_ADJ_ORDER.map(k => ({ label: PSU_ADJ[k].n + (PSU_ADJ[k].ui.length || PSU_ADJ[k].ui === 'curve' || PSU_ADJ[k].ui === 'cb' ? '…' : ''), act: 'cd-ps-adjpx', k, kbd: PSU_ADJ[k].key ? (PSU_ADJ[k].mods || '') + MOD + PSU_ADJ[k].key : '', disabled: !px })) }]; });
-psuMenuAdd('layer', () => [{ sep: 1 }, { label: 'New Adjustment Layer', icon: 'psAdj', sub: PSU_ADJ_ORDER.map(k => ({ label: PSU_ADJ[k].n + '…', act: 'cd-ps-adj', k })) }]);
+psuMenuAdd('layer', () => [{ sep: 1 }, { label: 'New Fill Layer', icon: 'smBg', sub: [{ label: 'Solid Color', act: 'cd-ps-solid' }] }, { label: 'New Adjustment Layer', icon: 'psAdj', sub: PSU_ADJ_ORDER.map(k => ({ label: PSU_ADJ[k].n + '…', act: 'cd-ps-adj', k })) }]);
 PSU_KEYS.push(e => { if (!(e.ctrlKey || e.metaKey)) return false; const K = e.key.toUpperCase(); let k = null;
   if (e.altKey && e.shiftKey && K === 'B') k = 'bw'; else if (!e.altKey && !e.shiftKey) k = { L: 'lv', M: 'cv', U: 'hs', B: 'cb', I: 'inv' }[K]; if (!k) return false; psuAdjPixels(k); return true; });
 /* the Layers panel: adjustment layers show their icon; masks and clipped layers show theirs (part 5 makes them clickable) */
@@ -10079,6 +10104,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.105', d: '2026-11-26', items: ['Artist pages: a big hero picture fading into the page, the name large and centred, Play between a CD Player button and Follow, the latest release, Top Songs, Albums and About. Clicking a linked artist anywhere in the Store opens it; artists without a Compass profile keep the old artist view.', 'The artist page\'s CD Player shows only that artist\'s CDs, over the background they chose (a colour, a two-colour gradient or a picture).', 'Play on an artist page plays their top songs from albums you own; for albums you don\'t own it opens the album in the Store to get it.', 'Profiles are rebuilt: a header picture, your round picture over it, name and seal, @username, bio, location, website, joined date, Following and Followers, and tabs for Posts, Collection, Releases and Artist profile. Open other people\'s profiles and follow them.', 'Edit profile: name, bio, location, website, picture, header picture and roles in one sheet.', 'Artist profile: switch it on from your profile with an artist name (it can change once a year), then edit your artist page: hero picture with a focus slider, tagline, accent colour, featured release, top songs, which sections show and the CD Player background.', 'Social: a new page in the sidebar, right above the Music Store. Post to the people who follow you (text, up to 4 pictures, an album from the Store), like and reply, and see posts from the people you follow, newest first. Click a name to see their profile and follow them.', 'Messages, on the right side of Social: end-to-end encrypted chats and groups, with pictures. Turn them on with a PIN; on another computer the same PIN unlocks your earlier messages. Messages from people you don\'t follow wait under Requests until you accept them.', 'Either side of Social can fill the window (the button in its corner); Esc brings both back, and Compass Music Player remembers your choice.', 'Phone and web: the same artist pages and X/Instagram-style profiles, with the CD Player button, Follow, and an editor for your artist page. A link like /artist/sxteenways opens straight to it.', 'CD Creator: an open project stays open when you go to another page. Coming back to the CD Creator puts you right where you left off. The Exit button is now Projects, which takes you to your projects in the CD Creator.', 'CD Creator: Simple or Advanced, whichever you pick stays picked, also after a restart. Projects open in 3D.', 'Simple: the Layers panel is a compact layer list (show or hide, lock, drag to reorder) with transform controls: exact position, size and turn, To front, Forward, Back, To back, centre and line up on the part, turn 90°, flip and Fill the part. The old big list is still there under Simple.', 'Simple: a photo\'s options are Replace, Fit, Adjust and Border.', 'Advanced: Solid Color fill layers, from the half-circle button under Layers or Layer › New Fill Layer.', 'The transfer status bar at the bottom right is off. Turn it on in Settings › Transfer status.', 'A project\'s name box is as long as the name, and grows as you type.'] },
   { v: '2.0.104', d: '2026-11-26', items: ['Your profile is now one profile everywhere: your username, picture and roles (Artist, Producer...) save to your Compass account and show the same in the desktop app, on your phone and in messages. Before, the app and the phone each kept their own copy, so they drifted apart and roles were forgotten. Your old username, roles and picture move over by themselves the first time.', 'Profile pictures: choosing a picture works again. In the app, click your picture in Profile; on your phone, tap your picture on the You page.'] },
   { v: '2.0.103', d: '2026-11-26', items: ['The CD Creator now fills the page edge to edge, in Simple and Advanced: no margins or rounded card. Simple no longer takes over the window, so the sidebar and player bar stay.', 'Simple: the tool panel is now a compact side panel on the right. Hide or show it with the Panel button or the P key. Drag its bar to lock it into any corner of the canvas (it stays inside the editor), or drop it on the right edge to dock it again.', 'Fonts: every font installed on your computer is now available. In Simple, Font is a drop-down list with a search box, each name shown in its own face. In Advanced, the Installed list fills in by itself.', 'Phone and web: the CD Player shows vinyl, with a CD | Vinyl switch for projects that have a vinyl design and a main format. The desktop app now uploads the vinyl 3D model too.'] },
   { v: '2.0.102', d: '2026-11-26', items: ['Windows: updates no longer remove Compass Music Player from the taskbar. This takes effect from the update after this one: this update still unpins it once, so pin it again (right-click the icon while the app is open › Pin to taskbar).'] },
@@ -11878,7 +11904,7 @@ function upStep(k, st) { const it = UP.items.find(x => x.k === k); if (!it) retu
 function upProg(k, f) { const it = UP.items.find(x => x.k === k); if (it && it.st === 'up') { it.real = true; it.pct = Math.min(99, f * 100); if (!GFX.off) upPaint(); } } // real progress from a big file's parts
 function upTick() { if (GFX.off) return; /* minimized or hidden: the bar is painted on the way back */ const ups = UP.items.filter(x => x.st === 'up' && !x.real); if (!ups.length) return; const share = UP.rate / ups.length; ups.forEach(it => { it.pct = Math.min(95, (performance.now() - it.t0) * share / Math.max(1, it.size) * 100); }); upPaint(); }
 function upEnd(err) { clearInterval(UP.t); if (!UP.items.length) return; if (!UP.done && !/^(Saving to cloud|Auto-saving|Preparing for phones|Exporting)$/.test(UP.label || '')) { const L = UP.items, verb = UP.label || 'Uploading'; S.xferLog = [{ verb: ({ Uploading: 'Uploaded', Downloading: 'Downloaded', Exporting: 'Exported', Saving: 'Saved', Sending: 'Sent', Importing: 'Imported', 'Downloading update': 'Update downloaded' })[verb] || verb.replace(/^Sending\b/, 'Sent').replace(/^Saving\b/, 'Saved').replace(/^Making\b/, 'Made').replace(/^Preparing\b/, 'Prepared').replace(/^(\w+)ing\b/, (m, w) => w + 'ed'), name: (L[0] && L[0].name) || '', n: L.length, at: Date.now(), err: err ? String(err).slice(0, 80) : null }, ...(S.xferLog || [])].slice(0, 30); saveSoon(); } if (err) UP.err = err;  UP.done = true; upPaint(); clearTimeout(UP.hide); UP.hide = setTimeout(() => { const el = $('#upw'); if (el) { el.classList.add('out'); setTimeout(() => { el.remove(); UP.items = []; document.body.classList.remove('has-upw'); }, 300); } }, err ? 8000 : 3500); }
-function upPaint() { if (UP.quiet || (S.prefs && S.prefs.upHide)) { /* owner: the transfer status can be turned off (Settings, or right-click it) */ const q = document.getElementById('upw'); if (q) { q.remove(); document.body.classList.remove('has-upw'); } return; }
+function upPaint() { if (UP.quiet || !(S.prefs && S.prefs.upHide === false)) { /* owner: off unless switched on in Settings › Transfer status */ /* owner: the transfer status can be turned off (Settings, or right-click it) */ const q = document.getElementById('upw'); if (q) { q.remove(); document.body.classList.remove('has-upw'); } return; }
   let el = $('#upw'); if (!UP.items.length) { if (el) el.remove(); return; }
   { const L0 = UP.items, cur0 = L0.findIndex(x => x.st === 'up'), sig = [UP.min, cur0, L0.filter(x => x.st === 'done').length, UP.done, UP.err].join('|');
     if (el && el.dataset.sig === sig) { // same file going up: just move its bar
@@ -12740,6 +12766,7 @@ function agMore(el, i) { const d = UI.ag && UI.ag.d, t = d && (d.top || [])[i]; 
 const PF_ROLE_L = { listener: 'Listener', artist: 'Artist', producer: 'Producer', manager: 'Manager' };
 function openProfile(h, tab) { const me = (UI.acctSrv || {}).handle; h = h ? String(h).trim().replace(/^@+/, '').toLowerCase() : null; if (h && h === me) h = null;
   UI.pf = { h, tab: tab || 'posts', d: null, posts: null, edit: null }; openModal('profile'); pfLoad(); }
+window.openProfileOf = h => openProfile(h); /* Social's name clicks open this profile window */
 const pfOwn = () => !UI.pf || !UI.pf.h;
 async function pfLoad() { const P = UI.pf; if (!P) return; const h = P.h || (UI.acctSrv || {}).handle;
   if (P.h || (h && apSigned())) { const r = await apiGet('/v1/u/' + encodeURIComponent(h)); if (UI.pf !== P) return;
@@ -13016,7 +13043,7 @@ function renderSettings(m) {
     </section>
     <section class="set-card box"><h2>General</h2>
       ${setRow('Autoplay next song', '', sw('autoNext', P.autoNext, 'Autoplay next song'))}
-      ${setRow('Transfer status', 'The box at the bottom right that shows downloads, uploads and saves while they run.', sw('upShow', !S.prefs.upHide, 'Transfer status'))}
+      ${setRow('Transfer status', 'The box at the bottom right that shows downloads, uploads and saves while they run.', sw('upShow', S.prefs.upHide === false, 'Transfer status'))}
       ${setRow('Sidebar menu', 'Right-click the menu to choose which items show, such as the CD Creator. Drag items to reorder them.', `<button class="btn sm" data-act="nav-reset">${ico('undo', 13)} Reset menu</button>`)}
       ${/* bh-onboard */ setRow('Setup walkthrough', 'The short setup new users see the first time. Start it again at any time: it changes only what you choose in it and removes nothing.', `<button class="btn sm" data-act="ob-again">${ico('repeat', 13)} Start again</button>`)}
       ${setRow('Playback sync', 'Off by default: each device plays its own music independently. Turn it on to share playback with your phone and browsers: each shows what the other plays and can control it. Songs that are only on this computer stay available to your phone either way.', sw('hubSync', P.hubSync === true, 'Playback sync'))}
@@ -13078,6 +13105,7 @@ function obAuto() { if (!obNew()) return; const go = (n = 0) => { if (OB.on || S
 const OB_APP = STORE_API + '/app';
 const obSignedIn = () => !!(UI.acct && UI.acct.signedIn);
 const obLink = (l, act, extra = '') => `<button class="btn sm" data-ob="${act}" ${extra}>${l}</button>`;
+/* PLACEHOLDER before 1.0: a guide for new users that teaches Simple in the CD Creator step by step; Advanced is for Photoshop veterans (docs/placeholders.md #7) */
 const OB_STEPS = [
   { k: 'look', title: 'Welcome to Compass Music Player', w: 580,
     body: () => { const P = S.prefs || {}, cur = P.skin && themeOwned(P.skin) ? P.skin : defSkin();
@@ -14410,7 +14438,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'plug-tog': plugToggle(k, el); break;
     case 'sb-window': sbPopOut(); break;
     case 'sb-popin': sbPopIn(); break;
-    case 'pref-tog': if (k === 'upShow') { S.prefs.upHide = !S.prefs.upHide; save(); if (S.prefs.upHide) { const el = $('#upw'); if (el) el.remove(); document.body.classList.remove('has-upw'); } renderMain(); break; } if (k.startsWith('snd-')) { const g = k.slice(4); S.prefs.sndOff = { ...(S.prefs.sndOff || {}), [g]: !(S.prefs.sndOff || {})[g] }; save(); renderMain(); break; } if (k === 'sounds' && S.prefs.sounds === undefined) S.prefs.sounds = true; if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; if (k === 'cutsDrawer' && S.prefs.cutsDrawer === undefined) S.prefs.cutsDrawer = true; if (k === 'cutsDrawer') setTimeout(refresh, 0); if (k === 'btn3d' && S.prefs.btn3d == null) S.prefs.btn3d = btn3dOn(); if (k === 'hubSync' && S.prefs.hubSync === undefined) S.prefs.hubSync = false; S.prefs[k] = !S.prefs[k]; if (k === 'hubSync') setTimeout(hubResync, 0); if (k === 'dkOverride') { applyLook(); refresh(); } if (k === 'btn3d') applySkin(); if (k === 'expBuild' && window.tpDesktop) { tpDesktop.expBuild && tpDesktop.expBuild(S.prefs.expBuild); toast(S.prefs.expBuild ? 'Experimental builds on. Check for updates to get the newest test version.' : 'Back on stable builds. You will receive the next stable version when it is released.'); } if (k === 'sounds') renderMain(); el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
+    case 'pref-tog': if (k === 'upShow') { S.prefs.upHide = S.prefs.upHide === false; save(); if (S.prefs.upHide) { const el = $('#upw'); if (el) el.remove(); document.body.classList.remove('has-upw'); } renderMain(); break; } if (k.startsWith('snd-')) { const g = k.slice(4); S.prefs.sndOff = { ...(S.prefs.sndOff || {}), [g]: !(S.prefs.sndOff || {})[g] }; save(); renderMain(); break; } if (k === 'sounds' && S.prefs.sounds === undefined) S.prefs.sounds = true; if (k === 'dkOverride' && S.prefs.dkOverride === undefined) S.prefs.dkOverride = true; if (k === 'cutsDrawer' && S.prefs.cutsDrawer === undefined) S.prefs.cutsDrawer = true; if (k === 'cutsDrawer') setTimeout(refresh, 0); if (k === 'btn3d' && S.prefs.btn3d == null) S.prefs.btn3d = btn3dOn(); if (k === 'hubSync' && S.prefs.hubSync === undefined) S.prefs.hubSync = false; S.prefs[k] = !S.prefs[k]; if (k === 'hubSync') setTimeout(hubResync, 0); if (k === 'dkOverride') { applyLook(); refresh(); } if (k === 'btn3d') applySkin(); if (k === 'expBuild' && window.tpDesktop) { tpDesktop.expBuild && tpDesktop.expBuild(S.prefs.expBuild); toast(S.prefs.expBuild ? 'Experimental builds on. Check for updates to get the newest test version.' : 'Back on stable builds. You will receive the next stable version when it is released.'); } if (k === 'sounds') renderMain(); el.setAttribute('aria-checked', !!S.prefs[k]); applyPrefs(); projGradient(); save(); break;
     case 'backup': backupAll(); break;
     case 'restore': if (!confirmBtn(el, 'Click again, then choose the backup')) break; $('#restorefile').click(); break;
     case 'wipe': if (!confirmBtn(el, 'Click again to erase everything')) break; try { localStorage.removeItem(KEY); } catch (e) { } try { indexedDB.deleteDatabase('glassroom'); } catch (e) { } setTimeout(() => location.reload(), 300); break;
@@ -14464,7 +14492,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'cdh-home': UI.cdVwBack = null; S.cd.home = true; if (S.view !== 'cd') S.view = 'cd'; refresh(); break;
     case 'cdh-view': viewerFor(id, { list: cdList().map(c => c.id) }); break;
     case 'alb-fold': { const k = el.dataset.k; S.albShut = { ...(S.albShut || {}), [k]: !(S.albShut || {})[k] }; save(); renderMain(); break; }
-    case 'go-cdcreator': S.view = 'cd'; S.cd.home = true; if (UI.cdh) UI.cdh.folder = null; refresh(); break;
+    case 'go-cdcreator': S.view = 'cd'; if (!(S.cd.home === false && cdOk(col(S.cd.colId)))) { S.cd.home = true; if (UI.cdh) UI.cdh.folder = null; } refresh(); break; /* an open project stays open */
     case 'libtab-cds': case 'go-cdplayer': if (S.view === 'cdplayer') { S.view = UI.cpFrom && UI.cpFrom !== 'cdplayer' ? UI.cpFrom : 'library'; } else { UI.cpFrom = S.view; S.view = 'cdplayer'; UI.cpGrid = false; } refresh(); break;
     case 'cdh-new': { const r = el.getBoundingClientRect(), a = cdList().filter(c => !(S.cd.designs && S.cd.designs[c.id])); const ps = S.cols.filter(c => cdOk(c) && !c.archived); ctxMenu(r.right + 6, r.top, [{ label: 'Blank CD', act: 'cdh-blank', icon: 'plus' }, { label: 'Choose project…', icon: 'folder', grid: true, sub: ps.map(c => ({ label: c.name, act: 'cdh-open', id: c.id, cover: pcov(c, 60), covAt: covAt(c, 60), has: !!(S.cd.designs && S.cd.designs[c.id]) })) }]); break; }
     case 'cdh-blank': { const c = newProject('Untitled CD'); Object.assign(c, { cdOnly: true, tracks: [] }); S.cds.push(c); save(); act('cdh-open', { dataset: { id: c.id } }); toast('New CD. Link it to a project in Package to fill in its songs.'); break; }
@@ -14751,7 +14779,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'pdir-default': tpDesktop.pdir.pick(S.pdirDefault).then(d => { if (!d) return; S.pdirDefault = d; save(); renderMain(); toast('Projects save to ' + d); }); break;
     case 'ctx-dlproj': { const c = col(id); if (!c) break; if (S.ledger && !Ledger.canExport(c)) { toast(lockMsg(c)); break; } Promise.resolve(downloadProject(c)).then(() => { if (S.view === 'collection') renderMain(); }); break; }
     case 'ctx-delcol': delAsk(col(id)); break;
-    case 'nav': closeDrawer(); UI.cdVwBack = null; if (el.dataset.view === 'store' && UI.ag) { spLeave(); UI.ag = null; UI.srvOpen = null; UI.srvArtist = null; } /* the sidebar leaves an artist page */ UI.sel.clear(); UI.selAnchor = null; if (el.dataset.view === 'cd') S.cd.home = true; S.view = el.dataset.view; if (S.view === 'cdplayer') { const pc = S.playing && playingCol(), at = pc ? cpList().findIndex(x => x.id === pc.id || (x.linkTo || x.copyOf) === pc.id) : -1; if (at >= 0) { UI.cpGrid = false; UI.cpI = at; } else UI.cpGrid = true; } /* the CD Player button: the playing song's CD while music plays, otherwise every disc */ if (S.view === 'library' && SIDE_TABS.has(S.libTab)) S.libTab = S.libLast && !SIDE_TABS.has(S.libLast) ? S.libLast : 'projects'; /* Library always opens the library, never Stats or Archive */ refresh(); break;
+    case 'nav': closeDrawer(); UI.cdVwBack = null; if (el.dataset.view === 'store' && UI.ag) { spLeave(); UI.ag = null; UI.srvOpen = null; UI.srvArtist = null; } /* the sidebar leaves an artist page */ UI.sel.clear(); UI.selAnchor = null; if (el.dataset.view === 'cd' && !(S.cd.home === false && cdOk(col(S.cd.colId)))) S.cd.home = true; /* the CD Creator comes back to the open project, where you left it */ S.view = el.dataset.view; if (S.view === 'cdplayer') { const pc = S.playing && playingCol(), at = pc ? cpList().findIndex(x => x.id === pc.id || (x.linkTo || x.copyOf) === pc.id) : -1; if (at >= 0) { UI.cpGrid = false; UI.cpI = at; } else UI.cpGrid = true; } /* the CD Player button: the playing song's CD while music plays, otherwise every disc */ if (S.view === 'library' && SIDE_TABS.has(S.libTab)) S.libTab = S.libLast && !SIDE_TABS.has(S.libLast) ? S.libLast : 'projects'; /* Library always opens the library, never Stats or Archive */ refresh(); break;
     case 'col': closeDrawer(); S.view = 'collection'; S.colId = id; UI.sel.clear(); UI.selAnchor = null; /* a project opens with no song picked */ refresh(); cdPrepare(col(id)); /* its CD is made ready in the background */ break;
     case 'libtab': S.libTab = k; UI.libArtist = null; S.libQ = ''; refresh(); break;
     case 'ptab': S.projTab = k; UI.cdSel = null; refresh(); if (k === 'cd') requestAnimationFrame(() => { const ps = $('#ps'); if (ps) ps.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); break;
@@ -16522,7 +16550,7 @@ document.addEventListener('pointerup', () => { const b = DG.box; DG.box = null; 
 /* =====================================================================================================================
    bh-simple. Part 1: Simple and Advanced editor modes, for any editor or menu.
    Settings › UI defaults › Editor mode is S.prefs.uiMode:
-     'simple' (the default): every editor opens in Simple. Its Simple | Advanced switch lasts until you leave that editor (UI.edSess).
+     'simple' (the default): editors start in Simple. The Simple | Advanced switch in an editor is kept per editor, across leaving and restarts (S.prefs.uiModeBy).
      'advanced': the same, opening in Advanced.
      'dynamic': each editor opens the way you last left it, remembered per editor across restarts (S.prefs.uiModeBy[key]).
    edMode(key) reads the mode, edModeSet(key, mode) changes it, edLeave(key) ends a visit, edSwitchHTML(key) is the labelled switch
@@ -16533,20 +16561,19 @@ const ED_LIST = { cd: { n: 'CD Creator', first: () => Object.keys((S.cd && S.cd.
   cdplayer: { n: 'CD Player', first: () => S.cpAdv ? 'advanced' : 'simple', redraw: () => { if (edMode('cdplayer') === 'advanced') act('cp-adv', { dataset: {} }); else if (UI.vw && UI.vw.fromCp) closeViewer(); } } };
 const uiModePref = () => { const m = (S.prefs || {}).uiMode; return m === 'advanced' || m === 'dynamic' ? m : 'simple'; };
 UI.edSess = {};
-function edMode(key) {
-  const P = uiModePref(); if (P !== 'dynamic') return UI.edSess[key] || P;
-  const m = ((S.prefs || {}).uiModeBy || {})[key]; return m === 'advanced' || m === 'simple' ? m : ED_LIST[key] ? ED_LIST[key].first() : 'simple'; /* never set: people who already design keep their editor */
+function edMode(key) { /* owner: whichever you pick (Simple or Advanced) stays picked, also after leaving and restarting; the setting is only where a new editor starts */
+  const m = ((S.prefs || {}).uiModeBy || {})[key]; if (m === 'advanced' || m === 'simple') return m;
+  const P = uiModePref(); return P !== 'dynamic' ? P : ED_LIST[key] ? ED_LIST[key].first() : 'simple'; /* never set: people who already design keep their editor */
 }
-function edModeSet(key, mode) { if (mode !== 'simple' && mode !== 'advanced') return;
-  if (uiModePref() === 'dynamic') { S.prefs.uiModeBy = { ...(S.prefs.uiModeBy || {}), [key]: mode }; save(); } else UI.edSess[key] = mode; }
+function edModeSet(key, mode) { if (mode !== 'simple' && mode !== 'advanced') return; S.prefs.uiModeBy = { ...(S.prefs.uiModeBy || {}), [key]: mode }; save(); }
 function edLeave(key) { delete UI.edSess[key]; }
 function edSwitchHTML(key, cls = '') { const m = edMode(key);
   return `<div class="edm ${cls}" role="group" aria-label="Editor view: Simple or Advanced">${[['simple', 'Simple', 'Simple: big buttons and the main tools, for quick designs'], ['advanced', 'Advanced', 'Advanced: every tool, with layers, panels and menus']].map(([k, l, t]) => `<button class="${m === k ? 'on' : ''}" data-act="edm-set" data-ed="${key}" data-k="${k}" aria-pressed="${m === k}" title="${t}">${l}</button>`).join('')}</div>`; }
 /* leaving an editor ends its visit (only Simple by default / Advanced by default use visits) */
 function edWatch() { document.body.classList.toggle('sx-on', sxOn()); if (!(S.view === 'cd' && S.cd && S.cd.home === false)) edLeave('cd'); if (S.view !== 'cdplayer') edLeave('cdplayer'); }
 { const f0 = renderMain; renderMain = Object.assign(function () { const r = f0.apply(this, arguments); edWatch(); return r; }, f0); }
-const ED_MODE_TXT = { simple: 'Editors open in Simple. The Simple | Advanced switch in an editor changes it until you leave that editor.',
-  advanced: 'Editors open in Advanced. The Simple | Advanced switch in an editor changes it until you leave that editor.',
+const ED_MODE_TXT = { simple: 'Editors start in Simple. Switch an editor to Advanced and it stays that way, also after a restart.',
+  advanced: 'Editors start in Advanced. Switch an editor to Simple and it stays that way, also after a restart.',
   dynamic: 'Each editor opens the way you last left it, even after Compass Music Player restarts.' };
 function uiDefaultsCardHTML() { const P = uiModePref(), by = (S.prefs && S.prefs.uiModeBy) || {};
   const rem = P === 'dynamic' ? `<div class="set-row"><div class="set-txt"><b>Remembered</b><span>How each editor opens next time.</span></div><div class="set-ctl crow">${Object.entries(ED_LIST).map(([k, e]) => `<span class="faint" style="font-weight:700">${esc(e.n)}</span>${seg('edrem' + k, [['simple', 'Simple'], ['advanced', 'Advanced']], edMode(k), 'edm-rem" data-ed="' + k)}`).join('')}${Object.keys(by).length ? '<button class="btn sm" data-act="edm-reset">Reset all to Simple</button>' : ''}</div></div>` : '';
@@ -16557,7 +16584,7 @@ function uiDefaultsCardHTML() { const P = uiModePref(), by = (S.prefs && S.prefs
   if (a === 'edm-set') { const key = el.dataset.ed || el.dataset.id, m = el.dataset.k; if (!ED_LIST[key] || m === edMode(key)) return; if (typeof H !== 'undefined') H.t = 0; edModeSet(key, m); ED_LIST[key].redraw(); return; }
   if (a === 'edm-rem') { const key = el.dataset.ed; if (!ED_LIST[key]) return; S.prefs.uiModeBy = { ...(S.prefs.uiModeBy || {}), [key]: el.dataset.k }; save(); renderMain(); return; }
   if (a === 'edm-reset') { S.prefs.uiModeBy = Object.fromEntries(Object.keys(ED_LIST).map(k => [k, 'simple'])); save(); renderMain(); return; }
-  if (a === 'pref-uimode') { if (!['simple', 'advanced', 'dynamic'].includes(el.dataset.k)) return; S.prefs.uiMode = el.dataset.k; UI.edSess = {}; save(); renderMain(); return; }
+  if (a === 'pref-uimode') { if (!['simple', 'advanced', 'dynamic'].includes(el.dataset.k)) return; S.prefs.uiMode = el.dataset.k; UI.edSess = {}; if (el.dataset.k !== 'dynamic') S.prefs.uiModeBy = {}; /* picking a default here applies it everywhere; after that, each editor's switch is kept */ save(); renderMain(); return; }
   if (a === 'cp-adv') edModeSet('cdplayer', 'advanced'); /* the CD Player's advanced (3D) player: the same setting, key cdplayer */
   return a0.apply(this, arguments); }; }
 
@@ -16594,9 +16621,9 @@ function sxBlocks(sd) { const out = []; sd.layers.forEach(l => { if (l.clip && o
 /* ---------- entering and leaving Simple ---------- */
 function sxEnter() { if (UI.sxIn) return; UI.sxIn = true; UI.sx.tool = null; UI.sx.prev = null; UI.sx.exp = false; UI.sx.z = 1; UI.sx.pan = [0, 0];
   if (typeof PSU !== 'undefined') { try { if (PSU.mode && PSU.mode.end) PSU.mode.end(true); if (PSU.dlg) psuDlgClose(false); } catch (e) { } }
-  S.cd.advTool = S.cd.tool; S.cd.tool = 'move'; UI.fontOpen = false; UI.sxAdvView = S.cd.view; S.cd.view = '2d'; /* flat is easier to edit; Advanced gets its view back */
+  S.cd.advTool = S.cd.tool; S.cd.tool = 'move'; UI.fontOpen = false; if (S.cd.view === '3d' && c3Off()) S.cd.view = '2d'; /* the view (3D by default) is the same in Simple and Advanced */
   if (UI.cdIso) cdIsoSet(null); const c = cdCol(); UI.sxAllWas = c && cdAll() ? cdTabCur(c) : null; if (UI.sxAllWas) cdAllSet(false); }
-function sxExit() { if (!UI.sxIn) return; UI.sxIn = false; S.cd.tool = S.cd.advTool || 'move'; if (UI.sxAdvView && !c3Off()) S.cd.view = UI.sxAdvView;
+function sxExit() { if (!UI.sxIn) return; UI.sxIn = false; S.cd.tool = S.cd.advTool || 'move';
   const c = cdCol(); if (UI.sxAllWas && c && cdTabCur(c) === UI.sxAllWas) cdAllSet(true); UI.sxAllWas = null; }
 { const base = renderCD; renderCD = function (m) {
   const c = S.cd.home !== false && !cdInProject() ? null : cdCol();
@@ -16611,13 +16638,16 @@ psuMenuAdd('view', () => [{ sep: 1 }, { label: 'Simple mode', act: 'edm-set', id
 { const base = draw2D; draw2D = function () { if (sxOn()) return sxPaint(); return base.apply(this, arguments); }; }
 
 /* ---------- the shell ---------- */
+/* the Creator's way out: Projects (its own projects list); in the CD Creator's own window, Exit closes the window */
+function cdExitHTML(cls, sz) { return document.body.classList.contains('cdwin') ? `<button class="${cls}" data-act="cdc-back" title="Close this window (your work is saved)">${ico('x', sz)}<span>Exit</span></button>`
+  : `<button class="${cls}" data-act="cdh-home" title="Back to your projects in the CD Creator (your work is saved)">${ico('chevL', sz)}<span>Projects</span></button>`; }
 function sxHTML(c) {
   design(c); const parts = sxParts(c), keys = sheetKeys(); if (!keys.includes(S.cd.sheet)) S.cd.sheet = keys[0];
   if (S.cd.view === '3d' && c3Off()) S.cd.view = '2d'; const three = S.cd.view === '3d', vin = vinOn(c), X = UI.sx;
   const undoN = cdHistN();
   return `<div class="sx ${sxDockCls()}" id="sx" data-fmt="${vin ? 'vinyl' : 'cd'}" role="application" aria-label="CD Creator, Simple">
     <header class="sx-top">
-      <button class="btn sx-exit" data-act="cdc-back" title="Leave the CD Creator. Your work is saved.">${ico('x', 18)}<span>Exit</span></button>
+      ${cdExitHTML('btn sx-exit', 18)}
       <button class="btn sx-b" data-act="cd-sx-undo" ${undoN[0] ? '' : 'disabled'} title="Undo (${MOD}Z)">${ico('undo', 18)}<span>Undo</span></button>
       <button class="btn sx-b" data-act="cd-sx-redo" ${undoN[1] ? '' : 'disabled'} title="Redo (${MOD}Shift+Z)">${ico('redo', 18)}<span>Redo</span></button>
       <div class="sx-name"><b title="${esc(c.name)}">${esc(c.name)}</b>${cdList().length > 1 ? `<button class="btn sx-swi" data-act="cd-sx-switch" aria-haspopup="menu" title="Open another project's CD">Switch ${ico('down', 14)}</button>` : ''}<div class="sx-seg" role="group" aria-label="Document">${[['cd', 'CD'], ['vinyl', 'Vinyl']].map(([k, l]) => `<button class="${(k === 'vinyl') === vin ? 'on' : ''}" data-act="cd-sx-fmt" data-k="${k}" aria-pressed="${(k === 'vinyl') === vin}">${l}</button>`).join('')}</div></div>
@@ -16843,6 +16873,34 @@ function sxDel(L) { const f = findLayer(L.id); if (!f) return; if (L.locked) ret
 function sxDup(L) { const f = findLayer(L.id); if (!f) return; H.t = 0; const bl = sxBlock(f.sd, L), map = {}, cp = bl.map(l => { const n = JSON.parse(JSON.stringify(l)); n.id = uid(); map[l.id] = n.id; n.locked = false; delete n.g; delete n.gn; if (n.name) n.name += ' copy'; return n; });
   cp.forEach(n => { if (n.sm && /:/.test(n.sm)) { const [k, id, ...r] = n.sm.split(':'); n.sm = [k, map[id] || id, ...r].join(':'); } }); cp[0].x += 3; cp[0].y += 3; cp.slice(1).forEach(n => { n.x += 3; n.y += 3; });
   f.sd.layers.splice(f.sd.layers.indexOf(bl[bl.length - 1]) + 1, 0, ...cp); cdPick(f.sheet, [cp[0].id]); cdDirty(); save(); sxPanel(); }
+/* ---------- traditional layers: one compact row each (front at the top), drag to reorder ---------- */
+function sxTradLayers(bl, L0) { return `<div class="sx-tl" role="listbox" aria-label="Layers, front first">${bl.map(b => { const L = b[0], k = sxKind(L), nm = L.type === 'text' ? String(L.text).split('\n')[0].slice(0, 40) || 'Text' : layerName(L);
+  return `<div class="sx-tlr ${L === L0 ? 'on' : ''} ${L.hidden ? 'off' : ''}" draggable="true" data-lid="${L.id}" role="option" aria-selected="${L === L0}"><span class="gr" aria-hidden="true">${ico('grip', 14)}</span><button class="eye" data-act="cd-sx-lhide" data-id="${L.id}" title="${L.hidden ? 'Show' : 'Hide'}" aria-label="${L.hidden ? 'Show' : 'Hide'} ${esc(nm)}">${ico('eye', 16)}</button><span class="ty">${ico(k === 'text' ? 'type' : k === 'photo' ? 'image' : k === 'shape' ? 'smShape' : 'psAdj', 16)}</span><button class="nm" data-act="cd-sx-lpick" data-id="${L.id}">${esc(nm)}</button><button class="lk ${L.locked ? 'on' : ''}" data-act="cd-sx-llock" data-id="${L.id}" title="${L.locked ? 'Unlock' : 'Lock'}" aria-label="${L.locked ? 'Unlock' : 'Lock'} ${esc(nm)}">${ico(L.locked ? 'lock' : 'unlock', 15)}</button></div>`; }).join('')}</div>`; }
+/* transform controls: exact place, size and turn (mm and degrees), order, centring, aligning and flipping */
+function sxXformHTML(L) { const f = findLayer(L.id), sh = f && SHEETS[f.sheet], n = v => Math.round(v * 10) / 10, H = layerH(L), dis = L.locked ? 'disabled' : '';
+  const num = (k, l, v, u) => `<label class="sx-xn"><span>${l}</span><input type="number" step="${k === 'tr' ? 1 : 0.5}" data-sxt="${k}" value="${n(v)}" ${dis} aria-label="${l}"><em>${u}</em></label>`;
+  const b = (act, k, icon, label) => `<button class="sx-xb" data-act="${act}" data-k="${k}" title="${label}" aria-label="${label}" ${dis}>${ico(icon, 16)}<span>${label}</span></button>`;
+  return `<div class="sx-xf"><h3>Transform${L.locked ? ' <small>(locked)</small>' : ''}</h3>
+    <div class="sx-xg">${num('tx', 'X', L.x, 'mm')}${num('ty', 'Y', L.y, 'mm')}${num('tw', 'W', L.w, 'mm')}${num('th', 'H', H, 'mm')}${num('tr', 'Turn', L.rot || 0, '°')}</div>
+    <div class="sx-xr" role="group" aria-label="Order">${b('cd-sx-xord', 'front', 'up', 'To front')}${b('cd-sx-xord', 'up', 'smFwd', 'Forward')}${b('cd-sx-xord', 'down', 'smBack', 'Back')}${b('cd-sx-xord', 'back', 'chevD', 'To back')}</div>
+    <div class="sx-xr" role="group" aria-label="Line up on the part">${b('cd-sx-xal', 'ch', 'grid', 'Centre across')}${b('cd-sx-xal', 'cv', 'grid', 'Centre down')}${b('cd-sx-xal', 'cc', 'grid', 'Centre')}${b('cd-sx-xal', 'l', 'chevL', 'Left')}${b('cd-sx-xal', 'r', 'chevR', 'Right')}${b('cd-sx-xal', 't', 'up', 'Top')}${b('cd-sx-xal', 'b', 'chevD', 'Bottom')}</div>
+    <div class="sx-xr" role="group" aria-label="Turn and flip">${b('cd-sx-xrot', '-90', 'undo', 'Turn left')}${b('cd-sx-xrot', '90', 'redo', 'Turn right')}${b('cd-sx-xflip', 'x', 'flip', 'Flip across')}${b('cd-sx-xflip', 'y', 'flip', 'Flip down')}${b('cd-sx-xfit', 'fill', 'xform', 'Fill the part')}</div>
+    ${sh ? `<p class="sx-note2">X and Y are the middle of the layer, from the part's top-left corner (${n(sh.w)} × ${n(sh.h)} mm).</p>` : ''}</div>`; }
+function sxXset(L, k, v) { if (!isFinite(v)) return; if (k === 'tx') L.x = v; else if (k === 'ty') L.y = v; else if (k === 'tr') L.rot = ((v % 360) + 540) % 360 - 180;
+  else if (k === 'tw') { const h = layerH(L); L.w = Math.max(.5, v); if (L.type !== 'text' && !L.free) L.ar = L.ar; else if (L.type !== 'text') L.ar = L.w * (L.sy || 1) / h; }
+  else if (k === 'th') { const v2 = Math.max(.5, v); if (L.type === 'text') { const base = layerH(L) / (L.sy || 1); L.sy = v2 / base; } else L.ar = L.w * (L.sy || 1) / v2; } }
+function sxAlign(L, how) { const f = findLayer(L.id); if (!f) return; const sh = SHEETS[f.sheet], a = (L.rot || 0) * Math.PI / 180, w = L.w, h = layerH(L), bw = Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)), bh = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a));
+  if (how === 'ch' || how === 'cc') L.x = sh.w / 2; if (how === 'cv' || how === 'cc') L.y = sh.h / 2; if (how === 'l') L.x = bw / 2; if (how === 'r') L.x = sh.w - bw / 2; if (how === 't') L.y = bh / 2; if (how === 'b') L.y = sh.h - bh / 2; }
+function sxReorder(id, toId, after) { const f = findLayer(id), g = findLayer(toId); if (!f || !g || f.sheet !== g.sheet || id === toId) return; H.t = 0; const bl = sxBlocks(f.sd), i = bl.findIndex(b => b[0].id === id); if (i < 0) return; const b = bl.splice(i, 1)[0];
+  let j = bl.findIndex(x => x[0].id === toId); if (j < 0) return; /* the list shows the front first: dropping below a row puts it behind that row */ bl.splice(after ? j : j + 1, 0, b); f.sd.layers.splice(0, f.sd.layers.length, ...bl.flat()); grpFix(f.sd); cdDirty(); save(); sxPanel(); }
+/* typed numbers: live while typing, one undo step per field */
+document.addEventListener('input', e => { const t = e.target; if (!(t instanceof Element) || !t.dataset.sxt || !t.closest('#sx')) return; sxEdit(l => sxXset(l, t.dataset.sxt, parseFloat(t.value)), 'xf:' + t.dataset.sxt); });
+document.addEventListener('change', e => { const t = e.target; if (!(t instanceof Element) || !t.dataset.sxt || !t.closest('#sx')) return; save(); SX.lastEd = null; sxPanel(); });
+/* drag a row to a new place in the stack */
+document.addEventListener('dragstart', e => { const r = e.target instanceof Element && e.target.closest('.sx-tlr'); if (!r) return; SX.ldrag = r.dataset.lid; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'layer'); } catch (x) { } r.classList.add('drag'); });
+document.addEventListener('dragover', e => { const r = SX.ldrag && e.target instanceof Element && e.target.closest('.sx-tlr'); if (!r) return; e.preventDefault(); const bx = r.getBoundingClientRect(), after = e.clientY > bx.top + bx.height / 2; document.querySelectorAll('.sx-tlr.dropa,.sx-tlr.dropb').forEach(x => x.classList.remove('dropa', 'dropb')); r.classList.add(after ? 'dropa' : 'dropb'); });
+document.addEventListener('drop', e => { const r = SX.ldrag && e.target instanceof Element && e.target.closest('.sx-tlr'); if (!r) return; e.preventDefault(); const bx = r.getBoundingClientRect(), after = e.clientY > bx.top + bx.height / 2, id = SX.ldrag; SX.ldrag = null; sxReorder(id, r.dataset.lid, after); });
+document.addEventListener('dragend', () => { SX.ldrag = null; document.querySelectorAll('.sx-tlr.drag,.sx-tlr.dropa,.sx-tlr.dropb').forEach(x => x.classList.remove('drag', 'dropa', 'dropb')); });
 function sxMove(L, how) { const f = findLayer(L.id); if (!f) return; H.t = 0; const bl = sxBlocks(f.sd), i = bl.findIndex(b => b.includes(L)); if (i < 0) return;
   const j = how === 'up' ? Math.min(bl.length - 1, i + 1) : how === 'down' ? Math.max(0, i - 1) : how === 'front' ? bl.length - 1 : 0; if (j === i) return toast(how === 'up' || how === 'front' ? 'It is already at the front.' : 'It is already at the back.');
   const b = bl.splice(i, 1)[0]; bl.splice(j, 0, b); f.sd.layers.splice(0, f.sd.layers.length, ...bl.flat()); grpFix(f.sd); cdDirty(); save(); sxPanel(); }
@@ -16856,7 +16914,7 @@ function sxSlotHTML2(c) { const t = UI.sx.tool, L = sxSel();
   if (t && t !== 'sel') return sxSheet(t, c, L);
   return `<nav class="sx-tools" role="toolbar" aria-label="Tools">${SX_TOOLS.filter(x => x[0] !== 'case' || !vinOn(c)).map(([k, l, i]) => `<button class="sx-tool" data-act="cd-sx-tool" data-k="${k}">${ico(i, 24)}<span>${l}</span></button>`).join('')}</nav>`; }
 const SX_PILLS = { text: [['edit', 'Edit'], ['font', 'Font'], ['colour', 'Colour'], ['style', 'Style'], ['size', 'Size'], ['align', 'Align'], ['spacing', 'Spacing'], ['opacity', 'Opacity']],
-  photo: [['replace', 'Replace'], ['fit', 'Fit'], ['looks', 'Looks'], ['adjust', 'Adjust'], ['border', 'Border'], ['shadow', 'Shadow'], ['opacity', 'Opacity']],
+  photo: [['replace', 'Replace'], ['fit', 'Fit'], ['adjust', 'Adjust'], ['border', 'Border']],
   shape: [['colour', 'Colour'], ['shape', 'Shape'], ['corners', 'Corners'], ['border', 'Border'], ['shadow', 'Shadow'], ['opacity', 'Opacity']],
   photos: [['project', 'This project'], ['logos', 'Logos'], ['other', 'Other projects'], ['computer', 'From your computer']] };
 const SX_TITLES = { text: 'Text', photo: 'Photo', shape: 'Shape', other: 'Item', layouts: 'Layouts', photos: 'Add a photo', addtext: 'Add text', shapes: 'Add a shape', bg: 'Background', songs: 'Song list', case: 'Case', layers: 'Layers on this part', spines: 'Spines' };
@@ -16940,9 +16998,11 @@ const SX_BODY = {
   songs(c) { const ts = colTracks(c), sec = ts.reduce((a, t) => a + (verDur(t) || 0), 0), lim = vinOn(c) ? 44 * 60 : 80 * 60, ok = sec <= lim, D = design(c), has = Object.values(D).some(sd => sd && sd.layers && sd.layers.some(l => l.tl));
     return `<p class="sx-note2">${plural(ts.length, 'song')} · ${fmt(sec)} of ${fmt(lim)}${vinOn(c) ? ' (about 22 minutes a side)' : ''}${ok ? '' : ` · <b style="color:#e5484d">Over by ${fmt(sec - lim)}</b>`}</p><div class="sx-row">${has ? `<button class="sx-chip big" data-act="cd-sx-tlupdate">${ico('repeat', 20)} Update song list from this project</button>` : ''}<button class="sx-chip big" data-act="cd-sx-addtext" data-k="songs">Add a song list</button><button class="sx-chip big" data-act="cd-sx-addtext" data-k="credits">Add songs with credits</button></div>`; },
   case(c) { return `<div class="sx-row"><span class="sx-lab">Case</span><div class="sx-seg">${[['jewel', 'Jewel case'], ['slim', 'Slim case']].map(([k, l]) => `<button class="${(S.cd.caseType || 'jewel') === k ? 'on' : ''}" data-act="cd-sx-case" data-k="${k}">${l}</button>`).join('')}</div>${S.cd.caseType !== 'slim' ? `<span class="sx-lab">Tray</span><div class="sx-seg">${[['clear', 'Clear'], ['black', 'Black']].map(([k, l]) => `<button class="${(S.cd.tray || 'clear') === k ? 'on' : ''}" data-act="cd-sx-tray" data-k="${k}">${l}</button>`).join('')}</div>` : ''}</div><p class="sx-note2">${S.cd.caseType === 'slim' ? 'A slim case has a front, an inside and the disc.' : 'A jewel case has a back with spines. With a clear tray, the part under it shows.'}</p>`; },
-  layers(c) { const sd = design(c)[S.cd.sheet], bl = sxBlocks(sd).reverse(), L0 = sxSel();
+  layers(c) { const sd = design(c)[S.cd.sheet], bl = sxBlocks(sd).reverse(), L0 = sxSel(), trad = S.prefs.sxLayers !== 'simple';
     if (!bl.length) return '<p class="sx-note2">Nothing on this part yet. Add a photo or text from the tools.</p>';
-    return `<div class="sx-body" style="padding:0">${bl.map(b => { const L = b[0], k = sxKind(L), fx = b.slice(1).filter(l => l.type === 'adj').length;
+    const mode = `<div class="sx-row sx-lmode"><div class="sx-seg" role="group" aria-label="Layers view">${[['trad', 'Traditional'], ['simple', 'Simple']].map(([k, l]) => `<button class="${(k === 'trad') === trad ? 'on' : ''}" data-act="cd-sx-lmode" data-k="${k}" aria-pressed="${(k === 'trad') === trad}">${l}</button>`).join('')}</div></div>`;
+    if (trad) return mode + sxTradLayers(bl, L0) + (L0 && sd.layers.includes(L0) ? sxXformHTML(L0) : '<p class="sx-note2">Pick a layer to move, size, line up or turn it exactly.</p>');
+    return mode + `<div class="sx-body" style="padding:0">${bl.map(b => { const L = b[0], k = sxKind(L), fx = b.slice(1).filter(l => l.type === 'adj').length;
       return `<div class="sx-lrow ${L === L0 ? 'on' : ''} ${L.hidden ? 'off' : ''}"><span class="ty">${ico(k === 'text' ? 'type' : k === 'photo' ? 'image' : k === 'shape' ? 'smShape' : 'psAdj', 20)}</span><button class="nm" data-act="cd-sx-lpick" data-id="${L.id}">${esc(L.type === 'text' ? String(L.text).split('\n')[0].slice(0, 40) || 'Text' : layerName(L))}${fx ? `<small>+${fx} effect${fx > 1 ? 's' : ''}</small>` : ''}${L.locked ? '<small>🔒 locked</small>' : ''}</button><button class="btn" data-act="cd-sx-lmove" data-id="${L.id}" data-k="up">${ico('smFwd', 18)} Up</button><button class="btn" data-act="cd-sx-lmove" data-id="${L.id}" data-k="down">${ico('smBack', 18)} Down</button><button class="btn" data-act="cd-sx-lhide" data-id="${L.id}">${ico('eye', 18)} ${L.hidden ? 'Show' : 'Hide'}</button><button class="btn" data-act="cd-sx-ldel" data-id="${L.id}">${ico('trash', 18)} Delete</button></div>`; }).join('')}</div>`; },
   spines(c) { const vin = vinOn(c), keys = vin ? ['vSpine'] : ['spineL', 'spineR'], D = design(c), L = sxSpineText(D[keys[0]], keys[0], false), same = UI.sx.spSame !== false;
     sxFonts().slice(0, 8).forEach(n => linkFont(fontEntry(n)));
@@ -17148,6 +17208,13 @@ function sxAct(a, el = { dataset: {} }) {
     /* layers */
     case 'cd-sx-lpick': { const f = findLayer(id); if (f) { cdPick(f.sheet, [id]); UI.sx.tool = 'layers'; sxPanel(); } break; }
     case 'cd-sx-lmove': { const f = findLayer(id); if (f) sxMove(f.L, k); break; }
+    case 'cd-sx-lmode': S.prefs.sxLayers = k === 'simple' ? 'simple' : 'trad'; save(); sxPanel(); break;
+    case 'cd-sx-llock': { const f = findLayer(id); if (f) { H.t = 0; f.L.locked = !f.L.locked; save(); sxPanel(); } break; }
+    case 'cd-sx-xord': if (L) sxMove(L, k); break;
+    case 'cd-sx-xal': sxEdit(l => sxAlign(l, k)); break;
+    case 'cd-sx-xrot': sxEdit(l => { l.rot = (((l.rot || 0) + (+k)) % 360 + 540) % 360 - 180; }); break;
+    case 'cd-sx-xflip': sxEdit(l => { const fk = k === 'y' ? 'flipY' : 'flipX'; l[fk] = !l[fk]; }); break;
+    case 'cd-sx-xfit': sxEdit(l => { const f = findLayer(l.id), sh = f && SHEETS[f.sheet]; if (!sh) return; l.rot = 0; l.x = sh.w / 2; l.y = sh.h / 2; if (l.type === 'text') { l.w = sh.w * .9; return; } const ar = l.ar || 1; if (sh.w / sh.h > ar) { l.w = sh.w + 2 * BLEED; } else { l.w = (sh.h + 2 * BLEED) * ar; } }); break;
     case 'cd-sx-lhide': { const f = findLayer(id); if (f) { H.t = 0; f.L.hidden = !f.L.hidden; cdDirty(); save(); sxPanel(); } break; }
     case 'cd-sx-ldel': { const f = findLayer(id); if (f) { sxDel(f.L); UI.sx.tool = 'layers'; sxPanel(); } break; }
     /* layouts */

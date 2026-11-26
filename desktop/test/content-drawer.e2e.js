@@ -22,7 +22,7 @@ let fails = 0, passes = 0; const ok = (cond, what, info) => { if (cond) { passes
   const tile = (kind, k) => w.locator(`#cdrgrid .cdr-a[data-kind="${kind}"][data-k="${k}"]`);
   const rclick = async loc => { await loc.scrollIntoViewIfNeeded(); await sleep(250); await loc.click({ button: 'right' }); await sleep(250); }; /* scrolled first: a scroll closes menus */
   const menu = re => w.locator('#ctx .ctx-i, #ctxsub .ctx-i', { hasText: re }).first();
-  const openCreator = async id => { await ev(async id => { const t = ms => new Promise(r => setTimeout(r, ms)); S.prefs.uiMode = 'advanced'; S.cd.lock = false; act('nav', { dataset: { view: 'cd' } }); await t(700); act('cdh-open', { dataset: { id } }); await t(1200); if (S.cd.view !== '2d') cdAct('cd-view', { dataset: { k: '2d' } }); await t(500); }, id); };
+  const openCreator = async id => { await ev(async id => { const t = ms => new Promise(r => setTimeout(r, ms)); S.prefs.uiMode = 'advanced'; S.prefs.uiModeBy = {}; S.cd.lock = false; act('nav', { dataset: { view: 'cd' } }); await t(700); cdOpenTab(id, false) /* the CD, not a vinyl tab a previous run left open */; await t(1200); if (S.cd.view !== '2d') cdAct('cd-view', { dataset: { k: '2d' } }); await t(500); }, id); };
   const png = await ev(() => { const c = document.createElement('canvas'); c.width = 320; c.height = 120; const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, 320, 120); x.fillStyle = '#1060d0'; x.font = 'bold 64px Arial'; x.fillText('LOGO', 70, 85); return c.toDataURL('image/png').split(',')[1]; });
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cdr-')), file = path.join(tmp, 'Band Logo.png'); fs.writeFileSync(file, Buffer.from(png, 'base64'));
   try {
@@ -168,7 +168,7 @@ let fails = 0, passes = 0; const ok = (cond, what, info) => { if (cond) { passes
     await w.locator('#cdrdock').click(); await sleep(200); await M.click(cb2.x + 30, cb2.y + 30); await sleep(300);
     ok(await w.evaluate(() => !$('#psdrawerp').classList.contains('open') && !S.cd.drawerDock), 'undocked, it closes again on a click elsewhere');
     console.log('Vinyl');
-    await w.evaluate(() => { cdAct('cd-fmt', { dataset: { k: 'vinyl' } }); refresh(); }); /* the vinyl opens as its own tab (bh-vinsplit) */ await sleep(700); await K.press('Control+Space'); await sleep(400);
+    await w.evaluate(() => { cdAct('cd-fmt', { dataset: { k: 'vinyl' } }); S.cd.view = '2d'; refresh(); }); /* the vinyl opens as its own tab (bh-vinsplit), in 3D since 2.0.105: this step works on the flat sheet */ await sleep(700); await K.press('Control+Space'); await sleep(400);
     { const vis = await w.locator('#psfaces button[data-k="vLabelA"]').isVisible().catch(() => false); /* a narrow canvas folds the vinyl parts into the Parts menu */
       if (vis) await w.locator('#psfaces button[data-k="vLabelA"]').click(); else { await w.locator('#psfaces .psf-more').click(); await sleep(250); await w.locator('#ctx [data-act="cd-face"][data-k="vLabelA"]').click(); } } await sleep(400);
     { const b = await w.locator('#cd2d').boundingBox(); /* the visible art above the open drawer and the parts bar */ await drag(await mid(w.locator(`#cdrgrid .cdr-a[data-k="${cover}"]`)), { x: b.x + b.width / 2, y: b.y + Math.min(b.height * .25, 120) }); }

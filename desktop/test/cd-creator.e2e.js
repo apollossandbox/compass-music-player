@@ -16,7 +16,7 @@ let fails = 0, passes = 0; const ok = (cond, what, info) => { if (cond) { passes
   const ev = (f, a) => w.evaluate(f, a), M = w.mouse, K = w.keyboard;
   try {
     ok(await ev(() => cdList().length > 0), 'there is a CD to edit');
-    await ev(async () => { const t = ms => new Promise(r => setTimeout(r, ms)); S.cd.tool = 'move'; S.prefs.uiMode = 'advanced'; S.cd.lock = false; act('nav', { dataset: { view: 'cd' } }); await t(800); act('cdh-open', { dataset: { id: cdList()[0].id } }); await t(1500); cdAct('cd-view', { dataset: { k: '2d' } }); await t(600); });
+    await ev(async () => { const t = ms => new Promise(r => setTimeout(r, ms)); S.cd.tool = 'move'; S.prefs.uiMode = 'advanced'; S.prefs.uiModeBy = {}; S.cd.lock = false; act('nav', { dataset: { view: 'cd' } }); await t(800); cdOpenTab(cdList()[0].id, false) /* the CD, not a vinyl tab a previous run left open */; await t(1500); cdAct('cd-view', { dataset: { k: '2d' } }); await t(600); });
     /* three square layers A, B, C in a row on a panel; returns their ids */
     const setup = (sheet = 'inside', y = 40) => ev(async ([sheet, y]) => { S.cd.zoom = 1; cdAct('cd-sheet', { dataset: { k: sheet } }); const sd = design(cdCol())[sheet]; sd.layers = [];
       const ids = {}; ['A', 'B', 'C'].forEach((n, i) => { ids[n] = addLayer({ type: 'shape', shape: 'rect', color: ['#e33', '#3c3', '#33e'][i], w: 20, ar: 1, x: 25 + i * 35, y, name: n }).id; });
