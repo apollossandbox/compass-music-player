@@ -5464,7 +5464,7 @@ const vinMain = c => !!(c && (c.mainFmt === 'cd' || c.mainFmt === 'vinyl') && vi
 const tabKey = (id, v) => id + (v ? '~v' : '');
 const tabOf = k => { const v = /~v$/.test(k || ''); return { id: v ? k.slice(0, -2) : k, v }; };
 const cdVinEd = c => !!(c && S.cd.cv && S.cd.cv[c.id]) && vinHas(c);
-const vinOn = c => !!c && vinHas(c) && (cdActive() ? cdVinEd(c) : !!(S.cd.vin && S.cd.vin[c.id]) && vinMain(c)); /* the Creator: the open tab's format; elsewhere: the CD Player's switch */
+const vinOn = c => !!c && vinHas(c) && (UI.cdForceFmt && UI.cdForce === c.id && !(UI.cdForceBg && (S.view === 'cd' || UI.vw)) ? UI.cdForceFmt === 'vinyl' : cdActive() ? cdVinEd(c) : !!(S.cd.vin && S.cd.vin[c.id]) && vinMain(c)); /* the Creator: the open tab's format; elsewhere: the CD Player's switch. A cloud 3D save names the format it builds (UI.cdForceFmt) and never changes the project you have open */
 function vinSet(c, on) { S.cd.vin = S.cd.vin || {}; if (on) { vinylOf(c); S.cd.vin[c.id] = 1; } else delete S.cd.vin[c.id]; }
 function vinylOf(c, D = cdDesign(c)) {
   const V = D.vinyl || (D.vinyl = autoVinyl(c));
@@ -9002,14 +9002,17 @@ async function exportCD3D(cid) {
 /* writes the GLB (art baked in), the 300 dpi print sheets, a preview and a README into a zip folder */
 async function addCD3D(c, root) { UI.cdForce = c.id; try { return await addCD3Dx(c, root); } finally { UI.cdForce = null; if (C3 && C3.r.domElement.isConnected) buildCase(); } }
 /* the case exactly as the CD editor shows it, as a .glb (art baked in). maxTex: texture size (smaller for phones) */
-async function caseGLB(c, maxTex, quiet) { UI.cdForce = c.id; try { return await caseGLBx(c, maxTex, quiet); } finally { UI.cdForce = null; if (C3 && C3.r.domElement.isConnected) buildCase(); } }
-async function caseGLBx(c, maxTex, quiet) {
+/* fmt: 'cd' or 'vinyl' builds that format whatever the CD Player's switch shows (the cloud saves both); left out, the format on screen */
+async function caseGLB(c, maxTex, quiet, fmt) { UI.cdForce = c.id; UI.cdForceFmt = fmt || null; try { return await caseGLBx(c, maxTex, quiet, fmt); } finally { UI.cdForce = null; UI.cdForceFmt = null; if (C3 && C3.r.domElement.isConnected) buildCase(); } }
+async function caseGLBx(c, maxTex, quiet, fmt) {
   const g = init3D(); if (!g) { if (!quiet) toast(c3Why()); return null; }
   if (!(await loadGLTFExporter())) { if (!quiet) toast("Could not load the 3D exporter. Check your connection."); return null; }
   const d = design(c), layers = Object.values(d).flatMap(sd => sd.layers || []);
   await waitFonts(layers);
   await Promise.all(layers.filter(l => l.type === 'img' && srcs[l.src]).map(l => { getImg(l.src); const im = imgCache[l.src]; return im && im.decode ? im.decode().catch(() => { }) : null; }));
   buildCase();
+  if (fmt && (cdCol() !== c || !!C3.vinyl !== (fmt === 'vinyl'))) return null; /* you opened a project meanwhile: nothing is built from it under this one's name */
+  if (fmt === 'vinyl') return vinylGLB(c, maxTex, quiet);
   const R = C3.root, keep = { rot: R.rotation.clone(), lid: C3.lid.rotation.y, dpos: C3.disc.position.clone(), drot: C3.disc.rotation.z, vis: R.children.map(o => o.visible) };
   R.rotation.set(0, 0, 0); C3.lid.rotation.y = 0; C3.disc.position.set(C3.discX || 0, 0, C3.discZ); C3.disc.rotation.z = 0; R.children.forEach(o => o.visible = true);
   R.name = `${c.name} CD`; C3.lid.name = 'Lid'; C3.disc.name = 'Disc';
@@ -9023,6 +9026,25 @@ async function caseGLBx(c, maxTex, quiet) {
   try { glb = await new Promise((res, rej) => { try { new THREE.GLTFExporter().parse(R, res, { binary: true, onlyVisible: true, animations: clips, maxTextureSize: maxTex || 4096 }); } catch (e) { rej(e); } }); }
   catch (e) { if (!quiet) toast("Couldn't build the 3D model"); }
   finally { R.userData = {}; R.rotation.copy(keep.rot); C3.lid.rotation.y = keep.lid; C3.disc.position.copy(keep.dpos); C3.disc.rotation.z = keep.drot; R.children.forEach((o, i) => o.visible = keep.vis[i]); }
+  return glb;
+}
+/* the vinyl as a .glb for the web app: the jacket ("Jacket": front, back, spine), the inner sleeve ("Sleeve") and the record ("Record", a label each side),
+   placed as the CD Player shows them (the record peeking out of the open edge, jacket and record centred as one). The "Take out record" clip slides
+   the record all the way out and keeps the two centred, like the desktop. extras.compassKit.vinyl gives the width in and out (for the camera). */
+async function vinylGLB(c, maxTex, quiet) {
+  const R = C3.root, J = C3.vJacket, I = C3.vInner, D = C3.disc, keep = { rot: R.rotation.clone(), vis: R.children.map(o => o.visible), drot: D.rotation.clone(), pos: [J, I, D].map(o => o.position.clone()) };
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, T = 1.6, N = 12;
+  R.rotation.set(0, 0, 0); D.rotation.set(0, 0, 0); R.children.forEach(o => o.visible = o !== C3.lid); /* a jacket has no lid: the empty one is left out */
+  R.name = `${c.name} Vinyl`; J.name = 'Jacket'; I.name = 'Sleeve'; D.name = 'Record'; C3.print.forEach(m => { m.name = ({ vFront: 'Front', vBack: 'Back', vSpine: 'Spine', vInner: 'Sleeve front', vInnerB: 'Sleeve back', vLabelA: 'Side A', vLabelB: 'Side B' })[m.userData.sheet] || m.name; });
+  const times = [], tr = { J: [], I: [], D: [] }; let wOut = 0;
+  for (let i = 0; i <= N; i++) { const t = i / N; times.push(+(t * T).toFixed(4)); wOut = vinPlace(1, ease(t)); tr.J.push(...J.position.toArray()); tr.I.push(...I.position.toArray()); tr.D.push(...D.position.toArray()); }
+  const wIn = vinPlace(1, 0), keys = VIN_KEYS.filter(k => C3.tex[k]);
+  R.userData = { compassKit: { v: 1, app: 'Compass', kind: 'vinyl', bleed: BLEED, keys, sheets: Object.fromEntries(keys.map(k => [k, [SHEETS[k].w, SHEETS[k].h]])), vinyl: { wIn: +wIn.toFixed(3), wOut: +wOut.toFixed(3), size: +(C3.vS0 || 12.6).toFixed(3) } } };
+  const clips = [new THREE.AnimationClip('Take out record', T, [new THREE.VectorKeyframeTrack('Record.position', times, tr.D), new THREE.VectorKeyframeTrack('Sleeve.position', times, tr.I), new THREE.VectorKeyframeTrack('Jacket.position', times, tr.J)])];
+  let glb = null;
+  try { glb = await new Promise((res, rej) => { try { new THREE.GLTFExporter().parse(R, res, { binary: true, onlyVisible: true, animations: clips, maxTextureSize: maxTex || 4096 }); } catch (e) { rej(e); } }); }
+  catch (e) { if (!quiet) toast("Couldn't build the 3D model"); }
+  finally { R.userData = {}; R.rotation.copy(keep.rot); D.rotation.copy(keep.drot); [J, I, D].forEach((o, i) => o.position.copy(keep.pos[i])); R.children.forEach((o, i) => o.visible = keep.vis[i]); }
   return glb;
 }
 async function addCD3Dx(c, root) {
@@ -10891,7 +10913,7 @@ function cloudKeys() { // every stored file the synced part of the library uses
 async function libPut(C) { const body = JSON.stringify(libDoc()), sig = (() => { const t = body.replace(/"(at|savedAt|updated|sent)":\d+,?/g, ''); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ':' + h; })();
   if (S.cloud && S.cloud.libSig === sig) return { ok: true, data: { same: true } }; const r = await C.json('PUT', '/v1/cloud/library', body); if (r && r.ok && S.cloud) { S.cloud.libSig = sig; saveSoon(); } return r; }
 const libDoc = () => { const files = new Set(cloudCols().map(c => c.id)); // every project's metadata always goes up; songs and files only for the chosen ones
-  return { app: 'Compass', v: 2, at: Date.now(), cols: S.cols.filter(c => !c.example && !c.offList).map(c => ({ ...c, inCloud: c.remote ? !!c.inCloud : files.has(c.id), local: !!c.noCloud && !c.remote })), tracks: S.tracks, cd: { designs: S.cd.designs || {}, fmts: S.cd.fmts || {}, fonts: S.cd.fonts || [] }, lookPresets: S.lookPresets || [] }; };
+  return { app: 'Compass', v: 2, at: Date.now(), cols: S.cols.filter(c => !c.example && !c.offList).map(c => ({ ...c, inCloud: c.remote ? !!c.inCloud : files.has(c.id), local: !!c.noCloud && !c.remote, vinyl3d: c.remote ? c.vinyl3d : S.cloud && S.cloud.fp3dv && S.cloud.fp3dv[c.id] && vinMain(c) ? S.cloud.fp3dv[c.id] : undefined })), /* vinyl3d: its vinyl is in the cloud (cd3dv:<id>) */ tracks: S.tracks, cd: { designs: S.cd.designs || {}, fmts: S.cd.fmts || {}, fonts: S.cd.fonts || [] }, lookPresets: S.lookPresets || [] }; };
 /* per-project sync state: a fingerprint of what syncs (details, songs, covers, CD design; not play counts) at the last sync */
 function cloudFp(c) {
   if (!c) return ''; const strip = t => { const { plays, listened, lastPlayed, ...r } = t; return r; };
@@ -11335,22 +11357,31 @@ async function strmBackfill(force) { /* songs already in the cloud without a cop
 }
 /* ===== end streaming copies ===== */
 /* every synced project's 3D case, exactly as the CD editor shows it, goes to the cloud as cd3d:<id> so the phone shows the real case.
-   Rebuilt only when the design, cover or name changed; one at a time, at phone texture size. */
-const fp3d = c => { const t = JSON.stringify([c.name, (c.covers || []).map(x => x.id), c.cover || null, S.cd.designs && S.cd.designs[c.id] || null, S.cd.caseType || 'jewel']); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+   A project with a vinyl and a main format (Project details) also sends its vinyl as cd3dv:<id>; the library list then names it (vinyl3d), so the web
+   app shows the CD | Vinyl switch. Rebuilt only when that design, cover or name changed; one at a time, at phone texture size. */
+const fpHash = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+const fp3d = c => { const D = S.cd.designs && S.cd.designs[c.id] || null, { vinyl, ...cd } = D || {}; return fpHash(JSON.stringify([c.name, (c.covers || []).map(x => x.id), c.cover || null, D ? cd : null, S.cd.caseType || 'jewel'])); }; /* the vinyl has its own (a vinyl edit does not send the CD again) */
+const fp3dV = c => vinMain(c) ? fpHash(JSON.stringify(['vinyl', c.name, (c.covers || []).map(x => x.id), c.cover || null, S.cd.designs[c.id].vinyl])) : null;
+const v3dNeed = c => !!fp3dV(c) && S.cloud.fp3dv[c.id] !== fp3dV(c);
 async function cloud3D(C, loud) {
-  if (cloud3D.busy || !C || !C.put) return; S.cloud.fp3d = S.cloud.fp3d || {};
-  if (c3Off()) { if (loud) toast('3D cases go to the cloud while 3D is on (Settings › Graphics)'); return; } /* 3D off: no graphics context to make them; they go when it is back on */
-  const todo = cloudCols().filter(c => !isFolder(c) && !c.remote && !c.archived && S.cloud.fp3d[c.id] !== fp3d(c)); if (!todo.length) { if (loud) toast('Every 3D case is in the cloud'); return; }
-  cloud3D.busy = true; const shown = true; /* background case syncing is silent; only a sync you asked for shows progress */ if (shown && !cloudSync.busy) upStart(todo.map(c => ({ k: 'cd3d:' + c.id, name: c.name + ' · CD design', size: 1 })), 'Saving to cloud'); // you see each case go up
+  if (cloud3D.busy || !C || !C.put) return; S.cloud.fp3d = S.cloud.fp3d || {}; S.cloud.fp3dv = S.cloud.fp3dv || {};
+  let libDirty = false; for (const id of Object.keys(S.cloud.fp3dv)) { const c = col(id); if (!c || !vinMain(c)) { Reflect.deleteProperty(S.cloud.fp3dv, id); libDirty = true; } } /* no vinyl or no main format any more: the web shows the CD only */
+  const libSend = () => { if (!libDirty) return; libDirty = false; save(); const put = () => cloudSync.busy ? setTimeout(put, 30000) : libPut(C).catch(() => { }); put(); }; /* the library list says which vinyls are up */
+  if (c3Off()) { libSend(); if (loud) toast('3D cases go to the cloud while 3D is on (Settings › Graphics)'); return; } /* 3D off: no graphics context to make them; they go when it is back on */
+  const todo = cloudCols().filter(c => !isFolder(c) && !c.remote && !c.archived && (S.cloud.fp3d[c.id] !== fp3d(c) || v3dNeed(c))); if (!todo.length) { libSend(); if (loud) toast('Every 3D case is in the cloud'); return; }
+  const steps = todo.flatMap(c => [...(S.cloud.fp3d[c.id] !== fp3d(c) ? [{ k: 'cd3d:' + c.id, name: c.name + ' · CD design', size: 1 }] : []), ...(v3dNeed(c) ? [{ k: 'cd3dv:' + c.id, name: c.name + ' · Vinyl design', size: 1 }] : [])]);
+  cloud3D.busy = true; const shown = true; /* background case syncing is silent; only a sync you asked for shows progress */ if (shown && !cloudSync.busy) upStart(steps, 'Saving to cloud'); // you see each case go up
   let sent = 0;
+  const one = async (c, k, f, fmt, store) => { upStep(k, 'up');
+    await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 2000 })); await gfxWait(); /* never while you're doing something, minimized or hidden */
+    if (UI.vw || S.view === 'cd' || S.view === 'cdplayer' || C3 && C3.rec) { cloud3DSoon(); return 'busy'; } // the 3D view is in use: try again in a moment
+    const glb = (UI.cdForceBg = true, await caseGLB(c, 1024, true, fmt).finally(() => { UI.cdForceBg = false; })); if (!glb) { upStep(k, 'err'); return; }
+    const r = await C.put(k, new Uint8Array(glb), 'model/gltf-binary').catch(e => ({ ok: false, error: String(e.message || e) }));
+    if (r && r.ok) { store[c.id] = f; sent++; upStep(k, 'done'); save(); return 'ok'; } upStep(k, 'err'); };
   try { for (const c of todo) {
-      const f = fp3d(c); if (S.cloud.fp3d[c.id] === f) continue; upStep('cd3d:' + c.id, 'up');
-      await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 2000 })); await gfxWait(); /* never while you're doing something, minimized or hidden */
-      if (UI.vw || S.view === 'cd' || S.view === 'cdplayer' || C3 && C3.rec) { cloud3DSoon(); break; } // the 3D view is in use: try again in a moment
-      const glb = (UI.cdForceBg = true, await caseGLB(c, 1024, true).finally(() => { UI.cdForceBg = false; })); if (!glb) { upStep('cd3d:' + c.id, 'err'); continue; }
-      const r = await C.put('cd3d:' + c.id, new Uint8Array(glb), 'model/gltf-binary').catch(e => ({ ok: false, error: String(e.message || e) }));
-      if (r && r.ok) { S.cloud.fp3d[c.id] = f; sent++; upStep('cd3d:' + c.id, 'done'); save(); } else upStep('cd3d:' + c.id, 'err');
-    } } finally { cloud3D.busy = false; if (UP.label === 'Saving to cloud') upEnd(sent < todo.length && !(UI.vw || S.view === 'cd' || S.view === 'cdplayer') ? (todo.length - sent) + ' case' + (todo.length - sent === 1 ? '' : 's') + " was not sent. Sync again to retry." : null); }
+      { const f = fp3d(c); if (S.cloud.fp3d[c.id] !== f && await one(c, 'cd3d:' + c.id, f, 'cd', S.cloud.fp3d) === 'busy') break; }
+      { const f = fp3dV(c); if (f && S.cloud.fp3dv[c.id] !== f) { const r = await one(c, 'cd3dv:' + c.id, f, 'vinyl', S.cloud.fp3dv); if (r === 'ok') libDirty = true; if (r === 'busy') break; } }
+    } } finally { cloud3D.busy = false; libSend(); if (UP.label === 'Saving to cloud') upEnd(sent < steps.length && !(UI.vw || S.view === 'cd' || S.view === 'cdplayer') ? (steps.length - sent) + ' case' + (steps.length - sent === 1 ? '' : 's') + " was not sent. Sync again to retry." : null); }
 }
 setTimeout(() => { const C = typeof CLD === 'function' && CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 20000); // at startup, quietly
 function cloud3DSoon() { clearTimeout(cloud3DSoon.t); cloud3DSoon.t = setTimeout(() => { if (S.view === 'cd') return cloud3DSoon(); /* not while you are still editing in the CD Creator: the case goes up once you leave */ const C = CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 20000); }
@@ -11714,7 +11745,7 @@ function cmHTML() { const M = UI.cm || {}, q = (M.q || '').toLowerCase().trim(),
 function cmPaint() { const el = $('#cmbox'); if (el) { const q = $('#cm-q'), at = q && document.activeElement === q ? q.selectionStart : null; el.innerHTML = cmHTML(); if (at != null) { const n = $('#cm-q'); n.focus(); n.setSelectionRange(at, at); } } }
 async function cmRemove(c, everywhere) { const C = CLD(); if (!C) return; const F = (UI.cm && UI.cm.files) || new Map();
   const others = new Set(S.cols.filter(o => o !== c && cloudCols().includes(o)).flatMap(o => [...projKeys(o)])); // files another project in the cloud still uses stay
-  const keys = [...projKeys(c)].filter(k => (everywhere || !/^art:/.test(k)) && !others.has(k) && (!F.size || F.has(k))); keys.push('cd3d:' + c.id); if (S.cloud.fp3d) Reflect.deleteProperty(S.cloud.fp3d, c.id); // its 3D case goes too
+  const keys = [...projKeys(c)].filter(k => (everywhere || !/^art:/.test(k)) && !others.has(k) && (!F.size || F.has(k))); keys.push('cd3d:' + c.id, 'cd3dv:' + c.id); if (S.cloud.fp3d) Reflect.deleteProperty(S.cloud.fp3d, c.id); if (S.cloud.fp3dv) Reflect.deleteProperty(S.cloud.fp3dv, c.id); // its 3D case (and vinyl) go too
   const r = await C.json('POST', '/v1/cloud/remove', { keys }); if (!r.ok) throw new Error(r.error || "Couldn't remove it from the cloud");
   keys.forEach(k => F.delete(k)); if (S.cloud) S.cloud.info = { ...(S.cloud.info || {}), ...r.data }; return r.data.freed || 0; }
 document.addEventListener('input', e => { if (e.target.id === 'cm-q') { UI.cm.q = e.target.value; cmPaint(); } });
