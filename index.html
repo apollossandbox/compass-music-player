@@ -11697,7 +11697,7 @@ const teDirty = () => !!UI.te && JSON.stringify(UI.te.d) !== UI.te.saved;
 function teResolve() {
   let p = $('#te-probe'); if (!p) { p = document.createElement('i'); p.id = 'te-probe'; p.setAttribute('aria-hidden', 'true'); p.style.cssText = 'position:fixed;width:0;height:0;overflow:hidden;pointer-events:none'; document.body.appendChild(p); }
   const g = k => { p.style.color = `var(${k})`; return teRGB(getComputedStyle(p).color); };
-  const bg = teOver(g('--bg'), [0, 0, 0, 1]), panel = teOver(g('--panel'), bg), v = UI.te ? UI.te.d[UI.te.tone] || {} : {}, bg2 = v.bg2 ? teRGB(v.bg2) : null;
+  const b0 = g('--bg'), bb = teRGB(getComputedStyle(document.body).backgroundColor), bg = teOver(b0 && b0[3] > .5 ? b0 : bb && bb[3] > .5 ? bb : b0, document.documentElement.dataset.tone === 'light' ? [242, 244, 248, 1] : [10, 12, 18, 1]), panel = teOver(g('--panel'), bg), v = UI.te ? UI.te.d[UI.te.tone] || {} : {}, bg2 = v.bg2 ? teRGB(v.bg2) : null;
   return { bg, bg2, panel, ink: g('--ink'), ink2: g('--ink2'), accent: teOver(g('--accent') || g('--ink'), panel) };
 }
 function teWarnHTML() {
