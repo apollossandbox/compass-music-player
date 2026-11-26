@@ -1,5 +1,5 @@
 {
-  "version": "2.0.84",
+  "version": "2.0.86",
   "installerVersion": "2.0.75",
   "live": {
     "shell": "4ccb95666f2e5551",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "8d4e14c7a162ddd4515b43acfdae4f694e2f985170a4a583fadb3497fa20ab2f",
-        "size": 1696637
+        "sha256": "16d25fe32729ea76688cc345ed288933485bdb06537b2a4d2362231d6cc25d77",
+        "size": 1770132
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,26 @@
   "file": "Compass-Setup.exe",
   "size": 85139750,
   "sha256": "a2239cd31e20e7f1441e0fc61edcac3f4dbefc82b3fdeb812c885a404af4397c",
-  "notes": "Text now checks the colour behind it and adjusts automatically when it would be hard to read, on the app, the web player and shared links (for example light text over a light background picture, or the CD Player grid in Classic light). Themes that already read well are unchanged. Settings › Playback sync: off means each device plays its own music independently.",
+  "notes": "CD Creator: a new Content Drawer, modelled on Unreal Engine's. Press Ctrl+Space or the Content Drawer button. It has a folder per project with your own subfolders, tags (logo, back, disc and others) with filters and search, Assign to Part, and a For this part filter. Drag an asset onto the canvas or a part to place it. Dock in Layout keeps it open. Player bar: right-click it to switch between the Waveform bar and the Classic bar. The devices button stays in the player bar while Playback sync is off, and offers to turn it on (app and web player).",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.86",
+      "d": "2026-11-26",
+      "items": [
+        "CD Creator: a new Content Drawer, modelled on Unreal Engine's. Press Ctrl+Space or the Content Drawer button. It has a folder per project with your own subfolders, tags (logo, back, disc and others) with filters and search, Assign to Part, and a For this part filter. Drag an asset onto the canvas or a part to place it. Dock in Layout keeps it open.",
+        "Player bar: right-click it to switch between the Waveform bar and the Classic bar.",
+        "The devices button stays in the player bar while Playback sync is off, and offers to turn it on (app and web player)."
+      ]
+    },
+    {
+      "v": "2.0.85",
+      "d": "2026-11-26",
+      "items": [
+        "CD Creator: a project's CD and its vinyl are separate documents with their own tabs, which can be open side by side. Each has its own history, selection and exports. The + menu lists every CD and vinyl separately, with New vinyl for each project.",
+        "Showcase video: CDs hold on the back of the case close up; vinyl shows the jacket back, then the inner sleeve sliding out with the record, then the record on Side A and Side B."
+      ]
+    },
     {
       "v": "2.0.84",
       "d": "2026-11-26",
@@ -263,22 +280,6 @@
         "Digital albums play across your devices: move an album song between your phone and computer, or control one from the other.",
         "Fixed: songs kept only on your computer could not play on your phone.",
         "The sidebar tab no longer appears on phones."
-      ]
-    },
-    {
-      "v": "2.0.66",
-      "d": "2026-11-25",
-      "items": [
-        "Drag and drop: drag songs from Explorer or within Compass Music Player onto any disc, between songs, or into the Undesignated drawer.",
-        "Drop songs, a selection, a disc or a cover onto another project and choose Move or Duplicate. Hold Shift to pick items up, open another project, and click where they go.",
-        "Selection box: drag on empty space to select several songs or projects; Ctrl adds to the selection. Hold Alt to show the grab cursor."
-      ]
-    },
-    {
-      "v": "2.0.65",
-      "d": "2026-11-25",
-      "items": [
-        "Wording throughout the app, the web app and shared links is more formal and precise."
       ]
     }
   ]
