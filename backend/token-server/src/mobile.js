@@ -180,6 +180,11 @@ html.is-phone .side-x { display: none !important; } .side-x[hidden] { display: n
 .jc-art { position: absolute; top: 4%; bottom: 4%; left: 10%; right: 3%; background: #222 center/cover; } .jc-hinge { position: absolute; left: 2.5%; top: 3%; bottom: 3%; width: 5%; background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.15)); border-radius: 2px; } .jc-gloss { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.4), transparent 36%, transparent 72%, rgba(255,255,255,.12)); border-radius: 4px; }
 .cdtop-l { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 12px; display: flex; gap: 8px; z-index: 2; } #cd .cdtop-l .x { position: static; }
 .cdhint { margin: 6px 16px 0; font-size: 12.5px; color: var(--ink3); text-align: center; max-width: 420px; }
+.cdfmt { position: relative; display: inline-flex; padding: 3px; margin: 10px 0 0; border-radius: 999px; background: color-mix(in srgb, var(--panel) 90%, transparent); border: 1px solid var(--line); box-shadow: inset 0 1px 3px rgba(0,0,0,.3); }
+.cdfmt button { position: relative; z-index: 1; min-width: 84px; height: 34px; padding: 0 18px; border-radius: 999px; font-size: 14.5px; font-weight: 700; color: var(--ink2); transition: color .2s; } .cdfmt button.on { color: var(--onacc); }
+.cdfmt .th { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 999px; background: var(--acc); box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .2s cubic-bezier(.3,1.2,.45,1); } .cdfmt.r .th { transform: translateX(100%); }
+.jc.vin { background: none; box-shadow: none; border-radius: 0; } .jc.vin .jc-art { top: 6%; bottom: 6%; left: 0; right: 20%; border-radius: 2px; box-shadow: 0 2px 4px rgba(0,0,0,.3), 0 16px 30px -14px rgba(0,0,0,.85), inset 0 0 0 1px rgba(255,255,255,.12); } /* the same footprint as a jewel case, so the titles line up */
+.jc-rec { position: absolute; top: 8%; bottom: 8%; right: 0; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(from 20deg, transparent, rgba(255,255,255,.16), transparent 22%, transparent 50%, rgba(255,255,255,.16), transparent 72%), repeating-radial-gradient(circle, #101012 0 1.5px, #1b1b1f 1.5px 3px); box-shadow: 0 6px 16px -6px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.22); } .jc-lab { position: absolute; inset: 33%; border-radius: 50%; background: #333 center/cover; }
 .cdtools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 2px; } .cdtools .btn { height: 36px; padding: 0 14px; font-size: 13.5px; } .cdtools .btn.on { background: var(--acc); color: var(--onacc); }
 .cdlist { width: min(520px, calc(100vw - 32px)); max-height: 30vh; overflow-y: auto; margin-top: 8px; border-radius: 14px; background: color-mix(in srgb, var(--panel) 88%, transparent); box-shadow: 0 2px 4px rgba(0,0,0,.25), 0 14px 32px -14px rgba(0,0,0,.7); touch-action: pan-y; }
 .cdlist ol { list-style: none; margin: 0; padding: 6px; } .cdlist button { display: flex; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 10px; text-align: left; font-weight: 600; } .cdlist button:active { background: var(--line); } .cdlist span { width: 22px; text-align: right; color: var(--ink3); font-variant-numeric: tabular-nums; }
@@ -1035,7 +1040,7 @@ async function csScopeSet(k) { try { st.csS = await edCall('PUT', '/v1/cloud/set
 function csSync(id, k) { const c = colOf(id); if (!c || csWant(c) === (k === 'cloud')) return; edOp({ op: 'setProjectMeta', colId: id, fields: { noCloud: k === 'local' } }); render();
   toast(k === 'local' ? c.name + ' stays on your computer. Copies already in the cloud stay until you remove them.' : c.name + (csOn() ? ' will sync to the cloud.' : ' will sync once the cloud library is on.')); }
 function csKeys(c) { const L = st.cloud || {}, T = new Map((L.tracks || []).map(t => [t.id, t])), keys = x => { const k = []; (x.tracks || []).forEach(id => { const t = T.get(id); k.push(id); ((t && t.versions) || []).forEach(v => { if (v && v.id) k.push(v.id); }); }); return k; };
-  const others = new Set(csCols().filter(o => o !== c && o.inCloud && !o.local).flatMap(keys)); return keys(c).filter(k => !others.has(k)).concat(['cd3d:' + c.id]); }
+  const others = new Set(csCols().filter(o => o !== c && o.inCloud && !o.local).flatMap(keys)); return keys(c).filter(k => !others.has(k)).concat(['cd3d:' + c.id, 'cd3dv:' + c.id]); }
 function csRemove(id) { const c = colOf(id); if (!c) return;
   sheet('Remove ' + (c.name || 'this project') + ' from the cloud?', [{ head: 'Its songs and files are deleted from the cloud and free up space. The project stays on your computer, and its name, cover and tracklist stay in your list.' },
     { label: 'Remove from cloud', danger: true, icon: EI.trash, run: async () => { try { const r = await edCall('POST', '/v1/cloud/remove', { keys: csKeys(c) }); edOp({ op: 'setProjectMeta', colId: id, fields: { noCloud: true } }); c.inCloud = false; st.cinfo = { ...(st.cinfo || {}), bytes: r.bytes, limit: r.limit || (st.cinfo || {}).limit };
@@ -1379,7 +1384,16 @@ const fmt = s => { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + Str
 function discs() { return sorted(items().filter(x => x.kind !== 'folder')).map(x => discFor(x.kind + ':' + x.id)).filter(Boolean); }
 function discFor(k) { const [kind, ...r] = String(k).split(':'), id = r.join(':');
   if (kind === 'dig') { const t = (st.mine || []).find(m => m.release === id); if (!t || sealedT(t)) return null; /* sealed albums are not discs yet */ return { key: 'dig:' + id, rel: id, title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(id) + "')", songs: t.files.filter(n => !isImg(n)).map(song), back: '/v1/store/' + encodeURIComponent(id) + '/cd/tray', kit: (() => { const r = (st.store || []).find(x => x.id === id); return r && r.cdkit && r.cdkit.keys ? { keys: r.cdkit.keys, base: '/v1/store/' + encodeURIComponent(id) + '/cd/' } : null; })(), model: (() => { const r = (st.store || []).find(x => x.id === id); return !st.store || (r && r.cdkit && r.cdkit.model) || !r ? '/v1/store/' + encodeURIComponent(id) + '/cd/model' : null; })(), play: i => playAlbum(t, i) }; }
-  const c = colOf(id); if (!c) return null; return { key: 'col:' + id, rel: 'p:' + id, title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), songs: colTracks(c).map(t => t.title), back: null, artKey: c.cover ? 'art:' + c.cover : null, model: () => links(['cd3d:' + id], true).then(L => L['cd3d:' + id] || null).catch(() => null), modelKey: 'cd3d:' + id, play: i => playCol(c, i) }; } // the desktop app uploads each project's real case
+  const c = colOf(id); if (!c) return null; return { key: 'col:' + id, rel: 'p:' + id, title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), songs: colTracks(c).map(t => t.title), back: null, artKey: c.cover ? 'art:' + c.cover : null, model: () => links(['cd3d:' + id], true).then(L => L['cd3d:' + id] || null).catch(() => null), modelKey: 'cd3d:' + id, vin: vinOf(c), play: i => playCol(c, i) }; } // the desktop app uploads each project's real case (and its vinyl: vinOf)
+/* bh-mvinyl: a project with a vinyl and a main format (Project details on the computer) has a CD | Vinyl switch. The computer sends the vinyl's 3D
+   jacket as cd3dv:<id> and names it in the library list (vinyl3d); until it is there, a jacket is made here from the cover. Blank main format: CD only. */
+function vinOf(c) { const m = c && c.mainFmt; if (m !== 'cd' && m !== 'vinyl') return null; const D = st.cloud && st.cloud.cd && st.cloud.cd.designs, k = 'cd3dv:' + c.id;
+  if (!c.vinyl3d && !(D && D[c.id] && D[c.id].vinyl)) return null;
+  return { main: m, key: k + '@' + (c.vinyl3d || 'cover'), model: c.vinyl3d ? () => links([k], true).then(L => L[k] || null).catch(() => null) : null }; }
+const fmtMap = () => { try { return JSON.parse(localStorage.getItem('cdfmt') || '{}') || {}; } catch (e) { return {}; } };
+const fmtOf = d => { if (!d || !d.vin) return 'cd'; const f = fmtMap()[d.rel]; return f === 'cd' || f === 'vinyl' ? f : d.vin.main; }; /* the format you chose for this project last, else its main format */
+const fmtSet = (d, f) => { const m = fmtMap(); m[d.rel] = f; try { localStorage.setItem('cdfmt', JSON.stringify(m)); } catch (e) { } };
+const modelOf = (d, f) => (f || fmtOf(d)) === 'vinyl' && d.vin ? { ...d, model: d.vin.model, modelKey: d.vin.key, vinyl: true } : d;
 let cdD = null;
 /* ---------- the real 3D CD: the release's .glb (made by Export for release in the desktop app), drawn with three.js.
    Sized and sharpened per device: phones and low-memory devices get a lower pixel ratio and smaller textures.
@@ -1431,9 +1445,42 @@ async function caseModel(d) { const q = devQ(), mkey = d.modelKey || d.model || 
   await loadThree();
   if (!entry) { const url = d.model ? (typeof d.model === 'function' ? await d.model() : d.model) : null; let g = null;
     if (url) g = await new Promise(res => new THREE.GLTFLoader().load(url, res, undefined, () => res(null)));
-    if (g) { shrinkTextures(g.scene, q.tex); entry = { scene: g.scene, anims: g.animations || [] }; MODELS.set(mkey, entry); if (MODELS.size > 6) MODELS.delete(MODELS.keys().next().value); }
-    else entry = await jewelCase(d); } // the editor's case isn't in the cloud yet: a real jewel case made from the cover
+    if (g) { shrinkTextures(g.scene, q.tex); entry = { scene: g.scene, anims: g.animations || [] }; if (d.vinyl) vinPrep(entry); MODELS.set(mkey, entry); if (MODELS.size > 6) MODELS.delete(MODELS.keys().next().value); }
+    else entry = d.vinyl ? await vinylCase(d) : await jewelCase(d); } // the editor's case isn't in the cloud yet: a real jewel case (or vinyl) made from the cover
   return entry; }
+/* the computer's vinyl: its widths (record in and out, for the camera) and the labels drawn over the grooves under them */
+function vinPrep(entry) { let kit = null; entry.scene.traverse(o => { if (!kit && o.userData && o.userData.compassKit) kit = o.userData.compassKit;
+    [].concat(o.material || []).forEach(m => { if (/^panel:vLabel/.test(m.name || '')) Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }); }); });
+  entry.vinyl = kit && kit.vinyl && kit.vinyl.wIn > 0 ? kit.vinyl : {}; }
+/* a 12 in LP made here from the cover, for a vinyl the computer hasn't sent yet: the jacket, a paper inner sleeve and the record with the cover on
+   both labels. Placed like the desktop: the record peeks out of the open edge, and "Take out record" slides it out with jacket and record centred as one */
+async function vinylCase(d) {
+  let art = imgOf(d.art); if (d.artKey) { try { art = (await links([d.artKey], true))[d.artKey] || art; } catch (e) { } }
+  const T3 = THREE, S0 = 12.4, t = .32, R = 6, lr = 2.05, pk = 4.2, out = S0 / 2 + R + .5;
+  const cover = await texFrom(art, d.art, art), back = await texFrom(d.back || null, d.art, art), label = cover.clone(); label.needsUpdate = true;
+  const root = new T3.Group(), paper = m => new T3.MeshStandardMaterial({ map: m, roughness: .62, metalness: 0 }), card = new T3.MeshStandardMaterial({ color: 0xd8d2c4, roughness: .9 });
+  const J = new T3.Group(); J.name = 'Jacket'; root.add(J);
+  const f = new T3.Mesh(new T3.PlaneGeometry(S0, S0), paper(cover)); f.position.z = t / 2; J.add(f);
+  const b = new T3.Mesh(new T3.PlaneGeometry(S0, S0), paper(back)); b.rotation.y = Math.PI; b.position.z = -t / 2; J.add(b);
+  [1, -1].forEach(sy => { const e = new T3.Mesh(new T3.BoxGeometry(S0, .03, t), card); e.position.y = sy * (S0 / 2 - .015); J.add(e); });
+  const sp = new T3.Mesh(new T3.BoxGeometry(.03, S0, t), card); sp.position.x = -S0 / 2; J.add(sp);
+  const I = new T3.Group(); I.name = 'Sleeve'; root.add(I); const pm = new T3.MeshStandardMaterial({ color: 0xe9e5dc, roughness: .95 });
+  [1, -1].forEach(sz => { const p = new T3.Mesh(new T3.PlaneGeometry(S0 - .3, S0 - .3), pm); p.position.z = sz * .1; if (sz < 0) p.rotation.y = Math.PI; I.add(p); });
+  const D = new T3.Group(); D.name = 'Record'; root.add(D);
+  const gcv = document.createElement('canvas'); gcv.width = gcv.height = 512; { const x = gcv.getContext('2d'); x.fillStyle = '#0c0c0e'; x.fillRect(0, 0, 512, 512);
+    for (let r = 90; r < 256; r += 1.4) { x.strokeStyle = 'rgba(255,255,255,' + (.02 + .03 * Math.abs(Math.sin(r * .37))).toFixed(3) + ')'; x.lineWidth = .7; x.beginPath(); x.arc(256, 256, r, 0, Math.PI * 2); x.stroke(); }
+    [120, 160, 200, 230].forEach(r => { x.strokeStyle = 'rgba(0,0,0,.9)'; x.lineWidth = 1.6; x.beginPath(); x.arc(256, 256, r, 0, Math.PI * 2); x.stroke(); }); }
+  const gt = new T3.CanvasTexture(gcv); gt.encoding = T3.sRGBEncoding; const vm = new T3.MeshStandardMaterial({ map: gt, roughness: .3, metalness: .25 });
+  [1, -1].forEach(sz => { const m = new T3.Mesh(new T3.RingGeometry(lr * .97, R, 128, 1), vm); m.position.z = sz * .04; if (sz < 0) m.rotation.y = Math.PI; D.add(m); });
+  const rim = new T3.Mesh(new T3.CylinderGeometry(R, R, .08, 128, 1, true), new T3.MeshStandardMaterial({ color: 0x0c0c0e, roughness: .35, metalness: .2 })); rim.rotation.x = Math.PI / 2; D.add(rim);
+  [1, -1].forEach(sz => { const m = new T3.Mesh(new T3.CircleGeometry(lr, 64), new T3.MeshStandardMaterial({ map: label, roughness: .7, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })); m.name = sz > 0 ? 'Side A' : 'Side B'; m.position.z = sz * .046; if (sz < 0) m.rotation.y = Math.PI; D.add(m); });
+  const place = da => { const rx = pk + da * (out - pk), lo = Math.min(-S0 / 2, rx - R), hi = Math.max(S0 / 2, rx + R), cx = (lo + hi) / 2; return { J: [-cx, 0, 0], I: [.42 - cx, 0, 0], D: [rx - cx, 0, 0], w: hi - lo }; };
+  const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2, N = 12, T = 1.6, times = [], tr = { J: [], I: [], D: [] }; let wOut = 0;
+  for (let i = 0; i <= N; i++) { const P = place(ease(i / N)); times.push(i / N * T); tr.J.push(...P.J); tr.I.push(...P.I); tr.D.push(...P.D); wOut = P.w; }
+  const P0 = place(0); J.position.set(...P0.J); I.position.set(...P0.I); D.position.set(...P0.D);
+  const anims = [new T3.AnimationClip('Take out record', T, [new T3.VectorKeyframeTrack('Record.position', times, tr.D), new T3.VectorKeyframeTrack('Sleeve.position', times, tr.I), new T3.VectorKeyframeTrack('Jacket.position', times, tr.J)])];
+  return { scene: root, anims, made: true, vinyl: { wIn: P0.w, wOut, size: S0 } };
+}
 /* the studio light: soft-box reflections for the glass, key and rim lights (shared by the CD Player and Now Playing) */
 function studio(R, scene) { const T3 = THREE, pm = new T3.PMREMGenerator(R), es = new T3.Scene(), sg = new T3.SphereGeometry(30, 32, 16), cols = [], pos = sg.attributes.position;
   for (let i = 0; i < pos.count; i++) { const k = .12 + .75 * Math.max(0, pos.getY(i) / 30); cols.push(k, k, k * 1.03); }
@@ -1442,8 +1489,8 @@ function studio(R, scene) { const T3 = THREE, pm = new T3.PMREMGenerator(R), es 
   scene.environment = pm.fromScene(es, .03).texture; pm.dispose(); es.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
   scene.add(new T3.HemisphereLight(0xffffff, 0x333338, .55)); const dl = new T3.DirectionalLight(0xffffff, .9); dl.position.set(6, 10, 14); scene.add(dl);
   const rimL = new T3.DirectionalLight(0xdfe8ff, .7); rimL.position.set(-12, 6, -10); scene.add(rimL); }
-async function cd3d(c, d) {
-  const q = devQ(); let entry; try { entry = await caseModel(d); } catch (e) { return; } // no 3D at all on this device: keep the simple case
+async function cd3d(c, d, f) {
+  const q = devQ(); let entry; try { entry = await caseModel(modelOf(d, f)); } catch (e) { return; } // no 3D at all on this device: keep the simple case (the vinyl loads only when it is shown)
   if (c.hidden || cdD !== d) return;
   const box = c.querySelector('.case'); if (!box) return;
   const cv = document.createElement('canvas'); cv.className = 'cd3d'; box.style.visibility = 'hidden'; c.classList.add('has3d'); c.prepend(cv); // the case's spot keeps the layout; the 3D case is drawn behind, filling the screen
@@ -1458,17 +1505,18 @@ async function cd3d(c, d) {
   obj.position.sub(mid); pivot.add(obj); scene.add(pivot);
   /* the studio fills the whole CD Player screen; the case sits in the open space between the title and the controls */
   const fit = () => { const w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight; R.setSize(w, h, false); cam.aspect = w / h;
-    const top = (c.querySelector('.cap-top') || { getBoundingClientRect: () => ({ bottom: 90 }) }).getBoundingClientRect().bottom, bot = (c.querySelector('.cdtools') || c.querySelector('.cdc') || { getBoundingClientRect: () => ({ top: h - 220 }) }).getBoundingClientRect().top, room = Math.max(160, bot - top), mid = (top + bot) / 2;
+    const top = (c.querySelector('.cap-top') || { getBoundingClientRect: () => ({ bottom: 90 }) }).getBoundingClientRect().bottom, bot = (c.querySelector('.cdfmt') || c.querySelector('.cdtools') || c.querySelector('.cdc') || { getBoundingClientRect: () => ({ top: h - 220 }) }).getBoundingClientRect().top, room = Math.max(160, bot - top), mid = (top + bot) / 2;
     const tv = Math.tan(cam.fov * Math.PI / 360), rH = Math.max(size.x, size.z) * .62, rV = size.y * .62;
     base = Math.max(rV / tv / (room / h * .9), rH / (tv * cam.aspect) / .82); cam.setViewOffset(w, h, 0, (h / 2 - mid), w, h); cam.near = base / 100; cam.far = base * 12; place(); /* far enough for the pulled-back view */ cam.updateProjectionMatrix(); last = -1; };
   let last = -1, mixer = null, act = null, open = false, animTo = 0, base = 1, zoom = 1, zoomTo = 1, lookX = 0, lookXTo = 0;
   const place = () => { cam.position.set(lookX, size.y * .12 * zoom, base * zoom); cam.lookAt(lookX, -size.y * .04, 0); cam.updateProjectionMatrix(); }; // open: the camera pulls back so the lid and the disc fit
   fit(); addEventListener('resize', fit);
-  const full = entry.anims.find(a => /open/i.test(a.name) && !/disc/i.test(a.name)) || entry.anims.find(a => /disc out/i.test(a.name)) || entry.anims[0];
+  const VW = entry.vinyl ? (entry.vinyl.wIn > 0 ? entry.vinyl : { wIn: size.x, wOut: size.x * 1.8 }) : null, me = {}; cdCase.owner = me; /* a vinyl: Take out record slides the record out; the camera backs off to keep jacket and record in view */
+  const full = VW ? entry.anims.find(a => /record/i.test(a.name)) : entry.anims.find(a => /open/i.test(a.name) && !/disc/i.test(a.name)) || entry.anims.find(a => /disc out/i.test(a.name)) || entry.anims[0];
   const lidT = full ? full.tracks.filter(k => /^lid\\b/i.test(k.name.split('.')[0])) : [], clip = lidT.length ? new THREE.AnimationClip('Open case', Math.max(...lidT.map(k => k.times[k.times.length - 1])), lidT) : full; /* Open case: only the lid swings open; the disc stays in */
   if (clip) { mixer = new THREE.AnimationMixer(obj); act = mixer.clipAction(clip); act.clampWhenFinished = true; act.setLoop(THREE.LoopOnce, 1); }
   /* Disc: the disc on its own, centred, always spinning */
-  const discObj = obj.getObjectByName('Disc'), V3 = THREE.Vector3; let discOn = false, spinner = null, dHome = null, dAxis = null, hidden = [];
+  const discObj = VW ? null : obj.getObjectByName('Disc'), V3 = THREE.Vector3; let discOn = false, spinner = null, dHome = null, dAxis = null, hidden = [];
   cdCase.disc = discObj ? on => { if (on === discOn) return; discOn = on; last = -1;
     if (on) { if (open && act) { open = false; act.stop(); off = home; obj.position.copy(home); } zoomTo = .9; lookXTo = 0; pivot.rotation.set(0, 0, 0); pivot.updateMatrixWorld(true);
       dHome = { parent: discObj.parent, p: discObj.position.clone(), q: discObj.quaternion.clone() };
@@ -1482,9 +1530,9 @@ async function cd3d(c, d) {
   const lidO = obj.getObjectByName('Lid'), home = obj.position.clone(), spineAt = home.clone(); let off = home.clone();
   if (lidO) { pivot.rotation.set(0, 0, 0); pivot.updateMatrixWorld(true); const h = pivot.worldToLocal(lidO.getWorldPosition(new THREE.Vector3())); spineAt.set(home.x - h.x, home.y, home.z - h.z); }
   const clock = new THREE.Clock();
-  cdCase.toggle = mixer ? () => { if (discOn) cdCase.disc(false); open = !open; zoomTo = open ? 2.05 : 1; lookXTo = 0; off = open ? spineAt : home; act.paused = false; act.timeScale = open ? 1 : -1; if (open && act.time === 0) act.reset(); act.play(); animTo = performance.now() + 2600; } : null;
+  cdCase.toggle = mixer ? () => { if (discOn) cdCase.disc(false); open = !open; zoomTo = open ? (VW ? Math.max(1, VW.wOut / VW.wIn) : 2.05) : 1; lookXTo = 0; off = open && !VW ? spineAt : home; act.paused = false; act.timeScale = open ? 1 : -1; if (open && act.time === 0) act.reset(); act.play(); animTo = performance.now() + 2600; } : null;
   cdCase.close = () => { if (discOn) cdCase.disc(false); if (mixer && open) cdCase.toggle(); }; cdCase.isOpen = () => open; cdCase.isDisc = () => discOn;
-  const loop = () => { if (c.hidden || cdD !== d || !cv.isConnected) { cv.remove(); c.classList.remove('has3d', 'lt3d'); removeEventListener('resize', fit); if (mixer) { mixer.stopAllAction(); mixer.uncacheRoot(obj); } if (discOn) cdCase.disc(false); cdCase.toggle = cdCase.close = cdCase.isOpen = cdCase.disc = cdCase.isDisc = null; pivot.remove(obj); R.dispose(); return; } // closed: free the GPU, keep the model in memory
+  const loop = () => { if (c.hidden || cdD !== d || !cv.isConnected) { cv.remove(); c.classList.remove('has3d', 'lt3d'); removeEventListener('resize', fit); if (mixer) { mixer.stopAllAction(); mixer.uncacheRoot(obj); } if (discOn) cdCase.disc(false); if (cdCase.owner === me) cdCase.toggle = cdCase.close = cdCase.isOpen = cdCase.disc = cdCase.isDisc = cdCase.owner = null; pivot.remove(obj); R.dispose(); return; } // closed: free the GPU, keep the model in memory
     const dt = clock.getDelta(), anim = mixer && performance.now() < animTo; if (anim) mixer.update(dt);
     if (obj.position.distanceToSquared(off) > 1e-10) { obj.position.lerp(off, Math.min(1, dt * 5)); last = -1; }
     if (Math.abs(zoom - zoomTo) > .002 || Math.abs(lookX - lookXTo) > .002) { const k = Math.min(1, dt * 5); zoom += (zoomTo - zoom) * k; lookX += (lookXTo - lookX) * k; place(); last = -1; }
@@ -1496,7 +1544,7 @@ async function cd3d(c, d) {
    page is showing; without WebGL or the 3D library the flat cover stays. ---------- */
 const np3dOn = () => localStorage.getItem('np3d') === '1';
 function np3d(art) { const d = curDisc(); if (!np3dOn() || !d || !art) return; const key = d.key;
-  caseModel(d).then(entry => { const n = $('#np');
+  caseModel(modelOf(d)).then(entry => { const n = $('#np');
     if (n.hidden || !art.isConnected || art.querySelector('canvas')) return;
     const cv = document.createElement('canvas'), q = devQ(); let R;
     try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: q.aa, alpha: true, powerPreference: 'low-power' }); } catch (e) { return; } // no WebGL: keep the flat cover
@@ -1537,22 +1585,22 @@ function openDiscs() { cdD = null; const c = $('#cd'); c.hidden = false; c.class
     let L = items().filter(x => x.kind !== 'folder').filter(x => cdG.f === 'all' || x.grp === cdG.f).filter(x => !q || (x.title + ' ' + (x.sub || '')).toLowerCase().includes(q));
     L = [...L].sort((a, b) => by === 'name' ? a.title.localeCompare(b.title) : by === 'artist' ? (a.sub || '').localeCompare(b.sub || '') : (b.when || 0) - (a.when || 0));
     const D = L.map(x => discFor(x.kind + ':' + x.id)).filter(Boolean);
-    $('#cdg').innerHTML = D.length ? D.map((d, i) => '<button class="cdg-i' + (Q.rel === d.rel && Q.i >= 0 ? ' now' : '') + '" data-cdk="' + esc(d.key) + '" style="--n:' + Math.min(i, 12) + '"><span class="jc"><span class="jc-art" style="' + d.art + '"></span><i class="jc-hinge"></i><i class="jc-gloss"></i></span><b>' + esc(d.title) + '</b><small>' + esc(d.artist || '') + '</small></button>').join('') : '<p class="faint">' + (q ? 'No discs match.' : 'No discs. Albums and projects appear here.') + '</p>'; };
+    $('#cdg').innerHTML = D.length ? D.map((d, i) => '<button class="cdg-i' + (Q.rel === d.rel && Q.i >= 0 ? ' now' : '') + '" data-cdk="' + esc(d.key) + '" style="--n:' + Math.min(i, 12) + '">' + (d.vin && d.vin.main === 'vinyl' ? '<span class="jc vin" title="Vinyl"><span class="jc-rec"><span class="jc-lab" style="' + d.art + '"></span></span><span class="jc-art" style="' + d.art + '"><i class="jc-gloss"></i></span></span>' : '<span class="jc"><span class="jc-art" style="' + d.art + '"></span><i class="jc-hinge"></i><i class="jc-gloss"></i></span>') + '<b>' + esc(d.title) + '</b><small>' + esc(d.artist || '') + '</small></button>').join('') : '<p class="faint">' + (q ? 'No discs match.' : 'No discs. Albums and projects appear here.') + '</p>'; };
   paint();
   $('#cdgq').oninput = e => { cdG.q = e.target.value; paint(); }; $('#cdgs').onchange = e => { cdG.sort = e.target.value; localStorage.setItem('cdsort', cdG.sort); paint(); };
   c.onclick = e => { const f = e.target.closest('[data-cdf]'); if (f) { cdG.f = f.dataset.cdf; c.querySelectorAll('[data-cdf]').forEach(b => b.classList.toggle('on', b === f)); paint(); return; }
     const k = e.target.closest('[data-cdk]'); if (k) { const d = discFor(k.dataset.cdk); if (d) openCD(d, true); return; }
     if (e.target.closest('.x')) { c.hidden = true; c.innerHTML = ''; c.classList.remove('grid-on'); c.onclick = null; renderNav(); } };
 }
-function openCD(d, fromGrid) { const c0 = $('#cd'); c0.classList.remove('grid-on'); c0.onclick = null; if (!d) { const L = discs(); d = (Q.rel && L.find(x => x.rel === Q.rel)) || L[0]; } if (!d) return toast('No discs. Albums and projects appear here.'); cdD = d; const c = $('#cd'); c.hidden = false; renderNav(); const L = discs(), at = L.findIndex(x => x.key === d.key);
-  c.innerHTML = '<div class="cdtop-l"><button class="ib x" aria-label="Close">' + I.x + '</button><button class="ib cdall" id="cdall" aria-label="All discs" title="All discs">' + I.grid + '</button></div>' + (L.length > 1 ? '<div class="dsel"><button class="ib" id="dprev" aria-label="Previous disc">' + I.chevL + '</button><button class="ib" id="dnext" aria-label="Next disc">' + I.chevR + '</button></div>' : '') + '<div class="cap cap-top">' + capTop() + '</div><div class="case"><div class="o" id="co"><div class="f front"><span class="cart" style="' + d.art + '"></span><i class="hinge"></i><i class="gloss"></i></div><div class="f cback" id="cdback" style="' + d.art + '"><div class="bk"><b>' + esc(d.title) + '</b><ol>' + d.songs.map(n => '<li>' + esc(n) + '</li>').join('') + '</ol><small>' + esc(d.artist) + '</small></div></div></div></div><div class="cap" id="cdcap">' + cap() + '</div><div class="cdtools"><button class="btn ghost sm" id="cdopen">Open case</button><button class="btn ghost sm" id="cddisc" hidden>Disc</button><button class="btn ghost sm" id="cdflip">Flip</button><button class="btn ghost sm" id="cdreset">Reset</button><button class="btn ghost sm" id="cdsongs">Songs</button></div><div class="cdlist" id="cdlist" hidden><ol>' + d.songs.map((n, i) => '<li><button data-cdi="' + i + '"><span>' + (i + 1) + '</span>' + esc(n) + '</button></li>').join('') + '</ol></div><div class="cdc">' + pbxHTML('cdb', 'cd') + tlHTML('cdtl') + '</div>';
+function openCD(d, fromGrid) { const c0 = $('#cd'); c0.classList.remove('grid-on'); c0.onclick = null; if (!d) { const L = discs(); d = (Q.rel && L.find(x => x.rel === Q.rel)) || L[0]; } if (!d) return toast('No discs. Albums and projects appear here.'); cdD = d; const c = $('#cd'); c.hidden = false; renderNav(); const L = discs(), at = L.findIndex(x => x.key === d.key), fm = fmtOf(d), vin = fm === 'vinyl';
+  c.innerHTML = '<div class="cdtop-l"><button class="ib x" aria-label="Close">' + I.x + '</button><button class="ib cdall" id="cdall" aria-label="All discs" title="All discs">' + I.grid + '</button></div>' + (L.length > 1 ? '<div class="dsel"><button class="ib" id="dprev" aria-label="Previous disc">' + I.chevL + '</button><button class="ib" id="dnext" aria-label="Next disc">' + I.chevR + '</button></div>' : '') + '<div class="cap cap-top">' + capTop() + '</div><div class="case"><div class="o" id="co"><div class="f front"><span class="cart" style="' + d.art + '"></span><i class="hinge"></i><i class="gloss"></i></div><div class="f cback" id="cdback" style="' + d.art + '"><div class="bk"><b>' + esc(d.title) + '</b><ol>' + d.songs.map(n => '<li>' + esc(n) + '</li>').join('') + '</ol><small>' + esc(d.artist) + '</small></div></div></div></div><div class="cap" id="cdcap">' + cap() + '</div>' + (d.vin ? '<div class="cdfmt' + (vin ? ' r' : '') + '" role="group" aria-label="Format"><i class="th"></i>' + [['cd', 'CD'], ['vinyl', 'Vinyl']].map(([k, l]) => '<button data-fmt="' + k + '" aria-pressed="' + (k === fm) + '"' + (k === fm ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</div>' : '') + '<div class="cdtools"><button class="btn ghost sm" id="cdopen">' + (vin ? 'Take out record' : 'Open case') + '</button><button class="btn ghost sm" id="cddisc" hidden>Disc</button><button class="btn ghost sm" id="cdflip">Flip</button><button class="btn ghost sm" id="cdreset">Reset</button><button class="btn ghost sm" id="cdsongs">Songs</button></div><div class="cdlist" id="cdlist" hidden><ol>' + d.songs.map((n, i) => '<li><button data-cdi="' + i + '"><span>' + (i + 1) + '</span>' + esc(n) + '</button></li>').join('') + '</ol></div><div class="cdc">' + pbxHTML('cdb', 'cd') + tlHTML('cdtl') + '</div>';
   if (d.back) { const im = new Image(); im.onload = () => { const b = $('#cdback'); if (b) { b.style.backgroundImage = "url('" + im.src + "')"; b.classList.add('kit'); } }; im.src = d.back; }
   if ($('#dprev')) { $('#dprev').onclick = () => openCD(L[(at - 1 + L.length) % L.length]); $('#dnext').onclick = () => openCD(L[(at + 1) % L.length]); }
   $('#cdprev').onclick = () => (A.currentTime > 3 ? (A.currentTime = 0) : playAt(Q.i - 1)); $('#cdnext').onclick = () => playAt(Q.i + 1);
   $('#cdpp').onclick = () => { if (Q.rel !== d.rel || Q.i < 0) return d.play(0); A.paused ? A.play() : A.pause(); }; // Load disc: this disc plays from the top
   tlWire($('#cdtl'), () => Q.rel === d.rel && Q.i >= 0); pbMarks(); cdSync(); /* bh-playerbar: the thin timeline; it only moves the song when this disc plays */
   const size = () => { const w = Math.round(Math.min(innerWidth * .74, 340, innerHeight * .4)), cs = c.querySelector('.case'); if (cs) { cs.style.setProperty('--w', w + 'px'); cs.style.setProperty('--h', Math.round(w * .88) + 'px'); cs.style.setProperty('--d', Math.round(w * .075) + 'px'); } }; size(); onresize = size;
-  let rx = -6, ry = -22, sx, sy, dragging = false, spin = true; const o = $('#co'), set = () => { o.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; cdRot.rx = rx; cdRot.ry = ry; cdRot.n++; }; set(); cd3d(c, d); /* every disc is 3D: the editor's case when it's in the cloud, otherwise one made from the cover */
+  let rx = -6, ry = -22, sx, sy, dragging = false, spin = true; const o = $('#co'), set = () => { o.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; cdRot.rx = rx; cdRot.ry = ry; cdRot.n++; }; set(); cd3d(c, d, fm); /* every disc is 3D: the editor's case when it's in the cloud, otherwise one made from the cover (a vinyl: the jacket and record) */
   /* spins by default; touching it stops the spin; it spins again after 5 s untouched or when the next song starts (not while the case is open) */
   let touchedAt = 0, songAt = Q.i + '|' + (Q.list[Q.i] || {}).n;
   const tick = () => { if (c.hidden || cdD !== d) return; const now = performance.now(), song = Q.i + '|' + (Q.list[Q.i] || {}).n;
@@ -1563,9 +1611,10 @@ function openCD(d, fromGrid) { const c0 = $('#cd'); c0.classList.remove('grid-on
   c.onpointermove = e => { if (!dragging) return; ry += (e.clientX - sx) * .5; rx = Math.max(-40, Math.min(40, rx - (e.clientY - sy) * .4)); sx = e.clientX; sy = e.clientY; set(); };
   c.onpointerup = () => { dragging = false; touchedAt = performance.now(); }; c.querySelector('.x').onclick = () => { c.hidden = true; c.innerHTML = ''; cdD = null; renderNav(); };
   $('#cdall').onclick = () => openDiscs();
-  $('#cdflip').onclick = () => { spin = false; touchedAt = performance.now(); ry += 180; set(); }; $('#cdreset').onclick = () => { $('#cddisc').classList.remove('on'); $('#cdopen').classList.remove('on'); spin = true; rx = -6; ry = -22; set(); cdCase.close && cdCase.close(); c.querySelector('.case') && c.querySelector('.case').classList.remove('open'); };
+  $('#cdflip').onclick = () => { spin = false; touchedAt = performance.now(); ry += 180; set(); }; $('#cdreset').onclick = () => { $('#cddisc').classList.remove('on'); $('#cdopen').classList.remove('on'); spin = true; rx = -6; ry = -22; set(); cdCase.close && cdCase.close(); c.querySelector('.case') && c.querySelector('.case').classList.remove('open'); if (vin) $('#cdopen').textContent = 'Take out record'; };
   $('#cddisc').onclick = () => { if (!cdCase.disc) return; const on = !discView(); cdCase.disc(on); $('#cddisc').classList.toggle('on', on); $('#cdopen').classList.remove('on'); spin = !on; rx = on ? -8 : -6; ry = on ? 0 : -22; touchedAt = performance.now(); set(); };
-  $('#cdopen').onclick = () => { $('#cddisc').classList.remove('on'); spin = false; touchedAt = performance.now(); ry = Math.round(ry / 360) * 360 - 18; rx = -6; set(); if (cdCase.toggle) cdCase.toggle(); else { const cs = c.querySelector('.case'); if (cs) cs.classList.toggle('open'); } };
+  $('#cdopen').onclick = () => { $('#cddisc').classList.remove('on'); spin = false; touchedAt = performance.now(); ry = vin ? Math.round(ry / 180) * 180 : Math.round(ry / 360) * 360 - 18; rx = -6; set(); /* a record comes out facing the side you were looking at (Flip first for Side B) */ if (cdCase.toggle) cdCase.toggle(); else { const cs = c.querySelector('.case'); if (cs) cs.classList.toggle('open'); } if (vin && cdCase.isOpen) $('#cdopen').textContent = cdCase.isOpen() ? 'Put record back' : 'Take out record'; };
+  c.querySelectorAll('[data-fmt]').forEach(b => b.onclick = () => { const k = b.dataset.fmt; if (k === fmtOf(d)) return; fmtSet(d, k); const g = b.parentNode; g.classList.toggle('r', k === 'vinyl'); g.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); setTimeout(() => { if (cdD === d && !c.hidden) openCD({ ...d }); }, 200); }); /* the thumb slides, then the disc screen shows that format (remembered for this project) */
   $('#cdsongs').onclick = () => { const l = $('#cdlist'); l.hidden = !l.hidden; $('#cdsongs').classList.toggle('on', !l.hidden); };
   $('#cdlist').onclick = e => { const b = e.target.closest('[data-cdi]'); if (b) d.play(+b.dataset.cdi); }; }
 
