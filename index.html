@@ -1386,6 +1386,24 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 canvas.cd3dx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 .ps-scroll { position: absolute; inset: 0; overflow: auto; display: flex; padding: 36px; scrollbar-color: var(--p5) transparent; }
 .ps-scroll canvas { margin: auto; flex: none; box-shadow: 0 0 0 1px var(--line), 0 18px 50px -20px var(--shadow); border-radius: 0; touch-action: none; }
+/* bh-cdfix3: thin rounded scroll bars that stand out (dark on light themes, light on dark ones); the parts bar and the content drawer sit 12px above them */
+.ps-canvas { --ps-sb: 10px; }
+.ps-scroll { scrollbar-width: auto; scrollbar-color: auto; }
+.ps-scroll::-webkit-scrollbar { width: var(--ps-sb); height: var(--ps-sb); background: transparent; }
+.ps-scroll::-webkit-scrollbar-track { background: color-mix(in srgb, var(--pt, var(--ink)) 8%, transparent); border-radius: 99px; }
+.ps-scroll::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--pt, var(--ink)) 48%, transparent); border: 2px solid transparent; background-clip: padding-box; border-radius: 99px; min-width: 36px; min-height: 36px; }
+.ps-scroll::-webkit-scrollbar-thumb:hover, .ps-scroll::-webkit-scrollbar-thumb:active { background-color: color-mix(in srgb, var(--pt, var(--ink)) 66%, transparent); }
+.ps-scroll::-webkit-scrollbar-corner { background: transparent; }
+.ps-canvas:has(> .ps-scroll) > .ps-faces, .ps-canvas:has(> .ps-scroll) > .ps-drawer { bottom: calc(var(--ps-sb) + 12px); }
+canvas.cd2dx { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; } /* selection handles over the whole canvas area */
+body.cd-panning, body.cd-panning .ps-canvas, body.cd-panning .ps-canvas canvas { cursor: grabbing !important; }
+.psl.ing .psl-m { padding-left: 34px; } .psl.psgrp .psl-m { font-weight: 700; } .psl.psgrp .psl-m small { margin-left: auto; font-weight: 600; color: var(--pt3, var(--ink3)); }
+.psl-top select:disabled, .psl-top input:disabled { opacity: .5; cursor: default; } .psp-n { font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--pt2, var(--ink2)); }
+.rng output, .rng .rng-v { justify-self: end; }
+.rng-vw { display: inline-flex; align-items: baseline; gap: 2px; justify-self: end; font-variant-numeric: tabular-nums; }
+.rng-vw input.rng-v { width: 5.2ch; min-width: 0; padding: 1px 3px; margin: -2px 0; border: 1px solid transparent; border-radius: 5px; background: transparent; color: inherit; font: inherit; text-align: right; cursor: text; }
+.rng-vw input.rng-v:hover { border-color: var(--p0, var(--line)); } .rng-vw input.rng-v:focus { outline: none; border-color: var(--acc, #78bcff); background: var(--p1, var(--panel2)); }
+.rng-vw em { font-style: normal; color: var(--pt2, var(--ink2)); } .ps .rng .rng-vw { min-width: 8.5ch; justify-content: flex-end; }
 .ps-empty { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--pt2); }
 .ps-empty b { color: var(--ink); font-size: 14px; }
 .ps-status { grid-column: 2; grid-row: 4; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-top: 1px solid var(--p0); color: var(--pt2); font-size: 12px; white-space: nowrap; overflow: hidden; }
@@ -4638,7 +4656,7 @@ function updateTracklist(c) {
   if (!hit && !locked && !isVinD(D)) { const sp = SHEETS.tray.spine, tw = SHEETS.tray.w, th = SHEETS.tray.h, t = tracklistText(c, false);
     D.tray = D.tray || { bg: '#111111', layers: [] };
     const L = { id: uid(), op: 1, rot: 0, type: 'text', text: t, size: 3.3, color: '#ffffff', font: 'Archivo', weight: 400, lh: 1.3, ls: 0, align: 'left', x: tw / 2, y: th / 2 + 6, w: tw - 2 * sp - 30, name: 'Tracklist', tl: 'simple', tlText: t };
-    D.tray.layers.push(L); S.cd.sheet = 'tray'; UI.cdSel = L.id; hit = 1; where.add('Tray card (new layer)'); }
+    D.tray.layers.push(L); S.cd.sheet = 'tray'; cdPick('tray', [L.id]); hit = 1; where.add('Tray card (new layer)'); }
   save(); cdDirty(); renderCdPanel();
   const n = colTracks(c).length; toast(hit ? `Tracklist updated on ${[...where].join(', ')} · ${n} ${n === 1 ? 'song' : 'songs'}${locked ? ` · ${locked} locked layer${locked > 1 ? 's' : ''} skipped` : ''}` : 'Tracklist layers are locked. Unlock them to update.');
 }
@@ -4688,7 +4706,7 @@ function lsSet(t) {
   let v = t.type === 'checkbox' ? t.checked : t.type === 'color' || t.tagName === 'SELECT' ? t.value : +t.value;
   const [a, b] = path.split('.'); if (['op', 'fill'].includes(a) || ['op'].includes(b)) v = Math.max(0, Math.min(100, v)) / 100;
   const apply = l => { if (b) { l.fx = l.fx || {}; l.fx[a] = { ...(l.fx[a] || {}), [b]: v }; if (b !== 'on' && !('on' in l.fx[a])) l.fx[a].on = true; } else if (a === 'blend' && v === 'source-over') delete l.blend; else l[a] = v; };
-  if (UI.modal && UI.modal.kind === 'lstyle') apply(L); else sameKind(L, apply);
+  if (UI.modal && UI.modal.kind === 'lstyle') apply(L); else if (!b && ['op', 'fill', 'blend'].includes(a)) selLayers().filter(l => !l.locked).forEach(apply); else sameKind(L, apply);
   if (b && b !== 'on' && t.closest('#modal')) { const cb = $(`#modal input[type=checkbox][data-lsf="${a}.on"]`); if (cb) cb.checked = true; }
   $$(`[data-lsf="${path}"]`).forEach(o => { if (o !== t && o.type !== 'checkbox') o.value = t.value; }); cdDirty();
 }
@@ -4703,6 +4721,18 @@ function releaseSave() {
   save(); closeModal(); refresh(); toast(`Released ${c.name}: ${[c.release.digital != null ? 'digital $' + c.release.digital.toFixed(2) : '', c.release.cd != null ? 'CD $' + c.release.cd.toFixed(2) : ''].filter(Boolean).join(', ')}`);
 }
 function selLayers() { const L = selLayer(); if (!L) return []; const sd = design(cdCol())[UI.cdSel.sheet]; return [L, ...[...UI.cdMulti].map(id => sd.layers.find(l => l.id === id)).filter(l => l && l !== L)]; }
+/* bh-cdfix3: the layer selection is UI.cdSel (its sheet and the main layer) plus UI.cdMulti (the other selected layers on that sheet).
+   cdPick sets both at once, so a selection never keeps layers from an earlier one. Layer groups: members share L.g (and the group's name L.gn)
+   and sit next to each other in the stack; clicking one on the canvas picks the whole group. */
+function cdPick(sheet, ids) { ids = [...new Set(ids.filter(Boolean))]; UI.cdMulti = new Set(ids.slice(1)); UI.cdSel = { sheet, id: ids[0] || null }; }
+const selIds = () => selLayers().map(l => l.id);
+const grpMates = (sd, L) => L && L.g ? sd.layers.filter(l => l.g === L.g) : L ? [L] : [];
+/* a group stays one block in the stack: a member moved out of it leaves the group */
+function grpFix(sd) { const runs = new Map(); let prev = null;
+  sd.layers.forEach((l, i) => { if (!l.g) { prev = null; return; } const r = runs.get(l.g) || []; if (prev === l.g) r[r.length - 1].push(l); else r.push([l]); runs.set(l.g, r); prev = l.g; });
+  runs.forEach(r => { if (r.length < 2) return; const keep = r.reduce((a, b) => b.length > a.length ? b : a); r.forEach(x => { if (x !== keep) x.forEach(l => { delete l.g; delete l.gn; }); }); }); }
+/* the box around layers on their panel, in mm */
+const grpBox = ls => ls.reduce((u, l) => { const b = lbox(l); return { x0: Math.min(u.x0, b.x0), x1: Math.max(u.x1, b.x1), y0: Math.min(u.y0, b.y0), y1: Math.max(u.y1, b.y1) }; }, { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity });
 const sameKind = (L, f) => selLayers().filter(l => l.type === L.type && !l.locked).forEach(f);
 function selLayer() { const s = UI.cdSel, c = cdCol(); if (!s || !s.id || !c) return null; const sd = design(c)[s.sheet]; return sd ? sd.layers.find(l => l.id === s.id) || null : null; }
 function hitLayer(sd, mx, my) {
@@ -5029,12 +5059,14 @@ function x3Draw() {
   const c = at(0, 0), hs = XF_H.map(([a, b]) => at(a * w / 2, b * h / 2)), top = hs[4]; let dx = top[0] - c[0], dy = top[1] - c[1]; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
   const rot = [top[0] + dx * 24, top[1] + dy * 24], n = F.ex.clone().cross(F.ey), back = n.dot(C3.cam.position.clone().sub(F.O)) > 0 /* the sheet runs y down, so a panel facing the camera has ex × ey pointing away */, lk = !!L.locked;
   const G = !back && UI.guides && UI.guides.length && UI.guideSheet === sheet ? UI.guides : null; /* smart guides on this panel */
-  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(C3.w * dpr), H = Math.round(C3.h * dpr), key = [W, H, back, lk, c, rot, ...hs, G ? JSON.stringify(G) : ''].map(v => Array.isArray(v) ? v.map(q => q.toFixed(1)).join(',') : v).join('|');
-  C3.xh = { L, sheet, F, c, hs, rot, lk, back };
+  const more = selLayers().slice(1).filter(l => !l.hidden).map(l => { const q = (l.rot || 0) * Math.PI / 180, a = Math.cos(q), b = Math.sin(q), lw = l.w / 2, lh = layerH(l) / 2; return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => x3Scr(x3W(F, l.x + u * lw * a - v * lh * b, l.y + u * lw * b + v * lh * a))); }); /* the other selected layers: outlines only */
+  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(C3.w * dpr), H = Math.round(C3.h * dpr), key = [W, H, back, lk, c, rot, ...hs, ...more.flat(), G ? JSON.stringify(G) : ''].map(v => Array.isArray(v) ? v.map(q => q.toFixed(1)).join(',') : v).join('|');
+  C3.xh = { L, sheet, F, c, hs, rot, lk, back, multi: more.length > 0 };
   if (ov.dataset.k === key) return; ov.dataset.k = key; if (ov.width !== W || ov.height !== H) { ov.width = W; ov.height = H; }
   const x = ov.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = back ? .35 : 1;
-  x.lineWidth = 1.5; x.strokeStyle = lk ? '#9a9aa2' : '#4fb3ff'; if (lk) x.setLineDash([5, 4]);
-  x.beginPath(); hs.slice(0, 4).forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.closePath(); x.stroke(); if (lk || back) return; /* seen from behind: just the outline */
+  x.lineWidth = 1.5; x.strokeStyle = '#4fb3ff'; x.setLineDash([4, 3]); more.forEach(q => { x.beginPath(); q.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.closePath(); x.stroke(); }); x.setLineDash([]);
+  x.strokeStyle = lk ? '#9a9aa2' : '#4fb3ff'; if (lk) x.setLineDash([5, 4]);
+  x.beginPath(); hs.slice(0, 4).forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.closePath(); x.stroke(); if (lk || back || more.length) return; /* seen from behind, or several selected (they move together): just the outlines */
   x.beginPath(); x.moveTo(top[0], top[1]); x.lineTo(rot[0], rot[1]); x.stroke(); x.fillStyle = '#fff';
   hs.forEach((p, i) => { if (i >= 4 && x3Short(hs, i)) return; const s = i < 4 ? 5 : 4; x.fillRect(p[0] - s, p[1] - s, s * 2, s * 2); x.strokeRect(p[0] - s, p[1] - s, s * 2, s * 2); });
   x.beginPath(); x.arc(rot[0], rot[1], 6, 0, Math.PI * 2); x.fill(); x.stroke();
@@ -5043,7 +5075,7 @@ function x3Draw() {
 const X3_EDGE = { 4: [0, 1], 5: [1, 2], 6: [2, 3], 7: [3, 0] };
 const x3Short = (hs, i) => { const [a, b] = X3_EDGE[i]; return Math.hypot(hs[a][0] - hs[b][0], hs[a][1] - hs[b][1]) < 30; }; /* a short edge only has its corners */
 /* the handle under the pointer on the 3D view: 'rot', [sa, sb] or null */
-function x3Hit(e) { const X = C3.xh; if (!X || X.lk || X.back || X.L !== selLayer()) return null; const r = C3.r.domElement.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+function x3Hit(e) { const X = C3.xh; if (!X || X.lk || X.back || X.multi || X.L !== selLayer()) return null; const r = C3.r.domElement.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
   if (Math.hypot(px - X.rot[0], py - X.rot[1]) < 11) return 'rot';
   for (let i = 0; i < 8; i++) { const p = X.hs[i]; if (i >= 4 && x3Short(X.hs, i)) continue; if (Math.hypot(px - p[0], py - p[1]) < (i < 4 ? 10 : 8)) return XF_H[i]; }
   return null; }
@@ -5065,55 +5097,102 @@ function draw2D() {
   const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
   paintSheet(x, key, design(c)[key], p, design(c), 'edit'); if (isVinD(design(c))) paintGuidesVin(x, key, p); else if (isCD100(design(c))) paintGuides100(x, key, p); else paintGuides(x, key, p);
   if (S.cd.grid) { x.save(); x.strokeStyle = 'rgba(79,179,255,.22)'; x.lineWidth = 1; for (let g = 0; g <= sh.w; g += 5) { x.beginPath(); x.moveTo((g + BLEED) * p, BLEED * p); x.lineTo((g + BLEED) * p, (sh.h + BLEED) * p); x.stroke(); } for (let g = 0; g <= sh.h; g += 5) { x.beginPath(); x.moveTo(BLEED * p, (g + BLEED) * p); x.lineTo((sh.w + BLEED) * p, (g + BLEED) * p); x.stroke(); } x.strokeStyle = 'rgba(79,179,255,.5)'; x.beginPath(); x.moveTo((sh.w / 2 + BLEED) * p, 0); x.lineTo((sh.w / 2 + BLEED) * p, TH * p); x.moveTo(0, (sh.h / 2 + BLEED) * p); x.lineTo(TW * p, (sh.h / 2 + BLEED) * p); x.stroke(); x.restore(); }
-  if (!S.cd.lock && xfShown() && UI.cdSel && UI.cdSel.sheet === key) selLayers().slice(1).forEach(l => { const w = l.w * p, h = layerH(l) * p; x.save(); x.translate((l.x + BLEED) * p, (l.y + BLEED) * p); x.rotate(l.rot * Math.PI / 180); x.strokeStyle = '#4fb3ff'; x.setLineDash([4, 3]); x.lineWidth = 1.5; x.strokeRect(-w / 2, -h / 2, w, h); x.restore(); });
-  const L = S.cd.lock ? null : selLayer(); if (L && UI.cdSel.sheet === key) paintSel(x, L, p); else if (L && onTraySpine(key, UI.cdSel.sheet)) { x.save(); spineXform(x, UI.cdSel.sheet, p); paintSel(x, L, p); x.restore(); }
+  UI.p2d = p; draw2Dx();
+}
+/* bh-cdfix3: the selection box, its handles, smart guides and the selection rectangle are drawn on a canvas over the whole canvas area,
+   in screen pixels, so they are never cut off at the sheet's edge (a thin spine, a layer reaching past the bleed) and stay grabbable there */
+function draw2Dx() {
+  const v = $('#cdview'), cv = $('#cd2d'), sc = $('#psscroll'), c = cdCol(); if (!v || !cv || !sc || !c || !UI.p2d) return;
+  let ov = $('#cd2dx'); if (!ov) { ov = document.createElement('canvas'); ov.id = 'cd2dx'; ov.className = 'cd2dx'; ov.setAttribute('aria-hidden', 'true'); sc.after(ov); }
+  const dpr = Math.min(2, devicePixelRatio || 1), W = v.clientWidth, Hh = v.clientHeight, p = UI.p2d, key = S.cd.sheet;
+  if (ov.width !== Math.round(W * dpr) || ov.height !== Math.round(Hh * dpr)) { ov.width = Math.round(W * dpr); ov.height = Math.round(Hh * dpr); ov.style.width = W + 'px'; ov.style.height = Hh + 'px'; }
+  const x = ov.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, ov.width, ov.height); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.save(); x.beginPath(); x.rect(0, 0, sc.clientWidth, sc.clientHeight); x.clip(); /* never over the scroll bars */
+  const vr = v.getBoundingClientRect(), cr = cv.getBoundingClientRect(); x.translate(cr.left - vr.left, cr.top - vr.top);
+  const ls = UI.cdSel && UI.cdSel.sheet, here = ls === key, spine = !here && onTraySpine(key, ls);
+  if (!S.cd.lock && xfShown() && (here || spine)) { const grp = selLayers(); x.save(); if (spine) spineXform(x, ls, p);
+    if (grp.length > 1) { grp.forEach(l => { const w = l.w * p, h = layerH(l) * p; x.save(); x.translate((l.x + BLEED) * p, (l.y + BLEED) * p); x.rotate(l.rot * Math.PI / 180); x.strokeStyle = l.locked ? '#9a9aa2' : '#4fb3ff'; x.setLineDash([4, 3]); x.lineWidth = 1.5; x.strokeRect(-w / 2, -h / 2, w, h); x.restore(); });
+      if (grp.some(l => !l.locked)) { const B = grpBox(grp), x0 = (B.x0 + BLEED) * p, y0 = (B.y0 + BLEED) * p, w = (B.x1 - B.x0) * p, h = (B.y1 - B.y0) * p;
+        x.strokeStyle = '#4fb3ff'; x.lineWidth = 1.5; x.setLineDash([]); x.strokeRect(x0, y0, w, h); x.fillStyle = '#fff';
+        XF_H.forEach(([a, b]) => { const s2 = a && b ? 5 : 4; if (!(a && b) && (a ? h : w) < 30) return; const hx = x0 + (a + 1) * w / 2, hy = y0 + (b + 1) * h / 2; x.fillRect(hx - s2, hy - s2, s2 * 2, s2 * 2); x.strokeRect(hx - s2, hy - s2, s2 * 2, s2 * 2); }); } }
+    else if (grp[0]) paintSel(x, grp[0], p);
+    x.restore(); }
   const gs = UI.guideSheet; if (UI.guides && UI.guides.length && (gs === key || onTraySpine(key, gs))) { x.save(); if (gs !== key) spineXform(x, gs, p); const m = x.getTransform(); x.restore(); /* smart guides, on top */
     sgPaint(x, (a, b) => { const q = m.transformPoint({ x: (a + BLEED) * p, y: (b + BLEED) * p }); return [q.x, q.y]; }, dpr, UI.guides); }
-  UI.p2d = p;
+  if (drag2 && drag2.kind === 'marq' && drag2.moved) { const a = Math.min(drag2.x0, drag2.x1), b = Math.min(drag2.y0, drag2.y1), w = Math.abs(drag2.x1 - drag2.x0), h = Math.abs(drag2.y1 - drag2.y0);
+    x.fillStyle = 'rgba(79,179,255,.14)'; x.strokeStyle = '#4fb3ff'; x.lineWidth = 1; x.setLineDash([4, 3]); x.fillRect((a + BLEED) * p, (b + BLEED) * p, w * p, h * p); x.strokeRect((a + BLEED) * p + .5, (b + BLEED) * p + .5, w * p, h * p); }
+  x.restore();
 }
+document.addEventListener('scroll', e => { if (e.target && e.target.id === 'psscroll') draw2Dx(); }, true);
 let drag2 = null;
 function start2D(e) {
   if (typeof H !== 'undefined') H.t = 0;
-  if (S.cd.lock || e.button === 2) return;
-  const cv = e.target, r = cv.getBoundingClientRect(), p = UI.p2d, key = S.cd.sheet, sd = design(cdCol())[key];
-  const tx = (e.clientX - r.left) / p - BLEED, ty = (e.clientY - r.top) / p - BLEED, L = selLayer(), D = design(cdCol());
-  const spAt = key === 'tray' ? (tx < SHEETS.tray.spine ? 'spineL' : tx > SHEETS.tray.w - SHEETS.tray.spine ? 'spineR' : null) : null;
+  const cv = $('#cd2d'); if (S.cd.lock || e.button !== 0 || !cv || !UI.p2d) return;
+  const on = e.target === cv, r = cv.getBoundingClientRect(), p = UI.p2d, key = S.cd.sheet, sd = design(cdCol())[key];
+  const tx = (e.clientX - r.left) / p - BLEED, ty = (e.clientY - r.top) / p - BLEED, L = selLayer(), D = design(cdCol()), add = e.shiftKey || e.ctrlKey || e.metaKey;
+  const spAt = on && key === 'tray' ? (tx < SHEETS.tray.spine ? 'spineL' : tx > SHEETS.tray.w - SHEETS.tray.spine ? 'spineR' : null) : null;
+  if (!on) { const sc = $('#psscroll'), q = sc && sc.getBoundingClientRect(); if (!sc || e.clientX - q.left >= sc.clientWidth || e.clientY - q.top >= sc.clientHeight) return; } /* the scroll bars scroll */
+  if (!on && !['move', 'hand', 'zoom'].includes(S.cd.tool || 'move')) return; /* beside the sheet only the move, hand and zoom tools do anything */
   { const tl = S.cd.tool;
-    if (tl === 'hand') { const sc = $('#psscroll'); cv.setPointerCapture(e.pointerId); drag2 = { kind: 'pan', cx: e.clientX, cy: e.clientY, sl: sc ? sc.scrollLeft : 0, st: sc ? sc.scrollTop : 0 }; return; }
+    if (tl === 'hand') { const sc = $('#psscroll'); e.target.setPointerCapture(e.pointerId); drag2 = { kind: 'pan', cx: e.clientX, cy: e.clientY, sl: sc ? sc.scrollLeft : 0, st: sc ? sc.scrollTop : 0 }; return; }
     if (tl === 'zoom') { cdZoom(e.altKey ? 'out' : 'in'); return; }
     if (tl === 'rect' || tl === 'ellipse') { const sh = SHEETS[key], c0 = ['#ffffff', 'silver', '#f4f4f2', 'none'].includes(sd.bg) ? '#111111' : '#ffffff'; addLayer({ type: 'shape', shape: tl, color: c0, w: Math.min(30, sh.w * .4), ar: 1, x: tx, y: ty, name: tl === 'rect' ? 'Rectangle' : 'Ellipse' }); S.cd.tool = 'move'; renderCdPanel(); return; }
     if (tl === 'picker') { const d = cv.getContext('2d').getImageData(Math.round((e.clientX - r.left) * (cv.width / r.width)), Math.round((e.clientY - r.top) * (cv.height / r.height)), 1, 1).data, hex = '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('');
       const Ls = selLayers().filter(l => l.type !== 'img' && !l.locked); if (Ls.length) { Ls.forEach(l => { l.color = hex; }); toast('Color ' + hex); } else { sd.bg = hex; toast('Background ' + hex); } renderCdPanel(); cdDirty(); save(); return; } }
   if (S.cd.tool === 'text') { if (spAt) { const [sx, sy] = toSheet(key, spAt, tx, ty); cdPlaceText(spAt, sx, SHEETS[spAt].h / 2); const nl = selLayer(); if (nl) { nl.size = 3; nl.w = SHEETS[spAt].w - 12; nl.x = Math.min(Math.max(sx, nl.w / 2), SHEETS[spAt].w - nl.w / 2); nl.fit = true; } S.cd.sheet = 'tray'; refresh(); } else cdPlaceText(key, tx, ty); return; }
-  cv.setPointerCapture(e.pointerId);
-  const ls = UI.cdSel && UI.cdSel.sheet;
-  if (L && !L.locked && (ls === key || onTraySpine(key, ls))) {
+  try { e.target.setPointerCapture(e.pointerId); } catch (er) { }
+  const ls = UI.cdSel && UI.cdSel.sheet, grp = selLayers();
+  if (L && xfShown() && (ls === key || onTraySpine(key, ls))) { /* the handles first: they can sit past the sheet's edge */
     const [mx, my] = toSheet(key, ls, tx, ty);
-    const a = -L.rot * Math.PI / 180, dx = (mx - L.x) * p, dy = (my - L.y) * p, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a), w = L.w * p, h = layerH(L) * p;
-    const hk = xfShown() ? xfHitLocal(lx, ly, w, h) : null; if (hk) { drag2 = xfStart(L, hk, ls); return; }
+    if (grp.length > 1) { const hk = grpHit(grp, mx, my, p); if (hk) { drag2 = grpStart(grp, hk, ls); return; } }
+    else if (!L.locked) { const a = -L.rot * Math.PI / 180, dx = (mx - L.x) * p, dy = (my - L.y) * p, lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a), w = L.w * p, h = layerH(L) * p;
+      const hk = xfHitLocal(lx, ly, w, h); if (hk) { drag2 = xfStart(L, hk, ls); return; } }
   }
   // spine layers sit on top of the tray card, so they are picked first
   let hit = null, hs = key;
-  if (spAt && D[spAt]) { const [sx, sy] = toSheet(key, spAt, tx, ty); hit = hitLayer(D[spAt], sx, sy); if (hit) hs = spAt; }
-  if (!hit) hit = hitLayer(sd, tx, ty);
-  if (e.shiftKey && hit && L && hs === ls) { if (hit === L) { const nx = [...UI.cdMulti][0]; if (nx) { UI.cdMulti.delete(nx); UI.cdSel.id = nx; } } else if (UI.cdMulti.has(hit.id)) UI.cdMulti.delete(hit.id); else { UI.cdMulti.add(hit.id); } renderCdPanel(); draw2D(); return; }
-  if (!(hit && (UI.cdMulti.has(hit.id) || (L && hit === L)))) UI.cdMulti.clear();
-  if (hit && UI.cdMulti.has(hit.id) && L) { UI.cdMulti.delete(hit.id); UI.cdMulti.add(L.id); }
-  UI.cdSel = { sheet: hs, id: hit ? hit.id : null }; renderCdPanel(); draw2D();
-  if (hit && !hit.locked) {
-    if (e.altKey) { const grp = selLayers(), sd2 = design(cdCol())[hs]; const copies = grp.map(l => { const n = { ...JSON.parse(JSON.stringify(l)), id: uid(), locked: false, name: l.name ? l.name + ' copy' : undefined }; sd2.layers.splice(sd2.layers.indexOf(l) + 1, 0, n); return n; }); UI.cdSel.id = copies[0].id; UI.cdMulti = new Set(copies.slice(1).map(c => c.id)); renderCdPanel(); }
-    const [mx, my] = toSheet(key, hs, tx, ty), grp = selLayers().filter(l => !l.locked); drag2 = { kind: 'move', L: selLayer(), grp, sheet: hs, x: mx, y: my, x0: mx, y0: my, start: grp.map(l => [l.x, l.y]) };
+  if (on && spAt && D[spAt]) { const [sx, sy] = toSheet(key, spAt, tx, ty); hit = hitLayer(D[spAt], sx, sy); if (hit) hs = spAt; }
+  if (on && !hit) hit = hitLayer(sd, tx, ty);
+  if (!hit) { /* empty space: a selection box (Shift or Ctrl adds to the selection) */
+    const base = add && ls === key ? selIds() : []; if (!add && grp.length) { cdPick(key, []); renderCdPanel(); }
+    drag2 = { kind: 'marq', sheet: key, cx: e.clientX, cy: e.clientY, x0: tx, y0: ty, x1: tx, y1: ty, base, moved: false }; draw2D(); return; }
+  const mates = grpMates(D[hs], hit);
+  if (add) { /* Shift or Ctrl/Cmd: add or remove the layer (a whole group) */ const cur = ls === hs ? selIds() : [], ids = mates.map(l => l.id), had = ids.every(id => cur.includes(id));
+    cdPick(hs, had ? cur.filter(id => !ids.includes(id)) : [...cur, ...ids]); renderCdPanel(); draw2D(); return; }
+  if (!grp.includes(hit)) cdPick(hs, [hit.id, ...mates.map(l => l.id)]); else if (UI.cdSel.id !== hit.id) cdPick(hs, [hit.id, ...selIds()]);
+  renderCdPanel(); draw2D();
+  if (!hit.locked) {
+    if (e.altKey) { const grp = selLayers(), sd2 = design(cdCol())[hs]; const copies = grp.map(l => { const n = { ...JSON.parse(JSON.stringify(l)), id: uid(), locked: false, name: l.name ? l.name + ' copy' : undefined }; sd2.layers.splice(sd2.layers.indexOf(l) + 1, 0, n); return n; }); cdPick(hs, copies.map(c => c.id)); renderCdPanel(); }
+    const [mx, my] = toSheet(key, hs, tx, ty), g = selLayers().filter(l => !l.locked); drag2 = { kind: 'move', L: selLayer(), grp: g, sheet: hs, x: mx, y: my, x0: mx, y0: my, start: g.map(l => [l.x, l.y]) };
   }
 }
+/* the group box's handles: corners and edge middles (no turn handle) */
+function grpHit(grp, mx, my, p) { if (grp.every(l => l.locked)) return null; const B = grpBox(grp), w = (B.x1 - B.x0) * p, h = (B.y1 - B.y0) * p;
+  for (const [a, b] of XF_H) { const corner = a && b, tol = corner ? 10 : 8; if (!corner && (a ? h : w) < 30) continue; const hx = a < 0 ? B.x0 : a > 0 ? B.x1 : (B.x0 + B.x1) / 2, hy = b < 0 ? B.y0 : b > 0 ? B.y1 : (B.y0 + B.y1) / 2;
+    if (Math.abs(mx - hx) * p < tol && Math.abs(my - hy) * p < tol) return [a, b]; }
+  return null; }
+function grpStart(grp, hk, sheet) { const g = grp.filter(l => !l.locked); return { kind: 'gscale', sheet, sa: hk[0], sb: hk[1], b0: grpBox(g), items: g.map(l => [l, l.x, l.y, l.w, layerH(l)]), L: g[0] }; }
+/* resize several layers together: the opposite side of their box stays put. Corners keep the shape (Shift stretches); edges stretch (Shift keeps the shape) */
+function xfGroup(D, mx, my, e) { const B = D.b0, bw = Math.max(.1, B.x1 - B.x0), bh = Math.max(.1, B.y1 - B.y0), { sa, sb } = D;
+  const ax = sa > 0 ? B.x0 : B.x1, ay = sb > 0 ? B.y0 : B.y1;
+  let kx = sa ? Math.max(.02, sa * (mx - ax) / bw) : 1, ky = sb ? Math.max(.02, sb * (my - ay) / bh) : 1;
+  if (sa && sb ? !e.shiftKey : e.shiftKey) { const k = sa && sb ? Math.max(.02, (sa * (mx - ax) * bw + sb * (my - ay) * bh) / (bw * bw + bh * bh)) : sa ? kx : ky; kx = ky = k; }
+  const cx = sa ? ax : (B.x0 + B.x1) / 2, cy = sb ? ay : (B.y0 + B.y1) / 2; UI.guides = [];
+  D.items.forEach(([l, x, y, w, h]) => { const r = (l.rot || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+    l.x = cx + (x - cx) * kx; l.y = cy + (y - cy) * ky; setSize(l, w * Math.hypot(kx * c, ky * s), h * Math.hypot(kx * s, ky * c)); }); }
 function move2D(e) {
   if (!drag2) return; const cv = $('#cd2d'); if (!cv) return;
-  const r = cv.getBoundingClientRect(), p = UI.p2d, [mx, my] = toSheet(S.cd.sheet, drag2.sheet || S.cd.sheet, (e.clientX - r.left) / p - BLEED, (e.clientY - r.top) / p - BLEED), L = drag2.L;
+  const r = cv.getBoundingClientRect(), p = UI.p2d, tx = (e.clientX - r.left) / p - BLEED, ty = (e.clientY - r.top) / p - BLEED, [mx, my] = toSheet(S.cd.sheet, drag2.sheet || S.cd.sheet, tx, ty), L = drag2.L;
   if (drag2.kind === 'pan') { const sc = $('#psscroll'); if (sc) { sc.scrollLeft = drag2.sl - (e.clientX - drag2.cx); sc.scrollTop = drag2.st - (e.clientY - drag2.cy); } return; }
+  if (drag2.kind === 'marq') { const M = drag2; if (!M.moved && Math.hypot(e.clientX - M.cx, e.clientY - M.cy) < 4) return; M.moved = true; M.x1 = tx; M.y1 = ty;
+    const a = Math.min(M.x0, tx), b = Math.max(M.x0, tx), c = Math.min(M.y0, ty), d = Math.max(M.y0, ty), sd = design(cdCol())[M.sheet];
+    const hits = [...sd.layers].reverse().filter(l => { if (l.hidden || l.locked) return false; const B = lbox(l); return B.x1 > a && B.x0 < b && B.y1 > c && B.y0 < d; }).map(l => l.id);
+    const ids = [...M.base, ...hits.filter(id => !M.base.includes(id))], k = ids.join(); if (k !== M.k) { M.k = k; cdPick(M.sheet, ids); renderPsLayers(); renderPsProps(); renderPsOpts(); }
+    draw2D(); return; }
   if (drag2.kind === 'move') { xfMove(drag2, mx, my, e, 7 / p); drag2.x = mx; drag2.y = my; }
+  else if (drag2.kind === 'gscale') xfGroup(drag2, mx, my, e);
   else xfApply(drag2, mx, my, e, 7 / p);
   cdDirty(); syncProps();
 }
-
 /* ---------- frozen while minimized or hidden ----------
    While Compass Music Player is minimized or hidden, nothing is drawn: the 3D loops and its background build stop, CSS animations
    pause, the clocks, progress bars and upload bars stop painting, the song waveform stops, and the soundboard's frame stops drawing.
@@ -5225,7 +5304,7 @@ function* c3Make() { let r = null;
     C3 = { q, k: K, texmm, r, scene, cam, root, tex, cases: new Map(), studio, shadow, bgTex, bgTexD: bgTex, bgTexL, floorTexD: floorTex, floorTexL, floor, pm, env0: scene.environment, rx: 0, ry: 0, tx: 0, ty: 0, z: 44, tz: 44, lidA: 0, discA: 0, ray: new T3.Raycaster(), ndc: new T3.Vector2(), print: [], occ: [] };
     const cv = r.domElement; cv.className = 'cd3d';
     cv.addEventListener('pointerdown', e => {
-      if (e.button === 2) return;
+      if (e.button !== 0) return; /* right or middle drag pans the view (cdPan) */
       cv.setPointerCapture(e.pointerId);
       if (UI.vw || S.cd.lock || S.view === 'store' || S.view === 'cdplayer') { C3.orbit = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, held: false }; cv.style.cursor = 'grabbing'; return; }
       const tool = S.cd.tool || 'move';
@@ -5234,9 +5313,11 @@ function* c3Make() { let r = null;
       if (hk) { const X = C3.xh; C3.drag = { ...xfStart(X.L, hk, X.sheet), F: X.F, keys: x3Keys(X.sheet) }; return; }
       const h = tool === 'move' ? pick(e) : null;
       if (h) {
-        const L = hitLayer(design(cdCol())[h.sheet], h.x, h.y);
-        S.cd.sheet = h.sheet; UI.cdSel = { sheet: h.sheet, id: L ? L.id : null }; renderCdPanel();
-        if (L && !L.locked) { const grp = [L], F = x3Frame(h.sheet, h.x, h.y); C3.drag = { kind: 'move', L, grp, sheet: h.sheet, x0: h.x, y0: h.y, start: grp.map(l => [l.x, l.y]), F, keys: x3Keys(h.sheet) }; return; }
+        const sd = design(cdCol())[h.sheet], L = hitLayer(sd, h.x, h.y), cur = UI.cdSel && UI.cdSel.sheet === h.sheet ? selLayers() : [], mates = grpMates(sd, L).map(l => l.id);
+        S.cd.sheet = h.sheet;
+        if (L && (e.shiftKey || e.ctrlKey || e.metaKey)) { const ids = cur.map(l => l.id), had = mates.every(id => ids.includes(id)); cdPick(h.sheet, had ? ids.filter(id => !mates.includes(id)) : [...ids, ...mates]); renderCdPanel(); return; } /* Shift or Ctrl/Cmd: add or remove */
+        if (!L) cdPick(h.sheet, []); else if (!cur.includes(L)) cdPick(h.sheet, [L.id, ...mates]); else cdPick(h.sheet, [L.id, ...cur.map(l => l.id)]); renderCdPanel();
+        if (L && !L.locked) { const grp = selLayers().filter(l => !l.locked), F = x3Frame(h.sheet, h.x, h.y); C3.drag = { kind: 'move', L, grp, sheet: h.sheet, x0: h.x, y0: h.y, start: grp.map(l => [l.x, l.y]), F, keys: x3Keys(h.sheet) }; return; }
       }
       C3.orbit = { x: e.clientX, y: e.clientY }; cv.style.cursor = 'grabbing';
     });
@@ -5499,7 +5580,8 @@ function loop3D() {
   const iso = c3IsoStep(!!ED, lerp); /* a face button shows one part alone: 0 to 1 as the camera moves onto it */
   /* when the disc is out, pull back and pan right so the case and the disc both fit */
   const dOut = discOnly ? 0 : ease(Math.min(1, Math.max(0, C3.discA))), lOut = discOnly ? 0 : ease(Math.min(1, Math.max(0, C3.lidA))), pan = (dOut * 6.5 - lOut * 2.5) * (1 - iso), back = (dOut * 16 + lOut * 8) * (1 - iso);
-  if (V) { C3.cam.position.set(pan, 0, (C3.z + back) * (w < 520 ? 1.5 : 1)); C3.cam.lookAt(pan, 0, 0); } else { C3.cam.position.set(pan, 0, (C3.z + back) * (w < 520 ? 1.35 : 1)); C3.cam.lookAt(pan, 0, 0); }
+  const px = ED ? C3.px || 0 : 0, py = ED ? C3.py || 0 : 0; /* the CD Creator's camera pan (right or middle drag) */
+  if (V) { C3.cam.position.set(pan, 0, (C3.z + back) * (w < 520 ? 1.5 : 1)); C3.cam.lookAt(pan, 0, 0); } else { C3.cam.position.set(pan + px, py, (C3.z + back) * (w < 520 ? 1.35 : 1)); C3.cam.lookAt(pan + px, py, 0); }
   const cb = !!(VC && vwBgOf().kind); C3.studio.visible = !!V; if (C3.studio.children[0]) C3.studio.children[0].visible = !cb; C3.scene.background = VC && !cb ? C3.bgTex : null; // a custom background shows through from the page (the viewer's, or the Creator's #psbg)
   { const bx = V ? 'v' : ED ? 'e' : ''; if (C3.bgCtx !== bx) { C3.bgCtx = bx; vwEnv(); } } /* the background's lighting follows the view that shows it */
   const isoSet = ED && UI.cdIso ? C3.isoSet : null;
@@ -5907,7 +5989,7 @@ function renderPsOpts() {
 function renderPsProps() {
   const P = $('#cdpanel'), c = cdCol(); if (!P || !c) return;
   const d = design(c), key = S.cd.sheet, sd = d[key], sh = SHEETS[key], L = selLayer();
-  const num = (k, lab, min, max, st) => `<label class="rng"><span>${lab}</span><input type="range" data-cdl="${k}" min="${min}" max="${max}" step="${st}" value="${L[k]}"><output data-out="${k}">${fmtv(k, L[k])}${UNIT[k] ?? ' mm'}</output></label>`;
+  const num = (k, lab, min, max, st) => `<label class="rng"><span>${lab}</span><input type="range" data-cdl="${k}" min="${min}" max="${max}" step="${st}" value="${L[k]}"><span class="rng-vw"><input class="rng-v" type="text" inputmode="decimal" spellcheck="false" autocomplete="off" data-rv="${k}" value="${fmtv(k, L[k])}" aria-label="${lab}" title="Type a value. Up and Down change it by 1 (Shift: 10)"><em>${(UNIT[k] ?? ' mm').trim()}</em></span></label>`;
   if (!L) {
     const ts = colTracks(c), sec = totalSec(ts) + Math.max(0, ts.length - 1) * 2, vin = vinOn(c), cap = vin ? 2640 : 4800, over = sec > cap; /* an LP holds about 22 minutes a side */
     const bgs = [...(sh.strip ? ['none'] : []), '#ffffff', '#111111', ...pcolors(c).map(toHex), ...(sh.disc ? ['silver'] : [])];
@@ -5930,7 +6012,8 @@ function renderPsProps() {
     return;
   }
   fixText(L);
-  P.innerHTML = `<div class="psp-sec"><h4>${L.type === 'text' ? 'Text' : L.type === 'shape' ? 'Shape' : 'Image'}</h4>
+  const nSel = selLayers().length;
+  P.innerHTML = `<div class="psp-sec"><h4>${L.type === 'text' ? 'Text' : L.type === 'shape' ? 'Shape' : 'Image'}${nSel > 1 ? ` <span class="psp-n">· ${nSel} layers selected</span>` : ''}</h4>
       <input class="ps-in" id="cdl-name" value="${esc(L.name || '')}" placeholder="${esc(layerName({ ...L, name: '' }))}" aria-label="Layer name">
       <div class="psp-row"><button class="pso-ib" data-act="cd-flipx" title="Flip horizontal" aria-label="Flip horizontal" ${L.locked ? 'disabled' : ''}>${ico('flipx', 15)}</button><button class="pso-ib" data-act="cd-flipy" title="Flip vertical" aria-label="Flip vertical" ${L.locked ? 'disabled' : ''}>${ico('flipy', 15)}</button></div>
       ${L.locked ? `<p class="psp-note">${ico('lock', 12)} Unlock to edit.</p>` : ''}</div><fieldset class="psp-fs" ${L.locked ? 'disabled' : ''}>
@@ -5951,20 +6034,26 @@ function renderPsProps() {
 }
 function renderPsLayers() {
   const el = $('#pslayers'), c = cdCol(); if (!el || !c) return;
-  const d = design(c), cur = S.cd.sheet, sel = UI.cdSel && UI.cdSel.sheet === cur ? UI.cdSel.id : null;
-  const SL = sel ? selLayer() : null;
-  const top = SL ? `<div class="psl-top"><select data-lsf="blend" aria-label="Blend mode">${blendOpts(SL.blend)}</select><label title="Opacity">Opacity<input type="number" min="0" max="100" data-lsf="op" value="${Math.round((SL.op ?? 1) * 100)}">%</label></div>` : '';
+  const d = design(c), cur = S.cd.sheet, sel = UI.cdSel && UI.cdSel.sheet === cur ? UI.cdSel.id : null, ons = new Set(sel ? selIds() : []);
+  const SL = sel ? selLayer() : null, dis = SL ? '' : 'disabled';
+  /* blend and opacity are always there (greyed out with nothing selected), so picking a layer never moves the rows under the pointer */
+  const top = `<div class="psl-top"><select data-lsf="blend" aria-label="Blend mode" ${dis}>${blendOpts(SL && SL.blend)}</select><label title="Opacity">Opacity<input type="number" min="0" max="100" data-lsf="op" value="${SL ? Math.round((SL.op ?? 1) * 100) : 100}" aria-label="Opacity" ${dis}>%</label></div>`;
+  const row = (l, ing) => `<div class="psl ${ons.has(l.id) ? 'on' : ''} ${l.hidden ? 'hid' : ''} ${ing ? 'ing' : ''}" draggable="true" data-psl="${l.id}">
+          <button class="eye" data-act="cd-eye" data-id="${l.id}" aria-label="${l.hidden ? 'Show' : 'Hide'} ${esc(layerName(l))}" title="${l.hidden ? 'Show' : 'Hide'}">${l.hidden ? '' : ico('eye', 14)}</button>
+          <button class="psl-m" data-act="cd-sel" data-id="${l.id}"><span class="th ${l.type}" style="${l.type === 'img' && srcs[l.src] ? `background-image:url(${lod(srcs[l.src], 40)})` : ''}"${l.type === 'img' && srcs[l.src] ? lodAttr(srcs[l.src], 40) : ''}>${l.type === 'text' ? 'T' : ''}</span><span class="nm" data-rename="${l.id}" title="Double-click to rename">${esc(layerName(l))}</span></button><button class="lk ${l.locked ? 'on' : ''}" data-act="cd-lockl" data-id="${l.id}" aria-label="${l.locked ? 'Unlock' : 'Lock'} ${esc(layerName(l))}" title="${l.locked ? 'Unlock layer' : 'Lock layer'}">${ico(l.locked ? 'lock' : 'unlock', 12)}</button></div>`;
+  const rows = ls => { let h = '', g = null; [...ls].reverse().forEach(l => { if (l.g && l.g !== g) { const ms = ls.filter(x => x.g === l.g), on = ms.every(x => ons.has(x.id)), hid = ms.every(x => x.hidden), lk = ms.every(x => x.locked), nm = esc(l.gn || 'Group');
+      h += `<div class="psl psgrp ${on ? 'on' : ''} ${hid ? 'hid' : ''}" draggable="true" data-psg="${l.g}"><button class="eye" data-act="cd-geye" data-k="${l.g}" aria-label="${hid ? 'Show' : 'Hide'} ${nm}" title="${hid ? 'Show' : 'Hide'}">${hid ? '' : ico('eye', 14)}</button>
+          <button class="psl-m" data-act="cd-gsel" data-k="${l.g}">${ico('folder', 14)}<span class="nm" data-grename="${l.g}" title="Double-click to rename">${nm}</span><small>${ms.length}</small></button><button class="lk ${lk ? 'on' : ''}" data-act="cd-glock" data-k="${l.g}" aria-label="${lk ? 'Unlock' : 'Lock'} ${nm}" title="${lk ? 'Unlock group' : 'Lock group'}">${ico(lk ? 'lock' : 'unlock', 12)}</button></div>`; }
+    g = l.g || null; h += row(l, !!l.g); }); return h; };
   el.innerHTML = top + sheetKeys().map(k => {
     const sd = d[k], open = k === cur;
     return `<div class="psg ${open ? 'open' : ''}"><button class="psg-h ${open ? 'cur' : ''}" data-act="cd-sheet" data-k="${k}" aria-expanded="${open}"><span class="chev">${ico(open ? 'down' : 'chevR', 12)}</span>${ico('folder', 14)}<span class="nm">${SHEETS[k].name}</span></button>
-      ${open ? `<div class="psg-b">${[...sd.layers].reverse().map(l => `<div class="psl ${sel === l.id || UI.cdMulti.has(l.id) ? 'on' : ''} ${l.hidden ? 'hid' : ''}" draggable="true" data-psl="${l.id}">
-          <button class="eye" data-act="cd-eye" data-id="${l.id}" aria-label="${l.hidden ? 'Show' : 'Hide'} ${esc(layerName(l))}" title="${l.hidden ? 'Show' : 'Hide'}">${l.hidden ? '' : ico('eye', 14)}</button>
-          <button class="psl-m" data-act="cd-sel" data-id="${l.id}"><span class="th ${l.type}" style="${l.type === 'img' && srcs[l.src] ? `background-image:url(${lod(srcs[l.src], 40)})` : ''}"${l.type === 'img' && srcs[l.src] ? lodAttr(srcs[l.src], 40) : ''}>${l.type === 'text' ? 'T' : ''}</span><span class="nm" data-rename="${l.id}" title="Double-click to rename">${esc(layerName(l))}</span></button><button class="lk ${l.locked ? 'on' : ''}" data-act="cd-lockl" data-id="${l.id}" aria-label="${l.locked ? 'Unlock' : 'Lock'} ${esc(layerName(l))}" title="${l.locked ? 'Unlock layer' : 'Lock layer'}">${ico(l.locked ? 'lock' : 'unlock', 12)}</button></div>`).join('')}
+      ${open ? `<div class="psg-b">${rows(sd.layers)}
         <div class="psl psbg ${sel ? '' : 'on'}"><span class="eye">${ico('eye', 14)}</span><button class="psl-m" data-act="cd-bgsel" data-k="${k}"><span class="th" style="background:${bgCss(sd.bg)}"></span><span class="nm">Background</span>${ico('lock', 12)}</button></div></div>` : ''}</div>`;
   }).join('');
-  const has = !!sel;
+  const has = !!sel, grouped = SL && selLayers().some(l => l.g);
   $('#pslfoot').innerHTML = `<button data-act="cd-addtext" title="New text layer" aria-label="New text layer">${ico('type', 15)}</button><button data-act="cd-addimg" title="Place image" aria-label="Place image">${ico('image', 15)}</button>${c.cover && srcs['art:' + c.cover] ? `<button data-act="cd-addcover" title="Place project cover" aria-label="Place project cover">${ico('plus', 15)}</button>` : ''}
-    <span class="grow"></span><button data-act="cd-dup" title="Duplicate layer" aria-label="Duplicate layer" ${has ? '' : 'disabled'}>${ico('copy', 15)}</button><button data-act="cd-up" data-id="${sel || ''}" title="Bring forward" aria-label="Bring forward" ${has ? '' : 'disabled'}>${ico('up', 15)}</button><button data-act="cd-down" title="Send backward" aria-label="Send backward" ${has ? '' : 'disabled'}>${ico('down', 15)}</button><button data-act="cd-del" data-id="${sel || ''}" title="Delete layer" aria-label="Delete layer" ${has ? '' : 'disabled'}>${ico('trash', 15)}</button>`;
+    <span class="grow"></span><button data-act="${grouped ? 'cd-ungroup' : 'cd-group'}" title="${grouped ? `Ungroup (${MOD}Shift+G)` : `Group layers (${MOD}G)`}" aria-label="${grouped ? 'Ungroup' : 'Group layers'}" ${has ? '' : 'disabled'}>${ico('folder', 15)}</button><button data-act="cd-dup" title="Duplicate layer (${MOD}J)" aria-label="Duplicate layer" ${has ? '' : 'disabled'}>${ico('copy', 15)}</button><button data-act="cd-up" data-id="${sel || ''}" title="Bring forward" aria-label="Bring forward" ${has ? '' : 'disabled'}>${ico('up', 15)}</button><button data-act="cd-down" title="Send backward" aria-label="Send backward" ${has ? '' : 'disabled'}>${ico('down', 15)}</button><button data-act="cd-del" data-id="${sel || ''}" title="Delete layer" aria-label="Delete layer" ${has ? '' : 'disabled'}>${ico('trash', 15)}</button>`;
 }
 /* quick buttons under the case: jump straight to a part of the case (the 3D view turns to it) */
 const PS_FACES = [['front', 'Panel'], ['inside', 'Panel back'], ['tray', 'Back tray'], ['trayIn', 'Under tray'], ['disc', 'Disc']];
@@ -5995,9 +6084,26 @@ function syncProps() {
     if (L[k] == null) return;
     $$(`input[data-cdl="${k}"]`, root).forEach(r => { if (document.activeElement !== r) r.value = fmtv(k, L[k]); });
     $$(`[data-out="${k}"]`, root).forEach(o => o.textContent = fmtv(k, L[k]) + (UNIT[k] ?? ' mm'));
+    $$(`input[data-rv="${k}"]`, root).forEach(o => { if (document.activeElement !== o) o.value = fmtv(k, L[k]); });
   });
   [['W', L.w], ['H', layerH(L)]].forEach(([k, v]) => $$(`input[data-cdl="${k}"]`, root).forEach(r => { if (document.activeElement !== r) r.value = r1(v); }));
 }
+/* bh-cdfix3: the value beside a slider is a number you can type: click it (all of it is selected), Enter or clicking away applies, Esc puts it back,
+   Up and Down change it by 1 (Shift: 10). It stays in the slider's range; a turn wraps round to -180..180 */
+function rvSet(inp, v) { const k = inp.dataset.rv, r = inp.closest('label') && inp.closest('label').querySelector('input[type=range]'), L = selLayer(); if (!r || !L) return;
+  if (!isFinite(v)) { inp.value = fmtv(k, L[k]); return; } if (L.locked) { inp.value = fmtv(k, L[k]); return lockedToast(); }
+  v = k === 'rot' ? ((v + 180) % 360 + 360) % 360 - 180 : Math.min(+r.max, Math.max(+r.min, v)); v = Math.round(v * 1000) / 1000;
+  if (['x', 'y', 'w'].includes(k)) L[k] = v; else sameKind(L, l => { l[k] = v; });
+  r.value = v; inp.value = fmtv(k, v); syncProps(); cdDirty(); save(); }
+const rvNum = inp => parseFloat(String(inp.value).replace(',', '.').replace(/[^0-9.+-]/g, ''));
+document.addEventListener('focusin', e => { const t = e.target; if (t.classList && t.classList.contains('rng-v')) { t.dataset.was = t.value; t.select(); } });
+document.addEventListener('mousedown', e => { const t = e.target; if (t.classList && t.classList.contains('rng-v') && document.activeElement !== t) { e.preventDefault(); t.focus(); t.select(); } }, true); /* a click selects the whole number */
+document.addEventListener('focusout', e => { const t = e.target; if (!(t.classList && t.classList.contains('rng-v'))) return; if (t.dataset.skip) { delete t.dataset.skip; return; } if (t.value !== t.dataset.was) rvSet(t, rvNum(t)); });
+document.addEventListener('keydown', e => { const t = e.target; if (!(t.classList && t.classList.contains('rng-v'))) return;
+  if (e.key === 'Enter') { e.preventDefault(); rvSet(t, rvNum(t)); t.dataset.was = t.value; t.dataset.skip = '1'; t.blur(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); t.value = t.dataset.was ?? t.value; t.dataset.skip = '1'; t.blur(); }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); const L = selLayer(), cur = rvNum(t); rvSet(t, (isFinite(cur) ? cur : L ? L[t.dataset.rv] : 0) + (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 10 : 1)); t.dataset.was = t.value; t.select(); }
+}, true);
 function cdPlaceText(sheet, x, y) {
   const c = cdCol(), sd = design(c)[sheet], sh = SHEETS[sheet];
   S.cd.sheet = sheet; S.cd.tool = 'move';
@@ -6012,7 +6118,7 @@ function cdZoom(k) {
 function addLayer(o) {
   const c = cdCol(), key = S.cd.sheet, sh = SHEETS[key], sd = design(c)[key];
   const L = { id: uid(), op: 1, rot: 0, x: sh.w / 2, y: sh.h / 2, ...o }; sd.layers.push(L);
-  UI.cdSel = { sheet: key, id: L.id }; renderCdPanel(); cdDirty(); save(); return L;
+  cdPick(key, [L.id]); renderCdPanel(); cdDirty(); save(); return L;
 }
 const imgAR = src => new Promise(res => { const i = new Image(); i.onload = () => res(i.naturalWidth / i.naturalHeight || 1); i.onerror = () => res(1); i.src = src; });
 /* drag images from the computer onto the CD: the panel under the pointer gets the image, filled to its bleed */
@@ -6053,7 +6159,7 @@ async function cdAddImage(file) {
 function cdAct(a, el) {
   if (typeof H !== 'undefined') H.t = 0;
   const c = cdCol(), k = el.dataset.k, id = el.dataset.id, L = selLayer(), key = S.cd.sheet;
-  const sd = c ? design(c)[key] : null, sh = SHEETS[key];
+  const sd = c ? design(c)[key] : null, sh = SHEETS[key], ssd = c && L ? design(c)[UI.cdSel.sheet] : sd, SEL = selLayers(), all = el.dataset.all && SEL.length > 1; /* ssd: the selected layer's own panel (a spine while the tray card shows) */
   switch (a) {
     case 'cd-view': if (k === '3d' && c3Off()) { toast(c3Why()); break; } if (UI.cdIso) cdIsoSet(null); S.cd.view = k; refresh(); break;
     case 'cd-tab': if (id !== c.id) cdOpenTab(id); break;
@@ -6073,9 +6179,9 @@ function cdAct(a, el) {
     case 'cd-zoom': cdZoom(k); break;
     case 'cd-undo': cdUndo(); break;
     case 'cd-redo': cdRedo(); break;
-    case 'cd-lockl': { const f = findLayer(id || (L && L.id)); if (f) { f.L.locked = !f.L.locked; if (C3) C3.drag = null; drag2 = null; toast(f.L.locked ? 'Layer locked' : 'Layer unlocked'); renderCdPanel(); cdDirty(); save(); } break; }
-    case 'cd-copy': if (L) { UI.cdClip = { ...JSON.parse(JSON.stringify(L)), fromSheet: key }; toast('Copied ' + layerName(L)); } break;
-    case 'cd-cut': if (L) { if (L.locked) { lockedToast(); break; } UI.cdClip = { ...JSON.parse(JSON.stringify(L)), fromSheet: key }; sd.layers = sd.layers.filter(l => l !== L); UI.cdSel.id = null; renderCdPanel(); cdDirty(); save(); } break;
+    case 'cd-lockl': { const f = findLayer(id || (L && L.id)); if (f) { const on = !f.L.locked; (all ? SEL : [f.L]).forEach(l => { l.locked = on; }); if (C3) C3.drag = null; drag2 = null; toast(on ? (all ? SEL.length + ' layers locked' : 'Layer locked') : (all ? SEL.length + ' layers unlocked' : 'Layer unlocked')); renderCdPanel(); cdDirty(); save(); } break; }
+    case 'cd-copy': if (L) { UI.cdClip = [...SEL].sort((a, b) => ssd.layers.indexOf(a) - ssd.layers.indexOf(b)).map(l => ({ ...JSON.parse(JSON.stringify(l)), fromSheet: UI.cdSel.sheet })); toast(SEL.length > 1 ? `Copied ${SEL.length} layers` : 'Copied ' + layerName(L)); } break;
+    case 'cd-cut': if (L) { const go = SEL.filter(l => !l.locked); if (!go.length) { lockedToast(); break; } UI.cdClip = go.sort((a, b) => ssd.layers.indexOf(a) - ssd.layers.indexOf(b)).map(l => ({ ...JSON.parse(JSON.stringify(l)), fromSheet: UI.cdSel.sheet })); ssd.layers = ssd.layers.filter(l => !go.includes(l)); grpFix(ssd); cdPick(UI.cdSel.sheet, []); renderCdPanel(); cdDirty(); save(); } break;
     case 'cd-paste': cdPaste(); break;
     case 'cd-pastehere': cdPaste(UI.ctxAt); break;
     case 'cd-texthere': if (UI.ctxAt) cdPlaceText(UI.ctxAt.sheet, UI.ctxAt.x, UI.ctxAt.y); break;
@@ -6085,12 +6191,19 @@ function cdAct(a, el) {
     case 'cd-rename': requestAnimationFrame(() => startRename(id)); break;
     case 'cd-edittext': { const tx = $('#cdl-text'); if (tx) { tx.focus(); tx.select(); } break; }
     case 'cd-lock': S.cd.lock = !S.cd.lock; UI.cdSel = { sheet: S.cd.sheet, id: null }; UI.fontOpen = false; drag2 = null; if (C3) C3.drag = null; toast(S.cd.lock ? 'View only' : 'Editing on'); refresh(); break;
-    case 'cd-resetview': if (UI.cdIso) { cdIsoSet(null); renderPsFaces(); renderPsTools(); break; } if (C3) { C3.tx = 0; C3.ty = Math.round(C3.ry / (Math.PI * 2)) * Math.PI * 2; C3.tz = 44; } renderPsOpts(); break;
+    case 'cd-resetview': if (UI.cdIso) { cdIsoSet(null); renderPsFaces(); renderPsTools(); break; } if (C3) { C3.tx = 0; C3.ty = Math.round(C3.ry / (Math.PI * 2)) * Math.PI * 2; C3.tz = 44; C3.px = C3.py = 0; } renderPsOpts(); break;
     case 'cd-bgsel': S.cd.sheet = k; UI.cdSel = { sheet: k, id: null }; renderCdPanel(); cdDirty(); break;
-    case 'cd-eye': { const f = findLayer(id || (L && L.id)); if (f) { f.L.hidden = !f.L.hidden; renderPsLayers(); cdDirty(); save(); } break; }
+    case 'cd-eye': { const f = findLayer(id || (L && L.id)); if (f) { const hide = !f.L.hidden; (all ? SEL : [f.L]).forEach(l => { l.hidden = hide; }); renderPsLayers(); cdDirty(); save(); } break; }
+    case 'cd-geye': case 'cd-glock': { const ms = sd.layers.filter(l => l.g === k); if (!ms.length) break; const p2 = a === 'cd-geye' ? 'hidden' : 'locked', on = !ms.every(l => l[p2]); ms.forEach(l => { l[p2] = on; }); if (p2 === 'locked') { drag2 = null; if (C3) C3.drag = null; } renderCdPanel(); cdDirty(); save(); break; }
+    case 'cd-gsel': { const ms = [...sd.layers].reverse().filter(l => l.g === k).map(l => l.id), cur = UI.cdSel && UI.cdSel.id && UI.cdSel.sheet === key ? selIds() : []; if (!ms.length) break;
+      if (UI.modClick || UI.shiftClick) { const had = ms.every(x => cur.includes(x)); cdPick(key, had ? cur.filter(x => !ms.includes(x)) : [...cur, ...ms]); } else { if (cur.length === ms.length && ms.every(x => cur.includes(x))) break; /* already picked: keep the rows (a double-click renames) */ cdPick(key, ms); } UI.fontOpen = false; renderCdPanel(); cdDirty(); break; }
+    case 'cd-group': cdGroup(); break;
+    case 'cd-ungroup': cdUngroup(); break;
+    case 'cd-selall': if (sd && sd.layers.length) { cdPick(key, [...sd.layers].reverse().map(l => l.id)); UI.fontOpen = false; renderCdPanel(); cdDirty(); } break;
+    case 'cd-selnone': cdPick(key, []); UI.fontOpen = false; renderCdPanel(); cdDirty(); break;
     case 'cd-arlock': if (L) { L.lockAr = !arLocked(L); el.classList.toggle('on', L.lockAr); el.setAttribute('aria-pressed', L.lockAr); save(); } break;
-    case 'cd-dup': if (L) { L.locked && toast('Duplicated. The copy is unlocked.'); const n = { ...JSON.parse(JSON.stringify(L)), id: uid(), x: L.x + 2, y: L.y + 2, locked: false, name: L.name ? L.name + ' copy' : undefined }; const i = sd.layers.indexOf(L); sd.layers.splice(i + 1, 0, n); UI.cdSel = { sheet: key, id: n.id }; renderCdPanel(); cdDirty(); save(); } break;
-    case 'cd-down': if (L) { const i = sd.layers.indexOf(L); if (i > 0) { [sd.layers[i], sd.layers[i - 1]] = [sd.layers[i - 1], sd.layers[i]]; renderCdPanel(); cdDirty(); save(); } } break;
+    case 'cd-dup': if (L) { SEL.some(l => l.locked) && toast(SEL.length > 1 ? 'Duplicated. The copies are unlocked.' : 'Duplicated. The copy is unlocked.'); cdPick(UI.cdSel.sheet, cdDupe(ssd, SEL, 2).map(n => n.id)); renderCdPanel(); cdDirty(); save(); } break;
+    case 'cd-down': if (L) cdArrange(L, 'down'); break;
     case 'cd-open': if (UI.cdIso) { cdIsoSet(null); renderPsFaces(); } snd(S.cd.open ? 'tray-close' : 'tray-open'); S.cd.open = !S.cd.open; if (!S.cd.open) S.cd.discOut = false; renderPsOpts(); renderPsTools(); save(); break;
     case 'cd-disc': if (UI.cdIso) { cdIsoSet(null); renderPsFaces(); } snd(S.cd.discOut ? 'disc-load' : 'disc-eject'); S.cd.discOut = !S.cd.discOut; renderPsOpts(); renderPsTools(); save(); break;
     case 'cd-fromplayer': { const L = cpList(), c = L[Math.min(UI.cpI || 0, L.length - 1)]; if (c) { if (cdNoEdit(c)) act('ctx-editany', { dataset: { id: c.id } }); else cdEditAny(c); }  break; }
@@ -6102,10 +6215,15 @@ function cdAct(a, el) {
     case 'cd-case': S.cd.caseType = k; if (C3) buildCase(); refresh(); break;
     case 'cd-tray': S.cd.tray = k; if (C3) buildCase(); refresh(); break;
     case 'cd-bg': sd.bg = k; renderCdPanel(); cdDirty(); save(); break;
-    case 'cd-sel': if (UI.shiftClick && UI.cdSel && UI.cdSel.id && UI.cdSel.sheet === key && UI.cdSel.id !== id) { UI.cdMulti.has(id) ? UI.cdMulti.delete(id) : UI.cdMulti.add(id); renderCdPanel(); cdDirty(); break; } if (UI.cdSel && UI.cdSel.id === id && UI.cdSel.sheet === key) break; UI.cdMulti.clear(); UI.fontOpen = false; UI.cdSel = { sheet: key, id }; renderCdPanel(); cdDirty(); break;
-    case 'cd-up': { const i = sd.layers.findIndex(l => l.id === (id || (L && L.id))); if (i < sd.layers.length - 1) { [sd.layers[i], sd.layers[i + 1]] = [sd.layers[i + 1], sd.layers[i]]; renderCdPanel(); cdDirty(); save(); } break; }
+    case 'cd-sel': { const cur = UI.cdSel && UI.cdSel.id && UI.cdSel.sheet === key ? selIds() : []; /* Ctrl/Cmd-click adds or removes a layer, Shift-click picks the run of layers from the selected one */
+      if (UI.modClick && cur.length) cdPick(key, cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]);
+      else if (UI.shiftClick && cur.length) { const ord = [...sd.layers].reverse().map(l => l.id), i0 = ord.indexOf(UI.cdSel.id), i1 = ord.indexOf(id); cdPick(key, [UI.cdSel.id, ...ord.slice(Math.min(i0, i1), Math.max(i0, i1) + 1)]); }
+      else { if (cur.length === 1 && cur[0] === id) break; cdPick(key, [id]); }
+      UI.fontOpen = false; renderCdPanel(); cdDirty(); break; }
+    case 'cd-up': { const f = findLayer(id || (L && L.id)); if (f) cdArrange(f.L, 'up'); break; }
     case 'cd-replimg': UI.replImg = id || (selLayer() || {}).id; $('#replimg').click(); return true;
-    case 'cd-del': if (!id) break; { const f = findLayer(id); if (f && f.L.locked) { lockedToast(); break; } } { const gone = new Set([id, ...(UI.cdSel && UI.cdSel.id === id ? selLayers().filter(l => !l.locked).map(l => l.id) : [])]); sd.layers = sd.layers.filter(l => !gone.has(l.id)); UI.cdMulti.clear(); } if (UI.cdSel && UI.cdSel.id === id) UI.cdSel.id = null; renderCdPanel(); cdDirty(); save(); break;
+    case 'cd-del': if (!id) break; { const f = findLayer(id); if (!f) break; const grp = UI.cdSel && UI.cdSel.id === id ? SEL.filter(l => !l.locked) : f.L.locked ? [] : [f.L]; if (!grp.length) { lockedToast(); break; }
+      const gone = new Set(grp.map(l => l.id)); f.sd.layers = f.sd.layers.filter(l => !gone.has(l.id)); grpFix(f.sd); if (UI.cdSel && gone.has(UI.cdSel.id)) cdPick(UI.cdSel.sheet, selIds().filter(x => !gone.has(x))); } renderCdPanel(); cdDirty(); save(); break;
     case 'cd-addimg': $('#cdimg').click(); break;
     case 'cd-asset': cdAddAsset(el.dataset.src, el.dataset.name); break;
     case 'cd-drawer': { S.cd.drawer = S.cd.drawer === false; const p = $('#psdrawerp'); if (p) p.classList.toggle('shut', S.cd.drawer === false); el.setAttribute('aria-expanded', String(S.cd.drawer !== false)); el.title = S.cd.drawer === false ? 'Show the content drawer' : 'Hide the content drawer'; save(); break; }
@@ -9943,7 +10061,7 @@ addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 'b
 addEventListener('keydown', e => { if (e.key === 'Shift') document.body.classList.add('shift-down'); }); addEventListener('keyup', e => { if (e.key === 'Shift') document.body.classList.remove('shift-down'); }); addEventListener('blur', () => document.body.classList.remove('shift-down'));
 document.addEventListener('pointerdown', e => { const d = $('#drawer'); if (d && d.classList.contains('open') && !e.target.closest('#drawer, #ctx, #ctxsub, #modal, #scrim, .toast, [data-act="edit"], [data-act="row-menu"]')) closeDrawer(); }, true);
 document.addEventListener('click', e => {
-  UI.shiftClick = e.shiftKey;
+  UI.shiftClick = e.shiftKey; UI.modClick = e.ctrlKey || e.metaKey;
   { const pt = e.target.closest && e.target.closest('.stile, #side .colitem'); if (pt && e.shiftKey) { clearTimeout(UI.stileT); act('play-col', { dataset: { id: pt.dataset.id } }); return; } } // project tiles: Shift+click plays, a plain click opens
   { const sp = e.target.closest && e.target.closest('.stile:not(.proj) .sp-play'); if (sp && !e.shiftKey) { clearTimeout(UI.stileT); if (e.detail > 1) return; const id = sp.dataset.id; UI.stileT = setTimeout(() => act('play-col', { dataset: { id } }), 240); return; } } // a double-click opens instead
   { const cv = e.target.closest && e.target.closest('.bigcov'); if (cv) { coverPop(cv); return; } const lb = e.target.closest && e.target.closest('#coverpop'); if (lb) { lb.remove(); return; } }
@@ -10096,27 +10214,63 @@ document.addEventListener('keydown', e => {
     if (key === 'c' && L) return go('cd-copy');
     if (key === 'x' && L) return go('cd-cut');
     if (key === 'v') { e.preventDefault(); return cdPaste(); }
-    if (key === '/' && L) return go('cd-lockl');
-    if (key === ',' && L) return go('cd-eye');
+    if (key === '/' && L) { e.preventDefault(); return cdAct('cd-lockl', { dataset: { id: L.id, all: '1' } }); }
+    if (key === ',' && L) { e.preventDefault(); return cdAct('cd-eye', { dataset: { id: L.id, all: '1' } }); }
+    if (key === 'a') { e.preventDefault(); return cdAct(e.shiftKey ? 'cd-selnone' : 'cd-selall', { dataset: {} }); } /* select all layers on the panel; Shift: none */
+    if (key === 'g') { e.preventDefault(); return cdAct(e.shiftKey ? 'cd-ungroup' : 'cd-group', { dataset: {} }); }
     if ((e.code === 'BracketRight') && L) { e.preventDefault(); return L.locked && false ? 0 : cdArrange(L, e.shiftKey ? 'front' : 'up'); }
     if ((e.code === 'BracketLeft') && L) { e.preventDefault(); return cdArrange(L, e.shiftKey ? 'back' : 'down'); }
     if (key === '0') { e.preventDefault(); return cdZoom('fit'); }
     if (key === '=' || key === '+') { e.preventDefault(); return cdZoom('in'); }
     if (key === '-') { e.preventDefault(); return cdZoom('out'); }
   }
-  if (cdActive() && !S.cd.lock && e.key === 'Escape' && UI.cdSel && UI.cdSel.id && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !UI.modal && !UI.vw && !UI.fontOpen && !UI.psFull) { UI.cdSel.id = null; renderCdPanel(); cdDirty(); return; }
+  if (cdActive() && !S.cd.lock && e.key === 'Escape' && UI.cdSel && UI.cdSel.id && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !UI.modal && !UI.vw && !UI.fontOpen && !UI.psFull) { cdPick(UI.cdSel.sheet, []); renderCdPanel(); cdDirty(); return; }
   if (cdActive() && S.cd.lock && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { if (e.code === 'Space') { e.preventDefault(); toggle(); } return; }
   if (cdActive() && !UI.modal && !$('#ctx') && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.metaKey && !e.ctrlKey && !e.altKey) { const kk = e.key.toLowerCase(), flat = S.cd.view !== '3d'; let tk = { v: 'move', r: 'orbit', t: 'text', h: 'hand', z: 'zoom', i: 'picker', u: e.shiftKey ? 'ellipse' : 'rect' }[kk]; if (tk && (tk === 'orbit' ? !flat : true) && (flat || ['move', 'orbit', 'text'].includes(tk))) { e.preventDefault(); return cdAct('cd-tool', { dataset: { k: tk } }); } }
   if (cdActive() && (e.ctrlKey || e.metaKey) && !UI.modal && !$('#ctx') && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { if (e.key === "'") { e.preventDefault(); return cdAct('cd-grid', { dataset: {} }); } if (e.key === ';') { e.preventDefault(); return cdAct('cd-snapt', { dataset: {} }); } if (e.shiftKey && (e.key === 'P' || e.key === 'p')) { e.preventDefault(); return $('#cdimg').click(); } if (!e.shiftKey && (e.key === 't' || e.key === 'T') && selLayer()) { e.preventDefault(); S.cd.tool = 'move'; renderCdPanel(); cdDirty(); return toast('Free transform: drag a corner, hold Shift to stretch, drag the round handle to rotate'); } }
-  if (cdActive() && !UI.modal && !$('#ctx') && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey) { const L = selLayer(); if (L && L.locked && /^Arrow|Delete|Backspace/.test(e.key)) { e.preventDefault(); return lockedToast(); } if (L) { const st = e.shiftKey ? 5 : .5, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key]; if (mv) { e.preventDefault(); L.x += mv[0]; L.y += mv[1]; syncProps(); cdDirty(); save(); return; } if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); const sd = design(cdCol())[UI.cdSel.sheet]; sd.layers = sd.layers.filter(l => l !== L); UI.cdSel.id = null; renderCdPanel(); cdDirty(); save(); return; } } }
+  if (cdActive() && !UI.modal && !$('#ctx') && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey) { const L = selLayer(), G = selLayers().filter(l => !l.locked); if (L && !G.length && /^Arrow|Delete|Backspace/.test(e.key)) { e.preventDefault(); return lockedToast(); } /* arrows nudge and Delete removes every selected layer that isn't locked */
+    if (L) { const st = e.shiftKey ? 5 : .5, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key]; if (mv) { e.preventDefault(); G.forEach(l => { l.x += mv[0]; l.y += mv[1]; }); syncProps(); cdDirty(); save(); return; } if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); return cdAct('cd-del', { dataset: { id: L.id } }); } } }
   if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); toggle(); }
 });
+/* bh-cdfix3: hold the right (or middle) mouse button and drag to move the view: the print sheet scrolls, the 3D camera slides sideways
+   and up and down (it doesn't turn). A right click that didn't drag still opens the menu: where the menu comes on the press (Linux),
+   it waits for the release, and where it comes on the release (Windows, macOS) a drag cancels it. */
+const RP = { on: null, last: 0 };
+document.addEventListener('pointerdown', e => {
+  if ((e.button !== 2 && e.button !== 1) || !cdActive() || UI.vw || !(e.target instanceof Element)) return;
+  const t = e.target, three = S.cd.view === '3d', in2 = !three && (t.id === 'cd2d' || t.id === 'psscroll' || t.id === 'cd2dx'), in3 = three && C3 && t === C3.r.domElement; if (!in2 && !in3) return;
+  const sc = $('#psscroll'); if (in2 && sc) { const q = sc.getBoundingClientRect(); if (e.clientX - q.left >= sc.clientWidth || e.clientY - q.top >= sc.clientHeight) return; }
+  if (e.button === 1) e.preventDefault(); /* no auto-scroll */
+  try { t.setPointerCapture(e.pointerId); } catch (er) { }
+  RP.on = { id: e.pointerId, btn: e.button, t, three, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, sl: sc ? sc.scrollLeft : 0, st: sc ? sc.scrollTop : 0, ctx: null };
+}, true);
+document.addEventListener('mousedown', e => { if (e.button === 1 && RP.on) e.preventDefault(); }, true); /* Windows: no auto-scroll on the middle button */
+document.addEventListener('pointermove', e => { const P = RP.on; if (!P || e.pointerId !== P.id) return;
+  if (!P.moved && Math.hypot(e.clientX - P.x0, e.clientY - P.y0) < 4) return; P.moved = true; document.body.classList.add('cd-panning');
+  if (!P.three) { const sc = $('#psscroll'); if (sc) { sc.scrollLeft = P.sl - (e.clientX - P.x0); sc.scrollTop = P.st - (e.clientY - P.y0); } }
+  else if (C3) { const h = C3.h || 1, d = C3.cam.position.z || 44, k = 2 * d * Math.tan(C3.cam.fov * Math.PI / 360) / h / (C3.cam.zoom || 1); /* world units per screen pixel at the case */
+    C3.px = Math.max(-30, Math.min(30, (C3.px || 0) - (e.clientX - P.x) * k)); C3.py = Math.max(-30, Math.min(30, (C3.py || 0) + (e.clientY - P.y) * k)); }
+  P.x = e.clientX; P.y = e.clientY; }, true);
+function rpEnd(e) { const P = RP.on; if (!P || e.pointerId !== P.id) return; RP.on = null; document.body.classList.remove('cd-panning'); if (P.moved) { RP.last = Date.now(); return; }
+  if (P.ctx && e.type === 'pointerup') onContext({ target: P.ctx.t, clientX: P.ctx.x, clientY: P.ctx.y, preventDefault() { }, stopPropagation() { } }); }
+document.addEventListener('pointerup', rpEnd, true); document.addEventListener('pointercancel', rpEnd, true);
+document.addEventListener('contextmenu', e => { const P = RP.on;
+  if (P && P.btn === 2) { e.preventDefault(); e.stopImmediatePropagation(); P.ctx = { t: e.target, x: e.clientX, y: e.clientY }; return; } /* still held: decide on release */
+  if (Date.now() - RP.last < 400) { RP.last = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true); /* it was a drag */
 /* scrubbing */
 let seeking = null;
 function seekTo(e) { const r = seeking.getBoundingClientRect(), p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); { const R = hubRemote(); if (R && seeking.closest('#bar')) { if (R.s.duration) hubCtl('seek', { position: p * R.s.duration }); return; } } if (S.cur) { Engine.seek(p * Engine.dur()); tick(); } }
-document.addEventListener('pointerdown', e => { if (e.target.id === 'cd2d') return start2D(e); if ((e.target.id === 'psscroll' || e.target.id === 'cdview') && UI.cdSel && UI.cdSel.id && S.cd.view !== '3d' && e.button === 0) { UI.cdSel = { sheet: S.cd.sheet, id: null }; UI.cdMulti.clear(); renderCdPanel(); draw2D(); return; } /* a click beside the sheet lets go of the selection */ const s = e.target.closest('[data-seek]'); if (s) { seeking = s; s.setPointerCapture(e.pointerId); seekTo(e); } });
-document.addEventListener('pointermove', e => { if (seeking) seekTo(e); if (drag2) move2D(e); });
-document.addEventListener('pointerup', () => { seeking = null; if (drag2) { drag2 = null; save(); if (UI.guides && UI.guides.length) { UI.guides = []; cdDirty(); } } });
+document.addEventListener('pointerdown', e => { if (e.target.id === 'cd2d' || ((e.target.id === 'psscroll' || e.target.id === 'cdview') && S.cd.view !== '3d')) return start2D(e); /* beside the sheet: its handles, or a selection box (a plain click lets go of the selection) */ const s = e.target.closest('[data-seek]'); if (s) { seeking = s; s.setPointerCapture(e.pointerId); seekTo(e); } });
+document.addEventListener('pointermove', e => { if (seeking) seekTo(e); if (drag2) move2D(e); else if (!RP.on && !e.buttons && S.view === 'cd') cd2dHover(e); });
+/* over a handle of the print sheet's selection (on the sheet or past its edge) the pointer shows which way it resizes */
+function cd2dHover(e) { const sc = $('#psscroll'), cv = $('#cd2d'); if (!sc || !cv || !UI.p2d || !(e.target === cv || e.target === sc)) return; let cur = '';
+  const L = !S.cd.lock && (S.cd.tool || 'move') === 'move' && xfShown() ? selLayer() : null, key = S.cd.sheet, ls = L && UI.cdSel.sheet;
+  if (L && (ls === key || onTraySpine(key, ls))) { const r = cv.getBoundingClientRect(), p = UI.p2d, [mx, my] = toSheet(key, ls, (e.clientX - r.left) / p - BLEED, (e.clientY - r.top) / p - BLEED), grp = selLayers();
+    if (grp.length > 1) { const hk = grpHit(grp, mx, my, p); if (hk) cur = xfCursor(hk, hk); }
+    else if (!L.locked) { const q = L.rot * Math.PI / 180, dx = (mx - L.x) * p, dy = (my - L.y) * p, lx = dx * Math.cos(q) + dy * Math.sin(q), ly = -dx * Math.sin(q) + dy * Math.cos(q), hk = xfHitLocal(lx, ly, L.w * p, layerH(L) * p);
+      if (hk) cur = hk === 'rot' ? 'grab' : xfCursor(hk, [hk[0] * Math.cos(q) - hk[1] * Math.sin(q), hk[0] * Math.sin(q) + hk[1] * Math.cos(q)]); } }
+  if (sc.style.cursor !== cur) { sc.style.cursor = cur; cv.style.cursor = cur; } }
+document.addEventListener('pointerup', () => { seeking = null; if (drag2) { const d = drag2; drag2 = null; if (d.kind === 'marq') { renderCdPanel(); draw2D(); return; } if (d.kind !== 'pan') save(); if (UI.guides && UI.guides.length) { UI.guides = []; cdDirty(); } } });
 /* drag: reorder (swap) inside a project, add to a project in the sidebar, or drop files */
 let dragId = null;
 document.addEventListener('dragstart', e => { const a = e.target.closest && e.target.closest('.acard[data-id]'); if (!a || e.target.closest('.row')) return; UI.colDrag = a.dataset.id; e.dataTransfer.setData('text/plain', 'col:' + a.dataset.id); e.dataTransfer.effectAllowed = 'move'; requestAnimationFrame(() => a.classList.add('dragging')); });
@@ -10192,14 +10346,20 @@ document.addEventListener('paste', e => { if (UI.modal && UI.modal.kind === 'imp
 
 
 /* layers panel: drag to reorder, double-click to rename; ctrl/cmd + wheel zooms the print sheet */
-document.addEventListener('dragstart', e => { const r = e.target.closest && e.target.closest('[data-psl]'); if (!r) return; UI.psDrag = r.dataset.psl; e.dataTransfer.setData('text/plain', 'psl:' + UI.psDrag); e.dataTransfer.effectAllowed = 'move'; }, true);
-document.addEventListener('dragover', e => { if (!UI.psDrag) return; const r = e.target.closest && e.target.closest('[data-psl]'); $$('.psl.dropto').forEach(x => { if (x !== r) x.classList.remove('dropto'); }); if (r) { e.preventDefault(); r.classList.add('dropto'); } }, true);
+document.addEventListener('dragstart', e => { const r = e.target.closest && e.target.closest('[data-psl], [data-psg]'); if (!r) return; UI.psDrag = r.dataset.psl || 'g:' + r.dataset.psg; e.dataTransfer.setData('text/plain', 'psl:' + UI.psDrag); e.dataTransfer.effectAllowed = 'move'; }, true);
+document.addEventListener('dragover', e => { if (!UI.psDrag) return; const r = e.target.closest && e.target.closest('[data-psl], [data-psg]'); $$('.psl.dropto').forEach(x => { if (x !== r) x.classList.remove('dropto'); }); if (r) { e.preventDefault(); r.classList.add('dropto'); } }, true);
+/* a row dropped on another goes just above it. A selected row brings the whole selection, a group's header the whole group;
+   dropped between two rows of a group, it joins that group */
 document.addEventListener('drop', e => {
   if (!UI.psDrag) return; e.preventDefault(); e.stopPropagation();
-  const r = e.target.closest && e.target.closest('[data-psl]'), from = findLayer(UI.psDrag); UI.psDrag = null; $$('.psl.dropto').forEach(x => x.classList.remove('dropto'));
-  if (!r || !from || r.dataset.psl === from.L.id) return;
-  const ls = from.sd.layers, a = ls.indexOf(from.L); ls.splice(a, 1); const b = ls.findIndex(l => l.id === r.dataset.psl); ls.splice(b + 1, 0, from.L);
-  renderPsLayers(); cdDirty(); save();
+  const r = e.target.closest && e.target.closest('[data-psl], [data-psg]'), dg = UI.psDrag; UI.psDrag = null; $$('.psl.dropto').forEach(x => x.classList.remove('dropto')); if (!r) return;
+  const sd = design(cdCol())[S.cd.sheet], ls = sd.layers, gOf = g => ls.filter(l => l.g === g);
+  let blk = dg.startsWith('g:') ? gOf(dg.slice(2)) : ls.filter(l => l.id === dg); if (!blk.length) return;
+  if (!dg.startsWith('g:') && UI.cdSel && UI.cdSel.sheet === S.cd.sheet && selIds().includes(dg) && selIds().length > 1) blk = ls.filter(l => selIds().includes(l.id));
+  const tg = r.dataset.psg ? gOf(r.dataset.psg) : ls.filter(l => l.id === r.dataset.psl), tgt = tg[tg.length - 1]; if (!tgt || blk.includes(tgt)) return;
+  const set = new Set(blk), rest = ls.filter(l => !set.has(l)), at = rest.indexOf(tgt) + 1; rest.splice(at, 0, ...blk); ls.splice(0, ls.length, ...rest);
+  if (!dg.startsWith('g:')) { const below = ls[ls.indexOf(blk[0]) - 1], above = ls[ls.indexOf(blk[blk.length - 1]) + 1]; blk.forEach(l => { if (below && above && below.g && below.g === above.g) { l.g = below.g; l.gn = below.gn; } else if (l.g && !(below && below.g === l.g) && !(above && above.g === l.g)) { delete l.g; delete l.gn; } }); }
+  grpFix(sd); renderPsLayers(); cdDirty(); save();
 }, true);
 document.addEventListener('dragend', () => { UI.psDrag = null; $$('.psl.dropto').forEach(x => x.classList.remove('dropto')); }, true);
 /* sidebar: drag a project up or down to put it where you want */
@@ -10237,7 +10397,8 @@ document.addEventListener('dblclick', e => {
     const r = e.target.closest('#list .row, .doc-row'); if (r && !e.target.closest('input, textarea, select, [data-rename]')) { const id = r.dataset.id; if (id && trk(id)) { if (S.cur === id && !S.playing) toggle(); else if (S.cur === id) restartCur(id); else playTrack(id); return; } }
   }
   const dn = e.target.closest('[data-discname]'); if (dn) return renameDisc(dn.dataset.discname);
-  const n = e.target.closest('[data-rename]'); if (n) return startRename(n.dataset.rename); if (true) return; const f = null;
+  const n = e.target.closest('[data-rename]'); if (n) return startRename(n.dataset.rename);
+  const gn = e.target.closest('[data-grename]'); if (gn) return startGRename(gn); if (true) return; const f = null;
   const inp = document.createElement('input'); inp.className = 'ps-in rename'; inp.value = layerName(f.L); n.replaceWith(inp); inp.focus(); inp.select();
   const done = ok => { if (ok) f.L.name = inp.value.trim() || undefined; renderPsLayers(); renderPsProps(); save(); };
   inp.addEventListener('keydown', k => { k.stopPropagation(); if (k.key === 'Enter') done(true); if (k.key === 'Escape') done(false); });
@@ -10412,18 +10573,43 @@ function startRename(id) {
   inp.addEventListener('keydown', k => { k.stopPropagation(); if (k.key === 'Enter') done(true); if (k.key === 'Escape') done(false); });
   inp.addEventListener('blur', () => done(true), { once: true });
 }
+function startGRename(n) { const g = n.dataset.grename, sd = design(cdCol())[S.cd.sheet], ms = sd.layers.filter(l => l.g === g); if (!ms.length) return;
+  const inp = document.createElement('input'); inp.className = 'ps-in rename'; inp.value = ms[0].gn || 'Group'; n.replaceWith(inp); inp.focus(); inp.select();
+  let finished = false; const done = ok => { if (finished) return; finished = true; const v = inp.value.trim().slice(0, 60); if (ok && v) ms.forEach(l => { l.gn = v; }); renderPsLayers(); save(); };
+  inp.addEventListener('keydown', k => { k.stopPropagation(); if (k.key === 'Enter') done(true); if (k.key === 'Escape') done(false); });
+  inp.addEventListener('blur', () => done(true), { once: true }); }
 function cdPaste(at) {
   const clip = UI.cdClip; if (!clip) return toast('Nothing to paste');
-  const key = at ? at.sheet : S.cd.sheet, sh = SHEETS[key], sd = design(cdCol())[key];
-  const n = { ...JSON.parse(JSON.stringify(clip)), id: uid(), locked: false };
-  if (at) { n.x = at.x; n.y = at.y; } else if (clip.fromSheet === key) { n.x += 3; n.y += 3; } else { n.x = sh.w / 2; n.y = sh.h / 2; }
-  delete n.fromSheet; sd.layers.push(n); S.cd.sheet = key; UI.cdSel = { sheet: key, id: n.id }; renderCdPanel(); cdDirty(); save();
+  const key = at ? at.sheet : S.cd.sheet, sh = SHEETS[key], sd = design(cdCol())[key], list = Array.isArray(clip) ? clip : [clip], B = grpBox(list), gmap = {}; /* several layers keep their places around each other */
+  const ns = list.map(cl => { const n = { ...JSON.parse(JSON.stringify(cl)), id: uid(), locked: false };
+    if (at) { n.x += at.x - (B.x0 + B.x1) / 2; n.y += at.y - (B.y0 + B.y1) / 2; } else if (cl.fromSheet === key) { n.x += 3; n.y += 3; } else { n.x += sh.w / 2 - (B.x0 + B.x1) / 2; n.y += sh.h / 2 - (B.y0 + B.y1) / 2; }
+    if (n.g) n.g = gmap[n.g] || (gmap[n.g] = uid()); delete n.fromSheet; return n; });
+  sd.layers.push(...ns); grpFix(sd); S.cd.sheet = key; cdPick(key, [...ns].reverse().map(n => n.id)); renderCdPanel(); cdDirty(); save();
 }
+/* stack order: the selection moves as one block (a layer on its own when it isn't the selected one). One step up or down jumps over a whole
+   group; moving a member past its group's edge takes it out of the group */
 function cdArrange(L, how) {
-  const f = findLayer(L.id); if (!f) return; const ls = f.sd.layers, i = ls.indexOf(L); ls.splice(i, 1);
-  const j = how === 'front' ? ls.length : how === 'back' ? 0 : how === 'up' ? Math.min(ls.length, i + 1) : Math.max(0, i - 1);
-  ls.splice(j, 0, L); renderCdPanel(); cdDirty(); save();
+  const f = findLayer(L.id); if (!f) return; const ls = f.sd.layers, sel = selLayers(), mv = UI.cdSel && UI.cdSel.sheet === f.sheet && sel.includes(L) ? sel : [L], set = new Set(mv);
+  const block = ls.filter(l => set.has(l)), rest = ls.filter(l => !set.has(l)), idx = block.map(l => ls.indexOf(l)), own = new Set(block.map(l => l.g).filter(Boolean));
+  let at;
+  if (how === 'front') at = rest.length; else if (how === 'back') at = 0;
+  else if (how === 'up') { const nb = ls.slice(Math.max(...idx) + 1).find(l => !set.has(l)); let j = nb ? rest.indexOf(nb) : -1; if (j < 0) at = rest.length; else { const g = rest[j].g; if (g && !own.has(g)) while (j + 1 < rest.length && rest[j + 1].g === g) j++; at = j + 1; } }
+  else { const nb = ls.slice(0, Math.min(...idx)).reverse().find(l => !set.has(l)); let j = nb ? rest.indexOf(nb) : -1; if (j < 0) at = 0; else { const g = rest[j].g; if (g && !own.has(g)) while (j - 1 >= 0 && rest[j - 1].g === g) j--; at = j; } }
+  rest.splice(at, 0, ...block); ls.splice(0, ls.length, ...rest); grpFix(f.sd); renderCdPanel(); cdDirty(); save();
 }
+/* copies of layers, each just above its original (off by `off` mm); a whole group copied becomes a new group */
+function cdDupe(sd, grp, off) { const gmap = {}, whole = g => sd.layers.filter(l => l.g === g).every(l => grp.includes(l));
+  return [...grp].sort((a, b) => sd.layers.indexOf(b) - sd.layers.indexOf(a)).map(l => { const n = { ...JSON.parse(JSON.stringify(l)), id: uid(), x: l.x + off, y: l.y + off, locked: false, name: l.name ? l.name + ' copy' : undefined };
+    if (l.g && whole(l.g)) { n.g = gmap[l.g] || (gmap[l.g] = uid()); n.gn = (l.gn || 'Group') + ' copy'; } else { delete n.g; delete n.gn; }
+    const top = l.g && whole(l.g) ? Math.max(...sd.layers.map((x, i) => x.g === l.g ? i : -1)) : sd.layers.indexOf(l); sd.layers.splice(top + 1, 0, n); return n; }).reverse(); }
+/* Group (Ctrl+G): the selected layers become one block where the topmost of them was. Ungroup (Ctrl+Shift+G) */
+function cdGroup() { const sel = selLayers(); if (!sel.length) return toast('Select the layers to group'); const sheet = UI.cdSel.sheet, sd = design(cdCol())[sheet], ls = sd.layers, set = new Set(sel);
+  const n = 1 + Math.max(0, ...Object.values(design(cdCol())).flatMap(d => (d && d.layers) || []).map(l => +(((l.gn || '').match(/^Group (\d+)$/) || [0, 0])[1]))), gid = uid(), top = Math.max(...sel.map(l => ls.indexOf(l)));
+  const block = ls.filter(l => set.has(l)); block.forEach(l => { l.g = gid; l.gn = 'Group ' + n; });
+  ls.splice(0, ls.length, ...ls.slice(0, top + 1).filter(l => !set.has(l)), ...block, ...ls.slice(top + 1)); grpFix(sd);
+  cdPick(sheet, [UI.cdSel.id, ...block.map(l => l.id).reverse()]); renderCdPanel(); cdDirty(); save(); toast(`Grouped ${plural(block.length, 'layer')}`); }
+function cdUngroup() { const sel = selLayers(), gs = new Set(sel.map(l => l.g).filter(Boolean)); if (!gs.size) return toast('No group selected'); const sd = design(cdCol())[UI.cdSel.sheet];
+  sd.layers.forEach(l => { if (gs.has(l.g)) { delete l.g; delete l.gn; } }); renderCdPanel(); cdDirty(); save(); toast(gs.size > 1 ? 'Ungrouped ' + gs.size + ' groups' : 'Ungrouped'); }
 
 /* one context menu for the whole app */
 /* the update button: check or install, recent downloads and uploads, and every update the app installed by itself */
@@ -10476,10 +10662,11 @@ document.addEventListener('keydown', e => {
 function closeCtx() { ctxCloseSub(); const m = $('#ctx'); if (m) m.remove(); }
 const MOD = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘' : 'Ctrl+';
 function layerMenu(L) {
-  const lk = !!L.locked;
-  return [{ head: layerName(L) + (lk ? ' (locked)' : '') },
+  const lk = !!L.locked, n = selLayers().length, gr = selLayers().some(l => l.g);
+  return [{ head: n > 1 ? n + ' layers selected' : layerName(L) + (lk ? ' (locked)' : '') },
     { label: 'Undo', act: 'cd-undo', icon: 'undo', kbd: MOD + 'Z', disabled: !H.stack.length }, { label: 'Redo', act: 'cd-redo', icon: 'redo', kbd: MOD + 'Shift+Z', disabled: !H.redo.length }, { sep: 1 },
-    { label: 'Duplicate layer', act: 'cd-dup', icon: 'copy', kbd: MOD + 'J' },
+    { label: n > 1 ? 'Duplicate layers' : 'Duplicate layer', act: 'cd-dup', icon: 'copy', kbd: MOD + 'J' },
+    { label: 'Group layers', act: 'cd-group', icon: 'folder', kbd: MOD + 'G' }, ...(gr ? [{ label: 'Ungroup', act: 'cd-ungroup', icon: 'folder', kbd: MOD + 'Shift+G' }] : []),
     { label: 'Copy', act: 'cd-copy', icon: 'copy', kbd: MOD + 'C' }, { label: 'Cut', act: 'cd-cut', icon: 'cut', kbd: MOD + 'X', disabled: lk },
     { label: 'Paste', act: 'cd-paste', icon: 'paste', kbd: MOD + 'V', disabled: !UI.cdClip }, { sep: 1 },
     { label: lk ? 'Unlock layer' : 'Lock layer', act: 'cd-lockl', id: L.id, icon: lk ? 'unlock' : 'lock', kbd: MOD + '/' },
@@ -10490,7 +10677,7 @@ function layerMenu(L) {
     { label: 'Send backward', act: 'cd-down', icon: 'down', kbd: MOD + '[' }, { label: 'Send to back', act: 'cd-back', icon: 'back', kbd: MOD + 'Shift+[' }, { sep: 1 },
     { label: 'Center on panel', act: 'cd-center', icon: 'move', disabled: lk }, { label: 'Fill panel', act: 'cd-fill', icon: 'expand', disabled: lk },
     { label: 'Rotate 90°', act: 'cd-rot90', icon: 'orbit', disabled: lk }, { label: 'Flip horizontal', act: 'cd-flipx', icon: 'flipx', disabled: lk }, { label: 'Flip vertical', act: 'cd-flipy', icon: 'flipy', disabled: lk }, { sep: 1 },
-    { label: 'Delete layer', act: 'cd-del', id: L.id, icon: 'trash', kbd: 'Del', danger: 1, disabled: lk }];
+    { label: n > 1 ? 'Delete layers' : 'Delete layer', act: 'cd-del', id: L.id, icon: 'trash', kbd: 'Del', danger: 1, disabled: lk && n < 2 }];
 }
 function panelMenu(sheet, at) {
   const three = S.cd.view === '3d';
@@ -11012,11 +11199,11 @@ function onContext(e) {
   if (t.closest && t.closest('#sp-3d')) { e.preventDefault(); return; } // Store page: the case only turns, no CD Creator menus
   if (t.id === 'cd2d') {
     const r = t.getBoundingClientRect(), p = UI.p2d, key = S.cd.sheet, mx = (e.clientX - r.left) / p - BLEED, my = (e.clientY - r.top) / p - BLEED;
-    if (S.cd.lock) menu = viewOnlyMenu(); else { const L = hitLayer(design(cdCol())[key], mx, my); if (L) { UI.cdSel = { sheet: key, id: L.id }; renderCdPanel(); draw2D(); menu = layerMenu(L); } else menu = panelMenu(key, { x: mx, y: my }); }
+    if (S.cd.lock) menu = viewOnlyMenu(); else { const L = hitLayer(design(cdCol())[key], mx, my); if (L) { if (!selLayers().includes(L)) cdPick(key, [L.id]); else cdPick(key, [L.id, ...selIds()]); renderCdPanel(); draw2D(); menu = layerMenu(L); } else menu = panelMenu(key, { x: mx, y: my }); }
   } else if (t.classList && t.classList.contains('cd3d') && !UI.vw && S.view === 'cd') {
-    if (S.cd.lock) menu = viewOnlyMenu(); else { const h = pick(e); if (h) { const L = hitLayer(design(cdCol())[h.sheet], h.x, h.y); S.cd.sheet = h.sheet; UI.cdSel = { sheet: h.sheet, id: L ? L.id : null }; renderCdPanel(); menu = L ? layerMenu(L) : panelMenu(h.sheet, h); } else menu = panelMenu(S.cd.sheet); }
+    if (S.cd.lock) menu = viewOnlyMenu(); else { const h = pick(e); if (h) { const L = hitLayer(design(cdCol())[h.sheet], h.x, h.y); S.cd.sheet = h.sheet; if (!L) cdPick(h.sheet, []); else if (!selLayers().includes(L)) cdPick(h.sheet, [L.id]); else cdPick(h.sheet, [L.id, ...selIds()]); renderCdPanel(); menu = L ? layerMenu(L) : panelMenu(h.sheet, h); } else menu = panelMenu(S.cd.sheet); }
   } else if (t.closest('[data-psl]')) {
-    const f = findLayer(t.closest('[data-psl]').dataset.psl); if (f) { S.cd.sheet = f.sheet; UI.cdSel = { sheet: f.sheet, id: f.L.id }; renderCdPanel(); cdDirty(); menu = layerMenu(f.L); }
+    const f = findLayer(t.closest('[data-psl]').dataset.psl); if (f) { S.cd.sheet = f.sheet; if (!selLayers().includes(f.L)) cdPick(f.sheet, [f.L.id]); else cdPick(f.sheet, [f.L.id, ...selIds()]); renderCdPanel(); cdDirty(); menu = layerMenu(f.L); }
   } else if (t.closest('.psg-h, .psbg')) { const k = (t.closest('.psg-h') || t.closest('.psbg').querySelector('[data-k]')).dataset.k; menu = panelMenu(k); }
   else if (t.closest('.ps-canvas, .ps-scroll')) menu = S.cd.lock ? viewOnlyMenu() : panelMenu(S.cd.sheet);
   else if (t.closest('.cuts-h')) { const id = t.closest('.cuts-h').dataset.id; menu = [{ head: 'Undesignated' }, { label: 'Hide in this project', act: 'cuts-hide1', id, icon: 'x' }, { label: 'Hide in all projects', act: 'cuts-hideall', id, icon: 'x' }, { sep: 1 }, { label: 'Settings…', act: 'nav', view: 'settings', icon: 'gear' }]; }
