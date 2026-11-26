@@ -9,6 +9,22 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Artists can post songs in the feed: from a project (its current version) or a file, with their own player in your current theme, the project's theme or your own colours. Anyone can play them, add them to their Library (they stream from the post) and see how many plays they have. Artists see plays, listeners, library adds and likes per song, from the post and from the Artist profile tab.
 - A Message button floats above the player bar on every other page: it opens your messages in a small window.
 
+## 2.0.109 · 2026-11-26
+
+- Crystal is now the default theme for everyone: if you were on Movie, Compass Music Player moves you to Crystal once. Pick Movie again any time under Themes.
+- CD Creator (Advanced): clicking empty space or a part of the case with nothing on it keeps your layer selected, with its transform box, like Photoshop. Press Esc or use Select › Deselect Layers to let go. Dragging a box still selects what it touches.
+- Store albums (verified with a token): their CD and vinyl can't be opened for editing in the CD Creator in any way, which now includes opening one in a Creator tab. You're offered Make My Version instead. Local albums stay editable.
+- Web and phone: ⋯ on a song opens one short menu, in the same order as on the desktop: Rename, Settings (the Details sheet), Share, Export, Move (to another disc, another project or Undesignated) and Duplicate (to another project), then Remove.
+- Web and phone: ⋯ on a disc and on a project starts with Rename, Settings, Share and Export. The project's Settings sheet holds its type, logo, the Undesignated drawer and the Untitled link. ⋯ on a project in the Library also has Move, into or out of folders.
+- Web on a computer: themes are for the desktop app and phones. The browser uses the plain look, light or dark, and Settings points to the desktop app for themes. Themes you get on the web still work on your phone and in the desktop app.
+
+## 2.0.108 · 2026-11-26
+
+- Crystal is the default theme, on your computer and on your phone (also if you own Movie; you can still pick Movie).
+- Cover window: the picture shows on its own (no jewel case) and the pictures under it are a plain row (no filmstrip). New: Replace puts a new picture in place of the one you're looking at. It keeps its place and its Cover art star, and CD designs and folder icons that used the old picture use the new one.
+- Album pages: the cover is a 3D card with a drop shadow, and it tilts a little toward your mouse while it's over it. Classic and Night Shift start without the shadow; turn it on or off in Settings › Cover shadow.
+- The CD Creator follows your theme: its buttons use the theme's accent colour, and under Crystal its bars take the open project's colours instead of a fixed dark grey.
+
 ## 2.0.107 · 2026-11-26
 
 - CD Player: any project with a vinyl can switch between its CD and its vinyl. Main format in Project details now only picks which one shows first. Same on your phone.
