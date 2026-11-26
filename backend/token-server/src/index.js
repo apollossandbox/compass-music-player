@@ -227,6 +227,10 @@ async function route(req, env) {
       const c = await env.DB.prepare('SELECT * FROM cloud_users WHERE uid = ?').bind(uid).first();
       return json({ uid, tokens: toks, cloud: c ? { plan: c.plan, bytes: c.bytes, limit: limitOf(c), until: c.plan === 'trial' ? c.trial_start + TRIAL_MS : c.plan_until || null, canUpload: canUpload(c), note: c.plan_note || '', libraryAt: c.library_at } : null });
     } }
+    if (p === '/v1/admin/accounts' && m === 'GET') { // every account with a cloud record: plan, space used, last library save (the release site adds names and emails from Firestore)
+      const rows = (await env.DB.prepare('SELECT uid, plan, bytes, limit_bytes, trial_start, plan_until, library_at FROM cloud_users ORDER BY COALESCE(library_at, trial_start) DESC LIMIT 5000').all()).results;
+      return json({ accounts: rows.map(c => ({ uid: c.uid, plan: c.plan, bytes: c.bytes, limit: limitOf(c), until: c.plan === 'trial' ? c.trial_start + TRIAL_MS : c.plan_until || null, canUpload: canUpload(c), libraryAt: c.library_at || null, since: c.trial_start || null })) });
+    }
     if (p === '/v1/admin/grant' && m === 'POST') {
       if (!uidOk(body.uid)) return fail(400, 'That account ID looks wrong');
       const r = await mint(env, String(body.uid), String(body.release || ''), 'gift', 'given by ' + user.email); if (r.error) return fail(409, r.error);

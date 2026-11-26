@@ -16,6 +16,7 @@ input, textarea { font: inherit; color: var(--ink); background: var(--panel2); b
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; } .check { flex-direction: row; align-items: center; gap: 8px; text-transform: none; font-size: 14px; color: var(--ink); }
 .drop { border: 2px dashed var(--line); border-radius: 14px; padding: 22px; text-align: center; color: var(--ink2); } .drop.over { border-color: var(--ink); color: var(--ink); }
 .files { list-style: none; margin: 10px 0 0; padding: 0; } .files li { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); } .files li button { padding: 3px 9px; font-size: 12px; }
+.acc-tbl { max-height: 460px; overflow: auto; border: 1px solid var(--line, #2a3240); border-radius: 12px; } .acc-tbl table { width: 100%; border-collapse: collapse; font-size: 15px; } .acc-tbl th { position: sticky; top: 0; background: var(--panel, #0f131a); text-align: left; padding: 10px 12px; font-size: 13px; color: var(--ink2, #b7c2d3); } .acc-tbl td { padding: 10px 12px; border-top: 1px solid var(--line, #2a3240); } .acc-tbl tbody tr { cursor: pointer; } .acc-tbl tbody tr:hover { background: rgba(120,188,255,.1); } .acc-tbl td small { display: block; color: var(--ink2, #b7c2d3); font-size: 12.5px; }
 .acct-h { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin-bottom: 6px; } .acct-h b { font-size: 18px; } code { font-size: 12px; color: var(--ink2); user-select: all; }
 .sub { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); } .sub h3 { font-size: 14px; margin: 0 0 8px; } .inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .inline input, .inline select { flex: 1 1 150px; min-width: 0; }
 select { font: inherit; color: var(--ink); background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
@@ -58,7 +59,8 @@ pre { background: var(--panel2); border-radius: 10px; padding: 12px; max-height:
     <div class="row3" style="margin-top:12px"><label>Darkening <span class="faint" id="s-shadev"></span><input id="s-shade" type="range" min="0" max="100" value="75"></label><label>Words<select id="s-ink"><option value="light">White</option><option value="dark">Black</option></select></label><label>Place words<select id="s-align"><option value="left">Bottom left</option><option value="center">Bottom center</option></select></label></div>
     <div style="margin-top:12px"><button class="primary" id="s-save">Save Store front</button></div><div class="msg" id="smsg2"></div></section>
   <section class="card"><h2>Accounts</h2><p class="faint small" style="margin-top:-6px">Find someone to change their username, give or take back albums, and set their cloud plan. Their files stay private: this site never opens them.</p>
-    <div class="inline"><input id="a-q" placeholder="@username, account ID or email" autocomplete="off"><button class="primary" id="a-find">Find</button></div><div class="msg" id="amsg"></div>
+    <div class="inline"><input id="a-q" placeholder="@username, account ID or email" autocomplete="off"><button class="primary" id="a-find">Find</button><button id="a-all">All accounts</button></div><div class="msg" id="amsg"></div>
+    <div id="a-list" hidden><div class="inline" style="margin:10px 0"><input id="a-filter" placeholder="Filter by name, username or email" autocomplete="off"><span class="faint small" id="a-count"></span></div><div class="acc-tbl"><table><thead><tr><th>Account</th><th>Email</th><th>Cloud plan</th><th>Used</th><th>Last sync</th></tr></thead><tbody id="a-rows"></tbody></table></div></div>
     <div id="a-view" hidden>
       <div class="acct-h"><b id="a-who"></b><span class="faint" id="a-mail"></span><code id="a-uid"></code></div><div class="faint small" id="a-roles"></div>
       <div class="sub"><h3>Username</h3><div class="inline"><input id="a-name" placeholder="new username" autocomplete="off"><button id="a-rename">Change username</button></div><div class="msg" id="a-nmsg"></div></div>
@@ -301,6 +303,24 @@ function planForm(C) { const k = $('#a-plan').value; $('#a-gb').disabled = $('#a
   $('#a-until').value = k === 'custom' && C && C.until && C.plan !== 'trial' ? new Date(C.until).toISOString().slice(0, 10) : ''; }
 $('#a-plan').onchange = () => planForm(acct && acct.A.cloud);
 const findNew = () => { ['#a-nmsg', '#a-tmsg', '#a-pmsg'].forEach(i => msg(i, '')); findAcct($('#a-q').value); };
+/* every account: Firestore profiles (name, username, email) joined with cloud records from the server, newest first; click one to open it */
+let allAccts = [];
+async function listAccts() { msg('#amsg', 'Loading accounts…', true);
+  try { const users = []; let tok = '';
+    do { const x = await fs('/users?pageSize=300' + (tok ? '&pageToken=' + encodeURIComponent(tok) : '')); if (x.s !== 200) throw new Error(fsErr(x)); (x.j.documents || []).forEach(d => users.push({ uid: d.name.split('/').pop(), ...str(d) })); tok = x.j.nextPageToken || ''; } while (tok && users.length < 10000);
+    const cl = (await api('/v1/admin/accounts')).accounts || [], byId = new Map(cl.map(c => [c.uid, c]));
+    allAccts = users.map(u => ({ ...u, cloud: byId.get(u.uid) || null })); const seen = new Set(users.map(u => u.uid)); cl.filter(c => !seen.has(c.uid)).forEach(c => allAccts.push({ uid: c.uid, cloud: c }));
+    allAccts.sort((a, b) => ((b.cloud && b.cloud.libraryAt) || Date.parse(b.updated || '') || 0) - ((a.cloud && a.cloud.libraryAt) || Date.parse(a.updated || '') || 0));
+    msg('#amsg', ''); $('#a-list').hidden = false; drawAccts(); } catch (e) { msg('#amsg', e.message); } }
+function drawAccts() { const q = $('#a-filter').value.trim().toLowerCase(), L = allAccts.filter(a => !q || [a.name, a.username, a.email, a.uid].some(v => String(v || '').toLowerCase().includes(q)));
+  $('#a-count').textContent = L.length + ' of ' + allAccts.length + ' accounts';
+  const rows = $('#a-rows'); rows.textContent = '';
+  for (const a of L) { const tr = document.createElement('tr'), C = a.cloud, cell = (t, s) => { const td = document.createElement('td'); td.textContent = t; if (s) { const sm = document.createElement('small'); sm.textContent = s; td.appendChild(sm); } tr.appendChild(td); };
+    cell(a.username ? '@' + a.username : (a.name || 'No profile'), a.username && a.name ? a.name : a.uid); cell(a.email || '');
+    cell(C ? (C.plan === 'trial' ? 'Free trial' : C.plan[0].toUpperCase() + C.plan.slice(1)) + ' · ' + gb(C.limit) : 'No cloud yet', C && C.until ? (C.canUpload ? 'until ' : 'ended ') + day(C.until) : '');
+    cell(C ? gb(C.bytes) : ''); cell(C && C.libraryAt ? day(C.libraryAt) : '');
+    tr.onclick = () => { $('#a-q').value = a.uid; findNew(); $('#a-view').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; rows.appendChild(tr); } }
+$('#a-all').onclick = listAccts; $('#a-filter').oninput = drawAccts;
 $('#a-find').onclick = findNew; $('#a-q').onkeydown = e => { if (e.key === 'Enter') findNew(); };
 $('#z-go').onclick = async () => { if ($('#z-ok').value.trim() !== 'RESET') return msg('#zmsg', 'Type RESET first'); const b = $('#z-go'); b.disabled = true;
   try { const r = await resetProfiles(t => msg('#zmsg', t, true)); $('#z-ok').value = ''; msg('#zmsg', 'Done: ' + r.u + ' profiles and ' + r.n + ' usernames cleared. You are @sxteenways.', true); loadNames(); } catch (e) { msg('#zmsg', e.message); } b.disabled = false; };
