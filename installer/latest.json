@@ -1,5 +1,5 @@
 {
-  "version": "2.0.81",
+  "version": "2.0.82",
   "installerVersion": "2.0.75",
   "live": {
     "shell": "4ccb95666f2e5551",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "c4cc76707a47dbb3c21fa081492edc452ed8079fcdca3ef10359ea5da7b8666e",
-        "size": 1613418
+        "sha256": "f98a39059a35f776dce456508376f7273858058ca9dc2fc4653f5d9d14df07b5",
+        "size": 1665914
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,19 @@
   "file": "Compass-Setup.exe",
   "size": 85139750,
   "sha256": "a2239cd31e20e7f1441e0fc61edcac3f4dbefc82b3fdeb812c885a404af4397c",
-  "notes": "Opening a CD shows its cover at once, then the 3D case fades in over it. Showcase video: CDs turn to show the back of the case, then the disc comes out to show its label; vinyl shows the jacket back, then the record comes out on Side A and turns to Side B. Spines are shown straight on and readable. A record inside its jacket is centred in the CD Player, viewer and CD Creator. New part buttons: Record out (vinyl) and Disc out (CD). Records are smoother to show. Vinyl stays off until you make one. Project details has a Main format: None (CD only, no switch), CD or Vinyl. The CD Player shows a CD | Vinyl switch only when one is chosen.",
+  "notes": "CD Creator › Export › CD kit: export all panels or the ones you choose, as PNG or JPEG, with or without the guides, plus an editable .compasscd file. Import it again (CD Creator › Import) to keep editing every layer. CD Creator layers: Ctrl-click and Shift-click select several layers in the Layers panel and on the canvas, drag on empty space to box-select, Ctrl+A selects all. Moving, resizing, nudging, deleting, duplicating, hiding, locking, opacity and blend now apply to every selected layer. Layer groups: Ctrl+G and Ctrl+Shift+G. CD Creator: right-drag or middle-drag pans the print sheet and the 3D camera. Selection handles are no longer cut off on thin spines. Slider values can be typed. The parts bar and the content drawer sit above the scrollbar. New player bar: one rounded bar with the song's waveform as the progress line (click or drag to jump), shuffle, queue, devices, EQ and volume. The web player uses the same bar on wide screens; phones get compact controls with a thin progress line.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.82",
+      "d": "2026-11-26",
+      "items": [
+        "CD Creator › Export › CD kit: export all panels or the ones you choose, as PNG or JPEG, with or without the guides, plus an editable .compasscd file. Import it again (CD Creator › Import) to keep editing every layer.",
+        "CD Creator layers: Ctrl-click and Shift-click select several layers in the Layers panel and on the canvas, drag on empty space to box-select, Ctrl+A selects all. Moving, resizing, nudging, deleting, duplicating, hiding, locking, opacity and blend now apply to every selected layer. Layer groups: Ctrl+G and Ctrl+Shift+G.",
+        "CD Creator: right-drag or middle-drag pans the print sheet and the 3D camera. Selection handles are no longer cut off on thin spines. Slider values can be typed. The parts bar and the content drawer sit above the scrollbar.",
+        "New player bar: one rounded bar with the song's waveform as the progress line (click or drag to jump), shuffle, queue, devices, EQ and volume. The web player uses the same bar on wide screens; phones get compact controls with a thin progress line."
+      ]
+    },
     {
       "v": "2.0.81",
       "d": "2026-11-26",
@@ -272,15 +282,6 @@
         "Projects can stay on your computer: New project, Import and Publish ask Sync to cloud or Keep on this computer. Your phone can still play and download those songs while your computer is on.",
         "Shared links can let people Add to library: as a single, into one of their projects, or to their songs, with the song's details and DAW info.",
         "Projects have an Undesignated drawer for cuts at the bottom of the tracklist; hide it per project or everywhere."
-      ]
-    },
-    {
-      "v": "2.0.62",
-      "d": "2026-11-25",
-      "items": [
-        "Project logo: upload it in the project's details (desktop) or the project menu (web), with a logo editor (trim, rotate, size, white or black, remove background).",
-        "Shared links show the project logo with the artist name under it above the song list.",
-        "CD Creator: a Content drawer with the project's logo, covers and artist picture; click or drag one onto the CD."
       ]
     }
   ]
