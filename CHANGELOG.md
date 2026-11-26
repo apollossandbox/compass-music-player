@@ -2,6 +2,13 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.82 · 2026-11-26
+
+- CD Creator › Export › CD kit: export all panels or the ones you choose, as PNG or JPEG, with or without the guides, plus an editable .compasscd file. Import it again (CD Creator › Import) to keep editing every layer.
+- CD Creator layers: Ctrl-click and Shift-click select several layers in the Layers panel and on the canvas, drag on empty space to box-select, Ctrl+A selects all. Moving, resizing, nudging, deleting, duplicating, hiding, locking, opacity and blend now apply to every selected layer. Layer groups: Ctrl+G and Ctrl+Shift+G.
+- CD Creator: right-drag or middle-drag pans the print sheet and the 3D camera. Selection handles are no longer cut off on thin spines. Slider values can be typed. The parts bar and the content drawer sit above the scrollbar.
+- New player bar: one rounded bar with the song's waveform as the progress line (click or drag to jump), shuffle, queue, devices, EQ and volume. The web player uses the same bar on wide screens; phones get compact controls with a thin progress line.
+
 ## 2.0.81 · 2026-11-26
 
 - Opening a CD shows its cover at once, then the 3D case fades in over it.
