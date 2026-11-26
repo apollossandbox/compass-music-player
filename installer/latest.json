@@ -1,5 +1,5 @@
 {
-  "version": "2.0.104",
+  "version": "2.0.105",
   "installerVersion": "2.0.102",
   "live": {
     "shell": "caad4f44004ff4c6",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "16397e87bb55619924060e9be9251f1dfe92bacf57141c43f37e11632fed0341",
-        "size": 2316662
+        "sha256": "f534ebf66be40c22edbfce1c6ecf49d2f8408667dd3bc365f33356c11f4499b5",
+        "size": 2523050
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,32 @@
   "file": "Compass-Setup.exe",
   "size": 85310958,
   "sha256": "ac7f180a7915b78ea1da4ea60a6561dd65b28bcd9f779920eca546c65b7befd7",
-  "notes": "Your profile is now one profile everywhere: your username, picture and roles (Artist, Producer...) save to your Compass account and show the same in the desktop app, on your phone and in messages. Before, the app and the phone each kept their own copy, so they drifted apart and roles were forgotten. Your old username, roles and picture move over by themselves the first time. Profile pictures: choosing a picture works again. In the app, click your picture in Profile; on your phone, tap your picture on the You page.",
+  "notes": "Artist pages: a big hero picture fading into the page, the name large and centred, Play between a CD Player button and Follow, the latest release, Top Songs, Albums and About. Clicking a linked artist anywhere in the Store opens it; artists without a Compass profile keep the old artist view. The artist page's CD Player shows only that artist's CDs, over the background they chose (a colour, a two-colour gradient or a picture). Play on an artist page plays their top songs from albums you own; for albums you don't own it opens the album in the Store to get it. Profiles are rebuilt: a header picture, your round picture over it, name and seal, @username, bio, location, website, joined date, Following and Followers, and tabs for Posts, Collection, Releases and Artist profile. Open other people's profiles and follow them. Edit profile: name, bio, location, website, picture, header picture and roles in one sheet. Artist profile: switch it on from your profile with an artist name (it can change once a year), then edit your artist page: hero picture with a focus slider, tagline, accent colour, featured release, top songs, which sections show and the CD Player background. Social: a new page in the sidebar, right above the Music Store. Post to the people who follow you (text, up to 4 pictures, an album from the Store), like and reply, and see posts from the people you follow, newest first. Click a name to see their profile and follow them. Messages, on the right side of Social: end-to-end encrypted chats and groups, with pictures. Turn them on with a PIN; on another computer the same PIN unlocks your earlier messages. Messages from people you don't follow wait under Requests until you accept them. Either side of Social can fill the window (the button in its corner); Esc brings both back, and Compass Music Player remembers your choice. Phone and web: the same artist pages and X/Instagram-style profiles, with the CD Player button, Follow, and an editor for your artist page. A link like /artist/sxteenways opens straight to it. CD Creator: an open project stays open when you go to another page. Coming back to the CD Creator puts you right where you left off. The Exit button is now Projects, which takes you to your projects in the CD Creator. CD Creator: Simple or Advanced, whichever you pick stays picked, also after a restart. Projects open in 3D. Simple: the Layers panel is a compact layer list (show or hide, lock, drag to reorder) with transform controls: exact position, size and turn, To front, Forward, Back, To back, centre and line up on the part, turn 90°, flip and Fill the part. The old big list is still there under Simple. Simple: a photo's options are Replace, Fit, Adjust and Border. Advanced: Solid Color fill layers, from the half-circle button under Layers or Layer › New Fill Layer. The transfer status bar at the bottom right is off. Turn it on in Settings › Transfer status. A project's name box is as long as the name, and grows as you type.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.105",
+      "d": "2026-11-26",
+      "items": [
+        "Artist pages: a big hero picture fading into the page, the name large and centred, Play between a CD Player button and Follow, the latest release, Top Songs, Albums and About. Clicking a linked artist anywhere in the Store opens it; artists without a Compass profile keep the old artist view.",
+        "The artist page's CD Player shows only that artist's CDs, over the background they chose (a colour, a two-colour gradient or a picture).",
+        "Play on an artist page plays their top songs from albums you own; for albums you don't own it opens the album in the Store to get it.",
+        "Profiles are rebuilt: a header picture, your round picture over it, name and seal, @username, bio, location, website, joined date, Following and Followers, and tabs for Posts, Collection, Releases and Artist profile. Open other people's profiles and follow them.",
+        "Edit profile: name, bio, location, website, picture, header picture and roles in one sheet.",
+        "Artist profile: switch it on from your profile with an artist name (it can change once a year), then edit your artist page: hero picture with a focus slider, tagline, accent colour, featured release, top songs, which sections show and the CD Player background.",
+        "Social: a new page in the sidebar, right above the Music Store. Post to the people who follow you (text, up to 4 pictures, an album from the Store), like and reply, and see posts from the people you follow, newest first. Click a name to see their profile and follow them.",
+        "Messages, on the right side of Social: end-to-end encrypted chats and groups, with pictures. Turn them on with a PIN; on another computer the same PIN unlocks your earlier messages. Messages from people you don't follow wait under Requests until you accept them.",
+        "Either side of Social can fill the window (the button in its corner); Esc brings both back, and Compass Music Player remembers your choice.",
+        "Phone and web: the same artist pages and X/Instagram-style profiles, with the CD Player button, Follow, and an editor for your artist page. A link like /artist/sxteenways opens straight to it.",
+        "CD Creator: an open project stays open when you go to another page. Coming back to the CD Creator puts you right where you left off. The Exit button is now Projects, which takes you to your projects in the CD Creator.",
+        "CD Creator: Simple or Advanced, whichever you pick stays picked, also after a restart. Projects open in 3D.",
+        "Simple: the Layers panel is a compact layer list (show or hide, lock, drag to reorder) with transform controls: exact position, size and turn, To front, Forward, Back, To back, centre and line up on the part, turn 90°, flip and Fill the part. The old big list is still there under Simple.",
+        "Simple: a photo's options are Replace, Fit, Adjust and Border.",
+        "Advanced: Solid Color fill layers, from the half-circle button under Layers or Layer › New Fill Layer.",
+        "The transfer status bar at the bottom right is off. Turn it on in Settings › Transfer status.",
+        "A project's name box is as long as the name, and grows as you type."
+      ]
+    },
     {
       "v": "2.0.104",
       "d": "2026-11-26",
@@ -267,14 +290,6 @@
         "CD Creator: a new Content Drawer, modelled on Unreal Engine's. Press Ctrl+Space or the Content Drawer button. It has a folder per project with your own subfolders, tags (logo, back, disc and others) with filters and search, Assign to Part, and a For this part filter. Drag an asset onto the canvas or a part to place it. Dock in Layout keeps it open.",
         "Player bar: right-click it to switch between the Waveform bar and the Classic bar.",
         "The devices button stays in the player bar while Playback sync is off, and offers to turn it on (app and web player)."
-      ]
-    },
-    {
-      "v": "2.0.85",
-      "d": "2026-11-26",
-      "items": [
-        "CD Creator: a project's CD and its vinyl are separate documents with their own tabs, which can be open side by side. Each has its own history, selection and exports. The + menu lists every CD and vinyl separately, with New vinyl for each project.",
-        "Showcase video: CDs hold on the back of the case close up; vinyl shows the jacket back, then the inner sleeve sliding out with the record, then the record on Side A and Side B."
       ]
     }
   ]
