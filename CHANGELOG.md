@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.91 · 2026-11-26
+
+- Right-click the sidebar menu to choose which items show: tick or untick each one. The CD Creator can be added to the menu. Settings always shows, and Settings › Reset menu restores the default items and order.
+
 ## 2.0.90 · 2026-11-26
 
 - The CD Creator no longer opens on another project (such as The Blueprint) after a 3D case was saved to the cloud in the background.
