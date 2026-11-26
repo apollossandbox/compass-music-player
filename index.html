@@ -1889,7 +1889,7 @@ html[data-tone="light"] .te-warn.bad > .ic { color: #c62828; } html[data-tone="l
 .te-pv-top { display: flex; gap: 12px; align-items: center; } .te-pv-top small { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--ink2); } .te-pv-top p { margin: 2px 0 0; color: var(--ink2); font-size: 14px; }
 .te-pv-art { flex: none; width: 72px; height: 72px; border-radius: 8px; background: linear-gradient(135deg, var(--accent, #78bcff), color-mix(in srgb, var(--accent, #78bcff) 30%, #000)); box-shadow: var(--art-sh); }
 .te-pv-t { font-family: var(--fd); font-size: 24px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
-.te-pv-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .te-pv-btns .chip.on { background: var(--accent, var(--ink)); color: var(--onink); }
+.te-pv-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .te-pv-acc { padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; background: var(--accent, var(--ink)); color: #fff; } html[data-tone="dark"] .te-pv-acc { color: #0b0d12; }
 .te-pv-list { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .te-pv-list li { display: flex; justify-content: space-between; padding: 8px 12px; font-size: 15px; border-top: 1px solid var(--line); } .te-pv-list li:first-child { border-top: 0; }
 .te-pv-list li span { color: var(--ink2); } .te-pv-list li.on b { color: var(--accent, var(--ink)); }
@@ -11725,7 +11725,7 @@ function teColRow([k, l, desc], cur) { const T = UI.te, v = safeColor((T.d[T.ton
 function tePrevHTML() {
   return `<h2>Preview</h2><div class="te-pv"><div class="te-pv-side"><b>Library</b><span class="on">Projects</span><span>Albums</span><span>CD Player</span><span>Settings</span></div>
     <div class="te-pv-main"><div class="te-pv-top"><span class="te-pv-art"></span><div><small>ALBUM</small><h3 class="te-pv-t">Night Drive</h3><p>Your Artist · 12 songs</p></div></div>
-      <div class="te-pv-btns"><button class="btn primary" tabindex="-1">${ico('play', 15)} Play</button><button class="btn" tabindex="-1">Shuffle</button><span class="chip on">Accent</span></div>
+      <div class="te-pv-btns"><button class="btn primary" tabindex="-1">${ico('play', 15)} Play</button><button class="btn" tabindex="-1">Shuffle</button><span class="te-pv-acc">Accent</span></div>
       <ol class="te-pv-list"><li class="on"><b>First song</b><span>3:41</span></li><li><b>Second song</b><span>4:02</span></li><li><b>Third song</b><span>2:58</span></li></ol>
       <p class="te-pv-2">Secondary text, like the song's details, looks like this.</p></div></div>
     <div id="te-warn">${teWarnHTML()}</div>`;
