@@ -2888,6 +2888,7 @@ canvas.psu-ru.y { left: 0; top: 16px; width: 16px; cursor: e-resize; border-righ
 .psl.psu-clip .psl-m { padding-left: 34px; }
 .psl.psu-clip .psl-m::before { content: "↳"; position: absolute; margin-left: -16px; color: var(--pt2); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .psu-hsplit::after { transition: none; } }
+.ps-canvas.psu-fr > .ps-faces { left: auto; right: 12px; transform: none; }
 /* ==== bh-psui:css:end ==== */
 </style>
 
@@ -7216,7 +7217,9 @@ function psuFlyClose() { if (!PSU.fly) return; PSU.fly = null; psuLayout(); }
 function psuAnchor() {
   const ps = $('#ps.psui'), cv = $('#cdview'); if (!ps || !cv) return; const pr = ps.getBoundingClientRect(), r = cv.getBoundingClientRect(), sc = $('#psscroll'), sb = sc ? sc.offsetHeight - sc.clientHeight : 0; let bl = false;
   ps.querySelectorAll(':scope > .psu-float.anch').forEach(el => { if (el.classList.contains('ic')) return; bl = true; el.style.left = (r.left - pr.left + 12) + 'px'; el.style.top = 'auto'; el.style.bottom = (pr.bottom - r.bottom + sb + 12) + 'px'; });
-  cv.classList.toggle('psu-bl', bl); }
+  cv.classList.toggle('psu-bl', bl);
+  /* a narrow canvas (panels on both sides): the parts bar moves to the right, clear of the Content Drawer's launcher */
+  const f = $('#psfaces'), l = cv.querySelector(':scope > #psdrawerp:not(.open) .cdr-launch'); cv.classList.toggle('psu-fr', !!(f && l && f.offsetWidth && (cv.clientWidth - f.offsetWidth) / 2 < l.offsetWidth + 24)); }
 function psuClampF(f) { const ps = $('#ps'); if (!ps) return; const W = ps.clientWidth, Hh = ps.clientHeight; f.w = Math.max(180, Math.min(f.w || 280, W - 20)); if (f.h) f.h = Math.max(64, Math.min(f.h, Hh - 40)); f.x = Math.max(0, Math.min(f.x || 0, W - 80)); f.y = Math.max(30, Math.min(f.y || 0, Hh - 40)); }
 function psuClampAll() { const ps = $('#ps.psui'); if (!ps || !ps.clientWidth) return; psuWs().F.forEach(f => { if (f.anch) return; const o = [f.x, f.y]; psuClampF(f); if (o[0] !== f.x || o[1] !== f.y) { const el = ps.querySelector(`.psu-float[data-f="${f.id}"]`); if (el) { el.style.left = f.x + 'px'; el.style.top = f.y + 'px'; } } }); }
 function psuOnResize() { const ps = $('#ps.psui'); if (!ps) return; const narrow = ps.clientWidth > 0 && ps.clientWidth < 900; if (narrow !== PSU.narrow) return psuLayout(); psuAnchor(); psuClampAll(); if (S.cd.view !== '3d' && $('#cd2d')) draw2D(); psuDirty(); }
