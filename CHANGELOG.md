@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.90 · 2026-11-26
+
+- The CD Creator no longer opens on another project (such as The Blueprint) after a 3D case was saved to the cloud in the background.
+
 ## 2.0.89 · 2026-11-26
 
 - Drop a project zip onto a project page, onto a project in the sidebar, or choose it in Add songs. The songs are added in order (from the numbers in the file names and the tags), disc folders become discs, and the zip's cover is used if the project has none. Untitled downloads and Compass exports both work.
