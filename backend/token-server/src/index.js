@@ -19,6 +19,7 @@ import { account as cloudAccount, limitOf, canUpload, TRIAL_MS } from './cloud.j
 import { mobilePage } from './mobile.js';
 import { cloudRoute } from './cloud.js';
 import { profilesRoute } from './profiles.js';
+import { searchRoute } from './search.js'; // people and posts search: /v1/search (bh-social2)
 import { postsRoute, postsCleanup } from './posts.js'; // the Social page's posts: /v1/posts, /v1/feed, /v1/u/:handle/posts (bh-social)
 import { artistsRoute, artistNames } from './artists.js';
 import { msgRoute, ChatRoom, msgCleanup } from './messages.js';
@@ -140,6 +141,7 @@ async function route(req, env) {
 
   { const ch = await chartsRoute(req, env, p, m, { json, fail, firebaseUser, isAdmin, mint, hit, clientIp, slowDown, PAGE_HDRS }); if (ch) return ch; } // checkout, Stripe webhook, buy page, sales (src/charts.js); each checks sign-in itself
   { const ar = await artistsRoute(req, env, p, m, { json, fail, firebaseUser, isAdmin: u => isAdmin(u, env) }); if (ar) return ar; } // artist pages (src/artists.js)
+  { const se = await searchRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env) }); if (se) return se; } // search (src/search.js)
   { const po = await postsRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env), isAdmin: u => isAdmin(u, env) }); if (po) return po; } // posts and the feed (src/posts.js); before profiles, which owns the rest of /v1/u/ and /v1/pub/
   { const pr = await profilesRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env), isAdmin: u => isAdmin(u, env) }); if (pr) return pr; } // profiles, follows, blocks (src/profiles.js; some work signed out)
   { const hr = await hubRoute(req, env, p, m, { firebaseUser, json, fail, streamLink }); if (hr) return hr; } // Compass Connect (src/hub.js); checks sign-in itself

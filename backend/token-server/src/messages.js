@@ -34,7 +34,8 @@
 //   GET  /v1/msg/chats/:id/ref/:ref?dl=1      the original file, as a download
 //   GET  /v1/msg/chats/:id/ws?token=&device=  WebSocket for live events (Durable Object per chat)
 // Settings and abuse
-//   GET/PUT /v1/msg/settings {allow: everyone|following|nobody}
+//   GET/PUT /v1/msg/settings {allow: everyone|following|friends|nobody}
+//          Friends (mutual follows, bh-social2) always land in the inbox, never in Requests (unless you chose nobody).
 //   POST /v1/msg/report {chatId, who, reason, messages:[{id, sender, at, text}]}
 //   GET  /v1/msg/admin/reports   POST /v1/msg/admin/reports/:id {status}     (admin)
 import { verifyDevice, verifyMessage, importPublicKeys, b64u, unb64u, utf8 } from '../../../shared/e2e.js';
@@ -188,13 +189,20 @@ async function keyList(env, chat) {
   return { epoch: chat.epoch, members: mem.map(m => ({ uid: m.uid, handle: handles[m.uid] || null, role: m.role, identity: m.iuid ? identityOut({ uid: m.uid, ecdh_pub: m.ecdh_pub, sign_pub: m.sign_pub }) : null, devices: devs.filter(d => d.uid === m.uid).map(d => deviceOut(d)) })) };
 }
 async function msgSettings(env, uid) { const r = await env.DB.prepare('SELECT allow FROM msg_settings WHERE uid = ?').bind(uid).first(); return { allow: r ? r.allow : 'everyone' }; }
-/** Where a new chat from `from` lands for `to`: 'inbox' (they follow you), 'request', or null (not allowed). */
-async function gate(env, from, to) {
+/** Where a new chat from `from` lands for `to`: 'inbox' (they follow you; friends always), 'request', or null (not allowed).
+    allow = friends: only friends (both follow each other) can start a chat. */
+export async function gate(env, from, to) {
   if (await social.isBlocked(env, from, to)) return null;
   const { allow } = await msgSettings(env, to);
   if (allow === 'nobody') return null;
-  if (await social.follows(env, to, from)) return 'inbox';
+  const theyFollow = await social.follows(env, to, from);
+  if (allow === 'friends') return theyFollow && await social.follows(env, from, to) ? 'inbox' : null;
+  if (theyFollow) return 'inbox';
   return allow === 'everyone' ? 'request' : null;
+}
+/** Two people just became friends (a follow back or an approved request): a DM request between them moves to the inbox. */
+export async function friendsInbox(env, a, b) {
+  return safe(async () => (await env.DB.prepare("UPDATE chat_members SET state = 'inbox' WHERE state = 'request' AND uid IN (?1, ?2) AND chat_id = (SELECT id FROM chats WHERE dm_key = ?3)").bind(a, b, [a, b].sort().join('|')).run()).meta.changes, 0);
 }
 
 const msgOut = r => ({ id: r.id, chatId: r.chat_id, seq: r.seq, ver: r.ver, kind: r.kind, sender: r.sender_uid, device: r.sender_device, at: r.at,
@@ -355,7 +363,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   /* settings, badge, reports */
   if (p === '/v1/msg/settings' && m === 'GET') return json(await msgSettings(env, uid));
   if (p === '/v1/msg/settings' && (m === 'PUT' || m === 'POST')) {
-    if (!['everyone', 'following', 'nobody'].includes(body.allow)) return fail(400, 'Pick everyone, following or nobody');
+    if (!['everyone', 'following', 'friends', 'nobody'].includes(body.allow)) return fail(400, 'Pick everyone, following, friends or nobody');
     await DB.prepare('INSERT INTO msg_settings (uid, allow) VALUES (?, ?) ON CONFLICT(uid) DO UPDATE SET allow = excluded.allow').bind(uid, body.allow).run(); return json({ allow: body.allow });
   }
   if (p === '/v1/msg/unread' && m === 'GET') {
