@@ -123,6 +123,8 @@ async function checkForUpdates(manual, exp, quiet) {
     });
     if (response === 1) { showLog(); return; }
     if (response !== 0) return;
+    // the installer is for Windows: on a Mac (or Linux) the new build is downloaded from the release page instead
+    if (process.platform !== 'win32') { shell.openExternal('https://github.com/apollossandbox/compass-music-player/releases'); return; }
     const url = new URL(info.file || 'Compass-Setup.exe', FEED).toString();
     const dest = path.join(app.getPath('temp'), `Compass-Setup-${info.version}.exe`);
     const res = await net.fetch(url, { cache: 'no-store' });

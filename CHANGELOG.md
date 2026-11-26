@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.88 · 2026-11-26
+
+- A Mac version of Compass Music Player (test build), for Apple Silicon and Intel Macs.
+- On a Mac, a new full version opens the download page instead of the Windows installer. Fixes still install by themselves.
+
 ## 2.0.87 · 2026-11-26
 
 - CD Creator works like Photoshop: a menu bar (File, Edit, Image, Layer, Select, Filter, View, Window), and panels you can dock left or right, float (up to 6), group into tabs, resize, collapse to icons and reopen from Window. Workspaces: Essentials, Painting, Typography and 3D, with Reset.
