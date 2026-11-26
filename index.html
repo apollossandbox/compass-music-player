@@ -6962,7 +6962,7 @@ const PSU_ACTS = {
   'cd-ps-none': () => { }
 };
 { const base = cdAct; cdAct = function (a, el) {
-    if (a.startsWith('cd-ps-')) { const f = PSU_ACTS[a]; if (!f) return false; f(el || { dataset: {} }); return true; }
+    if (a.startsWith('cd-ps-')) { const f = PSU_ACTS[a]; if (!f) return false; H.t = 0; f(el || { dataset: {} }); return true; }
     if (PSU_STEPS[a]) UI.psStep = PSU_STEPS[a];
     if (a === 'cd-tool' && el && el.dataset.k) { const T = PSU_T[el.dataset.k]; if (T) (S.cd.tg = S.cd.tg || {})[T.g] = el.dataset.k; if (PSU.mode && PSU.mode.end) PSU.mode.end(false); }
     return base.apply(this, arguments); }; }
@@ -6970,7 +6970,7 @@ const PSU_ACTS = {
 /* ---------- keys: tool letters (Shift cycles a group), D, X, F6, F7, F8; the parts below add theirs ---------- */
 const PSU_KEYS = [];
 function psuKeyOk(e) { const t = e.target; return cdActive() && !!$('#ps.psui') && !S.cd.lock && !UI.vw && !UI.modal && !$('#ctx') && !(t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)); }
-document.addEventListener('keydown', e => { if (!psuKeyOk(e)) return; for (const f of PSU_KEYS) { if (f(e)) { e.preventDefault(); e.stopPropagation(); return; } } }, true);
+document.addEventListener('keydown', e => { if (!psuKeyOk(e)) return; for (const f of PSU_KEYS) { const t0 = H.t; H.t = 0; if (f(e)) { e.preventDefault(); e.stopPropagation(); return; } H.t = t0; } }, true);
 PSU_KEYS.push(e => { if (e.ctrlKey || e.metaKey || e.altKey) return false; const fk = { F6: 'color', F7: 'layers', F8: 'info' }[e.key]; if (fk) { psuToggle(fk); return true; }
   if (e.key.length !== 1) return false; const K = e.key.toUpperCase(), three = S.cd.view === '3d';
   if (K === 'D' && !e.shiftKey) { PSU_ACTS['cd-ps-cdef'](); return true; } if (K === 'X' && !e.shiftKey) { PSU_ACTS['cd-ps-cswap'](); return true; }
@@ -7232,7 +7232,7 @@ const psuStore = (key, cv) => new Promise(r => cv.toBlob(r, 'image/png')).then(a
 /* a stroke or fill is done: its pixels go under a new key (in order, one at a time), then the layer points at it and the step is saved */
 function psuCommit(id, mask, label) { const f0 = findLayer(id); if (!f0) return; const old = mask ? f0.L.mask && f0.L.mask.src : f0.L.src, cv = PX.live.get(old); if (!cv) return;
   PX.busy = PX.busy.then(async () => { const key = 'cdimg:' + uid(); if (!(await psuStore(key, cv))) return; const f = findLayer(id); psuLive(key, cv); if (PX.live.get(old) === cv) PX.live.delete(old);
-    if (f) { if (mask) { if (f.L.mask && f.L.mask.src === old) f.L.mask.src = key; } else if (f.L.src === old) f.L.src = key; } UI.psStep = label; save(); renderPsLayers(); cdDirty(); }).catch(e => toast("Couldn't save the painting: " + (e.message || e))); }
+    if (f) { if (mask) { if (f.L.mask && f.L.mask.src === old) f.L.mask.src = key; } else if (f.L.src === old) f.L.src = key; } UI.psStep = label; H.t = 0; save(); renderPsLayers(); cdDirty(); }).catch(e => toast("Couldn't save the painting: " + (e.message || e))); }
 const psuLayerN = () => 1 + Math.max(0, ...cdLayers(design(cdCol())).map(l => +(((l.name || '').match(/^Layer (\d+)$/) || [0, 0])[1])));
 /* Layer › New › Layer: an empty pixel layer the size of the sheet (bleed included), just above the selected layer */
 function psuNewPx(sheet, name, quiet) { sheet = sheet || S.cd.sheet; const sh = SHEETS[sheet], TW = sh.w + 2 * BLEED, TH = sh.h + 2 * BLEED, k = Math.min(10, 2400 / Math.max(TW, TH)), cv = psuCanvas(TW * k, TH * k), key = 'cdimg:' + uid();
@@ -7337,6 +7337,148 @@ function psuAlphaAt(L, mx, my) { const cv = PX.live.get(L.src) || getImg(L.src);
 /* the Layers panel: a New Layer button in the footer */
 const PSU_LFOOT = [() => `<button data-act="cd-ps-newlayer" title="Create a new layer (Shift+${MOD}N)" aria-label="New layer">${ico('psNewL', 15)}</button>`];
 { const base = renderPsLayers; renderPsLayers = function () { const r = base.apply(this, arguments); if (!$('#ps.psui')) return r; const f = $('#pslfoot'), g = f && f.querySelector('.grow'); if (g) g.insertAdjacentHTML('afterend', PSU_LFOOT.map(x => x()).join('')); if (PSU.lrow) PSU.lrow(); return r; }; }
+/* ---------- bh-psui part 4: adjustments. Adjustment layers (type 'adj', adj: { k, ...settings }) change everything under them on
+   their sheet, without touching it: Brightness/Contrast, Hue/Saturation, Levels, Curves, Black & White, Invert, Color Balance.
+   They have opacity, blend mode and a mask (made from the selection when there is one). Image › Adjustments applies the same
+   to a pixel layer's pixels (Ctrl+L, Ctrl+M, Ctrl+U, Ctrl+B, Alt+Shift+Ctrl+B, Ctrl+I), with a preview. ---------- */
+const psuClamp = v => v < 0 ? 0 : v > 255 ? 255 : v;
+function psuCurveLUT(pts) { const P = [...pts].sort((a, b) => a[0] - b[0]), n = P.length, lut = new Uint8ClampedArray(256); if (n < 2) { for (let i = 0; i < 256; i++) lut[i] = i; return lut; }
+  const d = [], m = []; for (let i = 0; i < n - 1; i++) d.push((P[i + 1][1] - P[i][1]) / Math.max(1e-6, P[i + 1][0] - P[i][0]));
+  m[0] = d[0]; m[n - 1] = d[n - 2]; for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) { if (!d[i]) { m[i] = m[i + 1] = 0; continue; } const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b; if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; } }
+  for (let v = 0; v < 256; v++) { if (v <= P[0][0]) { lut[v] = P[0][1]; continue; } if (v >= P[n - 1][0]) { lut[v] = P[n - 1][1]; continue; } let i = 0; while (v > P[i + 1][0]) i++;
+    const h = P[i + 1][0] - P[i][0], t = (v - P[i][0]) / h, t2 = t * t, t3 = t2 * t; lut[v] = (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * P[i + 1][1] + (t3 - t2) * h * m[i + 1]; } return lut; }
+const psuLum = (r, g, b) => .299 * r + .587 * g + .114 * b;
+function psuRGB2HSL(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; let h = 0, s = 0; if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; } return [h, s, l]; }
+function psuHSL2RGB(h, s, l) { if (!s) return [l * 255, l * 255, l * 255]; const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }; return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255]; }
+const psuEach = (d, f) => { for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const o = f(d[i], d[i + 1], d[i + 2]); d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2]; } };
+const psuLUT3 = (d, lut) => { for (let i = 0; i < d.length; i += 4) { d[i] = lut[d[i]]; d[i + 1] = lut[d[i + 1]]; d[i + 2] = lut[d[i + 2]]; } };
+/* the adjustments: n name, key its Image › Adjustments shortcut, d defaults, ui its controls, run(data, settings) */
+const PSU_ADJ = {
+  bc: { n: 'Brightness/Contrast', ic: 'psAdj', d: { b: 0, c: 0 }, ui: [['b', 'Brightness', -150, 150, 1], ['c', 'Contrast', -50, 100, 1]],
+    run(d, o) { const off = o.b * .6, k = o.c >= 0 ? 1 + o.c / 50 : 1 + o.c / 100, lut = new Uint8ClampedArray(256); for (let v = 0; v < 256; v++) lut[v] = (v + off - 128) * k + 128; psuLUT3(d, lut); } },
+  lv: { n: 'Levels', key: 'L', d: { i0: 0, g: 1, i1: 255, o0: 0, o1: 255 }, ui: [['i0', 'Input Black', 0, 253, 1], ['g', 'Gamma', .1, 9.99, .01], ['i1', 'Input White', 2, 255, 1], ['o0', 'Output Black', 0, 255, 1], ['o1', 'Output White', 0, 255, 1]],
+    run(d, o) { const lut = new Uint8ClampedArray(256), r = Math.max(1, o.i1 - o.i0); for (let v = 0; v < 256; v++) { const x = Math.max(0, Math.min(1, (v - o.i0) / r)); lut[v] = o.o0 + Math.pow(x, 1 / Math.max(.01, o.g)) * (o.o1 - o.o0); } psuLUT3(d, lut); } },
+  cv: { n: 'Curves', key: 'M', d: { pts: [[0, 0], [255, 255]] }, ui: 'curve', run(d, o) { psuLUT3(d, psuCurveLUT(o.pts || [[0, 0], [255, 255]])); } },
+  hs: { n: 'Hue/Saturation', key: 'U', d: { h: 0, s: 0, l: 0, col: false }, ui: [['h', 'Hue', -180, 180, 1], ['s', 'Saturation', -100, 100, 1], ['l', 'Lightness', -100, 100, 1], ['col', 'Colorize']],
+    run(d, o) { const H = o.h / 360, Sa = o.s / 100, Li = o.l / 100; psuEach(d, (r, g, b) => { let [h, s, l] = psuRGB2HSL(r, g, b);
+      if (o.col) { h = ((o.h + 360) % 360) / 360; s = Math.max(0, Math.min(1, .25 + Sa * .75)); } else { h = (h + H + 1) % 1; s = Sa >= 0 ? s + (1 - s) * Sa * s : s * (1 + Sa); }
+      l = Li >= 0 ? l + (1 - l) * Li : l * (1 + Li); return psuHSL2RGB(h, Math.max(0, Math.min(1, s)), l); }); } },
+  bw: { n: 'Black & White', key: 'B', mods: 'Alt+Shift+', d: { r: 40, y: 60, g: 40, c: 60, b: 20, m: 80 }, ui: [['r', 'Reds', -200, 300, 1], ['y', 'Yellows', -200, 300, 1], ['g', 'Greens', -200, 300, 1], ['c', 'Cyans', -200, 300, 1], ['b', 'Blues', -200, 300, 1], ['m', 'Magentas', -200, 300, 1]],
+    run(d, o) { psuEach(d, (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), md = r + g + b - mx - mn; const pri = mx === r ? o.r : mx === g ? o.g : o.b;
+      const sec = (mn === b ? o.y : mn === r ? o.c : o.m); const v = psuClamp(mn + (mx - md) * pri / 100 + (md - mn) * sec / 100); return [v, v, v]; }); } },
+  inv: { n: 'Invert', key: 'I', d: {}, ui: [], run(d) { for (let i = 0; i < d.length; i += 4) { d[i] = 255 - d[i]; d[i + 1] = 255 - d[i + 1]; d[i + 2] = 255 - d[i + 2]; } } },
+  cb: { n: 'Color Balance', key: 'B', d: { s: [0, 0, 0], m: [0, 0, 0], h: [0, 0, 0], lum: true }, ui: 'cb',
+    run(d, o) { const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, A = .25, B = .333, K = .7, Sx = o.s || [0, 0, 0], Mx = o.m || [0, 0, 0], Hx = o.h || [0, 0, 0];
+      psuEach(d, (r, g, b) => { const l = psuLum(r, g, b) / 255, sh = cl((l - B) / -A + .5) * K, mi = cl((l - B) / A + .5) * cl((l + B - 1) / -A + .5) * K, hi = cl((l + B - 1) / A + .5) * K;
+        let o3 = [0, 1, 2].map(i => psuClamp([r, g, b][i] + (Sx[i] * sh + Mx[i] * mi + Hx[i] * hi) * 1.28));
+        if (o.lum !== false) { const [h2, s2] = psuRGB2HSL(...o3), l0 = psuRGB2HSL(r, g, b)[2]; o3 = psuHSL2RGB(h2, s2, l0); } return o3; }); } }
+};
+const PSU_ADJ_ORDER = ['bc', 'lv', 'cv', 'hs', 'cb', 'bw', 'inv'];
+const psuAdjDef = k => JSON.parse(JSON.stringify(PSU_ADJ[k].d));
+function psuAdjRun(d, A) { const F = PSU_ADJ[A && A.k]; if (F) F.run(d, { ...F.d, ...A }); }
+/* ---------- rendering: adjustment layers, layer masks (and, part 5, clipping masks) go through the same drawLayer ---------- */
+const PSR = CIE.render = { pool: [], arr: new WeakMap() };
+function psuOff(cv) { let o = PSR.pool.find(c => !c.busy && c.width === cv.width && c.height === cv.height); if (!o) { o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; PSR.pool.push(o); if (PSR.pool.length > 8) { const i = PSR.pool.findIndex(c => !c.busy); if (i >= 0) PSR.pool.splice(i, 1); } }
+  o.busy = 1; const x = o.getContext('2d', { willReadFrequently: true }); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.filter = 'none'; x.clearRect(0, 0, o.width, o.height); return o; }
+const psuFree = o => { if (o) o.busy = 0; };
+/* a layer's mask over what was drawn for it (in device pixels on x2): white where it shows */
+function psuMaskApply(x2, T, L, p) { const mc = PX.live.get(L.mask.src) || getImg(L.mask.src); if (!mc) return; x2.save(); x2.setTransform(T); x2.translate(L.x * p, L.y * p); x2.rotate((L.rot || 0) * Math.PI / 180);
+  if (L.flipX || L.flipY) x2.scale(L.flipX ? -1 : 1, L.flipY ? -1 : 1); if (L.skx || L.sky) x2.transform(1, Math.tan((L.sky || 0) * Math.PI / 180), Math.tan((L.skx || 0) * Math.PI / 180), 1, 0, 0);
+  const w = L.w * p, h = layerH(L) * p; x2.globalCompositeOperation = 'destination-in'; x2.drawImage(mc, -w / 2, -h / 2, w, h); x2.restore(); }
+const psuMaskOn = L => !!(L.mask && L.mask.src && !L.mask.off);
+/* an adjustment layer: what is on the sheet so far, adjusted, laid back over it through the mask at the layer's opacity */
+function psuAdjDraw(x, L, p, under) { const cv = x.canvas, W = cv.width, Hh = cv.height; if (!W || !Hh || !L.adj || !PSU_ADJ[L.adj.k]) return; let id; try { id = x.getImageData(0, 0, W, Hh); } catch (e) { return; }
+  psuAdjRun(id.data, L.adj); const o = psuOff(cv), ox = o.getContext('2d'); ox.putImageData(id, 0, 0); if (psuMaskOn(L)) psuMaskApply(ox, x.getTransform(), L, p);
+  if (under) { ox.globalCompositeOperation = 'destination-in'; ox.drawImage(under, 0, 0); } /* clipped to a base layer (part 5) */
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = L.op ?? 1; x.globalCompositeOperation = L.blend || 'source-over'; x.drawImage(o, 0, 0); x.restore(); psuFree(o); }
+/* a masked layer: drawn alone, the mask cuts it, then it goes on the sheet with its opacity and blend mode */
+function psuMaskedDraw(x, L, p, base) { const o = psuOff(x.canvas), ox = o.getContext('2d'), T = x.getTransform(); ox.setTransform(T); base(ox, { ...L, op: 1, blend: undefined, mask: undefined }, p); psuMaskApply(ox, T, L, p);
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = L.op ?? 1; x.globalCompositeOperation = L.blend || 'source-over'; x.drawImage(o, 0, 0); x.restore(); psuFree(o); }
+const PSR_DRAW = []; /* later parts: (x, L, p, arr, i, base) → true when they drew it */
+{ const base = drawLayer; PSR.base = base;
+  drawLayer = function (x, L, p) { if (!L || L.hidden) return; const arr = PSR.arr.get(L), i = arr ? arr.indexOf(L) : -1;
+    for (const f of PSR_DRAW) if (f(x, L, p, arr, i, base)) return;
+    if (L.type === 'adj') return psuAdjDraw(x, L, p);
+    if (psuMaskOn(L)) return psuMaskedDraw(x, L, p, base);
+    return base.apply(this, arguments); }; }
+{ const base = paintSheet; paintSheet = function (x, key, sd, p, D) { if (sd && sd.layers) sd.layers.forEach(l => PSR.arr.set(l, sd.layers)); if (key === 'tray' && D) ['spineL', 'spineR'].forEach(k => { const s = D[k]; if (s && s.layers) s.layers.forEach(l => PSR.arr.set(l, s.layers)); }); return base.apply(this, arguments); }; }
+/* masks are loaded with the rest of a CD's pictures, so the art is painted once with them */
+{ const base = cdCheap; cdCheap = async function (c) { try { const d = c && S.cd.designs && S.cd.designs[c.id] ? design(c) : null; if (d) await Promise.all(cdLayers(d).filter(l => l.mask && l.mask.src && srcs[l.mask.src]).map(l => { getImg(l.mask.src); const im = imgCache[l.mask.src]; return im && im.decode ? im.decode().catch(() => { }) : null; })); } catch (e) { } return base.apply(this, arguments); }; }
+/* the selection box and handles: none for an adjustment layer, nor while a selection or paint tool is out (as in Photoshop) */
+const psuNoXf = () => PSU_SELTOOLS.has(S.cd.tool) || S.cd.tool === 'picker' || (selLayer() && selLayer().type === 'adj');
+const psuQuiet = f => function () { if (!psuNoXf()) return f.apply(this, arguments); const was = S.cd.xform; S.cd.xform = false; try { return f.apply(this, arguments); } finally { S.cd.xform = was; } };
+draw2Dx = psuQuiet(draw2Dx); x3Draw = psuQuiet(x3Draw);
+{ const base = snapLines; snapLines = function (sheet, skip) { const sd = design(cdCol())[sheet], sk = new Set(skip); if (sd) sd.layers.forEach(l => { if (l.type === 'adj') sk.add(l); }); return base.call(this, sheet, sk); }; }
+/* ---------- making them ---------- */
+function psuMaskFromSel(sheet, w, h) { const N = PSU.sel; if (!N || N.sheet !== sheet) return null; const k = Math.min(8, 2048 / Math.max(w, h)), cv = psuCanvas(w * k, h * k), L0 = { x: SHEETS[sheet].w / 2, y: SHEETS[sheet].h / 2, w, ar: w / h, rot: 0 }; /* a sheet-sized box */
+  const m = psuLM(L0, cv.width, cv.height, 1); cv.getContext('2d').drawImage(CIE.sel.forLayer(m, cv.width, cv.height), 0, 0); const key = 'cdimg:' + uid(); psuLive(key, cv); psuStore(key, cv); return { src: key }; }
+function psuAddAdj(k, quiet) { const c = cdCol(), sheet = S.cd.sheet, sh = SHEETS[sheet], sd = design(c)[sheet], TW = sh.w + 2 * BLEED, TH = sh.h + 2 * BLEED, A = PSU_ADJ[k]; if (!A) return;
+  const n = 1 + Math.max(0, ...cdLayers(design(c)).filter(l => l.type === 'adj' && l.adj && l.adj.k === k).map(l => +(((l.name || '').match(/(\d+)$/) || [0, 0])[1])));
+  const L = { id: uid(), type: 'adj', name: `${A.n} ${n}`, adj: { k, ...psuAdjDef(k) }, op: 1, rot: 0, x: sh.w / 2, y: sh.h / 2, w: TW, ar: TW / TH }; const m = psuMaskFromSel(sheet, TW, TH); if (m) L.mask = m;
+  const cur = selLayer(), at = cur && UI.cdSel.sheet === sheet ? sd.layers.indexOf(cur) + 1 : sd.layers.length; sd.layers.splice(at, 0, L); cdPick(sheet, [L.id]);
+  UI.psStep = 'New ' + A.n + ' Layer'; save(); renderCdPanel(); cdDirty(); if (!quiet && !psuIsOpen('props')) psuOpen('props'); return L; }
+/* ---------- the controls (the Properties panel for an adjustment layer, and the Image › Adjustments dialogs) ---------- */
+function psuAdjUI(k, o, tag) { const A = PSU_ADJ[k]; if (A.ui === 'curve') return `<canvas class="psu-curve" width="256" height="256" data-curve="${tag}" aria-label="Curve: click to add a point, drag a point to move it, drag it out to remove it"></canvas><p class="psu-note">Click to add a point. Drag a point off the graph to remove it.</p>`;
+  if (A.ui === 'cb') { const t = UI.psTone || 'm', v = o[t] || [0, 0, 0]; return `<div class="psu-row" role="group" aria-label="Tone">${[['s', 'Shadows'], ['m', 'Midtones'], ['h', 'Highlights']].map(([q, l]) => `<button class="psu-btn ${t === q ? 'on' : ''}" data-act="cd-ps-tone" data-k="${q}">${l}</button>`).join('')}</div>`
+    + [['Cyan', 'Red'], ['Magenta', 'Green'], ['Yellow', 'Blue']].map(([a, b], i) => `<label class="psu-sl"><span>${a} / ${b}</span><input type="range" min="-100" max="100" step="1" value="${v[i]}" data-${tag}="${t}.${i}" aria-label="${a} to ${b}"><span><input type="number" min="-100" max="100" value="${v[i]}" data-${tag}="${t}.${i}" aria-label="${a} to ${b}"></span></label>`).join('')
+    + `<label class="pso-chk"><input type="checkbox" data-${tag}="lum" ${o.lum !== false ? 'checked' : ''}>Preserve Luminosity</label>`; }
+  if (!A.ui.length) return '<p class="psu-note">Invert has no settings.</p>';
+  return (k === 'lv' ? `<canvas class="psu-hist-c" width="256" height="70" data-hist aria-label="Histogram"></canvas>` : '') + A.ui.map(([q, l, mn, mx, st]) => mn == null ? `<label class="pso-chk"><input type="checkbox" data-${tag}="${q}" ${o[q] ? 'checked' : ''}>${l}</label>`
+    : `<label class="psu-sl"><span>${l}</span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${o[q]}" data-${tag}="${q}" aria-label="${l}"><span><input type="number" min="${mn}" max="${mx}" step="${st}" value="${o[q]}" data-${tag}="${q}" aria-label="${l}"></span></label>`).join(''); }
+function psuAdjSet(o, path, t) { const v = t.type === 'checkbox' ? t.checked : +t.value; if (!t.type || (t.type !== 'checkbox' && !isFinite(v))) return; const [a, b] = path.split('.'); if (b != null) { o[a] = (o[a] || [0, 0, 0]).slice(); o[a][+b] = v; } else o[a] = v; }
+function psuCurveDraw(cv, o) { const x = cv.getContext('2d'), W = cv.width, Hh = cv.height, lut = psuCurveLUT(o.pts || [[0, 0], [255, 255]]), cs = getComputedStyle(cv), ink = cs.color || '#ddd';
+  x.clearRect(0, 0, W, Hh); x.strokeStyle = 'rgba(128,128,128,.35)'; x.lineWidth = 1; for (let i = 1; i < 4; i++) { x.beginPath(); x.moveTo(i * W / 4 + .5, 0); x.lineTo(i * W / 4 + .5, Hh); x.moveTo(0, i * Hh / 4 + .5); x.lineTo(W, i * Hh / 4 + .5); x.stroke(); }
+  x.beginPath(); x.moveTo(0, Hh); x.lineTo(W, 0); x.stroke(); x.strokeStyle = ink; x.lineWidth = 2; x.beginPath(); for (let v = 0; v < 256; v++) { const px = v / 255 * W, py = Hh - lut[v] / 255 * Hh; x[v ? 'lineTo' : 'moveTo'](px, py); } x.stroke();
+  x.fillStyle = ink; (o.pts || []).forEach(([a, b]) => { x.beginPath(); x.rect(a / 255 * W - 4, Hh - b / 255 * Hh - 4, 8, 8); x.fill(); }); }
+function psuHistDraw(cv, sheet) { const f = CIE.doc.flat(sheet, 2); if (!f) return; const d = f.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, f.width, f.height).data, h = new Uint32Array(256); for (let i = 0; i < d.length; i += 4) if (d[i + 3]) h[Math.round(psuLum(d[i], d[i + 1], d[i + 2]))]++;
+  const mx = Math.max(1, ...h), x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.fillStyle = getComputedStyle(cv).color || '#ccc'; for (let v = 0; v < 256; v++) { const hh = Math.sqrt(h[v] / mx) * cv.height; x.fillRect(v, cv.height - hh, 1, hh); } }
+/* the Properties panel for an adjustment layer */
+{ const base = renderPsProps; renderPsProps = function () { const L = selLayer(), P = $('#cdpanel'); if (!L || L.type !== 'adj' || !P) return base.apply(this, arguments); const A = PSU_ADJ[L.adj.k] || PSU_ADJ.bc;
+    P.innerHTML = `<div class="psp-sec"><h4>${ico('psAdj', 13)} ${esc(A.n)}</h4><input class="ps-in" id="cdl-name" value="${esc(L.name || '')}" placeholder="${esc(A.n)}" aria-label="Layer name">${L.locked ? `<p class="psp-note">${ico('lock', 12)} Unlock to edit.</p>` : ''}</div>
+      <fieldset class="psp-fs" ${L.locked ? 'disabled' : ''}><div class="psp-sec">${psuAdjUI(L.adj.k, { ...A.d, ...L.adj }, 'psadj')}<div class="psu-row"><button class="psu-btn" data-act="cd-ps-adjreset">Reset to Defaults</button>${PSU_ACTS['cd-ps-clip'] ? `<button class="psu-btn ${L.clip ? 'on' : ''}" data-act="cd-ps-clip" title="Clip to the layer below (Alt+${MOD}G)">${ico('psClip', 13)} Clip to Layer</button>` : ''}</div></div></fieldset>`;
+    const cvv = P.querySelector('canvas.psu-curve'); if (cvv) psuCurveDraw(cvv, L.adj); const hc = P.querySelector('[data-hist]'); if (hc) psuHistDraw(hc, UI.cdSel.sheet); }; }
+document.addEventListener('input', e => { const t = e.target; if (!(t instanceof Element) || !t.dataset.psadj) return; const L = selLayer(); if (!L || L.type !== 'adj' || L.locked) return; psuAdjSet(L.adj, t.dataset.psadj, t);
+  $$(`#cdpanel [data-psadj="${t.dataset.psadj}"]`).forEach(o => { if (o !== t && o.type !== 'checkbox') o.value = t.value; }); UI.psStep = PSU_ADJ[L.adj.k].n; cdDirty(); clearTimeout(PSU.as); PSU.as = setTimeout(save, 350); });
+document.addEventListener('change', e => { const t = e.target; if (t instanceof Element && t.dataset.psadj && t.type === 'checkbox') { const L = selLayer(); if (L && L.type === 'adj') { psuAdjSet(L.adj, t.dataset.psadj, t); UI.psStep = PSU_ADJ[L.adj.k].n; cdDirty(); save(); } } });
+/* the curve: click adds a point, drag moves it, drag it off the graph removes it */
+function psuCurveObj(cv) { if (cv.dataset.curve === 'psadj') { const L = selLayer(); return L && L.type === 'adj' ? L.adj : null; } return PSU.dlg && PSU.dlg.o.params; }
+document.addEventListener('pointerdown', e => { const cv = e.target instanceof Element && e.target.closest('canvas.psu-curve'); if (!cv || e.button !== 0) return; const o = psuCurveObj(cv); if (!o) return; e.preventDefault(); o.pts = (o.pts || [[0, 0], [255, 255]]).map(p => p.slice());
+  const r = cv.getBoundingClientRect(), at = ev2 => [Math.max(0, Math.min(255, (ev2.clientX - r.left) / r.width * 255)), Math.max(0, Math.min(255, 255 - (ev2.clientY - r.top) / r.height * 255))], [x0, y0] = at(e);
+  let i = o.pts.findIndex(([a, b]) => Math.hypot((a - x0) * r.width / 255, (b - y0) * r.height / 255) < 9); if (i < 0) { o.pts.push([Math.round(x0), Math.round(psuCurveLUT(o.pts)[Math.round(x0)])]); o.pts.sort((a, b) => a[0] - b[0]); i = o.pts.findIndex(p => p[0] === Math.round(x0)); }
+  try { cv.setPointerCapture(e.pointerId); } catch (er) { } PSU.curve = { cv, o, i, r, at }; psuCurveDraw(cv, o); psuCurveChanged(cv); }, true);
+document.addEventListener('pointermove', e => { const C = PSU.curve; if (!C) return; const [x, y] = C.at(e), P = C.o.pts, i = C.i, out = (e.clientX < C.r.left - 24 || e.clientX > C.r.right + 24 || e.clientY < C.r.top - 24 || e.clientY > C.r.bottom + 24) && i > 0 && i < P.length - 1;
+  if (out) { if (!C.gone) { C.gone = P.splice(i, 1)[0]; } } else { if (C.gone) { P.splice(i, 0, C.gone); C.gone = null; } const lo = i > 0 ? P[i - 1][0] + 1 : 0, hi = i < P.length - 1 ? P[i + 1][0] - 1 : 255; P[i] = [Math.round(Math.max(lo, Math.min(hi, x))), Math.round(y)]; }
+  psuCurveDraw(C.cv, C.o); psuCurveChanged(C.cv); }, true);
+document.addEventListener('pointerup', () => { const C = PSU.curve; if (!C) return; PSU.curve = null; if (C.cv.dataset.curve === 'psadj') { UI.psStep = 'Curves'; save(); } }, true);
+function psuCurveChanged(cv) { if (cv.dataset.curve === 'psadj') cdDirty(); else if (PSU.dlg && PSU.dlg.o.input) PSU.dlg.o.input(PSU.dlg.el); }
+/* ---------- Image › Adjustments on a pixel layer: a dialog with a preview, applied to its pixels (in the selection) ---------- */
+function psuAdjPixels(k) { const L = selLayer(), A = PSU_ADJ[k]; if (!L || L.type !== 'img') { psuAddAdj(k); toast(`Added a ${A.n} adjustment layer: the selected layer isn't pixels.`); return; }
+  const T = psuPaintTarget(UI.cdSel.sheet); if (!T) return; const { cv } = T, base = psuCopy(cv), m = psuLM(L, cv.width, cv.height), selC = PSU.sel && PSU.sel.sheet === UI.cdSel.sheet ? CIE.sel.forLayer(m, cv.width, cv.height) : null;
+  const apply = o => { const x = cv.getContext('2d'), id = base.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, cv.width, cv.height); psuAdjRun(id.data, { k, ...o }); x.globalCompositeOperation = 'copy'; x.drawImage(base, 0, 0); x.globalCompositeOperation = 'source-over';
+    if (selC) { const t2 = psuCanvas(cv.width, cv.height), tx = t2.getContext('2d'); tx.putImageData(id, 0, 0); tx.globalCompositeOperation = 'destination-in'; tx.drawImage(selC, 0, 0); x.globalCompositeOperation = 'destination-out'; x.drawImage(selC, 0, 0); x.globalCompositeOperation = 'lighter'; x.drawImage(t2, 0, 0); x.globalCompositeOperation = 'source-over'; }
+    else x.putImageData(id, 0, 0); cdDirty(); };
+  const restore = () => { const x = cv.getContext('2d'); x.globalCompositeOperation = 'copy'; x.drawImage(base, 0, 0); x.globalCompositeOperation = 'source-over'; cdDirty(); };
+  if (!A.ui.length) { apply({}); psuCommit(L.id, false, A.n); return; }
+  const params = psuAdjDef(k), read = d => { $$('[data-psadjd]', d).forEach(t => { if (t.type !== 'number' || document.activeElement === t) psuAdjSet(params, t.dataset.psadjd, t); }); };
+  psuDlg({ title: A.n, params, preview: true, body: psuAdjUI(k, params, 'psadjd'), input(d) { read(d); const c2 = d.querySelector('canvas.psu-curve'); if (c2) psuCurveDraw(c2, params); const hc = d.querySelector('[data-hist]'); if (hc && !hc.dataset.done) { hc.dataset.done = 1; psuHistDraw(hc, UI.cdSel.sheet); } if (d.querySelector('[data-dlgprev]').checked) apply(params); else restore(); },
+    ok() { apply(params); psuCommit(L.id, false, A.n); }, cancel: restore }); }
+document.addEventListener('input', e => { const t = e.target; if (t instanceof Element && t.dataset.psadjd && t.closest('.psu-dlg')) { $$(`.psu-dlg [data-psadjd="${t.dataset.psadjd}"]`).forEach(o => { if (o !== t && o.type !== 'checkbox') o.value = t.value; }); } }, true);
+/* the Adjustments panel and the menus */
+PSU_P.adjust = { t: 'Adjustments', ic: 'psAdj', build(b) { b.innerHTML = `<div class="psu-sc"><p class="psu-note">Add an adjustment layer. It changes the layers under it on this panel${'' }.</p><div class="psu-adjg">${PSU_ADJ_ORDER.map(k => `<button data-act="cd-ps-adj" data-k="${k}" title="New ${PSU_ADJ[k].n} adjustment layer">${ico('psAdj', 15)}<span>${PSU_ADJ[k].n}</span></button>`).join('')}</div></div>`; } };
+Object.assign(PSU_ACTS, { 'cd-ps-adj': el => psuAddAdj(el.dataset.k), 'cd-ps-adjpx': el => psuAdjPixels(el.dataset.k), 'cd-ps-tone': el => { UI.psTone = el.dataset.k; const D = PSU.dlg; if (D && el.closest('.psu-dlg')) { const sc = D.el.querySelector('.psu-sc'); sc.innerHTML = psuAdjUI('cb', D.o.params, 'psadjd'); } else renderPsProps(); },
+  'cd-ps-adjreset': () => { const L = selLayer(); if (!L || L.type !== 'adj') return; L.adj = { k: L.adj.k, ...psuAdjDef(L.adj.k) }; UI.psStep = 'Reset ' + PSU_ADJ[L.adj.k].n; save(); renderPsProps(); cdDirty(); },
+  'cd-ps-adjmenu': el => { const r = el.getBoundingClientRect(); setTimeout(() => ctxMenu(r.left, r.top - 8 - 32 * PSU_ADJ_ORDER.length, [{ head: 'New adjustment layer' }, ...PSU_ADJ_ORDER.map(k => ({ label: PSU_ADJ[k].n + '…', act: 'cd-ps-adj', k, icon: 'psAdj' }))]), 0); } });
+PSU_LFOOT.unshift(() => `<button data-act="cd-ps-adjmenu" title="Create new fill or adjustment layer" aria-label="New adjustment layer" aria-haspopup="menu">${ico('psAdj', 15)}</button>`);
+psuMenuAdd('image', () => { const L = selLayer(), px = L && L.type === 'img'; return [{ label: 'Adjustments', icon: 'psAdj', sub: PSU_ADJ_ORDER.map(k => ({ label: PSU_ADJ[k].n + (PSU_ADJ[k].ui.length || PSU_ADJ[k].ui === 'curve' || PSU_ADJ[k].ui === 'cb' ? '…' : ''), act: 'cd-ps-adjpx', k, kbd: PSU_ADJ[k].key ? (PSU_ADJ[k].mods || '') + MOD + PSU_ADJ[k].key : '', disabled: !px })) }]; });
+psuMenuAdd('layer', () => [{ sep: 1 }, { label: 'New Adjustment Layer', icon: 'psAdj', sub: PSU_ADJ_ORDER.map(k => ({ label: PSU_ADJ[k].n + '…', act: 'cd-ps-adj', k })) }]);
+PSU_KEYS.push(e => { if (!(e.ctrlKey || e.metaKey)) return false; const K = e.key.toUpperCase(); let k = null;
+  if (e.altKey && e.shiftKey && K === 'B') k = 'bw'; else if (!e.altKey && !e.shiftKey) k = { L: 'lv', M: 'cv', U: 'hs', B: 'cb', I: 'inv' }[K]; if (!k) return false; psuAdjPixels(k); return true; });
+/* the Layers panel: adjustment layers show their icon; masks and clipped layers show theirs (part 5 makes them clickable) */
+PSU.lrow = () => { const sd = design(cdCol())[S.cd.sheet]; if (!sd) return; $$('#pslayers .psl[data-psl]').forEach(r => { const L = sd.layers.find(l => l.id === r.dataset.psl); if (!L) return; const th = r.querySelector('.th');
+  if (L.type === 'adj' && th) { th.className = 'th adj'; th.innerHTML = ico('psAdj', 16); th.title = PSU_ADJ[L.adj.k] ? PSU_ADJ[L.adj.k].n : 'Adjustment'; }
+  if (L.mask && L.mask.src && th) { const u = srcs[L.mask.src]; th.insertAdjacentHTML('afterend', `<span class="psu-mth ${UI.psMask === L.id ? 'on' : ''} ${L.mask.off ? 'off' : ''}" data-mask="${L.id}" style="${u ? `background-image:url(${u})` : ''}" title="Layer mask${L.mask.off ? ' (disabled)' : ''}. Click to paint on it; Shift-click to turn it off or on" role="button" aria-label="Layer mask"></span>`); }
+  r.classList.toggle('psu-clip', !!L.clip); }); };
 /* ==== bh-psui:js:end ==== */
 /* ---------- 3D export: one zip with the case as a .glb (art built in, lid + disc animations), print files and a preview ---------- */
 const GLTF_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js';
