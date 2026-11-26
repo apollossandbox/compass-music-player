@@ -4940,7 +4940,7 @@ function autoDesign(c) {
     disc: { bg: 'silver', layers: cov ? [L({ type: 'img', src: cov, name: 'Project cover', ar: 1, x: 60, y: 60, w: 120 })] : [T(c.name, { font: 'Permanent Marker', size: 7, color: '#111111', x: 60, y: 30, w: 90, rot: -6 }), T(A, { font: 'Permanent Marker', size: 4.5, color: '#111111', x: 60, y: 40, w: 90, rot: -6 })] }
   };
 }
-const layerH = L => (L.type === 'img' || L.type === 'shape' ? L.w / (L.ar || 1) : Math.max(1, String(L.text).split('\n').length) * L.size * (L.lh ?? 1.3)) * (L.sy || 1);
+const layerH = L => (L.type !== 'text' /* bh-psui: pictures, shapes and adjustment layers have a box */ ? L.w / (L.ar || 1) : Math.max(1, String(L.text).split('\n').length) * L.size * (L.lh ?? 1.3)) * (L.sy || 1);
 UI.cdMulti = new Set();
 function lsSet(t) {
   const path = t.dataset.lsf, L = UI.modal && UI.modal.kind === 'lstyle' ? (findLayer(UI.modal.id) || {}).L : selLayer(); if (!L || L.locked) return;
@@ -4996,7 +4996,7 @@ const hexA = (hex, a) => { const h = toHex(hex); return `rgba(${parseInt(h.slice
 function layerFancy(L) { const f = L.fx || {}; return (L.blend && L.blend !== 'source-over') || (L.fill ?? 1) < 1 || ['stroke', 'shadow', 'glow', 'color', 'grad'].some(k => f[k] && f[k].on); }
 function drawLayer(x, L, p) {
   if (L.hidden) return;
-  x.save(); x.globalAlpha = L.op ?? 1; x.translate(L.x * p, L.y * p); x.rotate(L.rot * Math.PI / 180); if (L.flipX || L.flipY) x.scale(L.flipX ? -1 : 1, L.flipY ? -1 : 1);
+  x.save(); x.globalAlpha = L.op ?? 1; x.translate(L.x * p, L.y * p); x.rotate(L.rot * Math.PI / 180); if (L.flipX || L.flipY) x.scale(L.flipX ? -1 : 1, L.flipY ? -1 : 1); if (L.skx || L.sky) x.transform(1, Math.tan((L.sky || 0) * Math.PI / 180), Math.tan((L.skx || 0) * Math.PI / 180), 1, 0, 0); /* bh-psui: Free Transform skew */
   const w = L.w * p, h = layerH(L) * p;
   if (!layerFancy(L)) { layerBody(x, L, p, w, h); x.restore(); return; }
   const f = L.fx || {}, on = k => f[k] && f[k].on, mm = v => (v || 0) * p;
@@ -6929,7 +6929,6 @@ psuMenuAdd('view', () => { const three = S.cd.view === '3d'; return [
   { label: 'Snap', act: 'cd-snapt', icon: psuCk(S.cd.snap !== false), kbd: MOD + ';' }, { sep: 1 },
   ...(three ? [] : [{ label: 'Pasteboard Color', icon: 'image', sub: psuPasteItems() }]),
   { label: UI.psFull ? 'Exit Full Screen' : 'Full Screen', act: 'cd-full', icon: UI.psFull ? 'shrink' : 'fullscr' }, { label: S.cd.lock ? 'Turn Editing On' : 'View Only', act: 'cd-lock', icon: 'lock' }]; });
-psuMenuAdd('filter', () => [{ label: 'Filters work on pixel layers. Add one with Layer › New › Layer.', act: 'cd-ps-none', disabled: true }]);
 
 /* ---------- actions ---------- */
 const PSU_ACTS = {
@@ -7092,6 +7091,124 @@ document.addEventListener('pointermove', e => { if (PSU.infoQ || !psuVis('info')
   PSU.infoQ = requestAnimationFrame(() => { PSU.infoQ = 0; psuInfo(e, psuAt(e)); }); }, { passive: true });
 { const base = draw2Dx; draw2Dx = function () { const r = base.apply(this, arguments); if (psuVis('nav')) psuNavPaint(false); if (PSU.ov) PSU.ov(); return r; }; }
 { const base = draw2D; draw2D = function () { const r = base.apply(this, arguments); psuPaste(); psuAnchor(); return r; }; }
+/* ---------- bh-psui part 2: selections. Rectangular and Elliptical Marquee (M), Lasso (L), Magic Wand (W). A selection is a mask
+   over one sheet (bleed included) at a few pixels per mm: PSU.sel = { sheet, cv, k, b (bounds in mm), path (its edge) }.
+   Shift adds, Alt subtracts, Shift+Alt intersects. Painting, fills, adjustments, filters and Delete keep to it. ---------- */
+Object.assign(PSU_T, { marq: { n: 'Rectangular Marquee', ic: 'psMarq', key: 'M', g: 'marq', d2: 1 }, emarq: { n: 'Elliptical Marquee', ic: 'psEmarq', key: 'M', g: 'marq', d2: 1 },
+  lasso: { n: 'Lasso', ic: 'psLasso', key: 'L', g: 'lasso', d2: 1 }, wand: { n: 'Magic Wand', ic: 'psWand', key: 'W', g: 'wand', d2: 1 } });
+const psuSelK = key => { const sh = SHEETS[key]; return Math.min(6, 1600 / (Math.max(sh.w, sh.h) + 2 * BLEED)); };
+function psuSelNew(key) { const sh = SHEETS[key], k = psuSelK(key), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round((sh.w + 2 * BLEED) * k)); cv.height = Math.max(1, Math.round((sh.h + 2 * BLEED) * k)); return { sheet: key, cv, k, x: cv.getContext('2d', { willReadFrequently: true }) }; }
+CIE.sel = {
+  get: key => PSU.sel && (!key || PSU.sel.sheet === key) ? PSU.sel : null,
+  /* combine a new shape (a canvas the size of the selection, white where selected) with the selection: new, add, sub, int */
+  apply(N, mode) { const cur = PSU.sel; if (cur && cur.sheet === N.sheet && mode && mode !== 'new') { const x = cur.x; x.save(); x.globalCompositeOperation = { add: 'source-over', sub: 'destination-out', int: 'destination-in' }[mode]; x.drawImage(N.cv, 0, 0); x.restore(); this.scan(cur); }
+    else { if (mode === 'sub' || mode === 'int') { this.set(null); return; } this.scan(N); PSU.sel = N.b ? N : null; } if (PSU.sel && !PSU.sel.b) PSU.sel = null; if (PSU.sel) PSU.selLast = PSU.sel; psuSelChanged(); },
+  set(N) { if (PSU.sel) PSU.selLast = PSU.sel; PSU.sel = N; if (N) this.scan(N); if (N && !N.b) PSU.sel = null; psuSelChanged(); },
+  /* bounds, the on/off grid and the edge path (runs between selected and unselected pixels) */
+  scan(N) { const { cv, k } = N, W = cv.width, Hh = cv.height, d = N.x.getImageData(0, 0, W, Hh).data, on = new Uint8Array(W * Hh); let x0 = W, y0 = Hh, x1 = -1, y1 = -1;
+    for (let y = 0, i = 0; y < Hh; y++) for (let x = 0; x < W; x++, i++) if (d[i * 4 + 3] >= 128) { on[i] = 1; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    N.on = on; N.path = null; N.dev = null; N.devK = null; if (x1 < 0) { N.b = null; return; } N.b = { x: x0 / k - BLEED, y: y0 / k - BLEED, w: (x1 - x0 + 1) / k, h: (y1 - y0 + 1) / k };
+    const p = new Path2D(); for (let y = Math.max(0, y0); y <= y1 + 1; y++) { let run = -1; for (let x = x0; x <= x1 + 1; x++) { const a = y > 0 && x <= x1 ? on[(y - 1) * W + x] : 0, b = y < Hh && x <= x1 ? on[y * W + x] : 0; if (a !== b) { if (run < 0) run = x; } else if (run >= 0) { p.moveTo(run, y); p.lineTo(x, y); run = -1; } } }
+    for (let x = Math.max(0, x0); x <= x1 + 1; x++) { let run = -1; for (let y = y0; y <= y1 + 1; y++) { const a = x > 0 && y <= y1 ? on[y * W + x - 1] : 0, b = x < W && y <= y1 ? on[y * W + x] : 0; if (a !== b) { if (run < 0) run = y; } else if (run >= 0) { p.moveTo(x, run); p.lineTo(x, y); run = -1; } } }
+    N.path = p; },
+  has: (key, mx, my) => { const N = PSU.sel; if (!N || N.sheet !== key || !N.on) return false; const px = Math.floor((mx + BLEED) * N.k), py = Math.floor((my + BLEED) * N.k); return px >= 0 && py >= 0 && px < N.cv.width && py < N.cv.height && !!N.on[py * N.cv.width + px]; },
+  /* the selection drawn into a layer's own pixel space (m: the layer's matrix from its pixels to sheet mm), white where selected */
+  forLayer(m, W, Hh) { const N = PSU.sel; if (!N) return null; const c = document.createElement('canvas'); c.width = W; c.height = Hh; const x = c.getContext('2d'); const inv = m.inverse(); x.setTransform(inv.multiply(new DOMMatrix().translate(-BLEED, -BLEED).scale(1 / N.k))); x.drawImage(N.cv, 0, 0); return c; }
+};
+function psuSelChanged() { psuAnts(); if (PSU.ov) PSU.ov(); psuInfo(null, PSU.lastAt); }
+/* ---------- the overlay over the canvas: marching ants, a shape being drawn, guides, the brush outline ---------- */
+const PSU_LIVE = []; /* painters: (x, map) => void; map(mm x, mm y) → overlay px; later parts add theirs */
+function psuOverlay() {
+  const v = $('#cdview'), cv = $('#cd2d'), sc = $('#psscroll'); if (!v || !cv || !sc || !UI.p2d || S.cd.view === '3d') return;
+  let ov = $('#psuov'); if (!ov) { ov = document.createElement('canvas'); ov.id = 'psuov'; ov.className = 'psu-ov'; ov.setAttribute('aria-hidden', 'true'); v.appendChild(ov); }
+  const dpr = Math.min(2, devicePixelRatio || 1), W = v.clientWidth, Hh = v.clientHeight; if (ov.width !== Math.round(W * dpr) || ov.height !== Math.round(Hh * dpr)) { ov.width = Math.round(W * dpr); ov.height = Math.round(Hh * dpr); ov.style.width = W + 'px'; ov.style.height = Hh + 'px'; }
+  const x = ov.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, ov.width, ov.height);
+  const vr = v.getBoundingClientRect(), cr = cv.getBoundingClientRect(), p = UI.p2d, ox = cr.left - vr.left, oy = cr.top - vr.top, map = (mx, my) => [(ox + (mx + BLEED) * p) * dpr, (oy + (my + BLEED) * p) * dpr];
+  x.save(); x.beginPath(); x.rect(0, 0, sc.clientWidth * dpr, sc.clientHeight * dpr); x.clip();
+  const N = PSU.sel; if (N && N.sheet === S.cd.sheet && N.path) { const s = p / N.k * dpr, key = [s, ox, oy].join();
+    if (N.devK !== key) { N.dev = new Path2D(); N.dev.addPath(N.path, new DOMMatrix([s, 0, 0, s, (ox + BLEED * p * 0) * dpr, oy * dpr])); N.devK = key; }
+    x.lineWidth = 1; x.strokeStyle = '#ffffff'; x.setLineDash([]); x.stroke(N.dev); x.strokeStyle = '#000000'; x.setLineDash([4, 4]); x.lineDashOffset = -(PSU.antT || 0); x.stroke(N.dev); x.setLineDash([]); }
+  for (const f of PSU_LIVE) { try { x.save(); f(x, map, dpr, p); } catch (e) { } finally { x.restore(); } }
+  x.restore(); }
+PSU.ov = psuOverlay;
+/* the ants march a few times a second while there is a selection (not with reduced motion) */
+function psuAnts() { const on = !!(PSU.sel && PSU.sel.sheet === S.cd.sheet && $('#psuov, #cd2d') && S.cd.view !== '3d') && !motionOff(); if (on && !PSU.antI) PSU.antI = setInterval(() => { if (!PSU.sel || !$('#cd2d') || GFX.off) { clearInterval(PSU.antI); PSU.antI = 0; return; } PSU.antT = ((PSU.antT || 0) + 1) % 8; psuOverlay(); }, 180); else if (!on && PSU.antI) { clearInterval(PSU.antI); PSU.antI = 0; } }
+const psuSelMode = e => e.shiftKey && e.altKey ? 'int' : e.shiftKey ? 'add' : e.altKey ? 'sub' : psuTO().smode || 'new';
+const psuFeatherPx = () => Math.max(0, +(psuTO().feather || 0)); /* in print pixels (300 dpi) */
+function psuFeather(N, px) { if (!(px > 0)) return; const r = px / PRINTMM * N.k, c = document.createElement('canvas'); c.width = N.cv.width; c.height = N.cv.height; const x = c.getContext('2d'); x.filter = `blur(${r}px)`; x.drawImage(N.cv, 0, 0); N.x.clearRect(0, 0, c.width, c.height); N.x.drawImage(c, 0, 0); }
+/* marquees and the lasso */
+function psuShapeSel(key, draw, fe) { const N = psuSelNew(key), x = N.x; x.fillStyle = '#fff'; x.setTransform(N.k, 0, 0, N.k, BLEED * N.k, BLEED * N.k); x.beginPath(); draw(x); x.fill(); x.setTransform(1, 0, 0, 1, 0, 0); psuFeather(N, fe); return N; }
+function psuMarqBox(P) { let { x: ax, y: ay } = P.a, bx = P.b.x, by = P.b.y; if (P.sq) { const s = Math.max(Math.abs(bx - ax), Math.abs(by - ay)); bx = ax + Math.sign(bx - ax || 1) * s; by = ay + Math.sign(by - ay || 1) * s; } if (P.ctr) { ax -= bx - ax; ay -= by - ay; } return { x: Math.min(ax, bx), y: Math.min(ay, by), w: Math.abs(bx - ax), h: Math.abs(by - ay) }; }
+const psuMarq = el => ({ d2: 1,
+  down(e, at, P) { P.mode = psuSelMode(e); P.s0 = e.shiftKey; P.a0 = e.altKey; P.a = at; P.b = at; P.el = el;
+    if (P.mode === 'new' && !e.shiftKey && !e.altKey && CIE.sel.has(at.sheet, at.x, at.y)) { P.mv = { x0: at.x, y0: at.y, N: PSU.sel }; } /* drag inside: move the selection outline */
+    PSU.live = P; },
+  move(e, at, P) { if (!at) return; P.b = at; P.sq = e.shiftKey && !P.s0; P.ctr = e.altKey && !P.a0; P.moved = P.moved || Math.hypot((at.x - P.a.x) * UI.p2d, (at.y - P.a.y) * UI.p2d) > 3; if (P.mv && P.moved) { const N = P.mv.N; N.off = [at.x - P.mv.x0, at.y - P.mv.y0]; } psuOverlay(); psuInfo(e, at); },
+  up(e, at, P) { PSU.live = null; if (P.mv) { const N = P.mv.N; if (P.moved && N.off) psuSelShift(N, N.off[0], N.off[1]); delete N.off; psuOverlay(); return; }
+    if (!P.moved) { if (P.mode === 'new') CIE.sel.set(null); psuOverlay(); return; }
+    const B = psuMarqBox(P); CIE.sel.apply(psuShapeSel(P.a.sheet, x => el ? x.ellipse(B.x + B.w / 2, B.y + B.h / 2, B.w / 2, B.h / 2, 0, 0, Math.PI * 2) : x.rect(B.x, B.y, B.w, B.h), psuFeatherPx()), P.mode); } });
+PSU_PTR.marq = psuMarq(false); PSU_PTR.emarq = psuMarq(true);
+PSU_PTR.lasso = { d2: 1, down(e, at, P) { P.mode = psuSelMode(e); P.pts = [at]; P.lasso = 1; PSU.live = P; }, move(e, at, P) { if (!at) return; const l = P.pts[P.pts.length - 1]; if (Math.hypot(at.x - l.x, at.y - l.y) * UI.p2d > 2) { P.pts.push(at); psuOverlay(); } },
+  up(e, at, P) { PSU.live = null; if (P.pts.length < 3) { if (P.mode === 'new') CIE.sel.set(null); psuOverlay(); return; } CIE.sel.apply(psuShapeSel(P.pts[0].sheet, x => { P.pts.forEach((q, i) => x[i ? 'lineTo' : 'moveTo'](q.x, q.y)); x.closePath(); }, psuFeatherPx()), P.mode); } };
+PSU_LIVE.push((x, map, dpr) => { const P = PSU.live; if (!P) return; x.lineWidth = 1; const st = () => { x.strokeStyle = '#fff'; x.setLineDash([]); x.stroke(); x.strokeStyle = '#000'; x.setLineDash([4, 4]); x.stroke(); };
+  if (P.mv && P.mv.N.off) { const N = P.mv.N, [a, b] = map(N.off[0] - BLEED, N.off[1] - BLEED), [c, d] = map(-BLEED, -BLEED); x.translate(a - c, b - d); x.strokeStyle = '#fff'; x.stroke(N.dev); x.setLineDash([4, 4]); x.strokeStyle = '#000'; x.stroke(N.dev); return; }
+  if (P.lasso) { x.beginPath(); P.pts.forEach((q, i) => { const [a, b] = map(q.x, q.y); x[i ? 'lineTo' : 'moveTo'](a, b); }); st(); return; }
+  if (P.el !== undefined && P.moved && P.a && P.b) { const B = psuMarqBox(P), [a, b] = map(B.x, B.y), [c, d] = map(B.x + B.w, B.y + B.h); x.beginPath(); if (P.el) x.ellipse((a + c) / 2, (b + d) / 2, Math.abs(c - a) / 2, Math.abs(d - b) / 2, 0, 0, Math.PI * 2); else x.rect(a + .5, b + .5, c - a, d - b); st(); } });
+function psuSelShift(N, dx, dy) { const c = document.createElement('canvas'); c.width = N.cv.width; c.height = N.cv.height; c.getContext('2d').drawImage(N.cv, 0, 0); N.x.clearRect(0, 0, c.width, c.height); N.x.drawImage(c, Math.round(dx * N.k), Math.round(dy * N.k)); CIE.sel.scan(N); if (!N.b) PSU.sel = null; psuSelChanged(); }
+/* Magic Wand: pixels like the one clicked (Tolerance), touching it (Contiguous) or anywhere, from every layer (Sample All Layers) or the selected one */
+PSU_PTR.wand = { d2: 1, down(e, at) { const o = psuTO(), N = psuSelNew(at.sheet), L = selLayer(), src = CIE.doc.flat(at.sheet, N.k, o.wandAll === false && L && UI.cdSel.sheet === at.sheet ? L : null); if (!src) return;
+    const W = N.cv.width, Hh = N.cv.height, sx = Math.floor((at.x + BLEED) * N.k), sy = Math.floor((at.y + BLEED) * N.k); if (sx < 0 || sy < 0 || sx >= W || sy >= Hh) return;
+    const d = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, Hh).data, out = N.x.createImageData(W, Hh), od = out.data, tol = o.wandTol ?? 32, i0 = (sy * W + sx) * 4, r0 = d[i0], g0 = d[i0 + 1], b0 = d[i0 + 2], a0 = d[i0 + 3];
+    const like = i => Math.max(Math.abs(d[i] - r0), Math.abs(d[i + 1] - g0), Math.abs(d[i + 2] - b0), Math.abs(d[i + 3] - a0)) <= tol;
+    if (o.wandCont === false) { for (let i = 0; i < W * Hh; i++) if (like(i * 4)) od[i * 4 + 3] = 255; }
+    else { const seen = new Uint8Array(W * Hh), st = new Int32Array(W * Hh); let n = 0; st[n++] = sy * W + sx; seen[sy * W + sx] = 1;
+      while (n) { const j = st[--n]; od[j * 4 + 3] = 255; const x = j % W, y = (j / W) | 0; const nb = [x > 0 ? j - 1 : -1, x < W - 1 ? j + 1 : -1, y > 0 ? j - W : -1, y < Hh - 1 ? j + W : -1]; for (const q of nb) if (q >= 0 && !seen[q]) { seen[q] = 1; if (like(q * 4)) st[n++] = q; } } }
+    for (let i = 0; i < od.length; i += 4) if (od[i + 3]) { od[i] = od[i + 1] = od[i + 2] = 255; } N.x.putImageData(out, 0, 0); psuFeather(N, psuFeatherPx()); CIE.sel.apply(N, psuSelMode(e)); } };
+/* options */
+const psuModeBtns = () => { const m = psuTO().smode || 'new'; return `<div class="psu-row" role="group" aria-label="Selection mode" style="gap:2px">${[['new', 'New Selection'], ['add', 'Add to Selection (Shift)'], ['sub', 'Subtract from Selection (Alt)'], ['int', 'Intersect with Selection (Shift+Alt)']].map(([k, t]) => `<button class="psu-btn ${m === k ? 'on' : ''}" data-act="cd-ps-smode" data-k="${k}" title="${t}" aria-pressed="${m === k}" style="height:26px;padding:0 8px">${t.split(' ')[0]}</button>`).join('')}</div>`; };
+const psuFeatherOpt = () => `<label class="pso-opt" title="Feather, in pixels at 300 dpi"><b>Feather</b><input type="number" min="0" max="250" step="1" data-psopt="feather" value="${psuFeatherPx()}" aria-label="Feather">px</label>`;
+PSU_OPTS.marq = PSU_OPTS.emarq = PSU_OPTS.lasso = () => psuModeBtns() + '<span class="pso-sep"></span>' + psuFeatherOpt() + '<span class="pso-hint">Shift adds, Alt subtracts. Drag inside the selection to move it.</span>';
+PSU_OPTS.wand = () => { const o = psuTO(); return psuModeBtns() + `<span class="pso-sep"></span><label class="pso-opt"><b>Tolerance</b><input type="number" min="0" max="255" step="1" data-psopt="wandTol" value="${o.wandTol ?? 32}" aria-label="Tolerance"></label>${psuChk('wandCont', o.wandCont !== false, 'Contiguous')}${psuChk('wandAll', o.wandAll !== false, 'Sample All Layers')}`; };
+PSU_ACTS['cd-ps-smode'] = el => { psuTO().smode = el.dataset.k; save(); renderPsOpts(); };
+/* Select menu */
+function psuSelAll() { const N = psuSelNew(S.cd.sheet); N.x.fillStyle = '#fff'; N.x.fillRect(0, 0, N.cv.width, N.cv.height); CIE.sel.set(N); }
+function psuSelInverse() { const N = PSU.sel; if (!N) return; const M = psuSelNew(N.sheet); M.x.fillStyle = '#fff'; M.x.fillRect(0, 0, M.cv.width, M.cv.height); M.x.globalCompositeOperation = 'destination-out'; M.x.drawImage(N.cv, 0, 0); M.x.globalCompositeOperation = 'source-over'; CIE.sel.set(M); }
+function psuSelGrow(px) { const N = PSU.sel; if (!N || !px) return; const r = Math.abs(px) / PRINTMM * N.k, c = document.createElement('canvas'); c.width = N.cv.width; c.height = N.cv.height; const x = c.getContext('2d');
+  const src = document.createElement('canvas'); src.width = c.width; src.height = c.height; const sx = src.getContext('2d'); if (px < 0) { sx.fillStyle = '#fff'; sx.fillRect(0, 0, c.width, c.height); sx.globalCompositeOperation = 'destination-out'; } sx.drawImage(N.cv, 0, 0); /* contract: grow the outside */
+  const n = Math.min(48, Math.max(12, Math.round(r * 3))); x.drawImage(src, 0, 0); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; for (const f of [1, .5]) x.drawImage(src, Math.cos(a) * r * f, Math.sin(a) * r * f); }
+  N.x.clearRect(0, 0, c.width, c.height); if (px < 0) { N.x.fillStyle = '#fff'; N.x.fillRect(0, 0, c.width, c.height); N.x.globalCompositeOperation = 'destination-out'; } N.x.drawImage(c, 0, 0); N.x.globalCompositeOperation = 'source-over'; CIE.sel.scan(N); if (!N.b) PSU.sel = null; psuSelChanged(); }
+function psuSelLayer(L) { const f = L && findLayer(L.id); if (!f) return; const N = psuSelNew(f.sheet), src = CIE.doc.flat(f.sheet, N.k, L); N.x.drawImage(src, 0, 0); N.x.globalCompositeOperation = 'source-in'; N.x.fillStyle = '#fff'; N.x.fillRect(0, 0, N.cv.width, N.cv.height); N.x.globalCompositeOperation = 'source-over'; CIE.sel.set(N); }
+/* a small dialog over the editor (Feather, Expand, Contract; the filters and pixel adjustments use it too) */
+function psuDlg(o) { const ps = $('#ps'); if (!ps) return; psuDlgClose(false); const d = document.createElement('div'); d.className = 'psu-dlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', o.title);
+  d.innerHTML = `<header>${esc(o.title)}</header><div class="psu-sc">${o.body}</div><footer>${o.preview !== undefined ? `<label class="pso-chk" style="margin-right:auto"><input type="checkbox" data-dlgprev ${o.preview ? 'checked' : ''}>Preview</label>` : ''}<button class="psu-btn" data-dlg="cancel">Cancel</button><button class="psu-btn primary" data-dlg="ok">OK</button></footer>`;
+  ps.appendChild(d); PSU.dlg = { el: d, o }; const f = d.querySelector('input:not([type=checkbox]), select'); if (f) { f.focus(); if (f.select) f.select(); } if (o.input) o.input(d); }
+function psuDlgClose(ok) { const D = PSU.dlg; if (!D) return; PSU.dlg = null; D.el.remove(); if (ok && D.o.ok) D.o.ok(D.el); else if (!ok && D.o.cancel) D.o.cancel(); }
+document.addEventListener('click', e => { const b = e.target instanceof Element && e.target.closest('.psu-dlg [data-dlg]'); if (!b) return; e.stopPropagation(); const D = PSU.dlg; if (D && b.dataset.dlg === 'ok') { D.el.remove(); PSU.dlg = null; if (D.o.ok) D.o.ok(D.el); } else psuDlgClose(false); }, true);
+document.addEventListener('input', e => { const D = PSU.dlg; if (!D || !(e.target instanceof Element) || !D.el.contains(e.target)) return; const t = e.target, pair = t.closest('.psu-sl'); if (pair && t.type === 'range') { const n = pair.querySelector('input[type=number]'); if (n) n.value = t.value; } else if (pair && t.type === 'number') { const r = pair.querySelector('input[type=range]'); if (r) r.value = t.value; } if (D.o.input) D.o.input(D.el); });
+document.addEventListener('keydown', e => { const D = PSU.dlg; if (!D) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); psuDlgClose(false); } else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); e.stopImmediatePropagation(); D.el.remove(); PSU.dlg = null; if (D.o.ok) D.o.ok(D.el); } }, true);
+const psuSl = (k, label, min, max, step, v, unit = '') => `<label class="psu-sl"><span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-k="${k}" aria-label="${label}"><span><input type="number" min="${min}" max="${max}" step="${step}" value="${v}" data-k="${k}" aria-label="${label}">${unit}</span></label>`;
+const psuDlgVal = (d, k) => +(d.querySelector(`input[type=number][data-k="${k}"]`) || d.querySelector(`[data-k="${k}"]`)).value;
+const psuNum = (title, label, v, max, done) => psuDlg({ title, body: psuSl('v', label, 0, max, 1, v, ' px'), ok: d => done(psuDlgVal(d, 'v')) });
+Object.assign(PSU_ACTS, {
+  'cd-ps-selall': () => psuSelAll(), 'cd-ps-desel': () => CIE.sel.set(null), 'cd-ps-resel': () => { const N = PSU.selLast; if (N) { PSU.sel = N; psuSelChanged(); } }, 'cd-ps-selinv': () => psuSelInverse(),
+  'cd-ps-feather': () => PSU.sel && psuNum('Feather Selection', 'Feather Radius', 10, 250, v => { psuFeather(PSU.sel, v); CIE.sel.scan(PSU.sel); psuSelChanged(); }),
+  'cd-ps-expand': () => PSU.sel && psuNum('Expand Selection', 'Expand By', 10, 250, v => psuSelGrow(v)), 'cd-ps-contract': () => PSU.sel && psuNum('Contract Selection', 'Contract By', 10, 250, v => psuSelGrow(-v)),
+  'cd-ps-sellayer': () => psuSelLayer(selLayer())
+});
+psuMenuAdd('select', () => { const has = !!PSU.sel; return [{ sep: 1 }, { label: 'All', act: 'cd-ps-selall', kbd: MOD + 'A' }, { label: 'Deselect', act: 'cd-ps-desel', kbd: MOD + 'D', disabled: !has }, { label: 'Reselect', act: 'cd-ps-resel', kbd: 'Shift+' + MOD + 'D', disabled: !PSU.selLast || has },
+  { label: 'Inverse', act: 'cd-ps-selinv', kbd: 'Shift+' + MOD + 'I', disabled: !has }, { label: 'Layer Pixels', act: 'cd-ps-sellayer', disabled: !selLayer() || selLayer().type === 'adj' }, { sep: 1 },
+  { label: 'Modify', sub: [{ label: 'Feather…', act: 'cd-ps-feather', kbd: 'Shift+F6', disabled: !has }, { label: 'Expand…', act: 'cd-ps-expand', disabled: !has }, { label: 'Contract…', act: 'cd-ps-contract', disabled: !has }] }]; });
+const PSU_SELTOOLS = new Set(['marq', 'emarq', 'lasso', 'wand', 'brush', 'eraser', 'bucket', 'grad']);
+PSU_KEYS.push(e => { const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (c && !e.altKey && k === 'd') { if (e.shiftKey) PSU_ACTS['cd-ps-resel'](); else CIE.sel.set(null); return true; }
+  if (c && e.shiftKey && !e.altKey && k === 'i') { psuSelInverse(); return true; }
+  if (c && e.altKey && k === 'a') { cdAct('cd-selall', { dataset: {} }); return true; }
+  if (c && !e.altKey && !e.shiftKey && k === 'a' && PSU_SELTOOLS.has(S.cd.tool) && S.cd.view !== '3d') { psuSelAll(); return true; } /* with the Move tool Ctrl+A still picks every layer */
+  if (e.shiftKey && e.key === 'F6') { PSU_ACTS['cd-ps-feather'](); return true; }
+  if (!c && PSU.sel && /^(marq|emarq|lasso|wand)$/.test(S.cd.tool) && /^Arrow/.test(e.key)) { const s = (e.shiftKey ? 10 : 1) / PSU.sel.k, d = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; psuSelShift(PSU.sel, d[0], d[1]); return true; }
+  return false; });
+/* the sheet changes or the editor is drawn again: the ants follow */
+{ const base = draw2D; draw2D = function () { const r = base.apply(this, arguments); psuOverlay(); psuAnts(); return r; }; }
 /* ==== bh-psui:js:end ==== */
 /* ---------- 3D export: one zip with the case as a .glb (art built in, lid + disc animations), print files and a preview ---------- */
 const GLTF_URL = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js';
