@@ -9,6 +9,21 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Use as cover art makes your design the project's cover (the old cover stays in its covers). Export it as PNG or JPEG at 3000 or 1500 px.
 - Make one from the + next to the CD Creator's tabs (New cover art), or with CD | Vinyl | Cover art. It saves with the project, travels in the editable design file and opens again after a restart.
 
+## 2.0.110 · 2026-11-26
+
+- Windows (profile, settings and others) open in place with a short fade, instead of flying in from the side.
+- Recent downloads and uploads no longer lists app updates.
+- Web and phone: the drop shadow under the Projects and Albums tabs is no longer cut off into a box.
+
+## 2.0.109 · 2026-11-26
+
+- Crystal is now the default theme for everyone: if you were on Movie, Compass Music Player moves you to Crystal once. Pick Movie again any time under Themes.
+- CD Creator (Advanced): clicking empty space or a part of the case with nothing on it keeps your layer selected, with its transform box, like Photoshop. Press Esc or use Select › Deselect Layers to let go. Dragging a box still selects what it touches.
+- Store albums (verified with a token): their CD and vinyl can't be opened for editing in the CD Creator in any way, which now includes opening one in a Creator tab. You're offered Make My Version instead. Local albums stay editable.
+- Web and phone: ⋯ on a song opens one short menu, in the same order as on the desktop: Rename, Settings (the Details sheet), Share, Export, Move (to another disc, another project or Undesignated) and Duplicate (to another project), then Remove.
+- Web and phone: ⋯ on a disc and on a project starts with Rename, Settings, Share and Export. The project's Settings sheet holds its type, logo, the Undesignated drawer and the Untitled link. ⋯ on a project in the Library also has Move, into or out of folders.
+- Web on a computer: themes are for the desktop app and phones. The browser uses the plain look, light or dark, and Settings points to the desktop app for themes. Themes you get on the web still work on your phone and in the desktop app.
+
 ## 2.0.108 · 2026-11-26
 
 - Crystal is the default theme, on your computer and on your phone (also if you own Movie; you can still pick Movie).

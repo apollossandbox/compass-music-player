@@ -83,7 +83,8 @@ let fails = 0, passes = 0; const ok = (cond, what, info) => { if (cond) { passes
     [x, y] = await ctr(I.C); await click(x, y, ['Shift']); ok(await sel() === 'AC', 'Shift-click adds a layer', await sel());
     [x, y] = await ctr(I.B); await click(x, y, ['Control']); ok(await sel() === 'ABC', 'Ctrl-click adds a layer', await sel());
     [x, y] = await ctr(I.A); await click(x, y, ['Control']); ok(await sel() === 'BC', 'Ctrl-click takes one out', await sel());
-    [x, y] = await at(60, 100); await click(x, y); ok(await sel() === '', 'clicking empty space lets go');
+    [x, y] = await at(60, 100); await click(x, y); ok(await sel() === 'BC', 'clicking empty space keeps the selection (like Photoshop)', await sel());
+    await w.keyboard.press('Escape'); await sleep(100); ok(await sel() === '', 'Esc lets go', await sel());
     let [p0, q0] = await at(8, 22), [p1, q1] = await at(70, 56);
     await M.move(p0, q0); await M.down(); await M.move((p0 + p1) / 2, (q0 + q1) / 2, { steps: 4 }); await M.move(p1, q1, { steps: 4 }); await sleep(100); await shot('cd-marquee'); await M.up(); await sleep(80);
     ok(await sel() === 'AB', 'dragging a box on empty space selects the layers it touches', await sel());

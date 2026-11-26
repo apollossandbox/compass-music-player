@@ -66,7 +66,7 @@ const menuItem = (p, label) => p.locator('#ctx .ctx-i', { hasText: label }).firs
     await c.keyboard.press('Control+Shift+z'); await sleep(900);
     ok(Math.abs((await mainL()).x - lx1) < 1e-6, 'Ctrl+Shift+Z redoes it');
     /* tabs, the workspace's panels and the Content Drawer, in the window */
-    const other = await cev(() => { const open = cdTabs(cdCol()); const x = cdList().find(c => !open.includes(c.id)); return x ? x.id : null; });
+    const other = await cev(() => { const open = cdTabs(cdCol()); const x = cdList().find(c => !open.includes(c.id) && !cdNoEdit(c)); /* a Store album's CD can't be opened for editing */ return x ? x.id : null; });
     if (other) { await cev(id => act('cd-tabopen', { dataset: { id } }), other); await sleep(900); ok(await ev(id => (S.cd.tabs || []).some(k => k.startsWith(id)), other), "a tab opened in the window is in the main window's tabs too"); await cev(id => act('cd-tabopen', { dataset: { id } }), CID); await sleep(700); }
     await c.locator('#psumenu [data-k="window"]').click(); await sleep(200);
     const hasHist = await cev(() => !!psuWhere('history')); await menuItem(c, 'History').click(); await sleep(700);
