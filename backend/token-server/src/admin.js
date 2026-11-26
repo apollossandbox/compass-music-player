@@ -1,44 +1,100 @@
-// The Compass release site (/admin): sign in with Google, create releases, upload songs and covers, make card codes,
-// set chart codes (UPC, ISRC) and see sales with the weekly report (bh-charts). Movie look: gunmetal panels, chrome buttons, silver main button.
+// The Compass admin panel (/admin): laid out like Compass Music Player, a left sidebar and one page per item. Sign in with Google
+// (or, only when the Worker runs with DEV_AUTH=1 for local tests, a dev:<uid>:<email> token). Pages use hash routes (#/releases/<id>).
+// Pages: Overview, Releases (album folders, the release editor: details, songs, cover, CD kit, chart codes, checkout), Artists,
+// Store front, Codes, Accounts, Profiles, Reports, Sales & charts, Logs, Audit, Settings. Its own routes are in src/panel-api.js.
+// Movie look: gunmetal panels, chrome buttons, silver main button; light mode is Movie's silver version.
 import { checkUpc, checkIsrc, gtinOk, isrcDash, chartStatus, songsOf, jparse, AUDIO, PRICE_FLOOR } from './charts.js';
 const SHARED = [gtinOk, checkUpc, checkIsrc, chartStatus].map(f => f.toString()).join('\n') + `\nconst isrcDash = ${isrcDash}, songsOf = ${songsOf}, jparse = ${jparse}, AUDIO = ${AUDIO}, PRICE_FLOOR = ${PRICE_FLOOR};`; // the same checks as the server
-export const adminPage = cfg => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Compass Releases</title>
+const LOGO = '<path d="M50.73 81.62 L49.15 80.91 L47.57 80.14 L46.00 79.31 L44.43 78.42 L42.87 77.47 L41.33 76.47 L39.81 75.41 L38.31 74.30 L36.83 73.13 L35.38 71.92 L33.96 70.67 L32.57 69.37 L31.22 68.04 L29.90 66.67 L28.63 65.26 L27.40 63.82 L26.22 62.35 L25.08 60.86 L24.00 59.35 L22.97 57.82 L22.00 56.27 L21.08 54.70 L20.22 53.13 L19.42 51.55 L18.69 49.97 L18.02 48.39 L17.41 46.81 L16.88 45.24 L16.41 43.68 L16.01 42.13 L15.67 40.60 L15.41 39.09 L15.22 37.59 L15.10 36.13 L15.06 34.69 L15.08 33.29 L15.18 31.91 L15.34 30.58 L15.58 29.28 L15.89 28.03 L16.27 26.83 L16.72 25.67 L17.23 24.56 L17.82 23.50 L18.47 22.49 L19.18 21.55 L19.96 20.66 L20.79 19.83 L21.69 19.06 L22.65 18.36 L23.66 17.72 L24.73 17.15 L25.84 16.64 L27.01 16.21 L28.23 15.84 L29.48 15.54 L30.79 15.31 L32.13 15.16 L33.50 15.07 L34.91 15.06 L36.36 15.12 L37.83 15.25 L39.32 15.45 L40.84 15.72 M49.27 18.38 L50.85 19.09 L52.43 19.86 L54.00 20.69 L55.57 21.58 L57.13 22.53 L58.67 23.53 L60.19 24.59 L61.69 25.70 L63.17 26.87 L64.62 28.08 L66.04 29.33 L67.43 30.63 L68.78 31.96 L70.10 33.33 L71.37 34.74 L72.60 36.18 L73.78 37.65 L74.92 39.14 L76.00 40.65 L77.03 42.18 L78.00 43.73 L78.92 45.30 L79.78 46.87 L80.58 48.45 L81.31 50.03 L81.98 51.61 L82.59 53.19 L83.12 54.76 L83.59 56.32 L83.99 57.87 L84.33 59.40 L84.59 60.91 L84.78 62.41 L84.90 63.87 L84.94 65.31 L84.92 66.71 L84.82 68.09 L84.66 69.42 L84.42 70.72 L84.11 71.97 L83.73 73.17 L83.28 74.33 L82.77 75.44 L82.18 76.50 L81.53 77.51 L80.82 78.45 L80.04 79.34 L79.21 80.17 L78.31 80.94 L77.35 81.64 L76.34 82.28 L75.27 82.85 L74.16 83.36 L72.99 83.79 L71.77 84.16 L70.52 84.46 L69.21 84.69 L67.87 84.84 L66.50 84.93 L65.09 84.94 L63.64 84.88 L62.17 84.75 L60.68 84.55 L59.16 84.28" fill="none" stroke="currentColor" stroke-width="6.6" stroke-linecap="butt"/><ellipse cx="50.00" cy="50.00" rx="4.4" ry="2.9" transform="rotate(45 50.00 50.00)" fill="currentColor"/>';
+const P = { // 24 x 24 line icons, the same set the desktop app draws
+  home: 'M4 11l8-7 8 7v9H4z', disc: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4',
+  music: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 20h.01M20 14h.01',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  flag: 'M5 21V4M5 4h12l-2.5 4.5L17 13H5', chart: 'M4 20V11M10 20V5M16 20v-8M21 20H3', list: 'M4 6h16M4 12h16M4 18h10', shield: 'M12 21s8-4 8-10V5l-8-3-8 3v6c0 6 8 10 8 10zM9 12l2 2 4-4',
+  gear: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z',
+  menu: 'M4 6h16M4 12h16M4 18h16', chevR: 'M9 6l6 6-6 6', x: 'M6 6l12 12M18 6 6 18', chevL: 'M15 18l-6-6 6-6', folder: 'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  out: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', sun: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4', auto: 'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM12 3v18',
+  plus: 'M12 5v14M5 12h14', up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6', refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+};
+const I = (n, sz = 20) => '<svg class="ic" width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + P[n] + '"/></svg>';
+const logo = (sz, cls = '') => '<svg class="logo ' + cls + '" width="' + sz + '" height="' + sz + '" viewBox="0 0 100 100" aria-hidden="true">' + LOGO + '</svg>';
+// the sidebar: [route, label, icon] in groups; a page is anything opened from here, and has no back button
+const NAV = [[null, [['overview', 'Overview', 'home']]], ['Catalog', [['releases', 'Releases', 'disc'], ['artists', 'Artists', 'mic'], ['store', 'Store front', 'music'], ['codes', 'Codes', 'qr']]],
+  ['People', [['accounts', 'Accounts', 'user'], ['profiles', 'Profiles', 'users'], ['reports', 'Reports', 'flag']]], ['Money', [['sales', 'Sales & charts', 'chart']]], ['System', [['logs', 'Logs', 'list'], ['audit', 'Audit', 'shield'], ['settings', 'Settings', 'gear']]]];
+const nav = () => NAV.map(([h, items]) => (h ? '<div class="shead">' + h + '</div>' : '') + items.map(([r, t, ic]) => '<a class="navbtn" href="#/' + r + '" data-r="' + r + '">' + I(ic) + '<span>' + t + '</span><em id="nb-' + r + '"></em></a>').join('')).join('');
+const head = (title, sub, right = '') => '<header class="ph"><div><h1>' + title + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (right ? '<div class="ph-r">' + right + '</div>' : '') + '</header>';
+
+export const adminPage = (cfg, dev = false) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compass Admin</title>
+<script>try { var t = localStorage.getItem('cpTheme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) { }</script>
 <style>
-:root { --bg: #06080c; --panel: #0f131a; --panel2: #171d27; --line: #2a3240; --ink: #eef3fa; --ink2: #b7c2d3; --ink3: #95a1b4; --acc: #78bcff; --ok: #5fe39a; --bad: #ff8a8a; --warn: #ffcf6b; color-scheme: dark;
-  --btn: linear-gradient(#2e3846, #1b222c 50%, #131820 51%, #1e2530); --btnb: #3d4a5e; --btnsh: inset 0 1px 0 rgba(255,255,255,.16), 0 1px 3px rgba(0,0,0,.55); --silver: linear-gradient(#ffffff, #d6dce4 48%, #b5bfcb 52%, #e6eaef); --onsilver: #0b0f17; --silverb: #7f8a99; }
-@media (prefers-color-scheme: light) { :root { --bg: #d9dee5; --panel: #f4f6f9; --panel2: #e3e7ed; --line: #a8b2bf; --ink: #0b111b; --ink2: #2c3747; --ink3: #4a5668; --acc: #0d5bb8; --ok: #11743a; --bad: #b3261e; --warn: #7a4f00; color-scheme: light;
-  --btn: linear-gradient(#fdfdfe, #e4e8ed 50%, #d3d9e0 51%, #eef1f4); --btnb: #9aa5b4; --btnsh: inset 0 1px 0 #fff, 0 1px 2px rgba(0,0,0,.2); --silver: linear-gradient(#ffffff, #c2cad5 48%, #98a4b4 52%, #cfd6df); --onsilver: #0b111b; --silverb: #566173; } }
-* { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Arial, Helvetica, sans-serif; }
-main { max-width: 980px; margin: 0 auto; padding: 28px 16px 60px; } h1 { font-size: 28px; margin: 0; } h2 { font-size: 17px; margin: 0 0 12px; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; } .faint { color: var(--ink3); } .small { font-size: 14px; }
-button, .btn { font: inherit; font-weight: 700; border: 1px solid var(--btnb); background: var(--btn); box-shadow: var(--btnsh); color: var(--ink); border-radius: 10px; padding: 8px 15px; cursor: pointer; }
-button.primary { background: var(--silver); color: var(--onsilver); border-color: var(--silverb); } button:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0,0,0,.4); } button:disabled { opacity: .5; cursor: default; }
+:root { --bg: #06080c; --panel: #0f131a; --panel2: #171d27; --line: #2a3240; --ink: #eef3fa; --ink2: #c3cddc; --ink3: #9aa6b9; --acc: #78bcff; --ok: #5fe39a; --bad: #ff8a8a; --warn: #ffcf6b; color-scheme: dark;
+  --field: #090c11; --fieldsh: inset 0 2px 4px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.04);
+  --btn: linear-gradient(180deg, #414955 0%, #2a3039 50%, #1f242b 51%, #262c34 100%); --btnb: #07090c; --btnsh: inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(0,0,0,.35), 0 3px 7px -2px rgba(0,0,0,.65);
+  --silver: linear-gradient(180deg, #ffffff 0%, #e4e8ed 46%, #c8ced6 54%, #e9edf1 100%); --onsilver: #10141a; --silverb: #7a828d; --silversh: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 2px rgba(0,0,0,.14), 0 2px 0 #4d545d, 0 5px 10px -3px rgba(0,0,0,.7);
+  --card: linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.02) 40%, rgba(120,170,255,.03)), #0f131a; --cardb: rgba(205,225,255,.13); --cardsh: inset 0 1px 0 rgba(255,255,255,.10), 0 14px 36px -18px rgba(0,0,0,.8);
+  --sb: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0) 22%), linear-gradient(170deg, #24272d, #0d0e11); --sbline: rgba(196,218,255,.14);
+  --navon: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); --navonsh: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.35), 0 2px 6px -2px rgba(0,0,0,.5); --hover: rgba(255,255,255,.06);
+  --ground: radial-gradient(1100px 680px at 88% -12%, rgba(70,130,255,.13), transparent 62%), linear-gradient(180deg, #080b11, #05070a); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #d9dee5; --panel: #f4f6f9; --panel2: #e3e7ed; --line: #a8b2bf; --ink: #0b111b; --ink2: #273243; --ink3: #45526a; --acc: #0d5bb8; --ok: #11743a; --bad: #b3261e; --warn: #7a4f00; color-scheme: light;
+  --field: #f7f9fb; --fieldsh: inset 0 2px 3px rgba(40,55,80,.16), inset 0 -1px 0 #fff;
+  --btn: linear-gradient(180deg, #ffffff 0%, #e8ecf0 46%, #cdd3db 54%, #eef1f4 100%); --btnb: #8d95a0; --btnsh: inset 0 1px 0 #fff, inset 0 -2px 2px rgba(60,75,95,.14), 0 1px 0 #7f8893, 0 3px 6px -2px rgba(40,55,80,.35);
+  --silver: linear-gradient(#ffffff, #c2cad5 48%, #98a4b4 52%, #cfd6df); --onsilver: #0b111b; --silverb: #566173; --silversh: inset 0 1px 0 #fff, inset 0 -2px 2px rgba(0,0,0,.12), 0 2px 0 #6b7584, 0 5px 10px -3px rgba(30,45,70,.35);
+  --card: linear-gradient(160deg, rgba(255,255,255,.97), rgba(240,243,247,.94) 46%, rgba(222,227,234,.95)); --cardb: #b4bcc7; --cardsh: inset 0 1px 0 #fff, 0 10px 26px -18px rgba(30,45,70,.45);
+  --sb: repeating-linear-gradient(90deg, rgba(255,255,255,0) 0 2px, rgba(255,255,255,.22) 2px 3px), linear-gradient(170deg, #f2f4f7, #c7cdd5); --sbline: #a9b2be;
+  --navon: linear-gradient(180deg, #ffffff, #dde2e8); --navonsh: inset 0 1px 0 #fff, 0 1px 0 #9aa3ae, 0 3px 6px -3px rgba(30,45,70,.45); --hover: rgba(255,255,255,.5);
+  --ground: repeating-linear-gradient(90deg, rgba(255,255,255,0) 0 2px, rgba(255,255,255,.18) 2px 3px), radial-gradient(1000px 600px at 85% -10%, rgba(255,255,255,.9), transparent 60%), linear-gradient(180deg, #e6e9ed, #cfd5dc); } }
+:root[data-theme="light"] { --bg: #d9dee5; --panel: #f4f6f9; --panel2: #e3e7ed; --line: #a8b2bf; --ink: #0b111b; --ink2: #273243; --ink3: #45526a; --acc: #0d5bb8; --ok: #11743a; --bad: #b3261e; --warn: #7a4f00; color-scheme: light;
+  --field: #f7f9fb; --fieldsh: inset 0 2px 3px rgba(40,55,80,.16), inset 0 -1px 0 #fff;
+  --btn: linear-gradient(180deg, #ffffff 0%, #e8ecf0 46%, #cdd3db 54%, #eef1f4 100%); --btnb: #8d95a0; --btnsh: inset 0 1px 0 #fff, inset 0 -2px 2px rgba(60,75,95,.14), 0 1px 0 #7f8893, 0 3px 6px -2px rgba(40,55,80,.35);
+  --silver: linear-gradient(#ffffff, #c2cad5 48%, #98a4b4 52%, #cfd6df); --onsilver: #0b111b; --silverb: #566173; --silversh: inset 0 1px 0 #fff, inset 0 -2px 2px rgba(0,0,0,.12), 0 2px 0 #6b7584, 0 5px 10px -3px rgba(30,45,70,.35);
+  --card: linear-gradient(160deg, rgba(255,255,255,.97), rgba(240,243,247,.94) 46%, rgba(222,227,234,.95)); --cardb: #b4bcc7; --cardsh: inset 0 1px 0 #fff, 0 10px 26px -18px rgba(30,45,70,.45);
+  --sb: repeating-linear-gradient(90deg, rgba(255,255,255,0) 0 2px, rgba(255,255,255,.22) 2px 3px), linear-gradient(170deg, #f2f4f7, #c7cdd5); --sbline: #a9b2be;
+  --navon: linear-gradient(180deg, #ffffff, #dde2e8); --navonsh: inset 0 1px 0 #fff, 0 1px 0 #9aa3ae, 0 3px 6px -3px rgba(30,45,70,.45); --hover: rgba(255,255,255,.5);
+  --ground: repeating-linear-gradient(90deg, rgba(255,255,255,0) 0 2px, rgba(255,255,255,.18) 2px 3px), radial-gradient(1000px 600px at 85% -10%, rgba(255,255,255,.9), transparent 60%), linear-gradient(180deg, #e6e9ed, #cfd5dc); }
+* { box-sizing: border-box; } html { background: var(--bg); } body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 Arial, Helvetica, sans-serif; min-height: 100vh; }
+a { color: var(--acc); } h1 { font-size: 30px; line-height: 1.2; margin: 0; } h2 { font-size: 19px; margin: 0 0 12px; } h3 { font-size: 16px; margin: 0 0 8px; }
+.faint { color: var(--ink3); } .small { font-size: 14px; } .ic { flex: none; display: block; }
+button, .btn { font: inherit; font-size: 15px; font-weight: 700; border: 1px solid var(--btnb); background: var(--btn); box-shadow: var(--btnsh); color: var(--ink); border-radius: 999px; padding: 8px 17px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; line-height: 1.3; white-space: nowrap; }
+button:hover:not(:disabled), .btn:hover { filter: brightness(1.1); } button.primary, .btn.primary { background: var(--silver); color: var(--onsilver); border-color: var(--silverb); box-shadow: var(--silversh); }
+button:active:not(:disabled), .btn:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0,0,0,.4); } button:disabled { opacity: .5; cursor: default; }
+button.link { background: none; border: 0; box-shadow: none; color: var(--acc); padding: 4px 6px; font-weight: 700; } button.danger { color: var(--bad); } button.sm { padding: 4px 12px; font-size: 14px; }
+.ib { padding: 7px; border-radius: 999px; } .ib.flat { background: none; border-color: transparent; box-shadow: none; color: var(--ink2); } .ib.flat:hover { background: var(--hover); color: var(--ink); }
 :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
-.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid var(--line); color: var(--ink2); background: var(--panel); } .badge.ok { color: var(--ok); border-color: currentColor; } .badge.bad { color: var(--bad); border-color: currentColor; } .badge.warn { color: var(--warn); border-color: currentColor; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid var(--line); color: var(--ink2); background: var(--panel2); white-space: nowrap; } .badge.ok { color: var(--ok); border-color: currentColor; } .badge.bad { color: var(--bad); border-color: currentColor; } .badge.warn { color: var(--warn); border-color: currentColor; } .badge.acc { color: var(--acc); border-color: currentColor; }
 .warn { color: var(--warn); font-weight: 700; margin: 8px 0 0; } .field-msg { font-size: 14px; margin-top: 2px; text-transform: none; letter-spacing: 0; font-weight: 400; } .field-msg.ok { color: var(--ok); } .field-msg.bad { color: var(--bad); font-weight: 700; } input.bad { border-color: var(--bad); }
 .ready { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--panel2); font-size: 15px; } .ready ul { margin: 6px 0 0; padding-left: 20px; color: var(--ink2); }
 .isrc { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 4px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); } .isrc > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .isrc .field-msg { grid-column: 1 / -1; }
-.note { border-left: 4px solid var(--acc); background: var(--panel2); border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; } .note.off { border-left-color: var(--warn); } .note code { font-size: 14px; color: var(--ink); }
+.note { border-left: 4px solid var(--acc); background: var(--panel2); border-radius: 10px; padding: 12px 16px; margin: 0 0 16px; } .note.off { border-left-color: var(--warn); } .note.bad { border-left-color: var(--bad); } .note code { font-size: 14px; color: var(--ink); }
 .totals { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; } .totals div { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-width: 130px; } .totals b { display: block; font-size: 22px; } .totals span { color: var(--ink2); font-size: 14px; }
-@media (max-width: 640px) { .isrc { grid-template-columns: 1fr; } }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
-.rel { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); cursor: pointer; } .rel.on { border-color: var(--ink); }
-.rel img, .rel .ph { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--panel); } .rel b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
-input, textarea { font: inherit; color: var(--ink); background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; text-transform: none; letter-spacing: 0; font-weight: 400; }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; } .check { flex-direction: row; align-items: center; gap: 8px; text-transform: none; font-size: 16px; color: var(--ink); }
-.drop { border: 2px dashed var(--line); border-radius: 14px; padding: 22px; text-align: center; color: var(--ink2); } .drop.over { border-color: var(--ink); color: var(--ink); }
-.files { list-style: none; margin: 10px 0 0; padding: 0; } .files li { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); } .files li button { padding: 3px 9px; font-size: 12px; }
-.acc-tbl { max-height: 460px; overflow: auto; border: 1px solid var(--line, #2a3240); border-radius: 12px; } .acc-tbl table { width: 100%; border-collapse: collapse; font-size: 15px; } .acc-tbl th { position: sticky; top: 0; background: var(--panel, #0f131a); text-align: left; padding: 10px 12px; font-size: 13px; color: var(--ink2, #b7c2d3); } .acc-tbl td { padding: 10px 12px; border-top: 1px solid var(--line, #2a3240); } .acc-tbl tbody tr { cursor: pointer; } .acc-tbl tbody tr:hover { background: rgba(120,188,255,.1); } .acc-tbl td small { display: block; color: var(--ink2, #b7c2d3); font-size: 12.5px; }
-.acct-h { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin-bottom: 6px; } .acct-h b { font-size: 18px; } code { font-size: 12px; color: var(--ink2); user-select: all; }
-.sub { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); } .sub h3 { font-size: 14px; margin: 0 0 8px; } .inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .inline input, .inline select { flex: 1 1 150px; min-width: 0; }
-select { font: inherit; color: var(--ink); background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
-.tok { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); } .tok button { padding: 3px 9px; font-size: 12px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; } .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font-weight: 700; font-size: 13px; } .chip button { border: 0; background: none; padding: 0 6px; color: var(--ink3); font-size: 15px; line-height: 1; } .chip button:hover { color: var(--bad); }
-.sf { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; } @media (max-width: 860px) { .sf { grid-template-columns: 1fr; } }
-.sf-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; } .sf-bar select { padding: 6px 9px; } .grow { flex: 1; }
+.card { background: var(--card); border: 1px solid var(--cardb); box-shadow: var(--cardsh); border-radius: 18px; padding: 20px 22px; margin-bottom: 18px; } .card > h2:first-child { margin-top: 0; }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; } .card-h h2 { margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.rel { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); cursor: pointer; } .rel:hover { border-color: var(--ink3); } .rel.sel { border-color: var(--acc); box-shadow: 0 0 0 2px var(--acc); } .rel.drag { opacity: .45; }
+.rel img, .rel .ph { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 9px; background: var(--panel); display: block; margin-bottom: 4px; } .rel b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; } .rel .small { line-height: 1.35; }
+.rel .pick { position: absolute; top: 16px; left: 16px; width: 26px; height: 26px; margin: 0; accent-color: var(--acc); cursor: pointer; opacity: 0; } .rel:hover .pick, .rel .pick:checked, .grid.picking .pick, .rel .pick:focus-visible { opacity: 1; }
+.rel .fl { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ink3); }
+label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 700; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
+input, textarea, select { font: inherit; font-size: 16px; color: var(--ink); background: var(--field); box-shadow: var(--fieldsh); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; text-transform: none; letter-spacing: 0; font-weight: 400; min-width: 0; }
+input[type="checkbox"], input[type="radio"] { box-shadow: none; width: 20px; height: 20px; accent-color: var(--acc); } input[type="range"] { padding: 0; box-shadow: none; background: none; border: 0; accent-color: var(--acc); } input[type="color"] { padding: 2px; width: 56px; height: 42px; cursor: pointer; flex: none !important; }
+.switch input { appearance: none; -webkit-appearance: none; width: 52px; height: 30px; border-radius: 999px; background: var(--field); box-shadow: var(--fieldsh); border: 1px solid var(--line); position: relative; cursor: pointer; margin: 0; flex: none; transition: background .2s; }
+.switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--silver); box-shadow: var(--silversh); transition: transform .2s; } .switch input:checked { background: var(--acc); border-color: var(--acc); } .switch input:checked::after { transform: translateX(22px); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; } .check { flex-direction: row; align-items: center; gap: 9px; text-transform: none; font-size: 16px; color: var(--ink); letter-spacing: 0; font-weight: 400; }
+.drop { border: 2px dashed var(--line); border-radius: 14px; padding: 18px; text-align: center; color: var(--ink2); } .drop.over { border-color: var(--acc); color: var(--ink); }
+.files { list-style: none; margin: 10px 0 0; padding: 0; } .files li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); } .files li span { min-width: 0; overflow-wrap: anywhere; }
+.acc-tbl { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; } .acc-tbl.free { max-height: none; }
+table.t { width: 100%; border-collapse: collapse; font-size: 15px; } table.t th { position: sticky; top: 0; background: var(--panel); text-align: left; padding: 10px 12px; font-size: 13px; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; z-index: 1; } table.t td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; } table.t td small { display: block; color: var(--ink2); font-size: 13px; }
+table.t.click tbody tr { cursor: pointer; } table.t.click tbody tr:hover { background: var(--hover); } td.wrap { overflow-wrap: anywhere; } td.nw { white-space: nowrap; }
+.acct-h { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin-bottom: 6px; } .acct-h b { font-size: 20px; } code { font-size: 13px; color: var(--ink2); user-select: all; overflow-wrap: anywhere; }
+.sub { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); } .inline { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; } .inline input, .inline select { flex: 1 1 160px; min-width: 0; } .inline input[type="checkbox"] { flex: none; }
+.tok { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; } .chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 4px 4px 11px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font-weight: 700; font-size: 14px; } .chip button { border: 0; background: none; box-shadow: none; padding: 0 7px; color: var(--ink3); font-size: 16px; line-height: 1; } .chip button:hover { color: var(--bad); }
+.msg { min-height: 22px; margin-top: 8px; } .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); font-weight: 700; } .msg:empty { display: none; }
+pre { background: var(--panel2); border-radius: 10px; padding: 12px; max-height: 300px; overflow: auto; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; } [hidden] { display: none !important; }
+/* Store front editor */
+.sf { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; } @media (max-width: 1100px) { .sf { grid-template-columns: 1fr; } .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sf-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; } .grow { flex: 1; }
 .sf-scale { position: relative; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); background: #0b0b0c; } .sf-scale.over { outline: 2px dashed var(--ink); }
 .sf-page { position: absolute; left: 0; top: 0; transform-origin: 0 0; padding: 28px 32px 30px; font: 14px/1.5 Arial, sans-serif; color: #f4f4f2; }
 .sf-page h1 { margin: 0; font-size: 28px; } .pv-psub { margin: 2px 0 0; color: #85858b; }
@@ -47,93 +103,376 @@ select { font: inherit; color: var(--ink); background: var(--panel2); border: 1p
 .pv-txt small { text-transform: uppercase; letter-spacing: .1em; font-weight: 700; opacity: .8; font-size: 12px; } .pv-txt h2 { font-size: 32px; margin: 4px 0; } .pv-txt p { margin: 0 0 12px; opacity: .85; }
 .pv-btn { display: inline-block; padding: 9px 16px; border-radius: 999px; background: #f4f4f2; color: #0b0b0c; font-weight: 700; font-size: 13px; } .pv-hero.dark .pv-btn { background: #111; color: #fff; }
 .pv-safe { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 2px dashed #3ccf7a; pointer-events: none; }
-.sf-spec { font-size: 13px; color: var(--ink2); } .sf-spec h3 { margin: 0 0 6px; color: var(--ink); font-size: 14px; } .sf-spec ul { margin: 0 0 10px; padding-left: 18px; } .sf-spec li { margin-bottom: 6px; } .sf-spec img { width: 100%; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 8px; display: block; }
-.msg { min-height: 20px; margin-top: 8px; } .msg.ok { color: var(--ok); } .msg.bad { color: var(--bad); }
-pre { background: var(--panel2); border-radius: 10px; padding: 12px; max-height: 260px; overflow: auto; font-size: 13px; } [hidden] { display: none !important; }
-@media (max-width: 640px) { .row, .row3 { grid-template-columns: 1fr; } }
-</style></head><body><main>
-<header><div><h1>Compass Releases</h1><div class="faint small">Albums made here are verified in Compass.</div></div><div id="who"></div></header>
-<section class="card" id="signin"><h2>Sign in</h2><p class="faint">Use the Google account Compass knows as an admin.</p><button class="primary" id="go">Sign in with Google</button><div class="msg bad" id="smsg"></div></section>
-<div id="app" hidden>
-  <section class="card"><header style="margin:0 0 12px"><h2 style="margin:0">Releases</h2><button id="new">New release</button></header><div class="drop" id="zdrop" style="margin-bottom:14px">Drop a Compass .zip here (a project download or a "- disc" export) to make a release from it, or <button id="zpick">choose a zip</button><input type="file" id="zinput" accept=".zip" hidden></div><div class="msg" id="zmsg"></div><div class="grid" id="rels"></div></section>
-  <section class="card" id="sales"><h2>Sales</h2><p class="faint small" style="margin-top:-6px">Paid checkout through Stripe. A sale counts for the charts in the Luminate tracking week (Friday 00:00 to Thursday 23:59, US Eastern) in which the buyer opens the album, if it was paid with a US billing address and not refunded. Free claims, card codes and gifts never count.</p>
-    <div class="note" id="paystate"></div>
-    <div class="inline"><select id="sl-rel" aria-label="Album"></select><select id="sl-week" aria-label="Tracking week"></select><button id="sl-load">Show sales</button><button class="primary" id="sl-report">Download weekly report</button></div>
-    <div class="totals" id="sl-totals"></div><div class="faint small" id="sl-ex"></div>
-    <div class="acc-tbl" style="margin-top:10px"><table><thead><tr><th>Bought (US Eastern)</th><th>Album</th><th>Price</th><th>Billing</th><th>Opened</th><th>Status</th></tr></thead><tbody id="sl-rows"></tbody></table></div><div class="msg" id="sl-msg"></div></section>
-  <section class="card"><h2>Store front</h2><p class="faint small" style="margin-top:-6px">The top of the Music Store in the app. The preview below is drawn the way the app draws it. Leave a box empty to use the default.</p>
-    <div class="sf">
+.sf-spec { font-size: 14px; color: var(--ink2); } .sf-spec h3 { margin: 0 0 6px; color: var(--ink); font-size: 15px; } .sf-spec ul { margin: 0 0 10px; padding-left: 18px; } .sf-spec li { margin-bottom: 6px; } .sf-spec img { width: 100%; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 8px; display: block; }
+/* the shell: a sidebar like the desktop app's, and the page beside it */
+.shell { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+#sidecol { background: var(--sb); border-right: 1px solid var(--sbline); box-shadow: inset -1px 0 0 rgba(255,255,255,.04), 10px 0 30px -24px rgba(0,0,0,.8); position: relative; z-index: 30; }
+#side { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding: 18px 10px 12px; }
+.brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 14px; color: var(--ink); text-decoration: none; } .brand b { display: block; font-size: 17px; } .brand small { display: block; font-size: 13px; color: var(--ink3); font-weight: 700; letter-spacing: .02em; }
+.logo { flex: none; filter: drop-shadow(0 0 1px rgba(128,128,128,.6)) drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+.shead { padding: 18px 12px 6px; font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); font-weight: 700; }
+.navbtn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 12px; border-radius: 13px; color: var(--ink2); text-decoration: none; font-size: 16px; transition: color .2s, background .2s; }
+.navbtn span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .navbtn em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--ink3); } .navbtn em.hot { color: var(--bg); background: var(--acc); border-radius: 999px; padding: 0 8px; }
+.navbtn:hover { color: var(--ink); } .navbtn:not(.on):hover { background: var(--hover); } .navbtn.on { color: var(--ink); background: var(--navon); box-shadow: var(--navonsh); }
+.side-foot { margin-top: auto; padding: 14px 6px 0; border-top: 1px solid var(--sbline); display: flex; flex-direction: column; gap: 10px; } .side-foot .who { font-size: 14px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 6px; } .side-foot .inline { gap: 6px; flex-wrap: nowrap; } .side-foot .inline button:first-child { flex: 1; }
+#main { min-width: 0; padding: 30px 40px 70px; } .page { max-width: 1180px; }
+.ph { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px 18px; margin-bottom: 22px; flex-wrap: wrap; } .ph p { margin: 6px 0 0; color: var(--ink2); font-size: 17px; max-width: 760px; } .ph-r { display: flex; gap: 10px; flex-wrap: wrap; }
+.back { margin-bottom: 14px; padding-left: 10px; }
+#topbar { display: none; } #scrim { display: none; }
+/* overview tiles */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.tile { display: block; text-decoration: none; color: var(--ink); background: var(--card); border: 1px solid var(--cardb); box-shadow: var(--cardsh); border-radius: 18px; padding: 16px 18px; } .tile:hover { border-color: var(--acc); }
+.tile span { display: block; font-size: 14px; font-weight: 700; color: var(--ink2); text-transform: uppercase; letter-spacing: .05em; } .tile b { display: block; font-size: 34px; line-height: 1.2; margin: 6px 0 2px; } .tile small { display: block; font-size: 15px; color: var(--ink2); } .tile.bad b { color: var(--bad); }
+.act { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 2px 14px; padding: 10px 2px; border-top: 1px solid var(--line); } .act:first-child { border-top: 0; } .act .faint { font-size: 14px; } .act div { overflow-wrap: anywhere; }
+/* releases: folders */
+.tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; } .tools input[type="search"] { flex: 1 1 240px; }
+.fchips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; margin-bottom: 6px; scrollbar-width: thin; }
+.fchip { flex: none; font-weight: 700; } .fchip em { font-style: normal; color: var(--ink3); font-weight: 700; } .fchip.on { background: var(--silver); color: var(--onsilver); border-color: var(--silverb); box-shadow: var(--silversh); } .fchip.on em { color: inherit; opacity: .7; } .fchip.over { outline: 3px solid var(--acc); outline-offset: 1px; }
+.selbar { position: sticky; top: 10px; z-index: 5; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 10px 14px; margin-bottom: 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--acc); box-shadow: var(--cardsh); } .selbar b { font-size: 16px; } .selbar select { flex: 0 1 240px; }
+.frow { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); } .frow:first-child { border-top: 0; } .frow input { flex: 1; } .frow em { font-style: normal; color: var(--ink3); font-size: 14px; white-space: nowrap; }
+/* artists */
+.arow { display: flex; gap: 14px; align-items: center; padding: 12px 6px; border-top: 1px solid var(--line); cursor: pointer; border-radius: 10px; } .arow:first-child { border-top: 0; } .arow:hover { background: var(--hover); }
+.av { width: 48px; height: 48px; border-radius: 50%; background: var(--panel2) center/cover; border: 1px solid var(--line); flex: none; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--ink3); font-size: 18px; } .av.big { width: 72px; height: 72px; font-size: 26px; }
+.arow .grow { min-width: 0; } .arow b { font-size: 17px; } .arow .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero { position: relative; height: 200px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel2) center/cover no-repeat; display: flex; align-items: flex-end; overflow: hidden; } .hero span { position: relative; margin: 14px; padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font-size: 14px; font-weight: 700; }
+.swatch { width: 100%; max-width: 360px; height: 90px; border-radius: 14px; border: 1px solid var(--line); background: #111 center/cover no-repeat; display: flex; align-items: center; justify-content: center; } .swatch i { width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle, #ddd 0 14%, #9aa 15% 22%, #e9edf2 23% 100%); box-shadow: 0 4px 12px rgba(0,0,0,.5); }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--field); box-shadow: var(--fieldsh); border: 1px solid var(--line); flex-wrap: wrap; } .seg button { background: none; border-color: transparent; box-shadow: none; padding: 6px 15px; color: var(--ink2); } .seg button.on { background: var(--silver); color: var(--onsilver); border-color: var(--silverb); box-shadow: var(--silversh); }
+.toprow { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); } .toprow:first-child { border-top: 0; } .toprow span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .toprow b { color: var(--ink3); width: 26px; }
+.picklist { max-height: 280px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px; background: var(--field); } .picklist label { padding: 6px 0; border-top: 1px solid var(--line); } .picklist label:first-child { border-top: 0; }
+.switch { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--ink); flex-direction: row; cursor: pointer; }
+.rule { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 12px 0; } .rule div { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; } .rule span { display: block; font-size: 13px; font-weight: 700; color: var(--ink3); text-transform: uppercase; letter-spacing: .04em; } .rule b { font-size: 17px; }
+/* reports, settings */
+.rep { border-top: 1px solid var(--line); padding: 16px 0; } .rep:first-child { border-top: 0; padding-top: 4px; } .rep-h { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: baseline; margin-bottom: 8px; } .rep q { display: block; quotes: none; margin: 6px 0; font-size: 17px; }
+.bubble { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 6px 0; } .bubble small { display: block; color: var(--ink3); font-size: 13px; } .bubble div { overflow-wrap: anywhere; white-space: pre-wrap; }
+.kv { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 0 18px; } .kv > div { padding: 12px 0; border-top: 1px solid var(--line); } .kv > div:nth-child(-n+2) { border-top: 0; } .kv .k { font-weight: 700; } .kv .v { color: var(--ink2); overflow-wrap: anywhere; }
+.signin { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; } .signin .card { width: 100%; max-width: 460px; text-align: left; } .signin .brand { padding: 0 0 18px; }
+.more { display: flex; justify-content: center; margin-top: 14px; } .more:has(> [hidden]) { margin: 0; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; } .clamp.open { display: block; -webkit-line-clamp: unset; }
+@media (max-width: 860px) {
+  .shell { display: block; } #main { padding: 16px 16px 60px; }
+  #topbar { display: flex; position: sticky; top: 0; z-index: 20; align-items: center; gap: 10px; padding: 10px 12px; background: var(--sb); border-bottom: 1px solid var(--sbline); } #topbar b { font-size: 18px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #sidecol { display: contents; } #side { position: fixed; left: 0; top: 0; bottom: 0; height: 100%; width: 284px; max-width: 86vw; transform: translateX(-105%); transition: transform .22s ease; background: var(--sb); border-right: 1px solid var(--sbline); z-index: 30; }
+  .shell.open #side { transform: none; } .shell.open #scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 25; }
+  h1 { font-size: 26px; } .ph p { font-size: 16px; } .card { padding: 16px; border-radius: 16px; }
+  .kv { grid-template-columns: 1fr; } .kv > div.k { border-top: 1px solid var(--line); padding-bottom: 0; } .kv > div.v { border-top: 0; padding-top: 2px; } .kv > div:first-child { border-top: 0; }
+  .act { grid-template-columns: 1fr; } .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tiles .tile:last-child:nth-child(odd) { grid-column: 1 / -1; } .tile { padding: 12px 14px; } .tile b { font-size: 26px; } .tile span { font-size: 12.5px; }
+}
+@media (max-width: 640px) {
+  .row, .row3 { grid-template-columns: 1fr; } .isrc { grid-template-columns: 1fr; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  table.t.stack thead { display: none; } table.t.stack tr { display: block; padding: 10px 12px; border-top: 1px solid var(--line); } table.t.stack tbody tr:first-child { border-top: 0; } table.t.stack td { display: block; border: 0; padding: 2px 0; }
+  table.t.stack td[data-l]::before { content: attr(data-l) ': '; color: var(--ink3); font-size: 13px; font-weight: 700; } table.t.stack td:empty { display: none; } .acc-tbl { max-height: none; }
+  .rel .pick { opacity: 1; } .selbar select { flex: 1 1 100%; }
+}
+</style></head><body>
+<div class="signin" id="signin" hidden><section class="card"><a class="brand">${logo(40)}<div><b>Compass Admin</b><small>Releases, artists and accounts</small></div></a>
+  <h2>Sign in</h2><p class="faint">Use the Google account Compass knows as an admin.</p>
+  ${dev ? '<div class="note off"><b>Local test mode.</b> This Worker runs with DEV_AUTH, so you can sign in as any account ID and email. Never on in production.</div><div class="row"><label>Account ID<input id="dev-uid" value="admin1" autocomplete="off"></label><label>Email<input id="dev-email" value="admin@example.com" autocomplete="off"></label></div><p><button class="primary" id="go">Sign in for local tests</button></p>' : '<button class="primary" id="go">Sign in with Google</button>'}
+  <div class="msg bad" id="smsg"></div></section></div>
+<div class="shell" id="app" hidden>
+<div id="topbar"><button class="ib flat" id="menu" aria-label="Open the menu" aria-controls="side" aria-expanded="false">${I('menu', 24)}</button><b id="tb-title">Overview</b>${logo(26)}</div>
+<div id="sidecol"><aside id="side" aria-label="Admin pages"><a class="brand" href="#/overview">${logo(34)}<div><b>Compass</b><small>Admin</small></div></a>
+  <nav>${nav()}</nav>
+  <div class="side-foot"><div class="who" id="who"></div><div class="inline"><button id="out">${I('out', 18)} Sign out</button><button class="ib" id="theme" title="Theme: automatic" aria-label="Theme: automatic">${I('auto', 18)}</button></div></div></aside></div>
+<div id="scrim"></div>
+<main id="main">
+<!-- ======== Overview ======== -->
+<section class="page" data-page="overview" hidden>${head('Overview', 'How Compass is doing right now.', '<button id="ov-refresh">' + I('refresh', 18) + ' Refresh</button>')}
+  <div class="note off" id="ov-021" hidden></div><div class="tiles" id="ov-tiles"></div>
+  <section class="card"><div class="card-h"><h2>Recent admin activity</h2><a href="#/audit">See all</a></div><div id="ov-recent"><p class="faint">Loading…</p></div></section></section>
+<!-- ======== Releases ======== -->
+<section class="page" data-page="releases" hidden>
+  <div id="rl-list">${head('Releases', 'Albums in the Store and their drafts. Sort them into folders.', '<button id="zpick">Make from a zip</button><button class="primary" id="new">' + I('plus', 18) + ' New release</button>')}
+    <div class="drop" id="zdrop" style="margin-bottom:14px">Drop a Compass .zip here (a project download or a "- disc" export) to make a release from it.<input type="file" id="zinput" accept=".zip" hidden></div><div class="msg" id="zmsg"></div>
+    <div class="tools"><input type="search" id="rl-q" placeholder="Search title, artist or ID" aria-label="Search releases" autocomplete="off"><button id="rl-newf">${I('folder', 18)} New folder</button><button id="rl-manage">Manage folders</button></div>
+    <div class="fchips" id="rl-folders" role="tablist" aria-label="Folders"></div><div class="note off" id="rl-021" hidden></div>
+    <section class="card" id="rl-fman" hidden><div class="card-h"><h2>Folders</h2><button class="sm" id="rl-fclose">Done</button></div>
+      <p class="faint small" style="margin-top:-6px">Rename a folder by typing over its name. Deleting a folder keeps its releases: they go to No folder.</p>
+      <div id="rl-frows"></div><div class="inline" style="margin-top:12px"><input id="rl-fname" placeholder="New folder name, e.g. Deluxe editions" autocomplete="off"><button class="primary" id="rl-fadd">Add folder</button></div><div class="msg" id="rl-fmsg"></div></section>
+    <div class="selbar" id="rl-selbar" hidden><b id="rl-seln"></b><select id="rl-moveto" aria-label="Move to folder"></select><button class="primary" id="rl-move">Move</button><button id="rl-clear">Clear</button></div>
+    <div class="msg" id="rl-msg"></div><div class="grid" id="rels"></div></div>
+  <div id="edit" hidden><button class="back" id="ed-back">${I('chevL', 18)} All releases</button>
+    <header class="ph"><div><h1 id="etitle">New release</h1><p id="esub"></p></div><div class="ph-r" id="eactions"></div></header>
+    <section class="card"><h2>Details</h2>
+    <div class="row"><label>Release ID (a-z, 0-9, -)<input id="f-id" placeholder="artist-album"></label><label>Title<input id="f-title"></label></div>
+    <div class="row3" style="margin-top:14px"><label>Artist<input id="f-artist"></label><label>Price (USD)<input id="f-price" type="number" min="0" step="0.01" value="0"></label><label>Copies (empty = unlimited)<input id="f-size" type="number" min="1" step="1"></label></div>
+    <p class="warn" id="f-pricewarn" role="status" hidden></p>
+    <div class="row3" style="margin-top:14px"><label>Artist profile (Compass username)<input id="f-auser" placeholder="sxteenways" autocomplete="off"><span class="field-msg" id="f-alink"></span></label><label>Theme that comes with it<select id="f-theme"><option value="">None</option><option value="dk">Movie</option><option value="crystal">Crystal</option><option value="classic">Classic</option></select></label><label>Folder<select id="f-folder"></select></label></div>
+    <label style="margin-top:14px">Description<textarea id="f-desc" rows="3"></textarea></label>
+    <div style="display:flex;gap:20px;margin-top:14px;flex-wrap:wrap"><label class="check"><input type="checkbox" id="f-free"> Free to claim</label><label class="check"><input type="checkbox" id="f-listed"> Show in the Store</label><label class="check"><input type="checkbox" id="f-checkout"> Sell with checkout (card payment through Stripe)</label></div></section>
+    <section class="card" id="chartbox"><h2>Chart tracking (Billboard via Luminate)</h2>
+      <div class="row"><label>UPC (UPC-A, 12 digits, or EAN-13)<input id="f-upc" inputmode="numeric" autocomplete="off" placeholder="036000291452"><span class="field-msg" id="f-upcmsg" role="status"></span></label><div class="ready" id="f-ready" role="status"></div></div>
+      <div id="isrcbox" style="margin-top:14px"><h3 style="margin-bottom:2px">ISRC for each song</h3><p class="faint small" style="margin:0 0 4px">Format CC-XXX-YY-NNNNN, with or without dashes. Every song needs its own ISRC, registered with Luminate.</p><div id="isrcs"></div></div></section>
+    <div class="card savebar"><div class="inline"><button class="primary" id="save">Save release</button><span class="faint" id="minted"></span></div><div class="msg" id="emsg"></div></div>
+    <section class="card" id="filesbox" hidden><h2>Songs and cover</h2><div class="drop" id="drop">Drop the <b>Export for release</b> zip here, or songs (WAV, MP3, FLAC), a cover image and the 3D CD, or <button id="pick">choose files</button><input type="file" id="fileinput" multiple hidden></div>
+      <p class="faint small">Songs play in file-name order, so start names with 01, 02… A cover image is saved as the album cover. The zip from <b>Export for release</b> in the app (named <i>Artist - Album (date).zip</i>) fills in everything: numbered songs, cover and the 3D CD case the Store shows. A <b>.glb</b> or the <b>3D CD</b> folder on its own sets just the case.</p><ul class="files" id="files"></ul><div class="msg" id="umsg"></div><p id="kitinfo" style="margin-top:12px"></p></section>
+    <section class="card" id="codesbox" hidden><h2>Card codes</h2><p class="faint" style="margin-top:-4px">One-time codes for QR cards and wholesale are made on the Codes page.</p><a class="btn" id="ed-codes" href="#/codes">Make codes for this release</a></section>
+  </div></section>
+<!-- ======== Artists ======== -->
+<section class="page" data-page="artists" hidden>
+  <div id="ar-list">${head('Artists', 'Artist profiles, their pages, and which releases belong to them.', '<button id="ar-refresh">' + I('refresh', 18) + ' Refresh</button>')}
+    <div class="note off" id="ar-na" hidden></div>
+    <div id="ar-body"><div class="tools"><input type="search" id="ar-q" placeholder="Search artist, username or release" aria-label="Search artists" autocomplete="off"></div>
+      <section class="card"><div class="card-h"><h2>Artist profiles</h2><span class="faint" id="ar-count"></span></div><div id="ar-rows"><p class="faint">Loading…</p></div></section>
+      <section class="card"><h2>Artist names with no profile</h2><p class="faint" style="margin-top:-6px">Releases whose artist is not linked to anyone's Compass profile. Type the username to link them.</p><div id="ar-unl"></div><div class="msg" id="ar-umsg"></div></section></div></div>
+  <div id="ar-edit" hidden><button class="back" id="ae-back">${I('chevL', 18)} All artists</button>
+    <header class="ph"><div class="inline" style="gap:16px;flex-wrap:nowrap;min-width:0"><div class="av big" id="ae-av"></div><div style="min-width:0"><h1 id="ae-title"></h1><p id="ae-sub" style="margin-top:2px"></p></div></div><div class="ph-r"><a class="btn" id="ae-view" target="_blank" rel="noopener">${I('ext', 18)} Open artist page</a></div></header>
+    <section class="card"><label class="switch"><input type="checkbox" id="ae-on"> Artist profile</label><p class="faint" style="margin:8px 0 0">On: they have an artist page and their own CD Player. Off: they keep their social profile; the artist page and CD Player are hidden.</p><div class="msg" id="ae-onmsg"></div></section>
+    <section class="card"><h2>Artist name</h2><p class="faint" style="margin-top:-6px">An artist can change their artist name once a year. Support can allow one more change.</p>
+      <div class="rule" id="ae-rule"></div>
+      <div class="inline"><input id="ae-name" placeholder="Artist name" autocomplete="off"><button class="primary" id="ae-nsave">Change name</button><button id="ae-unlock">Allow a change now (support ticket)</button></div><div class="msg" id="ae-nmsg"></div></section>
+    <section class="card"><h2>Artist page</h2>
+      <label><span>Tagline <span class="faint" id="ae-tagn"></span></span><input id="ae-tag" maxlength="120" placeholder="One line under their name" autocomplete="off"></label>
+      <div class="row" style="margin-top:14px"><label>Accent colour<span class="inline"><input type="color" id="ae-acc" value="#78bcff"><span class="faint small" id="ae-accv" style="text-transform:none;letter-spacing:0;font-weight:400">None</span><button class="sm" id="ae-accx">No accent</button></span></label><label>Featured release<select id="ae-feat"></select></label></div>
+      <div class="sub"><h3>Hero picture</h3><div class="hero" id="ae-hero"><span id="ae-herot">No picture</span></div>
+        <div class="inline" style="margin-top:10px"><button id="ae-hpick">Choose picture</button><button id="ae-hrm" class="danger">Remove</button><input type="file" id="ae-hfile" accept="image/webp,image/jpeg,image/png" hidden><span class="faint small">WebP, JPG or PNG, under 3 MB. Wide pictures work best.</span></div>
+        <label style="margin-top:12px"><span>Focus (what stays in view) <span class="faint" id="ae-posv"></span></span><input type="range" id="ae-pos" min="0" max="100" value="50"></label><div class="msg" id="ae-hmsg"></div></div>
+      <div class="sub"><h3>Top songs</h3><p class="faint small" style="margin:-4px 0 8px">Up to 10, in this order. Leave empty to pick them automatically.</p><div id="ae-top"></div>
+        <div class="inline" style="margin-top:8px"><select id="ae-song" aria-label="Song to add"></select><button id="ae-add">Add song</button></div></div>
+      <div class="sub"><h3>Sections on the page</h3><div class="inline" style="gap:20px"><label class="check"><input type="checkbox" id="ae-s-latest"> Latest release</label><label class="check"><input type="checkbox" id="ae-s-top"> Top songs</label><label class="check"><input type="checkbox" id="ae-s-albums"> Albums</label><label class="check"><input type="checkbox" id="ae-s-about"> About</label></div></div>
+      <div class="sub"><h3>CD Player background</h3><p class="faint small" style="margin:-4px 0 8px">Behind their CDs in the artist's own CD Player.</p>
+        <div class="seg" id="ae-bgk" role="group" aria-label="Background kind"><button data-k="color">Colour</button><button data-k="gradient">Gradient</button><button data-k="image">Picture</button></div>
+        <div class="inline" style="margin-top:10px"><span class="inline" id="ae-bgc"><input type="color" id="ae-c1" value="#11161e" aria-label="Colour"><input type="color" id="ae-c2" value="#3a4a66" aria-label="Second colour"></span><span class="inline" id="ae-bgi"><button id="ae-bpick">Choose picture</button><button id="ae-brm" class="danger">Remove</button><input type="file" id="ae-bfile" accept="image/webp,image/jpeg,image/png" hidden></span></div>
+        <div class="swatch" id="ae-sw" style="margin-top:10px"><i></i></div><div class="msg" id="ae-bmsg"></div></div>
+      <div class="sub inline"><button class="primary" id="ae-save">Save artist page</button></div><div class="msg" id="ae-msg"></div></section>
+    <section class="card"><h2>Releases</h2><p class="faint" style="margin-top:-6px">Releases linked to this artist show on their page and profile.</p><div id="ae-rels"></div>
+      <div class="inline" style="margin-top:10px"><button id="ae-unlink" class="danger">Unlink selected</button></div>
+      <div class="sub"><h3>Link more releases</h3><input type="search" id="ae-lq" placeholder="Search releases" aria-label="Search releases to link" autocomplete="off" style="width:100%;margin-bottom:8px"><div class="picklist" id="ae-others"></div><div class="inline" style="margin-top:10px"><button class="primary" id="ae-link">Link selected</button></div></div>
+      <div class="msg" id="ae-rmsg"></div></section>
+  </div></section>
+<!-- ======== Store front ======== -->
+<section class="page" data-page="store" hidden>${head('Store front', 'The top of the Music Store in the app. The preview is drawn the way the app draws it. Leave a box empty to use the default.')}
+  <section class="card"><div class="sf">
       <div class="sf-left">
         <div class="sf-bar"><span class="faint small">Preview at</span><select id="sf-w"><option value="900">Small window (900 px)</option><option value="1300" selected>Typical window (1300 px)</option><option value="1650">Full HD, full screen (1650 px)</option></select><span class="grow"></span><button id="sf-pick">Choose banner image</button><button id="sf-rm" hidden>Remove image</button><input type="file" id="sf-file" accept="image/jpeg,image/png,image/webp" hidden></div>
         <div class="sf-scale" id="sf-scale"><div class="sf-page" id="sf-page"><h1 id="pv-ptitle"></h1><p class="pv-psub" id="pv-psub"></p><section class="pv-hero" id="pv-hero"><i class="pv-shade" id="pv-shade"></i><div class="pv-txt" id="pv-txt"><small id="pv-kick"></small><h2 id="pv-title"></h2><p id="pv-sub"></p><span class="pv-btn" id="pv-btn"></span></div><span class="pv-safe" id="pv-safe" hidden></span></section></div></div>
-        <label class="check" style="margin-top:8px"><input type="checkbox" id="sf-guides"> Show the safe area on the preview</label>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="sf-guides"> Show the safe area on the preview</label>
         <div class="msg" id="smsg3"></div>
       </div>
       <div class="sf-spec"><h3>Banner image</h3>
         <ul><li><b>3000 × 600 px</b> (5 : 1). JPG, PNG or WebP, under 6 MB.</li><li>Keep faces, logos and text in the art inside the <b>middle 2200 × 440</b>. The left and right edges are cut off in narrow windows; the top and bottom in very wide ones.</li><li>The words sit <b>bottom-left</b> (or centered). Keep the bottom-left <b>1200 × 380</b> calm so they stay readable.</li><li>No image: the banner release's cover is used, cropped the same way.</li></ul>
         <img id="sf-tplimg" alt="Template: safe area, text zone and example text at their real size and place"><button id="sf-tpl">Download the template (3000 × 600)</button></div>
-    </div>
-    <div class="row" style="margin-top:14px"><label>Page title<input id="s-ptitle" placeholder="Music Store"></label><label>Page subtitle<input id="s-psub" placeholder="New releases from artists on Compass."></label></div>
-    <div class="row" style="margin-top:12px"><label>Banner release (what the button opens)<select id="s-feat" style="font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px"></select></label><label>Small label<input id="s-kicker" placeholder="New release"></label></div>
-    <div class="row3" style="margin-top:12px"><label>Banner title<input id="s-title" placeholder="The release's title"></label><label>Banner line<input id="s-sub" placeholder="The artist"></label><label>Button<input id="s-btn" placeholder="View album"></label></div>
-    <div class="row3" style="margin-top:12px"><label>Darkening <span class="faint" id="s-shadev"></span><input id="s-shade" type="range" min="0" max="100" value="75"></label><label>Words<select id="s-ink"><option value="light">White</option><option value="dark">Black</option></select></label><label>Place words<select id="s-align"><option value="left">Bottom left</option><option value="center">Bottom center</option></select></label></div>
-    <div style="margin-top:12px"><button class="primary" id="s-save">Save Store front</button></div><div class="msg" id="smsg2"></div></section>
-  <section class="card"><h2>Accounts</h2><p class="faint small" style="margin-top:-6px">Find someone to change their username, give or take back albums, and set their cloud plan. Their files stay private: this site never opens them.</p>
-    <div class="inline"><input id="a-q" placeholder="@username, account ID or email" autocomplete="off"><button class="primary" id="a-find">Find</button><button id="a-all">All accounts</button></div><div class="msg" id="amsg"></div>
-    <div id="a-list" hidden><div class="inline" style="margin:10px 0"><input id="a-filter" placeholder="Filter by name, username or email" autocomplete="off"><span class="faint small" id="a-count"></span></div><div class="acc-tbl"><table><thead><tr><th>Account</th><th>Email</th><th>Cloud plan</th><th>Used</th><th>Last sync</th></tr></thead><tbody id="a-rows"></tbody></table></div></div>
-    <div id="a-view" hidden>
+    </div></section>
+  <section class="card"><h2>Words and button</h2>
+    <div class="row"><label>Page title<input id="s-ptitle" placeholder="Music Store"></label><label>Page subtitle<input id="s-psub" placeholder="New releases from artists on Compass."></label></div>
+    <div class="row" style="margin-top:14px"><label>Banner release (what the button opens)<select id="s-feat"></select></label><label>Small label<input id="s-kicker" placeholder="New release"></label></div>
+    <div class="row3" style="margin-top:14px"><label>Banner title<input id="s-title" placeholder="The release's title"></label><label>Banner line<input id="s-sub" placeholder="The artist"></label><label>Button<input id="s-btn" placeholder="View album"></label></div>
+    <div class="row3" style="margin-top:14px"><label><span>Darkening <span class="faint" id="s-shadev"></span></span><input id="s-shade" type="range" min="0" max="100" value="75"></label><label>Words<select id="s-ink"><option value="light">White</option><option value="dark">Black</option></select></label><label>Place words<select id="s-align"><option value="left">Bottom left</option><option value="center">Bottom center</option></select></label></div>
+    <div style="margin-top:16px"><button class="primary" id="s-save">Save Store front</button></div><div class="msg" id="smsg2"></div></section></section>
+<!-- ======== Codes ======== -->
+<section class="page" data-page="codes" hidden>${head('Codes', 'One-time codes for QR cards and wholesale. Each code unlocks one verified copy, once.')}
+  <section class="card"><h2>Make codes</h2><div class="row3"><label>Release<select id="c-rel"></select></label><label>How many<input id="c-n" type="number" min="1" max="1000" value="25"></label><label>Batch name<input id="c-batch" placeholder="Meet and greet, May 2027"></label></div>
+    <div class="inline" style="margin-top:14px"><button class="primary" id="mk">Make codes</button><button id="dl" hidden>Download as CSV</button></div>
+    <p class="faint small">Codes are shown only now (the server keeps just a fingerprint of each), so download them.</p><div class="msg" id="c-msg"></div><pre id="codes" hidden></pre></section>
+  <section class="card"><div class="card-h"><h2>Batches</h2><button class="sm" id="cb-refresh">Refresh</button></div><div class="acc-tbl free"><table class="t stack"><thead><tr><th>Release</th><th>Batch</th><th>Made</th><th>Used</th><th>Last used</th></tr></thead><tbody id="cb-rows"></tbody></table></div></section></section>
+<!-- ======== Accounts ======== -->
+<section class="page" data-page="accounts" hidden>${head('Accounts', 'Find someone to change their username, give or take back albums, and set their cloud plan. Their files stay private: this site never opens them.')}
+  <section class="card"><div class="inline"><input id="a-q" placeholder="@username, account ID or email" autocomplete="off" aria-label="Find an account"><button class="primary" id="a-find">Find</button><button id="a-all">All accounts</button></div><div class="msg" id="amsg"></div>
+    <div id="a-list" hidden><div class="inline" style="margin:12px 0"><input id="a-filter" placeholder="Filter by name, username or email" autocomplete="off" aria-label="Filter accounts"><span class="faint small" id="a-count"></span></div><div class="acc-tbl"><table class="t click stack"><thead><tr><th>Account</th><th>Email</th><th>Cloud plan</th><th>Used</th><th>Last sync</th></tr></thead><tbody id="a-rows"></tbody></table></div></div></section>
+  <section class="card" id="a-view" hidden>
       <div class="acct-h"><b id="a-who"></b><span class="faint" id="a-mail"></span><code id="a-uid"></code></div><div class="faint small" id="a-roles"></div>
       <div class="sub"><h3>Username</h3><div class="inline"><input id="a-name" placeholder="new username" autocomplete="off"><button id="a-rename">Change username</button></div><div class="msg" id="a-nmsg"></div></div>
       <div class="sub"><h3>Albums</h3><div id="a-toks"></div><div class="inline" style="margin-top:10px"><select id="a-rel"></select><button id="a-give">Give album</button></div><div class="msg" id="a-tmsg"></div></div>
       <div class="sub"><h3>Cloud plan</h3><div class="faint small" id="a-plan-now"></div>
         <div class="row3" style="margin-top:10px"><label>Plan<select id="a-plan"><option value="trial">Free trial (5 GB, 1 week, starts over)</option><option value="supporter">Supporter (500 GB, always)</option><option value="custom">Custom</option></select></label><label>Storage (GB)<input id="a-gb" type="number" min="1" step="1"></label><label>Ends (empty = never)<input id="a-until" type="date"></label></div>
         <label style="margin-top:10px">Note<input id="a-note" placeholder="early supporter"></label>
-        <div style="margin-top:10px"><button class="primary" id="a-plan-save">Save plan</button></div><div class="msg" id="a-pmsg"></div></div>
-    </div>
-    <div class="sub"><h3>Reset all profiles</h3><p class="faint small">Deletes every profile (name, username, roles, picture, theme) and frees every username except your @sxteenways. Cloud files, cloud plans and everyone's cloud library list stay. Everyone picks a username again the next time they open Compass Music Player. This can't be undone.</p>
-      <div class="inline"><input id="z-ok" placeholder="type RESET" autocomplete="off"><button id="z-go">Reset all profiles</button></div><div class="msg" id="zmsg"></div></div></section>
-  <section class="card"><h2>Reserved names</h2><p class="faint small" style="margin-top:-6px">Names held by your account, so nobody else can take them. Give one to someone, or let it go so anyone can claim it.</p>
+        <div style="margin-top:12px"><button class="primary" id="a-plan-save">Save plan</button></div><div class="msg" id="a-pmsg"></div></div></section></section>
+<!-- ======== Profiles ======== -->
+<section class="page" data-page="profiles" hidden>${head('Profiles', 'Compass profiles: verify artists and change usernames.')}
+  <section class="card"><div class="inline"><input type="search" id="pf-q" placeholder="@username, name, artist or account ID" autocomplete="off" aria-label="Search profiles"><label class="check"><input type="checkbox" id="pf-ver"> Verified only</label><button class="primary" id="pf-find">Search</button></div><div class="msg" id="pf-msg"></div>
+    <div class="acc-tbl free" style="margin-top:12px"><table class="t stack"><thead><tr><th>Profile</th><th>Artist</th><th>Joined</th><th>Verified</th><th></th></tr></thead><tbody id="pf-rows"></tbody></table></div><div class="more"><button id="pf-more" hidden>Load more</button></div></section>
+  <section class="card" id="pf-rn"><h2>Change a username</h2><p class="faint" style="margin-top:-6px">Any username, reserved ones too. The old one is freed at once.</p><div class="inline"><input id="pf-from" placeholder="current @username" autocomplete="off" aria-label="Current username"><input id="pf-to" placeholder="new @username" autocomplete="off" aria-label="New username"><button class="primary" id="pf-rename">Change username</button></div><div class="msg" id="pf-rmsg"></div></section>
+  <section class="card"><h2>Reserved names</h2><p class="faint" style="margin-top:-6px">Names held by your account, so nobody else can take them. Give one to someone, or let it go so anyone can claim it.</p>
     <div class="chips" id="r-list"><span class="faint small">Loading…</span></div>
     <div class="inline"><input id="r-add" placeholder="names to hold, e.g. drake, kendricklamar" autocomplete="off"><button id="r-hold">Hold</button></div>
     <div class="inline" style="margin-top:10px"><input id="r-name" placeholder="name" autocomplete="off"><input id="r-to" placeholder="give to: @username, account ID or email" autocomplete="off"><button id="r-give">Give name</button></div><div class="msg" id="rmsg"></div></section>
-  <section class="card" id="edit" hidden><h2 id="etitle">New release</h2>
-    <div class="row"><label>Release ID (a-z, 0-9, -)<input id="f-id" placeholder="artist-album"></label><label>Title<input id="f-title"></label></div>
-    <div class="row3" style="margin-top:12px"><label>Artist<input id="f-artist"></label><label>Price (USD)<input id="f-price" type="number" min="0" step="0.01" value="0"></label><label>Copies (empty = unlimited)<input id="f-size" type="number" min="1" step="1"></label></div>
-    <p class="warn" id="f-pricewarn" role="status" hidden></p>
-    <div class="row" style="margin-top:12px"><label>Artist's Compass username (for their profile and Follow)<input id="f-auser" placeholder="sxteenways" autocomplete="off"></label><label>Theme that comes with it<select id="f-theme"><option value="">None</option><option value="dk">Movie</option><option value="crystal">Crystal</option><option value="classic">Classic</option></select></label></div>
-    <label style="margin-top:12px">Description<textarea id="f-desc" rows="3"></textarea></label>
-    <div style="display:flex;gap:18px;margin-top:12px;flex-wrap:wrap"><label class="check"><input type="checkbox" id="f-free"> Free to claim</label><label class="check"><input type="checkbox" id="f-listed"> Show in the Store</label><label class="check"><input type="checkbox" id="f-checkout"> Sell with checkout (card payment through Stripe)</label></div>
-    <div class="sub" id="chartbox"><h3>Chart tracking (Billboard via Luminate)</h3>
-      <div class="row"><label>UPC (UPC-A, 12 digits, or EAN-13)<input id="f-upc" inputmode="numeric" autocomplete="off" placeholder="036000291452"><span class="field-msg" id="f-upcmsg" role="status"></span></label><div class="ready" id="f-ready" role="status"></div></div>
-      <div id="isrcbox" style="margin-top:12px"><h3 style="margin-bottom:2px">ISRC for each song</h3><p class="faint small" style="margin:0 0 4px">Format CC-XXX-YY-NNNNN, with or without dashes. Every song needs its own ISRC, registered with Luminate.</p><div id="isrcs"></div></div></div>
-    <div style="margin-top:14px;display:flex;gap:10px;align-items:center"><button class="primary" id="save">Save release</button><span class="faint small" id="minted"></span></div><div class="msg" id="emsg"></div>
-    <div id="filesbox" hidden><h2 style="margin-top:18px">Songs and cover</h2><div class="drop" id="drop">Drop the <b>Export for release</b> zip here, or songs (WAV, MP3, FLAC), a cover image and the 3D CD, or <button id="pick">choose files</button><input type="file" id="fileinput" multiple hidden></div>
-      <p class="faint small">Songs play in file-name order, so start names with 01, 02… A cover image is saved as the album cover. The zip from <b>Export for release</b> in the app (named <i>Artist - Album (date).zip</i>) fills in everything: numbered songs, cover and the 3D CD case the Store shows. A <b>.glb</b> or the <b>3D CD</b> folder on its own sets just the case.</p><ul class="files" id="files"></ul><div class="msg" id="umsg"></div><p class="small" id="kitinfo" style="margin-top:12px"></p></div>
-    <div id="codesbox" hidden><h2 style="margin-top:18px">Card codes</h2><div class="row3"><label>How many<input id="c-n" type="number" min="1" max="1000" value="25"></label><label>Batch name<input id="c-batch" placeholder="Meet and greet, May 2027"></label><label>&nbsp;<button id="mk">Make codes</button></label></div>
-      <p class="faint small">Each code unlocks one verified copy, once. They're shown only now, so download them.</p><pre id="codes" hidden></pre><button id="dl" hidden>Download as CSV</button></div>
-  </section>
-</div>
-</main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <section class="card"><h2>Reset all profiles</h2><p class="faint">Deletes every profile (name, username, roles, picture, theme) and frees every username except your @sxteenways. Cloud files, cloud plans and everyone's cloud library list stay. Everyone picks a username again the next time they open Compass Music Player. This can't be undone.</p>
+    <div class="inline"><input id="z-ok" placeholder="type RESET" autocomplete="off" aria-label="Type RESET to confirm"><button id="z-go" class="danger">Reset all profiles</button></div><div class="msg" id="z-msg"></div></section></section>
+<!-- ======== Reports ======== -->
+<section class="page" data-page="reports" hidden>${head('Reports', 'Messages people reported. Only what the reporter chose to send is shown.', '<div class="seg" id="rp-st" role="group" aria-label="Show"><button data-s="open" class="on">Open</button><button data-s="done">Resolved</button><button data-s="all">All</button></div>')}
+  <section class="card"><div id="rp-list"><p class="faint">Loading…</p></div><div class="msg" id="rp-msg"></div></section></section>
+<!-- ======== Sales ======== -->
+<section class="page" data-page="sales" hidden>${head('Sales & charts', 'Paid checkout through Stripe, and the weekly report for Luminate.')}
+  <section class="card" id="sales"><p class="faint" style="margin-top:0">A sale counts for the charts in the Luminate tracking week (Friday 00:00 to Thursday 23:59, US Eastern) in which the buyer opens the album, if it was paid with a US billing address and not refunded. Free claims, card codes and gifts never count.</p>
+    <div class="note" id="paystate"></div>
+    <div class="inline"><select id="sl-rel" aria-label="Album"></select><select id="sl-week" aria-label="Tracking week"></select><button id="sl-load">Show sales</button><button class="primary" id="sl-report">Download weekly report</button></div>
+    <div class="totals" id="sl-totals"></div><div class="faint small" id="sl-ex"></div>
+    <div class="acc-tbl" style="margin-top:10px"><table class="t stack"><thead><tr><th>Bought (US Eastern)</th><th>Album</th><th>Price</th><th>Billing</th><th>Opened</th><th>Status</th></tr></thead><tbody id="sl-rows"></tbody></table></div><div class="msg" id="sl-msg"></div></section></section>
+<!-- ======== Logs ======== -->
+<section class="page" data-page="logs" hidden>${head('Logs', 'Errors the apps report, newest first.')}
+  <section class="card"><div class="inline"><select id="lg-app" aria-label="App"><option value="">Every app</option></select><input type="search" id="lg-q" placeholder="Search what happened, the details or an account ID" autocomplete="off" aria-label="Search logs"><button class="primary" id="lg-go">Search</button></div><div class="msg" id="lg-msg"></div>
+    <div class="acc-tbl free" style="margin-top:12px"><table class="t stack"><thead><tr><th>When</th><th>App</th><th>What</th><th>Details</th><th>Account</th></tr></thead><tbody id="lg-rows"></tbody></table></div><div class="more"><button id="lg-more" hidden>Load older</button></div></section></section>
+<!-- ======== Audit ======== -->
+<section class="page" data-page="audit" hidden>${head('Audit', 'What admins changed, newest first.')}
+  <section class="card"><div class="msg" id="au-msg"></div><div class="acc-tbl free"><table class="t stack"><thead><tr><th>When</th><th>Admin</th><th>What</th><th>On</th><th>Details</th></tr></thead><tbody id="au-rows"></tbody></table></div><div class="more"><button id="au-more" hidden>Load older</button></div></section></section>
+<!-- ======== Settings ======== -->
+<section class="page" data-page="settings" hidden>${head('Settings', 'How this server is set up. Read only: change these in Cloudflare (Workers › compass-tokens › Settings).')}
+  <section class="card"><div class="kv" id="st-body"><div class="faint">Loading…</div><div></div></div><div class="msg" id="st-msg"></div></section></section>
+</main></div>
+${dev ? '' : '<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>'}<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
 <script>
 ${SHARED}
-firebase.initializeApp(${JSON.stringify(cfg)});
-const $ = s => document.querySelector(s), auth = firebase.auth(); let cur = null, rels = [], lastCodes = [];
+const CFG = ${JSON.stringify(cfg)}, DEV = ${dev ? 'true' : 'false'}, ICONS = ${JSON.stringify(P)};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]; let cur = null, rels = [], lastCodes = [], codeRel = '', folders = [], foldersOn = true;
+/* sign-in: Google through Firebase; in local tests only (the Worker runs with DEV_AUTH=1), a dev:<uid>:<email> token the Worker accepts */
+let auth;
+if (DEV) {
+  const L = [], mk = u => u && u.uid ? { uid: u.uid, email: u.email, getIdToken: async () => 'dev:' + u.uid + ':' + u.email } : null; let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem('cpDevUser') || 'null'); } catch (e) { }
+  auth = { currentUser: mk(saved), onAuthStateChanged(f) { L.push(f); setTimeout(() => f(auth.currentUser), 0); },
+    signOut() { try { sessionStorage.removeItem('cpDevUser'); } catch (e) { } auth.currentUser = null; L.forEach(f => f(null)); return Promise.resolve(); },
+    devSignIn(uid, email) { const u = { uid: uid, email: email }; try { sessionStorage.setItem('cpDevUser', JSON.stringify(u)); } catch (e) { } auth.currentUser = mk(u); L.forEach(f => f(auth.currentUser)); } };
+} else { firebase.initializeApp(CFG); auth = firebase.auth(); }
 const api = async (path, opt = {}) => { const t = await auth.currentUser.getIdToken(); const r = await fetch(path, { ...opt, headers: { Authorization: 'Bearer ' + t, ...(opt.body && !(opt.body instanceof Blob) && !(opt.body instanceof File) ? { 'Content-Type': 'application/json' } : {}), ...(opt.headers || {}) } }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; };
 const msg = (id, t, ok) => { const e = $(id); e.textContent = t || ''; e.className = 'msg ' + (ok ? 'ok' : t ? 'bad' : ''); };
-$('#go').onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => msg('#smsg', e.message));
-auth.onAuthStateChanged(async u => { if (!u) { $('#signin').hidden = false; $('#app').hidden = true; $('#who').innerHTML = ''; return; }
-  $('#who').innerHTML = '<span class="faint small">' + u.email + '</span> <button id="out">Sign out</button>'; $('#out').onclick = () => auth.signOut();
-  try { await load(); $('#signin').hidden = true; $('#app').hidden = false; loadNames(); loadSales(); } catch (e) { msg('#smsg', e.message === 'Admins only' ? 'This account is not a Compass admin.' : e.message); } });
+const ic = (n, sz) => '<svg class="ic" width="' + (sz || 18) + '" height="' + (sz || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICONS[n] + '"/></svg>';
+const usd = c => '$' + ((+c || 0) / 100).toFixed(2), fmtN = v => typeof v === 'number' ? v.toLocaleString('en-US') : String(v);
+const when = t => { if (!t) return ''; const s = (Date.now() - t) / 1000; return s < 60 ? 'Just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', year: s > 300 * 86400 ? 'numeric' : undefined, hour: 'numeric', minute: '2-digit' }); };
+const ACT = { 'folder.create': 'Made a folder', 'folder.rename': 'Renamed a folder', 'folder.delete': 'Deleted a folder', 'folder.reorder': 'Put folders in order', 'release.folder': 'Moved releases', 'report.resolve': 'Resolved a report', 'report.reopen': 'Reopened a report', 'report.dismiss': 'Dismissed a report' };
+const actName = a => ACT[a] || String(a || '').replace(/[._]/g, ' ').replace(/^./, c => c.toUpperCase());
+
+/* ---------- pages: hash routes (#/releases/<id>), the sidebar never goes away ---------- */
+const TITLES = { overview: 'Overview', releases: 'Releases', artists: 'Artists', store: 'Store front', codes: 'Codes', accounts: 'Accounts', profiles: 'Profiles', reports: 'Reports', sales: 'Sales & charts', logs: 'Logs', audit: 'Audit', settings: 'Settings' };
+const SHOW = {}; let page = '', lastHash = null;
+function go(h, replace) { if (location.hash !== h) history[replace ? 'replaceState' : 'pushState'](null, '', h); route(); } // pushState: no hashchange, so the page draws now
+function route() {
+  if ($('#app').hidden) return;
+  const parts = location.hash.replace(/^#\\/?/, '').split('/').filter(Boolean).map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+  const pg = TITLES[parts[0]] ? parts[0] : 'overview'; page = pg;
+  $$('.page').forEach(s => s.hidden = s.dataset.page !== pg);
+  $$('#side .navbtn').forEach(a => { const on = a.dataset.r === pg; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('#tb-title').textContent = TITLES[pg]; document.title = TITLES[pg] + ' · Compass Admin'; drawer(false); if (location.hash !== lastHash) scrollTo(0, 0); lastHash = location.hash;
+  try { const r = SHOW[pg] && SHOW[pg](parts.slice(1)); if (r && r.catch) r.catch(e => console.error(e)); } catch (e) { console.error(e); }
+}
+addEventListener('hashchange', route);
+function drawer(open) { $('#app').classList.toggle('open', open); $('#menu').setAttribute('aria-expanded', open ? 'true' : 'false'); }
+$('#menu').onclick = () => drawer(!$('#app').classList.contains('open')); $('#scrim').onclick = () => drawer(false); addEventListener('keydown', e => { if (e.key === 'Escape') drawer(false); });
+/* theme: automatic (follows the computer), dark, or light (Movie's silver) */
+const THEMES = ['auto', 'dark', 'light'], TNAME = { auto: 'automatic', dark: 'dark', light: 'light (silver)' };
+function theme(t) { if (t) { try { localStorage.setItem('cpTheme', t); } catch (e) { } } else { try { t = localStorage.getItem('cpTheme') || 'auto'; } catch (e) { t = 'auto'; } }
+  if (!THEMES.includes(t)) t = 'auto'; if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  const b = $('#theme'); b.innerHTML = ic(t === 'auto' ? 'auto' : t === 'dark' ? 'moon' : 'sun', 18); b.title = 'Theme: ' + TNAME[t] + '. Click to change.'; b.setAttribute('aria-label', b.title); b.dataset.t = t; }
+$('#theme').onclick = () => theme(THEMES[(THEMES.indexOf($('#theme').dataset.t) + 1) % 3]); theme();
+
+$('#go').onclick = () => DEV ? auth.devSignIn($('#dev-uid').value.trim(), $('#dev-email').value.trim()) : auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => msg('#smsg', e.message));
+$('#out').onclick = () => auth.signOut();
+auth.onAuthStateChanged(async u => { if (!u) { $('#signin').hidden = false; $('#app').hidden = true; return; }
+  $('#who').textContent = u.email; $('#who').title = u.email;
+  try { await load(); } catch (e) { $('#signin').hidden = false; $('#app').hidden = true; msg('#smsg', e.message === 'Admins only' ? 'This account is not a Compass admin.' : e.message); return; }
+  $('#signin').hidden = true; $('#app').hidden = false; msg('#smsg'); route(); if (page !== 'overview') badges(); loadNames(); });
+
+/* ---------- Overview ---------- */
+function badgeSet(o) { const r = $('#nb-reports'); r.textContent = o.reportsOpen || ''; r.className = o.reportsOpen ? 'hot' : ''; $('#nb-logs').textContent = o.errors24h || ''; $('#nb-logs').title = o.errors24h ? o.errors24h + ' errors in the last 24 hours' : ''; }
+async function badges() { try { badgeSet(await api('/v1/admin/overview')); } catch (e) { } }
+const actRow = a => '<div class="act"><div class="faint" title="' + esc(new Date(a.at).toLocaleString()) + '">' + esc(when(a.at)) + '</div><div><b>' + esc(actName(a.action)) + '</b>' + (a.target ? ' · ' + esc(a.target) : '') + (a.detail ? ' <span class="faint">' + esc(a.detail) + '</span>' : '') + '<div class="faint small">' + esc(a.email || a.uid || '') + '</div></div></div>';
+SHOW.overview = async () => {
+  try { const o = await api('/v1/admin/overview'); badgeSet(o);
+    const T = [['#/accounts', 'Accounts', o.accounts, fmtN(o.cloud.users) + ' use the cloud library'], ['#/profiles', 'Profiles', o.profiles.handles, fmtN(o.profiles.verified) + ' verified'],
+      ['#/releases', 'Releases in the Store', o.releases.listed, fmtN(o.releases.unlisted) + ' draft' + (o.releases.unlisted === 1 ? '' : 's') + ' not listed'], ['#/releases', 'Copies owned', o.copies.minted, fmtN(o.copies.opened) + ' opened'],
+      ['#/sales', 'Sales this week', o.sales.week.count, usd(o.sales.week.cents) + ' · ' + o.sales.week.label], ['#/sales', 'Sales, all time', o.sales.all.count, usd(o.sales.all.cents) + ' gross'],
+      ['#/accounts', 'Cloud storage used', gb(o.cloud.bytes), 'by ' + fmtN(o.cloud.users) + ' account' + (o.cloud.users === 1 ? '' : 's')],
+      ['#/logs', 'App errors, last 24 h', o.errors24h, o.errors24h ? 'See the logs' : 'All quiet', o.errors24h > 0], ['#/reports', 'Open reports', o.reportsOpen, o.reportsOpen ? 'Waiting for review' : 'Nothing to review', o.reportsOpen > 0]];
+    $('#ov-tiles').innerHTML = T.map(t => '<a class="tile' + (t[4] ? ' bad' : '') + '" href="' + t[0] + '"><span>' + esc(t[1]) + '</span><b>' + esc(fmtN(t[2])) + '</b><small>' + esc(t[3]) + '</small></a>').join('');
+    $('#ov-021').hidden = !o.needs021; $('#ov-021').textContent = 'Admin activity needs migration 021 (migrations-021-artists-panel.sql). Apply it to see what admins change here.';
+    $('#ov-recent').innerHTML = o.recent && o.recent.length ? o.recent.map(actRow).join('') : '<p class="faint">' + (o.needs021 ? 'Not available until migration 021 is applied.' : 'Nothing yet. Changes made on this site show up here.') + '</p>';
+  } catch (e) { $('#ov-tiles').innerHTML = '<div class="note bad">' + esc(e.message) + '</div>'; } };
+$('#ov-refresh').onclick = () => SHOW.overview();
+
+/* ---------- Releases: the list, album folders, and the release editor (a screen inside this page) ---------- */
+async function load() { const L = await api('/v1/admin/releases'); rels = L.releases; pay = L.pay || { on: false, missing: [] };
+  await loadFolders(); loadFront().catch(() => {}); salesFilters(); codeRels(); drawRels(); }
+async function loadFolders() { try { folders = (await api('/v1/admin/folders')).folders; foldersOn = true; $('#rl-021').hidden = true; }
+  catch (e) { folders = []; foldersOn = false; $('#rl-021').hidden = false; $('#rl-021').textContent = 'Folders: ' + e.message; } folderUI(); }
+let rlFolder = '', rlSel = new Set(); const authImg = {};
+const inFolder = r => r.folder && folders.some(f => f.id === r.folder) ? r.folder : '';
+function folderUI() {
+  const n = id => rels.filter(r => inFolder(r) === id).length, chip = (id, name, k) => '<button class="fchip' + (rlFolder === id ? ' on' : '') + '" data-f="' + esc(id) + '" role="tab" aria-selected="' + (rlFolder === id) + '">' + (id && id !== 'none' ? ic('folder', 16) : '') + esc(name) + ' <em>' + k + '</em></button>';
+  if (rlFolder && rlFolder !== 'none' && !folders.some(f => f.id === rlFolder)) rlFolder = '';
+  $('#rl-folders').innerHTML = chip('', 'All', rels.length) + (foldersOn ? chip('none', 'No folder', n('')) + folders.map(f => chip(f.id, f.name, n(f.id))).join('') : '');
+  $('#rl-folders').hidden = !foldersOn && !rels.length; $('#rl-newf').hidden = $('#rl-manage').hidden = !foldersOn;
+  const opts = '<option value="">No folder</option>' + folders.map(f => '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>').join('');
+  { const s = $('#f-folder'), v = s.value; s.innerHTML = opts; s.value = v; s.disabled = !foldersOn; } { const s = $('#rl-moveto'), v = s.value; s.innerHTML = opts; s.value = v; }
+  $('#rl-frows').innerHTML = folders.map((f, i) => '<div class="frow" data-id="' + esc(f.id) + '">' + ic('folder', 20) + '<input value="' + esc(f.name) + '" maxlength="80" aria-label="Folder name"><em>' + n(f.id) + ' release' + (n(f.id) === 1 ? '' : 's') + '</em><button class="ib" data-mv="-1" title="Move up" aria-label="Move ' + esc(f.name) + ' up"' + (i ? '' : ' disabled') + '>' + ic('up', 16) + '</button><button class="ib" data-mv="1" title="Move down" aria-label="Move ' + esc(f.name) + ' down"' + (i < folders.length - 1 ? '' : ' disabled') + '>' + ic('down', 16) + '</button><button class="sm danger" data-del>Delete</button></div>').join('') || '<p class="faint">No folders yet.</p>';
+}
+function shownRels() { const q = $('#rl-q').value.trim().toLowerCase();
+  return rels.filter(r => (!rlFolder || (rlFolder === 'none' ? !inFolder(r) : r.folder === rlFolder)) && (!q || [r.title, r.artist, r.id, r.artist_user].some(v => String(v || '').toLowerCase().includes(q)))); }
+function relCard(r) { const f = folders.find(x => x.id === r.folder), on = rlSel.has(r.id), src = '/v1/store/' + encodeURIComponent(r.id) + '/cover?v=' + (r.updated || 0);
+  return '<div class="rel' + (on ? ' sel' : '') + '" data-id="' + esc(r.id) + '" draggable="true" tabindex="0" aria-label="' + esc(r.title + ', ' + r.artist) + '"><input type="checkbox" class="pick" aria-label="Select ' + esc(r.title) + '"' + (on ? ' checked' : '') + '>'
+    + (r.cover ? (r.listed ? '<img src="' + src + '" alt="" loading="lazy">' : '<img data-auth="' + src + '" alt="">') : '<div class="ph"></div>')
+    + '<b>' + esc(r.title) + '</b><span class="faint small">' + esc(r.artist) + ' · ' + (r.free ? 'Free' : '$' + (r.price / 100).toFixed(2)) + '</span><span class="faint small">' + r.minted + (r.size ? ' of ' + r.size : '') + ' owned</span>'
+    + '<span>' + (r.listed ? '' : '<span class="badge">Draft</span> ') + (r.free ? '' : r.chart && r.chart.ready ? '<span class="badge ok">Chart-ready</span>' : '<span class="badge warn" title="' + esc(r.chart ? 'Needs: ' + r.chart.missing.join(', ') : '') + '">Not chart-ready</span>') + '</span>'
+    + (f && !rlFolder ? '<span class="fl">' + ic('folder', 14) + esc(f.name) + '</span>' : '') + '</div>'; }
+function drawRels() { const L = shownRels(), g = $('#rels');
+  g.innerHTML = L.map(relCard).join('') || '<p class="faint">' + (!rels.length ? 'No releases yet. Make one with New release, or drop a zip above.' : $('#rl-q').value.trim() ? 'No release matches.' : 'This folder is empty. Drag releases onto its name, or select them and use Move.') + '</p>';
+  g.classList.toggle('picking', rlSel.size > 0); selBar(); folderUI();
+  g.querySelectorAll('img[data-auth]').forEach(async im => { const u = im.dataset.auth; try { if (!authImg[u]) { const t = await auth.currentUser.getIdToken(), r = await fetch(u, { headers: { Authorization: 'Bearer ' + t } }); if (!r.ok) throw 0; authImg[u] = URL.createObjectURL(await r.blob()); } im.src = authImg[u]; } catch (e) { im.replaceWith(Object.assign(document.createElement('div'), { className: 'ph' })); } }); } // drafts' covers are for admins only
+function selBar() { rlSel.forEach(id => { if (!rels.some(r => r.id === id)) rlSel.delete(id); }); $('#rl-selbar').hidden = !rlSel.size || !foldersOn; $('#rl-seln').textContent = rlSel.size + ' selected'; $('#rels').classList.toggle('picking', rlSel.size > 0); }
+function pickRel(id, on) { if (on) rlSel.add(id); else rlSel.delete(id); const c = $('#rels').querySelector('.rel[data-id="' + CSS.escape(id) + '"]'); if (c) { c.classList.toggle('sel', on); c.querySelector('.pick').checked = on; } selBar(); }
+async function moveRels(ids, folder) { if (!ids.length) return; const f = folders.find(x => x.id === folder);
+  try { await api('/v1/admin/releases/folder', { method: 'POST', body: JSON.stringify({ ids, folder: folder || null }) }); rels.forEach(r => { if (ids.includes(r.id)) r.folder = folder || null; }); rlSel.clear(); drawRels();
+    msg('#rl-msg', 'Moved ' + ids.length + ' release' + (ids.length === 1 ? '' : 's') + ' to ' + (f ? f.name : 'No folder') + '.', true); } catch (e) { msg('#rl-msg', e.message); } }
+$('#rels').addEventListener('click', e => { const c = e.target.closest('.rel'); if (!c) return; const id = c.dataset.id;
+  if (e.target.classList.contains('pick')) return pickRel(id, e.target.checked);
+  if (e.shiftKey || e.ctrlKey || e.metaKey || rlSel.size) return pickRel(id, !rlSel.has(id)); // while some are selected, a click adds or removes one
+  go('#/releases/' + encodeURIComponent(id)); });
+$('#rels').addEventListener('keydown', e => { const c = e.target.closest('.rel'); if (c && e.target === c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go('#/releases/' + encodeURIComponent(c.dataset.id)); } });
+let dragIds = [];
+$('#rels').addEventListener('dragstart', e => { const c = e.target.closest('.rel'); if (!c) return; dragIds = rlSel.has(c.dataset.id) ? [...rlSel] : [c.dataset.id]; e.dataTransfer.setData('text/plain', dragIds.join(',')); e.dataTransfer.effectAllowed = 'move'; c.classList.add('drag'); });
+$('#rels').addEventListener('dragend', () => { $$('.rel.drag').forEach(c => c.classList.remove('drag')); $$('.fchip.over').forEach(c => c.classList.remove('over')); });
+$('#rl-folders').addEventListener('dragover', e => { const c = e.target.closest('.fchip'); if (!c || !dragIds.length || !c.dataset.f) return; e.preventDefault(); $$('.fchip.over').forEach(x => x !== c && x.classList.remove('over')); c.classList.add('over'); });
+$('#rl-folders').addEventListener('dragleave', e => { const c = e.target.closest('.fchip'); if (c && !c.contains(e.relatedTarget)) c.classList.remove('over'); });
+$('#rl-folders').addEventListener('drop', e => { const c = e.target.closest('.fchip'); if (!c || !c.dataset.f || !dragIds.length) return; e.preventDefault(); c.classList.remove('over'); const ids = dragIds; dragIds = []; moveRels(ids, c.dataset.f === 'none' ? null : c.dataset.f); });
+$('#rl-folders').addEventListener('click', e => { const c = e.target.closest('.fchip'); if (!c) return; rlFolder = c.dataset.f; drawRels(); });
+$('#rl-q').oninput = drawRels;
+$('#rl-move').onclick = () => moveRels([...rlSel], $('#rl-moveto').value || null); $('#rl-clear').onclick = () => { rlSel.clear(); drawRels(); };
+$('#rl-manage').onclick = () => { $('#rl-fman').hidden = !$('#rl-fman').hidden; }; $('#rl-fclose').onclick = () => { $('#rl-fman').hidden = true; };
+$('#rl-newf').onclick = () => { $('#rl-fman').hidden = false; $('#rl-fname').focus(); };
+$('#rl-fadd').onclick = async () => { const name = $('#rl-fname').value.trim(); if (!name) return msg('#rl-fmsg', 'Type a name for the folder'); try { await api('/v1/admin/folders', { method: 'POST', body: JSON.stringify({ name }) }); $('#rl-fname').value = ''; msg('#rl-fmsg', 'Folder ' + name + ' made. Drag releases onto it.', true); await loadFolders(); drawRels(); } catch (e) { msg('#rl-fmsg', e.message); } };
+$('#rl-fname').onkeydown = e => { if (e.key === 'Enter') $('#rl-fadd').click(); };
+$('#rl-frows').addEventListener('change', async e => { const row = e.target.closest('.frow'); if (!row || e.target.tagName !== 'INPUT') return; const name = e.target.value.trim(); if (!name) { msg('#rl-fmsg', 'A folder needs a name'); return folderUI(); }
+  try { await api('/v1/admin/folders', { method: 'POST', body: JSON.stringify({ id: row.dataset.id, name }) }); msg('#rl-fmsg', 'Renamed to ' + name, true); await loadFolders(); drawRels(); } catch (er) { msg('#rl-fmsg', er.message); } });
+$('#rl-frows').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); });
+$('#rl-frows').addEventListener('click', async e => { const b = e.target.closest('button'), row = b && b.closest('.frow'); if (!row) return; const id = row.dataset.id, f = folders.find(x => x.id === id);
+  try { if (b.dataset.mv) { const i = folders.indexOf(f), j = i + +b.dataset.mv; if (j < 0 || j >= folders.length) return; const o = folders.slice(); o.splice(i, 1); o.splice(j, 0, f); await api('/v1/admin/folders', { method: 'POST', body: JSON.stringify({ order: o.map(x => x.id) }) }); }
+    else if ('del' in b.dataset) { if (!confirm('Delete the folder ' + f.name + '? Its releases stay, with no folder.')) return; await api('/v1/admin/folders/' + encodeURIComponent(id), { method: 'DELETE' }); rels.forEach(r => { if (r.folder === id) r.folder = null; }); msg('#rl-fmsg', 'Folder ' + f.name + ' deleted', true); }
+    await loadFolders(); drawRels(); } catch (er) { msg('#rl-fmsg', er.message); } });
+SHOW.releases = rest => { const id = rest[0];
+  if (!id) { $('#rl-list').hidden = false; $('#edit').hidden = true; cur = null; return drawRels(); }
+  const r = id === 'new' ? null : rels.find(x => x.id === id);
+  if (id !== 'new' && !r) { $('#rl-list').hidden = false; $('#edit').hidden = true; drawRels(); return msg('#rl-msg', 'There is no release with the ID ' + id + '.'); }
+  $('#rl-list').hidden = true; $('#edit').hidden = false; openRel(r); };
+$('#ed-back').onclick = () => go('#/releases');
+function openRel(r) { cur = r || null; $('#etitle').textContent = r ? r.title : 'New release'; $('#esub').textContent = r ? r.artist + ' · ' + r.id : 'Fill in the details and save. Then add the songs and the cover.';
+  $('#eactions').innerHTML = r ? (r.listed ? '<span class="badge ok">In the Store</span>' : '<span class="badge">Draft, not in the Store</span>') : '';
+  $('#f-id').value = r ? r.id : ''; $('#f-id').disabled = !!r;
+  $('#f-auser').value = r && r.artist_user ? r.artist_user : ''; $('#f-theme').value = r && r.theme ? r.theme : ''; $('#f-title').value = r ? r.title : ''; $('#f-artist').value = r ? r.artist : ''; $('#f-price').value = r ? (r.price / 100).toFixed(2) : '0'; $('#f-size').value = r && r.size ? r.size : ''; $('#f-desc').value = r ? r.description || '' : '';
+  $('#f-folder').value = r ? inFolder(r) : (rlFolder && rlFolder !== 'none' ? rlFolder : ''); aLink();
+  $('#f-free').checked = !!(r && r.free); $('#f-listed').checked = !!(r && r.listed); $('#f-checkout').checked = !!(r && r.checkout); $('#f-upc').value = r && r.upc ? r.upc : ''; isrcDraft = {}; $('#isrcs').innerHTML = ''; $('#isrcbox').hidden = !r; chartForm();
+  $('#minted').textContent = r ? r.minted + (r.size ? ' of ' + r.size : '') + ' owned' : ''; $('#filesbox').hidden = $('#codesbox').hidden = !r; $('#ed-codes').href = '#/codes/' + encodeURIComponent(r ? r.id : ''); msg('#emsg'); msg('#umsg'); files(); }
+function aLink() { const h = clean($('#f-auser').value); $('#f-alink').innerHTML = h ? '<a href="#/artists/' + encodeURIComponent(h) + '">Open @' + esc(h) + ' on the Artists page</a>' : 'Links this release to their artist page and profile.'; }
+$('#f-auser').addEventListener('input', aLink);
+$('#new').onclick = () => go('#/releases/new');
+$('#save').onclick = async () => { const ch = chartForm(); if (ch.bad) { msg('#emsg', ch.bad); return; } const b = { ...ch.body, artistUser: $('#f-auser').value.trim(), theme: $('#f-theme').value, id: $('#f-id').value.trim(), title: $('#f-title').value.trim(), artist: $('#f-artist').value.trim(), price: Math.round(+$('#f-price').value * 100) || 0, size: $('#f-size').value ? +$('#f-size').value : null, description: $('#f-desc').value.trim(), free: $('#f-free').checked, listed: $('#f-listed').checked };
+  try { await api('/v1/admin/release', { method: 'POST', body: JSON.stringify(b) }); const fo = $('#f-folder').value || null, was = cur ? inFolder(cur) || null : null;
+    if (foldersOn && fo !== was) await api('/v1/admin/releases/folder', { method: 'POST', body: JSON.stringify({ ids: [b.id], folder: fo }) });
+    await load(); go('#/releases/' + encodeURIComponent(b.id), true); msg('#emsg', 'Saved', true); } catch (e) { msg('#emsg', e.message); } };
+
+/* ---------- Codes: card and wholesale codes ---------- */
+function codeRels() { const s = $('#c-rel'), v = s.value; s.innerHTML = rels.map(r => '<option value="' + esc(r.id) + '">' + esc(r.title) + ' · ' + esc(r.artist) + '</option>').join('') || '<option value="">No releases yet</option>'; if (v) s.value = v; }
+SHOW.codes = rest => { if (rest[0] && rels.some(r => r.id === rest[0])) $('#c-rel').value = rest[0]; return loadBatches(); };
+async function loadBatches() { try { const j = await api('/v1/admin/codes');
+    $('#cb-rows').innerHTML = j.batches.map(b => '<tr><td data-l="Release"><b>' + esc(b.title || b.release) + '</b><small>' + esc(b.artist || '') + '</small></td><td class="wrap" data-l="Batch">' + (b.batch ? esc(b.batch) : '<span class="faint">No name</span>') + '<small>' + esc(day(b.created)) + '</small></td><td data-l="Made">' + b.made + '</td><td data-l="Used">' + b.used + (b.made ? ' <span class="faint small">(' + Math.round(100 * b.used / b.made) + '%)</span>' : '') + '</td><td class="nw" data-l="Last used">' + (b.last_used ? esc(when(b.last_used)) : '<span class="faint">Not yet</span>') + '</td></tr>').join('') || '<tr><td colspan="5" class="faint">No codes made yet.</td></tr>';
+  } catch (e) { $('#cb-rows').innerHTML = '<tr><td colspan="5" class="msg bad">' + esc(e.message) + '</td></tr>'; } }
+$('#cb-refresh').onclick = loadBatches;
+$('#mk').onclick = async () => { const rel = $('#c-rel').value, r0 = rels.find(r => r.id === rel); if (!rel) return msg('#c-msg', 'Make a release first'); const b = $('#mk'); b.disabled = true;
+  try { const r = await api('/v1/admin/codes', { method: 'POST', body: JSON.stringify({ release: rel, count: +$('#c-n').value, batch: $('#c-batch').value }) }); lastCodes = r.codes; codeRel = rel;
+    $('#codes').textContent = r.codes.join('\\n'); $('#codes').hidden = $('#dl').hidden = false; msg('#c-msg', r.codes.length + ' codes for ' + (r0 ? r0.title : rel) + '. Download them now: they are not shown again.', true); loadBatches(); } catch (e) { msg('#c-msg', e.message); } b.disabled = false; };
+$('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['code,release,batch\\n' + lastCodes.map(c => c + ',' + codeRel + ',"' + $('#c-batch').value.replace(/"/g, '') + '"').join('\\n')], { type: 'text/csv' })); a.download = codeRel + '-codes.csv'; a.click(); };
+
+/* ---------- the release editor: CD design, chart codes, sales, uploads (unchanged from the release site) ---------- */
 async function loadFront() { const f = (await api('/v1/admin/front')).front || {}; $('#s-feat').innerHTML = '<option value="">Newest release</option>' + rels.filter(r => r.listed).map(r => '<option value="' + r.id + '"' + (f.featured === r.id ? ' selected' : '') + '>' + esc(r.title) + ' · ' + esc(r.artist) + '</option>').join('');
   $('#s-ptitle').value = f.pageTitle || ''; $('#s-psub').value = f.pageSub || ''; $('#s-kicker').value = f.kicker || ''; $('#s-title').value = f.title || ''; $('#s-sub').value = f.sub || ''; $('#s-btn').value = f.button || '';
   front = f; $('#s-shade').value = f.shade >= 0 ? f.shade : 75; $('#s-ink').value = f.ink || 'light'; $('#s-align').value = f.align || 'left'; requestAnimationFrame(sfPaint); }
-async function load() { const L = await api('/v1/admin/releases'); rels = L.releases; pay = L.pay || { on: false, missing: [] }; loadFront().catch(() => {}); salesFilters(); $('#rels').innerHTML = rels.map(r => '<div class="rel' + (cur && cur.id === r.id ? ' on' : '') + '" data-id="' + r.id + '">' + (r.cover ? '<img src="/v1/store/' + r.id + '/cover?v=' + (r.updated || 0) + '" alt="">' : '<div class="ph"></div>') + '<b>' + esc(r.title) + '</b><span class="faint small">' + esc(r.artist) + ' · ' + (r.free ? 'Free' : '$' + (r.price / 100).toFixed(2)) + (r.listed ? '' : ' · hidden') + '</span><span class="faint small">' + r.minted + (r.size ? ' of ' + r.size : '') + ' owned</span>' + (r.free ? '' : r.chart && r.chart.ready ? '<span><span class="badge ok">Chart-ready</span></span>' : '<span><span class="badge warn" title="' + esc(r.chart ? 'Needs: ' + r.chart.missing.join(', ') : '') + '">Not chart-ready</span></span>') + '</div>').join('') || '<p class="faint">No releases.</p>';
-  document.querySelectorAll('.rel').forEach(el => el.onclick = () => openRel(rels.find(r => r.id === el.dataset.id))); }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-function openRel(r) { cur = r || null; $('#edit').hidden = false; $('#etitle').textContent = r ? r.title : 'New release'; $('#f-id').value = r ? r.id : ''; $('#f-id').disabled = !!r;
-  $('#f-auser').value = r && r.artist_user ? r.artist_user : ''; $('#f-theme').value = r && r.theme ? r.theme : ''; $('#f-title').value = r ? r.title : ''; $('#f-artist').value = r ? r.artist : ''; $('#f-price').value = r ? (r.price / 100).toFixed(2) : '0'; $('#f-size').value = r && r.size ? r.size : ''; $('#f-desc').value = r ? r.description || '' : '';
-  $('#f-free').checked = !!(r && r.free); $('#f-listed').checked = !!(r && r.listed); $('#f-checkout').checked = !!(r && r.checkout); $('#f-upc').value = r && r.upc ? r.upc : ''; isrcDraft = {}; $('#isrcs').innerHTML = ''; $('#isrcbox').hidden = !r; chartForm(); $('#minted').textContent = r ? r.minted + ' owned' : ''; $('#filesbox').hidden = $('#codesbox').hidden = !r; $('#codes').hidden = $('#dl').hidden = true; msg('#emsg'); msg('#umsg'); files(); load(); $('#edit').scrollIntoView({ behavior: 'smooth' }); }
 function kitInfo() { const el = $('#kitinfo'); if (!el || !cur) return; let k = null; try { k = JSON.parse(cur.cdkit || 'null'); } catch (e) { }
   if (k && ((k.keys && k.keys.length) || k.model)) { k.keys = k.keys || []; el.innerHTML = '<b>CD design included</b> <span class="faint">· ' + k.keys.length + ' panels' + (k.model ? ' · 3D model (' + (k.model.size / 1e6).toFixed(1) + ' MB)' : '') + ' · the Store shows the real case</span> <button id="kitrm" style="margin-left:8px;padding:3px 9px;font-size:12px">Remove</button>'; $('#kitrm').onclick = async () => { if (!confirm('Take the CD design off ' + cur.title + '? The Store will show a plain case.')) return; await api('/v1/admin/cdkit/' + cur.id, { method: 'DELETE' }); refreshCur(); }; }
   else el.innerHTML = '<span class="faint">No CD design yet. In the app, use <b>Export for release</b>, then drop that zip (or its <b>.glb</b>) above.</span>'; }
@@ -197,7 +536,7 @@ async function loadSales() { const q = new URLSearchParams(); if ($('#sl-rel').v
     const T = j.totals, money = c => '$' + (c / 100).toFixed(2);
     $('#sl-totals').innerHTML = '<div><b>' + T.sales + '</b><span>Sales listed</span></div><div><b>' + money(T.gross) + '</b><span>Gross (live, not refunded)</span></div><div><b>' + T.counted + '</b><span>Counted for the charts' + (j.week ? '' : ' (opened, US, kept)') + '</span></div><div><b>' + money(T.countedGross) + '</b><span>Counted gross</span></div><div><b>' + T.refunded + '</b><span>Refunded</span></div>';
     const ex = T.excluded ? Object.entries(T.excluded) : []; $('#sl-ex').textContent = j.week ? (ex.length ? 'Not counted this week: ' + ex.map(([k, n]) => n + ' ' + (salesReasons[k] || k)).join(', ') + '.' : 'Nothing was left out this week.') : 'Choose a tracking week to see what the report counts.';
-    const rows = $('#sl-rows'); rows.innerHTML = j.sales.length ? j.sales.map(s => '<tr><td>' + esc(etTime(s.created)) + (s.livemode ? '' : ' <span class="badge">Test</span>') + '</td><td>' + esc(s.title || s.release) + (s.no ? ' <small>#' + s.no + '</small>' : '') + '</td><td>' + money(s.amount) + '</td><td>' + esc([s.country, s.postal].filter(Boolean).join(' ')) + '</td><td>' + esc(etTime(s.redeemed) || 'Sealed') + '</td><td>' + (s.status === 'counted' ? '<span class="badge ok">Counted</span>' : '<span class="badge' + (s.note ? ' bad' : '') + '">' + esc(cap(salesReasons[s.status] || s.status)) + '</span>') + (s.note ? '<small>' + esc(s.note) + '</small>' : '') + '</td></tr>').join('') : '<tr><td colspan="6" class="faint">No sales yet.</td></tr>';
+    const rows = $('#sl-rows'); rows.innerHTML = j.sales.length ? j.sales.map(s => '<tr><td class="nw" data-l="Bought">' + esc(etTime(s.created)) + (s.livemode ? '' : ' <span class="badge">Test</span>') + '</td><td data-l="Album">' + esc(s.title || s.release) + (s.no ? ' <small>#' + s.no + '</small>' : '') + '</td><td data-l="Price">' + money(s.amount) + '</td><td data-l="Billing">' + esc([s.country, s.postal].filter(Boolean).join(' ')) + '</td><td data-l="Opened">' + esc(etTime(s.redeemed) || 'Sealed') + '</td><td data-l="Status">' + (s.status === 'counted' ? '<span class="badge ok">Counted</span>' : '<span class="badge' + (s.note ? ' bad' : '') + '">' + esc(cap(salesReasons[s.status] || s.status)) + '</span>') + (s.note ? '<small>' + esc(s.note) + '</small>' : '') + '</td></tr>').join('') : '<tr><td colspan="6" class="faint">No sales yet.</td></tr>';
     msg('#sl-msg', ''); } catch (e) { msg('#sl-msg', e.message); } }
 $('#sl-load').onclick = loadSales; $('#sl-rel').onchange = loadSales; $('#sl-week').onchange = loadSales;
 $('#sl-report').onclick = async () => { const b = $('#sl-report'); if (!salesWeeks) await loadSales(); const wk = $('#sl-week').value || (salesWeeks && salesWeeks[0].week); if (!wk) return; b.disabled = true;
@@ -206,10 +545,7 @@ $('#sl-report').onclick = async () => { const b = $('#sl-report'); if (!salesWee
     const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'compass-sales-week-' + wk + '.csv'; a.click();
     msg('#sl-msg', 'Report for the week starting ' + wk + ': ' + r.headers.get('x-units') + ' counted, ' + r.headers.get('x-excluded') + ' left out (listed at the end of the file).', true); } catch (e) { msg('#sl-msg', e.message); } b.disabled = false; };
 async function refreshCur() { await load(); cur = rels.find(r => r.id === cur.id); files(); }
-$('#new').onclick = () => openRel(null);
 $('#s-save').onclick = async () => { try { await api('/v1/admin/front', { method: 'POST', body: JSON.stringify({ featured: $('#s-feat').value, pageTitle: $('#s-ptitle').value.trim(), pageSub: $('#s-psub').value.trim(), kicker: $('#s-kicker').value.trim(), title: $('#s-title').value.trim(), sub: $('#s-sub').value.trim(), button: $('#s-btn').value.trim(), shade: +$('#s-shade').value, ink: $('#s-ink').value, align: $('#s-align').value }) }); msg('#smsg2', 'Saved. The app shows it within a minute.', true); } catch (e) { msg('#smsg2', e.message); } };
-$('#save').onclick = async () => { const ch = chartForm(); if (ch.bad) { msg('#emsg', ch.bad); return; } const b = { ...ch.body, artistUser: $('#f-auser').value.trim(), theme: $('#f-theme').value, id: $('#f-id').value.trim(), title: $('#f-title').value.trim(), artist: $('#f-artist').value.trim(), price: Math.round(+$('#f-price').value * 100) || 0, size: $('#f-size').value ? +$('#f-size').value : null, description: $('#f-desc').value.trim(), free: $('#f-free').checked, listed: $('#f-listed').checked };
-  try { await api('/v1/admin/release', { method: 'POST', body: JSON.stringify(b) }); msg('#emsg', 'Saved', true); await load(); openRel(rels.find(r => r.id === b.id)); } catch (e) { msg('#emsg', e.message); } };
 async function upload(list, paths) { list = [...list]; paths = paths || list.map(f => f.webkitRelativePath || f.name);
   // the 3D CD: a .glb, the kit (kit.json and its panels), or a "3D CD" folder; the rest of that folder (print files, preview, readme) is skipped
   const inCD = i => /(^|\\/)3D CD\\//i.test(paths[i]), glbs = list.filter(f => /\\.glb$/i.test(f.name)), kj = list.find(f => /^kit\\.json$/i.test(f.name));
@@ -268,8 +604,8 @@ async function zipRelease(file, into) { // into: the release that is open (the S
       if (kj) await api('/v1/admin/cdkit/' + id, { method: 'POST', body: await kj.async('string') }); kitN = kitFiles.length; }
     { const g = Object.values(z.files).find(f => !f.dir && /(^|\\/)3D CD\\/[^/]+\\.glb$/i.test(f.name)); if (g) { msg(M, 'Uploading the 3D CD…', true); await cdUpload(id, { model: new File([await g.async('blob')], g.name.split('/').pop()), panels: [], meta: null, keep: !!kitN, quiet: true }); if (!kitN) kitN = 1; } }
   } catch (e) { return msg(M, 'Upload stopped: ' + e.message); }
-  msg(M, title + ': ' + songs.length + ' songs' + (cover ? ', the cover' : '') + (kitN ? ' and the CD design' : '') + ' uploaded.' + (kitN ? '' : ' No CD design in this zip: use Export for release in the app to include one.') + ' Set the price and Store options below.', true);
-  await load(); openRel(rels.find(r => r.id === id));
+  const note = title + ': ' + songs.length + ' songs' + (cover ? ', the cover' : '') + (kitN ? ' and the CD design' : '') + ' uploaded.' + (kitN ? '' : ' No CD design in this zip: use Export for release in the app to include one.') + ' Set the price and Store options here.';
+  msg(M, note, true); await load(); go('#/releases/' + encodeURIComponent(id)); msg(into ? '#umsg' : '#emsg', note, true);
 }
 const zd = $('#zdrop'); zd.ondragover = e => { e.preventDefault(); zd.classList.add('over'); }; zd.ondragleave = () => zd.classList.remove('over');
 zd.ondrop = async e => { e.preventDefault(); zd.classList.remove('over'); for (const f of [...e.dataTransfer.files].filter(f => /\\.zip$/i.test(f.name))) await zipRelease(f); };
@@ -282,14 +618,12 @@ const drop = $('#drop'); drop.ondragover = e => { e.preventDefault(); drop.class
     for (const en of ents) await walk(en, ''); return upload(fl, ps); }
   const fs = [...e.dataTransfer.files], zips = fs.filter(f => /\\.zip$/i.test(f.name)); if (zips.length) zips.reduce((p, f) => p.then(() => zipRelease(f, cur)), Promise.resolve()); /* a release zip fills the release that's open */ const rest = fs.filter(f => !/\\.zip$/i.test(f.name)); if (rest.length) upload(rest); };
 $('#pick').onclick = () => $('#fileinput').click(); $('#fileinput').onchange = e => { const fl = [...e.target.files], zs = fl.filter(f => /\\.zip$/i.test(f.name)); zs.reduce((p, f) => p.then(() => zipRelease(f, cur)), Promise.resolve()); const rest = fl.filter(f => !zs.includes(f)); if (rest.length) upload(rest); e.target.value = ''; };
-$('#mk').onclick = async () => { try { const r = await api('/v1/admin/codes', { method: 'POST', body: JSON.stringify({ release: cur.id, count: +$('#c-n').value, batch: $('#c-batch').value }) }); lastCodes = r.codes; $('#codes').textContent = r.codes.join('\\n'); $('#codes').hidden = $('#dl').hidden = false; } catch (e) { alert(e.message); } };
-$('#dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['code,release,batch\\n' + lastCodes.map(c => c + ',' + cur.id + ',"' + $('#c-batch').value.replace(/"/g, '') + '"').join('\\n')], { type: 'text/csv' })); a.download = cur.id + '-codes.csv'; a.click(); };
 
 /* ---------- accounts and usernames: profiles and names live in Firestore (the developer account may change them; see firestore.rules) ---------- */
 const BUILTIN = ['sxteenways', 'jesse', 'alexis', 'dris', 'idris', 'akon', 'west', 'young', 'youngwade', 'sxteen', 'ways', 'thedarkknight', 'walid', 'chrome', 'chromehendrixx', 'cpayne', 'collumm', 'tamed', 'trulytamed', 'aiden', 'johnny', 'lucian', 'bandit', 'sweater', 'angel', 'jayden', 'jay', '16', 'compass', 'admin', 'support', 'help', 'official', 'store', 'marketplace'];
 const SYSTEM_NAMES = ['compass', 'admin', 'support', 'help', 'official', 'store', 'marketplace']; /* always held by you so nobody can pose as Compass */
-const FSB = 'https://firestore.googleapis.com/v1/projects/' + firebase.app().options.projectId + '/databases/(default)/documents';
-const fs = async (path, opt = {}) => { const t = await auth.currentUser.getIdToken(); const r = await fetch(FSB + path, { ...opt, headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' } }); const j = await r.json().catch(() => ({})); return { s: r.status, j }; };
+const FSB = 'https://firestore.googleapis.com/v1/projects/' + CFG.projectId + '/databases/(default)/documents';
+const fs = async (path, opt = {}) => { if (DEV) return opt.method ? { s: 503, j: { error: { message: 'Firestore (usernames, names and emails) is not used in local test mode.' } } } : { s: 404, j: {} }; const t = await auth.currentUser.getIdToken(); const r = await fetch(FSB + path, { ...opt, headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' } }); const j = await r.json().catch(() => ({})); return { s: r.status, j }; };
 const fsErr = x => x.s === 403 ? 'Firestore denied the request. Paste the new rules into Firebase (backend/firestore.rules), then try again.' : (x.j.error && x.j.error.message) || 'Firestore error ' + x.s;
 const str = f => Object.fromEntries(Object.entries((f && f.fields) || {}).map(([k, v]) => [k, v.stringValue != null ? v.stringValue : v.integerValue]));
 const me = () => auth.currentUser.uid, NAME_OK = n => /^[a-z0-9_.]{2,20}$/.test(n), clean = n => String(n || '').trim().replace(/^@+/, '').toLowerCase();
@@ -374,7 +708,7 @@ const findNew = () => { ['#a-nmsg', '#a-tmsg', '#a-pmsg'].forEach(i => msg(i, ''
 let allAccts = [];
 async function listAccts() { msg('#amsg', 'Loading accounts…', true);
   try { const users = []; let tok = '';
-    do { const x = await fs('/users?pageSize=300' + (tok ? '&pageToken=' + encodeURIComponent(tok) : '')); if (x.s !== 200) throw new Error(fsErr(x)); (x.j.documents || []).forEach(d => users.push({ uid: d.name.split('/').pop(), ...str(d) })); tok = x.j.nextPageToken || ''; } while (tok && users.length < 10000);
+    if (!DEV) do { const x = await fs('/users?pageSize=300' + (tok ? '&pageToken=' + encodeURIComponent(tok) : '')); if (x.s !== 200) throw new Error(fsErr(x)); (x.j.documents || []).forEach(d => users.push({ uid: d.name.split('/').pop(), ...str(d) })); tok = x.j.nextPageToken || ''; } while (tok && users.length < 10000);
     const cl = (await api('/v1/admin/accounts')).accounts || [], byId = new Map(cl.map(c => [c.uid, c]));
     allAccts = users.map(u => ({ ...u, cloud: byId.get(u.uid) || null })); const seen = new Set(users.map(u => u.uid)); cl.filter(c => !seen.has(c.uid)).forEach(c => allAccts.push({ uid: c.uid, cloud: c }));
     allAccts.sort((a, b) => ((b.cloud && b.cloud.libraryAt) || Date.parse(b.updated || '') || 0) - ((a.cloud && a.cloud.libraryAt) || Date.parse(a.updated || '') || 0));
@@ -382,15 +716,15 @@ async function listAccts() { msg('#amsg', 'Loading accounts…', true);
 function drawAccts() { const q = $('#a-filter').value.trim().toLowerCase(), L = allAccts.filter(a => !q || [a.name, a.username, a.email, a.uid].some(v => String(v || '').toLowerCase().includes(q)));
   $('#a-count').textContent = L.length + ' of ' + allAccts.length + ' accounts';
   const rows = $('#a-rows'); rows.textContent = '';
-  for (const a of L) { const tr = document.createElement('tr'), C = a.cloud, cell = (t, s) => { const td = document.createElement('td'); td.textContent = t; if (s) { const sm = document.createElement('small'); sm.textContent = s; td.appendChild(sm); } tr.appendChild(td); };
-    cell(a.username ? '@' + a.username : (a.name || 'No profile'), a.username && a.name ? a.name : a.uid); cell(a.email || '');
-    cell(C ? (C.plan === 'trial' ? 'Free trial' : C.plan[0].toUpperCase() + C.plan.slice(1)) + ' · ' + gb(C.limit) : 'No cloud yet', C && C.until ? (C.canUpload ? 'until ' : 'ended ') + day(C.until) : '');
-    cell(C ? gb(C.bytes) : ''); cell(C && C.libraryAt ? day(C.libraryAt) : '');
+  for (const a of L) { const tr = document.createElement('tr'), C = a.cloud, cell = (t, s, l) => { const td = document.createElement('td'); if (l) td.dataset.l = l; td.textContent = t; if (s) { const sm = document.createElement('small'); sm.textContent = s; td.appendChild(sm); } tr.appendChild(td); };
+    cell(a.username ? '@' + a.username : (a.name || 'No profile'), a.username && a.name ? a.name : a.uid); cell(a.email || '', '', 'Email');
+    cell(C ? (C.plan === 'trial' ? 'Free trial' : C.plan[0].toUpperCase() + C.plan.slice(1)) + ' · ' + gb(C.limit) : 'No cloud yet', C && C.until ? (C.canUpload ? 'until ' : 'ended ') + day(C.until) : '', 'Plan');
+    cell(C ? gb(C.bytes) : '', '', 'Used'); cell(C && C.libraryAt ? day(C.libraryAt) : '', '', 'Last sync');
     tr.onclick = () => { $('#a-q').value = a.uid; findNew(); $('#a-view').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; rows.appendChild(tr); } }
 $('#a-all').onclick = listAccts; $('#a-filter').oninput = drawAccts;
 $('#a-find').onclick = findNew; $('#a-q').onkeydown = e => { if (e.key === 'Enter') findNew(); };
-$('#z-go').onclick = async () => { if ($('#z-ok').value.trim() !== 'RESET') return msg('#zmsg', 'Type RESET first'); const b = $('#z-go'); b.disabled = true;
-  try { const r = await resetProfiles(t => msg('#zmsg', t, true)); $('#z-ok').value = ''; msg('#zmsg', 'Done: ' + r.u + ' profiles and ' + r.n + ' usernames cleared. You are @sxteenways.', true); loadNames(); } catch (e) { msg('#zmsg', e.message); } b.disabled = false; };
+$('#z-go').onclick = async () => { if ($('#z-ok').value.trim() !== 'RESET') return msg('#z-msg', 'Type RESET first'); const b = $('#z-go'); b.disabled = true;
+  try { const r = await resetProfiles(t => msg('#z-msg', t, true)); $('#z-ok').value = ''; msg('#z-msg', 'Done: ' + r.u + ' profiles and ' + r.n + ' usernames cleared. You are @sxteenways.', true); loadNames(); } catch (e) { msg('#z-msg', e.message); } b.disabled = false; };
 $('#a-rename').onclick = async () => { try { const n = await setName(acct.uid, $('#a-name').value); $('#a-name').value = ''; msg('#a-nmsg', 'Username is now @' + n + '. Their app shows it next time it loads the profile.', true); findAcct(acct.uid); loadNames(); } catch (e) { msg('#a-nmsg', e.message); } };
 $('#a-give').onclick = async () => { const rel = $('#a-rel').value; if (!rel) return; try { const r = await api('/v1/admin/grant', { method: 'POST', body: JSON.stringify({ uid: acct.uid, release: rel }) }); msg('#a-tmsg', r.already ? 'They already had it' : 'Given: copy #' + r.no, true); load().then(() => findAcct(acct.uid)); } catch (e) { msg('#a-tmsg', e.message); } };
 $('#a-plan-save').onclick = async () => { const k = $('#a-plan').value, u = $('#a-until').value;
@@ -416,7 +750,7 @@ function sfPaint() {
 }
 ['#s-ptitle', '#s-psub', '#s-kicker', '#s-title', '#s-sub', '#s-btn', '#s-shade'].forEach(id => $(id).addEventListener('input', sfPaint));
 ['#s-feat', '#s-ink', '#s-align', '#sf-w', '#sf-guides'].forEach(id => $(id).addEventListener('change', sfPaint));
-addEventListener('resize', () => { if (!$('#app').hidden) sfPaint(); });
+addEventListener('resize', () => { if (page === 'store') sfPaint(); });
 async function sfUpload(file) {
   if (!file || !/^image\\/(jpeg|png|webp)$/.test(file.type)) return msg('#smsg3', 'Use a JPG, PNG or WebP image.');
   const dim = await new Promise(r => { const im = new Image(); im.onload = () => r([im.naturalWidth, im.naturalHeight]); im.onerror = () => r([0, 0]); im.src = URL.createObjectURL(file); });
@@ -447,4 +781,167 @@ function sfTemplate() {
   return c;
 }
 { const c = sfTemplate(); $('#sf-tplimg').src = c.toDataURL('image/jpeg', .85); $('#sf-tpl').onclick = () => c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'compass-store-banner-template-3000x600.png'; a.click(); }, 'image/png'); }
+
+/* ---------- pages that only need loading when shown ---------- */
+SHOW.store = () => requestAnimationFrame(sfPaint);
+SHOW.sales = () => { if (!salesWeeks) loadSales(); };
+SHOW.accounts = () => {};
+
+/* ---------- Artists: profiles with artist pages, and release artist names linked to nobody (routes in src/artists.js) ---------- */
+let AR = null, arCur = null, arTop = [], arSongs = [], arAcc = '', arBg = {};
+const initial = a => esc(String(a.artist || a.name || a.handle || '?').trim().charAt(0).toUpperCase() || '?');
+const avHtml = (a, big) => '<div class="av' + (big ? ' big' : '') + '"' + (a.avatar ? ' style="background-image:url(&quot;' + esc(a.avatar) + '&quot;)"' : '') + '>' + (a.avatar ? '' : initial(a)) + '</div>';
+const relOf = id => rels.find(r => r.id === id), relTitle = id => { const r = relOf(id); return r ? r.title : id; };
+const songName = f => String(f).replace(/\\.[a-z0-9]+$/i, '');
+async function loadArtists() {
+  try { AR = await api('/v1/admin/artists'); AR.artists = AR.artists || []; AR.unlinked = AR.unlinked || []; $('#ar-na').hidden = true; $('#ar-body').hidden = false; drawArtists(); return true; }
+  catch (e) { AR = null; const na = /^(404|405|Not found)$/.test(e.message); $('#ar-na').hidden = false; $('#ar-body').hidden = true;
+    $('#ar-na').innerHTML = na ? '<b>Artist pages are not available yet.</b> This server does not have the artist routes. Releases still link to an artist with the Artist profile field in the release editor.' : '<b>Artists could not load.</b> ' + esc(e.message); return false; } }
+async function arReload() { AR = await api('/v1/admin/artists'); AR.artists = AR.artists || []; AR.unlinked = AR.unlinked || []; if (arCur) arCur = AR.artists.find(x => x.handle === arCur.handle) || arCur; }
+SHOW.artists = async rest => { const h = rest[0];
+  if (!h) { $('#ar-list').hidden = false; $('#ar-edit').hidden = true; arCur = null; return loadArtists(); }
+  if (!AR || !AR.artists.some(a => a.handle.toLowerCase() === h.toLowerCase())) await loadArtists();
+  openArtist(h); };
+$('#ar-refresh').onclick = () => loadArtists(); $('#ar-q').oninput = () => AR && drawArtists();
+function drawArtists() { const q = $('#ar-q').value.trim().toLowerCase();
+  const L = AR.artists.filter(a => !q || [a.artist, a.name, a.handle].concat(a.releases.map(relTitle)).some(v => String(v || '').toLowerCase().includes(q)));
+  $('#ar-count').textContent = L.length === AR.artists.length ? L.length + ' artist' + (L.length === 1 ? '' : 's') : L.length + ' of ' + AR.artists.length;
+  $('#ar-rows').innerHTML = L.map(a => '<div class="arow" data-h="' + esc(a.handle) + '" tabindex="0" role="link">' + avHtml(a) + '<div class="grow"><b>' + esc(a.artist || a.name || '@' + a.handle) + '</b> ' + (a.verified ? '<span class="badge ok">Verified</span> ' : '') + (a.artist_on === false ? '<span class="badge">Artist profile off</span>' : '')
+    + '<div class="faint small">@' + esc(a.handle) + ' · ' + a.releases.length + ' release' + (a.releases.length === 1 ? '' : 's') + (a.releases.length ? ': ' + esc(a.releases.map(relTitle).join(', ')) : '') + '</div></div>' + ic('chevR', 20) + '</div>').join('') || '<p class="faint">' + (q ? 'No artist matches.' : 'No artist profiles yet.') + '</p>';
+  const U = AR.unlinked.filter(u => !q || [u.artist].concat(u.releases.map(relTitle)).some(v => String(v || '').toLowerCase().includes(q)));
+  $('#ar-unl').innerHTML = U.map(u => '<div class="frow" data-i="' + AR.unlinked.indexOf(u) + '"><div class="grow" style="min-width:0"><b>' + esc(u.artist) + '</b><div class="faint small">' + esc(u.releases.map(relTitle).join(', ')) + '</div></div><input placeholder="@username" aria-label="Username for ' + esc(u.artist) + '" autocomplete="off" style="flex:0 1 190px"><button class="sm primary" data-link>Link</button></div>').join('') || '<p class="faint">' + (q ? 'No name matches.' : 'Every release is linked to a profile.') + '</p>'; }
+$('#ar-rows').addEventListener('click', e => { const r = e.target.closest('.arow'); if (r) go('#/artists/' + encodeURIComponent(r.dataset.h)); });
+$('#ar-rows').addEventListener('keydown', e => { const r = e.target.closest('.arow'); if (r && e.key === 'Enter') go('#/artists/' + encodeURIComponent(r.dataset.h)); });
+$('#ar-unl').addEventListener('click', async e => { const b = e.target.closest('[data-link]'); if (!b) return; const row = b.closest('.frow'), u = AR.unlinked[+row.dataset.i], h = clean(row.querySelector('input').value);
+  if (!h) return msg('#ar-umsg', 'Type the username of ' + u.artist + "'s Compass profile");
+  b.disabled = true; try { await api('/v1/admin/relink', { method: 'POST', body: JSON.stringify({ ids: u.releases, handle: h }) }); msg('#ar-umsg', u.releases.length + ' release' + (u.releases.length === 1 ? '' : 's') + ' by ' + u.artist + ' linked to @' + h, true); await load(); await loadArtists(); } catch (er) { msg('#ar-umsg', er.message); b.disabled = false; } });
+$('#ar-unl').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.closest('.frow').querySelector('[data-link]').click(); });
+$('#ae-back').onclick = () => go('#/artists');
+function openArtist(h) { const a = AR && AR.artists.find(x => x.handle.toLowerCase() === h.toLowerCase());
+  if (!a) { $('#ar-list').hidden = false; $('#ar-edit').hidden = true; if (AR) { $('#ar-na').hidden = false; $('#ar-na').textContent = 'There is no artist profile @' + h + '.'; } return; }
+  arCur = a; $('#ar-list').hidden = true; $('#ar-edit').hidden = false; const pg = a.page || {}, S = pg.sections || {};
+  document.title = (a.artist || '@' + a.handle) + ' · Artists · Compass Admin';
+  const av = $('#ae-av'); av.style.backgroundImage = a.avatar ? 'url("' + a.avatar + '")' : ''; av.textContent = a.avatar ? '' : String(a.artist || a.name || a.handle || '?').trim().charAt(0).toUpperCase();
+  $('#ae-title').textContent = a.artist || a.name || '@' + a.handle; $('#ae-sub').innerHTML = '@' + esc(a.handle) + (a.verified ? ' <span class="badge ok">Verified</span>' : '') + (a.name && a.name !== a.artist ? ' · ' + esc(a.name) : '');
+  $('#ae-view').href = '/artist/' + encodeURIComponent(a.handle); $('#ae-on').checked = a.artist_on !== false;
+  $('#ae-name').value = a.artist || ''; arRule(a);
+  $('#ae-tag').value = pg.tagline || ''; tagN(); arAcc = /^#[0-9a-f]{6}$/i.test(pg.accent || '') ? pg.accent : ''; accUI();
+  $('#ae-pos').value = pg.heroPos != null ? pg.heroPos : 50; heroUI();
+  arTop = Array.isArray(pg.top) ? pg.top.filter(t => t && t.r && t.s).slice(0, 10) : []; ['latest', 'top', 'albums', 'about'].forEach(k => { $('#ae-s-' + k).checked = S[k] !== false; });
+  arBg = Object.assign({ kind: 'color', color: '#11161e', color2: '#3a4a66' }, pg.cdbg || {}); bgUI(); arRels(pg.featured || '');
+  ['#ae-onmsg', '#ae-nmsg', '#ae-hmsg', '#ae-bmsg', '#ae-msg', '#ae-rmsg'].forEach(i => msg(i)); }
+function arRule(a) { const now = Date.now(), next = a.artist_next || 0, open = !!a.artist_unlock || !next || next <= now;
+  $('#ae-rule').innerHTML = '<div><span>Last changed</span><b>' + (a.artist_changed ? esc(day(a.artist_changed)) : 'Never') + '</b></div><div><span>Next change allowed</span><b>' + (a.artist_unlock ? 'Now (support allowed it)' : open ? 'Now' : esc(day(next))) + '</b></div><div><span>Support unlock</span><b>' + (a.artist_unlock ? 'Allowed, not used yet' : 'None') + '</b></div>';
+  $('#ae-unlock').disabled = open; $('#ae-unlock').title = open ? 'They can already change it' : ''; }
+const tagN = () => { $('#ae-tagn').textContent = '(' + $('#ae-tag').value.length + ' of 120)'; }; $('#ae-tag').oninput = tagN;
+function accUI() { $('#ae-accv').textContent = arAcc ? arAcc.toUpperCase() : 'None: the page uses its default colour'; if (arAcc) $('#ae-acc').value = arAcc; $('#ae-accx').hidden = !arAcc; }
+$('#ae-acc').oninput = () => { arAcc = $('#ae-acc').value; accUI(); }; $('#ae-accx').onclick = () => { arAcc = ''; accUI(); };
+function heroUI() { const pos = +$('#ae-pos').value, h = arCur && arCur.hero, el = $('#ae-hero'); el.style.backgroundImage = h ? 'url("' + h + '")' : 'none'; el.style.backgroundPosition = '50% ' + pos + '%';
+  $('#ae-herot').textContent = h ? 'Focus ' + pos + '% from the top' : 'No picture'; $('#ae-posv').textContent = '(' + pos + '%)'; $('#ae-hrm').hidden = !h; $('#ae-pos').disabled = !h; }
+$('#ae-pos').oninput = heroUI;
+function bgUI() { const k = arBg.kind, sw = $('#ae-sw'); $$('#ae-bgk button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  $('#ae-c1').value = /^#[0-9a-f]{6}$/i.test(arBg.color || '') ? arBg.color : '#11161e'; $('#ae-c2').value = /^#[0-9a-f]{6}$/i.test(arBg.color2 || '') ? arBg.color2 : '#3a4a66';
+  $('#ae-bgc').hidden = k === 'image'; $('#ae-c2').hidden = k !== 'gradient'; $('#ae-bgi').hidden = k !== 'image'; const img = arCur && arCur.cdbg; $('#ae-brm').hidden = !img;
+  sw.style.background = k === 'gradient' ? 'linear-gradient(160deg, ' + $('#ae-c1').value + ', ' + $('#ae-c2').value + ')' : k === 'image' ? (img ? '#111 center/cover no-repeat url("' + img + '")' : 'repeating-linear-gradient(45deg, #222 0 10px, #2c2c2c 10px 20px)') : $('#ae-c1').value; }
+$('#ae-bgk').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; arBg.kind = b.dataset.k; bgUI(); });
+$('#ae-c1').oninput = () => { arBg.color = $('#ae-c1').value; bgUI(); }; $('#ae-c2').oninput = () => { arBg.color2 = $('#ae-c2').value; bgUI(); };
+function arRels(feat) { const mine = arCur.releases.map(relOf).filter(Boolean), q = $('#ae-lq').value.trim().toLowerCase();
+  { const s = $('#ae-feat'), v = feat != null ? feat : s.value; s.innerHTML = '<option value="">Newest release (automatic)</option>' + mine.map(r => '<option value="' + esc(r.id) + '">' + esc(r.title) + '</option>').join(''); s.value = mine.some(r => r.id === v) ? v : ''; }
+  arSongs = []; mine.forEach(r => songsOf(r).forEach(s => arSongs.push({ r: r.id, s, t: songName(s) + ' (' + r.title + ')' })));
+  $('#ae-song').innerHTML = arSongs.length ? arSongs.map((x, i) => '<option value="' + i + '">' + esc(x.t) + '</option>').join('') : '<option value="">No songs on their releases yet</option>'; topUI();
+  $('#ae-rels').innerHTML = mine.length ? '<div class="picklist">' + mine.map(r => '<label class="check"><input type="checkbox" value="' + esc(r.id) + '"> <span><b>' + esc(r.title) + '</b> <span class="faint small">' + esc(r.artist) + (r.listed ? '' : ' · draft') + '</span></span></label>').join('') + '</div>' : '<p class="faint">No releases linked yet.</p>';
+  $('#ae-unlink').hidden = !mine.length;
+  const others = rels.filter(r => !arCur.releases.includes(r.id) && (!q || [r.title, r.artist, r.id, r.artist_user].some(v => String(v || '').toLowerCase().includes(q))));
+  $('#ae-others').innerHTML = others.map(r => '<label class="check"><input type="checkbox" value="' + esc(r.id) + '"> <span><b>' + esc(r.title) + '</b> <span class="faint small">' + esc(r.artist) + (r.artist_user ? ' · now @' + esc(r.artist_user) : '') + '</span></span></label>').join('') || '<p class="faint small" style="margin:8px 0">' + (q ? 'No release matches.' : 'Every release is linked to this artist.') + '</p>'; }
+$('#ae-lq').oninput = () => arCur && arRels();
+function topUI() { $('#ae-top').innerHTML = arTop.length ? arTop.map((t, i) => { const r = relOf(t.r); return '<div class="toprow"><b>' + (i + 1) + '</b><span>' + esc(songName(t.s)) + ' <span class="faint small">' + esc(r ? r.title : t.r) + '</span></span><button class="ib" data-mv="-1" aria-label="Move up"' + (i ? '' : ' disabled') + '>' + ic('up', 16) + '</button><button class="ib" data-mv="1" aria-label="Move down"' + (i < arTop.length - 1 ? '' : ' disabled') + '>' + ic('down', 16) + '</button><button class="ib" data-x aria-label="Remove">' + ic('x', 16) + '</button></div>'; }).join('') : '<p class="faint" style="margin:0">Automatic: their most played songs.</p>';
+  $('#ae-add').disabled = arTop.length >= 10 || !arSongs.length; }
+$('#ae-top').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = [...$('#ae-top').children].indexOf(b.closest('.toprow'));
+  if ('x' in b.dataset) arTop.splice(i, 1); else { const j = i + +b.dataset.mv; if (j >= 0 && j < arTop.length) arTop.splice(j, 0, arTop.splice(i, 1)[0]); } topUI(); });
+$('#ae-add').onclick = () => { const x = arSongs[+$('#ae-song').value]; if (!x) return; if (arTop.some(t => t.r === x.r && t.s === x.s)) return msg('#ae-msg', 'That song is on the list already'); if (arTop.length >= 10) return msg('#ae-msg', 'Up to 10 songs'); arTop.push({ r: x.r, s: x.s }); msg('#ae-msg'); topUI(); };
+const arPath = (x) => '/v1/admin/artist/' + encodeURIComponent(arCur.handle) + (x || '');
+$('#ae-on').onchange = async () => { const on = $('#ae-on').checked; try { await api(arPath(), { method: 'POST', body: JSON.stringify({ artist_on: on }) }); await arReload(); msg('#ae-onmsg', on ? 'Artist profile is on.' : 'Artist profile is off. Their social profile stays.', true); drawArtists(); } catch (e) { $('#ae-on').checked = !on; msg('#ae-onmsg', e.message); } };
+$('#ae-nsave').onclick = async () => { const n = $('#ae-name').value.trim(); if (!n) return msg('#ae-nmsg', 'Type the artist name'); if (n === arCur.artist) return msg('#ae-nmsg', 'That is their name already');
+  if (!confirm('Change the artist name of @' + arCur.handle + ' to ' + n + '? This uses their change for the year.')) return;
+  try { await api(arPath(), { method: 'POST', body: JSON.stringify({ artist: n }) }); await arReload(); arRule(arCur); $('#ae-title').textContent = arCur.artist || n; msg('#ae-nmsg', 'The artist name is now ' + n + '.', true); } catch (e) { msg('#ae-nmsg', e.message); } };
+$('#ae-unlock').onclick = async () => { if (!confirm('Allow @' + arCur.handle + ' one artist-name change now, before the year is up? Use this for a support ticket.')) return;
+  try { await api(arPath('/unlock'), { method: 'POST', body: '{}' }); await arReload(); arRule(arCur); msg('#ae-nmsg', 'They can change their artist name once now.', true); } catch (e) { msg('#ae-nmsg', e.message); } };
+async function arPic(kind, file) { const m = kind === 'hero' ? '#ae-hmsg' : '#ae-bmsg'; if (!file) return;
+  if (!/^image\\/(webp|jpeg|png)$/.test(file.type)) return msg(m, 'Use a WebP, JPG or PNG picture.'); if (file.size > 3e6) return msg(m, 'That picture is ' + (file.size / 1e6).toFixed(1) + ' MB. Keep it under 3 MB.');
+  msg(m, 'Uploading…', true); try { await api(arPath('/' + kind), { method: 'PUT', body: file, headers: { 'Content-Type': file.type } }); await arReload(); if (kind === 'hero') heroUI(); else { arBg.kind = 'image'; bgUI(); } msg(m, 'Picture saved.', true); } catch (e) { msg(m, e.message); } }
+async function arPicRm(kind) { const m = kind === 'hero' ? '#ae-hmsg' : '#ae-bmsg'; if (!confirm('Remove this picture?')) return; try { await api(arPath('/' + kind), { method: 'DELETE' }); await arReload(); if (kind === 'hero') heroUI(); else bgUI(); msg(m, 'Picture removed.', true); } catch (e) { msg(m, e.message); } }
+$('#ae-hpick').onclick = () => $('#ae-hfile').click(); $('#ae-hfile').onchange = e => { arPic('hero', e.target.files[0]); e.target.value = ''; }; $('#ae-hrm').onclick = () => arPicRm('hero');
+$('#ae-bpick').onclick = () => $('#ae-bfile').click(); $('#ae-bfile').onchange = e => { arPic('cdbg', e.target.files[0]); e.target.value = ''; }; $('#ae-brm').onclick = () => arPicRm('cdbg');
+$('#ae-save').onclick = async () => { const tag = $('#ae-tag').value.trim(); if (tag.length > 120) return msg('#ae-msg', 'Keep the tagline to 120 characters');
+  const page = { tagline: tag, accent: arAcc, heroPos: +$('#ae-pos').value, featured: $('#ae-feat').value, top: arTop.slice(0, 10), sections: { latest: $('#ae-s-latest').checked, top: $('#ae-s-top').checked, albums: $('#ae-s-albums').checked, about: $('#ae-s-about').checked }, cdbg: { kind: arBg.kind, color: $('#ae-c1').value, color2: $('#ae-c2').value } };
+  try { await api(arPath(), { method: 'POST', body: JSON.stringify({ page }) }); await arReload(); msg('#ae-msg', 'Saved. The artist page shows it now.', true); } catch (e) { msg('#ae-msg', e.message); } };
+async function relink(ids, handle, m) { if (!ids.length) return msg('#ae-rmsg', 'Tick some releases first');
+  try { await api('/v1/admin/relink', { method: 'POST', body: JSON.stringify({ ids, handle }) }); await load(); await arReload(); arRels(); msg('#ae-rmsg', m, true); } catch (e) { msg('#ae-rmsg', e.message); } }
+$('#ae-unlink').onclick = () => { const ids = $$('#ae-rels input:checked').map(i => i.value); if (ids.length && !confirm('Unlink ' + ids.length + ' release' + (ids.length === 1 ? '' : 's') + ' from @' + arCur.handle + '?')) return; relink(ids, null, ids.length + ' unlinked'); };
+$('#ae-link').onclick = () => { const ids = $$('#ae-others input:checked').map(i => i.value); relink(ids, arCur.handle, ids.length + ' linked to @' + arCur.handle); };
+
+/* ---------- Profiles (D1): verify, rename ---------- */
+let pfNext = null, pfLoaded = false;
+SHOW.profiles = () => { if (!pfLoaded) return loadProfiles(false); };
+async function loadProfiles(more) { const q = new URLSearchParams({ limit: '50' }); if ($('#pf-q').value.trim()) q.set('q', $('#pf-q').value.trim()); if ($('#pf-ver').checked) q.set('verified', '1'); if (more && pfNext) q.set('before', pfNext);
+  try { const j = await api('/v1/admin/profile-list?' + q); pfNext = j.next; pfLoaded = true; const rows = j.profiles.map(pfRow).join('');
+    if (more) $('#pf-rows').insertAdjacentHTML('beforeend', rows); else $('#pf-rows').innerHTML = rows || '<tr><td colspan="5" class="faint">' + (q.has('q') || q.has('verified') ? 'No profile matches.' : 'No profiles yet.') + '</td></tr>';
+    $('#pf-more').hidden = !pfNext; msg('#pf-msg'); } catch (e) { msg('#pf-msg', e.message); } }
+function pfRow(p) { return '<tr data-h="' + esc(p.handle || '') + '"><td data-l="Profile"><div class="inline" style="flex-wrap:nowrap;gap:12px"><div class="av" style="width:40px;height:40px;font-size:16px' + (p.avatar ? ';background-image:url(&quot;' + esc(p.avatar) + '&quot;)' : '') + '">' + (p.avatar ? '' : esc(String(p.name || p.handle || '?').charAt(0).toUpperCase())) + '</div><div style="min-width:0"><b>' + (p.handle ? '@' + esc(p.handle) : '<span class="faint">No username</span>') + '</b><small>' + esc(p.name || '') + '</small></div></div></td>'
+  + '<td data-l="Artist">' + (p.artist ? esc(p.artist) + (p.handle ? '<small><a href="#/artists/' + encodeURIComponent(p.handle) + '">Artist page</a></small>' : '') : '<span class="faint">None</span>') + '</td><td class="nw" data-l="Joined">' + esc(day(p.joined)) + '</td>'
+  + '<td data-l="Verified">' + (p.verified ? '<span class="badge ok">Verified</span>' : '<span class="faint">No</span>') + '</td><td class="nw">' + (p.handle ? '<button class="sm" data-v="' + (p.verified ? 0 : 1) + '">' + (p.verified ? 'Unverify' : 'Verify') + '</button> <button class="sm" data-rn>Rename</button>' : '') + '</td></tr>'; }
+$('#pf-find').onclick = () => loadProfiles(false); $('#pf-q').onkeydown = e => { if (e.key === 'Enter') loadProfiles(false); }; $('#pf-ver').onchange = () => loadProfiles(false); $('#pf-more').onclick = () => loadProfiles(true);
+$('#pf-rows').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; const h = b.closest('tr').dataset.h;
+  if ('rn' in b.dataset) { $('#pf-from').value = '@' + h; $('#pf-to').value = ''; $('#pf-rn').scrollIntoView({ behavior: 'smooth', block: 'center' }); return $('#pf-to').focus({ preventScroll: true }); }
+  const v = b.dataset.v === '1'; b.disabled = true; try { await api('/v1/admin/profile/verified', { method: 'POST', body: JSON.stringify({ handle: h, verified: v }) }); await loadProfiles(false); msg('#pf-msg', '@' + h + (v ? ' is verified.' : ' is no longer verified.'), true); } catch (er) { msg('#pf-msg', er.message); b.disabled = false; } });
+$('#pf-rename').onclick = async () => { const from = clean($('#pf-from').value), to = clean($('#pf-to').value); if (!from || !to) return msg('#pf-rmsg', 'Type the current and the new username');
+  try { const r = await api('/v1/admin/profile/rename', { method: 'POST', body: JSON.stringify({ handle: from, to }) }); msg('#pf-rmsg', '@' + from + ' is now @' + (r.handle || to) + '.', true); $('#pf-from').value = $('#pf-to').value = ''; loadProfiles(false); } catch (e) { msg('#pf-rmsg', e.message); } };
+
+/* ---------- Reports ---------- */
+let rpSt = 'open';
+$$('#rp-st button').forEach(b => b.onclick = () => { rpSt = b.dataset.s; $$('#rp-st button').forEach(x => x.classList.toggle('on', x === b)); loadReports(); });
+SHOW.reports = () => loadReports();
+async function loadReports() { try { const j = await api('/v1/admin/reports?status=' + rpSt); const n = $('#nb-reports'); n.textContent = j.open || ''; n.className = j.open ? 'hot' : '';
+    $('#rp-list').innerHTML = j.reports.length ? j.reports.map(repHtml).join('') : '<p class="faint">' + (rpSt === 'open' ? 'No open reports.' : 'No reports here.') + '</p>'; } catch (e) { $('#rp-list').innerHTML = ''; msg('#rp-msg', e.message); } }
+function repHtml(r) { const who = (h, u) => h ? '@' + esc(h) : u ? '<code>' + esc(u) + '</code>' : 'someone', ms = (r.payload && r.payload.messages) || [];
+  const st = r.status === 'open' ? '<span class="badge warn">Open</span>' : r.status === 'dismissed' ? '<span class="badge">Dismissed</span>' : '<span class="badge ok">Resolved</span>';
+  return '<div class="rep" data-id="' + r.id + '"><div class="rep-h">' + st + '<b>' + who(r.reporter_handle, r.reporter) + ' reported ' + who(r.reported_handle, r.reported_uid) + '</b><span class="faint">' + esc(when(r.at)) + ' · report ' + r.id + '</span></div>'
+    + (r.reason ? '<q>' + esc(r.reason) + '</q>' : '<p class="faint" style="margin:4px 0">No reason given.</p>')
+    + ms.map(x => '<div class="bubble"><small>' + (x.sender && x.sender === r.reported_uid && r.reported_handle ? '@' + esc(r.reported_handle) : x.sender && x.sender === r.reporter && r.reporter_handle ? '@' + esc(r.reporter_handle) : esc(x.sender || '')) + (x.at ? ' · ' + esc(new Date(x.at).toLocaleString()) : '') + '</small><div>' + esc(x.text || '') + '</div></div>').join('')
+    + '<div class="inline" style="margin-top:10px">' + (r.status === 'open' ? '<button class="primary sm" data-s="resolved">Mark resolved</button><button class="sm" data-s="dismissed">Dismiss</button>' : '<button class="sm" data-s="open">Reopen</button>') + '</div></div>'; }
+$('#rp-list').addEventListener('click', async e => { const b = e.target.closest('button[data-s]'); if (!b) return; const id = b.closest('.rep').dataset.id, s = b.dataset.s; b.disabled = true;
+  try { await api('/v1/admin/reports/' + id, { method: 'POST', body: JSON.stringify({ status: s }) }); msg('#rp-msg', 'Report ' + id + (s === 'open' ? ' reopened.' : s === 'resolved' ? ' resolved.' : ' dismissed.'), true); loadReports(); } catch (er) { msg('#rp-msg', er.message); b.disabled = false; } });
+
+/* ---------- Logs ---------- */
+let lgNext = null;
+SHOW.logs = () => loadLogs(false);
+async function loadLogs(more) { const q = new URLSearchParams({ limit: '50' }); if ($('#lg-app').value) q.set('app', $('#lg-app').value); if ($('#lg-q').value.trim()) q.set('q', $('#lg-q').value.trim()); if (more && lgNext) q.set('before', lgNext);
+  try { const j = await api('/v1/admin/logs?' + q); lgNext = j.next; const sel = $('#lg-app'), v = sel.value; sel.innerHTML = '<option value="">Every app</option>' + j.apps.map(a => '<option value="' + esc(a.app) + '">' + esc(a.app) + ' (' + a.n + ')</option>').join(''); sel.value = v;
+    const rows = j.logs.map(l => '<tr><td class="nw" data-l="When" title="' + esc(new Date(l.at).toLocaleString()) + '">' + esc(when(l.at)) + '</td><td data-l="App">' + esc(l.app || '') + '</td><td class="wrap" data-l="What"><b>' + esc(l.what || '') + '</b></td><td class="wrap" data-l="Details"><div class="clamp" title="Click to show all">' + esc(l.detail || '') + '</div></td><td class="nw" data-l="Account">' + (l.handle ? '@' + esc(l.handle) + '<small>' + esc(l.uid || '') + '</small>' : '<code>' + esc(l.uid || '') + '</code>') + '</td></tr>').join('');
+    if (more) $('#lg-rows').insertAdjacentHTML('beforeend', rows); else $('#lg-rows').innerHTML = rows || '<tr><td colspan="5" class="faint">' + (q.has('app') || q.has('q') ? 'No log matches.' : 'No logs yet.') + '</td></tr>';
+    $('#lg-more').hidden = !lgNext; msg('#lg-msg'); } catch (e) { msg('#lg-msg', e.message); } }
+$('#lg-go').onclick = () => loadLogs(false); $('#lg-app').onchange = () => loadLogs(false); $('#lg-q').onkeydown = e => { if (e.key === 'Enter') loadLogs(false); }; $('#lg-more').onclick = () => loadLogs(true);
+document.addEventListener('click', e => { const c = e.target.closest('.clamp'); if (c) c.classList.toggle('open'); });
+
+/* ---------- Audit ---------- */
+let auNext = null;
+SHOW.audit = () => loadAudit(false);
+async function loadAudit(more) { const q = new URLSearchParams({ limit: '50' }); if (more && auNext) q.set('before', auNext);
+  try { const j = await api('/v1/admin/audit?' + q); auNext = j.next;
+    const rows = j.rows.map(a => '<tr><td class="nw" data-l="When" title="' + esc(new Date(a.at).toLocaleString()) + '">' + esc(when(a.at)) + '</td><td class="wrap" data-l="Admin">' + esc(a.email || a.uid || '') + '</td><td data-l="What"><b>' + esc(actName(a.action)) + '</b></td><td class="wrap" data-l="On">' + esc(a.target || '') + '</td><td class="wrap" data-l="Details"><div class="clamp">' + esc(a.detail || '') + '</div></td></tr>').join('');
+    if (more) $('#au-rows').insertAdjacentHTML('beforeend', rows); else $('#au-rows').innerHTML = rows || '<tr><td colspan="5" class="faint">Nothing yet. Changes made on this site show up here.</td></tr>';
+    $('#au-more').hidden = !auNext; msg('#au-msg'); } catch (e) { msg('#au-msg', e.message); } }
+$('#au-more').onclick = () => loadAudit(true);
+
+/* ---------- Settings (read only) ---------- */
+SHOW.settings = async () => { try { const s = await api('/v1/admin/status'), on = (b, y, n) => '<span class="badge ' + (b ? 'ok' : 'warn') + '">' + (b ? y || 'On' : n || 'Off') + '</span>';
+    const R = [['Payments (Stripe checkout)', on(s.pay.on) + (s.pay.on ? ' Albums with Sell with checkout ticked show Buy.' : ' Missing on the Worker: ' + s.pay.missing.map(k => '<code>' + esc(k) + '</code>').join(', ') + '. Free claims, card codes and gifts keep working.')],
+      ['File storage (R2)', on(s.storage) + ' Songs, covers, CD designs, pictures and the cloud library.'], ['Messages', on(s.chats)], ['Compass Connect (devices)', on(s.devices)],
+      ['Sign-in (Firebase project)', s.firebaseProject ? '<code>' + esc(s.firebaseProject) + '</code> ' + on(s.firebaseWebKey, 'Web key set', 'Web key missing') : on(false, '', 'Not set')],
+      ['Token signing key', on(s.tokenKey, 'Set', 'Missing')], ['Message PIN pepper', s.msgPepper ? on(true, 'Set') : '<span class="badge">Not set: uses the token key</span>'],
+      ['Admins', s.admins.length ? s.admins.map(esc).join('<br>') : on(false, '', 'None')],
+      ['Database: chart tracking (020)', on(s.migrations['020'], 'Applied', 'Not applied')], ['Database: artist pages, folders, audit (021)', on(s.migrations['021'], 'Applied', 'Not applied')],
+      ['Local test sign-in (DEV_AUTH)', s.devAuth ? '<span class="badge bad">On</span> For local tests only. It must never be on in production.' : on(true, 'Off')]];
+    $('#st-body').innerHTML = R.map(r => '<div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div>').join(''); msg('#st-msg'); } catch (e) { msg('#st-msg', e.message); } };
+
 </script></body></html>`;
