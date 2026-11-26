@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.97 · 2026-11-26
+
+- CD Creator on narrow windows: the document tabs shorten (only the open one shows, 3D and Sheet labels), so the 3D case / Print sheet switch is never cut off; the parts bar moves above the Content Drawer button when there is no room beside it.
+
 ## 2.0.96 · 2026-11-26
 
 - CD Creator readability: larger text throughout (at least 13 px, most 14 px), stronger contrast in every style, light and dark, larger rows, tools and inputs, plain-case section labels, clearer selected states (accent plus a bar or ring), visible keyboard focus, and a tooltip with its shortcut on every icon button. On shorter screens the tool rail uses two columns so the tools keep their size.
