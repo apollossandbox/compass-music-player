@@ -3936,7 +3936,7 @@ const ico = (n, sz = 18) => `<svg class="ic" width="${sz}" height="${sz}" viewBo
 /* logo: a plain CD */
 // Compass logo: a tilted disc
 const seal = (sz = 16) => `<svg class="seal" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.08 14.43 A3.0 3.0 0 0 1 18.65 18.65 A3.0 3.0 0 0 1 14.43 21.08 A3.0 3.0 0 0 1 9.57 21.08 A3.0 3.0 0 0 1 5.35 18.65 A3.0 3.0 0 0 1 2.92 14.43 A3.0 3.0 0 0 1 2.92 9.57 A3.0 3.0 0 0 1 5.35 5.35 A3.0 3.0 0 0 1 9.57 2.92 A3.0 3.0 0 0 1 14.43 2.92 A3.0 3.0 0 0 1 18.65 5.35 A3.0 3.0 0 0 1 21.08 9.57 A3.0 3.0 0 0 1 21.08 14.43Z" fill="#2fcf4f"/><path d="M7.9 12.3l2.8 2.8 5.5-5.8" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-Object.assign(IC, { camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z', chart: 'M4 20V11M10 20V5M16 20v-8M21 20H3', fullscr: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' });
+Object.assign(IC, { vers: 'M12 3 3 8l9 5 9-5zM3 13l9 5 9-5', camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z', chart: 'M4 20V11M10 20V5M16 20v-8M21 20H3', fullscr: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' });
 let dsN = 0; /* three Compass discs stacked, back to front; each front disc cuts a gap out of the ones behind it */
 const discStack = (sz, cls = '') => { const id = 'dsk' + (++dsN), g = logo(100).replace(/^<svg[^>]*>|<\/svg>$/g, ''), P = [[0, 0], [18, 14], [36, 28]];
   return `<svg class="dstack ${cls}" width="${sz}" height="${sz}" viewBox="-2 -6 144 144" aria-hidden="true"><defs>${P.map((p, i) => `<mask id="${id}m${i}" maskUnits="userSpaceOnUse" x="-50" y="-50" width="300" height="300"><rect x="-50" y="-50" width="300" height="300" fill="#fff"/>${P.slice(i + 1).map(q => `<circle cx="${q[0] + 50}" cy="${q[1] + 50}" r="56" fill="#000"/>`).join('')}</mask>`).join('')}</defs>${P.map((p, i) => `<g mask="url(#${id}m${i})"><g transform="translate(${p[0]} ${p[1]})"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="8"/><g transform="translate(50 50) scale(.6) translate(-50 -50)">${g}</g></g></g>`).join('')}</svg>`; };
@@ -14929,7 +14929,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'sdir-newwith': askText('New song folder', 'Folder').then(n => { n = (n || '').trim(); if (!n) return; songDirs().push({ id: uid(), name: n.slice(0, 60), ids: String(k).split(',').filter(trk) }); save(); refresh(); toast('Made ' + n); }); break;
     case 'tr-daw': { const r = el.getBoundingClientRect(); ctxMenu(r.right - 240, r.bottom + 4, [{ head: 'Link DAW session' }, ...dawLinkItems(id)]); break; }
     case 'loose-del': { const ls = looseSongs(); if (!ls.length) break; const shown = oneEach(ls).length; askSure(`Delete ${plural(shown, 'song')} in no project?`, `${plural(shown, 'song')} ${shown === 1 ? 'is' : 'are'} in no project or album${ls.length > shown ? ` (${ls.length} files, counting copies)` : ''}. ${shown === 1 ? 'It moves' : 'They move'} to Recently deleted for 30 days.`, 'Delete ' + plural(shown, 'song')).then(ok => { if (!ok) return; ls.forEach(trashTrack); if (S.songDir === 'loose') S.songDir = null; save(); refresh(); toast(`Moved ${plural(shown, 'song')} to Recently deleted`); }); break; }
-    case 'row-menu': { const row = el.closest('.row'); dsOpen(id, { inCol: !!row && row.dataset.row === 'col' }); break; } /* the ⋯ opens the Details sheet (bh-details) */
+    case 'row-menu': { const row = el.closest('.row'), t = trk(id); if (!t) break; const r = el.getBoundingClientRect(); ctxMenu(r.right - 250, r.bottom + 4, trackMenu(t, !!row && row.dataset.row === 'col')); break; } /* the ⋯ opens the song menu, the same one as right-click (bh-trackmenu: one menu on desktop, web and phone); Details… is in it */
     case 'close-drawer': closeDrawer(); break;
     case 'draw-save': save(); closeDrawer(); toast('Saved'); break;
     case 'draw-revert': drawRevert(); break;
@@ -15117,11 +15117,12 @@ document.addEventListener('change', e => {
   else if (t.id === 'vwbgfile') { const f = t.files[0]; t.value = ''; if (f) (async () => { await DB.put('vwbg', f); if (srcs.vwbg) URL.revokeObjectURL(srcs.vwbg); srcs.vwbg = URL.createObjectURL(f); S.cd.vwBg = { ...(S.cd.vwBg || {}), kind: 'image' }; save(); vwBg(); toast('Background set'); })(); }
   else if (t.id === 'artimg') { const f = t.files[0], A = UI.artFor; t.value = ''; if (f && A) (async () => { const key = 'artist:' + A.kind + ':' + A.name; await DB.put(key, f); if (srcs[key]) URL.revokeObjectURL(srcs[key]); srcs[key] = URL.createObjectURL(f); S.artists = S.artists || {}; S.artists[A.name] = { ...(S.artists[A.name] || {}), [A.kind]: true }; save(); refresh(); toast(A.kind === 'pic' ? 'Artist picture updated' : 'Header image updated'); })(); }
   else if (t.id === 'logofile') { const f0 = t.files[0]; t.value = ''; if (f0) logoPrep(f0).then(f => logoEdit(f)).catch(e => toast(String(e.message || e))); }
-  else if (t.id === 'replaudio') { const f = t.files[0], tr = trk(UI.replFor); t.value = ''; if (f && tr) (async () => {
-      const k = keyOf(tr), url = URL.createObjectURL(f), dur = await probeDur(url); await DB.put(k, f); if (srcs[k]) URL.revokeObjectURL(srcs[k]); srcs[k] = url;
-      if (k === tr.id) tr.dur = dur; else { const v = tr.versions.find(x => x.id === k); if (v) v.dur = dur; }
-      delete S.an[k]; queueAnalysis([k]); if (S.cur === tr.id) { const pl = S.playing; Engine.load(tr); if (pl) Engine.play(); }
-      save(); refresh(); toast('Replaced the audio for ' + dispTitle(tr)); })(); }
+  else if (t.id === 'replaudio') { const f = t.files[0], tr = trk(UI.replFor); t.value = ''; if (f && tr) (async () => { /* bh-trackmenu: Replace audio keeps what was there. The new file is a new version and the active one; the old audio stays under Versions */
+      const id = uid(), url = URL.createObjectURL(f), was = dsCur(tr); tr.versions = tr.versions || [];
+      const v = { id, name: f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim() || 'Version ' + (tr.versions.length + 2), dur: await probeDur(url), added: Date.now() };
+      srcs[id] = url; await DB.put(id, f); tr.versions.push(v); tr.ver = id; queueAnalysis([id]);
+      if (S.cur === tr.id) { const pl = S.playing; Engine.load(tr); if (pl) Engine.play(); } { const dv = $('#d-vers'); if (dv && S.editId === tr.id) dv.innerHTML = versHTML(tr); }
+      save(); refresh(); toast('Replaced the audio for ' + dispTitle(tr) + '. ' + dsVerName(was) + ' is kept under Versions.'); })(); }
   else if (t.id === 'replimg') { const f = t.files[0]; t.value = ''; const fl = f && findLayer(UI.replImg); if (fl && fl.L.type === 'img') (async () => {
       const id = 'cdimg:' + uid(); await DB.put(id, f); srcs[id] = URL.createObjectURL(f); const ar = await imgAR(srcs[id]);
       const L = fl.L, h = layerH(L); L.src = id; L.ar = ar; L.name = (f.name || 'Image').replace(/\.[^.]+$/, ''); L.w = Math.max(3, h * ar / (L.sy || 1)); // keep the height, follow the new shape
@@ -15949,25 +15950,30 @@ function dawLinkItems(tid) { const here = dawsHere(), missing = DAWS.filter(d =>
 function cdCardMenu(id) { return [{ head: (col(id) || {}).name }, { label: 'Edit CD', act: 'cdh-open', id, icon: 'edit' }, { label: 'Main cover…', act: 'cdh-maincover', id, icon: 'image' }, ...(col(id) && !col(id).cdOnly ? [{ sep: 1 }, ...famMenu(col(id)), { sep: 1 }] : []), ...(grpOf(id) ? [{ label: 'Remove from ' + grpOf(id).name, act: 'grp-out', id, icon: 'back' }] : []), { label: 'Open in viewer', act: 'cdh-view', id, icon: 'cube' }, { label: 'Play CD', act: 'cdp-play', id, icon: 'play' }, { sep: 1 }, { label: 'Export video…', act: 'cdh-video', id, icon: 'video' }, { label: 'Export 3D…', act: 'ctx-export3d', id, icon: 'cube' }, { label: 'Export disc…', act: 'ctx-disc', id, icon: 'save' }, ...cdDelItems(id)]; }
 const cdDelItems = id => { const c = col(id); if (!c || (!c.cdOnly && isMine(c) && isVerified(c))) return []; /* alternates and copies are always yours to delete */ return [{ sep: 1 }, c.cdOnly ? { label: 'Delete CD', act: 'cdx-del', id, icon: 'trash', danger: 1 } : { label: isMine(c) ? 'Delete album…' : 'Delete project…', act: 'ctx-delcol', id, icon: 'trash', danger: 1 }]; }; // verified digital albums can't be deleted here
 function trackMenu(t, inCol) { const base = trackMenuBase(t, inCol).filter(x => !(isVerifiedRO(ownerCol(t)) && x && (RO_TRK_ACTS.has(x.act) || x.act === 'proj-open' || x.label === 'Status' || /^(Move|Duplicate|Link DAW)/.test(x.label || '')))), mi = modItems('song', t.id); return mi.length ? [...base, { sep: 1 }, ...mi] : base; }
-function trackMenuBase(t, inCol) { /* grouped (bh-details): play · details & DAW · export, move, copy, status · remove, delete. The rest lives in the Details sheet */
-  const on = S.cur === t.id && S.playing, L = (t.links || [])[t.linkDef] || (t.links || [])[0], dupT = targetsMenu([t.id], 'dup-to'), nv = (t.versions || []).length;
-  return [{ head: dispTitle(t) }, { label: on ? 'Pause' : 'Play', act: 'play', id: t.id, icon: on ? 'pause' : 'play' },
+function trackMenuBase(t, inCol) { /* grouped like Untitled's song menu (bh-trackmenu): the project name on top · play, DAW, queue · Details, Rename, Edit · Export, Move, Duplicate, Add to, Song folder, Status, Versions · undesignated, remove, delete. The same names and order on the web and phone */
+  const on = S.cur === t.id && S.playing, L = (t.links || [])[t.linkDef] || (t.links || [])[0], dupT = targetsMenu([t.id], 'dup-to'), addT = targetsMenu([t.id], 'bulk-copy', ''), here = S.view === 'collection' ? col(S.colId) : null;
+  return [{ head: here ? here.name : dispTitle(t) }, { label: on ? 'Pause' : 'Play', act: 'play', id: t.id, icon: on ? 'pause' : 'play' },
     ...(window.tpDesktop && tpDesktop.proj ? [L ? { label: `Open in ${dawName(L.daw)}`, act: 'proj-open', id: t.id, k: String(t.links.indexOf(L)), icon: 'play', svg: DAW_SVG[L.daw] || '' } /* the DAW's own icon, not a play arrow */ : { label: 'Link DAW session', icon: 'link', sub: dawLinkItems(t.id) }] : []),
     { label: 'Add to queue', act: 'ds-queue', id: t.id, icon: 'next' }, { sep: 1 },
-    { label: 'Details…', act: 'ds-open', id: t.id, k: inCol ? 'col' : '', icon: 'sheet', kbd: nv ? plural(nv + 1, 'version') : '' },
+    { label: 'Details…', act: 'ds-open', id: t.id, k: inCol ? 'col' : '', icon: 'sheet' },
     { label: 'Rename', act: 'tr-rename', id: t.id, icon: 'edit' }, { label: 'Edit', act: 'edit', id: t.id, icon: 'list' }, { sep: 1 }, /* Rename types over the title in place; Edit opens the song editor (title, artists, details, credits) */
     { label: 'Export', act: 'bulk-export', k: t.id, icon: 'save' },
     ...(inCol && !isMine(col(S.colId)) ? [{ label: 'Move', icon: 'move', sub: targetsMenu([t.id], 'bulk-move', '') }] : []),
     { label: 'Duplicate', icon: 'copy', sub: [{ label: 'Here', act: 'bulk-dup', k: t.id, icon: 'copy' }, ...(dupT.length ? [{ sep: 1 }, { head: 'To another project' }, ...dupT] : [])] },
-    { label: 'Add to', icon: 'plus', sub: targetsMenu([t.id], 'bulk-copy', '') },
+    { label: 'Add to', icon: 'plus', sub: [{ label: 'Queue', act: 'ds-queue', id: t.id, icon: 'next' }, ...(addT.length ? [{ sep: 1 }, { head: 'Another project' }, ...addT] : [])] },
     { label: 'Song folder', icon: 'folder', sub: [...songDirs().map(f => ({ label: f.name, act: 'sdir-add', id: f.id, k: t.id, icon: f.ids.includes(t.id) ? 'check' : 'folder' })), ...(songDirs().length ? [{ sep: 1 }] : []), { label: 'New folder…', act: 'sdir-newwith', k: t.id, icon: 'plus' }, ...(S.view === 'library' && S.libTab === 'tracks' && songDirs().some(f => f.id === S.songDir && f.ids.includes(t.id)) ? [{ label: 'Remove from this folder', act: 'sdir-out', id: t.id, icon: 'x' }] : [])] },
-    { label: 'Status', icon: 'list', kbd: ST[t.status] || '', sub: Object.entries(ST).map(([k, l]) => ({ label: l, act: 'set-st', id: t.id, k, icon: t.status === k ? 'check' : null })) }, { sep: 1 },
+    { label: 'Status', icon: 'list', kbd: ST[t.status] || '', sub: Object.entries(ST).map(([k, l]) => ({ label: l, act: 'set-st', id: t.id, k, icon: t.status === k ? 'check' : null })) },
+    { label: 'Versions', icon: 'vers', kbd: dsVerName(dsCur(t)), sub: versMenu(t, inCol) }, { sep: 1 },
     ...(inCol ? [{ label: 'Move to undesignated', act: 'cuts-in', id: t.id, icon: 'down' }, { label: 'Remove from project', act: 'rm', id: t.id, icon: 'x' }] : []),
     ...(!inCol && S.view === 'collection' && col(S.colId) && (col(S.colId).cuts || []).includes(t.id) ? [{ label: 'Move to tracklist', act: 'cuts-out', id: t.id, icon: 'up' }, ...(hasDiscs(col(S.colId)) ? [{ label: 'Move to disc', icon: 'disc', sub: col(S.colId).discs.map(d => ({ label: discLabel(col(S.colId), d), act: 'cuts-out', id: t.id, k: d.id, icon: 'disc' })) }] : []), { label: 'Remove from project', act: 'cuts-rm', id: t.id, icon: 'x' }] : []),
     { label: 'Delete', act: 'ctx-deltrack', id: t.id, icon: 'trash', danger: 1, confirm: 'Click again to delete' }];
 }
+/* Versions ›: every version, newest first, the active one ticked (click one to make it active); then Add new version… and Manage versions… (the versions screen) */
+function versMenu(t, inCol) { const ro = isVerifiedRO(ownerCol(t)), cur = dsCur(t);
+  return [...dsVers(t).slice().reverse().map(v => ({ label: dsVerName(v), act: 'ds-vpick', id: t.id, k: v.id, icon: v.id === cur.id ? 'check' : null, kbd: v.added ? new Date(v.added).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '' })), { sep: 1 },
+    ...(ro ? [] : [{ label: 'Add new version…', act: 'ds-vaddm', id: t.id, icon: 'plus' }]), { label: 'Manage versions…', act: 'ds-vers', id: t.id, k: inCol ? 'col' : '', icon: 'sheet' }]; }
 /* ===================== Song Details sheet (bh-details) =====================
-   The ⋯ on a song row opens this sheet (right-click keeps the menu). Left: the song (title, length · key · BPM, the active
+   Details… in the song menu (⋯ or right-click on a song) opens this sheet; Versions › in that menu and Manage versions… open its versions screen. Left: the song (title, length · key · BPM, the active
    version's waveform and file name, More info). Right: what you can do with it, in grouped cards. More info turns the sheet into
    the versions screen. Every row calls a feature that already exists here; rows with nothing behind them are left out
    (Comments and Post to profile have no feature yet; Share and Split stems show once openShare / openStemSplitter exist). */
@@ -15976,6 +15982,7 @@ const dsKeyTxt = k => String(k || '').replace(/\s*major$/i, ' Maj').replace(/\s*
 const dsLen = s => { s = Math.round(s || 0); const m = Math.floor(s / 60), r = s % 60; return m ? `${m}m ${r}s` : `${r}s`; };
 const dsVers = t => [{ id: t.id, name: 'Original', orig: true, added: t.added, dur: t.dur, note: t.note }, ...(t.versions || [])];
 const dsCur = t => dsVers(t).find(v => v.id === t.ver) || dsVers(t)[0];
+const dsVerName = v => v.orig ? 'Original' : v.name || 'Version';
 const dsWhen = ts => ts ? new Date(ts).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
 const dsProj = () => S.view === 'collection' ? col(S.colId) : null;
 const dsRO = t => { const c = dsProj(); return isVerifiedRO(ownerCol(t)) || !!(c && c.archived && !isMine(c) && c.tracks.includes(t.id)); };
@@ -16002,10 +16009,10 @@ function dsHTML(id, x) {
     const share = typeof openShare === 'function', stems = typeof openStemSplitter === 'function', nv = (t.versions || []).length, nl = (t.links || []).length;
     const right = [
       share ? `<div class="ds-grp"><div class="ds-row ds-share"><button class="ds-rb" data-act="ds-share" data-id="${t.id}"><span class="ds-ik">${ico('share', 17)}</span><span>Share</span></button><button class="btn sm" data-act="ds-copylink" data-id="${t.id}">${ico('link', 13)} Copy link</button></div></div>` : '',
-      card([row('ds-insights', 'chart', 'Insights', { small: plural(t.plays || 0, 'play'), more: 1 }), ro ? '' : row('ds-notes', 'sheet', 'Notes', { small: dsCur(t).note ? '1 note' : '', more: 1 }), ro ? '' : row('ds-replace', 'upload', 'Replace audio'), stems && !ro ? row('ds-stems', 'wave', 'Split stems') : '', 
-        window.tpDesktop && tpDesktop.proj && !ro ? ((L => L ? row('ds-daw', DAW_SVG[L.daw] || 'play', `Open in ${dawName(L.daw)}`) : row('ds-daw', 'link', 'Link DAW session', { more: 1 }))((t.links || [])[t.linkDef] || (t.links || [])[0])) : '', ro ? '' : row('ds-tm', 'folder', 'Track menu', { small: [((t.versions || []).length ? plural((t.versions || []).length + 1, 'version') : ''), ((t.links || []).length ? plural((t.links || []).length, 'project file') : '')].filter(Boolean).join(' · '), more: 1 })]), /* the DAW and the Track menu (versions, audio folders, DAW project files) stay one click away on the desktop */
+      card([row('ds-insights', 'chart', 'Insights', { small: plural(t.plays || 0, 'play'), more: 1 }), ro ? '' : row('ds-notes', 'sheet', 'Notes', { small: dsCur(t).note ? '1 note' : '', more: 1 }), ro ? '' : row('ds-replace', 'upload', 'Replace audio'), stems && !ro ? row('ds-stems', 'wave', 'Split stems') : '', row('ds-queue', 'next', 'Add to queue')]), /* bh-trackmenu: Untitled's second card; Comments and Post to profile have nothing behind them yet, so they are left out */
       card([row('ds-export', 'save', 'Export'), here ? row('ds-move', 'move', 'Move', { more: 1 }) : '', ro ? '' : row('ds-dup', 'copy', 'Duplicate', { more: 1 })]),
-      card([row('ds-tools', 'list', 'More tools', { small: nl ? plural(nl, 'project file') : '', more: 1 })]), /* the desktop's power features (Edit song, credits, DAW files, folders) behind one row */
+      card([window.tpDesktop && tpDesktop.proj && !ro ? ((L => L ? row('ds-daw', DAW_SVG[L.daw] || 'play', `Open in ${dawName(L.daw)}`) : row('ds-daw', 'link', 'Link DAW session', { more: 1 }))((t.links || [])[t.linkDef] || (t.links || [])[0])) : '', ro ? '' : row('ds-tm', 'folder', 'Track menu', { small: [((t.versions || []).length ? plural((t.versions || []).length + 1, 'version') : ''), ((t.links || []).length ? plural((t.links || []).length, 'project file') : '')].filter(Boolean).join(' · '), more: 1 }),
+        row('ds-tools', 'list', 'More tools', { small: nl ? plural(nl, 'project file') : '', more: 1 })]), /* the desktop's DAW, Track menu (versions, audio folders, DAW project files) and power features (Edit song, credits) */
       card([inCol && !ro ? row('ds-rm', 'x', 'Remove from project') : '', ro ? '' : row('ds-del', 'trash', 'Delete', { danger: 1, confirm: 'Click again to delete' })])].join('');
     return `<div class="ds ds-main"><section class="ds-l"><span class="ds-lx">${X}</span><span class="ds-cd" aria-hidden="true"><span class="ds-disc cmark ${S.cur === t.id && S.playing ? 'on' : ''}" style="--m:${cmarkMask()}"></span></span><h2 class="ds-title">${esc(dispTitle(t))}</h2>
       <p class="ds-meta">${esc([verDur(t) ? dsLen(verDur(t)) : '', dsKeyTxt(t.key), t.bpm ? t.bpm + ' BPM' : ''].filter(Boolean).join(' • '))}</p>
@@ -16094,7 +16101,7 @@ document.addEventListener('input', e => { const i = e.target; if (!(i && i.id ==
 /* a file picker the sheet opened: redraw once the new audio is in */
 function dsWatch(sel, t, run, editId) { const inp = $(sel); if (!inp) return; const keep = S.editId, n0 = (t.versions || []).length;
   const done = e => { inp.removeEventListener('change', done); inp.removeEventListener('cancel', done); setTimeout(() => { if (editId) S.editId = keep; }, 0); if (e.type !== 'change') return;
-    let n = 0; const wait = () => { if (++n > 30 || (editId && t.versions.length !== n0)) { dsForget(t); dsRe(); return; } setTimeout(wait, 200); }; if (editId) wait(); else setTimeout(() => { dsForget(t); dsRe(); }, 900); };
+    let n = 0; const wait = () => { if (++n > 30 || (editId && (t.versions || []).length !== n0)) { dsForget(t); dsRe(); return; } setTimeout(wait, 200); }; if (editId) wait(); else setTimeout(() => { dsForget(t); dsRe(); }, 900); };
   inp.addEventListener('change', done); inp.addEventListener('cancel', done); run(); }
 async function dsSaveVer(t, vid) { const b = await DB.get(vid); if (!b) return toast('The audio file is missing'); const v = dsVers(t).find(o => o.id === vid); await saveBlob(safeName(dispTitle(t) + (v && !v.orig ? ' - ' + v.name : '')) + '.' + extOf(b, t.ext || 'mp3'), b); }
 
@@ -16115,7 +16122,7 @@ function dsAct(a, el, id, k) {
         { label: 'Project files & folders', act: 'ds-tm', id, icon: 'folder', kbd: [nv ? plural(nv + 1, 'version') : '', nl ? plural(nl, 'project file') : ''].filter(Boolean).join(' · ') }]); break; }
     case 'ds-queue': dsQueueAdd(k ? k.split(',') : [id]); break;
     case 'ds-stems': closeModal(); openStemSplitter(t.id); break;
-    case 'ds-replace': dsWatch('#replaudio', t, () => act('ctx-replaudio', { dataset: { id } })); break;
+    case 'ds-replace': dsWatch('#replaudio', t, () => act('ctx-replaudio', { dataset: { id } }), true); break; /* a new version comes in: wait for it */
     case 'ds-edit': closeModal(); act('edit', { dataset: { id } }); break;
     case 'ds-meta': act('meta-open', { dataset: { id } }); break;
     case 'ds-tm': act('tm-open', { dataset: { id } }); break;
@@ -16129,11 +16136,14 @@ function dsAct(a, el, id, k) {
     case 'ds-chip': dsGo('info', { edit: k }); break;
     case 'ds-vset': if (t.ver !== k) dsWithEdit(t.id, () => act('ver-set', { dataset: { id: k } })); dsRe(); break;
     case 'ds-vmenu': { const v = dsVers(t).find(o => o.id === k); if (!v) break; const ed = !v.orig && !dsRO(t);
-      near([{ head: v.orig ? 'Original' : v.name }, ...(ed ? [{ label: 'Rename', act: 'ds-vren', id, k, icon: 'edit' }] : []), { label: 'Export version', act: 'ds-vexp', id, k, icon: 'save' }, ...(ed ? [{ sep: 1 }, { label: 'Delete version', act: 'ds-vdel', id, k, icon: 'trash', danger: 1, confirm: 'Click again to delete' }] : [])]); break; }
+      near([{ head: dsVerName(v) }, ...(v.id === dsCur(t).id ? [{ label: 'Active version', icon: 'check', disabled: true }] : [{ label: 'Make active', act: 'ds-vset', id, k, icon: 'check' }]), ...(ed ? [{ label: 'Rename', act: 'ds-vren', id, k, icon: 'edit' }] : []), { label: 'Export', act: 'ds-vexp', id, k, icon: 'save' }, ...(ed ? [{ sep: 1 }, { label: 'Delete', act: 'ds-vdel', id, k, icon: 'trash', danger: 1, confirm: 'Click again to delete' }] : [])]); break; }
     case 'ds-vren': dsGo('info', { ren: k }); break;
     case 'ds-vexp': dsSaveVer(t, k); break;
     case 'ds-vdel': dsWithEdit(t.id, () => act('ver-rm-yes', { dataset: { id: k } })); dsForget(t); dsRe(); toast('Version deleted'); break;
     case 'ds-vadd': dsWatch('#verfile', t, () => act('ctx-addver', { dataset: { id } }), true); break;
+    case 'ds-vpick': if (t.ver !== k && dsVers(t).some(v => v.id === k)) dsWithEdit(t.id, () => act('ver-set', { dataset: { id: k } })); dsRe(); break; /* bh-trackmenu: Versions › in the song menu */
+    case 'ds-vaddm': dsWatch('#verfile', t, () => act('ctx-addver', { dataset: { id } }), true); break;
+    case 'ds-vers': dsOpen(id, { inCol: k === 'col', screen: 'info' }); break;
   }
 }
 /* =================== end Song Details sheet (bh-details) =================== */
