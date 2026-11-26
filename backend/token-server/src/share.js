@@ -33,6 +33,7 @@
 // Plays (bh-sec3): counted once per listener (signed-in uid, else IP) per song per 30 minutes, and at most 600 an hour per IP.
 import { wavBytes, mp3Rate, toWav } from './wav.js';
 import { hit, clientIp, parseRange } from './limits.js';
+import { inkGuardJS } from './inkguard.js'; // bh-contrast: text checks the background it sits on (the blurred cover)
 import { addRoute } from './addlib.js'; // bh-addlib: Add to library (POST /v1/shares/:id/add)
 const keyOk = k => typeof k === 'string' && /^[A-Za-z0-9:_.-]{1,120}$/.test(k);
 const idOk = s => /^[A-Za-z0-9_-]{10,12}$/.test(s);
@@ -396,7 +397,11 @@ ${s.kind !== 'track' ? '<div class="pgdots" id="pgd" role="tablist" aria-label="
 <script>var __name = __name || (f => f);${wavBytes.toString()}
 ${mp3Rate.toString()}
 ${toWav.toString()}
-(${pageMain.toString()})(${boot});</script>`;
+${inkGuardJS}
+(${pageMain.toString()})(${boot});
+/* bh-contrast: the card, the song list and the footer check the blurred cover behind them and switch to a readable ink if needed
+   (strict: the background is a cover, so any text below the line is fixed, not only text that's the wrong way round) */
+var INK = inkGuard({ layers: '.np-bg', regions: [{ sel: 'main.npm', strict: true }, { sel: '#adsh:not([hidden]) .sh' }], watch: [['html', { attributes: true, attributeFilter: ['data-skin', 'data-tone'] }], ['#list, #adsh', { childList: true, attributes: true, attributeFilter: ['hidden', 'class'] }]] });</script>`;
   return new Response(shell(head, body, s.skin), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 

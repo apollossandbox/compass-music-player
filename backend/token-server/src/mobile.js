@@ -4,6 +4,7 @@
 // Playing (bh-stream): songs play from their MP3 streaming copy (s:<key>) when the desktop has made one (plinks); downloads and
 // zips always get the original, and an MP3 original is saved as a WAV made in the browser (src/wav.js).
 import { wavBytes, mp3Rate, toWav } from './wav.js';
+import { inkGuardJS } from './inkguard.js'; // bh-contrast: text checks the background it sits on
 export const mobilePage = cfg => `<!doctype html><html lang="en" data-skin="crystal" data-tone="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Compass</title>
@@ -632,6 +633,11 @@ html .cvm-jc { padding: 0 !important; border: 0 !important; background: none !im
 ${wavBytes.toString()}
 ${mp3Rate.toString()}
 ${toWav.toString()}
+/* bh-contrast: the contrast guard (src/inkguard.js). The page, the mini player, the tabs, Now playing, the CD Player and sheets check
+   the background their text really sits on (the project's colour wash, the theme's gradients) and switch to a readable ink if needed. */
+${inkGuardJS}
+var INK = inkGuard({ layers: '.pw-wash', regions: [{ sel: '#view' }, { sel: '#mini:not([hidden])' }, { sel: '#nav' }, { sel: '#np:not([hidden])' }, { sel: '#cd:not([hidden])' }, { sel: '#sheet:not([hidden]) > div' }],
+  watch: [['html', { attributes: true, attributeFilter: ['data-skin', 'data-tone', 'style'] }], ['body', { attributes: true, attributeFilter: ['class', 'style'] }], ['#view, #mini, #np, #cd, #sheet', { childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] }]] });
 firebase.initializeApp(${JSON.stringify(cfg)});
 const auth = firebase.auth(), $ = s => document.querySelector(s), A = $('#audio'), V = $('#view');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
