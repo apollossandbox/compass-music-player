@@ -1,5 +1,5 @@
 {
-  "version": "2.0.91",
+  "version": "2.0.92",
   "installerVersion": "2.0.88",
   "live": {
     "shell": "ccb273785b0928fa",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "1830756b861bedfd6c2fa9e8946b0c0122384acfedc52293c8b771a3a8eaf2d9",
-        "size": 2019030
+        "sha256": "b21e4630b5b204db810cd2649cc2f1982fa7cc0ed118f7ac9bc0c55062b2c663",
+        "size": 2020946
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,17 @@
   "file": "Compass-Setup.exe",
   "size": 85229543,
   "sha256": "cd270baf2c49663327fc293855891017697b2faf7808e7f67fcfd3b5f50b8986",
-  "notes": "Right-click the sidebar menu to choose which items show: tick or untick each one. The CD Creator can be added to the menu. Settings always shows, and Settings › Reset menu restores the default items and order.",
+  "notes": "Web player: discs can be moved up or down and removed (their songs move to the disc above), songs can be added to a chosen disc, and Add disc shows in the simple view too. The app applies these changes; Move disc up and down are also in its disc menu. Web player: Settings in the sidebar (themes, Playback sync, cloud library), and a Get desktop app button with downloads for Windows and Mac.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.92",
+      "d": "2026-11-26",
+      "items": [
+        "Web player: discs can be moved up or down and removed (their songs move to the disc above), songs can be added to a chosen disc, and Add disc shows in the simple view too. The app applies these changes; Move disc up and down are also in its disc menu.",
+        "Web player: Settings in the sidebar (themes, Playback sync, cloud library), and a Get desktop app button with downloads for Windows and Mac."
+      ]
+    },
     {
       "v": "2.0.91",
       "d": "2026-11-26",
@@ -268,14 +276,6 @@
       "items": [
         "CD Creator: smart guides. Thin pink lines show when a layer lines up with another layer or the panel's edges, centre or safe lines, with equal-spacing markers; layers snap to them. Turn them off with Smart guides next to Snap.",
         "Web and phone: songs start on the click, with no wait."
-      ]
-    },
-    {
-      "v": "2.0.72",
-      "d": "2026-11-26",
-      "items": [
-        "Vinyl 3D: the record sits inside the jacket and slides out from the open edge; the inner sleeve stays inside and matches the jacket's colours.",
-        "Web: project song rows respond instantly with no animation; the playing song is marked by its bars."
       ]
     }
   ]
