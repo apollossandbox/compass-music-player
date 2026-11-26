@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.79 · 2026-11-26
+
+- Switching pages no longer moves buttons; only the control you press animates.
+
 ## 2.0.78 · 2026-11-26
 
 - CD Creator tabs show which format is being edited: (CD) or (Vinyl).
