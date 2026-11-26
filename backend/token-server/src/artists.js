@@ -6,7 +6,8 @@
 //
 //   GET    /v1/artist/:handle                 the artist page (optional sign-in: says if you follow them)          (public)
 //   PUT    /v1/me/artist  {artist_on?, artist?, page?}   your artist profile: switch it on or off, the name, the page settings
-//   PUT    /v1/me/artist/(hero|cdbg)          upload the hero picture or the CD Player background: raw WebP, JPEG or PNG bytes
+//   PUT    /v1/me/artist/(hero|cdbg)          upload the hero picture or the CD Player background: raw WebP, JPEG or PNG bytes,
+//                                             or JSON { data: 'data:image/(webp|jpeg|png);base64,...' } (the desktop app)
 //   DELETE /v1/me/artist/(hero|cdbg)          remove it
 //   GET    /v1/pub/artist/:uid/:file          a picture, cached for a year                                           (public)
 //   GET    /v1/admin/artists                  every artist profile, and release artists not linked to one           (admin)
@@ -100,8 +101,17 @@ async function applyArtist(env, row, v, admin) {
   return { ok: true, set };
 }
 async function putPic(env, row, kind, req) {
-  const P = PICS[kind], ct = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase(), ext = TYPES[ct]; if (!ext) return { status: 415, error: 'Use a WebP, JPEG or PNG picture' };
-  const b = await req.arrayBuffer(); if (!b.byteLength) return { status: 400, error: 'No picture sent' }; if (b.byteLength > P.max) return { status: 413, error: 'Keep the picture under 3 MB' };
+  const P = PICS[kind]; let ct = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase(), b;
+  if (ct === 'application/json') { // the desktop app sends JSON only: { data: 'data:image/(webp|jpeg|png);base64,...' }, like /v1/me/avatar
+    const cl = +(req.headers.get('content-length') || 0); if (cl > Math.ceil(P.max * 4 / 3) + 200) return { status: 413, error: 'Keep the picture under 3 MB' };
+    let j = null; try { j = JSON.parse(await req.text()); } catch (e) { }
+    const d = j && typeof j.data === 'string' ? j.data : null, dm = d && d.match(/^data:(image\/(?:webp|jpeg|png));base64,/);
+    if (!dm) return { status: 400, error: 'Send { data: a data: URL of a WebP, JPEG or PNG picture }' };
+    try { b = Uint8Array.from(atob(d.slice(dm[0].length)), c => c.charCodeAt(0)).buffer; } catch (e) { return { status: 400, error: 'That picture is not valid base64' }; }
+    ct = dm[1];
+  } else b = await req.arrayBuffer();
+  const ext = TYPES[ct]; if (!ext) return { status: 415, error: 'Use a WebP, JPEG or PNG picture' };
+  if (!b.byteLength) return { status: 400, error: 'No picture sent' }; if (b.byteLength > P.max) return { status: 413, error: 'Keep the picture under 3 MB' };
   const head = new Uint8Array(b.slice(0, 12)), okSig = ext === 'png' ? head[0] === 0x89 && head[1] === 0x50 : ext === 'jpg' ? head[0] === 0xff && head[1] === 0xd8 : head[0] === 0x52 && head[8] === 0x57; if (!okSig) return { status: 415, error: 'That file is not a ' + ext.toUpperCase() + ' picture' };
   const key = `pub/artist/${row.uid}/${rand()}.${ext}`; await env.FILES.put(key, b, { httpMetadata: { contentType: ct, cacheControl: 'public, max-age=31536000, immutable' } });
   await env.DB.prepare(`UPDATE profiles SET ${P.col} = ?, updated = ? WHERE uid = ?`).bind(key, Date.now(), row.uid).run(); if (row[P.col] && row[P.col] !== key) await env.FILES.delete(row[P.col]);
