@@ -79,7 +79,7 @@ function createWindow() {
      visibility doesn't change on every computer when minimized, so the shell says so too. Background throttling stays on. */
   const hiddenState = () => { if (win && !win.isDestroyed()) win.webContents.send('tp-win-hidden', win.isMinimized() || !win.isVisible()); };
   for (const ev of ['minimize', 'restore', 'hide', 'show']) win.on(ev, hiddenState);
-  win.on('close', () => { soundboard.closeWindow(); }); // the board's own window goes with Compass Music Player's
+  win.on('close', e => { soundboard.closeWindow(); cdwin.mainClosing(e); }); // the board's own window goes with Compass Music Player's; the CD Creator's hands over its changes first
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); } });
 }
@@ -378,6 +378,7 @@ function ytGet(url) {
 }
 
 const soundboard = require('./soundboard-main');
+const cdwin = require('./cdwin-main'); // the CD Creator in its own window
 /* official plug-ins are served from compass-plugin://<name>/: a secure origin of their own, so they can't reach Compass's bridge */
 require('electron').protocol.registerSchemesAsPrivileged([{ scheme: 'compass-plugin', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]); // the Compass Soundboard plug-in: off until turned on in Settings › Plug-ins
 /* data folders the page may write into: the default one, and folders the user chose in a native dialog (remembered).
@@ -394,10 +395,11 @@ async function dataRootAsk(d) {
 }
 app.whenReady().then(() => {
   /* every tp- call comes from the main window's own page (file:), never from another window, frame or plug-in */
-  const fromMainWin = e => !!win && !win.isDestroyed() && e.sender === win.webContents && (!e.senderFrame || (e.senderFrame === win.webContents.mainFrame && /^file:/i.test(e.senderFrame.url || '')));
+  const fromMainWin = (e, ch) => (!!win && !win.isDestroyed() && e.sender === win.webContents && (!e.senderFrame || (e.senderFrame === win.webContents.mainFrame && /^file:/i.test(e.senderFrame.url || '')))) || cdwin.mayCall(e, ch); // the CD window: only a few read-only calls
   const _handle = ipcMain.handle.bind(ipcMain), _on = ipcMain.on.bind(ipcMain);
-  ipcMain.handle = (ch, fn) => _handle(ch, /^tp-/.test(ch) ? (e, ...a) => fromMainWin(e) ? fn(e, ...a) : Promise.reject(new Error('Not allowed')) : fn);
-  ipcMain.on = (ch, fn) => _on(ch, /^tp-/.test(ch) ? (e, ...a) => { if (fromMainWin(e)) return fn(e, ...a); e.returnValue = null; } : fn);
+  ipcMain.handle = (ch, fn) => _handle(ch, /^tp-/.test(ch) ? (e, ...a) => fromMainWin(e, ch) ? fn(e, ...a) : Promise.reject(new Error('Not allowed')) : fn);
+  ipcMain.on = (ch, fn) => _on(ch, /^tp-/.test(ch) ? (e, ...a) => { if (fromMainWin(e, ch)) return fn(e, ...a); e.returnValue = null; } : fn);
+  cdwin.register(() => win, { preload: path.join(__dirname, 'preload.js'), icon: path.join(__dirname, 'app', 'icon.png'), indexPath });
   soundboard.register(() => win, { preload: path.join(__dirname, 'preload.js'), icon: path.join(__dirname, 'app', 'icon.png') }); // the board's own window uses the same preload, which gives it only the soundboard calls
   require('electron').protocol.handle('compass-plugin', req => { try { const u = new URL(req.url), name = u.hostname; if (!/^[a-z0-9-]{1,40}$/.test(name)) return new Response('', { status: 404 });
       const base = path.join(path.dirname(indexPath()), 'plugins', name), f = path.resolve(base, '.' + decodeURIComponent(u.pathname));
@@ -495,9 +497,9 @@ app.whenReady().then(() => {
   });
   ipcMain.on('tp-drag', (e, file) => { if (G.inside(sentDir(), file) && fs.existsSync(file)) e.sender.startDrag({ file, icon: dragIcon() }); });
   ipcMain.handle('tp-reveal', (e, file) => { if (G.inside(sentDir(), file) && fs.existsSync(file)) shell.showItemInFolder(file); else shell.openPath(sentDir()); });
-  session.defaultSession.on('will-download', (e, item) => {
+  session.defaultSession.on('will-download', (e, item, wc) => {
     item.setSaveDialogOptions({ title: 'Save from Compass Music Player', defaultPath: path.join(app.getPath('documents'), item.getFilename()) });
-    item.once('done', (ev, state) => { if (win && !win.isDestroyed()) win.webContents.send('tp-dl-done', state); });
+    item.once('done', (ev, state) => { if (win && !win.isDestroyed() && wc === win.webContents) win.webContents.send('tp-dl-done', state); }); // the CD window's own downloads: cdwin-main.js
   });
   ipcMain.handle('tp-check-updates', (e, exp) => checkForUpdates(true, !!exp));
   ipcMain.handle('tp-update-info', async (e, exp) => { if (typeof exp === 'boolean') expBuild = exp; try { const BR = expBuild ? 'testing' : 'main'; let r = await net.fetch('https://api.github.com/repos/apollossandbox/compass-music-player/contents/installer/latest.json?ref=' + BR, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw', 'User-Agent': 'Compass' } }).catch(() => null); if (!r || !r.ok) r = await net.fetch(feedFor() + '?t=' + Date.now(), { cache: 'no-store' }); const i = await r.json(); const fix = i.live && i.live.shell === SHELL && newer(i.version, appVersion()); const inst = i.installerVersion || i.version; return { version: fix ? i.version : inst, available: fix || newer(inst, appVersion()), fix: !!fix }; } catch (err) { return { available: false, error: String(err.message || err) }; } });

@@ -46,6 +46,8 @@ if (location.protocol === 'compass-plugin:') {
     on: (ev, fn) => { if (!/^(window|binds)$/.test(ev)) return () => {}; const f = (e, d) => fn(d); ipcRenderer.on('soundboard:' + ev, f); return () => ipcRenderer.removeListener('soundboard:' + ev, f); } // its own window closed; its keys while it is in that window
   },
   onChangelog: fn => ipcRenderer.on('tp-changelog', (e, data) => fn(data)),
+  // the CD Creator in its own window (cdwin-main.js): child is true in that window; msg carries patches and play commands between the two
+  cdwin: { child: /[?&]cdwin=1(&|$)/.test(location.search), call: (ch, ...a) => /^[a-zA-Z]+$/.test(ch) ? ipcRenderer.invoke('cdwin:' + ch, ...a) : Promise.reject(new Error('Bad call')), send: m => ipcRenderer.send('cdwin:msg', m), on: fn => { const f = (e, m) => fn(m); ipcRenderer.on('cdwin:msg', f); return () => ipcRenderer.removeListener('cdwin:msg', f); } },
   // FL Studio link: install the FL script, keep sent WAVs on disk, and drag them into FL
   fl: {
     install: () => ipcRenderer.invoke('tp-fl-install'),

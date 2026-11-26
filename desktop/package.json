@@ -33,6 +33,7 @@
       "recover.js",
       "shell-hash.js",
       "soundboard-main.js",
+      "cdwin-main.js",
       "online.json"
     ],
     "win": {
