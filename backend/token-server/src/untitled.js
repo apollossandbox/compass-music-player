@@ -39,7 +39,7 @@ export function publicHttps(s, base) {
 /* ---------- reading the page ---------- */
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—', hellip: '…', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“' };
 export const unent = s => String(s ?? '').replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,8});/gi, (m, k) => { if (k[0] !== '#') return ENT[k.toLowerCase()] ?? m; try { return String.fromCodePoint(k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : +k.slice(1)); } catch (e) { return m; } });
-const clean = (x, n = 200) => typeof x === 'string' ? x.replace(/[\u0000-\u001f\u007f‪-‮⁦-⁩]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n) : typeof x === 'number' && Number.isFinite(x) ? String(x) : '';
+const clean = (x, n = 200) => typeof x === 'string' ? x.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n) : typeof x === 'number' && Number.isFinite(x) ? String(x) : '';
 const attrs = s => { const o = {}; for (const m of String(s).matchAll(/([a-zA-Z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) o[m[1].toLowerCase()] = unent(m[2] ?? m[3] ?? m[4] ?? ''); return o; };
 const tryJSON = s => { try { return JSON.parse(s); } catch (e) { return undefined; } };
 /* the JSON object or array that starts at s[i], strings and escapes respected */

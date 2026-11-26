@@ -10688,6 +10688,7 @@ async function webEditApply(C, o, E) { /* true: changed something; false: nothin
       if (typeof f.desc === 'string') c.desc = f.desc;
       if (f.meta) { const m = { ...(c.meta || {}), ...f.meta }; c.meta = Object.fromEntries(Object.entries(m).filter(x => x[1])); }
       if ('cutsHidden' in f) c.cutsHidden = !!f.cutsHidden; /* bh-addlib */
+      if (typeof f.source === 'string' && /^https:\/\/(www\.)?untitled\.stream\//i.test(f.source)) c.source = f.source; /* bh-zipimp: the Untitled link a project was matched to on the web */
       if ('noCloud' in f) { syncApply(c, f.noCloud ? 'local' : 'cloud'); if (f.noCloud && S.cloud && S.cloud.fp) Reflect.deleteProperty(S.cloud.fp, c.id); } /* bh-cloudset: Keep on this computer / Sync to cloud, chosen in another client's Settings */
       return true; }
     case 'addCover': case 'setCover': { const id = o.coverId, k = 'art:' + id; c.covers = c.covers || []; /* addCover: one more cover in the project's list; setCover: and it's the cover */
@@ -11992,10 +11993,10 @@ document.addEventListener('drop', e => {
    The worker reads the Untitled project page (POST /v1/untitled/peek); the songs here are matched to its tracklist by title (case,
    punctuation, accents, "feat." parts, version tags such as "v2", "(final)", "- master", and track numbers do not count), then a preview
    shows the new order, the songs that did not match on either side, and the new cover. Nothing changes until Apply. */
-const utFold = s => String(s ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’‘'`´]/g, '').replace(/\s*&\s*/g, ' and ');
-const UT_FEAT = /\s*[(\[{]\s*(?:feat|ft|featuring|with)\b\.?[^)\]}]*[)\]}]|\s+[-–—]?\s*(?:feat|ft|featuring)\b\.?\s.*$/gi;
+const utFold = s => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\u2018\u2019'`\u00b4]/g, '').replace(/\s*&\s*/g, ' and ');
+const UT_FEAT = /\s*[(\[{]\s*(?:feat|ft|featuring|with)\b\.?[^)\]}]*[)\]}]|\s+[-\u2013\u2014]?\s*(?:feat|ft|featuring)\b\.?\s.*$/gi;
 const UT_VER = /\s*[(\[{][^)\]}]*\b(?:demo|final|master(?:ed)?|unmastered|premaster|mix(?:ed|down)?|rough|bounce|wip|draft|explicit|clean|dirty|edit|remaster(?:ed)?|v\s?\d+|ver(?:sion)?\s?\d*|take\s?\d+|alt(?:ernate)?|prod|produced|\d{2,3}\s?bpm|copy|\d{1,2})\b[^)\]}]*[)\]}]/gi;
-const UT_VER_END = /(?:\s+|\s*[-_–—]\s*)(?:v\s?\d+|ver(?:sion)?\s?\d+|final|demo|master(?:ed)?|unmastered|mix\s?\d*|rough|bounce|wip|draft|take\s?\d+|alt)$/i;
+const UT_VER_END = /(?:\s+|\s*[-_\u2013\u2014]\s*)(?:v\s?\d+|ver(?:sion)?\s?\d+|final|demo|master(?:ed)?|unmastered|mix\s?\d*|rough|bounce|wip|draft|take\s?\d+|alt)$/i;
 const UT_EXT = /\.(mp3|wav|m4a|aac|flac|ogg|opus|aif|aiff)$/i;
 const utK1 = s => utFold(String(s ?? '').replace(UT_EXT, '')).replace(UT_FEAT, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const utK2 = s => { let x = utFold(String(s ?? '').replace(UT_EXT, '')).replace(UT_FEAT, '').replace(UT_VER, '').replace(/^\s*(?:track\s*)?\d{1,3}\s*[-._)\]]+\s*|^\s*0\d{1,2}\s+/, '').replace(/[_]+/g, ' ').trim(); for (let i = 0; i < 3; i++) x = x.replace(UT_VER_END, '').trim(); return x.replace(/[^a-z0-9]+/g, ' ').trim(); };
