@@ -305,9 +305,9 @@ textarea.field { resize: vertical; }
 /* modal */
 .scrim { position: fixed; inset: 0; z-index: 31; background: var(--scrim); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
 .scrim.open { opacity: 1; visibility: visible; transition: opacity .3s, visibility 0s; }
-.modal { position: fixed; z-index: 32; left: 50%; top: 50%; width: min(460px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; padding: 22px; border-radius: 30px; display: flex; flex-direction: column; gap: 8px;
-  transform: translate(-50%, -46%) scale(.95); opacity: 0; visibility: hidden; transition: opacity .25s, transform .45s var(--ease), visibility 0s .45s; -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); }
-.modal.open { transform: translate(-50%, -50%); opacity: 1; visibility: visible; transition: opacity .25s, transform .5s var(--ease), visibility 0s; }
+.modal { position: fixed; z-index: 32; inset: 0; margin: auto; height: fit-content; width: min(460px, calc(100% - 32px)); max-height: calc(100% - 40px); overflow-y: auto; padding: 22px; border-radius: 30px; display: flex; flex-direction: column; gap: 8px;
+  transform: translateY(16px) scale(.95); opacity: 0; visibility: hidden; transition: opacity .25s, transform .45s var(--ease), visibility 0s .45s; -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); }
+.modal.open { transform: none; opacity: 1; /* centred by margins, not translate(-50%): an odd-sized window would land on half pixels and its text would look blurry */ visibility: visible; transition: opacity .25s, transform .5s var(--ease), visibility 0s; }
 .modal h2 { font-size: 22px; } .modal .lab { margin-top: 8px; }
 .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
 .sw { width: 30px; height: 30px; border-radius: 50%; background: var(--c); border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(128,128,128,.4); transition: transform .3s var(--ease); }
@@ -1976,7 +1976,7 @@ html[data-flatbtn] .cdkey { background: var(--panel2); border: 1px solid var(--l
 .sart-av { border-radius: 50%; padding: 0; } .sart-av .art-mid, .sart-av > * { width: 88px; height: 88px; border-radius: 50%; } .sart b { font-size: 14px; margin-top: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sart small { font-size: 12px; color: var(--ink3); margin-bottom: 6px; }
 
 /* windows don't flash in: they grow out of what you clicked (see openModal); the old fade-and-drop is off */
-.modal { transition: opacity .2s, visibility 0s .45s; } .modal.open { transition: opacity .2s, visibility 0s; transform: translate(-50%, -50%); }
+.modal { transition: opacity .2s, visibility 0s .45s; } .modal.open { transition: opacity .2s, visibility 0s; transform: none; }
 
 /* the cloud badge stays quiet in every state until you point at it */
 .cb-wrap, .dlbadge { opacity: .5; transition: opacity .2s; } .cb-wrap:hover, .dlbadge:hover, .cb-wrap:focus-within, .dlbadge.want { opacity: 1; }
@@ -2037,9 +2037,12 @@ body[data-view="social"] #main { overflow: hidden; padding-top: 16px; padding-bo
 .soc[data-full="feed"] .soc-msg, .soc[data-full="msg"] .soc-feed { display: none; }
 .soc-col { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: var(--isl, var(--panel)); border: 1px solid var(--isl-edge, var(--line)); box-shadow: inset 0 1px 0 var(--isl-hi, transparent), 0 18px 40px -28px var(--shadow); }
 .soc-h { flex: none; display: flex; align-items: center; gap: 8px; min-height: 62px; padding: 10px 12px 10px 20px; border-bottom: 1px solid var(--line); }
-.soc:not([data-full="feed"]) .soc-msg .soc-h, .soc[data-full="feed"] .soc-feed .soc-h { padding-right: 50px; } /* the account button sits in the top right corner */
+body[data-view="social"] #acctchip { display: none; } /* Social puts the account button in its own header */
+.soc-me { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: var(--panel3) center/cover; color: var(--ink); font: 800 14px Arial, sans-serif; cursor: pointer; margin-left: 4px; }
+.soc-me:hover { border-color: var(--ink2); }
+.soc-msg { container-type: inline-size; } @container (max-width: 380px) { .soc-e2e .t { display: none; } .soc-e2e { padding: 4px 6px; } }
 .soc-h h1, .soc-h h2 { margin: 0; font: 800 23px/1.1 Arial, Helvetica, sans-serif; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.soc-h h2 { flex: none; } .soc-e2e { display: inline-flex; align-items: center; gap: 4px; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: var(--ink2); padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); }
+.soc-h h2 { flex: none; } .soc-e2e { display: inline-flex; align-items: center; gap: 4px; flex: none; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 12.5px; font-weight: 700; color: var(--ink2); padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); }
 .soc .grow { flex: 1; }
 .soc-ib { width: 38px; height: 38px; border-radius: 50%; flex: none; display: inline-grid; place-items: center; color: var(--ink2); transition: background .15s, color .15s; }
 .soc-ib:hover { background: var(--hover); color: var(--ink); } .soc-ib.sm { width: 30px; height: 30px; } .soc-ib:disabled { opacity: .4; cursor: default; background: none; }
@@ -3539,6 +3542,24 @@ body.sx-on .toast.show { transform: translate(-50%, 0); }
 .sx-lrow .btn { min-height: 40px; padding: 0 11px; font-size: 14.5px; }
 .sx-lrow.off .nm { opacity: .55; }
 
+.pcrop { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: rgba(0,0,0,.62); padding: 16px; }
+.pcrop-box { background: var(--panel, #0f131a); color: var(--ink, #eef3fa); border: 1px solid var(--line, #2a3240); border-radius: 18px; padding: 18px 20px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.8); display: flex; flex-direction: column; gap: 12px; max-width: calc(100vw - 32px); font-family: Arial, Helvetica, sans-serif; }
+.pcrop-box h3 { margin: 0; font-size: 19px; }
+.pcrop-box p { margin: -6px 0 0; font-size: 14px; color: var(--ink2, #b7c2d3); }
+.pcrop-fr { position: relative; overflow: hidden; border-radius: 12px; background: #000; cursor: grab; touch-action: none; align-self: center; }
+.pcrop-fr:active { cursor: grabbing; }
+.pcrop-fr img { position: absolute; max-width: none; user-select: none; pointer-events: none; }
+.pcrop-fr.round::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 9999px rgba(0,0,0,.55); pointer-events: none; outline: 2px solid rgba(255,255,255,.85); outline-offset: -2px; }
+.pcrop-fr:not(.round)::after { content: ''; position: absolute; inset: 0; border: 2px solid rgba(255,255,255,.85); border-radius: 12px; pointer-events: none; }
+.pcrop-z { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+.pcrop-z input { flex: 1; accent-color: var(--acc, #78bcff); }
+.pcrop-z button, .pcrop-act button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line, #3d4a5e); background: var(--panel2, #171d27); color: inherit; font: 700 15px Arial, Helvetica, sans-serif; cursor: pointer; }
+.pcrop-act { display: flex; justify-content: flex-end; gap: 8px; }
+.pcrop-act .pcrop-ok { background: linear-gradient(#ffffff, #d6dce4 48%, #b5bfcb 52%, #e6eaef); color: #0b0f17; border-color: #8792a3; }
+.sx-play { position: absolute; left: 12px; top: 12px; z-index: 3; display: flex; align-items: center; gap: 2px; padding: 3px 4px; border-radius: 999px; background: var(--sxsolid); border: 1px solid var(--line); box-shadow: 0 6px 18px -8px rgba(0,0,0,.6); max-width: min(360px, calc(100% - 200px)); }
+.sx-play[hidden] { display: none; } .sx-play button { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); flex: none; } .sx-play button:hover { background: var(--hover); }
+.sx .sx-play button.pp { background: var(--sx-acc); color: var(--sx-onacc); } .sx-play .nm { min-width: 0; padding: 0 6px; font: 700 13px/1 var(--f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink2); } .sx-play .x { width: 26px; height: 26px; opacity: .7; }
+.sx.dk-tl .sx-play { left: 384px; }
 /* traditional layers and transform controls */
 .sx-lmode { margin-bottom: 2px; }
 .sx-tl { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r2); padding: 3px; background: var(--sxbg); }
@@ -3765,6 +3786,7 @@ button.pfx-av[data-act="acct-pic"] { cursor: pointer; }
 :root:is([data-tone="light"], [data-theme="light"]) .pf .pfx-err { color: #b3261e; }
 /* Edit profile: a sheet in the same window */
 .pfe { display: flex; flex-direction: column; gap: 6px; }
+.pfa-hmprev { width: 44px; height: 55px; border-radius: 8px; background: center/cover; flex: none; box-shadow: inset 0 0 0 1px var(--line); }
 .pfe-body { display: flex; flex-direction: column; gap: 6px; padding: 0 26px; min-width: 0; }
 .ag .grow, .agcd .grow, .pf .grow { flex: 1; }
 .pfe-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--line); }
@@ -5345,13 +5367,13 @@ function sideFit(np, na) { const side = $('#side'), H = (side && side.clientHeig
   UI.sideFitKey = p + ':' + a; return [Math.max(3, p) * 3, Math.max(3, a) * 3]; }
 addEventListener('resize', () => { clearTimeout(sideFit.t); sideFit.t = setTimeout(() => { const k = UI.sideFitKey; sideFit(sideProjects().length, sideAlbumCount()); if (UI.sideFitKey !== k) renderSide(); }, 150); });
 /* the sidebar menu (owner): right-click it to tick which items show. The CD Creator is off until ticked; Settings always shows. Settings › Reset menu puts it back */
-const NAV_ITEMS = [['library', 'Library'], ['cdplayer', 'CD Player'], ['launcher', 'Launcher'], ['social', 'Social'], ['store', 'Music Store'], ['market', 'Marketplace'], ['cd', 'CD Creator'], ['settings', 'Settings'], ['plugin:soundboard', 'Soundboard']];
+const NAV_ITEMS = [['library', 'Library'], ['cdplayer', 'CD Player'], ['launcher', 'Launcher'], ['social', 'Feed'], ['store', 'Music Store'], ['market', 'Marketplace'], ['cd', 'CD Creator'], ['settings', 'Settings'], ['plugin:soundboard', 'Soundboard']];
 const navShown = v => v === 'settings' || (S.navVis && v in S.navVis ? !!S.navVis[v] : v !== 'cd');
 const navLit = (v) => (S.view === v && !(v === 'library' && SIDE_TABS.has(S.libTab))) || (v === 'library' && S.view === 'cd' && !navShown('cd'));
 function navMenu(x, y, extra) { const items = NAV_ITEMS.filter(([v]) => v !== 'plugin:soundboard' || plugOn('soundboard')).map(([v, l]) => ({ label: l, act: 'nav-vis', k: v, icon: navShown(v) ? 'check' : null, disabled: v === 'settings' }));
   ctxMenu(x, y, [...(extra || []), { head: 'Show in menu' }, ...items, ...(S.navOrder || S.navVis ? [{ sep: 1 }, { label: 'Reset menu', act: 'nav-reset', icon: 'undo' }] : [])]); }
 function renderSide() {
-  const nav0 = [['library', 'lib', 'Library', projCount()], ['cdplayer', 'play', 'CD Player'], ['launcher', 'cube', 'Launcher'], ['social', 'social', 'Social', UI.socBadge || undefined], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['cd', 'disc', 'CD Creator'], ['settings', 'gear', 'Settings'], ...(plugOn('soundboard') ? [['plugin:soundboard', 'vol', 'Soundboard']] : [])].filter(x => navShown(x[0])), ord = S.navOrder || [];
+  const nav0 = [['library', 'lib', 'Library', projCount()], ['cdplayer', 'play', 'CD Player'], ['launcher', 'cube', 'Launcher'], ['social', 'social', 'Feed', UI.socBadge || undefined], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['cd', 'disc', 'CD Creator'], ['settings', 'gear', 'Settings'], ...(plugOn('soundboard') ? [['plugin:soundboard', 'vol', 'Soundboard']] : [])].filter(x => navShown(x[0])), ord = S.navOrder || [];
   const nav = [...nav0].sort((a, b) => { const x = ord.indexOf(a[0]), y = ord.indexOf(b[0]); return (x < 0 ? 99 + nav0.indexOf(a) : x) - (y < 0 ? 99 + nav0.indexOf(b) : y); }); // your order (drag to change)
   $('#side').innerHTML = `
   <div class="brand">${logo(26)}<span class="brand-t" aria-label="Compass Music Player">Music Player</span><button class="ico side-x" data-act="side-toggle" title="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar">${ico('chevL', 15)}</button></div>
@@ -7500,16 +7522,16 @@ function vwCtlHTML(V, ed) {
   /* tap opens the icon's panel; holding does its quick action (hold Auto-rotate to switch it, hold Volume to mute) */
   const fly = (k, iconHTML, label, inner, hold, cls = '') => `<div class="vwp-fly ${UI.vwOpen === k ? 'open' : ''}" data-fly="${k}"><button class="${B} vwp-trig ${cls}" data-hold="${hold}" title="${label}" aria-label="${label}" aria-expanded="${UI.vwOpen === k}">${iconHTML}</button><div class="vwp-pop">${inner}</div></div>`;
   const three = !V.flat && !(ed && S.cd.view !== '3d'), vin = vinOn(cdCol()), fullOn = ed ? UI.psFull : UI.vwFull;
-  const play = `${ib('vw-prev', 'prev', 'Previous song' + key('←'))}<button class="${ed ? 'pst ' : ''}vw-ib play" data-act="vw-pp" title="Play or pause${key('Space')}" aria-label="Play or pause">${ico(vwMine() ? 'pause' : 'play', 16)}</button>${ib('vw-next', 'next', 'Next song' + key('→'))}
+  const play = ed ? '' /* owner: no playback buttons in the Creator's tool column (Simple has its own playback island) */ : `${ib('vw-prev', 'prev', 'Previous song' + key('←'))}<button class="${ed ? 'pst ' : ''}vw-ib play" data-act="vw-pp" title="Play or pause${key('Space')}" aria-label="Play or pause">${ico(vwMine() ? 'pause' : 'play', 16)}</button>${ib('vw-next', 'next', 'Next song' + key('→'))}
     ${fly('vol', ico(S.vol > 0 ? 'vol' : 'mute', sz), 'Volume · hold to mute', `<label class="vw-spd"><span>Volume</span><input type="range" min="0" max="1" step="0.01" value="${S.vol}" data-vol aria-label="Volume"></label>`, 'vw-mute')}`;
   const buy = V.store ? `<button class="vw-ib vw-buy" data-act="store-buy" title="Buy CD${V.store.price != null ? ' · $' + V.store.price.toFixed(2) : ''}" aria-label="Buy CD">${ico('dollar', 16)}</button>` : '';
   const bg = ib('vw-bgmenu', 'image', 'Background', null, 'aria-haspopup="menu"'), exp = ed && UI.canDl === false ? '' : ib('vw-exportmenu', 'save', 'Export', null, 'aria-haspopup="menu"');
   const tail = `${ed || V.list ? '' : ib('vw-list', 'list', 'Songs' + key('L'))}${ib('vw-full', fullOn ? 'shrink' : 'fullscr', (fullOn ? 'Exit full screen' : 'Full screen') + key('F'), fullOn)}`;
-  if (!three) return `${play}${sep}${buy || (ed ? exp : bg)}${tail}`; /* 3D off, or the Creator's print sheet: no case, disc, spin or 3D controls */
+  if (!three) return `${play ? play + sep : ''}${buy || (ed ? exp : bg)}${tail}`; /* 3D off, or the Creator's print sheet: no case, disc, spin or 3D controls */
   const dLab = vin ? (S.cd.discOut ? 'Put record back' : 'Take out record') : S.cd.discOut ? 'Put disc back' : 'Remove disc';
   return `${ib('vw-mode', 'cube', vin ? 'Jacket' : 'Case', V.mode === 'case', 'data-k="case"')}${ib('vw-mode', 'disc', vin ? 'Record only' : 'Disc only', V.mode === 'disc', 'data-k="disc"')}
     ${sep}${V.mode === 'case' ? (vin ? '' : ib('vw-open', 'expand', S.cd.open ? 'Close case' : 'Open case', S.cd.open)) + ib('vw-disc', 'up', dLab, S.cd.discOut) : ib('vw-flip', 'flipx', vin ? 'Flip record' : 'Flip disc') + ib('vw-spin', 'repeat', 'Spin with music', V.spin)}
-    ${sep}${play}
+    ${play ? sep + play : ''}
     ${sep}<div class="vwp-fly ${UI.vwOpen === 'rot' ? 'open' : ''}" data-fly="rot"><button class="${B} vwp-trig vw-rot ${V.auto ? 'on' : ''}" data-hold="vw-auto" aria-pressed="${!!V.auto}" aria-expanded="${UI.vwOpen === 'rot'}" title="Auto-rotate${key('A')} · hold to switch it on or off" aria-label="Auto-rotate">${logo(18)}</button><div class="vwp-pop"><button class="vwp-tog" data-act="vw-auto" aria-pressed="${!!V.auto}"><span>Auto-rotate</span><i class="vwp-sw ${V.auto ? 'on' : ''}"></i></button>${V.store ? '' : `<label class="vw-spd"><span>Case spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinCase ?? 1}" data-spin="spinCase" aria-label="Case spin speed"></label><label class="vw-spd"><span>Disc spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinDisc ?? 1}" data-spin="spinDisc" aria-label="Disc spin speed"></label>`}</div></div>${ib('vw-reset', 'undo', 'Reset view' + key('R'))}
     ${sep}${buy || bg + exp + (ed ? '' : ib('vw-edit', 'pen', 'Open in CD Creator' + key('E')))}
     ${tail}`;
@@ -10432,6 +10454,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.106', d: '2026-11-26', items: ['Size your pictures: choosing a profile picture or a header picture now lets you zoom and move it inside the frame (a circle for your profile picture) before it\'s saved, in the app and on your phone.', 'Feed: the sidebar item is now called Feed. Your profile button sits in the Messages header instead of over it, and the Encrypted label shrinks to a lock instead of being cut off when space is tight.', 'Windows like Edit profile are sharp again: they no longer sit on half pixels, which made their text and pictures look blurry.', 'Artist pages: add a separate hero picture for phones (a tall 4:5 picture), sized in the same frame tool. Wide screens and the app use the wide one, so the hero is no longer zoomed in on phones. Set both from your artist page editor, in the app or on your phone.', 'CD Creator, Simple: in 3D, the vinyl\'s inner sleeves and the spines pop out on their own when you pick them, like in Advanced. Part alone, under the 3D view, shows whichever part you pick by itself.', 'CD Creator: the play, previous, next and volume buttons are gone from Advanced\'s tool column. Simple has its own small playback bar at the top left of the canvas; press M to hide or show it.'] },
   { v: '2.0.105', d: '2026-11-26', items: ['Artist pages: a big hero picture fading into the page, the name large and centred, Play between a CD Player button and Follow, the latest release, Top Songs, Albums and About. Clicking a linked artist anywhere in the Store opens it; artists without a Compass profile keep the old artist view.', 'The artist page\'s CD Player shows only that artist\'s CDs, over the background they chose (a colour, a two-colour gradient or a picture).', 'Play on an artist page plays their top songs from albums you own; for albums you don\'t own it opens the album in the Store to get it.', 'Profiles are rebuilt: a header picture, your round picture over it, name and seal, @username, bio, location, website, joined date, Following and Followers, and tabs for Posts, Collection, Releases and Artist profile. Open other people\'s profiles and follow them.', 'Edit profile: name, bio, location, website, picture, header picture and roles in one sheet.', 'Artist profile: switch it on from your profile with an artist name (it can change once a year), then edit your artist page: hero picture with a focus slider, tagline, accent colour, featured release, top songs, which sections show and the CD Player background.', 'Social: a new page in the sidebar, right above the Music Store. Post to the people who follow you (text, up to 4 pictures, an album from the Store), like and reply, and see posts from the people you follow, newest first. Click a name to see their profile and follow them.', 'Messages, on the right side of Social: end-to-end encrypted chats and groups, with pictures. Turn them on with a PIN; on another computer the same PIN unlocks your earlier messages. Messages from people you don\'t follow wait under Requests until you accept them.', 'Either side of Social can fill the window (the button in its corner); Esc brings both back, and Compass Music Player remembers your choice.', 'Phone and web: the same artist pages and X/Instagram-style profiles, with the CD Player button, Follow, and an editor for your artist page. A link like /artist/sxteenways opens straight to it.', 'CD Creator: an open project stays open when you go to another page. Coming back to the CD Creator puts you right where you left off. The Exit button is now Projects, which takes you to your projects in the CD Creator.', 'CD Creator: Simple or Advanced, whichever you pick stays picked, also after a restart. Projects open in 3D.', 'Simple: the Layers panel is a compact layer list (show or hide, lock, drag to reorder) with transform controls: exact position, size and turn, To front, Forward, Back, To back, centre and line up on the part, turn 90°, flip and Fill the part. The old big list is still there under Simple.', 'Simple: a photo\'s options are Replace, Fit, Adjust and Border.', 'Advanced: Solid Color fill layers, from the half-circle button under Layers or Layer › New Fill Layer.', 'The transfer status bar at the bottom right is off. Turn it on in Settings › Transfer status.', 'A project\'s name box is as long as the name, and grows as you type.'] },
   { v: '2.0.104', d: '2026-11-26', items: ['Your profile is now one profile everywhere: your username, picture and roles (Artist, Producer...) save to your Compass account and show the same in the desktop app, on your phone and in messages. Before, the app and the phone each kept their own copy, so they drifted apart and roles were forgotten. Your old username, roles and picture move over by themselves the first time.', 'Profile pictures: choosing a picture works again. In the app, click your picture in Profile; on your phone, tap your picture on the You page.'] },
   { v: '2.0.103', d: '2026-11-26', items: ['The CD Creator now fills the page edge to edge, in Simple and Advanced: no margins or rounded card. Simple no longer takes over the window, so the sidebar and player bar stay.', 'Simple: the tool panel is now a compact side panel on the right. Hide or show it with the Panel button or the P key. Drag its bar to lock it into any corner of the canvas (it stays inside the editor), or drop it on the right edge to dock it again.', 'Fonts: every font installed on your computer is now available. In Simple, Font is a drop-down list with a search box, each name shown in its own face. In Advanced, the Installed list fills in by itself.', 'Phone and web: the CD Player shows vinyl, with a CD | Vinyl switch for projects that have a vinyl design and a main format. The desktop app now uploads the vinyl 3D model too.'] },
@@ -11082,10 +11105,11 @@ function socFit() { const root = $('#main > .soc'), bar = $('#bar'), m = $('#mai
 addEventListener('resize', () => { if (S.view === 'social') socFit(); });
 function socHeads() {
   const fh = $('#soc-fh'), mh = $('#soc-mh'); if (!fh || !mh) return; const full = S.socFull || '', scr = socScr();
+  const P = UI.acctProfile || {}, me = `<button class="soc-me" data-act="acct-pop" aria-label="Account" title="Account" style="${P.avatar ? `background-image:url(${esc(P.avatar)})` : ''}">${P.avatar ? '' : esc(((P.username || myArtist() || 'M')[0] || 'M').toUpperCase())}</button>`; /* the account button sits in the header here, never over it */
   const fullBtn = which => `<button class="soc-ib" data-act="soc-full" data-k="${which}" title="${full === which ? 'Show feed and messages side by side (Esc)' : which === 'feed' ? 'Fill the page with the feed' : 'Fill the page with messages'}" aria-label="${full === which ? 'Show both' : 'Full canvas'}">${ico(full === which ? 'shrink' : 'fullscr', 17)}</button>`;
-  fh.innerHTML = `${scr.k !== 'feed' ? `<button class="soc-back" data-act="soc-back" aria-label="Back">${ico('chevL', 16)}<span>Back</span></button>` : ''}<h1>${scr.k === 'prof' ? '@' + esc(scr.h) : scr.k === 'post' ? 'Post' : 'Feed'}</h1><span class="grow"></span>${socIn() && scr.k === 'feed' ? `<button class="soc-ib" data-act="soc-reload" title="Refresh the feed" aria-label="Refresh">${ico('refresh', 17)}</button>` : ''}${fullBtn('feed')}`;
+  fh.innerHTML = `${scr.k !== 'feed' ? `<button class="soc-back" data-act="soc-back" aria-label="Back">${ico('chevL', 16)}<span>Back</span></button>` : ''}<h1>${scr.k === 'prof' ? '@' + esc(scr.h) : scr.k === 'post' ? 'Post' : 'Feed'}</h1><span class="grow"></span>${socIn() && scr.k === 'feed' ? `<button class="soc-ib" data-act="soc-reload" title="Refresh the feed" aria-label="Refresh">${ico('refresh', 17)}</button>` : ''}${fullBtn('feed')}${full === 'feed' ? me : ''}`;
   const M = UI.soc.m, ready = M && M.st === 'ready', unread = ready ? M.chats.reduce((n, c) => n + (c.muted ? 0 : c.unread || 0), 0) : 0;
-  mh.innerHTML = `<h2>Messages${unread ? `<em class="soc-badge">${unread}</em>` : ''}</h2><span class="soc-e2e" title="Only the people in a chat can read it. Not even Compass can.">${ico('lock', 13)} Encrypted</span><span class="grow"></span>${ready ? `<button class="soc-ib" data-act="msg-new" data-k="dm" title="New message" aria-label="New message">${ico('compose', 17)}</button>` : ''}${fullBtn('msg')}`;
+  mh.innerHTML = `<h2>Messages${unread ? `<em class="soc-badge">${unread}</em>` : ''}</h2><span class="soc-e2e" title="Encrypted: only the people in a chat can read it. Not even Compass can." aria-label="Encrypted">${ico('lock', 13)}<span class="t">Encrypted</span></span><span class="grow"></span>${ready ? `<button class="soc-ib" data-act="msg-new" data-k="dm" title="New message" aria-label="New message">${ico('compose', 17)}</button>` : ''}${fullBtn('msg')}${full === 'feed' ? '' : me}`;
 }
 function socWire(root) {
   const fs = root.querySelector('#soc-fs'); fs.addEventListener('scroll', () => { if (fs.scrollTop + fs.clientHeight > fs.scrollHeight - 700) socMore(); }, { passive: true });
@@ -12962,7 +12986,7 @@ function acctPop() {
     
     <div class="crow"><button class="btn sm" data-act="ap-stats">All stats</button><button class="btn sm" data-act="ap-profile">${A.signedIn ? 'Profile' : 'Sign in'}</button></div>`;
   document.body.appendChild(el);
-  setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!el.contains(e.target) && e.target.id !== 'acctchip') { el.remove(); document.removeEventListener('pointerdown', off); } }), 0);
+  setTimeout(() => document.addEventListener('pointerdown', function off(e) { if (!el.contains(e.target) && !(e.target instanceof Element && e.target.closest('#acctchip, .soc-me'))) { el.remove(); document.removeEventListener('pointerdown', off); } }), 0);
 }
 /* app settings keep only the cloud; everything about you lives in your profile (the picture, top right) */
 function cloudCardHTML() { const A = UI.acct; if (!A || !A.available) return '';
@@ -13148,7 +13172,9 @@ function pfArtHTML(P) { const S0 = UI.acctSrv || {}, a = P.art;
     <h4 class="pfa-h">Hero picture</h4>
     <div class="pfa-hero"><div class="pfa-hprev" id="pfa-hprev" style="${hero ? `background-image:url('${hero}');background-position:50% ${D.heroPos ?? 30}%` : ''}">${hero ? '' : `<span class="faint">No hero picture: your latest cover is used, blurred.</span>`}</div>
       <label class="pfa-vs" title="Which part of the picture shows"><span>Top</span><input type="range" id="pfa-pos" min="0" max="100" step="1" value="${D.heroPos ?? 30}" aria-label="Vertical focus" ${hero ? '' : 'disabled'}><span>Bottom</span></label></div>
-    <div class="crow"><button class="btn sm" data-act="pfa-pic" data-k="hero">${ico('image', 14)} ${hero ? 'Change picture' : 'Upload picture'}</button>${hero ? '<button class="btn sm" data-act="pfa-picrm" data-k="hero">Remove</button>' : ''}<span class="faint small">A wide photo, at least 1500 px across. Drag the slider to choose the part that shows.</span></div>
+    <div class="crow"><button class="btn sm" data-act="pfa-pic" data-k="hero">${ico('image', 14)} ${hero ? 'Change picture' : 'Upload picture'}</button>${hero ? '<button class="btn sm" data-act="pfa-picrm" data-k="hero">Remove</button>' : ''}<span class="faint small">For the app and wide screens. You size it when you pick it.</span></div>
+    <h4 class="pfa-h">Hero picture on phones</h4>
+    <div class="crow pfa-hm">${a.heroPhone ? `<span class="pfa-hmprev" style="background-image:url('${cssUrl(profPic(a.heroPhone))}')"></span>` : ''}<button class="btn sm" data-act="pfa-pic" data-k="herom">${ico('image', 14)} ${a.heroPhone ? 'Change picture' : 'Upload picture'}</button>${a.heroPhone ? '<button class="btn sm" data-act="pfa-picrm" data-k="herom">Remove</button>' : ''}<span class="faint small">${a.heroPhone ? 'Phones show this one.' : 'Optional: a tall picture for phones. Without it, phones show the hero above.'}</span></div>
     <div class="two pfa-two"><div><label class="lab" for="pfa-tag">Tagline</label><input class="field" id="pfa-tag" maxlength="120" value="${esc(D.tagline || '')}" placeholder="A line under your name"></div>
       <div><label class="lab" for="pfa-acc">Accent colour</label><div class="crow"><input type="color" id="pfa-acc" value="${apHex(D.accent) || '#78bcff'}" ${D.accent ? '' : 'disabled'} aria-label="Accent colour"><label class="check"><input type="checkbox" id="pfa-accon" ${D.accent ? 'checked' : ''}><span>Use my own colour</span></label></div></div></div>
     <label class="lab" for="pfa-feat">Featured release</label><div class="sel box wide"><select id="pfa-feat"><option value="">The newest release</option>${rels.map(r => `<option value="${esc(r.id)}" ${D.featured === r.id ? 'selected' : ''}>${esc(r.title)}</option>`).join('')}</select></div>
@@ -13180,20 +13206,72 @@ async function pfaPut(body, okMsg) { const P = UI.pf, r = await srvJson('PUT', '
   if (UI.agCache && UI.acctSrv) Reflect.deleteProperty(UI.agCache, UI.acctSrv.handle); if (okMsg) toast(okMsg); pfArtLoad(); pfPaint(); return r; }
 const pickImage = () => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/png,image/jpeg,image/webp'; i.hidden = true; i.onchange = () => { res(i.files[0] || null); i.remove(); }; i.addEventListener('cancel', () => { res(null); i.remove(); }); document.body.appendChild(i); i.click(); });
 /* a picture cut to w × h (h missing: the same shape, w on the long side), as WebP under max bytes */
+/* ---------- picture crop: size and place a picture before it's saved (owner: "allow us to size the profiles") ----------
+   picCrop(file, { w, h, round, title }) shows the picture in a frame of the output's shape (a circle guide for a profile picture).
+   Drag to move it, the slider, the mouse wheel or a pinch to zoom, Fit to start again. Resolves a w×h canvas, or null on Cancel.
+   Written without template literals so the same code runs in the web app (backend/token-server/src/mobile.js). */
+function picCrop(file, o) {
+  o = o || {}; var W = o.w || 400, H = o.h || 400;
+  return new Promise(function (resolve) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
+    img.onload = function () {
+      var vw = Math.min(innerWidth - 48, o.round ? 380 : W >= H ? 560 : 420), fw = Math.round(Math.min(vw, W >= H ? vw : vw * W / H)), fh = Math.round(fw * H / W);
+      if (fh > innerHeight - 260) { fh = Math.max(160, innerHeight - 260); fw = Math.round(fh * W / H); }
+      var base = Math.max(fw / img.naturalWidth, fh / img.naturalHeight), z = 1, x = 0, y = 0; /* z: zoom on top of "cover"; x, y: offset of the picture's centre from the frame's, in frame pixels */
+      var ov = document.createElement('div'); ov.className = 'pcrop'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', o.title || 'Size your picture');
+      ov.innerHTML = '<div class="pcrop-box"><h3>' + (o.title || 'Size your picture') + '</h3><p>Drag to move it. Zoom with the slider or the mouse wheel.</p>'
+        + '<div class="pcrop-fr' + (o.round ? ' round' : '') + '" style="width:' + fw + 'px;height:' + fh + 'px"><img alt="" draggable="false"></div>'
+        + '<div class="pcrop-z"><span aria-hidden="true">−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span><button type="button" class="pcrop-fit">Fit</button></div>'
+        + '<div class="pcrop-act"><button type="button" class="pcrop-no">Cancel</button><button type="button" class="pcrop-ok">Use picture</button></div></div>';
+      document.body.appendChild(ov);
+      var fr = ov.querySelector('.pcrop-fr'), im = fr.querySelector('img'), sl = ov.querySelector('input'); im.src = url;
+      var clamp = function () { var s = base * z, iw = img.naturalWidth * s, ih = img.naturalHeight * s, mx = Math.max(0, (iw - fw) / 2), my = Math.max(0, (ih - fh) / 2); x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y)); };
+      var paint = function () { clamp(); var s = base * z; im.style.width = img.naturalWidth * s + 'px'; im.style.height = img.naturalHeight * s + 'px'; im.style.left = (fw / 2 + x - img.naturalWidth * s / 2) + 'px'; im.style.top = (fh / 2 + y - img.naturalHeight * s / 2) + 'px'; sl.value = z; };
+      var zoomTo = function (nz, cx, cy) { nz = Math.max(1, Math.min(4, nz)); if (cx == null) { cx = 0; cy = 0; } x = cx - (cx - x) * nz / z; y = cy - (cy - y) * nz / z; z = nz; paint(); };
+      paint();
+      var pts = {}, last = null;
+      fr.addEventListener('pointerdown', function (e) { fr.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY }; last = null; e.preventDefault(); });
+      fr.addEventListener('pointermove', function (e) { if (!pts[e.pointerId]) return; var ids = Object.keys(pts), p = pts[e.pointerId];
+        if (ids.length === 1) { x += e.clientX - p.x; y += e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; paint(); return; }
+        p.x = e.clientX; p.y = e.clientY; var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y); if (last) zoomTo(z * d / last); last = d; });
+      var up = function (e) { delete pts[e.pointerId]; last = null; }; fr.addEventListener('pointerup', up); fr.addEventListener('pointercancel', up);
+      fr.addEventListener('wheel', function (e) { e.preventDefault(); var r = fr.getBoundingClientRect(); zoomTo(z * Math.pow(1.0015, -e.deltaY), e.clientX - r.left - fw / 2, e.clientY - r.top - fh / 2); }, { passive: false });
+      sl.addEventListener('input', function () { zoomTo(+sl.value); });
+      ov.querySelector('.pcrop-fit').onclick = function () { z = 1; x = 0; y = 0; paint(); };
+      var done = function (ok) { removeEventListener('keydown', key, true); var cv = null;
+        if (ok) { cv = document.createElement('canvas'); cv.width = W; cv.height = H; var k = W / fw, s = base * z * k, g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
+          g.drawImage(img, W / 2 + x * k - img.naturalWidth * s / 2, H / 2 + y * k - img.naturalHeight * s / 2, img.naturalWidth * s, img.naturalHeight * s); }
+        ov.remove(); URL.revokeObjectURL(url); resolve(cv); };
+      var key = function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); done(false); } if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); done(true); } };
+      addEventListener('keydown', key, true);
+      ov.querySelector('.pcrop-no').onclick = function () { done(false); }; ov.querySelector('.pcrop-ok').onclick = function () { done(true); };
+      ov.addEventListener('pointerdown', function (e) { if (e.target === ov) done(false); });
+      setTimeout(function () { ov.querySelector('.pcrop-ok').focus(); }, 0);
+    };
+    img.src = url;
+  });
+}
+/* a cropped canvas as WebP (JPEG where the browser can't make WebP), under max bytes */
+function picOut(cv, max) { var qs = [0.88, 0.78, 0.66, 0.52, 0.4]; for (var i = 0; i < qs.length; i++) { var d = cv.toDataURL('image/webp', qs[i]); if (d.indexOf('data:image/webp') !== 0) d = cv.toDataURL('image/jpeg', qs[i]); if (d.length * 0.75 < max) return d; } throw new Error('That picture is too big'); }
 async function picFit(src, w, h, max) { const bm = await createImageBitmap(src instanceof Blob ? src : await (await fetch(src)).blob()); let W = w, H = h;
   if (!h) { const k = Math.min(1, w / Math.max(bm.width, bm.height)); W = Math.max(1, Math.round(bm.width * k)); H = Math.max(1, Math.round(bm.height * k)); }
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const k = Math.max(W / bm.width, H / bm.height); cv.getContext('2d').drawImage(bm, (W - bm.width * k) / 2, (H - bm.height * k) / 2, bm.width * k, bm.height * k); bm.close();
   for (const q of [.88, .78, .66, .52, .4]) { const d = cv.toDataURL('image/webp', q); if (d.length * .75 < max) return d; } throw new Error('That picture is too big'); }
 async function pfUpload(kind) { // banner (the profile header), hero or cdbg (the artist page)
-  const f = await pickImage(); if (!f) return; toast('Saving the picture…');
+  const f = await pickImage(); if (!f) return;
+  if (kind === 'hero' || kind === 'herom') { const cv = await picCrop(f, kind === 'hero' ? { w: 2400, h: 900, title: 'Size your hero picture (app and wide screens)' } : { w: 1080, h: 1350, title: 'Size your hero picture for phones' }); if (!cv) return; let d; try { d = picOut(cv, 2.8e6); } catch (e) { return toast("Couldn't read that image"); } return pfPicSave(kind, d); }
+  if (kind === 'banner') { const cv = await picCrop(f, { w: 1500, h: 500, title: 'Size your header picture' }); if (!cv) return; let d; try { d = picOut(cv, 880 * 1024); } catch (e) { return toast("Couldn't read that image"); } return pfPicSave(kind, d); }
   let data; try { data = kind === 'banner' ? await picFit(f, 1500, 500, 880 * 1024) : kind === 'hero' ? await picFit(f, 2400, null, 2.8e6) : await picFit(f, 1920, 1080, 2.8e6); } catch (e) { return toast("Couldn't read that image"); }
+  return pfPicSave(kind, data); }
+async function pfPicSave(kind, data) { toast('Saving the picture…');
   const r = await srvJson(kind === 'banner' ? 'POST' : 'PUT', kind === 'banner' ? '/v1/me/banner' : '/v1/me/artist/' + kind, { data });
   if (!r || !r.ok) return toast("Couldn't save the picture: " + ((r && r.error) || 'try again'));
   if (kind === 'banner') { if (UI.acctSrv) { UI.acctSrv.banner = r.data.banner; profSet(UI.acctSrv); } toast('Header picture saved'); }
-  else { const P = UI.pf; if (P && P.art) P.art[kind] = r.data.url; if (UI.agCache && UI.acctSrv) Reflect.deleteProperty(UI.agCache, UI.acctSrv.handle); toast(kind === 'hero' ? 'Hero picture saved' : 'CD Player background saved'); }
+  else { const P = UI.pf; if (P && P.art) P.art[kind === 'herom' ? 'heroPhone' : kind] = r.data.url; if (UI.agCache && UI.acctSrv) Reflect.deleteProperty(UI.agCache, UI.acctSrv.handle); toast(kind === 'hero' ? 'Hero picture saved' : kind === 'herom' ? 'Phone hero picture saved' : 'CD Player background saved'); }
   pfPaint(); }
 async function pfPicRemove(kind) { const r = await srvJson('DELETE', kind === 'banner' ? '/v1/me/banner' : '/v1/me/artist/' + kind); if (!r || !r.ok) return toast((r && r.error) || "Couldn't remove it");
-  if (kind === 'banner') { if (UI.acctSrv) { UI.acctSrv.banner = null; profSet(UI.acctSrv); } } else { const P = UI.pf; if (P && P.art) P.art[kind] = null; if (UI.agCache && UI.acctSrv) Reflect.deleteProperty(UI.agCache, UI.acctSrv.handle); }
+  if (kind === 'banner') { if (UI.acctSrv) { UI.acctSrv.banner = null; profSet(UI.acctSrv); } } else { const P = UI.pf; if (P && P.art) P.art[kind === 'herom' ? 'heroPhone' : kind] = null; if (UI.agCache && UI.acctSrv) Reflect.deleteProperty(UI.agCache, UI.acctSrv.handle); }
   toast('Removed'); pfPaint(); }
 function pfeRead() { const P = UI.pf; if (!P || P.edit !== 'profile' || !$('#pfe-name')) return; const v = id => ($('#' + id) || {}).value ?? '';
   P.ed = { name: v('pfe-name'), bio: v('pfe-bio'), location: v('pfe-loc'), website: v('pfe-web'), roles: $$('.pfe-roles input:checked').map(x => x.value) }; }
@@ -15325,7 +15403,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'mcoverfile') { const f = t.files[0]; t.value = ''; if (f) setModalCover(f); }
   else if (t.id === 'mdropfile') { const fl = [...t.files]; t.value = ''; if (fl.length) importFiles(fl); }
   else if (t.id === 'acctpic') { const f = t.files[0]; t.value = ''; if (f) (async () => { // 256 px JPEG kept in the profile
-      try { const data = await picSquare(f), r = await srvJson('POST', '/v1/me/avatar', { data }); if (!r || !r.ok) return toast("Couldn't save the picture: " + ((r && r.error) || ''));
+      try { const cv = await picCrop(f, { w: 400, h: 400, round: true, title: 'Size your profile picture' }); if (!cv) return; const data = picOut(cv, 290 * 1024), r = await srvJson('POST', '/v1/me/avatar', { data }); if (!r || !r.ok) return toast("Couldn't save the picture: " + ((r && r.error) || ''));
         const url = profPic(r.data.avatar); UI.acctProfile = { ...(UI.acctProfile || {}), avatar: url }; if (UI.acctSrv) UI.acctSrv.avatar = r.data.avatar; acctChip(); toast('Profile picture saved'); if (UI.modal && UI.modal.kind === 'onboard') { const b = $('.ob-av'); if (b) { b.style.backgroundImage = `url(${url})`; b.innerHTML = ''; } } else renderMain(); } catch (e) { toast("Couldn't read that image"); } })(); }
   else if (t.id === 'vwbgfile') { const f = t.files[0]; t.value = ''; if (f) (async () => { await DB.put('vwbg', f); if (srcs.vwbg) URL.revokeObjectURL(srcs.vwbg); srcs.vwbg = URL.createObjectURL(f); S.cd.vwBg = { ...(S.cd.vwBg || {}), kind: 'image' }; save(); vwBg(); toast('Background set'); })(); }
   else if (t.id === 'artimg') { const f = t.files[0], A = UI.artFor; t.value = ''; if (f && A) (async () => { const key = 'artist:' + A.kind + ':' + A.name; await DB.put(key, f); if (srcs[key]) URL.revokeObjectURL(srcs[key]); srcs[key] = URL.createObjectURL(f); S.artists = S.artists || {}; S.artists[A.name] = { ...(S.artists[A.name] || {}), [A.kind]: true }; save(); refresh(); toast(A.kind === 'pic' ? 'Artist picture updated' : 'Header image updated'); })(); }
@@ -16988,7 +17066,7 @@ function sxHTML(c) {
     </header>
     <nav class="sx-rail" id="sxrail" role="listbox" aria-label="Parts">${parts.map(([k, l]) => sxPartHTML(k, l)).join('')}</nav>
     <div class="sx-stage" id="sxstage">${three ? '<div id="cdview" class="sx-3d"></div>' : '<canvas id="sxcv" tabindex="0" aria-label="The part you are designing. Click something to change it."></canvas>'}
-      ${three ? sx3dCtlHTML(c) : ''}<div class="sx-lyr"><button class="btn" data-act="cd-sx-tool" data-k="layers">${ico('psLayers', 18)} Layers</button></div>
+      ${three ? sx3dCtlHTML(c) : ''}${sxPlayHTML()}<div class="sx-lyr"><button class="btn" data-act="cd-sx-tool" data-k="layers">${ico('psLayers', 18)} Layers</button></div>
       ${!three ? `<div class="sx-note" id="sxnote">${sxNote()}</div><div class="sx-z" role="group" aria-label="Zoom"><button data-act="cd-sx-zoom" data-k="out" aria-label="Zoom out">−</button><output id="sxzv">${Math.round(X.z * 100)}%</output><button data-act="cd-sx-zoom" data-k="in" aria-label="Zoom in">+</button><button data-act="cd-sx-zoom" data-k="fit">Fit</button><button id="sxkeyson" data-act="kb-toggle" ${kbOn() ? 'hidden' : ''}>Keys</button></div>` : ''}
       <div aria-live="polite" class="sr-only" id="sxlive" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></div></div>
     <div class="sx-keys" id="sxkeys" role="note" aria-label="Keys you can use now" ${kbOn() ? '' : 'hidden'}></div>
@@ -17003,8 +17081,16 @@ function sxNote() { const k = S.cd.sheet; if (sxIsSpine(k)) return 'The spine is
   return SHEETS[k] && SHEETS[k].disc ? '<b>Keep words inside the dotted rings.</b> Colours and photos can go to the edge.' : '<b>Keep words inside the dotted line.</b> Colours and photos can go to the edge.'; }
 function sxIntroHTML() { if (S.prefs.sxSeen || !UI.sxHadWork) return '';
   return `<div class="sx-intro" role="note"><p><b>This is the new Simple view.</b> Your designs are unchanged, and the full editor is one click away: <b>Advanced</b>, at the top right. To always open it, choose Advanced by default in Settings › UI defaults.</p><button class="btn" data-act="edm-set" data-ed="cd" data-k="advanced">Open Advanced</button><button class="btn" data-act="cd-sx-intro">Got it</button></div>`; }
+/* 3D: the picked part shown alone (as Advanced does) when Part alone is on; an inner sleeve always comes out of its jacket, alone, or it can't be seen */
+function sxAlone(k, toggled) { if (S.cd.view !== '3d' || typeof C3 === 'undefined' || !C3 || !ISO_FACE[k]) return; const want = !!S.prefs.sxAlone || k === 'vInner' || k === 'vInnerB' || ISO_SPINE(k);
+  if (want && UI.cdIso !== k) cdIsoSet(k); else if (!want && UI.cdIso) cdIsoSet(null); }
+/* playback in Simple: a small island at the top left of the canvas, out of the way; M shows or hides it (remembered) */
+function sxPlayHTML() { const t = S.cur && trk(S.cur), on = vwMine();
+  return `<div class="sx-play" id="sxplay" role="group" aria-label="Playback" ${S.prefs.sxPlayOff ? 'hidden' : ''}><button data-act="cd-sx-prev" title="Previous song" aria-label="Previous song">${ico('prev', 16)}</button><button class="pp" data-act="cd-sx-pp" title="Play or pause" aria-label="Play or pause">${ico(on ? 'pause' : 'play', 16)}</button><button data-act="cd-sx-next" title="Next song" aria-label="Next song">${ico('next', 16)}</button><span class="nm">${t ? esc(dispTitle(t)) : 'Nothing playing'}</span><button class="x" data-act="cd-sx-playtog" title="Hide (M)" aria-label="Hide playback">${ico('x', 13)}</button></div>`; }
+const sxPlayPaint = () => { const el = $('#sxplay'); if (el) el.outerHTML = sxPlayHTML(); };
+{ const base = playPaint; playPaint = function () { const r = base.apply(this, arguments); if (sxOn()) sxPlayPaint(); return r; }; }
 function sx3dCtlHTML(c) { const vin = vinOn(c), V = cdV();
-  return `<div class="sx-3dc" role="group" aria-label="Case">${vin ? '' : `<button class="btn ${S.cd.open ? 'on' : ''}" data-act="cd-sx-3d" data-k="vw-open">${S.cd.open ? 'Close case' : 'Open case'}</button>`}<button class="btn ${S.cd.discOut ? 'on' : ''}" data-act="cd-sx-3d" data-k="vw-disc">${vin ? (S.cd.discOut ? 'Record in' : 'Record out') : (S.cd.discOut ? 'Disc in' : 'Disc out')}</button><button class="btn ${V.auto ? 'on' : ''}" data-act="cd-sx-3d" data-k="vw-auto">${V.auto ? 'Stop spin' : 'Spin'}</button></div>`; }
+  return `<div class="sx-3dc" role="group" aria-label="Case">${vin ? '' : `<button class="btn ${S.cd.open ? 'on' : ''}" data-act="cd-sx-3d" data-k="vw-open">${S.cd.open ? 'Close case' : 'Open case'}</button>`}<button class="btn ${S.cd.discOut ? 'on' : ''}" data-act="cd-sx-3d" data-k="vw-disc">${vin ? (S.cd.discOut ? 'Record in' : 'Record out') : (S.cd.discOut ? 'Disc in' : 'Disc out')}</button><button class="btn ${V.auto ? 'on' : ''}" data-act="cd-sx-3d" data-k="vw-auto">${V.auto ? 'Stop spin' : 'Spin'}</button><button class="btn ${S.prefs.sxAlone ? 'on' : ''}" data-act="cd-sx-3d" data-k="alone" aria-pressed="${!!S.prefs.sxAlone}" title="Show the part you pick on its own (inner sleeves always come out)">Part alone</button></div>`; }
 function sxMount() { const root = sxRoot(); if (!root) return; const c = cdCol(); document.body.classList.add('sx-on');
   if (UI.sxHadWork == null) UI.sxHadWork = Object.keys(S.cd.mod || {}).length > 0;
   sxZoom(); if (!SX.ro) { SX.ro = new ResizeObserver(() => { const r = sxRoot(); if (!r) return; sxLayoutFit(); sxPaint(); }); } SX.ro.disconnect(); SX.ro.observe(root);
@@ -17183,6 +17269,7 @@ addEventListener('keydown', e => { if (!sxOn() || UI.modal || $('#ctx') || UI.vw
   if (e.key === 'Tab' && document.activeElement && document.activeElement.id === 'sxcv') { const sd = design(cdCol())[S.cd.sheet], ls = sd.layers.filter(l => !l.hidden && l.type !== 'adj' && !l.clip); if (!ls.length) return; stop(); const i = ls.indexOf(L), n = ls[((i < 0 ? (e.shiftKey ? 0 : -1) : i) + (e.shiftKey ? -1 : 1) + ls.length) % ls.length]; cdPick(S.cd.sheet, [n.id]); UI.sx.tool = 'sel'; return sxPanel(); }
   if (e.key === 'Enter' && L && L.type === 'text') { stop(); return sxOpenEdit(); }
   if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'p' || e.key === 'P')) { stop(); return sxAct('cd-sx-panel'); }
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'm' || e.key === 'M')) { stop(); return sxAct('cd-sx-playtog'); }
   if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && /[a-z]/i.test(e.key)) e.stopImmediatePropagation(); /* the single-letter tool keys stay in Advanced; every Ctrl shortcut works in Simple too */
 }, true);
 
@@ -17454,6 +17541,10 @@ function sxAct(a, el = { dataset: {} }) {
   if (a === 'cd-sx-font' || a === 'cd-sx-spfont') { UI.sx.fdd = null; const ae = document.activeElement; if (ae && ae.closest && ae.closest('.sx-fdd')) ae.blur(); }
   switch (a) {
     case 'cd-sx-panel': sxDockSet({ off: !sxDock().off }); return;
+    case 'cd-sx-prev': vwTrack(-1); setTimeout(sxPlayPaint, 30); return;
+    case 'cd-sx-next': vwTrack(1); setTimeout(sxPlayPaint, 30); return;
+    case 'cd-sx-pp': if (S.cur && colTracks(c).some(t => t.id === S.cur)) toggle(); else vwTrack(0); setTimeout(sxPlayPaint, 30); return;
+    case 'cd-sx-playtog': S.prefs.sxPlayOff = !S.prefs.sxPlayOff; save(); { const el = $('#sxplay'); if (el) el.hidden = !!S.prefs.sxPlayOff; } toast(S.prefs.sxPlayOff ? 'Playback hidden. Press M to show it.' : 'Playback shown. Press M to hide it.'); kbPaint(); return;
     case 'cd-sx-dock': sxDockSet({ m: k, off: false }); return;
     case 'cd-sx-fdd': UI.sx.fdd = UI.sx.fdd === k ? null : k; if (UI.sx.fdd) { FONT_LIB.forEach(linkFont); if (!SYS.names) sysFontsLoad().then(() => { if (UI.sx.fdd) { const q = $('#sxslot .sx-fq'), v = q ? q.value : ''; sxPanel(); sxFddOpen(v); } }); }
       sxPanel(); if (UI.sx.fdd) sxFddOpen(); return;
@@ -17463,8 +17554,8 @@ function sxAct(a, el = { dataset: {} }) {
     case 'cd-sx-fmt': { const v = k === 'vinyl'; if (v === vinOn(c)) break; const go = () => { UI.sx.tool = null; cdAct('cd-fmt', { dataset: { k } }); };
       if (v && !vinHas(c)) askSure('Make a vinyl record design?', 'Vinyl makes a 12 in record design for ' + c.name + ': a jacket, an inner sleeve and two labels. Your CD stays as it is, and CD | Vinyl switches between them.', 'Make vinyl').then(ok => { if (ok) go(); }); else go(); break; }
     case 'cd-sx-view': if (k === '3d' && c3Off()) { toast(c3Why()); break; } if (UI.cdIso) cdIsoSet(null); S.cd.view = k; refresh(); break; /* the selection stays: 3D is live and editable */
-    case 'cd-sx-3d': cdRailAct(k, el); { const g = $('.sx-3dc'); if (g) g.outerHTML = sx3dCtlHTML(c); } break;
-    case 'cd-sx-part': { const to = k === 'spines' ? 'spineL' : k; UI.sx.prev = null; if (UI.sx.tool === 'sel') UI.sx.tool = null; UI.sx.z = 1; UI.sx.pan = [0, 0]; cdAct('cd-sheet', { dataset: { k: to } }); break; }
+    case 'cd-sx-3d': if (k === 'alone') { S.prefs.sxAlone = !S.prefs.sxAlone; save(); sxAlone(S.cd.sheet, true); } else cdRailAct(k, el); { const g = $('.sx-3dc'); if (g) g.outerHTML = sx3dCtlHTML(c); } break;
+    case 'cd-sx-part': { const to = k === 'spines' ? 'spineL' : k; UI.sx.prev = null; if (UI.sx.tool === 'sel') UI.sx.tool = null; UI.sx.z = 1; UI.sx.pan = [0, 0]; cdAct('cd-sheet', { dataset: { k: to } }); sxAlone(to); break; }
     case 'cd-sx-switch': { const r = el.getBoundingClientRect(); setTimeout(() => ctxMenu(r.left, r.bottom + 4, [{ head: 'Open another project' }, ...cdList().filter(x => x !== c).slice(0, 40).map(x => ({ label: x.name, act: 'cd-tabopen', id: x.id, icon: 'disc' }))]), 0); break; }
     case 'cd-sx-partmenu': { const r = el.getBoundingClientRect(); setTimeout(() => ctxMenu(r.left, r.bottom + 4, [{ head: 'Part' }, ...sxParts(c).map(([pk, l]) => ({ label: l, act: 'cd-sx-part', k: pk, icon: sxPartOf(key) === pk ? 'check' : 'sheet' }))]), 0); break; }
     case 'cd-sx-tool': if (UI.sx.tool === k) { UI.sx.tool = null; sxPanel(); break; } if (k === 'photo') { UI.sx.tool = 'photo'; UI.sx.replace = false; if (L) cdPick(key, []); sxPanel(); break; }
@@ -17642,10 +17733,10 @@ function kbKeys(ctx, simple) { const M = KB_MOD, D = SX.drag || {}, three = S.cd
     if (D.kind === 'rot') return [['Shift', 'Turn in 15° steps'], ['Alt', 'Snap off']];
     if (D.kind === 'size') return [['Shift', simple ? 'Free resize (any shape)' : 'Keep proportions on or off'], ['Alt', 'Snap off']];
     return [['Alt / ' + M, 'Snap off'], ...(simple ? [] : [['Alt+drag', 'Copy'], ['Shift', 'Keep proportions']])]; }
-  if (ctx === '3d') return [['Drag case', 'Turn it'], ['Drag art', 'Move it'], ['Right-drag', 'Pan'], ['Wheel', selLayer() ? 'Resize' : 'Zoom'], ['Alt+drag', 'Snap off'], [M + '+Z', 'Undo'], ['Esc', selLayer() ? 'Deselect' : 'Whole case']];
+  if (ctx === '3d') return [['Drag case', 'Turn it'], ['Drag art', 'Move it'], ...(simple ? [['M', S.prefs.sxPlayOff ? 'Show playback' : 'Hide playback']] : []), ['Right-drag', 'Pan'], ['Wheel', selLayer() ? 'Resize' : 'Zoom'], ['Alt+drag', 'Snap off'], [M + '+Z', 'Undo'], ['Esc', selLayer() ? 'Deselect' : 'Whole case']];
   /* most needed first: when the bar is short, the last ones are left out */
   if (ctx === 'sel') return [['Drag', 'Move'], ['Del', 'Delete'], [M + '+Z', 'Undo'], ['Alt+drag', 'Snap off'], ['Arrows', 'Nudge (Shift ×10)'], [M + '+J', 'Duplicate'], ...(simple ? [] : [[M + '+T', 'Free transform']]), [M + '+]  ' + M + '+[', 'Forward, back'], ['Esc', 'Deselect'], ...(simple ? [['Enter', 'Edit words'], ['Tab', 'Next item']] : []), [M + '+C / V', 'Copy, paste'], [M + '+/', 'Lock']];
-  return [['Click', 'Select'], [M + '+Z', 'Undo'], [M + '+Shift+Z', 'Redo'], ...(simple ? [['Drop a picture', 'Add it (snaps into place)']] : [['Right-drag', 'Pan']]), [M + '+0', 'Fit'], [M + '+= / −', 'Zoom'], [M + '+V', 'Paste'], ['Tab', 'First item'], ...(simple ? [] : [[M + '+\'', 'Grid'], [M + '+;', 'Snap']])]; }
+  return [['Click', 'Select'], [M + '+Z', 'Undo'], [M + '+Shift+Z', 'Redo'], ...(simple ? [['Drop a picture', 'Add it (snaps into place)']] : [['Right-drag', 'Pan']]), [M + '+0', 'Fit'], [M + '+= / −', 'Zoom'], [M + '+V', 'Paste'], ['Tab', 'First item'], ...(simple ? [['M', S.prefs.sxPlayOff ? 'Show playback' : 'Hide playback']] : [[M + '+\'', 'Grid'], [M + '+;', 'Snap']])]; }
 function kbHTML(simple) { if (!kbOn()) return ''; const ctx = kbCtx(), ks = kbKeys(ctx, simple);
   return `<div class="kb-list" aria-label="Keys you can use now">${ks.map(([k, l]) => `<span class="kb-i">${k.split(/(?<=\S)\s{2}(?=\S)/).map(x => `<kbd>${esc(x)}</kbd>`).join('')}<span>${esc(l)}</span></span>`).join('')}</div><button class="kb-x" data-act="kb-toggle" title="Hide the keys bar (View › Key binds bar brings it back)">Hide keys</button>`; }
 function kbPaint() { const z = window.tpDesktop && tpDesktop.zoom; document.documentElement.style.setProperty('--appz', z ? String(z.get() || 1) : '1');
