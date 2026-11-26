@@ -1,5 +1,5 @@
 {
-  "version": "2.0.68",
+  "version": "2.0.69",
   "installerVersion": "2.0.59",
   "live": {
     "shell": "f20bdd86da3b301a",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "e0c7c23af9399f3eef5f907d08d63210a173be7b27515bb2c496558dbcb164f7",
-        "size": 1549552
+        "sha256": "8a6bcc38655794331839e8033f2cb7900844043529ba4739c1ed046afe09d7b3",
+        "size": 1565751
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,19 @@
   "file": "Compass-Setup.exe",
   "size": 85108430,
   "sha256": "896ec4026b101febeb62e896cecd6dd5214ccc85792ec563913942681b39cb87",
-  "notes": "The cloud library can be managed from any device: Settings on the phone and web shows storage, turns the cloud library on or off, sets each project to Sync to cloud or Keep on this computer, and removes projects from the cloud. Compass Music Player on your computer applies the change.",
-  "date": "2026-11-25",
+  "notes": "CD Creator: transform controls in the 3D view: move, resize and rotate layers directly on the case, disc, tray, spines and vinyl. CD Creator tools: Show transform controls and Snap switches; hold Alt to flip snapping for one drag. Transform panel: values no longer wrap, and new W and H fields with an aspect-ratio lock. Web: the project's main play button follows playback, and clicking anywhere on a song row plays it.",
+  "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.69",
+      "d": "2026-11-25",
+      "items": [
+        "CD Creator: transform controls in the 3D view: move, resize and rotate layers directly on the case, disc, tray, spines and vinyl.",
+        "CD Creator tools: Show transform controls and Snap switches; hold Alt to flip snapping for one drag.",
+        "Transform panel: values no longer wrap, and new W and H fields with an aspect-ratio lock.",
+        "Web: the project's main play button follows playback, and clicking anywhere on a song row plays it."
+      ]
+    },
     {
       "v": "2.0.68",
       "d": "2026-11-25",
@@ -275,16 +285,6 @@
         "Chrome style: the playing song shows red bars instead of a red key (red keys are only for play and pause), and its title is bright and easy to read.",
         "Phone and web: the album or project page's big key shows Pause while that music plays.",
         "Phone and web: Now Playing's CD button is the CD pill, like the album page."
-      ]
-    },
-    {
-      "v": "2.0.49",
-      "d": "2026-11-25",
-      "items": [
-        "Shared links and the phone app play an MP3 copy of each song, so iPhones play every song, including 32-bit WAVs. Downloads always give the original; MP3 originals download as WAV.",
-        "Compass Music Player makes the phone copies in the background after uploads (shown as Preparing for phones in the uploads widget).",
-        "Phone and web: disc headers are smaller and quieter.",
-        "Security: closed several ways around the cloud storage limit, a way to re-claim an album that was taken back, unlimited chat files, and artist name squatting."
       ]
     }
   ]
