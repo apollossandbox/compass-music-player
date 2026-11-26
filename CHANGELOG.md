@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.102 · 2026-11-26
+
+- Windows: updates no longer remove Compass Music Player from the taskbar. This takes effect from the update after this one: this update still unpins it once, so pin it again (right-click the icon while the app is open › Pin to taskbar).
+
 ## 2.0.101 · 2026-11-26
 
 - New Simple CD Creator for beginners: a big canvas, live part thumbnails, and seven labelled tools (Layouts, Photo, Text, Shapes, Background, Song list, Case). Tap anything to edit it in a sheet below. Eight ready layouts fill in your cover, title, artist and songs, and a copy of your design is always kept under Designs.
