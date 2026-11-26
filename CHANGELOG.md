@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.96 · 2026-11-26
+
+- CD Creator readability: larger text throughout (at least 13 px, most 14 px), stronger contrast in every style, light and dark, larger rows, tools and inputs, plain-case section labels, clearer selected states (accent plus a bar or ring), visible keyboard focus, and a tooltip with its shortcut on every icon button. On shorter screens the tool rail uses two columns so the tools keep their size.
+
 ## 2.0.95 · 2026-11-26
 
 - The CD Creator can open in its own window: right-click CD Creator in the menu, or use the editor's Window menu, and choose Open in its own window. Edits show in the main app at once, its play buttons control the main player, and Put it back in Compass Music Player (or closing the window) brings it back.
