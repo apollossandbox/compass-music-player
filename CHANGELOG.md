@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.80 · 2026-11-26
+
+- The app and the web player on the same computer now share playback: each shows what the other plays, and pausing or skipping on one controls the other (unless Playback sync is off). Starting a new song plays it where you pressed it.
+
 ## 2.0.79 · 2026-11-26
 
 - Switching pages no longer moves buttons; only the control you press animates.
