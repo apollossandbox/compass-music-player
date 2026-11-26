@@ -2654,7 +2654,7 @@ const IC = {
   plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', upload: 'M12 16V4M7 9l5-5 5 5M4 20h16', search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
   dots: 'M5 12h.01M12 12h.01M19 12h.01', heart: 'M12 20.5s-8-4.8-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 3c0 5.7-8 10.5-8 10.5z',
   chevL: 'M15 18l-6-6 6-6', chevR: 'M9 6l6 6-6 6', flip: 'M4 8h14l-3-3M20 16H6l3 3', gift: 'M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z', chevD: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', share: 'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6',
-  xform: 'M6 6h12v12H6zM4 4h4v4H4zM16 4h4v4h-4zM16 16h4v4h-4zM4 16h4v4H4z', magnet: 'M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4zM6 8h4M14 8h4',
+  xform: 'M6 6h12v12H6zM4 4h4v4H4zM16 4h4v4h-4zM16 16h4v4h-4zM4 16h4v4H4z', magnet: 'M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4zM6 8h4M14 8h4', sguides: 'M5 2v20M5 5h10v5H5zM5 14h14v5H5z',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   vol: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6', mute: 'M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6', x: 'M6 6l12 12M18 6 6 18', music: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   phone: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2', devices: 'M7 2.5h10a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM12 17.6a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2zM12 6.6h.01', list: 'M4 6h16M4 12h16M4 18h10',
@@ -4869,7 +4869,7 @@ function paintSel(x, L, p) {
 }
 
 /* free transform, shared by the print sheet and the 3D case: handles, snapping and the maths that move, resize and turn a layer.
-   Show transform controls (S.cd.xform) and Snap (S.cd.snap) live in the tool rail; holding Alt while dragging flips Snap, Ctrl/Cmd ignores it. */
+   Show transform controls (S.cd.xform), Snap (S.cd.snap) and Smart guides (S.cd.sguides) live in the tool rail; holding Alt while dragging flips Snap, Ctrl/Cmd ignores it. */
 const xfShown = () => S.cd.xform !== false;
 const snapOn = e => ((S.cd.snap !== false) !== !!(e && e.altKey)) && !(e && (e.ctrlKey || e.metaKey));
 const arLocked = L => L.lockAr ?? (L.type === 'img');
@@ -4882,13 +4882,70 @@ function xfHitLocal(lx, ly, w, h) {
   return null;
 }
 function xfStart(L, hk, sheet) { const base = { L, sheet, x0: L.x, y0: L.y, w0: L.w, h0: layerH(L), rot0: L.rot || 0 }; return hk === 'rot' ? { kind: 'rot', ...base } : { kind: 'scale', sa: hk[0], sb: hk[1], ...base }; }
-/* what a layer edge can snap to on its panel: the middle, edges and safe lines, and the other layers' edges and middles */
-function snapLines(sheet, skip) { const sh = SHEETS[sheet], sd = design(cdCol())[sheet], xs = [sh.w / 2, 0, sh.w, 3, sh.w - 3], ys = [sh.h / 2, 0, sh.h, 3, sh.h - 3];
-  (sd ? sd.layers : []).filter(l => !skip.has(l) && !l.hidden).forEach(l => { const a = (l.rot % 180 ? layerH(l) : l.w) / 2, b = (l.rot % 180 ? l.w : layerH(l)) / 2; xs.push(l.x, l.x - a, l.x + a); ys.push(l.y, l.y - b, l.y + b); }); return { xs, ys }; }
-const snapBest = (v, list, tol) => { let r = null; for (const c of list) { const d = c - v; if (Math.abs(d) < tol && (!r || Math.abs(d) < Math.abs(r.d))) r = { d, at: c }; } return r; };
+/* ---------- smart guides (bh-smartguides) ----------
+   Like Photoshop's: while a layer moves or is resized, thin pink lines show where its left, middle or right (top, middle or bottom)
+   lines up with another layer, or with the panel's edges, middle and safe lines; each line runs between the things that line up.
+   Pink markers with the distance show equal gaps between three layers in a row or a column. With Snap on (Alt flips it) the layer
+   snaps to these within 7 screen pixels; with Snap off they only show when it lines up exactly. What a layer can line up with is
+   worked out once when the drag starts (D.sl). The Smart guides toggle (S.cd.sguides, on by default) sits next to Snap. */
+const sgOn = () => S.cd.sguides !== false;
+const SG_C = '#ff2bd6';
+/* a layer's box on its panel in mm (a turned layer: the box around it) */
+function lbox(l) { const r = (l.rot || 0) * Math.PI / 180, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r)), w = l.w, h = layerH(l), a = (w * c + h * s) / 2, b = (w * s + h * c) / 2; return { x0: l.x - a, x1: l.x + a, y0: l.y - b, y1: l.y + b }; }
+/* what a layer can snap to on its panel: the middle, edges and safe lines, and the other layers' edges and middles.
+   xs: lines at x = v running from y = a to b (ys the other way); bx, by: the other layers' boxes as [lo, hi, across lo, across hi] */
+function snapLines(sheet, skip) { const sh = SHEETS[sheet], sd = design(cdCol())[sheet], pan = (v, n) => ({ v, a: -BLEED, b: n + BLEED });
+  const xs = [sh.w / 2, 0, sh.w, 3, sh.w - 3].map(v => pan(v, sh.h)), ys = [sh.h / 2, 0, sh.h, 3, sh.h - 3].map(v => pan(v, sh.w)), bx = [], by = [];
+  (sd ? sd.layers : []).filter(l => !skip.has(l) && !l.hidden).forEach(l => { const B = lbox(l); bx.push([B.x0, B.x1, B.y0, B.y1]); by.push([B.y0, B.y1, B.x0, B.x1]);
+    [B.x0, l.x, B.x1].forEach(v => xs.push({ v, a: B.y0, b: B.y1 })); [B.y0, l.y, B.y1].forEach(v => ys.push({ v, a: B.x0, b: B.x1 })); });
+  return { xs, ys, bx, by }; }
+const snapBest = (v, list, tol) => { let r = null; for (const c of list) { const d = c.v - v; if (Math.abs(d) < tol && (!r || Math.abs(d) < Math.abs(r.d))) r = { d, at: c.v }; } return r; };
+/* equal gaps along one axis. Boxes are [lo, hi, across lo, across hi]; only boxes level with each other count */
+const sgOver = (a, b) => a[2] < b[3] && a[3] > b[2];
+const sgPrev = (P, bs, eps) => { let r = null; for (const b of bs) if (b !== P && sgOver(b, P) && b[1] <= P[0] + eps && (!r || b[1] > r[1])) r = b; return r; }; /* the nearest box before P */
+const sgNext = (P, bs, eps) => { let r = null; for (const b of bs) if (b !== P && sgOver(b, P) && b[0] >= P[1] - eps && (!r || b[0] < r[0])) r = b; return r; }; /* and after it */
+/* the shift that makes P's gaps equal: between its two neighbours, or the same gap as the two boxes before (or after) it; null if none is within tol */
+function sgGapSnap(P, bs, tol) { const A = sgPrev(P, bs, tol), C = sgNext(P, bs, tol), out = [];
+  if (A && C && C[0] - A[1] > P[1] - P[0]) out.push((A[1] + C[0]) / 2 - (P[0] + P[1]) / 2);
+  if (A) { const A2 = sgPrev(A, bs, 0); if (A2 && A[0] > A2[1]) out.push(A[1] + A[0] - A2[1] - P[0]); }
+  if (C) { const C2 = sgNext(C, bs, 0); if (C2 && C2[0] > C[1]) out.push(C[0] - (C2[0] - C[1]) - P[1]); }
+  let r = null; for (const d of out) if (Math.abs(d) < tol && (r == null || Math.abs(d) < Math.abs(r))) r = d; return r; }
+/* the equal-gap markers for P where it is: [{ a, b, at }] (a gap from a to b, drawn at across position at) */
+function sgGapShow(P, bs, eps) { const A = sgPrev(P, bs, eps), C = sgNext(P, bs, eps), gap = (p, q) => ({ a: p[1], b: q[0], at: (Math.max(p[2], q[2]) + Math.min(p[3], q[3])) / 2 });
+  const gL = A ? P[0] - A[1] : 0, gR = C ? C[0] - P[1] : 0;
+  if (A && C && gL > eps && Math.abs(gL - gR) < eps) return [gap(A, P), gap(P, C)];
+  if (A && gL > eps) { const A2 = sgPrev(A, bs, 0); if (A2 && Math.abs(A[0] - A2[1] - gL) < eps) return [gap(A2, A), gap(A, P)]; }
+  if (C && gR > eps) { const C2 = sgNext(C, bs, 0); if (C2 && Math.abs(C2[0] - C[1] - gR) < eps) return [gap(P, C), gap(C, C2)]; }
+  return []; }
+/* the smart guides for box P ([x0, x1, y0, y1]) against the candidates C: wx, wy say which of its lines to check (0 start, 1 middle, 2 end).
+   { v: 'x', at, a, b } is a line at x = at from y = a to b, 'y' the other way; 'gx' / 'gy' are equal-gap markers */
+function sgShow(C, P, wx, wy, eps, gaps) { const G = [];
+  const line = (k, lo, hi, plo, phi, list, which) => { const vals = [lo, (lo + hi) / 2, hi];
+    for (const i of which) { const v = vals[i]; let m = null; for (const c of list) if (Math.abs(c.v - v) < eps) { if (!m) m = { v: k, at: c.v, a: Math.min(plo, c.a), b: Math.max(phi, c.b) }; else { m.a = Math.min(m.a, c.a); m.b = Math.max(m.b, c.b); } }
+      if (m && !G.some(g => g.v === k && Math.abs(g.at - m.at) < 1e-6)) G.push(m); } };
+  line('x', P[0], P[1], P[2], P[3], C.xs, wx); line('y', P[2], P[3], P[0], P[1], C.ys, wy);
+  if (gaps) { sgGapShow(P, C.bx, eps).forEach(g => G.push({ v: 'gx', ...g })); sgGapShow([P[2], P[3], P[0], P[1]], C.by, eps).forEach(g => G.push({ v: 'gy', ...g })); }
+  return G; }
+/* draws smart guides: dev(x, y) turns sheet mm into canvas pixels, k is canvas pixels per screen pixel. Lines are one screen pixel, kept crisp */
+function sgPaint(x, dev, k, G) {
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.setLineDash([]);
+  const lw = Math.max(1, Math.round(k)), o = lw % 2 ? .5 : 0, cr = v => Math.round(v - o) + o, labels = [];
+  const seg = (p, q) => { let [a, b] = p, [c, d] = q; if (Math.abs(a - c) < 1) a = c = cr((a + c) / 2); if (Math.abs(b - d) < 1) b = d = cr((b + d) / 2); x.moveTo(a, b); x.lineTo(c, d); return [a, b, c, d]; };
+  x.strokeStyle = SG_C; x.lineWidth = lw; x.lineCap = 'butt'; x.beginPath();
+  for (const g of G) {
+    if (g.v === 'x') seg(dev(g.at, g.a), dev(g.at, g.b)); else if (g.v === 'y') seg(dev(g.a, g.at), dev(g.b, g.at));
+    else { const [a, b, c, d] = g.v === 'gx' ? seg(dev(g.a, g.at), dev(g.b, g.at)) : seg(dev(g.at, g.a), dev(g.at, g.b)), n = Math.hypot(c - a, d - b) || 1, nx = -(d - b) / n * 5 * k, ny = (c - a) / n * 5 * k;
+      seg([a - nx, b - ny], [a + nx, b + ny]); seg([c - nx, d - ny], [c + nx, d + ny]); labels.push([(a + c) / 2, (b + d) / 2, g.b - g.a, nx / (5 * k), ny / (5 * k)]); } }
+  x.stroke();
+  if (labels.length) { x.font = `700 ${Math.round(12 * k)}px Arial`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (let [cx, cy, n, ux, uy] of labels) { const t = (Math.round(n * 10) / 10).toLocaleString() + ' mm', w = x.measureText(t).width + 10 * k, h = 17 * k;
+      if (uy < -1e-6 || (Math.abs(uy) < 1e-6 && ux < 0)) { ux = -ux; uy = -uy; } const off = (Math.abs(ux) * w + Math.abs(uy) * h) / 2 + 5 * k; cx += ux * off; cy += uy * off; /* beside the marker (below or to the right), like Photoshop */
+      const l = Math.round(cx - w / 2), tp = Math.round(cy - h / 2);
+      x.fillStyle = SG_C; x.beginPath(); if (x.roundRect) x.roundRect(l, tp, w, h, 4 * k); else x.rect(l, tp, w, h); x.fill(); x.fillStyle = '#16001a'; x.fillText(t, cx, cy + k); } }
+  x.restore(); }
 /* resize or turn: (mx, my) is the pointer on the layer's panel in mm, tol the snap distance in mm */
 function xfApply(D, mx, my, e, tol) {
-  const L = D.L, sn = snapOn(e); UI.guides = [];
+  const L = D.L, sn = snapOn(e); UI.guides = []; UI.guideSheet = D.sheet;
   if (D.kind === 'rot') { let a = Math.atan2(my - D.y0, mx - D.x0) * 180 / Math.PI + 90; if (sn || e.shiftKey) a = Math.round(a / 15) * 15; L.rot = Math.round(((a + 540) % 360 - 180) * 10) / 10; return; }
   const r = D.rot0 * Math.PI / 180, cs = Math.cos(r), si = Math.sin(r), dx = mx - D.x0, dy = my - D.y0, lx = dx * cs + dy * si, ly = -dx * si + dy * cs;
   const { sa, sb, w0, h0 } = D, ax = -sa * w0 / 2, ay = -sb * h0 / 2; /* the opposite corner or edge stays put */
@@ -4897,20 +4954,27 @@ function xfApply(D, mx, my, e, tol) {
   if (keep) { let k = sa && sb ? ((lx - ax) * sa * w0 + (ly - ay) * sb * h0) / (w0 * w0 + h0 * h0) : sa ? w / w0 : h / h0; k = Math.max(k, 3 / w0, 1 / h0); w = w0 * k; h = h0 * k; }
   else { w = Math.max(3, w); h = Math.max(1, h); }
   if (sn) { const axis = D.rot0 % 180 === 0 ? Math.sign(cs) : 0; let did = false;
-    if (axis) { const { xs, ys } = snapLines(D.sheet, new Set([L])), cx0 = D.x0 + axis * ax, cy0 = D.y0 + axis * ay; /* the edge being dragged, on the panel */
-      if (sa) { const b = snapBest(cx0 + axis * sa * w, xs, tol); if (b) { const nw = w + axis * sa * b.d; if (nw >= 3) { if (keep) h *= nw / w; w = nw; UI.guides.push({ x: b.at }); did = true; } } }
-      if (sb && !(keep && did)) { const b = snapBest(cy0 + axis * sb * h, ys, tol); if (b) { const nh = h + axis * sb * b.d; if (nh >= 1) { if (keep) w *= nh / h; h = nh; UI.guides.push({ y: b.at }); did = true; } } } }
+    if (axis) { const { xs, ys } = D.sl || (D.sl = snapLines(D.sheet, new Set([L]))), cx0 = D.x0 + axis * ax, cy0 = D.y0 + axis * ay; /* the edge being dragged, on the panel */
+      if (sa) { const b = snapBest(cx0 + axis * sa * w, xs, tol); if (b) { const nw = w + axis * sa * b.d; if (nw >= 3) { if (keep) h *= nw / w; w = nw; did = true; } } }
+      if (sb && !(keep && did)) { const b = snapBest(cy0 + axis * sb * h, ys, tol); if (b) { const nh = h + axis * sb * b.d; if (nh >= 1) { if (keep) w *= nh / h; h = nh; did = true; } } } }
     if (!did) { if (keep) { const k = Math.round(w * 2) / 2 / w; w *= k; h *= k; } else { if (sa) w = Math.max(3, Math.round(w * 2) / 2); if (sb) h = Math.max(1, Math.round(h * 2) / 2); } } } /* otherwise whole half millimetres */
   const kx = sa ? ax + sa * w / 2 : 0, ky = sb ? ay + sb * h / 2 : 0; /* the new middle, in the layer's frame */
   L.x = D.x0 + kx * cs - ky * si; L.y = D.y0 + kx * si + ky * cs; setSize(L, w, h);
+  const sq = D.rot0 % 180 === 0 ? Math.sign(cs) : 0; /* smart guides on the edges being dragged (layers that sit square) */
+  if (sgOn() && sq) { const B = lbox(L); UI.guides = sgShow(D.sl || (D.sl = snapLines(D.sheet, new Set([L]))), [B.x0, B.x1, B.y0, B.y1], sa ? [sq * sa > 0 ? 2 : 0] : [], sb ? [sq * sb > 0 ? 2 : 0] : [], tol / 14, false); }
 }
-/* move: the group follows the pointer, snapping to the panel and the other layers (rotations of 0/90/180/270) */
+/* move: the group follows the pointer, snapping its box to the panel, the other layers and equal gaps (smart guides) */
 function xfMove(D, mx, my, e, tol) {
-  const L = D.L; let dx = mx - D.x0, dy = my - D.y0; UI.guides = [];
-  if (snapOn(e) && D.sheet === S.cd.sheet && L.rot % 90 === 0) {
-    const i0 = D.grp.indexOf(L), [sx, sy] = D.start[i0 < 0 ? 0 : i0], hw = (L.rot % 180 ? layerH(L) : L.w) / 2, hh = (L.rot % 180 ? L.w : layerH(L)) / 2, { xs, ys } = snapLines(D.sheet, new Set(D.grp));
-    const best = (v, half, list) => { let r = null; for (const o of [0, -half, half]) { const b = snapBest(v + o, list, tol); if (b && (!r || Math.abs(b.d) < Math.abs(r.d))) r = b; } return r; };
-    const bx = best(sx + dx, hw, xs), by = best(sy + dy, hh, ys); if (bx) { dx += bx.d; UI.guides.push({ x: bx.at }); } if (by) { dy += by.d; UI.guides.push({ y: by.at }); }
+  let dx = mx - D.x0, dy = my - D.y0; UI.guides = []; UI.guideSheet = D.sheet; const sn = snapOn(e), sg = sgOn();
+  if ((sn || sg) && D.sheet === S.cd.sheet) {
+    const C = D.sl || (D.sl = snapLines(D.sheet, new Set(D.grp))), B = D.bb || (D.bb = D.grp.reduce((u, l, i) => { const b = lbox(l), ox = D.start[i][0] - l.x, oy = D.start[i][1] - l.y; /* the group's box where the drag started */
+      return { x0: Math.min(u.x0, b.x0 + ox), x1: Math.max(u.x1, b.x1 + ox), y0: Math.min(u.y0, b.y0 + oy), y1: Math.max(u.y1, b.y1 + oy) }; }, { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity }));
+    if (sn) { const al = (lo, hi, list) => { let r = null; for (const v of [(lo + hi) / 2, lo, hi]) { const b = snapBest(v, list, tol); if (b && (!r || Math.abs(b.d) < Math.abs(r.d))) r = b; } return r; };
+      const ax = al(B.x0 + dx, B.x1 + dx, C.xs), ay = al(B.y0 + dy, B.y1 + dy, C.ys); let sx = ax ? ax.d : null, sy = ay ? ay.d : null;
+      if (sg) { const ex = dx + (sx || 0), ey = dy + (sy || 0), gx = sgGapSnap([B.x0 + dx, B.x1 + dx, B.y0 + ey, B.y1 + ey], C.bx, tol), gy = sgGapSnap([B.y0 + dy, B.y1 + dy, B.x0 + ex, B.x1 + ex], C.by, tol);
+        if (gx != null && (sx == null || Math.abs(gx) < Math.abs(sx) - 1e-6)) sx = gx; if (gy != null && (sy == null || Math.abs(gy) < Math.abs(sy) - 1e-6)) sy = gy; }
+      if (sx != null) dx += sx; if (sy != null) dy += sy; }
+    if (sg) UI.guides = sgShow(C, [B.x0 + dx, B.x1 + dx, B.y0 + dy, B.y1 + dy], [0, 1, 2], [0, 1, 2], tol / 14, true);
   }
   D.grp.forEach((l, i) => { l.x = D.start[i][0] + dx; l.y = D.start[i][1] + dy; });
 }
@@ -4962,7 +5026,8 @@ function x3Draw() {
   const r = (L.rot || 0) * Math.PI / 180, cs = Math.cos(r), si = Math.sin(r), w = L.w, h = layerH(L), at = (lx, ly) => x3Scr(x3W(F, L.x + lx * cs - ly * si, L.y + lx * si + ly * cs));
   const c = at(0, 0), hs = XF_H.map(([a, b]) => at(a * w / 2, b * h / 2)), top = hs[4]; let dx = top[0] - c[0], dy = top[1] - c[1]; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
   const rot = [top[0] + dx * 24, top[1] + dy * 24], n = F.ex.clone().cross(F.ey), back = n.dot(C3.cam.position.clone().sub(F.O)) > 0 /* the sheet runs y down, so a panel facing the camera has ex × ey pointing away */, lk = !!L.locked;
-  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(C3.w * dpr), H = Math.round(C3.h * dpr), key = [W, H, back, lk, c, rot, ...hs].map(v => Array.isArray(v) ? v.map(q => q.toFixed(1)).join(',') : v).join('|');
+  const G = !back && UI.guides && UI.guides.length && UI.guideSheet === sheet ? UI.guides : null; /* smart guides on this panel */
+  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(C3.w * dpr), H = Math.round(C3.h * dpr), key = [W, H, back, lk, c, rot, ...hs, G ? JSON.stringify(G) : ''].map(v => Array.isArray(v) ? v.map(q => q.toFixed(1)).join(',') : v).join('|');
   C3.xh = { L, sheet, F, c, hs, rot, lk, back };
   if (ov.dataset.k === key) return; ov.dataset.k = key; if (ov.width !== W || ov.height !== H) { ov.width = W; ov.height = H; }
   const x = ov.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = back ? .35 : 1;
@@ -4971,6 +5036,7 @@ function x3Draw() {
   x.beginPath(); x.moveTo(top[0], top[1]); x.lineTo(rot[0], rot[1]); x.stroke(); x.fillStyle = '#fff';
   hs.forEach((p, i) => { if (i >= 4 && x3Short(hs, i)) return; const s = i < 4 ? 5 : 4; x.fillRect(p[0] - s, p[1] - s, s * 2, s * 2); x.strokeRect(p[0] - s, p[1] - s, s * 2, s * 2); });
   x.beginPath(); x.arc(rot[0], rot[1], 6, 0, Math.PI * 2); x.fill(); x.stroke();
+  if (G) sgPaint(x, (a, b) => { const q = x3Scr(x3W(F, a, b)); return [q[0] * dpr, q[1] * dpr]; }, dpr, G);
 }
 const X3_EDGE = { 4: [0, 1], 5: [1, 2], 6: [2, 3], 7: [3, 0] };
 const x3Short = (hs, i) => { const [a, b] = X3_EDGE[i]; return Math.hypot(hs[a][0] - hs[b][0], hs[a][1] - hs[b][1]) < 30; }; /* a short edge only has its corners */
@@ -4998,8 +5064,9 @@ function draw2D() {
   paintSheet(x, key, design(c)[key], p, design(c), 'edit'); if (isVinD(design(c))) paintGuidesVin(x, key, p); else if (isCD100(design(c))) paintGuides100(x, key, p); else paintGuides(x, key, p);
   if (S.cd.grid) { x.save(); x.strokeStyle = 'rgba(79,179,255,.22)'; x.lineWidth = 1; for (let g = 0; g <= sh.w; g += 5) { x.beginPath(); x.moveTo((g + BLEED) * p, BLEED * p); x.lineTo((g + BLEED) * p, (sh.h + BLEED) * p); x.stroke(); } for (let g = 0; g <= sh.h; g += 5) { x.beginPath(); x.moveTo(BLEED * p, (g + BLEED) * p); x.lineTo((sh.w + BLEED) * p, (g + BLEED) * p); x.stroke(); } x.strokeStyle = 'rgba(79,179,255,.5)'; x.beginPath(); x.moveTo((sh.w / 2 + BLEED) * p, 0); x.lineTo((sh.w / 2 + BLEED) * p, TH * p); x.moveTo(0, (sh.h / 2 + BLEED) * p); x.lineTo(TW * p, (sh.h / 2 + BLEED) * p); x.stroke(); x.restore(); }
   if (!S.cd.lock && xfShown() && UI.cdSel && UI.cdSel.sheet === key) selLayers().slice(1).forEach(l => { const w = l.w * p, h = layerH(l) * p; x.save(); x.translate((l.x + BLEED) * p, (l.y + BLEED) * p); x.rotate(l.rot * Math.PI / 180); x.strokeStyle = '#4fb3ff'; x.setLineDash([4, 3]); x.lineWidth = 1.5; x.strokeRect(-w / 2, -h / 2, w, h); x.restore(); });
-  (UI.guides || []).forEach(g => { x.save(); x.strokeStyle = '#ff2fa8'; x.lineWidth = 1; x.beginPath(); if (g.x != null) { x.moveTo((g.x + BLEED) * p, 0); x.lineTo((g.x + BLEED) * p, TH * p); } else { x.moveTo(0, (g.y + BLEED) * p); x.lineTo(TW * p, (g.y + BLEED) * p); } x.stroke(); x.restore(); });
   const L = S.cd.lock ? null : selLayer(); if (L && UI.cdSel.sheet === key) paintSel(x, L, p); else if (L && onTraySpine(key, UI.cdSel.sheet)) { x.save(); spineXform(x, UI.cdSel.sheet, p); paintSel(x, L, p); x.restore(); }
+  const gs = UI.guideSheet; if (UI.guides && UI.guides.length && (gs === key || onTraySpine(key, gs))) { x.save(); if (gs !== key) spineXform(x, gs, p); const m = x.getTransform(); x.restore(); /* smart guides, on top */
+    sgPaint(x, (a, b) => { const q = m.transformPoint({ x: (a + BLEED) * p, y: (b + BLEED) * p }); return [q.x, q.y]; }, dpr, UI.guides); }
   UI.p2d = p;
 }
 let drag2 = null;
@@ -5727,7 +5794,8 @@ function renderPsTools() {
     + (three ? '' : tb('rect', 'rect', 'Rectangle', 'U') + tb('ellipse', 'ellipse', 'Ellipse', 'Shift+U') + tb('picker', 'picker', 'Eyedropper', 'I'))
     + `<button class="pst" data-act="cd-addimg" title="Place image (${MOD}Shift+P)" aria-label="Place image">${ico('image', 18)}</button>`
     + `<span class="pst-sep" role="separator"></span><button class="pst tog ${xfShown() ? 'on' : ''}" data-act="cd-xform" title="Show transform controls: the box and handles on the selected layer (print sheet and 3D)" aria-label="Show transform controls" aria-pressed="${xfShown()}">${ico('xform', 18)}</button>`
-    + `<button class="pst tog ${S.cd.snap === false ? '' : 'on'}" data-act="cd-snapt" title="Snap: moving, resizing (edges, half millimetres) and turning (15° steps), print sheet and 3D (${MOD};). Hold Alt while dragging to flip it." aria-label="Snap" aria-pressed="${S.cd.snap !== false}">${ico('magnet', 18)}</button>`;
+    + `<button class="pst tog ${S.cd.snap === false ? '' : 'on'}" data-act="cd-snapt" title="Snap: moving, resizing (edges, half millimetres) and turning (15° steps), print sheet and 3D (${MOD};). Hold Alt while dragging to flip it." aria-label="Snap" aria-pressed="${S.cd.snap !== false}">${ico('magnet', 18)}</button>`
+    + `<button class="pst tog ${sgOn() ? 'on' : ''}" data-act="cd-sguides" title="Smart guides: pink lines while you move or resize a layer, when it lines up with another layer or the panel's edges, middle and safe lines, and when the gaps between layers are equal (print sheet and 3D)" aria-label="Smart guides" aria-pressed="${sgOn()}">${ico('sguides', 18)}</button>`;
 }
 function renderPsOpts() {
   const el = $('#psopts'), c = cdCol(); if (!el || !c) return;
@@ -5814,7 +5882,7 @@ function renderPsStatus() { renderPsFaces();
   const el = $('#psstatus'), c = cdCol(); if (!el || !c) return;
   const three = S.cd.view === '3d', sh = SHEETS[S.cd.sheet], ts = colTracks(c), sec = totalSec(ts) + Math.max(0, ts.length - 1) * 2;
   const z = three ? Math.round(44 / ((C3 && C3.tz) || 44) * 100) : Math.round((S.cd.zoom || 1) * 100);
-  el.innerHTML = `${three ? '' : `<button class="pss-b txt ${S.cd.grid ? 'on' : ''}" data-act="cd-grid" title="Grid (${MOD}')">Grid</button><button class="pss-b txt ${S.cd.snap === false ? '' : 'on'}" data-act="cd-snapt" title="Snap (${MOD};). Hold Alt while dragging to flip it.">Snap</button><span class="pso-sep"></span>`}<button class="pss-b" data-act="cd-zoom" data-k="out" aria-label="Zoom out">${ico('minus', 12)}</button><span class="pss-z">${z}%</span><button class="pss-b" data-act="cd-zoom" data-k="in" aria-label="Zoom in">${ico('plus', 12)}</button><button class="pss-b txt" data-act="cd-zoom" data-k="fit">Fit</button>
+  el.innerHTML = `${three ? '' : `<button class="pss-b txt ${S.cd.grid ? 'on' : ''}" data-act="cd-grid" title="Grid (${MOD}')">Grid</button><button class="pss-b txt ${S.cd.snap === false ? '' : 'on'}" data-act="cd-snapt" title="Snap (${MOD};). Hold Alt while dragging to flip it.">Snap</button><button class="pss-b txt ${sgOn() ? 'on' : ''}" data-act="cd-sguides" title="Smart guides: pink lines when a layer lines up with another layer or the panel, and equal gaps">Smart guides</button><span class="pso-sep"></span>`}<button class="pss-b" data-act="cd-zoom" data-k="out" aria-label="Zoom out">${ico('minus', 12)}</button><span class="pss-z">${z}%</span><button class="pss-b" data-act="cd-zoom" data-k="in" aria-label="Zoom in">${ico('plus', 12)}</button><button class="pss-b txt" data-act="cd-zoom" data-k="fit">Fit</button>
     <span class="pso-sep"></span><span>${three ? (vinOn(c) ? '12 in LP jacket, inner sleeve and record' : `${S.cd.caseType === 'slim' ? 'Slim jewel case' : 'Jewel case'}, ${S.cd.tray} tray`) : `${sh.size} trim + ${isCD100(design(c)) || isVinD(design(c)) ? '⅛ in' : '3 mm'} bleed · 300 dpi`}</span><span class="grow"></span>`;
 }
 function renderFontDrop() {
@@ -6735,6 +6803,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.73', d: '2026-11-26', items: ['CD Creator: smart guides. Thin pink lines show when a layer lines up with another layer or the panel\'s edges, centre or safe lines, with equal-spacing markers; layers snap to them. Turn them off with Smart guides next to Snap.', 'Web and phone: songs start on the click, with no wait.'] },
   { v: '2.0.72', d: '2026-11-26', items: ['Vinyl 3D: the record sits inside the jacket and slides out from the open edge; the inner sleeve stays inside and matches the jacket\'s colours.', 'Web: project song rows respond instantly with no animation; the playing song is marked by its bars.'] },
   { v: '2.0.71', d: '2026-11-26', items: ['A browser on the same computer as Compass Music Player plays on its own by default; switch to the app from the devices button.', 'Playback sync switch (desktop Settings and the web/phone You page) to keep a device out of syncing.', 'Moving playback between devices continues at the same moment with no gap; repeat, mute, equalizer and autoplay settings are synced too.'] },
   { v: '2.0.70', d: '2026-11-26', items: ['Autosave: every minute, anything you changed is saved; nothing is saved or sent when nothing changed.', 'CD designs go to the cloud after you save, not after every edit, and only when they changed. The library list is no longer re-sent when it has not changed.', 'The progress notice now only appears for saving, autosaving, uploading and downloading, with no sound. Background jobs run quietly.', 'Recent downloads and uploads use correct wording (Sent, Saved) and no longer list background jobs.'] },
@@ -9418,6 +9487,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'cd-grid': S.cd.grid = !S.cd.grid; save(); renderPsStatus(); cdDirty(); break;
     case 'cd-xform': S.cd.xform = !xfShown(); save(); renderPsTools(); cdDirty(); toast(S.cd.xform ? 'Transform controls on' : 'Transform controls off'); break;
     case 'cd-snapt': S.cd.snap = S.cd.snap === false; save(); renderPsStatus(); renderPsTools(); toast(S.cd.snap === false ? 'Snapping off' : 'Snapping on'); break;
+    case 'cd-sguides': S.cd.sguides = !sgOn(); save(); renderPsStatus(); renderPsTools(); toast(S.cd.sguides ? 'Smart guides on' : 'Smart guides off'); break;
     case 'verified-info': toast('Verified: This album is verified by its distributors and is an official release. Your digital token is irreplicable and you retain sole ownership of this copy of this release.'); break;
     case 'ctx-release': { const c = col(id); if (!c) break; if (isMine(c)) openModal('publish', c.id); else act('publish', { dataset: { id } }); break; }
     case 'ctx-todigital': { const c = col(id); if (!c || isFolder(c)) break; if (!colTracks(c).length) { toast('Add songs before making it a digital album'); break; } c.mine = true; if (c.parent) { const f = col(c.parent); if (f) f.kids = f.kids.filter(x => x !== c.id); delete c.parent; } if (!c.released) { c.released = true; c.targetDate = c.targetDate || today(); } S.cd.tabs = (S.cd.tabs || []).filter(x => x !== c.id); if (S.view === 'collection' && S.colId === c.id || S.view === 'cd') { S.view = 'library'; } S.libTab = 'mine'; save(); refresh(); toast(c.name + ' is now a digital album'); break; }
