@@ -1,5 +1,5 @@
 {
-  "version": "2.0.111",
+  "version": "2.0.112",
   "installerVersion": "2.0.102",
   "live": {
     "shell": "caad4f44004ff4c6",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "676c245c4750484fd1e8c7dcb378a195e216f66d070cbfa083ce11adf250e808",
-        "size": 2550842
+        "sha256": "83a5d45f29a4750759db010c2cb7feeef749e2ecd9208639b32e236ba3db33af",
+        "size": 2567862
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,23 @@
   "file": "Compass-Setup.exe",
   "size": 85310958,
   "sha256": "ac7f180a7915b78ea1da4ea60a6561dd65b28bcd9f779920eca546c65b7befd7",
-  "notes": "Full-size cover: the cover you scroll to and close on becomes the cover art. Right-click does nothing there. Cover window: Done is now Save cover. It makes the picture you're looking at the cover art and closes the window. Publish to the Music Store is turned off (greyed out) while it's reworked. CD Creator: the tabs are only the CDs and vinyls you opened. Playing a disc in the CD Player or the viewer no longer adds a tab for it, and going to another page closes the CD Player's full viewer instead of leaving it open behind. Web: the CD Player button shows on the project page in the simple view too. Vinyl on phones and the web: the 3D vinyl is always sent assembled and facing front, even if a part was shown alone or laid out when it was saved. Every vinyl is sent again once.",
+  "notes": "Library › All songs has a Filter button: choose whether songs from projects, local albums, verified (Store) music and archived projects show, or hide album songs altogether. The song counts follow the filter, and it is remembered. Library › Artists links artists to their Compass artist profiles: a linked artist shows their profile picture, name and header instead of the made-up letter picture, with an Artist page button that opens their page. Each artist is checked at most once a day; offline, the letter picture stays. The first-run setup has a new step, Your menu: tick the pages you want in the sidebar. Library and Settings always stay. Change it later in Settings › Sidebar. Hidden pages still open from links. Project and album cards in the Library show their date on its own line, so it is never cut off. The CD Player button on an album or project page also starts playing it. Right-click it (on a phone, press and hold) to turn that off or back on. The Feed item in the sidebar wears your theme's accent colour. An album card's play button starts at Disc 1, song 1. It only carries on from where you stopped when you were already playing that album (it used to pick up a Disc 3 song you'd played from somewhere else). Web and phone: if an album's first song isn't in your cloud yet, a message says so and names the song that plays instead.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.112",
+      "d": "2026-11-26",
+      "items": [
+        "Library › All songs has a Filter button: choose whether songs from projects, local albums, verified (Store) music and archived projects show, or hide album songs altogether. The song counts follow the filter, and it is remembered.",
+        "Library › Artists links artists to their Compass artist profiles: a linked artist shows their profile picture, name and header instead of the made-up letter picture, with an Artist page button that opens their page. Each artist is checked at most once a day; offline, the letter picture stays.",
+        "The first-run setup has a new step, Your menu: tick the pages you want in the sidebar. Library and Settings always stay. Change it later in Settings › Sidebar. Hidden pages still open from links.",
+        "Project and album cards in the Library show their date on its own line, so it is never cut off.",
+        "The CD Player button on an album or project page also starts playing it. Right-click it (on a phone, press and hold) to turn that off or back on.",
+        "The Feed item in the sidebar wears your theme's accent colour.",
+        "An album card's play button starts at Disc 1, song 1. It only carries on from where you stopped when you were already playing that album (it used to pick up a Disc 3 song you'd played from somewhere else).",
+        "Web and phone: if an album's first song isn't in your cloud yet, a message says so and names the song that plays instead."
+      ]
+    },
     {
       "v": "2.0.111",
       "d": "2026-11-26",
@@ -296,14 +310,6 @@
       "d": "2026-11-26",
       "items": [
         "The transfer status box (downloads, uploads and saves, bottom right) can be turned off: right-click it and choose Hide transfer status, or use Settings › Transfer status."
-      ]
-    },
-    {
-      "v": "2.0.92",
-      "d": "2026-11-26",
-      "items": [
-        "Web player: discs can be moved up or down and removed (their songs move to the disc above), songs can be added to a chosen disc, and Add disc shows in the simple view too. The app applies these changes; Move disc up and down are also in its disc menu.",
-        "Web player: Settings in the sidebar (themes, Playback sync, cloud library), and a Get desktop app button with downloads for Windows and Mac."
       ]
     }
   ]
