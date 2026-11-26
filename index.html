@@ -2943,7 +2943,7 @@ const ROLES = ['Producer', 'Co-producer', 'Executive producer', 'Songwriter', 'C
 const creditLine = t => { const g = {}; (t.credits || []).forEach(c => { if (c.role && c.name) (g[c.role] = g[c.role] || []).push(c.name); }); return Object.entries(g).map(([r, n]) => `${r}: ${n.join(', ')}`).join(' · '); };
 function stampAdds() { const now = Date.now(); for (const c of S.cols) { c.addedAt = c.addedAt || {}; for (const id of c.tracks) if (!c.addedAt[id]) { const t = trk(id); c.addedAt[id] = (t && t.added) || now; } } }
 let LOADED = false;
-const save = () => { if (!LOADED) return; if (!UI.inNav && !save.quiet) UI.pv = (UI.pv || 0) + 1; /* a change: kept pages and the sidebar redraw; a quiet save (the deferred one, play state, listening time) only writes */ if (typeof cloud3DSoon === 'function' && S.cloud && S.cloud.on) cloud3DSoon(); /* a changed CD design goes to the cloud a few seconds later */ if (typeof cloudSoon === 'function' && !cloudSync.busy) cloudSoon(); if (typeof acctLibSync === 'function' && UI.acct && UI.acct.signedIn && !save.inLib) { save.inLib = true; acctLibSync(); save.inLib = false; } stampAdds(); if (typeof cdTrack === 'function') cdTrack(); try { localStorage.setItem(KEY, JSON.stringify({ ...S, playing: false, q: '', libQ: '', editId: null, cx: { ...S.cx, open: false } })); const f = document.getElementById('savefail'); if (f) f.remove(); } catch (e) { if (!document.getElementById('savefail')) document.body.insertAdjacentHTML('beforeend', `<div id="savefail" role="alert">Couldn't save your changes. Your disk may be full.<button class="btn" data-act="save-retry">Try again</button></div>`); } };
+const save = () => { if (!LOADED) return; if (!UI.inNav && !save.quiet) UI.pv = (UI.pv || 0) + 1; /* a change: kept pages and the sidebar redraw; a quiet save (the deferred one, play state, listening time) only writes */  /* a changed CD design goes to the cloud a few seconds later */ if (typeof cloudSoon === 'function' && !cloudSync.busy) cloudSoon(); if (typeof acctLibSync === 'function' && UI.acct && UI.acct.signedIn && !save.inLib) { save.inLib = true; acctLibSync(); save.inLib = false; } stampAdds(); if (typeof cdTrack === 'function') cdTrack(); try { localStorage.setItem(KEY, JSON.stringify({ ...S, playing: false, q: '', libQ: '', editId: null, cx: { ...S.cx, open: false } })); const f = document.getElementById('savefail'); if (f) f.remove(); } catch (e) { if (!document.getElementById('savefail')) document.body.insertAdjacentHTML('beforeend', `<div id="savefail" role="alert">Couldn't save your changes. Your disk may be full.<button class="btn" data-act="save-retry">Try again</button></div>`); } };
 
 /* saving the whole library takes a few ms: redraws and plays gather into one save when the app is idle; leaving or hiding the window saves at once */
 function saveSoon(keep) { if (!UI.inNav && !keep) UI.pv = (UI.pv || 0) + 1; if (saveSoon.t) return; saveSoon.t = setTimeout(() => { const go = () => { saveSoon.t = null; saveQuiet(); }; window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : go(); }, 700); } /* keep: nothing shown changed (the playing song, the window), so kept pages stay */
@@ -6675,6 +6675,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.70', d: '2026-11-26', items: ['Autosave: every minute, anything you changed is saved; nothing is saved or sent when nothing changed.', 'CD designs go to the cloud after you save, not after every edit, and only when they changed. The library list is no longer re-sent when it has not changed.', 'The progress notice now only appears for saving, autosaving, uploading and downloading, with no sound. Background jobs run quietly.', 'Recent downloads and uploads use correct wording (Sent, Saved) and no longer list background jobs.'] },
   { v: '2.0.69', d: '2026-11-25', items: ['CD Creator: transform controls in the 3D view: move, resize and rotate layers directly on the case, disc, tray, spines and vinyl.', 'CD Creator tools: Show transform controls and Snap switches; hold Alt to flip snapping for one drag.', 'Transform panel: values no longer wrap, and new W and H fields with an aspect-ratio lock.', 'Web: the project\'s main play button follows playback, and clicking anywhere on a song row plays it.'] },
   { v: '2.0.68', d: '2026-11-25', items: ['The cloud library can be managed from any device: Settings on the phone and web shows storage, turns the cloud library on or off, sets each project to Sync to cloud or Keep on this computer, and removes projects from the cloud. Compass Music Player on your computer applies the change.'] },
   { v: '2.0.67', d: '2026-11-25', items: ['Digital albums play across your devices: move an album song between your phone and computer, or control one from the other.', 'Fixed: songs kept only on your computer could not play on your phone.', 'The sidebar tab no longer appears on phones.'] },
@@ -7582,6 +7583,9 @@ function cloudKeys() { // every stored file the synced part of the library uses
   S.cols.filter(c => !c.noCloud).forEach(c => (c.covers || []).forEach(cv => k.add('art:' + cv.id))); // covers for every project, except those kept on this computer (bh-connect)
   return [...k].filter(x => /^[A-Za-z0-9:_.-]{1,120}$/.test(x));
 }
+/* the library list goes up only when it changed: same content, no upload (saves the cloud servers) */
+async function libPut(C) { const body = JSON.stringify(libDoc()), sig = (() => { const t = body.replace(/"(at|savedAt|updated|sent)":\d+,?/g, ''); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ':' + h; })();
+  if (S.cloud && S.cloud.libSig === sig) return { ok: true, data: { same: true } }; const r = await C.json('PUT', '/v1/cloud/library', body); if (r && r.ok && S.cloud) { S.cloud.libSig = sig; saveSoon(); } return r; }
 const libDoc = () => { const files = new Set(cloudCols().map(c => c.id)); // every project's metadata always goes up; songs and files only for the chosen ones
   return { app: 'Compass', v: 2, at: Date.now(), cols: S.cols.filter(c => !c.example && !c.offList).map(c => ({ ...c, inCloud: c.remote ? !!c.inCloud : files.has(c.id), local: !!c.noCloud && !c.remote })), tracks: S.tracks, cd: { designs: S.cd.designs || {}, fmts: S.cd.fmts || {}, fonts: S.cd.fonts || [] }, lookPresets: S.lookPresets || [] }; };
 /* per-project sync state: a fingerprint of what syncs (details, songs, covers, CD design; not play counts) at the last sync */
@@ -7603,15 +7607,15 @@ function cloudProgHTML() { const P = UI.cloudProg; if (!P) return ''; const pct 
 /* upload widget, bottom right: each file as it goes up, with its own bar. A file goes up in one piece, so its bar is
    estimated from the speed so far and waits at 95% until the cloud confirms it; the bar at the top is exact. */
 const UP = { items: [], t: null, rate: 2e3, min: true }; // min: the compact pill (song + its bar); click it for the list
-function upStart(items, label) { clearTimeout(UP.hide); UP.label = label || ''; UP.items = items.map(x => ({ ...x, st: 'wait', pct: 0 })); UP.done = false; UP.err = null; upPaint(); clearInterval(UP.t); UP.t = setInterval(upTick, 150); }
+function upStart(items, label) { clearTimeout(UP.hide); UP.label = label || ''; UP.quiet = !/^(Uploading|Downloading|Downloading update|Saving|Saving to cloud|Auto-saving)$/.test(UP.label); /* the widget only shows for saving, uploading and downloading; other jobs run quietly */ UP.items = items.map(x => ({ ...x, st: 'wait', pct: 0 })); UP.done = false; UP.err = null; upPaint(); clearInterval(UP.t); UP.t = setInterval(upTick, 150); }
 function upStep(k, st) { const it = UP.items.find(x => x.k === k); if (!it) return; const now = performance.now();
   if (st === 'up') { it.st = 'up'; it.t0 = now; it.pct = 0; }
   if (st === 'done') { if (it.t0 && it.size) { const r = it.size * Math.max(1, UP.items.filter(x => x.st === 'up').length) / Math.max(1, now - it.t0); UP.rate = UP.rate * .6 + r * .4; } it.st = 'done'; it.pct = 100; }
   if (st === 'skip' || st === 'err') it.st = st; upPaint(); }
 function upProg(k, f) { const it = UP.items.find(x => x.k === k); if (it && it.st === 'up') { it.real = true; it.pct = Math.min(99, f * 100); if (!GFX.off) upPaint(); } } // real progress from a big file's parts
 function upTick() { if (GFX.off) return; /* minimized or hidden: the bar is painted on the way back */ const ups = UP.items.filter(x => x.st === 'up' && !x.real); if (!ups.length) return; const share = UP.rate / ups.length; ups.forEach(it => { it.pct = Math.min(95, (performance.now() - it.t0) * share / Math.max(1, it.size) * 100); }); upPaint(); }
-function upEnd(err) { clearInterval(UP.t); if (!UP.items.length) return; if (!UP.done) { const L = UP.items, verb = UP.label || 'Uploading'; S.xferLog = [{ verb: verb.replace(/ing\b/, 'ed').replace(/^Downloaded update$/, 'Update downloaded'), name: (L[0] && L[0].name) || '', n: L.length, at: Date.now(), err: err ? String(err).slice(0, 80) : null }, ...(S.xferLog || [])].slice(0, 30); saveSoon(); } if (err) UP.err = err; snd(err ? 'error' : 'done'); UP.done = true; upPaint(); clearTimeout(UP.hide); UP.hide = setTimeout(() => { const el = $('#upw'); if (el) { el.classList.add('out'); setTimeout(() => { el.remove(); UP.items = []; document.body.classList.remove('has-upw'); }, 300); } }, err ? 8000 : 3500); }
-function upPaint() {
+function upEnd(err) { clearInterval(UP.t); if (!UP.items.length) return; if (!UP.done && !/^(Saving to cloud|Auto-saving|Preparing for phones|Exporting)$/.test(UP.label || '')) { const L = UP.items, verb = UP.label || 'Uploading'; S.xferLog = [{ verb: ({ Uploading: 'Uploaded', Downloading: 'Downloaded', Exporting: 'Exported', Saving: 'Saved', Sending: 'Sent', Importing: 'Imported', 'Downloading update': 'Update downloaded' })[verb] || verb.replace(/^Sending\b/, 'Sent').replace(/^Saving\b/, 'Saved').replace(/^Making\b/, 'Made').replace(/^Preparing\b/, 'Prepared').replace(/^(\w+)ing\b/, (m, w) => w + 'ed'), name: (L[0] && L[0].name) || '', n: L.length, at: Date.now(), err: err ? String(err).slice(0, 80) : null }, ...(S.xferLog || [])].slice(0, 30); saveSoon(); } if (err) UP.err = err;  UP.done = true; upPaint(); clearTimeout(UP.hide); UP.hide = setTimeout(() => { const el = $('#upw'); if (el) { el.classList.add('out'); setTimeout(() => { el.remove(); UP.items = []; document.body.classList.remove('has-upw'); }, 300); } }, err ? 8000 : 3500); }
+function upPaint() { if (UP.quiet) { const q = document.getElementById('upw'); if (q) { q.remove(); document.body.classList.remove('has-upw'); } return; }
   let el = $('#upw'); if (!UP.items.length) { if (el) el.remove(); return; }
   { const L0 = UP.items, cur0 = L0.findIndex(x => x.st === 'up'), sig = [UP.min, cur0, L0.filter(x => x.st === 'done').length, UP.done, UP.err].join('|');
     if (el && el.dataset.sig === sig) { // same file going up: just move its bar
@@ -7919,7 +7923,7 @@ async function cloudSync(loud) {
     await cloudPull(); // bring in anything added on another device first
     try { const q = await C.json('GET', '/v1/cloud/requests'); const rq = (q.ok && q.data.requests) || []; const mineIds = rq.filter(x => { const c = col(x.id); return c && !c.remote; }).map(x => x.id);
       if (mineIds.length) { mineIds.forEach(id => { col(id).cloud = true; }); await C.json('PUT', '/v1/cloud/requests', JSON.stringify(rq.filter(x => !mineIds.includes(x.id)))); } } catch (e) { } // another device asked for these
-    { const r0 = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())); if (!r0.ok) throw new Error(r0.error); } // the list first: other devices see the projects (and watch them fill in) right away
+    { const r0 = await libPut(C); if (!r0.ok) throw new Error(r0.error); } // the list first: other devices see the projects (and watch them fill in) right away
     const keys = cloudKeys(), have = new Set(); for (let i = 0; i < keys.length; i += 2000) { const r = await C.json('POST', '/v1/cloud/have', { keys: keys.slice(i, i + 2000) }); if (!r.ok) throw new Error(r.error); r.data.have.forEach(x => have.add(x)); }
     const todo = keys.filter(k => !have.has(k)); let n = 0;
     const sizes = {}; for (const k of todo) { try { const b = await DB.get(k); sizes[k] = b ? b.size || 0 : 0; } catch (e) { sizes[k] = 0; } }
@@ -7936,7 +7940,7 @@ async function cloudSync(loud) {
     await Promise.all([1, 2, 3, 4].map(worker)); // four at a time
     UI.cloudFails = fails;
     S.cols.filter(c => c.remote && c.dlWant).forEach(c => setTimeout(() => cloudDownload(c, true), 500)); // asked for earlier: see if it's up there now
-    const r = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())); if (!r.ok) throw new Error(r.error);
+    const r = await libPut(C); if (!r.ok) throw new Error(r.error);
     S.cloud.at = Date.now(); S.cloud.info = r.data; const F = UI.cloudFails || []; if (UI.store) UI.store.at = 0; setTimeout(() => storageCheck(), 500);
     S.cloud.fp = Object.fromEntries(cloudCols().filter(c => !F.length || !colTracks(c).some(t => F.some(f => f[0] === dispTitle(t)))).map(c => [c.id, cloudFp(c)])); save();
     setTimeout(() => cloud3D(C, loud), loud ? 300 : 1500); // then each project's 3D case for the phone (shown when you pressed Sync now)
@@ -8033,7 +8037,7 @@ async function cloud3D(C, loud) {
   if (cloud3D.busy || !C || !C.put) return; S.cloud.fp3d = S.cloud.fp3d || {};
   if (c3Off()) { if (loud) toast('3D cases go to the cloud while 3D is on (Settings › Graphics)'); return; } /* 3D off: no graphics context to make them; they go when it is back on */
   const todo = cloudCols().filter(c => !isFolder(c) && !c.remote && !c.archived && S.cloud.fp3d[c.id] !== fp3d(c)); if (!todo.length) { if (loud) toast('Every 3D case is in the cloud'); return; }
-  cloud3D.busy = true; const shown = loud || todo.length > 0; if (shown && !cloudSync.busy) upStart(todo.map(c => ({ k: 'cd3d:' + c.id, name: c.name + ' · 3D case', size: 1 })), 'Sending 3D cases'); // you see each case go up
+  cloud3D.busy = true; const shown = true; /* background case syncing is silent; only a sync you asked for shows progress */ if (shown && !cloudSync.busy) upStart(todo.map(c => ({ k: 'cd3d:' + c.id, name: c.name + ' · CD design', size: 1 })), 'Saving to cloud'); // you see each case go up
   let sent = 0;
   try { for (const c of todo) {
       const f = fp3d(c); if (S.cloud.fp3d[c.id] === f) continue; upStep('cd3d:' + c.id, 'up');
@@ -8042,10 +8046,10 @@ async function cloud3D(C, loud) {
       const glb = await caseGLB(c, 1024, true); if (!glb) { upStep('cd3d:' + c.id, 'err'); continue; }
       const r = await C.put('cd3d:' + c.id, new Uint8Array(glb), 'model/gltf-binary').catch(e => ({ ok: false, error: String(e.message || e) }));
       if (r && r.ok) { S.cloud.fp3d[c.id] = f; sent++; upStep('cd3d:' + c.id, 'done'); save(); } else upStep('cd3d:' + c.id, 'err');
-    } } finally { cloud3D.busy = false; if (UP.label === 'Sending 3D cases') upEnd(sent < todo.length && !(UI.vw || S.view === 'cd' || S.view === 'cdplayer') ? (todo.length - sent) + ' case' + (todo.length - sent === 1 ? '' : 's') + " was not sent. Sync again to retry." : null); }
+    } } finally { cloud3D.busy = false; if (UP.label === 'Saving to cloud') upEnd(sent < todo.length && !(UI.vw || S.view === 'cd' || S.view === 'cdplayer') ? (todo.length - sent) + ' case' + (todo.length - sent === 1 ? '' : 's') + " was not sent. Sync again to retry." : null); }
 }
 setTimeout(() => { const C = typeof CLD === 'function' && CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 20000); // at startup, quietly
-function cloud3DSoon() { clearTimeout(cloud3DSoon.t); cloud3DSoon.t = setTimeout(() => { const C = CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 8000); }
+function cloud3DSoon() { clearTimeout(cloud3DSoon.t); cloud3DSoon.t = setTimeout(() => { if (S.view === 'cd') return cloud3DSoon(); /* not while you are still editing in the CD Creator: the case goes up once you leave */ const C = CLD(); if (C && S.cloud && S.cloud.on) cloud3D(C); }, 20000); }
 /* ---------- edits made in the web app (wide screens): the web keeps them as an operation log in the cloud (GET /v1/cloud/edits).
    cloudPull applies each one here with the app's own helpers (trashProject, addDisc's disc rules, newProject's defaults), saves,
    sends the library up (so the web never sees an edit vanish), then acks them. Applied ids are remembered, so nothing applies twice.
@@ -8137,7 +8141,7 @@ async function webEditsFinish(C, E) {
   E.final = true; /* bh-folders: last try, with what's here */ for (const o of E.later) { let res = false; try { res = await webEditApply(C, o, E); } catch (e) { res = false; } if (res === true) E.applied++; S.webDone.push(o.id); } /* still missing: dropped (it was deleted here) */
   S.webDone = S.webDone.slice(-3000);
   if (E.applied) { S.webPut = true; save(); refresh(); toast(E.applied === 1 ? '1 change from the web app' : E.applied + ' changes from the web app'); }
-  if (S.webPut) { const p = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())).catch(() => null); if (!p || !p.ok) { save(); return; } S.webPut = false; } /* not acked until the cloud list has them */
+  if (S.webPut) { const p = await libPut(C).catch(() => null); if (!p || !p.ok) { save(); return; } S.webPut = false; } /* not acked until the cloud list has them */
   save(); await C.json('POST', '/v1/cloud/edits/ack', { ids: E.ids }).catch(() => null); webDlRun(C); webDawRun(C);
 }
 function webDawWant(x) { S.webDaw = Array.isArray(S.webDaw) ? S.webDaw : []; if (!S.webDaw.some(y => y.k === x.k)) S.webDaw.push(x); }
@@ -8210,7 +8214,7 @@ const cloudSoon = () => { if (!CLD()) return; clearTimeout(cloudMeta.t); cloudMe
 async function cloudMeta() { // name, tracklist, cover and details of every project: small and quick, and on whenever you're signed in
   const C = CLD(); if (!C || cloudSync.busy || cloudMeta.busy) return; cloudMeta.busy = true;
   try { if (Date.now() - (cloudMeta.pulled || 0) > 60e3) { cloudMeta.pulled = Date.now(); await cloudPull(); await cloudSetPull(); } // bring in other devices' projects first, so they aren't dropped from the list
-    const r = await C.json('PUT', '/v1/cloud/library', JSON.stringify(libDoc())); if (!r.ok) return; if (S.cloud) { S.cloud.info = { ...(S.cloud.info || {}), ...r.data }; }
+    const r = await libPut(C); if (!r.ok) return; if (S.cloud) { S.cloud.info = { ...(S.cloud.info || {}), ...r.data }; }
     const arts = [...new Set(S.cols.flatMap(c => (c.covers || []).map(cv => 'art:' + cv.id)))]; if (!arts.length) return;
     const h = await C.json('POST', '/v1/cloud/have', { keys: arts }); if (!h.ok) return; const have = new Set(h.data.have);
     for (const k of arts.filter(k => !have.has(k))) { const b = await DB.get(k); if (b) await C.put(k, new Uint8Array(await b.arrayBuffer()), b.type); }
@@ -9813,7 +9817,8 @@ document.addEventListener('change', e => {
   else if (t.id === 'cdfont') { const f = t.files[0]; t.value = ''; if (f) addCustomFont(f).then(n => { const L = selLayer(); if (n && L) { L.font = n; L.weight = 400; UI.fontCat = 'Yours'; UI.fontOpen = false; renderCdPanel(); cdDirty(); save(); toast('Added ' + n); } }); }
   else if (t.dataset.cc) { if (t.type === 'checkbox') { S.concept[t.dataset.cc] = t.checked; save(); refresh(); toast(t.checked ? 'Verified badge on for ' + (S.concept.artist || 'you') : 'Verified badge off'); } else { S.concept[t.dataset.cc] = t.value; save(); } }
 });
-function saveNow() { save(); toast('Saved'); const b = $('[data-act="save-now"]'); if (b) { b.classList.add('saved'); setTimeout(() => b.classList.remove('saved'), 900); } }
+function send3D() { const C = CLD(); if (C && S.cloud && S.cloud.on && typeof cloud3D === 'function') cloud3D(C); } /* changed CD designs go to the cloud after a save, quietly */
+function saveNow() { save(); send3D(); toast('Saved'); const b = $('[data-act="save-now"]'); if (b) { b.classList.add('saved'); setTimeout(() => b.classList.remove('saved'), 900); } }
 document.addEventListener('keydown', e => {
   if (S.view === 'cdplayer' && !UI.modal && !UI.vw && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey && !e.altKey) { if (e.key === 'h' || e.key === 'H') { const p = $('.cp'); if (p) { UI.cpBare = !UI.cpBare; p.classList.toggle('bare', UI.cpBare); } return; } if (e.key === 'ArrowLeft' && !UI.cpGrid) { e.preventDefault(); return cpStep(-1); } if (e.key === 'ArrowRight' && !UI.cpGrid) { e.preventDefault(); return cpStep(1); } if (e.key === 'g' || e.key === 'G') return act('cp-grid', { dataset: {} }); }
   if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !UI.modal && !UI.vw && ($('.cdh .m3, .m3grid .m3') || $('#srv-stage'))) { if ($('#srv-stage')) { act('srv-disc', { dataset: { k: UI.srvDisc ? '0' : '1' } }); return; } S.cd.homeModel = (S.cd.homeModel || 'case') === 'case' ? 'disc' : 'case'; save(); renderMain(); return; }
@@ -10191,7 +10196,7 @@ function cdArrange(L, how) {
 const agoShort = t => { const s = Math.max(1, Math.round((Date.now() - t) / 1000)); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; };
 async function updMenu(x, y) {
   if (tpDesktop.updateInfo && !(UI.updAt > Date.now() - 60000)) { try { const i = await tpDesktop.updateInfo(!!S.prefs.expBuild); UI.updAt = Date.now(); UI.updAvail = i && i.available ? i.version : null; } catch (e) { } }
-  const XL = S.xferLog || [], PH = XL.filter(x => /phones/i.test(x.verb || '')), X = XL.filter(x => !/phones/i.test(x.verb || '')).slice(0, 5), cut = t => (t = String(t || '')).length > 26 ? t.slice(0, 25) + '…' : t, U = (S.updLog || []).slice(0, 20);
+  const XL = S.xferLog || [], PH = XL.filter(x => /phones/i.test(x.verb || '')), X = XL.filter(x => !/phones|3D cases/i.test(x.verb || '')).slice(0, 5), cut = t => (t = String(t || '')).length > 26 ? t.slice(0, 25) + '…' : t, U = (S.updLog || []).slice(0, 20);
   const items = [{ head: 'Compass Music Player ' + verName(APP_VERSION) },
     UI.updAvail ? { label: 'Install new update (' + verName(UI.updAvail) + ')', act: 'upd-check', icon: 'download' } : { label: 'Check for updates', act: 'upd-check', icon: 'repeat' },
     { sep: 1 }, { head: 'Recent downloads and uploads' },
@@ -10822,6 +10827,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   if (window.tpDesktop) { const was = S.lastVer, now = APP_VERSION; if (was && was !== now) { S.updLog = [{ v: now, from: was, at: Date.now(), fix: !!S.pendingFix && S.pendingFix === now }, ...(S.updLog || [])].slice(0, 40); S.pendingFix = null; } S.lastVer = now; saveSoon(); }
   if (window.tpDesktop && tpDesktop.onLiveReady) tpDesktop.onLiveReady(v => { S.pendingFix = String(v); saveSoon(); const go = () => { if (S.playing || UI.modal || UI.vw || document.querySelector('.inl-edit')) return setTimeout(go, 5000); save(); tpDesktop.liveReload(); }; toast('Update ready: Compass Music Player ' + v + '. It will be applied when playback stops.'); setTimeout(go, 3000); });
   setTimeout(checkWhatsNew, 1200);
+  setInterval(() => { if (UI.autoPv === UI.pv) return; UI.autoPv = UI.pv; if (!UP.items.length || UP.done) { upStart([{ k: 'auto', name: 'All changes', size: 1 }], 'Auto-saving'); save(); upStep('auto', 'done'); upEnd(); } else save(); setTimeout(send3D, 1500); }, 60000); /* autosave: every minute, anything changed is saved and changed CD designs are sent */
   setTimeout(async () => { let n = 0; for (const c of S.cols) for (const cv of c.covers) { if (srcs['thumb:' + cv.id] || cv.noThumb) continue; const b = await DB.get('art:' + cv.id); if (!b) continue; await makeThumb(cv.id, b); if (srcs['thumb:' + cv.id]) n++; else cv.noThumb = true; } if (n) refresh(); }, 1500);
   setTimeout(() => queueAnalysis(S.tracks.map(keyOf)), 2500);
   setTimeout(async () => { let n = 0; for (const t of S.tracks) { if (t.size) continue; const b = await DB.get(keyOf(t)); if (b) { t.size = b.size; n++; } } if (n) save(); }, 3000);

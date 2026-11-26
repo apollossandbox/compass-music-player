@@ -2,6 +2,13 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.70 · 2026-11-26
+
+- Autosave: every minute, anything you changed is saved; nothing is saved or sent when nothing changed.
+- CD designs go to the cloud after you save, not after every edit, and only when they changed. The library list is no longer re-sent when it has not changed.
+- The progress notice now only appears for saving, autosaving, uploading and downloading, with no sound. Background jobs run quietly.
+- Recent downloads and uploads use correct wording (Sent, Saved) and no longer list background jobs.
+
 ## 2.0.69 · 2026-11-25
 
 - CD Creator: transform controls in the 3D view: move, resize and rotate layers directly on the case, disc, tray, spines and vinyl.
