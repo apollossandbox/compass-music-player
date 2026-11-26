@@ -2,6 +2,15 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## Unreleased
+
+- Artist pages: a big hero picture fading into the page, the name large and centred, Play between a CD Player button and Follow, the latest release, Top Songs, Albums and About. Clicking a linked artist anywhere in the Store opens it; artists without a Compass profile keep the old artist view.
+- The artist page's CD Player shows only that artist's CDs, over the background they chose (a colour, a two-colour gradient or a picture).
+- Play on an artist page plays their top songs from albums you own; for albums you don't own it opens the album in the Store to get it.
+- Profiles are rebuilt: a header picture, your round picture over it, name and seal, @username, bio, location, website, joined date, Following and Followers, and tabs for Posts, Collection, Releases and Artist profile. Open other people's profiles and follow them.
+- Edit profile: name, bio, location, website, picture, header picture and roles in one sheet.
+- Artist profile: switch it on from your profile with an artist name (it can change once a year), then edit your artist page: hero picture with a focus slider, tagline, accent colour, featured release, top songs, which sections show and the CD Player background.
+
 ## 2.0.104 · 2026-11-26
 
 - Your profile is now one profile everywhere: your username, picture and roles (Artist, Producer...) save to your Compass account and show the same in the desktop app, on your phone and in messages. Before, the app and the phone each kept their own copy, so they drifted apart and roles were forgotten. Your old username, roles and picture move over by themselves the first time.
