@@ -295,7 +295,7 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin }) {
     const snip = (t, sg) => { let title = ''; try { title = sg ? (JSON.parse(sg) || {}).title || '' : ''; } catch (e) { } return { text: String(t || '').slice(0, 140), song: title || null }; };
     const all = [...lk.results.map(r => ({ kind: 'like', at: r.at, who: card(r), post: { id: r.post, ...snip(r.ptext, r.psong) } })),
       ...rp.results.map(r => ({ kind: 'reply', at: r.at, who: card(r), post: { id: r.post, ...snip(r.ptext, r.psong) }, reply: { id: r.reply, text: String(r.rtext || '').slice(0, 280) } })),
-      ...fl.results.map(r => ({ kind: r.state === 'pending' ? 'request' : 'follow', at: r.at, who: card(r) }))].sort((a, b) => b.at - a.at);
+      ...fl.results.map(r => ({ kind: r.state === 'pending' ? 'request' : 'follow', at: r.at, who: r.state === 'pending' ? { ...card(r), uid: r.who } : card(r) }))] /* a request carries the uid that approving it needs (as GET /v1/me/requests does) */.sort((a, b) => b.at - a.at);
     const items = all.slice(0, N), more = all.length > N || [lk, rp, fl].some(x => x.results.length === N);
     return json({ items, next: more && items.length ? String(items[items.length - 1].at) : null });
   }
