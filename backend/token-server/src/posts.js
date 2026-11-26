@@ -28,6 +28,12 @@
 //           song: { url, type, title, artist, duration, cover, theme, plays, saves, saved } | null,
 //           reply_to, created, likes, liked, replies }. Lists and replies leave out replies (feed, profile) and authors without a @handle.
 // A song's play count is public, like views on X; who listened is not.
+// The Social page's sidebar (bh-songposts):
+//   GET    /v1/explore?cursor=               -> { posts, next, people, songs }: recent posts from public profiles; on the first page also people
+//                                            to follow (most followed first) and the most played songs of the last 7 days      (optional)
+//   GET    /v1/notifications?cursor=         -> { items: [{ kind: like|reply|follow|request, at, who, post?, reply? }], next }   (signed in)
+//                                            made from likes and replies on your posts and follows of you; blocks hide them both ways
+// Before migrations 022/023 are applied the tables are missing: every route here then answers 503 { code: 'feed_not_ready' }.
 import { pngSize, jpegSize, webpSize, getProfileByHandle, relation } from './profiles.js';
 import { artistNames } from './artists.js';
 import { hit, clientIp, slowDown, parseRange } from './limits.js';
@@ -146,9 +152,16 @@ async function page(env, viewer, where, binds, cursor) {
 // one post the viewer may see (author has a handle, no block, private only to followers), or null
 const visible = (env, viewer, id) => env.DB.prepare(`SELECT ${COLS}, p.uid a_uid FROM posts x JOIN profiles p ON p.uid = x.uid AND p.handle IS NOT NULL WHERE x.id = ?2 AND ${NOBLOCK} AND ${SEEN}`).bind(viewer || '', id).first();
 
-export async function postsRoute(req, env, { json, fail, signedIn, isAdmin }) {
+export async function postsRoute(req, env, ctx) {
+  const p = new URL(req.url).pathname;
+  const mine = p === '/v1/feed' || p === '/v1/explore' || p === '/v1/notifications' || p === '/v1/posts' || p.startsWith('/v1/posts/') || p.startsWith('/v1/pub/posts/') || p.startsWith('/v1/pub/songs/') || p === '/v1/me/saves' || p === '/v1/me/songs' || /^\/v1\/u\/[^/]+\/posts$/.test(p);
+  if (!mine) return null;
+  try { return await postsRoutes(req, env, ctx); }
+  catch (e) { if (/no such (table|column)/i.test(String(e && e.message))) return ctx.json({ error: 'The feed isn\'t available yet', code: 'feed_not_ready' }, 503); throw e; } // the database update (022, 023) isn't applied yet
+}
+async function postsRoutes(req, env, { json, fail, signedIn, isAdmin }) {
   const url = new URL(req.url), p = url.pathname, m = req.method, DB = env.DB;
-  const mine = p === '/v1/feed' || p === '/v1/posts' || p.startsWith('/v1/posts/') || p.startsWith('/v1/pub/posts/') || p.startsWith('/v1/pub/songs/') || p === '/v1/me/saves' || p === '/v1/me/songs' || /^\/v1\/u\/[^/]+\/posts$/.test(p);
+  const mine = p === '/v1/feed' || p === '/v1/explore' || p === '/v1/notifications' || p === '/v1/posts' || p.startsWith('/v1/posts/') || p.startsWith('/v1/pub/posts/') || p.startsWith('/v1/pub/songs/') || p === '/v1/me/saves' || p === '/v1/me/songs' || /^\/v1\/u\/[^/]+\/posts$/.test(p);
   if (!mine) return null;
   let me; const who = async () => me === undefined ? (me = await signedIn()) : me;
 
@@ -171,6 +184,22 @@ export async function postsRoute(req, env, { json, fail, signedIn, isAdmin }) {
       if (R) { const obj = await env.FILES.get(key, { range: { offset: R.start, length: R.end - R.start + 1 } }); return new Response(m === 'HEAD' ? null : obj.body, { status: 206, headers: { ...hd, 'content-range': `bytes ${R.start}-${R.end}/${head.size}`, 'content-length': String(R.end - R.start + 1) } }); } }
     const obj = await env.FILES.get(key); if (!obj) return fail(404, 'No song');
     return new Response(m === 'HEAD' ? null : obj.body, { headers: { ...hd, 'content-length': String(obj.size) } });
+  }
+
+  /* ---------- explore: public posts, people to follow, the most played songs (signed out too) ---------- */
+  if (p === '/v1/explore') {
+    if (m !== 'GET') return fail(405, 'Not allowed');
+    const u = await who(), viewer = u ? u.uid : null, cur = url.searchParams.get('cursor'), out = await page(env, viewer, 'x.reply_to IS NULL AND p.private = 0', [], cur);
+    if (!cur) {
+      const ppl = (await DB.prepare(`SELECT p.handle, p.name, p.avatar, p.verified, p.bio, (SELECT COUNT(*) FROM follows f WHERE f.followee = p.uid AND f.state = 'ok') fc FROM profiles p WHERE p.handle IS NOT NULL AND p.uid != ?1
+        AND NOT EXISTS (SELECT 1 FROM follows f WHERE f.follower = ?1 AND f.followee = p.uid) AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.uid = ?1 AND b.blocked = p.uid) OR (b.uid = p.uid AND b.blocked = ?1))
+        ORDER BY fc DESC, p.joined DESC LIMIT 8`).bind(viewer || '').all()).results;
+      out.people = ppl.map(x => ({ handle: x.handle, name: x.name || '', avatar: pic(x.avatar), verified: !!x.verified, bio: x.bio || '', followers: x.fc }));
+      const since = dayOf(Date.now() - 6 * 864e5), top = (await DB.prepare(`SELECT ${COLS}, (SELECT COUNT(*) FROM post_plays pp WHERE pp.post = x.id AND pp.day >= ?2) recent FROM posts x JOIN profiles p ON p.uid = x.uid AND p.handle IS NOT NULL
+        WHERE x.song IS NOT NULL AND p.private = 0 AND ${NOBLOCK} ORDER BY recent DESC, x.plays DESC, x.created DESC LIMIT 5`).bind(viewer || '', since).all()).results;
+      out.songs = await postsOut(env, top);
+    }
+    return json(out);
   }
 
   /* ---------- someone's posts (signed out too) ---------- */
@@ -252,6 +281,23 @@ export async function postsRoute(req, env, { json, fail, signedIn, isAdmin }) {
     const rows = (await DB.prepare(`SELECT x.id, x.song, x.created, x.likes, x.plays, (SELECT COUNT(DISTINCT uid) FROM post_plays pp WHERE pp.post = x.id) listeners, (SELECT COUNT(*) FROM post_saves sv WHERE sv.post = x.id) saves,
       (SELECT COUNT(*) FROM post_plays pp WHERE pp.post = x.id AND pp.day >= ?2) recent FROM posts x WHERE x.uid = ?1 AND x.song IS NOT NULL ORDER BY x.created DESC LIMIT 100`).bind(u.uid, from).all()).results;
     return json({ days, songs: rows.map(r => { const s = songOut({ song: r.song }) || {}; return { id: r.id, title: s.title, cover: s.cover, created: r.created, plays: r.plays, listeners: r.listeners, saves: r.saves, likes: r.likes, recent: r.recent }; }) });
+  }
+
+  if (p === '/v1/notifications') {
+    if (m !== 'GET') return fail(405, 'Not allowed');
+    const before = Math.min(+url.searchParams.get('cursor') || Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER), N = 40;
+    const WHO = `JOIN profiles w ON w.uid = q.who AND w.handle IS NOT NULL WHERE NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.uid = ?1 AND b.blocked = q.who) OR (b.uid = q.who AND b.blocked = ?1))`;
+    const [lk, rp, fl] = await DB.batch([
+      DB.prepare(`SELECT q.*, w.handle, w.name, w.avatar, w.verified FROM (SELECT l.at, l.uid who, x.id post, x.text ptext, x.song psong FROM post_likes l JOIN posts x ON x.id = l.post WHERE x.uid = ?1 AND l.uid != ?1 AND l.at < ?2 ORDER BY l.at DESC LIMIT ?3) q ${WHO}`).bind(u.uid, before, N),
+      DB.prepare(`SELECT q.*, w.handle, w.name, w.avatar, w.verified FROM (SELECT r.created at, r.uid who, r.id reply, r.text rtext, x.id post, x.text ptext, x.song psong FROM posts r JOIN posts x ON x.id = r.reply_to WHERE x.uid = ?1 AND r.uid != ?1 AND r.created < ?2 ORDER BY r.created DESC LIMIT ?3) q ${WHO}`).bind(u.uid, before, N),
+      DB.prepare(`SELECT q.*, w.handle, w.name, w.avatar, w.verified FROM (SELECT f.at, f.follower who, f.state FROM follows f WHERE f.followee = ?1 AND f.at < ?2 ORDER BY f.at DESC LIMIT ?3) q ${WHO}`).bind(u.uid, before, N)]);
+    const card = r => ({ handle: r.handle, name: r.name || '', avatar: pic(r.avatar), verified: !!r.verified });
+    const snip = (t, sg) => { let title = ''; try { title = sg ? (JSON.parse(sg) || {}).title || '' : ''; } catch (e) { } return { text: String(t || '').slice(0, 140), song: title || null }; };
+    const all = [...lk.results.map(r => ({ kind: 'like', at: r.at, who: card(r), post: { id: r.post, ...snip(r.ptext, r.psong) } })),
+      ...rp.results.map(r => ({ kind: 'reply', at: r.at, who: card(r), post: { id: r.post, ...snip(r.ptext, r.psong) }, reply: { id: r.reply, text: String(r.rtext || '').slice(0, 280) } })),
+      ...fl.results.map(r => ({ kind: r.state === 'pending' ? 'request' : 'follow', at: r.at, who: card(r) }))].sort((a, b) => b.at - a.at);
+    const items = all.slice(0, N), more = all.length > N || [lk, rp, fl].some(x => x.results.length === N);
+    return json({ items, next: more && items.length ? String(items[items.length - 1].at) : null });
   }
 
   if (p === '/v1/feed') {

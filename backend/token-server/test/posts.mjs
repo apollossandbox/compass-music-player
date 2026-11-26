@@ -286,4 +286,37 @@ ok('posts of a deleted profile are not shown', (await call('/v1/u/eve/posts')).s
   const n = await postsCleanup({ DB: db, FILES: r2 }); ok('cleanup: an upload never posted is deleted after a day', n >= 1 && !(await r2.head(left.key)) && !(await db.prepare('SELECT 1 FROM post_audio WHERE id = ?').bind(r.j.id).first()));
   ok('cleanup: posted songs stay', !!(await r2.head(sp2.song.url.slice(4)))); }
 
+/* ---------- the Social sidebar: Explore and Notifications ---------- */
+{ const J = 'uj:jo@example.com', K = 'uk:kim@example.com', L = 'ul:lou@example.com';
+  for (const [u, h] of [[J, 'jo'], [K, 'kim'], [L, 'lou']]) await call('/v1/me/handle', { as: u, body: { handle: h } });
+  await call('/v1/me/profile', { as: L, method: 'PUT', body: { private: true } });
+  const pj = (await call('/v1/posts', { as: J, body: { text: 'jo says hi' } })).j.post, pl = (await call('/v1/posts', { as: L, body: { text: 'lou, private' } })).j.post;
+  let r = await call('/v1/explore');
+  ok('explore: recent public posts, signed out too', r.s === 200 && r.j.posts.some(p => p.id === pj.id) && !r.j.posts.some(p => p.id === pl.id) && Array.isArray(r.j.people) && Array.isArray(r.j.songs), r.j);
+  ok('explore: no replies in it', !r.j.posts.some(p => p.reply_to));
+  r = await call('/v1/explore', { as: K });
+  ok('explore: people to follow leave out yourself and people you follow', r.j.people.some(x => x.handle === 'jo') && !r.j.people.some(x => x.handle === 'kim'));
+  await call('/v1/follow/jo', { as: K, body: {} });
+  ok('explore: once followed, they are not suggested', !(await call('/v1/explore', { as: K })).j.people.some(x => x.handle === 'jo'));
+  ok('explore: the next page has no suggestions', (await call('/v1/explore?cursor=' + encodeURIComponent(r.j.next || '1-AAAAAAAAAAAAAAAA'), { as: K })).j.people === undefined);
+  ok('explore: the most played songs', (await call('/v1/explore')).j.songs.some(p => p.song && p.song.title === 'Plain'));
+  await call('/v1/posts/' + pj.id + '/like', { as: K, body: {} });
+  await call('/v1/posts', { as: K, body: { text: 'nice, jo', reply_to: pj.id } });
+  await call('/v1/follow/lou', { as: J, body: {} }); await call('/v1/follow/lou', { as: K, body: {} });
+  await call('/v1/posts/' + pj.id + '/like', { as: J, body: {} }); // your own like is not news
+  ok('notifications: signed out is 401', (await call('/v1/notifications')).s === 401);
+  r = await call('/v1/notifications', { as: J });
+  const kinds = r.j.items.map(x => x.kind);
+  ok('notifications: a like, a reply and a new follower, newest first', r.s === 200 && kinds.includes('like') && kinds.includes('reply') && kinds.includes('follow') && r.j.items.every((x, i, a) => !i || a[i - 1].at >= x.at), r.j);
+  ok('notifications: who did it and on which post', (x => x && x.who.handle === 'kim' && x.post.id === pj.id && /jo says hi/.test(x.post.text))(r.j.items.find(x => x.kind === 'like')) && (x => x && x.reply.text === 'nice, jo')(r.j.items.find(x => x.kind === 'reply')));
+  ok('notifications: your own like is not in it', r.j.items.filter(x => x.kind === 'like').every(x => x.who.handle !== 'jo'));
+  r = await call('/v1/notifications', { as: L }); ok('notifications: follow requests to a private profile', r.j.items.filter(x => x.kind === 'request').length === 2, r.j);
+  await call('/v1/block/kim', { as: J, body: {} });
+  ok('notifications: a block hides them both ways', !(await call('/v1/notifications', { as: J })).j.items.some(x => x.who.handle === 'kim'));
+  await call('/v1/block/kim', { as: J, method: 'DELETE' }); }
+/* ---------- before the database update: a clear 503, not "Server error" ---------- */
+{ await db.prepare('DROP TABLE post_plays').run();
+  const r = await call('/v1/explore'); ok('not ready: a missing table answers 503 "The feed isn\'t available yet"', r.s === 503 && r.j.code === 'feed_not_ready' && /isn't available yet/.test(r.j.error), r);
+  ok('not ready: other routes still work', (await call('/v1/u/jo')).s === 200); }
+
 console.log(fails ? `\n${fails} failed` : '\nall passed'); await mf.dispose(); process.exit(fails ? 1 : 0);
