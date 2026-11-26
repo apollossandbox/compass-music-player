@@ -5299,6 +5299,7 @@ LIBVIEWS.stats = () => {
       ${panel('wr-proj', 'Top project', p0 ? `<div class="wr-hero" data-act="col" data-id="${p0.c.id}" role="button"><span class="wr-art">${art(p0.c)}</span><span class="wr-hm"><span class="wr-one">#1</span><b>${esc(p0.c.name)}</b><small>${esc(projArtist(p0.c) || '')}</small><em>${val(p0)}</em></span></div>${list5(projs, o => o.c.name, o => projArtist(o.c) || '', o => `data-act="col" data-id="${o.c.id}"`)}` : none, 3)}
     </div>`;
 };
+const PUB_OFF = true; /* owner: Publish to the Music Store is off while it is reworked (button shown greyed out) */
 const isVerified = c => !!(c && c.srvTok); // the badge only comes from the Compass server (a token checked against its signature). Albums from anywhere else stay Local, even in the cloud.
 /* sealed: a new copy its owner hasn't opened yet. Chart services count a sale made on a store's own site only once the buyer opens (redeems) it,
    so a new album arrives wrapped, with one key, Open album; nothing plays, exports or downloads until then (the server refuses its files too) */
@@ -5404,7 +5405,7 @@ function renderProject(m) {
       <div class="pact">
         ${isFolder(c) ? '' : `<button class="cdkey" data-act="cd-vis" data-id="${c.id}" title="CD visualizer" aria-label="CD visualizer">${logo(28, 'cdkey-logo')}</button>`}<button class="playbig" data-act="play-col" data-id="${c.id}" aria-label="${playing ? 'Pause' : 'Play'}" title="${playing ? 'Pause' : 'Play'}">${ico(playing ? 'pause' : 'play', 22)}</button>
         ${isFrozen(c) || isMine(c) ? '' : `<button class="ico pa" data-act="add" title="Add songs" aria-label="Add songs">${ico('plus', 20)}</button>`}
-        ${!isFrozen(c) && !isFolder(c) && !isMine(c) ? (b => b ? `<span class="pub-wrap"><button class="pub-pill off" data-act="publish" data-id="${c.id}" aria-describedby="pub-tip">${ico('upload', 14)} Publish</button><span class="pub-tip" id="pub-tip" role="tooltip">${colTracks(c).length ? `${ico('alert', 14)}<span>Finalize all tracks to publish</span><button class="btn sm" data-act="pub-finalize" data-id="${c.id}">Finalize</button>` : `${ico('alert', 14)}<span>Add songs to publish</span>`}</span></span>` : `<button class="pub-pill" data-act="publish" data-id="${c.id}" title="Publish as a digital album">${ico('upload', 14)} Publish</button>`)(publishBlock(c)) : ''}
+        ${!isFrozen(c) && !isFolder(c) && !isMine(c) ? PUB_OFF ? `<button class="pub-pill off" disabled title="Publishing to the Music Store is being reworked">${ico('upload', 14)} Publish</button>` : (b => b ? `<span class="pub-wrap"><button class="pub-pill off" data-act="publish" data-id="${c.id}" aria-describedby="pub-tip">${ico('upload', 14)} Publish</button><span class="pub-tip" id="pub-tip" role="tooltip">${colTracks(c).length ? `${ico('alert', 14)}<span>Finalize all tracks to publish</span><button class="btn sm" data-act="pub-finalize" data-id="${c.id}">Finalize</button>` : `${ico('alert', 14)}<span>Add songs to publish</span>`}</span></span>` : `<button class="pub-pill" data-act="publish" data-id="${c.id}" title="Publish as a digital album">${ico('upload', 14)} Publish</button>`)(publishBlock(c)) : ''}
         ${window.tpDesktop && tpDesktop.pdir && !isFolder(c) && !c.remote ? `<button class="ico pa" data-act="ctx-dlproj" data-id="${c.id}" title="Save to data folder" aria-label="Save to data folder">${ico('save', 20)}</button>` : ''}
         ${isMine(c) && S.ledger && (() => { const a = Ledger.access(c); return a.state === 'owned' && a.tk.tradable && a.r.resale; })() ? `<button class="ico pa" data-act="tok-sell" data-id="${c.id}" title="Sell this album" aria-label="Sell this album">${ico('dollar', 20)}</button>` : ''}
         <span class="pa-share"><button class="ico pa" data-act="share" aria-label="Share" title="Share">${ico('share', 20)}</button>
@@ -5525,7 +5526,7 @@ function openModal(kind, id, x = {}) {
     h = `<div class="cov-head"><h2>Cover</h2><button class="ib cov-x" data-act="close-modal" aria-label="Close">${ico('x', 16)}</button></div>
       <div class="cov-body"><div class="cov-strip">${cs.map(cv => `<button class="cov-th ${sel && cv.id === sel.id ? 'on' : ''}" data-act="cov-pick" data-k="${cv.id}" title="${cv.id === c.cover ? 'Cover art' : 'Show this cover'}"><img src="${lod(srcs['thumb:' + cv.id] || srcs['art:' + cv.id] || '', 64)}"${lodAttr(srcs['thumb:' + cv.id] || srcs['art:' + cv.id], 64)} alt="">${cv.id === c.cover ? `<i>${ico('star', 10)}</i>` : ''}</button>`).join('')}</div>
         <div class="cov-main">${sel ? `<span class="cov-pic"><img src="${lod(srcs['art:' + sel.id] || '', 480)}"${lodAttr(srcs['art:' + sel.id], 480)} alt="${esc(c.name)} cover"></span><p class="cov-meta">${sel.added ? 'Added ' + new Date(sel.added).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'Cover ' + (cs.indexOf(sel) + 1)}${sel.id === c.cover ? ' · Cover art' : ''} · <button class="linkbtn" data-act="cov-opts" data-k="${sel.id}">Options</button></p>` : '<p class="faint">No cover. Upload one or take a photo.</p>'}</div></div>
-      <div class="cov-foot"><button class="btn" data-act="cov-up">${ico('image', 15)} Upload</button><button class="btn" data-act="cov-cam">${ico('camera', 15)} Camera</button>${sel ? `<button class="btn" data-act="cov-rep" data-k="${sel.id}" title="Put a new picture in place of this one">${ico('upload', 15)} Replace</button>` : ''}${sel ? `<button class="btn" data-act="cov-feat" ${sel.id === c.cover ? 'disabled' : ''}>${ico('star', 15)} ${sel.id === c.cover ? 'Cover art' : 'Use as cover art'}</button>` : ''}<span class="grow"></span><button class="btn primary" data-act="close-modal">Done</button></div>`;
+      <div class="cov-foot"><button class="btn" data-act="cov-up">${ico('image', 15)} Upload</button><button class="btn" data-act="cov-cam">${ico('camera', 15)} Camera</button>${sel ? `<button class="btn" data-act="cov-rep" data-k="${sel.id}" title="Put a new picture in place of this one">${ico('upload', 15)} Replace</button>` : ''}<span class="grow"></span><button class="btn primary" data-act="cov-save" ${sel ? '' : 'disabled'}>${ico('check', 15)} Save cover</button></div>`; /* owner: Save cover (makes the picture you're looking at the cover art and closes) in place of Done */
   } else if (kind === 'covcam') {
     h = `<div class="cov-head"><h2>Take a cover photo</h2><button class="ib cov-x" data-act="cov-cam-x" aria-label="Close">${ico('x', 16)}</button></div><div class="cov-cam"><video id="cov-video" autoplay playsinline muted></video></div><div class="cov-foot"><span class="faint small" id="cov-cam-msg">Square photos work best.</span><span class="grow"></span><button class="btn primary" data-act="cov-snap">${ico('camera', 15)} Take photo</button></div>`;
   } else if (kind === 'split') {
@@ -7256,8 +7257,9 @@ const CD_TABS_MAX = 6;
 const tabName = k => { const o = tabOf(k), x = col(o.id); return (x ? x.name : '') + (o.v ? ' (Vinyl)' : ' (CD)'); };
 const tabOk = k => { const o = tabOf(k), x = col(o.id); return cdOk(x) && (!o.v || vinHas(x)); };
 const cdTabCur = c => c ? tabKey(c.id, cdVinEd(c)) : null;
-function cdTabs(c) { const t = [...new Set((S.cd.tabs || []).filter(tabOk))], U = S.cd.tabUse || (S.cd.tabUse = {}), cur = cdTabCur(c);
-  if (c) { if (!t.includes(cur)) t.push(cur); U[cur] = Date.now(); }
+/* owner: the tabs are only the CDs and vinyls you opened: listing them never adds one. cdTabs(c, true) opens c's tab (and marks it most recent) */
+function cdTabs(c, add) { const t = [...new Set((S.cd.tabs || []).filter(tabOk))], U = S.cd.tabUse || (S.cd.tabUse = {}), cur = cdTabCur(c);
+  if (c && (add || !t.length || t.includes(cur))) { if (!t.includes(cur)) t.push(cur); U[cur] = Date.now(); }
   while (t.length > CD_TABS_MAX) { const old = t.filter(k => k !== cur).sort((a, b) => (U[a] || 0) - (U[b] || 0))[0]; t.splice(t.indexOf(old), 1); cdTabForget(old, t); save(); toast('Closed ' + tabName(old) + ' to keep ' + CD_TABS_MAX + ' tabs open.'); }
   for (const k of Object.keys(U)) if (!t.includes(k)) delete U[k];
   if (S.cd.pv) for (const k of Object.keys(S.cd.pv)) if (!t.includes(k)) delete S.cd.pv[k]; /* a closed tab forgets its view */
@@ -7271,7 +7273,7 @@ function cdTabsMig() { if (!S.cd || S.cd.tabs2) return; S.cd.tabs2 = 1; const cv
 function cdTabSet(c, v) { if (!c) return; if (v === undefined) v = cdVinEd(c); v = !!v; if (UI.cdIso) cdIsoSet(null); const wasAll = cdAll(); /* each tab keeps its own view (Assembled or All parts) */
   const p = cdActive() && cdCol(), sh = S.cd.sheets || (S.cd.sheets = {}); if (p && VIN_KEYS.includes(S.cd.sheet) === cdVinEd(p)) sh[cdVinEd(p) ? 'v' : 'c'] = S.cd.sheet;
   const cv = S.cd.cv || (S.cd.cv = {}); if (v) { vinylOf(c); cv[c.id] = 1; } else { delete cv[c.id]; design(c); }
-  S.cd.colId = c.id; if (S.view === 'collection') S.colId = c.id; cdTabs(c);
+  S.cd.colId = c.id; if (S.view === 'collection') S.colId = c.id; cdTabs(c, true);
   const keys = v ? VIN_KEYS : S.cd.caseType === 'slim' ? ['front', 'inside', 'disc'] : ['front', 'inside', 'tray', 'trayIn', 'spineL', 'spineR', 'disc'], want = sh[v ? 'v' : 'c'];
   S.cd.sheet = keys.includes(want) ? want : keys.includes(S.cd.sheet) ? S.cd.sheet : keys[0];
   UI.cdSel = null; if (wasAll !== cdAll() || cdAll()) cdPvApply(wasAll); }
@@ -9460,9 +9462,9 @@ async function caseGLBx(c, maxTex, quiet, fmt) {
    placed as the CD Player shows them (the record peeking out of the open edge, jacket and record centred as one). The "Take out record" clip slides
    the record all the way out and keeps the two centred, like the desktop. extras.compassKit.vinyl gives the width in and out (for the camera). */
 async function vinylGLB(c, maxTex, quiet) {
-  const R = C3.root, J = C3.vJacket, I = C3.vInner, D = C3.disc, keep = { rot: R.rotation.clone(), vis: R.children.map(o => o.visible), drot: D.rotation.clone(), pos: [J, I, D].map(o => o.position.clone()) };
+  const R = C3.root, J = C3.vJacket, I = C3.vInner, D = C3.disc, keep = { rot: R.rotation.clone(), vis: R.children.map(o => o.visible), drot: D.rotation.clone(), pos: [J, I, D].map(o => o.position.clone()), prot: [J, I].map(o => o.rotation.clone()), psc: [J, I, D].map(o => o.scale.clone()) };
   const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, T = 1.6, N = 12;
-  R.rotation.set(0, 0, 0); D.rotation.set(0, 0, 0); R.children.forEach(o => o.visible = o !== C3.lid); /* a jacket has no lid: the empty one is left out */
+  R.rotation.set(0, 0, 0); D.rotation.set(0, 0, 0); [J, I].forEach(o => o.rotation.set(0, 0, 0)); [J, I, D].forEach(o => o.scale.set(1, 1, 1)); /* a part shown alone or laid out (All parts) is turned and scaled: the model always goes out assembled, facing front (it came out turned on phones) */ R.children.forEach(o => o.visible = o !== C3.lid); /* a jacket has no lid: the empty one is left out */
   R.name = `${c.name} Vinyl`; J.name = 'Jacket'; I.name = 'Sleeve'; D.name = 'Record'; C3.print.forEach(m => { m.name = ({ vFront: 'Front', vBack: 'Back', vSpine: 'Spine', vInner: 'Sleeve front', vInnerB: 'Sleeve back', vLabelA: 'Side A', vLabelB: 'Side B' })[m.userData.sheet] || m.name; });
   const times = [], tr = { J: [], I: [], D: [] }; let wOut = 0;
   for (let i = 0; i <= N; i++) { const t = i / N; times.push(+(t * T).toFixed(4)); wOut = vinPlace(1, ease(t)); tr.J.push(...J.position.toArray()); tr.I.push(...I.position.toArray()); tr.D.push(...D.position.toArray()); }
@@ -9472,7 +9474,7 @@ async function vinylGLB(c, maxTex, quiet) {
   let glb = null;
   try { glb = await new Promise((res, rej) => { try { new THREE.GLTFExporter().parse(R, res, { binary: true, onlyVisible: true, animations: clips, maxTextureSize: maxTex || 4096 }); } catch (e) { rej(e); } }); }
   catch (e) { if (!quiet) toast("Couldn't build the 3D model"); }
-  finally { R.userData = {}; R.rotation.copy(keep.rot); D.rotation.copy(keep.drot); [J, I, D].forEach((o, i) => o.position.copy(keep.pos[i])); R.children.forEach((o, i) => o.visible = keep.vis[i]); }
+  finally { R.userData = {}; R.rotation.copy(keep.rot); D.rotation.copy(keep.drot); [J, I].forEach((o, i) => o.rotation.copy(keep.prot[i])); [J, I, D].forEach((o, i) => o.scale.copy(keep.psc[i])); [J, I, D].forEach((o, i) => o.position.copy(keep.pos[i])); R.children.forEach((o, i) => o.visible = keep.vis[i]); }
   return glb;
 }
 async function addCD3Dx(c, root) {
@@ -10139,6 +10141,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.111', d: '2026-11-26', items: ['Full-size cover: the cover you scroll to and close on becomes the cover art. Right-click does nothing there.', 'Cover window: Done is now Save cover. It makes the picture you\'re looking at the cover art and closes the window.', 'Publish to the Music Store is turned off (greyed out) while it\'s reworked.', 'CD Creator: the tabs are only the CDs and vinyls you opened. Playing a disc in the CD Player or the viewer no longer adds a tab for it, and going to another page closes the CD Player\'s full viewer instead of leaving it open behind.', 'Web: the CD Player button shows on the project page in the simple view too.', 'Vinyl on phones and the web: the 3D vinyl is always sent assembled and facing front, even if a part was shown alone or laid out when it was saved. Every vinyl is sent again once.'] },
   { v: '2.0.110', d: '2026-11-26', items: ['Windows (profile, settings and others) open in place with a short fade, instead of flying in from the side.', 'Recent downloads and uploads no longer lists app updates.', 'Web and phone: the drop shadow under the Projects and Albums tabs is no longer cut off into a box.'] },
   { v: '2.0.109', d: '2026-11-26', items: ['Crystal is now the default theme for everyone: if you were on Movie, Compass Music Player moves you to Crystal once. Pick Movie again any time under Themes.', 'CD Creator (Advanced): clicking empty space or a part of the case with nothing on it keeps your layer selected, with its transform box, like Photoshop. Press Esc or use Select › Deselect Layers to let go. Dragging a box still selects what it touches.', 'Store albums (verified with a token): their CD and vinyl can\'t be opened for editing in the CD Creator in any way, which now includes opening one in a Creator tab. You\'re offered Make My Version instead. Local albums stay editable.', 'Web and phone: ⋯ on a song opens one short menu, in the same order as on the desktop: Rename, Settings (the Details sheet), Share, Export, Move (to another disc, another project or Undesignated) and Duplicate (to another project), then Remove.', 'Web and phone: ⋯ on a disc and on a project starts with Rename, Settings, Share and Export. The project\'s Settings sheet holds its type, logo, the Undesignated drawer and the Untitled link. ⋯ on a project in the Library also has Move, into or out of folders.', 'Web on a computer: themes are for the desktop app and phones. The browser uses the plain look, light or dark, and Settings points to the desktop app for themes. Themes you get on the web still work on your phone and in the desktop app.'] },
   { v: '2.0.108', d: '2026-11-26', items: ['Crystal is the default theme, on your computer and on your phone (also if you own Movie; you can still pick Movie).', 'Cover window: the picture shows on its own (no jewel case) and the pictures under it are a plain row (no filmstrip). New: Replace puts a new picture in place of the one you\'re looking at. It keeps its place and its Cover art star, and CD designs and folder icons that used the old picture use the new one.', 'Album pages: the cover is a 3D card with a drop shadow, and it tilts a little toward your mouse while it\'s over it. Classic and Night Shift start without the shadow; turn it on or off in Settings › Cover shadow.', 'The CD Creator follows your theme: its buttons use the theme\'s accent colour, and under Crystal its bars take the open project\'s colours instead of a fixed dark grey.'] },
@@ -12368,7 +12371,7 @@ async function strmBackfill(force) { /* songs already in the cloud without a cop
    app shows the CD | Vinyl switch. Rebuilt only when that design, cover or name changed; one at a time, at phone texture size. */
 const fpHash = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
 const fp3d = c => { const D = S.cd.designs && S.cd.designs[c.id] || null, { vinyl, ...cd } = D || {}; return fpHash(JSON.stringify([c.name, (c.covers || []).map(x => x.id), c.cover || null, D ? cd : null, S.cd.caseType || 'jewel'])); }; /* the vinyl has its own (a vinyl edit does not send the CD again) */
-const fp3dV = c => vinMain(c) ? fpHash(JSON.stringify(['vinyl', c.name, (c.covers || []).map(x => x.id), c.cover || null, S.cd.designs[c.id].vinyl])) : null;
+const fp3dV = c => vinMain(c) ? fpHash(JSON.stringify(['vinyl2' /* v2: exported assembled and facing front; every vinyl goes up again once */, c.name, (c.covers || []).map(x => x.id), c.cover || null, S.cd.designs[c.id].vinyl])) : null;
 const v3dNeed = c => !!fp3dV(c) && S.cloud.fp3dv[c.id] !== fp3dV(c);
 async function cloud3D(C, loud) {
   if (cloud3D.busy || !C || !C.put) return; S.cloud.fp3d = S.cloud.fp3d || {}; S.cloud.fp3dv = S.cloud.fp3dv || {};
@@ -13586,6 +13589,8 @@ function coverPop(from) {
     tilt.style.transform = `perspective(1400px) rotateY(${cx * 5}deg) rotateX(${-cy * 5}deg)`; /* on the cover: a gentle tilt only */ glare.style.background = `radial-gradient(circle at ${(x + .5) * 100}% ${(y + .5) * 100}%, rgba(255,255,255,.22), transparent 55%)`; });
   el.addEventListener('pointerleave', () => { tilt.style.transform = ''; glare.style.background = ''; });
   el.addEventListener('click', e => { const d = e.target.closest('.cp-dots i'); if (d) { e.stopPropagation(); show(+d.dataset.n); } }, true);
+  el.__pick = () => { const cv = cs[i]; if (cv && cv.id !== c.cover && cs.length > 1) { c.cover = cv.id; designForCover(c); save(); refresh(); toast('Cover art changed'); } }; /* owner: the cover you scroll to and close on becomes the cover art */
+  el.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); }, true); /* no right-click menu here */
   el.tabIndex = -1; el.focus(); el.dataset.ownKeys = ''; /* while it's open its keys are its own: no Compass shortcuts, no Soundboard keybinds */
   const NEXT = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 };
   const onKey = e => { if (!el.isConnected) { removeEventListener('keydown', onKey, true); return; } if (e.key === 'Escape') return;
@@ -13593,7 +13598,7 @@ function coverPop(from) {
   addEventListener('keydown', onKey, true);
   let wheelAt = 0; el.addEventListener('wheel', e => { e.preventDefault(); if (cs.length < 2 || Math.abs(e.deltaY) + Math.abs(e.deltaX) < 4) return; const now = performance.now(); if (now - wheelAt < 280) return; wheelAt = now; show(i + ((e.deltaY || e.deltaX) > 0 ? 1 : -1)); }, { passive: false });
 }
-addEventListener('keydown', e => { if (e.key === 'Escape') { const p = $('#coverpop'); if (p) p.remove(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { const p = $('#coverpop'); if (p) { const pk = p.__pick; p.remove(); if (pk) pk(); } } });
 function mediaMeta(t) {
   if (!('mediaSession' in navigator) || !t) return; const c = (UI.playColId && col(UI.playColId)) || projOf(t), art = c && artFull(c);
   const md = navigator.mediaSession.metadata = new MediaMetadata({ title: dispTitle(t), artist: dispArtist(t) || '', album: c ? c.name : '', artwork: [] });
@@ -14524,6 +14529,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'cov-pick': UI.covSel = k; openModal('covers', UI.modal.id); break;
     case 'cov-feat': { const c = col(UI.modal.id); if (!c || !UI.covSel) break; c.cover = UI.covSel; designForCover(c); save(); refresh(); openModal('covers', c.id); toast('Featured cover changed'); break; }
     case 'cov-up': UI.coverFor = UI.modal.id; UI.covReopen = UI.modal.id; UI.covReplace = null; $('#art').click(); break;
+    case 'cov-save': { const c = col(UI.modal && UI.modal.id); if (c && UI.covSel && c.cover !== UI.covSel) { c.cover = UI.covSel; designForCover(c); save(); toast('Cover art saved'); } closeModal(); refresh(); break; }
     case 'cov-rep': UI.coverFor = UI.modal.id; UI.covReopen = UI.modal.id; UI.covReplace = k || UI.covSel; $('#art').click(); break;
     case 'cov-opts': { const r = el.getBoundingClientRect(), c = col(UI.modal.id); ctxMenu(r.left, r.bottom + 4, [{ label: 'Replace picture…', act: 'cov-rep', id: c.id, k, icon: 'image' }, { label: 'Export cover', act: 'cov-export', id: c.id, k, icon: 'save' }, { label: 'Delete cover', act: 'cov-del', id: c.id, k, icon: 'trash', danger: true }]); break; }
     case 'cov-export': { const c = col(id), cv = c && (c.covers || []).find(x => x.id === k); if (!cv) break; DB.get('art:' + cv.id).then(async b => { if (!b) return toast('That cover is missing'); let dl = null; try { dl = await claude.use('downloads'); } catch (e) { } if (!dl) return toast('Saving files is not available here');
@@ -14652,7 +14658,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'm-logo': $('#logofile').click(); break;
     case 'm-logo-edit': { const M = UI.modal, c = M && col(M.id), u = UI.mLogo ? UI.mLogo.url : c && c.logo && srcs[c.logo]; if (u) fetch(u).then(r => r.blob()).then(b => logoEdit(b)).catch(() => toast('That logo couldn\u2019t be read')); break; }
     case 'm-logo-clear': UI.mLogo = false; { const b = $('.mlogo-pv'); if (b) { b.style.backgroundImage = ''; b.innerHTML = ico('image', 20); } } el.remove(); break;
-    case 'publish': { const c = col(id); if (!c) break; const b = publishBlock(c); if (b) { const w = el && el.closest && el.closest('.pub-wrap'); if (w) w.classList.add('show'); else toast(b); break; }
+    case 'publish': { const c = col(id); if (!c) break; if (PUB_OFF) { toast('Publishing to the Music Store is being reworked. It will be back soon.'); break; } const b = publishBlock(c); if (b) { const w = el && el.closest && el.closest('.pub-wrap'); if (w) w.classList.add('show'); else toast(b); break; }
       openModal('publish', c.id, { pub: true }); break; }
     case 'pb-save': publishSave(); break;
     case 'intro-enter': { const el2 = $('#intro'); if (el2) { el2.classList.add('out'); setTimeout(() => el2.remove(), 250); } break; }
@@ -14883,7 +14889,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'set-st': { const t = trk(id); if (t) { t.status = k; refresh(); } break; }
     case 'ctx-deltrack': { const t = trk(id); if (!t) break; trashTrack(t); toast('Song deleted. Restore it in Settings.'); refresh(); break; }
     case 'ctx-viewcd': S.colId = id; S.cd.colId = id; openViewer('case'); break;
-    case 'ctx-editcd': closeDrawer(); S.cd.colId = id; S.cd.home = false; cdTabs(col(id)); S.view = 'cd'; UI.cdSel = null; refresh(); break;
+    case 'ctx-editcd': closeDrawer(); S.cd.colId = id; S.cd.home = false; cdTabs(col(id), true); S.view = 'cd'; UI.cdSel = null; refresh(); break;
     case 'ctx-export3d': exportCD3D(id); break;
     case 'pdir-open': { const c = col(id); if (c) projDir(c).then(d => tpDesktop.pdir.open(d)); break; }
     case 'pdir-pick': { const c = col(id); if (!c) break; projDir(c).then(cur => tpDesktop.pdir.pick(cur)).then(d => { if (!d) return; c.dataDir = d; save(); saveToDataFolder(c).then(() => renderMain()); }); break; }
@@ -14895,7 +14901,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'pdir-default': tpDesktop.pdir.pick(S.pdirDefault).then(d => { if (!d) return; S.pdirDefault = d; save(); renderMain(); toast('Projects save to ' + d); }); break;
     case 'ctx-dlproj': { const c = col(id); if (!c) break; if (S.ledger && !Ledger.canExport(c)) { toast(lockMsg(c)); break; } Promise.resolve(downloadProject(c)).then(() => { if (S.view === 'collection') renderMain(); }); break; }
     case 'ctx-delcol': delAsk(col(id)); break;
-    case 'nav': closeDrawer(); UI.cdVwBack = null; if (el.dataset.view === 'store' && UI.ag) { spLeave(); UI.ag = null; UI.srvOpen = null; UI.srvArtist = null; } /* the sidebar leaves an artist page */ UI.sel.clear(); UI.selAnchor = null; if (el.dataset.view === 'cd' && !(S.cd.home === false && cdOk(col(S.cd.colId)))) S.cd.home = true; /* the CD Creator comes back to the open project, where you left it */ S.view = el.dataset.view; if (S.view === 'cdplayer') { const pc = S.playing && playingCol(), at = pc ? cpList().findIndex(x => x.id === pc.id || (x.linkTo || x.copyOf) === pc.id) : -1; if (at >= 0) { UI.cpGrid = false; UI.cpI = at; } else UI.cpGrid = true; } /* the CD Player button: the playing song's CD while music plays, otherwise every disc */ if (S.view === 'library' && SIDE_TABS.has(S.libTab)) S.libTab = S.libLast && !SIDE_TABS.has(S.libLast) ? S.libLast : 'projects'; /* Library always opens the library, never Stats or Archive */ refresh(); break;
+    case 'nav': closeDrawer(); UI.cdVwBack = null; if (UI.vw && el.dataset.view !== S.view) { UI.vw.fromCp = false; UI.vw.idleOpen = false; closeViewer(); } /* another page: the CD Player's full viewer closes with it (it stayed open behind, and the CD Creator then worked on that disc and gave it a tab). Coming back, the CD Player opens it again if you use the full viewer */ if (el.dataset.view === 'store' && UI.ag) { spLeave(); UI.ag = null; UI.srvOpen = null; UI.srvArtist = null; } /* the sidebar leaves an artist page */ UI.sel.clear(); UI.selAnchor = null; if (el.dataset.view === 'cd' && !(S.cd.home === false && cdOk(col(S.cd.colId)))) S.cd.home = true; /* the CD Creator comes back to the open project, where you left it */ S.view = el.dataset.view; if (S.view === 'cdplayer') { const pc = S.playing && playingCol(), at = pc ? cpList().findIndex(x => x.id === pc.id || (x.linkTo || x.copyOf) === pc.id) : -1; if (at >= 0) { UI.cpGrid = false; UI.cpI = at; } else UI.cpGrid = true; } /* the CD Player button: the playing song's CD while music plays, otherwise every disc */ if (S.view === 'library' && SIDE_TABS.has(S.libTab)) S.libTab = S.libLast && !SIDE_TABS.has(S.libLast) ? S.libLast : 'projects'; /* Library always opens the library, never Stats or Archive */ refresh(); break;
     case 'col': closeDrawer(); S.view = 'collection'; S.colId = id; UI.sel.clear(); UI.selAnchor = null; /* a project opens with no song picked */ refresh(); cdPrepare(col(id)); /* its CD is made ready in the background */ break;
     case 'libtab': S.libTab = k; UI.libArtist = null; S.libQ = ''; refresh(); break;
     case 'ptab': S.projTab = k; UI.cdSel = null; refresh(); if (k === 'cd') requestAnimationFrame(() => { const ps = $('#ps'); if (ps) ps.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); break;
@@ -15038,7 +15044,7 @@ document.addEventListener('click', e => {
   UI.shiftClick = e.shiftKey; UI.modClick = e.ctrlKey || e.metaKey;
   { const pt = e.target.closest && e.target.closest('.stile, #side .colitem'); if (pt && e.shiftKey) { clearTimeout(UI.stileT); act('play-col', { dataset: { id: pt.dataset.id } }); return; } } // project tiles: Shift+click plays, a plain click opens
   { const sp = e.target.closest && e.target.closest('.stile:not(.proj) .sp-play'); if (sp && !e.shiftKey) { clearTimeout(UI.stileT); if (e.detail > 1) return; const id = sp.dataset.id; UI.stileT = setTimeout(() => act('play-col', { dataset: { id } }), 240); return; } } // a double-click opens instead
-  { const cv = e.target.closest && e.target.closest('.bigcov'); if (cv) { coverPop(cv); return; } const lb = e.target.closest && e.target.closest('#coverpop'); if (lb) { lb.remove(); return; } }
+  { const cv = e.target.closest && e.target.closest('.bigcov'); if (cv) { coverPop(cv); return; } const lb = e.target.closest && e.target.closest('#coverpop'); if (lb) { const pk = lb.__pick; lb.remove(); if (pk) pk(); return; } }
   if (UI.noClick && Date.now() - UI.noClick < 350) { e.preventDefault(); e.stopPropagation(); return; }
   { const r = e.target.closest && e.target.closest('#list .row'); if (r && !e.target.closest('button, input, a, select, textarea, [data-act]') && !e.shiftKey && !e.ctrlKey && !e.metaKey) { const id = r.dataset.id; selectRow(id, e); if (trk(id)) { if (S.cur === id && !S.playing) toggle(); else if (S.cur === id) restartCur(id); else playTrack(id, curListIds.length ? curListIds : null); } /* clicking the playing song starts it over, with its start animation; a paused one resumes */ } else if (r && !e.target.closest('button, input, a, select, textarea, [data-act]')) selectRow(r.dataset.id, e); else if (!r && !e.target.closest('#ctx') && UI.sel && UI.sel.size && !e.target.closest('.bar, #modal, #drawer')) { UI.sel.clear(); $$('#list .row.picked').forEach(x => x.classList.remove('picked')); } if (false) { const id = r.dataset.id; if (S.cur === id) toggle(); else playTrack(id, curListIds.length ? curListIds : null); return; } }
   { const m = $('#ctx'); if (m) { const it = e.target.closest('.ctx-i'); if (it && it.classList.contains('has-sub')) ctxOpenSub(it); else if (!it || !(it.dataset.confirm && !it.dataset.armed)) setTimeout(closeCtx, 0); } }
@@ -16418,7 +16424,7 @@ function projectMenuInner(c) {
     ...(isFolder(c) || isMine(c) ? [] : [{ label: 'Go to CD Creator', act: 'ctx-editcd', id: c.id, icon: 'disc' }]),
     { label: isFolder(c) ? 'Export folder as .zip…' : 'Export as .zip…', act: 'ctx-disc', id: c.id, icon: 'save' }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, ...(window.tpDesktop && tpDesktop.pdir ? [{ label: 'Data folder', icon: 'folder', sub: [{ label: 'Open', act: 'pdir-open', id: c.id, icon: 'folder' }, { label: c.dataDir ? 'Change…' : 'Choose a folder…', act: 'pdir-pick', id: c.id, icon: 'edit' }, ...(c.dataDir ? [{ label: 'Use the default folder', act: 'pdir-reset', id: c.id, icon: 'repeat' }] : [])] }] : []), { sep: 1 },
     ...(isMine(c) ? [{ label: 'Make My Version', act: 'ctx-myver', id: c.id, icon: 'copy' }] : []),
-    ...(isFolder(c) ? [] : [{ label: 'Publish…', act: 'publish', id: c.id, icon: 'upload', disabled: !!publishBlock(c), title: publishBlock(c) }]),
+    ...(isFolder(c) ? [] : [{ label: 'Publish…', act: 'publish', id: c.id, icon: 'upload', disabled: PUB_OFF || !!publishBlock(c), title: PUB_OFF ? 'Publishing is being reworked' : publishBlock(c) }]),
     { label: c.archived ? 'Unarchive' : 'Archive', act: 'ctx-arch', id: c.id, icon: 'archive' },
     ...famMenu(c), { sep: 1 },
     { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
@@ -16429,7 +16435,7 @@ function onContext(e) {
   if (t.closest('#upw')) { e.preventDefault(); return ctxMenu(e.clientX, e.clientY - 60, [{ label: 'Hide transfer status', act: 'up-hide', icon: 'x' }]); }
   if (t.closest('#bar') && !t.closest('#ctx')) { e.preventDefault(); const c = barClassic(); return ctxMenu(e.clientX, e.clientY - 120, [{ head: 'Player bar' }, { label: 'Waveform', act: 'bar-style', k: 'wave', icon: c ? null : 'check' }, { label: 'Classic', act: 'bar-style', k: 'classic', icon: c ? 'check' : null }]); } /* owner: switch to the classic bar from the bar's right-click menu */
   { const d = t.closest('#psdrawerp'); if (d) { e.preventDefault(); const m = drwMenu(t); if (m) ctxMenu(e.clientX, e.clientY, m); return; } } /* bh-drawer: the Content Drawer's own menus */
-  { const cvEl = t.closest('.bigcov, #coverpop'); if (cvEl && S.view === 'collection' && col(S.colId)) { e.preventDefault(); const c = col(S.colId); return ctxMenu(e.clientX, e.clientY, [{ head: c.name + ' cover' }, ...(c.cover ? [{ label: 'Export cover', act: 'cov-export', id: c.id, k: c.cover, icon: 'save' }] : []), { label: 'Get CD kit', act: 'kit-export', id: c.id, icon: 'disc' }, { label: 'Select cover…', act: 'cov-open', id: c.id, icon: 'image' }]); } }
+  { if (t.closest('#coverpop')) { e.preventDefault(); return; } const cvEl = t.closest('.bigcov'); if (cvEl && S.view === 'collection' && col(S.colId)) { e.preventDefault(); const c = col(S.colId); return ctxMenu(e.clientX, e.clientY, [{ head: c.name + ' cover' }, ...(c.cover ? [{ label: 'Export cover', act: 'cov-export', id: c.id, k: c.cover, icon: 'save' }] : []), { label: 'Get CD kit', act: 'kit-export', id: c.id, icon: 'disc' }, { label: 'Select cover…', act: 'cov-open', id: c.id, icon: 'image' }]); } }
   { const nb = t.closest('#side .navbtn'), na = t.closest('#side .snav'); const sb = !!nb && nb.dataset.view === 'plugin:soundboard' && plugOn('soundboard') && !!(window.tpDesktop && tpDesktop.soundboard && tpDesktop.soundboard.on); if (nb || na) { e.preventDefault(); return navMenu(e.clientX, e.clientY, sb ? [{ label: UI.sbWin ? 'Show its window' : 'Open in its own window', act: 'sb-window', icon: 'expand' }, UI.sbWin ? { label: 'Put it back in Compass Music Player', act: 'sb-popin', icon: 'undo' } : null, { sep: 1 }] : null); } } /* the menu: tick items on or off; the Soundboard item: its own window */
   { const sh = t.closest('#side .ssec > .shead'); if (sh) { e.preventDefault(); return sideSecMenu(sh.parentElement.dataset.sec, e.clientX, e.clientY); } }
   if (S.view === 'collection' && t.closest('#main') && !t.closest('.acard, .row, .dischead, .flr, input, textarea, select, button, a, .modal, label') && col(S.colId)) {
@@ -16742,7 +16748,10 @@ function sxEnter() { if (UI.sxIn) return; UI.sxIn = true; UI.sx.tool = null; UI.
   if (UI.cdIso) cdIsoSet(null); const c = cdCol(); UI.sxAllWas = c && cdAll() ? cdTabCur(c) : null; if (UI.sxAllWas) cdAllSet(false); }
 function sxExit() { if (!UI.sxIn) return; UI.sxIn = false; S.cd.tool = S.cd.advTool || 'move';
   const c = cdCol(); if (UI.sxAllWas && c && cdTabCur(c) === UI.sxAllWas) cdAllSet(true); UI.sxAllWas = null; }
+function cdTabSync() { const c = cdCol(); if (!c) return; const t = cdTabs(), cur = cdTabCur(c); if (!t.length || t.includes(cur)) return;
+  const U = S.cd.tabUse || {}, k = [...t].sort((a, b) => (U[b] || 0) - (U[a] || 0))[0], o = tabOf(k), x = col(o.id); if (x) cdTabSet(x, o.v); } /* the CD Player or viewer showed another disc: back to your most recent tab */
 { const base = renderCD; renderCD = function (m) {
+  if (!(S.cd.home !== false && !cdInProject())) cdTabSync();
   const c = S.cd.home !== false && !cdInProject() ? null : cdCol();
   if (c && edMode('cd') === 'simple') { sxEnter(); cdTabs(c); m.innerHTML = sxHTML(c); sxMount(); return; }
   document.body.classList.remove('sx-on'); if (c) sxExit(); const r = base.apply(this, arguments); if (c) sxAdvSwitch(); return r; }; }
