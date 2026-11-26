@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.75 · 2026-11-26
+
+- The File / Edit / View / Window / Help menu bar no longer appears when you press Alt; its keyboard shortcuts still work.
+
 ## 2.0.74 · 2026-11-26
 
 - CD Creator: up to 6 project tabs; opening another closes the one used least recently, after saving.

@@ -274,10 +274,10 @@ function openWindow() {
   const b = loadBounds(), dark = !(lastTheme && lastTheme.tone === 'light');
   pop = new BrowserWindow({
     width: b.width || 1100, height: b.height || 760, ...(b.x != null ? { x: b.x, y: b.y } : {}), minWidth: 720, minHeight: 480,
-    title: 'Compass Soundboard', backgroundColor: dark ? '#06080c' : '#e9edf1', autoHideMenuBar: true, show: false, icon: popOpts.icon,
+    title: 'Compass Soundboard', backgroundColor: dark ? '#06080c' : '#e9edf1', autoHideMenuBar: false, show: false, icon: popOpts.icon,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, preload: popOpts.preload,
       backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' } // sounds and keys stay snappy behind a game
-  });
+  }); pop.setMenuBarVisibility(false); /* no File/Edit/View menu bar, not even with Alt; its keyboard shortcuts still work */
   popReady = false;
   const wc = pop.webContents;
   wc.setWindowOpenHandler(() => ({ action: 'deny' })); // the one outside link (VB-Cable) goes through soundboard:openExternal

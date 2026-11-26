@@ -67,11 +67,11 @@ let win = null;
 function createWindow() {
   win = new BrowserWindow({
     width: 1040, height: 860, minWidth: 1000, minHeight: 660, // windowed default: sidebar, a project and its songs, nothing wasted
-    title: 'Compass Music Player', backgroundColor: '#0b0b0c', autoHideMenuBar: true, show: false,
+    title: 'Compass Music Player', backgroundColor: '#0b0b0c', autoHideMenuBar: false, show: false,
     icon: path.join(__dirname, 'app', 'icon.png'),
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false,
       preload: path.join(__dirname, 'preload.js') }
-  });
+  }); win.setMenuBarVisibility(false); /* no File/Edit/View menu bar, not even with Alt; its keyboard shortcuts still work */
   liveCleanup(); win.loadFile(indexPath());
   win.webContents.on('did-fail-load', (e, code, desc, url, main) => { if (main && liveCurrent() && /[\\/]live[\\/]/.test(decodeURIComponent(url))) { try { fs.rmSync(path.join(liveRoot(), 'current.json'), { force: true }); } catch (x) {} win.loadFile(path.join(__dirname, 'app', 'index.html')); } });
   win.once('ready-to-show', () => win.show());
