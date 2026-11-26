@@ -753,6 +753,12 @@ html[data-tone="light"] .ap-hero { -webkit-mask-image: linear-gradient(180deg, #
 .pf-post { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .pf-pav .av { width: 46px !important; height: 46px !important; border-radius: 50%; object-fit: cover; display: grid; place-items: center; }
 .pf-phd { margin: 0; font-size: 15.5px; } .pf-phd small { color: var(--ink3); font-size: 14.5px; font-weight: 400; } .pf-pt { margin: 4px 0 0; font-size: 16.5px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.msb { --a: var(--sb-acc, var(--acc)); --k: var(--sb-ink, var(--ink)); display: flex; gap: 12px; align-items: center; margin-top: 10px; padding: 10px; border-radius: 16px; color: var(--k); background: var(--sb-grad, var(--panel2)); border: 1px solid var(--line); }
+.msb-c { width: 64px; height: 64px; flex: none; border-radius: 10px; background: center/cover no-repeat rgba(127,127,127,.25); }
+.msb-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .msb-m b, .msb-m small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .msb-m small { opacity: .8; }
+.msb-r { display: flex; align-items: center; gap: 8px; } .msb-p { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--a); color: var(--sb-on, var(--onacc)); }
+.msb-s { flex: 1; min-width: 40px; accent-color: var(--a); } .msb-t { font-size: 12px; opacity: .8; font-variant-numeric: tabular-nums; }
+.msb-f { display: flex; align-items: center; gap: 8px; font-size: 12px; opacity: .9; } .msb-l { margin-left: auto; padding: 4px 10px; border-radius: 99px; border: 1px solid currentColor; background: none; color: inherit; font: inherit; font-weight: 700; }
 .pf-pimgs { display: grid; gap: 4px; margin-top: 10px; border-radius: 14px; overflow: hidden; } .pf-pimgs.n2, .pf-pimgs.n3, .pf-pimgs.n4 { grid-template-columns: 1fr 1fr; } .pf-pimgs img { width: 100%; height: 100%; max-height: 440px; object-fit: cover; display: block; background: var(--panel2); }
 .pf-moreb { display: flex; margin: 18px auto 0; }
 .pf-sh { margin: 4px 0 6px; font-size: 30px; font-weight: 800; }
@@ -2877,7 +2883,35 @@ function postHTML(p, o) { const txt = String(p.text != null ? p.text : p.body !=
   const imgs = [].concat(p.images || p.media || p.pics || p.image || []).map(m => typeof m === 'string' ? m : m && (m.url || m.src)).filter(u => typeof u === 'string' && /^(\\/v1\\/|https:\\/\\/)[^\\s"'<>]+$/.test(u)).slice(0, 4);
   const nm = who.name || o.name || who.handle || o.handle, hd = who.handle || o.handle;
   return '<article class="pf-post"><span class="pf-pav">' + avHTML(who.avatar || o.avatar, nm) + '</span><div class="pf-pb"><p class="pf-phd"><b>' + esc(nm) + '</b> <small>@' + esc(hd) + (at ? ' · ' + esc(ago(at)) : '') + '</small></p>' + (txt ? '<p class="pf-pt">' + esc(txt) + '</p>' : '')
-    + (imgs.length ? '<div class="pf-pimgs n' + imgs.length + '">' + imgs.map(u => '<img src="' + esc(u) + '" alt="" loading="lazy">').join('') + '</div>' : '') + '</div></article>'; }
+    + (imgs.length ? '<div class="pf-pimgs n' + imgs.length + '">' + imgs.map(u => '<img src="' + esc(u) + '" alt="" loading="lazy">').join('') + '</div>' : '') + (p.song ? msbHTML(p) : '') + '</div></article>'; }
+/* song posts (bh-songposts): their own small player, in the post's theme ("current" = this app's theme). Playing it pauses the
+   app's player and the app's player playing stops it. A play counts after 30 s (or the whole of a shorter song). */
+const MSB = { a: null, id: null, heard: 0, last: 0, counted: false, posts: {} };
+const msbHex = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '';
+function msbHTML(p) { const s = p.song, th = s.theme || {}; MSB.posts[p.id] = p;
+  const v = th.kind !== 'current' && msbHex(th.bg) && msbHex(th.accent) && msbHex(th.text) ? '--sb-grad:linear-gradient(135deg, ' + th.bg + ', ' + (msbHex(th.bg2) || th.bg) + ');--sb-acc:' + th.accent + ';--sb-ink:' + th.text + ';--sb-on:' + th.bg : '';
+  const url = typeof s.url === 'string' && s.url.indexOf('/v1/pub/songs/') === 0 && /^[A-Za-z0-9_./-]+$/.test(s.url) ? s.url : ''; /* no backslashes: this code sits in a template literal */
+  return '<div class="msb" data-msb="' + esc(p.id) + '" data-url="' + esc(url) + '" style="' + v + '"><span class="msb-c" style="' + (s.cover ? bgu(s.cover) : '') + '"></span><div class="msb-m"><b>' + esc(s.title || '') + '</b><small>' + esc(s.artist || '') + '</small>'
+    + '<div class="msb-r"><button class="msb-p" aria-label="Play">' + icn(I.play, 18) + '</button><input type="range" class="msb-s" min="0" max="' + (Math.round((s.duration || 1) * 10) / 10) + '" step="0.1" value="0" aria-label="Position"><span class="msb-t">' + fmt(s.duration) + '</span></div>'
+    + '<div class="msb-f"><span class="msb-n">' + (s.plays ? s.plays + (s.plays === 1 ? ' play' : ' plays') : '') + '</span>' + (auth.currentUser ? '<button class="msb-l">' + (s.saved ? 'In your library' : 'Add to library') + '</button>' : '') + '</div></div></div>'; }
+function msbPaint() { document.querySelectorAll('.msb').forEach(b => { const on = MSB.id === b.dataset.msb && MSB.a && !MSB.a.paused, btn = b.querySelector('.msb-p'); if (btn) { btn.innerHTML = icn(on ? I.pause : I.play, 18); btn.setAttribute('aria-label', on ? 'Pause' : 'Play'); } }); }
+function msbAudio() { if (MSB.a) return MSB.a; const a = MSB.a = new Audio(); a.preload = 'none';
+  a.addEventListener('play', () => { const m = $('#audio'); if (m && !m.paused) m.pause(); msbPaint(); }); a.addEventListener('pause', msbPaint);
+  a.addEventListener('ended', () => { if (!MSB.counted && MSB.heard >= (a.duration || 0) * .85) msbCount(); a.currentTime = 0; msbPaint(); });
+  a.addEventListener('timeupdate', () => { const t = a.currentTime, d = t - MSB.last; if (d > 0 && d < 1.5) MSB.heard += d; MSB.last = t; if (!MSB.counted && MSB.heard >= Math.min(30, a.duration > 1 ? a.duration - .5 : 30)) msbCount();
+    document.querySelectorAll('.msb[data-msb="' + MSB.id + '"]').forEach(b => { const r = b.querySelector('.msb-s'), x = b.querySelector('.msb-t'); if (r && !MSB.drag) r.value = t; if (x) x.textContent = fmt(t); }); });
+  const m = $('#audio'); if (m) m.addEventListener('play', () => { if (!a.paused) a.pause(); }); return a; }
+async function msbCount() { MSB.counted = true; if (!auth.currentUser || !MSB.id) return; try { const j = await apiM('POST', '/v1/posts/' + encodeURIComponent(MSB.id) + '/play', { source: 'profile' }); document.querySelectorAll('.msb[data-msb="' + MSB.id + '"] .msb-n').forEach(e => { e.textContent = j.plays ? j.plays + (j.plays === 1 ? ' play' : ' plays') : ''; }); } catch (e) { } }
+function msbPlay(b, at) { const a = msbAudio(), id = b.dataset.msb; if (!b.dataset.url) return toast('This song can’t be played');
+  if (MSB.id !== id) { a.pause(); MSB.id = id; MSB.heard = 0; MSB.last = 0; MSB.counted = false; a.src = b.dataset.url; } else if (at == null) { if (!a.paused) { a.pause(); return; } }
+  if (at != null) { const go = () => { try { a.currentTime = at; } catch (e) { } }; if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true }); }
+  a.play().catch(() => toast('Couldn’t play this song')); }
+document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('.msb'); if (!b) return;
+  if (e.target.closest('.msb-p')) { msbPlay(b); return; }
+  const l = e.target.closest('.msb-l'); if (l) { const p = MSB.posts[b.dataset.msb]; if (!p) return; const on = !p.song.saved;
+    try { await apiM(on ? 'POST' : 'DELETE', '/v1/posts/' + encodeURIComponent(p.id) + '/save', on ? {} : undefined); p.song.saved = on; l.textContent = on ? 'In your library' : 'Add to library'; toast(on ? 'Added to your library. It shows in Compass Music Player on your computer.' : 'Removed from your library'); } catch (x) { toast(x.message || 'Couldn’t do that'); } } });
+document.addEventListener('input', e => { const r = e.target; if (!(r.classList && r.classList.contains('msb-s'))) return; const b = r.closest('.msb'); MSB.drag = true; clearTimeout(MSB.dt); MSB.dt = setTimeout(() => { MSB.drag = false; }, 300);
+  if (MSB.id === b.dataset.msb && MSB.a) MSB.a.currentTime = +r.value; else msbPlay(b, +r.value); });
 function pfWire(o) { V.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => { st.ptab = b.dataset.ptab; pfTabPaint(); });
   if (o.me) { $('#pfset').onclick = () => { st.pset = true; render(); V.scrollTop = 0; }; $('#pfedit').onclick = pfEditSheet; const pk = $('#pfpick'); if (pk) pk.onclick = pfEditSheet;
     $('#avpick').onclick = () => pickFile(f => pfPic('avatar', f)); $('#banpick').onclick = () => pickFile(f => pfPic('banner', f)); $('#apsw').onclick = () => apSwitch(!st.prof.artist_on); $('#apedit').onclick = apEdit; return; }
