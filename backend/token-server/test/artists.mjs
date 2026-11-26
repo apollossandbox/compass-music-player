@@ -65,6 +65,16 @@ ok('a fake picture is refused', (await call('/v1/me/artist/hero', { as: ADMIN, m
 ok('a GIF is refused', (await call('/v1/me/artist/hero', { as: ADMIN, method: 'PUT', raw: png, type: 'image/gif' })).s === 415);
 const hero = await call('/v1/me/artist/hero', { as: ADMIN, method: 'PUT', raw: png, type: 'image/png' });
 ok('upload a hero picture', hero.s === 200 && /^\/v1\/pub\/artist\/a1\/[a-f0-9]{24}\.png$/.test(hero.j.url), hero.j);
+{ const b64 = u => Buffer.from(u).toString('base64');
+  const hj = await call('/v1/me/artist/hero', { as: ADMIN, method: 'PUT', body: { data: 'data:image/png;base64,' + b64(png) } });
+  ok('the desktop uploads a hero picture as JSON', hj.s === 200 && /^\/v1\/pub\/artist\/a1\/[a-f0-9]{24}\.png$/.test(hj.j.url) && hj.j.url !== hero.j.url, hj.j);
+  const g = await call(hj.j.url); ok('the JSON hero is served as PNG', g.s === 200 && g.h.get('content-type') === 'image/png');
+  ok('the old hero picture is gone', (await call(hero.j.url)).s === 404);
+  ok('JSON junk is refused', (await call('/v1/me/artist/hero', { as: ADMIN, method: 'PUT', body: { data: 'data:image/png;base64,' + b64(new Uint8Array(30)) } })).s === 415);
+  ok('JSON without a data: URL is refused', (await call('/v1/me/artist/cdbg', { as: ADMIN, method: 'PUT', body: { data: 'nope' } })).s === 400 && (await call('/v1/me/artist/cdbg', { as: ADMIN, method: 'PUT', body: { data: 'data:image/gif;base64,R0lG' } })).s === 400);
+  const cj = await call('/v1/me/artist/cdbg', { as: ADMIN, method: 'PUT', body: { data: 'data:image/png;base64,' + b64(png) } });
+  ok('the desktop uploads a CD Player background as JSON', cj.s === 200 && /\.png$/.test(cj.j.url), cj.j);
+  hero.j.url = hj.j.url; }
 const got = await call(hero.j.url);
 ok('the hero picture is public and cached', got.s === 200 && /immutable/.test(got.h.get('cache-control')) && got.h.get('content-type') === 'image/png');
 const bg = await call('/v1/admin/artist/sxteenways/cdbg', { as: ADMIN, method: 'PUT', raw: png, type: 'image/png' });

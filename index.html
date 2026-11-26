@@ -3480,6 +3480,166 @@ body.cdwin .main > .ps.psui:not(.full) { padding-bottom: 0; }
 .sx-fi:hover, .sx-fi.kb { background: var(--hover); } .sx-fi.on { box-shadow: inset 0 0 0 2px var(--sx-acc); }
 .sx-fi[hidden], .sx-fls h3[hidden] { display: none; }
 /* ==== bh-simple:css:end ==== */
+/* ===== Artist page (bh-artist-desk): a hero picture fading into the page, the name large and centred, three round buttons,
+   then Latest release + Top Songs, Albums and About. Built on the theme's own colours and 3D buttons (Movie: gunmetal, silver Play). */
+.ag { --agc: var(--accent); display: flex; flex-direction: column; font-family: Arial, Helvetica, sans-serif; }
+.ag-load { margin: 40px 6px; font-size: 16px; }
+.ag-hero { position: relative; min-height: clamp(380px, 58vh, 600px); border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; isolation: isolate; background: var(--panel); }
+.ag-img { position: absolute; inset: 0; z-index: -2; background: center 30% / cover no-repeat; -webkit-mask-image: linear-gradient(180deg, #000 55%, rgba(0,0,0,.55) 82%, transparent 100%); mask-image: linear-gradient(180deg, #000 55%, rgba(0,0,0,.55) 82%, transparent 100%); }
+.ag-hero.fb .ag-img { inset: -60px; filter: blur(46px) saturate(1.35) brightness(.78); -webkit-mask-image: none; mask-image: none; }
+.ag-hero.none .ag-img { background: radial-gradient(90% 80% at 50% 0%, color-mix(in srgb, var(--agc) 38%, transparent), transparent 70%); -webkit-mask-image: none; mask-image: none; }
+.ag-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.30) 0%, transparent 26%, transparent 42%, rgba(0,0,0,.42) 72%, color-mix(in srgb, var(--bg) 70%, rgba(0,0,0,.55)) 100%); }
+.ag-hero.fb::after, .ag-hero.none::after { background: linear-gradient(180deg, rgba(0,0,0,.18), transparent 30%, transparent 55%, color-mix(in srgb, var(--bg) 82%, transparent) 100%); }
+.ag-back.fl-back { position: absolute; z-index: 2; left: 18px; top: 16px; margin: 0; padding: 7px 14px 7px 10px; border-radius: 999px; font-size: 15px; color: #fff; background: rgba(8,10,14,.48); border: 1px solid rgba(255,255,255,.22); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.ag-back.fl-back:hover { color: #fff; background: rgba(8,10,14,.66); }
+.ag > .fl-back { font-size: 15px; margin-bottom: 14px; }
+.ag-cap { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 24px 26px; text-align: center; }
+.ag-face { width: 168px; height: 168px; border-radius: 18px; background: var(--panel3) center / cover; box-shadow: 0 24px 50px -18px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.14); display: grid; place-items: center; font-size: 64px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+.ag-face.round { border-radius: 50%; }
+.ag-name { margin: 0; display: inline-flex; align-items: center; gap: 12px; font-size: clamp(46px, 6.2vw, 92px); line-height: 1; letter-spacing: -.02em; font-weight: 800; color: #fff; text-shadow: 0 3px 24px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.6); overflow-wrap: anywhere; }
+.ag-seal { display: inline-flex; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+.ag-tag { margin: -2px 0 0; font-size: 19px; font-weight: 700; color: rgba(255,255,255,.94); text-shadow: 0 1px 10px rgba(0,0,0,.65); max-width: 60ch; }
+.ag-ctl { display: flex; align-items: flex-start; justify-content: center; gap: 30px; margin-top: 6px; }
+.ag-cb { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 76px; }
+.ag-cb small { font-size: 13.5px; font-weight: 700; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.75); letter-spacing: .02em; }
+.btn.ag-rb, .btn.ag-play { padding: 0 !important; border-radius: 50% !important; justify-content: center; gap: 0; }
+.btn.ag-rb { width: 62px; height: 62px; margin: 12px 0; } /* centred on Play, labels on one line */
+.btn.ag-play { width: 86px; height: 86px; }
+.btn.ag-play .ic { margin-left: 5px; } .btn.ag-play .ic[width] { width: 34px; height: 34px; }
+.btn.ag-rb.on { box-shadow: 0 0 0 3px var(--agc), inset 0 1px 0 rgba(255,255,255,.25), 0 6px 16px -6px rgba(0,0,0,.6) !important; color: var(--agc); }
+.ag-sub { margin: 14px 0 0; text-align: center; font-size: 16px; font-weight: 700; color: var(--ink2); }
+.ag-body { display: flex; flex-direction: column; gap: 38px; padding: 22px 4px 0; }
+/* light mode: the picture keeps a dark foot under the white name and buttons (like a photo print), then the silver page */
+:root:is([data-tone="light"], [data-theme="light"]) .ag-img { -webkit-mask-image: none; mask-image: none; }
+:root:is([data-tone="light"], [data-theme="light"]) .ag-hero::after { background: linear-gradient(180deg, rgba(0,0,0,.22) 0%, transparent 26%, transparent 38%, rgba(6,8,12,.5) 70%, rgba(6,8,12,.78) 100%); }
+:root:is([data-tone="light"], [data-theme="light"]) .ag-hero.fb::after, :root:is([data-tone="light"], [data-theme="light"]) .ag-hero.none::after { background: linear-gradient(180deg, rgba(0,0,0,.12), transparent 30%, rgba(6,8,12,.42) 72%, rgba(6,8,12,.7) 100%); }
+:root:is([data-tone="light"], [data-theme="light"]) .ag-hero.none { background: #1b2230; }
+:root:is([data-tone="light"], [data-theme="light"]) .ag-hero { box-shadow: 0 22px 44px -26px rgba(20,30,45,.55); }
+.ag-h { margin: 0 0 14px; font-size: 26px; font-weight: 800; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 10px; color: var(--ink); }
+.ag-h::after { content: ''; flex: none; width: 34px; height: 4px; border-radius: 2px; background: var(--agc); align-self: center; margin-left: 4px; }
+.ag-h .faint { font-size: 17px; font-weight: 700; color: var(--ink3); }
+.ag-pair { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 34px; align-items: start; }
+.ag-lcard { display: flex; flex-direction: column; gap: 14px; padding: 14px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line2, var(--line)); cursor: pointer; box-shadow: 0 16px 34px -22px var(--shadow); transition: transform .3s var(--ease), border-color .2s; }
+.ag-lcard:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--agc) 55%, var(--line)); }
+.ag-lcov { display: block; aspect-ratio: 1; border-radius: 12px; background-color: var(--panel3) !important; box-shadow: 0 10px 26px -14px rgba(0,0,0,.8); }
+.ag-lt { display: flex; flex-direction: column; gap: 4px; } .ag-lt small { font-size: 13px; letter-spacing: .12em; font-weight: 800; color: var(--ink2); }
+.ag-lt b { font-size: 24px; line-height: 1.15; color: var(--ink); } .ag-lt span { font-size: 16px; color: var(--ink2); } .ag-lt em { font-style: normal; font-size: 14.5px; font-weight: 700; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; }
+.ag-songs { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 4px 22px; }
+.ag-song { display: grid; grid-template-columns: 26px 56px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 8px 6px 8px 8px; border-radius: 14px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.ag-song:hover { background: var(--hover); } .ag-song.on .ag-st b { color: var(--agc); }
+.ag-n { font-size: 15px; font-weight: 800; color: var(--ink3); text-align: center; } .ag-n .eqb { display: inline-flex; color: var(--agc); }
+.ag-scov { width: 56px; height: 56px; border-radius: 8px; background-color: var(--panel3) !important; box-shadow: 0 4px 12px -6px rgba(0,0,0,.7); }
+.ag-st { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .ag-st b, .ag-st small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-st b { font-size: 17px; color: var(--ink); } .ag-st small { font-size: 14.5px; color: var(--ink2); }
+.ag-get { font-size: 12.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line2, var(--line)); color: var(--ink); }
+.ag-more { width: 38px; height: 38px; color: var(--ink2); } .ag-more:hover { color: var(--ink); background: var(--panel2); }
+.ag-albs .scard b { font-size: 16px; } .ag-albs .scard .faint { font-size: 14px; color: var(--ink2); }
+.ag-ab { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); gap: 30px; padding: 22px 24px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); }
+.ag-bio p { margin: 0; font-size: 18px; line-height: 1.55; white-space: pre-line; color: var(--ink); max-width: 64ch; } .ag-bio p.faint { color: var(--ink2); }
+.ag-facts { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 18px; font-size: 16px; align-content: start; }
+.ag-facts dt { display: inline-flex; align-items: center; gap: 8px; color: var(--ink2); font-weight: 700; } .ag-facts dd { margin: 0; color: var(--ink); font-weight: 700; overflow-wrap: anywhere; } .ag-facts .linkbtn { font-size: 16px; }
+@media (max-width: 1180px) { .ag-pair { grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 24px; } .ag-songs { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 820px) { .ag-pair, .ag-ab { grid-template-columns: minmax(0, 1fr); } .ag-lcard { flex-direction: row; align-items: center; } .ag-lcov { width: 140px; flex: none; } .ag-ctl { gap: 18px; } }
+html[data-form="phone"] .ag-hero { border-radius: 18px; min-height: 360px; }
+/* the artist's CD Player: their CDs only, over their background */
+.agcd { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: calc(100vh - 190px); padding: 16px 18px 22px; border-radius: 26px; overflow: hidden; color: #fff; font-family: Arial, Helvetica, sans-serif; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.agcd.lt { color: #0d1117; }
+.agcd-top { align-self: stretch; display: flex; align-items: center; gap: 10px; }
+.agcd-k { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; letter-spacing: .18em; opacity: .9; }
+.agcd-stage { --ch: min(50vh, 500px); }
+.agcd-info { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; margin-top: 8px; }
+.agcd-info small { font-size: 13px; font-weight: 800; letter-spacing: .2em; opacity: .82; } .agcd-info h2 { margin: 0; font-size: clamp(26px, 2.8vw, 38px); letter-spacing: .04em; }
+.agcd-info p { margin: 0; font-size: 16px; font-weight: 700; opacity: .9; } .agcd-info .crow { justify-content: center; margin-top: 8px; }
+.agcd:not(.lt) .agcd-info, .agcd:not(.lt) .agcd-k { text-shadow: 0 1px 10px rgba(0,0,0,.55); }
+.agcd-strip { display: flex; gap: 10px; margin-top: 14px; padding: 8px; border-radius: 16px; background: rgba(0,0,0,.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); max-width: 100%; overflow-x: auto; }
+.agcd.lt .agcd-strip { background: rgba(255,255,255,.4); }
+.agcd-strip button { flex: none; width: 58px; height: 58px; padding: 0; border-radius: 9px; border: 2px solid transparent; overflow: hidden; opacity: .7; transition: opacity .2s, border-color .2s; }
+.agcd-strip button span { display: block; width: 100%; height: 100%; } .agcd-strip button.on, .agcd-strip button:hover { opacity: 1; } .agcd-strip button.on { border-color: currentColor; }
+.agcd-empty { margin: auto; text-align: center; letter-spacing: .16em; font-size: 15px; } .agcd-empty p { letter-spacing: 0; font-size: 16px; opacity: .85; }
+.agcd .cp-3d::before { background: radial-gradient(closest-side, rgba(255,255,255,.10), transparent); }
+
+/* ===== Profile window (bh-artist-desk): like X and Instagram. Header picture, round picture over it, name, @username, bio, facts,
+   counts, tabs. Someone else's profile uses the same layout with Follow. */
+#modal.pfm { width: min(860px, calc(100% - 32px)); padding: 0 0 18px; gap: 0; max-height: calc(100% - 32px); font-family: Arial, Helvetica, sans-serif; }
+#modal.pfm > .crow { padding: 0 22px; }
+#modal.pfm .pf { display: flex; flex-direction: column; }
+#modal.pfm .pf > :not(.pfx-ban):not(.pfe) { margin-left: 26px; margin-right: 26px; }
+.pfx-ban { position: relative; height: 200px; flex: none; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 45%, var(--panel3)), var(--panel2) 55%, var(--panel)) center / cover; border-bottom: 1px solid var(--line); }
+.pfx-banedit { position: absolute; right: 14px; top: 14px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(8,10,14,.55); border: 1px solid rgba(255,255,255,.25); }
+.pfx-banedit:hover { background: rgba(8,10,14,.75); }
+.pfx-r1 { display: flex; align-items: flex-end; gap: 10px; margin-top: -66px; position: relative; flex-wrap: wrap; }
+.pfx-r1 .btn { margin-bottom: 4px; font-size: 15px; } .pfx-r1 .grow { flex: 1; }
+.pfx-av { position: relative; width: 134px; height: 134px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 52px; font-weight: 800; color: var(--ink); background: var(--panel3) center / cover; border: 5px solid var(--panel); box-shadow: 0 10px 26px -12px var(--shadow); padding: 0; }
+button.pfx-av[data-act="acct-pic"] { cursor: pointer; }
+.pfx-cam { position: absolute; inset: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #fff; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .2s; font-size: 13px; font-weight: 700; }
+.pfx-cam .ic { flex: none; width: 22px; height: 22px; } .pfx-av:hover .pfx-cam, .pfx-av:focus-visible .pfx-cam, .pfx-av:not([style*="url"]) .pfx-cam { opacity: 1; } .pfx-av:not([style*="url"]) .pfx-cam { background: rgba(0,0,0,.28); }
+.pfx-nm { margin: 12px 0 0; display: flex; align-items: center; gap: 8px; font-size: 28px; line-height: 1.15; color: var(--ink); overflow-wrap: anywhere; }
+.pfx-seal { display: inline-flex; }
+.pfx-hd { margin: 2px 0 0; font-size: 16px; color: var(--ink2); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pfx-fy { font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--panel3); color: var(--ink2); display: inline-flex; align-items: center; gap: 4px; }
+.pfx-bio { margin: 12px 0 0; font-size: 17px; line-height: 1.45; color: var(--ink); white-space: pre-line; max-width: 62ch; }
+.pfx-meta { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15.5px; color: var(--ink2); } .pfx-meta span { display: inline-flex; align-items: center; gap: 6px; } .pfx-meta .linkbtn { color: var(--accent); text-decoration: none; font-weight: 700; } .pfx-meta .linkbtn:hover { text-decoration: underline; }
+.pfx-roles { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pfx-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: 13.5px; font-weight: 700; background: var(--panel2); border: 1px solid var(--line); color: var(--ink); } .pfx-chip.art { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.pfx-cnt { margin: 12px 0 0; display: flex; gap: 20px; font-size: 16px; color: var(--ink2); } .pfx-cnt b { color: var(--ink); font-size: 17px; }
+.pfx-tabs { display: flex; gap: 4px; margin-top: 18px; border-bottom: 1px solid var(--line2, var(--line)); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } .pfx-tabs::-webkit-scrollbar { display: none; }
+.pfx-tabs button { position: relative; padding: 12px 16px 13px; font-size: 16px; font-weight: 700; color: var(--ink2); white-space: nowrap; border-radius: 10px 10px 0 0; }
+.pfx-tabs button:hover { color: var(--ink); background: var(--hover); } .pfx-tabs button.on { color: var(--ink); }
+.pfx-tabs button.on::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -1px; height: 4px; border-radius: 2px; background: var(--accent); }
+.pfx-tab { padding-top: 14px; min-height: 160px; }
+.pfx-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 34px 12px; font-size: 16px; } .pfx-empty b { font-size: 19px; color: var(--ink); } .pfx-empty p { margin: 0; color: var(--ink2); } .pfx-empty .btn { margin-top: 8px; }
+.pfx-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; border-radius: 12px; overflow: hidden; }
+.pfx-gi { position: relative; aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; background: var(--panel3); }
+.pfx-gc { position: absolute; inset: 0; display: block; background: var(--panel3) center / cover; } .pfx-gc img, .pfx-gc .acard-ph { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pfx-go { position: absolute; inset: auto 0 0 0; display: flex; flex-direction: column; gap: 2px; padding: 26px 12px 10px; text-align: left; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.78)); opacity: 0; transition: opacity .2s; }
+.pfx-gi:hover .pfx-go, .pfx-gi:focus-visible .pfx-go { opacity: 1; } .pfx-go b { font-size: 15px; } .pfx-go small { font-size: 12.5px; opacity: .9; }
+.pfx-post { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--line); }
+.pfx-pav { width: 48px; height: 48px; border-radius: 50%; background: var(--panel3) center / cover; display: grid; place-items: center; font-weight: 800; font-size: 19px; }
+.pfx-pb header { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .pfx-pb header b { font-size: 16px; } .pfx-pb header span { font-size: 14.5px; color: var(--ink2); }
+.pfx-pb p { margin: 4px 0 0; font-size: 16.5px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.pfx-pimgs { display: grid; gap: 4px; margin-top: 10px; border-radius: 14px; overflow: hidden; grid-template-columns: 1fr 1fr; } .pfx-pimgs.n1 { grid-template-columns: 1fr; } .pfx-pimgs span { aspect-ratio: 16 / 10; background: var(--panel3) center / cover; }
+.pfx-pb footer { display: flex; gap: 22px; margin-top: 8px; font-size: 14px; color: var(--ink2); } .pfx-pb footer span { display: inline-flex; align-items: center; gap: 6px; }
+.pfx-moreb { justify-content: center; padding: 12px 0; }
+.pfx-rels { margin-bottom: 0; }
+.pf .pfx-err { margin: 6px 0 0; min-height: 1em; font-size: 15px; font-weight: 700; color: #ff7a7a; }
+:root:is([data-tone="light"], [data-theme="light"]) .pf .pfx-err { color: #b3261e; }
+/* Edit profile: a sheet in the same window */
+.pfe { display: flex; flex-direction: column; gap: 6px; }
+.pfe-body { display: flex; flex-direction: column; gap: 6px; padding: 0 26px; min-width: 0; }
+.ag .grow, .agcd .grow, .pf .grow { flex: 1; }
+.pfe-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.pfe-top h2 { flex: 1; margin: 0; font-size: 20px; }
+.pfe .pfx-ban { display: grid; place-items: center; } .pfx-banb { display: flex; gap: 8px; }
+.pfe .pfx-r1 { align-items: flex-end; gap: 14px; margin-bottom: 6px; } .pfe-hint { padding-bottom: 12px; font-size: 14px; color: var(--ink2); }
+.pfe .field { font-size: 16px; } .pfe .lab { margin-top: 10px; font-size: 13px; }
+.pfe .pf-h { margin-top: 22px; }
+/* your artist profile and its page editor */
+.pfa-on { display: flex; gap: 18px; padding: 20px; border-radius: 18px; background: var(--panel2); border: 1px solid var(--line); }
+.pfa-on h3 { margin: 0 0 6px; font-size: 21px; } .pfa-on p { margin: 0 0 10px; font-size: 16px; line-height: 1.45; color: var(--ink2); } .pfa-on .crow { flex-wrap: nowrap; } .pfa-on .field { font-size: 16px; }
+.pfa-ic { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--panel3); color: var(--accent); }
+.pfa { display: flex; flex-direction: column; gap: 8px; }
+.pfa-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pfa-head { padding: 16px 18px; border-radius: 18px; background: var(--panel2); border: 1px solid var(--line); }
+.pfa-head h3 { margin: 0; font-size: 22px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .pfa-head p { margin: 4px 0 0; font-size: 15px; }
+.pfa-live { font-size: 12.5px; font-weight: 800; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px; color: #0b2a12; background: #63d77d; }
+.pfa-h { margin: 18px 0 4px; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .pfa-h .faint { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.pfa .field { font-size: 16px; } .pfa .crow .field { flex: 1; min-width: 180px; } .pfa-note { margin: 0; font-size: 14px; }
+.pfa-hero { display: grid; grid-template-columns: minmax(0, 1fr) 58px; gap: 12px; align-items: stretch; }
+.pfa-hprev { height: 190px; border-radius: 14px; background: var(--panel3) 50% 30% / cover no-repeat; border: 1px solid var(--line); display: grid; place-items: center; text-align: center; padding: 12px; font-size: 15px; }
+.pfa-vs { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; font-size: 12px; font-weight: 700; color: var(--ink2); }
+.pfa-vs input { writing-mode: vertical-lr; direction: ltr; width: 28px; flex: 1; accent-color: var(--accent); margin: 0; }
+.pfa-two { margin-top: 6px; } .pfa input[type="color"] { width: 54px; height: 38px; padding: 2px; border-radius: 10px; border: 1px solid var(--line2, var(--line)); background: var(--field); }
+.pfa-top { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; max-height: 240px; overflow: auto; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--field); }
+.pfa-ts { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 8px; align-items: center; padding: 7px 9px; border-radius: 9px; cursor: pointer; }
+.pfa-ts:hover { background: var(--hover); } .pfa-ts.on { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.pfa-ts input { grid-row: span 2; accent-color: var(--accent); width: 16px; height: 16px; } .pfa-ts b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pfa-ts small { font-size: 13px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pfa-secs { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 16px; }
+.pfa-bg { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: start; } .pfa-bg p { margin: 8px 0 0; }
+.pfa-bgprev { height: 112px; border-radius: 14px; display: grid; place-items: center; color: rgba(255,255,255,.85); border: 1px solid var(--line); }
+.pfa-bgc { margin-top: 10px; }
+.pfa-save { position: sticky; bottom: 0; z-index: 2; margin-top: 14px; padding: 6px 0 2px; flex-wrap: nowrap; pointer-events: none; } .pfa-save > * { pointer-events: auto; }
+.pfa-save .btn { box-shadow: 0 10px 26px -8px rgba(0,0,0,.6); } .pfa-save .faint:not(:empty) { font-size: 14px; padding: 6px 12px; border-radius: 999px; background: var(--panel2); color: var(--ink); }
+@media (max-width: 700px) { .pfx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pfa-bg { grid-template-columns: minmax(0, 1fr); } #modal.pfm .pf > :not(.pfx-ban):not(.pfe) { margin-left: 16px; margin-right: 16px; } }
 </style>
 
 <div class="cgbg" id="cgbg" aria-hidden="true"></div>
@@ -3578,7 +3738,9 @@ const IC = {
   eq: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6', star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',
   mail: 'M3 6h18v12H3zM3 6l9 7 9-7', pen: 'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', mic: 'M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4',
   import: 'M12 3v12M7 10l5 5 5-5M4 21h16', grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01', image: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01',
-  save: 'M12 4v11M7 10l5 5 5-5M5 20h14', lib: 'M4 4v16M9 4v16M14 4l5 16'
+  save: 'M12 4v11M7 10l5 5 5-5M5 20h14', lib: 'M4 4v16M9 4v16M14 4l5 16',
+  userPlus: 'M15 20a6 6 0 0 0-12 0M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 7v6M16 10h6', userCheck: 'M15 20a6 6 0 0 0-12 0M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM16 10l2 2 4-4',
+  pin: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'
 };
 const FILLED = new Set(['play', 'pause', 'next', 'prev']);
 const ico = (n, sz = 18) => `<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${FILLED.has(n) ? 'currentColor' : 'none'}" stroke="${FILLED.has(n) ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
@@ -4866,7 +5028,7 @@ function renderMainX() { requestAnimationFrame(applySlides); if (S.view === 'cd'
   const kept = enter && keepable(vkey) && PAGES.get(vkey); PAGES.delete(vkey);
   if (enter && S.view === 'collection' && window.tpDesktop && tpDesktop.pdir) { const c = col(S.colId); if (c && !c.remote && !c.savedAt && !isFolder(c) && !(UI.autoSaved = UI.autoSaved || new Set()).has(c.id)) { UI.autoSaved.add(c.id); setTimeout(() => saveToDataFolder(c, { quiet: true }).then(() => { if (S.view === 'collection' && S.colId === c.id) renderMain(); }).catch(() => { }), 800); } }
   if (S.view !== 'launcher') { UI.flScreen = false; if (UI.lRecent && UI.lRecent !== 'busy') UI.lRecentStale = true; else UI.lRecent = null; }
-  if (S.view !== 'store' && (UI.spId || UI.spArtist || UI.srvOpen)) { UI.spId = null; UI.spArtist = null; spLeave(); }
+  if (S.view !== 'store' && (UI.spId || UI.spArtist || UI.srvOpen || UI.ag)) { UI.spId = null; UI.spArtist = null; UI.ag = null; spLeave(); }
   if (S.view !== 'cdplayer') UI.cpBare = false; /* hidden controls (H) come back once you leave the CD Player */
   if (S.view !== 'cdplayer' && UI.cpOn) { UI.cpOn = false; spLeave(); } // leaving the Launcher closes the FL Studio screen; recent list reloads on return
   modGate(); modTick();
@@ -5287,7 +5449,7 @@ function openModal(kind, id, x = {}) {
     h = `<h2>Adjust lending time</h2><p class="faint small" style="margin:0">${esc(c.name)} is with ${esc(handleOf(a.loan.to))} until ${new Date(a.loan.until).toLocaleString()}.</p>
     <label class="lab">Give it back in</label>${seg('lnfor', LOAN_TIMES, '604800000', 'ln-for', 'full')}<p class="faint small" style="margin:6px 0 0">Counted from now.</p>`;
   } else if (kind === 'profile') {
-    h = `<div class="pf">${profileHTML()}</div>`;
+    if (!UI.pf) UI.pf = { h: null, tab: 'posts' }; h = `<div class="pf">${profileHTML()}</div>`;
   } else if (kind === 'onboard') {
     const P = UI.acctProfile || {}, R = new Set(String(P.roles || '').split(',').filter(Boolean));
     h = `<h2>Set up your account</h2><p class="faint small" style="margin:-4px 0 12px">Choose the name people find you by and your roles. You can change these later in your profile (your picture, top right).</p>
@@ -5381,6 +5543,7 @@ function openModal(kind, id, x = {}) {
   }
   md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end">${EDIT_KINDS.includes(kind) && !x.isNew ? '<button class="btn edit-rev" data-act="edit-revert" title="Put everything back the way it was when this window opened">Revert changes</button><span class="grow"></span>' : ''}<button class="btn" data-act="${EDIT_KINDS.includes(kind) && !x.isNew ? 'edit-cancel' : 'close-modal'}">${kind === 'import' || kind === 'profile' || kind === 'cloudmgr' || kind === 'themes' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' || kind === 'zipdone' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'utmatch' ? `<button class="btn primary" data-act="ut-apply" id="ut-apply" ${UI.ut && UI.ut.res ? '' : 'disabled'}>Apply</button>` : ''}${kind === 'cdkit' ? `<button class="btn primary" data-act="cd-kitgo">${ico('down', 14)} Export</button>` : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'folddel' ? folderDelBtns(id) : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}${kind === 'look' || kind === 'looktext' ? '<button class="btn primary" data-act="edit-save">Save</button>' : ''}</div>`;
   md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle' || kind === 'family' || kind === 'cloudmgr' || kind === 'utmatch'); md.classList.toggle('xwide', kind === 'cloudmgr' || kind === 'themes'); md.classList.toggle('covm', kind === 'covers' || kind === 'covcam' || kind === 'trackmenu' || kind === 'ficon'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
+  md.classList.toggle('pfm', kind === 'profile'); /* bh-artist-desk: the profile window, header picture edge to edge */
   md.classList.toggle('dsm', kind === 'details'); if (kind !== 'details') md.classList.remove('dsv'); /* Song Details sheet (bh-details) */
   if (kind === 'qr') qrStart();
   if (kind === 'addtrack') setTimeout(() => { const i = $('#at-q'); if (i) i.focus(); }, 60);
@@ -10230,7 +10393,7 @@ const followBtn = (name, user) => `<button class="btn sm ${isFollowing(name) ? '
 function srvArtistsHTML(R) { // every artist with something in the Store, with Follow
   const by = new Map(); R.forEach(r => { const k = String(r.artist || '').trim().toLowerCase(); if (!k) return; const a = by.get(k) || { name: r.artist, user: null, n: 0, cover: r }; a.n++; if (r.artist_user) a.user = r.artist_user; by.set(k, a); });
   const A = [...by.values()].sort((a, b) => (isFollowing(b.name) - isFollowing(a.name)) || b.n - a.n); if (!A.length) return '';
-  return `<h3 class="srow-h">Artists</h3><div class="sart-row">${A.map(a => `<div class="sart"><button class="sart-av" data-act="srv-artist" data-k="${esc(a.name)}" title="${esc(a.name)}">${artAv(a.name, 'art-mid')}</button><b>${esc(a.name)}</b><small>${a.user ? '@' + esc(a.user) + ' · ' : ''}${plural(a.n, 'release')}</small>${followBtn(a.name, a.user)}</div>`).join('')}</div>`; }
+  return `<h3 class="srow-h">Artists</h3><div class="sart-row">${A.map(a => `<div class="sart"><button class="sart-av" data-act="srv-artist" data-k="${esc(a.name)}" data-id="${esc(a.user || '')}" title="${esc(a.name)}">${artAv(a.name, 'art-mid')}</button><b>${esc(a.name)}</b><small>${a.user ? '@' + esc(a.user) + ' · ' : ''}${plural(a.n, 'release')}</small>${followBtn(a.name, a.user)}</div>`).join('')}</div>`; }
 function srvTap(st) { // one click flips the case over; keep clicking and it spins, faster, until it's dizzy
   const now = performance.now(), cur = UI.srvSpin ? (UI.srvSpin.to ?? C3.ty) : C3.ty, base = Math.round(cur / Math.PI) * Math.PI;
   UI.srvTaps = (UI.srvTaps || []).filter(t => now - t < 1200); UI.srvTaps.push(now);
@@ -10307,6 +10470,7 @@ function cpIslHTML(c) {
 function cpIslPaint() { const el = $('#cp-isl'); if (!el) return; const c = cpList()[UI.cpI || 0]; if (c) el.innerHTML = cpIslHTML(cdLink(c) || c); }
 function cpStep(k) { const L = cpList(); if (L.length < 2) return; UI.cpI = ((UI.cpI || 0) + k + L.length) % L.length; UI.cpId = L[UI.cpI].id; UI.cpOpen = UI.cpDisc = false; if (C3) { C3.tx = .06; C3.ty = 0; } UI.swayBase = 0; UI.spT = 0; UI.spHeld = false; renderMain(); }
 function renderStore(m) {
+  if (UI.ag && !UI.srvOpen) return renderArtistPage(m); /* bh-artist-desk */
   if (!UI.srv) { storeLoad(); m.innerHTML = `<header class="head"><div><h1>${esc(srvFrontSaved().pageTitle || 'Music Store')}</h1><p class="faint">Loading…</p></div></header>`; return; }
   storeLoad(); const R = UI.srv, open = UI.srvOpen && R.find(r => r.id === UI.srvOpen);
   const card = (r, n) => `<div class="scard" style="--n:${n}" data-act="srv-open" data-id="${r.id}" role="button" tabindex="0"><div class="acard-art"><span class="srv-art-i" style="${srvCover(r)}"${r.cover ? lodAttr(STORE_API + r.cover, 200) : ''}></span></div><b>${esc(r.title)}</b><span class="faint small">${esc(r.artist)}${(r.songs || []).length ? ' · ' + plural(r.songs.length, 'song') : ''}</span><span class="sprice">${srvOwned(r) ? seal(13) + ' Owned' : srvPrice(r)}</span></div>`;
@@ -10323,14 +10487,14 @@ function renderStore(m) {
       : open.checkout ? (UI.srvBuy && UI.srvBuy.id === open.id && srvOn() ? `<button class="srv-cta" data-act="srv-paycheck" data-id="${open.id}">Check for your purchase</button><p class="srv-fine">Finish paying in your browser. The album arrives here, sealed, once the payment goes through.</p>`
         : `<button class="srv-cta" data-act="srv-pay" data-id="${open.id}">${srvOn() ? 'Buy ' + usd((open.price || 0) / 100) : 'Sign in to buy'}</button><p class="srv-fine">Card payment through Stripe, in your browser. One copy per account.</p>`) // paid checkout (bh-charts)
       : `<div class="srv-row">${qty}<button class="srv-cta" data-act="srv-buy" data-id="${open.id}">Buy${q > 1 ? ' ' + q + ' copies' : ''} · ${tot}</button></div>${q > 1 ? `<p class="srv-fine">One is yours. ${q > 2 ? 'The other ' + (q - 1) + ' come as gift codes' : 'The other one comes as a gift code'} to send to friends.</p>` : ''}`;
-    m.innerHTML = `<nav class="srv-crumbs"><button data-act="srv-back">Music Store</button>${ico('chevR', 12)}<button data-act="srv-artist" data-k="${esc(open.artist)}">${esc(open.artist)}</button>${ico('chevR', 12)}<span>${esc(open.title)}</span></nav>
+    m.innerHTML = `<nav class="srv-crumbs"><button data-act="srv-back">Music Store</button>${ico('chevR', 12)}<button data-act="srv-artist" data-k="${esc(open.artist)}" data-id="${esc(open.artist_user || '')}">${esc(open.artist)}</button>${ico('chevR', 12)}<span>${esc(open.title)}</span></nav>
       <section class="srv-pd">
         <div class="srv-stagewrap"><div class="srv-stage" id="srv-stage" ${c3Off() ? '' : 'title="Tap to flip · keep tapping to spin · hold to turn"'}><div class="sp-3d" id="sp-3d"></div></div>
           <div class="srv-stagebar" ${c3Off() ? 'hidden' : ''}><div class="seg" id="srv-mk" title="Switch with M">${[[0, 'Case'], [1, 'Disc out']].map(([k, l]) => `<button class="${!!UI.srvDisc === !!k ? 'on' : ''}" data-act="srv-disc" data-k="${k}">${l}</button>`).join('')}</div><span class="faint small">Tap to flip · keep tapping to spin · hold to turn it any way</span></div></div>
         <div class="srv-buy">
           <small class="srv-kind">${open.size ? 'Limited edition · digital album' : 'Digital album'}</small>
           <h1>${esc(open.title)}</h1>
-          <button class="srv-by" data-act="srv-artist" data-k="${esc(open.artist)}" title="More from ${esc(open.artist)}">${esc(open.artist)}</button>
+          <button class="srv-by" data-act="srv-artist" data-k="${esc(open.artist)}" data-id="${esc(open.artist_user || '')}" title="${open.artist_user ? esc(open.artist) + '’s artist page' : 'More from ' + esc(open.artist)}">${esc(open.artist)}</button>
           <div class="srv-price">${open.free ? 'Free' : usd((open.price || 0) / 100) + ' <small>USD</small>'}</div>
           <p class="srv-fine">${seal(13)} Verified copy, numbered${open.size ? ` · ${left} of ${open.size} left` : ''}</p>
           ${btn}
@@ -10339,7 +10503,7 @@ function renderStore(m) {
           <details class="srv-acc"><summary>Details${ico('chevD', 16)}</summary>${open.description ? `<p>${esc(open.description)}</p>` : ''}<dl class="srv-dl"><dt>Format</dt><dd>Digital album, downloads to your library</dd><dt>Copies</dt><dd>${open.size ? open.size.toLocaleString() + ' numbered copies' : 'Unlimited, each one numbered'}</dd>${open.created ? `<dt>Released</dt><dd>${new Date(open.created).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</dd>` : ''}<dt>Artist</dt><dd>${esc(open.artist)}</dd></dl></details>
         </div>
       </section>
-      ${more.length ? `<h3 class="srow-h srv-more-h">More from ${esc(open.artist)}<button class="linkbtn" data-act="srv-artist" data-k="${esc(open.artist)}">See all</button></h3><div class="sgrid">${more.map(card).join('')}</div>` : ''}`;
+      ${more.length ? `<h3 class="srow-h srv-more-h">More from ${esc(open.artist)}<button class="linkbtn" data-act="srv-artist" data-k="${esc(open.artist)}" data-id="${esc(open.artist_user || '')}">See all</button></h3><div class="sgrid">${more.map(card).join('')}</div>` : ''}`;
     srvStage(open); return;
   }
   if (UI.srvArtist) { // the artist's page: everything they have in the Store
@@ -11710,6 +11874,9 @@ function acctLibSync(now) {
     if (now && r && r.ok) toast('Library list saved to your account'); if (S.view === 'settings') renderMain(); }, now ? 0 : 60000);
 }
 /* usernames: picked once you sign in; reserved ones are held and awarded on the Compass release site */
+function acctUserRow() { const u = (UI.acctProfile || {}).username;
+  return setRow('Username', u ? `<b>@${esc(u)}</b> · how people find and invite you.` : 'Pick the name people find you by. 2 to 20 letters, numbers, _ or .',
+    `<div class="crow"><input class="field" id="acct-name" placeholder="${u ? 'New username' : 'username'}" autocomplete="off" style="width:160px"><button class="btn sm ${u ? '' : 'primary'}" data-act="acct-name">${u ? 'Change' : 'Claim'}</button></div>`); }
 function acctNameRows(A) {
   const P = UI.acctProfile || {}, u = P.username;
   let h = setRow('Username', u ? `<b>@${esc(u)}</b> · how people find and invite you.` : 'Pick the name people find you by. 2 to 20 letters, numbers, _ or .',
@@ -11721,7 +11888,7 @@ function acctNameRows(A) {
 }
 /* account button, top right on every page: picture (or initial); click for your stats. Friends go here later. */
 function acctChip() {
-  if (UI.modal && UI.modal.kind === 'profile' && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.pf input'))) { const pf = $('.pf'); if (pf) pf.innerHTML = profileHTML(); }
+  if (UI.modal && UI.modal.kind === 'profile' && !(UI.pf && UI.pf.edit) && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.pf input, .pf textarea, .pf select'))) { const pf = $('#modal .pf'); if (pf) pf.innerHTML = profileHTML(); }
   const b = $('#acctchip'); if (!b) return; const A = UI.acct || {}, P = UI.acctProfile || {}, nm = P.username || myArtist() || 'Me';
   b.style.backgroundImage = P.avatar ? `url(${P.avatar})` : ''; b.textContent = P.avatar ? '' : nm.slice(0, 1).toUpperCase(); b.classList.toggle('off', !A.signedIn);
 }
@@ -11748,15 +11915,290 @@ function collectionHTML() { // what you own: digital albums (each a numbered cop
   const albums = S.cols.filter(c => isMine(c) && isVerified(c)), cur = curSkin();
   return `<h3 class="pf-h">Digital albums <span class="faint">${albums.length}</span></h3>${albums.length ? `<div class="pf-alb">${albums.map(c => `<button class="pf-a" data-act="col" data-id="${c.id}" title="${esc(c.name)} · ${esc(copyLabel(c))}"><span class="pf-cov">${albumArt(c)}</span><b>${esc(c.name)}</b><small>${esc(copyLabel(c).replace('Verified · ', ''))}</small></button>`).join('')}</div>` : '<p class="faint small">Albums from the Music Store appear here.</p>'}
     <h3 class="pf-h">Themes <span class="faint">${THEMES.filter(t => themeOwned(t.id)).length}</span><button class="btn sm" data-act="themes-open" style="margin-left:auto">All themes</button></h3><div class="pf-th">${THEMES.filter(t => themeOwned(t.id)).map(t => `<button class="pf-t ${cur === t.id ? 'on' : ''}" data-act="pref-skin" data-k="${t.id}" title="${esc(t.desc)}"><span class="th-sw" style="--a:${t.sw[0]};--b:${t.sw[1]};--c:${t.sw[2]}"><i></i><i></i><i></i></span><b>${esc(t.name)}</b><small>${cur === t.id ? 'In use' : esc(t.how === 'Free' ? 'Free' : t.how)}</small></button>`).join('')}</div>`; }
-function profileHTML() { const A = UI.acct || {}, P = UI.acctProfile || {};
-  const artist = setRow('Main artist name', 'Used when a project has no artist.', `<input class="field" id="set-artist" data-cc="artist" value="${esc(S.concept.artist === 'Artist Name' ? '' : S.concept.artist || '')}" placeholder="${esc(artistOf())}" autocomplete="off">`)
-    + setRow('Verified badge', 'Check mark next to your name.', `<label class="check"><input type="checkbox" data-cc="verified" ${S.concept.verified ? 'checked' : ''}><span>Verified artist</span></label>`);
-  const head = `<div class="pf-head"><button class="pf-av" data-act="${A.signedIn ? 'acct-pic' : 'acct-in'}" title="${A.signedIn ? 'Change your picture' : 'Sign in'}" style="${P.avatar ? `background-image:url(${P.avatar})` : ''}">${P.avatar ? '' : esc((P.username || myArtist() || 'M').slice(0, 1).toUpperCase())}</button>
-    <div><h2>${esc(A.signedIn ? (A.name || 'Your profile') : 'Your profile')}</h2><p class="faint small">${P.username ? '@' + esc(P.username) : A.signedIn ? 'No username' : 'Not signed in'}${A.email ? ' · ' + esc(A.email) : ''}</p></div></div>`;
-  if (!A.available) return head + artist + collectionHTML();
-  if (!A.signedIn) return head + collectionHTML() + setRow('Account', 'Sign in to claim a username, back up your profile and use online features.', `<button class="btn sm primary" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`) + artist;
-  return head + acctNameRows(A) + artist + collectionHTML() + setRow('Account', `${esc(A.name || '')}${A.name && A.email ? ' · ' : ''}${esc(A.email || '')}`, `<div class="crow">${A.photo ? `<img class="acct-pic" src="${esc(A.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<button class="btn sm" data-act="acct-out">Sign out</button></div>`);
+/* ---------- artist pages (bh-artist-desk) ----------
+   An artist's own screen inside the Store (GET /v1/artist/:handle): a hero picture fading into the page, the name large and centred,
+   a big round Play between the CD Player (only this artist's CDs, over their own background) and Follow, then the latest release,
+   Top Songs, Albums and About. It is a screen, not a page: it keeps its Back button (the sidebar still leaves it).
+   Store links with release.artist_user open it; artists that aren't linked keep the name-based artist view. */
+const cssUrl = u => /^[\w\-./:?=&%+,;~]+$/.test(u || '') ? u : '';
+const apNum = n => { n = +n || 0; return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n); };
+const apLum = h => { const m = /^#([0-9a-f]{6})$/i.exec(h || ''); if (!m) return 0; const v = parseInt(m[1], 16), f = c => { c /= 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }; return .2126 * f(v >> 16) + .7152 * f((v >> 8) & 255) + .0722 * f(v & 255); };
+const apHex = v => /^#[0-9a-f]{6}$/i.test(v || '') ? v.toLowerCase() : '';
+const apSigned = () => !!(UI.tokTest && UI.tokTest.json) || !!(UI.acct && UI.acct.signedIn);
+/* the server: signed in, with your account (it then says whether you follow someone); signed out, the public answer */
+async function apiGet(p) {
+  if (apSigned()) { const r = await srvJson('GET', p).catch(e => ({ ok: false, error: String(e && e.message || e) })); return r || { ok: false, error: "Couldn't reach Compass" }; }
+  try { const x = await fetch(STORE_API + p), j = await x.json().catch(() => ({})); return x.ok ? { ok: true, data: j } : { ok: false, error: j.error || 'The server said ' + x.status }; }
+  catch (e) { return { ok: false, error: "Couldn't reach Compass. Check your connection." }; }
 }
+const agRel = (d, id) => ((d && d.releases) || []).find(r => r.id === id) || null;
+const agYear = r => r && r.created ? new Date(r.created).getFullYear() : '';
+// a release's cover as a style + lazy-load attributes: your own copy's cover when you have the album (already on this computer), else the Store's
+function agCov(r, px) { const c = r && r.id && srvOwned(r), u = c && (artOf(c) || artFull(c));
+  if (u) return `style="background:url('${lod(u, px)}') center/cover"${lodAttr(u, px)}`; return `style="${srvCover(r || {}, px)}"${r && r.cover ? lodAttr(STORE_API + r.cover, px) : ''}`; }
+// a top song you can play: the track in your copy of that album (by title, else by its place on the album)
+function agTrack(d, t) { const rel = agRel(d, t.release), c = rel && srvOwned(rel); if (!c || isSealed(c)) return null; const ts = colTracks(c), want = srvSong(t.song).trim().toLowerCase(), i = (rel.songs || []).indexOf(t.song);
+  return ts.find(x => String(x.title || '').trim().toLowerCase() === want) || (i >= 0 ? ts[i] : null) || null; }
+const agTopIds = d => (d.top || []).map(t => agTrack(d, t)).filter(Boolean).map(t => t.id);
+function artOpen(h, o = {}) { // o.prof {h, tab}: opened from a profile window (Back goes back to it)
+  h = String(h || '').trim().replace(/^@+/, '').toLowerCase(); if (!h) return;
+  if (UI.modal && UI.modal.kind === 'profile') closeModal();
+  spLeave(); const same = UI.ag && UI.ag.h === h && !o.prof; /* from a profile window: Back goes to that window */
+  const back = same ? UI.ag.back : { view: S.view, srvOpen: UI.srvOpen || null, srvArtist: UI.srvArtist || null, colId: S.colId, prof: o.prof || null };
+  UI.ag = { h, d: (UI.agCache || {})[h] || null, back, cd: false, cdI: 0 }; UI.srvOpen = null; UI.srvArtist = null; S.view = 'store'; refresh(); const mn = $('#main'); if (mn) mn.scrollTop = 0; artLoad(h);
+}
+async function artLoad(h) { const A = UI.ag; if (!A || A.h !== h) return; const r = await apiGet('/v1/artist/' + encodeURIComponent(h)); if (UI.ag !== A) return;
+  if (r && r.ok && r.data && r.data.handle) { A.d = r.data; A.err = null; (UI.agCache = UI.agCache || {})[h] = r.data; } else if (!A.d) A.err = (r && r.error) || "Couldn't load this artist";
+  if (S.view === 'store' && UI.ag === A && !UI.srvOpen && !A.cd) renderMain(); }
+function agBack() { const A = UI.ag; if (!A) return; spLeave(); UI.ag = null; const b = A.back || {};
+  S.view = b.view && b.view !== 'store' ? b.view : 'store'; UI.srvOpen = b.view === 'store' ? b.srvOpen : null; UI.srvArtist = b.view === 'store' ? b.srvArtist : null; if (b.colId) S.colId = b.colId; if (S.view === 'collection' && !col(S.colId)) S.view = 'library';
+  refresh(); if (b.prof) openProfile(b.prof.h, b.prof.tab); }
+const agFollowing = d => d.profile ? d.following === 'ok' || d.following === 'pending' : isFollowing(d.name);
+async function agFollow() { const A = UI.ag, d = A && A.d; if (!d || d.self) return;
+  if (!d.profile) { act('art-follow', { dataset: { k: d.name, id: d.handle } }); return; } // no Compass profile yet: followed on this device, like the Store does
+  if (!apSigned()) { toast('Sign in to follow ' + d.name); return; }
+  const on = agFollowing(d), r = await srvJson(on ? 'DELETE' : 'POST', '/v1/follow/' + encodeURIComponent(d.handle));
+  if (!r || !r.ok) return toast((r && r.error) || "Couldn't reach Compass. Try again.");
+  const was = d.following; d.following = r.data ? r.data.following ?? null : null; const dn = (was === 'ok' ? -1 : 0) + (d.following === 'ok' ? 1 : 0); d.followers = Math.max(0, (d.followers || 0) + dn); if (UI.acctSrv && UI.acctSrv.counts) UI.acctSrv.counts.following = Math.max(0, (UI.acctSrv.counts.following || 0) + dn);
+  S.follows = (S.follows || []).filter(f => !sameArt(f.name, d.name)); if (d.following) S.follows.push({ name: d.name, user: d.handle, at: Date.now() }); save(); // the Store's Follow buttons agree
+  toast(on ? 'Unfollowed ' + d.name : d.following === 'pending' ? 'Asked to follow ' + d.name : 'Following ' + d.name); if (S.view === 'store' && UI.ag === A) renderMain();
+}
+// Play: the top songs from albums you own; nothing owned yet: the album to get, the way the Store sells it
+function agPlay(from) { const d = UI.ag && UI.ag.d; if (!d) return; const ids = agTopIds(d);
+  if (ids.length) { if (ids.includes(S.cur) && from == null) { toggle(); renderMain(); return; } /* playing or paused on one of them: pause or carry on */ const at = from != null ? ids.indexOf(from) : 0; playQueue(at > 0 ? [...ids.slice(at), ...ids.slice(0, at)] : ids, false); renderMain(); return; }
+  const sealedC = (d.top || []).map(t => srvOwned(agRel(d, t.release) || {})).find(c => c && isSealed(c)); if (sealedC) return sealedGo(sealedC);
+  const r0 = agRel(d, ((d.top || [])[0] || {}).release) || d.latest || (d.releases || [])[0];
+  if (!r0) return toast(d.name + ' has no songs in the Store yet'); toast(`Get ${r0.title} to play ${d.name}'s songs`); agRelOpen(r0.id);
+}
+function agRelOpen(id) { spLeave(); UI.srvQty = 1; UI.srvOpen = id; S.view = 'store'; if (!UI.srv) storeLoad(); refresh(); const mn = $('#main'); if (mn) mn.scrollTop = 0; }
+function agCdBg(d) { const c = ((d.page || {}).cdbg) || {}, c1 = apHex(c.color) || '#0f131a', c2 = apHex(c.color2) || '#06080c', img = cssUrl(d.cdbgImage ? profPic(d.cdbgImage) : '');
+  if (c.kind === 'image' && img) return { css: `background: linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.42)), url('${img}') center / cover`, light: false };
+  if (c.kind === 'color') return { css: `background: ${c1}`, light: apLum(c1) > .45 };
+  return { css: `background: linear-gradient(165deg, ${c1}, ${c2})`, light: (apLum(c1) + apLum(c2)) / 2 > .45 };
+}
+function renderArtistPage(m) {
+  const A = UI.ag, d = A.d; storeLoad();
+  if (!d) { m.innerHTML = `<section class="ag"><button class="fl-back" data-act="ag-back">${ico('chevL', 14)} Back</button>${A.err ? `<div class="empty"><p><b>${esc(A.err)}</b></p><div class="crow"><button class="btn sm" data-act="ag-retry">Try again</button></div></div>` : '<p class="faint ag-load">Loading…</p>'}</section>`; return; }
+  if (A.cd) return renderArtistCD(m);
+  const pg = d.page || {}, sec = pg.sections || {}, acc = apHex(pg.accent), rels = d.releases || [], latest = d.latest || rels[0] || null;
+  const hero = cssUrl(d.hero ? profPic(d.hero) : ''), fb = !hero && latest && latest.cover ? cssUrl(STORE_API + latest.cover) : '', av = cssUrl(d.avatar ? profPic(d.avatar) : '');
+  const fol = agFollowing(d), ids = agTopIds(d), playingHere = S.playing && ids.includes(S.cur);
+  const heroBg = hero ? `background-image:url('${hero}');background-position:50% ${Math.max(0, Math.min(100, pg.heroPos ?? 30))}%` : fb ? `background-image:url('${fb}')` : '';
+  const right = d.self ? `<button class="btn ag-rb" data-act="ag-edit" title="Edit your artist page" aria-label="Edit your artist page">${ico('pen', 22)}</button><small>Edit page</small>`
+    : `<button class="btn ag-rb ${fol ? 'on' : ''}" data-act="ag-follow" aria-pressed="${fol}" title="${fol ? 'Unfollow' : 'Follow'} ${esc(d.name)}" aria-label="${fol ? 'Following' : 'Follow'} ${esc(d.name)}">${ico(fol ? 'userCheck' : 'userPlus', 24)}</button><small>${fol ? d.following === 'pending' ? 'Requested' : 'Following' : 'Follow'}</small>`;
+  const head = `<header class="ag-hero ${hero ? 'pic' : fb ? 'fb' : 'none'}">
+      <div class="ag-img" style="${heroBg}" aria-hidden="true"></div>
+      <button class="fl-back ag-back" data-act="ag-back">${ico('chevL', 14)} Back</button>
+      <div class="ag-cap">${!hero ? `<span class="ag-face ${av ? 'round' : ''}" style="${av ? `background-image:url('${av}')` : fb ? `background-image:url('${fb}')` : ''}">${av || fb ? '' : esc(d.name.slice(0, 1).toUpperCase())}</span>` : ''}
+        <h1 class="ag-name">${esc(d.name)}${d.verified ? `<span class="ag-seal" title="Verified artist">${seal(30)}</span>` : ''}</h1>
+        ${pg.tagline ? `<p class="ag-tag">${esc(pg.tagline)}</p>` : ''}
+        <div class="ag-ctl">
+          <span class="ag-cb"><button class="btn ag-rb" data-act="ag-cd" title="CD Player: ${esc(d.name)}'s CDs" aria-label="CD Player: ${esc(d.name)}'s CDs">${ico('disc', 24)}</button><small>CD Player</small></span>
+          <span class="ag-cb"><button class="btn primary ag-play" data-act="ag-play" title="${playingHere ? 'Pause' : 'Play top songs'}" aria-label="${playingHere ? 'Pause' : 'Play top songs'}">${ico(playingHere ? 'pause' : 'play', 34)}</button><small>${playingHere ? 'Pause' : 'Play'}</small></span>
+          <span class="ag-cb">${right}</span>
+        </div>
+      </div></header>
+      <p class="ag-sub">${apNum(d.followers)} ${d.followers === 1 ? 'follower' : 'followers'} · @${esc(d.handle)} · ${plural(rels.length, 'release')}</p>`;
+  const latestH = sec.latest !== false && latest ? `<section class="ag-sec ag-latest"><h2 class="ag-h">${pg.featured && pg.featured === latest.id && rels[0] && rels[0].id !== latest.id ? 'Featured release' : 'Latest release'}</h2>
+      <div class="ag-lcard" data-act="ag-rel" data-id="${esc(latest.id)}" role="button" tabindex="0"><span class="ag-lcov" ${agCov(latest, 360)}></span>
+        <span class="ag-lt"><small>${latest.created ? esc(new Date(latest.created).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }).toUpperCase()) : 'NEW'}</small><b>${esc(latest.title)}</b><span>${plural((latest.songs || []).length, 'song')}</span><em>${srvOwned(latest) ? seal(14) + ' In your library' : esc(srvPrice(latest))}</em></span></div></section>` : '';
+  const top = d.top || [], topH = sec.top !== false && top.length ? `<section class="ag-sec ag-topw"><h2 class="ag-h">Top Songs</h2><div class="ag-songs">${top.map((t, i) => { const tr = agTrack(d, t), on = tr && S.cur === tr.id, rel = agRel(d, t.release);
+      return `<div class="ag-song ${on ? 'on' : ''} ${tr ? '' : 'locked'}" data-act="ag-song" data-k="${i}" role="button" tabindex="0" title="${tr ? 'Play ' + esc(t.title) : esc(t.album) + ': get the album to play it'}"><span class="ag-n">${on && S.playing ? '<span class="eqb"><i></i><i></i><i></i></span>' : i + 1}</span><span class="ag-scov" ${agCov(rel || { cover: t.cover }, 120)}></span><span class="ag-st"><b>${esc(t.title)}</b><small>${esc(t.album)}${t.year ? ' · ' + t.year : ''}</small></span>${tr ? '' : `<span class="ag-get">${rel && rel.free ? 'Free' : 'Get'}</span>`}<button class="ico ag-more" data-act="ag-more" data-k="${i}" aria-label="More for ${esc(t.title)}" title="More">${ico('dots', 18)}</button></div>`; }).join('')}</div></section>` : '';
+  const albH = sec.albums !== false ? `<section class="ag-sec"><h2 class="ag-h">Albums <span class="faint">${rels.length || ''}</span></h2>${rels.length ? `<div class="sgrid ag-albs">${rels.map((r, n) => `<div class="scard" style="--n:${n}" data-act="ag-rel" data-id="${esc(r.id)}" role="button" tabindex="0"><div class="acard-art"><span class="srv-art-i" ${agCov(r, 200)}></span></div><b>${esc(r.title)}</b><span class="faint small">${[agYear(r), plural((r.songs || []).length, 'song')].filter(Boolean).join(' · ')}</span><span class="sprice">${srvOwned(r) ? seal(13) + ' Owned' : esc(srvPrice(r))}</span></div>`).join('')}</div>` : '<p class="faint">No albums in the Store yet.</p>'}</section>` : '';
+  const web = String(d.website || ''), aboutH = sec.about !== false ? `<section class="ag-sec ag-about"><h2 class="ag-h">About</h2><div class="ag-ab">
+      <div class="ag-bio">${d.bio ? `<p>${esc(d.bio)}</p>` : `<p class="faint">${esc(d.name)} hasn't written a bio yet.</p>`}</div>
+      <dl class="ag-facts">${d.location ? `<dt>${ico('pin', 16)} From</dt><dd>${esc(d.location)}</dd>` : ''}${/^https:\/\//.test(web) ? `<dt>${ico('link', 16)} Website</dt><dd><button class="linkbtn" data-act="ag-web" data-k="${esc(web)}">${esc(web.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''))}</button></dd>` : ''}
+        <dt>${ico('user', 16)} Followers</dt><dd>${(+d.followers || 0).toLocaleString()}</dd>${d.profile ? `<dt>${ico('home', 16)} On Compass</dt><dd><button class="linkbtn" data-act="ag-prof">@${esc(d.handle)}</button></dd>` : ''}</dl></div></section>` : '';
+  const pair = latestH && topH ? `<div class="ag-pair">${latestH}${topH}</div>` : latestH + topH;
+  m.innerHTML = `<section class="ag" style="${acc ? '--agc:' + acc : ''}">${head}<div class="ag-body">${pair}${albH}${aboutH}</div></section>`;
+}
+/* the artist's CD Player: only their releases with a CD design, one at a time, over the background they chose */
+function renderArtistCD(m) {
+  const A = UI.ag, d = A.d, L = (d.cds || []).map(id => agRel(d, id)).filter(Boolean), n = L.length, bg = agCdBg(d), two = x => String(x).padStart(2, '0');
+  const top = `<header class="agcd-top"><button class="btn sm" data-act="ag-cdexit">${ico('chevL', 14)} ${esc(d.name)}</button><span class="grow"></span><span class="agcd-k">${ico('disc', 16)} ${esc(d.name.toUpperCase())} · CD PLAYER</span></header>`;
+  if (!n) { m.innerHTML = `<section class="agcd ${bg.light ? 'lt' : ''}" style="${bg.css}">${top}<div class="agcd-empty"><b>NO CDS YET</b><p>${esc(d.name)} hasn't made a CD for a release yet.</p></div></section>`; return; }
+  const i = A.cdI = Math.max(0, Math.min(n - 1, A.cdI || 0)), r = L[i], own = srvOwned(r), canPlay = own && !isSealed(own) && colTracks(own).length;
+  m.innerHTML = `<section class="agcd ${bg.light ? 'lt' : ''}" style="${bg.css}">${top}
+    <div class="cp-stage agcd-stage"><button class="cp-arr" data-act="ag-cdstep" data-k="-1" aria-label="Previous disc" ${n < 2 ? 'disabled' : ''}>${ico('play', 14)}</button><div class="cp-3d" id="srv-stage" title="Tap to flip · keep tapping to spin · hold to turn"><div class="sp-3d" id="sp-3d"></div></div><button class="cp-arr r" data-act="ag-cdstep" data-k="1" aria-label="Next disc" ${n < 2 ? 'disabled' : ''}>${ico('play', 14)}</button></div>
+    <div class="agcd-info"><small>DISC ${two(i + 1)} / ${two(n)}</small><h2>${esc(r.title)}</h2><p>${[d.name, agYear(r), plural((r.songs || []).length, 'song')].filter(Boolean).map(esc).join(' · ')}</p>
+      <div class="crow">${canPlay ? `<button class="btn primary" data-act="ag-cdplay" data-id="${esc(r.id)}">${ico('play', 15)} Play</button>` : own ? `<button class="btn primary" data-act="col" data-id="${own.id}">${seal(15)} Open album</button>` : `<button class="btn primary" data-act="ag-rel" data-id="${esc(r.id)}">${r.free ? 'Get it free' : 'Get · ' + esc(srvPrice(r))}</button>`}<button class="btn" data-act="ag-rel" data-id="${esc(r.id)}">View in the Store</button></div></div>
+    ${n > 1 ? `<div class="agcd-strip" role="tablist" aria-label="${esc(d.name)}'s CDs">${L.map((x, j) => `<button class="${j === i ? 'on' : ''}" role="tab" aria-selected="${j === i}" data-act="ag-cdpick" data-k="${j}" title="${esc(x.title)}"><span ${agCov(x, 120)}></span></button>`).join('')}</div>` : ''}
+  </section>`;
+  srvStage(r);
+}
+function agMore(el, i) { const d = UI.ag && UI.ag.d, t = d && (d.top || [])[i]; if (!t) return; const tr = agTrack(d, t), rel = agRel(d, t.release), r = el.getBoundingClientRect();
+  ctxMenu(r.right - 8, r.bottom + 4, [{ head: t.title }, ...(tr ? [{ label: 'Play', act: 'ag-song', k: String(i), icon: 'play' }] : [{ label: rel && rel.free ? 'Get the album free' : 'Get the album', act: 'ag-rel', id: t.release, icon: 'plus' }]),
+    { label: 'Open ' + t.album, act: 'ag-rel', id: t.release, icon: 'disc' }, ...(tr ? [{ label: 'Go to the album in your library', act: 'col', id: srvOwned(rel).id, icon: 'grid' }] : [])]); }
+
+/* ---------- profiles (bh-artist-desk): the social profile is the parent, like X and Instagram ----------
+   A header picture with the round picture overlapping it, name and seal, @username, bio, location, website, joined, Following and
+   Followers, Edit profile, and tabs: Posts, Collection, Releases and (yours) Artist profile, where the optional artist profile is
+   switched on and its artist page edited. Other people's profiles (GET /v1/u/:handle) use the same layout, with Follow. */
+const PF_ROLE_L = { listener: 'Listener', artist: 'Artist', producer: 'Producer', manager: 'Manager' };
+function openProfile(h, tab) { const me = (UI.acctSrv || {}).handle; h = h ? String(h).trim().replace(/^@+/, '').toLowerCase() : null; if (h && h === me) h = null;
+  UI.pf = { h, tab: tab || 'posts', d: null, posts: null, edit: null }; openModal('profile'); pfLoad(); }
+const pfOwn = () => !UI.pf || !UI.pf.h;
+async function pfLoad() { const P = UI.pf; if (!P) return; const h = P.h || (UI.acctSrv || {}).handle;
+  if (P.h || (h && apSigned())) { const r = await apiGet('/v1/u/' + encodeURIComponent(h)); if (UI.pf !== P) return;
+    if (r && r.ok && r.data && r.data.profile) { P.d = r.data.profile; P.err = null; } else P.err = (r && r.error) || "Couldn't load this profile"; }
+  if (P.tab === 'posts') pfPosts(); else if (P.tab === 'artist') pfArtLoad(); pfPaint(); }
+function pfPaint() { if (!(UI.modal && UI.modal.kind === 'profile')) return; const pf = $('#modal .pf'); if (!pf) return; pfeRead(); if (UI.pf && $('#pfa-name')) UI.pf.nameTry = $('#pfa-name').value; const md = $('#modal'), y = md.scrollTop; pf.innerHTML = profileHTML(); md.scrollTop = y; applySlides(); }
+async function pfPosts(more) { const P = UI.pf; if (!P) return; const h = P.h || (UI.acctSrv || {}).handle; if (!h) { P.posts = { items: [], next: null, err: 'soon' }; return; } const Q = P.posts && more ? P.posts : (P.posts = { items: [], next: null, busy: true });
+  Q.busy = true; const r = await apiGet('/v1/u/' + encodeURIComponent(h) + '/posts' + (more && Q.next ? '?cursor=' + encodeURIComponent(Q.next) : '')); if (UI.pf !== P) return; Q.busy = false;
+  if (r && r.ok && r.data) { Q.items = [...(more ? Q.items : []), ...(Array.isArray(r.data.posts) ? r.data.posts : [])]; Q.next = r.data.next || null; Q.err = null; }
+  else Q.err = /not found|404/i.test((r && r.error) || '') ? 'soon' : (r && r.error) || 'error'; // the posts route is still being built: a friendly empty state
+  pfPaint(); }
+async function pfArtLoad() { const P = UI.pf; if (!P || P.h || !apSigned()) return; const h = (UI.acctSrv || {}).handle;
+  const [a, g] = await Promise.all([srvJson('GET', '/v1/me/artist').catch(() => null), h ? apiGet('/v1/artist/' + encodeURIComponent(h)) : null]); if (UI.pf !== P) return;
+  if (a && a.ok && a.data) { P.art = a.data; P.draft = JSON.parse(JSON.stringify(a.data.page || {})); P.artErr = null; } else P.artErr = (a && a.error) || "Couldn't load your artist profile";
+  P.ag = g && g.ok && g.data ? g.data : null; pfPaint(); }
+const pfDate = t => t ? new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+function postHTML(p, who) { const t = String(p.text ?? p.body ?? ''), at = p.created || p.at || p.time, imgs = (p.images || p.media || []).map(x => typeof x === 'string' ? x : x && (x.url || x.src)).map(u => cssUrl(u ? profPic(u) : '')).filter(Boolean).slice(0, 4), av = cssUrl(who.avatar);
+  return `<article class="pfx-post"><span class="pfx-pav" style="${av ? `background-image:url('${av}')` : ''}">${av ? '' : esc((who.name || who.handle || '?').slice(0, 1).toUpperCase())}</span><div class="pfx-pb"><header><b>${esc(who.name || '@' + who.handle)}</b><span>@${esc(who.handle || '')}${at ? ' · ' + esc(new Date(at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: new Date(at).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' })) : ''}</span></header>${t ? `<p>${esc(t)}</p>` : ''}${imgs.length ? `<div class="pfx-pimgs n${imgs.length}">${imgs.map(u => `<span style="background-image:url('${u}')"></span>`).join('')}</div>` : ''}${p.likes != null || p.replies != null ? `<footer>${p.replies != null ? `<span>${ico('quote', 14)} ${apNum(p.replies)}</span>` : ''}${p.likes != null ? `<span>${ico('heart', 14)} ${apNum(p.likes)}</span>` : ''}</footer>` : ''}</div></article>`; }
+function pfTabHTML(P, me, who) {
+  if (P.tab === 'posts') { const Q = P.posts; if (!Q || (Q.busy && !Q.items.length)) return '<p class="faint pfx-empty">Loading posts…</p>';
+    if (Q.err && !Q.items.length) return `<div class="pfx-empty"><b>${Q.err === 'soon' ? 'No posts yet' : "Couldn't load posts"}</b><p class="faint">${Q.err === 'soon' ? me ? 'Posts you share will show here.' : `When @${esc(who.handle)} posts, it shows here.` : esc(Q.err)}</p>${Q.err === 'soon' ? '' : '<button class="btn sm" data-act="pfx-posts">Try again</button>'}</div>`;
+    if (!Q.items.length) return `<div class="pfx-empty"><b>No posts yet</b><p class="faint">${me ? 'Posts you share will show here.' : `When @${esc(who.handle)} posts, it shows here.`}</p></div>`;
+    return Q.items.map(p => postHTML(p, who)).join('') + (Q.next ? `<div class="crow pfx-moreb"><button class="btn sm" data-act="pfx-posts" data-k="more" ${Q.busy ? 'disabled' : ''}>${Q.busy ? 'Loading…' : 'Show more'}</button></div>` : ''); }
+  if (P.tab === 'collection') { // Instagram-style square grid of digital albums
+    if (me) { const albums = S.cols.filter(c => isMine(c) && isVerified(c)), cur = curSkin();
+      return (albums.length ? `<div class="pfx-grid">${albums.map(c => `<button class="pfx-gi" data-act="col" data-id="${c.id}" title="${esc(c.name)} · ${esc(copyLabel(c))}"><span class="pfx-gc">${albumArt(c)}</span><span class="pfx-go"><b>${esc(c.name)}</b><small>${esc(copyLabel(c).replace('Verified · ', ''))}</small></span></button>`).join('')}</div>` : '<div class="pfx-empty"><b>No digital albums yet</b><p class="faint">Albums from the Music Store appear here.</p></div>')
+        + `<h3 class="pf-h">Themes <span class="faint">${THEMES.filter(t => themeOwned(t.id)).length}</span><button class="btn sm" data-act="themes-open" style="margin-left:auto">All themes</button></h3><div class="pf-th">${THEMES.filter(t => themeOwned(t.id)).map(t => `<button class="pf-t ${cur === t.id ? 'on' : ''}" data-act="pref-skin" data-k="${t.id}" title="${esc(t.desc)}"><span class="th-sw" style="--a:${t.sw[0]};--b:${t.sw[1]};--c:${t.sw[2]}"><i></i><i></i><i></i></span><b>${esc(t.name)}</b><small>${cur === t.id ? 'In use' : esc(t.how === 'Free' ? 'Free' : t.how)}</small></button>`).join('')}</div>`; }
+    const d = P.d || {}; if (d.collectionHidden || d.limited) return `<div class="pfx-empty"><b>${d.limited ? 'This profile is private' : 'Collection hidden'}</b><p class="faint">${d.limited ? `Follow @${esc(who.handle)} to see their albums.` : `@${esc(who.handle)} keeps their albums to themselves${d.counts && d.counts.collection ? ` (${plural(d.counts.collection, 'album')})` : ''}.`}</p></div>`;
+    const it = d.collection || []; if (!it.length) return `<div class="pfx-empty"><b>No digital albums yet</b><p class="faint">Albums @${esc(who.handle)} owns show here.</p></div>`;
+    return `<div class="pfx-grid">${it.map(x => `<button class="pfx-gi" data-act="pfx-rel" data-id="${esc(x.release)}" title="${esc(x.title)} · ${esc(x.artist || '')}"><span class="pfx-gc" style="${x.cover ? `background-image:url('${cssUrl(STORE_API + x.cover)}')` : ''}"></span><span class="pfx-go"><b>${esc(x.title)}</b><small>${x.no ? 'No. ' + x.no + (x.size ? ' of ' + x.size : '') : esc(x.artist || '')}</small></span></button>`).join('')}</div>`; }
+  if (P.tab === 'releases') { const R = (P.d || {}).releases || []; if (!R.length) return '<div class="pfx-empty"><b>No releases</b></div>';
+    return `<div class="sgrid pfx-rels">${R.map(r => `<div class="scard" data-act="pfx-rel" data-id="${esc(r.id)}" role="button" tabindex="0"><div class="acard-art"><span class="srv-art-i" style="${srvCover(r)}"${r.cover ? lodAttr(STORE_API + r.cover, 200) : ''}></span></div><b>${esc(r.title)}</b><span class="faint small">${[agYear(r), r.free ? 'Free' : usd((r.price || 0) / 100)].filter(Boolean).join(' · ')}</span></div>`).join('')}</div>`; }
+  if (P.tab === 'artist') return pfArtHTML(P);
+  return '';
+}
+/* your artist profile: switch it on (it needs an artist name), the name (once a year), and the artist page */
+function pfArtHTML(P) { const S0 = UI.acctSrv || {}, a = P.art;
+  if (!S0.handle) return '<div class="pfx-empty"><b>Pick a username first</b><p class="faint">Your artist page lives at your @username.</p><button class="btn sm primary" data-act="pfx-edit">Edit profile</button></div>';
+  if (!a) return P.artErr ? `<div class="pfx-empty"><b>${esc(P.artErr)}</b><button class="btn sm" data-act="pfx-artload">Try again</button></div>` : '<p class="faint pfx-empty">Loading…</p>';
+  const nextTxt = a.artist_next ? `You can change it again on ${esc(pfDate(a.artist_next))}.` : a.artist ? 'You can change it once a year.' : 'Your first artist name is free; after that it can change once a year.';
+  if (!a.artist_on) return `<div class="pfa-on"><span class="pfa-ic">${ico('mic', 26)}</span><div><h3>Artist profile</h3><p>Turn it on to get an artist page: your releases, top songs, a CD Player of your CDs and Follow. It sits under this profile; your followers carry over.</p>
+      <label class="lab" for="pfa-name">Artist name</label><div class="crow"><input class="field" id="pfa-name" maxlength="50" value="${esc(P.nameTry ?? (a.artist || S0.artist || myArtist() || ''))}" placeholder="The name on your releases" autocomplete="off"><button class="btn primary" data-act="pfa-on">Switch on</button></div>
+      <p class="faint small">${nextTxt}</p><p class="pfx-err" id="pfa-err" role="alert">${esc(P.artMsg || '')}</p></div></div>`;
+  const D = P.draft || {}, sec = D.sections || {}, bg = D.cdbg || { kind: 'gradient', color: '#0f131a', color2: '#06080c' }, G = P.ag || {}, rels = G.releases || [];
+  const pick = new Set((D.top || []).map(t => t.r + '\n' + t.s)), hero = cssUrl(a.hero ? profPic(a.hero) : ''), cdi = cssUrl(a.cdbg ? profPic(a.cdbg) : '');
+  const songs = rels.flatMap(r => (r.songs || []).map(s => ({ r: r.id, s, album: r.title })));
+  return `<div class="pfa">
+    <div class="pfa-row pfa-head"><div><h3>${esc(a.artist)} <span class="pfa-live">Artist profile on</span></h3><p class="faint small">Your artist page: @${esc(S0.handle)} · ${plural(rels.length, 'linked release')}</p></div><span class="grow"></span><button class="btn primary" data-act="pfa-view">${ico('user', 15)} View artist page</button><button class="btn sm" data-act="pfa-off">Switch off</button></div>
+    <h4 class="pfa-h">Artist name</h4><div class="crow"><input class="field" id="pfa-name" maxlength="50" value="${esc(P.nameTry ?? a.artist ?? '')}" autocomplete="off" ${a.artist_next ? 'title="' + esc(nextTxt) + '"' : ''}><button class="btn sm" data-act="pfa-name">Change name</button></div>
+    <p class="faint small pfa-note">${nextTxt}</p><p class="pfx-err" id="pfa-err" role="alert">${esc(P.artMsg || '')}</p>
+    <h4 class="pfa-h">Hero picture</h4>
+    <div class="pfa-hero"><div class="pfa-hprev" id="pfa-hprev" style="${hero ? `background-image:url('${hero}');background-position:50% ${D.heroPos ?? 30}%` : ''}">${hero ? '' : `<span class="faint">No hero picture: your latest cover is used, blurred.</span>`}</div>
+      <label class="pfa-vs" title="Which part of the picture shows"><span>Top</span><input type="range" id="pfa-pos" min="0" max="100" step="1" value="${D.heroPos ?? 30}" aria-label="Vertical focus" ${hero ? '' : 'disabled'}><span>Bottom</span></label></div>
+    <div class="crow"><button class="btn sm" data-act="pfa-pic" data-k="hero">${ico('image', 14)} ${hero ? 'Change picture' : 'Upload picture'}</button>${hero ? '<button class="btn sm" data-act="pfa-picrm" data-k="hero">Remove</button>' : ''}<span class="faint small">A wide photo, at least 1500 px across. Drag the slider to choose the part that shows.</span></div>
+    <div class="two pfa-two"><div><label class="lab" for="pfa-tag">Tagline</label><input class="field" id="pfa-tag" maxlength="120" value="${esc(D.tagline || '')}" placeholder="A line under your name"></div>
+      <div><label class="lab" for="pfa-acc">Accent colour</label><div class="crow"><input type="color" id="pfa-acc" value="${apHex(D.accent) || '#78bcff'}" ${D.accent ? '' : 'disabled'} aria-label="Accent colour"><label class="check"><input type="checkbox" id="pfa-accon" ${D.accent ? 'checked' : ''}><span>Use my own colour</span></label></div></div></div>
+    <label class="lab" for="pfa-feat">Featured release</label><div class="sel box wide"><select id="pfa-feat"><option value="">The newest release</option>${rels.map(r => `<option value="${esc(r.id)}" ${D.featured === r.id ? 'selected' : ''}>${esc(r.title)}</option>`).join('')}</select></div>
+    <h4 class="pfa-h">Top songs <span class="faint small" id="pfa-topn">${pfaTopN(pick.size)}</span><button class="linkbtn small" data-act="pfa-topclear" ${pick.size ? '' : 'hidden'}>Back to automatic</button></h4>
+    ${songs.length ? `<div class="pfa-top">${songs.map(x => { const on = pick.has(x.r + '\n' + x.s); return `<label class="pfa-ts ${on ? 'on' : ''}"><input type="checkbox" data-pftop="${esc(x.r)}" data-s="${esc(x.s)}" ${on ? 'checked' : ''} ${!on && pick.size >= 10 ? 'disabled' : ''}><b>${esc(srvSong(x.s))}</b><small>${esc(x.album)}</small></label>`; }).join('')}</div>` : '<p class="faint small">Songs from releases linked to @' + esc(S0.handle) + ' show here.</p>'}
+    <h4 class="pfa-h">Sections</h4><div class="pfa-secs">${[['latest', 'Latest release'], ['top', 'Top Songs'], ['albums', 'Albums'], ['about', 'About']].map(([k, l]) => `<label class="check"><input type="checkbox" data-pfsec="${k}" ${sec[k] !== false ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
+    <h4 class="pfa-h">CD Player background</h4>
+    <div class="pfa-bg"><div class="pfa-bgprev" id="pfa-bgprev" style="${agCdBg({ page: { cdbg: bg }, cdbgImage: a.cdbg }).css}">${ico('disc', 30)}</div><div>
+      ${seg('pfabg', [['color', 'Colour'], ['gradient', 'Gradient'], ['image', 'Picture']], bg.kind, 'pfa-bgkind')}
+      <div class="crow pfa-bgc">${bg.kind !== 'image' ? `<input type="color" id="pfa-c1" value="${apHex(bg.color) || '#0f131a'}" aria-label="${bg.kind === 'gradient' ? 'Top colour' : 'Colour'}">${bg.kind === 'gradient' ? `<input type="color" id="pfa-c2" value="${apHex(bg.color2) || '#06080c'}" aria-label="Bottom colour">` : ''}`
+        : `<button class="btn sm" data-act="pfa-pic" data-k="cdbg">${ico('image', 14)} ${cdi ? 'Change picture' : 'Upload picture'}</button>${cdi ? '<button class="btn sm" data-act="pfa-picrm" data-k="cdbg">Remove</button>' : ''}`}</div>
+      <p class="faint small">${bg.kind === 'image' && !cdi ? 'Until you upload one, the gradient shows.' : 'Behind your CDs when people open your CD Player.'}</p></div></div>
+    <div class="crow pfa-save"><span class="faint small" id="pfa-saved">${esc(P.artSaved || '')}</span><span class="grow"></span><button class="btn primary" data-act="pfa-save">Save artist page</button></div>
+  </div>`; }
+const pfaTopN = n => n ? n + ' of 10 picked, in the order you pick them' : 'Automatic: the first songs of your most-owned albums';
+function pfaTopPaint() { const D = UI.pf && UI.pf.draft, n = D && D.top ? D.top.length : 0; $$('[data-pftop]').forEach(x => { x.disabled = !x.checked && n >= 10; x.closest('.pfa-ts').classList.toggle('on', x.checked); });
+  const l = $('#pfa-topn'); if (l) l.textContent = pfaTopN(n); const c = $('[data-act="pfa-topclear"]'); if (c) c.hidden = !n; }
+// the editor keeps what you typed while it redraws (switching the background kind, picking songs)
+function pfaRead() { const P = UI.pf; if (!P || !P.draft) return; const D = P.draft, v = id => { const e = $('#' + id); return e ? e.value : null; };
+  if ($('#pfa-tag')) D.tagline = v('pfa-tag'); if ($('#pfa-pos')) D.heroPos = +v('pfa-pos'); if ($('#pfa-feat')) D.featured = v('pfa-feat');
+  if ($('#pfa-accon')) D.accent = $('#pfa-accon').checked ? v('pfa-acc') : '';
+  const secs = $$('[data-pfsec]'); if (secs.length) { D.sections = { ...(D.sections || {}) }; secs.forEach(x => { D.sections[x.dataset.pfsec] = x.checked; }); }
+  const tops = $$('[data-pftop]'); if (tops.length) { const keep = (D.top || []).filter(t => tops.some(x => x.checked && x.dataset.pftop === t.r && x.dataset.s === t.s)); tops.forEach(x => { if (x.checked && !keep.some(t => t.r === x.dataset.pftop && t.s === x.dataset.s)) keep.push({ r: x.dataset.pftop, s: x.dataset.s }); }); D.top = keep.slice(0, 10); }
+  D.cdbg = { ...(D.cdbg || { kind: 'gradient' }) }; if ($('#pfa-c1')) D.cdbg.color = v('pfa-c1'); if ($('#pfa-c2')) D.cdbg.color2 = v('pfa-c2'); }
+async function pfaPut(body, okMsg) { const P = UI.pf, r = await srvJson('PUT', '/v1/me/artist', body); if (UI.pf !== P) return r;
+  if (!r || !r.ok) { P.artMsg = (r && r.error) || "Couldn't save. Try again."; pfPaint(); return r; }
+  const keep = P.draft; P.art = { ...(P.art || {}), ...r.data }; P.artMsg = ''; P.nameTry = null; P.artSaved = body.page ? okMsg || '' : ''; P.draft = body.page ? JSON.parse(JSON.stringify(r.data.page || {})) : keep;
+  if (UI.acctSrv) { UI.acctSrv.artist_on = !!r.data.artist_on; UI.acctSrv.artist = r.data.artist; UI.acctSrv.artist_next = r.data.artist_next; profSet(UI.acctSrv); }
+  if (UI.agCache && UI.acctSrv) Reflect.deleteProperty(UI.agCache, UI.acctSrv.handle); if (okMsg) toast(okMsg); pfArtLoad(); pfPaint(); return r; }
+const pickImage = () => new Promise(res => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/png,image/jpeg,image/webp'; i.hidden = true; i.onchange = () => { res(i.files[0] || null); i.remove(); }; i.addEventListener('cancel', () => { res(null); i.remove(); }); document.body.appendChild(i); i.click(); });
+/* a picture cut to w × h (h missing: the same shape, w on the long side), as WebP under max bytes */
+async function picFit(src, w, h, max) { const bm = await createImageBitmap(src instanceof Blob ? src : await (await fetch(src)).blob()); let W = w, H = h;
+  if (!h) { const k = Math.min(1, w / Math.max(bm.width, bm.height)); W = Math.max(1, Math.round(bm.width * k)); H = Math.max(1, Math.round(bm.height * k)); }
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const k = Math.max(W / bm.width, H / bm.height); cv.getContext('2d').drawImage(bm, (W - bm.width * k) / 2, (H - bm.height * k) / 2, bm.width * k, bm.height * k); bm.close();
+  for (const q of [.88, .78, .66, .52, .4]) { const d = cv.toDataURL('image/webp', q); if (d.length * .75 < max) return d; } throw new Error('That picture is too big'); }
+async function pfUpload(kind) { // banner (the profile header), hero or cdbg (the artist page)
+  const f = await pickImage(); if (!f) return; toast('Saving the picture…');
+  let data; try { data = kind === 'banner' ? await picFit(f, 1500, 500, 880 * 1024) : kind === 'hero' ? await picFit(f, 2400, null, 2.8e6) : await picFit(f, 1920, 1080, 2.8e6); } catch (e) { return toast("Couldn't read that image"); }
+  const r = await srvJson(kind === 'banner' ? 'POST' : 'PUT', kind === 'banner' ? '/v1/me/banner' : '/v1/me/artist/' + kind, { data });
+  if (!r || !r.ok) return toast("Couldn't save the picture: " + ((r && r.error) || 'try again'));
+  if (kind === 'banner') { if (UI.acctSrv) { UI.acctSrv.banner = r.data.banner; profSet(UI.acctSrv); } toast('Header picture saved'); }
+  else { const P = UI.pf; if (P && P.art) P.art[kind] = r.data.url; if (UI.agCache && UI.acctSrv) Reflect.deleteProperty(UI.agCache, UI.acctSrv.handle); toast(kind === 'hero' ? 'Hero picture saved' : 'CD Player background saved'); }
+  pfPaint(); }
+async function pfPicRemove(kind) { const r = await srvJson('DELETE', kind === 'banner' ? '/v1/me/banner' : '/v1/me/artist/' + kind); if (!r || !r.ok) return toast((r && r.error) || "Couldn't remove it");
+  if (kind === 'banner') { if (UI.acctSrv) { UI.acctSrv.banner = null; profSet(UI.acctSrv); } } else { const P = UI.pf; if (P && P.art) P.art[kind] = null; if (UI.agCache && UI.acctSrv) Reflect.deleteProperty(UI.agCache, UI.acctSrv.handle); }
+  toast('Removed'); pfPaint(); }
+function pfeRead() { const P = UI.pf; if (!P || P.edit !== 'profile' || !$('#pfe-name')) return; const v = id => ($('#' + id) || {}).value ?? '';
+  P.ed = { name: v('pfe-name'), bio: v('pfe-bio'), location: v('pfe-loc'), website: v('pfe-web'), roles: $$('.pfe-roles input:checked').map(x => x.value) }; }
+function pfEditHTML() { const A = UI.acct || {}, P = UI.acctProfile || {}, E = (UI.pf && UI.pf.ed) || {}, Sv = { ...(UI.acctSrv || {}), ...E }, R = new Set(Sv.roles || []), ban = cssUrl(P.banner), av = cssUrl(P.avatar);
+  return `<div class="pfe"><header class="pfe-top"><button class="btn sm" data-act="pfx-editx">Cancel</button><h2>Edit profile</h2><button class="btn sm primary" data-act="pfx-save">Save</button></header>
+    <div class="pfx-ban" style="${ban ? `background-image:url('${ban}')` : ''}"><span class="pfx-banb"><button class="btn sm" data-act="pfx-banner">${ico('image', 14)} ${ban ? 'Change header' : 'Add a header'}</button>${ban ? '<button class="btn sm" data-act="pfx-banrm">Remove</button>' : ''}</span></div>
+    <div class="pfe-body"><div class="pfx-r1"><button class="pfx-av" data-act="acct-pic" title="Change your picture" aria-label="Change your picture" style="${av ? `background-image:url('${av}')` : ''}"><span class="pfx-cam">${ico('image', 22)}<small>${av ? 'Change' : 'Add'}</small></span></button><span class="faint small pfe-hint">Picture about 400 × 400. Header about 1500 × 500.</span></div>
+    <label class="lab" for="pfe-name">Name</label><input class="field" id="pfe-name" maxlength="50" value="${esc(Sv.name || '')}" placeholder="${esc(A.name || 'Your name')}" autocomplete="off">
+    <label class="lab" for="pfe-bio">Bio <span class="faint" id="pfe-bion">${[...String(Sv.bio || '')].length}/160</span></label><textarea class="field" id="pfe-bio" rows="3" maxlength="160" placeholder="A line or two about you">${esc(Sv.bio || '')}</textarea>
+    <div class="two"><div><label class="lab" for="pfe-loc">Location</label><input class="field" id="pfe-loc" maxlength="30" value="${esc(Sv.location || '')}" placeholder="City" autocomplete="off"></div><div><label class="lab" for="pfe-web">Website</label><input class="field" id="pfe-web" maxlength="100" value="${esc(Sv.website || '')}" placeholder="example.com" autocomplete="off"></div></div>
+    <label class="lab">Roles</label><div class="ob-roles pfe-roles">${PROF_ROLES.map(k => `<label class="ob-role"><input type="checkbox" value="${k}" ${R.has(k) ? 'checked' : ''}><span>${PF_ROLE_L[k]}</span></label>`).join('')}</div>
+    <p class="pfx-err" id="pfe-err" role="alert"></p>
+    <h3 class="pf-h">Username</h3>${acctUserRow()}
+    <h3 class="pf-h">In this app</h3>${setRow('Main artist name', 'Used when a project has no artist.', `<input class="field" id="set-artist" data-cc="artist" value="${esc(S.concept.artist === 'Artist Name' ? '' : S.concept.artist || '')}" placeholder="${esc(artistOf())}" autocomplete="off">`)}${setRow('Verified badge', 'Check mark next to your name.', `<label class="check"><input type="checkbox" data-cc="verified" ${S.concept.verified ? 'checked' : ''}><span>Verified artist</span></label>`)}
+    <h3 class="pf-h">Account</h3>${setRow('Account ID', 'Provide this to the developer if a reserved name was promised to you.', `<code class="faint small" style="user-select:all">${esc(A.uid || '')}</code>`)}${setRow('Account', `${esc(A.name || '')}${A.name && A.email ? ' · ' : ''}${esc(A.email || '')}`, `<div class="crow">${A.photo ? `<img class="acct-pic" src="${esc(A.photo)}" alt="" referrerpolicy="no-referrer">` : ''}<button class="btn sm" data-act="acct-out">Sign out</button></div>`)}
+  </div></div>`; }
+async function pfFollow() { const P = UI.pf, d = P && P.d; if (!d || !P.h) return; if (!apSigned()) return toast('Sign in to follow @' + P.h);
+  const was = d.following || null, r = await srvJson(was ? 'DELETE' : 'POST', '/v1/follow/' + encodeURIComponent(P.h)); if (!r || !r.ok) return toast((r && r.error) || "Couldn't reach Compass. Try again.");
+  d.following = r.data ? r.data.following ?? null : null; const dn = (was === 'ok' ? -1 : 0) + (d.following === 'ok' ? 1 : 0); d.counts = d.counts || {}; d.counts.followers = Math.max(0, (d.counts.followers || 0) + dn);
+  if (UI.acctSrv && UI.acctSrv.counts) UI.acctSrv.counts.following = Math.max(0, (UI.acctSrv.counts.following || 0) + dn); if (UI.agCache) Reflect.deleteProperty(UI.agCache, P.h);
+  toast(was ? 'Unfollowed @' + P.h : d.following === 'pending' ? 'Asked to follow @' + P.h : 'Following @' + P.h); pfPaint(); }
+async function pfSave() { const v = id => ($('#' + id) || {}).value ?? '', err = m => { const e = $('#pfe-err'); if (e) e.textContent = m; };
+  const body = { name: v('pfe-name').trim(), bio: v('pfe-bio').trim(), location: v('pfe-loc').trim(), website: v('pfe-web').trim(), roles: $$('.pfe-roles input:checked').map(x => x.value) };
+  const r = await srvJson('PUT', '/v1/me/profile', body); if (!r || !r.ok) return err((r && r.error) || "Couldn't save. Try again.");
+  if (UI.pf) { UI.pf.edit = null; UI.pf.ed = null; } if (r.data && r.data.profile) profSet(r.data.profile); toast('Profile saved'); pfLoad(); pfPaint(); }
+function profileHTML() { const A = UI.acct || {}, P = UI.pf || (UI.pf = { h: null, tab: 'posts' }), me = !P.h;
+  if (me && P.edit === 'profile' && A.signedIn) return pfEditHTML();
+  const Sv = UI.acctSrv || {}, AP = UI.acctProfile || {}, d = P.d || {};
+  if (me && !(A.available && A.signedIn)) { // signed out (or the web version): your albums and the app's own settings
+    return `<div class="pfx-ban"></div><div class="pfx-r1"><span class="pfx-av">${esc((myArtist() || 'M').slice(0, 1).toUpperCase())}</span><span class="grow"></span>${A.available ? `<button class="btn primary" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>` : ''}</div>
+      <h2 class="pfx-nm">Your profile</h2><p class="pfx-hd">${A.available ? 'Sign in to claim a username, follow artists, post and switch on an artist profile.' : 'Not signed in'}</p>
+      <nav class="pfx-tabs"><button class="on">Collection</button></nav>${pfTabHTML({ tab: 'collection' }, true, {})}
+      <h3 class="pf-h">In this app</h3>${setRow('Main artist name', 'Used when a project has no artist.', `<input class="field" id="set-artist" data-cc="artist" value="${esc(S.concept.artist === 'Artist Name' ? '' : S.concept.artist || '')}" placeholder="${esc(artistOf())}" autocomplete="off">`)}${setRow('Verified badge', 'Check mark next to your name.', `<label class="check"><input type="checkbox" data-cc="verified" ${S.concept.verified ? 'checked' : ''}><span>Verified artist</span></label>`)}`; }
+  if (!me && !P.d) return P.err ? `<div class="pfx-empty"><b>${esc(P.err)}</b><p class="faint">@${esc(P.h)}</p><button class="btn sm" data-act="pfx-reload">Try again</button></div>` : `<p class="faint pfx-empty">Loading @${esc(P.h)}…</p>`;
+  const who = me ? { handle: Sv.handle, name: Sv.name || A.name || '', bio: Sv.bio, location: Sv.location, website: Sv.website, joined: Sv.joined || d.joined, avatar: AP.avatar, banner: AP.banner, verified: !!Sv.verified, roles: Sv.roles || [], counts: { ...(d.counts || {}), ...(Sv.counts || {}) }, artist: Sv.artist, artist_on: !!Sv.artist_on, private: !!Sv.private }
+    : { ...d, avatar: profPic(d.avatar), banner: profPic(d.banner), roles: d.roles || [], counts: d.counts || {} };
+  const ban = cssUrl(who.banner), av = cssUrl(who.avatar), c = who.counts || {}, web = String(who.website || ''), rels = d.releases || [];
+  const tabs = [['posts', 'Posts'], ['collection', 'Collection'], ...(rels.length ? [['releases', 'Releases']] : []), ...(me ? [['artist', 'Artist profile']] : [])];
+  if (!tabs.some(t => t[0] === P.tab)) P.tab = 'posts';
+  const fol = d.following, btn = me ? `<button class="btn" data-act="pfx-edit">${ico('pen', 14)} Edit profile</button>`
+    : d.blocked ? '<button class="btn" disabled>Blocked</button>' : `<button class="btn ${fol ? '' : 'primary'}" data-act="pfx-follow" aria-pressed="${!!fol}">${fol === 'ok' ? ico('userCheck', 15) + ' Following' : fol === 'pending' ? 'Requested' : ico('userPlus', 15) + ' Follow'}</button>`;
+  const artBtn = who.artist_on && who.handle ? `<button class="btn" data-act="pfx-artist" title="${esc(who.artist || '')}'s artist page">${ico('mic', 15)} Artist page</button>` : '';
+  const meta = [who.location ? `<span>${ico('pin', 15)} ${esc(who.location)}</span>` : '', /^https:\/\//.test(web) ? `<span>${ico('link', 15)} <button class="linkbtn" data-act="ag-web" data-k="${esc(web)}">${esc(web.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''))}</button></span>` : '',
+    who.joined ? `<span>${ico('cal', 15)} Joined ${esc(new Date(who.joined).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }))}</span>` : ''].filter(Boolean).join('');
+  return `<div class="pfx-ban" style="${ban ? `background-image:url('${ban}')` : ''}">${me ? `<button class="pfx-banedit" data-act="pfx-banner" title="${ban ? 'Change your header picture' : 'Add a header picture'}" aria-label="Header picture">${ico('image', 16)}</button>` : ''}</div>
+    <div class="pfx-r1"><button class="pfx-av" data-act="${me ? 'acct-pic' : 'pfx-noop'}" ${me ? 'title="Change your picture"' : 'tabindex="-1"'} style="${av ? `background-image:url('${av}')` : ''}">${av ? '' : esc((who.name || who.handle || 'M').slice(0, 1).toUpperCase())}</button><span class="grow"></span>${artBtn}${btn}</div>
+    <h2 class="pfx-nm">${esc(who.name || (who.handle ? '@' + who.handle : 'Your profile'))}${who.verified ? `<span class="pfx-seal" title="Verified">${seal(20)}</span>` : ''}</h2>
+    <p class="pfx-hd">${who.handle ? '@' + esc(who.handle) : me ? '<button class="linkbtn" data-act="pfx-edit">Choose a username</button>' : ''}${!me && d.followsYou ? '<span class="pfx-fy">Follows you</span>' : ''}${who.private ? ` <span class="pfx-fy">${ico('lock', 12)} Private</span>` : ''}</p>
+    ${who.bio ? `<p class="pfx-bio">${esc(who.bio)}</p>` : me ? '<p class="pfx-bio faint">No bio yet. <button class="linkbtn" data-act="pfx-edit">Add one</button></p>' : ''}
+    ${meta ? `<p class="pfx-meta">${meta}</p>` : ''}
+    ${who.roles.length || who.artist_on ? `<p class="pfx-roles">${who.artist_on ? `<span class="pfx-chip art">${ico('mic', 13)} ${esc(who.artist || '')}</span>` : ''}${who.roles.map(r => `<span class="pfx-chip">${esc(PF_ROLE_L[r] || r)}</span>`).join('')}</p>` : ''}
+    <p class="pfx-cnt"><span><b>${apNum(c.following)}</b> Following</span><span><b>${apNum(c.followers)}</b> ${c.followers === 1 ? 'Follower' : 'Followers'}</span>${c.collection ? `<span><b>${apNum(c.collection)}</b> ${c.collection === 1 ? 'Album' : 'Albums'}</span>` : ''}</p>
+    <nav class="pfx-tabs" role="tablist">${tabs.map(([k, l]) => `<button class="${P.tab === k ? 'on' : ''}" role="tab" aria-selected="${P.tab === k}" data-act="pfx-tab" data-k="${k}">${l}</button>`).join('')}</nav>
+    <div class="pfx-tab">${pfTabHTML(P, me, who)}</div>`; }
+document.addEventListener('input', e => { const t = e.target; if (!(t instanceof Element)) return;
+  if (t.id === 'pfe-bio') { const n = $('#pfe-bion'); if (n) n.textContent = [...t.value].length + '/160'; return; }
+  if (!t.closest('.pfa')) return; pfaRead(); const P = UI.pf, D = P && P.draft; if (!D) return;
+  if (t.id === 'pfa-pos') { const h = $('#pfa-hprev'); if (h) h.style.backgroundPosition = '50% ' + t.value + '%'; }
+  if (t.id === 'pfa-c1' || t.id === 'pfa-c2') { const b = $('#pfa-bgprev'); if (b) b.style.cssText = agCdBg({ page: { cdbg: D.cdbg }, cdbgImage: P.art && P.art.cdbg }).css; }
+  if (t.id === 'pfa-accon') { const a = $('#pfa-acc'); if (a) a.disabled = !t.checked; pfaRead(); }
+  if (t.dataset.pftop != null) pfaTopPaint(); });
+document.addEventListener('change', e => { const t = e.target; if (t instanceof Element && t.closest('.pfa') && (t.type === 'checkbox' || t.tagName === 'SELECT')) { pfaRead(); if (t.id === 'pfa-accon') { const a = $('#pfa-acc'); if (a) a.disabled = !t.checked; } } });
+
 function acctRowHTML() {
   const A = UI.acct; if (!A || !A.available) return '';
   if (!A.signedIn) return setRow('Account', 'Sign in to back up your profile and use online features.', `<button class="btn sm" data-act="acct-in" ${UI.acctBusy ? 'disabled' : ''}>${UI.acctBusy ? 'Waiting for the browser…' : 'Sign in with Google'}</button>`);
@@ -13137,7 +13579,7 @@ const NAV_ACT = /^(nav|libtab|libtab-go|col|cdp-view|go-cdplayer|fl-screen|fl-ba
 function act(a, el, e) { const was = UI.inNav; UI.inNav = NAV_ACT.test(a); try { return actX(a, el, e); } finally { UI.inNav = was; } }
 function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/sort|move|order|drag|drop|swap|reorder/i.test(a)) UI.flipUntil = Date.now() + 700;
   if (UI.vw && el && el.closest && el.closest('#side') && /^(nav|col|play-col|go-|newcol)/.test(a)) closeViewer(); // leaving the viewer for somewhere else
-  if (el && el.classList && ((el.classList.contains('navbtn') && a === 'nav' && el.dataset.view === S.view && !UI.vw && !(S.view === 'cd' && !S.cd.home) && !(S.view === 'library' && SIDE_TABS.has(S.libTab)) && !(S.view === 'cdplayer' && !UI.cpGrid)) || (el.parentElement && el.parentElement.classList.contains('seg') && el.classList.contains('on')))) return; // already there
+  if (el && el.classList && ((el.classList.contains('navbtn') && a === 'nav' && el.dataset.view === S.view && !UI.vw && !(S.view === 'cd' && !S.cd.home) && !(S.view === 'library' && SIDE_TABS.has(S.libTab)) && !(S.view === 'cdplayer' && !UI.cpGrid) && !(S.view === 'store' && UI.ag)) || (el.parentElement && el.parentElement.classList.contains('seg') && el.classList.contains('on')))) return; // already there
   const id = el.dataset.id, k = el.dataset.k;
   { const ac = S.view === 'collection' && col(S.colId); if (ac && ac.archived && !isMine(ac) && ['add', 'add-track', 'disc-add', 'disc-ren', 'proj-edit', 'ctx-cover', 'cover-rm', 'ctx-rmcover', 'bulk-move', 'ctx-deltrack', 'ver-add', 'conv-open', 'feat-open', 'edit'].includes(a)) return toast("Archived projects can't be changed. Use New version."); }
   if (SEAL_ACTS.has(a)) { const sc = sealedHit(id) || (!col(id) && !trk(id) && S.view === 'collection' && isSealed(col(S.colId)) ? col(S.colId) : null) || (a === 'exp-go' && UI.modal && sealedHit(UI.modal.id)); if (sc) return sealedGo(sc); } // sealed: its page, with Open album
@@ -13375,8 +13817,8 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'acct-pop': acctPop(); break;
     case 'libtab-go': if (!SIDE_TABS.has(S.libTab)) S.libLast = S.libTab; S.view = 'library'; S.libTab = k; refresh(); break;
     case 'ap-stats': { const p = $('#acctpop'); if (p) p.remove(); S.view = 'library'; S.libTab = 'stats'; refresh(); break; }
-    case 'ap-profile': { const p = $('#acctpop'); if (p) p.remove(); if (!(UI.acct && UI.acct.signedIn) && UI.acct && UI.acct.available) { acctSignIn(); break; } openModal('profile'); break; }
-    case 'profile-open': openModal('profile'); break;
+    case 'ap-profile': { const p = $('#acctpop'); if (p) p.remove(); if (!(UI.acct && UI.acct.signedIn) && UI.acct && UI.acct.available) { acctSignIn(); break; } openProfile(); break; }
+    case 'profile-open': openProfile(); break;
     case 'ap-settings': { const p = $('#acctpop'); if (p) p.remove(); S.view = 'settings'; refresh(); break; }
     case 'ob-ok': (async () => { const err = m => { const e = $('#ob-err'); if (e) e.textContent = m; }, P = UI.acctProfile || {}, roles = $$('.ob-role input:checked').map(x => x.value);
       if (!roles.length) return err('Pick at least one.'); el.disabled = true;
@@ -13426,10 +13868,51 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'srv-buy': case 'srv-gift': toast('Checkout will be available when payments are connected. You have not been charged.'); break;
     case 'srv-disc': UI.srvDisc = k === '1'; S.cd.discOut = UI.srvDisc; $$('#srv-mk button').forEach(b => b.classList.toggle('on', (b.dataset.k === '1') === UI.srvDisc)); break;
     case 'srv-open': if (UI.srvOpen !== id) spLeave(); UI.srvQty = 1; UI.srvOpen = id; S.view = 'store'; refresh(); $('#main').scrollTop = 0; break;
-    case 'srv-back': spLeave(); UI.srvOpen = null; UI.srvArtist = null; renderMain(); $('#main').scrollTop = 0; break;
+    case 'srv-back': if (UI.ag && UI.srvOpen && !(el.closest && el.closest('.srv-crumbs'))) { spLeave(); UI.srvOpen = null; renderMain(); $('#main').scrollTop = 0; break; } /* an album opened from an artist page: back to the artist */
+      spLeave(); UI.srvOpen = null; UI.srvArtist = null; UI.ag = null; renderMain(); $('#main').scrollTop = 0; break;
     case 'art-follow': { const name = k, user = id || null; S.follows = S.follows || []; if (isFollowing(name)) { S.follows = S.follows.filter(f => !sameArt(f.name, name)); toast('Unfollowed ' + name); } else { S.follows.push({ name, user, at: Date.now() }); toast('Following ' + name + (user ? ' (@' + user + ')' : '')); } save(); renderMain(); break; } // PLACEHOLDER before 1.0: following lives on this device until public profiles sync it
-    case 'art-profile': { const u = k; if (!u) break; const url = STORE_API + '/app#@' + encodeURIComponent(u); try { window.open(url, '_blank', 'noopener'); } catch (e) { } toast('Opening @' + u + '’s Compass profile'); break; }
-    case 'srv-artist': if (k) { spLeave(); UI.srvArtist = k; UI.srvOpen = null; S.view = 'store'; refresh(); $('#main').scrollTop = 0; } break;
+    case 'art-profile': if (k) openProfile(k); break; /* their Compass profile, in the app */
+    case 'ag-back': agBack(); break;
+    case 'ag-retry': if (UI.ag) { UI.ag.err = null; renderMain(); artLoad(UI.ag.h); } break;
+    case 'ag-open': artOpen(id || k); break;
+    case 'ag-play': agPlay(); break;
+    case 'ag-song': { const d = UI.ag && UI.ag.d, t = d && (d.top || [])[+k]; if (!t) break; const tr = agTrack(d, t);
+      if (!tr) { const rel = agRel(d, t.release), c = rel && srvOwned(rel); if (c && isSealed(c)) { sealedGo(c); break; } toast(rel && rel.free ? `${t.album} is free: get it to play ${t.title}` : `Get ${t.album} to play ${t.title}`); agRelOpen(t.release); break; }
+      if (S.cur === tr.id) { toggle(); renderMain(); break; } agPlay(tr.id); break; }
+    case 'ag-more': agMore(el, +k); break;
+    case 'ag-rel': agRelOpen(id); break;
+    case 'ag-follow': agFollow(); break;
+    case 'ag-edit': openProfile(null, 'artist'); break;
+    case 'ag-prof': { const d = UI.ag && UI.ag.d; if (d) openProfile(d.handle); break; }
+    case 'ag-web': if (/^https:\/\//.test(k || '')) { try { window.open(k, '_blank', 'noopener'); } catch (e) { } } break;
+    case 'ag-cd': if (UI.ag && UI.ag.d) { spLeave(); UI.ag.cd = true; UI.ag.cdI = 0; renderMain(); $('#main').scrollTop = 0; } break;
+    case 'ag-cdexit': if (UI.ag) { spLeave(); UI.ag.cd = false; renderMain(); } break;
+    case 'ag-cdstep': case 'ag-cdpick': { const A = UI.ag, n = A && A.d ? (A.d.cds || []).length : 0; if (!n) break; const to = a === 'ag-cdpick' ? +k : ((A.cdI || 0) + +k + n) % n; if (to === A.cdI && a === 'ag-cdpick') break; spLeave(); A.cdI = to; if (C3) { C3.tx = .06; C3.ty = 0; } renderMain(); break; }
+    case 'ag-cdplay': { const d = UI.ag && UI.ag.d, rel = d && agRel(d, id), c = rel && srvOwned(rel); if (c) act('play-col', { dataset: { id: c.id } }); renderMain(); break; }
+    case 'pfx-tab': if (UI.pf) { UI.pf.tab = k; UI.pf.nameTry = null; UI.pf.artMsg = ''; if (k === 'posts' && !UI.pf.posts) pfPosts(); if (k === 'artist' && !UI.pf.art) pfArtLoad(); pfPaint(); } break;
+    case 'pfx-posts': pfPosts(k === 'more'); pfPaint(); break;
+    case 'pfx-reload': if (UI.pf) { UI.pf.err = null; pfPaint(); pfLoad(); } break;
+    case 'pfx-artload': if (UI.pf) { UI.pf.artErr = null; pfPaint(); pfArtLoad(); } break;
+    case 'pfx-edit': if (UI.pf) { UI.pf.ed = null; UI.pf.edit = 'profile'; pfPaint(); $('#modal').scrollTop = 0; } break;
+    case 'pfx-editx': if (UI.pf) { UI.pf.edit = null; UI.pf.ed = null; pfPaint(); } break;
+    case 'pfx-save': pfSave(); break;
+    case 'pfx-banner': pfUpload('banner'); break;
+    case 'pfx-banrm': pfPicRemove('banner'); break;
+    case 'pfx-follow': pfFollow(); break;
+    case 'pfx-artist': { const P = UI.pf, h = P && (P.h || (UI.acctSrv || {}).handle); if (h) artOpen(h, { prof: { h: P.h, tab: P.tab } }); break; }
+    case 'pfx-rel': if (UI.modal) closeModal(); agRelOpen(id); break;
+    case 'pfx-noop': break;
+    case 'pfa-on': { const n = (($('#pfa-name') || {}).value || '').trim(); if (!UI.pf) break; if (!n) { UI.pf.artMsg = 'Give your artist profile a name first'; pfPaint(); break; } pfaPut({ artist_on: true, artist: n }, 'Artist profile on'); break; }
+    case 'pfa-off': askSure('Switch off your artist profile?', 'Your artist page is hidden until you switch it back on. Your artist name, page settings and followers are kept.', 'Switch off').then(ok => { openModal('profile'); if (ok) pfaPut({ artist_on: false }, 'Artist profile off'); }); break;
+    case 'pfa-name': { const P = UI.pf, a = P && P.art, n = (($('#pfa-name') || {}).value || '').trim(); if (!a) break; if (!n) { P.artMsg = 'Your artist name can’t be empty'; pfPaint(); break; } if (n === a.artist) { toast('That is already your artist name'); break; } pfaPut({ artist: n }, 'Artist name changed to ' + n); break; }
+    case 'pfa-view': { const h = (UI.acctSrv || {}).handle; if (h) artOpen(h, { prof: { h: null, tab: 'artist' } }); break; }
+    case 'pfa-pic': pfUpload(k); break;
+    case 'pfa-picrm': pfPicRemove(k); break;
+    case 'pfa-bgkind': { pfaRead(); const D = UI.pf && UI.pf.draft; if (D) { D.cdbg = { ...(D.cdbg || {}), kind: k }; pfPaint(); } break; }
+    case 'pfa-topclear': { const D = UI.pf && UI.pf.draft; if (D) { D.top = []; pfPaint(); } break; }
+    case 'pfa-save': { pfaRead(); const D = UI.pf && UI.pf.draft; if (!D) break; pfaPut({ page: { tagline: D.tagline || '', accent: apHex(D.accent), heroPos: D.heroPos ?? 30, featured: D.featured || '', top: D.top || [], sections: D.sections || {}, cdbg: D.cdbg || { kind: 'gradient' } } }, 'Artist page saved'); break; }
+    case 'srv-artist': if (id) { artOpen(id); break; } if (k) { const lk = (UI.srv || []).filter(r => sameArt(r.artist, k)); if (lk.length && lk.every(r => r.artist_user && r.artist_user === lk[0].artist_user)) { artOpen(lk[0].artist_user); break; } } /* linked to a Compass profile: the artist page */
+      if (k) { spLeave(); UI.srvArtist = k; UI.srvOpen = null; S.view = 'store'; refresh(); $('#main').scrollTop = 0; } break;
     case 'srv-retry': storeLoad(true); break;
     case 'srv-get': { if (!srvOn()) { acctPop(); break; } el.disabled = true; TOK().claim(id).then(async r => { if (!r || !r.ok) { el.disabled = false; return toast((r && r.error) || "Couldn't get that album. Try again."); } await tokSync(); const c = S.cols.find(x => x.srvTok && x.srvTok.rel === id); if (c && isSealed(c)) { S.view = 'collection'; S.colId = c.id; UI.sealFocus = { id: c.id, at: Date.now() }; refresh(); return; } /* got it: land on it, sealed, with Open album */ renderMain(); }); break; }
     case 'store-get': { const e = CATALOG.find(x => 'cat:' + x.id === id); if (!e) break; el.disabled = true; storeGet(e.id).then(c => { if (!c) return; if (isSealed(c)) { S.view = 'collection'; S.colId = c.id; UI.sealFocus = { id: c.id, at: Date.now() }; } refresh(); toast(`${e.artist} ${e.name} added to Digital albums${isSealed(c) ? '. Open it to play.' : isVerified(c) ? ', verified' : '. Sign in to get it verified.'}`); }); break; }
@@ -13564,7 +14047,7 @@ case 'cp-flip': if (C3) { C3.ty += Math.PI; UI.spHeld = true; } break;
     case 'pdir-default': tpDesktop.pdir.pick(S.pdirDefault).then(d => { if (!d) return; S.pdirDefault = d; save(); renderMain(); toast('Projects save to ' + d); }); break;
     case 'ctx-dlproj': { const c = col(id); if (!c) break; if (S.ledger && !Ledger.canExport(c)) { toast(lockMsg(c)); break; } Promise.resolve(downloadProject(c)).then(() => { if (S.view === 'collection') renderMain(); }); break; }
     case 'ctx-delcol': delAsk(col(id)); break;
-    case 'nav': closeDrawer(); UI.cdVwBack = null; UI.sel.clear(); UI.selAnchor = null; if (el.dataset.view === 'cd') S.cd.home = true; S.view = el.dataset.view; if (S.view === 'cdplayer') { const pc = S.playing && playingCol(), at = pc ? cpList().findIndex(x => x.id === pc.id || (x.linkTo || x.copyOf) === pc.id) : -1; if (at >= 0) { UI.cpGrid = false; UI.cpI = at; } else UI.cpGrid = true; } /* the CD Player button: the playing song's CD while music plays, otherwise every disc */ if (S.view === 'library' && SIDE_TABS.has(S.libTab)) S.libTab = S.libLast && !SIDE_TABS.has(S.libLast) ? S.libLast : 'projects'; /* Library always opens the library, never Stats or Archive */ refresh(); break;
+    case 'nav': closeDrawer(); UI.cdVwBack = null; if (el.dataset.view === 'store' && UI.ag) { spLeave(); UI.ag = null; UI.srvOpen = null; UI.srvArtist = null; } /* the sidebar leaves an artist page */ UI.sel.clear(); UI.selAnchor = null; if (el.dataset.view === 'cd') S.cd.home = true; S.view = el.dataset.view; if (S.view === 'cdplayer') { const pc = S.playing && playingCol(), at = pc ? cpList().findIndex(x => x.id === pc.id || (x.linkTo || x.copyOf) === pc.id) : -1; if (at >= 0) { UI.cpGrid = false; UI.cpI = at; } else UI.cpGrid = true; } /* the CD Player button: the playing song's CD while music plays, otherwise every disc */ if (S.view === 'library' && SIDE_TABS.has(S.libTab)) S.libTab = S.libLast && !SIDE_TABS.has(S.libLast) ? S.libLast : 'projects'; /* Library always opens the library, never Stats or Archive */ refresh(); break;
     case 'col': closeDrawer(); S.view = 'collection'; S.colId = id; UI.sel.clear(); UI.selAnchor = null; /* a project opens with no song picked */ refresh(); cdPrepare(col(id)); /* its CD is made ready in the background */ break;
     case 'libtab': S.libTab = k; UI.libArtist = null; S.libQ = ''; refresh(); break;
     case 'ptab': S.projTab = k; UI.cdSel = null; refresh(); if (k === 'cd') requestAnimationFrame(() => { const ps = $('#ps'); if (ps) ps.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); break;
@@ -13846,7 +14329,7 @@ document.addEventListener('keydown', e => {
     if (UI.eqOpen) { UI.eqOpen = false; return $('#eqpop').classList.remove('open'); }
     if ($('.pick.open, #sharepop.open')) { $$('.pick.open, #sharepop.open').forEach(p => p.classList.remove('open')); return; }
     if (S.editId) return closeDrawer();
-    if (!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { const back = S.view === 'store' && UI.spId ? 'sp-back' : S.view === 'store' && (UI.srvOpen || UI.srvArtist) ? 'srv-back' : S.view === 'launcher' && UI.flScreen ? 'fl-back' : ''; if (back) { e.preventDefault(); return act(back, { dataset: {} }); } } /* Escape goes back from a Store album or artist and from the FL Studio screen */
+    if (!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { const back = S.view === 'store' && UI.spId ? 'sp-back' : S.view === 'store' && UI.ag && !UI.srvOpen ? (UI.ag.cd ? 'ag-cdexit' : 'ag-back') : S.view === 'store' && (UI.srvOpen || UI.srvArtist) ? 'srv-back' : S.view === 'launcher' && UI.flScreen ? 'fl-back' : ''; if (back) { e.preventDefault(); return act(back, { dataset: {} }); } } /* Escape goes back from a Store album or artist and from the FL Studio screen */
   }
   if (UI.vw) { if (e.code === 'Space' && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); toggle(); } return; }
   if (cdActive() && !S.cd.lock && !UI.vw && (e.ctrlKey || e.metaKey) && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
