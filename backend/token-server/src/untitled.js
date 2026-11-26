@@ -1,5 +1,7 @@
 // Match to an Untitled link (bh-zipimp). Untitled (untitled.stream) keeps an artist's project with its tracklist and cover. The
-// desktop page cannot read untitled.stream itself (CORS), so the worker reads the public project page for it.
+// worker reads a public project page. untitled.stream answers servers with Cloudflare's browser check, and /library/project/ pages belong
+// to the signed-in Untitled user, so this is only the last-resort path (the web player, and desktop shells before bh-untitled2): a check
+// page is a clear error, never an empty result. The desktop app reads the project in the person's own Untitled window (desktop/untitled-win.js).
 // Routes:
 //   POST /v1/untitled/peek {url}    (signed in) the project's { title, artist, cover, tracks: [{ n, title }] }
 //                                   cover is a /v1/untitled/cover/<ticket> path on this worker, or null
@@ -178,15 +180,22 @@ async function hops(url, check, headers) { // redirects followed by hand: every 
   }
   throw err(502, 'That link redirects too many times');
 }
+/* bh-untitled2: untitled.stream answers servers with Cloudflare's browser check (403, cf-mitigated: challenge, "Just a moment..."). That is
+   never got round: the look-up says so plainly, and the desktop app reads the project in the person's own Untitled window instead. */
+const CHALLENGE = /<title[^>]*>\s*just a moment|\/cdn-cgi\/challenge-platform\/|cf-chl-|cf_chl_/i;
+const CHALLENGE_MSG = 'Untitled asks every browser to pass a security check and to sign in, so its pages cannot be read from here. Untitled links can be matched in the desktop app.';
+const challenged = r => /challenge/i.test(r.headers.get('cf-mitigated') || '');
 export async function peek(url) {
   const href = utUrl(url); if (!href) throw err(400, 'Paste a link to a project on untitled.stream (it starts with https://untitled.stream/)');
   const { r, url: at } = await hops(href, utUrl, { 'user-agent': UA, accept: 'text/html,application/xhtml+xml', 'accept-language': 'en' });
   if (r.status === 404 || r.status === 410) throw err(404, 'Untitled has no project at that link. Check that the link is right and the project is shared.');
+  if (challenged(r) || ((r.status === 403 || r.status === 429 || r.status === 503) && CHALLENGE.test(new TextDecoder().decode(await capped(r, 3e5) || new Uint8Array(0))))) throw err(503, CHALLENGE_MSG);
   if (r.status === 401 || r.status === 403) throw err(403, 'That project is private on Untitled. Ask for a share link, or make it public.');
   if (!r.ok) throw err(502, 'Untitled did not answer (' + r.status + '). Try again in a moment.');
   if (!/text\/html|application\/xhtml/i.test(r.headers.get('content-type') || '')) throw err(422, 'That link is not an Untitled project page');
   const buf = await capped(r, PAGE_MAX); if (!buf) throw err(422, 'That page is too large to read');
-  const got = parseUntitled(new TextDecoder().decode(buf), at);
+  const html = new TextDecoder().decode(buf); if (/<title[^>]*>\s*just a moment/i.test(html)) throw err(503, CHALLENGE_MSG);
+  const got = parseUntitled(html, at);
   if (!got) throw err(422, 'Compass Music Player could not read a project on that page. Check that it is a project link and that it is shared.');
   return { ...got, url: at };
 }

@@ -20,6 +20,9 @@ function stand(req) {
     if (u.pathname === '/library/project/big') return page('<meta property="og:title" content="Big"><meta property="og:image" content="https://cdn.untitled.stream/covers/big">');
     if (u.pathname === '/library/project/inner') return page('<meta property="og:title" content="Inner"><meta property="og:image" content="https://cdn.untitled.stream/covers/hop">');
     if (u.pathname === '/library/project/private') return new Response('no', { status: 403 });
+    if (u.pathname === '/library/project/cf') return new Response('<!DOCTYPE html><html><head><title>Just a moment...</title></head><body>Enable JavaScript and cookies to continue</body></html>', { status: 403, headers: { 'content-type': 'text/html', 'cf-mitigated': 'challenge' } });
+    if (u.pathname === '/library/project/cf2') return new Response('<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script src="/cdn-cgi/challenge-platform/h/g/orchestrate/chl_page/v1"></script></body></html>', { status: 403, headers: { 'content-type': 'text/html' } });
+    if (u.pathname === '/library/project/cf3') return page('<title>Just a moment...</title>');
     if (u.pathname === '/library/project/json') return new Response('{}', { headers: { 'content-type': 'application/json' } });
     if (u.pathname === '/library/project/empty') return page('<title></title>');
     return new Response('not found', { status: 404 });
@@ -65,6 +68,8 @@ ok('a redirect inside untitled.stream is followed', r2.s === 200 && r2.j.title =
 { const n = sent(); const r = await peek('https://untitled.stream/s/away'); ok('a redirect away from Untitled is refused', r.s === 400 && /away from Untitled/.test(r.j.error), r); ok('…and not followed', !outbound.slice(n).some(o => /evil/.test(o.url))); }
 { const n = sent(); const r = await peek('https://untitled.stream/s/inside'); ok('a redirect to an internal address is refused', r.s === 400 && !outbound.slice(n).some(o => /169\.254/.test(o.url)), r); }
 ok('a private project says so', (await peek('https://untitled.stream/library/project/private')).s === 403);
+for (const p of ['cf', 'cf2', 'cf3']) { const r = await peek('https://untitled.stream/library/project/' + p); ok('Cloudflare\'s browser check is a clear error, not an empty result (' + p + ')', r.s === 503 && /security check/.test(r.j.error) && /desktop app/.test(r.j.error) && !r.j.tracks, r); }
+ok('a plain 403 still says private', /private on Untitled/.test((await peek('https://untitled.stream/library/project/private')).j.error));
 ok('a missing project says so', (await peek('https://untitled.stream/library/project/nope')).s === 404);
 ok('a page that is not HTML is refused', (await peek('https://untitled.stream/library/project/json')).s === 422);
 ok('a page with nothing on it is refused', (await peek('https://untitled.stream/library/project/empty')).s === 422);
