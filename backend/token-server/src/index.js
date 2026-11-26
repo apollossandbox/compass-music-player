@@ -110,6 +110,7 @@ async function route(req, env) {
   if (p === '/v1/health') return json({ ok: true });
   if (p === '/v1/key') return json({ alg: 'Ed25519', key: publicKey(env) });
   const fbCfg = { apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT };
+  if (p.startsWith('/download/') && req.method === 'GET') return downloadApp(p.slice(10)); /* Get desktop app: the newest Windows installer or Mac .dmg */
   if (p === '/app' || p === '/app/') return new Response(mobilePage(fbCfg), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...PAGE_HDRS } });
   { const sm = p.match(/^\/v1\/s\/([A-Za-z0-9_.-]+)$/); if (sm && m === 'GET') { // a signed stream link; supports Range so the player can skip
     const x = await streamCheck(env, sm[1]); if (!x) return fail(403, 'This link has expired'); if (!env.FILES) return fail(503, 'Downloads are not enabled');
@@ -288,3 +289,17 @@ export default {
 };
 export { ChatRoom }; // Durable Object: live events for one chat
 export { DeviceHub }; // Durable Object: one per user, their devices and what is playing (Compass Connect)
+
+/* Get desktop app (web player and share pages): Windows is the installer the updater uses; Mac is the newest mac-v* GitHub pre-release (looked up at most every 10 minutes) */
+const REPO = 'apollossandbox/compass-music-player', RELEASES = 'https://github.com/' + REPO + '/releases';
+async function downloadApp(k) {
+  if (k === 'windows') return Response.redirect('https://raw.githubusercontent.com/' + REPO + '/main/installer/Compass-Setup.exe', 302);
+  if (k !== 'mac-arm' && k !== 'mac-intel') return Response.redirect(RELEASES, 302);
+  let assets = null; const cache = caches.default, key = new Request('https://compass-cache.invalid/mac-release');
+  try { const hit = await cache.match(key); if (hit) assets = await hit.json(); } catch (e) { }
+  if (!assets) { try { const g = await fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=30', { headers: { 'user-agent': 'Compass Music Player', accept: 'application/vnd.github+json' } });
+      if (g.ok) { const rel = (await g.json()).find(x => /^mac-v/.test(x.tag_name || '')); assets = rel ? (rel.assets || []).map(a => ({ name: a.name, url: a.browser_download_url })) : [];
+        await cache.put(key, new Response(JSON.stringify(assets), { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=600' } })); } } catch (e) { } }
+  const a = (assets || []).find(x => (k === 'mac-arm' ? /Apple-Silicon\.dmg$/i : /Intel\.dmg$/i).test(x.name) && /^https:\/\/github\.com\//.test(x.url));
+  return Response.redirect(a ? a.url : RELEASES, 302);
+}
