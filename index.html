@@ -6169,6 +6169,9 @@ function cdDirty() { if (cdQueued) return; cdQueued = true; requestAnimationFram
 
 /* page */
 const cdInProject = () => S.view === 'collection' && S.projTab === 'cd';
+/* every sheet of a design, the vinyl's too (d.vinyl holds its own sheets); every design, the ones kept under Designs too: pictures load, back up and sync for all of them */
+const sheetsOf = d => d && typeof d === 'object' ? [...Object.values(d), ...(d.vinyl && typeof d.vinyl === 'object' ? Object.values(d.vinyl) : [])].filter(sd => sd && typeof sd === 'object' && Array.isArray(sd.layers)) : [];
+const designsAll = ok => [...Object.entries(S.cd.designs || {}), ...Object.entries(S.cd.alts || {}).flatMap(([id, a]) => (Array.isArray(a) ? a : []).map(d => [id, d]))].filter(([id]) => !ok || ok(id)).map(([, d]) => d);
 function designSet(c) {
   const D = cdDesign(c); if (!D.$) D.$ = { id: uid(), name: 'Design 1', n: 1, cover: null };
   S.cd.alts = S.cd.alts || {}; const alts = S.cd.alts[c.id] || (S.cd.alts[c.id] = []);
@@ -8988,6 +8991,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.87', d: '2026-11-26', items: ['CD Creator works like Photoshop: a menu bar (File, Edit, Image, Layer, Select, Filter, View, Window), and panels you can dock left or right, float (up to 6), group into tabs, resize, collapse to icons and reopen from Window. Workspaces: Essentials, Painting, Typography and 3D, with Reset.', 'New panels: History, Color, Swatches, Character, Paragraph, Adjustments, Navigator and Info.', 'New tools with Photoshop\'s shortcuts: Marquee (M), Lasso (L), Magic Wand (W), Brush (B), Eraser (E), Paint Bucket and Gradient (G), Eyedropper (I), Crop (C), Free Transform with skew and flip (Ctrl+T), rulers and guides (Ctrl+R).', 'Adjustment layers (Brightness/Contrast, Levels, Curves, Hue/Saturation, Color Balance, Black & White, Invert), layer masks, clipping masks (Ctrl+Alt+G), Merge Down, and filters (Gaussian Blur, Sharpen, Add Noise, Motion Blur). Everything shows on the 3D case and in exports.', 'Pictures in vinyl designs and in designs kept under Designs now load at start-up, back up and sync like the rest.'] },
   { v: '2.0.86', d: '2026-11-26', items: ['CD Creator: a new Content Drawer, modelled on Unreal Engine\'s. Press Ctrl+Space or the Content Drawer button. It has a folder per project with your own subfolders, tags (logo, back, disc and others) with filters and search, Assign to Part, and a For this part filter. Drag an asset onto the canvas or a part to place it. Dock in Layout keeps it open.', 'Player bar: right-click it to switch between the Waveform bar and the Classic bar.', 'The devices button stays in the player bar while Playback sync is off, and offers to turn it on (app and web player).'] },
   { v: '2.0.85', d: '2026-11-26', items: ['CD Creator: a project\'s CD and its vinyl are separate documents with their own tabs, which can be open side by side. Each has its own history, selection and exports. The + menu lists every CD and vinyl separately, with New vinyl for each project.', 'Showcase video: CDs hold on the back of the case close up; vinyl shows the jacket back, then the inner sleeve sliding out with the record, then the record on Side A and Side B.'] },
   { v: '2.0.84', d: '2026-11-26', items: ['Text now checks the colour behind it and adjusts automatically when it would be hard to read, on the app, the web player and shared links (for example light text over a light background picture, or the CD Player grid in Classic light). Themes that already read well are unchanged.', 'Settings › Playback sync: off means each device plays its own music independently.'] },
@@ -10147,7 +10151,7 @@ const cloudCols = () => !(S.cloud && S.cloud.on) ? [] : cloudPick() ? S.cols.fil
 const cloudTracks = () => { if (!cloudPick()) return S.tracks; const ids = new Set(cloudCols().flatMap(c => [...(c.tracks || []), ...(c.cuts || [])])); /* bh-addlib: undesignated songs too */ return S.tracks.filter(t => ids.has(t.id)); };
 function cloudKeys() { // every stored file the synced part of the library uses
   const k = new Set(), cols = cloudCols(), colIds = new Set(cols.map(c => c.id)); cloudTracks().forEach(t => { k.add(t.id); (t.versions || []).forEach(v => k.add(v.id)); }); cols.forEach(c => { (c.covers || []).forEach(cv => k.add('art:' + cv.id)); if (c.logo) k.add(c.logo); const b = c.look && c.look.bg; if (b && b.img) k.add(b.img); drwOf(c).ups.forEach(u => k.add(u.src)); /* bh-drawer: images imported into the Content Drawer */ });
-  Object.entries(S.cd.designs || {}).filter(([id]) => !cloudPick() || colIds.has(id)).map(([, d]) => d).forEach(d => Object.values(d).forEach(sd => (sd.layers || []).forEach(l => { if (l.src && /^cdimg:/.test(l.src)) k.add(l.src); if (l.mask && /^cdimg:/.test(l.mask.src || '')) k.add(l.mask.src); /* bh-psui: layer masks */ }))); (S.cd.fonts || []).forEach(f => k.add('cdfont:' + f.id));
+  designsAll(id => !cloudPick() || colIds.has(id)).forEach(d => sheetsOf(d).forEach(sd => (sd.layers || []).forEach(l => { if (l.src && /^cdimg:/.test(l.src)) k.add(l.src); if (l.mask && /^cdimg:/.test(l.mask.src || '')) k.add(l.mask.src); /* bh-psui: layer masks */ }))); (S.cd.fonts || []).forEach(f => k.add('cdfont:' + f.id));
   S.cols.filter(c => !c.noCloud).forEach(c => (c.covers || []).forEach(cv => k.add('art:' + cv.id))); // covers for every project, except those kept on this computer (bh-connect)
   return [...k].filter(x => /^[A-Za-z0-9:_.-]{1,120}$/.test(x));
 }
@@ -11086,7 +11090,7 @@ async function backupAll() {
   S.tracks.forEach(t => { keys.add(t.id); (t.versions || []).forEach(v => keys.add(v.id)); });
   S.cols.forEach(c => (c.covers || []).forEach(cv => keys.add('art:' + cv.id)));
   S.cols.forEach(c => { if (c.logo) keys.add(c.logo); drwOf(c).ups.forEach(u => keys.add(u.src)); });
-  Object.values(S.cd.designs || {}).forEach(d => Object.values(d).forEach(sd => (sd.layers || []).forEach(l => { if (l.src && l.src.startsWith('cdimg:')) keys.add(l.src); if (l.mask && /^cdimg:/.test(l.mask.src || '')) keys.add(l.mask.src); /* bh-psui: layer masks */ })));
+  designsAll().forEach(d => sheetsOf(d).forEach(sd => (sd.layers || []).forEach(l => { if (l.src && l.src.startsWith('cdimg:')) keys.add(l.src); if (l.mask && /^cdimg:/.test(l.mask.src || '')) keys.add(l.mask.src); /* bh-psui: layer masks */ })));
   (S.cd.fonts || []).forEach(f => keys.add('cdfont:' + f.id));
   S.cols.forEach(c => { const b = c.look && c.look.bg; if (b && b.img) keys.add(b.img); }); (S.lookPresets || []).forEach(p => { const b = p.look && p.look.bg; if (b && b.img) keys.add(b.img); });
   { const b = S.prefs.look && S.prefs.look.bg; if (b && b.img) keys.add(b.img); } keys.add('vwbg');
@@ -13540,7 +13544,7 @@ addEventListener('blur', closeCtx); addEventListener('resize', closeCtx);
   await loadCustomFonts();
   { const b = await DB.get('vwbg'); if (b) srcs.vwbg = URL.createObjectURL(b); }
   for (const [n, a] of Object.entries(S.artists || {})) for (const k of ['pic', 'bg']) if (a[k]) { const b = await DB.get('artist:' + k + ':' + n); if (b) srcs['artist:' + k + ':' + n] = URL.createObjectURL(b); }
-  for (const dd of Object.values(S.cd.designs || {})) for (const sd of Object.values(dd)) for (const l of (sd.layers || [])) for (const k of [l.src, l.mask && l.mask.src] /* bh-psui: layer masks too */) if (k && k.startsWith('cdimg:') && !srcs[k]) { const b = await DB.get(k); if (b) srcs[k] = URL.createObjectURL(b); }
+  for (const dd of designsAll()) for (const sd of sheetsOf(dd)) for (const l of (sd.layers || [])) for (const k of [l.src, l.mask && l.mask.src] /* bh-psui: layer masks too */) if (k && k.startsWith('cdimg:') && !srcs[k]) { const b = await DB.get(k); if (b) srcs[k] = URL.createObjectURL(b); }
   S.cols.forEach(c => { c.covers = c.covers.filter(cv => srcs['art:' + cv.id]); if (!c.covers.some(cv => cv.id === c.cover)) c.cover = c.covers.length ? c.covers[0].id : null; });
   if (S.cur && !trk(S.cur)) S.cur = null;
   if (S.cur) Engine.load(trk(S.cur));

@@ -2,6 +2,14 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.87 · 2026-11-26
+
+- CD Creator works like Photoshop: a menu bar (File, Edit, Image, Layer, Select, Filter, View, Window), and panels you can dock left or right, float (up to 6), group into tabs, resize, collapse to icons and reopen from Window. Workspaces: Essentials, Painting, Typography and 3D, with Reset.
+- New panels: History, Color, Swatches, Character, Paragraph, Adjustments, Navigator and Info.
+- New tools with Photoshop's shortcuts: Marquee (M), Lasso (L), Magic Wand (W), Brush (B), Eraser (E), Paint Bucket and Gradient (G), Eyedropper (I), Crop (C), Free Transform with skew and flip (Ctrl+T), rulers and guides (Ctrl+R).
+- Adjustment layers (Brightness/Contrast, Levels, Curves, Hue/Saturation, Color Balance, Black & White, Invert), layer masks, clipping masks (Ctrl+Alt+G), Merge Down, and filters (Gaussian Blur, Sharpen, Add Noise, Motion Blur). Everything shows on the 3D case and in exports.
+- Pictures in vinyl designs and in designs kept under Designs now load at start-up, back up and sync like the rest.
+
 ## 2.0.86 · 2026-11-26
 
 - CD Creator: a new Content Drawer, modelled on Unreal Engine's. Press Ctrl+Space or the Content Drawer button. It has a folder per project with your own subfolders, tags (logo, back, disc and others) with filters and search, Assign to Part, and a For this part filter. Drag an asset onto the canvas or a part to place it. Dock in Layout keeps it open.
