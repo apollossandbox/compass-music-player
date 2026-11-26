@@ -1,5 +1,5 @@
 {
-  "version": "2.0.93",
+  "version": "2.0.94",
   "installerVersion": "2.0.88",
   "live": {
     "shell": "ccb273785b0928fa",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "aa52f6e41050c3c8e9616013b08ad08d4e8b27a0b38d3e6090ca4d7c86e88ab4",
-        "size": 2022068
+        "sha256": "1925315d2a99a5b298cc7a364eeaa7defdcd500e877e5a362878f97a25a7794e",
+        "size": 2024403
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,17 @@
   "file": "Compass-Setup.exe",
   "size": 85229543,
   "sha256": "cd270baf2c49663327fc293855891017697b2faf7808e7f67fcfd3b5f50b8986",
-  "notes": "The transfer status box (downloads, uploads and saves, bottom right) can be turned off: right-click it and choose Hide transfer status, or use Settings › Transfer status.",
+  "notes": "Exported videos (showcase videos and CD animations) are always under 18 MB: the quality is set from the length, and a video that still comes out larger is made again smaller. Fixed: Export › Showcase video did nothing, and opening a disc's song list in the viewer could fail, when no 3D view had been opened yet.",
   "date": "2026-11-26",
   "changelog": [
+    {
+      "v": "2.0.94",
+      "d": "2026-11-26",
+      "items": [
+        "Exported videos (showcase videos and CD animations) are always under 18 MB: the quality is set from the length, and a video that still comes out larger is made again smaller.",
+        "Fixed: Export › Showcase video did nothing, and opening a disc's song list in the viewer could fail, when no 3D view had been opened yet."
+      ]
+    },
     {
       "v": "2.0.93",
       "d": "2026-11-26",
@@ -264,17 +272,6 @@
       "d": "2026-11-26",
       "items": [
         "The File / Edit / View / Window / Help menu bar no longer appears when you press Alt; its keyboard shortcuts still work."
-      ]
-    },
-    {
-      "v": "2.0.74",
-      "d": "2026-11-26",
-      "items": [
-        "CD Creator: up to 6 project tabs; opening another closes the one used least recently, after saving.",
-        "CD Creator: changeable background, the same choices as the CD viewer.",
-        "CD Creator: one left toolbar with the edit tools and the CD viewer's controls (play, open case, reset view, background, export, full screen); duplicate buttons were removed.",
-        "CD Creator: the Content drawer floats at the bottom left and can be shown or hidden.",
-        "CD Creator: each part button (Panel, Disc, Front, Side A and so on) shows only that part, framed by the camera. Press it again, choose Show all or press Esc to see everything."
       ]
     }
   ]
