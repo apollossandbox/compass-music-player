@@ -2,6 +2,10 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.98 · 2026-11-26
+
+- Music Store: albums can be sold with paid checkout (Stripe). Buy $X.XX opens a short check in your browser, then Stripe; the sealed copy arrives in your library after payment. Free albums and redeem codes work as before. Checkout turns on per album once the store owner enables it.
+
 ## 2.0.97 · 2026-11-26
 
 - CD Creator on narrow windows: the document tabs shorten (only the open one shows, 3D and Sheet labels), so the 3D case / Print sheet switch is never cut off; the parts bar moves above the Content Drawer button when there is no room beside it.
