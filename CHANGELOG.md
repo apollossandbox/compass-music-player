@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.110 · 2026-11-26
+
+- Windows (profile, settings and others) open in place with a short fade, instead of flying in from the side.
+- Recent downloads and uploads no longer lists app updates.
+- Web and phone: the drop shadow under the Projects and Albums tabs is no longer cut off into a box.
+
 ## 2.0.109 · 2026-11-26
 
 - Crystal is now the default theme for everyone: if you were on Movie, Compass Music Player moves you to Crystal once. Pick Movie again any time under Themes.
