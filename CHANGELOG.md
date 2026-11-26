@@ -2,6 +2,11 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.77 · 2026-11-26
+
+- Fixed: Open in CD Creator could open a different project (often the last one saved to the cloud) instead of the one you were viewing.
+- Web: on wide screens the mini player opens the playing project's page.
+
 ## 2.0.76 · 2026-11-26
 
 - CD viewer song list: the project name at the top, readable disc headings, numbering per disc, no gaps from empty discs, and the playing song in the accent colour.
