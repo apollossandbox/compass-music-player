@@ -1603,7 +1603,7 @@ function discFor(k) { const [kind, ...r] = String(k).split(':'), id = r.join(':'
   const c = colOf(id); if (!c) return null; return { key: 'col:' + id, rel: 'p:' + id, title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), songs: colTracks(c).map(t => t.title), back: null, artKey: c.cover ? 'art:' + c.cover : null, model: () => links(['cd3d:' + id], true).then(L => L['cd3d:' + id] || null).catch(() => null), modelKey: 'cd3d:' + id, vin: vinOf(c), play: i => playCol(c, i) }; } // the desktop app uploads each project's real case (and its vinyl: vinOf)
 /* bh-mvinyl: a project with a vinyl and a main format (Project details on the computer) has a CD | Vinyl switch. The computer sends the vinyl's 3D
    jacket as cd3dv:<id> and names it in the library list (vinyl3d); until it is there, a jacket is made here from the cover. Blank main format: CD only. */
-function vinOf(c) { const m = c && c.mainFmt; if (m !== 'cd' && m !== 'vinyl') return null; const D = st.cloud && st.cloud.cd && st.cloud.cd.designs, k = 'cd3dv:' + c.id;
+function vinOf(c) { if (!c) return null; const m = c.mainFmt === 'vinyl' ? 'vinyl' : 'cd'; /* owner: any project with a vinyl can switch; Main format only picks which shows first */ const D = st.cloud && st.cloud.cd && st.cloud.cd.designs, k = 'cd3dv:' + c.id;
   if (!c.vinyl3d && !(D && D[c.id] && D[c.id].vinyl)) return null;
   return { main: m, key: k + '@' + (c.vinyl3d || 'cover'), model: c.vinyl3d ? () => links([k], true).then(L => L[k] || null).catch(() => null) : null }; }
 const fmtMap = () => { try { return JSON.parse(localStorage.getItem('cdfmt') || '{}') || {}; } catch (e) { return {}; } };

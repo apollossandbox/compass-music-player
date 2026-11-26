@@ -2,6 +2,12 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
+## 2.0.107 · 2026-11-26
+
+- CD Player: any project with a vinyl can switch between its CD and its vinyl. Main format in Project details now only picks which one shows first. Same on your phone.
+- The CD that comes up when you're idle no longer goes blank when the next song starts. If the next song is from another album, that album's CD comes up instead.
+- Smoother 3D: opening the case, flipping and changing discs in the CD Player run at full frame rate (they were held to 30 frames a second). Auto 3D quality no longer drops to Low because of the short pause while a new disc loads, and never goes below Medium by itself.
+
 ## 2.0.106 · 2026-11-26
 
 - Size your pictures: choosing a profile picture or a header picture now lets you zoom and move it inside the frame (a circle for your profile picture) before it's saved, in the app and on your phone.
