@@ -28,7 +28,7 @@ const dataUrl = b => 'data:image/png;base64,' + b.toString('base64');
   const { privateKey } = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const TOKEN_KEY = JSON.stringify(await crypto.subtle.exportKey('jwk', privateKey));
   const mf = new Miniflare({ modules: true, modulesRoot: path.resolve(WT), modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }], scriptPath: WT + '/backend/token-server/src/index.js', compatibilityDate: '2024-11-01', host: '127.0.0.1', port: 0,
-    d1Databases: ['DB'], r2Buckets: ['FILES'], bindings: { TOKEN_KEY, DEV_AUTH: '1', FIREBASE_PROJECT: 'compass-b7b11', ADMIN_EMAILS: 'admin@example.com' } });
+    d1Databases: ['DB'], r2Buckets: ['FILES'], durableObjects: { CALLBOX: 'CallBox' }, bindings: { TOKEN_KEY, DEV_AUTH: '1', FIREBASE_PROJECT: 'compass-b7b11', ADMIN_EMAILS: 'admin@example.com' } }); /* CallBox: the app listens for calls (bh-calls) */
   const base = String(await mf.ready).replace(/\/$/, ''), db = await mf.getD1Database('DB');
   for (const st of fs.readFileSync(WT + '/backend/token-server/schema.sql', 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(st).run();
   const call = async (as, p, { method, body, raw, type } = {}) => { const r = await fetch(base + p, { method: method || (body || raw ? 'POST' : 'GET'), headers: { authorization: 'Bearer dev:' + as, 'content-type': type || 'application/json' }, body: raw || (body ? JSON.stringify(body) : undefined) }); const j = await r.json().catch(() => ({})); return { s: r.status, j }; };

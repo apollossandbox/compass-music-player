@@ -43,13 +43,15 @@ const callWs = () => (typeof socApi === 'function' ? socApi() : STORE_API).repla
 function callTick() {
   if (!callOk()) { if (CALL.sock) { try { CALL.sock.close(); } catch (e) { } CALL.sock = null; } CALL.gen++; CALL.polling = false; return; }
   if (CALL.sock || CALL.connecting || CALL.polling) return;
+  if (CALL.off && Date.now() - CALL.off < 10 * 60e3) return; /* this server has no calls yet (an older Compass server): ask again in 10 minutes */
   if (CALL.fails >= 3) { callPollLoop(); return; }
   callConnect();
 }
 async function callConnect() {
   const M = msgM(), g = CALL.gen; CALL.connecting = true;
   try {
-    const r = await srvJson('POST', '/v1/call/ws-ticket', { device: M.dev.id }); if (!r || !r.ok) throw new Error((r && r.error) || 'no ticket');
+    const r = await srvJson('POST', '/v1/call/ws-ticket', { device: M.dev.id }); if (r && !r.ok && /not enabled|Not found|HTTP 404|said 404|said 503/i.test(r.error || '')) { CALL.off = Date.now(); return; }
+    if (!r || !r.ok) throw new Error((r && r.error) || 'no ticket'); CALL.off = 0;
     if (g !== CALL.gen) return;
     const ws = new WebSocket(callWs() + r.data.url + '&after=' + CALL.seq); let opened = false;
     ws.onopen = () => { opened = true; CALL.fails = 0; ws.send(JSON.stringify({ t: 'ping' })); };
@@ -266,12 +268,13 @@ function callTone(kind) {
 /* ---------- history lines in the chat ---------- */
 async function callHistLoad(chatId) {
   if (!chatId || !callOk() || CALL.histBusy[chatId]) return; CALL.histBusy[chatId] = true;
-  try { const r = await srvJson('GET', '/v1/call/history?chat=' + encodeURIComponent(chatId) + '&limit=100'); if (r && r.ok) { CALL.hist[chatId] = { at: Date.now(), list: r.data.calls || [] }; const M = msgM(); if (M && M.open === chatId && typeof msgPaintConvBody === 'function') msgPaintConvBody(); } }
+  try { const r = await srvJson('GET', '/v1/call/history?chat=' + encodeURIComponent(chatId) + '&limit=100'); if (!r || !r.ok) { CALL.hist[chatId] = { at: Date.now(), list: (CALL.hist[chatId] || {}).list || [], err: true }; return; } /* tried; again on the next call event or in a minute */
+    if (r && r.ok) { CALL.hist[chatId] = { at: Date.now(), list: r.data.calls || [] }; const M = msgM(); if (M && M.open === chatId && typeof msgPaintConvBody === 'function') msgPaintConvBody(); } }
   finally { CALL.histBusy[chatId] = false; }
 }
 /** the chat's messages with its calls between them, by time (calls older than the loaded messages wait until those load) */
 function callRows(chatId, list, more) {
-  const H = CALL.hist[chatId]; if (!H) { if (callOk() && !CALL.histBusy[chatId]) setTimeout(() => callHistLoad(chatId), 0); return list; }
+  const H = CALL.hist[chatId]; if (!H || (H.err && Date.now() - H.at > 60e3)) { if (callOk() && !CALL.histBusy[chatId]) setTimeout(() => callHistLoad(chatId), 0); if (!H) return list; }
   const calls = H.list.filter(x => x.status !== 'ringing' && x.status !== 'active').slice().sort((a, b) => a.created - b.created); if (!calls.length) return list;
   const first = list.length ? list[0].at : 0, out = []; let i = 0;
   for (const m of list) { while (i < calls.length && calls[i].created <= m.at) { if (!(more && calls[i].created < first)) out.push({ callRow: calls[i], at: calls[i].created }); i++; } out.push(m); }

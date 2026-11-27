@@ -183,6 +183,15 @@ export async function callRoute(req, env, p, m, { firebaseUser, json, fail }) {
   }
   { const l = await limited(p === '/v1/call/ice' ? 'ice' : p === '/v1/call/ws-ticket' ? 'ticket' : p === '/v1/call/start' ? 'start' : /\/signal$/.test(p) ? 'signal' : 'other'); if (l) return l; }
   if (p === '/v1/call/ice' && m === 'GET') return json(await iceServers(env));
+  if (p === '/v1/call/active' && m === 'GET') { await tidy(env, [uid], now); const r = await busyWith(env, uid); return json({ call: r ? await outFor(env, r, uid) : null }); }
+  if (p === '/v1/call/history' && m === 'GET') {
+    const chat = q('chat'); if (!/^[A-Za-z0-9_-]{8,64}$/.test(String(chat || '')) || !(await DB.prepare('SELECT 1 FROM chat_members WHERE chat_id = ? AND uid = ?').bind(chat, uid).first())) return fail(404, 'No such chat');
+    await tidy(env, [uid], now);
+    const rows = (await DB.prepare('SELECT * FROM calls WHERE chat_id = ?1 AND (caller = ?2 OR callee = ?2) ORDER BY created DESC LIMIT ?3').bind(chat, uid, Math.max(1, Math.min(200, +q('limit') || 100))).all()).results;
+    const handles = await social.handles(env, [...new Set(rows.flatMap(r => [r.caller, r.callee]))]);
+    return json({ calls: rows.map(r => callOut(r, uid, handles)) });
+  }
+  /* the rest needs the CallBox (live delivery); history works without it */
   if (!env.CALLBOX) return fail(503, 'Calls are not enabled');
   const body = m === 'POST' ? await req.json().catch(() => ({})) : {};
   if (p === '/v1/call/ws-ticket' && m === 'POST') {
@@ -194,15 +203,6 @@ export async function callRoute(req, env, p, m, { firebaseUser, json, fail }) {
     const d = q('device'); if (!(await myDevice(env, uid, d))) return fail(403, 'Register this device first');
     const r = await box(env, uid).fetch(`https://box/poll?device=${encodeURIComponent(d)}&after=${+q('after') || 0}&wait=${Math.min(25, Math.max(0, +q('wait') || 0))}`); return json(await r.json());
   }
-  if (p === '/v1/call/active' && m === 'GET') { await tidy(env, [uid], now); const r = await busyWith(env, uid); return json({ call: r ? await outFor(env, r, uid) : null }); }
-  if (p === '/v1/call/history' && m === 'GET') {
-    const chat = q('chat'); if (!/^[A-Za-z0-9_-]{8,64}$/.test(String(chat || '')) || !(await DB.prepare('SELECT 1 FROM chat_members WHERE chat_id = ? AND uid = ?').bind(chat, uid).first())) return fail(404, 'No such chat');
-    await tidy(env, [uid], now);
-    const rows = (await DB.prepare('SELECT * FROM calls WHERE chat_id = ?1 AND (caller = ?2 OR callee = ?2) ORDER BY created DESC LIMIT ?3').bind(chat, uid, Math.max(1, Math.min(200, +q('limit') || 100))).all()).results;
-    const handles = await social.handles(env, [...new Set(rows.flatMap(r => [r.caller, r.callee]))]);
-    return json({ calls: rows.map(r => callOut(r, uid, handles)) });
-  }
-
   if (p === '/v1/call/start' && m === 'POST') {
     const dev = await myDevice(env, uid, body.device); if (!dev) return fail(403, 'Register this device first');
     if (!ID.test(String(body.id || ''))) return fail(400, 'Call id missing');
