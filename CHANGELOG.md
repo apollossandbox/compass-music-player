@@ -12,6 +12,12 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Calls are private: voice, video and screens go straight between the two computers, encrypted. Compass's server only rings and passes on the connection details, which are end-to-end encrypted too, and keeps only who called whom, when and for how long.
 - Calls follow your message rules: only people you can message can call you, blocks stop calls both ways, and a chat or person you muted rings quietly.
 
+## 2.0.116 · 2026-11-27
+
+- Phone: rename a project and open its settings from the ⋯ on the project's page. The name box (Rename, New folder and others) now shows properly on phones instead of appearing behind the page.
+- Convert & download works straight away: Compass Music Player gets the link tool in the background soon after it opens, so the first link no longer waits for it.
+- Convert & download saves to a folder on this computer by default (opened from a project, it still picks that project).
+
 ## 2.0.115 · 2026-11-27
 
 - Messages: reply to a message (the quote shows above your reply; click it to jump to the original), react with emoji (up to three per message, shown under it), and forward messages to other chats. Forwards say who wrote them, unless that person turned off "Name me on forwards" in Settings › Notifications.
