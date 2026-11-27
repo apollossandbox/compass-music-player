@@ -38,21 +38,79 @@
 //          Friends (mutual follows, bh-social2) always land in the inbox, never in Requests (unless you chose nobody).
 //   POST /v1/msg/report {chatId, who, reason, messages:[{id, sender, at, text}]}
 //   GET  /v1/msg/admin/reports   POST /v1/msg/admin/reports/:id {status}     (admin)
+// Telegram-style chats (bh-social-tg, migration 026). TG: what the server learns from each (everything else is inside the encryption):
+//   replies, forwards, edits     nothing new: the quote, the "Forwarded from" name and the new text are inside the encrypted message
+//                                (an edit is visible as an edit: the message's edited time). The sender's "name me on forwards"
+//                                choice is stored for their devices (msg_settings.fwd) and travels inside each message they send.
+//   reactions, poll votes        that someone sent a 'react' or 'vote' message, and when; not the emoji, the poll or the answer
+//   delete for me                which message ids you hid (msg_hidden), so your other devices hide them too
+//   pinned messages              which message ids are pinned in a chat, by whom (chat_pins); the pin bar decrypts them on the device
+//   voice messages, any file     an attachment's size and expiry, as for pictures; the audio, waveform, length, file name and type are encrypted
+//   Saved Messages               that you have one (a chat kind 'self' with only you in it)
+//   folders, pinned, archived    pinned and archived are per-person flags on chat_members; folders (names and which chats) are one
+//                                blob encrypted with the account identity (msg_prefs), opaque to the server
+//   groups                       roles, bans (chat_bans), invite codes with expiry and use counts (chat_invites); an invite's card
+//                                (name, description) is encrypted with a key that only the link carries (after #). The name, description
+//                                and photo key are in encrypted 'meta' messages; the server knows which attachment is the photo.
+//   disappearing messages        the timer (chats.ttl) and each message's expiry; it deletes them and their files on time
+//   channels, private            like a group (end-to-end encrypted), plus view counts (messages.views: how many subscribers' read markers passed a post)
+//   channels, public             NOT end-to-end encrypted: anyone can join by @handle, so encryption would hide nothing from whoever
+//                                runs the server. Posts, reactions and votes are signed by the sender's device but readable, and so are
+//                                the name, description and photo. The apps label them "Public channel, not end-to-end encrypted".
+//   search                       nothing: it runs on the device over decrypted messages. Link previews: none yet (no server endpoint).
+//   POST /v1/msg/chats {kind:'self'}          Saved Messages: a chat with yourself (one per person)
+//   POST /v1/msg/chats {kind:'channel', public, handle, title, about}   a channel: admins post, subscribers read, react and vote
+//   GET  /v1/msg/channels/:handle             a public channel's card     POST /v1/msg/channels/:handle/join
+//   POST /v1/msg/chats/:id/invites {expires, preview}   GET .../invites   POST .../invites/:code/revoke   (admins)
+//   GET  /v1/msg/join/:code                   an invite link's card       POST /v1/msg/join/:code   join by link
+//   POST /v1/msg/chats/:id/members/ban {who}  POST .../members/unban {who}   GET .../bans   (admins)
+//   POST /v1/msg/chats/:id/pins {message, pin}   pin or unpin a message (DMs: both; groups and channels: admins)
+//   POST /v1/msg/chats/:id/ttl {ttl}          disappearing messages: 0 (off), 86400000 (1 day) or 604800000 (1 week)
+//   POST /v1/msg/chats/:id/prefs {pinned, archived}   my chat list: pin (at most 5) or archive a chat
+//   POST /v1/msg/chats/:id/profile {photo, title, about}   the chat photo (an attachment PUT with ?photo=1); public channels: name and description
+//   POST /v1/msg/chats/:id/messages/:mid/hide delete for me (on all my devices)
+//   GET  /v1/msg/chats/:id/messages?device=&ids=a,b   particular messages (pinned ones, the one a reply quotes)
+//   GET  /v1/msg/chats/:id/messages?device=&kind=meta   the newest meta message (a group's encrypted name, description and photo key)
+//   GET/PUT /v1/msg/prefs {blob}              chat folders, encrypted on the device (shared/e2e.js sealForSelf)
 import { verifyDevice, verifyMessage, importPublicKeys, b64u, unb64u, utf8 } from '../../../shared/e2e.js';
 import { parseRange } from './limits.js';
 import { account as cloudAccount, limitOf as cloudLimitOf, canUpload as cloudCanUpload, take as cloudTake, giveBack as cloudGiveBack } from './cloud.js';
 
-export const MAX_DEVICES = 10, MAX_MEMBERS = 100, MAX_PIN_TRIES = 10, CHANGE_WINDOW = 24 * 3600e3;
-export const MAX_CT = 96 * 1024, MAX_ATT = 25 * 1024 * 1024, KINDS = ['msg', 'skey', 'react', 'meta'];
+/* MAX_MEMBERS: groups and private channels are end-to-end encrypted, so every message carries its key wrapped once per member
+   device (and identity). 200 people with two devices each is ~600 wrapped keys, ~35 KB and ~600 D1 rows per message, and a
+   few hundred milliseconds of key wrapping on the sender's computer: the most that still feels instant. Public channels aren't
+   end-to-end encrypted (there is nothing to wrap), so they can be big: MAX_PUBLIC. */
+export const MAX_DEVICES = 10, MAX_MEMBERS = 200, MAX_PUBLIC = 100000, MAX_PIN_TRIES = 10, CHANGE_WINDOW = 24 * 3600e3;
+export const MAX_CT = 96 * 1024, MAX_ATT = 25 * 1024 * 1024, KINDS = ['msg', 'skey', 'react', 'meta', 'vote'];
+/* bh-social-tg: react = an emoji on a message, vote = an answer to a poll; both encrypted like messages (only 'msg' counts as unread) */
+export const TTLS = [864e5, 7 * 864e5], MAX_PINS = 50, MAX_PINNED_CHATS = 5, MAX_PHOTO = 2 * 1024 * 1024, MAX_PREFS = 64 * 1024, MAX_INVITES = 20;
+const HANDLE_RE = /^[a-z][a-z0-9_]{4,31}$/i; /* public channel handles: 5 to 32 letters, digits or _ */
+const multiKind = k => k === 'group' || k === 'channel';
 /* files in chats: a file sent in a chat lasts one week and counts against nobody's storage; downloading is free. A file already in your cloud is shared by reference and lasts while it's there. Saving a shared file into your own cloud counts against your storage. */
 export const ATT_TTL = 7 * 24 * 3600e3, MAX_ATT_LIVE = 2 * 1024 ** 3; // per person: at most 2 GB of chat files that haven't expired yet
 const mediaType = t => { t = String(t || '').toLowerCase().split(';')[0].trim(); return /^(audio|video|model)\/[a-z0-9.+-]+$/.test(t) || (/^image\/[a-z0-9.+-]+$/.test(t) && !t.includes('svg')) ? t : 'application/octet-stream'; };
 const fileKeyOk = k => typeof k === 'string' && /^[A-Za-z0-9:._-]{1,200}$/.test(k) && !k.includes('..');
 const EXPIRED = 'This file expired. Files sent in chats last one week; ask them to send it again.';
 /* hourly: delete files sent in chats once their week is up */
-export async function msgCleanup(env) { if (!env.DB || !env.FILES) return 0; const rows = (await env.DB.prepare('SELECT key FROM msg_blobs WHERE expires IS NOT NULL AND expires < ? LIMIT 500').bind(Date.now()).all()).results || []; if (!rows.length) return 0; const keys = rows.map(r => r.key); await env.FILES.delete(keys); await env.DB.prepare('DELETE FROM msg_blobs WHERE key IN (SELECT value FROM json_each(?))').bind(JSON.stringify(keys)).run(); return keys.length; }
+export async function msgCleanup(env) { if (!env.DB) return 0; const gone = await expireMessages(env); if (!env.FILES) return gone; const rows = (await env.DB.prepare('SELECT key FROM msg_blobs WHERE expires IS NOT NULL AND expires < ? LIMIT 500').bind(Date.now()).all()).results || []; if (!rows.length) return 0; const keys = rows.map(r => r.key); await env.FILES.delete(keys); await env.DB.prepare('DELETE FROM msg_blobs WHERE key IN (SELECT value FROM json_each(?))').bind(JSON.stringify(keys)).run(); return keys.length + gone; }
+/* disappearing messages (bh-social-tg): delete messages whose timer is up, with their wrapped keys, pins and attachments.
+   The routes never serve them after that time either, so the hourly run only frees the space. */
+export async function expireMessages(env, now = Date.now()) {
+  const rows = (await env.DB.prepare('SELECT id, chat_id, atts FROM messages WHERE expires IS NOT NULL AND expires < ? LIMIT 500').bind(now).all()).results || []; if (!rows.length) return 0;
+  const ids = JSON.stringify(rows.map(r => r.id)), keys = [];
+  for (const r of rows) for (const a of r.atts ? JSON.parse(r.atts) : []) keys.push(`msg/${r.chat_id}/${a}`);
+  if (keys.length) for (const p of (await env.DB.prepare('SELECT chat_id, preview FROM msg_blobs WHERE key IN (SELECT value FROM json_each(?)) AND preview IS NOT NULL').bind(JSON.stringify(keys)).all()).results || []) keys.push(`msg/${p.chat_id}/${p.preview}`);
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM message_keys WHERE message_id IN (SELECT value FROM json_each(?))').bind(ids),
+    env.DB.prepare('DELETE FROM chat_pins WHERE message_id IN (SELECT value FROM json_each(?))').bind(ids),
+    env.DB.prepare('DELETE FROM msg_hidden WHERE message_id IN (SELECT value FROM json_each(?))').bind(ids),
+    env.DB.prepare('DELETE FROM messages WHERE id IN (SELECT value FROM json_each(?))').bind(ids),
+    env.DB.prepare('DELETE FROM msg_blobs WHERE key IN (SELECT value FROM json_each(?))').bind(JSON.stringify(keys))]);
+  if (keys.length && env.FILES) await env.FILES.delete(keys);
+  return rows.length;
+}
 // per user: [count, window ms]
-export const LIMITS = { send: [60, 60e3], sendDay: [3000, 864e5], typing: [30, 60e3], chat: [30, 3600e3], member: [100, 3600e3], att: [60, 3600e3], unlock: [30, 3600e3], report: [20, 864e5], device: [20, 864e5], identity: [5, 864e5], other: [600, 60e3] };
+export const LIMITS = { send: [60, 60e3], sendDay: [3000, 864e5], typing: [30, 60e3], chat: [30, 3600e3], member: [100, 3600e3], att: [60, 3600e3], unlock: [30, 3600e3], report: [20, 864e5], device: [20, 864e5], identity: [5, 864e5], invite: [30, 3600e3], join: [30, 3600e3], prefs: [120, 3600e3], other: [600, 60e3] };
 
 /* ---------- profiles: handles, follows, blocks ----------
    Profiles (src/profiles.js, branch bh-profiles) own these tables. Until it lands, this reads the tables its plan names
@@ -172,7 +230,7 @@ async function resolve(env, who) {
 }
 async function membership(env, chatId, uid) {
   if (!idOk(chatId)) return null;
-  return env.DB.prepare('SELECT c.*, m.role, m.state, m.joined_seq, m.last_read, m.muted, m.invited_by FROM chats c JOIN chat_members m ON m.chat_id = c.id WHERE c.id = ? AND m.uid = ?').bind(chatId, uid).first();
+  return env.DB.prepare('SELECT c.*, m.role, m.state, m.joined_seq, m.last_read, m.muted, m.invited_by, m.pinned AS pinned_at FROM chats c JOIN chat_members m ON m.chat_id = c.id WHERE c.id = ? AND m.uid = ?').bind(chatId, uid).first();
 }
 async function myDevice(env, uid, id) {
   if (!idOk(id)) return null;
@@ -182,13 +240,16 @@ async function myDevice(env, uid, id) {
 const COVERAGE = "SELECT d.device_id AS device_id FROM chat_members m JOIN devices d ON d.uid = m.uid AND d.revoked IS NULL WHERE m.chat_id = ? UNION SELECT '@' || m.uid FROM chat_members m JOIN msg_identities i ON i.uid = m.uid WHERE m.chat_id = ?";
 const coverage = async (env, chatId) => new Set((await env.DB.prepare(COVERAGE).bind(chatId, chatId).all()).results.map(r => r.device_id));
 /** Who to encrypt to: { epoch, members: [{ uid, handle, role, identity, devices }] }. Revoked devices are included (marked) so old messages can be checked. */
-async function keyList(env, chat) {
-  const mem = (await env.DB.prepare('SELECT m.uid, m.role, i.uid AS iuid, i.ecdh_pub, i.sign_pub FROM chat_members m LEFT JOIN msg_identities i ON i.uid = m.uid WHERE m.chat_id = ? ORDER BY m.joined, m.uid').bind(chat.id).all()).results;
-  const devs = (await env.DB.prepare('SELECT d.* FROM devices d JOIN chat_members m ON m.uid = d.uid WHERE m.chat_id = ? ORDER BY d.created').bind(chat.id).all()).results;
+async function keyList(env, chat, uid) {
+  /* a public channel has nothing to encrypt to: its list is the people who post (to check their signatures) and me */
+  const only = chat.public ? " AND (m.role != 'member' OR m.uid = ?2)" : '', args = chat.public ? [chat.id, uid || ''] : [chat.id];
+  const mem = (await env.DB.prepare(`SELECT m.uid, m.role, i.uid AS iuid, i.ecdh_pub, i.sign_pub FROM chat_members m LEFT JOIN msg_identities i ON i.uid = m.uid WHERE m.chat_id = ?1${only} ORDER BY m.joined, m.uid`).bind(...args).all()).results;
+  const devs = (await env.DB.prepare(`SELECT d.* FROM devices d JOIN chat_members m ON m.uid = d.uid WHERE m.chat_id = ?1${only} ORDER BY d.created`).bind(...args).all()).results;
   const handles = await social.handles(env, mem.map(m => m.uid));
   return { epoch: chat.epoch, members: mem.map(m => ({ uid: m.uid, handle: handles[m.uid] || null, role: m.role, identity: m.iuid ? identityOut({ uid: m.uid, ecdh_pub: m.ecdh_pub, sign_pub: m.sign_pub }) : null, devices: devs.filter(d => d.uid === m.uid).map(d => deviceOut(d)) })) };
 }
-async function msgSettings(env, uid) { const r = await env.DB.prepare('SELECT allow FROM msg_settings WHERE uid = ?').bind(uid).first(); return { allow: r ? r.allow : 'everyone' }; }
+async function msgSettings(env, uid) { const r = await env.DB.prepare('SELECT * FROM msg_settings WHERE uid = ?').bind(uid).first(); return { allow: r ? r.allow : 'everyone', fwd: r && r.fwd === 'nobody' ? 'nobody' : 'everyone' }; }
+const clean = (v, n, lines) => typeof v === 'string' ? v.replace(lines ? /[\u0000-\u0009\u000b-\u001f\u007f]/g : /[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n) : '';
 /** Where a new chat from `from` lands for `to`: 'inbox' (they follow you; friends always), 'request', or null (not allowed).
     allow = friends: only friends (both follow each other) can start a chat. */
 export async function gate(env, from, to) {
@@ -207,28 +268,38 @@ export async function friendsInbox(env, a, b) {
 
 const msgOut = r => ({ id: r.id, chatId: r.chat_id, seq: r.seq, ver: r.ver, kind: r.kind, sender: r.sender_uid, device: r.sender_device, at: r.at,
   ct: r.ciphertext || null, sig: r.sig || null, skey: r.skey_id ? (r.skey_n == null ? { keyId: r.skey_id } : { keyId: r.skey_id, n: r.skey_n }) : null,
-  wrapped: r.wrapped || null, idWrapped: r.id_wrapped || null, atts: r.atts ? JSON.parse(r.atts) : [], edited: r.edited || null, deleted: r.deleted || null });
+  wrapped: r.wrapped || null, idWrapped: r.id_wrapped || null, atts: r.atts ? JSON.parse(r.atts) : [], edited: r.edited || null, deleted: r.deleted || null,
+  ...(r.expires ? { expires: r.expires } : {}), ...(r.views ? { views: r.views } : {}) });
+/* bh-social-tg: what a chat row says about itself beyond the basics. photo: { att } (public channels: { att, ref }) */
+const safeJson = s => { try { return JSON.parse(s); } catch (e) { return null; } };
+const chatExtra = c => ({ public: !!c.public, handle: c.handle || null, title: c.public ? c.title || null : null, about: c.public ? c.about || null : null,
+  photo: c.photo ? safeJson(c.photo) : null, ttl: c.ttl || null, pinned: c.pinned || null, archived: !!c.archived, count: c.count });
 
 async function chatList(env, uid, { ids, box, since = 0, device } = {}) {
   const now = Date.now(), states = box === 'requests' ? ['request'] : box === 'all' ? ['inbox', 'request', 'hidden', 'declined'] : ['inbox'];
-  const where = ids ? 'c.id IN (SELECT value FROM json_each(?))' : 'me.state IN (SELECT value FROM json_each(?))';
-  const rows = (await env.DB.prepare(`SELECT c.id, c.kind, c.name_enc, c.epoch, c.ver, c.updated, c.created, me.role, me.state, me.muted, me.last_read, me.joined_seq,
-      (SELECT COUNT(*) FROM messages x WHERE x.chat_id = c.id AND x.seq > me.last_read AND x.seq > me.joined_seq AND x.kind = 'msg' AND x.sender_uid != me.uid) AS unread
+  const where = ids ? 'c.id IN (SELECT value FROM json_each(?2))' : 'me.state IN (SELECT value FROM json_each(?2))';
+  /* ?5 = now: messages whose disappearing timer is up are gone; hidden ones (delete for me) don't show as the last message */
+  const rows = (await env.DB.prepare(`SELECT c.id, c.kind, c.name_enc, c.epoch, c.ver, c.updated, c.created, c.public, c.handle, c.title, c.about, c.photo, c.ttl, me.role, me.state, me.muted, me.last_read, me.joined_seq, me.pinned, me.archived,
+      (SELECT COUNT(*) FROM messages x WHERE x.chat_id = c.id AND x.seq > me.last_read AND x.seq > me.joined_seq AND x.kind = 'msg' AND x.sender_uid != me.uid AND (x.expires IS NULL OR x.expires > ?5)) AS unread,
+      (SELECT COUNT(*) FROM chat_members t WHERE t.chat_id = c.id) AS count
     FROM chat_members me JOIN chats c ON c.id = me.chat_id
-    WHERE me.uid = ? AND ${where} AND (c.updated > ? OR EXISTS (SELECT 1 FROM chat_members t WHERE t.chat_id = c.id AND t.uid != me.uid AND t.typing_at > ?))
-    ORDER BY c.updated DESC LIMIT 100`).bind(uid, JSON.stringify(ids || states), since, now - 6000).all()).results;
+    WHERE me.uid = ?1 AND ${where} AND (c.updated > ?3 OR EXISTS (SELECT 1 FROM chat_members t WHERE t.chat_id = c.id AND t.uid != me.uid AND t.typing_at > ?4))
+    ORDER BY c.updated DESC LIMIT 100`).bind(uid, JSON.stringify(ids || states), since, now - 6000, now).all()).results;
   if (!rows.length) return [];
   const cids = JSON.stringify(rows.map(r => r.id));
-  const mem = (await env.DB.prepare('SELECT chat_id, uid, role, state, last_read, delivered, typing_at FROM chat_members WHERE chat_id IN (SELECT value FROM json_each(?)) ORDER BY joined').bind(cids).all()).results;
+  /* a channel's subscribers are nobody else's business (and there can be many): only its admins and me are listed, plus count */
+  const mem = (await env.DB.prepare("SELECT m.chat_id, m.uid, m.role, m.state, m.last_read, m.delivered, m.typing_at FROM chat_members m JOIN chats c ON c.id = m.chat_id WHERE m.chat_id IN (SELECT value FROM json_each(?1)) AND (c.kind != 'channel' OR m.role != 'member' OR m.uid = ?2) ORDER BY m.joined").bind(cids, uid).all()).results;
   const last = (await env.DB.prepare(`SELECT x.*, k1.wrapped AS wrapped, k2.wrapped AS id_wrapped FROM messages x
-      LEFT JOIN message_keys k1 ON k1.message_id = x.id AND k1.device_id = ? LEFT JOIN message_keys k2 ON k2.message_id = x.id AND k2.device_id = ?
-      WHERE x.id IN (SELECT (SELECT y.id FROM messages y WHERE y.chat_id = j.value AND y.kind IN ('msg', 'tomb') ORDER BY y.seq DESC LIMIT 1) FROM json_each(?) j)`).bind(device || '', '@' + uid, cids).all()).results;
+      LEFT JOIN message_keys k1 ON k1.message_id = x.id AND k1.device_id = ?1 LEFT JOIN message_keys k2 ON k2.message_id = x.id AND k2.device_id = ?2
+      WHERE x.id IN (SELECT (SELECT y.id FROM messages y WHERE y.chat_id = j.value AND y.kind IN ('msg', 'tomb') AND (y.expires IS NULL OR y.expires > ?4)
+        AND NOT EXISTS (SELECT 1 FROM msg_hidden h WHERE h.uid = ?5 AND h.message_id = y.id) ORDER BY y.seq DESC LIMIT 1) FROM json_each(?3) j)`).bind(device || '', '@' + uid, cids, now, uid).all()).results;
+  const pins = (await env.DB.prepare('SELECT chat_id, message_id FROM chat_pins WHERE chat_id IN (SELECT value FROM json_each(?)) ORDER BY at DESC').bind(cids).all()).results;
   const handles = await social.handles(env, [...new Set(mem.map(m => m.uid))]);
   return rows.map(c => {
     const l = last.find(x => x.chat_id === c.id);
     return { id: c.id, kind: c.kind, nameEnc: c.name_enc || null, epoch: c.epoch, ver: c.ver, updated: c.updated, created: c.created, role: c.role, state: c.state, muted: !!c.muted, lastRead: c.last_read, unread: c.unread,
       members: mem.filter(m => m.chat_id === c.id).map(m => ({ uid: m.uid, handle: handles[m.uid] || null, role: m.role, pending: m.state === 'request', lastRead: m.last_read, delivered: m.delivered, typing: m.uid !== uid && m.typing_at > now - 6000 })),
-      last: l && l.seq > c.joined_seq ? msgOut(l) : null };
+      last: l && l.seq > c.joined_seq ? msgOut(l) : null, pins: pins.filter(x => x.chat_id === c.id).map(x => x.message_id), ...chatExtra(c) };
   });
 }
 
@@ -238,9 +309,13 @@ async function checkEnvelope(env, chat, uid, b, msgId, { edit } = {}) {
   const dev = await myDevice(env, uid, b.device); if (!dev) return { status: 403, body: { error: 'Register this device first' } };
   if (!isB64u(b.ct, MAX_CT)) return { status: 400, body: { error: 'The message is missing or too large' } };
   if (!isB64u(b.sig, 200)) return { status: 400, body: { error: 'Signature missing' } };
+  /* bh-social-tg: a public channel isn't end-to-end encrypted, so its messages come signed but not encrypted (plain: true, ct is the
+     JSON in base64url). Plain is refused everywhere else, so an app can never send readable text into an encrypted chat by mistake. */
+  if (!!b.plain !== !!chat.public) return { status: 400, body: { error: chat.public ? 'This is a public channel: send it signed, not encrypted' : 'This chat is end-to-end encrypted: encrypt the message first', code: 'plain-mismatch' } };
   if (!(await verifyMessage({ id: dev.device_id, sign: JSON.parse(dev.sign_pub) }, { chatId: chat.id, id: msgId, device: dev.device_id, ct: b.ct, sig: b.sig }))) return { status: 400, body: { error: 'Bad signature' } };
   const kind = edit ? edit.kind : b.kind;
   let keys = null, skey = null;
+  if (chat.public) { if (b.keys || b.skey) return { status: 400, body: { error: 'A public channel has no keys' } }; return { dev, keys, skey }; }
   if (Array.isArray(b.keys)) {
     if (b.keys.length > MAX_MEMBERS * (MAX_DEVICES + 1)) return { status: 400, body: { error: 'Too many keys' } };
     const seen = new Set();
@@ -252,14 +327,14 @@ async function checkEnvelope(env, chat, uid, b, msgId, { edit } = {}) {
     if (want.size !== seen.size || [...want].some(d => !seen.has(d))) return STALE({ error: 'The devices in this chat changed. Encrypt again.', code: 'stale-devices' }, await keyList(env, chat));
     keys = b.keys;
     if (kind === 'skey') { if (!b.skey || !idOk(b.skey.keyId, 16, 64)) return { status: 400, body: { error: 'Sender key id missing' } }; skey = { keyId: b.skey.keyId, n: null }; }
-  } else if (b.skey && chat.kind === 'group' && kind !== 'skey') {
+  } else if (b.skey && multiKind(chat.kind) && kind !== 'skey') {
     if (!idOk(b.skey.keyId, 16, 64) || !Number.isInteger(b.skey.n) || b.skey.n < 0 || b.skey.n > 0xffffffff) return { status: 400, body: { error: 'Invalid sender key' } };
     const sk = await env.DB.prepare('SELECT * FROM sender_keys WHERE chat_id = ? AND device_id = ? AND key_id = ?').bind(chat.id, dev.device_id, b.skey.keyId).first();
     // the key must be from this membership epoch (no one has left since) and must have reached every current device
     const missing = sk && sk.epoch === chat.epoch ? (await env.DB.prepare(`SELECT COUNT(*) AS n FROM (${COVERAGE}) cv WHERE NOT EXISTS (SELECT 1 FROM message_keys k WHERE k.message_id = ? AND k.device_id = cv.device_id)`).bind(chat.id, chat.id, sk.message_id).first()).n : -1;
     if (missing !== 0) return STALE({ error: 'Make and send a new sender key first.', code: 'stale-sender-key' }, await keyList(env, chat));
     skey = { keyId: b.skey.keyId, n: b.skey.n };
-  } else return { status: 400, body: { error: chat.kind === 'dm' ? 'A DM needs a key for every device' : 'Send keys or a sender key' } };
+  } else return { status: 400, body: { error: multiKind(chat.kind) ? 'Send keys or a sender key' : 'A DM needs a key for every device' } };
   return { dev, keys, skey };
 }
 function keyInserts(env, msgId, keys) {
@@ -363,8 +438,21 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   /* settings, badge, reports */
   if (p === '/v1/msg/settings' && m === 'GET') return json(await msgSettings(env, uid));
   if (p === '/v1/msg/settings' && (m === 'PUT' || m === 'POST')) {
+    /* fwd (bh-social-tg): whether forwarded copies of my messages may name me. The server only stores the choice for my devices;
+       my app puts it inside each message it encrypts, and the forwarding app honours it (a courtesy, like Telegram's) */
+    if (body.fwd !== undefined && !['everyone', 'nobody'].includes(body.fwd)) return fail(400, 'Pick everyone or nobody');
+    if (body.allow === undefined && body.fwd !== undefined) body.allow = (await msgSettings(env, uid)).allow;
     if (!['everyone', 'following', 'friends', 'nobody'].includes(body.allow)) return fail(400, 'Pick everyone, following, friends or nobody');
-    await DB.prepare('INSERT INTO msg_settings (uid, allow) VALUES (?, ?) ON CONFLICT(uid) DO UPDATE SET allow = excluded.allow').bind(uid, body.allow).run(); return json({ allow: body.allow });
+    const fwd = body.fwd !== undefined ? body.fwd : (await msgSettings(env, uid)).fwd;
+    await DB.prepare('INSERT INTO msg_settings (uid, allow, fwd) VALUES (?, ?, ?) ON CONFLICT(uid) DO UPDATE SET allow = excluded.allow, fwd = excluded.fwd').bind(uid, body.allow, fwd).run(); return json({ allow: body.allow, fwd });
+  }
+  /* bh-social-tg: chat folders, encrypted on the device (the server keeps an opaque blob) */
+  if (p === '/v1/msg/prefs' && m === 'GET') { const r = await DB.prepare('SELECT blob, updated FROM msg_prefs WHERE uid = ?').bind(uid).first(); return json(r ? { blob: r.blob, updated: r.updated } : { blob: null, updated: null }); }
+  if (p === '/v1/msg/prefs' && (m === 'PUT' || m === 'POST')) {
+    { const l = await limited('prefs'); if (l) return l; }
+    if (!isB64u(body.blob, MAX_PREFS)) return fail(400, 'Send your folders encrypted, as base64url');
+    await DB.prepare('INSERT INTO msg_prefs (uid, blob, updated) VALUES (?, ?, ?) ON CONFLICT(uid) DO UPDATE SET blob = excluded.blob, updated = excluded.updated').bind(uid, body.blob, now).run();
+    return json({ ok: true, updated: now });
   }
   if (p === '/v1/msg/unread' && m === 'GET') {
     const r = await DB.prepare(`SELECT
@@ -395,6 +483,43 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     if (ar && m === 'POST') { await DB.prepare('UPDATE msg_reports SET status = ? WHERE id = ?').bind(['open', 'done', 'dismissed'].includes(body.status) ? body.status : 'done', +ar[1]).run(); return json({ ok: true }); }
     return fail(404, 'Not found');
   }
+
+  /* bh-social-tg: joining a group or channel by invite link, or a public channel by its @handle. Joining is your own choice, so it
+     goes straight to your chats (no request); bans and blocks (with the owner) still apply. A new member of an end-to-end encrypted
+     chat can read only what is sent after they join (nothing older was encrypted to their devices); a public channel shows its history. */
+  const joinChat = async c => {
+    if (!(await getIdentity(env, uid))) return { status: 400, error: 'Set up your message keys first' };
+    if (await DB.prepare('SELECT 1 FROM chat_members WHERE chat_id = ? AND uid = ?').bind(c.id, uid).first()) { await DB.prepare("UPDATE chat_members SET state = 'inbox' WHERE chat_id = ? AND uid = ? AND state != 'inbox'").bind(c.id, uid).run(); return { already: true }; }
+    const what = c.kind === 'channel' ? 'channel' : 'group';
+    if (await DB.prepare('SELECT 1 FROM chat_bans WHERE chat_id = ? AND uid = ?').bind(c.id, uid).first()) return { status: 403, error: `An admin removed you from this ${what}. You can join again only if they let you back in.` };
+    const owner = (await DB.prepare("SELECT uid FROM chat_members WHERE chat_id = ? AND role = 'owner'").bind(c.id).first() || {}).uid;
+    if (owner && await social.isBlocked(env, uid, owner)) return { status: 403, error: `You can't join this ${what}` };
+    const n = (await DB.prepare('SELECT COUNT(*) AS n FROM chat_members WHERE chat_id = ?').bind(c.id).first()).n;
+    if (n >= (c.public ? MAX_PUBLIC : MAX_MEMBERS)) return { status: 409, error: `This ${what} is full` };
+    await DB.prepare("INSERT INTO chat_members (chat_id, uid, role, state, joined, joined_seq, invited_by) SELECT ?, ?, 'member', 'inbox', ?, CASE WHEN public = 1 THEN 0 ELSE ver END, NULL FROM chats WHERE id = ?").bind(c.id, uid, now, c.id).run();
+    await DB.prepare('UPDATE chats SET updated = ? WHERE id = ?').bind(now, c.id).run(); await fanout(env, c.id, { t: 'members', added: [uid] });
+    return { joined: true };
+  };
+  const cardOf = async (c, extra) => ({ kind: c.kind, public: !!c.public, handle: c.public ? c.handle : null, title: c.public ? c.title : null, about: c.public ? c.about : null, photo: c.public && c.photo ? safeJson(c.photo) : null,
+    count: (await DB.prepare('SELECT COUNT(*) AS n FROM chat_members WHERE chat_id = ?').bind(c.id).first()).n, member: !!(await DB.prepare('SELECT 1 FROM chat_members WHERE chat_id = ? AND uid = ?').bind(c.id, uid).first()), ...extra });
+  { const jm = p.match(/^\/v1\/msg\/join\/([A-Za-z0-9_-]{8,40})$/); if (jm && (m === 'GET' || m === 'POST')) {
+    { const l = await limited('join'); if (l) return l; }
+    const inv = await DB.prepare('SELECT * FROM chat_invites WHERE code = ?').bind(jm[1]).first(), c = inv && await DB.prepare('SELECT * FROM chats WHERE id = ?').bind(inv.chat_id).first();
+    if (!inv || !c) return fail(404, "This invite link doesn't work. Ask for a new one.");
+    if (inv.revoked) return fail(410, 'This invite link was turned off. Ask for a new one.');
+    if (inv.expires && now > inv.expires) return fail(410, 'This invite link has expired. Ask for a new one.');
+    if (m === 'GET') return json({ card: await cardOf(c, { preview: inv.preview ? safeJson(inv.preview) : null, expires: inv.expires || null }) });
+    const r = await joinChat(c); if (r.status) return fail(r.status, r.error);
+    if (r.joined) await DB.prepare('UPDATE chat_invites SET uses = uses + 1 WHERE code = ?').bind(inv.code).run();
+    return json({ chat: (await chatList(env, uid, { ids: [c.id] }))[0], already: !!r.already });
+  } }
+  { const chm = p.match(/^\/v1\/msg\/channels\/@?([A-Za-z0-9_]{1,40})(\/join)?$/); if (chm && ((m === 'GET' && !chm[2]) || (m === 'POST' && chm[2]))) {
+    if (m === 'POST') { const l = await limited('join'); if (l) return l; }
+    const c = await DB.prepare("SELECT * FROM chats WHERE handle = ? COLLATE NOCASE AND kind = 'channel' AND public = 1").bind(chm[1]).first(); if (!c) return fail(404, 'There is no public channel with that name');
+    if (m === 'GET') return json({ card: await cardOf(c) });
+    const r = await joinChat(c); if (r.status) return fail(r.status, r.error);
+    return json({ chat: (await chatList(env, uid, { ids: [c.id] }))[0], already: !!r.already });
+  } }
 
   /* chats */
   if (p === '/v1/msg/chats' && m === 'GET') {
@@ -437,12 +562,38 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
         ...add.map(a => DB.prepare("INSERT INTO chat_members (chat_id, uid, role, state, joined, invited_by) VALUES (?, ?, 'member', ?, ?, ?)").bind(id, a.uid, a.where, now, uid))]);
       return json({ chat: (await chatList(env, uid, { ids: [id] }))[0], skipped });
     }
-    return fail(400, 'kind must be dm or group');
+    /* bh-social-tg: Saved Messages, a chat with yourself (end-to-end encrypted to your own devices) */
+    if (body.kind === 'self') {
+      const key = 'self|' + uid, have = await DB.prepare('SELECT id FROM chats WHERE dm_key = ?').bind(key).first();
+      if (have) { await DB.prepare("UPDATE chat_members SET state = 'inbox' WHERE chat_id = ? AND uid = ?").bind(have.id, uid).run(); return json({ chat: (await chatList(env, uid, { ids: [have.id] }))[0], existing: true }); }
+      const id = rid(12);
+      await DB.batch([DB.prepare("INSERT INTO chats (id, kind, created_by, created, dm_key, updated) VALUES (?, 'self', ?, ?, ?, ?)").bind(id, uid, now, key, now),
+        DB.prepare("INSERT INTO chat_members (chat_id, uid, role, state, joined) VALUES (?, ?, 'owner', 'inbox', ?)").bind(id, uid, now)]);
+      return json({ chat: (await chatList(env, uid, { ids: [id] }))[0] });
+    }
+    /* channels: a private channel is end-to-end encrypted like a group (people join by invite link, up to MAX_MEMBERS); a public one
+       has an @handle anyone can find and join, and is NOT end-to-end encrypted (see TG: channels). The kind is fixed when it's made. */
+    if (body.kind === 'channel') {
+      const pub = !!body.public; let handle = null, title = null, about = null;
+      if (pub) {
+        handle = String(body.handle || '').trim().replace(/^@/, '');
+        if (!HANDLE_RE.test(handle)) return fail(400, 'Pick a username for the channel: 5 to 32 letters, digits or _, starting with a letter');
+        if (await DB.prepare('SELECT 1 FROM chats WHERE handle = ? COLLATE NOCASE').bind(handle).first() || await social.getUidByHandle(env, handle)) return fail(409, 'That username is taken');
+        title = clean(body.title, 64); about = clean(body.about, 500, true); if (!title) return fail(400, 'Name the channel');
+      } else if (body.nameEnc != null && !isB64u(body.nameEnc, 4000)) return fail(400, 'Invalid channel name');
+      const id = rid(12);
+      try { await DB.batch([
+        DB.prepare("INSERT INTO chats (id, kind, name_enc, created_by, created, updated, public, handle, title, about) VALUES (?, 'channel', ?, ?, ?, ?, ?, ?, ?, ?)").bind(id, pub ? null : body.nameEnc || null, uid, now, now, pub ? 1 : 0, handle, title, about || null),
+        DB.prepare("INSERT INTO chat_members (chat_id, uid, role, state, joined) VALUES (?, ?, 'owner', 'inbox', ?)").bind(id, uid, now)]); }
+      catch (e) { if (/UNIQUE/i.test(String(e && e.message))) return fail(409, 'That username is taken'); throw e; }
+      return json({ chat: (await chatList(env, uid, { ids: [id] }))[0] });
+    }
+    return fail(400, 'kind must be dm, group, self or channel');
   }
 
   const cm = p.match(/^\/v1\/msg\/chats\/([A-Za-z0-9_-]+)(\/.*)?$/); if (!cm) return fail(404, 'Not found');
   const chat = await membership(env, cm[1], uid); if (!chat) return fail(404, 'No such chat'); // members only, and nobody learns a chat exists
-  const sub = cm[2] || '', isGroup = chat.kind === 'group', isAdminRole = chat.role === 'owner' || chat.role === 'admin';
+  const sub = cm[2] || '', isGroup = multiKind(chat.kind), isAdminRole = chat.role === 'owner' || chat.role === 'admin'; /* a channel is a group where only admins post */
   const touch = () => DB.prepare('UPDATE chats SET updated = ? WHERE id = ?').bind(now, chat.id).run();
 
   if (sub === '/ws-ticket' && m === 'POST') {
@@ -461,7 +612,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     const device = q('device'); if (device && !(await myDevice(env, uid, device))) return fail(403, 'Register this device first');
     return json({ chat: (await chatList(env, uid, { ids: [chat.id], device }))[0] });
   }
-  if (sub === '/keys' && m === 'GET') return json(await keyList(env, chat));
+  if (sub === '/keys' && m === 'GET') return json(await keyList(env, chat, uid));
 
   /* membership */
   if (sub === '/members' && m === 'POST') {
@@ -474,11 +625,12 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
       const u = await resolve(env, who);
       if (!u || u === uid) { skipped.push({ who, reason: 'unknown' }); continue; }
       if (await DB.prepare('SELECT 1 FROM chat_members WHERE chat_id = ? AND uid = ?').bind(chat.id, u).first()) { skipped.push({ who, reason: 'member' }); continue; }
+      if (await DB.prepare('SELECT 1 FROM chat_bans WHERE chat_id = ? AND uid = ?').bind(chat.id, u).first()) { skipped.push({ who, reason: 'banned' }); continue; }
       if (!(await getIdentity(env, u))) { skipped.push({ who, reason: 'no-keys' }); continue; }
       const where = await gate(env, uid, u); if (!where) { skipped.push({ who, reason: 'not-allowed' }); continue; }
-      if (count >= MAX_MEMBERS) { skipped.push({ who, reason: 'full' }); continue; }
-      // a new member sees only what is sent after they join
-      await DB.prepare("INSERT INTO chat_members (chat_id, uid, role, state, joined, joined_seq, invited_by) SELECT ?, ?, 'member', ?, ?, ver, ? FROM chats WHERE id = ?").bind(chat.id, u, where, now, uid, chat.id).run();
+      if (count >= (chat.public ? MAX_PUBLIC : MAX_MEMBERS)) { skipped.push({ who, reason: 'full' }); continue; }
+      // a new member sees only what is sent after they join (a public channel shows its history: it was never encrypted)
+      await DB.prepare("INSERT INTO chat_members (chat_id, uid, role, state, joined, joined_seq, invited_by) SELECT ?, ?, 'member', ?, ?, CASE WHEN public = 1 THEN 0 ELSE ver END, ? FROM chats WHERE id = ?").bind(chat.id, u, where, now, uid, chat.id).run();
       added.push(u); count++;
     }
     if (added.length) { await touch(); await fanout(env, chat.id, { t: 'members', added }); }
@@ -514,6 +666,102 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     await DB.batch(st); await touch(); await fanout(env, chat.id, { t: 'members', role: body.role, uid: who });
     return json({ ok: true });
   }
+  /* bh-social-tg: bans. A banned person is removed and can't come back by link or be added until an admin unbans them */
+  if ((sub === '/members/ban' || sub === '/members/unban') && m === 'POST') {
+    if (!isGroup) return fail(400, 'This is a direct message'); if (!isAdminRole) return fail(403, 'Only admins can ban people');
+    { const l = await limited('member'); if (l) return l; }
+    const who = await resolve(env, body.who); if (!who || who === uid) return fail(400, 'Select someone');
+    if (sub === '/members/unban') { await DB.prepare('DELETE FROM chat_bans WHERE chat_id = ? AND uid = ?').bind(chat.id, who).run(); return json({ ok: true }); }
+    const target = await DB.prepare('SELECT role FROM chat_members WHERE chat_id = ? AND uid = ?').bind(chat.id, who).first();
+    if (target && (target.role === 'owner' || (target.role === 'admin' && chat.role !== 'owner'))) return fail(403, "You can't ban this person");
+    await DB.prepare('INSERT OR REPLACE INTO chat_bans (chat_id, uid, by_uid, at) VALUES (?, ?, ?, ?)').bind(chat.id, who, uid, now).run();
+    if (target) await removeMember(who, 'banned');
+    return json({ ok: true, removed: !!target });
+  }
+  if (sub === '/bans' && m === 'GET') {
+    if (!isAdminRole) return fail(403, 'Only admins can see who is banned');
+    const rows = (await DB.prepare('SELECT uid, by_uid, at FROM chat_bans WHERE chat_id = ? ORDER BY at DESC LIMIT 500').bind(chat.id).all()).results, h = await social.handles(env, rows.map(r => r.uid));
+    return json({ bans: rows.map(r => ({ uid: r.uid, handle: h[r.uid] || null, at: r.at })) });
+  }
+  /* invite links (groups and channels, admins): a code, an optional expiry, and an optional encrypted card. The card's key is only in
+     the link (after #), so people with the link see the name before joining and the server never does */
+  if (sub === '/invites' && m === 'POST') {
+    if (!isGroup) return fail(400, 'Invite links are for groups and channels'); if (!isAdminRole) return fail(403, 'Only admins can make invite links');
+    { const l = await limited('invite'); if (l) return l; }
+    if ((await DB.prepare('SELECT COUNT(*) AS n FROM chat_invites WHERE chat_id = ? AND revoked IS NULL AND (expires IS NULL OR expires > ?)').bind(chat.id, now).first()).n >= MAX_INVITES) return fail(409, `A chat can have ${MAX_INVITES} invite links. Turn one off first.`);
+    const ttl = body.expires == null || body.expires === 0 ? null : Math.max(3600e3, Math.min(365 * 864e5, +body.expires || 0));
+    const pv = body.preview; if (pv != null && !(pv && isB64u(pv.blob, 4000) && Number.isInteger(pv.size) && pv.size >= 0 && pv.size < 4000 && Number.isInteger(pv.cs) && pv.cs > 0 && isB64u(pv.hash, 60))) return fail(400, 'Bad invite card');
+    const code = rid(12), exp = ttl ? now + ttl : null;
+    await DB.prepare('INSERT INTO chat_invites (code, chat_id, by_uid, created, expires, preview) VALUES (?, ?, ?, ?, ?, ?)').bind(code, chat.id, uid, now, exp, pv ? JSON.stringify({ blob: pv.blob, size: pv.size, cs: pv.cs, hash: pv.hash }) : null).run();
+    return json({ code, expires: exp });
+  }
+  if (sub === '/invites' && m === 'GET') {
+    if (!isAdminRole) return fail(403, 'Only admins can see invite links');
+    const rows = (await DB.prepare('SELECT code, by_uid, created, expires, uses FROM chat_invites WHERE chat_id = ? AND revoked IS NULL AND (expires IS NULL OR expires > ?) ORDER BY created DESC').bind(chat.id, now).all()).results, h = await social.handles(env, rows.map(r => r.by_uid));
+    return json({ invites: rows.map(r => ({ code: r.code, by: h[r.by_uid] || null, created: r.created, expires: r.expires || null, uses: r.uses })) });
+  }
+  { const iv = sub.match(/^\/invites\/([A-Za-z0-9_-]{8,40})\/revoke$/); if (iv && m === 'POST') {
+    if (!isAdminRole) return fail(403, 'Only admins can turn off invite links');
+    const r = await DB.prepare('UPDATE chat_invites SET revoked = ? WHERE code = ? AND chat_id = ? AND revoked IS NULL').bind(now, iv[1], chat.id).run();
+    return r.meta.changes ? json({ ok: true }) : fail(404, 'No such invite link');
+  } }
+  /* pinned messages: in a DM (or Saved Messages) either person; in groups and channels, admins */
+  if (sub === '/pins' && m === 'POST') {
+    if (isGroup && !isAdminRole) return fail(403, 'Only admins can pin messages here');
+    const msg = typeof body.message === 'string' && await DB.prepare("SELECT id, seq FROM messages WHERE id = ? AND chat_id = ? AND kind = 'msg' AND (expires IS NULL OR expires > ?)").bind(body.message, chat.id, now).first();
+    if (!msg || msg.seq <= chat.joined_seq) return fail(404, 'No such message');
+    if (body.pin === false) await DB.prepare('DELETE FROM chat_pins WHERE chat_id = ? AND message_id = ?').bind(chat.id, msg.id).run();
+    else {
+      if (!(await DB.prepare('SELECT 1 FROM chat_pins WHERE chat_id = ? AND message_id = ?').bind(chat.id, msg.id).first()) && (await DB.prepare('SELECT COUNT(*) AS n FROM chat_pins WHERE chat_id = ?').bind(chat.id).first()).n >= MAX_PINS) return fail(409, `A chat can have ${MAX_PINS} pinned messages. Unpin one first.`);
+      await DB.prepare('INSERT OR REPLACE INTO chat_pins (chat_id, message_id, by_uid, at) VALUES (?, ?, ?, ?)').bind(chat.id, msg.id, uid, now).run();
+    }
+    await touch(); await fanout(env, chat.id, { t: 'chat' });
+    return json({ pins: (await DB.prepare('SELECT message_id FROM chat_pins WHERE chat_id = ? ORDER BY at DESC').bind(chat.id).all()).results.map(r => r.message_id) });
+  }
+  /* disappearing messages: messages sent from now on are deleted by the server this long after they were sent */
+  if (sub === '/ttl' && m === 'POST') {
+    const t = +body.ttl || 0; if (t && !TTLS.includes(t)) return fail(400, 'Pick off, 1 day or 1 week');
+    if (isGroup && !isAdminRole) return fail(403, 'Only admins can change this');
+    await DB.prepare('UPDATE chats SET ttl = ?, updated = ? WHERE id = ?').bind(t || null, now, chat.id).run(); await fanout(env, chat.id, { t: 'chat' });
+    return json({ ok: true, ttl: t || null });
+  }
+  /* my chat list: pinned chats (at most MAX_PINNED_CHATS) and archived chats. Only these flags are stored, nothing about the chat */
+  if (sub === '/prefs' && m === 'POST') {
+    if (body.pinned !== undefined) {
+      if (body.pinned && !chat.pinned_at && (await DB.prepare('SELECT COUNT(*) AS n FROM chat_members WHERE uid = ? AND pinned IS NOT NULL AND chat_id != ?').bind(uid, chat.id).first()).n >= MAX_PINNED_CHATS) return fail(409, `You can pin ${MAX_PINNED_CHATS} chats. Unpin one first.`);
+      await DB.prepare('UPDATE chat_members SET pinned = CASE WHEN ? THEN COALESCE(pinned, ?) ELSE NULL END WHERE chat_id = ? AND uid = ?').bind(body.pinned ? 1 : 0, now, chat.id, uid).run();
+    }
+    if (body.archived !== undefined) await DB.prepare('UPDATE chat_members SET archived = ? WHERE chat_id = ? AND uid = ?').bind(body.archived ? 1 : 0, chat.id, uid).run();
+    await touch(); const r = await DB.prepare('SELECT pinned, archived FROM chat_members WHERE chat_id = ? AND uid = ?').bind(chat.id, uid).first();
+    return json({ ok: true, pinned: r.pinned || null, archived: !!r.archived });
+  }
+  /* the chat photo and, for public channels, the name and description. An end-to-end encrypted chat keeps its name and description in
+     an encrypted meta message; the server only knows which attachment is its photo (encrypted; its key is in that meta message) */
+  if (sub === '/profile' && m === 'POST') {
+    if (!isGroup) return fail(400, 'Only groups and channels have a profile'); if (!isAdminRole) return fail(403, 'Only admins can change this');
+    const set = [], args = [];
+    if (body.photo !== undefined) {
+      let ph = null;
+      if (body.photo) {
+        const att = body.photo.att, row = idOk(att, 16, 40) && await DB.prepare('SELECT 1 FROM msg_blobs WHERE key = ? AND expires IS NULL').bind(`msg/${chat.id}/${att}`).first(); if (!row) return fail(400, 'Upload the photo first (PUT .../att?photo=1)');
+        const rf = body.photo.ref; ph = { att };
+        if (chat.public) { if (!(rf && isB64u(rf.k, 43) && Number.isInteger(rf.size) && Number.isInteger(rf.cs) && isB64u(rf.hash, 60))) return fail(400, "A public channel's photo needs its key"); ph.ref = { k: rf.k, size: rf.size, cs: rf.cs, hash: rf.hash, type: /^image\/(webp|jpeg|png)$/.test(rf.type) ? rf.type : 'image/webp' }; }
+        else if (rf) return fail(400, "This chat is end-to-end encrypted: the photo's key goes in an encrypted meta message");
+      }
+      set.push('photo = ?'); args.push(ph ? JSON.stringify(ph) : null);
+      // other photos of this chat (attachments that don't expire) go
+      const old = (await DB.prepare('SELECT key FROM msg_blobs WHERE chat_id = ? AND expires IS NULL AND key != ?').bind(chat.id, ph ? `msg/${chat.id}/${ph.att}` : '').all()).results.map(r => r.key);
+      if (old.length) { await DB.prepare('DELETE FROM msg_blobs WHERE key IN (SELECT value FROM json_each(?))').bind(JSON.stringify(old)).run(); if (env.FILES) await env.FILES.delete(old); }
+    }
+    if (body.title !== undefined || body.about !== undefined) {
+      if (!chat.public) return fail(400, 'This chat is end-to-end encrypted: its name and description go in an encrypted meta message');
+      if (body.title !== undefined) { const t = clean(body.title, 64); if (!t) return fail(400, 'Name the channel'); set.push('title = ?'); args.push(t); }
+      if (body.about !== undefined) { set.push('about = ?'); args.push(clean(body.about, 500, true) || null); }
+    }
+    if (!set.length) return fail(400, 'Nothing to change');
+    await DB.prepare(`UPDATE chats SET ${set.join(', ')}, updated = ? WHERE id = ?`).bind(...args, now, chat.id).run(); await fanout(env, chat.id, { t: 'chat' });
+    return json({ chat: (await chatList(env, uid, { ids: [chat.id] }))[0] });
+  }
   if (sub === '/mute' && m === 'POST') { await DB.prepare('UPDATE chat_members SET muted = ? WHERE chat_id = ? AND uid = ?').bind(body.muted ? 1 : 0, chat.id, uid).run(); return json({ ok: true, muted: !!body.muted }); }
   if (sub === '/name' && m === 'POST') {
     if (!isGroup) return fail(400, 'This is a direct message'); if (!isAdminRole) return fail(403, 'Only admins can rename the group');
@@ -536,6 +784,8 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     if (!idOk(body.id, 16, 64)) return fail(400, 'Message ID is missing');
     if (!KINDS.includes(body.kind || 'msg')) return fail(400, 'Unknown kind'); body.kind = body.kind || 'msg';
     if (!isGroup && body.kind === 'skey') return fail(400, 'DMs have no sender keys');
+    /* channels: admins post; subscribers can react and vote */
+    if (chat.kind === 'channel' && !isAdminRole && !['react', 'vote'].includes(body.kind)) return fail(403, 'Only admins post in this channel');
     let other = null;
     if (!isGroup) { other = (await DB.prepare('SELECT uid FROM chat_members WHERE chat_id = ? AND uid != ?').bind(chat.id, uid).first() || {}).uid; if (other && await social.isBlocked(env, uid, other)) return fail(403, "You can't message this person"); }
     const atts = Array.isArray(body.atts) ? body.atts.slice(0, 10) : [];
@@ -543,10 +793,17 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     const chk = await checkEnvelope(env, chat, uid, body, body.id); if (chk.status) return json(chk.body, chk.status);
     if (await DB.prepare('SELECT 1 FROM messages WHERE id = ?').bind(body.id).first()) return fail(409, 'Message ID is already in use');
     if (chk.skey && body.kind === 'skey' && await DB.prepare('SELECT 1 FROM sender_keys WHERE chat_id = ? AND device_id = ? AND key_id = ?').bind(chat.id, chk.dev.device_id, chk.skey.keyId).first()) return fail(409, 'Make a new sender key; a key is never sent twice');
+    const exp = chat.ttl && body.kind !== 'skey' ? now + chat.ttl : null; /* disappearing messages: the chat's timer when it was sent */
     const st = [
       DB.prepare('UPDATE chats SET ver = ver + 1, updated = ? WHERE id = ?').bind(now, chat.id),
-      DB.prepare('INSERT INTO messages (id, chat_id, seq, ver, kind, sender_uid, sender_device, at, ciphertext, sig, skey_id, skey_n, atts, size) SELECT ?, ?, ver, ver, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM chats WHERE id = ?')
-        .bind(body.id, chat.id, body.kind, uid, chk.dev.device_id, now, body.ct, body.sig, chk.skey ? chk.skey.keyId : null, chk.skey ? chk.skey.n : null, atts.length ? JSON.stringify(atts) : null, body.ct.length, chat.id),
+      DB.prepare('INSERT INTO messages (id, chat_id, seq, ver, kind, sender_uid, sender_device, at, ciphertext, sig, skey_id, skey_n, atts, size, expires) SELECT ?, ?, ver, ver, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM chats WHERE id = ?')
+        .bind(body.id, chat.id, body.kind, uid, chk.dev.device_id, now, body.ct, body.sig, chk.skey ? chk.skey.keyId : null, chk.skey ? chk.skey.n : null, atts.length ? JSON.stringify(atts) : null, body.ct.length, exp, chat.id),
+      // its attachments (and their previews) go when it goes
+      ...(exp && atts.length ? [DB.prepare("UPDATE msg_blobs SET expires = MIN(COALESCE(expires, ?1), ?1) WHERE key IN (SELECT value FROM json_each(?2)) OR key IN (SELECT 'msg/' || chat_id || '/' || preview FROM msg_blobs WHERE key IN (SELECT value FROM json_each(?2)) AND preview IS NOT NULL)").bind(exp, JSON.stringify(atts.map(a => `msg/${chat.id}/${a}`)))] : []),
+      // a new message brings an archived chat back to the list, unless it's muted (as in Telegram)
+      ...(body.kind === 'msg' ? [DB.prepare('UPDATE chat_members SET archived = 0 WHERE chat_id = ? AND uid != ? AND archived = 1 AND muted = 0').bind(chat.id, uid)] : []),
+      // in a channel, reacting or voting moves my read marker like reading does, so it counts my views of the posts it passes
+      ...(chat.kind === 'channel' ? [DB.prepare("UPDATE messages SET views = views + 1 WHERE chat_id = ? AND seq > ? AND seq <= (SELECT ver FROM chats WHERE id = ?) AND kind = 'msg' AND sender_uid != ?").bind(chat.id, Math.max(chat.last_read, chat.joined_seq), chat.id, uid)] : []),
       ...(chk.keys ? keyInserts(env, body.id, chk.keys) : []),
       // sending reads the chat, accepts a request and brings a hidden chat back; a DM someone hid or declined comes back to them
       DB.prepare("UPDATE chat_members SET last_read = (SELECT ver FROM chats WHERE id = ?), state = CASE WHEN state IN ('request', 'hidden', 'declined') THEN 'inbox' ELSE state END, typing_at = NULL WHERE chat_id = ? AND uid = ?").bind(chat.id, chat.id, uid),
@@ -562,20 +819,37 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     const device = q('device'), dev = await myDevice(env, uid, device); if (!dev) return fail(403, 'Register this device first');
     const limit = Math.max(1, Math.min(200, +q('limit') || 100)), before = +q('before') || 0, after = +q('after') || 0;
     const cols = `SELECT x.*, k1.wrapped AS wrapped, k2.wrapped AS id_wrapped FROM messages x LEFT JOIN message_keys k1 ON k1.message_id = x.id AND k1.device_id = ? LEFT JOIN message_keys k2 ON k2.message_id = x.id AND k2.device_id = ?`;
-    const rows = before
-      ? (await DB.prepare(`${cols} WHERE x.chat_id = ? AND x.seq > ? AND x.seq < ? ORDER BY x.seq DESC LIMIT ?`).bind(device, '@' + uid, chat.id, chat.joined_seq, before, limit).all()).results.reverse()
-      : (await DB.prepare(`${cols} WHERE x.chat_id = ? AND x.seq > ? AND x.ver > ? ORDER BY x.ver LIMIT ?`).bind(device, '@' + uid, chat.id, chat.joined_seq, after, limit).all()).results;
-    const top = rows.reduce((a, r) => Math.max(a, r.seq), 0);
+    /* bh-social-tg: never messages whose disappearing timer is up, nor ones I deleted for me */
+    const live = 'AND (x.expires IS NULL OR x.expires > ?) AND NOT EXISTS (SELECT 1 FROM msg_hidden h WHERE h.uid = ? AND h.message_id = x.id)', la = [now, uid];
+    const ids = q('ids') ? String(q('ids')).split(',').filter(x => idOk(x, 8, 64)).slice(0, 50) : null;
+    const rows = ids ? (await DB.prepare(`${cols} WHERE x.chat_id = ? AND x.seq > ? AND x.id IN (SELECT value FROM json_each(?)) ${live} ORDER BY x.seq`).bind(device, '@' + uid, chat.id, chat.joined_seq, JSON.stringify(ids), ...la).all()).results
+      : q('kind') === 'meta' ? (await DB.prepare(`${cols} WHERE x.chat_id = ? AND x.seq > ? AND x.kind = 'meta' ${live} ORDER BY x.seq DESC LIMIT 1`).bind(device, '@' + uid, chat.id, chat.joined_seq, ...la).all()).results
+      : before
+      ? (await DB.prepare(`${cols} WHERE x.chat_id = ? AND x.seq > ? AND x.seq < ? ${live} ORDER BY x.seq DESC LIMIT ?`).bind(device, '@' + uid, chat.id, chat.joined_seq, before, ...la, limit).all()).results.reverse()
+      : (await DB.prepare(`${cols} WHERE x.chat_id = ? AND x.seq > ? AND x.ver > ? ${live} ORDER BY x.ver LIMIT ?`).bind(device, '@' + uid, chat.id, chat.joined_seq, after, ...la, limit).all()).results;
+    const top = ids || q('kind') ? 0 : rows.reduce((a, r) => Math.max(a, r.seq), 0);
     await DB.batch([DB.prepare('UPDATE devices SET last_seen = ? WHERE device_id = ?').bind(now, device),
       DB.prepare('UPDATE chat_members SET delivered = MAX(delivered, ?) WHERE chat_id = ? AND uid = ?').bind(top, chat.id, uid)]);
-    return json({ messages: rows.map(msgOut), ver: chat.ver, more: rows.length === limit });
+    const hidden = (await DB.prepare('SELECT message_id FROM msg_hidden WHERE uid = ? AND chat_id = ? ORDER BY at DESC LIMIT 500').bind(uid, chat.id).all()).results.map(r => r.message_id);
+    /* a channel's view counts change without the posts changing: the newest 200 posts' counts come with every fetch */
+    const views = chat.kind === 'channel' ? Object.fromEntries((await DB.prepare("SELECT id, views FROM messages WHERE chat_id = ? AND kind = 'msg' AND views > 0 ORDER BY seq DESC LIMIT 200").bind(chat.id).all()).results.map(r => [r.id, r.views])) : null;
+    return json({ messages: rows.map(msgOut), ver: chat.ver, more: !ids && !q('kind') && rows.length === limit, hidden, ...(views ? { views } : {}) });
   }
+  /* delete for me: hidden on all my devices; nobody else's view changes */
+  { const hm = sub.match(/^\/messages\/([A-Za-z0-9_-]+)\/hide$/); if (hm && m === 'POST') {
+    const msg = await DB.prepare('SELECT id, seq FROM messages WHERE id = ? AND chat_id = ?').bind(hm[1], chat.id).first(); if (!msg || msg.seq <= chat.joined_seq) return fail(404, 'No such message');
+    await DB.prepare('INSERT OR IGNORE INTO msg_hidden (uid, message_id, chat_id, at) VALUES (?, ?, ?, ?)').bind(uid, msg.id, chat.id, now).run();
+    return json({ ok: true });
+  } }
   { const mm = sub.match(/^\/messages\/([A-Za-z0-9_-]+)\/(edit|delete)$/); if (mm && m === 'POST') {
     const msg = await DB.prepare('SELECT * FROM messages WHERE id = ? AND chat_id = ?').bind(mm[1], chat.id).first();
     if (!msg || msg.deleted) return fail(404, 'No such message');
-    if (msg.sender_uid !== uid) return fail(403, 'Only the sender can do that');
+    /* bh-social-tg: in groups and channels admins can delete other people's messages for everyone (the owner's only by the owner), at any time */
+    let modDel = false;
+    if (mm[2] === 'delete' && msg.sender_uid !== uid && isGroup && isAdminRole) { const r = await DB.prepare('SELECT role FROM chat_members WHERE chat_id = ? AND uid = ?').bind(chat.id, msg.sender_uid).first(); modDel = !(r && (r.role === 'owner' || (r.role === 'admin' && chat.role !== 'owner'))); }
+    if (msg.sender_uid !== uid && !modDel) return fail(403, 'Only the sender can do that');
     if (msg.kind === 'skey') return fail(400, "Sender keys can't be changed");
-    if (now - msg.at > CHANGE_WINDOW) return fail(403, 'Messages can only be changed for 24 hours');
+    if (!modDel && now - msg.at > CHANGE_WINDOW) return fail(403, 'Messages can only be changed for 24 hours');
     if (mm[2] === 'edit') {
       { const l = await limited('send'); if (l) return l; }
       const chk = await checkEnvelope(env, chat, uid, body, msg.id, { edit: msg }); if (chk.status) return json(chk.body, chk.status);
@@ -591,6 +865,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
         DB.prepare('UPDATE chats SET ver = ver + 1, updated = ? WHERE id = ?').bind(now, chat.id),
         DB.prepare("UPDATE messages SET kind = 'tomb', ciphertext = NULL, sig = NULL, skey_id = NULL, skey_n = NULL, atts = NULL, size = 0, deleted = ?, ver = (SELECT ver FROM chats WHERE id = ?) WHERE id = ?").bind(now, chat.id, msg.id),
         DB.prepare('DELETE FROM message_keys WHERE message_id = ?').bind(msg.id),
+        DB.prepare('DELETE FROM chat_pins WHERE chat_id = ? AND message_id = ?').bind(chat.id, msg.id),
         DB.prepare('DELETE FROM msg_blobs WHERE key IN (SELECT value FROM json_each(?))').bind(JSON.stringify(atts.map(a => `msg/${chat.id}/${a}`)))]);
       if (env.FILES) for (const a of atts) await env.FILES.delete(`msg/${chat.id}/${a}`);
     }
@@ -600,11 +875,18 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   } }
   if (sub === '/read' && m === 'POST') {
     const seq = Math.min(Math.max(0, body.seq | 0), chat.ver);
+    /* channels have view counts instead of read receipts: a post counts one view per subscriber, when their read marker first passes it */
+    if (chat.kind === 'channel') {
+      if (seq > chat.last_read) { const r = await DB.prepare('UPDATE chat_members SET last_read = ?, delivered = MAX(delivered, ?) WHERE chat_id = ? AND uid = ? AND last_read = ?').bind(seq, seq, chat.id, uid, chat.last_read).run();
+        if (r.meta.changes) await DB.prepare("UPDATE messages SET views = views + 1 WHERE chat_id = ? AND seq > ? AND seq <= ? AND kind = 'msg' AND sender_uid != ?").bind(chat.id, Math.max(chat.last_read, chat.joined_seq), seq, uid).run(); }
+      return json({ ok: true, seq: Math.max(seq, chat.last_read) });
+    }
     await DB.batch([DB.prepare('UPDATE chat_members SET last_read = MAX(last_read, ?), delivered = MAX(delivered, ?) WHERE chat_id = ? AND uid = ?').bind(seq, seq, chat.id, uid), DB.prepare('UPDATE chats SET updated = ? WHERE id = ?').bind(now, chat.id)]);
     await fanout(env, chat.id, { t: 'read', uid, seq });
     return json({ ok: true, seq });
   }
   if (sub === '/typing' && m === 'POST') {
+    if (chat.kind === 'channel' && !isAdminRole) return json({ ok: true }); /* subscribers don't type */
     { const l = await limited('typing'); if (l) return l; }
     await DB.prepare('UPDATE chat_members SET typing_at = ? WHERE chat_id = ? AND uid = ?').bind(now, chat.id, uid).run();
     await fanout(env, chat.id, { t: 'typing', uid });
@@ -623,6 +905,13 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     /* bh-stream: ?previewOf=<att> is a small encrypted MP3 of one of my attachments in this chat, for playing (the server can't
        read either, so the sender's app makes it). One per attachment; it expires when the original does. */
     const of = new URL(req.url).searchParams.get('previewOf'); let exp = now + ATT_TTL;
+    /* bh-social-tg: ?photo=1 is a group's or channel's photo: small, it doesn't expire, and POST .../profile makes it the photo */
+    if (new URL(req.url).searchParams.get('photo') === '1') {
+      if (!isGroup) return fail(400, 'Only groups and channels have a photo'); if (!isAdminRole) return fail(403, 'Only admins can change the photo');
+      if (buf.byteLength > MAX_PHOTO) return fail(413, 'A chat photo can be up to 2 MB');
+      if ((await DB.prepare('SELECT COUNT(*) AS n FROM msg_blobs WHERE chat_id = ? AND expires IS NULL').bind(chat.id).first()).n >= 4) return fail(409, 'Set the photo you uploaded first');
+      exp = null;
+    }
     if (of != null) { if (!idOk(of, 16, 40)) return fail(400, 'Unknown attachment');
       const o = await DB.prepare('SELECT * FROM msg_blobs WHERE key = ? AND uid = ?').bind(`msg/${chat.id}/${of}`, uid).first(); if (!o) return fail(404, 'Unknown attachment');
       if (o.expires && now > o.expires) return fail(410, EXPIRED); if (o.preview) return fail(409, 'That attachment already has a preview');
