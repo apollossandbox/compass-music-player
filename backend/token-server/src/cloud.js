@@ -39,6 +39,7 @@ function cleanOp(x) {
       if ('artists' in f) { if (!Array.isArray(f.artists)) return 'Bad artists'; out.artists = f.artists.filter(a => typeof a === 'string' && a.trim()).slice(0, 10).map(a => a.trim().slice(0, 100)); }
       if ('type' in f) { if (!KINDS.includes(f.type)) return 'Bad type'; out.type = f.type; }
       if ('targetDate' in f) { if (f.targetDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(f.targetDate)) return 'Bad release date'; out.targetDate = f.targetDate; }
+      if (typeof f.source === 'string' && /^https:\/\/(www\.)?untitled\.stream\//i.test(f.source)) out.source = f.source.slice(0, 500); /* Match to an Untitled link (the web sends it last; without this case the whole batch after it was lost) */
       if ('noCloud' in f) out.noCloud = !!f.noCloud; /* bh-cloudset: true = Keep on this computer (its songs stay out of the cloud), false = Sync to cloud */
       if ('cutsHidden' in f) out.cutsHidden = !!f.cutsHidden; /* bh-addlib: this project's undesignated drawer handle is hidden */
       if ('desc' in f) out.desc = str(f.desc, 2000);
@@ -65,6 +66,8 @@ function cleanOp(x) {
     case 'reorder': { const e = need('colId'); if (e) return e; if (!Array.isArray(x.order) || x.order.length > 1000 || !x.order.every(i => IDV.test(i || ''))) return 'Bad order'; o.order = [...new Set(x.order)]; return o; }
     case 'moveTrackDisc': return need('colId', 'trackId', 'discId') || o;
     case 'addDisc': { const e = need('colId', 'discId'); if (e) return e; if (x.firstId != null) { if (!IDV.test(x.firstId)) return 'Bad disc'; o.firstId = x.firstId; } o.name = str(x.name, 100).trim(); return o; }
+    case 'moveDisc': { const e = need('colId', 'discId'); if (e) return e; o.dir = +x.dir < 0 ? -1 : 1; return o; } // the web's Move disc up/down (it was refused here, so the whole batch was lost)
+    case 'removeDisc': return need('colId', 'discId') || o; // Remove disc (its songs stay)
     case 'renameDisc': return need('colId', 'discId') || (typeof x.name === 'string' ? (o.name = x.name.trim().slice(0, 100), o) : 'Bad name');
     // versions of a song (bh-details): the file is uploaded first under the version's id; the desktop keeps them in t.versions, t.ver is the active one
     case 'addVersion': { const e = need('trackId'); if (e) return e; const v = x.version; if (!v || typeof v !== 'object' || !IDV.test(v.id || '')) return 'Bad version';

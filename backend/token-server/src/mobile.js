@@ -1988,9 +1988,15 @@ async function edToLib(batch) { /* no computer has saved a library yet: the web 
 async function edFlush() { if (ED.busy || !ED.q.length || !auth.currentUser) return edStatus(); ED.busy = true; edStatus();
   try { while (ED.q.length) { const batch = ED.q.slice(0, 100);
       try { if (ED.web) await edToLib(batch); else await edCall('POST', '/v1/cloud/edits', { ops: batch }); ED.q.splice(0, batch.length); edKeep(); ED.fail = 0; }
-      catch (e) { if (e.status === 400 || e.status === 409 || e.status === 413) { ED.q.splice(0, batch.length); edKeep(); ED.warn = e.status === 409 ? e.message : "Some changes could not be saved: " + e.message; report('edits-send', e); st.cloud = null; render(); } /* the cloud said no: show what it has */
+      catch (e) { if (e.status === 400 && batch.length > 1 && !ED.web) { if (await edOneByOne(batch)) continue; break; } /* one bad change refused the batch: send them one at a time so only that one is dropped */
+        if (e.status === 400 || e.status === 409 || e.status === 413) { ED.q.splice(0, batch.length); edKeep(); ED.warn = e.status === 409 ? e.message : "Some changes could not be saved: " + e.message; report('edits-send', e); st.cloud = null; render(); } /* the cloud said no: show what it has */
         else { ED.fail++; clearTimeout(ED.retry); ED.retry = setTimeout(edFlush, Math.min(30e3, 2e3 * ED.fail)); } break; } } }
   finally { ED.busy = false; edStatus(); } }
+/* a batch the cloud refused (400): each change on its own; a refused one is dropped and reported, the rest are kept. true = all sent */
+async function edOneByOne(batch) { const bad = [];
+  for (const o of batch) { try { await edCall('POST', '/v1/cloud/edits', { ops: [o] }); } catch (e) { if (e.status !== 400 && e.status !== 413) { ED.fail++; clearTimeout(ED.retry); ED.retry = setTimeout(edFlush, Math.min(30e3, 2e3 * ED.fail)); return false; } bad.push(o.op); report('edits-send', e); }
+    const i = ED.q.indexOf(o); if (i >= 0) ED.q.splice(i, 1); edKeep(); }
+  if (bad.length) { ED.warn = 'One change could not be saved (' + bad.join(', ') + '). Everything else was saved.'; render(); } ED.fail = 0; return true; }
 function edStatus() { const e = $('#edst'); if (!e) return; e.textContent = ED.q.length ? (ED.fail ? 'Not saved yet. Trying again…' : 'Saving…') : ED.saidSaved ? 'All changes saved' : ''; if (ED.q.length) ED.saidSaved = true; }
 addEventListener('online', () => edFlush());
 
