@@ -41,6 +41,7 @@ function cleanOp(x) {
       if ('targetDate' in f) { if (f.targetDate !== null && !/^\d{4}-\d{2}-\d{2}$/.test(f.targetDate)) return 'Bad release date'; out.targetDate = f.targetDate; }
       if ('noCloud' in f) out.noCloud = !!f.noCloud; /* bh-cloudset: true = Keep on this computer (its songs stay out of the cloud), false = Sync to cloud */
       if ('cutsHidden' in f) out.cutsHidden = !!f.cutsHidden; /* bh-addlib: this project's undesignated drawer handle is hidden */
+      if ('instHidden' in f) out.instHidden = !!f.instHidden; /* bh-instrumentals: and its Instrumentals drawer */
       if ('desc' in f) out.desc = str(f.desc, 2000);
       if ('meta' in f) { if (!f.meta || typeof f.meta !== 'object') return 'Bad meta'; out.meta = Object.fromEntries(PMETA.filter(k => typeof f.meta[k] === 'string').map(k => [k, f.meta[k].trim().slice(0, 120)])); }
       if (!Object.keys(out).length) return 'Nothing to change'; o.fields = out; return o; }
@@ -50,7 +51,7 @@ function cleanOp(x) {
     case 'pinProject': { const e = need('colId'); if (e) return e; o.on = x.on === true; return o; } // pinned to the top of the Library (phone and web)
     case 'duplicateProject': return need('colId', 'newId') || o; // a copy next to it, same songs; newId is the copy's id
     case 'addTrack': { const e = need('colId'); if (e) return e; const t = x.track; if (!t || typeof t !== 'object' || !IDV.test(t.id || '')) return 'Bad song';
-      if (x.disc != null) { if (!IDV.test(x.disc)) return 'Bad disc'; o.disc = x.disc; }
+      if (x.disc != null) { if (!IDV.test(x.disc)) return 'Bad disc'; o.disc = x.disc; } if (x.inst === true) o.inst = true; /* bh-instrumentals: into the Instrumentals drawer */
       o.track = { id: t.id, title: str(t.title).trim() || 'Untitled', artist: str(t.artist, 200), ext: /^[a-z0-9]{1,5}$/.test(t.ext || '') ? t.ext : 'mp3', dur: Math.max(0, Math.min(864e2, +t.dur || 0)), size: Math.max(0, +t.size || 0), added: +t.added || Date.now() }; return o; }
     case 'renameTrack': return need('trackId') || named('title') || (o.title ? o : 'A song needs a name');
     case 'setTrackMeta': { const e = need('trackId'); if (e) return e; const f = x.fields; if (!f || typeof f !== 'object') return 'Bad fields'; const out = {};
@@ -77,6 +78,22 @@ function cleanOp(x) {
     /* the undesignated drawer (bh-addlib): songs made for a project that aren't on its tracklist, kept in c.cuts */
     case 'moveToCuts': return need('colId', 'trackId') || o;
     case 'moveFromCuts': { const e = need('colId', 'trackId'); if (e) return e; if (x.disc != null) { if (!IDV.test(x.disc)) return 'Bad disc'; o.disc = x.disc; } return o; }
+    /* bh-instrumentals: the Instrumentals drawer (c.inst: songs the project keeps, on neither its tracklist nor in Undesignated) */
+    case 'moveToInst': return need('colId', 'trackId') || o;
+    case 'moveFromInst': { const e = need('colId', 'trackId'); if (e) return e; if (x.to != null && !['tracks', 'cuts'].includes(x.to)) return 'Bad place'; o.to = x.to === 'cuts' ? 'cuts' : 'tracks'; if (x.disc != null) { if (!IDV.test(x.disc)) return 'Bad disc'; o.disc = x.disc; } return o; }
+    /* links: the instrumental (trackId) is the instrumental of the song (songId); kept in the instrumental's instOf */
+    case 'linkInst': case 'unlinkInst': { const e = need('trackId', 'songId'); if (e) return e; return o.trackId === o.songId ? 'A song can’t be its own instrumental' : o; }
+    /* a disc that plays on its own: off (on: false) means playing the project skips it */
+    case 'setDiscPlay': { const e = need('colId', 'discId'); if (e) return e; if (typeof x.on !== 'boolean') return 'Bad setting'; o.on = x.on; return o; }
+    /* Library › Undesignated folders (the library's cutDirs): they may hold songs from several projects */
+    case 'newCutFolder': { const e = need('folderId') || named('name', 120); if (e) return e; if (!o.name) return 'A folder needs a name'; if (x.trackIds != null) { if (!Array.isArray(x.trackIds) || x.trackIds.length > 1000 || !x.trackIds.every(i => IDV.test(i || ''))) return 'Bad songs'; o.trackIds = [...new Set(x.trackIds)]; } return o; }
+    case 'renameCutFolder': return need('folderId') || named('name', 120) || (o.name ? o : 'A folder needs a name');
+    case 'deleteCutFolder': return need('folderId') || o;
+    case 'moveToCutFolder': { const e = need('trackId'); if (e) return e; if (x.folderId === null || x.folderId === undefined) { o.folderId = null; return o; } return need('folderId') || o; } // folderId null: out of its folder
+    case 'cutFolderToProject': return need('folderId', 'newId') || o; // newId: the new project's id
+    case 'projectToCutFolder': { const e = need('colId', 'folderId'); if (e) return e; if (x.name != null) { if (typeof x.name !== 'string') return 'Bad name'; o.name = x.name.trim().slice(0, 120); } return o; } // its songs into a folder, then the project is archived
+    case 'undesToProject': return need('trackId', 'colId') || o; // an undesignated song onto a project's tracklist
+    case 'undesRemove': return need('trackId') || o;
     case 'deleteVersion': return need('trackId', 'versionId') || (o.versionId === o.trackId ? 'The original can’t be deleted' : o);
     default: return 'Unknown change: ' + String(x.op).slice(0, 30);
   }

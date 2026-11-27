@@ -440,6 +440,33 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
   const ex = (await send([{ id: 'opver012', op: 'addVersion', trackId: 'tw1', version: { id: 'vw2', ext: 'EXE!', dur: -4, name: 7 } }])).s, v2 = (await J(await go('/v1/cloud/edits'))).j.ops.find(o => o.id === 'opver012');
   ok('odd version fields are made safe', ex === 200 && v2.version.ext === 'mp3' && v2.version.dur === 0 && v2.version.name === 'New version');
   await go('/v1/cloud/edits/ack', { ids: (await J(await go('/v1/cloud/edits'))).j.ops.map(o => o.id) }); }
+{ // bh-instrumentals: the Instrumentals drawer, song links, discs off album playback, Library › Undesignated folders, Move to Undesignated, removeTrack
+  const go = (path, body, who = 'e1:e@example.com') => mf.dispatchFetch('http://x' + path, { method: body === undefined ? 'GET' : 'POST', headers: who ? { authorization: 'Bearer dev:' + who, 'content-type': 'application/json' } : { 'content-type': 'application/json' }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) });
+  const J = async r => ({ s: r.status, j: await r.json().catch(() => ({})) });
+  const send = async ops => J(await go('/v1/cloud/edits', { ops })), refuse = async (o, why) => ok('refused: ' + why, (await go('/v1/cloud/edits', { ops: [o] })).status === 400);
+  const ops = [{ id: 'opins001', op: 'moveToInst', colId: 'pw1', trackId: 'tw1', junk: 1 }, { id: 'opins002', op: 'moveFromInst', colId: 'pw1', trackId: 'tw1', to: 'cuts' }, { id: 'opins003', op: 'moveFromInst', colId: 'pw1', trackId: 'tw1', disc: 'dw2' },
+    { id: 'opins004', op: 'linkInst', trackId: 'tw2', songId: 'tw1' }, { id: 'opins005', op: 'unlinkInst', trackId: 'tw2', songId: 'tw1' }, { id: 'opins006', op: 'setDiscPlay', colId: 'pw1', discId: 'dw2', on: false },
+    { id: 'opins007', op: 'addTrack', colId: 'pw1', inst: true, track: { id: 'tw3', title: 'Beat', ext: 'wav' } }, { id: 'opins008', op: 'setProjectMeta', colId: 'pw1', fields: { instHidden: 1 } },
+    { id: 'opins009', op: 'newCutFolder', folderId: 'uf1', name: '  Leftovers  ', trackIds: ['tw1', 'tw1', 'tw2'] }, { id: 'opins010', op: 'renameCutFolder', folderId: 'uf1', name: 'B-sides' }, { id: 'opins011', op: 'moveToCutFolder', trackId: 'tw1', folderId: 'uf1' },
+    { id: 'opins012', op: 'moveToCutFolder', trackId: 'tw1', folderId: null }, { id: 'opins013', op: 'cutFolderToProject', folderId: 'uf1', newId: 'pw9' }, { id: 'opins014', op: 'deleteCutFolder', folderId: 'uf1' },
+    { id: 'opins015', op: 'projectToCutFolder', colId: 'pw1', folderId: 'uf2', name: ' Web Project (undesignated) ' }, { id: 'opins016', op: 'undesToProject', trackId: 'tw1', colId: 'pw9' }, { id: 'opins017', op: 'undesRemove', trackId: 'tw2' }, { id: 'opins018', op: 'removeTrack', colId: 'pw1', trackId: 'tw1' }];
+  const r = await send(ops), got = (await J(await go('/v1/cloud/edits'))).j.ops.filter(o => /^opins/.test(o.id)), by = id => got.find(o => o.id === id) || {};
+  ok('instrumentals: drawer, link, disc, folder and Move to Undesignated edits are taken', r.s === 200 && got.length === ops.length, r);
+  ok('instrumentals: only known fields, the place defaults to the tracklist', !('junk' in by('opins001')) && by('opins002').to === 'cuts' && by('opins003').to === 'tracks' && by('opins003').disc === 'dw2');
+  ok('instrumentals: a link names the instrumental and its song', by('opins004').trackId === 'tw2' && by('opins004').songId === 'tw1' && by('opins005').op === 'unlinkInst');
+  ok('instrumentals: a disc is taken off album playback', by('opins006').on === false && by('opins006').discId === 'dw2');
+  ok('instrumentals: Add instrumentals… uploads go into the drawer', by('opins007').inst === true && by('opins007').track.id === 'tw3' && by('opins008').fields.instHidden === true);
+  ok('undesignated folders: names trimmed, songs listed once, null takes a song out', by('opins009').name === 'Leftovers' && by('opins009').trackIds.join() === 'tw1,tw2' && by('opins010').name === 'B-sides' && by('opins012').folderId === null && by('opins011').folderId === 'uf1');
+  ok('undesignated folders: Convert to project and Move to Undesignated', by('opins013').newId === 'pw9' && by('opins015').name === 'Web Project (undesignated)' && by('opins015').folderId === 'uf2' && by('opins016').colId === 'pw9' && by('opins017').trackId === 'tw2' && by('opins018').op === 'removeTrack');
+  await refuse({ id: 'opins101', op: 'moveToInst', colId: 'pw1' }, 'moving nothing into Instrumentals'); await refuse({ id: 'opins102', op: 'moveFromInst', colId: 'pw1', trackId: 'tw1', to: 'trash' }, 'an unknown place');
+  await refuse({ id: 'opins103', op: 'moveFromInst', colId: 'pw1', trackId: 'tw1', disc: '../d' }, 'a bad disc'); await refuse({ id: 'opins104', op: 'linkInst', trackId: 'tw1', songId: 'tw1' }, 'a song linked to itself');
+  await refuse({ id: 'opins105', op: 'linkInst', trackId: 'tw1' }, 'a link without its song'); await refuse({ id: 'opins106', op: 'unlinkInst', trackId: 'a b', songId: 'tw1' }, 'a bad instrumental id');
+  await refuse({ id: 'opins107', op: 'setDiscPlay', colId: 'pw1', discId: 'dw2', on: 'no' }, 'a disc setting that is not on/off'); await refuse({ id: 'opins108', op: 'setDiscPlay', colId: 'pw1', on: true }, 'a disc setting without the disc');
+  await refuse({ id: 'opins109', op: 'newCutFolder', folderId: 'uf3', name: '   ' }, 'a folder without a name'); await refuse({ id: 'opins110', op: 'newCutFolder', folderId: 'uf3', name: 'x', trackIds: ['../t'] }, 'a folder with a bad song id');
+  await refuse({ id: 'opins111', op: 'renameCutFolder', folderId: '../f', name: 'x' }, 'renaming a bad folder id'); await refuse({ id: 'opins112', op: 'moveToCutFolder', trackId: 'tw1', folderId: 'a/b' }, 'a bad folder to move into');
+  await refuse({ id: 'opins113', op: 'cutFolderToProject', folderId: 'uf1' }, 'Convert to project without the new id'); await refuse({ id: 'opins114', op: 'projectToCutFolder', colId: 'pw1' }, 'Move to Undesignated without the folder id');
+  await refuse({ id: 'opins115', op: 'projectToCutFolder', colId: 'pw1', folderId: 'uf4', name: 5 }, 'a folder name that is not text'); await refuse({ id: 'opins116', op: 'undesToProject', trackId: 'tw1' }, 'moving to no project');
+  await go('/v1/cloud/edits/ack', { ids: (await J(await go('/v1/cloud/edits'))).j.ops.map(o => o.id) }); }
 ok('an app can report an error', (await call('/v1/log', { as: 'u1:fan@example.com', body: { app: 'web', what: 'profile', detail: 'test' } })).s === 200);
 ok('phone app page loads', (await (await mf.dispatchFetch('http://x/app')).text()).includes('Your albums and projects, anywhere'));
 ok('admin page loads', (await (await mf.dispatchFetch('http://x/admin')).text()).includes('<title>Compass Admin</title>'));
