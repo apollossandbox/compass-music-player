@@ -2333,7 +2333,8 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .msgfab.on { color: var(--s-ink, var(--onink)); background: var(--s-bg, var(--ink)); border-color: var(--s-edge, transparent); }
 .msgfab .soc-badge { margin-left: 1px; }
 .msgfloat { position: fixed; z-index: 69; right: 18px; bottom: calc(var(--mf-bot, 96px) + 60px); width: min(400px, calc(100vw - 280px)); height: min(640px, calc(100vh - var(--mf-bot, 96px) - 124px)); display: flex; flex-direction: column; overflow: hidden;
-  border-radius: 18px; background: var(--isl, var(--panel)); border: 1px solid var(--isl-edge, var(--line)); box-shadow: inset 0 1px 0 var(--isl-hi, transparent), 0 30px 70px -20px rgba(0,0,0,.65); animation: mfIn .18s var(--ease2, ease-out); }
+  border-radius: 18px; background: var(--isl, var(--panel)); background-color: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--isl-edge, var(--line)); box-shadow: inset 0 1px 0 var(--isl-hi, transparent), 0 30px 70px -20px rgba(0,0,0,.65); animation: mfIn .18s var(--ease2, ease-out);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4); } /* frosted, so the page behind (e.g. the song list's buttons) never reads through the glass */
 .msgfloat[hidden] { display: none; } @keyframes mfIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 .msgfloat .soc-h { min-height: 56px; padding: 8px 8px 8px 16px; } .msgfloat .soc-h h2 { font-size: 20px; }
 @media (max-width: 1360px) { /* the app zooms its page out in small windows: a 1100 px window is about 1290 CSS px */

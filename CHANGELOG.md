@@ -11,6 +11,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Calls: "Missed call", "Call declined" and "Call · 3:12" lines appear in the chat, with Call back on missed calls; a missed call also pops up in the corner.
 - Calls are private: voice, video and screens go straight between the two computers, encrypted. Compass's server only rings and passes on the connection details, which are end-to-end encrypted too, and keeps only who called whom, when and for how long.
 - Calls follow your message rules: only people you can message can call you, blocks stop calls both ways, and a chat or person you muted rings quietly.
+- Web and phone: Move disc up/down, Remove disc and Match to an Untitled link save again. Before, they were refused and other changes made just after them were lost. If the server ever refuses one change now, only that change is skipped and everything else is saved.
 
 ## 2.0.116 · 2026-11-27
 
