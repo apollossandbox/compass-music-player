@@ -10,3 +10,4 @@ On release, move them into the page's `CHANGELOG` under the new version and empt
 - Calls: "Missed call", "Call declined" and "Call · 3:12" lines appear in the chat, with Call back on missed calls; a missed call also pops up in the corner.
 - Calls are private: voice, video and screens go straight between the two computers, encrypted. Compass's server only rings and passes on the connection details, which are end-to-end encrypted too, and keeps only who called whom, when and for how long.
 - Calls follow your message rules: only people you can message can call you, blocks stop calls both ways, and a chat or person you muted rings quietly.
+- Phone: rename a project and open its settings from the ⋯ on the project's page. The name box (Rename, New folder and others) now shows properly on phones instead of appearing behind the page.

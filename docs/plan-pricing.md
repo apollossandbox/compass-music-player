@@ -14,6 +14,12 @@ Source: "Compass Music Player: Subscription Tiers, Monetization Architecture & C
 
 Any paid plan can add +500 GB for $2.99/mo. Permanent storage costs $25 per TB.
 
+## iPad app (owner, 2026-11-27)
+- **Compass Music Player for iPadOS** is a paid app: **$6.99**, one-time purchase.
+- It has **every desktop feature** (unlike the phone app), including the Launcher's and the CD Creator's tools where iPadOS allows.
+- **Bonus:** buying it includes **2 months of a subscription plan**. Which tier is still to be decided.
+- The phone app stays free and lighter. 3D CD editing and the Launcher stay desktop and web only on phones; they may become a separate app.
+
 ## Rules
 - **Free app:** everything Untitled does, plus more, is free out of the box. Only cloud storage and sync are paid.
 - **Trial:** one week with 5 GB of cloud storage. To keep cloud files after the week, upgrade ($2.99 Listener or any higher tier). Otherwise Compass prompts the user to move their cloud files to local files on their computer, then deletes them from the cloud.
