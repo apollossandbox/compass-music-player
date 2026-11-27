@@ -1,5 +1,5 @@
 {
-  "version": "2.0.116",
+  "version": "2.0.118",
   "installerVersion": "2.0.102",
   "live": {
     "shell": "caad4f44004ff4c6",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "3747131d371c51227db108e56981350f31f126cfdf0cad7ce7acb3906e926a65",
-        "size": 2960943
+        "sha256": "b2f47ecbd9bbecf3e36911624b1d02090148ce0b5bd82179ea1b7bcd8f3095c2",
+        "size": 2986606
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,29 @@
   "file": "Compass-Setup.exe",
   "size": 85310958,
   "sha256": "ac7f180a7915b78ea1da4ea60a6561dd65b28bcd9f779920eca546c65b7befd7",
-  "notes": "Phone: rename a project and open its settings from the ⋯ on the project's page. The name box (Rename, New folder and others) now shows properly on phones instead of appearing behind the page. Convert & download works straight away: Compass Music Player gets the link tool in the background soon after it opens, so the first link no longer waits for it. Convert & download saves to a folder on this computer by default (opened from a project, it still picks that project).",
+  "notes": "Switches with a sliding highlight (like the CD Creator's Template) keep it lined up when the window or a panel changes size. Library and project pages: Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes any change (renames, moves, removes, deletes, status…). Ctrl+A selects every song shown, Esc clears it, Delete removes the selected songs from the project (or deletes them in All songs, after asking), F2 renames, Enter plays. A selected song keeps its highlight while it plays.",
   "date": "2026-11-27",
   "changelog": [
+    {
+      "v": "2.0.118",
+      "d": "2026-11-27",
+      "items": [
+        "Switches with a sliding highlight (like the CD Creator's Template) keep it lined up when the window or a panel changes size.",
+        "Library and project pages: Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes any change (renames, moves, removes, deletes, status…). Ctrl+A selects every song shown, Esc clears it, Delete removes the selected songs from the project (or deletes them in All songs, after asking), F2 renames, Enter plays. A selected song keeps its highlight while it plays."
+      ]
+    },
+    {
+      "v": "2.0.117",
+      "d": "2026-11-27",
+      "items": [
+        "Web and phone: Move disc up/down, Remove disc and Match to an Untitled link save again. Before, they were refused and other changes made just after them were lost. If the server ever refuses one change now, only that change is skipped and everything else is saved.",
+        "The floating Messages panel is frosted glass, so the page behind it (like the song list's buttons) no longer shows through sharply.",
+        "CD Creator: leave any part of a CD blank. Each panel's Background is now its Insert, with the panel's layers inside it; turn the Insert's eye off (or Leave blank in Simple) and that part has no insert at all. On the 3D case you see straight through the clear plastic there (no front booklet shows the disc), and the CD Player, the viewer and the phone and web show it the same way. Vinyl and cover art are unchanged.",
+        "CD Creator: print files and CD kits leave a blank panel out instead of printing an empty page, and a blank spine stays empty on the tray card.",
+        "Feed: you can attach any digital album you own to a post, even one that isn't listed in the Store (Post used to do nothing with it).",
+        "Error messages show big in the middle of the screen for 5 seconds over a dimmed app, then move to the bottom-right corner for 5 more (click to skip to the corner). Other notes, like \"Posted\", show next to what you clicked."
+      ]
+    },
     {
       "v": "2.0.116",
       "d": "2026-11-27",
@@ -348,20 +368,6 @@
       "d": "2026-11-26",
       "items": [
         "The CD Creator in its own window now fills the whole window, edge to edge."
-      ]
-    },
-    {
-      "v": "2.0.98",
-      "d": "2026-11-26",
-      "items": [
-        "Music Store: albums can be sold with paid checkout (Stripe). Buy $X.XX opens a short check in your browser, then Stripe; the sealed copy arrives in your library after payment. Free albums and redeem codes work as before. Checkout turns on per album once the store owner enables it."
-      ]
-    },
-    {
-      "v": "2.0.97",
-      "d": "2026-11-26",
-      "items": [
-        "CD Creator on narrow windows: the document tabs shorten (only the open one shows, 3D and Sheet labels), so the 3D case / Print sheet switch is never cut off; the parts bar moves above the Content Drawer button when there is no room beside it."
       ]
     }
   ]

@@ -18,6 +18,20 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - The tag stays when you move, duplicate or add the song to a project, and your phone and the web show it too (tap it for their profile or Remove tag). A project exported as a release zip writes it into each song's comment tag.
 - The tag is only in your own library, like the song itself: it keeps who sent it and where, never what the message said.
 
+## 2.0.118 · 2026-11-27
+
+- Switches with a sliding highlight (like the CD Creator's Template) keep it lined up when the window or a panel changes size.
+- Library and project pages: Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes any change (renames, moves, removes, deletes, status…). Ctrl+A selects every song shown, Esc clears it, Delete removes the selected songs from the project (or deletes them in All songs, after asking), F2 renames, Enter plays. A selected song keeps its highlight while it plays.
+
+## 2.0.117 · 2026-11-27
+
+- Web and phone: Move disc up/down, Remove disc and Match to an Untitled link save again. Before, they were refused and other changes made just after them were lost. If the server ever refuses one change now, only that change is skipped and everything else is saved.
+- The floating Messages panel is frosted glass, so the page behind it (like the song list's buttons) no longer shows through sharply.
+- CD Creator: leave any part of a CD blank. Each panel's Background is now its Insert, with the panel's layers inside it; turn the Insert's eye off (or Leave blank in Simple) and that part has no insert at all. On the 3D case you see straight through the clear plastic there (no front booklet shows the disc), and the CD Player, the viewer and the phone and web show it the same way. Vinyl and cover art are unchanged.
+- CD Creator: print files and CD kits leave a blank panel out instead of printing an empty page, and a blank spine stays empty on the tray card.
+- Feed: you can attach any digital album you own to a post, even one that isn't listed in the Store (Post used to do nothing with it).
+- Error messages show big in the middle of the screen for 5 seconds over a dimmed app, then move to the bottom-right corner for 5 more (click to skip to the corner). Other notes, like "Posted", show next to what you clicked.
+
 ## 2.0.116 · 2026-11-27
 
 - Phone: rename a project and open its settings from the ⋯ on the project's page. The name box (Rename, New folder and others) now shows properly on phones instead of appearing behind the page.

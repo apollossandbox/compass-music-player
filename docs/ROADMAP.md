@@ -123,3 +123,27 @@ The CD creator already has the parts this needs: print sheets with bleed, a 3D m
 - The 3D CD editor and the Launcher stay on desktop and web only; on phones they may become a separate app.
 - The iPad app ($6.99) gets every desktop feature; see `plan-pricing.md`.
 - Packaging: stickers and tape now (`plan-stickers.md`); 3D engraving (embossed, foil packages) and a packaging sleeve for the jewel case later.
+- **Creator page:** CD Creator and cover art are one sidebar item, "Creator", organized by project (Covers first, then CDs, then Vinyls; PSDs can live in Covers). Its Content Drawer has fixed type folders in this order: Projects, Albums, Album Covers, CDs, Vinyls, each with one folder per project or album.
+- **Later:** marketing materials (social posts, flyers, banners) made in the Creator, as a sixth Content Drawer type, "Marketing".
+- **The vision (owner):** a whole release is managed inside Compass Music Player through the Content Drawer, from start to finish:
+  - demos, instrumentals and mixes;
+  - masters and stems;
+  - cover drafts and final covers;
+  - CDs and vinyls;
+  - billboard designs and marketing materials.
+
+  Every file of a project lives, moves and is versioned in one place, tied to its project.
+- **Content Drawer everywhere (next, high priority: "very important addition to help us murder Untitled"):** the Content Drawer opens from any project page (tracklist) as well as the Creator. From it you move and duplicate files freely across the app:
+  - drag audio onto a tracklist, disc or Undesignated;
+  - drag images onto covers or Creator layers;
+  - drag songs, covers and exports from projects into drawer folders;
+  - copy or move between folders, projects and albums.
+  It is the one file manager for everything in Compass Music Player, on desktop first, then web and phone.
+  - **Model: Unreal Engine's Content Drawer/Browser** (the owner's inspiration):
+    - a bottom panel that slides up from anywhere with Ctrl+Space and can be docked to stay open;
+    - a folder tree on the left (the five type folders, then per-project folders) and an asset grid of thumbnails on the right, with a size slider and a list view;
+    - type filters (Audio, Images, Covers, CDs, Vinyls, PSDs), search, and a path bar;
+    - drag assets straight into whatever is open (tracklist, disc, cover, Creator layer);
+    - dropping one onto a folder asks **Move here / Copy here**;
+    - right-click: Show in folder (where it's used), Duplicate, Rename, Delete, Reveal on disk;
+    - a "used by" view showing which projects use an asset.
