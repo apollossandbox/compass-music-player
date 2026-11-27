@@ -2,7 +2,7 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
-## Unreleased
+## 2.0.114 · 2026-11-27
 
 - Feed: two tabs at the top, like X. For you mixes posts from people you follow with popular posts from people you don't (marked "Suggested for you"), ranked by likes, replies, plays and library adds, how much you interact with someone, and how new a post is. Following is everyone you follow, newest first, with an Everyone / Friends filter.
 - Friends: when you follow each other, profiles say Friends. Profiles have Followers, Following and Friends lists (tap the counts), each with Follow, Following, Requested and Follow back buttons. Unfollowing asks first. Messages from friends go straight to your chats, never to Requests, and a request moves to your chats as soon as you follow each other.
@@ -11,6 +11,8 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Messages: send songs (MP3, M4A, WAV, FLAC, OGG, AIFF up to 25 MB) as well as pictures, from the paperclip or by dropping a file on the chat. They're end-to-end encrypted like everything in a chat. Play them right in the chat, save them to your computer or add them to your Library.
 - Pictures in chats that didn't load once are tried again instead of staying "Picture unavailable".
 - Notifications: new messages pop up in the corner of Compass Music Player with Reply (right there), Open and Mute this chat, and likes, replies and follows pop up too. Turn them off, or turn on Do not disturb, in Settings › Notifications. The Feed item in the sidebar counts unread messages and new notifications.
+- Explore and an empty feed have a real search box too: it finds people and posts, not only an exact username.
+- Fixed: an icon that didn't exist drew a broken shape (and a console error); unknown icons now draw nothing.
 
 ## 2.0.113 · 2026-11-27
 
