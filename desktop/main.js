@@ -1,6 +1,6 @@
 // Compass desktop shell. The app itself is app/index.html; this file opens the window
 // and keeps the app up to date from GitHub.
-const { app, BrowserWindow, shell, session, dialog, net, ipcMain, nativeImage, desktopCapturer } = require('electron');
+const { app, BrowserWindow, shell, session, dialog, net, ipcMain, nativeImage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
@@ -486,26 +486,10 @@ app.whenReady().then(() => {
   ipcMain.handle('tp-daw-open', async (e, file) => { if (typeof file !== 'string' || !/\.(exe|app|lnk)$/i.test(file) || !exeOk(file)) return { ok: false, error: 'That program was not found. Use Add DAW to find it.' }; const err = await shell.openPath(file); return err ? { ok: false, error: err } : { ok: true }; });
   ipcMain.handle('tp-daw-locate', async (e, name) => { const r = await dialog.showOpenDialog(win, { title: 'Find ' + (name || 'your DAW'), properties: process.platform === 'darwin' ? ['openFile', 'treatPackageAsDirectory'] : ['openFile'], filters: process.platform === 'win32' ? [{ name: 'Programs', extensions: ['exe', 'lnk'] }] : [] }); if (r.canceled || !G.localPathOk(r.filePaths[0])) return null; trustExe(r.filePaths[0]); return r.filePaths[0]; }); // a program you picked is trusted from now on
   // Web MIDI (with SysEx) is how the app talks to the FL Studio script
-  // camera yes (QR scanner); the microphone only for the soundboard and, below, for calls
-  /* calls in Messages (bh-calls): the microphone, camera and screen go to Compass Music Player's own page in the main window
-     (file:, its top frame), never to another window, frame, plug-in or site; everything else is decided as before */
-  const callPage = (wc, url, main) => !!win && !win.isDestroyed() && wc === win.webContents && main !== false && /^file:/i.test(String(url || ''));
-  session.defaultSession.setPermissionRequestHandler((wc, perm, cb, details) => { if ((perm === 'media' || perm === 'display-capture') && callPage(wc, details && details.requestingUrl, details && details.isMainFrame)) return cb(true);
-    cb(perm === 'media' ? (!(details && details.mediaTypes || []).includes('audio') || soundboard.micAllowed(details)) : ['midi', 'midiSysex', 'clipboard-sanitized-write', 'local-fonts'].includes(perm)); });
+  // camera yes (QR scanner), microphone no
+  session.defaultSession.setPermissionRequestHandler((wc, perm, cb, details) => cb(perm === 'media' ? (!(details && details.mediaTypes || []).includes('audio') || soundboard.micAllowed(details)) : ['midi', 'midiSysex', 'clipboard-sanitized-write', 'local-fonts'].includes(perm)));
   ipcMain.handle('tp-camera-settings', () => process.platform === 'win32' ? shell.openExternal('ms-settings:privacy-webcam') : false);
-  session.defaultSession.setPermissionCheckHandler((wc, perm, origin, details) => ['midi', 'midiSysex', 'clipboard-sanitized-write', 'local-fonts', 'media'].includes(perm) || (perm === 'display-capture' && callPage(wc, (details && details.requestingUrl) || origin, details && details.isMainFrame)));
-  /* sharing a screen or window in a call: the page shows its own picker (tp-call-sources), the person picks one (tp-call-pick),
-     and the page's getDisplayMedia gets exactly that one, once, within 15 s; with "Include computer sound" on Windows, its sound
-     too (loopback). Any other request for the screen (another frame, no pick, an old pick) gets nothing. */
-  let screenPick = null;
-  ipcMain.handle('tp-call-sources', async () => { try { const list = await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 320, height: 180 }, fetchWindowIcons: true });
-    return list.slice(0, 60).map(s => ({ id: s.id, name: String(s.name || '').slice(0, 120), kind: /^screen:/.test(s.id) ? 'screen' : 'window', thumb: s.thumbnail && !s.thumbnail.isEmpty() ? s.thumbnail.toDataURL() : '', icon: s.appIcon && !s.appIcon.isEmpty() ? s.appIcon.resize({ width: 32, height: 32 }).toDataURL() : '' })); } catch (err) { return []; } });
-  ipcMain.handle('tp-call-full', (e, on) => { if (!win || win.isDestroyed()) return false; win.setFullScreen(on === true); return on === true; }); /* the call window full screen: the window itself, so no page gets the fullscreen permission */
-  ipcMain.handle('tp-call-pick', (e, id, audio) => { if (typeof id !== 'string' || !/^(screen|window):[0-9:-]{1,40}$/.test(id)) return false; screenPick = { id, audio: audio === true && process.platform === 'win32', at: Date.now() }; return true; });
-  session.defaultSession.setDisplayMediaRequestHandler(async (req, cb) => { const p = screenPick, f = req.frame; screenPick = null;
-    if (!p || Date.now() - p.at > 15000 || !win || win.isDestroyed() || !f || f !== win.webContents.mainFrame || !/^file:/i.test(f.url || '')) return cb({});
-    try { const src = (await desktopCapturer.getSources({ types: ['screen', 'window'], thumbnailSize: { width: 0, height: 0 } })).find(x => x.id === p.id); if (!src) return cb({});
-      cb({ video: src, ...(p.audio && req.audioRequested ? { audio: 'loopback' } : {}) }); } catch (err) { cb({}); } });
+  session.defaultSession.setPermissionCheckHandler((wc, perm) => ['midi', 'midiSysex', 'clipboard-sanitized-write', 'local-fonts', 'media'].includes(perm));
   ipcMain.handle('tp-fl-install', () => installFlScript().catch(e => ({ ok: false, error: e.message })));
   ipcMain.handle('tp-fl-status', () => { const f = path.join(flUserDir(), 'Settings', 'Hardware', 'Compass', 'device_Compass.py'); return { flFound: fs.existsSync(flUserDir()), installed: fs.existsSync(f) }; });
   ipcMain.handle('tp-fl-save', (e, name, data) => {

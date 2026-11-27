@@ -11,6 +11,9 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Calls: "Missed call", "Call declined" and "Call · 3:12" lines appear in the chat, with Call back on missed calls; a missed call also pops up in the corner.
 - Calls are private: voice, video and screens go straight between the two computers, encrypted. Compass's server only rings and passes on the connection details, which are end-to-end encrypted too, and keeps only who called whom, when and for how long.
 - Calls follow your message rules: only people you can message can call you, blocks stop calls both ways, and a chat or person you muted rings quietly.
+
+## 2.0.115 · 2026-11-27
+
 - Messages: reply to a message (the quote shows above your reply; click it to jump to the original), react with emoji (up to three per message, shown under it), and forward messages to other chats. Forwards say who wrote them, unless that person turned off "Name me on forwards" in Settings › Notifications.
 - Messages: edit what you sent (it says "edited") and delete for yourself or for everyone. Right-click a message, or hover it, for Reply, React, Copy, Forward, Pin, Edit and Delete.
 - Messages: pin messages in a chat. The newest pin shows in a bar at the top; click it to jump there.
@@ -36,6 +39,8 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Profiles have Replies, Media and Songs tabs, and yours has Likes (only you can see them).
 - On your phone and the web: reposts, quotes, polls (vote there too), link cards, hashtags and mentions show in posts; repost, like and bookmark posts, and see your Bookmarks from your profile.
 - Search on your phone and the web no longer gets stuck on "Searching…" when the page redraws right after you type.
+- Phone and web: a project's ⋯ menu in the Library is now Share project · Add to queue, Pin project, Move project, Duplicate project · Delete project, like Untitled's. Rename, Settings and Export stay in the project's own ⋯ menu. Pinned projects sit at the top of the Library.
+- Add to queue for a whole project or album: its songs play after the one playing (or it starts playing if nothing is). On the desktop it's in every project and album menu, under Play.
 
 ## 2.0.114 · 2026-11-27
 
