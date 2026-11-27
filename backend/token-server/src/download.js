@@ -68,13 +68,12 @@ const ICON = {
   mac: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.9-3-.8-1.6 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.7zM14.1 5.7c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z"/></svg>'
 };
 /* versions for the page: Windows from the updater's latest.json, Mac from the newest mac-v* release (both cached 10 minutes) */
-export async function downloadInfo(repo) {
-  const cache = caches.default, key = new Request('https://compass-cache.invalid/download-info');
+export async function downloadInfo(repo, macRelease) {
+  const cache = caches.default, key = new Request('https://compass-cache.invalid/download-info-v2');
   try { const hit = await cache.match(key); if (hit) return await hit.json(); } catch (e) { }
   const out = {};
   try { const r = await fetch('https://raw.githubusercontent.com/' + repo + '/main/installer/latest.json', { headers: { 'user-agent': 'Compass Music Player' } }); if (r.ok) { const j = await r.json(); out.win = j.installerVersion || j.version || ''; } } catch (e) { }
-  try { const g = await fetch('https://api.github.com/repos/' + repo + '/releases?per_page=30', { headers: { 'user-agent': 'Compass Music Player', accept: 'application/vnd.github+json' } });
-    if (g.ok) { const rel = (await g.json()).find(x => /^mac-v/.test(x.tag_name || '')); if (rel) out.mac = rel.tag_name.replace(/^mac-v/, ''); } } catch (e) { }
+  try { const m = macRelease && await macRelease(); if (m) out.mac = m.version; } catch (e) { }
   try { await cache.put(key, new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=600' } })); } catch (e) { }
   return out;
 }
