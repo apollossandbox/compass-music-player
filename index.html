@@ -2402,6 +2402,73 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .ntc-s { margin: 3px 0 0; font-size: 14px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ntc-x { margin: -4px -4px 0 0; } .ntc-a { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 52px; } .ntc-r { display: flex; gap: 6px; padding-left: 52px; } .ntc-r .field { flex: 1; min-width: 0; font-size: 15px; }
 .ntc-msg { border-left: 4px solid var(--soc-acc, var(--accent)); }
+/* bh-social-tg: folders, pins, replies, reactions, voice, files, polls, channels, search, recording */
+.sm-folds { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.tg-act { justify-content: flex-end; margin-top: 10px; } .tg-act .btn.danger { margin-right: auto; }
+.tg-note { display: flex; gap: 6px; align-items: flex-start; } .tg-note .ic { flex: none; margin-top: 2px; }
+#modal textarea.field { min-height: 66px; resize: vertical; font: inherit; }
+.sm-folds::-webkit-scrollbar { display: none; }
+.sm-folds > button { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 99px; font-size: 14px; font-weight: 700; color: var(--ink2); background: var(--panel2); border: 1px solid var(--line); }
+.sm-folds > button:hover { color: var(--ink); background: var(--hover); } .sm-folds > button.on { color: #06111f; background: var(--soc-acc); border-color: transparent; }
+.sm-folds > button em { font-style: normal; font-size: 11.5px; min-width: 18px; padding: 0 5px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.sm-folds > button.on em { background: rgba(6,17,31,.18); } .sm-folds .sm-fx { padding: 6px 8px; } .sm-folds .grow { flex: 1; }
+.sm-pinned { color: var(--ink3); display: inline-flex; } .po-av.tg-saved { background: linear-gradient(180deg, #8fcaff, #4f9ae6); color: #06111f; }
+.mc-who.click { cursor: pointer; border-radius: 10px; padding: 2px 6px; margin: -2px -6px; } .mc-who.click:hover { background: var(--hover); }
+.mc-ttl { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 700; color: var(--ink2); border: 1px solid var(--line); }
+.mc-pub, .tg-warn { flex-basis: 100%; display: flex; gap: 8px; align-items: flex-start; padding: 9px 11px; border-radius: 12px; font-size: 14px; line-height: 1.45; color: var(--ink); background: color-mix(in srgb, #e0a100 20%, transparent); border: 1px solid color-mix(in srgb, #e0a100 45%, transparent); }
+.mc-pub .ic, .tg-warn .ic { flex: none; margin-top: 2px; } .tg-warn.sm { font-size: 13px; padding: 6px 9px; margin: 6px 0 0; }
+.mc-top { flex: none; } .mc-top:empty { display: none; }
+.mc-pin { display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 12px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--panel2) 70%, transparent); }
+.mc-pinb { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--soc-acc); border-left: 3px solid var(--soc-acc); padding: 2px 0 2px 10px; }
+.mc-pinb > span { display: flex; flex-direction: column; min-width: 0; } .mc-pinb b { font-size: 13.5px; } .mc-pinb small { color: var(--ink); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-search { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); } .mc-search .field { flex: 1; min-width: 80px; font-size: 15px; } .mc-sn { color: var(--ink2); font-size: 13.5px; white-space: nowrap; }
+.mc-bar { flex: none; display: none; } .mc-bar.on { display: block; }
+.mc-rp, .mc-rec { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--line); color: var(--soc-acc); }
+.mc-rp > span { flex: 1; min-width: 0; display: flex; flex-direction: column; border-left: 3px solid var(--soc-acc); padding-left: 10px; } .mc-rp b { font-size: 13.5px; } .mc-rp small { color: var(--ink2); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-rec { color: var(--ink); } .mc-rec b { font-variant-numeric: tabular-nums; font-size: 15px; } .mc-rec span { flex: 1; color: var(--ink2); font-size: 14px; }
+.mc-dot { width: 12px; height: 12px; border-radius: 50%; background: #ff4d42; animation: socPulse 1s ease-in-out infinite; }
+.mc-mic.rec { color: #fff !important; background: #ff4d42; border-radius: 50%; }
+.mc-sub { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.mb-row { display: flex; align-items: center; gap: 4px; max-width: 100%; } .mb:not(.me) .mb-row { flex-direction: row-reverse; }
+.mb-acts { display: flex; gap: 1px; opacity: 0; transition: opacity .12s; } .mb:hover .mb-acts, .mb:focus-within .mb-acts { opacity: 1; } .mb-acts .soc-ib { color: var(--ink3); }
+.mb-bub { position: relative; } .mb-meta { display: flex; align-items: center; justify-content: flex-end; gap: 7px; margin: -2px -4px -3px 12px; font-size: 11.5px; opacity: .78; white-space: nowrap; } .mb-meta i { display: inline-flex; align-items: center; gap: 2px; font-style: normal; }
+.mb-pinmark { position: absolute; top: -6px; right: -4px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--panel); color: var(--soc-acc); border: 1px solid var(--line); }
+.mb.flash .mb-bub { animation: tgFlash 1.4s ease; } @keyframes tgFlash { 0%, 40% { box-shadow: 0 0 0 3px var(--soc-acc); } 100% { box-shadow: none; } }
+.mb-bub mark { background: #ffd34d; color: #06080c; border-radius: 3px; padding: 0 1px; }
+.mb-fw { display: flex; align-items: center; gap: 4px; font-size: 12.5px; opacity: .85; } .mb-fw b { font-weight: 800; }
+.mb-rq { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; max-width: 100%; text-align: left; padding: 4px 9px; border-left: 3px solid currentColor; border-radius: 6px; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; font-size: 13.5px; }
+.mb-rq b { font-size: 12.5px; } .mb-rq span { opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+.mb-rx { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 4px 0; } .mb.me .mb-rx { justify-content: flex-end; }
+.mb-rc { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; font-size: 15px; background: var(--panel2); border: 1px solid var(--line); color: var(--ink); }
+.mb-rc b { font-size: 12.5px; } .mb-rc.on { border-color: var(--soc-acc); background: color-mix(in srgb, var(--soc-acc) 22%, var(--panel2)); } .mb-rc:hover { filter: brightness(1.1); }
+.tg-emo { position: fixed; z-index: 120; display: flex; gap: 2px; padding: 5px; border-radius: 99px; background: var(--isl, var(--panel)); border: 1px solid var(--line2, var(--line)); box-shadow: 0 10px 30px -8px rgba(0,0,0,.6); animation: mfIn .14s ease; }
+.tg-emo button { width: 38px; height: 38px; border-radius: 50%; font-size: 21px; display: grid; place-items: center; } .tg-emo button:hover, .tg-emo button:focus-visible { background: var(--hover); transform: scale(1.12); }
+.mb-voice { display: flex; align-items: center; gap: 10px; min-width: 260px; max-width: 100%; padding: 2px; }
+.mb-vw { flex: 1; height: 30px; display: flex; align-items: center; gap: 2px; cursor: pointer; } .mb-vw i { flex: 1; min-width: 2px; border-radius: 2px; background: color-mix(in srgb, currentColor 38%, transparent); } .mb-vw i.on { background: currentColor; }
+.mb-voice small { font-size: 12.5px; font-variant-numeric: tabular-nums; opacity: .85; min-width: 34px; }
+.mb-vs { flex: none; padding: 2px 7px; border-radius: 99px; font-size: 12px; font-weight: 800; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); color: inherit; }
+.mb-file { display: flex; align-items: center; gap: 10px; min-width: 240px; max-width: 100%; padding: 2px; } .mb-file .soc-ib { color: inherit; }
+.mb-fi { position: relative; flex: none; width: 42px; height: 46px; display: grid; place-items: center; opacity: .9; } .mb-fi em { position: absolute; bottom: 7px; font-style: normal; font-size: 8.5px; font-weight: 900; letter-spacing: .02em; }
+.mb-poll { display: flex; flex-direction: column; gap: 6px; min-width: 250px; } .mb-poll > b { font-size: 15.5px; } .mb-poll > small { font-size: 12.5px; opacity: .8; margin-top: -4px; }
+.mb-po { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; overflow: hidden; text-align: left; color: inherit; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
+.mb-po.on { border-color: currentColor; } .mb-pb { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, currentColor 18%, transparent); transition: width .3s; }
+.mb-pt { position: relative; display: flex; align-items: center; gap: 7px; } .mb-po em { position: relative; font-style: normal; font-weight: 800; font-size: 13px; } .mb-pr { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; opacity: .6; }
+.mb-pu { align-self: flex-start; font-size: 12.5px; text-decoration: underline; color: inherit; opacity: .8; }
+.mb-jl { display: inline-flex; align-items: center; gap: 4px; margin: 2px 0; padding: 3px 9px; border-radius: 99px; font-weight: 700; font-size: 13.5px; color: inherit; border: 1px solid currentColor; }
+.mb-start.pub { color: var(--ink); } .mb-start.pub .ic { color: #e0a100; } .mb-ttl { display: flex; justify-content: center; align-items: center; gap: 5px; color: var(--ink3); font-size: 12.5px; padding: 2px 0 6px; }
+.tg-seg { display: flex; gap: 6px; flex-wrap: wrap; } .tg-seg button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 99px; font-weight: 700; font-size: 14px; border: 1px solid var(--line2, var(--line)); color: var(--ink2); background: var(--panel2); }
+.tg-seg button.on { color: #06111f; background: var(--soc-acc); border-color: transparent; } .tg-seg button:disabled { opacity: .55; }
+.tg-card { display: flex; gap: 12px; padding: 12px; margin: 12px 0; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); } .tg-card > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tg-card b { font-size: 17px; } .tg-card small { color: var(--ink2); font-size: 13.5px; } .tg-card p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.45; } .tg-card .po-av { width: 52px; height: 52px; flex: none; }
+.tg-pick { display: flex; flex-direction: column; max-height: 340px; overflow-y: auto; margin: 8px 0; border: 1px solid var(--line); border-radius: 12px; }
+.tg-pi { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; } .tg-pi:last-child { border-bottom: 0; } .tg-pi:hover { background: var(--hover); }
+.tg-pi > span:not(.po-av) { display: flex; flex-direction: column; min-width: 0; } .tg-pi b { font-size: 15px; } .tg-pi small { color: var(--ink3); font-size: 12.5px; } .tg-pi .po-av { width: 36px; height: 36px; flex: none; font-size: 14px; }
+.tg-po { margin-bottom: 6px; } .tgm-head { display: flex; align-items: center; gap: 14px; } .tgm-head h2 { margin: 0; } .tgm-head p { margin: 2px 0 0; }
+.tgm-av { position: relative; flex: none; border-radius: 50%; } .tgm-av .po-av { width: 72px; height: 72px; font-size: 26px; } .tgm-av i { position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--soc-acc); color: #06111f; }
+.tgm-about { font-size: 15px; line-height: 1.5; white-space: pre-wrap; } .tgm-h { margin: 16px 0 6px; font-size: 15px; }
+.tg-mems { display: flex; flex-direction: column; } .tg-mem { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); } .tg-mem > span:not(.po-av) { flex: 1; display: flex; flex-direction: column; min-width: 0; } .tg-mem small { color: var(--ink3); font-size: 12.5px; } .tg-mem .po-av { width: 36px; height: 36px; font-size: 14px; }
+.tg-invs { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; } .tg-inv, .tg-link { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border-radius: 10px; background: var(--panel2); }
+.tg-inv code, .tg-link code { font: 700 13px/1.3 ui-monospace, Menlo, Consolas, monospace; flex: 1; min-width: 160px; overflow-wrap: anywhere; } .tg-inv small { flex-basis: 100%; color: var(--ink3); font-size: 12.5px; order: 3; }
 @media (max-width: 1360px) { .soc-side .ss-qf, .soc-side .ss-res { display: none !important; } .ss-qbtn { display: flex; } .sp-fol { min-width: 96px; } }
 
 /* the status cell (status + DAW logo) is one column: hide it wherever the status is hidden */
@@ -6020,6 +6087,7 @@ function openModal(kind, id, x = {}) {
     <div id="qr-result"></div>`;
   } else if (kind === 'zipdone') { h = zipDoneHTML(id); /* bh-zipimp */
   } else if (kind === 'utmatch') { h = utHTML(id);
+  } else if (kind === 'tg') { h = tgModalHTML(id); /* bh-social-tg: chat info, new channel, join, forward, poll, folder */
   } else if (kind === 'import') {
     h = `<h2>Import from Untitled</h2>
     <p class="faint">Browsers cannot read untitled.stream pages directly, so this requires two steps. The link is saved on the project.</p>
@@ -6029,7 +6097,7 @@ function openModal(kind, id, x = {}) {
     <div class="dropzone" id="m-drop">${ico('import', 26)}<b>Drop the .zip here</b><span class="faint small">or loose audio and image files</span><button class="btn sm primary" data-act="zip-pick">Choose files</button></div>
     <p class="faint small" id="m-status" role="status"></p>`;
   }
-  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end">${EDIT_KINDS.includes(kind) && !x.isNew ? '<button class="btn edit-rev" data-act="edit-revert" title="Put everything back the way it was when this window opened">Revert changes</button><span class="grow"></span>' : ''}<button class="btn" data-act="${EDIT_KINDS.includes(kind) && !x.isNew ? 'edit-cancel' : 'close-modal'}">${kind === 'import' || kind === 'profile' || kind === 'cloudmgr' || kind === 'themes' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' || kind === 'zipdone' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'utmatch' ? `<button class="btn primary" data-act="ut-apply" id="ut-apply" ${UI.ut && UI.ut.res ? '' : 'disabled'}>Apply</button>` : ''}${kind === 'cdkit' ? `<button class="btn primary" data-act="cd-kitgo">${ico('down', 14)} Export</button>` : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'folddel' ? folderDelBtns(id) : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}${kind === 'look' || kind === 'looktext' ? '<button class="btn primary" data-act="edit-save">Save</button>' : ''}</div>`;
+  md.innerHTML = h + `<div class="crow" style="margin-top:14px;justify-content:flex-end">${EDIT_KINDS.includes(kind) && !x.isNew ? '<button class="btn edit-rev" data-act="edit-revert" title="Put everything back the way it was when this window opened">Revert changes</button><span class="grow"></span>' : ''}<button class="btn" data-act="${EDIT_KINDS.includes(kind) && !x.isNew ? 'edit-cancel' : 'close-modal'}">${kind === 'import' || kind === 'tg' || kind === 'profile' || kind === 'cloudmgr' || kind === 'themes' || kind === 'changelog' || kind === 'qr' || kind === 'prov' || kind === 'addtrack' || kind === 'artcov' || kind === 'maincover' || kind === 'family' ? 'Close' : kind === 'export' ? 'Cancel' : kind === 'family' ? 'Close' : kind === 'look' || kind === 'looktext' || kind === 'plink' || kind === 'zipdone' ? 'Done' : kind === 'cloudask' ? 'Not now' : 'Cancel'}</button>${kind === 'name' ? '<button class="btn primary" data-act="name-ok">Import</button>' : ''}${kind === 'utmatch' ? `<button class="btn primary" data-act="ut-apply" id="ut-apply" ${UI.ut && UI.ut.res ? '' : 'disabled'}>Apply</button>` : ''}${kind === 'cdkit' ? `<button class="btn primary" data-act="cd-kitgo">${ico('down', 14)} Export</button>` : ''}${kind === 'ask' ? '<button class="btn primary" data-act="ask-ok">Save</button>' : ''}${kind === 'feat' ? '<button class="btn primary" data-act="fx-ok">Save</button>' : ''}${kind === 'conv' ? '<button class="btn primary" data-act="cv-ok">Convert</button>' : ''}${kind === 'lend' ? '<button class="btn primary" data-act="ln-ok">Lend</button>' : ''}${kind === 'onboard' ? '<button class="btn primary" data-act="ob-ok">Done</button>' : ''}${kind === 'cloudask' ? '<button class="btn primary" data-act="cloud-on">Save to the cloud</button>' : ''}${kind === 'publish' && (col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}${kind === 'publish' ? `<button class="btn primary" data-act="pb-save">${x.pub ? 'Publish to Store' : (col(id) || {}).release ? 'Save' : 'Put in the Store'}</button>` : ''}${kind === 'loanadj' ? '<button class="btn primary" data-act="la-ok">Save</button>' : ''}${kind === 'sell' ? '<button class="btn primary" data-act="sl-ok">List for sale</button>' : ''}${kind === 'prov' ? provActions(col(id)) : ''}${kind === 'confirm' ? `<button class="btn primary danger" data-act="confirm-ok">${esc(x.ok || 'Delete')}</button>` : ''}${kind === 'folddel' ? folderDelBtns(id) : ''}${kind === 'lstyle' ? '<button class="btn primary" data-act="ls-ok">OK</button>' : ''}${kind === 'release' ? `${(col(id) || {}).release ? '<button class="btn" data-act="rel-pull">Remove from Store</button>' : ''}<button class="btn primary" data-act="rel-ok">${(col(id) || {}).release ? 'Save' : 'Release'}</button>` : ''}${kind === 'proj' || kind === 'meta' ? `<button class="btn primary" data-act="modal-save">${x.isNew ? 'Create project' : 'Save'}</button>` : ''}${kind === 'look' || kind === 'looktext' ? '<button class="btn primary" data-act="edit-save">Save</button>' : ''}</div>`;
   md.classList.toggle('wide', kind === 'meta' || kind === 'lstyle' || kind === 'family' || kind === 'cloudmgr' || kind === 'utmatch'); md.classList.toggle('xwide', kind === 'cloudmgr' || kind === 'themes'); md.classList.toggle('covm', kind === 'covers' || kind === 'covcam' || kind === 'trackmenu' || kind === 'ficon'); md.classList.toggle('clogm', kind === 'changelog' || kind === 'qr');
   md.classList.toggle('pfm', kind === 'profile'); /* bh-artist-desk: the profile window, header picture edge to edge */
   md.classList.toggle('dsm', kind === 'details'); if (kind !== 'details') md.classList.remove('dsv'); /* Song Details sheet (bh-details) */
@@ -11350,7 +11418,7 @@ async function msgInit(force) {
     const E = await e2e(); if (!E) throw new Error('Encryption is not available');
     const r = await srvJson('GET', '/v1/msg/identity'); if (!r || !r.ok) throw new Error((r && r.error) || 'Couldn\'t reach Compass');
     const server = r.data.identity, local = await MSGDB.get('keys:' + uid).catch(() => null); M.server = server;
-    [M.names, M.skeys, M.known] = await Promise.all(['names:', 'skeys:', 'known:'].map(k => MSGDB.get(k + uid).then(v => v || {}).catch(() => ({}))));
+    [M.names, M.skeys, M.known, M.meta, M.e2eSeen, M.metaN, M.ikeys] = await Promise.all(['names:', 'skeys:', 'known:', 'meta:', 'e2e:', 'metan:', 'ikeys:'].map(k => MSGDB.get(k + uid).then(v => v || {}).catch(() => ({}))));
     if (!server) { M.st = 'new'; return msgPaint(); }
     if (local && local.identity && msgSameKey(local.identity.pub, server)) { M.id = local.identity; M.dev = local.device; await msgDevice(); M.st = 'ready'; msgPaint(); msgRefresh(true); return; }
     await msgBackupInfo(); M.st = M.backup.exists && !M.backup.locked ? 'pin' : 'locked'; msgPaint();
@@ -11391,7 +11459,7 @@ async function msgRestore(pin) {
 
 /* ---------- messages: chats ---------- */
 const msgOther = c => (c.members || []).find(x => x.uid !== msgM().uid) || {};
-const msgName = c => c.kind === 'group' ? (msgM().names[c.id] || (c.members || []).filter(x => x.uid !== msgM().uid).map(x => x.handle ? '@' + x.handle : 'someone').join(', ') || 'Group') : (h => h ? (((UI.soc.people[h] || {}).name) || '@' + h) : 'Someone')(msgOther(c).handle);
+const msgName = c => c.kind === 'self' ? 'Saved Messages' : c.kind === 'channel' && c.public ? (c.title || '@' + c.handle) : c.kind === 'channel' ? (msgM().names[c.id] || 'Private channel') : c.kind === 'group' ? (msgM().names[c.id] || (c.members || []).filter(x => x.uid !== msgM().uid).map(x => x.handle ? '@' + x.handle : 'someone').join(', ') || 'Group') : (h => h ? (((UI.soc.people[h] || {}).name) || '@' + h) : 'Someone')(msgOther(c).handle);
 async function msgRefresh(full) {
   const M = msgM(); if (!M || M.st !== 'ready' || M.listBusy) return; M.listBusy = true;
   try {
@@ -11403,9 +11471,12 @@ async function msgRefresh(full) {
     for (const c of [...M.chats, ...M.reqs]) if (c.last) await msgOpen(c.last).catch(() => { });
     ntMsgNew(M);
     for (const c of [...M.chats, ...M.reqs]) { const h = msgOther(c).handle; if (h && !UI.soc.people[h]) socPerson(h); }
-    for (const c of [...M.chats, ...M.reqs]) if (c.kind === 'group' && !M.names[c.id] && !(M.msgs[c.id] && M.msgs[c.id].loaded)) await msgLoad(c.id).catch(() => { }); /* its name is in an encrypted message */
+    for (const c of [...M.chats, ...M.reqs]) if ((c.kind === 'group' || (c.kind === 'channel' && !c.public)) && !M.names[c.id] && !(M.msgs[c.id] && M.msgs[c.id].loaded)) await msgLoad(c.id).catch(() => { }); /* its name is in an encrypted message */
+    for (const c of [...M.chats, ...M.reqs]) if ((c.kind === 'group' || (c.kind === 'channel' && !c.public)) && !M.meta[c.id]) await tgMetaFetch(c).catch(() => { }); /* bh-social-tg: the newest meta message, however old */
+    if (full || !M.prefs) { tgPrefsLoad().catch(() => { }); srvJson('GET', '/v1/msg/settings').then(r => { if (r && r.ok) M.fwdNobody = r.data.fwd === 'nobody'; }); }
+    tgMetaCheck();
     const o = M.open && [...M.chats, ...M.reqs].find(c => c.id === M.open), st = o && M.msgs[o.id];
-    if (o && st && o.ver > st.ver) await msgLoad(o.id); else if (o && a && a.ok && a.data.chats.some(c => c.id === o.id)) { msgPaintConvHead(); msgPaintConvBody(); } /* read, delivered or typing changed */
+    if (o && st && o.ver > st.ver) await msgLoad(o.id); else if (o && a && a.ok && a.data.chats.some(c => c.id === o.id)) { const ce = $('#soc-mc'); if (ce && ce.dataset.chat !== tgConvKey(o)) msgPaintConv(); else { msgPaintConvHead(); msgPaintConvBody(); tgPaintPins(); } } /* read, delivered, typing, pins or the timer changed; a new role can change the composer */
   } finally { M.listBusy = false; }
   msgPaintList(); socHeads(); socBadge();
 }
@@ -11434,16 +11505,37 @@ async function msgOpen(m) {
   if (m.kind === 'tomb' || m.deleted) out = { deleted: true };
   else try {
     const E = await e2e(), sender = await msgSender(m); if (!sender) throw new Error('Unknown sender');
+    /* bh-social-tg: a public channel's messages are signed, not encrypted (only ever in a chat the server calls a public channel) */
+    const c = msgChat(m.chatId), plain = !!(c && c.kind === 'channel' && c.public) && !m.wrapped && !m.idWrapped && !m.skey;
     const useId = !m.wrapped && !!m.idWrapped, me = useId ? M.id : M.dev, msg = { ...m, wrapped: m.wrapped || m.idWrapped };
     if (m.kind === 'skey') { const rec = await E.acceptSenderKey({ me, msg, sender }); M.skeys[m.chatId + '|' + rec.device + '|' + rec.keyId] = rec; MSGDB.put('skeys:' + M.uid, M.skeys).catch(() => { }); out = { hidden: true }; }
     else {
-      let pt; if (m.skey && m.skey.n != null && !msg.wrapped) { const rec = M.skeys[m.chatId + '|' + m.device + '|' + m.skey.keyId]; if (!rec) throw new Error('No sender key'); pt = await E.groupDecrypt({ record: rec, msg: m, sender }); }
+      let pt; if (plain) pt = await E.openPlain({ msg: m, sender });
+      else if (m.skey && m.skey.n != null && !msg.wrapped) { const rec = M.skeys[m.chatId + '|' + m.device + '|' + m.skey.keyId]; if (!rec) throw new Error('No sender key'); pt = await E.groupDecrypt({ record: rec, msg: m, sender }); }
       else pt = await E.decryptMessage({ me, msg, sender });
-      const j = JSON.parse(E.text(pt)); out = { kind: m.kind, text: typeof j.text === 'string' ? j.text.slice(0, 20000) : '', img: j.img && typeof j.img.id === 'string' ? j.img : null, file: msgFileRef(j.file), name: typeof j.name === 'string' ? j.name.slice(0, 80) : null };
-      if (m.kind === 'meta') { out.hidden = true; if (out.name && (!M.names[m.chatId + ':at'] || M.names[m.chatId + ':at'] <= m.seq)) { M.names[m.chatId] = out.name; M.names[m.chatId + ':at'] = m.seq; MSGDB.put('names:' + M.uid, M.names).catch(() => { }); } }
+      const j = JSON.parse(E.text(pt)); if (plain && j.k !== m.kind) throw new Error('Kind changed'); /* the kind is signed inside a plain message */
+      out = msgParse(m.kind, j);
+      if (m.kind === 'meta') {
+        if (out.name && (!M.names[m.chatId + ':at'] || M.names[m.chatId + ':at'] <= m.seq)) { M.names[m.chatId] = out.name; M.names[m.chatId + ':at'] = m.seq; MSGDB.put('names:' + M.uid, M.names).catch(() => { }); }
+        const was = M.meta[m.chatId]; if (!was || (was.at || 0) <= m.seq) { M.meta[m.chatId] = { about: out.about || '', photo: out.photo || null, at: m.seq }; MSGDB.put('meta:' + M.uid, M.meta).catch(() => { }); }
+      }
     }
   } catch (e) { out = { bad: true }; }
   M.plain.set(key, out); return out;
+}
+/** What a decrypted message says, checked field by field (bh-social-tg adds replies, forwards, voice, any file, polls, reactions and votes). */
+function msgParse(kind, j) {
+  j = j && typeof j === 'object' ? j : {}; const s = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  const out = { kind, text: s(j.text, 20000), img: j.img && typeof j.img.id === 'string' ? j.img : null, file: j.file && j.file.kind === 'file' ? tgFileRef(j.file) : msgFileRef(j.file), name: typeof j.name === 'string' ? j.name.slice(0, 80) : null };
+  if (j.reply && typeof j.reply.id === 'string') out.reply = { id: s(j.reply.id, 64), sender: s(j.reply.sender, 128), snippet: s(j.reply.snippet, 160) };
+  if (j.fwd && typeof j.fwd === 'object') out.fwd = { name: typeof j.fwd.name === 'string' ? j.fwd.name.slice(0, 80) : null, at: +j.fwd.at || null };
+  if (j.voice) out.voice = tgVoiceRef(j.voice);
+  if (j.poll && typeof j.poll.q === 'string' && Array.isArray(j.poll.opts)) out.poll = { q: s(j.poll.q, 300), opts: j.poll.opts.slice(0, 10).map(o => s(o, 100)), multi: !!j.poll.multi };
+  if (j.nf) out.nf = true;
+  if (kind === 'react') { out.hidden = true; out.react = { to: s(j.to, 64), e: s(j.e, 16), on: j.on !== false }; }
+  if (kind === 'vote') { out.hidden = true; out.vote = { to: s(j.to, 64), opts: Array.isArray(j.opts) ? j.opts.filter(i => Number.isInteger(i) && i >= 0 && i < 10).slice(0, 10) : [] }; }
+  if (kind === 'meta') { out.hidden = true; out.about = s(j.about, 500); out.photo = j.photo ? tgImgRef(j.photo) : null; }
+  return out;
 }
 async function msgLoad(chatId, older) {
   const M = msgM(), st = M.msgs[chatId] || (M.msgs[chatId] = { list: [], ver: 0, more: false, loaded: false }); if (st.busy) return; st.busy = true;
@@ -11452,31 +11544,43 @@ async function msgLoad(chatId, older) {
     const r = await srvJson('GET', `/v1/msg/chats/${chatId}/messages?device=${dev}&` + (first ? `before=${older ? minSeq : 1e15}&limit=80` : `after=${st.ver}&limit=200`));
     if (!r || !r.ok) { if (!st.loaded) st.err = (r && r.error) || 'Couldn\'t load messages'; return; }
     for (const m of r.data.messages) { await msgOpen(m); const i = st.list.findIndex(x => x.id === m.id); if (i >= 0) st.list[i] = m; else st.list.push(m); }
+    if (r.data.hidden && r.data.hidden.length) { const h = new Set(r.data.hidden); st.list = st.list.filter(x => !h.has(x.id)); } /* deleted for me, on another of my devices too */
+    if (r.data.views) for (const m of st.list) if (r.data.views[m.id] != null) m.views = r.data.views[m.id]; /* a channel's view counts */
     st.list.sort((a, b) => a.seq - b.seq); st.pending = (st.pending || []).filter(p => !st.list.some(x => x.id === p.id));
     if (first && !older) { st.ver = Math.max(st.ver, r.data.ver || 0); st.more = !!r.data.more; } else if (older) st.more = !!r.data.more; else st.ver = Math.max(st.ver, r.data.ver || 0, ...r.data.messages.map(x => x.ver));
     st.loaded = true; st.err = null;
   } finally { st.busy = false; }
-  if (M.open === chatId) { msgPaintConvBody(); msgRead(chatId); }
+  if (M.open === chatId) { msgPaintConvHead(); msgPaintConvBody(); msgRead(chatId); tgPaintPins(); }
 }
 function msgRead(chatId) {
   const M = msgM(), st = M.msgs[chatId], c = M.chats.find(x => x.id === chatId); if (!st || !st.list.length || document.hidden || S.view !== 'social') return;
   const top = st.list[st.list.length - 1].seq; if (c && c.unread === 0 && (c.lastRead || 0) >= top) return; if (st.readAt >= top) return; st.readAt = top;
   if (c) { c.unread = 0; c.lastRead = top; } srvJson('POST', `/v1/msg/chats/${chatId}/read`, { seq: top }).then(() => { msgPaintList(); socHeads(); socBadge(); });
 }
-async function msgSend(chatId, body, atts) {
-  const E = await e2e(), M = msgM();
+/* encrypt and send (or, with { id }, edit) one message. A public channel's are signed, not encrypted (bh-social-tg), and only ever
+   in a chat this computer never saw as encrypted: if the server suddenly calls an encrypted chat public, nothing is sent. */
+async function msgSend(chatId, body, atts, { id: editId } = {}) {
+  const E = await e2e(), M = msgM(), c = msgChat(chatId), kind = body.kind || 'msg', pl = { ...body, kind: undefined }, plain = tgPlain(c);
+  if (plain === null) throw new Error('This chat was end-to-end encrypted and now says it is public. Compass Music Player won\'t send anything unencrypted to it.');
+  if (M.fwdNobody && kind === 'msg') pl.nf = 1; /* forwards of this message won't name me (Settings: Forwarded messages) */
+  if (plain) pl.k = kind;
   for (let i = 0; i < 2; i++) {
-    const K = await msgKeys(chatId, i > 0); if (K.problems.length) console.warn('message keys', K.problems);
-    const env = await E.encryptMessage({ chatId, from: M.dev, to: K.recipients, kind: body.kind || 'msg', plaintext: JSON.stringify({ ...body, kind: undefined }) });
-    const r = await srvJson('POST', `/v1/msg/chats/${chatId}/messages`, { id: env.id, device: M.dev.id, kind: env.kind, ct: env.ct, sig: env.sig, keys: env.keys, ...(atts && atts.length ? { atts } : {}) });
-    if (r && r.ok) { M.plain.set(env.id + ':' + r.data.ver, { kind: env.kind, text: body.text || '', img: body.img || null, file: body.file || null, name: body.name || null, hidden: env.kind === 'meta' }); return { id: env.id, ...r.data }; }
+    let env;
+    if (plain) env = await E.signPlain({ chatId, id: editId, kind, from: M.dev, plaintext: JSON.stringify(pl) });
+    else { const K = await msgKeys(chatId, i > 0); if (K.problems.length) console.warn('message keys', K.problems); env = await E.encryptMessage({ chatId, id: editId, from: M.dev, to: K.recipients, kind, plaintext: JSON.stringify(pl) }); }
+    const r = await srvJson('POST', editId ? `/v1/msg/chats/${chatId}/messages/${editId}/edit` : `/v1/msg/chats/${chatId}/messages`, { id: env.id, device: M.dev.id, kind: env.kind, ct: env.ct, sig: env.sig, ...(plain ? { plain: true } : { keys: env.keys }), ...(atts && atts.length ? { atts } : {}) });
+    if (r && r.ok) { M.plain.set(env.id + ':' + r.data.ver, msgParse(kind, pl)); return { id: env.id, ...r.data }; }
     if (!(r && /changed|Encrypt again|Register this device/i.test(r.error || '')) || i) throw new Error((r && r.error) || 'Couldn\'t send');
     if (/Register this device/i.test(r.error)) await msgDevice();
   }
 }
 async function msgSendNow(chatId) {
-  const M = msgM(), t = $('#soc-mtext'), text = ((t && t.value) || '').trim(), pic = (M.dpic || {})[chatId], song = (M.dfile || {})[chatId]; if (!text && !pic && !song) return;
-  const st = M.msgs[chatId] || (M.msgs[chatId] = { list: [], ver: 0, loaded: true }), tmp = { id: 'tmp' + Date.now(), text, img: pic ? { local: pic.url, w: pic.w, h: pic.h } : null, file: song ? { name: song.name } : null, at: Date.now() };
+  const M = msgM(), t = $('#soc-mtext'), text = ((t && t.value) || '').trim(), pic = (M.dpic || {})[chatId], song = (M.dfile || {})[chatId];
+  const ed = (M.editing || {})[chatId]; /* bh-social-tg: editing a message re-encrypts it in place */
+  if (ed) { if (!text && !ed.keep) return; delete M.editing[chatId]; M.drafts[chatId] = ''; if (t) { t.value = ''; msgGrow(t); } tgPaintBar();
+    try { await msgSend(chatId, { ...ed.body, text }, null, { id: ed.id }); await msgLoad(chatId); toast('Message edited'); } catch (e) { toast(e.message || 'Couldn\'t edit it'); } return; }
+  if (!text && !pic && !song) return;
+  const rp = tgTakeReply(chatId), st = M.msgs[chatId] || (M.msgs[chatId] = { list: [], ver: 0, loaded: true }), tmp = { id: 'tmp' + Date.now(), text, img: pic ? { local: pic.url, w: pic.w, h: pic.h } : null, file: song ? { name: song.name } : null, at: Date.now() };
   (st.pending = st.pending || []).push(tmp); M.drafts[chatId] = ''; if (M.dpic) delete M.dpic[chatId]; if (M.dfile) delete M.dfile[chatId]; if (t) { t.value = ''; msgGrow(t); } msgPaintConvBody(true); msgPaintPicChip();
   try {
     let img = null, atts = null, file = null;
@@ -11484,7 +11588,7 @@ async function msgSendNow(chatId) {
     if (pic) { const E = await e2e(), bytes = new Uint8Array(await (await fetch(pic.data)).arrayBuffer()), { blob, ref } = await E.encryptAttachment(bytes);
       const up = await srvJson('PUT', `/v1/msg/chats/${chatId}/att`, { data: E.b64u(blob) }); if (!up || !up.ok) throw new Error((up && up.error) || 'Couldn\'t send the picture');
       img = { id: up.data.att, ...ref, type: pic.type, w: pic.w, h: pic.h }; atts = [up.data.att]; M.imgs[up.data.att] = pic.url; }
-    const sent = await msgSend(chatId, { text, ...(img ? { img } : {}), ...(file ? { file } : {}) }, atts); tmp.id = sent.id; await msgLoad(chatId);
+    const sent = await msgSend(chatId, { text, ...(img ? { img } : {}), ...(file ? { file } : {}), ...(rp ? { reply: rp } : {}) }, atts); tmp.id = sent.id; await msgLoad(chatId);
   } catch (e) { tmp.failed = e.message || 'Not sent'; msgPaintConvBody(); toast(tmp.failed); }
   msgRefresh();
 }
@@ -11519,11 +11623,11 @@ function msgOpenChat(id) { const M = msgM(); M.open = id; M.verify = false; msgP
 async function msgChatAct(a, id) {
   const M = msgM(), c = [...M.chats, ...M.reqs].find(x => x.id === id); if (!c) return;
   if (a === 'block' && !(await askSure('Block ' + msgName(c) + '?', 'They won\'t be able to message you or see your posts, and you won\'t see theirs. You can unblock them from their profile.', 'Block'))) return;
-  if (a === 'leave' && !(await askSure(c.kind === 'group' ? 'Leave this group?' : 'Delete this chat?', c.kind === 'group' ? 'You stop getting its messages. Someone in it can add you again.' : 'It goes from your list. If they write again, it comes back.', c.kind === 'group' ? 'Leave' : 'Delete'))) return;
+  if (a === 'leave' && !(await askSure(c.kind === 'channel' ? 'Leave this channel?' : c.kind === 'group' ? 'Leave this group?' : 'Delete this chat?', c.kind === 'channel' ? 'You stop getting its posts. You can join again with its link' + (c.public ? ' or @' + c.handle : '') + '.' : c.kind === 'group' ? 'You stop getting its messages. Someone in it can add you again.' : 'It goes from your list. If they write again, it comes back.', c.kind === 'group' ? 'Leave' : 'Delete'))) return;
   const r = await srvJson('POST', `/v1/msg/chats/${id}/${a}`, {}); if (!r || !r.ok) return toast((r && r.error) || 'Couldn\'t do that');
   if (a === 'accept') { M.reqs = M.reqs.filter(x => x.id !== id); c.state = 'inbox'; if (!M.chats.some(x => x.id === id)) M.chats.unshift(c); M.box = 'inbox'; }
   else { M.reqs = M.reqs.filter(x => x.id !== id); M.chats = M.chats.filter(x => x.id !== id); if (M.open === id) M.open = null; }
-  toast(a === 'accept' ? 'Accepted' : a === 'block' ? 'Blocked' : a === 'decline' ? 'Request deleted' : c.kind === 'group' ? 'You left the group' : 'Chat deleted'); msgPaint(); msgRefresh(true);
+  toast(a === 'accept' ? 'Accepted' : a === 'block' ? 'Blocked' : a === 'decline' ? 'Request deleted' : c.kind === 'channel' ? 'You left the channel' : c.kind === 'group' ? 'You left the group' : 'Chat deleted'); msgPaint(); msgRefresh(true);
 }
 
 /* ---------- messages: drawing ---------- */
@@ -11545,39 +11649,52 @@ function msgPaint() {
   w.classList.toggle('conv', !!M.open); msgPaintList(); msgPaintConv();
 }
 function msgRow(c) {
-  const M = msgM(), o = msgOther(c), P = c.kind === 'dm' && o.handle ? (UI.soc.people[o.handle] || { handle: o.handle }) : null, L = c.last && M.plain.get(c.last.id + ':' + c.last.ver), mine = c.last && c.last.sender === M.uid;
-  const prev = !c.last ? (c.kind === 'group' ? 'Group created' : 'No messages yet') : !L ? '…' : L.deleted ? 'Message deleted' : L.bad ? 'Couldn\'t decrypt this message' : (mine ? 'You: ' : '') + (L.text || (L.img ? 'Photo' : L.file ? 'Audio' : ''));
+  const M = msgM(), L = c.last && M.plain.get(c.last.id + ':' + c.last.ver), mine = c.last && c.last.sender === M.uid && c.kind !== 'self' && c.kind !== 'channel', o = msgOther(c), P = c.kind === 'dm' && o.handle ? (UI.soc.people[o.handle] || { handle: o.handle }) : null;
+  const prev = !c.last ? (c.kind === 'group' ? 'Group created' : c.kind === 'channel' ? 'Channel created' : c.kind === 'self' ? 'Notes and forwards, only for you' : 'No messages yet') : !L ? '…' : (mine ? 'You: ' : '') + tgPreview(L);
   const typing = (c.members || []).some(x => x.typing);
-  return `<button class="sm-row${M.open === c.id ? ' on' : ''}${c.unread ? ' unread' : ''}" data-act="msg-open" data-k="${esc(c.id)}">${c.kind === 'group' ? `<span class="po-av grp">${ico('people', 20)}</span>` : socAv(P || {})}<span class="sm-rm"><span class="sm-rt"><b>${esc(msgName(c))}</b>${P && P.verified ? `<span class="po-seal">${seal(14)}</span>` : ''}${c.muted ? `<span class="faint" title="Muted">${ico('mute', 13)}</span>` : ''}<span class="grow"></span><time>${c.last ? socAgo(c.last.at) : ''}</time></span><span class="sm-rp">${typing ? '<i>typing…</i>' : esc(prev.slice(0, 120))}</span></span>${c.unread ? `<em class="soc-badge">${c.unread}</em>` : ''}</button>`;
+  return `<button class="sm-row${M.open === c.id ? ' on' : ''}${c.unread ? ' unread' : ''}" data-act="msg-open" data-k="${esc(c.id)}">${tgChatAv(c)}<span class="sm-rm"><span class="sm-rt">${c.kind === 'channel' ? `<span class="faint" title="${c.public ? 'Public channel' : 'Private channel'}">${ico(c.public ? 'tgglobe' : 'tgchan', 13)}</span>` : ''}<b>${esc(msgName(c))}</b>${P && P.verified ? `<span class="po-seal">${seal(14)}</span>` : ''}${c.muted ? `<span class="faint" title="Muted">${ico('mute', 13)}</span>` : ''}${c.ttl ? `<span class="faint" title="Disappearing messages: ${tgTtlName(c.ttl)}">${ico('tgtimer', 13)}</span>` : ''}<span class="grow"></span>${c.pinned ? `<span class="sm-pinned" title="Pinned">${ico('tgpin', 13)}</span>` : ''}<time>${c.last ? socAgo(c.last.at) : ''}</time></span><span class="sm-rp">${typing ? '<i>typing…</i>' : esc(prev.slice(0, 120))}</span></span>${c.unread ? `<em class="soc-badge">${c.unread}</em>` : ''}</button>`;
 }
 function msgPaintList() {
-  const el = $('#soc-ml'), M = msgM(); if (!el || !M || M.st !== 'ready') return; const L = M.box === 'requests' ? M.reqs : M.chats;
+  const el = $('#soc-ml'), M = msgM(); if (!el || !M || M.st !== 'ready') return; const req = M.box === 'requests', arch = M.box === 'archived', L = req ? M.reqs : tgListChats();
   const ae = document.activeElement, keep = ae && el.contains(ae) && ae.id ? [ae.id, ae.value, ae.selectionStart] : null;
   const form = M.newOpen ? `<form class="sm-new" data-form="msg-new">${M.newOpen === 'group' ? `<label class="lab" for="msg-gname">Group name</label><input class="field" id="msg-gname" maxlength="60" placeholder="Optional" value="${esc(M.gname || '')}"><label class="lab" for="msg-to">People</label><input class="field" id="msg-to" placeholder="@name, @name" autocomplete="off" spellcheck="false" value="${esc(M.to || '')}">`
     : `<label class="lab" for="msg-to">To</label><div class="sm-to"><span class="soc-at">@</span><input class="field" id="msg-to" placeholder="username" autocomplete="off" spellcheck="false" value="${esc(M.to || '')}"></div>`}
-    ${M.newErr ? `<p class="soc-err" role="alert">${esc(M.newErr)}</p>` : ''}<div class="sm-newb"><button class="btn sm primary" data-act="${M.newOpen === 'group' ? 'msg-mkgroup' : 'msg-start'}" ${M.newBusy ? 'disabled' : ''}>${M.newBusy ? 'Starting…' : M.newOpen === 'group' ? 'Make group' : 'Chat'}</button><button class="btn sm" data-act="msg-new" data-k="${M.newOpen === 'group' ? 'dm' : 'group'}">${M.newOpen === 'group' ? 'One person' : 'New group'}</button><button class="btn sm" data-act="msg-new" data-k="">Cancel</button></div></form>` : '';
-  el.innerHTML = `<div class="sm-tabs" role="tablist"><button role="tab" class="${M.box === 'inbox' ? 'on' : ''}" aria-selected="${M.box === 'inbox'}" data-act="msg-box" data-k="inbox">Chats</button><button role="tab" class="${M.box === 'requests' ? 'on' : ''}" aria-selected="${M.box === 'requests'}" data-act="msg-box" data-k="requests">Requests${M.reqs.length ? `<em class="soc-badge">${M.reqs.length}</em>` : ''}</button></div>${form}
-    <div class="sm-rows">${L.length ? L.map(msgRow).join('') : `<div class="soc-empty sm">${M.box === 'requests' ? '<p>No message requests. When someone you don\'t follow writes to you, it waits here.</p>' : `${ico('mail', 28)}<p>No chats yet.</p><button class="btn sm primary" data-act="msg-new" data-k="dm">Start a chat</button>`}</div>`}</div>`;
+    ${M.newErr ? `<p class="soc-err" role="alert">${esc(M.newErr)}</p>` : ''}<div class="sm-newb"><button class="btn sm primary" data-act="${M.newOpen === 'group' ? 'msg-mkgroup' : 'msg-start'}" ${M.newBusy ? 'disabled' : ''}>${M.newBusy ? 'Starting…' : M.newOpen === 'group' ? 'Make group' : 'Chat'}</button><button class="btn sm" data-act="msg-new" data-k="${M.newOpen === 'group' ? 'dm' : 'group'}">${M.newOpen === 'group' ? 'One person' : 'New group'}</button><button class="btn sm" data-act="msg-tg-newchan">${ico('tgchan', 14)} New channel</button><button class="btn sm" data-act="msg-tg-join">${ico('tgjoin', 14)} Join by link</button><button class="btn sm" data-act="msg-new" data-k="">Cancel</button></div></form>` : '';
+  /* bh-social-tg: folders (All, Personal, Groups, Channels, Unread and your own), Saved Messages and the archive */
+  const f = M.folder || 'all', custom = (M.prefs && M.prefs.folders) || [], nArch = M.chats.filter(c => c.archived).length;
+  const chips = req ? '' : arch ? `<div class="sm-folds"><button class="on" data-act="msg-tg-unarch">${ico('chevL', 14)} Archived chats</button></div>` : `<div class="sm-folds" role="tablist" aria-label="Chat folders">${[...TG_FOLDERS, ...custom.map(x => [x.id, x.name])].map(([k, l]) => { const n = k === 'unread' ? 0 : M.chats.filter(c => !c.archived && !c.muted && c.unread && tgInFolder(c, k)).length;
+      return `<button role="tab" class="${f === k ? 'on' : ''}" aria-selected="${f === k}" data-act="msg-tg-folder" data-k="${esc(k)}">${esc(l)}${n ? `<em>${n}</em>` : ''}</button>`; }).join('')}<button class="sm-fx" data-act="msg-tg-newfolder" title="New folder" aria-label="New folder">${ico('plus', 14)}</button><span class="grow"></span><button class="sm-fx" data-act="msg-tg-saved" title="Saved Messages" aria-label="Saved Messages">${ico('tgbook', 15)}</button>${nArch ? `<button class="sm-fx" data-act="msg-tg-archbox" title="Archived chats (${nArch})" aria-label="Archived chats (${nArch})">${ico('tgarch', 15)}<em>${nArch}</em></button>` : ''}</div>`;
+  const empty = req ? '<p>No message requests. When someone you don\'t follow writes to you, it waits here.</p>' : arch ? '<p>No archived chats.</p>' : f !== 'all' ? `<p>No chats in ${esc((TG_FOLDERS.find(x => x[0] === f) || custom.find(x => x.id === f) && [0, custom.find(x => x.id === f).name] || [0, 'this folder'])[1])}.</p>${custom.some(x => x.id === f) ? `<button class="btn sm" data-act="msg-tg-editfolder" data-k="${esc(f)}">Edit folder</button>` : ''}` : `${ico('mail', 28)}<p>No chats yet.</p><button class="btn sm primary" data-act="msg-new" data-k="dm">Start a chat</button>`;
+  el.innerHTML = `<div class="sm-tabs" role="tablist"><button role="tab" class="${!req ? 'on' : ''}" aria-selected="${!req}" data-act="msg-box" data-k="inbox">Chats</button><button role="tab" class="${req ? 'on' : ''}" aria-selected="${req}" data-act="msg-box" data-k="requests">Requests${M.reqs.length ? `<em class="soc-badge">${M.reqs.length}</em>` : ''}</button></div>${form}${chips}
+    <div class="sm-rows">${L.length ? L.map(msgRow).join('') : `<div class="soc-empty sm">${empty}</div>`}</div>`;
   if (keep) { const n = document.getElementById(keep[0]); if (n) { n.focus(); try { n.setSelectionRange(keep[2], keep[2]); } catch (e) { } } }
 }
 function msgPaintConv() {
   const el = $('#soc-mc'), M = msgM(); if (!el || !M) return; const c = M.open && [...M.chats, ...M.reqs].find(x => x.id === M.open);
   if (!c) { el.dataset.chat = ''; el.innerHTML = `<div class="soc-empty sm sm-pick">${ico('bubble', 30)}<p>Choose a chat, or start a new one.</p><button class="btn sm" data-act="msg-new" data-k="dm">New message</button></div>`; return; }
-  if (el.dataset.chat !== c.id + ':' + c.state) { /* a request that was accepted gets its message box */
-    el.dataset.chat = c.id + ':' + c.state; const req = c.state === 'request';
-    el.innerHTML = `<div class="mc-h" id="soc-mch"></div><div class="mc-b" id="soc-mcb"></div>${req ? `<div class="mc-req"><p>${c.kind === 'group' ? 'You were added to this group.' : esc(msgName(c)) + ' wants to message you.'} They won't know you've seen it until you accept.</p><div class="crow"><button class="btn sm primary" data-act="msg-accept" data-k="${esc(c.id)}">Accept</button><button class="btn sm" data-act="msg-decline" data-k="${esc(c.id)}">Delete</button><button class="btn sm danger" data-act="msg-block" data-k="${esc(c.id)}">Block</button></div></div>` : ''}
-      <div class="mc-in${req ? ' off' : ''}"><div class="mc-pic" id="soc-mpic"></div><button class="soc-ib" data-act="msg-pic" title="Send a picture or a song (or drop one here)" aria-label="Send a picture or a song">${ico('clip', 19)}</button><textarea id="soc-mtext" rows="1" maxlength="4000" placeholder="Write a message" aria-label="Message">${esc(M.drafts[c.id] || '')}</textarea><button class="soc-send" data-act="msg-send" aria-label="Send" title="Send (Enter)">${ico('send', 18)}</button></div>`;
+  const can = tgCanPost(c), key = tgConvKey(c);
+  if (el.dataset.chat !== key) { /* a request that was accepted gets its message box; a channel subscriber gets Mute and Leave instead */
+    el.dataset.chat = key; const req = c.state === 'request', chan = c.kind === 'channel';
+    el.innerHTML = `<div class="mc-h" id="soc-mch"></div><div class="mc-top" id="soc-mtop"><div id="soc-msq"></div><div id="soc-mpinb"></div></div><div class="mc-b" id="soc-mcb"></div>${req ? `<div class="mc-req"><p>${c.kind === 'group' ? 'You were added to this group.' : chan ? 'You were added to this channel.' : esc(msgName(c)) + ' wants to message you.'} They won't know you've seen it until you accept.</p><div class="crow"><button class="btn sm primary" data-act="msg-accept" data-k="${esc(c.id)}">Accept</button><button class="btn sm" data-act="msg-decline" data-k="${esc(c.id)}">Delete</button><button class="btn sm danger" data-act="msg-block" data-k="${esc(c.id)}">Block</button></div></div>` : ''}
+      <div class="mc-bar" id="soc-mbar"></div>
+      ${!can && !req ? `<div class="mc-sub"><button class="btn sm" data-act="msg-mute" data-k="${esc(c.id)}">${ico(c.muted ? 'vol' : 'mute', 15)} ${c.muted ? 'Unmute' : 'Mute'}</button><span class="faint">${c.public ? 'You\'re subscribed. Only admins post here.' : 'You\'re subscribed to this private channel. Only admins post here.'}</span><button class="btn sm" data-act="msg-leave" data-k="${esc(c.id)}">Leave channel</button></div>` : ''}
+      <div class="mc-in${req || !can ? ' off' : ''}"><div class="mc-pic" id="soc-mpic"></div><button class="soc-ib" data-act="msg-pic" title="Send a picture, a song or any file up to 25 MB (or drop one here)" aria-label="Send a picture, a song or a file">${ico('clip', 19)}</button><button class="soc-ib" data-act="msg-tg-poll" title="Make a poll" aria-label="Make a poll">${ico('tgpoll', 19)}</button><textarea id="soc-mtext" rows="1" maxlength="4000" placeholder="${c.kind === 'self' ? 'Write a note' : chan ? (c.public ? 'Post to everyone (public, not encrypted)' : 'Post to subscribers') : 'Write a message'}" aria-label="Message">${esc(M.drafts[c.id] || '')}</textarea><button class="soc-ib mc-mic" data-act="msg-tg-mic" id="soc-mmic" title="Hold to record a voice message (Space or Enter to start and stop)" aria-label="Record a voice message">${ico('tgmic', 19)}</button><button class="soc-send" data-act="msg-send" aria-label="Send" title="Send (Enter)">${ico('send', 18)}</button></div>`;
     const b = $('#soc-mcb'); b.addEventListener('scroll', () => { if (b.scrollTop < 60) { const st = M.msgs[c.id]; if (st && st.more && !st.busy) { const h = b.scrollHeight; msgLoad(c.id, true).then(() => { b.scrollTop = b.scrollHeight - h; }); } } }, { passive: true });
-    msgPaintPicChip(); const t = $('#soc-mtext'); if (t) msgGrow(t);
+    msgPaintPicChip(); const t = $('#soc-mtext'); if (t) msgGrow(t); tgPaintBar(); tgPaintSearch();
   }
-  msgPaintConvHead(); msgPaintConvBody(true);
+  msgPaintConvHead(); msgPaintConvBody(true); tgPaintPins();
 }
 function msgPaintConvHead() {
   const el = $('#soc-mch'), M = msgM(); if (!el || !M || !M.open) return; const c = [...M.chats, ...M.reqs].find(x => x.id === M.open); if (!c) return;
   const o = msgOther(c), P = c.kind === 'dm' && o.handle ? UI.soc.people[o.handle] || { handle: o.handle } : null, typing = (c.members || []).some(x => x.typing), warn = (c.members || []).some(x => M.changed[x.uid]);
-  el.innerHTML = `<button class="soc-ib sm-backb" data-act="msg-close" aria-label="Back to chats" title="Back to chats">${ico('chevL', 18)}</button>${c.kind === 'group' ? `<span class="po-av grp">${ico('people', 20)}</span>` : `<button class="po-avb" data-act="soc-prof" data-k="${esc(o.handle || '')}">${socAv(P || {})}</button>`}
-    <div class="mc-who"><b>${esc(msgName(c))}</b><small>${typing ? 'typing…' : c.kind === 'group' ? plural((c.members || []).length, 'member') : o.handle ? '@' + esc(o.handle) : ''}</small></div><span class="grow"></span>
-    <button class="soc-ib" data-act="msg-verify" title="Safety number" aria-label="Safety number">${ico('lock', 17)}</button><button class="soc-ib" data-act="msg-cmenu" data-k="${esc(c.id)}" title="More" aria-label="More">${ico('dots', 18)}</button>
+  const chan = c.kind === 'channel', pub = chan && c.public, info = c.kind === 'group' || chan;
+  const sub = typing ? 'typing…' : c.kind === 'self' ? 'Only you, on all your devices' : chan ? (pub ? '@' + esc(c.handle) + ' · ' : 'Private channel · ') + plural(c.count || 1, 'subscriber') : c.kind === 'group' ? plural(c.count || (c.members || []).length, 'member') : o.handle ? '@' + esc(o.handle) : '';
+  el.innerHTML = `<button class="soc-ib sm-backb" data-act="msg-close" aria-label="Back to chats" title="Back to chats">${ico('chevL', 18)}</button>${c.kind === 'dm' ? `<button class="po-avb" data-act="soc-prof" data-k="${esc(o.handle || '')}">${socAv(P || {})}</button>` : info ? `<button class="po-avb" data-act="msg-tg-info" data-k="${esc(c.id)}" aria-label="Info">${tgChatAv(c)}</button>` : tgChatAv(c)}
+    <div class="mc-who${info ? ' click' : ''}" ${info ? `data-act="msg-tg-info" data-k="${esc(c.id)}" role="button" tabindex="0"` : ''}><b>${esc(msgName(c))}</b><small>${sub}</small></div><span class="grow"></span>
+    ${c.ttl ? `<button class="mc-ttl" data-act="msg-tg-ttlmenu" data-k="${esc(c.id)}" title="Messages disappear ${tgTtlName(c.ttl)} after they're sent">${ico('tgtimer', 14)} ${tgTtlName(c.ttl)}</button>` : ''}
+    <button class="soc-ib" data-act="msg-tg-search" title="Search this chat" aria-label="Search this chat">${ico('search', 17)}</button>
+    ${pub || c.kind === 'self' ? '' : `<button class="soc-ib" data-act="msg-verify" title="Safety number" aria-label="Safety number">${ico('lock', 17)}</button>`}<button class="soc-ib" data-act="msg-cmenu" data-k="${esc(c.id)}" title="More" aria-label="More">${ico('dots', 18)}</button>
+    ${pub ? `<div class="mc-pub" role="note">${ico('tgglobe', 15)} <span><b>Public channel, not end-to-end encrypted.</b> Anyone can join and read it, and so can Compass.</span></div>` : ''}
     ${warn ? `<div class="mc-warn">${ico('alert', 15)} Someone's message keys changed since you last talked. Check the safety number.</div>` : ''}${M.verify ? `<div class="mc-safe" id="soc-safe">Working out the safety number…</div>` : ''}`;
   if (M.verify) msgSafety(c);
 }
@@ -11589,31 +11706,33 @@ async function msgSafety(c) {
 }
 function msgPaintPicChip() { const el = $('#soc-mpic'), M = msgM(); if (!el || !M) return; const p = (M.dpic || {})[M.open], f = (M.dfile || {})[M.open];
   el.innerHTML = p ? `<span class="mc-chip" style="background-image:url('${p.url}')"><button class="soc-ib sm" data-act="msg-unpic" aria-label="Remove picture">${ico('x', 13)}</button></span>`
-    : f ? `<span class="mc-file">${ico('music', 18)}<span><b>${esc(f.name)}</b><small>${esc([f.dur ? sbFmt(f.dur) : '', bytes(f.size)].filter(Boolean).join(' · '))}</small></span><button class="soc-ib sm" data-act="msg-unpic" aria-label="Remove song">${ico('x', 13)}</button></span>` : ''; el.classList.toggle('on', !!(p || f)); }
+    : f ? `<span class="mc-file">${ico(f.kind === 'file' ? 'tgfile' : 'music', 18)}<span><b>${esc(f.name)}</b><small>${esc([f.dur ? sbFmt(f.dur) : '', bytes(f.size)].filter(Boolean).join(' · '))}</small></span><button class="soc-ib sm" data-act="msg-unpic" aria-label="Remove song">${ico('x', 13)}</button></span>` : ''; el.classList.toggle('on', !!(p || f)); }
 function msgGrow(t) { t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight + 2) + 'px'; t.style.overflowY = t.scrollHeight + 2 > 140 ? 'auto' : 'hidden'; } /* + the border */
 const msgDay = t => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? 'Today' : new Date(n - 864e5).toDateString() === d.toDateString() ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', ...(d.getFullYear() !== n.getFullYear() ? { year: 'numeric' } : {}) }); };
 function msgPaintConvBody(stick) {
   const el = $('#soc-mcb'), M = msgM(); if (!el || !M || !M.open) return; const c = [...M.chats, ...M.reqs].find(x => x.id === M.open), st = M.msgs[M.open];
-  const atBottom = stick || el.scrollTop + el.clientHeight > el.scrollHeight - 80;
+  const atBottom = stick || el.scrollTop + el.clientHeight > el.scrollHeight - 80, keepTop = !atBottom ? el.scrollTop : null;
   if (!st || !st.loaded) { el.innerHTML = st && st.err ? `<div class="soc-empty sm"><p>${esc(st.err)}</p></div>` : '<div class="soc-empty sm"><span class="soc-spin"></span></div>'; return; }
-  const people = Object.fromEntries((c && c.members || []).map(x => [x.uid, x])), group = c && c.kind === 'group', other = c && msgOther(c);
+  const people = Object.fromEntries((c && c.members || []).map(x => [x.uid, x])), group = c && (c.kind === 'group' || c.kind === 'channel'), chan = c && c.kind === 'channel', other = c && c.kind === 'dm' && msgOther(c);
+  const T = tgTally(st), now = Date.now(), Q = M.search && M.search.chat === M.open && M.search.q ? M.search.q : '';
   const seenBy = other && other.lastRead, out = []; let day = '', prev = null;
   for (const m of st.list) {
-    const p = M.plain.get(m.id + ':' + m.ver); if (!p || p.hidden) continue; const mine = m.sender === M.uid, d = msgDay(m.at);
+    const p = M.plain.get(m.id + ':' + m.ver); if (!p || p.hidden || (m.expires && m.expires <= now)) continue; const mine = m.sender === M.uid && !chan, d = msgDay(m.at);
     if (d !== day) { out.push(`<div class="mb-day"><span>${esc(d)}</span></div>`); day = d; prev = null; }
     const first = !prev || prev.sender !== m.sender || m.at - prev.at > 5 * 60e3; prev = m;
-    const body = p.deleted ? '<i class="faint">Message deleted</i>' : p.bad ? '<i class="faint">This message couldn\'t be decrypted on this computer.</i>'
-      : `${p.img ? `<button class="mb-img${M.imgs[p.img.id] && !/^(busy|gone)$/.test(M.imgs[p.img.id]) ? '' : ' busy'}" data-act="soc-img" data-att="${esc(p.img.id)}" ${M.imgs[p.img.id] && !/^(busy|gone)$/.test(M.imgs[p.img.id]) ? `data-k="${M.imgs[p.img.id]}"` : ''} style="${p.img.w && p.img.h ? `aspect-ratio:${Math.max(.5, Math.min(2.4, p.img.w / p.img.h))}` : ''}">${M.imgs[p.img.id] && !/^(busy|gone)$/.test(M.imgs[p.img.id]) ? `<img src="${M.imgs[p.img.id]}" alt="Picture">` : M.imgs[p.img.id] === 'gone' ? 'Picture unavailable' : ''}</button>` : ''}${p.file ? msgAudHTML(p.file) : ''}${p.text ? `<span class="mb-t">${socText(p.text)}</span>` : ''}`;
-    out.push(`<div class="mb${mine ? ' me' : ''}${first ? ' first' : ''}">${group && !mine && first ? `<small class="mb-who">${esc(people[m.sender] && people[m.sender].handle ? '@' + people[m.sender].handle : 'Someone')}</small>` : ''}<div class="mb-bub" title="${esc(socWhen(m.at))}${m.edited ? ' · edited' : ''}">${body}</div></div>`);
+    out.push(tgBubble(m, p, { c, mine, first, group, chan, people, T, Q }));
     if (p.img && (!M.imgs[p.img.id] || M.imgs[p.img.id] === 'gone')) setTimeout(() => msgImg(p.img, m.chatId || M.open), 0);
   }
-  for (const t of st.pending || []) out.push(`<div class="mb me first pend${t.failed ? ' fail' : ''}"><div class="mb-bub">${t.img ? `<span class="mb-img"><img src="${t.img.local}" alt=""></span>` : ''}${t.file ? `<span class="mb-aud pend">${ico('music', 18)}<span class="mb-am"><b>${esc(t.file.name)}</b><small>Sending…</small></span></span>` : ''}${t.text ? `<span class="mb-t">${socText(t.text)}</span>` : ''}</div><small class="mb-st">${t.failed ? esc(t.failed) : 'Sending…'}</small></div>`);
+  for (const t of st.pending || []) out.push(`<div class="mb me first pend${t.failed ? ' fail' : ''}"><div class="mb-bub">${t.img ? `<span class="mb-img"><img src="${t.img.local}" alt=""></span>` : ''}${t.file ? `<span class="mb-aud pend">${ico(t.file.name === 'Voice message' ? 'tgmic' : 'music', 18)}<span class="mb-am"><b>${esc(t.file.name)}</b><small>Sending…</small></span></span>` : ''}${t.text ? `<span class="mb-t">${socText(t.text)}</span>` : ''}</div><small class="mb-st">${t.failed ? esc(t.failed) : 'Sending…'}</small></div>`);
   const last = [...st.list].reverse().find(m => { const p = M.plain.get(m.id + ':' + m.ver); return p && !p.hidden; });
-  if (!group && last && last.sender === M.uid && !(st.pending || []).length) out.push(`<small class="mb-st">${seenBy >= last.seq ? 'Seen' : (other && other.delivered >= last.seq) ? 'Delivered' : 'Sent'}</small>`);
-  el.innerHTML = (st.more ? '<div class="mb-more faint">Scroll up for older messages</div>' : '<div class="mb-start">' + ico('lock', 14) + ' Messages are end-to-end encrypted. Only the people in this chat can read them.</div>') + (out.length ? out.join('') : '<div class="soc-empty sm"><p>Say hi.</p></div>');
-  if (atBottom) el.scrollTop = el.scrollHeight;
+  if (other && last && last.sender === M.uid && !(st.pending || []).length) out.push(`<small class="mb-st">${seenBy >= last.seq ? 'Seen' : (other && other.delivered >= last.seq) ? 'Delivered' : 'Sent'}</small>`);
+  const start = c && c.kind === 'channel' && c.public ? `<div class="mb-start pub">${ico('tgglobe', 14)} Public channel: not end-to-end encrypted. Posts are signed by the people who post, but anyone can read them.</div>`
+    : c && c.kind === 'self' ? `<div class="mb-start">${ico('tgbook', 14)} Saved Messages: notes and forwards only you can read, on all your devices. End-to-end encrypted.</div>`
+    : '<div class="mb-start">' + ico('lock', 14) + ' Messages are end-to-end encrypted. Only the people in this chat can read them.</div>';
+  el.innerHTML = (st.more ? '<div class="mb-more faint">Scroll up for older messages</div>' : start) + (c && c.ttl ? `<div class="mb-ttl">${ico('tgtimer', 13)} Messages disappear ${tgTtlName(c.ttl)} after they're sent.</div>` : '') + (out.length ? out.join('') : `<div class="soc-empty sm"><p>${c && c.kind === 'self' ? 'Write yourself a note, or forward messages here.' : chan ? 'No posts yet.' : 'Say hi.'}</p></div>`);
+  if (M.jumpTo) { const j = el.querySelector(`.mb[data-id="${CSS.escape(M.jumpTo)}"]`); if (j) { j.scrollIntoView({ block: 'center' }); j.classList.add('flash'); setTimeout(() => j.classList.remove('flash'), 1600); } M.jumpTo = null; }
+  else if (atBottom) el.scrollTop = el.scrollHeight; else if (keepTop != null) el.scrollTop = keepTop;
 }
-
 /* ---------- polling: the open chat and the chat list while Social is on screen; the sidebar count now and then ---------- */
 function socTickStart() { if (UI.socT) return; UI.socT = setInterval(socTick, 3000); }
 async function socTick() {
@@ -11682,8 +11801,7 @@ async function socAct(a, el, e) {
     case 'msg-pic': socPickFiles(f => msgAttach(f[0]), false, MSG_ACCEPT); break;
     case 'msg-unpic': if (M.dpic) delete M.dpic[M.open]; if (M.dfile && M.dfile[M.open]) { URL.revokeObjectURL(M.dfile[M.open].url); delete M.dfile[M.open]; } msgPaintPicChip(); break;
     case 'msg-accept': case 'msg-decline': case 'msg-block': msgChatAct(a.slice(4), k); break;
-    case 'msg-cmenu': { const c = [...M.chats, ...M.reqs].find(x => x.id === k); if (!c) break; const r = el.getBoundingClientRect(), o = msgOther(c);
-      ctxMenu(r.right - 200, r.bottom + 4, [...(c.kind === 'dm' && o.handle ? [{ label: 'View profile', act: 'soc-prof', k: o.handle, icon: 'user' }] : []), { label: c.muted ? 'Unmute' : 'Mute', act: 'msg-mute', k, icon: c.muted ? 'vol' : 'mute' }, { sep: 1 }, { label: c.kind === 'group' ? 'Leave group' : 'Delete chat', act: 'msg-leave', k, icon: 'trash' }, ...(c.kind === 'dm' ? [{ label: 'Block', act: 'msg-block', k, icon: 'x', danger: 1 }] : [])]); break; }
+    case 'msg-cmenu': { const r = el.getBoundingClientRect(); tgChatMenu(k, r.right - 220, r.bottom + 4); break; } /* bh-social-tg */
     case 'msg-mute': { const c = M.chats.find(x => x.id === k); if (!c) break; const r = await srvJson('POST', `/v1/msg/chats/${k}/mute`, { muted: !c.muted }); if (r && r.ok) { c.muted = r.data.muted; msgPaintList(); socHeads(); socBadge(); } break; }
     case 'msg-leave': msgChatAct('leave', k); break;
     case 'msg-verify': M.verify = !M.verify; msgPaintConvHead(); break;
@@ -11694,7 +11812,7 @@ async function socAct(a, el, e) {
 document.addEventListener('input', e => { const t = e.target; if (!t || !t.id || !t.id.startsWith('soc-') && !t.id.startsWith('msg-')) return;
   if (t.id === 'soc-text' || t.id === 'soc-rtext') { const D = t.id === 'soc-rtext' ? UI.soc.rdraft : UI.soc.draft; if (D) D.text = t.value; const n = [...t.value].length, c = $('#' + t.id + '-n'); if (c) { c.textContent = n ? SOC_MAX - n : ''; c.className = 'sc-n ' + (n > SOC_MAX ? 'over' : n > SOC_MAX - 40 ? 'near' : ''); } return; }
   const M = msgM(); if (!M) return;
-  if (t.id === 'soc-mtext') { M.drafts[M.open] = t.value; msgGrow(t); if (Date.now() - (M.typAt || 0) > 4000 && t.value) { M.typAt = Date.now(); srvJson('POST', `/v1/msg/chats/${M.open}/typing`, {}).catch(() => { }); } return; }
+  if (t.id === 'soc-mtext') { M.drafts[M.open] = t.value; msgGrow(t); const oc = msgChat(M.open); if (Date.now() - (M.typAt || 0) > 4000 && t.value && oc && oc.kind !== 'self' && tgCanPost(oc)) { M.typAt = Date.now(); srvJson('POST', `/v1/msg/chats/${M.open}/typing`, {}).catch(() => { }); } return; }
   if (t.id === 'msg-to') M.to = t.value; if (t.id === 'msg-gname') M.gname = t.value; });
 document.addEventListener('keydown', e => { const t = e.target; if (!t || !t.id) return;
   if (t.id === 'soc-mtext' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); act('msg-send', t); }
@@ -12079,7 +12197,7 @@ document.addEventListener('keydown', e => { const t = e.target; if (!t || (t.id 
 document.addEventListener('pointerdown', e => { const R = UI.soc.qr; if (R && R.open && !(e.target instanceof Element && e.target.closest('#soc-qbox'))) { R.open = false; socQPaint(); } });
 
 /* ---------- songs in chats: encrypted here like pictures, decrypted and played from memory ---------- */
-const MSG_ACCEPT = 'image/*,audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus,.aif,.aiff';
+const MSG_ACCEPT = ''; /* bh-social-tg: pictures, songs and any other file */
 const MSG_AUD = /\.(mp3|m4a|aac|wav|flac|ogg|opus|aiff?)$/i, MSG_MAXF = 25 * 1024 * 1024 - 64 * 1024; /* the server takes 25 MB of ciphertext; encryption adds 16 bytes a megabyte */
 const msgIsAud = f => !!f && (/^audio\//.test(f.type) || MSG_AUD.test(f.name || ''));
 const msgAudType = (t, name) => /^audio\/[\w.+-]{1,40}$/.test(t || '') ? t : ({ mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', ogg: 'audio/ogg', opus: 'audio/ogg', aif: 'audio/aiff', aiff: 'audio/aiff' })[(String(name || '').match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase()] || 'audio/mpeg';
@@ -12091,22 +12209,23 @@ async function msgAttBytes(chatId, ref) { const E = await e2e(), r = await srvJs
   return E.decryptAttachment(E.unb64u(r.data.data), ref); }
 async function msgAttach(f) { const M = msgM(); if (!f || !M || !M.open) return;
   if (/^image\//.test(f.type)) { try { const p = await socPrepPic(f, 3e6, 2048); if (M.dfile && M.dfile[M.open]) { URL.revokeObjectURL(M.dfile[M.open].url); delete M.dfile[M.open]; } (M.dpic = M.dpic || {})[M.open] = { ...p, url: URL.createObjectURL(await (await fetch(p.data)).blob()) }; msgPaintPicChip(); const t = $('#soc-mtext'); if (t) t.focus(); } catch (x) { toast('Couldn\'t read that picture'); } return; }
-  if (!msgIsAud(f)) return toast('Send a picture or a song (MP3, M4A, WAV, FLAC, OGG or AIFF)');
+  if (!msgIsAud(f)) { /* bh-social-tg: any other file, up to 25 MB, encrypted the same way */ if (f.size > MSG_MAXF) return toast('Files sent in a chat can be up to 25 MB. Share bigger files from your cloud.'); if (!f.size) return toast('That file is empty');
+    if (M.dpic) delete M.dpic[M.open]; (M.dfile = M.dfile || {})[M.open] = { file: f, name: f.name || 'File', type: f.type || 'application/octet-stream', size: f.size, url: URL.createObjectURL(f), kind: 'file' }; msgPaintPicChip(); const t = $('#soc-mtext'); if (t) t.focus(); return; }
   if (f.size > MSG_MAXF) return toast('Songs sent in a chat can be up to 25 MB. Share bigger files from your cloud.');
   if (!f.size) return toast('That file is empty');
   const url = URL.createObjectURL(f), dur = await probeDur(url).catch(() => null); if (M.dpic) delete M.dpic[M.open];
   (M.dfile = M.dfile || {})[M.open] = { file: f, name: f.name || 'Song', type: msgAudType(f.type, f.name), size: f.size, url, dur: dur || null }; msgPaintPicChip(); const t = $('#soc-mtext'); if (t) t.focus(); }
 async function msgUpFile(chatId, g) { const E = await e2e(), bytes = new Uint8Array(await g.file.arrayBuffer()), { blob, ref } = await E.encryptAttachment(bytes);
   const up = await srvJson('PUT', `/v1/msg/chats/${chatId}/att`, { data: E.b64u(blob) }); if (!up || !up.ok) throw new Error((up && up.error) || 'Couldn\'t send the song');
-  return { id: up.data.att, ...ref, kind: 'audio', type: g.type, name: g.name, dur: g.dur ? Math.round(g.dur * 10) / 10 : null }; }
+  return { id: up.data.att, ...ref, kind: g.kind || 'audio', type: g.type, name: g.name, dur: g.dur ? Math.round(g.dur * 10) / 10 : null }; }
 const MA = { a: new Audio(), id: null, chat: null }; MA.a.preload = 'auto';
 function msgAudHTML(f) { const M = msgM(), on = MA.id === f.id, playing = on && !MA.a.paused, pct = on && MA.a.duration ? Math.min(100, MA.a.currentTime / MA.a.duration * 100) : 0, st = (M.files || {})[f.id];
   return `<span class="mb-aud${playing ? ' playing' : ''}" data-aud="${esc(f.id)}"><button class="mb-ap" data-act="msg-aplay" data-k="${esc(f.id)}" aria-label="${playing ? 'Pause' : 'Play'} ${esc(f.name)}" title="${playing ? 'Pause' : 'Play'}">${st === 'busy' ? '<span class="soc-spin sm"></span>' : ico(playing ? 'pause' : 'play', 16)}</button>
     <span class="mb-am"><b title="${esc(f.name)}">${esc(f.name)}</b><small>${st === 'gone' ? 'Song unavailable' : [(on && MA.a.currentTime ? sbFmt(MA.a.currentTime) + ' / ' : '') + (f.dur ? sbFmt(f.dur) : ''), bytes(f.size)].filter(Boolean).join(' · ')}</small><i class="mb-abar"><b style="width:${pct.toFixed(1)}%"></b></i></span>
     <button class="soc-ib sm" data-act="msg-amenu" data-k="${esc(f.id)}" aria-label="Save or add to your library" title="Save or add to your library">${ico('save', 15)}</button></span>`; }
 function msgAudPaint(id) { const f = msgFileById(id); if (!f) return; $$(`.mb-aud[data-aud="${CSS.escape(id)}"]`).forEach(el => { const d = document.createElement('span'); d.innerHTML = msgAudHTML(f); el.replaceWith(d.firstElementChild); }); }
-function msgFileById(id) { const M = msgM(); if (!M) return null; for (const v of M.plain.values()) if (v && v.file && v.file.id === id) return v.file; return null; }
-const msgChatOfAtt = id => { const M = msgM(); for (const [c, st] of Object.entries(M.msgs || {})) for (const m of st.list || []) { const p = M.plain.get(m.id + ':' + m.ver); if (p && p.file && p.file.id === id) return c; } return M.open; };
+function msgFileById(id) { const M = msgM(); if (!M) return null; for (const v of M.plain.values()) { if (v && v.file && v.file.id === id) return v.file; if (v && v.voice && v.voice.id === id) return v.voice; } return null; }
+const msgChatOfAtt = id => { const M = msgM(); for (const [c, st] of Object.entries(M.msgs || {})) for (const m of st.list || []) { const p = M.plain.get(m.id + ':' + m.ver); if (p && ((p.file && p.file.id === id) || (p.voice && p.voice.id === id))) return c; } return M.open; };
 async function msgFileGet(id) { const M = msgM(), f = msgFileById(id); if (!f) throw new Error('Song unavailable'); M.files = M.files || {}; const have = M.files[id]; if (have && have.url) return have;
   M.files[id] = 'busy'; msgAudPaint(id);
   try { const bytes = await msgAttBytes(msgChatOfAtt(id), f), blob = new Blob([bytes], { type: f.type }); M.files[id] = { blob, url: URL.createObjectURL(blob) }; msgAudPaint(id); return M.files[id]; }
@@ -12114,7 +12233,7 @@ async function msgFileGet(id) { const M = msgM(), f = msgFileById(id); if (!f) t
 async function msgAudPlay(id) {
   if (MA.id === id && MA.a.src) { if (MA.a.paused) { sbMainPause(); if (!SB.a.paused) SB.a.pause(); MA.a.play().catch(() => toast('Couldn\'t play this song')); } else MA.a.pause(); return; }
   let g; try { g = await msgFileGet(id); } catch (e) { return toast(/expired/i.test(e.message || '') ? 'This song expired. Files sent in chats last one week.' : 'Couldn\'t open this song'); }
-  const was = MA.id; MA.a.pause(); MA.id = id; MA.a.src = g.url; if (was) msgAudPaint(was); sbMainPause(); if (!SB.a.paused) SB.a.pause(); MA.a.play().catch(() => toast('Couldn\'t play this song')); }
+  const was = MA.id; MA.a.pause(); MA.id = id; MA.a.src = g.url; MA.a.playbackRate = MA.a.defaultPlaybackRate = tgIsVoice(id) ? UI.tgSpeed || 1 : 1; if (was) { msgAudPaint(was); tgVoicePaint(was); } sbMainPause(); if (!SB.a.paused) SB.a.pause(); MA.a.play().catch(() => toast('Couldn\'t play this song')); }
 ['play', 'pause', 'ended', 'timeupdate'].forEach(ev => MA.a.addEventListener(ev, () => { if (!MA.id) return; if (ev === 'timeupdate') { const pct = MA.a.duration ? Math.min(100, MA.a.currentTime / MA.a.duration * 100) : 0; $$(`.mb-aud[data-aud="${CSS.escape(MA.id)}"] .mb-abar b`).forEach(b => { b.style.width = pct.toFixed(1) + '%'; }); return; } if (ev === 'ended') MA.a.currentTime = 0; msgAudPaint(MA.id); }));
 players.forEach(a => a.addEventListener('play', () => { if (!MA.a.paused) MA.a.pause(); })); SB.a.addEventListener('play', () => { if (!MA.a.paused) MA.a.pause(); });
 async function msgAudSave(id) { const f = msgFileById(id); let g; try { g = await msgFileGet(id); } catch (e) { return toast('Couldn\'t open this song'); }
@@ -12140,7 +12259,7 @@ function ntMsgNew(M) { const seen = M.lastSeen || (M.lastSeen = {}), base = !M.n
   if (!ntOn('msg')) return; out.slice(-3).forEach(([c, l, p]) => { const who = (c.members || []).find(x => x.uid === l.sender) || {}, h = who.handle || '', P0 = (h && UI.soc.people[h]) || { handle: h };
     if (h && !UI.soc.people[h]) socPerson(h);
     ntShow({ id: 'm:' + l.id, kind: 'msg', chat: c.id, req: M.reqs.some(x => x.id === c.id), who: { handle: h, name: P0.name || (h ? '@' + h : 'Someone'), avatar: P0.avatar || null }, group: c.kind === 'group' ? msgName(c) : null,
-      text: p.text || (p.img ? 'Photo' : p.file ? 'Audio' : 'New message'), att: p.text ? (p.img ? 'Photo' : p.file ? 'Audio' : '') : '' }); }); }
+      text: tgPreview(p) || 'New message', att: p.text ? (p.img ? 'Photo' : p.voice ? 'Voice message' : p.file ? (p.file.kind === 'file' ? 'File' : 'Audio') : p.poll ? 'Poll' : '') : '' }); }); }
 function ntSocNew(items, onNotif) { const top = items.reduce((a, x) => Math.max(a, x.at || 0), 0), base = NT.seenSoc; NT.seenSoc = Math.max(base || 0, top); if (base == null || onNotif || !ntOn('soc')) return;
   const what = { like: 'liked your post', reply: 'replied to your post', follow: 'followed you', request: 'wants to follow you' };
   items.filter(x => x.at > base && what[x.kind]).slice(0, 3).reverse().forEach(x => ntShow({ id: 's:' + x.kind + ':' + (x.reply ? x.reply.id : x.post ? x.post.id : '') + ':' + (x.who && x.who.handle) + ':' + x.at, kind: 'soc', sk: x.kind, who: x.who || {}, text: what[x.kind], sub: x.reply ? x.reply.text : x.post ? (x.post.song ? '♪ ' + x.post.song + (x.post.text ? ' · ' : '') : '') + (x.post.text || '') : '', post: x.reply ? x.reply.id : x.post ? x.post.id : null })); }
@@ -12172,6 +12291,435 @@ async function ntAct(a, k) { const n = NT.list.find(x => x.id === k); if (!n) re
     if (S.view !== 'social') act('nav', { dataset: { view: 'social' } }); if (n.post) socThread(n.post); else if (n.who && n.who.handle) socProfile(n.who.handle); else socNav('notif'); } }
 setInterval(() => { if (socIn()) socTickStart(); }, 5000); /* the badge and the cards on every page, not only after the Feed page was opened */
 
+/* ---------- Telegram-style chats (bh-social-tg) ----------
+   Everything with content travels inside the encrypted message (shared/e2e.js): a reply carries its quoted snippet, a forward the
+   original sender's name (unless they hid it: nf), a reaction is a 'react' message ({ to, e, on }), a poll answer a 'vote' message
+   ({ to, opts }), a group's or private channel's name, description and photo key a 'meta' message. The server only knows opaque ids,
+   flags, counts and timers: pins, pinned and archived chats, disappearing timers, view counts, bans and invite codes.
+   Public channels are the exception: anyone can join them by @handle, so they are not end-to-end encrypted (signed, not encrypted),
+   and the app says so wherever one shows. Chat folders are encrypted with the account identity (E.sealForSelf), one opaque blob.
+   Search runs here, over the decrypted messages loaded on this computer. Link previews: none yet (the server has no preview
+   endpoint, and fetching links from this computer would tell every site who is reading). */
+Object.assign(IC, { tgpin: 'M12 17v5M6 17h12l-2-5V4H8v8z', tgmic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3', tgtimer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M10 2h4',
+  tgreply: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 6 6v4', tgfwd: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0-6 6v4', tgsmile: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01', tgpoll: 'M5 20V10M12 20V4M19 20v-7',
+  tgbook: 'M6 3h12v18l-6-4-6 4z', tgarch: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4', tgfold: 'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', tgeye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  tgfile: 'M14 3H6v18h12V7zM14 3v4h4', tgchan: 'M3 10v4h3l7 5V5L6 10zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14', tgcopy: 'M8 8h12v12H8zM4 16V4h12', tgedit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
+  tgjoin: 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1', tgglobe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18', tgban: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8' });
+const TG_EMO = ['👍', '❤️', '🔥', '😂', '😮', '😢', '🙏', '🎧'], TG_TTL = [[0, 'Off'], [864e5, '1 day'], [7 * 864e5, '1 week']], TG_MAXRX = 3;
+const TG_FOLDERS = [['all', 'All'], ['personal', 'Personal'], ['groups', 'Groups'], ['channels', 'Channels'], ['unread', 'Unread']];
+const TG_INV = [[3600e3, '1 hour'], [864e5, '1 day'], [7 * 864e5, '1 week'], [0, 'Never']];
+const tgTtlName = t => (TG_TTL.find(x => x[0] === t) || [0, 'Off'])[1];
+const msgChat = id => { const M = msgM(); return M ? [...M.chats, ...M.reqs].find(c => c.id === id) : null; };
+const tgAdmin = c => !!c && (c.role === 'owner' || c.role === 'admin');
+const tgMulti = c => !!c && (c.kind === 'group' || c.kind === 'channel');
+const tgCanPost = c => !!c && (c.kind !== 'channel' || tgAdmin(c));
+const tgConvKey = c => c.id + ':' + c.state + ':' + tgCanPost(c) + (tgCanPost(c) ? '' : ':' + c.muted); /* what the conversation's frame depends on */
+const tgCanPin = c => !!c && (!tgMulti(c) || tgAdmin(c));
+const tgActivity = c => Math.max(c.last ? c.last.at : 0, c.created || 0);
+const tgMsg = (chatId, id) => { const st = msgM().msgs[chatId]; return st && st.list.find(x => x.id === id); };
+const tgP = m => m && msgM().plain.get(m.id + ':' + m.ver);
+/** May this computer send a public channel's messages unencrypted? true: yes; false: encrypt; null: refuse (it was encrypted before). */
+function tgPlain(c) { const M = msgM(); if (!c) return false; const pub = c.kind === 'channel' && !!c.public; M.e2eSeen = M.e2eSeen || {};
+  if (!pub) { if (!M.e2eSeen[c.id]) { M.e2eSeen[c.id] = 1; MSGDB.put('e2e:' + M.uid, M.e2eSeen).catch(() => { }); } return false; } return M.e2eSeen[c.id] ? null : true; }
+function tgFileRef(f) { if (!f || typeof f !== 'object' || typeof f.id !== 'string' || !/^[A-Za-z0-9_-]{16,40}$/.test(f.id) || typeof f.k !== 'string' || !(f.size >= 0) || !(f.cs > 0) || typeof f.hash !== 'string') return null;
+  return { id: f.id, k: f.k, size: +f.size, cs: +f.cs, hash: f.hash, kind: 'file', type: /^[\w.+-]{1,40}\/[\w.+-]{1,80}$/.test(f.type || '') ? f.type : 'application/octet-stream', name: String(f.name || 'File').replace(/[\u0000-\u001f\\/:*?"<>|]/g, '_').slice(0, 200) || 'File' }; }
+function tgVoiceRef(v) { const f = tgFileRef({ ...v, name: 'Voice message' }); if (!f) return null; return { ...f, kind: 'voice', type: /^audio\/(webm|ogg|mp4)/.test(v.type || '') ? String(v.type).slice(0, 60) : 'audio/webm', dur: v.dur > 0 ? Math.min(3600, +v.dur) : null, wave: Array.isArray(v.wave) ? v.wave.slice(0, 64).map(x => Math.max(0, Math.min(100, x | 0))) : [] }; }
+function tgImgRef(p) { const f = tgFileRef({ ...p, name: 'photo' }); return f ? { ...f, kind: 'img', type: /^image\/(webp|jpeg|png)$/.test(p.type) ? p.type : 'image/webp' } : null; }
+/** One line about a message, for the chat list, notification cards, replies and the pin bar. */
+function tgPreview(p) { if (!p) return ''; if (p.deleted) return 'Message deleted'; if (p.bad) return 'Couldn\'t decrypt this message';
+  return (p.fwd ? 'Forwarded: ' : '') + (p.text || (p.voice ? 'Voice message' + (p.voice.dur ? ' (' + sbFmt(p.voice.dur) + ')' : '') : p.poll ? 'Poll: ' + p.poll.q : p.file ? (p.file.kind === 'file' ? 'File: ' + p.file.name : 'Audio') : p.img ? 'Photo' : '')); }
+const tgWho = (c, uid) => { const M = msgM(); if (uid === M.uid) return 'You'; const x = (c && c.members || []).find(y => y.uid === uid); const h = x && x.handle; return h ? ((UI.soc.people[h] || {}).name || '@' + h) : c && c.kind === 'channel' ? msgName(c) : 'Someone'; };
+
+/* ---------- the chat list: folders, pinned and archived chats, Saved Messages ---------- */
+function tgInFolder(c, f) { const M = msgM(); if (!f || f === 'all') return true; if (f === 'personal') return c.kind === 'dm' || c.kind === 'self'; if (f === 'groups') return c.kind === 'group'; if (f === 'channels') return c.kind === 'channel'; if (f === 'unread') return c.unread > 0;
+  const cf = ((M.prefs && M.prefs.folders) || []).find(x => x.id === f); return cf ? cf.chats.includes(c.id) : true; }
+function tgListChats() { const M = msgM(), arch = M.box === 'archived', f = M.folder || 'all';
+  return M.chats.filter(c => !!c.archived === arch && (arch || tgInFolder(c, f))).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (a.pinned && b.pinned ? a.pinned - b.pinned : 0) || tgActivity(b) - tgActivity(a)); }
+const tgAvSaved = (cls = 'po-av') => `<span class="${cls} grp tg-saved" aria-hidden="true">${ico('tgbook', 20)}</span>`;
+function tgChatAv(c, cls = 'po-av') { if (c.kind === 'self') return tgAvSaved(cls); const ph = tgPhoto(c); if (ph) return `<span class="${cls} grp" style="background-image:url('${ph}')" aria-hidden="true"></span>`;
+  if (tgMulti(c)) return `<span class="${cls} grp" aria-hidden="true">${ico(c.kind === 'channel' ? 'tgchan' : 'people', 20)}</span>`; const o = msgOther(c); return socAv(o.handle ? (UI.soc.people[o.handle] || { handle: o.handle }) : {}, cls); }
+/* a group's photo: an encrypted attachment that doesn't expire; its key is in the newest meta message (a public channel's is public) */
+function tgPhoto(c) { const M = msgM(); if (!c.photo || !c.photo.att) return null;
+  const ref = c.public ? (c.photo.ref ? { ...c.photo.ref, id: c.photo.att } : null) : (M.meta[c.id] && M.meta[c.id].photo && M.meta[c.id].photo.id === c.photo.att ? M.meta[c.id].photo : null); if (!ref) return null;
+  const u = M.imgs[ref.id]; if (u && !/^(busy|gone)$/.test(u)) return u; if (!u) msgImg(ref, c.id).then(() => { if (M.imgs[ref.id] && !/^(busy|gone)$/.test(M.imgs[ref.id])) { msgPaintList(); msgPaintConvHead(); } }); return null; }
+
+/* ---------- a message: reply quote, forward line, voice, file, poll, reactions, edited, views ---------- */
+function tgTally(st) { const M = msgM(), rx = {}, votes = {};
+  for (const m of st.list) { const p = M.plain.get(m.id + ':' + m.ver); if (!p) continue;
+    if (p.react && p.react.to && p.react.e) { const r = rx[p.react.to] || (rx[p.react.to] = new Map()), s = r.get(p.react.e) || new Set(); if (p.react.on) s.add(m.sender); else s.delete(m.sender); if (s.size) r.set(p.react.e, s); else r.delete(p.react.e); }
+    if (p.vote && p.vote.to) (votes[p.vote.to] || (votes[p.vote.to] = new Map())).set(m.sender, p.vote.opts); }
+  return { rx, votes }; }
+const tgMark = (html, q) => { if (!q) return html; const re = new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); return html.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, t) => tag || t.replace(re, x => `<mark>${x}</mark>`)); };
+const TG_LINK = /compass:(?:join\/[A-Za-z0-9_-]{8,40}(?:#[A-Za-z0-9_-]{20,60})?|channel\/[A-Za-z0-9_]{5,32})/g;
+const tgText = t => socText(t).replace(TG_LINK, u => `<button class="mb-jl" data-act="msg-tg-joinlink" data-k="${u}">${ico('tgjoin', 13)} ${u.startsWith('compass:channel') ? 'Open channel ' + esc(u.slice(16)) : 'Join by invite link'}</button>`);
+function tgBubble(m, p, o) {
+  const M = msgM(), { c, mine, first, group, chan, people, T, Q } = o; let body;
+  if (p.deleted) body = '<i class="faint">Message deleted</i>';
+  else if (p.bad) body = '<i class="faint">This message couldn\'t be decrypted on this computer.</i>';
+  else { const parts = [];
+    if (p.fwd) parts.push(`<small class="mb-fw">${ico('tgfwd', 13)} Forwarded${p.fwd.name ? ` from <b>${esc(p.fwd.name)}</b>` : ''}</small>`);
+    if (p.reply) parts.push(`<button class="mb-rq" data-act="msg-tg-jump" data-k="${esc(p.reply.id)}"><b>${esc(tgWho(c, p.reply.sender))}</b><span>${esc(p.reply.snippet || 'Message')}</span></button>`);
+    if (p.img) { const u = M.imgs[p.img.id], okU = u && !/^(busy|gone)$/.test(u); parts.push(`<button class="mb-img${okU ? '' : ' busy'}" data-act="soc-img" data-att="${esc(p.img.id)}" ${okU ? `data-k="${u}"` : ''} style="${p.img.w && p.img.h ? `aspect-ratio:${Math.max(.5, Math.min(2.4, p.img.w / p.img.h))}` : ''}">${okU ? `<img src="${u}" alt="Picture">` : u === 'gone' ? 'Picture unavailable' : ''}</button>`); }
+    if (p.voice) parts.push(tgVoiceHTML(p.voice));
+    if (p.file) parts.push(p.file.kind === 'file' ? tgFileHTML(p.file) : msgAudHTML(p.file));
+    if (p.poll) parts.push(tgPollHTML(m, p, T.votes[m.id]));
+    if (p.text) parts.push(`<span class="mb-t">${tgMark(tgText(p.text), Q)}</span>`);
+    body = parts.join(''); }
+  const rx = T.rx[m.id], rxHTML = rx && rx.size ? `<div class="mb-rx">${[...rx].map(([e, s]) => `<button class="mb-rc${s.has(M.uid) ? ' on' : ''}" data-act="msg-tg-rx" data-k="${esc(m.id)}" data-e="${esc(e)}" aria-pressed="${s.has(M.uid)}" title="${esc(chan ? plural(s.size, 'reaction') : [...s].map(u => tgWho(c, u)).join(', '))}">${e}<b>${s.size}</b></button>`).join('')}</div>` : '';
+  const meta = `<span class="mb-meta">${m.edited && !p.deleted ? '<i class="mb-ed">edited</i>' : ''}${chan && m.views ? `<i title="${plural(m.views, 'view')}">${ico('tgeye', 12)} ${m.views}</i>` : ''}${m.expires ? `<i title="Disappears ${esc(socWhen(m.expires))}">${ico('tgtimer', 12)}</i>` : ''}<time>${esc(new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }))}</time></span>`;
+  const pinned = (c && c.pins || []).includes(m.id), who = chan ? (first ? `<small class="mb-who">${esc(msgName(c))}</small>` : '') : group && !mine && first ? `<small class="mb-who">${esc(people[m.sender] && people[m.sender].handle ? '@' + people[m.sender].handle : 'Someone')}</small>` : '';
+  const acts = p.deleted || p.bad ? '' : `<span class="mb-acts"><button class="soc-ib sm" data-act="msg-tg-emo" data-k="${esc(m.id)}" aria-label="React" title="React">${ico('tgsmile', 15)}</button>${tgCanPost(c) ? `<button class="soc-ib sm" data-act="msg-tg-reply" data-k="${esc(m.id)}" aria-label="Reply" title="Reply">${ico('tgreply', 15)}</button>` : ''}<button class="soc-ib sm" data-act="msg-tg-menu" data-k="${esc(m.id)}" aria-label="More" title="More">${ico('dots', 15)}</button></span>`;
+  return `<div class="mb${mine ? ' me' : ''}${first ? ' first' : ''}${pinned ? ' pinned' : ''}" data-id="${esc(m.id)}">${who}<div class="mb-row">${acts}<div class="mb-bub" title="${esc(socWhen(m.at))}${m.edited ? ' · edited' : ''}">${pinned ? `<span class="mb-pinmark" title="Pinned">${ico('tgpin', 12)}</span>` : ''}${body}${meta}</div></div>${rxHTML}</div>`;
+}
+function tgVoiceHTML(v) { const on = MA.id === v.id, playing = on && !MA.a.paused, pct = on && MA.a.duration && isFinite(MA.a.duration) ? MA.a.currentTime / MA.a.duration : 0, st = (msgM().files || {})[v.id], w = v.wave.length ? v.wave : Array(40).fill(30), sp = UI.tgSpeed || 1;
+  return `<span class="mb-voice${playing ? ' playing' : ''}" data-voice="${esc(v.id)}"><button class="mb-ap" data-act="msg-tg-vplay" data-k="${esc(v.id)}" aria-label="${playing ? 'Pause' : 'Play'} voice message" title="${playing ? 'Pause' : 'Play'}">${st === 'busy' ? '<span class="soc-spin sm"></span>' : ico(playing ? 'pause' : 'play', 16)}</button><span class="mb-vw" data-act="msg-tg-vseek" data-k="${esc(v.id)}" aria-hidden="true">${w.map((h, i) => `<i style="height:${Math.max(14, h)}%" class="${i / w.length < pct ? 'on' : ''}"></i>`).join('')}</span><small>${st === 'gone' ? 'Unavailable' : sbFmt(on && MA.a.currentTime ? MA.a.currentTime : v.dur || 0)}</small><button class="mb-vs" data-act="msg-tg-speed" aria-label="Playback speed ${sp} times" title="Playback speed">${sp}×</button></span>`; }
+function tgVoicePaint(id) { const M = msgM(); if (!M) return; let v = null; for (const p of M.plain.values()) if (p && p.voice && p.voice.id === id) { v = p.voice; break; } if (!v) return; $$(`.mb-voice[data-voice="${CSS.escape(id)}"]`).forEach(el => { const d = document.createElement('span'); d.innerHTML = tgVoiceHTML(v); el.replaceWith(d.firstElementChild); }); }
+function tgFileHTML(f) { const st = (msgM().files || {})[f.id], ext = ((f.name.match(/\.([a-z0-9]{1,6})$/i) || [, 'file'])[1]).toUpperCase().slice(0, 4);
+  return `<span class="mb-file" data-file="${esc(f.id)}"><span class="mb-fi">${ico('tgfile', 24)}<em>${esc(ext)}</em></span><span class="mb-am"><b title="${esc(f.name)}">${esc(f.name)}</b><small>${st === 'gone' ? 'File unavailable' : esc(bytes(f.size))}</small></span><button class="soc-ib sm" data-act="msg-tg-fsave" data-k="${esc(f.id)}" aria-label="Download ${esc(f.name)}" title="Download">${st === 'busy' ? '<span class="soc-spin sm"></span>' : ico('down', 16)}</button></span>`; }
+function tgPollHTML(m, p, votes) { const M = msgM(), P = p.poll, mineV = (votes && votes.get(M.uid)) || [], voted = mineV.length > 0, all = votes ? [...votes.values()].filter(v => v.length) : [], n = all.length, counts = P.opts.map((_, i) => all.filter(v => v.includes(i)).length), show = voted || m.sender === M.uid;
+  return `<div class="mb-poll"><b>${esc(P.q)}</b><small>${P.multi ? 'Poll · choose any' : 'Poll'} · ${plural(n, 'vote')}</small>${P.opts.map((o, i) => { const pct = n ? Math.round(counts[i] / n * 100) : 0, on = mineV.includes(i);
+    return `<button class="mb-po${on ? ' on' : ''}" data-act="msg-tg-vote" data-k="${esc(m.id)}" data-i="${i}" aria-pressed="${on}"><span class="mb-pb" style="width:${show ? pct : 0}%"></span><span class="mb-pt">${on ? ico('check', 14) : '<i class="mb-pr"></i>'}<span>${esc(o)}</span></span>${show ? `<em>${pct}%</em>` : ''}</button>`; }).join('')}${voted ? `<button class="mb-pu" data-act="msg-tg-unvote" data-k="${esc(m.id)}">Take back my vote</button>` : ''}</div>`; }
+
+/* ---------- above the composer: replying, editing, recording; above the messages: pins and search ---------- */
+function tgPaintBar() { const el = $('#soc-mbar'), M = msgM(); if (!el || !M) return; const id = M.open, rp = (M.reply || {})[id], ed = (M.editing || {})[id], R = UI.tgRec && UI.tgRec.chatId === id ? UI.tgRec : null;
+  el.innerHTML = R ? `<div class="mc-rec" role="status"><i class="mc-dot"></i><b id="tg-rect">${sbFmt((Date.now() - R.t0) / 1000)}</b><span>Recording… release to send. Move away or press Esc to cancel.</span>${R.kbd ? `<button class="btn sm primary" data-act="msg-tg-recsend">Send</button><button class="btn sm" data-act="msg-tg-reccancel">Cancel</button>` : ''}</div>`
+    : ed ? `<div class="mc-rp">${ico('tgedit', 16)}<span><b>Editing message</b><small>${esc((ed.body.text || '').slice(0, 120) || tgPreview(ed.p))}</small></span><button class="soc-ib sm" data-act="msg-tg-noedit" aria-label="Stop editing" title="Stop editing (Esc)">${ico('x', 14)}</button></div>`
+    : rp ? `<div class="mc-rp">${ico('tgreply', 16)}<span><b>Reply to ${esc(tgWho(msgChat(id), rp.sender))}</b><small>${esc(rp.snippet || 'Message')}</small></span><button class="soc-ib sm" data-act="msg-tg-noreply" aria-label="Don't reply" title="Don't reply (Esc)">${ico('x', 14)}</button></div>` : '';
+  el.classList.toggle('on', !!(R || ed || rp)); }
+function tgTakeReply(chatId) { const M = msgM(), r = (M.reply || {})[chatId]; if (r) { delete M.reply[chatId]; tgPaintBar(); } return r || null; }
+async function tgPinned(c, id) { const M = msgM(), m = tgMsg(c.id, id); if (m) return tgP(m); M.pinCache = M.pinCache || {}; if (M.pinCache[id]) return M.pinCache[id] === 'busy' ? null : M.pinCache[id]; M.pinCache[id] = 'busy';
+  const r = await srvJson('GET', `/v1/msg/chats/${c.id}/messages?device=${encodeURIComponent(M.dev.id)}&ids=${encodeURIComponent(id)}`); const x = r && r.ok && r.data.messages[0];
+  M.pinCache[id] = x ? await msgOpen(x) : { deleted: true }; tgPaintPins(); return M.pinCache[id]; }
+function tgPaintPins() { const el = $('#soc-mpinb'), M = msgM(); if (!el || !M) return; const c = msgChat(M.open), pins = (c && c.pins) || []; if (!pins.length) { el.innerHTML = ''; return; }
+  const i = ((M.pinIdx || {})[c.id] || 0) % pins.length, id = pins[i], m = tgMsg(c.id, id), p = m ? tgP(m) : (M.pinCache || {})[id]; if (!m && !p) tgPinned(c, id);
+  el.innerHTML = `<div class="mc-pin"><button class="mc-pinb" data-act="msg-tg-pinjump" data-k="${esc(id)}" title="Go to the pinned message">${ico('tgpin', 16)}<span><b>Pinned message${pins.length > 1 ? ` ${i + 1} of ${pins.length}` : ''}</b><small>${esc(p && p !== 'busy' ? tgPreview(p) : '…')}</small></span></button>${tgCanPin(c) ? `<button class="soc-ib sm" data-act="msg-tg-unpin" data-k="${esc(id)}" title="Unpin" aria-label="Unpin">${ico('x', 14)}</button>` : ''}</div>`; }
+function tgPaintSearch() { const el = $('#soc-msq'), M = msgM(); if (!el || !M) return; const S2 = M.search && M.search.chat === M.open ? M.search : null; if (!S2) { el.innerHTML = ''; return; }
+  if (!el.querySelector('#tg-q')) el.innerHTML = `<div class="mc-search" role="search"><span class="faint">${ico('search', 16)}</span><input class="field" id="tg-q" placeholder="Search this chat" autocomplete="off" spellcheck="false" aria-label="Search this chat"><span class="mc-sn" id="tg-qn" aria-live="polite"></span><button class="soc-ib sm" data-act="msg-tg-qprev" aria-label="Older match" title="Older match">${ico('chevL', 15)}</button><button class="soc-ib sm" data-act="msg-tg-qnext" aria-label="Newer match" title="Newer match">${ico('chevR', 15)}</button><button class="btn sm" data-act="msg-tg-qmore" title="Load older messages and search them too">Search older</button><button class="soc-ib sm" data-act="msg-tg-qclose" aria-label="Close search" title="Close (Esc)">${ico('x', 15)}</button></div>`;
+  const n = $('#tg-qn'); if (n) n.textContent = !S2.q ? '' : S2.hits.length ? `${S2.i + 1} of ${S2.hits.length}` : 'No matches'; }
+function tgSearchText(p) { return [p.text, p.file && p.file.name, p.poll && [p.poll.q, ...p.poll.opts].join(' '), p.fwd && p.fwd.name].filter(Boolean).join(' '); }
+function tgSearchRun(q) { const M = msgM(), S2 = M.search; if (!S2) return; S2.q = String(q || '').trim(); const st = M.msgs[S2.chat], low = S2.q.toLowerCase(), now = Date.now();
+  S2.hits = !low ? [] : (st ? st.list : []).filter(m => { const p = tgP(m); return p && !p.hidden && !p.deleted && !p.bad && !(m.expires && m.expires <= now) && tgSearchText(p).toLowerCase().includes(low); }).map(m => m.id).reverse(); S2.i = 0;
+  if (S2.hits.length) M.jumpTo = S2.hits[0]; msgPaintConvBody(); tgPaintSearch(); }
+function tgSearchGo(d) { const M = msgM(), S2 = M.search; if (!S2 || !S2.hits.length) return; S2.i = (S2.i + d + S2.hits.length) % S2.hits.length; M.jumpTo = S2.hits[S2.i]; msgPaintConvBody(); tgPaintSearch(); }
+async function tgSearchMore() { const M = msgM(), S2 = M.search; if (!S2) return; const st = M.msgs[S2.chat]; let n = 0; while (st && st.more && n++ < 10) await msgLoad(S2.chat, true); tgSearchRun(S2.q); toast(st && st.more ? 'Searched 10 more pages. Search older again for more.' : 'Searched the whole chat'); }
+
+/* ---------- voice messages: hold to record (MediaRecorder, Opus in WebM), a waveform, 1×, 1.5× and 2× ---------- */
+async function tgRecStart(kbd) {
+  const M = msgM(); if (UI.tgRec || UI.tgRecBusy || !M || !M.open) return; const chatId = M.open; UI.tgRecBusy = true; let stream;
+  try { stream = UI.micTest ? await UI.micTest() : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { UI.tgRecBusy = false; UI.tgRecPtr = null; return toast('Compass Music Player can\'t use the microphone. Check that it is allowed in your computer\'s privacy settings; voice messages need the newest Compass Music Player installer.'); }
+  UI.tgRecBusy = false; const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+  if (!type) { stream.getTracks().forEach(t => t.stop()); return toast('Recording isn\'t available on this computer'); }
+  const rec = new MediaRecorder(stream, { mimeType: type, audioBitsPerSecond: 32000 }), R = UI.tgRec = { rec, stream, type, chunks: [], t0: Date.now(), chatId, kbd: !!kbd };
+  rec.ondataavailable = e => { if (e.data && e.data.size) R.chunks.push(e.data); }; rec.onstop = () => tgRecDone(R); rec.start(200);
+  R.tick = setInterval(() => { const t = $('#tg-rect'); if (t) t.textContent = sbFmt((Date.now() - R.t0) / 1000); if (Date.now() - R.t0 > 15 * 60e3) tgRecStop(true); }, 250);
+  tgPaintBar(); const mic = $('#soc-mmic'); if (mic) mic.classList.add('rec');
+  if (!kbd && !UI.tgRecPtr) tgRecStop(UI.tgRecEnd !== 'cancel'); /* let go before the microphone was ready */
+}
+function tgRecStop(send) { const R = UI.tgRec; if (!R) return; R.cancel = !send; clearInterval(R.tick); try { R.rec.stop(); } catch (e) { tgRecDone(R); } }
+async function tgRecDone(R) {
+  if (R.done) return; R.done = true; if (UI.tgRec === R) UI.tgRec = null; R.stream.getTracks().forEach(t => t.stop()); tgPaintBar(); const mic = $('#soc-mmic'); if (mic) mic.classList.remove('rec');
+  const held = (Date.now() - R.t0) / 1000; if (R.cancel) return toast('Voice message cancelled'); if (held < 0.6) return toast('Hold the microphone button to record');
+  const blob = new Blob(R.chunks, { type: /^audio\/ogg/.test(R.type) ? 'audio/ogg' : 'audio/webm' }); let wave = [], dur = held;
+  try { const ac = new (window.AudioContext || window.webkitAudioContext)(), buf = await ac.decodeAudioData(await blob.arrayBuffer()); if (buf.duration && isFinite(buf.duration)) dur = buf.duration; wave = tgWave(buf.getChannelData(0), 48); ac.close(); } catch (e) { }
+  await tgSendVoice(R.chatId, blob, dur, wave, R.type);
+}
+function tgWave(d, n) { const out = [], step = Math.max(1, Math.floor(d.length / n)); let max = 0; for (let i = 0; i < n; i++) { let s = 0; const a = i * step, b = Math.min(d.length, a + step); for (let j = a; j < b; j++) s += d[j] * d[j]; const v = Math.sqrt(s / Math.max(1, b - a)); out.push(v); if (v > max) max = v; } return out.map(v => Math.round(max ? 10 + 90 * v / max : 10)); }
+async function tgSendVoice(chatId, blob, dur, wave, type) {
+  const M = msgM(), st = M.msgs[chatId] || (M.msgs[chatId] = { list: [], ver: 0, loaded: true }), tmp = { id: 'tmp' + Date.now(), text: '', file: { name: 'Voice message' }, at: Date.now() };
+  (st.pending = st.pending || []).push(tmp); if (M.open === chatId) msgPaintConvBody(true);
+  try { const up = await msgUpFile(chatId, { file: blob, name: 'voice.webm', type, dur, kind: 'voice' }), voice = { id: up.id, k: up.k, size: up.size, cs: up.cs, hash: up.hash, type, dur: Math.round(dur * 10) / 10, wave };
+    (M.files = M.files || {})[up.id] = { url: URL.createObjectURL(blob), blob }; const rp = tgTakeReply(chatId);
+    const sent = await msgSend(chatId, { voice, ...(rp ? { reply: rp } : {}) }, [up.id]); tmp.id = sent.id; await msgLoad(chatId);
+  } catch (e) { tmp.failed = e.message || 'Not sent'; if (M.open === chatId) msgPaintConvBody(); toast(tmp.failed); }
+  msgRefresh();
+}
+const tgIsVoice = id => { const M = msgM(); if (!M) return false; for (const p of M.plain.values()) if (p && p.voice && p.voice.id === id) return true; return false; };
+['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata'].forEach(ev => MA.a.addEventListener(ev, () => { if (MA.id && tgIsVoice(MA.id)) tgVoicePaint(MA.id); }));
+async function tgFileSave(id) { const f = msgFileById(id); if (!f) return; let g; try { g = await msgFileGet(id); } catch (e) { return toast(/expired/i.test(e.message || '') ? 'This file expired. Files sent in chats last one week.' : 'Couldn\'t download this file'); }
+  let dl = null; try { dl = await claude.use('downloads'); } catch (e) { } if (!dl) return toast('Saving files is not available in this view');
+  try { await dl.save({ filename: f.name, data: g.blob }); toast('Saved ' + f.name); } catch (e) { if (e && e.code !== 'declined') toast('Couldn\'t save the file'); } }
+
+/* ---------- reacting, voting, replying, editing, deleting, pinning, jumping ---------- */
+async function tgReact(chatId, id, e) { const M = msgM(), st = M.msgs[chatId]; if (!st) return; const T = tgTally(st), r = T.rx[id], had = !!(r && r.get(e) && r.get(e).has(M.uid));
+  if (!had && r && [...r.values()].filter(s => s.has(M.uid)).length >= TG_MAXRX) return toast(`You can add up to ${TG_MAXRX} reactions to a message`);
+  try { await msgSend(chatId, { kind: 'react', to: id, e, on: !had }); await msgLoad(chatId); } catch (x) { toast(x.message || 'Couldn\'t react'); } }
+async function tgVote(chatId, id, i, clear) { const M = msgM(), st = M.msgs[chatId], m = tgMsg(chatId, id), p = tgP(m); if (!p || !p.poll) return; const cur = (tgTally(st).votes[id] || new Map()).get(M.uid) || [];
+  const opts = clear ? [] : p.poll.multi ? (cur.includes(i) ? cur.filter(x => x !== i) : [...cur, i].sort()) : [i]; if (!clear && !p.poll.multi && cur.length === 1 && cur[0] === i) return;
+  try { await msgSend(chatId, { kind: 'vote', to: id, opts }); await msgLoad(chatId); } catch (x) { toast(x.message || 'Couldn\'t vote'); } }
+function tgReplyStart(id) { const M = msgM(), m = tgMsg(M.open, id), p = tgP(m); if (!m || !p) return; delete (M.editing || {})[M.open]; (M.reply = M.reply || {})[M.open] = { id, sender: m.sender, snippet: tgPreview(p).slice(0, 140) }; tgPaintBar(); const t = $('#soc-mtext'); if (t) t.focus(); }
+function tgEditStart(id) { const M = msgM(), m = tgMsg(M.open, id), p = tgP(m); if (!m || !p) return; delete (M.reply || {})[M.open];
+  const body = {}; for (const k of ['img', 'file', 'voice', 'reply', 'fwd']) if (p[k]) body[k] = p[k]; (M.editing = M.editing || {})[M.open] = { id, body, p, keep: !!(p.img || p.file) };
+  const t = $('#soc-mtext'); if (t) { t.value = p.text || ''; M.drafts[M.open] = t.value; msgGrow(t); t.focus(); } tgPaintBar(); }
+async function tgDelete(chatId, id, forAll) { const M = msgM();
+  if (forAll && !(await askSure('Delete for everyone?', 'It goes from this chat for everyone in it, on all their devices. This can\'t be undone.', 'Delete for everyone'))) return;
+  const r = await srvJson('POST', `/v1/msg/chats/${chatId}/messages/${id}/${forAll ? 'delete' : 'hide'}`, {}); if (!r || !r.ok) return toast((r && r.error) || 'Couldn\'t delete it');
+  if (!forAll) { const st = M.msgs[chatId]; if (st) st.list = st.list.filter(x => x.id !== id); msgPaintConvBody(); toast('Deleted for you'); } else { await msgLoad(chatId); toast('Deleted for everyone'); } msgRefresh(); }
+async function tgPin(chatId, id, pin) { const r = await srvJson('POST', `/v1/msg/chats/${chatId}/pins`, { message: id, pin }); if (!r || !r.ok) return toast((r && r.error) || 'Couldn\'t do that');
+  const c = msgChat(chatId); if (c) c.pins = r.data.pins; tgPaintPins(); msgPaintConvBody(); toast(pin ? 'Pinned' : 'Unpinned'); }
+async function tgJump(id) { const M = msgM(), chatId = M.open, st = M.msgs[chatId]; if (!st) return; let n = 0;
+  while (!st.list.some(x => x.id === id) && st.more && n++ < 15) await msgLoad(chatId, true);
+  if (!st.list.some(x => x.id === id)) return toast('That message isn\'t here anymore'); M.jumpTo = id; msgPaintConvBody(); }
+
+/* ---------- forwarding: to one or more chats; files are uploaded again there (still encrypted, same key) ---------- */
+async function tgForward(srcChat, id, targets) {
+  const M = msgM(), E = await e2e(), m = tgMsg(srcChat, id), p = tgP(m), src = msgChat(srcChat); if (!m || !p || p.deleted || p.bad) return;
+  const name = p.fwd ? p.fwd.name : p.nf ? null : src && src.kind === 'channel' ? msgName(src) : m.sender === M.uid ? (UI.acctSrv && UI.acctSrv.handle ? '@' + UI.acctSrv.handle : null) : (h => h ? '@' + h : null)(((src && src.members || []).find(x => x.uid === m.sender) || {}).handle);
+  let ok = 0;
+  for (const to of targets) {
+    try { const atts = [], body = { text: p.text || '', fwd: { name, at: m.at } }, again = async ref => { const r = await srvJson('GET', `/v1/msg/chats/${encodeURIComponent(srcChat)}/att/${encodeURIComponent(ref.id)}?json=1`); if (!r || !r.ok) throw new Error((r && r.error) || 'Couldn\'t copy the file');
+        const up = await srvJson('PUT', `/v1/msg/chats/${to}/att`, { data: r.data.data }); if (!up || !up.ok) throw new Error((up && up.error) || 'Couldn\'t copy the file'); atts.push(up.data.att); return { ...ref, id: up.data.att }; };
+      if (p.img) body.img = await again(p.img); if (p.file) body.file = await again(p.file); if (p.voice) body.voice = await again(p.voice); if (p.poll) body.poll = p.poll;
+      await msgSend(to, body, atts); ok++; } catch (e) { toast(e.message || 'Couldn\'t forward it'); }
+  }
+  if (ok) toast(ok === 1 ? 'Forwarded' : `Forwarded to ${ok} chats`); msgRefresh(); if (targets.includes(M.open)) msgLoad(M.open);
+}
+
+/* ---------- Saved Messages, channels, joining ---------- */
+async function tgSavedChat() { const M = msgM(); let c = M.chats.find(x => x.kind === 'self'); if (c) return c; const r = await srvJson('POST', '/v1/msg/chats', { kind: 'self' }); if (!r || !r.ok) throw new Error((r && r.error) || 'Couldn\'t open Saved Messages');
+  c = r.data.chat; if (!M.chats.some(x => x.id === c.id)) M.chats.unshift(c); return c; }
+async function tgOpenSaved() { try { const c = await tgSavedChat(); msgM().box = 'inbox'; msgOpenChat(c.id); } catch (e) { toast(e.message); } }
+async function tgMakeChannel() { const M = msgM(), name = (($('#tg-cname') || {}).value || '').trim(), about = (($('#tg-cabout') || {}).value || '').trim(), pub = !!(UI.tgNew && UI.tgNew.pub), handle = (($('#tg-chandle') || {}).value || '').trim().replace(/^@/, '');
+  const err = t => { UI.tgNew = { ...(UI.tgNew || {}), err: t, name, about, handle }; openModal('tg', 'chan'); };
+  if (!name) return err('Name the channel'); if (pub && !/^[a-z][a-z0-9_]{4,31}$/i.test(handle)) return err('Pick a username: 5 to 32 letters, digits or _, starting with a letter');
+  const r = await srvJson('POST', '/v1/msg/chats', pub ? { kind: 'channel', public: true, handle, title: name, about } : { kind: 'channel', public: false }); if (!r || !r.ok) return err((r && r.error) || 'Couldn\'t make the channel');
+  const c = r.data.chat; M.chats.unshift(c); UI.tgNew = null; closeModal();
+  if (!pub) { M.names[c.id] = name; MSGDB.put('names:' + M.uid, M.names).catch(() => { }); try { await tgMetaSend(c.id, { name, about }); } catch (e) { } }
+  M.newOpen = null; M.box = 'inbox'; msgOpenChat(c.id); toast(pub ? 'Public channel made: @' + c.handle : 'Private channel made. Invite people with a link (channel info).'); }
+/** "compass:join/<code>#<key>", "compass:channel/<handle>" or "@handle": what kind of link, and its parts */
+function tgParseLink(s) { s = String(s || '').trim(); let m = s.match(/join\/([A-Za-z0-9_-]{8,40})(?:#([A-Za-z0-9_-]{20,60}))?/); if (m) return { code: m[1], key: m[2] || null };
+  m = s.match(/(?:channel\/|^@)([A-Za-z0-9_]{5,32})$/) || s.match(/^([A-Za-z][A-Za-z0-9_]{4,31})$/); return m ? { handle: m[1] } : null; }
+async function tgJoinLook(s) { const L = tgParseLink(s), J = UI.tgJoin = { q: s, busy: true }; openModal('tg', 'join');
+  if (!L) { J.busy = false; J.err = 'Paste an invite link (compass:join/…) or a channel\'s @username'; return openModal('tg', 'join'); }
+  const r = await srvJson('GET', L.code ? '/v1/msg/join/' + L.code : '/v1/msg/channels/' + encodeURIComponent(L.handle)); J.busy = false; J.link = L;
+  if (!r || !r.ok) { J.err = (r && r.error) || 'Couldn\'t open that link'; return openModal('tg', 'join'); }
+  const card = J.card = r.data.card; if (L.key && card.preview) { try { const E = await e2e(), pv = card.preview; J.name = JSON.parse(E.text(await E.decryptAttachment(E.unb64u(pv.blob), { ...pv, k: L.key }))); } catch (e) { } }
+  if (UI.modal && UI.modal.kind === 'tg') openModal('tg', 'join'); }
+async function tgJoinGo() { const M = msgM(), J = UI.tgJoin; if (!J || !J.link) return; J.busy = true; openModal('tg', 'join');
+  const r = await srvJson('POST', J.link.code ? '/v1/msg/join/' + J.link.code : '/v1/msg/channels/' + encodeURIComponent(J.link.handle) + '/join', {}); J.busy = false;
+  if (!r || !r.ok) { J.err = (r && r.error) || 'Couldn\'t join'; return openModal('tg', 'join'); }
+  const c = r.data.chat; if (J.name && J.name.name && !M.names[c.id]) { M.names[c.id] = J.name.name; MSGDB.put('names:' + M.uid, M.names).catch(() => { }); }
+  const i = M.chats.findIndex(x => x.id === c.id); if (i >= 0) M.chats[i] = c; else M.chats.unshift(c); UI.tgJoin = null; closeModal(); M.box = 'inbox'; M.newOpen = null; msgOpenChat(c.id);
+  toast(r.data.already ? 'You\'re already in it' : c.kind === 'channel' ? 'Subscribed' : 'Joined'); msgRefresh(); }
+
+/* ---------- groups and channels: the meta message (name, description, photo key), info, members, invites, bans ---------- */
+async function tgMetaSend(chatId, patch) { const M = msgM(), c = msgChat(chatId), cur = M.meta[chatId] || {}, body = { kind: 'meta', name: M.names[chatId] || null, about: cur.about || '', photo: cur.photo || null, ...patch };
+  await msgSend(chatId, body); M.names[chatId] = body.name; M.meta[chatId] = { about: body.about, photo: body.photo, at: 1e15 }; (M.metaN = M.metaN || {})[chatId] = (c && c.count) || 0; M.metaT = M.metaT || {}; M.metaT[chatId] = Date.now();
+  MSGDB.put('names:' + M.uid, M.names).catch(() => { }); MSGDB.put('meta:' + M.uid, M.meta).catch(() => { }); MSGDB.put('metan:' + M.uid, M.metaN).catch(() => { }); }
+/* someone joined an encrypted group since its meta message was sent: they can't read the old one, so an admin's app sends it again */
+function tgMetaCheck() { const M = msgM(); M.metaN = M.metaN || {}; M.metaT = M.metaT || {};
+  for (const c of M.chats) { if (!(c.kind === 'group' || (c.kind === 'channel' && !c.public)) || !tgAdmin(c) || !M.names[c.id]) continue;
+    if (M.metaN[c.id] == null) { M.metaN[c.id] = c.count || 0; continue; }
+    if ((c.count || 0) > M.metaN[c.id] && Date.now() - (M.metaT[c.id] || 0) > 30e3) { M.metaT[c.id] = Date.now(); tgMetaSend(c.id, {}).catch(() => { }); } else if ((c.count || 0) < M.metaN[c.id]) M.metaN[c.id] = c.count || 0; } }
+async function tgMetaFetch(c) { const M = msgM(); M.metaTried = M.metaTried || {}; if (M.metaTried[c.id]) return; M.metaTried[c.id] = 1;
+  const r = await srvJson('GET', `/v1/msg/chats/${c.id}/messages?device=${encodeURIComponent(M.dev.id)}&kind=meta`); if (r && r.ok && r.data.messages[0]) { await msgOpen(r.data.messages[0]); msgPaintList(); msgPaintConvHead(); } }
+async function tgInfoOpen(id) { const c = msgChat(id); if (!c) return; if (c.kind === 'dm') { const o = msgOther(c); if (o.handle) socProfile(o.handle); return; } if (c.kind === 'self') return;
+  UI.tgInfo = { id, invites: null, bans: null }; openModal('tg', 'info'); if (!tgAdmin(c)) return;
+  const [a, b] = await Promise.all([srvJson('GET', `/v1/msg/chats/${id}/invites`), srvJson('GET', `/v1/msg/chats/${id}/bans`)]);
+  if (!UI.tgInfo || UI.tgInfo.id !== id) return; UI.tgInfo.invites = a && a.ok ? a.data.invites : []; UI.tgInfo.bans = b && b.ok ? b.data.bans : []; tgInfoRepaint(); }
+function tgInfoRepaint() { if (UI.modal && UI.modal.kind === 'tg' && UI.modal.id === 'info') { const md = $('#modal'), y = md.scrollTop; openModal('tg', 'info'); md.scrollTop = y; } }
+const tgLink = (code, key) => 'compass:join/' + code + (key ? '#' + key : '');
+async function tgInviteMake(chatId, ttl) { const M = msgM(), E = await e2e(), c = msgChat(chatId); let preview = null, key = null;
+  if (c && !c.public) { const card = await E.encryptAttachment(E.utf8(JSON.stringify({ name: M.names[chatId] || msgName(c), about: (M.meta[chatId] || {}).about || '' }))); key = card.ref.k; preview = { blob: E.b64u(card.blob), size: card.ref.size, cs: card.ref.cs, hash: card.ref.hash }; }
+  const r = await srvJson('POST', `/v1/msg/chats/${chatId}/invites`, { expires: ttl || null, preview }); if (!r || !r.ok) return toast((r && r.error) || 'Couldn\'t make a link');
+  if (key) { (M.ikeys = M.ikeys || {})[r.data.code] = key; MSGDB.put('ikeys:' + M.uid, M.ikeys).catch(() => { }); }
+  const link = tgLink(r.data.code, key); try { await navigator.clipboard.writeText(link); toast('Invite link made and copied'); } catch (e) { toast('Invite link made'); }
+  if (UI.tgInfo) { const a = await srvJson('GET', `/v1/msg/chats/${chatId}/invites`); UI.tgInfo.invites = a && a.ok ? a.data.invites : UI.tgInfo.invites; tgInfoRepaint(); } }
+async function tgMemberAct(chatId, a, who) { const c = msgChat(chatId); if (!c) return;
+  if ((a === 'ban' || a === 'remove') && !(await askSure(a === 'ban' ? `Ban @${who}?` : `Remove @${who}?`, a === 'ban' ? 'They are removed and can\'t join again by link or be added back until you unban them.' : 'They are removed. They can join again with an invite link.', a === 'ban' ? 'Ban' : 'Remove'))) return tgInfoOpen(chatId);
+  const r = a === 'admin' || a === 'member' ? await srvJson('POST', `/v1/msg/chats/${chatId}/role`, { who: '@' + who, role: a }) : await srvJson('POST', `/v1/msg/chats/${chatId}/members/${a === 'ban' ? 'ban' : a === 'unban' ? 'unban' : 'remove'}`, { who: '@' + who });
+  if (!r || !r.ok) { toast((r && r.error) || 'Couldn\'t do that'); return tgInfoOpen(chatId); }
+  toast(a === 'admin' ? `@${who} is an admin` : a === 'member' ? `@${who} is no longer an admin` : a === 'ban' ? `@${who} is banned` : a === 'unban' ? `@${who} is unbanned` : `@${who} was removed`);
+  await msgRefresh(true); tgInfoOpen(chatId); }
+async function tgInfoSave(chatId) { const M = msgM(), c = msgChat(chatId); if (!c) return; const name = (($('#tg-iname') || {}).value || '').trim().slice(0, 64), about = (($('#tg-iabout') || {}).value || '').trim().slice(0, 500);
+  if (!name) return toast('Give it a name');
+  try { if (c.public) { const r = await srvJson('POST', `/v1/msg/chats/${chatId}/profile`, { title: name, about }); if (!r || !r.ok) throw new Error((r && r.error) || 'Couldn\'t save'); Object.assign(c, r.data.chat); }
+    else await tgMetaSend(chatId, { name, about }); toast('Saved'); msgPaintList(); msgPaintConvHead(); tgInfoRepaint(); } catch (e) { toast(e.message || 'Couldn\'t save'); } }
+async function tgPhotoSet(chatId, f) { const M = msgM(), c = msgChat(chatId), E = await e2e(); if (!c || !f) return;
+  try { const p = await socPrepPic(f, 1.5e6, 720), bytes = new Uint8Array(await (await fetch(p.data)).arrayBuffer()), { blob, ref } = await E.encryptAttachment(bytes);
+    const up = await srvJson('PUT', `/v1/msg/chats/${chatId}/att?photo=1`, { data: E.b64u(blob) }); if (!up || !up.ok) throw new Error((up && up.error) || 'Couldn\'t upload the photo');
+    const photo = { id: up.data.att, ...ref, type: p.type }, r = await srvJson('POST', `/v1/msg/chats/${chatId}/profile`, { photo: c.public ? { att: up.data.att, ref: { k: ref.k, size: ref.size, cs: ref.cs, hash: ref.hash, type: p.type } } : { att: up.data.att } });
+    if (!r || !r.ok) throw new Error((r && r.error) || 'Couldn\'t set the photo'); Object.assign(c, r.data.chat); M.imgs[up.data.att] = URL.createObjectURL(new Blob([bytes], { type: p.type }));
+    if (!c.public) await tgMetaSend(chatId, { photo }); toast('Photo updated'); msgPaintList(); msgPaintConvHead(); tgInfoRepaint(); } catch (e) { toast(e.message || 'Couldn\'t set the photo'); } }
+async function tgTtl(chatId, ttl) { const r = await srvJson('POST', `/v1/msg/chats/${chatId}/ttl`, { ttl }); if (!r || !r.ok) return toast((r && r.error) || 'Couldn\'t change that');
+  const c = msgChat(chatId); if (c) c.ttl = r.data.ttl; toast(r.data.ttl ? `New messages disappear after ${tgTtlName(r.data.ttl)}` : 'Disappearing messages are off'); msgPaintList(); msgPaintConvHead(); msgPaintConvBody(); tgInfoRepaint(); }
+async function tgPrefs(chatId, set) { const r = await srvJson('POST', `/v1/msg/chats/${chatId}/prefs`, set); if (!r || !r.ok) return toast((r && r.error) || 'Couldn\'t do that');
+  const M = msgM(), c = msgChat(chatId); if (c) { c.pinned = r.data.pinned; c.archived = r.data.archived; }
+  if (set.archived !== undefined) { toast(set.archived ? 'Archived. New messages bring it back, unless it\'s muted.' : 'Back in your chats'); if (set.archived && M.open === chatId && M.box !== 'archived') { M.open = null; msgPaint(); } }
+  else toast(set.pinned ? 'Pinned to the top' : 'Unpinned'); msgPaintList(); }
+
+/* ---------- chat folders: encrypted with your identity, the same on all your devices ---------- */
+async function tgPrefsLoad() { const M = msgM(), E = await e2e(); const r = await srvJson('GET', '/v1/msg/prefs'); if (!r || !r.ok) return; if (!r.data.blob) { M.prefs = M.prefs || { v: 1, folders: [] }; return; }
+  try { const p = await E.openForSelf(M.id, r.data.blob); M.prefs = { v: 1, folders: Array.isArray(p.folders) ? p.folders.slice(0, 20).map(f => ({ id: String(f.id).slice(0, 20), name: String(f.name || 'Folder').slice(0, 24), chats: Array.isArray(f.chats) ? f.chats.filter(x => typeof x === 'string').slice(0, 500) : [] })) : [] }; } catch (e) { M.prefs = M.prefs || { v: 1, folders: [] }; }
+  msgPaintList(); }
+async function tgPrefsSave() { const M = msgM(), E = await e2e(); const r = await srvJson('PUT', '/v1/msg/prefs', { blob: await E.sealForSelf(M.id, M.prefs) }); if (!r || !r.ok) toast((r && r.error) || 'Couldn\'t save your folders'); }
+async function tgFolderSave(id) { const M = msgM(), name = (($('#tg-fname') || {}).value || '').trim().slice(0, 24), chats = $$('#modal [data-fchat]:checked').map(x => x.dataset.fchat);
+  if (!name) return toast('Name the folder'); M.prefs = M.prefs || { v: 1, folders: [] }; let f = M.prefs.folders.find(x => x.id === id);
+  if (!f) { if (M.prefs.folders.length >= 10) return toast('You can have 10 folders'); f = { id: 'f' + Date.now().toString(36), name, chats: [] }; M.prefs.folders.push(f); }
+  f.name = name; f.chats = chats; closeModal(); M.folder = f.id; M.box = 'inbox'; msgPaintList(); await tgPrefsSave(); toast('Folder saved'); }
+async function tgFolderDel(id) { const M = msgM(); if (!(await askSure('Delete this folder?', 'Its chats stay in your list.', 'Delete folder'))) return; M.prefs.folders = M.prefs.folders.filter(x => x.id !== id); if (M.folder === id) M.folder = 'all'; msgPaintList(); await tgPrefsSave(); }
+async function tgFolderAdd(fid, chatId) { const M = msgM(), f = ((M.prefs || {}).folders || []).find(x => x.id === fid); if (!f) return; if (f.chats.includes(chatId)) f.chats = f.chats.filter(x => x !== chatId); else f.chats.push(chatId); msgPaintList(); await tgPrefsSave(); toast(f.chats.includes(chatId) ? `Added to ${f.name}` : `Removed from ${f.name}`); }
+
+/* ---------- menus ---------- */
+function tgMsgMenu(id, x, y) {
+  const M = msgM(), c = msgChat(M.open), m = tgMsg(M.open, id), p = tgP(m); if (!m || !p || p.deleted || p.bad || !c) return;
+  const mine = m.sender === M.uid, fresh = Date.now() - m.at < 24 * 3600e3, pinned = (c.pins || []).includes(id), modDel = tgMulti(c) && tgAdmin(c) && !mine;
+  ctxMenu(x, y, [tgCanPost(c) ? { label: 'Reply', act: 'msg-tg-reply', k: id, icon: 'tgreply' } : null, { label: 'React', icon: 'tgsmile', sub: TG_EMO.map(e => ({ label: e, act: 'msg-tg-react', k: id + '|' + e })) },
+    p.text ? { label: 'Copy text', act: 'msg-tg-copy', k: id, icon: 'tgcopy' } : null, { label: 'Forward…', act: 'msg-tg-fwd', k: id, icon: 'tgfwd' },
+    tgCanPin(c) ? { label: pinned ? 'Unpin' : 'Pin', act: pinned ? 'msg-tg-unpin' : 'msg-tg-pin', k: id, icon: 'tgpin' } : null,
+    mine && fresh && !p.poll && !p.voice && m.kind === 'msg' ? { label: 'Edit', act: 'msg-tg-edit', k: id, icon: 'tgedit' } : null,
+    p.file && p.file.kind === 'file' ? { label: 'Download…', act: 'msg-tg-fsave', k: p.file.id, icon: 'down' } : null, { sep: 1 },
+    { label: 'Delete for me', act: 'msg-tg-hide', k: id, icon: 'trash' }, (mine && fresh) || modDel ? { label: 'Delete for everyone', act: 'msg-tg-delete', k: id, icon: 'trash', danger: 1 } : null]);
+}
+function tgChatMenu(k, x, y) { const M = msgM(), c = msgChat(k); if (!c) return; const o = msgOther(c), folders = (M.prefs && M.prefs.folders) || [], req = c.state === 'request', canTtl = !tgMulti(c) || tgAdmin(c);
+  ctxMenu(x, y, [c.kind === 'dm' && o.handle ? { label: 'View profile', act: 'soc-prof', k: o.handle, icon: 'user' } : null, tgMulti(c) ? { label: c.kind === 'channel' ? 'Channel info' : 'Group info', act: 'msg-tg-info', k, icon: 'people' } : null,
+    { label: 'Search this chat', act: 'msg-tg-searchc', k, icon: 'search' }, { label: c.muted ? 'Unmute' : 'Mute', act: 'msg-mute', k, icon: c.muted ? 'vol' : 'mute' },
+    canTtl && !req ? { label: 'Disappearing messages', icon: 'tgtimer', sub: TG_TTL.map(([t, l]) => ({ label: l, act: 'msg-tg-ttl', k: k + '|' + t, icon: (c.ttl || 0) === t ? 'check' : '' })) } : null,
+    req ? null : { label: c.pinned ? 'Unpin from the top' : 'Pin to the top', act: 'msg-tg-cpin', k, icon: 'tgpin' }, req ? null : { label: c.archived ? 'Unarchive' : 'Archive', act: 'msg-tg-carch', k, icon: 'tgarch' },
+    req ? null : { label: 'Add to folder', icon: 'tgfold', sub: [...folders.map(f => ({ label: f.name, act: 'msg-tg-addfold', k: f.id + '|' + k, icon: f.chats.includes(k) ? 'check' : 'tgfold' })), { label: 'New folder…', act: 'msg-tg-newfolder', icon: 'plus' }] },
+    { sep: 1 }, c.kind === 'self' ? null : { label: c.kind === 'group' ? 'Leave group' : c.kind === 'channel' ? 'Leave channel' : 'Delete chat', act: 'msg-leave', k, icon: 'trash' }, c.kind === 'dm' ? { label: 'Block', act: 'msg-block', k, icon: 'x', danger: 1 } : null]); }
+function tgEmoPop(id, el) { const old = $('#tg-emo'); if (old) old.remove(); const r = el.getBoundingClientRect(), d = document.createElement('div'); d.id = 'tg-emo'; d.className = 'tg-emo'; d.setAttribute('role', 'menu'); d.setAttribute('aria-label', 'React');
+  d.innerHTML = TG_EMO.map(e => `<button role="menuitem" data-act="msg-tg-react" data-k="${esc(id + '|' + e)}" aria-label="React ${e}">${e}</button>`).join(''); document.body.appendChild(d);
+  d.style.left = Math.max(8, Math.min(r.left - 120, innerWidth - d.offsetWidth - 8)) + 'px'; d.style.top = Math.max(8, r.top - d.offsetHeight - 6) + 'px'; d.querySelector('button').focus({ preventScroll: true }); }
+document.addEventListener('pointerdown', e => { const p = $('#tg-emo'); if (p && !(e.target instanceof Element && e.target.closest('#tg-emo'))) p.remove(); }, true);
+document.addEventListener('contextmenu', e => { const t = e.target instanceof Element && e.target; if (!t) return;
+  const b = t.closest('#soc-mcb .mb[data-id]'); if (b && !t.closest('a, textarea, input')) { e.preventDefault(); tgMsgMenu(b.dataset.id, e.clientX, e.clientY); return; }
+  const r = t.closest('#soc-ml .sm-row[data-act="msg-open"]'); if (r) { e.preventDefault(); tgChatMenu(r.dataset.k, e.clientX, e.clientY); } });
+/* hold the microphone to record; let go to send, move away (or Esc) to cancel. Keyboard: Space or Enter starts, again sends */
+document.addEventListener('pointerdown', e => { const b = e.target instanceof Element && e.target.closest('[data-act="msg-tg-mic"]'); if (!b || e.button !== 0) return; e.preventDefault(); UI.tgRecPtr = { x: e.clientX, y: e.clientY }; UI.tgRecEnd = null; tgRecStart(false); }, true);
+document.addEventListener('pointerup', e => { const P = UI.tgRecPtr; if (!P) return; UI.tgRecPtr = null; const away = Math.hypot(e.clientX - P.x, e.clientY - P.y) > 110; if (UI.tgRec && !UI.tgRec.kbd) tgRecStop(!away); else UI.tgRecEnd = away ? 'cancel' : 'send'; }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const M = msgM(); if (!M) return;
+  if (UI.tgRec) { e.preventDefault(); e.stopPropagation(); tgRecStop(false); return; }
+  if ($('#tg-emo')) { e.preventDefault(); e.stopPropagation(); $('#tg-emo').remove(); return; }
+  const t = e.target; if (t && t.id === 'tg-q') { e.preventDefault(); e.stopPropagation(); M.search = null; tgPaintSearch(); msgPaintConvBody(); return; }
+  if (t && t.id === 'soc-mtext' && ((M.reply || {})[M.open] || (M.editing || {})[M.open])) { e.preventDefault(); e.stopPropagation(); if ((M.editing || {})[M.open]) { delete M.editing[M.open]; t.value = ''; M.drafts[M.open] = ''; msgGrow(t); } else delete M.reply[M.open]; tgPaintBar(); } }, true);
+document.addEventListener('input', e => { const t = e.target; if (!t) return; if (t.id === 'tg-q') { clearTimeout(UI.tgQt); UI.tgQt = setTimeout(() => tgSearchRun(t.value), 160); } });
+document.addEventListener('keydown', e => { const t = e.target; if (!t || t.id !== 'tg-q' || e.key !== 'Enter') return; e.preventDefault(); clearTimeout(UI.tgQt); const M = msgM(); if (M.search && M.search.q !== t.value.trim()) tgSearchRun(t.value); else tgSearchGo(e.shiftKey ? -1 : 1); });
+
+/* ---------- windows: info, new channel, join, forward, poll, folder ---------- */
+function tgModalHTML(id) {
+  const M = msgM(); if (!M) return '<h2>Messages</h2><p class="faint">Turn on messages first.</p>';
+  if (id === 'chan') { const N = UI.tgNew || {}; return `<h2>New channel</h2><p class="faint">A channel is for posting to many people. You and the admins you pick post; subscribers read, react and vote.</p>
+    <label class="lab" for="tg-cname">Name</label><input class="field" id="tg-cname" maxlength="64" value="${esc(N.name || '')}" placeholder="Channel name">
+    <label class="lab" for="tg-cabout">Description</label><textarea class="field" id="tg-cabout" rows="2" maxlength="500" placeholder="Optional">${esc(N.about || '')}</textarea>
+    <label class="lab">Who can join</label>${seg('tgpub', [['0', 'Private: by invite link'], ['1', 'Public: anyone, by @username']], N.pub ? '1' : '0', 'msg-tg-chanpub', 'full')}
+    ${N.pub ? `<label class="lab" for="tg-chandle">Username</label><div class="sm-to"><span class="soc-at">@</span><input class="field" id="tg-chandle" maxlength="32" value="${esc(N.handle || '')}" placeholder="yourchannel" autocomplete="off" spellcheck="false"></div><p class="tg-warn">${ico('tgglobe', 15)} <span><b>Public channels are not end-to-end encrypted.</b> Anyone can find it by its username and read every post, and so can Compass. Use a private channel for anything that isn't for everyone.</span></p>`
+      : `<p class="faint small tg-note">${ico('lock', 13)} <span>End-to-end encrypted, like your chats. People join with an invite link you share. Up to 200 subscribers.</span></p>`}
+    ${N.err ? `<p class="soc-err" role="alert">${esc(N.err)}</p>` : ''}<div class="crow tg-act"><button class="btn primary" data-act="msg-tg-mkchan">Make channel</button></div>`; }
+  if (id === 'join') { const J = UI.tgJoin || {}, C = J.card;
+    return `<h2>Join a group or channel</h2><form class="tg-form" data-form="tg-join"><label class="lab" for="tg-jq">Invite link or channel username</label><div class="crow"><input class="field grow" id="tg-jq" value="${esc(J.q || '')}" placeholder="compass:join/… or @channel" autocomplete="off" spellcheck="false"><button class="btn" data-act="msg-tg-jlook">Look up</button></div></form>
+    ${J.busy ? '<div class="soc-empty sm"><span class="soc-spin"></span></div>' : J.err ? `<p class="soc-err" role="alert">${esc(J.err)}</p>` : ''}
+    ${C && !J.busy ? `<div class="tg-card">${C.public ? `<span class="po-av grp">${ico('tgglobe', 22)}</span>` : `<span class="po-av grp">${ico(C.kind === 'channel' ? 'tgchan' : 'people', 22)}</span>`}<div><b>${esc(C.public ? C.title || '@' + C.handle : (J.name && J.name.name) || (C.kind === 'channel' ? 'Private channel' : 'Group'))}</b><small>${C.public ? '@' + esc(C.handle) + ' · public channel · ' + plural(C.count, 'subscriber') : (C.kind === 'channel' ? 'Private channel · ' + plural(C.count, 'subscriber') : 'Group · ' + plural(C.count, 'member'))}</small>${(C.public ? C.about : J.name && J.name.about) ? `<p>${esc(C.public ? C.about : J.name.about)}</p>` : ''}${C.public ? `<p class="tg-warn sm">${ico('tgglobe', 14)} <span>Not end-to-end encrypted: anyone can read it.</span></p>` : `<p class="faint small tg-note">${ico('lock', 12)} <span>End-to-end encrypted. You'll see what's sent after you join.</span></p>`}</div></div>
+      <div class="crow"><span class="grow"></span>${C.member ? '<button class="btn primary" data-act="msg-tg-jgo">Open</button>' : `<button class="btn primary" data-act="msg-tg-jgo">${C.kind === 'channel' ? 'Subscribe' : 'Join group'}</button>`}</div>` : ''}`; }
+  if (id === 'fwd') { const F = UI.tgFwd || {}, q = (F.q || '').toLowerCase(), list = M.chats.filter(c => tgCanPost(c) && c.state !== 'request' && (!q || msgName(c).toLowerCase().includes(q))).sort((a, b) => (b.kind === 'self') - (a.kind === 'self') || tgActivity(b) - tgActivity(a));
+    return `<h2>Forward to…</h2><input class="field" id="tg-fq" placeholder="Search chats" value="${esc(F.q || '')}" autocomplete="off"><div class="tg-pick">${M.chats.some(c => c.kind === 'self') ? '' : `<label class="tg-pi"><input type="checkbox" data-fwd="@self" ${F.sel && F.sel.has('@self') ? 'checked' : ''}>${tgAvSaved()}<span><b>Saved Messages</b><small>Only you</small></span></label>`}${list.map(c => `<label class="tg-pi"><input type="checkbox" data-fwd="${esc(c.id)}" ${F.sel && F.sel.has(c.id) ? 'checked' : ''}>${tgChatAv(c)}<span><b>${esc(msgName(c))}</b><small>${c.kind === 'channel' ? (c.public ? 'Public channel, not encrypted' : 'Private channel') : c.kind === 'group' ? 'Group' : c.kind === 'self' ? 'Only you' : 'Direct message'}</small></span></label>`).join('') || '<p class="faint">No chats match.</p>'}</div>
+      <div class="crow tg-act"><button class="btn primary" data-act="msg-tg-fwdgo">${ico('tgfwd', 15)} Forward</button></div>`; }
+  if (id === 'poll') { const P = UI.tgPoll || { q: '', opts: ['', ''], multi: false };
+    return `<h2>New poll</h2><label class="lab" for="tg-pq">Question</label><input class="field" id="tg-pq" maxlength="300" value="${esc(P.q)}" placeholder="Ask something">
+    <label class="lab">Answers</label>${P.opts.map((o, i) => `<div class="crow tg-po"><input class="field grow" data-popt="${i}" maxlength="100" value="${esc(o)}" placeholder="Answer ${i + 1}">${P.opts.length > 2 ? `<button class="soc-ib sm" data-act="msg-tg-popdel" data-k="${i}" aria-label="Remove answer ${i + 1}">${ico('x', 14)}</button>` : ''}</div>`).join('')}
+    ${P.opts.length < 10 ? `<button class="btn sm" data-act="msg-tg-popadd">${ico('plus', 14)} Add an answer</button>` : ''}<label class="kit-i"><input type="checkbox" id="tg-pmulti" ${P.multi ? 'checked' : ''}><span>People can choose more than one</span></label>
+    <p class="faint small tg-note">${ico('lock', 12)} <span>${(msgChat(M.open) || {}).public ? 'This is a public channel: the poll and the votes are not end-to-end encrypted.' : 'The question, the answers and every vote are end-to-end encrypted.'}</span></p><div class="crow tg-act"><button class="btn primary" data-act="msg-tg-pollgo">Send poll</button></div>`; }
+  if (id === 'folder') { const fid = UI.tgFold, f = ((M.prefs && M.prefs.folders) || []).find(x => x.id === fid);
+    return `<h2>${f ? 'Edit folder' : 'New folder'}</h2><label class="lab" for="tg-fname">Name</label><input class="field" id="tg-fname" maxlength="24" value="${esc(f ? f.name : '')}" placeholder="Studio, Family, Label…">
+    <label class="lab">Chats in it</label><div class="tg-pick">${M.chats.map(c => `<label class="tg-pi"><input type="checkbox" data-fchat="${esc(c.id)}" ${f && f.chats.includes(c.id) ? 'checked' : ''}>${tgChatAv(c)}<span><b>${esc(msgName(c))}</b></span></label>`).join('') || '<p class="faint">No chats yet.</p>'}</div>
+    <p class="faint small tg-note">${ico('lock', 12)} <span>Folder names and what's in them are encrypted with your message keys. Compass can't see them.</span></p><div class="crow tg-act">${f ? `<button class="btn danger" data-act="msg-tg-folddel" data-k="${esc(f.id)}">Delete folder</button>` : ''}<span class="grow"></span><button class="btn primary" data-act="msg-tg-foldsave" data-k="${esc(fid || '')}">Save folder</button></div>`; }
+  if (id === 'info') { const I = UI.tgInfo || {}, c = msgChat(I.id); if (!c) return '<h2>Chat info</h2><p class="faint">This chat is gone.</p>';
+    const adm = tgAdmin(c), own = c.role === 'owner', chan = c.kind === 'channel', meta = M.meta[c.id] || {}, about = c.public ? c.about : meta.about, kind = chan ? (c.public ? 'Public channel' : 'Private channel') : 'Group';
+    const mem = (c.members || []).slice().sort((a, b) => ({ owner: 0, admin: 1 }[a.role] ?? 2) - ({ owner: 0, admin: 1 }[b.role] ?? 2));
+    return `<div class="tgm-head"><button class="tgm-av" ${adm ? 'data-act="msg-tg-iphoto"' : 'disabled'} title="${adm ? 'Change photo' : ''}" aria-label="${adm ? 'Change photo' : 'Photo'}">${tgChatAv(c, 'po-av tgm-pic')}${adm ? `<i>${ico('camera', 14)}</i>` : ''}</button><div><h2>${esc(msgName(c))}</h2><p class="faint">${kind} · ${plural(c.count || 1, chan ? 'subscriber' : 'member')}${c.public ? ' · @' + esc(c.handle) : ''}</p></div></div>
+    ${c.public ? `<p class="tg-warn">${ico('tgglobe', 15)} <span><b>Public channel, not end-to-end encrypted.</b> Anyone can find it as @${esc(c.handle)} and read it, and so can Compass.</span></p>` : `<p class="faint small tg-note">${ico('lock', 13)} <span>End-to-end encrypted: its name, description, photo and messages are readable only by the people in it.</span></p>`}
+    ${about && !adm ? `<p class="tgm-about">${tgText(about)}</p>` : ''}
+    ${adm ? `<label class="lab" for="tg-iname">Name</label><input class="field" id="tg-iname" maxlength="64" value="${esc(msgName(c))}"><label class="lab" for="tg-iabout">Description</label><textarea class="field" id="tg-iabout" rows="2" maxlength="500">${esc(about || '')}</textarea><div class="crow tg-act"><button class="btn sm primary" data-act="msg-tg-isave">Save name and description</button></div>` : ''}
+    <h3 class="tgm-h">Disappearing messages</h3>${adm ? seg('tgttl', TG_TTL.map(([t, l]) => [c.id + '|' + t, l]), c.id + '|' + (c.ttl || 0), 'msg-tg-ttl', 'full') : `<p><b>${tgTtlName(c.ttl || 0)}</b></p>`}<p class="faint small">${adm ? 'New messages are deleted from the server this long after they are sent.' : 'Only admins change this.'}</p>
+    ${c.public ? `<h3 class="tgm-h">Link</h3><div class="tg-link"><code>compass:channel/${esc(c.handle)}</code><button class="btn sm" data-act="msg-tg-copylink" data-k="${esc('compass:channel/' + c.handle)}">${ico('tgcopy', 14)} Copy</button></div>` : ''}
+    ${adm ? `<h3 class="tgm-h">Invite links</h3><div class="crow"><span class="faint small">New link that expires after</span>${TG_INV.map(([t, l]) => `<button class="btn sm" data-act="msg-tg-invmake" data-k="${esc(c.id + '|' + t)}">${l}</button>`).join('')}</div>
+      <div class="tg-invs">${I.invites == null ? '<span class="soc-spin sm"></span>' : I.invites.length ? I.invites.map(v => `<div class="tg-inv"><code>${esc(tgLink(v.code, (M.ikeys || {})[v.code]).slice(0, 44))}…</code><small>${plural(v.uses, 'join')} · ${v.expires ? 'expires ' + esc(socWhen(v.expires)) : 'never expires'}${v.by ? ' · by @' + esc(v.by) : ''}</small><button class="btn sm" data-act="msg-tg-copylink" data-k="${esc(tgLink(v.code, (M.ikeys || {})[v.code]))}">${ico('tgcopy', 14)} Copy</button><button class="btn sm danger" data-act="msg-tg-invrevoke" data-k="${esc(c.id + '|' + v.code)}">Turn off</button></div>`).join('') : '<p class="faint small">No invite links. Make one to let people join.</p>'}</div>` : ''}
+    ${!chan || adm ? `<h3 class="tgm-h">${chan ? 'Admins' : 'Members'}</h3><div class="tg-mems">${mem.filter(x => !chan || x.role !== 'member' || x.uid === M.uid).map(x => `<div class="tg-mem">${socAv(x.handle ? (UI.soc.people[x.handle] || { handle: x.handle }) : {})}<span><b>${x.uid === M.uid ? 'You' : x.handle ? '@' + esc(x.handle) : 'Someone'}</b><small>${x.role === 'owner' ? 'Owner' : x.role === 'admin' ? 'Admin' : chan ? 'Subscriber' : 'Member'}${x.pending ? ' · invited' : ''}</small></span>${adm && x.uid !== M.uid && x.handle && x.role !== 'owner' && (own || x.role !== 'admin') ? `<button class="soc-ib sm" data-act="msg-tg-mmenu" data-k="${esc(c.id + '|' + x.handle + '|' + x.role)}" aria-label="Manage @${esc(x.handle)}">${ico('dots', 15)}</button>` : ''}</div>`).join('')}</div>
+      ${adm && !c.public ? `<form class="crow" data-form="tg-add"><input class="field grow" id="tg-iadd" placeholder="Add people: @name, @name" autocomplete="off" spellcheck="false"><button class="btn sm" data-act="msg-tg-iadd">Add</button></form>` : ''}` : ''}
+    ${adm && I.bans && I.bans.length ? `<h3 class="tgm-h">Banned</h3><div class="tg-mems">${I.bans.map(b => `<div class="tg-mem">${socAv({ handle: b.handle || '?' })}<span><b>${b.handle ? '@' + esc(b.handle) : 'Someone'}</b><small>Banned ${esc(socAgo(b.at))}</small></span>${b.handle ? `<button class="btn sm" data-act="msg-tg-unban" data-k="${esc(c.id + '|' + b.handle)}">Unban</button>` : ''}</div>`).join('')}</div>` : ''}
+    <div class="crow" style="margin-top:12px"><button class="btn danger" data-act="msg-tg-leave" data-k="${esc(c.id)}">${chan ? 'Leave channel' : 'Leave group'}</button></div>`; }
+  return '';
+}
+
+/* ---------- actions (data-act="msg-tg-…") ---------- */
+async function tgAct(a, el, e) { const k = el && el.dataset ? el.dataset.k : null, M = msgM(); if (!M || M.st !== 'ready') return;
+  const bar = (k || '').split('|');
+  switch (a) {
+    case 'msg-tg-folder': M.folder = k; M.box = 'inbox'; msgPaintList(); break;
+    case 'msg-tg-archbox': M.box = 'archived'; msgPaintList(); break;
+    case 'msg-tg-unarch': M.box = 'inbox'; msgPaintList(); break;
+    case 'msg-tg-saved': tgOpenSaved(); break;
+    case 'msg-tg-newfolder': UI.tgFold = null; openModal('tg', 'folder'); setTimeout(() => { const i = $('#tg-fname'); if (i) i.focus(); }, 60); break;
+    case 'msg-tg-editfolder': UI.tgFold = k; openModal('tg', 'folder'); break;
+    case 'msg-tg-foldsave': tgFolderSave(k); break;
+    case 'msg-tg-folddel': closeModal(); tgFolderDel(k); break;
+    case 'msg-tg-addfold': tgFolderAdd(bar[0], bar[1]); break;
+    case 'msg-tg-newchan': UI.tgNew = { pub: false }; openModal('tg', 'chan'); setTimeout(() => { const i = $('#tg-cname'); if (i) i.focus(); }, 60); break;
+    case 'msg-tg-chanpub': UI.tgNew = { ...(UI.tgNew || {}), pub: k === '1', name: ($('#tg-cname') || {}).value || '', about: ($('#tg-cabout') || {}).value || '', handle: ($('#tg-chandle') || {}).value || (UI.tgNew || {}).handle || '', err: '' }; openModal('tg', 'chan'); break;
+    case 'msg-tg-mkchan': if (e) e.preventDefault(); tgMakeChannel(); break;
+    case 'msg-tg-join': UI.tgJoin = { q: '' }; openModal('tg', 'join'); setTimeout(() => { const i = $('#tg-jq'); if (i) i.focus(); }, 60); break;
+    case 'msg-tg-jlook': if (e) e.preventDefault(); tgJoinLook(($('#tg-jq') || {}).value); break;
+    case 'msg-tg-jgo': tgJoinGo(); break;
+    case 'msg-tg-joinlink': if (e) e.stopPropagation(); tgJoinLook(k); break;
+    case 'msg-tg-emo': if (e) e.stopPropagation(); tgEmoPop(k, el); break;
+    case 'msg-tg-react': { const p = $('#tg-emo'); if (p) p.remove(); const i = k.lastIndexOf('|'); tgReact(M.open, k.slice(0, i), k.slice(i + 1)); break; }
+    case 'msg-tg-rx': tgReact(M.open, k, el.dataset.e); break;
+    case 'msg-tg-reply': tgReplyStart(k); break;
+    case 'msg-tg-noreply': delete (M.reply || {})[M.open]; tgPaintBar(); break;
+    case 'msg-tg-edit': tgEditStart(k); break;
+    case 'msg-tg-noedit': { delete (M.editing || {})[M.open]; const t = $('#soc-mtext'); if (t) { t.value = ''; M.drafts[M.open] = ''; msgGrow(t); } tgPaintBar(); break; }
+    case 'msg-tg-copy': { const p = tgP(tgMsg(M.open, k)); if (p && p.text) { try { await navigator.clipboard.writeText(p.text); toast('Copied'); } catch (x) { toast('Couldn\'t copy'); } } break; }
+    case 'msg-tg-menu': { if (e) e.stopPropagation(); const r = el.getBoundingClientRect(); tgMsgMenu(k, r.left - 160, r.bottom + 4); break; }
+    case 'msg-tg-fwd': UI.tgFwd = { src: M.open, id: k, sel: new Set(), q: '' }; openModal('tg', 'fwd'); break;
+    case 'msg-tg-fwdgo': { const F = UI.tgFwd; if (!F) break; const sel = $$('#modal [data-fwd]:checked').map(x => x.dataset.fwd); if (!sel.length) return toast('Choose a chat'); closeModal();
+      const targets = []; for (const s of sel) { if (s === '@self') { try { targets.push((await tgSavedChat()).id); } catch (x) { toast(x.message); } } else targets.push(s); } UI.tgFwd = null; tgForward(F.src, F.id, targets); break; }
+    case 'msg-tg-pin': tgPin(M.open, k, true); break;
+    case 'msg-tg-unpin': tgPin(M.open, k, false); break;
+    case 'msg-tg-pinjump': { const c = msgChat(M.open); tgJump(k); if (c && c.pins && c.pins.length > 1) { (M.pinIdx = M.pinIdx || {})[c.id] = ((M.pinIdx[c.id] || 0) + 1) % c.pins.length; tgPaintPins(); } break; }
+    case 'msg-tg-jump': tgJump(k); break;
+    case 'msg-tg-hide': tgDelete(M.open, k, false); break;
+    case 'msg-tg-delete': tgDelete(M.open, k, true); break;
+    case 'msg-tg-vote': tgVote(M.open, k, +el.dataset.i); break;
+    case 'msg-tg-unvote': tgVote(M.open, k, 0, true); break;
+    case 'msg-tg-vplay': if (e) e.stopPropagation(); { const sp = UI.tgSpeed || 1; await msgAudPlay(k); if (MA.id === k) MA.a.playbackRate = sp; } break;
+    case 'msg-tg-vseek': { if (MA.id !== k || !MA.a.duration || !isFinite(MA.a.duration) || !e) break; const r = el.getBoundingClientRect(); MA.a.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * MA.a.duration; break; }
+    case 'msg-tg-speed': { if (e) e.stopPropagation(); const s = UI.tgSpeed || 1; UI.tgSpeed = s === 1 ? 1.5 : s === 1.5 ? 2 : 1; if (MA.id && tgIsVoice(MA.id)) MA.a.playbackRate = UI.tgSpeed; $$('.mb-vs').forEach(b => { b.textContent = UI.tgSpeed + '×'; b.setAttribute('aria-label', `Playback speed ${UI.tgSpeed} times`); }); break; }
+    case 'msg-tg-fsave': tgFileSave(k); break;
+    case 'msg-tg-mic': if (e && e.detail === 0) { if (UI.tgRec) tgRecStop(true); else tgRecStart(true); } break; /* the mouse uses press and release; this is the keyboard */
+    case 'msg-tg-recsend': tgRecStop(true); break;
+    case 'msg-tg-reccancel': tgRecStop(false); break;
+    case 'msg-tg-poll': UI.tgPoll = { q: '', opts: ['', ''], multi: false }; openModal('tg', 'poll'); setTimeout(() => { const i = $('#tg-pq'); if (i) i.focus(); }, 60); break;
+    case 'msg-tg-popadd': case 'msg-tg-popdel': { const P = UI.tgPoll; P.q = ($('#tg-pq') || {}).value || ''; P.multi = !!($('#tg-pmulti') || {}).checked; P.opts = $$('#modal [data-popt]').map(x => x.value); if (a === 'msg-tg-popadd') P.opts.push(''); else P.opts.splice(+k, 1); openModal('tg', 'poll'); const ins = $$('#modal [data-popt]'); if (ins.length) ins[ins.length - 1].focus(); break; }
+    case 'msg-tg-pollgo': { const q = (($('#tg-pq') || {}).value || '').trim(), opts = $$('#modal [data-popt]').map(x => x.value.trim()).filter(Boolean), multi = !!($('#tg-pmulti') || {}).checked;
+      if (!q) return toast('Ask a question'); if (opts.length < 2) return toast('Add at least two answers'); closeModal(); const chatId = M.open;
+      try { await msgSend(chatId, { text: '', poll: { q, opts, multi } }); await msgLoad(chatId); } catch (x) { toast(x.message || 'Couldn\'t send the poll'); } break; }
+    case 'msg-tg-search': case 'msg-tg-searchc': { if (a === 'msg-tg-searchc' && k && M.open !== k) msgOpenChat(k); M.search = M.search && M.search.chat === M.open && a === 'msg-tg-search' ? null : { chat: M.open, q: '', hits: [], i: 0 }; tgPaintSearch(); msgPaintConvBody(); const i = $('#tg-q'); if (i) i.focus(); break; }
+    case 'msg-tg-qprev': tgSearchGo(1); break;
+    case 'msg-tg-qnext': tgSearchGo(-1); break;
+    case 'msg-tg-qmore': tgSearchMore(); break;
+    case 'msg-tg-qclose': M.search = null; tgPaintSearch(); msgPaintConvBody(); break;
+    case 'msg-tg-info': if (e) e.stopPropagation(); tgInfoOpen(k || M.open); break;
+    case 'msg-tg-isave': tgInfoSave(UI.tgInfo && UI.tgInfo.id); break;
+    case 'msg-tg-iphoto': { const id = UI.tgInfo && UI.tgInfo.id; socPickFiles(f => tgPhotoSet(id, f[0]), false, 'image/*'); break; }
+    case 'msg-tg-iadd': { if (e) e.preventDefault(); const id = UI.tgInfo && UI.tgInfo.id, list = String(($('#tg-iadd') || {}).value || '').split(/[\s,]+/).map(x => x.replace(/^@/, '').toLowerCase()).filter(x => /^[a-z0-9_.]{2,20}$/.test(x)); if (!list.length) break;
+      const r = await srvJson('POST', `/v1/msg/chats/${id}/members`, { add: list.map(x => '@' + x) }); if (!r || !r.ok) { toast((r && r.error) || 'Couldn\'t add them'); break; }
+      const sk = (r.data.skipped || []).map(x => `${x.who} (${{ 'no-keys': 'no messages', 'not-allowed': 'not allowed', banned: 'banned', member: 'already in', full: 'full' }[x.reason] || 'unknown'})`); toast((r.data.added.length ? `Added ${plural(r.data.added.length, 'person', 'people')}` : 'Nobody added') + (sk.length ? '. Not added: ' + sk.join(', ') : '')); await msgRefresh(true); tgInfoOpen(id); break; }
+    case 'msg-tg-mmenu': { const [cid, h, role] = bar, c = msgChat(cid), r = el.getBoundingClientRect();
+      ctxMenu(r.left - 170, r.bottom + 4, [c && c.role === 'owner' ? { label: role === 'admin' ? 'Remove as admin' : 'Make admin', act: 'msg-tg-mact', k: cid + '|' + (role === 'admin' ? 'member' : 'admin') + '|' + h, icon: 'user' } : null, { label: 'Message @' + h, act: 'msg-with', k: h, icon: 'mail' }, { sep: 1 }, { label: 'Remove from ' + (c && c.kind === 'channel' ? 'channel' : 'group'), act: 'msg-tg-mact', k: cid + '|remove|' + h, icon: 'x' }, { label: 'Ban', act: 'msg-tg-mact', k: cid + '|ban|' + h, icon: 'tgban', danger: 1 }]); break; }
+    case 'msg-tg-mact': closeModal(); tgMemberAct(bar[0], bar[1], bar[2]); break;
+    case 'msg-tg-unban': tgMemberAct(bar[0], 'unban', bar[1]); break;
+    case 'msg-tg-invmake': tgInviteMake(bar[0], +bar[1]); break;
+    case 'msg-tg-invrevoke': { const r = await srvJson('POST', `/v1/msg/chats/${bar[0]}/invites/${bar[1]}/revoke`, {}); if (!r || !r.ok) { toast((r && r.error) || 'Couldn\'t turn it off'); break; } toast('Invite link turned off'); if (UI.tgInfo) { UI.tgInfo.invites = (UI.tgInfo.invites || []).filter(x => x.code !== bar[1]); tgInfoRepaint(); } break; }
+    case 'msg-tg-copylink': try { await navigator.clipboard.writeText(k); toast('Link copied'); } catch (x) { toast(k); } break;
+    case 'msg-tg-ttl': tgTtl(bar[0], +bar[1]); break;
+    case 'msg-tg-ttlmenu': { const r = el.getBoundingClientRect(), c = msgChat(k); if (c && (!tgMulti(c) || tgAdmin(c))) ctxMenu(r.left, r.bottom + 4, [{ head: 'Disappearing messages' }, ...TG_TTL.map(([t, l]) => ({ label: l, act: 'msg-tg-ttl', k: k + '|' + t, icon: (c.ttl || 0) === t ? 'check' : '' }))]); else toast('Only admins change this'); break; }
+    case 'msg-tg-cpin': { const c = msgChat(k); if (c) tgPrefs(k, { pinned: !c.pinned }); break; }
+    case 'msg-tg-carch': { const c = msgChat(k); if (c) tgPrefs(k, { archived: !c.archived }); break; }
+    case 'msg-tg-leave': closeModal(); msgChatAct('leave', k); break;
+  }
+}
+document.addEventListener('input', e => { const t = e.target; if (t && t.id === 'tg-fq' && UI.tgFwd) { UI.tgFwd.sel = new Set($$('#modal [data-fwd]:checked').map(x => x.dataset.fwd)); UI.tgFwd.q = t.value; const y = t.selectionStart; openModal('tg', 'fwd'); const n = $('#tg-fq'); if (n) { n.focus(); n.setSelectionRange(y, y); } } });
+
 /* ---------- actions ---------- */
 async function soc2Act(a, el, e) { const k = el && el.dataset ? el.dataset.k : null;
   switch (a) {
@@ -12194,6 +12742,8 @@ async function soc2Act(a, el, e) { const k = el && el.dataset ? el.dataset.k : n
     case 'msg-asave': msgAudSave(k); break;
     case 'msg-alib': msgAudLib(k); break;
     case 'msg-ntx': case 'msg-ntreply': case 'msg-ntsend': case 'msg-ntmute': case 'msg-ntopen': if (e) e.preventDefault(); ntAct(a, k); break;
+    case 'msg-tg-fwdset': { const M = msgM(); if (!M || M.st !== 'ready') return toast('Turn on messages first'); const v = M.fwdNobody ? 'everyone' : 'nobody', r = await srvJson('PUT', '/v1/msg/settings', { fwd: v }); if (!r || !r.ok) return toast((r && r.error) || 'Couldn\'t change that'); M.fwdNobody = r.data.fwd === 'nobody'; renderMain(); toast(M.fwdNobody ? 'Forwarded copies of your messages won\'t name you' : 'Forwarded copies of your messages name you'); break; }
+    default: if (a.startsWith('msg-tg-')) return tgAct(a, el, e); /* bh-social-tg */
   }
 }
 document.addEventListener('submit', e => { if (e.target.closest && e.target.closest('#ntstack')) e.preventDefault(); });
@@ -14242,6 +14792,7 @@ function renderSettings(m) {
       ${setRow('Message notifications', 'New messages pop up in the corner, with Reply, Open and Mute. Not for the chat you have open.', sw('msgToasts', P.msgToasts !== false, 'Message notifications'))}
       ${setRow('Likes, replies and follows', 'They pop up in the corner too.', sw('socToasts', P.socToasts !== false, 'Social notifications'))}
       ${setRow('Do not disturb', 'No pop-ups at all. The counts on Feed still show.', sw('dnd', !!P.dnd, 'Do not disturb'))}
+      ${setRow('Name me on forwards', 'When someone forwards your messages, the copy says Forwarded from you. Off: it says only Forwarded. Your app puts this choice inside each message.', `<button class="switch" role="switch" aria-checked="${!(msgM() && msgM().fwdNobody)}" aria-label="Name me on forwards" data-act="msg-tg-fwdset"></button>`)}
     </section>
     <section class="set-card box"><h2>CD Player</h2>
       ${setRow('Show the CD when idle', 'When music is playing and the app is idle for a while, the playing CD appears in the viewer. Move the mouse to show the controls again.', seg('setidle', [['0', 'Off'], ['30', '30 s'], ['60', '1 min'], ['120', '2 min'], ['300', '5 min']], String(P.idleCd === undefined ? 60 : P.idleCd), 'pref-idle'))}

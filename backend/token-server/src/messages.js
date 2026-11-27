@@ -812,7 +812,9 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     await DB.batch([DB.prepare('UPDATE devices SET last_seen = ? WHERE device_id = ?').bind(now, device),
       DB.prepare('UPDATE chat_members SET delivered = MAX(delivered, ?) WHERE chat_id = ? AND uid = ?').bind(top, chat.id, uid)]);
     const hidden = (await DB.prepare('SELECT message_id FROM msg_hidden WHERE uid = ? AND chat_id = ? ORDER BY at DESC LIMIT 500').bind(uid, chat.id).all()).results.map(r => r.message_id);
-    return json({ messages: rows.map(msgOut), ver: chat.ver, more: !ids && !q('kind') && rows.length === limit, hidden });
+    /* a channel's view counts change without the posts changing: the newest 200 posts' counts come with every fetch */
+    const views = chat.kind === 'channel' ? Object.fromEntries((await DB.prepare("SELECT id, views FROM messages WHERE chat_id = ? AND kind = 'msg' AND views > 0 ORDER BY seq DESC LIMIT 200").bind(chat.id).all()).results.map(r => [r.id, r.views])) : null;
+    return json({ messages: rows.map(msgOut), ver: chat.ver, more: !ids && !q('kind') && rows.length === limit, hidden, ...(views ? { views } : {}) });
   }
   /* delete for me: hidden on all my devices; nobody else's view changes */
   { const hm = sub.match(/^\/messages\/([A-Za-z0-9_-]+)\/hide$/); if (hm && m === 'POST') {
