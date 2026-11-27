@@ -24,3 +24,4 @@ On release, move them into the page's `CHANGELOG` under the new version and empt
 - A project's Text & fonts colours and fonts now show as you pick them, and they apply even while Crystal, Movie or Chrome override project themes.
 - A project's text colours no longer leak into lists on other pages.
 - Fixed: changing a project's Text & fonts colour or font could make its page flicker between two colours (and keep flickering after the window closed).
+- Your own Text & fonts colours show exactly as you picked them: the app no longer adjusts them for contrast on that project's page.

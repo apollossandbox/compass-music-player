@@ -12074,6 +12074,7 @@ function applyLook() {
   if (el.childElementCount !== (bg ? 1 : 0)) el.innerHTML = bg ? '<i></i>' : ''; el.style.setProperty('--abg', bg && !bg.startsWith('url') ? 'none' : bg || 'none'); el.style.backgroundColor = kind === 'color' ? b.color : '';
   el.style.setProperty('--dim', String(b.dim ?? (kind === 'color' ? 0 : .45)));
   let st = $('#lookcss'); if (!st) { st = document.createElement('style'); st.id = 'lookcss'; document.head.appendChild(st); }
+  { const mn = $('#main'), own = !!(c && c.look && c.look.text && Object.values(c.look.text).some(v => v && v.color)); if (mn && mn.hasAttribute('data-inkown') !== own) mn.toggleAttribute('data-inkown', own); } /* the contrast guard leaves your own text colours as picked */
   const tc = S.view === 'collection' && col(S.colId) || null, tx = tc && tc.look && tc.look.text || {}, rcs = /* a project's own Text & fonts choices always apply, even while your style overrides project themes */ Object.values(tx).some(v => v && v.color) ? getComputedStyle(document.documentElement) : null, rootInk = rcs ? rcs.getPropertyValue('--ink').trim() : '', rootInk2 = rcs ? rcs.getPropertyValue('--ink2').trim() : '', rootInk3 = rcs ? rcs.getPropertyValue('--ink3').trim() : ''; const css = LOOK_PARTS.map(([k, , sel]) => { const v0 = tx[k], v = v0 && { font: safeFont(v0.font), color: safeColor(v0.color) }; if (!v || (!v.font && !v.color)) return ''; const f = v.font ? fontStack(v.font) : '';
     if (v.font) { const fe = fontEntry(v.font); if (fe) linkFont(fe); }
     if (k === 'playing') return `body[data-view="collection"] #main .list .row.playing .meta b { ${f ? `font-family: ${f};` : ''} ${v.color ? `color: ${v.color};` : ''} }${v.color ? `\nbody[data-view="collection"] #main { --play: ${v.color}; } body[data-view="collection"] #main .list .row.playing { background: color-mix(in srgb, ${v.color} 14%, transparent); }` : ''}`;
@@ -12576,9 +12577,9 @@ function inkGuard(opt) {
    their text really sits on (album colours, the cover-tinted wash, Crystal's colours, background pictures, the viewer's background)
    and switch to a readable light or dark ink when the theme's own ink can't be read there. Normal themes are left as they are. */
 const INK = inkGuard({ layers: '.cgbg, .bg, .appbg, .pwash, .vw-bgl',
-  regions: [{ sel: '#side' }, { sel: '#main' }, { sel: '#bar' }, { sel: '#modal.open' }, { sel: '#drawer.open' }, { sel: '#viewer.open', cls: 'vw-light' }, { sel: '.ps-canvas:has(> .vw-bgl)', cls: 'vw-light' }, { sel: '#obw:not([hidden]) .ob-card' } /* bh-onboard */],
+  regions: [{ sel: '#side' }, { sel: '#main:not([data-inkown])' } /* owner: a project page with its own Text & fonts colours shows them exactly as picked */, { sel: '#bar' }, { sel: '#modal.open' }, { sel: '#drawer.open' }, { sel: '#viewer.open', cls: 'vw-light' }, { sel: '.ps-canvas:has(> .vw-bgl)', cls: 'vw-light' }, { sel: '#obw:not([hidden]) .ob-card' } /* bh-onboard */],
   watch: [['html', { attributes: true, attributeFilter: ['data-theme', 'data-tone', 'data-skin', 'data-look', 'data-crystal', 'data-chrome', 'data-form', 'style'] }], ['body', { attributes: true, attributeFilter: ['class', 'data-view', 'style'] }],
-    ['#main, #side, #bar, #modal, #drawer, #appbg', { childList: true }], ['#main, #viewer, #modal, #drawer, #appbg, #pwash, #cgbg, #vwbg', { attributes: true, attributeFilter: ['class', 'style'] }], ['#obw', { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }] /* bh-onboard */] });
+    ['#main, #side, #bar, #modal, #drawer, #appbg', { childList: true }], ['#main, #viewer, #modal, #drawer, #appbg, #pwash, #cgbg, #vwbg', { attributes: true, attributeFilter: ['class', 'style', 'data-inkown'] }], ['#obw', { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }] /* bh-onboard */] });
 function inkSoon() { try { INK.soon(); } catch (e) { } } /* (safe before INK exists) */
 /* inkguard:conf:end */
 function applyModTheme() {
