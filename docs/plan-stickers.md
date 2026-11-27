@@ -3,7 +3,7 @@
 ## Now: stickers and tape on the outside (CD and vinyl)
 Stickers and tape go on the **outside** of the package, on the jewel case or shrink-wrap for a CD and on the sleeve or shrink-wrap for vinyl, like real ones. They are not printed on a panel.
 - **Based on real stickers.** Ready-made types, each with a realistic look (paper, gloss, foil, a little lift and shadow on the case):
-  - **Parental Advisory** (the black and white Explicit Content label), placed on the case's front.
+  - **Parental Advisory** (the black and white Explicit Content label), placed on the case's front. Match the owner's reference exactly: `docs/stickers/parental-advisory-reference.webp`. Three bands: black "PARENTAL" (wide-spaced white capitals), white "ADVISORY" (big black condensed capitals), black "EXPLICIT CONTENT" (white capitals). Drawn crisp at any size (vector), not a blurry picture. The Creator's existing cover art Parental advisory label should use the same drawing.
   - **Hype stickers:** round or rectangular, "Includes the hit…", "Featuring…", the price sticker; your text, colour and image.
   - **Seals:** tape across the case's opening edge, so the case looks sealed, like Kanye West's *Yeezus* (orange tape over the right edge of a clear case). Opening the case in 3D breaks or peels the seal.
   - **Tape:** strips of tape (clear, coloured, masking) at any angle.
