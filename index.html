@@ -5337,9 +5337,11 @@ function sndWav(id) { // render one sound to a WAV file (48 kHz, 16-bit, mono): 
     w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 48000, true); v.setUint32(28, 96000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
     for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true); return new Blob([ab], { type: 'audio/wav' }); }); }
 document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-slide]'); UI.slideKey = b ? b.dataset.slide : null; }, true);
+/* the sliding keys follow their control when it changes size (the window or a panel scaled: owner, the CD Creator's Template switch) */
+const slideRO = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { cancelAnimationFrame(slideRO.f); slideRO.f = requestAnimationFrame(() => applySlides()); }) : null;
 function applySlides() {
   const L = []; /* every read first, then every write: one layout for all the sliding keys instead of one each */
-  for (const box of document.querySelectorAll('[data-slide]')) { const th = box.querySelector(':scope > .thumb'); if (!th) continue;
+  for (const box of document.querySelectorAll('[data-slide]')) { const th = box.querySelector(':scope > .thumb'); if (!th) continue; if (slideRO && !box.dataset.ro) { box.dataset.ro = 1; slideRO.observe(box); }
     const on = box.querySelector(':scope > .on'); L.push([box, th, on && on.offsetWidth ? { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight } : null]); }
   const after = [];
   for (const [box, th, r] of L) { const key = box.dataset.slide;
