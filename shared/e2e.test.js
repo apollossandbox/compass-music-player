@@ -178,3 +178,23 @@ test('attachments: chunked, any size, tampering caught', async () => {
   await assert.rejects(E.decryptAttachment(cut, { ...ref, size: 4 * 1024, hash: E.b64u(await E.sha256(cut)) }), /damaged/, 'cut short (last chunk flag)');
   await assert.rejects(E.decryptAttachment(blob, { ...ref, k: E.b64u(E.randomBytes(32)) }), /damaged/, 'wrong key');
 });
+
+test('public channels: signed, not encrypted; a changed message or another device fails (bh-social-tg)', async () => {
+  const a = await account('pc', 1), d = a.devices[0].keys, other = await E.createDevice();
+  const m = await E.signPlain({ chatId: 'chan1', from: d, plaintext: JSON.stringify({ text: 'hello everyone' }) });
+  assert.equal(m.plain, true); assert.equal(E.text(E.unb64u(m.ct)), '{"text":"hello everyone"}');
+  assert.equal(JSON.parse(E.text(await E.openPlain({ msg: m, sender: d.pub }))).text, 'hello everyone');
+  await assert.rejects(E.openPlain({ msg: { ...m, ct: E.b64u(E.utf8('{"text":"changed"}')) }, sender: d.pub }), /signature/);
+  await assert.rejects(E.openPlain({ msg: m, sender: { ...other.pub, id: d.id } }), /signature/);
+  await assert.rejects(E.openPlain({ msg: { ...m, chatId: 'chan2' }, sender: d.pub }), /signature/, 'bound to its chat');
+});
+
+test('sealForSelf: only the same identity opens it (chat folders, bh-social-tg)', async () => {
+  const a = await E.createIdentity('me'), b = await E.createIdentity('you');
+  const blob = await E.sealForSelf(a, { folders: [{ name: 'Studio', chats: ['c1'] }] });
+  assert.deepEqual(await E.openForSelf(a, blob), { folders: [{ name: 'Studio', chats: ['c1'] }] });
+  const restored = await E.importKeys(await E.exportKeys(a), { extractable: true });
+  assert.equal((await E.openForSelf(restored, blob)).folders[0].name, 'Studio', 'a device restored from the PIN backup opens it');
+  await assert.rejects(E.openForSelf(b, blob), /Damaged/); await assert.rejects(E.openForSelf(a, flip(blob)), /Damaged/);
+  assert.ok(!/Studio/.test(E.text(E.unb64u(blob))));
+});

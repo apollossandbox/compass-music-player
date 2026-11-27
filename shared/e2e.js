@@ -278,6 +278,44 @@ export async function openPinBackup(pin, { blob, secret }) {
   } catch (e) { throw new Error('Wrong PIN'); }
 }
 
+/* ---------- public channels (bh-social-tg): signed, not encrypted ---------- */
+/**
+ * A public channel is not end-to-end encrypted: anyone can join it by its @handle, so encrypting would hide nothing from whoever
+ * runs the server. Its messages are still signed by the sender's device, so nobody can change them or post as someone else.
+ * Returns the envelope for POST .../messages: { id, chatId, kind, device, ct (the plaintext, base64url), sig, plain: true }.
+ */
+export async function signPlain({ chatId, id = newId(), kind = 'msg', from, plaintext }) {
+  if (!chatId || !from) throw new Error('chatId and from are needed');
+  const m = { id, chatId, kind, device: from.id, ct: b64u(bytes(plaintext)), plain: true };
+  m.sig = await signMessage(from, m);
+  return m;
+}
+/** Check a public channel message's signature and return its plaintext bytes. Throws on a bad signature. */
+export async function openPlain({ msg, sender }) {
+  if (!(await verifyMessage(sender, msg))) throw new Error('Bad signature');
+  return unb64u(msg.ct);
+}
+
+/* ---------- private notes to yourself (bh-social-tg: chat folders) ---------- */
+/* Only holders of the account identity (every device of the account, via the PIN backup) can make this key:
+   ECDH(identity, identity) through HKDF. The server stores the result as an opaque blob. */
+async function selfKey(identity, usage) {
+  const shared = await subtle.deriveBits({ name: 'ECDH', public: await importPub(identity.pub.ecdh, 'ecdh') }, identity.ecdh.privateKey, 256);
+  const base = await subtle.importKey('raw', shared, 'HKDF', false, ['deriveKey']);
+  return subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: utf8(V + ':self'), info: ctx('self', identity.id) }, base, { name: 'AES-GCM', length: 256 }, false, [usage]);
+}
+/** Encrypt something (JSON) for yourself only. Returns a base64url string. */
+export async function sealForSelf(identity, value) {
+  const iv = randomBytes(12), ct = await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: ctx('self', identity.id) }, await selfKey(identity, 'encrypt'), utf8(JSON.stringify(value)));
+  return b64u(concat(iv, new Uint8Array(ct)));
+}
+/** Back from sealForSelf. Throws if it was changed or made by another identity. */
+export async function openForSelf(identity, blob) {
+  const raw = unb64u(blob); if (raw.length < 28) throw new Error('Damaged');
+  try { return JSON.parse(text(new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: raw.subarray(0, 12), additionalData: ctx('self', identity.id) }, await selfKey(identity, 'decrypt'), raw.subarray(12))))); }
+  catch (e) { throw new Error('Damaged'); }
+}
+
 /* ---------- attachments ---------- */
 export const ATTACHMENT_CHUNK = 1 << 20;
 const chunkIv = i => { const iv = new Uint8Array(12); new DataView(iv.buffer).setUint32(8, i); return iv; };
