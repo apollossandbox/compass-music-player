@@ -767,6 +767,21 @@ html[data-tone="light"] .ap-hero { -webkit-mask-image: linear-gradient(180deg, #
 .msb-f { display: flex; align-items: center; gap: 8px; font-size: 12px; opacity: .9; } .msb-l { margin-left: auto; padding: 4px 10px; border-radius: 99px; border: 1px solid currentColor; background: none; color: inherit; font: inherit; font-weight: 700; }
 .pf-pimgs { display: grid; gap: 4px; margin-top: 10px; border-radius: 14px; overflow: hidden; } .pf-pimgs.n2, .pf-pimgs.n3, .pf-pimgs.n4 { grid-template-columns: 1fr 1fr; } .pf-pimgs img { width: 100%; height: 100%; max-height: 440px; object-fit: cover; display: block; background: var(--panel2); }
 .pf-moreb { display: flex; margin: 18px auto 0; }
+/* bh-social-x: reposts, quotes, polls, link cards, hashtags and mentions, the post's buttons, Bookmarks */
+.mp-ctx { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin: -4px 0 -6px 26px; font-size: 13.5px; font-weight: 700; color: var(--ink3); }
+.mp-at, .mp-tag { display: inline; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--acc); cursor: pointer; } .pf-pt a { color: var(--acc); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+.mp-q { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; } .mp-q.un { cursor: default; color: var(--ink3); font-size: 14.5px; }
+.mp-qh { display: flex; align-items: center; gap: 6px; font-size: 14.5px; min-width: 0; white-space: nowrap; } .mp-qh small { color: var(--ink3); overflow: hidden; text-overflow: ellipsis; } .mp-qh .av { width: 20px !important; height: 20px !important; border-radius: 50%; font-size: 10px; display: grid; place-items: center; }
+.mp-qt { margin: 4px 0 0; font-size: 15px; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; } .mp-qi { margin-top: 8px; aspect-ratio: 2; border-radius: 10px; background: center/cover no-repeat var(--panel2); }
+.mp-card { display: block; margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; color: var(--ink); text-decoration: none; } .mp-ci { display: block; aspect-ratio: 1.91; background: center/cover no-repeat var(--panel2); border-bottom: 1px solid var(--line); }
+.mp-ct { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px 11px; } .mp-ct small { color: var(--ink3); font-size: 13px; } .mp-ct b { font-size: 15.5px; } .mp-ct span { color: var(--ink2); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mp-pl { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; } .mp-po { width: 100%; padding: 10px 14px; border-radius: 99px; border: 1.5px solid var(--acc); background: none; color: var(--acc); font: 700 15.5px Arial, Helvetica, sans-serif; }
+.mp-po:disabled { opacity: .7; border-color: var(--line); color: var(--ink2); } .mp-pr { position: relative; display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border-radius: 8px; overflow: hidden; font-size: 15.5px; }
+.mp-pr i { position: absolute; inset: 0 auto 0 0; border-radius: 8px; background: color-mix(in srgb, var(--ink) 14%, transparent); } .mp-pr.top i { background: color-mix(in srgb, var(--acc) 38%, transparent); } .mp-pr span, .mp-pr b { position: relative; } .mp-pr span { flex: 1; min-width: 0; } .mp-pr.top span, .mp-pr.top b { font-weight: 800; }
+.mp-pf { margin: 0; font-size: 13.5px; color: var(--ink3); }
+.mp-acts { display: flex; align-items: center; gap: 4px; margin: 8px 0 0 -8px; } .mp-a { display: inline-flex; align-items: center; gap: 5px; min-width: 52px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 99px; background: none; color: var(--ink3); font: 700 13.5px Arial, Helvetica, sans-serif; }
+.mp-a.on { color: var(--acc); } .mp-a.rp.on { color: #00ba7c; } .mp-a.lk.on { color: #f4386d; } .mp-a.on svg { fill: currentColor; } .mp-a.rp.on svg { fill: none; } .mp-a.bm { margin-left: auto; min-width: 40px; }
+.mp-note { margin: 0; padding: 10px 0; color: var(--ink2); font-size: 14.5px; border-bottom: 1px solid var(--line); }
 .pf-sh { margin: 4px 0 6px; font-size: 30px; font-weight: 800; }
 .pf-set .acc-box > b { font-size: 16.5px; } .pf-set .acc-box p { font-size: 14.5px; }
 @media (min-width: 900px) {
@@ -1073,6 +1088,7 @@ function renderNav() { const t = [['search', I.search.replace('20', '22').replac
   b.onclick = () => { const now = !document.documentElement.classList.contains('side-off'); document.documentElement.classList.toggle('side-off', now); try { localStorage.setItem('sideOff', now ? '1' : '0'); } catch (e) {} paint(); dispatchEvent(new Event('resize')); }; })();
 function render() { renderNav(); mini();
   if (st.cset && auth.currentUser) return renderCloudSet();
+  if (st.bmk) return renderBookmarks(); /* bh-social-x: #/bookmarks */
   if (st.artist) return renderArtist(); /* bh-artist-web: #/artist/<handle> */
   if (st.uview) return renderUser(); /* #/u/<handle> */
   if (st.openRouted && st.open) return renderAlbum(); /* #/album/<id>, from an artist page or a profile */
@@ -1099,7 +1115,7 @@ function albSections(L) { const box = st.layout === 'grid' ? 'grid' : 'list', D 
   const sec = (k, title, mark, A) => { if (!A.length) return ''; const shut = localStorage.getItem('albsec.' + k) === '0'; return '<section class="albsec"><button class="albsec-h" data-albsec="' + k + '" aria-expanded="' + !shut + '"><b>' + title + '</b>' + mark + '<span class="n">' + A.length + '</span><span class="chev">' + I.chevL + '</span></button>' + (shut ? '' : '<div class="' + box + '">' + A.map(cardHTML).join('') + '</div>') + '</section>'; };
   return sec('dig', 'Digital albums', '<span class="seal">' + I.seal + '</span>', D) + sec('local', 'Local albums', '', O); }
 /* People and posts (GET /v1/search): asked a moment after you stop typing; Library and Store are searched here as before */
-function srvSearch(q) { clearTimeout(srvSearch.t); const S0 = st.sr; if (!q.trim()) { st.sr = null; return; } if (S0 && S0.q === q) return;
+function srvSearch(q) { const S0 = st.sr; if (!q.trim()) { clearTimeout(srvSearch.t); st.sr = null; return; } if (S0 && S0.q === q) return; clearTimeout(srvSearch.t); /* the same search again (a re-render) leaves the one on its way alone */
   st.sr = { q, busy: true, users: (S0 && S0.users) || [], posts: (S0 && S0.posts) || [], err: null };
   srvSearch.t = setTimeout(async () => { const R = st.sr; if (!R || R.q !== q) return;
     try { const j = await api('/v1/search?type=all&q=' + encodeURIComponent(q)); if (st.sr !== R) return; R.users = j.users || []; R.posts = j.posts || []; R.more = !!j.moreUsers; R.next = j.next || null; R.err = null; }
@@ -2797,7 +2813,7 @@ async function shareLink(url, title) { try { if (navigator.share) { await naviga
 let rLast = null;
 function routeParse() { const p = (location.hash || '').replace(/^#\\/?/, '').split('/'), k = p[0] || ''; let v = ''; try { v = decodeURIComponent(p[1] || ''); } catch (e) { }
   const hd = v.trim().replace(/^@+/, '').toLowerCase();
-  st.artist = k === 'artist' && /^[a-z0-9_.]{2,20}$/.test(hd) ? hd : null; st.uview = k === 'u' && /^[a-z0-9_.]{2,20}$/.test(hd) ? hd : null;
+  st.artist = k === 'artist' && /^[a-z0-9_.]{2,20}$/.test(hd) ? hd : null; st.uview = k === 'u' && /^[a-z0-9_.]{2,20}$/.test(hd) ? hd : null; st.bmk = k === 'bookmarks'; /* bh-social-x */
   if (k === 'album' && v) { st.open = v; st.openRouted = true; } else if (st.openRouted) { st.open = null; st.openRouted = false; }
   rLast = location.hash || ''; }
 function route() { routeParse(); render(); V.scrollTop = (st.scrolls || {})[rLast] || 0; apBarPaint(); }
@@ -2902,11 +2918,11 @@ function pubData(h) { const C = st.pubC = st.pubC || {}, key = auth.currentUser 
   api('/v1/u/' + encodeURIComponent(h)).then(j => { n.data = j.profile || null; n.err = null; }).catch(e => { n.err = e; }).then(() => { n.busy = false; if (pfShowing(h)) render(); });
   return n; }
 const pfShowing = h => st.uview === h || (st.acct && !st.uview && !st.artist && !st.openRouted && !st.pset && !st.aed && !!st.prof && st.prof.username === h);
-function postsData(h) { const C = st.postC = st.postC || {}; if (C[h]) return C[h]; const c = C[h] = { busy: true, posts: [], next: null, err: null }; postsMore(h, c, true); return c; }
+function postsData(h, tab) { tab = tab || 'posts'; const C = st.postC = st.postC || {}, key = h + '|' + tab; if (C[key]) return C[key]; const c = C[key] = { busy: true, posts: [], next: null, err: null, tab }; postsMore(h, c, true); return c; }
 async function postsMore(h, c, first) { c.busy = true;
-  try { const j = await api('/v1/u/' + encodeURIComponent(h) + '/posts' + (!first && c.next ? '?cursor=' + encodeURIComponent(c.next) : '')); c.posts = c.posts.concat(Array.isArray(j.posts) ? j.posts : []); c.next = j.next || null; c.err = null; }
+  try { const j = await api('/v1/u/' + encodeURIComponent(h) + '/posts?tab=' + (c.tab || 'posts') + (!first && c.next ? '&cursor=' + encodeURIComponent(c.next) : '')); c.posts = c.posts.concat(Array.isArray(j.posts) ? j.posts : []); c.next = j.next || null; c.err = null; if (first) c.pinned = j.pinned || null; }
   catch (e) { if (e.status === 404) { c.next = null; c.err = null; } else c.err = e; } /* 404: no posts yet (or the server doesn't have posts yet) */
-  c.busy = false; if (pfShowing(h) && st.ptab === 'posts') pfTabPaint(); }
+  c.busy = false; if (pfShowing(h) && st.ptab === (c.tab || 'posts')) pfTabPaint(); }
 function renderAccount() { const u = auth.currentUser;
   if (!u) { V.innerHTML = header('You') + '<div class="signin" style="padding-top:8vh"><h1>Your profile</h1><p>Sign in to see your profile, your albums and your projects.</p><button class="btn" id="si">Sign in with Google</button></div>'; $('#si').onclick = signIn; return; }
   if (!st.prof) { V.innerHTML = header('You') + '<div class="empty">Loading…</div>'; loadProfile().then(render); return; }
@@ -2922,12 +2938,12 @@ function renderUser() { const h = st.uview, P = st.prof;
   if (!o) { V.innerHTML = '<div class="pf ap-nodata"><div class="pf-bar solid"><button class="ap-fb" id="pfback" aria-label="Back">' + I.chevL + '</button><b class="ap-bt">@' + esc(h) + '</b></div>' + (c.err ? '<div class="empty"><p><b>' + (c.err.status === 404 ? 'This profile doesn’t exist' : 'This profile didn’t load') + '</b></p><p>' + esc(c.err.status === 404 ? 'Nobody has the username @' + h + '.' : c.err.message) + '</p></div>' : '<div class="empty">Loading…</div>') + '</div>'; $('#pfback').onclick = rBack; return; }
   pfRender({ me: false, handle: o.handle, name: o.name, avatar: o.avatar, banner: o.banner, verified: o.verified, bio: o.bio, location: o.location, website: o.website, joined: o.joined, counts: o.counts || {}, releases: o.releases || [], artist_on: o.artist_on, artist: o.artist,
     collection: o.collection || [], collectionHidden: !!o.collectionHidden, limited: !!o.limited, priv: !!o.private, following: o.following || null, followsYou: !!o.followsYou, friend: !!o.friend, blocked: !!o.blocked, self: !!o.me }); }
-function pfRender(o) { const tabs = [['posts', 'Posts'], ['followers', 'Followers'], ['following', 'Following'], ['friends', 'Friends'], ['collection', 'Collection']].concat((o.releases || []).length ? [['releases', 'Releases']] : []);
+function pfRender(o) { const tabs = [['posts', 'Posts'], ['replies', 'Replies'], ['media', 'Media']].concat(o.artist_on ? [['songs', 'Songs']] : []).concat(o.me ? [['likes', 'Likes']] : []).concat([['followers', 'Followers'], ['following', 'Following'], ['friends', 'Friends'], ['collection', 'Collection']]).concat((o.releases || []).length ? [['releases', 'Releases']] : []);
   if (!tabs.some(t => t[0] === st.ptab)) st.ptab = 'posts';
   const c = o.counts || {}, web = safeHref(o.website), jd = o.joined ? new Date(msOf(o.joined)) : null, joined = jd && !isNaN(jd) ? jd.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : '', fo = o.following;
   const folBtn = o.me || o.self ? '' : '<button class="btn pf-fol' + (fo ? ' on' : '') + '" id="pffol" aria-pressed="' + !!fo + '">' + (fo === 'ok' ? 'Following' : fo === 'pending' ? 'Requested' : o.followsYou ? 'Follow back' : 'Follow') + '</button>';
   let x = '<div class="pf' + (o.me ? ' me' : '') + '"><div class="pf-bar">' + (o.me ? '' : '<button class="ap-fb" id="pfback" aria-label="Back" title="Back">' + I.chevL + '</button>') + '<b class="ap-bt">' + esc(o.name || '@' + o.handle) + '</b>'
-    + (o.me ? '<button class="ap-fb" data-go="search" aria-label="Search" title="Search">' + I.search + '</button><button class="ap-fb" id="pfset" aria-label="Settings" title="Settings">' + I.gear + '</button>' : '<button class="ap-fb" id="pfshare" aria-label="Share" title="Share">' + I.share + '</button><button class="ap-fb" id="pfmore" aria-label="More" title="More">' + I.more + '</button>') + '</div>'
+    + (o.me ? '<button class="ap-fb" id="pfbmk" aria-label="Bookmarks" title="Bookmarks">' + MI.bm + '</button><button class="ap-fb" data-go="search" aria-label="Search" title="Search">' + I.search + '</button><button class="ap-fb" id="pfset" aria-label="Settings" title="Settings">' + I.gear + '</button>' : '<button class="ap-fb" id="pfshare" aria-label="Share" title="Share">' + I.share + '</button><button class="ap-fb" id="pfmore" aria-label="More" title="More">' + I.more + '</button>') + '</div>'
     + '<div class="pf-ban"' + (o.banner ? ' style="' + bgu(o.banner) + '"' : '') + '>' + (o.me ? '<button class="pf-banpick" id="banpick" aria-label="Change your header picture" title="Change your header picture">' + AI.cam + '</button>' : '') + '</div>'
     + '<div class="pf-row">' + (o.me ? '<button class="av-pick pf-av" id="avpick" title="Change your picture" aria-label="Change your picture">' + avHTML(o.avatar, o.name || o.handle) + '<span class="av-cam" aria-hidden="true">' + icn(AI.cam, 16) + '</span></button>' : '<span class="pf-av">' + avHTML(o.avatar, o.name || o.handle) + '</span>') + '<span class="grow"></span>' + (o.me ? '<button class="btn ghost pf-edit" id="pfedit">Edit profile</button>' : folBtn) + '</div>'
     + '<h1 class="pf-name">' + esc(o.name || (o.handle ? '@' + o.handle : 'You')) + (o.verified ? '<span class="ap-ver" title="Verified" aria-label="Verified">' + icn(I.seal, 23) + '</span>' : '') + '</h1>'
@@ -2954,10 +2970,11 @@ function pfTabPaint() { const el = $('#pftab'), o = st.pfo; if (!el || !o) retur
       : !c.users.length ? pfEmpty(k === 'friends' ? 'No friends yet' : k === 'followers' ? 'No followers yet' : 'Not following anyone yet', k === 'friends' ? 'Friends are people who follow each other.' : '')
       : '<div class="ppls">' + c.users.map(pplRow).join('') + '</div>' + (c.next ? '<button class="btn ghost pf-moreb" id="pfmoreu"' + (c.busy ? ' disabled' : '') + '>Show more</button>' : '');
     pplWire(el, c.users, pfTabPaint); const mb = $('#pfmoreu'); if (mb) mb.onclick = () => { mb.disabled = true; pplData(o.handle, k, true); }; return; }
-  if (k === 'posts') { if (!o.handle) { el.innerHTML = pfEmpty('No posts yet', 'Pick a username, and your posts show here.'); return; }
-    const c = postsData(o.handle);
-    el.innerHTML = c.busy && !c.posts.length ? '<div class="empty">Loading…</div>' : c.posts.length ? c.posts.map(p => postHTML(p, o)).join('') + (c.next ? '<button class="btn ghost pf-moreb" id="pfmorep"' + (c.busy ? ' disabled' : '') + '>Show more</button>' : '')
-      : c.err ? pfEmpty('Posts didn’t load', c.err.message) : pfEmpty('No posts yet', o.me ? 'When you post, it shows here.' : '@' + o.handle + ' hasn’t posted yet.');
+  if (['posts', 'replies', 'media', 'songs', 'likes'].indexOf(k) >= 0) { if (!o.handle) { el.innerHTML = pfEmpty('No posts yet', 'Pick a username, and your posts show here.'); return; }
+    const c = postsData(o.handle, k), E = { posts: ['No posts yet', o.me ? 'When you post, it shows here.' : '@' + o.handle + ' hasn’t posted yet.'], replies: ['No replies yet', ''], media: ['No photos yet', ''], songs: ['No songs yet', ''], likes: ['No likes yet', 'Only you can see your likes.'] }[k];
+    const pin = k === 'posts' && c.pinned ? c.pinned : null, L = pin ? c.posts.filter(p => p.id !== pin.id || p.repost) : c.posts;
+    el.innerHTML = c.busy && !c.posts.length ? '<div class="empty">Loading…</div>' : c.posts.length || pin ? (k === 'likes' ? '<p class="mp-note">Only you can see your likes.</p>' : '') + (pin ? postHTML((pin.pinned = true, pin), o) : '') + L.map(p => postHTML(p, o)).join('') + (c.next ? '<button class="btn ghost pf-moreb" id="pfmorep"' + (c.busy ? ' disabled' : '') + '>Show more</button>' : '')
+      : c.err ? pfEmpty('Posts didn’t load', c.err.message) : pfEmpty(E[0], E[1]);
     const mb = $('#pfmorep'); if (mb) mb.onclick = () => { mb.disabled = true; postsMore(o.handle, c); }; return; }
   let L;
   if (k === 'collection') { if (!o.me && o.collectionHidden) { el.innerHTML = pfEmpty('This collection is hidden', nfmt((o.counts || {}).collection) + ((o.counts || {}).collection === 1 ? ' album' : ' albums')); return; }
@@ -2969,9 +2986,60 @@ function pfTabPaint() { const el = $('#pftab'), o = st.pfo; if (!el || !o) retur
   el.querySelectorAll('[data-palb]').forEach(b => b.onclick = () => { st.albFrom = o.me ? 'Profile' : (o.name || '@' + o.handle); rGo('#/album/' + encodeURIComponent(b.dataset.palb)); }); }
 function postHTML(p, o) { const txt = String(p.text != null ? p.text : p.body != null ? p.body : p.content || ''), at = p.at || p.created || p.time || p.ts, who = p.author || p.user || {};
   const imgs = [].concat(p.images || p.media || p.pics || p.image || []).map(m => typeof m === 'string' ? m : m && (m.url || m.src)).filter(u => typeof u === 'string' && /^(\\/v1\\/|https:\\/\\/)[^\\s"'<>]+$/.test(u)).slice(0, 4);
-  const nm = who.name || o.name || who.handle || o.handle, hd = who.handle || o.handle;
-  return '<article class="pf-post"><span class="pf-pav">' + avHTML(who.avatar || o.avatar, nm) + '</span><div class="pf-pb"><p class="pf-phd"><b>' + esc(nm) + '</b> <small>@' + esc(hd) + (at ? ' · ' + esc(ago(at)) : '') + '</small></p>' + (txt ? '<p class="pf-pt">' + esc(txt) + '</p>' : '')
-    + (imgs.length ? '<div class="pf-pimgs n' + imgs.length + '">' + imgs.map(u => '<img src="' + esc(u) + '" alt="" loading="lazy">').join('') + '</div>' : '') + (p.song ? msbHTML(p) : '') + '</div></article>'; }
+  const nm = who.name || o.name || who.handle || o.handle, hd = who.handle || o.handle, x = !!(p.id && p.author); if (x) MPX[p.id] = { p, o };
+  const ctx = p.repost && p.repost.by ? '<p class="mp-ctx">' + icn(MI.rp, 14) + ' ' + esc(p.repost.me ? 'You' : (p.repost.by.name || '@' + p.repost.by.handle)) + ' reposted</p>' : p.pinned ? '<p class="mp-ctx">' + icn(MI.pin, 14) + ' Pinned</p>' : '';
+  return '<article class="pf-post"' + (x ? ' data-mp="' + esc(p.id) + '"' : '') + '>' + ctx + '<span class="pf-pav">' + avHTML(who.avatar || o.avatar, nm) + '</span><div class="pf-pb"><p class="pf-phd"><b>' + esc(nm) + '</b> <small>@' + esc(hd) + (at ? ' · ' + esc(ago(at)) : '') + (p.edited ? ' · Edited' : '') + '</small></p>' + (txt ? '<p class="pf-pt">' + (x ? mText(txt) : esc(txt)) + '</p>' : '')
+    + (p.poll ? mPoll(p) : '') + (imgs.length ? '<div class="pf-pimgs n' + imgs.length + '">' + imgs.map(u => '<img src="' + esc(u) + '" alt="" loading="lazy">').join('') + '</div>' : '') + (p.song ? msbHTML(p) : '')
+    + (p.quote ? mQuote(p.quote) : '') + (p.preview && !imgs.length && !p.quote ? mCard(p.preview) : '') + (x ? mActs(p) : '') + '</div></article>'; }
+/* bh-social-x: what a post can carry now, and its buttons (reply and like counts, repost, views, bookmark) */
+const MPX = {};
+const MI = { rp: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
+  bm: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>',
+  vw: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V12M10 20V6M16 20v-9M22 20H2"/></svg>',
+  re: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8.6 8.6 0 0 1-12.5 7.6L3 21l1.4-5.1A8.6 8.6 0 1 1 21 12z"/></svg>',
+  lk: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.6a4.5 4.5 0 0 1 8 2.9c0 6.1-8 11-8 11z"/></svg>',
+  pin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M15 3l6 6-3.5 1.5-4 4 .5 4.5-2 2-4-4-5 5 5-5-4-4 2-2 4.5.5 4-4z"/></svg>' };
+const mN = n => (n = +n || 0) >= 1e6 ? (n / 1e6).toFixed(1).replace(/\\.0$/, '') + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\\.0$/, '') + 'K' : n ? String(n) : '';
+/* text: @mentions open the profile, #hashtags search for posts with them, https links open */
+const mText = t => esc(t).replace(/\\bhttps:\\/\\/[^\\s<]+[^\\s<.,;:!?)'"]/g, u => '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + (u.length > 48 ? u.slice(0, 46) + '…' : u) + '</a>')
+  .replace(/(^|[\\s(])@([a-z0-9_.]{2,20})/gi, (m, a, h) => a + '<button class="mp-at" data-mention="' + h.toLowerCase().replace(/\\.+$/, '') + '">@' + h + '</button>')
+  .replace(/(^|[^\\p{L}\\p{N}_&#/;="])#([\\p{L}\\p{N}_]{1,50})/gu, (m, a, g) => /\\p{L}/u.test(g) ? a + '<button class="mp-tag" data-htag="' + esc(g.toLowerCase()) + '">#' + g + '</button>' : m);
+const mLeft = t => { const s = (t - Date.now()) / 1000; return s <= 0 ? 'Final results' : s < 3600 ? Math.max(1, Math.round(s / 60)) + ' min left' : s < 86400 ? Math.round(s / 3600) + ' h left' : Math.round(s / 86400) + (Math.round(s / 86400) === 1 ? ' day left' : ' days left'); };
+function mPoll(p) { const P = p.poll; if (!P || !Array.isArray(P.options)) return ''; const foot = '<p class="mp-pf">' + (P.total || 0) + ((P.total || 0) === 1 ? ' vote' : ' votes') + ' · ' + (P.closed ? 'Final results' : mLeft(P.ends)) + '</p>';
+  if (!P.results) { const mine = !!(st.prof && p.author && st.prof.username === p.author.handle), can = !!auth.currentUser && !P.closed && P.voted == null && !mine;
+    return '<div class="mp-pl">' + P.options.map((o, i) => '<button class="mp-po" data-mvote="' + esc(p.id) + '" data-i="' + i + '"' + (can ? '' : ' disabled') + '>' + esc(o.text) + '</button>').join('') + foot + '</div>'; }
+  const max = Math.max.apply(null, [0].concat(P.options.map(o => o.votes || 0)));
+  return '<div class="mp-pl">' + P.options.map((o, i) => { const pct = P.total ? Math.round((o.votes || 0) / P.total * 100) : 0; return '<div class="mp-pr' + (max > 0 && o.votes === max ? ' top' : '') + '"><i style="width:' + pct + '%"></i><span>' + esc(o.text) + (P.voted === i ? ' ✓' : '') + '</span><b>' + pct + '%</b></div>'; }).join('') + foot + '</div>'; }
+function mQuote(q) { if (!q || q.unavailable) return '<div class="mp-q un">This post is unavailable.</div>'; const a = q.author || {}, m = (q.media || [])[0];
+  return '<div class="mp-q" data-mention="' + esc(a.handle || '') + '"><div class="mp-qh">' + avHTML(a.avatar, a.name || a.handle) + '<b>' + esc(a.name || a.handle) + '</b><small>@' + esc(a.handle) + ' · ' + esc(ago(q.created)) + '</small></div>' + (q.text ? '<p class="mp-qt">' + esc(q.text) + '</p>' : '') + (m && m.url ? '<div class="mp-qi" style="' + bgu(m.url) + '"></div>' : '') + '</div>'; }
+const mCard = v => !v || !v.title || !safeHref(v.url) ? '' : '<a class="mp-card" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">' + (v.image && /^\\/v1\\/pub\\/links\\/[a-f0-9]{24}\\.(webp|jpg|png)$/.test(v.image) ? '<span class="mp-ci" style="' + bgu(v.image) + '"></span>' : '') + '<span class="mp-ct"><small>' + esc(v.site || v.host) + '</small><b>' + esc(v.title) + '</b>' + (v.description ? '<span>' + esc(v.description) + '</span>' : '') + '</span></a>';
+const mActs = p => '<div class="mp-acts"><span class="mp-a" aria-label="' + (p.replies || 0) + ' replies">' + MI.re + mN(p.replies) + '</span><button class="mp-a lk' + (p.liked ? ' on' : '') + '" data-mlk="' + esc(p.id) + '" aria-pressed="' + !!p.liked + '" aria-label="Like">' + MI.lk + mN(p.likes) + '</button>'
+  + '<button class="mp-a rp' + (p.reposted ? ' on' : '') + '" data-mrp="' + esc(p.id) + '" aria-pressed="' + !!p.reposted + '" aria-label="Repost">' + MI.rp + mN((p.reposts || 0) + (p.quotes || 0)) + '</button><span class="mp-a" aria-label="' + (p.views || 0) + ' views">' + MI.vw + mN(p.views) + '</span>'
+  + '<button class="mp-a bm' + (p.bookmarked ? ' on' : '') + '" data-mbm="' + esc(p.id) + '" aria-pressed="' + !!p.bookmarked + '" aria-label="Bookmark">' + MI.bm + '</button></div>';
+function mRepaint(id) { const X = MPX[id]; if (!X) return; document.querySelectorAll('[data-mp="' + id + '"]').forEach(el => { const d = document.createElement('div'); d.innerHTML = postHTML(X.p, X.o); el.replaceWith(d.firstElementChild); }); }
+async function mAct(t) { const id = t.dataset.mrp || t.dataset.mbm || t.dataset.mvote || t.dataset.mlk, X = MPX[id]; if (!X) return; const p = X.p, path = '/v1/posts/' + encodeURIComponent(id);
+  if (!auth.currentUser) return signIn();
+  try {
+    if (t.dataset.mvote) { const j = await apiM('POST', path + '/vote', { choice: +t.dataset.i }); p.poll = j.poll; toast('Vote counted'); }
+    else if (t.dataset.mlk) { const j = await apiM(p.liked ? 'DELETE' : 'POST', path + '/like'); p.liked = j.liked; p.likes = j.likes; }
+    else if (t.dataset.mbm) { const j = await apiM(p.bookmarked ? 'DELETE' : 'POST', path + '/bookmark'); p.bookmarked = j.bookmarked; toast(j.bookmarked ? 'Added to your Bookmarks' : 'Removed from your Bookmarks');
+      if (st.bmk && st.bmC && !j.bookmarked) { st.bmC.posts = st.bmC.posts.filter(x => x.id !== id); return renderBookmarks(); } }
+    else if (t.dataset.mrp) { return sheet(null, [{ label: p.reposted ? 'Undo repost' : 'Repost', icon: MI.rp, run: async () => { try { const j = await apiM(p.reposted ? 'DELETE' : 'POST', path + '/repost'); p.reposted = j.reposted; p.reposts = j.reposts; toast(j.reposted ? 'Reposted' : 'Repost undone'); mRepaint(id); } catch (e) { toast(e.message); } } }]); }
+  } catch (e) { toast(e.message); }
+  mRepaint(id); }
+/* taps on a post's links and buttons (before the row's own tap) */
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-mention],[data-htag],[data-mrp],[data-mbm],[data-mvote],[data-mlk]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  if (t.dataset.mention != null) { if (t.dataset.mention) rGo('#/u/' + encodeURIComponent(t.dataset.mention)); return; }
+  if (t.dataset.htag) { rClear(); st.acct = false; st.pset = false; st.aed = false; st.open = null; st.proj = null; st.tab = 'search'; st.q = '#' + t.dataset.htag; st.sqt = 'posts'; st.sr = null; render(); V.scrollTop = 0; return; }
+  mAct(t); }, true);
+/* Bookmarks (#/bookmarks): posts you saved; only you see them */
+function renderBookmarks() { const top = '<div class="pf ap-nodata"><div class="pf-bar solid"><button class="ap-fb" id="bmback" aria-label="Back">' + I.chevL + '</button><b class="ap-bt">Bookmarks</b></div>';
+  if (!auth.currentUser) { V.innerHTML = top + '<div class="empty"><p><b>Sign in to see your bookmarks</b></p><button class="btn" id="si">Sign in with Google</button></div></div>'; $('#si').onclick = signIn; $('#bmback').onclick = rBack; return; }
+  const c = st.bmC && st.bmC.uid === auth.currentUser.uid ? st.bmC : (st.bmC = { uid: auth.currentUser.uid, busy: true, posts: [], next: null, err: null }); if (c.busy && !c.started) { c.started = true; bmMore(c, true); }
+  V.innerHTML = top + '<p class="mp-note">Only you can see your bookmarks.</p>' + (c.busy && !c.posts.length ? '<div class="empty">Loading…</div>' : c.err && !c.posts.length ? pfEmpty('Bookmarks didn’t load', c.err.message) : !c.posts.length ? pfEmpty('Save posts for later', 'Tap the bookmark on a post to keep it here.')
+    : c.posts.map(p => postHTML(p, p.author || {})).join('') + (c.next ? '<button class="btn ghost pf-moreb" id="bmmore">Show more</button>' : '')) + '</div>';
+  $('#bmback').onclick = rBack; const mb = $('#bmmore'); if (mb) mb.onclick = () => { mb.disabled = true; bmMore(c); }; }
+async function bmMore(c, first) { c.busy = true; try { const j = await api('/v1/me/bookmarks' + (!first && c.next ? '?cursor=' + encodeURIComponent(c.next) : '')); c.posts = first ? (j.posts || []) : c.posts.concat(j.posts || []); c.next = j.next || null; c.err = null; } catch (e) { c.err = e; } c.busy = false; if (st.bmk) renderBookmarks(); }
 /* song posts (bh-songposts): their own small player, in the post's theme ("current" = this app's theme). Playing it pauses the
    app's player and the app's player playing stops it. A play counts after 30 s (or the whole of a shorter song). */
 const MSB = { a: null, id: null, heard: 0, last: 0, counted: false, posts: {} };
@@ -3000,7 +3068,7 @@ document.addEventListener('click', async e => { const b = e.target.closest && e.
     try { await apiM(on ? 'POST' : 'DELETE', '/v1/posts/' + encodeURIComponent(p.id) + '/save', on ? {} : undefined); p.song.saved = on; l.textContent = on ? 'In your library' : 'Add to library'; toast(on ? 'Added to your library. It shows in Compass Music Player on your computer.' : 'Removed from your library'); } catch (x) { toast(x.message || 'Couldn’t do that'); } } });
 document.addEventListener('input', e => { const r = e.target; if (!(r.classList && r.classList.contains('msb-s'))) return; const b = r.closest('.msb'); MSB.drag = true; clearTimeout(MSB.dt); MSB.dt = setTimeout(() => { MSB.drag = false; }, 300);
   if (MSB.id === b.dataset.msb && MSB.a) MSB.a.currentTime = +r.value; else msbPlay(b, +r.value); });
-function pfWire(o) { V.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => { st.ptab = b.dataset.ptab; pfTabPaint(); });
+function pfWire(o) { V.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => { st.ptab = b.dataset.ptab; pfTabPaint(); }); { const bm = $('#pfbmk'); if (bm) bm.onclick = () => rGo('#/bookmarks'); }
   if (o.me) { $('#pfset').onclick = () => { st.pset = true; render(); V.scrollTop = 0; }; $('#pfedit').onclick = pfEditSheet; const pk = $('#pfpick'); if (pk) pk.onclick = pfEditSheet;
     $('#avpick').onclick = () => pickFile(f => pfPic('avatar', f)); $('#banpick').onclick = () => pickFile(f => pfPic('banner', f)); $('#apsw').onclick = () => apSwitch(!st.prof.artist_on); $('#apedit').onclick = apEdit; return; }
   $('#pfback').onclick = rBack; const url = location.origin + '/app#/u/' + encodeURIComponent(o.handle);
@@ -3152,7 +3220,7 @@ async function aedSave() { const S = st.aedS, d = S.d, b = $('#aedsave'), m = $(
   catch (e) { S.msg = { c: 'bad', t: (nameErr ? nameErr.message + ' ' : '') + e.message }; }
   if (st.aed && st.aedS === S) aedRe(); }
 /* ===== bh-artist-web (end) ===== */
-auth.onAuthStateChanged(u => { if (u) { setTimeout(hubStart, 0); setTimeout(buyReturn, 0); } else hubStop(); st.mine = null; st.cloud = null; st.prof = null; st.folder = null; st.mineTried = false; st.pset = false; st.aed = false; st.aedS = null; st.postC = null; render(); if (u) loadProfile().then(p => { render(); const k = 'compass.askedName.' + u.uid; let asked = false; try { asked = !!localStorage.getItem(k); } catch (e) { } if (!p.username && !st.profErr && !asked) { try { localStorage.setItem(k, '1'); } catch (e) { } st.acct = true; render(); } }); });
+auth.onAuthStateChanged(u => { if (u) { setTimeout(hubStart, 0); setTimeout(buyReturn, 0); } else hubStop(); st.mine = null; st.cloud = null; st.prof = null; st.folder = null; st.mineTried = false; st.pset = false; st.aed = false; st.aedS = null; st.postC = null; st.bmC = null; render(); if (u) loadProfile().then(p => { render(); const k = 'compass.askedName.' + u.uid; let asked = false; try { asked = !!localStorage.getItem(k); } catch (e) { } if (!p.username && !st.profErr && !asked) { try { localStorage.setItem(k, '1'); } catch (e) { } st.acct = true; render(); } }); });
 routeParse(); if (st.artist || st.openRouted) st.tab = 'store'; /* bh-artist-web: opened from a link to #/artist/<handle> (or #/u/<handle>) */
 render();
 </script></body></html>`;
