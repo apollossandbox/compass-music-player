@@ -7,6 +7,7 @@ Stickers and tape go on the **outside** of the package, on the jewel case or shr
   - **Hype stickers:** round or rectangular, "Includes the hit…", "Featuring…", the price sticker; your text, colour and image.
   - **Seals:** tape across the case's opening edge, so the case looks sealed, like Kanye West's *Yeezus* (orange tape over the right edge of a clear case). Opening the case in 3D breaks or peels the seal.
   - **Tape:** strips of tape (clear, coloured, masking) at any angle.
+  - **UPC / barcode sticker:** the white barcode label from the back of a real CD or record. For now it is a generic barcode (a made-up pattern, not a real or scannable code) with the number left blank. Real UPC numbers come later, with distribution.
   - **Your own sticker:** any image, cut to its shape (transparent PNG) or a round or rounded-square die-cut.
 - **Where:** placed in 3D on the case or sleeve. They sit on top of the panels; a blank panel (Insert off) still shows its stickers on the clear case.
 - **Both CD and vinyl**, in Simple (a Stickers tile) and Advanced (a Stickers panel). They show in the CD Player, the viewer, exports (MP4, full CD export) and on the web and phone 3D CD.
