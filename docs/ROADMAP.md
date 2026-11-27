@@ -131,3 +131,11 @@ The CD creator already has the parts this needs: print sheets with bleed, a 3D m
   - drag songs, covers and exports from projects into drawer folders;
   - copy or move between folders, projects and albums.
   It is the one file manager for everything in Compass Music Player, on desktop first, then web and phone.
+  - **Model: Unreal Engine's Content Drawer/Browser** (the owner's inspiration):
+    - a bottom panel that slides up from anywhere with Ctrl+Space and can be docked to stay open;
+    - a folder tree on the left (the five type folders, then per-project folders) and an asset grid of thumbnails on the right, with a size slider and a list view;
+    - type filters (Audio, Images, Covers, CDs, Vinyls, PSDs), search, and a path bar;
+    - drag assets straight into whatever is open (tracklist, disc, cover, Creator layer);
+    - dropping one onto a folder asks **Move here / Copy here**;
+    - right-click: Show in folder (where it's used), Duplicate, Rename, Delete, Reveal on disk;
+    - a "used by" view showing which projects use an asset.
