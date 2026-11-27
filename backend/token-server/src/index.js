@@ -20,7 +20,8 @@ import { mobilePage } from './mobile.js';
 import { cloudRoute } from './cloud.js';
 import { profilesRoute } from './profiles.js';
 import { searchRoute } from './search.js'; // people and posts search: /v1/search (bh-social2)
-import { postsRoute, postsCleanup } from './posts.js'; // the Social page's posts: /v1/posts, /v1/feed, /v1/u/:handle/posts (bh-social)
+import { postsRoute, postsCleanup } from './posts.js';
+import { feed2Route } from './feed2.js'; // reposts, bookmarks, polls, pins, edits, views, Trending, link pictures (bh-social-x) // the Social page's posts: /v1/posts, /v1/feed, /v1/u/:handle/posts (bh-social)
 import { artistsRoute, artistNames } from './artists.js';
 import { msgRoute, ChatRoom, msgCleanup } from './messages.js';
 import { hit, clientIp, slowDown, parseRange } from './limits.js';
@@ -109,7 +110,8 @@ async function mint(env, uid, release, origin, detail) {
   return { token: tok, size: rel.size };
 }
 
-async function route(req, env) {
+async function route(req, env, ctx) {
+  const waitUntil = p => { if (ctx && ctx.waitUntil) ctx.waitUntil(p); else return p; }; // work after the answer (link previews)
   const url = new URL(req.url), p = url.pathname, m = req.method;
   { const sr = await shareRoute(req, env, { json, fail, firebaseUser }); if (sr) return sr; }
   if (m === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, PUT, DELETE' } });
@@ -142,7 +144,8 @@ async function route(req, env) {
   { const ch = await chartsRoute(req, env, p, m, { json, fail, firebaseUser, isAdmin, mint, hit, clientIp, slowDown, PAGE_HDRS }); if (ch) return ch; } // checkout, Stripe webhook, buy page, sales (src/charts.js); each checks sign-in itself
   { const ar = await artistsRoute(req, env, p, m, { json, fail, firebaseUser, isAdmin: u => isAdmin(u, env) }); if (ar) return ar; } // artist pages (src/artists.js)
   { const se = await searchRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env) }); if (se) return se; } // search (src/search.js)
-  { const po = await postsRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env), isAdmin: u => isAdmin(u, env) }); if (po) return po; } // posts and the feed (src/posts.js); before profiles, which owns the rest of /v1/u/ and /v1/pub/
+  { const fx = await feed2Route(req, env, { json, fail, signedIn: () => firebaseUser(req, env), waitUntil }); if (fx) return fx; } // the X side of the feed (src/feed2.js); before posts
+  { const po = await postsRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env), isAdmin: u => isAdmin(u, env), waitUntil }); if (po) return po; } // posts and the feed (src/posts.js); before profiles, which owns the rest of /v1/u/ and /v1/pub/
   { const pr = await profilesRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env), isAdmin: u => isAdmin(u, env) }); if (pr) return pr; } // profiles, follows, blocks (src/profiles.js; some work signed out)
   { const hr = await hubRoute(req, env, p, m, { firebaseUser, json, fail, streamLink }); if (hr) return hr; } // Compass Connect (src/hub.js); checks sign-in itself
   { const mr = await msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fail }); if (mr) return mr; } // encrypted messages (src/messages.js); checks sign-in itself
@@ -305,7 +308,7 @@ async function route(req, env) {
 }
 
 export default {
-  async fetch(req, env) { let r; try { r = await route(req, env); } catch (e) { r = fail(500, env.DEV_AUTH === '1' ? 'Server error: ' + e.message : 'Server error'); }
+  async fetch(req, env, ctx) { let r; try { r = await route(req, env, ctx); } catch (e) { r = fail(500, env.DEV_AUTH === '1' ? 'Server error: ' + e.message : 'Server error'); }
     if (r.status !== 101 && !r.webSocket) { try { r.headers.set('strict-transport-security', HSTS); } catch (e) { r = new Response(r.body, r); r.headers.set('strict-transport-security', HSTS); } } return r; },
   async scheduled(ev, env, ctx) { ctx.waitUntil(msgCleanup(env).catch(() => 0)); ctx.waitUntil(postsCleanup(env).catch(() => 0)); /* song uploads never posted */ ctx.waitUntil(mpuCleanup(env).catch(() => 0)); ctx.waitUntil(relayCleanup(env).catch(() => 0)); ctx.waitUntil(env.DB.prepare('DELETE FROM ws_tickets WHERE expires < ?').bind(Date.now()).run().catch(() => 0)); }, // hourly: also abandoned big uploads and old socket tickets // hourly: files sent in chats are deleted after one week
 };
