@@ -35,6 +35,16 @@ class_name = "DeviceHub"
 [[migrations]]
 tag = "v2-devicehub"
 new_sqlite_classes = ["DeviceHub"]
+# Calls (bh-calls): one Durable Object per user delivers ring, answer and the encrypted signaling to their devices (src/calls.js, class CallBox)
+[[durable_objects.bindings]]
+name = "CALLBOX"
+class_name = "CallBox"
+
+[[migrations]]
+tag = "v3-callbox"
+new_sqlite_classes = ["CallBox"]
+# Optional secrets for calls: TURN_KEY_ID and TURN_KEY_TOKEN (Cloudflare dashboard › Realtime › TURN › Create) let calls relay
+# through Cloudflare TURN when the two devices can't reach each other directly; without them calls use STUN only.
 # Optional secret (wrangler secret put): MSG_PEPPER keys the PIN-backup checks; without it the TOKEN_KEY is used.
 
 # hourly cleanup: files sent in chats are deleted after one week

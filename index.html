@@ -11578,7 +11578,7 @@ function msgPaintConvHead() {
   const o = msgOther(c), P = c.kind === 'dm' && o.handle ? UI.soc.people[o.handle] || { handle: o.handle } : null, typing = (c.members || []).some(x => x.typing), warn = (c.members || []).some(x => M.changed[x.uid]);
   el.innerHTML = `<button class="soc-ib sm-backb" data-act="msg-close" aria-label="Back to chats" title="Back to chats">${ico('chevL', 18)}</button>${c.kind === 'group' ? `<span class="po-av grp">${ico('people', 20)}</span>` : `<button class="po-avb" data-act="soc-prof" data-k="${esc(o.handle || '')}">${socAv(P || {})}</button>`}
     <div class="mc-who"><b>${esc(msgName(c))}</b><small>${typing ? 'typing…' : c.kind === 'group' ? plural((c.members || []).length, 'member') : o.handle ? '@' + esc(o.handle) : ''}</small></div><span class="grow"></span>
-    <button class="soc-ib" data-act="msg-verify" title="Safety number" aria-label="Safety number">${ico('lock', 17)}</button><button class="soc-ib" data-act="msg-cmenu" data-k="${esc(c.id)}" title="More" aria-label="More">${ico('dots', 18)}</button>
+    ${typeof callHeadBtns === 'function' ? callHeadBtns(c) : ''}<button class="soc-ib" data-act="msg-verify" title="Safety number" aria-label="Safety number">${ico('lock', 17)}</button><button class="soc-ib" data-act="msg-cmenu" data-k="${esc(c.id)}" title="More" aria-label="More">${ico('dots', 18)}</button>
     ${warn ? `<div class="mc-warn">${ico('alert', 15)} Someone's message keys changed since you last talked. Check the safety number.</div>` : ''}${M.verify ? `<div class="mc-safe" id="soc-safe">Working out the safety number…</div>` : ''}`;
   if (M.verify) msgSafety(c);
 }
@@ -11599,7 +11599,8 @@ function msgPaintConvBody(stick) {
   if (!st || !st.loaded) { el.innerHTML = st && st.err ? `<div class="soc-empty sm"><p>${esc(st.err)}</p></div>` : '<div class="soc-empty sm"><span class="soc-spin"></span></div>'; return; }
   const people = Object.fromEntries((c && c.members || []).map(x => [x.uid, x])), group = c && c.kind === 'group', other = c && msgOther(c);
   const seenBy = other && other.lastRead, out = []; let day = '', prev = null;
-  for (const m of st.list) {
+  for (const m of typeof callRows === 'function' ? callRows(M.open, st.list, st.more) : st.list) {
+    if (m.callRow) { const d = msgDay(m.at); if (d !== day) { out.push(`<div class="mb-day"><span>${esc(d)}</span></div>`); day = d; } out.push(callLineHTML(m.callRow)); prev = null; continue; } /* bh-calls: "Missed call", "Call · 3:12" */
     const p = M.plain.get(m.id + ':' + m.ver); if (!p || p.hidden) continue; const mine = m.sender === M.uid, d = msgDay(m.at);
     if (d !== day) { out.push(`<div class="mb-day"><span>${esc(d)}</span></div>`); day = d; prev = null; }
     const first = !prev || prev.sender !== m.sender || m.at - prev.at > 5 * 60e3; prev = m;
@@ -14243,6 +14244,7 @@ function renderSettings(m) {
       ${setRow('Message notifications', 'New messages pop up in the corner, with Reply, Open and Mute. Not for the chat you have open.', sw('msgToasts', P.msgToasts !== false, 'Message notifications'))}
       ${setRow('Likes, replies and follows', 'They pop up in the corner too.', sw('socToasts', P.socToasts !== false, 'Social notifications'))}
       ${setRow('Do not disturb', 'No pop-ups at all. The counts on Feed still show.', sw('dnd', !!P.dnd, 'Do not disturb'))}
+      ${typeof callSetRows === 'function' ? callSetRows(P) : ''}
     </section>
     <section class="set-card box"><h2>CD Player</h2>
       ${setRow('Show the CD when idle', 'When music is playing and the app is idle for a while, the playing CD appears in the viewer. Move the mouse to show the controls again.', seg('setidle', [['0', 'Off'], ['30', '30 s'], ['60', '1 min'], ['120', '2 min'], ['300', '5 min']], String(P.idleCd === undefined ? 60 : P.idleCd), 'pref-idle'))}
@@ -18724,3 +18726,4 @@ document.addEventListener('drop', e => { if (!sxOn() || !(e.target instanceof El
     for (const f of fs.slice(1)) await cdAddImageTo(f, P.sheet); })(); }, true);
 /* ==== bh-simple:js:end ==== */
 </script>
+<script src="page/calls.js"></script>
