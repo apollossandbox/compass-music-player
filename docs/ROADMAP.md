@@ -117,3 +117,8 @@ The CD creator already has the parts this needs: print sheets with bleed, a 3D m
 3. Free storage limit per account.
 4. Whether exclusives remove the beat from the store automatically. Suggested: yes.
 5. Which countries payouts launch in (Stripe Connect availability).
+
+## 2027: CD Creator overhaul (owner, 2026-11-27)
+- Later in 2027 the CD Creator gets a massive overhaul of its editor and style. Until then: CD panels can be left blank (Insert parent layer), and vinyl stays as it is.
+- The 3D CD editor and the Launcher stay on desktop and web only; on phones they may become a separate app.
+- The iPad app ($6.99) gets every desktop feature; see `plan-pricing.md`.
