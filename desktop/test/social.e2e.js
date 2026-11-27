@@ -346,7 +346,7 @@ const dataUrl = b => 'data:image/png;base64,' + b.toString('base64');
   await A.w.click('#soc-q'); await A.w.keyboard.type('bo');
   ok('search: live results under the field, people first', await until(A, () => { const r = document.querySelector('#soc-qres'); return r && !r.hidden && /People/.test(r.textContent) && /@bob/.test((r.querySelector('.ss-ri') || {}).textContent || ''); }, null, 10000));
   await A.w.keyboard.type('b'); /* "bob": posts too */
-  ok('search: posts after people', await until(A, () => { const r = document.querySelector('#soc-qres'), t = r ? r.textContent : ''; return /People/.test(t) && /Posts/.test(t) && t.indexOf('People') < t.indexOf('Posts'); }, null, 10000));
+  ok('search: posts after people', await until(A, () => { const r = document.querySelector('#soc-qres'), t = r ? r.textContent : ''; return UI.soc.qr.q === 'bob' && !UI.soc.qr.busy && /People/.test(t) && /Posts/.test(t) && t.indexOf('People') < t.indexOf('Posts'); }, null, 10000));
   await shot(A, 'search-live-1500');
   await A.w.keyboard.press('ArrowDown');
   ok('search: arrow keys move through the results', await A.w.evaluate(() => document.querySelector('#soc-qres .ss-ri.on') && document.querySelector('#soc-qres .ss-ri.on').getAttribute('aria-selected') === 'true' && document.querySelector('#soc-q').getAttribute('aria-activedescendant') === 'soc-qi-0'));
@@ -363,7 +363,7 @@ const dataUrl = b => 'data:image/png;base64,' + b.toString('base64');
   await A.w.click('#soc-fb .sr-people .sp-fol'); ok('search: Following asks before unfollowing', await until(A, () => UI.modal && UI.modal.kind === 'confirm')); await A.w.click('#modal [data-act="close-modal"]');
   await A.w.click('#soc-fh [data-act="soc-back"]'); ok('search: Back leaves the results', await until(A, () => socScr().k !== 'search'));
   await A.w.setViewportSize({ width: 1100, height: 700 }); await sleep(500);
-  ok('search: in a small window the sidebar has a search button that opens the full view', await A.w.evaluate(() => getComputedStyle(document.querySelector('.ss-qbtn')).display !== 'none' && getComputedStyle(document.querySelector('.ss-qf')).display === 'none'));
+  ok('search: in a small window the sidebar has a search button that opens the full view', await A.w.evaluate(() => getComputedStyle(document.querySelector('.ss-qbtn')).display !== 'none' && getComputedStyle(document.querySelector('.soc-side .ss-qf')).display === 'none'));
   await A.w.click('.ss-qbtn'); ok('search: its field takes the typing', await until(A, () => socScr().k === 'search' && document.activeElement && document.activeElement.id === 'soc-q2'));
   await A.w.evaluate(() => { UI.soc.stack = []; socPaintFeed(); }); await A.w.setViewportSize({ width: 1500, height: 900 }); await sleep(400);
 

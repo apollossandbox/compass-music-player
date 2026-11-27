@@ -2347,7 +2347,7 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .ntc-s { margin: 3px 0 0; font-size: 14px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ntc-x { margin: -4px -4px 0 0; } .ntc-a { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 52px; } .ntc-r { display: flex; gap: 6px; padding-left: 52px; } .ntc-r .field { flex: 1; min-width: 0; font-size: 15px; }
 .ntc-msg { border-left: 4px solid var(--soc-acc, var(--accent)); }
-@media (max-width: 1360px) { .ss-qf, .ss-res { display: none !important; } .ss-qbtn { display: flex; } .sp-fol { min-width: 96px; } }
+@media (max-width: 1360px) { .soc-side .ss-qf, .soc-side .ss-res { display: none !important; } .ss-qbtn { display: flex; } .sp-fol { min-width: 96px; } }
 
 /* the status cell (status + DAW logo) is one column: hide it wherever the status is hidden */
 .list.ro .row .stw, .art-songs .row .stw { display: none !important; }
@@ -12032,7 +12032,10 @@ function ntSocNew(items, onNotif) { const top = items.reduce((a, x) => Math.max(
   const what = { like: 'liked your post', reply: 'replied to your post', follow: 'followed you', request: 'wants to follow you' };
   items.filter(x => x.at > base && what[x.kind]).slice(0, 3).reverse().forEach(x => ntShow({ id: 's:' + x.kind + ':' + (x.reply ? x.reply.id : x.post ? x.post.id : '') + ':' + (x.who && x.who.handle) + ':' + x.at, kind: 'soc', sk: x.kind, who: x.who || {}, text: what[x.kind], sub: x.reply ? x.reply.text : x.post ? (x.post.song ? '♪ ' + x.post.song + (x.post.text ? ' · ' : '') : '') + (x.post.text || '') : '', post: x.reply ? x.reply.id : x.post ? x.post.id : null })); }
 function ntEls() { let el = $('#ntstack'); if (!el) { el = document.createElement('div'); el.id = 'ntstack'; el.className = 'ntstack'; el.setAttribute('aria-live', 'polite'); el.setAttribute('aria-label', 'Notifications'); document.body.appendChild(el);
-  el.addEventListener('pointerenter', () => { NT.hover = true; NT.list.forEach(n => clearTimeout(n.t)); }); el.addEventListener('pointerleave', () => { NT.hover = false; NT.list.forEach(ntTimer); }); el.addEventListener('focusin', () => { NT.hover = true; NT.list.forEach(n => clearTimeout(n.t)); }); } return el; }
+  /* the stack itself lets clicks through (pointer-events: none), so hovering is read from the cards: over one, the timers wait */
+  el.addEventListener('pointerover', () => { if (NT.hover) return; NT.hover = true; NT.list.forEach(n => clearTimeout(n.t)); });
+  el.addEventListener('pointerout', e => { if (e.relatedTarget instanceof Element && e.relatedTarget.closest('#ntstack .ntc')) return; NT.hover = false; NT.list.forEach(ntTimer); }); el.addEventListener('focusin', () => { NT.hover = true; NT.list.forEach(n => clearTimeout(n.t)); });
+  el.addEventListener('focusout', e => { if (e.relatedTarget instanceof Element && el.contains(e.relatedTarget)) return; NT.hover = false; NT.list.forEach(ntTimer); }); } return el; }
 function ntTimer(n) { clearTimeout(n.t); if (NT.hover || n.replying) return; n.t = setTimeout(() => ntClose(n.id), n.kind === 'msg' ? 8000 : 6000); }
 function ntShow(n) { if (NT.list.some(x => x.id === n.id)) return; n.at = Date.now(); NT.list.push(n); while (NT.list.length > 3) { const o = NT.list.shift(); clearTimeout(o.t); } ntTimer(n); ntPaint(); }
 function ntClose(id) { const n = NT.list.find(x => x.id === id); if (!n) return; clearTimeout(n.t); NT.list = NT.list.filter(x => x !== n); const el = $(`#ntstack .ntc[data-id="${CSS.escape(id)}"]`); if (el) { el.classList.add('out'); setTimeout(ntPaint, 180); } else ntPaint(); }
