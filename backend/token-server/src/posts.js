@@ -3,7 +3,10 @@
 // too; a private profile's only by its approved followers and itself. A block (either way) hides posts both ways.
 //   POST   /v1/posts {text, media: [{data: 'data:image/(webp|jpeg|png);base64,...'}], release?, reply_to?}   → { ok, post }   (signed in, needs a @handle)
 //          text up to 500 characters; up to 4 pictures of up to 1.5 MB each (checked by their bytes, not their names); release = a listed Store release
-//   GET    /v1/feed?cursor=                  → { posts, next }: your posts and those of people you follow (approved), newest first   (signed in)
+//   GET    /v1/feed?tab=following&cursor=    → { posts, next }: your posts and those of people you follow (approved), newest first   (signed in)
+//          tab=friends: only friends' posts (mutual follows), newest first. tab=foryou: ranked (src/rank.js), the cursor holds the
+//          moment it was ranked for, so the pages that follow come from the same ranking. No tab = following (older apps).
+//          Muted people (024) are left out of every tab and of Explore.
 //   GET    /v1/u/:handle/posts?cursor=       → { posts, next }: someone's posts, newest first                                       (optional)
 //   GET    /v1/posts/:id                     → { post, replies } (replies oldest first)                                             (optional)
 //   DELETE /v1/posts/:id                     the author or an admin; its pictures and likes go with it
@@ -37,6 +40,8 @@
 import { pngSize, jpegSize, webpSize, getProfileByHandle, relation } from './profiles.js';
 import { artistNames } from './artists.js';
 import { hit, clientIp, slowDown, parseRange } from './limits.js';
+import { mutesOn, notMuted } from './profiles.js';
+import { rankForYou, rankCursor, readRankCursor } from './rank.js';
 
 export const MAX_TEXT = 500, MAX_MEDIA = 4, MAX_PIC = 1.5 * 1024 * 1024, PAGE = 20, MAX_REPLIES = 200, MAX_SIDE = 8192;
 const EXT_TYPES = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
@@ -121,7 +126,7 @@ const COLS = `x.*, p.handle a_handle, p.name a_name, p.avatar a_avatar, p.verifi
 // nobody sees posts across a block, whichever side made it
 const NOBLOCK = `NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.uid = ?1 AND b.blocked = x.uid) OR (b.uid = x.uid AND b.blocked = ?1))`;
 // a private author's posts: to approved followers and to the author
-const SEEN = `(p.private = 0 OR x.uid = ?1 OR EXISTS (SELECT 1 FROM follows f WHERE f.follower = ?1 AND f.followee = x.uid AND f.state = 'ok'))`;
+export const SEEN = `(p.private = 0 OR x.uid = ?1 OR EXISTS (SELECT 1 FROM follows f WHERE f.follower = ?1 AND f.followee = x.uid AND f.state = 'ok'))`;
 
 async function releasesOf(env, ids) {
   const want = [...new Set(ids.filter(Boolean))]; if (!want.length) return {};
@@ -142,7 +147,7 @@ async function postsOut(env, rows) {
     media: (() => { try { return (JSON.parse(r.media || '[]') || []).map(m => ({ url: pic(m.key), w: m.w, h: m.h })); } catch (e) { return []; } })(),
     release: r.release ? rels[r.release] || null : null, song: songOut(r), reply_to: r.reply_to || null, created: r.created, likes: r.likes, liked: !!r.a_liked, replies: r.replies }));
 }
-async function page(env, viewer, where, binds, cursor) {
+export async function page(env, viewer, where, binds, cursor) {
   const [cAt, cId] = cursorOf(cursor);
   const rows = (await env.DB.prepare(`SELECT ${COLS} FROM posts x JOIN profiles p ON p.uid = x.uid AND p.handle IS NOT NULL
     WHERE ${where} AND ${NOBLOCK} AND (x.created < ?2 OR (x.created = ?2 AND x.id < ?3)) ORDER BY x.created DESC, x.id DESC LIMIT ?4`).bind(viewer || '', cAt, cId, PAGE + 1, ...binds).all()).results;
@@ -151,6 +156,57 @@ async function page(env, viewer, where, binds, cursor) {
 }
 // one post the viewer may see (author has a handle, no block, private only to followers), or null
 const visible = (env, viewer, id) => env.DB.prepare(`SELECT ${COLS}, p.uid a_uid FROM posts x JOIN profiles p ON p.uid = x.uid AND p.handle IS NOT NULL WHERE x.id = ?2 AND ${NOBLOCK} AND ${SEEN}`).bind(viewer || '', id).first();
+
+/* ---------- "For you" (bh-social2): candidates and their numbers from D1; src/rank.js scores and mixes them ----------
+   Everything is read "as of" one moment (the cursor carries it): posts, likes, replies, plays and saves after it don't count,
+   so page 2 comes from the same ranking as page 1. Bounded: at most FY.max candidates per request, each query has a LIMIT. */
+export const FY = Object.freeze({ window: 7 * 864e5, popWindow: 3 * 864e5, affWindow: 30 * 864e5, inN: 200, outN: 100, own: 3, max: 400 });
+export async function forYou(env, viewer, cursor, now = Date.now()) {
+  const DB = env.DB, cur = cursor ? readRankCursor(cursor, now) : null, moment = cur ? cur.moment : now, offset = cur ? cur.offset : 0;
+  const NM = notMuted(await mutesOn(env), 'x.uid'), since = moment - FY.window;
+  const base = `FROM posts x JOIN profiles p ON p.uid = x.uid AND p.handle IS NOT NULL WHERE x.reply_to IS NULL AND x.created <= ?2 AND x.created > ?3 AND ${NOBLOCK} AND ${NM}`;
+  const FOL = `EXISTS (SELECT 1 FROM follows f WHERE f.follower = ?1 AND f.followee = x.uid AND f.state = 'ok')`, OUT = `p.private = 0 AND x.uid != ?1 AND NOT ${FOL}`;
+  const NET = `SELECT l.post id FROM post_likes l JOIN follows f ON f.follower = ?1 AND f.followee = l.uid AND f.state = 'ok' WHERE l.at > ?3 AND l.at <= ?2
+    UNION SELECT r.reply_to FROM posts r JOIN follows f ON f.follower = ?1 AND f.followee = r.uid AND f.state = 'ok' WHERE r.reply_to IS NOT NULL AND r.created > ?3 AND r.created <= ?2
+    UNION SELECT pp.post FROM post_plays pp JOIN follows f ON f.follower = ?1 AND f.followee = pp.uid AND f.state = 'ok' WHERE pp.at > ?3 AND pp.at <= ?2
+    UNION SELECT sv.post FROM post_saves sv JOIN follows f ON f.follower = ?1 AND f.followee = sv.uid AND f.state = 'ok' WHERE sv.at > ?3 AND sv.at <= ?2`;
+  const SEL = `SELECT x.id, x.uid, x.created, x.song IS NOT NULL sg, x.media IS NOT NULL pc, x.release IS NOT NULL rl`;
+  const [qIn, qOwn, qNet, qPop] = await DB.batch([
+    DB.prepare(`${SEL} ${base} AND ${FOL} ORDER BY x.created DESC LIMIT ?4`).bind(viewer, moment, since, FY.inN),
+    DB.prepare(`${SEL} ${base} AND x.uid = ?1 ORDER BY x.created DESC LIMIT ?4`).bind(viewer, moment, since, FY.own),
+    DB.prepare(`${SEL} ${base} AND ${OUT} AND x.id IN (SELECT id FROM (${NET}) LIMIT 1000) ORDER BY x.created DESC LIMIT ?4`).bind(viewer, moment, since, FY.outN),
+    DB.prepare(`${SEL} ${base} AND ${OUT} AND x.created > ?5 ORDER BY (x.likes + 3 * x.replies + x.plays) DESC, x.created DESC LIMIT ?4`).bind(viewer, moment, since, FY.outN, moment - FY.popWindow)]);
+  const rows = new Map(), add = (L, rel) => { for (const r of L.results) if (!rows.has(r.id) && rows.size < FY.max) rows.set(r.id, { ...r, rel }); };
+  add(qOwn, 'self'); add(qIn, 'in'); add(qNet, 'out'); add(qPop, 'out');
+  if (!rows.size) return { posts: [], next: null, moment };
+  const ids = JSON.stringify([...rows.keys()]), authors = JSON.stringify([...new Set([...rows.values()].map(r => r.uid))]), IDS = 'SELECT value FROM json_each(?1)';
+  const BYF = t => `JOIN follows f ON f.follower = ?3 AND f.followee = ${t}.uid AND f.state = 'ok'`;
+  const [cL, cR, cP, cS, proof, aff, fr] = await DB.batch([
+    DB.prepare(`SELECT post, COUNT(*) n FROM post_likes WHERE post IN (${IDS}) AND at <= ?2 GROUP BY post`).bind(ids, moment),
+    DB.prepare(`SELECT reply_to post, COUNT(*) n FROM posts WHERE reply_to IN (${IDS}) AND created <= ?2 GROUP BY reply_to`).bind(ids, moment),
+    DB.prepare(`SELECT post, COUNT(*) n FROM post_plays WHERE post IN (${IDS}) AND at <= ?2 GROUP BY post`).bind(ids, moment),
+    DB.prepare(`SELECT post, COUNT(*) n FROM post_saves WHERE post IN (${IDS}) AND at <= ?2 GROUP BY post`).bind(ids, moment),
+    DB.prepare(`SELECT post, COUNT(DISTINCT who) n FROM (SELECT l.post post, l.uid who FROM post_likes l ${BYF('l')} WHERE l.post IN (${IDS}) AND l.at <= ?2
+      UNION ALL SELECT r.reply_to, r.uid FROM posts r ${BYF('r')} WHERE r.reply_to IN (${IDS}) AND r.created <= ?2
+      UNION ALL SELECT pp.post, pp.uid FROM post_plays pp ${BYF('pp')} WHERE pp.post IN (${IDS}) AND pp.at <= ?2
+      UNION ALL SELECT sv.post, sv.uid FROM post_saves sv ${BYF('sv')} WHERE sv.post IN (${IDS}) AND sv.at <= ?2) GROUP BY post`).bind(ids, moment, viewer),
+    // the viewer's own actions on each candidate author's posts over the last 30 days: only to weigh them here, never kept
+    DB.prepare(`SELECT a, k, COUNT(*) n FROM (SELECT x.uid a, 'likes' k FROM post_likes l JOIN posts x ON x.id = l.post WHERE l.uid = ?1 AND l.at > ?3 AND l.at <= ?2
+      UNION ALL SELECT x.uid, 'replies' FROM posts r JOIN posts x ON x.id = r.reply_to WHERE r.uid = ?1 AND r.created > ?3 AND r.created <= ?2
+      UNION ALL SELECT x.uid, 'plays' FROM post_plays pp JOIN posts x ON x.id = pp.post WHERE pp.uid = ?1 AND pp.at > ?3 AND pp.at <= ?2
+      UNION ALL SELECT x.uid, 'saves' FROM post_saves sv JOIN posts x ON x.id = sv.post WHERE sv.uid = ?1 AND sv.at > ?3 AND sv.at <= ?2) WHERE a IN (SELECT value FROM json_each(?4)) AND a != ?1 GROUP BY a, k`).bind(viewer, moment, moment - FY.affWindow, authors),
+    DB.prepare(`SELECT a.followee uid FROM follows a WHERE a.follower = ?1 AND a.state = 'ok' AND a.followee IN (SELECT value FROM json_each(?2)) AND EXISTS (SELECT 1 FROM follows b WHERE b.follower = a.followee AND b.followee = ?1 AND b.state = 'ok')`).bind(viewer, authors)]);
+  const M = q => new Map(q.results.map(r => [r.post, r.n])), L = M(cL), R = M(cR), P = M(cP), SV = M(cS), PR = M(proof), friends = new Set(fr.results.map(r => r.uid)), A = new Map();
+  for (const r of aff.results) { const o = A.get(r.a) || {}; o[r.k] = r.n; A.set(r.a, o); }
+  const cands = [...rows.values()].map(r => ({ id: r.id, author: r.uid, created: r.created, likes: L.get(r.id) || 0, replies: R.get(r.id) || 0, plays: P.get(r.id) || 0, saves: SV.get(r.id) || 0,
+    song: !!r.sg, pics: !!r.pc, release: !!r.rl, proof: PR.get(r.id) || 0, aff: A.get(r.uid) || {}, rel: r.rel === 'self' ? 'self' : r.rel === 'out' ? 'out' : friends.has(r.uid) ? 'friend' : 'following' }));
+  const ranked = rankForYou(cands, moment), slice = ranked.slice(offset, offset + PAGE);
+  if (!slice.length) return { posts: [], next: null, moment };
+  const got = (await DB.prepare(`SELECT ${COLS} FROM posts x JOIN profiles p ON p.uid = x.uid AND p.handle IS NOT NULL WHERE x.id IN (SELECT value FROM json_each(?2)) AND ${NOBLOCK}`).bind(viewer, JSON.stringify(slice.map(c => c.id))).all()).results;
+  const byId = new Map(got.map(r => [r.id, r])), keep = slice.filter(c => byId.has(c.id)), posts = await postsOut(env, keep.map(c => byId.get(c.id)));
+  keep.forEach((c, i) => { if (c.rel === 'out') posts[i].suggested = true; }); // out of your network: the app can say why it's there
+  return { posts, next: offset + PAGE < ranked.length ? rankCursor(moment, offset + PAGE) : null, moment, ...(cursor && !cur ? { restarted: true } : {}) };
+}
 
 export async function postsRoute(req, env, ctx) {
   const p = new URL(req.url).pathname;
@@ -189,7 +245,7 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin }) {
   /* ---------- explore: public posts, people to follow, the most played songs (signed out too) ---------- */
   if (p === '/v1/explore') {
     if (m !== 'GET') return fail(405, 'Not allowed');
-    const u = await who(), viewer = u ? u.uid : null, cur = url.searchParams.get('cursor'), out = await page(env, viewer, 'x.reply_to IS NULL AND p.private = 0', [], cur);
+    const u = await who(), viewer = u ? u.uid : null, cur = url.searchParams.get('cursor'), out = await page(env, viewer, 'x.reply_to IS NULL AND p.private = 0 AND ' + notMuted(!!viewer && await mutesOn(env), 'x.uid'), [], cur);
     if (!cur) {
       const ppl = (await DB.prepare(`SELECT p.handle, p.name, p.avatar, p.verified, p.bio, (SELECT COUNT(*) FROM follows f WHERE f.followee = p.uid AND f.state = 'ok') fc FROM profiles p WHERE p.handle IS NOT NULL AND p.uid != ?1
         AND NOT EXISTS (SELECT 1 FROM follows f WHERE f.follower = ?1 AND f.followee = p.uid) AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.uid = ?1 AND b.blocked = p.uid) OR (b.uid = p.uid AND b.blocked = ?1))
@@ -302,7 +358,11 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin }) {
 
   if (p === '/v1/feed') {
     if (m !== 'GET') return fail(405, 'Not allowed');
-    return json(await page(env, u.uid, "x.reply_to IS NULL AND (x.uid = ?1 OR EXISTS (SELECT 1 FROM follows f WHERE f.follower = ?1 AND f.followee = x.uid AND f.state = 'ok'))", [], url.searchParams.get('cursor')));
+    const tab = url.searchParams.get('tab') || 'following', cur = url.searchParams.get('cursor'), NM = notMuted(await mutesOn(env), 'x.uid');
+    if (tab === 'foryou') { if (await hit(env, u.uid + ':foryou', 120, 60e3)) return slowDown(json, 30); return json({ tab, ...await forYou(env, u.uid, cur) }); }
+    if (tab === 'friends') return json({ tab, ...await page(env, u.uid, `x.reply_to IS NULL AND ${NM} AND EXISTS (SELECT 1 FROM follows f WHERE f.follower = ?1 AND f.followee = x.uid AND f.state = 'ok') AND EXISTS (SELECT 1 FROM follows f WHERE f.follower = x.uid AND f.followee = ?1 AND f.state = 'ok')`, [], cur) });
+    if (tab !== 'following') return fail(400, 'tab must be foryou, following or friends');
+    return json({ tab, ...await page(env, u.uid, `x.reply_to IS NULL AND ${NM} AND (x.uid = ?1 OR EXISTS (SELECT 1 FROM follows f WHERE f.follower = ?1 AND f.followee = x.uid AND f.state = 'ok'))`, [], cur) });
   }
 
   if (p === '/v1/posts') {

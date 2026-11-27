@@ -32,7 +32,9 @@ export function b64u(buf) {
 }
 export function unb64u(s) {
   s = String(s); if (!/^[A-Za-z0-9_-]*$/.test(s)) throw new Error('Bad base64url');
-  return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); /* a plain loop: Uint8Array.from with a callback is ~6x slower on big attachments */
+  return out;
 }
 export const randomBytes = n => globalThis.crypto.getRandomValues(new Uint8Array(n));
 /** A random id (22 characters, base64url), used for messages, devices and sender keys. */

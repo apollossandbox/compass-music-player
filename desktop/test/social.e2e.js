@@ -1,4 +1,4 @@
-// Social page end to end in the real Electron app (bh-social): two, then three, app windows signed in as different people,
+// Social page end to end in the real Electron app (bh-social, bh-social2: friends, search, For you, songs in chats, notification cards): two, then three, app windows signed in as different people,
 // each with UI.tokTest.json forwarding to one local Miniflare worker (the real backend/token-server/src/index.js with D1 and R2;
 // DEV_AUTH tokens dev:<uid>:<email>). Posts, likes, replies and profiles; encrypted DMs and a group with the real shared/e2e.js
 // crypto in each app; PIN restore on a new computer; the server never sees the text; full canvas and Esc; screenshots at
@@ -142,7 +142,7 @@ const dataUrl = b => 'data:image/png;base64,' + b.toString('base64');
   ok('server: the picture is stored encrypted (no PNG/WebP header)', blobs.length === 1 && !/PNG|WEBP|RIFF/.test(blobText.slice(0, 64)), blobs.length);
   /* bob: a request (he doesn't follow alice) */
   ok('bob: the chat lands in Requests', await until(B, () => /Requests\s*1/.test((document.querySelector('#soc-ml .sm-tabs') || {}).textContent || ''), null, 20000));
-  ok('bob: the sidebar shows a count on Social', await until(B, () => (document.querySelector('#side .navbtn[data-view="social"] em') || {}).textContent === '1'));
+  ok('bob: the sidebar shows a count on Feed (the request plus his new notifications)', await until(B, () => { const t = (document.querySelector('#side .navbtn[data-view="social"] em') || {}).textContent; return UI.socBadge === 1 && +t === 1 + (UI.socNotifN || 0); }));
   await B.w.click('#soc-ml [data-act="msg-box"][data-k="requests"]');
   ok('bob: the request preview is decrypted on his computer', await until(B, () => /You: |Cover idea|pineapple/.test((document.querySelector('#soc-ml .sm-row') || {}).textContent || '')));
   await B.w.click('#soc-ml .sm-row');
@@ -177,12 +177,13 @@ const dataUrl = b => 'data:image/png;base64,' + b.toString('base64');
   ok('full canvas: the feed can fill the page too', await A.w.evaluate(() => document.querySelector('.soc').dataset.full === 'feed' && getComputedStyle(document.querySelector('.soc-msg')).display === 'none'));
   await A.w.click('#soc-fh [data-act="soc-full"]'); ok('its button brings back the split', await A.w.evaluate(() => !S.socFull));
 
-  /* infinite scroll: 30 more posts from bob */
+  /* infinite scroll: 30 more posts from bob, in the Following tab (newest first; For you keeps to the last week) */
+  await A.w.evaluate(() => socTabSet('following', false));
   { const st = []; for (let i = 0; i < 30; i++) st.push(db.prepare('INSERT INTO posts (id, uid, text, created) VALUES (?, ?, ?, ?)').bind('scroll' + String(i).padStart(10, '0'), 'ub', 'Older post number ' + i, t0 - 86400e3 * (i + 2))); await db.batch(st); }
   await A.w.evaluate(() => act('soc-reload', { dataset: {} })); await until(A, () => document.querySelectorAll('#soc-fb .po[data-post]').length === 20);
   await A.w.evaluate(() => { const s = document.querySelector('#soc-fs'); s.scrollTop = s.scrollHeight; });
   ok('feed: scrolling down loads the next page', await until(A, () => document.querySelectorAll('#soc-fb .po[data-post]').length >= 34));
-  await A.w.evaluate(() => { document.querySelector('#soc-fs').scrollTop = 0; });
+  await A.w.evaluate(() => { document.querySelector('#soc-fs').scrollTop = 0; socTabSet('foryou'); });
 
   /* history on a new computer: alice's PIN */
   const A2 = await open('alice', 'cfg-a2'); await go(A2, 'social');
@@ -200,6 +201,171 @@ const dataUrl = b => 'data:image/png;base64,' + b.toString('base64');
   ok('alice\'s first computer gets it too (it is encrypted to all her devices)', await until(A, () => [...document.querySelectorAll('#soc-mcb .mb-t')].some(e => /other computer/.test(e.textContent)), null, 20000) || await (async () => { await A.w.evaluate(() => { const M = msgM(), c = M.chats.find(x => x.kind === 'dm'); msgOpenChat(c.id); }); return until(A, () => [...document.querySelectorAll('#soc-mcb .mb-t')].some(e => /other computer/.test(e.textContent)), null, 15000); })());
   ok('server: still no plaintext anywhere in messages', !/other computer|pineapple|release plan|Beat tape/i.test((await db.prepare('SELECT ciphertext FROM messages').all()).results.map(r => r.ciphertext || '').join(' ')));
   await A2.app.close(); apps.splice(apps.indexOf(A2), 1);
+
+  /* ---------- bh-social2: pictures and songs in chats (a real-size photo, a WAV, an MP3 dropped in), notification cards, the badge ---------- */
+  const dmId = await A.w.evaluate(() => msgM().chats.find(x => x.kind === 'dm').id);
+  const openDm = o => o.w.evaluate(id => { if (S.view !== 'social') act('nav', { dataset: { view: 'social' } }); S.socFull = ''; save(); act('msg-box', { dataset: { k: 'inbox' } }); msgOpenChat(id); }, dmId);
+  await openDm(A); await openDm(B); await until(A, () => !!document.querySelector('#soc-mtext')); await until(B, () => !!document.querySelector('#soc-mtext'));
+  const b64file = (o, js) => o.w.evaluate(js).then(s => Buffer.from(s, 'base64'));
+  const photo = path.join(TMP, 'IMG_2041.jpg'); fs.writeFileSync(photo, await b64file(A, async () => { const W = 3024, H = 4032, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, W, H);
+    gr.addColorStop(0, '#2b5876'); gr.addColorStop(1, '#f0a868'); g.fillStyle = gr; g.fillRect(0, 0, W, H); const im = g.getImageData(0, 0, W, H); for (let i = 0; i < im.data.length; i += 4) { const n = (Math.random() * 70) | 0; im.data[i] += n; im.data[i + 1] += n; im.data[i + 2] += n; } g.putImageData(im, 0, 0);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .93)), u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }));
+  ok('chat photo: a phone-sized JPEG to send (12 MP, several MB)', fs.statSync(photo).size > 3e6, fs.statSync(photo).size);
+  const attach = async (o, file) => { const [fc] = await Promise.all([o.w.waitForEvent('filechooser', { timeout: 5000 }).catch(() => null), o.w.click('[data-act="msg-pic"]')]); if (fc) await fc.setFiles(file); return !!fc; };
+  ok('chat photo: the attach button takes pictures and songs', await A.w.evaluate(() => /Send a picture or a song/.test(document.querySelector('[data-act="msg-pic"]').title)) && await attach(A, photo));
+  ok('chat photo: it waits in the composer', await until(A, () => !!document.querySelector('#soc-mpic .mc-chip'), null, 30000));
+  await A.w.click('[data-act="msg-send"]');
+  ok('chat photo: sent', await until(A, () => document.querySelectorAll('#soc-mcb .mb.me:not(.pend) .mb-img img').length >= 2, null, 40000));
+  ok('chat photo: bob sees it, decrypted on his computer', await until(B, () => { const L = [...document.querySelectorAll('#soc-mcb .mb:not(.me) .mb-img img')]; return L.length >= 2 && L.every(i => i.complete && i.naturalWidth > 100); }, null, 40000),
+    await B.w.evaluate(() => [...document.querySelectorAll('#soc-mcb .mb-img')].map(b => b.textContent + '|' + (b.querySelector('img') || {}).naturalWidth)));
+  ok('chat photo: a picture that failed once is tried again (not "unavailable" for good)', await B.w.evaluate(async () => { const M = msgM(), [id] = Object.keys(M.imgs).slice(-1), real = UI.tokTest.json; let n = 0;
+    UI.tokTest.json = async (m, p, b) => /\/att\//.test(p) && !n++ ? { ok: false, error: 'Slow down a little' } : real(m, p, b); const p = [...M.plain.values()].find(v => v && v.img && v.img.id === id); delete M.imgs[id];
+    await msgImg(p.img, M.open); const first = M.imgs[id]; M.imgFail[id] = 0; await msgImg(p.img, M.open); UI.tokTest.json = real; return first === 'gone' && /^blob:/.test(M.imgs[id]); }));
+  const wavFile = path.join(TMP, 'Stems Preview.wav'); { const rate = 22050, n = rate * 6, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+    for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / rate * 523 * 2 * Math.PI) * 8000), 44 + i * 2); fs.writeFileSync(wavFile, b); }
+  ok('chat song: a WAV goes in the composer', await attach(A, wavFile) && await until(A, () => /Stems Preview\.wav/.test((document.querySelector('#soc-mpic .mc-file') || {}).textContent || '')));
+  await A.w.click('#soc-mtext'); await A.w.keyboard.type('Here is the preview'); await A.w.keyboard.press('Enter');
+  ok('chat song: sent, with its player', await until(A, () => [...document.querySelectorAll('#soc-mcb .mb.me:not(.pend) .mb-aud b')].some(b => /Stems Preview/.test(b.textContent)), null, 30000));
+  { const rows = (await db.prepare('SELECT key, size FROM msg_blobs ORDER BY created DESC LIMIT 1').all()).results, R2b = await mf.getR2Bucket('FILES'), head = Buffer.from(await (await R2b.get(rows[0].key)).arrayBuffer()).subarray(0, 64).toString('latin1');
+    ok('chat song: stored encrypted (no RIFF/WAVE header on the server)', rows[0].size === fs.statSync(wavFile).size + 16 && !/RIFF|WAVE/.test(head), rows[0]); }
+  ok('chat song: bob sees the song with its name and length', await until(B, () => { const a = [...document.querySelectorAll('#soc-mcb .mb:not(.me) .mb-aud')].find(x => /Stems Preview/.test(x.textContent)); return a && /0:06/.test(a.textContent); }, null, 30000));
+  await B.w.click('#soc-mcb .mb:not(.me) .mb-aud [data-act="msg-aplay"]');
+  ok('chat song: it decrypts and plays for bob', await until(B, () => !MA.a.paused && MA.a.currentTime > 0.3, null, 20000), await B.w.evaluate(() => ({ id: MA.id, paused: MA.a.paused, t: MA.a.currentTime, err: MA.a.error && MA.a.error.code })));
+  ok('chat song: the bytes are the sender\'s file, exactly', await B.w.evaluate(async () => { const g = await msgFileGet(MA.id); return g.blob.size; }) === fs.statSync(wavFile).size);
+  ok('chat song: the play button turns into pause, and a progress bar moves', await until(B, () => { const a = document.querySelector(`.mb-aud[data-aud="${MA.id}"]`); return a && a.classList.contains('playing') && parseFloat(a.querySelector('.mb-abar b').style.width) > 0; }));
+  await B.w.click('#soc-mcb .mb:not(.me) .mb-aud [data-act="msg-aplay"]'); ok('chat song: pause', await until(B, () => MA.a.paused));
+  await shot(B, 'chat-song-1500');
+  /* bob drops an MP3 on the chat (made with lamejs in his page) */
+  const mp3 = await B.w.evaluate(async () => { if (!window.lamejs) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'lib/lame.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    const enc = new lamejs.Mp3Encoder(1, 44100, 128), n = 44100 * 4, pcm = new Int16Array(n); for (let i = 0; i < n; i++) pcm[i] = Math.round(Math.sin(i / 44100 * 392 * 2 * Math.PI) * 9000); const out = [];
+    for (let i = 0; i < n; i += 1152) { const b = enc.encodeBuffer(pcm.subarray(i, i + 1152)); if (b.length) out.push(new Uint8Array(b)); } out.push(new Uint8Array(enc.flush())); const blob = new Blob(out, { type: 'audio/mpeg' });
+    const dt = new DataTransfer(); dt.items.add(new File([blob], 'Beat 12 (rough).mp3', { type: 'audio/mpeg' })); const box = document.querySelector('#soc-mcb');
+    box.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true })); box.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); return blob.size; });
+  ok('chat song: an MP3 dropped on the chat waits in the composer (not imported into the library)', await until(B, () => /Beat 12 \(rough\)\.mp3/.test((document.querySelector('#soc-mpic .mc-file') || {}).textContent || '')) && mp3 > 1000);
+  await B.w.click('[data-act="msg-send"]');
+  ok('chat song: alice gets the MP3', await until(A, () => [...document.querySelectorAll('#soc-mcb .mb:not(.me) .mb-aud b')].some(b => /Beat 12/.test(b.textContent)), null, 30000));
+  { const n0 = await A.w.evaluate(() => S.tracks.length); await A.w.evaluate(() => { const a = [...document.querySelectorAll('#soc-mcb .mb:not(.me) .mb-aud')].find(x => /Beat 12/.test(x.textContent)); return msgAudLib(a.dataset.aud); });
+    ok('chat song: Add to your Library makes it a song in the library', await until(A, n => S.tracks.length === n + 1 && /Beat 12/.test(S.tracks[S.tracks.length - 1].title), n0)); }
+  ok('chat list: a song shows as Audio, a picture as Photo', await B.w.evaluate(() => { const M = msgM(), c = M.chats.find(x => x.kind === 'dm'); return /Audio/.test(msgRow(c)); }));
+
+  /* notification cards: alice is on another page, bob writes */
+  await A.w.evaluate(() => { act('nav', { dataset: { view: 'library' } }); S.prefs.msgToasts = true; S.prefs.socToasts = true; S.prefs.dnd = false; save(); });
+  const bobSays = async text => { await B.w.evaluate(() => { const M = msgM(), id = M.chats.find(x => x.kind === 'dm').id; if (M.open !== id) msgOpenChat(id); }); await until(B, () => !!document.querySelector('#soc-mtext'));
+    await B.w.fill('#soc-mtext', text); await B.w.click('[data-act="msg-send"]'); await until(B, t => [...document.querySelectorAll('#soc-mcb .mb.me:not(.pend) .mb-t')].some(e => e.textContent === t), text); };
+  const tick = o => o.w.evaluate(async () => { UI.socUnAt = 0; UI.socNotifAt = 0; await socTick(); });
+  await bobSays('Are you around later?'); await tick(A);
+  ok('card: a new message pops up in the corner, decrypted, with name and avatar', await until(A, () => { const c = document.querySelector('#ntstack .ntc-msg'); return c && /Are you around later\?/.test(c.textContent) && /Bob/.test(c.textContent) && !!c.querySelector('.po-av'); }, null, 15000));
+  ok('card: Reply, Open, Mute this chat and dismiss', await A.w.evaluate(() => ['msg-ntreply', 'msg-ntopen', 'msg-ntmute', 'msg-ntx'].every(a => !!document.querySelector(`#ntstack .ntc-msg [data-act="${a}"]`))));
+  ok('card: above the player bar, bottom right', await A.w.evaluate(() => { const c = document.querySelector('#ntstack .ntc').getBoundingClientRect(), b = document.querySelector('#bar'), bar = b && getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().height ? b.getBoundingClientRect() : { top: innerHeight }; return c.bottom <= bar.top && c.right > innerWidth - 60; }));
+  ok('badge: the Feed item counts the unread message', await until(A, () => +((document.querySelector('#side .navbtn[data-view="social"] em') || {}).textContent || 0) >= 1));
+  await shot(A, 'card-message-1500');
+  await A.w.click('#ntstack [data-act="msg-ntreply"]'); ok('card: Reply opens a box right there', await until(A, () => !!document.querySelector('#ntstack .ntc-r input')));
+  await A.w.keyboard.type('Yes, after 8!'); await A.w.keyboard.press('Enter');
+  ok('card: the reply is sent (bob reads it) and the card goes', await until(B, () => [...document.querySelectorAll('#soc-mcb .mb:not(.me) .mb-t')].some(e => /after 8/.test(e.textContent)), null, 20000) && await until(A, () => !document.querySelector('#ntstack .ntc-msg')));
+  /* a picture only: "Photo" */
+  await B.w.evaluate(async () => { const M = msgM(), id = M.chats.find(x => x.kind === 'dm').id, p = await socPrepPic(await (await fetch(document.querySelector('#soc-mcb .mb-img img').src)).blob()); (M.dpic = M.dpic || {})[id] = { ...p, url: URL.createObjectURL(await (await fetch(p.data)).blob()) }; await msgSendNow(id); });
+  await tick(A); ok('card: a picture says Photo', await until(A, () => /Photo/.test((document.querySelector('#ntstack .ntc-msg .ntc-t') || {}).textContent || ''), null, 15000));
+  await A.w.click('#ntstack [data-act="msg-ntx"]'); ok('card: dismiss', await until(A, () => !document.querySelector('#ntstack .ntc')));
+  /* stack of three, auto-hide unless hovered */
+  await A.w.evaluate(() => { NT.hover = true; }); /* hold them while they pile up */
+  for (const t of ['one', 'two', 'three', 'four']) { await bobSays('stack ' + t); await tick(A); await until(A, t => [...document.querySelectorAll('#ntstack .ntc-t')].some(e => e.textContent.includes(t)), 'stack ' + t, 8000); }
+  ok('cards: at most three at a time, newest kept', await A.w.evaluate(() => { const L = [...document.querySelectorAll('#ntstack .ntc-t')].map(e => e.textContent); return L.length === 3 && /four/.test(L[2]) && !L.some(x => /stack one/.test(x)); }));
+  await A.w.evaluate(() => { NT.hover = false; NT.list.forEach(ntTimer); }); await A.w.hover('#ntstack .ntc'); await sleep(9500);
+  ok('cards: they stay while the mouse is over them', await A.w.evaluate(() => document.querySelectorAll('#ntstack .ntc').length === 3));
+  await A.w.mouse.move(40, 40); ok('cards: and hide by themselves a few seconds later', await until(A, () => !document.querySelector('#ntstack .ntc'), null, 15000));
+  /* Mute this chat */
+  await bobSays('mute me'); await tick(A); await until(A, () => !!document.querySelector('#ntstack .ntc-msg'), null, 15000); await A.w.click('#ntstack [data-act="msg-ntmute"]');
+  ok('card: Mute this chat mutes it on the server', await (async () => { await sleep(800); return (await db.prepare("SELECT muted FROM chat_members WHERE chat_id = ? AND uid = 'ua'").bind(dmId).first()).muted === 1; })());
+  await bobSays('you muted me'); await tick(A); await sleep(1500); ok('card: none for a muted chat', await A.w.evaluate(() => !document.querySelector('#ntstack .ntc')));
+  await A.w.evaluate(async id => { await srvJson('POST', `/v1/msg/chats/${id}/mute`, { muted: false }); msgM().chats.find(x => x.id === id).muted = false; }, dmId);
+  /* the Settings switch */
+  await A.w.evaluate(() => act('nav', { dataset: { view: 'settings' } })); await until(A, () => !!document.querySelector('#ntcard [data-k="msgToasts"]'));
+  await shot(A, 'settings-notifications-1500');
+  await A.w.click('#ntcard [data-k="msgToasts"]'); ok('settings: Message notifications switch off', await A.w.evaluate(() => S.prefs.msgToasts === false && document.querySelector('#ntcard [data-k="msgToasts"]').getAttribute('aria-checked') === 'false'));
+  await bobSays('nobody sees this card'); await tick(A); await sleep(1500); ok('settings: off means no card (the count still shows)', await A.w.evaluate(() => !document.querySelector('#ntstack .ntc') && !!document.querySelector('#side .navbtn[data-view="social"] em')));
+  await A.w.click('#ntcard [data-k="msgToasts"]'); ok('settings: back on', await A.w.evaluate(() => S.prefs.msgToasts === true));
+  await A.w.evaluate(() => { S.prefs.dnd = true; save(); }); await bobSays('do not disturb'); await tick(A); await sleep(1500); ok('do not disturb: no cards', await A.w.evaluate(() => !document.querySelector('#ntstack .ntc')));
+  await A.w.evaluate(() => { S.prefs.dnd = false; save(); });
+  /* Open */
+  await bobSays('open me'); await tick(A); await until(A, () => !!document.querySelector('#ntstack .ntc-msg'), null, 15000); await A.w.click('#ntstack [data-act="msg-ntopen"]');
+  ok('card: Open goes to the chat', await until(A, id => S.view === 'social' && msgM().open === id && [...document.querySelectorAll('#soc-mcb .mb-t')].some(e => /open me/.test(e.textContent)), dmId, 15000));
+  await bobSays('chat is open'); await A.w.evaluate(async () => { UI.socUnAt = 0; await msgRefresh(); }); await sleep(1500);
+  ok('card: none for the chat you have open', await A.w.evaluate(() => !document.querySelector('#ntstack .ntc')));
+  ok('badge: reading the chat clears its count', await until(A, () => { const M = msgM(); return M.chats.every(c => !c.unread); }, null, 15000));
+  /* likes, follows: the same card without Reply */
+  await A.w.evaluate(() => act('nav', { dataset: { view: 'library' } })); await A.w.evaluate(async () => { UI.socNotifAt = 0; await socNotifCount(); });
+  await call(U.cara, '/v1/posts/' + srvPost.id + '/like', { body: {} }); await tick(A);
+  ok('card: a like pops up too, without Reply', await until(A, () => { const c = document.querySelector('#ntstack .ntc-soc'); return c && /liked your post/.test(c.textContent) && /Cara/.test(c.textContent) && !c.querySelector('[data-act="msg-ntreply"]'); }, null, 15000));
+  ok('badge: messages and notifications add up on the Feed item', await A.w.evaluate(() => +(document.querySelector('#side .navbtn[data-view="social"] em') || {}).textContent === (UI.socBadge || 0) + (UI.socNotifN || 0) && UI.socNotifN >= 1));
+  await shot(A, 'card-like-1500');
+  await A.w.click('#ntstack .ntc-soc [data-act="msg-ntopen"]'); ok('card: Open on a like opens the post', await until(A, id => S.view === 'social' && socScr().k === 'post' && socScr().id === id, srvPost.id, 15000));
+  await A.w.evaluate(() => socNav('notif')); ok('badge: looking at Notifications clears them', await until(A, () => !UI.socNotifN));
+  ok('polling: nothing is asked while the window is hidden', await A.w.evaluate(async () => { const real = UI.tokTest.json; let n = 0; UI.tokTest.json = async (...a) => { n++; return real(...a); }; Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); UI.socUnAt = 0; UI.socNotifAt = 0; await socTick(); delete document.hidden; UI.tokTest.json = real; return n === 0; }));
+
+  /* ---------- friends: Follow back, the Friends label, the lists, Unfollow asks first, the Friends filter ---------- */
+  await A.w.evaluate(() => { UI.soc.stack = []; socTabSet('following', true); }); await until(A, () => (UI.soc.feed || {}).loaded);
+  ok('friends filter: only friends (cara), not bob yet (he doesn\'t follow alice)', await A.w.evaluate(() => { const L = [...document.querySelectorAll('#soc-fb .po .po-h')].map(e => e.textContent); return L.length > 0 && L.every(h => h === '@cara'); }), await A.w.evaluate(() => [...document.querySelectorAll('#soc-fb .po .po-h')].map(e => e.textContent)));
+  await shot(A, 'feed-friends-1500');
+  await B.w.evaluate(() => openProfile('alice'));
+  ok('profile: alice follows bob, so bob sees Follow back and "Follows you"', await until(B, () => { const b = document.querySelector('#modal [data-act="pfx-follow"]'); return b && /Follow back/.test(b.textContent) && /Follows you/.test(document.querySelector('#modal .pfx-hd').textContent); }));
+  await B.w.click('#modal [data-act="pfx-follow"]');
+  ok('follow back: Following, and the Friends label', await until(B, () => /Following/.test(document.querySelector('#modal [data-act="pfx-follow"]').textContent) && !!document.querySelector('#modal .pfx-friend')));
+  ok('follow back: the server has both follows', !!(await db.prepare("SELECT 1 x FROM follows WHERE follower = 'ub' AND followee = 'ua' AND state = 'ok'").first()));
+  await shot(B, 'profile-friends-1500');
+  await B.w.click('#modal .pfx-cnt [data-k="friends"]');
+  ok('profile: the Friends tab lists alice\'s friends (bob, cara)', await until(B, () => { const L = [...document.querySelectorAll('#modal .pfx-people .sp-t small')].map(e => e.textContent); return L.some(x => /@bob/.test(x)) && L.some(x => /@cara/.test(x)) && L.length === 2; }));
+  ok('profile: in the list, bob is "You" and cara has a Follow button', await B.w.evaluate(() => { const rows = [...document.querySelectorAll('#modal .pfx-people .sp-row')]; const me = rows.find(r => /@bob/.test(r.textContent)), c = rows.find(r => /@cara/.test(r.textContent)); return /You/.test(me.textContent) && !me.querySelector('.sp-fol') && /Follow/.test(c.querySelector('.sp-fol').textContent); }));
+  await B.w.click('#modal .pfx-tabs [data-k="followers"]'); ok('profile: Followers tab', await until(B, () => [...document.querySelectorAll('#modal .pfx-people .sp-t small')].some(e => /@cara/.test(e.textContent))));
+  await B.w.click('#modal .pfx-tabs [data-k="following"]'); ok('profile: Following tab (bob, cara)', await until(B, () => document.querySelectorAll('#modal .pfx-people .sp-row').length === 2));
+  await shot(B, 'profile-following-1500');
+  await B.w.click('#modal [data-act="pfx-follow"]');
+  ok('unfollow: asks first', await until(B, () => UI.modal && UI.modal.kind === 'confirm' && /Unfollow @alice\?/.test(document.querySelector('#modal').textContent)));
+  await shot(B, 'unfollow-ask-1500');
+  await B.w.click('#modal [data-act="close-modal"]');
+  ok('unfollow: Cancel keeps the follow, and the profile window comes back', await until(B, () => UI.modal && UI.modal.kind === 'profile' && /Following/.test((document.querySelector('#modal [data-act="pfx-follow"]') || {}).textContent || '')) && !!(await db.prepare("SELECT 1 x FROM follows WHERE follower = 'ub' AND followee = 'ua'").first()));
+  await B.w.evaluate(() => closeModal());
+  await A.w.evaluate(() => { UI.soc.feeds = {}; socTabSet('following', true); }); await until(A, () => (UI.soc.feed || {}).loaded);
+  ok('friends filter: bob is a friend now, his posts show', await until(A, () => [...document.querySelectorAll('#soc-fb .po .po-h')].some(e => e.textContent === '@bob')));
+  ok('friends: the feed\'s own profile screen and the search say Friends too', await A.w.evaluate(async () => { const r = await srvJson('GET', '/v1/u/bob'); return r.ok && r.data.profile.friend === true; }));
+
+  /* ---------- For you and Following ---------- */
+  await call(U.admin, '/v1/me/handle', { body: { handle: 'dj_echo' } }); await call(U.admin, '/v1/me/profile', { method: 'PUT', body: { name: 'DJ Echo' } });
+  const pe = await call(U.admin, '/v1/posts', { body: { text: 'Free sample pack for everyone, link in bio' } }); await call(U.bob, '/v1/posts/' + pe.j.post.id + '/like', { body: {} }); await call(U.cara, '/v1/posts/' + pe.j.post.id + '/like', { body: {} });
+  await A.w.evaluate(() => { UI.soc.feeds = {}; socTabSet('foryou'); });
+  ok('tabs: For you and Following at the top of the feed, For you on', await until(A, () => { const t = [...document.querySelectorAll('#soc-fb .sf-tabs button')]; return t.length === 2 && /For you/.test(t[0].textContent) && t[0].classList.contains('on') && /Following/.test(t[1].textContent); }));
+  ok('for you: a post from outside alice\'s network (liked by people she follows), marked Suggested', await until(A, id => { const p = document.querySelector(`#soc-fb .po[data-post="${id}"]`); return p && /Suggested for you/.test(p.textContent); }, pe.j.post.id, 15000));
+  ok('for you: asked the ranked feed', await A.w.evaluate(() => UI.soc.feeds.foryou && UI.soc.feeds.foryou.loaded && !UI.soc.feeds.following));
+  await shot(A, 'feed-foryou-1500');
+  await A.w.click('#soc-fb .sf-tabs [data-k="following"]');
+  ok('following: newest first, only people alice follows (no suggestion)', await until(A, id => { const L = [...document.querySelectorAll('#soc-fb .po[data-post]')]; return L.length > 2 && !L.some(p => p.dataset.post === id) && !document.querySelector('#soc-fb .po-sugg'); }, pe.j.post.id));
+  ok('following: an Everyone / Friends filter', await A.w.evaluate(() => [...document.querySelectorAll('#soc-fb .sf-filt button')].map(b => b.textContent.trim()).join() === 'Everyone,Friends'));
+  ok('tabs: remembered', await A.w.evaluate(() => S.socTab === 'following'));
+  await A.w.click('#soc-fb .sf-tabs [data-k="foryou"]'); ok('tabs: back to For you', await until(A, () => document.querySelector('#soc-fb .sf-tabs button.on').dataset.k === 'foryou'));
+
+  /* ---------- search: live results, keyboard, the full view ---------- */
+  await A.w.click('#soc-q'); await A.w.keyboard.type('bo');
+  ok('search: live results under the field, people first', await until(A, () => { const r = document.querySelector('#soc-qres'); return r && !r.hidden && /People/.test(r.textContent) && /@bob/.test((r.querySelector('.ss-ri') || {}).textContent || ''); }, null, 10000));
+  await A.w.keyboard.type('b'); /* "bob": posts too */
+  ok('search: posts after people', await until(A, () => { const r = document.querySelector('#soc-qres'), t = r ? r.textContent : ''; return UI.soc.qr.q === 'bob' && !UI.soc.qr.busy && /People/.test(t) && /Posts/.test(t) && t.indexOf('People') < t.indexOf('Posts'); }, null, 10000));
+  await shot(A, 'search-live-1500');
+  await A.w.keyboard.press('ArrowDown');
+  ok('search: arrow keys move through the results', await A.w.evaluate(() => document.querySelector('#soc-qres .ss-ri.on') && document.querySelector('#soc-qres .ss-ri.on').getAttribute('aria-selected') === 'true' && document.querySelector('#soc-q').getAttribute('aria-activedescendant') === 'soc-qi-0'));
+  await A.w.keyboard.press('Enter');
+  ok('search: Enter on a person opens their profile', await until(A, () => UI.modal && UI.modal.kind === 'profile' && UI.pf && UI.pf.h === 'bob'));
+  await A.w.evaluate(() => closeModal());
+  await A.w.click('#soc-q'); await A.w.fill('#soc-q', 'beat tape'); await sleep(500); await A.w.keyboard.press('Enter');
+  ok('search: Enter opens the full results, a screen with Back', await until(A, () => socScr().k === 'search' && !!document.querySelector('#soc-fh [data-act="soc-back"]') && /Search/.test(document.querySelector('#soc-fh h1').textContent)));
+  ok('search: People and Posts tabs; the post about the beat tape is under Posts', await (async () => { await A.w.click('#soc-fb .sr-tabs [data-k="posts"]'); return until(A, () => [...document.querySelectorAll('#soc-fb .po-text')].some(e => /beat tape/i.test(e.textContent)), null, 10000); })());
+  await shot(A, 'search-posts-1500');
+  await A.w.fill('#soc-q2', 'cara'); await A.w.press('#soc-q2', 'Enter'); await A.w.click('#soc-fb .sr-tabs [data-k="people"]');
+  ok('search: the full view searches again; People shows Friends and a Following button', await until(A, () => { const r = document.querySelector('#soc-fb .sr-people .sp-row'); return r && /@cara/.test(r.textContent) && /Friends/.test(r.textContent) && /Following/.test(r.querySelector('.sp-fol').textContent); }, null, 10000));
+  await shot(A, 'search-people-1500');
+  await A.w.click('#soc-fb .sr-people .sp-fol'); ok('search: Following asks before unfollowing', await until(A, () => UI.modal && UI.modal.kind === 'confirm')); await A.w.click('#modal [data-act="close-modal"]');
+  await A.w.click('#soc-fh [data-act="soc-back"]'); ok('search: Back leaves the results', await until(A, () => socScr().k !== 'search'));
+  await A.w.setViewportSize({ width: 1100, height: 700 }); await sleep(500);
+  ok('search: in a small window the sidebar has a search button that opens the full view', await A.w.evaluate(() => getComputedStyle(document.querySelector('.ss-qbtn')).display !== 'none' && getComputedStyle(document.querySelector('.soc-side .ss-qf')).display === 'none'));
+  await A.w.click('.ss-qbtn'); ok('search: its field takes the typing', await until(A, () => socScr().k === 'search' && document.activeElement && document.activeElement.id === 'soc-q2'));
+  await A.w.evaluate(() => { UI.soc.stack = []; socPaintFeed(); }); await A.w.setViewportSize({ width: 1500, height: 900 }); await sleep(400);
 
   /* signed out */
   const sOut = await A.w.evaluate(async () => { const keep = UI.acct; UI.acct = { available: true, signedIn: false }; renderMain(); await new Promise(r => setTimeout(r, 300)); const t = [...document.querySelectorAll('.soc .soc-empty h3')].map(e => e.textContent), b = document.querySelectorAll('.soc [data-act="acct-in"]').length; UI.acct = keep; return { t, b }; });

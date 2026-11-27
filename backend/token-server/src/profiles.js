@@ -9,11 +9,14 @@
 //   DELETE /v1/me/avatar, /v1/me/banner      remove it
 //   GET    /v1/pub/(avatars|banners)/:uid/:file.webp   the picture, cached for a year                       (public)
 //   GET    /v1/u/:handle                     a profile                                                       (optional)
-//   GET    /v1/u/:handle/followers|following ?limit=&cursor=   paged lists                                  (optional)
+//   GET    /v1/u/:handle/followers|following|friends ?limit=&cursor=   paged lists; friends = mutual follows (optional)
 //   GET    /v1/u/:handle/collection ?limit=&cursor=   digital albums they own (count only when hidden)           (optional)
 //   POST   /v1/follow/:handle, DELETE /v1/follow/:handle       follow (pending for a private profile) / unfollow or cancel
 //   GET    /v1/me/requests, POST /v1/me/requests/:uid {action: approve|deny}   follow requests to your private profile
 //   GET    /v1/me/blocks, POST /v1/block/:handle, DELETE /v1/block/:handle
+//   GET    /v1/me/mutes, POST /v1/mute/:handle, DELETE /v1/mute/:handle   (024) their posts leave your feeds and search; they aren't told
+// Friends (bh-social2): two people who follow each other (both follows approved). A profile says friend: true, counts.friends
+// counts them, and a follow (or an approval) that makes two people friends moves their waiting DM request to the inbox.
 //   POST   /v1/admin/profile/verified {handle, verified}   POST /v1/admin/profile/rename {handle|uid, to}   (admin)
 //   POST   /v1/admin/profiles/reset {confirm: "RESET"}   empties profiles, follows, blocks and pub/ pictures; nothing else (admin)
 // Helpers for other modules (messaging): getProfileByHandle, getProfile, isFollowing, isBlocked, relation.
@@ -23,6 +26,7 @@ const ROLES = ['listener', 'artist', 'producer', 'manager'], SKINS = ['crystal',
 const MAX_JSON = 8 * 1024, PICS = { avatar: { dir: 'avatars', max: 300 * 1024, w: [200, 800], ratio: 1 }, banner: { dir: 'banners', max: 900 * 1024, w: [750, 3000], ratio: 3 } };
 const ADMIN_HANDLE = 'sxteenways';
 import { artistNext } from './artists.js';
+import { friendsInbox } from './messages.js';
 const uidOk = u => typeof u === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(u);
 const rand = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
 const len = s => [...s].length;
@@ -43,6 +47,11 @@ export async function relation(env, viewer, uid) {
   const r = await env.DB.prepare("SELECT (SELECT state FROM follows WHERE follower = ?1 AND followee = ?2) following, EXISTS(SELECT 1 FROM follows WHERE follower = ?2 AND followee = ?1 AND state = 'ok') followsYou, EXISTS(SELECT 1 FROM blocks WHERE uid = ?1 AND blocked = ?2) blocked, EXISTS(SELECT 1 FROM blocks WHERE uid = ?2 AND blocked = ?1) blockedBy").bind(viewer || '', uid).first();
   return { following: r.following || null, followsYou: !!r.followsYou, blocked: !!r.blocked, blockedBy: !!r.blockedBy };
 }
+/* 024: mutes. Before the migration the table is missing: nobody is muted (checked once per worker until it exists). */
+let mutesTable = false;
+export async function mutesOn(env) { if (mutesTable) return true; try { mutesTable = !!(await env.DB.prepare("SELECT 1 x FROM sqlite_master WHERE type = 'table' AND name = 'mutes'").first()); } catch (e) { } return mutesTable; }
+/** SQL that is true when the viewer (?1) muted the author column given, or 1 = 0 before 024. */
+export const notMuted = (on, col) => on ? `NOT EXISTS (SELECT 1 FROM mutes mu WHERE mu.uid = ?1 AND mu.muted = ${col})` : '1 = 1';
 // albums someone owns, newest first. Only public facts: no token ids, no certificates.
 async function collectionPage(DB, uid, limit, cursor) {
   const cur = String(cursor || '').match(/^(\d{1,16})-([a-z0-9-]{3,64})$/), cAt = cur ? +cur[1] : Number.MAX_SAFE_INTEGER, cRel = cur ? cur[2] : '';
@@ -119,7 +128,7 @@ const FIELDS = {
 
 export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin }) {
   const url = new URL(req.url), p = url.pathname, m = req.method;
-  const mine = /^\/v1\/(me\/(profile|handle|avatar|banner|requests|blocks)(\/|$)|handles\/|u\/|follow\/|block\/|pub\/|admin\/(profile|profiles)\/)/.test(p);
+  const mine = /^\/v1\/(me\/(profile|handle|avatar|banner|requests|blocks|mutes)(\/|$)|handles\/|u\/|follow\/|block\/|mute\/|pub\/|admin\/(profile|profiles)\/)/.test(p);
   if (!mine) return null;
   const DB = env.DB;
   const bad = (error, field, status = 400) => json(field ? { error, field } : { error }, status);
@@ -134,8 +143,8 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
   const pic = k => k ? '/v1/' + k : null;
   const byHandle = h => getProfileByHandle(env, h);
   // followers, following, releases (listed albums whose artist is this handle), collection (albums owned), requests (waiting follow requests)
-  const counts = row => DB.prepare("SELECT (SELECT COUNT(*) FROM follows WHERE followee = ?1 AND state = 'ok') followers, (SELECT COUNT(*) FROM follows WHERE follower = ?1 AND state = 'ok') following, (SELECT COUNT(*) FROM releases WHERE artist_user = ?2 AND listed = 1) releases, (SELECT COUNT(*) FROM tokens WHERE owner = ?1) collection, (SELECT COUNT(*) FROM follows WHERE followee = ?1 AND state = 'pending') requests").bind(row.uid, row.handle || '').first();
-  const countsOut = c => ({ followers: c.followers, following: c.following, releases: c.releases, collection: c.collection });
+  const counts = row => DB.prepare("SELECT (SELECT COUNT(*) FROM follows WHERE followee = ?1 AND state = 'ok') followers, (SELECT COUNT(*) FROM follows WHERE follower = ?1 AND state = 'ok') following, (SELECT COUNT(*) FROM releases WHERE artist_user = ?2 AND listed = 1) releases, (SELECT COUNT(*) FROM tokens WHERE owner = ?1) collection, (SELECT COUNT(*) FROM follows WHERE followee = ?1 AND state = 'pending') requests, (SELECT COUNT(*) FROM follows a WHERE a.follower = ?1 AND a.state = 'ok' AND EXISTS (SELECT 1 FROM follows b WHERE b.follower = a.followee AND b.followee = ?1 AND b.state = 'ok')) friends").bind(row.uid, row.handle || '').first();
+  const countsOut = c => ({ followers: c.followers, following: c.following, friends: c.friends, releases: c.releases, collection: c.collection });
   const reserved = async h => !!(await DB.prepare('SELECT 1 x FROM reserved_handles WHERE handle = ?').bind(h).first());
 
   // your own row; made on the first call. The admin account gets @sxteenways while it has no handle.
@@ -192,7 +201,7 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
   } }
 
   /* ---------- public profiles and lists ---------- */
-  { const um = p.match(/^\/v1\/u\/([^/]+)(?:\/(followers|following|collection))?$/); if (um) {
+  { const um = p.match(/^\/v1\/u\/([^/]+)(?:\/(followers|following|friends|collection))?$/); if (um) {
     if (m !== 'GET') return fail(405, 'Not allowed');
     const u = await who(), viewer = u ? u.uid : null, h = normHandle(dec(um[1]) || '');
     const row = handleOk(h) && await byHandle(h); if (!row) return fail(404, 'No such profile');
@@ -204,16 +213,16 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
       if (!seeCollection) return json({ hidden: true, count: (await counts(row)).collection, items: [], next: null });
       return json({ hidden: false, count: (await counts(row)).collection, ...await collectionPage(DB, row.uid, limit, url.searchParams.get('cursor')) });
     }
-    if (um[2]) { // followers / following, newest first
+    if (um[2]) { // followers / following / friends (both ways), newest first
       if (!see) return json({ error: r && r.blocked ? 'You blocked this profile' : 'This profile is private', private: !!row.private }, 403);
       const cur = (url.searchParams.get('cursor') || '').match(/^(\d{1,16})-([A-Za-z0-9_-]{1,128})$/), cAt = cur ? +cur[1] : Number.MAX_SAFE_INTEGER, cUid = cur ? cur[2] : '';
-      const [mineCol, theirCol] = um[2] === 'followers' ? ['followee', 'follower'] : ['follower', 'followee'];
+      const [mineCol, theirCol] = um[2] === 'followers' ? ['followee', 'follower'] : ['follower', 'followee'], both = um[2] === 'friends' ? "AND EXISTS (SELECT 1 FROM follows r WHERE r.follower = p.uid AND r.followee = ?2 AND r.state = 'ok')" : '';
       const rows = (await DB.prepare(`SELECT p.*, f.at f_at, (SELECT state FROM follows WHERE follower = ?1 AND followee = p.uid) rel_following, EXISTS(SELECT 1 FROM follows WHERE follower = p.uid AND followee = ?1 AND state = 'ok') rel_follows_you
-        FROM follows f JOIN profiles p ON p.uid = f.${theirCol} WHERE f.${mineCol} = ?2 AND f.state = 'ok' AND p.handle IS NOT NULL
+        FROM follows f JOIN profiles p ON p.uid = f.${theirCol} WHERE f.${mineCol} = ?2 AND f.state = 'ok' AND p.handle IS NOT NULL ${both}
         AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.uid = ?1 AND b.blocked = p.uid) OR (b.uid = p.uid AND b.blocked = ?1))
         AND (f.at < ?3 OR (f.at = ?3 AND f.${theirCol} < ?4)) ORDER BY f.at DESC, f.${theirCol} DESC LIMIT ?5`).bind(viewer || '', row.uid, cAt, cUid, limit + 1).all()).results;
       const more = rows.length > limit, page = rows.slice(0, limit), last = page[page.length - 1];
-      return json({ users: page.map(x => ({ ...cardOf(x), ...(viewer ? { following: x.uid === viewer ? null : x.rel_following || null, followsYou: !!x.rel_follows_you, me: x.uid === viewer } : {}) })), next: more ? last.f_at + '-' + last.uid : null });
+      return json({ users: page.map(x => ({ ...cardOf(x), ...(viewer ? { following: x.uid === viewer ? null : x.rel_following || null, followsYou: !!x.rel_follows_you, friend: x.uid !== viewer && x.rel_following === 'ok' && !!x.rel_follows_you, me: x.uid === viewer } : {}) })), next: more ? last.f_at + '-' + last.uid : null });
     }
     const c = await counts(row), out = { ...cardOf(row), counts: countsOut(c) };
     if (see) {
@@ -223,7 +232,7 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
         releases: rels.map(x => ({ id: x.id, title: x.title, artist: x.artist, cover: x.cover ? `/v1/store/${encodeURIComponent(x.id)}/cover` : null, free: !!x.free, price: x.price, created: x.created })) });
       if (seeCollection) { const cp = await collectionPage(DB, row.uid, 20, null); out.collection = cp.items; out.collectionNext = cp.next; } else out.collectionHidden = true; // the first 20; more from /collection
     } else out.limited = true; // private (or blocked by you): only the card
-    if (viewer) Object.assign(out, { me: self, followsYou: !!r.followsYou, following: self ? null : r.following || null, blocked: !!r.blocked });
+    if (viewer) Object.assign(out, { me: self, followsYou: !!r.followsYou, following: self ? null : r.following || null, friend: !self && r.following === 'ok' && !!r.followsYou, blocked: !!r.blocked, muted: !self && await mutesOn(env) && !!(await DB.prepare('SELECT 1 x FROM mutes WHERE uid = ? AND muted = ?').bind(viewer, row.uid).first()) });
     return json({ profile: out });
   } }
 
@@ -250,7 +259,7 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
     }
     if (m === 'DELETE') {
       const row = await DB.prepare('SELECT avatar, banner, handle FROM profiles WHERE uid = ?').bind(u.uid).first();
-      await DB.batch([DB.prepare('DELETE FROM profiles WHERE uid = ?').bind(u.uid), DB.prepare('DELETE FROM follows WHERE follower = ?1 OR followee = ?1').bind(u.uid), DB.prepare('DELETE FROM blocks WHERE uid = ?').bind(u.uid),
+      await DB.batch([DB.prepare('DELETE FROM profiles WHERE uid = ?').bind(u.uid), DB.prepare('DELETE FROM follows WHERE follower = ?1 OR followee = ?1').bind(u.uid), DB.prepare('DELETE FROM blocks WHERE uid = ?').bind(u.uid), ...(await mutesOn(env) ? [DB.prepare('DELETE FROM mutes WHERE uid = ?1 OR muted = ?1').bind(u.uid)] : []),
         // an artist's handle stays on their albums: it is held (only an admin can give it out again), so nobody else can take it and pose as them
         DB.prepare('INSERT OR IGNORE INTO reserved_handles (handle) SELECT artist_user FROM releases WHERE artist_user = ? LIMIT 1').bind(row && row.handle || '')]);
       if (row && env.FILES) { const ks = [row.avatar, row.banner].filter(Boolean); if (ks.length) await env.FILES.delete(ks); }
@@ -302,7 +311,8 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
       if (r.following) return json({ ok: true, following: r.following });
       const state = t.private ? 'pending' : 'ok';
       await DB.prepare('INSERT OR IGNORE INTO follows (follower, followee, at, state) VALUES (?, ?, ?, ?)').bind(u.uid, t.uid, Date.now(), state).run();
-      return json({ ok: true, following: state });
+      const friend = state === 'ok' && r.followsYou; if (friend) await friendsInbox(env, u.uid, t.uid); // follow back: friends now
+      return json({ ok: true, following: state, friend });
     }
     if (m === 'POST') { // blocking removes follows both ways (and any requests)
       await DB.batch([DB.prepare('INSERT OR IGNORE INTO blocks (uid, blocked, at) VALUES (?, ?, ?)').bind(u.uid, t.uid, Date.now()),
@@ -323,8 +333,22 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
     if (v.action !== 'approve' && v.action !== 'deny') return bad('action must be approve or deny', 'action');
     const st = v.action === 'approve' ? DB.prepare("UPDATE follows SET state = 'ok' WHERE follower = ? AND followee = ? AND state = 'pending'") : DB.prepare("DELETE FROM follows WHERE follower = ? AND followee = ? AND state = 'pending'");
     const r = await st.bind(from, u.uid).run(); if (!r.meta.changes) return fail(404, 'No such request');
-    return json({ ok: true, action: v.action });
+    const friend = v.action === 'approve' && (await isFollowing(env, u.uid, from)) === 'ok'; if (friend) await friendsInbox(env, u.uid, from);
+    return json({ ok: true, action: v.action, friend });
   } }
+  { const mm = p.match(/^\/v1\/mute\/([^/]+)$/); if (mm) {
+    if (m !== 'POST' && m !== 'DELETE') return fail(405, 'Not allowed');
+    if (!(await mutesOn(env))) return fail(503, 'Muting isn\'t available yet');
+    const h = normHandle(dec(mm[1]) || ''), t = handleOk(h) && await byHandle(h); if (!t) return fail(404, 'No such profile');
+    if (t.uid === u.uid) return fail(400, 'You can\'t mute yourself');
+    if (m === 'POST') { if ((await rel(u.uid, t.uid)).blockedBy) return fail(404, 'No such profile'); await DB.prepare('INSERT OR IGNORE INTO mutes (uid, muted, at) VALUES (?, ?, ?)').bind(u.uid, t.uid, Date.now()).run(); return json({ ok: true, muted: true }); }
+    await DB.prepare('DELETE FROM mutes WHERE uid = ? AND muted = ?').bind(u.uid, t.uid).run(); return json({ ok: true, muted: false });
+  } }
+  if (p === '/v1/me/mutes') {
+    if (m !== 'GET') return fail(405, 'Not allowed'); if (!(await mutesOn(env))) return json({ mutes: [] });
+    const rows = (await DB.prepare('SELECT p.*, x.at x_at FROM mutes x JOIN profiles p ON p.uid = x.muted WHERE x.uid = ? AND p.handle IS NOT NULL ORDER BY x.at DESC LIMIT 1000').bind(u.uid).all()).results;
+    return json({ mutes: rows.map(x => ({ at: x.x_at, ...cardOf(x) })) });
+  }
   if (p === '/v1/me/blocks') {
     if (m !== 'GET') return fail(405, 'Not allowed');
     const rows = (await DB.prepare('SELECT p.*, b.at b_at FROM blocks b JOIN profiles p ON p.uid = b.blocked WHERE b.uid = ? AND p.handle IS NOT NULL ORDER BY b.at DESC LIMIT 1000').bind(u.uid).all()).results;
