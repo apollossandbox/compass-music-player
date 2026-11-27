@@ -125,6 +125,14 @@ The CD creator already has the parts this needs: print sheets with bleed, a 3D m
 - Packaging: stickers and tape now (`plan-stickers.md`); 3D engraving (embossed, foil packages) and a packaging sleeve for the jewel case later.
 - **Creator page:** CD Creator and cover art are one sidebar item, "Creator", organized by project (Covers first, then CDs, then Vinyls; PSDs can live in Covers). Its Content Drawer has fixed type folders in this order: Projects, Albums, Album Covers, CDs, Vinyls, each with one folder per project or album.
 - **Later:** marketing materials (social posts, flyers, banners) made in the Creator, as a sixth Content Drawer type, "Marketing".
+- **The vision (owner):** a whole release is managed inside Compass Music Player through the Content Drawer, from start to finish:
+  - demos, instrumentals and mixes;
+  - masters and stems;
+  - cover drafts and final covers;
+  - CDs and vinyls;
+  - billboard designs and marketing materials.
+
+  Every file of a project lives, moves and is versioned in one place, tied to its project.
 - **Content Drawer everywhere (next, high priority: "very important addition to help us murder Untitled"):** the Content Drawer opens from any project page (tracklist) as well as the Creator. From it you move and duplicate files freely across the app:
   - drag audio onto a tracklist, disc or Undesignated;
   - drag images onto covers or Creator layers;
