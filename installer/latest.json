@@ -1,5 +1,5 @@
 {
-  "version": "2.0.115",
+  "version": "2.0.116",
   "installerVersion": "2.0.102",
   "live": {
     "shell": "caad4f44004ff4c6",
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "e715e5d89691436694a7fbfbd216949233bec6d596ed0a907108316cb48564b2",
-        "size": 2959342
+        "sha256": "3747131d371c51227db108e56981350f31f126cfdf0cad7ce7acb3906e926a65",
+        "size": 2960943
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -111,9 +111,18 @@
   "file": "Compass-Setup.exe",
   "size": 85310958,
   "sha256": "ac7f180a7915b78ea1da4ea60a6561dd65b28bcd9f779920eca546c65b7befd7",
-  "notes": "Messages: reply to a message (the quote shows above your reply; click it to jump to the original), react with emoji (up to three per message, shown under it), and forward messages to other chats. Forwards say who wrote them, unless that person turned off \"Name me on forwards\" in Settings › Notifications. Messages: edit what you sent (it says \"edited\") and delete for yourself or for everyone. Right-click a message, or hover it, for Reply, React, Copy, Forward, Pin, Edit and Delete. Messages: pin messages in a chat. The newest pin shows in a bar at the top; click it to jump there. Voice messages: hold the microphone next to Send to record, let go to send (move away or press Esc to cancel). They play in the chat with a waveform, at 1×, 1.5× or 2×. (The microphone needs the next full Compass Music Player installer.) Send any file up to 25 MB in a chat (zips, documents, DAW projects) with its name and size, and download it with one click. Like everything in a chat, it's end-to-end encrypted. Saved Messages: a chat with yourself for notes and forwards, on all your devices (the bookmark next to the folders). Chat folders: All, Personal, Groups, Channels and Unread, plus your own folders (+). Pin up to five chats to the top and archive chats (a new message brings an archived chat back unless it's muted). Your folders are encrypted, so Compass can't see their names or what's in them. Channels: post to many people. Admins post; subscribers read, react, vote and see how many people viewed each post. A private channel is end-to-end encrypted and people join with an invite link. A public channel has an @username anyone can find, and is clearly marked \"Public channel, not end-to-end encrypted\". Groups: owner, admins and members; invite links that expire after an hour, a day, a week or never (and can be turned off), which show the group's name before joining; remove or ban people; a group name, photo and description. Groups and private channels hold up to 200 people. Polls in chats: ask a question with up to 10 answers (one or several choices). Questions and votes are end-to-end encrypted. Disappearing messages: set a chat to delete new messages 1 day or 1 week after they're sent. Compass deletes them, and their files, from its servers too. Search inside a chat (the magnifier in the chat's header): it searches the decrypted messages on your computer, with Search older to look further back. Feed: repost a post (its people see \"<name> reposted\" in their feed) or quote it with your own words (the post shows inside yours). Posts show how many reposted them, and you can undo a repost. You're told when someone reposts or quotes your post. Posts from private profiles can't be reposted or quoted. Bookmarks: tap the bookmark on any post to save it for later. Bookmarks in the Feed sidebar lists them; only you can see them. Polls: add a poll to a post (2 to 4 choices, from 1 hour to 7 days). Everyone gets one vote and sees the results once they've voted or the poll has ended. @mentions and #hashtags are links in posts. Someone you mention is told (not when they've blocked or muted you). Tap a hashtag to see the posts that carry it; Explore shows what's Trending in the last 24 hours, counted by how many people use each hashtag. Threads: the \"+\" in the composer adds another post; Post all posts them one after another as a thread, and the feed shows \"Show this thread\". Pin one of your posts to the top of your profile from its ⋯ menu. Edit a post's text for 30 minutes after posting (⋯ › Edit post). It then says \"Edited\". A link in a post shows a card with the page's title, description and picture. Posts show how many times they've been seen (once per person a day). The composer keeps what you were writing on this computer, even if you close Compass Music Player, and Drafts keeps posts to finish later. Profiles have Replies, Media and Songs tabs, and yours has Likes (only you can see them). On your phone and the web: reposts, quotes, polls (vote there too), link cards, hashtags and mentions show in posts; repost, like and bookmark posts, and see your Bookmarks from your profile. Search on your phone and the web no longer gets stuck on \"Searching…\" when the page redraws right after you type. Phone and web: a project's ⋯ menu in the Library is now Share project · Add to queue, Pin project, Move project, Duplicate project · Delete project, like Untitled's. Rename, Settings and Export stay in the project's own ⋯ menu. Pinned projects sit at the top of the Library. Add to queue for a whole project or album: its songs play after the one playing (or it starts playing if nothing is). On the desktop it's in every project and album menu, under Play.",
+  "notes": "Phone: rename a project and open its settings from the ⋯ on the project's page. The name box (Rename, New folder and others) now shows properly on phones instead of appearing behind the page. Convert & download works straight away: Compass Music Player gets the link tool in the background soon after it opens, so the first link no longer waits for it. Convert & download saves to a folder on this computer by default (opened from a project, it still picks that project).",
   "date": "2026-11-27",
   "changelog": [
+    {
+      "v": "2.0.116",
+      "d": "2026-11-27",
+      "items": [
+        "Phone: rename a project and open its settings from the ⋯ on the project's page. The name box (Rename, New folder and others) now shows properly on phones instead of appearing behind the page.",
+        "Convert & download works straight away: Compass Music Player gets the link tool in the background soon after it opens, so the first link no longer waits for it.",
+        "Convert & download saves to a folder on this computer by default (opened from a project, it still picks that project)."
+      ]
+    },
     {
       "v": "2.0.115",
       "d": "2026-11-27",
@@ -353,13 +362,6 @@
       "d": "2026-11-26",
       "items": [
         "CD Creator on narrow windows: the document tabs shorten (only the open one shows, 3D and Sheet labels), so the 3D case / Print sheet switch is never cut off; the parts bar moves above the Content Drawer button when there is no room beside it."
-      ]
-    },
-    {
-      "v": "2.0.96",
-      "d": "2026-11-26",
-      "items": [
-        "CD Creator readability: larger text throughout (at least 13 px, most 14 px), stronger contrast in every style, light and dark, larger rows, tools and inputs, plain-case section labels, clearer selected states (accent plus a bar or ring), visible keyboard focus, and a tooltip with its shortcut on every icon button. On shorter screens the tool rail uses two columns so the tools keep their size."
       ]
     }
   ]
