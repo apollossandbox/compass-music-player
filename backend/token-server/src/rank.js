@@ -6,16 +6,23 @@
 // score weighted by how much each action says, author affinity, time decay, author diversity, an in/out mix). No code from
 // X's "the-algorithm" repository is used: it is AGPL-licensed, and copying it would oblige Compass to publish its server.
 //
-// A candidate: { id, author, created, likes, replies, plays, saves, reposts, song, pics, release, rel, proof, aff, own }
+// A candidate: { id, author, created, likes, replies, plays, saves, reposts, quotes, song, pics, release, rel, proof, aff, own }
 //   rel   'friend' | 'following' | 'out' (out of network) | 'self'
-//   proof how many people the viewer follows liked, replied to, played or saved it (out-of-network evidence)
-//   aff   the viewer's own past actions on this author's posts: { likes, replies, plays, saves }
+//   proof how many people the viewer follows liked, replied to, played, saved, reposted or quoted it (out-of-network evidence)
+//   aff   the viewer's own past actions on this author's posts: { likes, replies, plays, saves, reposts, quotes }
+//
+// Reposts and quote posts (bh-social-x, 025) count as engagement:
+//   W.repost = 2   a repost puts the post in front of the reposter's followers: more than a like, less than a reply;
+//   W.quote  = 3   a quote is a post of its own about this one, as much as a reply.
+// and as affinity: AFF.repost = 0.4 and AFF.quote = 0.5 for each of your own reposts and quotes of an author (inside AFF.cap).
+// A repost or quote by someone you follow is also network evidence (proof) that brings an out-of-network post in; such a post
+// then says "<name> reposted" instead of "Suggested for you" (src/posts.js).
 // Nothing here is logged or stored: the numbers live for one request.
 
 /** Weights of one action on a post. Replies and library saves say more than a like; a counted play (30 s heard) a bit less. */
-export const W = Object.freeze({ like: 1, reply: 3, save: 4, play: 0.75, repost: 2 });
+export const W = Object.freeze({ like: 1, reply: 3, save: 4, play: 0.75, repost: 2, quote: 3 });
 /** Affinity: what each of your own past actions on an author's posts adds (capped), and the boost a relation gives. */
-export const AFF = Object.freeze({ like: 0.2, reply: 0.5, play: 0.1, save: 0.6, cap: 2, friend: 2, following: 1.4, out: 1, self: 1, proof: 0.25, proofCap: 4 });
+export const AFF = Object.freeze({ like: 0.2, reply: 0.5, play: 0.1, save: 0.6, repost: 0.4, quote: 0.5, cap: 2, friend: 2, following: 1.4, out: 1, self: 1, proof: 0.25, proofCap: 4 });
 /** Recency: a post loses half its weight every HALF_LIFE_H hours. */
 export const HALF_LIFE_H = 8;
 /** Media: song posts first (it's a music app), then pictures, then an album card. */
@@ -27,12 +34,12 @@ export const MAX_RUN = 2, AUTHOR_FADE = 0.75, IN_SHARE = 0.5, OWN_MAX = 2;
 const n0 = v => (Number.isFinite(+v) && +v > 0 ? +v : 0);
 /** How much people engaged: 1 + log2(1 + weighted actions). The log keeps one viral post from drowning out everything else. */
 export function engagement(c) {
-  const sum = W.like * n0(c.likes) + W.reply * n0(c.replies) + W.save * n0(c.saves) + W.play * n0(c.plays) + W.repost * n0(c.reposts);
+  const sum = W.like * n0(c.likes) + W.reply * n0(c.replies) + W.save * n0(c.saves) + W.play * n0(c.plays) + W.repost * n0(c.reposts) + W.quote * n0(c.quotes);
   return 1 + Math.log2(1 + sum);
 }
 /** Your affinity to the author, from 1 (none) up to (1 + AFF.cap) × the relation boost × social proof (out of network). */
 export function affinity(c) {
-  const a = c.aff || {}, own = Math.min(AFF.cap, AFF.like * n0(a.likes) + AFF.reply * n0(a.replies) + AFF.play * n0(a.plays) + AFF.save * n0(a.saves));
+  const a = c.aff || {}, own = Math.min(AFF.cap, AFF.like * n0(a.likes) + AFF.reply * n0(a.replies) + AFF.play * n0(a.plays) + AFF.save * n0(a.saves) + AFF.repost * n0(a.reposts) + AFF.quote * n0(a.quotes));
   const relB = AFF[c.rel] || 1, proof = c.rel === 'out' ? 1 + AFF.proof * Math.min(AFF.proofCap, n0(c.proof)) : 1;
   return (1 + own) * relB * proof;
 }

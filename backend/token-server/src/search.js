@@ -5,6 +5,8 @@
 //             you follow, everyone else; inside each, names that start with what you typed, then the most followed.
 //             type=users pages by offset (cursor "u<n>"), up to 200; type=all gives the first 5 people and the first page of posts.
 //      posts: by their text and their song's title, newest first (cursor "<created>-<id>", like the feed). At least 2 characters.
+//      #tag (bh-social-x, 025): posts that carry that hashtag (post_tags, exact), newest first; no people. Tapping a hashtag in
+//             a post opens this search.
 //   A card: { handle, name, bio, avatar, verified, private, artist, followers, following, followsYou, friend, me }
 // Blocks hide people and posts both ways; a private profile's posts only reach its approved followers (its card can be found,
 // like on X); muted people's posts (024) are left out; deleted posts are gone from the table. Matching is D1 LIKE (FTS5 isn't
@@ -12,6 +14,7 @@
 import { hit, clientIp, slowDown } from './limits.js';
 import { page, SEEN } from './posts.js';
 import { mutesOn, notMuted } from './profiles.js';
+import { tagQuery } from './feed2.js';
 
 export const MAX_Q = 60, USERS_PAGE = 20, USERS_MAX = 200, ALL_USERS = 5;
 const CTRL = /[\u0000-\u001f\u007f]/;
@@ -45,7 +48,8 @@ async function search(req, env, url, { json, fail, signedIn }) {
   const c = cleanQuery(url.searchParams.get('q')); if (c.error) return json({ error: c.error, field: 'q' }, 400);
   const type = url.searchParams.get('type') || 'all'; if (!['users', 'posts', 'all'].includes(type)) return json({ error: 'type must be users, posts or all', field: 'type' }, 400);
   const out = { q: c.q, type, users: [], posts: [], next: null, moreUsers: false }; if (!c.term) return json(out);
-  const cursor = url.searchParams.get('cursor') || '', DB = env.DB;
+  const cursor = url.searchParams.get('cursor') || '', DB = env.DB, tag = tagQuery(c.q);
+  if (tag) { out.tag = tag; if (type !== 'users') { const NM = notMuted(!!viewer && await mutesOn(env), 'x.uid'), r = await page(env, viewer, `x.id IN (SELECT post FROM post_tags WHERE tag = ?5) AND ${SEEN} AND ${NM}`, [tag], cursor); out.posts = r.posts; out.next = r.next; } return json(out); }
   if (type !== 'posts' && (type === 'users' || !cursor)) {
     const off = type === 'users' ? Math.min(USERS_MAX, +((cursor.match(/^u(\d{1,3})$/) || [])[1] || 0)) : 0;
     const short = [...c.term].length < 2, pat = likeOf(c.term, short), pre = likeOf(c.term, true);

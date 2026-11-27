@@ -198,7 +198,7 @@ let fails = 0, passes = 0; const ok = (c, what, info) => { if (c) { passes++; co
     ok(await ev(() => UI.modal && UI.modal.kind === 'profile' && $('#modal').classList.contains('pfm') && !!$('.pfx-ban') && !!$('.pfx-av')), 'the profile window: header picture and round picture over it');
     ok(await ev(() => !!$('.pfx-empty') && /No posts yet/.test($('.pfx-tab').textContent)), 'Posts: the route is not live yet (404): a friendly empty state', await ev(() => $('.pfx-tab').textContent));
     ok(await ev(() => /Joined/.test($('.pfx-meta').textContent) && /Atlanta/.test($('.pfx-meta').textContent) && /idris\.example\.com/.test($('.pfx-meta').textContent)), 'location, website, joined');
-    ok(await ev(() => [...$$('.pfx-tabs button')].map(b => b.dataset.k).join()) === 'posts,followers,following,friends,collection,artist', 'tabs: Posts, Followers, Following, Friends, Collection, Artist profile (no Releases without any)');
+    ok(/^posts,replies,media,(songs,)?likes,followers,following,friends,collection,artist$/.test(await ev(() => [...$$('.pfx-tabs button')].map(b => b.dataset.k).join())), 'tabs: Posts, Replies, Media, (Songs,) Likes, Followers, Following, Friends, Collection, Artist profile (no Releases without any; bh-social-x)', await ev(() => [...$$('.pfx-tabs button')].map(b => b.dataset.k).join()));
     await shot('profile-own', ALL, BOTH);
     await w.click('[data-act="pfx-tab"][data-k="collection"]'); await sleep(400);
     await shot('profile-own-collection', [[1100, 700]]);
@@ -239,7 +239,7 @@ let fails = 0, passes = 0; const ok = (c, what, info) => { if (c) { passes++; co
     await ev(() => openProfile(null, 'artist')); await sleep(1200);
     ok(await ev(() => !!$('.pfa') && $$('.pfa-ts').length === 25), 'the artist page editor lists the songs of the linked releases', await ev(() => $$('.pfa-ts').length));
     ok(await ev(() => /You can change it again on/.test($('.pfa-note').textContent) && /2027/.test($('.pfa-note').textContent)), 'artist_next shows as "You can change it again on <date>"', await ev(() => $('.pfa-note').textContent));
-    ok(await ev(() => [...$$('.pfx-tabs button')].map(b => b.dataset.k).join()) === 'posts,followers,following,friends,collection,releases,artist', 'with releases there is a Releases tab (and Followers, Following, Friends: bh-social2)');
+    ok(/^posts,replies,media,(songs,)?likes,followers,following,friends,collection,releases,artist$/.test(await ev(() => [...$$('.pfx-tabs button')].map(b => b.dataset.k).join())), 'with releases there is a Releases tab (and Followers, Following, Friends: bh-social2; Replies, Media, Songs, Likes: bh-social-x)', await ev(() => [...$$('.pfx-tabs button')].map(b => b.dataset.k).join()));
     await w.fill('#pfa-name', 'Sixteen Ways'); await w.click('[data-act="pfa-name"]'); await sleep(500);
     ok(await ev(() => /once a year/.test($('#pfa-err').textContent) && /2027-08-20/.test($('#pfa-err').textContent)), 'a second name change in the year: the server\'s refusal shows', await ev(() => $('#pfa-err').textContent));
     await shot('artist-editor', ALL, BOTH);
