@@ -127,6 +127,11 @@ let c1;
   ok('hang up: twice is fine (409 ended)', (await post(ben, c1, 'hangup')).j.code === 'ended');
   ok('no more signaling after the end', (await post(ben, c1, 'signal', { env: await envFor(ben.devices[0], c1, [ann.devices[1]], {}) })).s === 409); }
 
+/* ---------- one socket per device: a reconnect replaces the old one ---------- */
+{ const again = await ben.sock(); await wait(100);
+  ok('reconnect: the device\'s old socket is closed (4001), the new one gets events', b1.closed() === 4001 && !!again.ws, [b1.closed()]);
+  b1.ws = again.ws; b1.got = again.got; b1.of = again.of; }
+
 /* ---------- busy ---------- */
 { const r = await start(ben, AB, ann); const id = r.id; await wait(100);
   const e = await start(eve, AE, ann);

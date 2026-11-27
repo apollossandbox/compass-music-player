@@ -97,7 +97,7 @@ export class CallBox {
     if (u.pathname === '/poll') return j(await this.box.poll(device, after, Math.min(25, Math.max(0, +u.searchParams.get('wait') || 0))));
     if (u.pathname === '/connect') {
       const mine = this.state.getWebSockets().filter(ws => (ws.deserializeAttachment() || {}).device === device);
-      for (const ws of mine.slice(0, -1)) { try { ws.close(4001, 'Replaced'); } catch (e) { } } /* one socket per device: a reconnect replaces the old one */
+      for (const ws of mine) { try { ws.close(4001, 'Replaced'); } catch (e) { } } /* one socket per device: a reconnect replaces the old one */
       if (this.state.getWebSockets().length >= MAX_SOCKETS * 2) return new Response('Too many connections', { status: 429 });
       const pair = new WebSocketPair(); this.state.acceptWebSocket(pair[1], [device]); pair[1].serializeAttachment({ device });
       pair[1].send(JSON.stringify({ t: 'hello', seq: this.box.seq || Date.now(), events: this.box.since(device, after) }));

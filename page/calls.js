@@ -161,9 +161,9 @@ async function callEventX(ev, call, c0) {
   const c = CALL.cur && CALL.cur.id === call.id ? CALL.cur : c0 && CALL.cur === c0 ? c0 : null;
   switch (ev.t) {
     case 'ring': {
-      if (call.status && call.status !== 'ringing') return; if (Date.now() - (call.created || 0) > CALL_RING_MS + 5e3 && call.created) return;
+      if (call.status && call.status !== 'ringing') return; /* the server sends a device only rings from the last 45 s, by its own clock */
       if (CALL.cur) { if (CALL.cur.id !== call.id) callPost({ id: call.id }, 'decline', { busy: true }); return; } /* on a call already: busy */
-      const n = callNew({ id: call.id, chatId: call.chatId, peer: call.peer, outgoing: false, video: !!call.video, silent: !!call.silent, status: 'incoming', peerDev: ev.env && ev.env.device, at: call.created || Date.now() });
+      const n = callNew({ id: call.id, chatId: call.chatId, peer: call.peer, outgoing: false, video: !!call.video, silent: !!call.silent, status: 'incoming', peerDev: ev.env && ev.env.device, at: Date.now() });
       try { const o = await callOpen(n, ev.env); if (!o || o.type !== 'offer' || typeof o.sdp !== 'string') throw new Error('No offer'); n.offer = o.sdp; } catch (e) { console.warn('call: the offer did not open', e); return; }
       if (CALL.cur) return; CALL.cur = n; callUi(); if (!n.silent && callRingOn() && !callPrefs().dnd) callTone('ring');
       n.ringT = setTimeout(() => { if (CALL.cur === n && n.status === 'incoming') callEnded(n, null, { missed: true, local: true }); }, Math.max(5e3, CALL_RING_MS - (Date.now() - n.at)));
@@ -422,8 +422,8 @@ document.head.insertAdjacentHTML('beforeend', `<style id="call-css">
 @keyframes callPulse { 50% { box-shadow: inset 0 1px 0 var(--isl-hi, transparent), 0 0 0 6px rgba(47,191,113,.16), 0 22px 50px -14px rgba(0,0,0,.7); } }
 .ntc-call .ntc-t { display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ink2); } .ntc-call .ntc-t small { font-weight: 400; color: var(--ink3); }
 .call-acts .btn { font-size: 15px; padding: 9px 16px; } .call-acts .btn.sm { font-size: 14px; padding: 7px 13px; }
-.btn.call-yes { background: linear-gradient(180deg, #5fe39c 0%, #2fbf71 48%, #1f9e5a 52%, #2bb468 100%); color: #04150b; border-color: #157544; }
-.btn.call-no, .cbb.end { background: linear-gradient(180deg, #ff8a8a 0%, #e5484d 48%, #c4323a 52%, #dc4248 100%); color: #fff; border-color: #8f1f25; }
+#callnt .btn.call-yes { background: linear-gradient(180deg, #5fe39c 0%, #2fbf71 48%, #1f9e5a 52%, #2bb468 100%); color: #04150b; border-color: #157544; text-shadow: none; } #callnt .btn.call-yes .ic, #callnt .btn.call-no .ic { color: inherit; }
+#callnt .btn.call-no, .cbb.end { background: linear-gradient(180deg, #ff8a8a 0%, #e5484d 48%, #c4323a 52%, #dc4248 100%); color: #fff; border-color: #8f1f25; }
 body.call-on #main { margin-top: 60px; } /* the page moves down while a call is on, so the bar never covers its header */
 .callbar { position: fixed; z-index: 95; top: 7px; left: calc(var(--side, 220px) + (100vw - var(--side, 220px)) / 2); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 3px 4px 3px 8px; max-width: calc(100vw - var(--side, 220px) - 32px);
   border-radius: 999px; background: var(--isl, var(--panel)); color: var(--ink); border: 1px solid var(--isl-edge, var(--line)); box-shadow: inset 0 1px 0 var(--isl-hi, transparent), 0 18px 40px -14px rgba(0,0,0,.75); font-family: Arial, Helvetica, sans-serif; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); animation: ntIn .2s var(--ease2, ease-out); }

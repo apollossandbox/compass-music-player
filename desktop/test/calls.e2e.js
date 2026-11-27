@@ -170,6 +170,17 @@ let fails = 0, passes = 0; const ok = (name, v, info) => { console.log((v ? 'PAS
   ok('video call: hung up from the window', await until(A, () => !CALL.cur) && await until(B, () => !CALL.cur));
   ok('history: a "Video call · 0:0x" line', await until(A, () => [...document.querySelectorAll('#soc-mcb .mb-call b')].some(e => /^Video call · 0:\d\d/.test(e.textContent))));
 
+  /* ---------- no socket: the long poll takes over ---------- */
+  await B.w.evaluate(() => { CALL.fails = 3; const s = CALL.sock; CALL.sock = null; s.close(); });
+  ok('long poll: when sockets keep failing, bob\'s app polls instead', await until(B, () => CALL.polling && !CALL.sock));
+  await sleep(800); await A.w.click('#soc-mch [data-act="call-start"][data-v="0"]');
+  ok('long poll: the call still rings', await until(B, () => !!document.querySelector('#callnt .ntc-call.ring')));
+  await B.w.click('#callnt [data-act="call-accept"]');
+  ok('long poll: and connects', await until(A, () => CALL.cur && CALL.cur.pc && CALL.cur.pc.connectionState === 'connected', null, 25000) && await until(B, () => CALL.cur && CALL.cur.status === 'active'));
+  await B.w.click('#callbar [data-act="call-hang"]');
+  ok('long poll: alice hears that bob hung up', await until(A, () => !CALL.cur) && await until(B, () => !CALL.cur));
+  await B.w.evaluate(() => { CALL.polling = false; CALL.gen++; CALL.fails = 0; }); await until(B, () => !!CALL.sock && CALL.sock.readyState === 1);
+
   /* ---------- ringtone off ---------- */
   await B.w.evaluate(() => { S.prefs.callRing = false; save(); });
   await A.w.click('#soc-mch [data-act="call-start"][data-v="0"]');
