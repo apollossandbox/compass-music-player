@@ -47,7 +47,10 @@ function callTick() {
   if (CALL.fails >= 3) { callPollLoop(); return; }
   callConnect();
 }
+/* calls need the shell from the newest installer (microphone, camera and screen permissions, tpDesktop.calls); an older install shows no call buttons and doesn't listen for calls */
+const callShellOk = () => !!(window.tpDesktop && tpDesktop.calls);
 async function callConnect() {
+  if (!callShellOk()) return;
   const M = msgM(), g = CALL.gen; CALL.connecting = true;
   try {
     const r = await srvJson('POST', '/v1/call/ws-ticket', { device: M.dev.id }); if (r && !r.ok && /not enabled|Not found|HTTP 404|said 404|said 503/i.test(r.error || '')) { CALL.off = Date.now(); return; }
@@ -292,7 +295,7 @@ function callLineText(x) {
 function callLineHTML(x) { const L = callLineText(x), time = new Date(x.created).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   return `<div class="mb-call ${L.cls}" data-call="${esc(x.id)}"><span class="mbc-pill">${ico(L.ic, 15)}<b>${esc(L.t)}</b><small>${esc(time)}</small>${!x.outgoing && L.cls === 'miss' ? `<button class="mbc-back" data-act="call-start" data-k="${esc(x.chatId)}" data-v="${x.video ? 1 : 0}">Call back</button>` : ''}</span></div>`; }
 /** the call buttons in a chat's header (DMs only) */
-function callHeadBtns(c) { if (!c || c.kind !== 'dm') return ''; const on = CALL.cur && CALL.cur.chatId === c.id;
+function callHeadBtns(c) { if (!c || c.kind !== 'dm' || !callShellOk()) return ''; const on = CALL.cur && CALL.cur.chatId === c.id;
   return `<button class="soc-ib call-hb${on ? ' on' : ''}" data-act="call-start" data-k="${esc(c.id)}" data-v="0" title="Voice call" aria-label="Voice call">${ico('call', 18)}</button><button class="soc-ib call-hb" data-act="call-start" data-k="${esc(c.id)}" data-v="1" title="Video call" aria-label="Video call">${ico('cam', 18)}</button>`; }
 /** Settings › Notifications */
 function callSetRows(P) { return setRow('Call ringtone', 'Incoming calls ring with a sound. Off: the call card still shows. Do not disturb and muted chats ring quietly too.', `<button class="switch" role="switch" aria-checked="${P.callRing !== false}" aria-label="Call ringtone" data-act="call-ringtog"></button>`); }
