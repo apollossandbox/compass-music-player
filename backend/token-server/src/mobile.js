@@ -1676,7 +1676,10 @@ const fmt = s => { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + Str
 function discs() { return sorted(items().filter(x => x.kind !== 'folder')).map(x => discFor(x.kind + ':' + x.id)).filter(Boolean); }
 function discFor(k) { const [kind, ...r] = String(k).split(':'), id = r.join(':');
   if (kind === 'dig') { const t = (st.mine || []).find(m => m.release === id); if (!t || sealedT(t)) return null; /* sealed albums are not discs yet */ return { key: 'dig:' + id, rel: id, title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(id) + "')", songs: t.files.filter(n => !isImg(n)).map(song), back: '/v1/store/' + encodeURIComponent(id) + '/cd/tray', kit: (() => { const r = (st.store || []).find(x => x.id === id); return r && r.cdkit && r.cdkit.keys ? { keys: r.cdkit.keys, base: '/v1/store/' + encodeURIComponent(id) + '/cd/' } : null; })(), model: (() => { const r = (st.store || []).find(x => x.id === id); return !st.store || (r && r.cdkit && r.cdkit.model) || !r ? '/v1/store/' + encodeURIComponent(id) + '/cd/model' : null; })(), play: i => playAlbum(t, i) }; }
-  const c = colOf(id); if (!c) return null; return { key: 'col:' + id, rel: 'p:' + id, title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), songs: colTracks(c).map(t => t.title), back: null, artKey: c.cover ? 'art:' + c.cover : null, model: () => links(['cd3d:' + id], true).then(L => L['cd3d:' + id] || null).catch(() => null), modelKey: 'cd3d:' + id, vin: vinOf(c), play: i => playCol(c, i) }; } // the desktop app uploads each project's real case (and its vinyl: vinOf)
+  const c = colOf(id); if (!c) return null; return { key: 'col:' + id, rel: 'p:' + id, title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), songs: colTracks(c).map(t => t.title), back: null, artKey: c.cover ? 'art:' + c.cover : null, model: () => links(['cd3d:' + id], true).then(L => L['cd3d:' + id] || null).catch(() => null), modelKey: 'cd3d:' + id, vin: vinOf(c), blank: blankOf(c), play: i => playCol(c, i) }; }
+/* bh-blank-panels: the CD parts left blank on the computer (their Insert turned off). The computer's model already leaves them out;
+   the case made here from the cover (before that model is in the cloud) leaves them out too: no booklet, no inside, no back card, a bare silver disc */
+function blankOf(c) { const D = st.cloud && st.cloud.cd && st.cloud.cd.designs && st.cloud.cd.designs[c.id]; return D ? ['front', 'inside', 'tray', 'disc'].filter(k => D[k] && D[k].off === true) : []; } // the desktop app uploads each project's real case (and its vinyl: vinOf)
 /* bh-mvinyl: a project with a vinyl and a main format (Project details on the computer) has a CD | Vinyl switch. The computer sends the vinyl's 3D
    jacket as cd3dv:<id> and names it in the library list (vinyl3d); until it is there, a jacket is made here from the cover. Blank main format: CD only. */
 function vinOf(c) { if (!c) return null; const m = c.mainFmt === 'vinyl' ? 'vinyl' : 'cd'; /* owner: any project with a vinyl can switch; Main format only picks which shows first */ const D = st.cloud && st.cloud.cd && st.cloud.cd.designs, k = 'cd3dv:' + c.id;
@@ -1708,17 +1711,17 @@ function texFrom(url, fallbackStyle, alt) { return new Promise(res => { const T3
   (async () => { for (const u of [url, alt]) { if (!u) continue; try { return done(await get(u)); } catch (e) { console.warn('cd art', u, e.message); } } paint(); })(); }); } // the panel, else the cover, else the album's colors
 async function jewelCase(d) {
   let art = imgOf(d.art); if (d.artKey) { try { art = (await links([d.artKey], true))[d.artKey] || art; } catch (e) { } } /* a fresh link: the one from when the page opened may have expired */
-  const T3 = THREE, W = 14.2, H = 12.5, K = d.kit || {}, has = k => K.keys && K.keys.includes(k) && K.base;
+  const T3 = THREE, W = 14.2, H = 12.5, K = d.kit || {}, has = k => K.keys && K.keys.includes(k) && K.base, B = new Set(d.blank || []);
   /* the CD editor's printed panels when the release has them (front booklet, tray card, disc face, inside), the cover otherwise */
   const cover = await texFrom(has('front') ? K.base + 'front' : art, d.art, art), back = await texFrom(has('tray') ? K.base + 'tray' : null, d.art, art), discArt = has('disc') ? await texFrom(K.base + 'disc', d.art, art) : null, inside = has('inside') ? await texFrom(K.base + 'inside', d.art, art) : null;
   const root = new T3.Group(), clear = new T3.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .06, transparent: true, opacity: .22, clearcoat: 1, clearcoatRoughness: .05, side: T3.DoubleSide, depthWrite: false });
   const black = new T3.MeshStandardMaterial({ color: 0x0d0e10, roughness: .55, metalness: .1 }), paper = m => new T3.MeshStandardMaterial({ map: m, roughness: .62, metalness: 0 });
   const tray = new T3.Mesh(new T3.BoxGeometry(W, H, .62), black); tray.position.z = -.31; root.add(tray);
-  const backCard = new T3.Mesh(new T3.PlaneGeometry(W - .5, H - .3), paper(back)); backCard.rotation.y = Math.PI; backCard.position.z = -.63; root.add(backCard);
+  if (!B.has('tray')) { const backCard = new T3.Mesh(new T3.PlaneGeometry(W - .5, H - .3), paper(back)); backCard.rotation.y = Math.PI; backCard.position.z = -.63; root.add(backCard); }
   const spine = new T3.Mesh(new T3.BoxGeometry(.5, H, .62), new T3.MeshStandardMaterial({ color: 0x1a1c20, roughness: .4 })); spine.position.set(-W / 2 + .25, 0, -.31); root.add(spine);
   // the disc: printed with the cover, a clear hub
   const discTex = discArt || cover.clone(); discTex.needsUpdate = true; const disc = new T3.Group(); disc.name = 'Disc';
-  const face = new T3.Mesh(new T3.CircleGeometry(5.9, 96), paper(discTex)); face.position.z = .07; disc.add(face);
+  const face = new T3.Mesh(new T3.CircleGeometry(5.9, 96), B.has('disc') ? new T3.MeshStandardMaterial({ color: 0xc9ccd2, metalness: .9, roughness: .25 }) : paper(discTex)); face.position.z = .07; disc.add(face);
   const edge = new T3.Mesh(new T3.CylinderGeometry(5.9, 5.9, .12, 96, 1, true), new T3.MeshStandardMaterial({ color: 0xc9ccd2, metalness: .9, roughness: .25 })); edge.rotation.x = Math.PI / 2; disc.add(edge);
   const hub = new T3.Mesh(new T3.CircleGeometry(1.1, 48), new T3.MeshStandardMaterial({ color: 0x9aa0a8, metalness: .6, roughness: .3, transparent: true, opacity: .85 })); hub.position.z = .075; disc.add(hub);
   const hole = new T3.Mesh(new T3.CircleGeometry(.4, 32), black); hole.position.z = .08; disc.add(hole);
@@ -1726,8 +1729,8 @@ async function jewelCase(d) {
   // the lid: hinged on the left, clear plastic with the cover insert under it
   const lidPivot = new T3.Group(); lidPivot.name = 'Lid'; lidPivot.position.set(-W / 2, 0, .2); root.add(lidPivot);
   const lid = new T3.Mesh(new T3.BoxGeometry(W, H, .26), clear); lid.position.set(W / 2, 0, .13); lidPivot.add(lid);
-  const insert = new T3.Mesh(new T3.PlaneGeometry(W - .9, H - .35), paper(cover)); insert.position.set(W / 2 + .3, 0, .005); lidPivot.add(insert);
-  if (inside) { const ins = new T3.Mesh(new T3.PlaneGeometry(W - .9, H - .35), paper(inside)); ins.rotation.y = Math.PI; ins.position.set(W / 2 + .3, 0, .002); lidPivot.add(ins); } // the booklet's inside shows when the case opens
+  if (!B.has('front')) { const insert = new T3.Mesh(new T3.PlaneGeometry(W - .9, H - .35), paper(cover)); insert.position.set(W / 2 + .3, 0, .005); lidPivot.add(insert); }
+  if (inside && !B.has('inside')) { const ins = new T3.Mesh(new T3.PlaneGeometry(W - .9, H - .35), paper(inside)); ins.rotation.y = Math.PI; ins.position.set(W / 2 + .3, 0, .002); lidPivot.add(ins); } // the booklet's inside shows when the case opens
   const hinge = new T3.Mesh(new T3.BoxGeometry(.55, H, .3), new T3.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .5, roughness: .2, clearcoat: 1 })); hinge.position.set(.28, 0, .13); lidPivot.add(hinge);
   const q = y => new T3.Quaternion().setFromEuler(new T3.Euler(0, y, 0)).toArray();
   const anims = [new T3.AnimationClip('Take disc out', 2, [new T3.QuaternionKeyframeTrack('Lid.quaternion', [0, .9], [...q(0), ...q(-1.95)]), new T3.VectorKeyframeTrack('Disc.position', [0, .9, 1.45, 2], [.25, 0, .02, .25, 0, .02, 7.5, 0, 2.6, 15, 0, .45])])];
