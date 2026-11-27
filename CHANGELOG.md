@@ -2,7 +2,7 @@
 
 Every Compass release, newest first. The app shows the same list under Settings › Changelog.
 
-## Unreleased
+## 2.0.113 · 2026-11-27
 
 - The Feed page looks like X: a sidebar on its right with Home, Explore, Notifications, Messages, Profile, More, a big Post button and your account at the bottom. Feed and Messages are panels you can swap by dragging a header onto the other, put side by side or one above the other, or let one fill the page. Compass Music Player remembers how you arranged them.
 - Explore shows the latest posts, people to follow and the most played songs of the week. Notifications shows likes, replies, new followers and follow requests.
@@ -25,6 +25,7 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - A project's Text & fonts colours and fonts now show as you pick them, and they apply even while Crystal, Movie or Chrome override project themes.
 - A project's text colours no longer leak into lists on other pages.
 - Fixed: changing a project's Text & fonts colour or font could make its page flicker between two colours (and keep flickering after the window closed).
+- Your own Text & fonts colours show exactly as you picked them: the app no longer adjusts them for contrast on that project's page.
 
 ## 2.0.112 · 2026-11-26
 
