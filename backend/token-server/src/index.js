@@ -20,13 +20,14 @@ import { mobilePage } from './mobile.js';
 import { cloudRoute } from './cloud.js';
 import { profilesRoute } from './profiles.js';
 import { searchRoute } from './search.js'; // people and posts search: /v1/search (bh-social2)
-import { postsRoute, postsCleanup } from './posts.js';
-import { feed2Route } from './feed2.js'; // reposts, bookmarks, polls, pins, edits, views, Trending, link pictures (bh-social-x) // the Social page's posts: /v1/posts, /v1/feed, /v1/u/:handle/posts (bh-social)
+import { postsRoute, postsCleanup } from './posts.js'; // the Social page's posts: /v1/posts, /v1/feed, /v1/u/:handle/posts (bh-social)
+import { feed2Route } from './feed2.js'; // reposts, bookmarks, polls, pins, edits, views, Trending, link pictures (bh-social-x)
 import { artistsRoute, artistNames } from './artists.js';
 import { msgRoute, ChatRoom, msgCleanup } from './messages.js';
 import { hit, clientIp, slowDown, parseRange } from './limits.js';
 import { mpuCleanup } from './cloud.js';
 import { hubRoute, DeviceHub, relayCleanup } from './hub.js'; // Compass Connect: your devices play and control each other (bh-connect)
+import { downloadPage, downloadInfo } from './download.js'; // the download site at /download (and /)
 import { shareRoute } from './share.js'; // link sharing: /v1/shares (owner) and /s/:id (public)
 import { untitledRoute } from './untitled.js'; // Match to an Untitled link: /v1/untitled/peek and its cover (bh-zipimp)
 import { chartsRoute, payConfig, chartStatus, checkUpc, checkIsrcs, songsOf } from './charts.js'; // chart tracking (bh-charts): Stripe checkout, sales, UPC/ISRC, weekly report
@@ -118,6 +119,7 @@ async function route(req, env, ctx) {
   if (p === '/v1/health') return json({ ok: true });
   if (p === '/v1/key') return json({ alg: 'Ed25519', key: publicKey(env) });
   const fbCfg = { apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT };
+  if ((p === '/download' || p === '/download/' || p === '/') && req.method === 'GET') return new Response(downloadPage(await downloadInfo(REPO, macRelease)), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', ...PAGE_HDRS } }); /* the download site: Windows and Mac */
   if (p.startsWith('/download/') && req.method === 'GET') return downloadApp(p.slice(10)); /* Get desktop app: the newest Windows installer or Mac .dmg */
   if (p === '/app' || p === '/app/') return new Response(mobilePage(fbCfg), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...PAGE_HDRS } });
   { const sm = p.match(/^\/v1\/s\/([A-Za-z0-9_.-]+)$/); if (sm && m === 'GET') { // a signed stream link; supports Range so the player can skip
@@ -317,14 +319,24 @@ export { DeviceHub }; // Durable Object: one per user, their devices and what is
 
 /* Get desktop app (web player and share pages): Windows is the installer the updater uses; Mac is the newest mac-v* GitHub pre-release (looked up at most every 10 minutes) */
 const REPO = 'apollossandbox/compass-music-player', RELEASES = 'https://github.com/' + REPO + '/releases';
+/* the newest Mac release: the highest mac-v* version (the API does not list releases in version order), looked up at most every 10 minutes */
+const verNum = t => (String(t).replace(/^mac-v/, '').match(/\d+/g) || []).map(Number);
+const verCmp = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+export async function macRelease() {
+  const cache = caches.default, key = new Request('https://compass-cache.invalid/mac-release-v2');
+  try { const hit = await cache.match(key); if (hit) return await hit.json(); } catch (e) { }
+  let out = null;
+  try { const g = await fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=50', { headers: { 'user-agent': 'Compass Music Player', accept: 'application/vnd.github+json' } });
+    if (g.ok) { const rel = (await g.json()).filter(x => /^mac-v\d/.test(x.tag_name || '') && !x.draft).sort((a, b) => verCmp(b.tag_name, a.tag_name))[0];
+      if (rel) { out = { tag: rel.tag_name, version: rel.tag_name.replace(/^mac-v/, ''), assets: (rel.assets || []).map(a => ({ name: a.name, url: a.browser_download_url })) };
+        await cache.put(key, new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=600' } })); } } } catch (e) { }
+  return out;
+}
 async function downloadApp(k) {
   if (k === 'windows') return Response.redirect('https://raw.githubusercontent.com/' + REPO + '/main/installer/Compass-Setup.exe', 302);
   if (k !== 'mac-arm' && k !== 'mac-intel') return Response.redirect(RELEASES, 302);
-  let assets = null; const cache = caches.default, key = new Request('https://compass-cache.invalid/mac-release');
-  try { const hit = await cache.match(key); if (hit) assets = await hit.json(); } catch (e) { }
-  if (!assets) { try { const g = await fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=30', { headers: { 'user-agent': 'Compass Music Player', accept: 'application/vnd.github+json' } });
-      if (g.ok) { const rel = (await g.json()).find(x => /^mac-v/.test(x.tag_name || '')); assets = rel ? (rel.assets || []).map(a => ({ name: a.name, url: a.browser_download_url })) : [];
-        await cache.put(key, new Response(JSON.stringify(assets), { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=600' } })); } } catch (e) { } }
-  const a = (assets || []).find(x => (k === 'mac-arm' ? /Apple-Silicon\.dmg$/i : /Intel\.dmg$/i).test(x.name) && /^https:\/\/github\.com\//.test(x.url));
-  return Response.redirect(a ? a.url : RELEASES, 302);
+  const rel = await macRelease(), re = k === 'mac-arm' ? /Apple-Silicon\.dmg$/i : /Intel\.dmg$/i;
+  if (!rel) return Response.redirect(RELEASES, 302);
+  const a = (rel.assets || []).find(x => re.test(x.name) && /^https:\/\/github\.com\//.test(x.url));
+  return Response.redirect(a ? a.url : 'https://github.com/' + REPO + '/releases/download/' + rel.tag + '/Compass-Music-Player-' + rel.version + '-Mac-' + (k === 'mac-arm' ? 'Apple-Silicon' : 'Intel') + '.dmg', 302); /* named the way the Mac build names them */
 }
