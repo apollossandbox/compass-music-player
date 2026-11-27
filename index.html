@@ -2429,8 +2429,10 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .mc-dot { width: 12px; height: 12px; border-radius: 50%; background: #ff4d42; animation: socPulse 1s ease-in-out infinite; }
 .mc-mic.rec { color: #fff !important; background: #ff4d42; border-radius: 50%; }
 .mc-sub { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
-.mb-row { display: flex; align-items: center; gap: 4px; max-width: 100%; } .mb:not(.me) .mb-row { flex-direction: row-reverse; }
-.mb-acts { display: flex; gap: 1px; opacity: 0; transition: opacity .12s; } .mb:hover .mb-acts, .mb:focus-within .mb-acts { opacity: 1; } .mb-acts .soc-ib { color: var(--ink3); }
+.mb-row { position: relative; display: flex; max-width: 100%; min-width: 0; } .mb-row > .mb-bub { min-width: 0; max-width: 100%; }
+/* the hover actions sit beside the bubble without taking room from it (so a narrow panel never overflows) */
+.mb-acts { position: absolute; top: 50%; transform: translateY(-50%); display: flex; gap: 1px; opacity: 0; pointer-events: none; transition: opacity .12s; } .mb.me .mb-acts { right: 100%; margin-right: 4px; } .mb:not(.me) .mb-acts { left: 100%; margin-left: 4px; }
+.mb:hover .mb-acts, .mb:focus-within .mb-acts { opacity: 1; pointer-events: auto; } .mb-acts .soc-ib { color: var(--ink3); }
 .mb-bub { position: relative; } .mb-meta { display: flex; align-items: center; justify-content: flex-end; gap: 7px; margin: -2px -4px -3px 12px; font-size: 11.5px; opacity: .78; white-space: nowrap; } .mb-meta i { display: inline-flex; align-items: center; gap: 2px; font-style: normal; }
 .mb-pinmark { position: absolute; top: -6px; right: -4px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--panel); color: var(--soc-acc); border: 1px solid var(--line); }
 .mb.flash .mb-bub { animation: tgFlash 1.4s ease; } @keyframes tgFlash { 0%, 40% { box-shadow: 0 0 0 3px var(--soc-acc); } 100% { box-shadow: none; } }
@@ -2443,13 +2445,13 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .mb-rc b { font-size: 12.5px; } .mb-rc.on { border-color: var(--soc-acc); background: color-mix(in srgb, var(--soc-acc) 22%, var(--panel2)); } .mb-rc:hover { filter: brightness(1.1); }
 .tg-emo { position: fixed; z-index: 120; display: flex; gap: 2px; padding: 5px; border-radius: 99px; background: var(--isl, var(--panel)); border: 1px solid var(--line2, var(--line)); box-shadow: 0 10px 30px -8px rgba(0,0,0,.6); animation: mfIn .14s ease; }
 .tg-emo button { width: 38px; height: 38px; border-radius: 50%; font-size: 21px; display: grid; place-items: center; } .tg-emo button:hover, .tg-emo button:focus-visible { background: var(--hover); transform: scale(1.12); }
-.mb-voice { display: flex; align-items: center; gap: 10px; min-width: 260px; max-width: 100%; padding: 2px; }
+.mb-voice { display: flex; align-items: center; gap: 10px; min-width: min(260px, 60cqw); max-width: 100%; padding: 2px; }
 .mb-vw { flex: 1; height: 30px; display: flex; align-items: center; gap: 2px; cursor: pointer; } .mb-vw i { flex: 1; min-width: 2px; border-radius: 2px; background: color-mix(in srgb, currentColor 38%, transparent); } .mb-vw i.on { background: currentColor; }
 .mb-voice small { font-size: 12.5px; font-variant-numeric: tabular-nums; opacity: .85; min-width: 34px; }
 .mb-vs { flex: none; padding: 2px 7px; border-radius: 99px; font-size: 12px; font-weight: 800; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); color: inherit; }
-.mb-file { display: flex; align-items: center; gap: 10px; min-width: 240px; max-width: 100%; padding: 2px; } .mb-file .soc-ib { color: inherit; }
+.mb-file { display: flex; align-items: center; gap: 10px; min-width: min(240px, 60cqw); max-width: 100%; padding: 2px; } .mb-file .soc-ib { color: inherit; }
 .mb-fi { position: relative; flex: none; width: 42px; height: 46px; display: grid; place-items: center; opacity: .9; } .mb-fi em { position: absolute; bottom: 7px; font-style: normal; font-size: 8.5px; font-weight: 900; letter-spacing: .02em; }
-.mb-poll { display: flex; flex-direction: column; gap: 6px; min-width: 250px; } .mb-poll > b { font-size: 15.5px; } .mb-poll > small { font-size: 12.5px; opacity: .8; margin-top: -4px; }
+.mb-poll { display: flex; flex-direction: column; gap: 6px; min-width: min(250px, 60cqw); } .mb-poll > b { font-size: 15.5px; } .mb-poll > small { font-size: 12.5px; opacity: .8; margin-top: -4px; }
 .mb-po { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; overflow: hidden; text-align: left; color: inherit; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
 .mb-po.on { border-color: currentColor; } .mb-pb { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, currentColor 18%, transparent); transition: width .3s; }
 .mb-pt { position: relative; display: flex; align-items: center; gap: 7px; } .mb-po em { position: relative; font-style: normal; font-weight: 800; font-size: 13px; } .mb-pr { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; opacity: .6; }
@@ -11466,6 +11468,7 @@ async function msgRefresh(full) {
   try {
     const dev = encodeURIComponent(M.dev.id), since = full ? 0 : M.since, both = full || M.n++ % 4 === 0 || M.box === 'requests';
     const [a, q] = await Promise.all([srvJson('GET', `/v1/msg/chats?box=inbox&device=${dev}${since ? '&since=' + since : ''}`), both ? srvJson('GET', `/v1/msg/chats?box=requests&device=${dev}`) : null]);
+    if (a && a.ok) for (const c of a.data.chats) tgPlain(c); /* remember which chats this computer has seen encrypted: they never get plaintext from it */
     if (a && a.ok) { for (const c of a.data.chats) { const i = M.chats.findIndex(x => x.id === c.id); if (i >= 0) M.chats[i] = c; else M.chats.push(c); M.reqs = M.reqs.filter(x => x.id !== c.id); } M.chats.sort((x, y) => y.updated - x.updated); M.since = a.data.now - 3000; }
     else if (a && /Register this device/i.test(a.error || '')) { await msgDevice().catch(() => { }); }
     if (q && q.ok) M.reqs = q.data.chats;
@@ -11533,7 +11536,7 @@ function msgParse(kind, j) {
   if (j.voice) out.voice = tgVoiceRef(j.voice);
   if (j.poll && typeof j.poll.q === 'string' && Array.isArray(j.poll.opts)) out.poll = { q: s(j.poll.q, 300), opts: j.poll.opts.slice(0, 10).map(o => s(o, 100)), multi: !!j.poll.multi };
   if (j.nf) out.nf = true;
-  if (kind === 'react') { out.hidden = true; out.react = { to: s(j.to, 64), e: s(j.e, 16), on: j.on !== false }; }
+  if (kind === 'react') { out.hidden = true; out.react = { to: s(j.to, 64), e: TG_EMO_RE.test(s(j.e, 16)) ? j.e : '', on: j.on !== false }; } /* an emoji, never text */
   if (kind === 'vote') { out.hidden = true; out.vote = { to: s(j.to, 64), opts: Array.isArray(j.opts) ? j.opts.filter(i => Number.isInteger(i) && i >= 0 && i < 10).slice(0, 10) : [] }; }
   if (kind === 'meta') { out.hidden = true; out.about = s(j.about, 500); out.photo = j.photo ? tgImgRef(j.photo) : null; }
   return out;
@@ -11679,7 +11682,7 @@ function msgPaintConv() {
     el.innerHTML = `<div class="mc-h" id="soc-mch"></div><div class="mc-top" id="soc-mtop"><div id="soc-msq"></div><div id="soc-mpinb"></div></div><div class="mc-b" id="soc-mcb"></div>${req ? `<div class="mc-req"><p>${c.kind === 'group' ? 'You were added to this group.' : chan ? 'You were added to this channel.' : esc(msgName(c)) + ' wants to message you.'} They won't know you've seen it until you accept.</p><div class="crow"><button class="btn sm primary" data-act="msg-accept" data-k="${esc(c.id)}">Accept</button><button class="btn sm" data-act="msg-decline" data-k="${esc(c.id)}">Delete</button><button class="btn sm danger" data-act="msg-block" data-k="${esc(c.id)}">Block</button></div></div>` : ''}
       <div class="mc-bar" id="soc-mbar"></div>
       ${!can && !req ? `<div class="mc-sub"><button class="btn sm" data-act="msg-mute" data-k="${esc(c.id)}">${ico(c.muted ? 'vol' : 'mute', 15)} ${c.muted ? 'Unmute' : 'Mute'}</button><span class="faint">${c.public ? 'You\'re subscribed. Only admins post here.' : 'You\'re subscribed to this private channel. Only admins post here.'}</span><button class="btn sm" data-act="msg-leave" data-k="${esc(c.id)}">Leave channel</button></div>` : ''}
-      <div class="mc-in${req || !can ? ' off' : ''}"><div class="mc-pic" id="soc-mpic"></div><button class="soc-ib" data-act="msg-pic" title="Send a picture, a song or any file up to 25 MB (or drop one here)" aria-label="Send a picture, a song or a file">${ico('clip', 19)}</button><button class="soc-ib" data-act="msg-tg-poll" title="Make a poll" aria-label="Make a poll">${ico('tgpoll', 19)}</button><textarea id="soc-mtext" rows="1" maxlength="4000" placeholder="${c.kind === 'self' ? 'Write a note' : chan ? (c.public ? 'Post to everyone (public, not encrypted)' : 'Post to subscribers') : 'Write a message'}" aria-label="Message">${esc(M.drafts[c.id] || '')}</textarea><button class="soc-ib mc-mic" data-act="msg-tg-mic" id="soc-mmic" title="Hold to record a voice message (Space or Enter to start and stop)" aria-label="Record a voice message">${ico('tgmic', 19)}</button><button class="soc-send" data-act="msg-send" aria-label="Send" title="Send (Enter)">${ico('send', 18)}</button></div>`;
+      <div class="mc-in${req || !can ? ' off' : ''}"><div class="mc-pic" id="soc-mpic"></div><button class="soc-ib" data-act="msg-pic" title="Send a picture or a song, or any file up to 25 MB (or drop one here)" aria-label="Send a picture, a song or a file">${ico('clip', 19)}</button><button class="soc-ib" data-act="msg-tg-poll" title="Make a poll" aria-label="Make a poll">${ico('tgpoll', 19)}</button><textarea id="soc-mtext" rows="1" maxlength="4000" placeholder="${c.kind === 'self' ? 'Write a note' : chan ? (c.public ? 'Post to everyone (public, not encrypted)' : 'Post to subscribers') : 'Write a message'}" aria-label="Message">${esc(M.drafts[c.id] || '')}</textarea><button class="soc-ib mc-mic" data-act="msg-tg-mic" id="soc-mmic" title="Hold to record a voice message (Space or Enter to start and stop)" aria-label="Record a voice message">${ico('tgmic', 19)}</button><button class="soc-send" data-act="msg-send" aria-label="Send" title="Send (Enter)">${ico('send', 18)}</button></div>`;
     const b = $('#soc-mcb'); b.addEventListener('scroll', () => { if (b.scrollTop < 60) { const st = M.msgs[c.id]; if (st && st.more && !st.busy) { const h = b.scrollHeight; msgLoad(c.id, true).then(() => { b.scrollTop = b.scrollHeight - h; }); } } }, { passive: true });
     msgPaintPicChip(); const t = $('#soc-mtext'); if (t) msgGrow(t); tgPaintBar(); tgPaintSearch();
   }
@@ -12306,6 +12309,7 @@ Object.assign(IC, { tgpin: 'M12 17v5M6 17h12l-2-5V4H8v8z', tgmic: 'M12 3a3 3 0 0
   tgbook: 'M6 3h12v18l-6-4-6 4z', tgarch: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4', tgfold: 'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', tgeye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   tgfile: 'M14 3H6v18h12V7zM14 3v4h4', tgchan: 'M3 10v4h3l7 5V5L6 10zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14', tgcopy: 'M8 8h12v12H8zM4 16V4h12', tgedit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
   tgjoin: 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1', tgglobe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18', tgban: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8' });
+const TG_EMO_RE = /^\p{Extended_Pictographic}[\p{Extended_Pictographic}‍️\u{1F3FB}-\u{1F3FF}]{0,7}$/u;
 const TG_EMO = ['👍', '❤️', '🔥', '😂', '😮', '😢', '🙏', '🎧'], TG_TTL = [[0, 'Off'], [864e5, '1 day'], [7 * 864e5, '1 week']], TG_MAXRX = 3;
 const TG_FOLDERS = [['all', 'All'], ['personal', 'Personal'], ['groups', 'Groups'], ['channels', 'Channels'], ['unread', 'Unread']];
 const TG_INV = [[3600e3, '1 hour'], [864e5, '1 day'], [7 * 864e5, '1 week'], [0, 'Never']];

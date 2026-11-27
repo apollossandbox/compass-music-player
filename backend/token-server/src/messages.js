@@ -38,7 +38,26 @@
 //          Friends (mutual follows, bh-social2) always land in the inbox, never in Requests (unless you chose nobody).
 //   POST /v1/msg/report {chatId, who, reason, messages:[{id, sender, at, text}]}
 //   GET  /v1/msg/admin/reports   POST /v1/msg/admin/reports/:id {status}     (admin)
-// Telegram-style chats (bh-social-tg, migration 026). What the server learns from each is listed at TG below.
+// Telegram-style chats (bh-social-tg, migration 026). TG: what the server learns from each (everything else is inside the encryption):
+//   replies, forwards, edits     nothing new: the quote, the "Forwarded from" name and the new text are inside the encrypted message
+//                                (an edit is visible as an edit: the message's edited time). The sender's "name me on forwards"
+//                                choice is stored for their devices (msg_settings.fwd) and travels inside each message they send.
+//   reactions, poll votes        that someone sent a 'react' or 'vote' message, and when; not the emoji, the poll or the answer
+//   delete for me                which message ids you hid (msg_hidden), so your other devices hide them too
+//   pinned messages              which message ids are pinned in a chat, by whom (chat_pins); the pin bar decrypts them on the device
+//   voice messages, any file     an attachment's size and expiry, as for pictures; the audio, waveform, length, file name and type are encrypted
+//   Saved Messages               that you have one (a chat kind 'self' with only you in it)
+//   folders, pinned, archived    pinned and archived are per-person flags on chat_members; folders (names and which chats) are one
+//                                blob encrypted with the account identity (msg_prefs), opaque to the server
+//   groups                       roles, bans (chat_bans), invite codes with expiry and use counts (chat_invites); an invite's card
+//                                (name, description) is encrypted with a key that only the link carries (after #). The name, description
+//                                and photo key are in encrypted 'meta' messages; the server knows which attachment is the photo.
+//   disappearing messages        the timer (chats.ttl) and each message's expiry; it deletes them and their files on time
+//   channels, private            like a group (end-to-end encrypted), plus view counts (messages.views: how many subscribers' read markers passed a post)
+//   channels, public             NOT end-to-end encrypted: anyone can join by @handle, so encryption would hide nothing from whoever
+//                                runs the server. Posts, reactions and votes are signed by the sender's device but readable, and so are
+//                                the name, description and photo. The apps label them "Public channel, not end-to-end encrypted".
+//   search                       nothing: it runs on the device over decrypted messages. Link previews: none yet (no server endpoint).
 //   POST /v1/msg/chats {kind:'self'}          Saved Messages: a chat with yourself (one per person)
 //   POST /v1/msg/chats {kind:'channel', public, handle, title, about}   a channel: admins post, subscribers read, react and vote
 //   GET  /v1/msg/channels/:handle             a public channel's card     POST /v1/msg/channels/:handle/join
