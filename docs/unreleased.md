@@ -9,3 +9,4 @@ On release, move them into the page's `CHANGELOG` under the new version and empt
 - Messages: send songs (MP3, M4A, WAV, FLAC, OGG, AIFF up to 25 MB) as well as pictures, from the paperclip or by dropping a file on the chat. They're end-to-end encrypted like everything in a chat. Play them right in the chat, save them to your computer or add them to your Library.
 - Pictures in chats that didn't load once are tried again instead of staying "Picture unavailable".
 - Notifications: new messages pop up in the corner of Compass Music Player with Reply (right there), Open and Mute this chat, and likes, replies and follows pop up too. Turn them off, or turn on Do not disturb, in Settings › Notifications. The Feed item in the sidebar counts unread messages and new notifications.
+- Explore and an empty feed have a real search box too: it finds people and posts, not only an exact username.

@@ -11190,7 +11190,8 @@ function socPaintFeed() {
 }
 const socSkeleton = () => `<div class="po-list" aria-busy="true">${[0, 1, 2].map(() => '<div class="po po-ghost"><span class="po-av"></span><div class="po-main"><i></i><i></i><i></i></div></div>').join('')}</div>`;
 const socMoreHTML = L => L.next ? `<div class="soc-more">${L.busy ? 'Loading…' : `<button class="btn sm" data-act="soc-more">Show more</button>`}</div>` : (L.posts || []).length > 4 ? '<div class="soc-more faint">You\'re all caught up</div>' : '';
-const socFindBox = () => `<form class="soc-find" data-form="soc-find"><span class="soc-at">@</span><input class="field" id="soc-findq" placeholder="username" autocomplete="off" spellcheck="false" aria-label="Find someone by username"><button class="btn sm" data-act="soc-find">Open profile</button></form>`;
+/* owner: a true search here too (people and posts), not only "open a username" */
+const socFindBox = () => `<form class="soc-find" data-form="soc-find" role="search"><span class="soc-at" aria-hidden="true">${ico('search', 16)}</span><input class="field" id="soc-findq" placeholder="Search people and posts" autocomplete="off" spellcheck="false" aria-label="Search people and posts"><button class="btn sm" data-act="soc-find">Search</button></form>`;
 function socComposer(reply) {
   const me = UI.acctProfile || {}, D = reply ? (UI.soc.rdraft || (UI.soc.rdraft = { text: '', pics: [], rel: null })) : UI.soc.draft, n = [...(D.text || '')].length, id = reply ? 'soc-rtext' : 'soc-text';
   if (!socMe()) return `<div class="sc sc-need"><p>Pick a username to post and reply.</p><button class="btn sm primary" data-act="soc-onboard">Choose a username</button></div>`;
@@ -11650,7 +11651,7 @@ async function socAct(a, el, e) {
     case 'soc-more': socMore(); break;
     case 'soc-onboard': openModal('onboard'); break;
     case 'soc-prof': if (e) e.stopPropagation(); socProfile(k); break;
-    case 'soc-find': { if (e) e.preventDefault(); const v = ($('#soc-findq') || {}).value || ''; if (v.trim()) socProfile(v.trim()); break; }
+    case 'soc-find': { if (e) e.preventDefault(); const v = ($('#soc-findq') || {}).value || ''; if (v.trim()) socSearchOpen(v.trim().replace(/^@(?=\S)/, ''), /^@/.test(v.trim()) ? 'people' : undefined); break; }
     case 'soc-open': { if (e && e.target.closest('a, button:not([data-act="soc-open"]), .po-text button, .sbx, input')) break; if (window.getSelection && String(getSelection()).length > 2) break; socThread(k); break; }
     case 'soc-reply': if (socScr().k === 'post' && socScr().id === k) { const t = $('#soc-rtext'); if (t) t.focus(); } else socThread(k, true); break;
     case 'soc-like': socLike(k); break;
