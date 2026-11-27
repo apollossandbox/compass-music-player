@@ -26,6 +26,7 @@ import { msgRoute, ChatRoom, msgCleanup } from './messages.js';
 import { hit, clientIp, slowDown, parseRange } from './limits.js';
 import { mpuCleanup } from './cloud.js';
 import { hubRoute, DeviceHub, relayCleanup } from './hub.js'; // Compass Connect: your devices play and control each other (bh-connect)
+import { callRoute, CallBox } from './calls.js'; // voice and video calls with screen sharing: WebRTC peer to peer, encrypted signaling (bh-calls)
 import { shareRoute } from './share.js'; // link sharing: /v1/shares (owner) and /s/:id (public)
 import { untitledRoute } from './untitled.js'; // Match to an Untitled link: /v1/untitled/peek and its cover (bh-zipimp)
 import { chartsRoute, payConfig, chartStatus, checkUpc, checkIsrcs, songsOf } from './charts.js'; // chart tracking (bh-charts): Stripe checkout, sales, UPC/ISRC, weekly report
@@ -145,6 +146,7 @@ async function route(req, env) {
   { const po = await postsRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env), isAdmin: u => isAdmin(u, env) }); if (po) return po; } // posts and the feed (src/posts.js); before profiles, which owns the rest of /v1/u/ and /v1/pub/
   { const pr = await profilesRoute(req, env, { json, fail, signedIn: () => firebaseUser(req, env), isAdmin: u => isAdmin(u, env) }); if (pr) return pr; } // profiles, follows, blocks (src/profiles.js; some work signed out)
   { const hr = await hubRoute(req, env, p, m, { firebaseUser, json, fail, streamLink }); if (hr) return hr; } // Compass Connect (src/hub.js); checks sign-in itself
+  { const cr = await callRoute(req, env, p, m, { firebaseUser, json, fail }); if (cr) return cr; } // calls (src/calls.js); checks sign-in itself
   { const mr = await msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fail }); if (mr) return mr; } // encrypted messages (src/messages.js); checks sign-in itself
   { const ur = await untitledRoute(req, env, p, m, { firebaseUser, json, fail }); if (ur) return ur; } // Match to an Untitled link (src/untitled.js); the peek checks sign-in itself, its cover link is signed
   const user = await firebaseUser(req, env);
@@ -311,6 +313,7 @@ export default {
 };
 export { ChatRoom }; // Durable Object: live events for one chat
 export { DeviceHub }; // Durable Object: one per user, their devices and what is playing (Compass Connect)
+export { CallBox }; // Durable Object: one per user, the live call events for their devices (bh-calls)
 
 /* Get desktop app (web player and share pages): Windows is the installer the updater uses; Mac is the newest mac-v* GitHub pre-release (looked up at most every 10 minutes) */
 const REPO = 'apollossandbox/compass-music-player', RELEASES = 'https://github.com/' + REPO + '/releases';
