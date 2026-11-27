@@ -14346,6 +14346,8 @@ async function webEditApply(C, o, E) { /* true: changed something; false: nothin
       const n = { ...newProject(x.name), id: x.id, name: x.name || 'Untitled project', type: KINDS[x.type] && x.type !== 'folder' ? x.type : 'album', artists: Array.isArray(x.artists) ? x.artists : [], created: x.created || Date.now(), remote: true, inCloud: true };
       if (x.h1 != null) n.h1 = x.h1; if (x.h2 != null) n.h2 = x.h2; S.cols.push(n); return true; } /* its files are in the cloud: "remote" here until downloaded */
     case 'renameProject': if (!o.name || c.name === o.name) return false; c.name = o.name; return true;
+    case 'pinProject': if (!!c.pinned === !!o.on) return false; if (o.on) c.pinned = true; else Reflect.deleteProperty(c, 'pinned'); return true; /* pinned on the phone or web: kept for them (the desktop shows no pins) */
+    case 'duplicateProject': if (!o.newId || col(o.newId)) return false; await duplicateProject(c.id, true, o.newId); return true; /* Duplicate project from the phone or web: the same copy as the app's Duplicate */
     case 'setProjectMeta': { const f = o.fields || {}, oldA = projArtist(c);
       if (Array.isArray(f.artists)) { c.artists = f.artists; if (typeof cdRenameArtist === 'function') cdRenameArtist(c.id, oldA, projArtist(c)); }
       if (f.type && KINDS[f.type] && f.type !== 'folder') c.type = f.type;
@@ -15716,9 +15718,9 @@ async function copyToDataFolder(c, added) {
   let bad = 0; for (const [t, f] of added) { try { const r = await tpDesktop.pdir.write(dir, [{ name: safeName(f.name.replace(/\.[^.]+$/, '')) + '.' + (t.ext || extOf(f)), data: new Uint8Array(await f.arrayBuffer()) }]); if (r && r.ok) t.diskDir = dir; else bad++; } catch (e) { bad++; } }
   save(); if (bad) toast(`${bad} song${bad > 1 ? 's' : ''} couldn't be copied to ${dir}`);
 }
-async function duplicateProject(id, quiet) {
+async function duplicateProject(id, quiet, newId) {
   const src = col(id); if (!src) return;
-  const c = { ...JSON.parse(JSON.stringify(src)), id: uid(), name: src.name + ' (copy)', created: Date.now(), covers: [], cover: null, sequelOf: src.sequelOf }; ['fam', 'famP', 'famRel'].forEach(k => Reflect.deleteProperty(c, k));
+  const c = { ...JSON.parse(JSON.stringify(src)), id: newId || uid(), name: src.name + ' (copy)', created: Date.now(), covers: [], cover: null, sequelOf: src.sequelOf }; ['fam', 'famP', 'famRel'].forEach(k => Reflect.deleteProperty(c, k));
   const remap = {};
   for (const cv of src.covers) { const b = await DB.get('art:' + cv.id); if (!b) continue; const nid = uid(); await DB.put('art:' + nid, b); srcs['art:' + nid] = URL.createObjectURL(b); await makeThumb(nid, b); c.covers.push({ ...cv, id: nid }); remap['art:' + cv.id] = 'art:' + nid; if (cv.id === src.cover) c.cover = nid; }
   if (cdFmt(src)) (S.cd.fmts = S.cd.fmts || {})[c.id] = cdFmt(src);
@@ -16507,6 +16509,7 @@ function actX(a, el, e) { UI.pushed = el && el.nodeType === 1 ? el : null; if (/
     case 'wipe': if (!confirmBtn(el, 'Click again to erase everything')) break; try { localStorage.removeItem(KEY); } catch (e) { } try { indexedDB.deleteDatabase('glassroom'); } catch (e) { } setTimeout(() => location.reload(), 300); break;
     case 'proj-edit': UI.mCover = null; openModal('proj', id); break;
     case 'ctx-dupcol': duplicateProject(id); break;
+    case 'col-queue': { const c = col(id); if (!c) break; if (c.remote) { cloudDownload(c); break; } const ids = (isFolder(c) ? folderSongs(c) : colTracks(c)).map(t => t.id); if (!ids.length) { toast(c.name + ' has no songs yet'); break; } dsQueueAdd(ids); break; } /* Add to queue for a whole project, like a song's */
     case 'ctx-sequel': makeSequel(id); break;
     case 'ctx-deluxe': makeDeluxe(id); break;
     case 'm-cover': $('#mcoverfile').click(); break;
@@ -18343,11 +18346,11 @@ function digitalMenuBase(c) {
     ...(cdNoEdit(c) ? [] : [{ sep: 1 }, { label: cdOwn(c) ? 'Go to CD Creator' : 'Edit the CD (your copy)', act: 'ctx-editany', id: c.id, icon: 'disc' }]),
     { sep: 1 }, { label: 'Export as .zip…', act: 'ctx-disc', id: c.id, icon: 'save' }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
 }
-function projectMenu(c) { if (isFolder(c)) return folderMenu(c); /* bh-folders: the short folder menu */ let base =withShare(withCloud(withLook(projectMenuBase(c), c), c), c); if (!base.some(x => x && x.act === 'col') && !(S.view === 'collection' && S.colId === c.id)) base = [...base.slice(0, 1), { label: 'Open', act: 'col', id: c.id, icon: 'grid' }, ...(isFolder(c) ? [] : [{ label: 'Play', act: 'play-col', id: c.id, icon: 'play' }]), ...base.slice(1)]; /* every card menu opens and plays */
+function projectMenu(c) { if (isFolder(c)) return folderMenu(c); /* bh-folders: the short folder menu */ let base =withShare(withCloud(withLook(projectMenuBase(c), c), c), c); if (!base.some(x => x && x.act === 'col') && !(S.view === 'collection' && S.colId === c.id)) base = [...base.slice(0, 1), { label: 'Open', act: 'col', id: c.id, icon: 'grid' }, ...(isFolder(c) ? [] : [{ label: 'Play', act: 'play-col', id: c.id, icon: 'play' }]), ...base.slice(1)]; /* every card menu opens and plays */ if (!isFolder(c) && !base.some(x => x && x.act === 'col-queue')) { const i = base.findIndex(x => x && x.act === 'play-col'); base = i >= 0 ? [...base.slice(0, i + 1), { label: 'Add to queue', act: 'col-queue', id: c.id, icon: 'next' }, ...base.slice(i + 1)] : base; } /* and queues: albums too */
   const mi = isFolder(c) ? [] : modItems('project', c.id); const out = c.parent && col(c.parent) ? [...base, { label: 'Move out of ' + col(c.parent).name, act: 'ctx-unfold', id: c.id, icon: 'back' }] : base;
   return compactMenu((mi.length ? [...out, { sep: 1 }, ...mi] : out).filter(x => !(isFolder(c) && x && FOLDER_NO.has(x.act))), c); }
 /* the project ⋯ / right-click menu, compact: the everyday actions stay on top, the rest is grouped into a few submenus */
-const MENU_TOP = new Set(['col', 'play-col', 'add-track', 'ctx-dupcol', 'ctx-deluxe', 'ctx-sequel', 'ctx-delcol', 'ctx-newver']);
+const MENU_TOP = new Set(['col', 'play-col', 'col-queue', 'add-track', 'ctx-dupcol', 'ctx-deluxe', 'ctx-sequel', 'ctx-delcol', 'ctx-newver']);
 const MENU_GROUPS = [
   ['Edit', 'edit', ['proj-edit', 'ut-open', 'look-open', 'cov-open']],
   ['Cover & CD', 'disc', ['cov-export', 'kit-export', 'ctx-editcd']],
@@ -18372,8 +18375,8 @@ function projectMenuBase(c) {
   return projectMenuInner(c);
 }
 function projectMenuInner(c) {
-  if (c.archived && !isMine(c)) return [{ head: c.name }, { label: 'Open', act: 'col', id: c.id, icon: 'grid' }, { label: 'Play', act: 'play-col', id: c.id, icon: 'play' }, { sep: 1 }, { label: 'New version', act: 'ctx-newver', id: c.id, icon: 'copy' }, { label: 'Unarchive', act: 'ctx-arch', id: c.id, icon: 'save' }, { sep: 1 }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
-  return [{ head: c.name + (projArtist(c) ? ' · ' + projArtist(c) : '') }, ...(S.view === 'collection' && S.colId === c.id ? [] : [{ label: 'Open', act: 'col', id: c.id, icon: 'grid' }, { label: 'Play', act: 'play-col', id: c.id, icon: 'play' }, { sep: 1 }]),
+  if (c.archived && !isMine(c)) return [{ head: c.name }, { label: 'Open', act: 'col', id: c.id, icon: 'grid' }, { label: 'Play', act: 'play-col', id: c.id, icon: 'play' }, { label: 'Add to queue', act: 'col-queue', id: c.id, icon: 'next' }, { sep: 1 }, { label: 'New version', act: 'ctx-newver', id: c.id, icon: 'copy' }, { label: 'Unarchive', act: 'ctx-arch', id: c.id, icon: 'save' }, { sep: 1 }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
+  return [{ head: c.name + (projArtist(c) ? ' · ' + projArtist(c) : '') }, ...(S.view === 'collection' && S.colId === c.id ? [] : [{ label: 'Open', act: 'col', id: c.id, icon: 'grid' }, { label: 'Play', act: 'play-col', id: c.id, icon: 'play' }]), { label: 'Add to queue', act: 'col-queue', id: c.id, icon: 'next' }, { sep: 1 },
     { label: 'Edit details…', act: 'proj-edit', id: c.id, icon: 'edit' }, ...(dgEditable(c) ? [{ label: 'Match to an Untitled link…', act: 'ut-open', id: c.id, icon: 'link' }] : []), { sep: 1 },
     ...(isFolder(c) && kidsOf(c).length > 1 ? [{ label: 'Split folder…', act: 'fold-split', id: c.id, icon: 'folder' }] : []), ...(isFolder(c) ? [{ label: 'Disband folder', act: 'fold-disband', id: c.id, icon: 'x' }] : []), { label: 'Duplicate', act: 'ctx-dupcol', id: c.id, icon: 'copy' }, ...(isFolder(c) ? [] : [{ label: 'Make deluxe', act: 'ctx-deluxe', id: c.id, icon: 'disc' }]), { label: 'New sequel…', act: 'ctx-sequel', id: c.id, icon: 'plus' }, { sep: 1 },
     ...(isFolder(c) ? [] : [{ label: 'Select cover…', act: 'cov-open', id: c.id, icon: 'image' }, ...(c.cover ? [{ label: 'Export cover', act: 'cov-export', id: c.id, k: c.cover, icon: 'save' }] : []), { label: 'Get CD kit', act: 'kit-export', id: c.id, icon: 'disc' }]),

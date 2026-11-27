@@ -35,3 +35,5 @@ On release, move them into the page's `CHANGELOG` under the new version and empt
 - Profiles have Replies, Media and Songs tabs, and yours has Likes (only you can see them).
 - On your phone and the web: reposts, quotes, polls (vote there too), link cards, hashtags and mentions show in posts; repost, like and bookmark posts, and see your Bookmarks from your profile.
 - Search on your phone and the web no longer gets stuck on "Searching…" when the page redraws right after you type.
+- Phone and web: a project's ⋯ menu in the Library is now Share project · Add to queue, Pin project, Move project, Duplicate project · Delete project, like Untitled's. Rename, Settings and Export stay in the project's own ⋯ menu. Pinned projects sit at the top of the Library.
+- Add to queue for a whole project or album: its songs play after the one playing (or it starts playing if nothing is). On the desktop it's in every project and album menu, under Play.

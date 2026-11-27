@@ -1224,14 +1224,16 @@ function sheet(title, rows) { const s = $('#sheet'); s.hidden = false; s.innerHT
 function moreSheet(k) { const x = findItem(k); if (!x) return; const rows = [];
   if (x.kind === 'folder') return fMenu(colOf(x.id)); /* bh-folders */
   if (x.kind === 'dig' && x.sealed) return sheet(x.title, [{ label: 'Open album', icon: I.unseal.replace('width="22" height="22"', 'width="20" height="20"'), run: () => { openItem(x); unsealAlbum(x.id); } }]); /* sealed: nothing to play or download until it is opened */
-  else if (x.kind === 'col') { /* owner: the same menu as everywhere: Rename, Settings, Share, Export, Move, then the rest */ const c = colOf(x.id), can = edCan(c);
-    if (can) rows.push({ label: 'Rename', icon: EI.pen, run: async () => { const v = await fAsk('Rename project', c.name, 'Save'); if (v == null || !String(v).trim() || String(v).trim() === c.name) return; edOp({ op: 'renameProject', colId: c.id, name: String(v).trim().slice(0, 200) }); render(); } }, { label: 'Settings', icon: DSWI.tools, run: () => edProjSettings(c) });
-    rows.push({ label: 'Share', icon: I.share, run: () => openShareW('project', x.id) }, { label: 'Export', icon: I.dl, run: () => downloadCol(c) });
+  else if (x.kind === 'col') { /* owner (after Untitled's): Share project · Add to queue, Pin project, Move project, Duplicate project · Delete project.
+      Rename, Settings and Export are in the project's own ⋯ menu. The same on phones (verCan, not edCan: these change the Library, not the project). */ const c = colOf(x.id), can = verCan(c), noun = c.mine ? 'album' : 'project';
+    rows.push({ label: 'Share ' + noun, icon: PMI.link, run: () => openShareW('project', x.id) }, { sep: 1 });
+    rows.push({ label: 'Add to queue', icon: PMI.queue, run: () => colQueue(c) });
+    if (can) rows.push({ label: c.pinned ? 'Unpin project' : 'Pin project', icon: PMI.pin, run: () => { edOp({ op: 'pinProject', colId: c.id, on: !c.pinned }); render(); toast(c.pinned ? 'Pinned ' + c.name : 'Unpinned ' + c.name); } });
     if (can) { const up = c.parent && colOf(c.parent), F = (st.cloud.cols || []).filter(f => isFold(f) && f.id !== c.parent && !fRule(st.cloud, c, f)), mv = [];
       if (up) mv.push({ label: 'Out of ' + up.name, icon: I.chevL, run: () => fOut(c) }); F.forEach(f => mv.push({ label: f.name, icon: I.lib, run: () => { edOp({ op: 'moveIntoFolder', colId: c.id, folderId: f.id }); render(); toast(c.name + ' added to ' + f.name); } }));
-      if (mv.length) rows.push({ label: 'Move', icon: I.lib, run: () => sheet('Move ' + c.name + ' to', mv) }); }
-    rows.push({ label: 'Play', icon: I.play, run: () => playItem(x) }, { label: 'Open CD Player', icon: I.mp, run: () => openCD(discFor(k)) });
-    if (can) rows.push({ label: 'Delete', icon: EI.trash, run: () => edDelete(c) }); }
+      rows.push({ label: 'Move project', icon: PMI.folder, disabled: !mv.length, run: () => sheet('Move ' + c.name + ' to', mv) });
+      rows.push({ label: 'Duplicate project', icon: PMI.copy, run: () => { const id = edId() + edId(); edOp({ op: 'duplicateProject', colId: c.id, newId: id }); render(); toast('Duplicated ' + c.name + ' (same songs)'); } });
+      rows.push({ sep: 1 }, { label: 'Delete project', icon: PMI.trash, danger: 1, run: () => edDelete(c) }); } }
   else { rows.push({ label: 'Play', icon: I.play, run: () => playItem(x) }, { label: 'Open CD Player', icon: I.mp, run: () => openCD(discFor(k)) }, { label: 'Export', icon: I.dl, run: () => x.kind === 'dig' ? downloadAlbum(st.mine.find(t => t.release === x.id)) : downloadCol(colOf(x.id)) }); } /* no Open row: tapping the item opens it */
   sheet(x.title, rows); }
 function settingsSheet() { const sk = themePick(), loc = localStorage.getItem('tone') || (st.prof || {}).tone || 'auto';
@@ -1942,6 +1944,8 @@ function edApply(L, o) { L.cols = L.cols || []; L.tracks = L.tracks || []; if (F
   switch (o.op) {
     case 'newProject': if (o.col && !L.cols.some(x => x.id === o.col.id)) L.cols.push({ ...o.col, tracks: [], covers: [], cover: null, inCloud: true, vis: 'private' }); break;
     case 'renameProject': if (c) c.name = o.name; break;
+    case 'pinProject': if (c) c.pinned = !!o.on; break;
+    case 'duplicateProject': if (c && o.newId && !L.cols.some(x => x.id === o.newId)) { const d = JSON.parse(JSON.stringify(c)); d.id = o.newId; d.name = c.name + ' (copy)'; d.created = o.at || Date.now(); delete d.pinned; delete d.parent; L.cols.splice(L.cols.indexOf(c) + 1, 0, d); const f = c.parent && L.cols.find(x => x.id === c.parent); if (f && Array.isArray(f.kids)) { f.kids.push(d.id); d.parent = f.id; } } break;
     case 'setProjectMeta': if (c) { const f = o.fields || {}; if (f.artists) c.artists = f.artists; if (f.type) c.type = f.type; if ('targetDate' in f) { c.targetDate = f.targetDate; c.released = !!f.targetDate; } if ('desc' in f) c.desc = f.desc; if ('cutsHidden' in f) c.cutsHidden = !!f.cutsHidden; if (typeof f.source === 'string' && /^https:\\/\\/(www\\.)?untitled\\.stream\\//i.test(f.source)) c.source = f.source; if ('noCloud' in f) { c.local = !!f.noCloud; c.cloud = !f.noCloud; } if (f.meta) c.meta = { ...(c.meta || {}), ...f.meta }; } break;
     case 'addCover': case 'setCover': if (c) { c.covers = c.covers || []; if (!c.covers.some(x => x.id === o.coverId)) c.covers.push({ id: o.coverId, added: o.at || Date.now() }); if (o.op === 'setCover') c.cover = o.coverId; } break;
     case 'setLogo': if (c) { if (o.logoId) c.logo = 'logo:' + o.logoId; else delete c.logo; } break; /* bh-plogo */
@@ -2197,6 +2201,15 @@ const TST = { demo: 'Demo', unmixed: 'Unmixed', final: 'Final' };
 const verCan = c => !!(c && auth.currentUser && c.type !== 'folder' && !c.mine && !c.archived && !c.example && !c.cdOnly && !verified(c)); /* like edCan, on phones too */
 const subR = txt => '<span class="si-r">' + (txt ? '<small>' + esc(txt) + '</small>' : '') + DSWI.chev + '</span>';
 const songOn = (c, t) => Q.rel === 'p:' + c.id && Q.i >= 0 && !!Q.list[Q.i] && Q.list[Q.i].k === tkey(t);
+/* the project menu's icons (Untitled's look: outlined, 22 px) */
+const PMI = { link: dswSvg('M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1', 22), queue: dswSvg('M4 6h13M4 11h13M4 16h7M17 14v6M14 17h6', 22),
+  pin: dswSvg('M12 17v5M8 3h8M9 3v5l-3 5v1h12v-1l-3-5V3', 22), folder: dswSvg('M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 22),
+  copy: dswSvg('M9 9h11v11H9zM5 15H4V4h11v1', 22), trash: dswSvg('M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', 22) };
+/* Add to queue for a whole project: its songs that can play, after the one playing (and after songs you already added); nothing playing: it plays */
+async function colQueue(c) { const T = colTracks(c).filter(t => (st.have || {})[tkey(t)] !== false); if (!T.length) return toast('Nothing in ' + c.name + ' can play here yet');
+  if (Q.i < 0 || !Q.list[Q.i]) { toast('Playing ' + c.name); return playCol(c, 0); }
+  try { await plinks(T.map(tkey)); } catch (e) { return toast(e.message); } const n = DSW.qadd && DSW.qadd.i === Q.i ? DSW.qadd.n : 0;
+  Q.list.splice(Q.i + 1 + n, 0, ...T.map(t => ({ n: t.title, k: tkey(t), url: st.plinks[tkey(t)], ext: t.ext }))); DSW.qadd = { i: Q.i, n: n + T.length }; toast('Added ' + c.name + ' to the queue'); }
 async function songQueue(c, t) { if (Q.i < 0 || !Q.list[Q.i]) { toast('Playing ' + t.title); return playCol(c, colTracks(c).indexOf(t)); } try { await plinks([tkey(t)]); } catch (e) { return toast(e.message); } const n = DSW.qadd && DSW.qadd.i === Q.i ? DSW.qadd.n : 0;
   Q.list.splice(Q.i + 1 + n, 0, { n: t.title, k: tkey(t), url: st.plinks[tkey(t)], ext: t.ext }); DSW.qadd = { i: Q.i, n: n + 1 }; toast('Added ' + t.title + ' to the queue'); }
 const songTrack = (t, x) => Object.assign({ id: t.id, title: t.title, artist: t.artist || '', ext: t.ext, dur: t.dur || 0, size: t.size || 0, added: t.added || Date.now() }, x || {});
