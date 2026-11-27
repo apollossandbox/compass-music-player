@@ -40,12 +40,15 @@ footer { margin-top: 48px; color: var(--ink2); font-size: 15px; display: flex; f
   <section class="card" data-os="mac-arm"><h2>${ICON.mac} Mac with Apple silicon</h2><p>M1, M2, M3 and newer. ${mac}</p><a class="btn" href="/download/mac-arm">Download</a></section>
   <section class="card" data-os="mac-intel"><h2>${ICON.mac} Mac with Intel</h2><p>Intel Macs. ${mac}</p><a class="btn" href="/download/mac-intel">Download</a></section>
 </div>
-<details id="macopen"><summary>Opening it on a Mac the first time</summary><ol>
-  <li>Open the downloaded file and drag Compass Music Player into Applications.</li>
-  <li>In Applications, right-click (or Control-click) Compass Music Player and choose Open.</li>
-  <li>Choose Open again. After that it opens normally.</li></ol></details>
-<details><summary>Windows says "Windows protected your PC"</summary><ol>
-  <li>Choose More info.</li><li>Choose Run anyway. Compass Music Player installs and keeps itself up to date after that.</li></ol></details>
+<details id="macopen"><summary>Opening it on a Mac the first time</summary><p class="note">This test build isn't notarized by Apple yet, so macOS asks once before opening it.</p><ol>
+  <li>Open the downloaded file and drag Compass Music Player into Applications, then open it. macOS says it can't verify it: choose Done (not Move to Trash).</li>
+  <li>Open System Settings › Privacy &amp; Security, scroll down, and choose Open Anyway next to Compass Music Player.</li>
+  <li>Confirm with your password or Touch ID. After that it opens normally.</li>
+  <li>On macOS 14 or older you can instead right-click Compass Music Player in Applications and choose Open.</li></ol></details>
+<details><summary>Windows says "Windows protected your PC" or flags the installer</summary><p class="note">The installer isn't code-signed yet, so Windows doesn't recognise its publisher. It's safe; signing is on the way.</p><ol>
+  <li>If SmartScreen appears: choose More info, then Run anyway.</li>
+  <li>If your browser or Microsoft Defender blocks the download: in the browser's downloads list choose Keep (Edge: … › Keep › Show more › Keep anyway).</li>
+  <li>After installing, Compass Music Player keeps itself up to date.</li></ol></details>
 <footer><a href="/app">Use it in your browser or on your phone</a><span>Not sure which Mac you have? Apple menu › About This Mac: "Chip" means Apple silicon, "Processor" means Intel.</span></footer>
 </div>
 <script>
