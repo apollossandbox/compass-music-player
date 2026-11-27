@@ -100,6 +100,8 @@ async function mint(env, uid, release, origin, detail) {
   const rel = await env.DB.prepare('SELECT * FROM releases WHERE id = ?').bind(release).first();
   if (!rel) return { error: 'No such release' };
   if (rel.size != null && rel.minted >= rel.size) return { error: 'Sold out' };
+  /* PLACEHOLDER before 1.0 (docs/placeholders.md #9): album token mystery hunts. A release may set a chance (e.g. 1 in 1,200) that a minted copy
+     is a rare token with an alternate cover or tracklist. Today every mint is the standard copy; the roll, the rare variant and its art and tracklist go here. */
   const tok = { id: 'tok_' + rid(12), release, owner: uid, no: null, origin, minted: Date.now() };
   // the edition count only moves if it hasn't been reached, so two people can't get the same last copy
   const res = await env.DB.batch([

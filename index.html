@@ -679,6 +679,17 @@ body.frost[data-view="collection"] #main .arch-note { border-radius: 0; border-t
 .clog-v.new { padding: 10px 12px; border-radius: 10px; background: var(--panel2); } .clog-v.new ul { color: var(--ink); }
 .clog-tag { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--panel3); color: var(--ink2); } .clog-tag.up { background: var(--ink); color: var(--onink); }
 .toast.act { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+#errpop { position: fixed; inset: 0; z-index: 120; pointer-events: none; display: grid; place-items: center; background: rgba(0,0,0,0); transition: background .35s ease; }
+#errpop.on { pointer-events: auto; background: rgba(0,0,0,.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); cursor: pointer; }
+#errpop .ep-card { display: flex; align-items: center; gap: 16px; max-width: min(640px, calc(100vw - 48px)); padding: 26px 30px; border-radius: 22px; background: var(--ink); color: var(--onink); box-shadow: 0 40px 90px -30px #000;
+  font: 700 26px/1.3 Arial, Helvetica, sans-serif; opacity: 0; transform: scale(.94); transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s, max-width .45s, padding .45s, font-size .45s; }
+#errpop .ep-card p { margin: 0; } #errpop .ep-ic { flex: none; display: grid; place-items: center; color: #ff6b6b; }
+#errpop.on .ep-card { opacity: 1; transform: none; }
+#errpop.corner { place-items: end; padding: 0 20px calc(100px + env(safe-area-inset-bottom, 0px)) 0; }
+#errpop.corner .ep-card { opacity: 1; transform: none; max-width: min(440px, calc(100vw - 40px)); padding: 12px 18px; border-radius: 12px; font-size: 15px; gap: 10px; pointer-events: auto; }
+#errpop.corner .ep-ic svg { width: 18px; height: 18px; }
+@media (prefers-reduced-motion: reduce) { #errpop, #errpop .ep-card { transition: none; } }
+.toast.near { right: auto; bottom: auto; transform: translateY(6px); max-width: min(420px, calc(100vw - 24px)); } .toast.near.show { transform: none; } /* next to what you clicked (toastNear) */
 .pgrid, .list, .side, .acard, .colitem, .row { -webkit-user-select: none; user-select: none; }
 
 
@@ -1582,7 +1593,11 @@ body.cdr-dragging, body.cdr-dragging * { cursor: grabbing !important; }
 @media (max-width: 980px) { .cdr-launch kbd { display: none; } }
 canvas.cd2dx { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; } /* selection handles over the whole canvas area */
 body.cd-panning, body.cd-panning .ps-canvas, body.cd-panning .ps-canvas canvas { cursor: grabbing !important; }
-.psl.ing .psl-m { padding-left: 34px; } .psl.psgrp .psl-m { font-weight: 700; } .psl.psgrp .psl-m small { margin-left: auto; font-weight: 600; color: var(--pt3, var(--ink3)); }
+/* bh-blank-panels: a CD panel's Insert is the parent row; its layers sit indented under it (a group's members one step further) */
+.psl.psins .psl-m { padding-left: 6px; gap: 6px; font-weight: 700; } .psl.psins .chev { width: 14px; display: grid; place-items: center; color: var(--pt3, var(--ink3)); } .psl.psins .psl-m small { margin-left: auto; font-weight: 600; color: var(--pt2, var(--ink2)); }
+.psl.psins .eye { cursor: pointer; } .psl-kids .psl-m { padding-left: 34px; } .psl-kids .psl.ing .psl-m { padding-left: 50px; } .psl-kids.off .psl { opacity: .55; }
+.psg-h .psg-blank { margin-left: auto; padding: 1px 7px; border-radius: 9px; border: 1px solid currentColor; font-size: 11.5px; font-weight: 700; color: var(--pt2, var(--ink2)); }
+.psl.ing .psl-m { padding-left: 34px; } .psl.psgrp .psl-m { font-weight: 700; } .psp-blank.on { box-shadow: inset 0 0 0 1px var(--pa, var(--accent)); } .psl.psgrp .psl-m small { margin-left: auto; font-weight: 600; color: var(--pt3, var(--ink3)); }
 .psl-top select:disabled, .psl-top input:disabled { opacity: .5; cursor: default; } .psp-n { font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--pt2, var(--ink2)); }
 .rng output, .rng .rng-v { justify-self: end; }
 .rng-vw { display: inline-flex; align-items: baseline; gap: 2px; justify-self: end; font-variant-numeric: tabular-nums; }
@@ -2352,7 +2367,8 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .msgfab.on { color: var(--s-ink, var(--onink)); background: var(--s-bg, var(--ink)); border-color: var(--s-edge, transparent); }
 .msgfab .soc-badge { margin-left: 1px; }
 .msgfloat { position: fixed; z-index: 69; right: 18px; bottom: calc(var(--mf-bot, 96px) + 60px); width: min(400px, calc(100vw - 280px)); height: min(640px, calc(100vh - var(--mf-bot, 96px) - 124px)); display: flex; flex-direction: column; overflow: hidden;
-  border-radius: 18px; background: var(--isl, var(--panel)); border: 1px solid var(--isl-edge, var(--line)); box-shadow: inset 0 1px 0 var(--isl-hi, transparent), 0 30px 70px -20px rgba(0,0,0,.65); animation: mfIn .18s var(--ease2, ease-out); }
+  border-radius: 18px; background: var(--isl, var(--panel)); background-color: color-mix(in srgb, var(--panel) 86%, transparent); border: 1px solid var(--isl-edge, var(--line)); box-shadow: inset 0 1px 0 var(--isl-hi, transparent), 0 30px 70px -20px rgba(0,0,0,.65); animation: mfIn .18s var(--ease2, ease-out);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: blur(28px) saturate(1.4); } /* frosted, so the page behind (e.g. the song list's buttons) never reads through the glass */
 .msgfloat[hidden] { display: none; } @keyframes mfIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 .msgfloat .soc-h { min-height: 56px; padding: 8px 8px 8px 16px; } .msgfloat .soc-h h2 { font-size: 20px; }
 @media (max-width: 1360px) { /* the app zooms its page out in small windows: a 1100 px window is about 1290 CSS px */
@@ -3970,6 +3986,15 @@ body.sx-on .toast.show { transform: translate(-50%, 0); }
 .sx-chk { border-radius: var(--r2); padding: 10px 12px; border: 1px solid #e0a030; background: var(--sxp2); display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
 .sx-chk > div { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
 .sx-chk .btn { min-height: 38px; }
+.sx-blank { margin: 8px 8px 0; } /* bh-blank-panels: Simple's Leave blank switch and the blank part's tile */
+.sx-tog { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r2); border: 1px solid var(--line); background: var(--sxp2); color: var(--ink); text-align: left; font: 15px/1.25 var(--f); }
+.sx-tog b { display: block; font-size: 15.5px; } .sx-tog small { display: block; margin-top: 2px; font-size: 13.5px; color: var(--ink2); }
+.sx-sw2 { flex: none; position: relative; width: 46px; height: 26px; border-radius: 13px; background: color-mix(in srgb, var(--ink) 28%, transparent); transition: background .15s; }
+.sx-sw2 i { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.45); transition: transform .15s; }
+.sx-tog[aria-checked="true"] { border-color: var(--sx-acc); } .sx-tog[aria-checked="true"] .sx-sw2 { background: var(--sx-acc); } .sx-tog[aria-checked="true"] .sx-sw2 i { transform: translateX(20px); }
+.sx-part.blank .sx-pth canvas { outline: 2px dashed color-mix(in srgb, var(--ink) 55%, transparent); outline-offset: 2px; box-shadow: none; }
+.sx-pblank { position: absolute; top: 6px; left: 6px; z-index: 1; padding: 1px 8px; border-radius: 9px; background: var(--sx-acc, #78bcff); color: #06080c; font: 700 12.5px/1.4 var(--f); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+@media (prefers-reduced-motion: reduce) { .sx-sw2, .sx-sw2 i { transition: none; } }
 .sx-pdot { position: absolute; top: 6px; left: 6px; width: 12px; height: 12px; border-radius: 50%; background: #e0a030; box-shadow: 0 0 0 2px var(--sxp); }
 .sx-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: var(--ink2); }
 .sx-tool:active, .sx-part:active, .sx-chip:active, .sx-pill:active, .sx-tile:active, .sx-sw:active, .sx-seg button:active, .sx-eo:active, .sx-z button:active { transform: scale(.96); }
@@ -5352,7 +5377,25 @@ const picker = (key, label, opts, cur, act) => `<div class="pick" data-pick="${k
 function settlePick(el, k) { const p = el.closest('.pick'); if (!p) return; $$('.pick-opts button', p).forEach(b => b.classList.toggle('on', b.dataset.k === k)); $('.pick-btn b', p).textContent = el.textContent; p.classList.remove('open'); $('.pick-btn', p).setAttribute('aria-expanded', 'false'); $$('.pick-opts button', p).forEach(b => b.tabIndex = -1); }
 
 /* ---------- rendering ---------- */
-function toast(msg) { const e = $('#toast'); e.textContent = msg; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), Math.max(2600, String(msg).length * 55)); }
+/* a message shows next to what caused it (owner: an upload error in the Feed composer came up in the far corner): the last thing you clicked
+   or pressed Enter on, if that was in the last 6 s and it's still on screen; otherwise the usual corner */
+const TNEAR = { el: null, t: 0 };
+addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#toast')) return; TNEAR.el = (e.target.closest && e.target.closest('button, a, input, textarea, select, label, [data-act], [role="button"]')) || e.target; TNEAR.t = Date.now(); }, true);
+addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { TNEAR.el = document.activeElement; TNEAR.t = Date.now(); } }, true);
+function toastNear(e) { e.classList.remove('near'); e.style.left = e.style.top = ''; const el = TNEAR.el; if (!el || Date.now() - TNEAR.t > 6000 || !el.isConnected || el === document.body) return;
+  const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+  e.classList.add('near'); const w = e.offsetWidth, h = e.offsetHeight, left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+  const top = r.top - h - 10 >= 12 ? r.top - h - 10 : Math.min(innerHeight - h - 12, r.bottom + 10); e.style.left = left + 'px'; e.style.top = top + 'px'; }
+/* errors (owner): first big in the middle of the screen over a dimmed app for 5 s, then down to the bottom-right corner for 5 s more. Click to skip
+   to the corner. Messages that say something went wrong or can't be done count as errors; everything else stays a small note by what you clicked */
+const ERR_RX = /\b(could not|can not|did not|does not|has no|have no|no (audio|file|files|songs?|internet|connection|space|older copy)|not (on|in) (this|the|your)|missing|not supported|unsupported|is too|over \d|already (has|in|exists|taken|loaded)|is taken|not ready|is locked|is a number|from \d+ to \d+|couldn['’]?t|can['’]?t|cannot|isn['’]?t|aren['’]?t|wasn['’]?t|won['’]?t|doesn['’]?t|didn['’]?t|failed|error|not allowed|not available|not found|not in the|too (big|large|long|many)|up to \d|only \d|is required|are required|refused|blocked|denied|invalid|went wrong|try again|offline|no internet|sold out|unavailable)\b/i;
+const isErrMsg = m => ERR_RX.test(String(m || ''));
+function errPop(msg) { let o = $('#errpop'); if (!o) { o = document.createElement('div'); o.id = 'errpop'; o.setAttribute('role', 'alert'); o.innerHTML = '<div class="ep-card"><span class="ep-ic" aria-hidden="true"></span><p></p></div>'; document.body.appendChild(o); o.addEventListener('pointerdown', () => errCorner(o)); }
+  o.querySelector('.ep-ic').innerHTML = ico('alert', 30); o.querySelector('p').textContent = msg; clearTimeout(errPop.t1); clearTimeout(errPop.t2);
+  o.className = ''; void o.offsetWidth; o.classList.add('on'); errPop.t1 = setTimeout(() => errCorner(o), 5000); }
+function errCorner(o) { if (!o.classList.contains('on')) return; clearTimeout(errPop.t1); o.classList.replace('on', 'corner'); clearTimeout(errPop.t2); errPop.t2 = setTimeout(() => { o.classList.remove('corner'); }, 5000); }
+function toast(msg) { if (isErrMsg(msg)) { const t = $('#toast'); if (t) t.classList.remove('show'); return errPop(String(msg)); }
+  const e = $('#toast'); e.textContent = msg; toastNear(e); e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), Math.max(2600, String(msg).length * 55)); }
 
 /* sidebar sections: Projects and Albums. Either can move above the other, be hidden (the other gets the room), and show as a grid or a list */
 const sideSec = () => { const x = S.side.sec = S.side.sec || {}; x.order = x.order && x.order.length === 2 ? x.order : ['projects', 'albums']; x.hide = x.hide || {}; x.view = x.view || {}; return x; };
@@ -6054,7 +6097,7 @@ function openModal(kind, id, x = {}) {
   } else if (kind === 'cdkit') { const c = col(id), K = UI.kit, ks = printKeys(), vin = vinOn(c);
     h = `<h2>Export ${vin ? 'vinyl' : 'CD'} kit</h2><p class="faint small" style="margin:-4px 0 6px">${esc(c.name)}: every panel at 300 dpi with bleed, ready to print. The editable file opens again in the CD Creator with every layer.</p>
     <label class="lab">Panels</label>${seg('kitscope', [['all', 'All panels'], ['sel', 'Selected panels']], K.scope, 'cd-kitscope', 'full')}
-    <div class="kit-list ${K.scope === 'sel' ? '' : 'off'}" id="kitlist">${ks.map(k => `<label class="kit-i"><input type="checkbox" data-kitk="${k}" ${K.sel.has(k) ? 'checked' : ''}><span>${esc(SHEETS[k].name)}</span></label>`).join('')}</div>
+    <div class="kit-list ${K.scope === 'sel' ? '' : 'off'}" id="kitlist">${ks.map(k => `<label class="kit-i"><input type="checkbox" data-kitk="${k}" ${K.sel.has(k) ? 'checked' : ''}><span>${esc(SHEETS[k].name)}${sheetNone(design(c), k) ? ' <small class="faint">(blank, left out)</small>' : ''}</span></label>`).join('')}</div>
     <div class="two"><div><label class="lab">File type</label>${seg('kitfmt', [['png', 'PNG'], ['jpg', 'JPEG']], K.fmt, 'cd-kitfmt', 'full')}</div><div><label class="lab">Guides</label>${seg('kitguides', [['off', 'Without guides'], ['on', 'With guides']], K.guides, 'cd-kitguides', 'full')}</div></div>
     <label class="kit-i kit-ed"><input type="checkbox" id="kit-edit" ${K.edit ? 'checked' : ''}><span><b>Include the editable file (.compasscd)</b><small class="faint">Import it later (CD Creator › Import) to keep editing every layer.</small></span></label>`;
   } else if (kind === 'cdimport') {
@@ -6323,8 +6366,8 @@ const SHEETS = {
   inside: { name: 'Booklet inside', short: 'Inside', w: 120.65, h: 120.65, size: '4.75 × 4.75 in', note: 'Back of the booklet. Visible with the case open.' },
   tray: { name: 'Tray card', short: 'Tray card', w: 150, h: 117.5, spine: 6.35, size: '5.906 × 4.625 in', note: 'Back of the case. The 0.25 in strips at each end fold into the spines.' },
   trayIn: { name: 'Under the tray', short: 'Under tray', w: 137.3, h: 117.5, size: '5.406 × 4.625 in', note: 'Shows through a clear tray when the disc is out.' },
-  spineL: { name: 'Left spine', short: 'Left spine', w: 117.5, h: 6.35, strip: 'L', size: '4.625 × 0.25 in', note: 'Letter tops face the front cover. Set Background to None to wrap the tray card art.' },
-  spineR: { name: 'Right spine', short: 'Right spine', w: 117.5, h: 6.35, strip: 'R', size: '4.625 × 0.25 in', note: 'Letter tops face the front cover. Set Background to None to wrap the tray card art.' },
+  spineL: { name: 'Left spine', short: 'Left spine', w: 117.5, h: 6.35, strip: 'L', size: '4.625 × 0.25 in', note: 'Letter tops face the front cover. Set the Insert to None to wrap the tray card art.' },
+  spineR: { name: 'Right spine', short: 'Right spine', w: 117.5, h: 6.35, strip: 'R', size: '4.625 × 0.25 in', note: 'Letter tops face the front cover. Set the Insert to None to wrap the tray card art.' },
   disc: { name: 'Disc face', short: 'Disc', w: 120, h: 120, disc: true, size: '120 mm', note: 'Printable from 23 to 118 mm. 15 mm center hole.' }
 };
 /* ---------- vinyl: a 12 in LP jacket, its inner sleeve and the record's two center labels (Template › Vinyl in the CD Creator).
@@ -6506,12 +6549,19 @@ const FMT_NOTE = { front: 'Keep text inside the green safety line.', inside: 'Ba
   spineL: 'Keep text inside the green line.', spineR: 'Keep text inside the green line.', disc: 'Keep text inside the dashed rings.' };
 /* Classic is gone: every saved design moves to Printer (CD100) once. Both use the same trim sizes and layers are placed in trim mm, so artwork stays where it was; only the bleed (3 mm to 1/8 in) and the disc's print area change. */
 function cdTo100() { if (!S.cd || !S.cd.designs) return; const f = S.cd.fmts = S.cd.fmts || {}; let n = 0; for (const id of Object.keys(S.cd.designs)) if (f[id] !== 'cd100') { f[id] = 'cd100'; n++; } if (n) save(); }
+/* bh-blank-panels: the Background row became the panel's Insert, the parent of every other layer on the panel. A saved panel already is
+   that (its colour and its own list of layers, in order), so a design moves over silently when it loads: every CD panel gets the paper
+   and the layer list an Insert needs (an old panel without a colour keeps the white it always showed), and off is only ever true.
+   Layer order, settings and looks are untouched, so nothing looks different and the cloud copy is not sent again. */
+const CD_KEYS = ['front', 'inside', 'tray', 'trayIn', 'spineL', 'spineR', 'disc'];
+function cdInsFix(D) { if (!D) return D; CD_KEYS.forEach(k => { const sd = D[k]; if (!sd || typeof sd !== 'object') return; if (!Array.isArray(sd.layers)) sd.layers = []; if (typeof sd.bg !== 'string' || !sd.bg) sd.bg = '#ffffff'; if ('off' in sd && sd.off !== true) delete sd.off; }); return D; }
 function cdDesign(c) {
   if (!S.cd.designs) S.cd.designs = {};
   if ((S.cd.fmts || {})[c.id] !== 'cd100') { (S.cd.fmts = S.cd.fmts || {})[c.id] = 'cd100'; } // every CD uses the CD100 set (see cdTo100)
   const D = S.cd.designs[c.id] || (S.cd.designs[c.id] = autoDesign(c));
   Object.defineProperty(D, '_fmt', { value: cdFmt(c), configurable: true, writable: true, enumerable: false });
   if (!D.trayIn) D.trayIn = { bg: '#f4f4f2', layers: [] };
+  cdInsFix(D);
   if (projArtist(c) !== 'Artist Name') cdRenameArtist(c.id, 'Artist Name', projArtist(c));
   if (D.tray && !D.spineL) {
     const sp = SHEETS.tray.spine, tw = SHEETS.tray.w; D.spineL = { bg: 'none', layers: [] }; D.spineR = { bg: 'none', layers: [] };
@@ -6703,17 +6753,42 @@ function paintBg(x, bg, W, H, o = 0) {
     if (x.createConicGradient) { const k = x.createConicGradient(.4, W / 2, H / 2); ['#ff9a9a30', '#ffe08030', '#9dffb230', '#8fd2ff30', '#d2a0ff30', '#ff9a9a30'].forEach((s, i, a) => k.addColorStop(i / (a.length - 1), s)); x.fillStyle = k; x.fillRect(0, 0, W, H); }
   } else { x.fillStyle = bg || '#ffffff'; x.fillRect(0, 0, W, H); }
 }
+/* ---------- bh-blank-panels: Insert, the parent of a CD panel's layers ----------
+   On a CD every panel's paper is its Insert: sd.bg is the Insert's colour and sd.layers are its children (the Layers panel shows them
+   nested under it). Turning the Insert off (sd.off) leaves the panel blank: no paper insert there at all. The 3D case is see-through
+   there (no front booklet: the disc and tray show through the clear lid), print files and kits leave that panel out, and the cloud
+   model has no mesh for it. Turning every child off but leaving the Insert on keeps the paper. The vinyl and the cover art keep their
+   Background: they never get sd.off. */
+const insOn = D => !!D && !isVinD(D) && !isArtD(D);
+const sheetOff = (D, k) => insOn(D) && !!(D[k] && D[k].off);
+/* nothing at all is printed on this sheet: the tray card also carries the two spines */
+const sheetNone = (D, k) => sheetOff(D, k) && (k !== 'tray' || (sheetOff(D, 'spineL') && sheetOff(D, 'spineR')));
+/* what a spine set to None shows: the tray card's colour, or nothing when the tray card is blank */
+const trayBg = D => D && D.tray && !(insOn(D) && D.tray.off) ? D.tray.bg : 'none';
+const stripFill = (D, sd) => sd.bg === 'none' && D && D.tray ? { ...sd, bg: trayBg(D) } : sd;
+/* the Insert's paper on the 2D views when it is off: a see-through checkerboard and the word Blank (never on a print file) */
+function paintBlank(x, key, p, big, quiet) { const sh = SHEETS[key], B = BLEED * p, w = sh.w * p, h = sh.h * p, s = Math.max(5, Math.round(Math.min(w, h) / (sh.strip ? 2 : 14)));
+  x.save(); x.globalCompositeOperation = 'destination-over'; x.beginPath(); if (sh.disc) x.arc(B + w / 2, B + h / 2, w / 2, 0, Math.PI * 2); else x.rect(B, B, w, h); x.clip();
+  for (let i = 0; i * s < w; i++) for (let j = 0; j * s < h; j++) { x.fillStyle = (i + j) % 2 ? '#c9ccd2' : '#eef0f3'; x.fillRect(B + i * s, B + j * s, s, s); } x.restore();
+  if (sh.strip || quiet) return; x.save(); const fs = Math.min(w, h) / (big ? 9 : 4.2); x.font = `700 ${fs}px Arial`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.lineWidth = fs / 5; x.strokeStyle = 'rgba(255,255,255,.92)'; x.fillStyle = '#1a1d23'; x.lineJoin = 'round';
+  const lines = big ? ['Blank', 'No insert: the case is see-through here'] : ['Blank']; lines.forEach((t, i) => { const f = i ? fs * .36 : fs, y = B + h / 2 + (i ? fs * .75 : (big ? -fs * .25 : 0)); x.font = `${i ? 600 : 700} ${f}px Arial`; x.strokeText(t, B + w / 2, y); x.fillText(t, B + w / 2, y); }); x.restore(); }
+/* one CD part's Insert on or off (the spines part of Simple is both spines) */
+function insSet(D, keys, off) { keys.forEach(k => { if (!D[k]) return; if (off) D[k].off = true; else delete D[k].off; }); }
 function paintSheet(x, key, sd, p, D, mode) { // mode: 'edit' | 'print' | undefined (as it looks on the real thing)
   const sh = SHEETS[key], W = (sh.w + 2 * BLEED) * p, H = (sh.h + 2 * BLEED) * p, c100 = isCD100(D), full = (c100 || isVinD(D)) && (mode === 'edit' || mode === 'print');
-  x.clearRect(0, 0, W, H); x.save();
+  const off = !!sd.off && (!D || insOn(D)); /* bh-blank-panels: Insert off: nothing on this panel (the tray card still carries its spines) */
+  x.clearRect(0, 0, W, H); if (off && key !== 'tray') return; x.save();
   if (sh.disc && !full) { x.beginPath(); x.arc(W / 2, H / 2, (c100 ? 58 : sh.w / 2) * p, 0, Math.PI * 2); x.clip(); }
-  paintBg(x, sd.bg === 'none' && sh.strip && D ? D.tray.bg : sd.bg, W, H); x.translate(BLEED * p, BLEED * p);
-  const busy = key === 'tray' && D ? ['L', 'R'].filter(sd2 => { const ss = D['spine' + sd2]; return ss && (ss.bg !== 'none' || ss.layers.some(l => !l.hidden)); }) : [];
+  if (!off) paintBg(x, sd.bg === 'none' && sh.strip && D ? trayBg(D) : sd.bg, W, H); x.translate(BLEED * p, BLEED * p);
+  const sOff = side => !!(D && D['spine' + side] && D['spine' + side].off && insOn(D));
+  const busy = key === 'tray' && D ? ['L', 'R'].filter(sd2 => { const ss = D['spine' + sd2]; return ss && !sOff(sd2) && (ss.bg !== 'none' || ss.layers.some(l => !l.hidden)); }) : [];
   if (busy.length) { x.save(); x.beginPath(); const sp = SHEETS.tray.spine, l0 = busy.includes('L') ? sp : -BLEED, r0 = busy.includes('R') ? sh.w - sp : sh.w + BLEED; x.rect(l0 * p, -BLEED * p, (r0 - l0) * p, (sh.h + 2 * BLEED) * p); x.clip(); }
-  sd.layers.forEach(L => drawLayer(x, sh.strip && L.type === 'text' && L.fit == null ? { ...L, fit: true } : L, p)); if (busy.length) x.restore();
+  if (!off) sd.layers.forEach(L => drawLayer(x, sh.strip && L.type === 'text' && L.fit == null ? { ...L, fit: true } : L, p)); if (busy.length) x.restore();
   if (key === 'tray' && D) ['L', 'R'].forEach(side => { const ss = D['spine' + side]; if (!ss) return; const sp = SHEETS.tray.spine, ex = stripEdge(side);
+    if (sOff(side)) { x.clearRect((side === 'L' ? -BLEED : ex - sp) * p, -BLEED * p, (sp + BLEED) * p, (sh.h + 2 * BLEED) * p); return; } /* a blank spine: no paper on that fold */
     x.save(); x.beginPath(); x.rect((ex - sp) * p, -BLEED * p, sp * p, (sh.h + 2 * BLEED) * p); x.clip(); stripXform(x, side, p);
-    const st = SHEETS['spine' + side]; if (ss.bg !== 'none') paintBg(x, ss.bg, (st.w + 2 * BLEED) * p, (st.h + 2 * BLEED) * p, -BLEED * p); else if (busy.includes(side)) paintBg(x, sd.bg, (st.w + 2 * BLEED) * p, (st.h + 2 * BLEED) * p, -BLEED * p);
+    const st = SHEETS['spine' + side]; if (ss.bg !== 'none') paintBg(x, ss.bg, (st.w + 2 * BLEED) * p, (st.h + 2 * BLEED) * p, -BLEED * p); else if (busy.includes(side) && !off) paintBg(x, sd.bg, (st.w + 2 * BLEED) * p, (st.h + 2 * BLEED) * p, -BLEED * p);
     ss.layers.forEach(L => drawLayer(x, L.type === 'text' && L.fit == null ? { ...L, fit: true } : L, p)); x.restore(); });
   x.restore();
   if (sh.disc && !full) { x.save(); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(W / 2, H / 2, (sh.hole || (c100 ? 12 : 11.5)) * p, 0, Math.PI * 2); x.fill(); x.restore(); }
@@ -6769,7 +6844,10 @@ function printSheetCanvas(k, d, guides) {
   if (isArtD(d)) { const p = ART.px / sh.w; cv.width = cv.height = ART.px; x.translate(-BLEED * p, -BLEED * p); paintSheet(x, k, d[k], p, d, 'print'); if (guides) sheetGuides(x, k, p, d); return cv; } /* cover art: the square itself, no bleed */
   if (!isCD100(d) && !isVinD(d)) { cv.width = Math.round((sh.w + 2 * BLEED) * P); cv.height = Math.round((sh.h + 2 * BLEED) * P); paintSheet(x, k, d[k], P, d); if (guides) sheetGuides(x, k, P, d); return cv; }
   const bl = isVinD(d) ? VIN.bleed : sh.disc ? 1 : T100.bleed, off = (bl - BLEED) * P; cv.width = Math.round((sh.w + 2 * bl) * P); cv.height = Math.round((sh.h + 2 * bl) * P);
-  if (d[k].bg && d[k].bg !== 'none') paintBg(x, d[k].bg, cv.width, cv.height); x.translate(off, off); paintSheet(x, k, d[k], P, d, 'print'); if (guides) sheetGuides(x, k, P, d); return cv;
+  if (d[k].bg && d[k].bg !== 'none' && !sheetOff(d, k)) paintBg(x, d[k].bg, cv.width, cv.height); x.translate(off, off); paintSheet(x, k, d[k], P, d, 'print');
+  if (k === 'tray' && !sheetOff(d, k)) ['L', 'R'].forEach(s => { if (!sheetOff(d, 'spine' + s)) return; const sp = SHEETS.tray.spine; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); /* a blank spine: its strip is empty to the file's edge */
+    if (s === 'L') x.clearRect(0, 0, Math.ceil(off + (BLEED + sp) * P), cv.height); else { const x0 = Math.floor(off + (BLEED + sh.w - sp) * P); x.clearRect(x0, 0, cv.width - x0, cv.height); } x.restore(); });
+  if (guides) sheetGuides(x, k, P, d); return cv;
 }
 function paintGuides(x, key, p) {
   const sh = SHEETS[key], B = BLEED * p, W = (sh.w + 2 * BLEED) * p, H = (sh.h + 2 * BLEED) * p;
@@ -6995,7 +7073,7 @@ function draw2D() {
   const dpr = Math.min(2, devicePixelRatio || 1);
   cv.style.width = TW * p + 'px'; cv.style.height = TH * p + 'px'; cv.width = Math.round(TW * p * dpr); cv.height = Math.round(TH * p * dpr);
   const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
-  paintSheet(x, key, design(c)[key], p, design(c), 'edit'); if (isArtD(design(c))) paintGuidesArt(x, key, p); else if (isVinD(design(c))) paintGuidesVin(x, key, p); else if (isCD100(design(c))) paintGuides100(x, key, p); else paintGuides(x, key, p);
+  paintSheet(x, key, design(c)[key], p, design(c), 'edit'); if (sheetOff(design(c), key)) paintBlank(x, key, p, true); if (isArtD(design(c))) paintGuidesArt(x, key, p); else if (isVinD(design(c))) paintGuidesVin(x, key, p); else if (isCD100(design(c))) paintGuides100(x, key, p); else paintGuides(x, key, p);
   if (S.cd.grid) { x.save(); x.strokeStyle = 'rgba(79,179,255,.22)'; x.lineWidth = 1; for (let g = 0; g <= sh.w; g += 5) { x.beginPath(); x.moveTo((g + BLEED) * p, BLEED * p); x.lineTo((g + BLEED) * p, (sh.h + BLEED) * p); x.stroke(); } for (let g = 0; g <= sh.h; g += 5) { x.beginPath(); x.moveTo(BLEED * p, (g + BLEED) * p); x.lineTo((sh.w + BLEED) * p, (g + BLEED) * p); x.stroke(); } x.strokeStyle = 'rgba(79,179,255,.5)'; x.beginPath(); x.moveTo((sh.w / 2 + BLEED) * p, 0); x.lineTo((sh.w / 2 + BLEED) * p, TH * p); x.moveTo(0, (sh.h / 2 + BLEED) * p); x.lineTo(TW * p, (sh.h / 2 + BLEED) * p); x.stroke(); x.restore(); }
   UI.p2d = p; draw2Dx(); renderPsAll();
 }
@@ -7239,7 +7317,7 @@ function pick(e) {
   C3.ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
   C3.ray.setFromCamera(C3.ndc, C3.cam);
   const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; }; /* a part hidden by a face button can't be clicked through */
-  const hit = C3.ray.intersectObjects(c3Prints().concat(C3.occ), false).find(h => shown(h.object));
+  const hit = C3.ray.intersectObjects(c3Prints().concat(C3.occ), false).find(h => shown(h.object) && c3Shown(h.object));
   if (!hit || !hit.uv || !hit.object.userData.sheet) return null;
   const u = hit.object.userData, sh = SHEETS[u.strip ? 'tray' : u.sheet], TW = sh.w + 2 * BLEED, TH = sh.h + 2 * BLEED;
   const x = hit.uv.x * TW - BLEED, y = (1 - hit.uv.y) * TH - BLEED;
@@ -7263,7 +7341,7 @@ function buildCase() { if (C3) C3.paceHold = performance.now() + 3000;
   const trayM = black ? (lo ? new T3.MeshPhongMaterial({ color: 0x0d0d0e, shininess: 40, specular: 0x222222 }) : new T3.MeshStandardMaterial({ color: 0x0d0d0e, roughness: .38, metalness: .1 })) : glass({ color: 0xffffff, roughness: .06, transparent: true, opacity: .2, clearcoat: 1, side: T3.DoubleSide, depthWrite: false, envMapIntensity: 1.6 });
   const add = (geo, m, x, y, z, parent, edges) => { const me = new T3.Mesh(geo, m); me.position.set(x, y, z); parent.add(me); if (edges) { const e = new T3.LineSegments(new T3.EdgesGeometry(geo, 25), edgeM); me.add(e); } return me; };
   const box = (w, h, d, m, x, y, z, parent = root, edges = true) => add(new T3.BoxGeometry(w, h, d), m, x, y, z, parent, edges);
-  const printM = (k, extra = {}) => { const m = new T3.MeshBasicMaterial({ name: 'panel:' + k, map: C3.tex[k].tex, toneMapped: false, transparent: !!extra.transparent, side: extra.side || T3.FrontSide }); panelMats.push(m); return m; };
+  const printM = (k, extra = {}) => { const m = new T3.MeshBasicMaterial({ name: 'panel:' + k, map: C3.tex[k].tex, toneMapped: false, transparent: !!extra.transparent, side: extra.side || T3.FrontSide }); m.userData.part = extra.part || k; /* bh-blank-panels: the CD part it shows (a spine shows the tray card's art) */ panelMats.push(m); return m; };
   const sub = (k, a, b) => { const sh = SHEETS[k], TW = sh.w + 2 * BLEED, TH = sh.h + 2 * BLEED; return [(BLEED + a) / TW, (BLEED + b) / TW, BLEED / TH, (BLEED + sh.h) / TH]; };
   C3.print = []; C3.occ = [];
   // base shell
@@ -7274,8 +7352,8 @@ function buildCase() { if (C3) C3.paceHold = performance.now() + 3000;
     const sh = SHEETS.tray, sp = sh.spine, bw = (sh.w - 2 * sp) / 10, th = sh.h / 10, sd = sp / 10;
     const back = add(uvRemap(new T3.PlaneGeometry(bw, th), ...sub('tray', sp, sh.w - sp)), printM('tray'), 0, 0, .104, root); back.rotation.y = Math.PI;
     const tin = add(uvRemap(new T3.PlaneGeometry(bw, th), ...sub('trayIn', 0, SHEETS.trayIn.w)), printM('trayIn'), 0, 0, .108, root); tin.userData.sheet = 'trayIn'; C3.print.push(tin);
-    const ls = add(uvRemap(new T3.PlaneGeometry(sd, th), ...sub('tray', 0, sp)), printM('tray'), W / 2 - .11, 0, .104 + sd / 2, root); ls.rotation.y = Math.PI / 2;
-    const rs = add(uvRemap(new T3.PlaneGeometry(sd, th), ...sub('tray', sh.w - sp, sh.w)), printM('tray'), -W / 2 + .11, 0, .104 + sd / 2, root); rs.rotation.y = -Math.PI / 2;
+    const ls = add(uvRemap(new T3.PlaneGeometry(sd, th), ...sub('tray', 0, sp)), printM('tray', { part: 'spineL' }), W / 2 - .11, 0, .104 + sd / 2, root); ls.rotation.y = Math.PI / 2;
+    const rs = add(uvRemap(new T3.PlaneGeometry(sd, th), ...sub('tray', sh.w - sp, sh.w)), printM('tray', { part: 'spineR' }), -W / 2 + .11, 0, .104 + sd / 2, root); rs.rotation.y = -Math.PI / 2;
     // the tray card is one sheet: its inside print carries over each fold, so the inner face of each spine shows that art (seen through the spine column)
     const tiw = SHEETS.trayIn.w, inner = (x0, x1, px, ry) => { const r = sub('trayIn', x0, x1), q = add(uvRemap(new T3.PlaneGeometry(sd, th), r[1], r[0], r[2], r[3]), printM('trayIn'), px, 0, .104 + sd / 2, root); q.rotation.y = ry; return q; };
     inner(0, sp, -W / 2 + .12, Math.PI / 2); inner(tiw - sp, tiw, W / 2 - .12, -Math.PI / 2);
@@ -7376,12 +7454,16 @@ function texSig(c, d) { const im = []; Object.keys(SHEETS).forEach(k => { const 
 function texBind() { if (C3.vinyl) vinTex(); (C3.panelMats || []).forEach(m => { const t = C3.tex[m.name.slice(6)]; if (t && m.map !== t.tex) m.map = t.tex; }); C3.dirty = true; }
 const x3Keys = k => SHEETS[k] && SHEETS[k].strip ? ['tray'] : [k]; /* the texture a sheet is painted into (spines are part of the tray card) */
 const texKeys = c => Object.keys(C3.tex).filter(k => !!SHEETS[k].vinyl === !!vinOn(c)); /* the art canvases this disc's model shows */
-function texPaint(c, d, keys) { (keys || texKeys(c)).forEach(k => { const t = C3.tex[k]; if (!d[k] || SHEETS[k].strip || !t) return; paintSheet(t.cv.getContext('2d'), k, d[k], t.mm || C3.texmm, d); t.tex.needsUpdate = true; }); }
+function texPaint(c, d, keys) { (keys || texKeys(c)).forEach(k => { const t = C3.tex[k]; if (!d[k] || SHEETS[k].strip || !t) return; paintSheet(t.cv.getContext('2d'), k, d[k], t.mm || C3.texmm, d); t.tex.needsUpdate = true; }); c3Blank(d); }
+/* bh-blank-panels: a CD part whose Insert is off has no paper on the case: its pieces are not drawn (and not picked or exported), so the clear
+   plastic shows what is behind it. The disc face left blank is a bare silver disc. Every piece of the case is tagged with its part (printM) */
+function c3Blank(d) { if (!C3 || !C3.panelMats) return; const ins = insOn(d); let ch = false; C3.panelMats.forEach(m => { const k = m.userData && m.userData.part; if (!k || SHEETS[k] && SHEETS[k].vinyl) return; const v = !(ins && d[k] && d[k].off); if (m.visible !== v) { m.visible = v; ch = true; } }); if (ch) C3.dirty = true; }
+const c3Shown = o => !(o && o.material && o.material.visible === false); /* a blank part's piece is still in the model: never picked or exported */
 /* the cover shows first while the 3D is made a frame later (owner: cover art, then the 3D with a smooth transition) */
 function c3Cover(box, c) { if (!box || !c) return; const u = artOf(c) || artFull(c); let ph = box.querySelector(':scope > .c3-ph'); if (u) { if (!ph) { ph = document.createElement('img'); ph.className = 'c3-ph'; ph.alt = ''; ph.draggable = false; box.appendChild(ph); } lodEl(ph, u, 420); } box.classList.add('c3-wait'); }
 function c3Reveal(box) { nextFrame().then(() => { if (box && !(C3 && C3.stage && C3.stage.box === box)) box.classList.remove('c3-wait'); }); } /* unless a build is still painting it */
 function cdPaintTex(now) { const c = cdCol(); if (!C3 || !c || artOn(c)) return; C3.dirty = true; /* the cover art has no 3D model */ if (UI.texLazy) return; /* a build paints a sheet at a time itself */
-  const d = design(c), sig = texSig(c, d), cv = C3.r.domElement;
+  const d = design(c), sig = texSig(c, d), cv = C3.r.domElement; c3Blank(d); /* a case taken from the cache, or built again, gets this disc's blank parts */
   if (C3.texSigCur === sig && !cdActive()) { if (C3.stage && C3.stage.id !== c.id) { C3.stage = null; C3.building = false; if (cv.parentNode) cv.parentNode.classList.remove('c3-wait'); } return; } /* this disc's art is already on the graphics card: nothing to paint or send (the CD Creator always repaints) */
   if (!now && !cdActive() && !UI.cdForce && cv.isConnected) { if (!(C3.stage && C3.stage.sig === sig && C3.stage.box === cv.parentNode)) c3Stage(c, cv.parentNode, C3.texShown !== c.id, sig); return; }
   C3.stage = null; C3.building = false; C3.texSigCur = sig; C3.texShown = c.id; texPaint(c, d, C3.drag && C3.drag.keys); }
@@ -8482,7 +8564,7 @@ function renderPsProps() {
     const bgs = [...(sh.strip ? ['none'] : []), '#ffffff', '#111111', ...pcolors(c).map(toHex), ...(sh.disc ? ['silver'] : [])];
     P.innerHTML = `<div class="psp-sec"><h4>${sh.name}</h4><p class="psp-facts"><span>Trim ${sh.size}</span><span>Bleed ${bleedTxt(design(c))}</span></p><p class="psp-note">${isCD100(design(c)) ? FMT_NOTE[S.cd.sheet] || sh.note : sh.note}</p>
         <span class="psp-lab">Template</span>${seg('cdfmt', CD_FMTS, vin ? 'vinyl' : 'cd100', 'cd-fmt', 'full fmt3')}<p class="psp-note">${vin ? 'This is the vinyl. The CD and the cover art are separate documents in their own tabs.' : vinHas(c) ? 'This is the CD. The vinyl and the cover art are separate documents in their own tabs.' : 'Vinyl creates a 12 in LP design and Cover art a square album cover, each in its own tab. The CD is not changed.'}</p>
-        <span class="psp-lab">Background</span>
+        <span class="psp-lab">${vin ? 'Background' : 'Insert'}</span>${vin ? '' : `<div class="crow"><button class="pso-btn psp-blank ${sd.off ? 'on' : ''}" data-act="cd-ieye" data-k="${S.cd.sheet}" aria-pressed="${!!sd.off}" title="${sd.off ? 'Give this panel its paper insert back' : 'Leave this panel blank: no paper insert at all'}">${ico('eye', 13)} ${sd.off ? 'Show the insert' : 'Leave blank'}</button></div>${sd.off ? '<p class="psp-note"><b>Blank:</b> no insert on this panel. The case is see-through here, and print files leave it out.</p>' : ''}`}
         <div class="swatches">${[...new Set(bgs)].map(b => `<button class="sw ${sd.bg === b ? 'on' : ''}" style="--c:${bgCss(b)}" data-act="cd-bg" data-k="${b}" aria-label="${b === 'silver' ? 'Unprinted silver' : b === 'none' ? 'None (tray card shows through)' : 'Color ' + b}" title="${b === 'none' ? 'None (tray card shows through)' : b === 'silver' ? 'Unprinted silver' : b}"></button>`).join('')}<label class="sw" style="--c:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);overflow:hidden" title="Custom color"><input type="color" id="cd-bg" value="${sd.bg === 'silver' || sd.bg === 'none' ? '#cccccc' : toHex(sd.bg)}" style="opacity:0;width:100%;height:100%;cursor:pointer" aria-label="Custom background color"></label></div></div>
       ${(() => { const { D, all } = designSet(c); return `<div class="psp-sec"><h4>Designs</h4>
         <div class="dsg-list">${all.map(x => { const cv = x.$.cover && c.covers.find(k => k.id === x.$.cover), cn = cv ? c.covers.indexOf(cv) + 1 : 0; return `<button class="dsg ${x === D ? 'on' : ''}" data-act="cd-dsg" data-k="${x.$.id}" title="${x.$.cover ? 'Linked to cover ' + cn : 'Not linked to a cover'}">${cv && srcs['art:' + cv.id] ? `<i class="dsg-cv" style="background-image:url(${lod(srcs['art:' + cv.id], 40)})"${lodAttr(srcs['art:' + cv.id], 40)}></i>` : `<i class="dsg-cv none">${ico('disc', 12)}</i>`}<span>${esc(x.$.name)}</span>${x.$.cover ? `<small>Cover ${cn || '?'}</small>` : ''}</button>`; }).join('')}</div>
@@ -8532,10 +8614,12 @@ function renderPsLayers() {
       h += `<div class="psl psgrp ${on ? 'on' : ''} ${hid ? 'hid' : ''}" draggable="true" data-psg="${l.g}"><button class="eye" data-act="cd-geye" data-k="${l.g}" aria-label="${hid ? 'Show' : 'Hide'} ${nm}" title="${hid ? 'Show Group' : 'Hide Group'}">${hid ? '' : ico('eye', 14)}</button>
           <button class="psl-m" data-act="cd-gsel" data-k="${l.g}">${ico('folder', 14)}<span class="nm" data-grename="${l.g}" title="Double-click to rename">${nm}</span><small>${ms.length}</small></button><button class="lk ${lk ? 'on' : ''}" data-act="cd-glock" data-k="${l.g}" aria-label="${lk ? 'Unlock' : 'Lock'} ${nm}" title="${lk ? 'Unlock Group' : 'Lock Group'}">${ico(lk ? 'lock' : 'unlock', 12)}</button></div>`; }
     g = l.g || null; h += row(l, !!l.g); }); return h; };
+  const ins = insOn(d); /* bh-blank-panels: on a CD the panel's Insert is the parent row and every layer is its child; the vinyl and the cover art keep Background at the bottom */
   el.innerHTML = top + sheetKeys().map(k => {
-    const sd = d[k], open = k === cur;
-    return `<div class="psg ${open ? 'open' : ''}"><button class="psg-h ${open ? 'cur' : ''}" data-act="cd-sheet" data-k="${k}" aria-expanded="${open}"><span class="chev">${ico(open ? 'down' : 'chevR', 12)}</span>${ico('folder', 14)}<span class="nm">${SHEETS[k].name}</span></button>
-      ${open ? `<div class="psg-b">${rows(sd.layers)}
+    const sd = d[k], open = k === cur, off = ins && !!sd.off, nm = SHEETS[k].name;
+    const insRow = `<div class="psl psbg psins ${sel ? '' : 'on'} ${off ? 'hid' : ''}" data-ins="${k}"><button class="eye" data-act="cd-ieye" data-k="${k}" aria-pressed="${!off}" aria-label="${off ? 'Show the insert on the ' : 'Leave blank: hide the insert on the '}${esc(nm)}" title="${off ? 'Show the Insert (the panel gets its paper back)' : 'Hide the Insert: the panel is left blank, with no paper insert'}">${off ? '' : ico('eye', 14)}</button><button class="psl-m" data-act="cd-bgsel" data-k="${k}" aria-expanded="true"><span class="chev">${ico('down', 12)}</span><span class="th" style="background:${off ? 'repeating-conic-gradient(#c9ccd2 0 25%, #eef0f3 0 50%) 0 0 / 10px 10px' : bgCss(sd.bg)}"></span><span class="nm">Insert</span><small>${off ? 'Blank' : sd.layers.length}</small></button></div>`;
+    return `<div class="psg ${open ? 'open' : ''}"><button class="psg-h ${open ? 'cur' : ''}" data-act="cd-sheet" data-k="${k}" aria-expanded="${open}"><span class="chev">${ico(open ? 'down' : 'chevR', 12)}</span>${ico('folder', 14)}<span class="nm">${nm}</span>${off ? '<small class="psg-blank">Blank</small>' : ''}</button>
+      ${open ? ins ? `<div class="psg-b">${insRow}<div class="psl-kids ${off ? 'off' : ''}" role="group" aria-label="Layers in the ${esc(nm)} insert">${rows(sd.layers)}</div></div>` : `<div class="psg-b">${rows(sd.layers)}
         <div class="psl psbg ${sel ? '' : 'on'}"><span class="eye">${ico('eye', 14)}</span><button class="psl-m" data-act="cd-bgsel" data-k="${k}"><span class="th" style="background:${bgCss(sd.bg)}"></span><span class="nm">Background</span>${ico('lock', 12)}</button></div></div>` : ''}</div>`;
   }).join('');
   const has = !!sel, grouped = SL && selLayers().some(l => l.g);
@@ -8586,7 +8670,7 @@ function renderPsAll() { const v = $('#cdview'), c = cdCol(); if (!v) return; le
   if (el.dataset.k !== key) { el.dataset.k = key; el.innerHTML = cards.map(q => { const sh = SHEETS[q.k]; return `<button class="psa-c" data-act="cd-allpick" data-k="${q.k}" style="left:${q.x}px;top:${q.y}px;width:${q.w}px" title="Edit ${esc(sh.name)} (${esc(sh.size)})"><canvas width="1" height="1" style="width:${q.w}px;height:${q.h}px" aria-hidden="true"></canvas><span><b>${esc(sh.name)}</b> ${esc(sh.size)}</span></button>`; }).join(''); }
   const dpr = Math.min(2, devicePixelRatio || 1); [...el.children].forEach((b, i) => { const q = cards[i]; if (!q) return; const on = S.cd.sheet === q.k || (q.k === 'tray' && /^spine/.test(S.cd.sheet)); b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'true' : 'false');
     const cv = b.firstElementChild, W2 = Math.round(q.w * dpr), H2 = Math.round(q.h * dpr); if (cv.width !== W2 || cv.height !== H2) { cv.width = W2; cv.height = H2; }
-    const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W2, H2); x.setTransform(W2 / mm(q.k)[0], 0, 0, H2 / mm(q.k)[1], 0, 0); try { paintSheet(x, q.k, D[q.k], 1, D); } catch (e) { } }); }
+    const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W2, H2); x.setTransform(W2 / mm(q.k)[0], 0, 0, H2 / mm(q.k)[1], 0, 0); try { paintSheet(x, q.k, D[q.k], 1, D); if (sheetOff(D, q.k)) paintBlank(x, q.k, 1); } catch (e) { } }); }
 function renderPsStatus() { renderPsFaces();
   const el = $('#psstatus'), c = cdCol(); if (!el || !c) return;
   const three = S.cd.view === '3d', sh = SHEETS[S.cd.sheet], ts = colTracks(c), sec = totalSec(ts) + Math.max(0, ts.length - 1) * 2;
@@ -8645,7 +8729,7 @@ function cdZoom(k) {
 function addLayer(o) {
   const c = cdCol(), key = S.cd.sheet, sh = SHEETS[key], sd = design(c)[key];
   const L = { id: uid(), op: 1, rot: 0, x: sh.w / 2, y: sh.h / 2, ...o }; sd.layers.push(L);
-  cdPick(key, [L.id]); renderCdPanel(); cdDirty(); save(); return L;
+  cdPick(key, [L.id]); renderCdPanel(); cdDirty(); save(); if (sheetOff(design(c), key)) toast(sh.name + ' is left blank. Show its Insert to see this layer.'); return L;
 }
 const imgAR = src => new Promise(res => { const i = new Image(); i.onload = () => res(i.naturalWidth / i.naturalHeight || 1); i.onerror = () => res(1); i.src = src; });
 /* drag images from the computer onto the CD: the panel under the pointer gets the image, filled to its bleed */
@@ -8730,6 +8814,8 @@ function cdAct(a, el) {
     case 'cd-lock': S.cd.lock = !S.cd.lock; UI.cdSel = { sheet: S.cd.sheet, id: null }; UI.fontOpen = false; drag2 = null; if (C3) C3.drag = null; toast(S.cd.lock ? 'View only' : 'Editing on'); refresh(); break;
     case 'cd-resetview': if (UI.cdIso) { cdIsoSet(null); renderPsFaces(); renderPsTools(); break; } if (C3 && cdAll() && S.cd.view === '3d') { C3.px = C3.py = 0; cdPvApply(); renderPsOpts(); break; } if (C3) { C3.tx = 0; C3.ty = Math.round(C3.ry / (Math.PI * 2)) * Math.PI * 2; C3.tz = 44; C3.px = C3.py = 0; } renderPsOpts(); break;
     case 'cd-bgsel': S.cd.sheet = k; UI.cdSel = { sheet: k, id: null }; renderCdPanel(); cdDirty(); break;
+    case 'cd-ieye': { const D = design(c), q = D && D[k]; if (!q || !insOn(D)) break; if (S.cd.lock) { toast('View only. Turn editing on first.'); break; } /* bh-blank-panels: the Insert's eye leaves the panel blank, or gives it its paper back */
+      insSet(D, [k], !q.off); toast(q.off ? SHEETS[k].name + ' left blank: no insert there' : SHEETS[k].name + ' insert is back'); renderCdPanel(); cdDirty(); save(); break; }
     case 'cd-eye': { const f = findLayer(id || (L && L.id)); if (f) { const hide = !f.L.hidden; (all ? SEL : [f.L]).forEach(l => { l.hidden = hide; }); renderPsLayers(); cdDirty(); save(); } break; }
     case 'cd-geye': case 'cd-glock': { const ms = sd.layers.filter(l => l.g === k); if (!ms.length) break; const p2 = a === 'cd-geye' ? 'hidden' : 'locked', on = !ms.every(l => l[p2]); ms.forEach(l => { l[p2] = on; }); if (p2 === 'locked') { drag2 = null; if (C3) C3.drag = null; } renderCdPanel(); cdDirty(); save(); break; }
     case 'cd-gsel': { const ms = [...sd.layers].reverse().filter(l => l.g === k).map(l => l.id), cur = UI.cdSel && UI.cdSel.id && UI.cdSel.sheet === key ? selIds() : []; if (!ms.length) break;
@@ -8797,12 +8883,13 @@ async function cdPrint() {
   const d = design(c), z = new JSZip();
   await Promise.all(Object.values(d).flatMap(sd => (sd && sd.layers) || []).filter(l => l.type === 'img' && srcs[l.src]).map(l => { const im = getImg(l.src) || imgCache[l.src]; return im && im.decode ? im.decode().catch(() => { }) : null; }));
   await waitFonts(Object.values(d).flatMap(sd => (sd && sd.layers) || []));
-  for (const [i, k] of printKeys().entries()) {
+  const none = printKeys().filter(k => sheetNone(d, k)); if (none.length === printKeys().length) return toast('Every panel is blank: there is nothing to print.');
+  for (const [i, k] of printKeys().entries()) { if (none.includes(k)) continue; /* bh-blank-panels: a blank panel gets no file (no white page with crop marks) */
     const sh = SHEETS[k], cv = printSheetCanvas(k, d);
     z.file(`${i + 1} ${sh.name}.png`, await new Promise(r => cv.toBlob(r, 'image/png')));
   }
   if (isVinD(d)) z.file('specs.txt', `${c.name} by ${projArtist(c)}\n12 in LP (33 1/3 rpm)\n\nEvery file is 300 dpi with 0.125 in (3.175 mm) bleed on each edge.\nJacket front and back: 12.375 x 12.375 in trim. Spine: 12.375 x 0.157 in (4 mm). Keep text 0.25 in inside the trim.\nInner sleeve: 11.875 x 11.875 in.\nCenter labels, side A and side B: 4 in (101.6 mm) circles, 7.24 mm center hole. Each file is the full square with art to the edges; keep text 4 mm inside the edge.\nCheck your pressing plant's template before ordering.\n`); else
-  z.file('specs.txt', `${c.name} by ${projArtist(c)}\n${S.cd.caseType === 'slim' ? 'Slim jewel case' : 'Jewel case'}, ${S.cd.tray} tray\n${isCD100(d) ? 'Template: CD100 booklet, CDT100 tray card, UD100 disc.\n' : ''}\nEvery file is 300 dpi with ${isCD100(d) ? '0.125 in (3.175 mm)' : '3 mm (0.125 in)'} bleed on each edge.${isCD100(d) ? ' The disc file is the full 122 mm square, art to the edges and through the center.' : ''}\nBooklet front and inside: 4.75 x 4.75 in trim.\n${S.cd.caseType === 'jewel' ? 'Tray card: 5.906 x 4.625 in trim, 0.25 in spines at each end. Under the tray (inside of the tray card): 5.406 x 4.625 in.\n' : ''}Disc: 120 mm, printable from 23 mm to 118 mm, 15 mm hole.\nKeep text 3 mm inside the trim. Check your printer's template before ordering.\n`);
+  z.file('specs.txt', `${c.name} by ${projArtist(c)}\n${S.cd.caseType === 'slim' ? 'Slim jewel case' : 'Jewel case'}, ${S.cd.tray} tray\n${isCD100(d) ? 'Template: CD100 booklet, CDT100 tray card, UD100 disc.\n' : ''}\nEvery file is 300 dpi with ${isCD100(d) ? '0.125 in (3.175 mm)' : '3 mm (0.125 in)'} bleed on each edge.${isCD100(d) ? ' The disc file is the full 122 mm square, art to the edges and through the center.' : ''}${(bl => bl.length ? `\nLeft blank (no insert): ${bl.map(k => SHEETS[k].name).join(', ')}. A blank panel has no file; a blank spine is left empty on the tray card file.` : '')(CD_KEYS.filter(k => sheetOff(d, k) && sheetKeys().includes(k)))}\nBooklet front and inside: 4.75 x 4.75 in trim.\n${S.cd.caseType === 'jewel' ? 'Tray card: 5.906 x 4.625 in trim, 0.25 in spines at each end. Under the tray (inside of the tray card): 5.406 x 4.625 in.\n' : ''}Disc: 120 mm, printable from 23 mm to 118 mm, 15 mm hole.\nKeep text 3 mm inside the trim. Check your printer's template before ordering.\n`);
   const blob = await z.generateAsync({ type: 'blob' });
   try { await dl.save({ filename: slug(c.name) + (isVinD(d) ? '-vinyl-print-files.zip' : '-cd-print-files.zip'), data: blob }); toast('Print files saved'); } catch (e) { if (e && e.code !== 'declined') toast("Couldn't save print files"); }
 }
@@ -8828,6 +8915,7 @@ async function cdEditableImport(c, z, name) { let m; try { m = JSON.parse(await 
 async function cdKitExport() { const c = cdCol(), K = UI.kit; if (!c || !K) return; if (!window.JSZip) return toast('Could not load zip support. The CD kit is unavailable.');
   const all = printKeys(), keys = K.scope === 'sel' ? all.filter(k => $$('#modal [data-kitk]').some(i => i.checked && i.dataset.kitk === k)) : all, edit = !!($('#kit-edit') || {}).checked; K.edit = edit;
   if (!keys.length) return toast('Choose at least one panel');
+  { const d0 = design(c), go = keys.filter(k => !sheetNone(d0, k)); if (!go.length) return toast(keys.length > 1 ? 'Those panels are all blank: there is nothing to export.' : SHEETS[keys[0]].name + ' is blank: there is nothing to export.'); keys.splice(0, keys.length, ...go); } /* bh-blank-panels: blank panels are left out of the kit */
   let dl = null; try { dl = await claude.use('downloads'); } catch (e) { } if (!dl) return toast('Saving files is not available in this view');
   closeModal(); toast('Rendering the ' + (vinOn(c) ? 'vinyl' : 'CD') + ' kit…');
   try { const d = design(c), z = new JSZip(), jpg = K.fmt === 'jpg', ext = jpg ? 'jpg' : 'png';
@@ -10068,8 +10156,9 @@ async function caseGLBx(c, maxTex, quiet, fmt) {
   if (fmt === 'vinyl') return vinylGLB(c, maxTex, quiet);
   const R = C3.root, keep = { rot: R.rotation.clone(), lid: C3.lid.rotation.y, dpos: C3.disc.position.clone(), drot: C3.disc.rotation.z, vis: R.children.map(o => o.visible) };
   R.rotation.set(0, 0, 0); C3.lid.rotation.y = 0; C3.disc.position.set(C3.discX || 0, 0, C3.discZ); C3.disc.rotation.z = 0; R.children.forEach(o => o.visible = true);
+  c3Blank(d); const blank = []; R.traverse(o => { if (o.isMesh && !c3Shown(o) && o.visible) { o.visible = false; blank.push(o); } }); /* bh-blank-panels: a blank part is left out of the model, so the web and phone show the case see-through there too */
   R.name = `${c.name} CD`; C3.lid.name = 'Lid'; C3.disc.name = 'Disc';
-  R.userData = { compassKit: { v: 1, app: 'Compass', bleed: BLEED, caseType: S.cd.caseType || 'jewel', fmt: cdFmt(c) || 'classic', keys: Object.keys(C3.tex), sheets: Object.fromEntries(Object.keys(C3.tex).map(k => [k, [SHEETS[k].w, SHEETS[k].h]])) } }; // the release site reads the panels back out of the model
+  R.userData = { compassKit: { v: 1, app: 'Compass', bleed: BLEED, caseType: S.cd.caseType || 'jewel', fmt: cdFmt(c) || 'classic', keys: Object.keys(C3.tex), sheets: Object.fromEntries(Object.keys(C3.tex).map(k => [k, [SHEETS[k].w, SHEETS[k].h]])), ...(blank.length ? { blank: CD_KEYS.filter(k => sheetOff(d, k)) } : {}) } }; // the release site reads the panels back out of the model (blank: parts left without an insert)
   const q = y => new THREE.Quaternion().setFromEuler(new THREE.Euler(0, y, 0)).toArray(), dz = C3.discZ;
   const clips = [
     new THREE.AnimationClip('Open case', 1.2, [new THREE.QuaternionKeyframeTrack('Lid.quaternion', [0, 1.2], [...q(0), ...q(-1.95)])]),
@@ -10078,7 +10167,7 @@ async function caseGLBx(c, maxTex, quiet, fmt) {
   let glb = null;
   try { glb = await new Promise((res, rej) => { try { new THREE.GLTFExporter().parse(R, res, { binary: true, onlyVisible: true, animations: clips, maxTextureSize: maxTex || 4096 }); } catch (e) { rej(e); } }); }
   catch (e) { if (!quiet) toast("Couldn't build the 3D model"); }
-  finally { R.userData = {}; R.rotation.copy(keep.rot); C3.lid.rotation.y = keep.lid; C3.disc.position.copy(keep.dpos); C3.disc.rotation.z = keep.drot; R.children.forEach((o, i) => o.visible = keep.vis[i]); }
+  finally { blank.forEach(o => { o.visible = true; }); R.userData = {}; R.rotation.copy(keep.rot); C3.lid.rotation.y = keep.lid; C3.disc.position.copy(keep.dpos); C3.disc.rotation.z = keep.drot; R.children.forEach((o, i) => o.visible = keep.vis[i]); }
   return glb;
 }
 /* the vinyl as a .glb for the web app: the jacket ("Jacket": front, back, spine), the inner sleeve ("Sleeve") and the record ("Record", a label each side),
@@ -10106,10 +10195,10 @@ async function addCD3Dx(c, root) {
   const base = safeName(c.name);
   root.file(`${base} CD.glb`, glb);
   // CD kit: each panel exactly as it looks on the case (fonts and effects baked in). The release site reads this for the Store.
-  cdPaintTex(); const kit = root.folder('kit'), keys = [];
-  for (const k of Object.keys(C3.tex)) { const b = await new Promise(r => C3.tex[k].cv.toBlob(r, 'image/png')); if (b) { kit.file(k + '.png', b); keys.push(k); } }
-  kit.file('kit.json', JSON.stringify({ v: 1, app: 'Compass', keys, bleed: BLEED, caseType: S.cd.caseType || 'jewel', fmt: cdFmt(c) || 'classic', sheets: Object.fromEntries(keys.map(k => [k, [SHEETS[k].w, SHEETS[k].h]])) }, null, 1));
-  for (const [i, k] of printKeys().entries()) {
+  cdPaintTex(); const kit = root.folder('kit'), keys = [], d = design(c), blank = CD_KEYS.filter(k => sheetOff(d, k));
+  for (const k of Object.keys(C3.tex)) { if (sheetNone(d, k)) continue; /* bh-blank-panels: a blank panel has no picture */ const b = await new Promise(r => C3.tex[k].cv.toBlob(r, 'image/png')); if (b) { kit.file(k + '.png', b); keys.push(k); } }
+  kit.file('kit.json', JSON.stringify({ v: 1, app: 'Compass', keys, ...(blank.length ? { blank } : {}), bleed: BLEED, caseType: S.cd.caseType || 'jewel', fmt: cdFmt(c) || 'classic', sheets: Object.fromEntries(keys.map(k => [k, [SHEETS[k].w, SHEETS[k].h]])) }, null, 1));
+  for (const [i, k] of printKeys().entries()) { if (sheetNone(d, k)) continue; /* bh-blank-panels: a blank panel is left out (it has nothing to print) */
     const sh = SHEETS[k], cv = printSheetCanvas(k, d); root.file(`print/${i + 1} ${sh.name}.png`, await new Promise(r => cv.toBlob(r, 'image/png')));
   }
   if (C3.w && C3.r.domElement.isConnected) { C3.r.render(C3.scene, C3.cam); const pv = await new Promise(r => C3.r.domElement.toBlob(r, 'image/png')); if (pv) root.file('preview.png', pv); }
@@ -10122,7 +10211,7 @@ ${base} CD.glb
   Units: 1 = 1 cm. The case is 14.2 x 12.5 x ${S.cd.caseType === 'slim' ? '0.52' : '1.04'} cm.
 
 print/
-  300 dpi print files for each panel, 3 mm bleed.
+  300 dpi print files for each panel, 3 mm bleed.${blank.length ? `\n  Left blank (no insert, so no print file): ${blank.map(k => SHEETS[k].name).join(', ')}.` : ''}
 
 kit/
   The CD design for the Compass Store: each panel as an image and kit.json. Drop this whole zip on the release site.
@@ -10767,6 +10856,7 @@ document.addEventListener('dragstart', e => { const el = e.target && e.target.cl
 
 /* ---------- changelog: newest first. Add an entry for every release; the Windows build copies it into CHANGELOG.md and the update file ---------- */
 const CHANGELOG = [
+  { v: '2.0.117', d: '2026-11-27', items: ['Web and phone: Move disc up/down, Remove disc and Match to an Untitled link save again. Before, they were refused and other changes made just after them were lost. If the server ever refuses one change now, only that change is skipped and everything else is saved.', 'The floating Messages panel is frosted glass, so the page behind it (like the song list\'s buttons) no longer shows through sharply.', 'CD Creator: leave any part of a CD blank. Each panel\'s Background is now its Insert, with the panel\'s layers inside it; turn the Insert\'s eye off (or Leave blank in Simple) and that part has no insert at all. On the 3D case you see straight through the clear plastic there (no front booklet shows the disc), and the CD Player, the viewer and the phone and web show it the same way. Vinyl and cover art are unchanged.', 'CD Creator: print files and CD kits leave a blank panel out instead of printing an empty page, and a blank spine stays empty on the tray card.', 'Feed: you can attach any digital album you own to a post, even one that isn\'t listed in the Store (Post used to do nothing with it).', 'Error messages show big in the middle of the screen for 5 seconds over a dimmed app, then move to the bottom-right corner for 5 more (click to skip to the corner). Other notes, like "Posted", show next to what you clicked.'] },
   { v: '2.0.116', d: '2026-11-27', items: ['Phone: rename a project and open its settings from the ⋯ on the project\'s page. The name box (Rename, New folder and others) now shows properly on phones instead of appearing behind the page.', 'Convert & download works straight away: Compass Music Player gets the link tool in the background soon after it opens, so the first link no longer waits for it.', 'Convert & download saves to a folder on this computer by default (opened from a project, it still picks that project).'] },
   { v: '2.0.115', d: '2026-11-27', items: ['Messages: reply to a message (the quote shows above your reply; click it to jump to the original), react with emoji (up to three per message, shown under it), and forward messages to other chats. Forwards say who wrote them, unless that person turned off "Name me on forwards" in Settings › Notifications.', 'Messages: edit what you sent (it says "edited") and delete for yourself or for everyone. Right-click a message, or hover it, for Reply, React, Copy, Forward, Pin, Edit and Delete.', 'Messages: pin messages in a chat. The newest pin shows in a bar at the top; click it to jump there.', 'Voice messages: hold the microphone next to Send to record, let go to send (move away or press Esc to cancel). They play in the chat with a waveform, at 1×, 1.5× or 2×. (The microphone needs the next full Compass Music Player installer.)', 'Send any file up to 25 MB in a chat (zips, documents, DAW projects) with its name and size, and download it with one click. Like everything in a chat, it\'s end-to-end encrypted.', 'Saved Messages: a chat with yourself for notes and forwards, on all your devices (the bookmark next to the folders).', 'Chat folders: All, Personal, Groups, Channels and Unread, plus your own folders (+). Pin up to five chats to the top and archive chats (a new message brings an archived chat back unless it\'s muted). Your folders are encrypted, so Compass can\'t see their names or what\'s in them.', 'Channels: post to many people. Admins post; subscribers read, react, vote and see how many people viewed each post. A private channel is end-to-end encrypted and people join with an invite link. A public channel has an @username anyone can find, and is clearly marked "Public channel, not end-to-end encrypted".', 'Groups: owner, admins and members; invite links that expire after an hour, a day, a week or never (and can be turned off), which show the group\'s name before joining; remove or ban people; a group name, photo and description. Groups and private channels hold up to 200 people.', 'Polls in chats: ask a question with up to 10 answers (one or several choices). Questions and votes are end-to-end encrypted.', 'Disappearing messages: set a chat to delete new messages 1 day or 1 week after they\'re sent. Compass deletes them, and their files, from its servers too.', 'Search inside a chat (the magnifier in the chat\'s header): it searches the decrypted messages on your computer, with Search older to look further back.', 'Feed: repost a post (its people see "<name> reposted" in their feed) or quote it with your own words (the post shows inside yours). Posts show how many reposted them, and you can undo a repost. You\'re told when someone reposts or quotes your post. Posts from private profiles can\'t be reposted or quoted.', 'Bookmarks: tap the bookmark on any post to save it for later. Bookmarks in the Feed sidebar lists them; only you can see them.', 'Polls: add a poll to a post (2 to 4 choices, from 1 hour to 7 days). Everyone gets one vote and sees the results once they\'ve voted or the poll has ended.', '@mentions and #hashtags are links in posts. Someone you mention is told (not when they\'ve blocked or muted you). Tap a hashtag to see the posts that carry it; Explore shows what\'s Trending in the last 24 hours, counted by how many people use each hashtag.', 'Threads: the "+" in the composer adds another post; Post all posts them one after another as a thread, and the feed shows "Show this thread".', 'Pin one of your posts to the top of your profile from its ⋯ menu.', 'Edit a post\'s text for 30 minutes after posting (⋯ › Edit post). It then says "Edited".', 'A link in a post shows a card with the page\'s title, description and picture.', 'Posts show how many times they\'ve been seen (once per person a day).', 'The composer keeps what you were writing on this computer, even if you close Compass Music Player, and Drafts keeps posts to finish later.', 'Profiles have Replies, Media and Songs tabs, and yours has Likes (only you can see them).', 'On your phone and the web: reposts, quotes, polls (vote there too), link cards, hashtags and mentions show in posts; repost, like and bookmark posts, and see your Bookmarks from your profile.', 'Search on your phone and the web no longer gets stuck on "Searching…" when the page redraws right after you type.', 'Phone and web: a project\'s ⋯ menu in the Library is now Share project · Add to queue, Pin project, Move project, Duplicate project · Delete project, like Untitled\'s. Rename, Settings and Export stay in the project\'s own ⋯ menu. Pinned projects sit at the top of the Library.', 'Add to queue for a whole project or album: its songs play after the one playing (or it starts playing if nothing is). On the desktop it\'s in every project and album menu, under Play.'] },
   { v: '2.0.114', d: '2026-11-27', items: ['Feed: two tabs at the top, like X. For you mixes posts from people you follow with popular posts from people you don\'t (marked "Suggested for you"), ranked by likes, replies, plays and library adds, how much you interact with someone, and how new a post is. Following is everyone you follow, newest first, with an Everyone / Friends filter.', 'Friends: when you follow each other, profiles say Friends. Profiles have Followers, Following and Friends lists (tap the counts), each with Follow, Following, Requested and Follow back buttons. Unfollowing asks first. Messages from friends go straight to your chats, never to Requests, and a request moves to your chats as soon as you follow each other.', 'Search: a search field at the top of the Feed page\'s sidebar shows people, then posts, as you type (use the arrow keys and Enter). Enter shows all results, with People and Posts tabs. Find people by @username, name or artist name, and posts by their words or a song\'s title. On your phone and the web, Search finds people and posts too.', 'Mute someone from the ⋯ on their profile: their posts leave your feeds and search, and they aren\'t told. Block is there too.', 'Messages: send songs (MP3, M4A, WAV, FLAC, OGG, AIFF up to 25 MB) as well as pictures, from the paperclip or by dropping a file on the chat. They\'re end-to-end encrypted like everything in a chat. Play them right in the chat, save them to your computer or add them to your Library.', 'Pictures in chats that didn\'t load once are tried again instead of staying "Picture unavailable".', 'Notifications: new messages pop up in the corner of Compass Music Player with Reply (right there), Open and Mute this chat, and likes, replies and follows pop up too. Turn them off, or turn on Do not disturb, in Settings › Notifications. The Feed item in the sidebar counts unread messages and new notifications.', 'Explore and an empty feed have a real search box too: it finds people and posts, not only an exact username.', 'Fixed: an icon that didn\'t exist drew a broken shape (and a console error); unknown icons now draw nothing.'] },
@@ -18121,6 +18211,7 @@ function panelMenu(sheet, at) {
     { label: 'Place image…', act: 'cd-addimg', icon: 'image' },
     ...(cdCol().cover && srcs['art:' + cdCol().cover] ? [{ label: 'Place project cover', act: 'cd-addcover', icon: 'plus' }] : []), { sep: 1 },
     { label: 'Panel properties', act: 'cd-bgsel', k: sheet, icon: 'folder' },
+    ...(insOn(design(cdCol())) && design(cdCol())[sheet] ? [{ label: design(cdCol())[sheet].off ? 'Show the insert' : 'Leave panel blank', act: 'cd-ieye', k: sheet, icon: 'eye' }] : []), /* bh-blank-panels */
     ...(three ? [{ sep: 1 }, { label: S.cd.open ? 'Close case' : 'Open case', act: 'cd-open', icon: 'cube' }, { label: S.cd.discOut ? 'Put disc back' : 'Remove disc', act: 'cd-disc', icon: 'disc' }, { label: 'Reset view', act: 'cd-resetview', icon: 'repeat' }] : [{ sep: 1 }, { label: 'Fit on screen', act: 'cd-zoom', k: 'fit', icon: 'expand', kbd: MOD + '0' }]),
     { label: S.cd.lock ? 'Turn editing on' : 'View only', act: 'cd-lock', icon: 'lock' }];
 }
@@ -18936,6 +19027,11 @@ const sxOn = () => !!document.getElementById('sx');
 const sxRoot = () => document.getElementById('sx');
 function sxParts(c) { if (artOn(c)) return [['art', 'Cover art']]; if (vinOn(c)) return SX_PARTS_VIN.filter(([k]) => SHEETS[k] && VIN_KEYS.includes(k)); const keys = sheetKeys(); return SX_PARTS_CD.filter(([k]) => k === 'spines' ? keys.includes('spineL') : keys.includes(k) && (k !== 'trayIn' || S.cd.tray !== 'black')); }
 const sxPartOf = k => k === 'spineL' || k === 'spineR' ? 'spines' : k;
+const sxPartKeys = k => k === 'spines' ? ['spineL', 'spineR'] : [k];
+const sxBlank = (D, k) => insOn(D) && sxPartKeys(k).every(x => sheetOff(D, x)); /* bh-blank-panels: the part is left blank (no insert) */
+/* the Leave blank switch for the open part (CD only) */
+function sxBlankHTML(c) { const D = design(c), k = sxPartOf(S.cd.sheet); if (!insOn(D) || !sxParts(c).some(p => p[0] === k)) return ''; const on = sxBlank(D, k), nm = sxPartName(S.cd.sheet);
+  return `<div class="sx-blank"><button class="sx-tog" role="switch" aria-checked="${on}" data-act="cd-sx-blank" data-k="${k}"><span class="sx-sw2" aria-hidden="true"><i></i></span><span><b>Leave ${k === 'spines' ? 'the spines' : 'the ' + esc(nm)} blank</b><small>${on ? 'No insert here: the case is see-through. Turn this off to bring the paper back.' : 'No paper insert on this part: the case is see-through there.'}</small></span></button></div>`; }
 const sxPartName = k => { const p = [...SX_PARTS_CD, ...SX_PARTS_VIN, ['art', 'Cover art']].find(x => x[0] === sxPartOf(k)); return p ? p[1] : (SHEETS[k] || {}).short || k; };
 const sxIsSpine = k => k === 'spineL' || k === 'spineR' || k === 'vSpine';
 const sxLum = h => { const x = toHex(h); return (parseInt(x.slice(1, 3), 16) * 299 + parseInt(x.slice(3, 5), 16) * 587 + parseInt(x.slice(5, 7), 16) * 114) / 1000; };
@@ -18999,8 +19095,8 @@ function sxHTML(c) {
     ${X.exp ? sxExportHTML(c) : ''}
   </div>`;
 }
-function sxPartHTML(k, l) { const on = sxPartOf(S.cd.sheet) === k, warn = (SX.warn || {})[k];
-  return `<button class="sx-part ${on ? 'on' : ''}" role="option" aria-selected="${on}" data-act="cd-sx-part" data-k="${k}"><span class="sx-pth">${k === 'spines' ? '<span class="sx-sp2"><canvas data-pk="spineL"></canvas><canvas data-pk="spineR"></canvas></span>' : `<canvas data-pk="${k}"></canvas>`}</span>${l}${warn ? '<i class="sx-pdot" title="Words near the edge"></i>' : ''}</button>`; }
+function sxPartHTML(k, l) { const on = sxPartOf(S.cd.sheet) === k, warn = (SX.warn || {})[k], c = cdCol(), bl = !!c && sxBlank(design(c), k);
+  return `<button class="sx-part ${on ? 'on' : ''} ${bl ? 'blank' : ''}" role="option" aria-selected="${on}" data-act="cd-sx-part" data-k="${k}"${bl ? ` aria-label="${esc(l)}, left blank"` : ''}>${bl ? '<small class="sx-pblank">Blank</small>' : ''}<span class="sx-pth">${k === 'spines' ? '<span class="sx-sp2"><canvas data-pk="spineL"></canvas><canvas data-pk="spineR"></canvas></span>' : `<canvas data-pk="${k}"></canvas>`}</span>${l}${warn ? '<i class="sx-pdot" title="Words near the edge"></i>' : ''}</button>`; }
 const cdHistN = () => { try { cdHist(); return [H.stack.length, H.redo.length]; } catch (e) { return [0, 0]; } };
 function sxNote() { const k = S.cd.sheet; if (k === 'art') return '<b>Keep words inside the dotted line.</b> Stores and players may crop the edge or round the corners.'; if (sxIsSpine(k)) return 'The spine is the thin edge of the case. Change its words below.';
   return SHEETS[k] && SHEETS[k].disc ? '<b>Keep words inside the dotted rings.</b> Colours and photos can go to the edge.' : '<b>Keep words inside the dotted line.</b> Colours and photos can go to the edge.'; }
@@ -19095,7 +19191,7 @@ function sxPaint() {
   SX.v = { ...V, key };
   /* the part goes onto its own canvas first (adjustment layers read back only what is under them), then onto the stage */
   const off = SX.off || (SX.off = document.createElement('canvas')), sw = Math.max(1, Math.round(V.TW * V.p * dpr)), shh = Math.max(1, Math.round(V.TH * V.p * dpr)); if (off.width !== sw || off.height !== shh) { off.width = sw; off.height = shh; }
-  const o = off.getContext('2d'); o.setTransform(dpr, 0, 0, dpr, 0, 0); paintSheet(o, key, sd, V.p, D);
+  const o = off.getContext('2d'); o.setTransform(dpr, 0, 0, dpr, 0, 0); paintSheet(o, key, sd, V.p, D); if (sheetOff(D, key)) paintBlank(o, key, V.p, true);
   const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(dpr, 0, 0, dpr, 0, 0);
   const B = BLEED * V.p, X0 = V.ox, Y0 = V.oy;
   x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 18; x.shadowOffsetY = 6; x.fillStyle = 'rgba(0,0,0,.01)';
@@ -19127,7 +19223,7 @@ function sxPaintSpines(cv, c) { const st = cv.parentElement, D = UI.sx.prev ? UI
   const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.setTransform(dpr, 0, 0, dpr, 0, 0); SX.v = null;
   const sh = SHEETS[keys[0]], p = Math.min((W - 80) / sh.w, 14), gap = 46, tot = keys.length * sh.h * p + (keys.length - 1) * gap; let y = (Hh - tot) / 2 - 30;
   keys.forEach(k => { const s = SHEETS[k], o = document.createElement('canvas'); o.width = Math.round((s.w + 2 * BLEED) * p * dpr); o.height = Math.round((s.h + 2 * BLEED) * p * dpr); const ox = o.getContext('2d'); ox.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const sd = D[k], fill = sd.bg === 'none' && !isVinD(D) ? { ...sd, bg: D.tray.bg } : sd; paintSheet(ox, k, fill, p, D);
+    const sd = D[k], fill = isVinD(D) ? sd : stripFill(D, sd); paintSheet(ox, k, fill, p, D); if (sheetOff(D, k)) paintBlank(ox, k, p);
     const x0 = (W - s.w * p) / 2; x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 14; x.shadowOffsetY = 4; x.fillStyle = '#000'; x.fillRect(x0, y, s.w * p, s.h * p); x.restore();
     x.drawImage(o, BLEED * p * dpr, BLEED * p * dpr, s.w * p * dpr, s.h * p * dpr, x0, y, s.w * p, s.h * p);
     if (keys.length > 1) { x.fillStyle = getComputedStyle(sxRoot()).color; x.font = '700 15px Arial'; x.textAlign = 'center'; x.fillText(k === 'spineL' ? 'Left spine' : 'Right spine', W / 2, y - 10); }
@@ -19137,7 +19233,7 @@ function sxThumbs() { const c = cdCol(); if (!c) return; const D = design(c);
   $$('#sxrail canvas[data-pk]').forEach(cv => { const k = cv.dataset.pk, sh = SHEETS[k], sd = D[k]; if (!sh || !sd) return;
     const box = sxIsSpine(k) ? [92, 7] : [92, 76], TW = sh.w + 2 * BLEED, TH = sh.h + 2 * BLEED, p = Math.min(box[0] / sh.w, box[1] / sh.h), dpr = Math.min(2, devicePixelRatio || 1);
     const o = SX.toff || (SX.toff = document.createElement('canvas')); o.width = Math.ceil(TW * p * dpr); o.height = Math.ceil(TH * p * dpr); const ox = o.getContext('2d'); ox.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const fill = sd.bg === 'none' && sh.strip ? { ...sd, bg: D.tray.bg } : sd; paintSheet(ox, k, fill, p, D);
+    const fill = sh.strip ? stripFill(D, sd) : sd; paintSheet(ox, k, fill, p, D); if (sheetOff(D, k)) paintBlank(ox, k, p, false, true); /* the tile's Blank badge says it */
     cv.width = Math.max(1, Math.round(sh.w * p * dpr)); cv.height = Math.max(1, Math.round(sh.h * p * dpr)); cv.style.width = sh.w * p + 'px'; cv.style.height = Math.max(2, sh.h * p) + 'px'; if (sh.disc) cv.style.borderRadius = '50%';
     cv.getContext('2d').drawImage(o, BLEED * p * dpr, BLEED * p * dpr, sh.w * p * dpr, sh.h * p * dpr, 0, 0, cv.width, cv.height); }); }
 function sxThumbsSoon() { clearTimeout(SX.tt); SX.tt = setTimeout(sxThumbs, 260); }
@@ -19252,7 +19348,7 @@ function sxSlotHTML2(c) { let t = UI.sx.tool; const L = sxSel(); if ((t === 'cov
   if (sxIsSpine(S.cd.sheet) && t !== 'layouts' && t !== 'case' && t !== 'songs') return sxSheet('spines', c);
   if ((t === 'sel' || !t) && L) return sxSheet(sxKind(L), c, L); /* also a selection made on the 3D case */
   if (t && t !== 'sel') return sxSheet(t, c, L);
-  return `<nav class="sx-tools" role="toolbar" aria-label="Tools">${sxTools(c).map(([k, l, i]) => `<button class="sx-tool" data-act="cd-sx-tool" data-k="${k}">${ico(i, 24)}<span>${l}</span></button>`).join('')}</nav>`; }
+  return sxBlankHTML(c) + `<nav class="sx-tools" role="toolbar" aria-label="Tools">${sxTools(c).map(([k, l, i]) => `<button class="sx-tool" data-act="cd-sx-tool" data-k="${k}">${ico(i, 24)}<span>${l}</span></button>`).join('')}</nav>`; }
 const SX_PILLS = { text: [['edit', 'Edit'], ['font', 'Font'], ['colour', 'Colour'], ['style', 'Style'], ['size', 'Size'], ['align', 'Align'], ['spacing', 'Spacing'], ['opacity', 'Opacity']],
   photo: [['replace', 'Replace'], ['fit', 'Fit'], ['adjust', 'Adjust'], ['border', 'Border']],
   shape: [['colour', 'Colour'], ['shape', 'Shape'], ['corners', 'Corners'], ['border', 'Border'], ['shadow', 'Shadow'], ['opacity', 'Opacity']],
@@ -19334,7 +19430,7 @@ const SX_BODY = {
     return `<div class="sx-tiles">${(artOn(c) ? ART_LAYOUTS : SX_LAYOUTS).map(l => `<button class="sx-tile ${UI.sx.prev && UI.sx.prev.id === l.id ? 'on' : ''}" data-act="cd-sx-layout" data-k="${l.id}"><span class="th"><canvas data-lay="${l.id}" width="192" height="192"></canvas></span><span>${l.n}</span></button>`).join('')}</div>
       <div class="sx-row"><span class="sx-lab" ${artOn(c) ? 'hidden' : ''}>Use on</span><div class="sx-seg" role="group" aria-label="Use on" ${artOn(c) ? 'hidden' : ''}>${[['all', 'The whole ' + (vinOn(c) ? 'record' : 'CD')], ['part', 'Only the ' + sxPartName(S.cd.sheet)]].map(([k, l]) => `<button class="${sc === k ? 'on' : ''}" data-act="cd-sx-lscope" data-k="${k}" aria-pressed="${sc === k}">${l}</button>`).join('')}</div><span class="sx-note2">${UI.sx.prev ? 'This is a preview. Use this layout keeps it; your current design is kept under Designs.' : 'Click a layout to preview it.'}</span></div>`; },
   bg(c) { const key = S.cd.sheet, sd = design(c)[key], sh = SHEETS[key], ex = sh.strip ? ['none'] : sh.disc && !sh.vinyl ? ['silver'] : [], has = sd.layers.find(l => l.sm === 'bg'), cov = sxCovering(sd, sh);
-    return `${cov ? `<div class="sx-chk" role="note"><b>Your photo “${esc(layerName(cov))}” covers the whole background, so a new colour won't show.</b><div class="sx-row"><button class="sx-chip" data-act="cd-sx-bgcov" data-id="${cov.id}" data-k="dim">Dim the photo</button><button class="sx-chip" data-act="cd-sx-bgcov" data-id="${cov.id}" data-k="blur">Blur the photo</button><button class="sx-chip" data-act="cd-sx-bgcov" data-id="${cov.id}" data-k="small">Make the photo smaller</button><button class="sx-chip danger" data-act="cd-sx-bgcov" data-id="${cov.id}" data-k="del">Remove the photo</button></div></div>` : ''}<div class="sx-grp"><h3>Colour</h3>${sxSwatches('cd-sx-bg', sd.bg, c, ex)}</div><div class="sx-row"><button class="sx-chip" data-act="cd-sx-bgphoto" data-k="cover" ${c.cover && srcs['art:' + c.cover] ? '' : 'disabled'}>${ico('image', 20)} The cover</button><button class="sx-chip" data-act="cd-sx-bgphoto" data-k="blur" ${c.cover && srcs['art:' + c.cover] ? '' : 'disabled'}>Blurred cover</button><button class="sx-chip" data-act="cd-sx-bgphoto" data-k="grad">Cover-colour gradient</button>${has ? '<button class="sx-chip danger" data-act="cd-sx-bgphoto" data-k="off">Remove background picture</button>' : ''}<button class="sx-chip" data-act="cd-sx-bgall">Same colour on every part</button></div>`; },
+    return `${sxBlankHTML(c)}${cov ? `<div class="sx-chk" role="note"><b>Your photo “${esc(layerName(cov))}” covers the whole background, so a new colour won't show.</b><div class="sx-row"><button class="sx-chip" data-act="cd-sx-bgcov" data-id="${cov.id}" data-k="dim">Dim the photo</button><button class="sx-chip" data-act="cd-sx-bgcov" data-id="${cov.id}" data-k="blur">Blur the photo</button><button class="sx-chip" data-act="cd-sx-bgcov" data-id="${cov.id}" data-k="small">Make the photo smaller</button><button class="sx-chip danger" data-act="cd-sx-bgcov" data-id="${cov.id}" data-k="del">Remove the photo</button></div></div>` : ''}<div class="sx-grp"><h3>Colour</h3>${sxSwatches('cd-sx-bg', sd.bg, c, ex)}</div><div class="sx-row"><button class="sx-chip" data-act="cd-sx-bgphoto" data-k="cover" ${c.cover && srcs['art:' + c.cover] ? '' : 'disabled'}>${ico('image', 20)} The cover</button><button class="sx-chip" data-act="cd-sx-bgphoto" data-k="blur" ${c.cover && srcs['art:' + c.cover] ? '' : 'disabled'}>Blurred cover</button><button class="sx-chip" data-act="cd-sx-bgphoto" data-k="grad">Cover-colour gradient</button>${has ? '<button class="sx-chip danger" data-act="cd-sx-bgphoto" data-k="off">Remove background picture</button>' : ''}<button class="sx-chip" data-act="cd-sx-bgall">Same colour on every part</button></div>`; },
   songs(c) { const ts = colTracks(c), sec = ts.reduce((a, t) => a + (verDur(t) || 0), 0), lim = vinOn(c) ? 44 * 60 : 80 * 60, ok = sec <= lim, D = design(c), has = Object.values(D).some(sd => sd && sd.layers && sd.layers.some(l => l.tl));
     return `<p class="sx-note2">${plural(ts.length, 'song')} · ${fmt(sec)} of ${fmt(lim)}${vinOn(c) ? ' (about 22 minutes a side)' : ''}${ok ? '' : ` · <b style="color:#e5484d">Over by ${fmt(sec - lim)}</b>`}</p><div class="sx-row">${has ? `<button class="sx-chip big" data-act="cd-sx-tlupdate">${ico('repeat', 20)} Update song list from this project</button>` : ''}<button class="sx-chip big" data-act="cd-sx-addtext" data-k="songs">Add a song list</button><button class="sx-chip big" data-act="cd-sx-addtext" data-k="credits">Add songs with credits</button></div>`; },
   case(c) { return `<div class="sx-row"><span class="sx-lab">Case</span><div class="sx-seg">${[['jewel', 'Jewel case'], ['slim', 'Slim case']].map(([k, l]) => `<button class="${(S.cd.caseType || 'jewel') === k ? 'on' : ''}" data-act="cd-sx-case" data-k="${k}">${l}</button>`).join('')}</div>${S.cd.caseType !== 'slim' ? `<span class="sx-lab">Tray</span><div class="sx-seg">${[['clear', 'Clear'], ['black', 'Black']].map(([k, l]) => `<button class="${(S.cd.tray || 'clear') === k ? 'on' : ''}" data-act="cd-sx-tray" data-k="${k}">${l}</button>`).join('')}</div>` : ''}</div><p class="sx-note2">${S.cd.caseType === 'slim' ? 'A slim case has a front, an inside and the disc.' : 'A jewel case has a back with spines. With a clear tray, the part under it shows.'}</p>`; },
@@ -19346,7 +19442,7 @@ const SX_BODY = {
       return `<div class="sx-lrow ${L === L0 ? 'on' : ''} ${L.hidden ? 'off' : ''}"><span class="ty">${ico(k === 'text' ? 'type' : k === 'photo' ? 'image' : k === 'shape' ? 'smShape' : 'psAdj', 20)}</span><button class="nm" data-act="cd-sx-lpick" data-id="${L.id}">${esc(L.type === 'text' ? String(L.text).split('\n')[0].slice(0, 40) || 'Text' : layerName(L))}${fx ? `<small>+${fx} effect${fx > 1 ? 's' : ''}</small>` : ''}${L.locked ? '<small>🔒 locked</small>' : ''}</button><button class="btn" data-act="cd-sx-lmove" data-id="${L.id}" data-k="up">${ico('smFwd', 18)} Up</button><button class="btn" data-act="cd-sx-lmove" data-id="${L.id}" data-k="down">${ico('smBack', 18)} Down</button><button class="btn" data-act="cd-sx-lhide" data-id="${L.id}">${ico('eye', 18)} ${L.hidden ? 'Show' : 'Hide'}</button><button class="btn" data-act="cd-sx-ldel" data-id="${L.id}">${ico('trash', 18)} Delete</button></div>`; }).join('')}</div>`; },
   spines(c) { const vin = vinOn(c), keys = vin ? ['vSpine'] : ['spineL', 'spineR'], D = design(c), L = sxSpineText(D[keys[0]], keys[0], false), same = UI.sx.spSame !== false;
     sxFonts().slice(0, 8).forEach(n => linkFont(fontEntry(n)));
-    return `<div class="sx-row"><label class="sx-lab" for="sxspt">Spine words</label><input class="sx-in" id="sxspt" data-sx="spinetext" value="${esc(L ? L.text : '')}" placeholder="${esc((projArtist(c) + '  ·  ' + c.name).toUpperCase())}">${vin ? '' : `<button class="sx-chip ${same ? 'on' : ''}" data-act="cd-sx-spsame">Same on both spines</button>`}</div>
+    return `${sxBlankHTML(c)}<div class="sx-row"><label class="sx-lab" for="sxspt">Spine words</label><input class="sx-in" id="sxspt" data-sx="spinetext" value="${esc(L ? L.text : '')}" placeholder="${esc((projArtist(c) + '  ·  ' + c.name).toUpperCase())}">${vin ? '' : `<button class="sx-chip ${same ? 'on' : ''}" data-act="cd-sx-spsame">Same on both spines</button>`}</div>
       <div class="sx-row" style="align-items:flex-start"><span class="sx-lab" style="padding-top:12px">Font</span>${sxFontDD(L && L.font, 'cd-sx-spfont')}</div>
       <div class="sx-row">${sxSlider('spsize', 'Size', L ? Math.round(L.size * 2.835) : 8, 3, vin ? 10 : 16, 1)}</div>
       <div class="sx-grp"><h3>Words colour</h3>${sxSwatches('cd-sx-spcolor', L ? L.color : '#ffffff', c)}</div>
@@ -19657,6 +19753,9 @@ function sxAct(a, el = { dataset: {} }) {
     case 'cd-sx-spfont': sxSpine(l => { l.font = k; ensureFont(l); }); break;
     case 'cd-sx-spcolor': sxSpine(l => { l.color = k; }); break;
     case 'cd-sx-spbg': sxSpine(null, sd2 => { sd2.bg = k; }); break;
+    /* bh-blank-panels: Leave blank, the Insert's eye in Simple (Spines: both spines) */
+    case 'cd-sx-blank': { const D = design(c); if (!insOn(D)) break; const ks = sxPartKeys(k || sxPartOf(key)).filter(x => D[x]); if (!ks.length) break; const on = !ks.every(x => D[x].off); H.t = 0; insSet(D, ks, on);
+      if (on && L && ks.includes(UI.cdSel.sheet)) cdPick(key, []); cdDirty(); save(); sxPanel(); toast(on ? sxPartName(ks[0]) + ' left blank: no insert there.' : sxPartName(ks[0]) + ' has its insert back.'); break; }
     case 'cd-sx-step': { const inp = $(`#sxslot input[data-sx="${k}"]`); if (!inp) break; inp.value = Math.max(+inp.min, Math.min(+inp.max, +inp.value + (+el.dataset.d) * (+inp.step || 1) * (k === 'size' || k === 'spsize' ? 1 : 5))); H.t = 0; sxInput(inp, true); break; }
   }
 }
@@ -19701,7 +19800,7 @@ function sxAfterSlot() { if ($('#sxslot canvas[data-lay]')) requestAnimationFram
 for (const id of ['cdimg', 'replimg']) { const inp = document.getElementById(id); if (inp) inp.addEventListener('change', () => { if (!sxOn()) return; setTimeout(() => { if (!sxOn()) return; UI.sx.replace = false; if (selLayer()) { UI.sx.tool = 'sel'; UI.sx.pill.photo = id === 'replimg' ? 'fit' : null; } sxPanel(); }, 400); }); }
 
 /* ---------- Export: one button, three choices, and a check before print files ---------- */
-function sxCheck(c) { const D = design(c), out = []; for (const k of printKeys()) { const sd = D[k], sh = SHEETS[k]; if (!sd) continue; const sf = sxSafe(k, D);
+function sxCheck(c) { const D = design(c), out = []; for (const k of printKeys()) { const sd = D[k], sh = SHEETS[k]; if (!sd || sheetOff(D, k)) continue; const sf = sxSafe(k, D);
     for (const L of sd.layers) { if (L.hidden || L.type === 'adj') continue; const b = lbox(L);
       if (L.type === 'text' && String(L.text).trim()) { const bad = sf.ring ? Math.hypot(Math.max(Math.abs(b.x0 - sh.w / 2), Math.abs(b.x1 - sh.w / 2)), Math.max(Math.abs(b.y0 - sh.h / 2), Math.abs(b.y1 - sh.h / 2))) > sf.ring[0] + 1 : b.x0 < sf.x - .5 || b.y0 < sf.y - .5 || b.x1 > sh.w - sf.x + .5 || b.y1 > sh.h - sf.y + .5; if (bad) out.push({ k, L, t: `Words near the edge on the ${sxPartName(k)}` }); }
       if (L.type === 'img') { const im = getImg(L.src); if (im && im.naturalWidth && L.w > 0 && im.naturalWidth / (L.w / 25.4) < 150) out.push({ k, L, t: `A photo on the ${sxPartName(k)} may print blurry` }); } } }
@@ -19722,7 +19821,7 @@ async function sxExport(k) { const c = cdCol(); if (!c) return; sxAct('cd-sx-exp
   if (k === 'video') return exportShowcase();
   if (k === 'more') { setTimeout(() => ctxMenu(innerWidth / 2 - 120, innerHeight / 2 - 60, [{ head: 'More ways to export' }, { label: 'CD kit (choose parts, JPEG, guides)…', act: 'cd-kitdlg', icon: 'save' }, { label: '3D model (.glb) and print files', act: 'cd-export3d', icon: 'cube' }]), 0); return; }
   if (k === 'front') { let dl = null; try { dl = await claude.use('downloads'); } catch (e) { } if (!dl) return toast('Saving files is not available in this view');
-    const d = design(c), fk = vinOn(c) ? 'vFront' : 'front', sh = SHEETS[fk], P = PRINTMM, ls = d[fk].layers; await waitFonts(ls); await Promise.all(ls.filter(l => l.type === 'img' && srcs[l.src]).map(l => { getImg(l.src); const im = imgCache[l.src]; return im && im.decode ? im.decode().catch(() => { }) : null; }));
+    const d = design(c), fk = vinOn(c) ? 'vFront' : 'front', sh = SHEETS[fk], P = PRINTMM, ls = d[fk].layers; if (sheetOff(d, fk)) return toast('The front is left blank: there is no picture of it to save.'); await waitFonts(ls); await Promise.all(ls.filter(l => l.type === 'img' && srcs[l.src]).map(l => { getImg(l.src); const im = imgCache[l.src]; return im && im.decode ? im.decode().catch(() => { }) : null; }));
     const cv = document.createElement('canvas'); cv.width = Math.round(sh.w * P); cv.height = Math.round(sh.h * P); const x = cv.getContext('2d'); x.translate(-BLEED * P, -BLEED * P); paintSheet(x, fk, d[fk], P, d);
     const blob = await new Promise(r => cv.toBlob(r, 'image/png')), nm = `${c.name.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'CD'} - ${vinOn(c) ? 'jacket front' : 'front'}.png`;
     try { await dl.save({ filename: nm, data: blob }); toast('Picture of the front saved.'); } catch (e) { if (e && e.code !== 'declined') toast("Couldn't save the picture"); } }
