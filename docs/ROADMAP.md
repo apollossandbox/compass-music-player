@@ -123,3 +123,5 @@ The CD creator already has the parts this needs: print sheets with bleed, a 3D m
 - The 3D CD editor and the Launcher stay on desktop and web only; on phones they may become a separate app.
 - The iPad app ($6.99) gets every desktop feature; see `plan-pricing.md`.
 - Packaging: stickers and tape now (`plan-stickers.md`); 3D engraving (embossed, foil packages) and a packaging sleeve for the jewel case later.
+- **Creator page:** CD Creator and cover art are one sidebar item, "Creator", organized by project (Covers first, then CDs, then Vinyls; PSDs can live in Covers). Its Content Drawer has fixed type folders in this order: Projects, Albums, Album Covers, CDs, Vinyls, each with one folder per project or album.
+- **Later:** marketing materials (social posts, flyers, banners) made in the Creator, as a sixth Content Drawer type, "Marketing".
