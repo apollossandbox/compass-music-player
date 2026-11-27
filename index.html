@@ -2494,8 +2494,8 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .src-chip > button:hover, .src-chip > button:focus-visible { background: color-mix(in srgb, var(--acc, #78bcff) 18%, transparent); outline: none; }
 .src-chip .src-av { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: center/cover no-repeat hsl(var(--h, 210) 42% 40%); color: #fff; font: 800 10px Arial, sans-serif; }
 .row .meta .src-chip .src-n, .src-chip .src-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ink); max-width: 220px; }
-.src-chip.ds { margin: 10px 0 0; font-size: 15px; } .src-chip.ds .src-av { width: 22px; height: 22px; } .src-chip.ds .src-n { font-size: 15px; max-width: 320px; } .src-chip.ds > button { padding: 4px 6px 4px 4px; }
-.src-chip.solo { margin-left: 0; } .src-chip.card { margin: 3px 0 0; align-self: flex-start; } .src-chip.ds { align-self: center; }
+.src-chip.src-ds { margin: 2px 0 0; font-size: 15px; } .src-chip.src-ds .src-av { width: 22px; height: 22px; } .src-chip.src-ds .src-n { font-size: 15px; max-width: 320px; } .src-chip.src-ds > button { padding: 4px 6px 4px 4px; }
+.src-chip.solo { margin-left: 0; } .src-chip.card { margin: 3px 0 0; align-self: flex-start; } .src-chip.src-ds { align-self: center; }
 .ctx-head.ctx-src { padding: 2px 8px 6px; text-transform: none; letter-spacing: 0; } .ctx-head.ctx-src .src-chip { margin-left: 0; }
 .mb-bub mark { background: #ffd34d; color: #06080c; border-radius: 3px; padding: 0 1px; }
 .mb-fw { display: flex; align-items: center; gap: 4px; font-size: 12.5px; opacity: .85; } .mb-fw b { font-weight: 800; }
@@ -18075,7 +18075,7 @@ function dsHTML(id, x) {
         row('ds-tools', 'list', 'More tools', { small: nl ? plural(nl, 'project file') : '', more: 1 })]), /* the desktop's DAW, Track menu (versions, audio folders, DAW project files) and power features (Edit song, credits) */
       card([inCol && !ro ? row('ds-rm', 'x', 'Remove from project') : '', ro ? '' : row('ds-del', 'trash', 'Delete', { danger: 1, confirm: 'Click again to delete' })])].join('');
     return `<div class="ds ds-main"><section class="ds-l"><span class="ds-lx">${X}</span><span class="ds-cd" aria-hidden="true"><span class="ds-disc cmark ${S.cur === t.id && S.playing ? 'on' : ''}" style="--m:${cmarkMask()}"></span></span><h2 class="ds-title">${esc(dispTitle(t))}</h2>
-      <p class="ds-meta">${esc([verDur(t) ? dsLen(verDur(t)) : '', dsKeyTxt(t.key), t.bpm ? t.bpm + ' BPM' : ''].filter(Boolean).join(' • '))}</p>${srcChip(t, 'ds')}
+      <p class="ds-meta">${esc([verDur(t) ? dsLen(verDur(t)) : '', dsKeyTxt(t.key), t.bpm ? t.bpm + ' BPM' : ''].filter(Boolean).join(' • '))}</p>${srcChip(t, 'src-ds')}
       <div class="ds-strip">${wave()}<p class="ds-file" data-dsfile="${keyOf(t)}">${esc(DS.files[keyOf(t)] ? DS.files[keyOf(t)].name : '')}</p></div><button class="btn sm ds-more" data-act="ds-info" data-id="${t.id}">More info</button></section>
       <section class="ds-r"><h3 class="ds-h">Details</h3><div class="ds-menu">${right}</div></section></div>`;
   }

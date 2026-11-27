@@ -152,23 +152,23 @@ const apps = [], want = k => !process.env.ONLY || process.env.ONLY.split(',').in
   const tg = await addToLib(A, 'swap loop'); ok('group: tagged as a group song from @bob in that chat', tg.from && tg.from.kind === 'group' && tg.from.handle === 'bob' && tg.from.chatId === grpId, tg.from);
 
   /* ---------- 6. songs from the Feed: a post, a reply, a thread ---------- */
-  const putSong = async (id, extra) => { const key = 'pub/songs/ub/' + crypto.randomBytes(12).toString('hex') + '.wav'; await R2.put(key, fs.readFileSync(wav(id + '.wav', 500, 2)));
+  const putSong = async (id, extra) => { const key = 'pub/songs/ub/' + crypto.randomBytes(12).toString('hex') + '.wav'; { const buf = fs.readFileSync(wav(id + '.wav', 500, 2)); await R2.put(key, buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length)); }
     await db.prepare('INSERT INTO posts (id, uid, text, created, song, reply_to, thread_of, thread_n) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, 'ub', extra.text || '', Date.now() - (extra.ago || 0), JSON.stringify({ key, type: 'audio/wav', size: 1000, title: extra.title, duration: 2 }), extra.reply || null, extra.thread || null, extra.n ?? null).run(); };
-  await putSong('pRoot0000001', { title: 'Night Drive', text: 'Night Drive, out now', ago: 5000 });
-  await putSong('pReply000001', { title: 'Night Drive (alt)', text: 'the alt take', reply: 'pRoot0000001' });
-  await putSong('pThr00000001', { title: 'Part one', text: 'thread 1/2', ago: 4000, thread: 'pThr00000001', n: 0 }); await putSong('pThr00000002', { title: 'Part two', text: 'thread 2/2', ago: 3000, thread: 'pThr00000001', n: 1, reply: 'pThr00000001' });
+  await putSong('pRoot00000000001', { title: 'Night Drive', text: 'Night Drive, out now', ago: 5000 });
+  await putSong('pReply0000000001', { title: 'Night Drive (alt)', text: 'the alt take', reply: 'pRoot00000000001' });
+  await putSong('pThr000000000001', { title: 'Part one', text: 'thread 1/2', ago: 4000, thread: 'pThr000000000001', n: 0 }); await putSong('pThr000000000002', { title: 'Part two', text: 'thread 2/2', ago: 3000, thread: 'pThr000000000001', n: 1, reply: 'pThr000000000001' });
   const saveP = id => ev(A, async id => { const r = await srvJson('GET', '/v1/posts/' + id); if (!r.ok) return { err: r.error }; SB.known.set(id, r.data.post); await sbSave(id); const t = S.tracks.find(x => x.post && x.post.id === id); return t ? { id: t.id, from: t.from } : { err: 'not added' }; }, id);
-  const tp = await saveP('pRoot0000001'), tr = await saveP('pReply000001'), tt = await saveP('pThr00000002');
-  ok('feed: a song post saved to the library is tagged as a post by @bob', tp.from && tp.from.kind === 'post' && tp.from.postId === 'pRoot0000001' && tp.from.handle === 'bob' && !tp.from.threadId, tp);
-  ok('feed: a reply\'s song is tagged as a reply', tr.from && tr.from.kind === 'reply' && tr.from.postId === 'pReply000001', tr);
-  ok('feed: a thread\'s song remembers its thread', tt.from && tt.from.threadId === 'pThr00000001' && tt.from.postId === 'pThr00000002', tt);
+  const tp = await saveP('pRoot00000000001'), tr = await saveP('pReply0000000001'), tt = await saveP('pThr000000000002');
+  ok('feed: a song post saved to the library is tagged as a post by @bob', tp.from && tp.from.kind === 'post' && tp.from.postId === 'pRoot00000000001' && tp.from.handle === 'bob' && !tp.from.threadId, tp);
+  ok('feed: a reply\'s song is tagged as a reply', tr.from && tr.from.kind === 'reply' && tr.from.postId === 'pReply0000000001', tr);
+  ok('feed: a thread\'s song remembers its thread', tt.from && tt.from.threadId === 'pThr000000000001' && tt.from.postId === 'pThr000000000002', tt);
   await lib(A); await until(A, id => !!document.querySelector(`#list .row[data-id="${id}"] .src-chip`), tp.id);
   await A.w.click(`#list .row[data-id="${tp.id}"] .src-go`);
-  ok('feed origin: the tag opens the post', await until(A, () => { const s = socScr(); return S.view === 'social' && s && s.k === 'post' && s.id === 'pRoot0000001' && !!s.post && !!document.querySelector('#soc-fb .po'); }, null, 15000));
+  ok('feed origin: the tag opens the post', await until(A, () => { const s = socScr(); return S.view === 'social' && s && s.k === 'post' && s.id === 'pRoot00000000001' && !!s.post && !!document.querySelector('#soc-fb .po'); }, null, 15000));
   await shot(A, 'srctag-feed-origin', false);
   await lib(A); await A.w.click(`#list .row[data-id="${tt.id}"] .src-go`);
-  ok('feed origin: a thread\'s tag opens the thread', await until(A, () => { const s = socScr(); return s && s.k === 'post' && s.id === 'pThr00000002' && s.thread && s.thread.length === 2; }, null, 15000));
-  ok('feed: old post songs (saved before tags) get one, once', await ev(A, () => { const t = S.tracks.find(x => x.post && x.post.id === 'pReply000001'); const f = t.from; delete t.from; srcMigrate(); const again = t.from && t.from.kind === 'post' && t.from.handle === 'bob'; t.from = f; return again; }));
+  ok('feed origin: a thread\'s tag opens the thread', await until(A, () => { const s = socScr(); return s && s.k === 'post' && s.id === 'pThr000000000002' && s.thread && s.thread.length === 2; }, null, 15000));
+  ok('feed: old post songs (saved before tags) get one, once', await ev(A, () => { const t = S.tracks.find(x => x.post && x.post.id === 'pReply0000000001'); const f = t.from; delete t.from; srcMigrate(); const again = t.from && t.from.kind === 'post' && t.from.handle === 'bob'; t.from = f; return again; }));
 
   /* ---------- 7. the origin is gone ---------- */
   const t2 = await (async () => { await openChat(B, "c.kind === 'dm'"); await until(B, () => !!document.querySelector('#soc-mtext')); await attach(B, wav('gone soon.wav', 600, 2)); await B.w.click('[data-act="msg-send"]');
@@ -181,7 +181,7 @@ const apps = [], want = k => !process.env.ONLY || process.env.ONLY.split(',').in
   await shot(A, 'srctag-gone', false); await A.w.click('#modal [data-act="confirm-ok"]');
   ok('gone: View profile opens bob\'s profile', await until(A, () => (UI.modal && UI.modal.kind === 'profile') || /Bob Okafor/.test((document.querySelector('#modal') || {}).textContent || ''), null, 15000)); await ev(A, () => closeModal());
   ok('gone: a chat you left says so too', await ev(A, async id => { const t = trk(id), f = { ...t.from, chatId: 'nochat00000000' }; t.from = f; act('src-go', { dataset: { id } }); for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 200)); if (/isn.t in your Messages anymore/.test((document.querySelector('#modal') || {}).textContent || '')) { closeModal(); return true; } } return false; }, t2.id));
-  await call(U.bob, '/v1/posts/pRoot0000001', { method: 'DELETE' });
+  await call(U.bob, '/v1/posts/pRoot00000000001', { method: 'DELETE' });
   await lib(A); await A.w.click(`#list .row[data-id="${tp.id}"] .src-go`);
   ok('gone: a deleted post says so and offers the profile', await until(A, () => /That post is gone/.test((document.querySelector('#modal') || {}).textContent || ''), null, 15000)); await ev(A, () => closeModal());
 
