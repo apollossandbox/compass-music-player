@@ -76,6 +76,9 @@ r = await call('/v1/posts', { as: B, body: { text: 'listen', release: 'movie' } 
 const pb = r.j.post;
 ok('a post with a Store album card', r.s === 200 && pb.release && pb.release.id === 'movie' && pb.release.title === 'Movie' && pb.release.artist === 'sxteen ways' && pb.release.cover === null, r.j);
 ok('an album that is not in the Store is refused', (await call('/v1/posts', { as: B, body: { text: 'x', release: 'draft' } })).s === 400);
+{ const codes = (await call('/v1/admin/codes', { as: ADMIN, body: { release: 'draft', count: 1 } })).j.codes; const red = await call('/v1/redeem', { as: B, body: { code: codes && codes[0] } });
+  const r2 = await call('/v1/posts', { as: B, body: { text: 'mine', release: 'draft' } });
+  ok('an unlisted album you own can go on a post (owner: Post did nothing with The Blueprint)', red.s === 200 && r2.s === 200 && r2.j.post.release && r2.j.post.release.id === 'draft', [red.s, red.j, r2.s, r2.j]); }
 ok('an unknown album is refused', (await call('/v1/posts', { as: B, body: { text: 'x', release: 'nope' } })).s === 400);
 ok('an album card alone is a post', (await call('/v1/posts', { as: B, body: { release: 'movie' } })).s === 200);
 

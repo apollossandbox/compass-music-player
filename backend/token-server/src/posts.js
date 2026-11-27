@@ -408,7 +408,7 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin, waitUntil 
     if (media.length > MAX_MEDIA) return json({ error: `Up to ${MAX_MEDIA} pictures`, field: 'media' }, 400);
     const pics = []; for (const x of media) { const r = readPicture(x && x.data); if (r.error) return json({ error: r.error, field: 'media' }, r.status || 400); pics.push(r); }
     let release = null; if (b.release != null && b.release !== '') {
-      if (typeof b.release !== 'string' || !(await DB.prepare('SELECT 1 x FROM releases WHERE id = ? AND listed = 1').bind(b.release).first())) return json({ error: 'That album is not in the Store', field: 'release' }, 400);
+      if (typeof b.release !== 'string' || !(await DB.prepare('SELECT 1 x FROM releases r WHERE r.id = ? AND (r.listed = 1 OR EXISTS (SELECT 1 FROM tokens t WHERE t.release = r.id AND t.owner = ?))').bind(b.release, u.uid).first())) return json({ error: 'That album is not in the Store, and you don\'t own a copy of it', field: 'release' }, 400); /* a listed Store album, or one you own (a digital album that isn't listed) */
       release = b.release; }
     let replyTo = null; if (b.reply_to != null && b.reply_to !== '') {
       if (!idOk(b.reply_to) || !(await visible(env, u.uid, b.reply_to))) return json({ error: 'That post is gone', field: 'reply_to' }, 404);
