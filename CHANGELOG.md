@@ -23,8 +23,6 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Move to Undesignated in a project's menu puts all its songs into an Undesignated folder named "Project (undesignated)" and archives the project as it was. Archive on its own still only archives.
 - On phones and the web: the Instrumentals drawer, song links, Play with the album for discs, Library › All songs and Undesignated with folders, Convert to project and Move to Undesignated all work, and sync with the desktop app.
 - Fixed: removing an undesignated song from a project on the phone or web didn't remove it.
-- The player bar's waveform shows for songs playing from the cloud or another device too, and for a song that was already in the bar when the app opened.
-- Crystal starts with flat buttons again: switching to another style and back no longer leaves 3D buttons on (Crystal, Classic and Night Shift are flat by default; you can still turn 3D buttons on).
 
 ## 2.0.119 · 2026-11-28
 
