@@ -9,7 +9,7 @@ service cloud.firestore {
     match /usernames/{name} {
       allow read: if true;
       allow create: if request.auth != null && name.matches('^[a-z0-9_.]{2,20}$')
-        && request.resource.data.keys().hasOnly(['uid', 'at']) && request.resource.data.uid is string
+        && request.resource.data.keys().hasOnly(['uid', 'at', 'held']) && request.resource.data.uid is string
         && (request.resource.data.uid == request.auth.uid || isDev());
       allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || isDev());
       allow update: if false;
@@ -17,8 +17,9 @@ service cloud.firestore {
     match /users/{uid} {
       // the developer account can look people up and change their username from the release site; nothing else
       allow read, delete: if isDev(); // delete: the release site's Reset all profiles (the library list underneath stays)
-      allow create, update: if isDev() && request.resource.data.keys().hasOnly(['artist', 'name', 'email', 'photo', 'updated', 'username', 'roles', 'avatar', 'skin', 'tone'])
-        && (resource == null || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username', 'updated']));
+      // the developer account changes only the username and its date (older profiles may hold other fields, so the whole document isn't checked)
+      allow update: if isDev() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username', 'updated']);
+      allow create: if isDev() && request.resource.data.keys().hasOnly(['username', 'updated']);
       // reads and writes are separate rules: request.resource doesn't exist on a read, so mixing them blocked people from reading their own profile
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid

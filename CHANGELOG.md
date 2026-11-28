@@ -12,6 +12,21 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Calls are private: voice, video and screens go straight between the two computers, encrypted. Compass's server only rings and passes on the connection details, which are end-to-end encrypted too, and keeps only who called whom, when and for how long.
 - Calls follow your message rules: only people you can message can call you, blocks stop calls both ways, and a chat or person you muted rings quietly.
 
+## 2.0.119 · 2026-11-28
+
+- The player bar's waveform shows for songs playing from the cloud or another device too, and for a song that was already in the bar when the app opened.
+- Crystal starts with flat buttons again: switching to another style and back no longer leaves 3D buttons on (Crystal, Classic and Night Shift are flat by default; you can still turn 3D buttons on).
+- Launcher: each DAW's menu has Change location… to pick where its program is. If a DAW or an FL Studio project won't open because the program isn't found, Compass Music Player asks you to find it and then opens it.
+- The player bar's speaker button mutes and unmutes, with a muted icon.
+- Project pages: Library stays highlighted in the sidebar, and a back arrow at the top left returns to the Library.
+- The cover pop-up's scroll direction is reversed.
+- Web and phone: Albums comes before Projects.
+
+## 2.0.118 · 2026-11-27
+
+- Switches with a sliding highlight (like the CD Creator's Template) keep it lined up when the window or a panel changes size.
+- Library and project pages: Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes any change (renames, moves, removes, deletes, status…). Ctrl+A selects every song shown, Esc clears it, Delete removes the selected songs from the project (or deletes them in All songs, after asking), F2 renames, Enter plays. A selected song keeps its highlight while it plays.
+
 ## 2.0.117 · 2026-11-27
 
 - Web and phone: Move disc up/down, Remove disc and Match to an Untitled link save again. Before, they were refused and other changes made just after them were lost. If the server ever refuses one change now, only that change is skipped and everything else is saved.

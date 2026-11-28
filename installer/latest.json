@@ -1,6 +1,6 @@
 {
-  "version": "2.0.117",
-  "installerVersion": "2.0.102",
+  "version": "2.0.119",
+  "installerVersion": "2.0.119",
   "live": {
     "shell": "caad4f44004ff4c6",
     "files": [
@@ -11,88 +11,88 @@
       },
       {
         "p": "index.html",
-        "sha256": "3a6c57052ead8ad655852b8dc9e3cb8b49bcd48c769175cb7572f30b49a26f9a",
-        "size": 2981587
+        "sha256": "4581be45b8c60556cdad104bf88504f50588ad2a49b4088ab9d60a96747ed271",
+        "size": 3011231
       },
       {
         "p": "lib/GLTFExporter.js",
-        "sha256": "a228cae09518e5034600a1aec65c3b3453f706f8943e542721c63c5e5727499c",
-        "size": 57871
+        "sha256": "2c8c81862540a82e9dfdc5b28fcceb673ede3789175fbac69604569388a54649",
+        "size": 60096
       },
       {
         "p": "lib/GLTFLoader.js",
-        "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6",
-        "size": 96550
+        "sha256": "430707158b6a8a61e7b185f07166eef12607f2016a7d2b99463e17fafe5dc561",
+        "size": 100179
       },
       {
         "p": "lib/jsQR.js",
-        "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
-        "size": 256885
+        "sha256": "aec81b459d4e3856885fca04b497474227396ab793daedf402fd80f7b9fcc337",
+        "size": 266986
       },
       {
         "p": "lib/jszip.min.js",
-        "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
-        "size": 97630
+        "sha256": "f12f367798e35ee2d9993dba6167fc61ddb52fb89880f5a99fbb606335188410",
+        "size": 97642
       },
       {
         "p": "lib/lame.min.js",
-        "sha256": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4",
-        "size": 156043
+        "sha256": "53b4daef2fa4ce99ef2df225de7f1ffea68d71f829415843228415cbba841cd0",
+        "size": 156350
       },
       {
         "p": "lib/mp4-muxer.js",
-        "sha256": "bba88082053511b898c921e71a865478821a674d779ba0c7028c78c921fecaf6",
-        "size": 72829
+        "sha256": "34f642ab75f816f3ac6d18ef90796b5ae0522875abc75e0389acb3d72dc73f3d",
+        "size": 74698
       },
       {
         "p": "lib/qrcode.js",
-        "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
-        "size": 56694
+        "sha256": "4b6133cbb5a13ecdc26cfa897d0daf7bb9b08232032cdd381e82f2baf3653b5f",
+        "size": 58991
       },
       {
         "p": "lib/three.min.js",
-        "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
-        "size": 603445
+        "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9",
+        "size": 603451
       },
       {
         "p": "plugins/host.js",
-        "sha256": "e7f98e83d520e8024c2cc3ac0663b08f54977100c0e60adef1dfd68ace2e1b61",
-        "size": 7021
+        "sha256": "7cdea900fe915484a3b14e875ebd9c2e85c322def673a6289077732ed545dc57",
+        "size": 7118
       },
       {
         "p": "plugins/soundboard/app.js",
-        "sha256": "e348a228317dd5b58dcdabfc29de83cc944c736d7954c4c9edc797a4b7eb0ee8",
-        "size": 78270
+        "sha256": "7c129793a8173e05eeb578db3421759489e6e685480cf20574b84067d37dbdbb",
+        "size": 79594
       },
       {
         "p": "plugins/soundboard/bridge.js",
-        "sha256": "a77c91bb748724e60ba7b1c46e8482d2a5c73ad5f893310daec7ee76a2461084",
-        "size": 6886
+        "sha256": "d85652438c383e5527c668d3931b978023e48fa38d3cd8314a00ad5a482fb0ce",
+        "size": 6974
       },
       {
         "p": "plugins/soundboard/compass.css",
-        "sha256": "d6477e642f820966235a5e5a05faf5f5520c6bea36388600c143268643f426a7",
-        "size": 14675
+        "sha256": "c2ddba257c8631fc8cbccd2952967a9aec479c6b4f349e3f1da781a97f238688",
+        "size": 14843
       },
       {
         "p": "plugins/soundboard/hardware.js",
-        "sha256": "61d9129c07fc3f14ba03a0aba57866ce5def727fbd25926e47e6481d9b2af1aa",
-        "size": 21648
+        "sha256": "79a15b6d5997f7f73efd0e38fd40c8919d55e5e6a7aa5074ec6d9058a23bc04a",
+        "size": 22036
       },
       {
         "p": "plugins/soundboard/index.html",
-        "sha256": "5ecdc7b5809a05eb9f84bee92c6178238b25649bc762ae106e739506d4de85b2",
-        "size": 10820
+        "sha256": "1619bc2585589cceee7b0e34c659b1ff9c294ee52916aaa03d7848c51ac724f0",
+        "size": 11008
       },
       {
         "p": "plugins/soundboard/styles.css",
-        "sha256": "fee25e5704121201e1f348c50e035ac7955fbc1a928202e27c1b63d6291dccec",
-        "size": 27779
+        "sha256": "54f4946a5ff5253e205716de97e16b48a52a8121e4a3f5c65df89fef27d95a9f",
+        "size": 28070
       },
       {
         "p": "sounds/README.txt",
-        "sha256": "faba4df6a0916d1cf79220798291b240e0fd91de1b0cbe992bd098a3bba80299",
-        "size": 162
+        "sha256": "e2ad7ab275efa976c4a2ea248b84942f8c9ddcc531699380618f5e2eee688f69",
+        "size": 163
       },
       {
         "p": "store/sxteen-ways-movie/01 Movie Intro.wav",
@@ -109,11 +109,32 @@
     "shellSrc": "caad4f44004ff4c6"
   },
   "file": "Compass-Setup.exe",
-  "size": 85310958,
-  "sha256": "ac7f180a7915b78ea1da4ea60a6561dd65b28bcd9f779920eca546c65b7befd7",
-  "notes": "Web and phone: Move disc up/down, Remove disc and Match to an Untitled link save again. Before, they were refused and other changes made just after them were lost. If the server ever refuses one change now, only that change is skipped and everything else is saved. The floating Messages panel is frosted glass, so the page behind it (like the song list's buttons) no longer shows through sharply. CD Creator: leave any part of a CD blank. Each panel's Background is now its Insert, with the panel's layers inside it; turn the Insert's eye off (or Leave blank in Simple) and that part has no insert at all. On the 3D case you see straight through the clear plastic there (no front booklet shows the disc), and the CD Player, the viewer and the phone and web show it the same way. Vinyl and cover art are unchanged. CD Creator: print files and CD kits leave a blank panel out instead of printing an empty page, and a blank spine stays empty on the tray card. Feed: you can attach any digital album you own to a post, even one that isn't listed in the Store (Post used to do nothing with it). Error messages show big in the middle of the screen for 5 seconds over a dimmed app, then move to the bottom-right corner for 5 more (click to skip to the corner). Other notes, like \"Posted\", show next to what you clicked.",
-  "date": "2026-11-27",
+  "size": 85470829,
+  "sha256": "c002caa01bcf8a5b0e45601cf36d6db7fe544e83fc432ed882832c4e18bb06dd",
+  "notes": "The player bar's waveform shows for songs playing from the cloud or another device too, and for a song that was already in the bar when the app opened. Crystal starts with flat buttons again: switching to another style and back no longer leaves 3D buttons on (Crystal, Classic and Night Shift are flat by default; you can still turn 3D buttons on). Launcher: each DAW's menu has Change location… to pick where its program is. If a DAW or an FL Studio project won't open because the program isn't found, Compass Music Player asks you to find it and then opens it. The player bar's speaker button mutes and unmutes, with a muted icon. Project pages: Library stays highlighted in the sidebar, and a back arrow at the top left returns to the Library. The cover pop-up's scroll direction is reversed. Web and phone: Albums comes before Projects.",
+  "date": "2026-11-28",
   "changelog": [
+    {
+      "v": "2.0.119",
+      "d": "2026-11-28",
+      "items": [
+        "The player bar's waveform shows for songs playing from the cloud or another device too, and for a song that was already in the bar when the app opened.",
+        "Crystal starts with flat buttons again: switching to another style and back no longer leaves 3D buttons on (Crystal, Classic and Night Shift are flat by default; you can still turn 3D buttons on).",
+        "Launcher: each DAW's menu has Change location… to pick where its program is. If a DAW or an FL Studio project won't open because the program isn't found, Compass Music Player asks you to find it and then opens it.",
+        "The player bar's speaker button mutes and unmutes, with a muted icon.",
+        "Project pages: Library stays highlighted in the sidebar, and a back arrow at the top left returns to the Library.",
+        "The cover pop-up's scroll direction is reversed.",
+        "Web and phone: Albums comes before Projects."
+      ]
+    },
+    {
+      "v": "2.0.118",
+      "d": "2026-11-27",
+      "items": [
+        "Switches with a sliding highlight (like the CD Creator's Template) keep it lined up when the window or a panel changes size.",
+        "Library and project pages: Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes any change (renames, moves, removes, deletes, status…). Ctrl+A selects every song shown, Esc clears it, Delete removes the selected songs from the project (or deletes them in All songs, after asking), F2 renames, Enter plays. A selected song keeps its highlight while it plays."
+      ]
+    },
     {
       "v": "2.0.117",
       "d": "2026-11-27",
@@ -353,20 +374,6 @@
       "d": "2026-11-26",
       "items": [
         "Vinyl: the inner sleeve is now a real sleeve, printed on both sides. It has a new Inner sleeve back part with its own design, and its paper is closed on three sides with the open side where the record slides out. Existing vinyl designs get a plain back in the sleeve's colour, ready to design."
-      ]
-    },
-    {
-      "v": "2.0.99",
-      "d": "2026-11-26",
-      "items": [
-        "The CD Creator in its own window now fills the whole window, edge to edge."
-      ]
-    },
-    {
-      "v": "2.0.98",
-      "d": "2026-11-26",
-      "items": [
-        "Music Store: albums can be sold with paid checkout (Stripe). Buy $X.XX opens a short check in your browser, then Stripe; the sealed copy arrives in your library after payment. Free albums and redeem codes work as before. Checkout turns on per album once the store owner enables it."
       ]
     }
   ]

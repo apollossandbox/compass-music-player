@@ -19,6 +19,9 @@
 - The Windows installer is built on GitHub Actions (`.github/workflows/build-windows.yml`); Wine doesn't work in the cloud container. Never ship an installer under 20 MB.
 - `desktop/online.json` (sign-in config) is never committed; the build gets it from the `ONLINE_JSON` secret.
 
+## Admin panel
+- Every online feature gets controls in the admin panel (`/admin` on the worker) when it's built: see, search and take down or fix what the feature stores. Message content stays end-to-end encrypted and is never shown. Admin routes check the admin account and have worker tests. (Owner: "whatever online features must be added to the panel.")
+
 ## Placeholders
 - When the owner says "mark as placeholder", add it to `docs/placeholders.md` and put a `PLACEHOLDER before 1.0` comment at that spot in the code. Everything on that list must be fixed before 1.0.
 
