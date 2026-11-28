@@ -124,7 +124,7 @@ const menuItem = (p, label) => p.locator('#ctx .ctx-i', { hasText: label }).firs
     await shot(w, 'cdwin-main-after-putback');
 
     console.log('Opening it from the sidebar');
-    if (!(await ev(() => navShown('cd')))) { await w.locator('#side .navbtn').first().click({ button: 'right' }); await sleep(150); await menuItem(w, 'CD Creator').click(); await sleep(400); }
+    if (!(await ev(() => navShown('cd')))) { await w.locator('#side .navbtn').first().click({ button: 'right' }); await sleep(150); await menuItem(w, 'Creator').click(); await sleep(400); }
     ok(await w.locator('#side .navbtn[data-view="cd"]').count() === 1, 'CD Creator is in the sidebar menu');
     await w.locator('#side .navbtn[data-view="cd"]').click({ button: 'right' }); await sleep(200);
     const labels = await w.locator('#ctx .ctx-i, #ctx .ctx-head').allInnerTexts();

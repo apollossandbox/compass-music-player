@@ -11,9 +11,19 @@
 //   DELETE /v1/admin/folders/:id                    delete a folder; its releases go to no folder
 //   POST   /v1/admin/releases/folder {ids, folder}  move releases into a folder (folder null = no folder)
 //   GET    /v1/admin/codes                          card and wholesale code batches: made, used (the codes themselves are never kept)
-//   GET    /v1/admin/profile-list?q=&limit=&before= profiles (D1) for the Profiles page, newest first
+//   GET    /v1/admin/profile-list?q=&limit=&before= profiles (D1) for the Profiles page, newest first (each says founder: true or false)
+// bh-feed-earth (the owner: every online feature has its controls here):
+//   GET    /v1/admin/founders                       the founders (src/profiles.js FOUNDERS, fixed in the code): their profiles, read-only
+//   GET    /v1/admin/posts?q=&handle=&songs=1&removed=1&limit=&before=   posts, newest first, with their author, counts and song files
+//   POST   /v1/admin/posts/:id {removed: true|false}   take a post down (nobody sees it anywhere, its author included) or put it back
+//          A taken-down post keeps everything; its uid gets a "~" in front, so it matches no profile and no list, thread, search or link shows it.
+//   GET    /v1/admin/songs?limit=&before=           song posts with their files and sizes (the player's file and the private original),
+//                                                   storage totals, and uploads that were never posted
+//   DELETE /v1/admin/songs/:id?file=original|song   remove a song post's original (the post keeps playing) or its whole song (audio, original, cover)
+//   DELETE /v1/admin/uploads/:id                    remove an upload that was never posted
 // The folder and audit routes need migration 021 (release_folders, releases.folder, admin_audit); without it they answer 500 "apply migration 021".
 import { payConfig, weekOf, weekBounds } from './charts.js';
+import { FOUNDERS, isFounder } from './profiles.js';
 
 const NEED_021 = 'The admin panel tables are missing: apply migration 021 (migrations-021-artists-panel.sql)';
 const is021 = e => /release_folders|admin_audit|no such column: (\w+\.)?folder|has no column named folder/i.test(String(e && e.message || e));
@@ -32,7 +42,7 @@ export async function audit(env, user, action, target, detail) {
 
 export async function panelRoute(req, env, p, m, body, user, h) {
   const { json, fail } = h, DB = env.DB, url = new URL(req.url), q = url.searchParams;
-  if (!/^\/v1\/admin\/(overview|status|logs|reports|audit|folders|releases\/folder|codes|profile-list)(\/|$)/.test(p)) return null;
+  if (!/^\/v1\/admin\/(overview|status|logs|reports|audit|folders|releases\/folder|codes|profile-list|founders|posts|songs|uploads)(\/|$)/.test(p)) return null;
   if (p === '/v1/admin/codes' && m !== 'GET') return null; // POST /v1/admin/codes (make codes) stays in index.js
   try { return await panel(); } catch (e) { if (is021(e)) return fail(500, NEED_021); throw e; }
 
@@ -71,7 +81,7 @@ export async function panelRoute(req, env, p, m, body, user, h) {
         firebaseProject: env.FIREBASE_PROJECT || '', firebaseWebKey: !!env.FIREBASE_WEB_KEY, tokenKey: !!env.TOKEN_KEY, msgPepper: !!env.MSG_PEPPER,
         admins: String(env.ADMIN_EMAILS || '').split(',').map(s => s.trim()).filter(Boolean),
         devAuth: env.DEV_AUTH === '1',
-        migrations: { '020': await has('SELECT upc FROM releases LIMIT 1'), '021': await has('SELECT id FROM release_folders LIMIT 1') && await has('SELECT folder FROM releases LIMIT 1') && await has('SELECT id FROM admin_audit LIMIT 1') },
+        migrations: { '020': await has('SELECT upc FROM releases LIMIT 1'), '021': await has('SELECT id FROM release_folders LIMIT 1') && await has('SELECT folder FROM releases LIMIT 1') && await has('SELECT id FROM admin_audit LIMIT 1'), '028': await has('SELECT uid FROM msg_bans LIMIT 1') },
       });
     }
     /* ---------- client logs ---------- */
@@ -161,8 +171,69 @@ export async function panelRoute(req, env, p, m, body, user, h) {
       if (q.get('verified') === '1') where.push('verified = 1');
       const rows = (await DB.prepare('SELECT uid, handle, name, artist, roles, verified, avatar, joined, private FROM profiles' + (where.length ? ' WHERE ' + where.join(' AND ') : '') + ' ORDER BY joined DESC LIMIT ?').bind(...v, limit + 1).all()).results;
       const more = rows.length > limit; if (more) rows.pop();
-      return json({ profiles: rows.map(r => ({ ...r, avatar: r.avatar ? '/v1/' + r.avatar : null })), next: more ? rows[rows.length - 1].joined : null });
+      return json({ profiles: rows.map(r => ({ ...r, avatar: r.avatar ? '/v1/' + r.avatar : null, founder: isFounder(r.handle) })), next: more ? rows[rows.length - 1].joined : null });
     }
+    return social();
+  }
+
+  /* ---------- bh-feed-earth: founders, posts and song files ---------- */
+  async function social() {
+    const songOf = r => { try { return JSON.parse(r.song || 'null'); } catch (e) { return null; } };
+    const live = uid => String(uid || '').replace(/^~/, '');
+    const postRow = r => { const sg = songOf(r); return { id: r.id, uid: live(r.uid), handle: r.handle || null, name: r.name || '', text: r.text || '', created: r.created, likes: r.likes || 0, replies: r.replies || 0, reply_to: r.reply_to || null,
+      pictures: (() => { try { return (JSON.parse(r.media || '[]') || []).length; } catch (e) { return 0; } })(), removed: String(r.uid || '').startsWith('~'),
+      song: sg && sg.key ? { title: sg.title, type: sg.type, size: sg.size || 0, download: !!sg.dl, original: sg.orig ? { type: sg.orig.type, size: sg.orig.size || 0 } : null, plays: r.plays || 0 } : null }; };
+    const AUTHOR = "LEFT JOIN profiles a ON a.uid = CASE WHEN substr(x.uid, 1, 1) = '~' THEN substr(x.uid, 2) ELSE x.uid END";
+    if (p === '/v1/admin/founders' && m === 'GET') {
+      const rows = (await DB.prepare('SELECT uid, handle, name, verified, avatar FROM profiles WHERE handle IN (SELECT value FROM json_each(?))').bind(JSON.stringify(FOUNDERS)).all()).results;
+      return json({ founders: FOUNDERS.map(h => { const r = rows.find(x => x.handle === h); return { handle: h, exists: !!r, uid: r ? r.uid : null, name: r ? r.name || '' : '', verified: !!(r && r.verified), avatar: r && r.avatar ? '/v1/' + r.avatar : null }; }), fixed: true });
+    }
+    if (p === '/v1/admin/posts' && m === 'GET') {
+      const limit = clampInt(q.get('limit'), 1, 200, 50), before = clampInt(q.get('before'), 0, Number.MAX_SAFE_INTEGER, 0), text = (q.get('q') || '').trim().slice(0, 120), h = (q.get('handle') || '').trim().replace(/^@+/, '').toLowerCase().slice(0, 40);
+      const where = [], v = [];
+      if (before) { where.push('x.created < ?'); v.push(before); }
+      if (text) { if (/^[A-Za-z0-9_-]{16}$/.test(text)) { where.push('(x.id = ? OR x.text LIKE ? ESCAPE \'\\\')'); v.push(text); } else where.push('x.text LIKE ? ESCAPE \'\\\''); v.push('%' + text.replace(/[\\%_]/g, c => '\\' + c) + '%'); }
+      if (h) { where.push('a.handle = ?'); v.push(h); }
+      if (q.get('songs') === '1') where.push('x.song IS NOT NULL');
+      if (q.get('removed') === '1') where.push("substr(x.uid, 1, 1) = '~'");
+      const rows = (await DB.prepare(`SELECT x.*, a.handle, a.name FROM posts x ${AUTHOR}${where.length ? ' WHERE ' + where.join(' AND ') : ''} ORDER BY x.created DESC LIMIT ?`).bind(...v, limit + 1).all()).results;
+      const more = rows.length > limit; if (more) rows.pop();
+      return json({ posts: rows.map(postRow), next: more ? rows[rows.length - 1].created : null });
+    }
+    { const pm = p.match(/^\/v1\/admin\/posts\/([A-Za-z0-9_-]{16})$/); if (pm && m === 'POST') {
+      const b = body || {}; if (typeof b.removed !== 'boolean') return fail(400, 'Send { removed: true } to take the post down, or false to put it back');
+      const row = await DB.prepare('SELECT id, uid FROM posts WHERE id = ?').bind(pm[1]).first(); if (!row) return fail(404, 'No such post');
+      const was = String(row.uid).startsWith('~'), uid = live(row.uid);
+      if (was !== b.removed) { await DB.prepare('UPDATE posts SET uid = ? WHERE id = ?').bind(b.removed ? '~' + uid : uid, row.id).run(); await audit(env, user, b.removed ? 'post.remove' : 'post.restore', row.id, { uid }); }
+      return json({ ok: true, id: row.id, removed: b.removed });
+    } }
+    if (p === '/v1/admin/songs' && m === 'GET') {
+      const limit = clampInt(q.get('limit'), 1, 200, 50), before = clampInt(q.get('before'), 0, Number.MAX_SAFE_INTEGER, 0);
+      const rows = (await DB.prepare(`SELECT x.*, a.handle, a.name FROM posts x ${AUTHOR} WHERE x.song IS NOT NULL${before ? ' AND x.created < ?' : ''} ORDER BY x.created DESC LIMIT ?`).bind(...(before ? [before] : []), limit + 1).all()).results;
+      const more = rows.length > limit; if (more) rows.pop();
+      const all = (await DB.prepare('SELECT song FROM posts WHERE song IS NOT NULL').all()).results.map(songOf).filter(x => x && x.key);
+      let pending = []; try { pending = (await DB.prepare("SELECT w.id, w.uid, w.size, w.got, w.state, w.key, w.created, a.handle FROM post_audio w LEFT JOIN profiles a ON a.uid = w.uid WHERE w.state != 'used' ORDER BY w.created DESC LIMIT 100").all()).results; } catch (e) { }
+      const totals = { songs: all.length, bytes: all.reduce((n, x) => n + (x.size || 0), 0), originals: all.filter(x => x.orig).length, origBytes: all.reduce((n, x) => n + ((x.orig && x.orig.size) || 0), 0), pending: pending.length, pendingBytes: pending.reduce((n, x) => n + (x.got || 0), 0) };
+      return json({ songs: rows.map(postRow), next: more ? rows[rows.length - 1].created : null, totals,
+        uploads: pending.map(x => ({ id: x.id, uid: x.uid, handle: x.handle || null, size: x.size, got: x.got, state: x.state, original: /^orig(\/|$)/.test(x.key || ''), created: x.created })) });
+    }
+    { const sm = p.match(/^\/v1\/admin\/songs\/([A-Za-z0-9_-]{16})$/); if (sm && m === 'DELETE') {
+      const which = q.get('file') === 'song' ? 'song' : q.get('file') === 'original' ? 'original' : null; if (!which) return fail(400, 'Say which: ?file=original (the post keeps playing) or ?file=song (the whole song)');
+      const row = await DB.prepare('SELECT id, song FROM posts WHERE id = ?').bind(sm[1]).first(), sg = row && songOf(row); if (!sg || !sg.key) return fail(404, 'No song on that post');
+      const keys = [];
+      if (which === 'original') { if (!sg.orig) return fail(404, 'That song has no original'); if (/^orig\/songs\//.test(sg.orig.key || '')) keys.push(sg.orig.key); delete sg.orig; await DB.prepare('UPDATE posts SET song = ? WHERE id = ?').bind(JSON.stringify(sg), row.id).run(); }
+      else { if (/^pub\/songs\//.test(sg.key)) keys.push(sg.key); if (sg.orig && /^orig\/songs\//.test(sg.orig.key || '')) keys.push(sg.orig.key); if (sg.cover && sg.cover.key) keys.push(sg.cover.key);
+        await DB.batch([DB.prepare('UPDATE posts SET song = NULL WHERE id = ?').bind(row.id), DB.prepare('DELETE FROM post_audio WHERE post = ?').bind(row.id), DB.prepare('DELETE FROM post_plays WHERE post = ?').bind(row.id)]); }
+      if (keys.length && env.FILES) await env.FILES.delete(keys);
+      await audit(env, user, which === 'original' ? 'song.original.remove' : 'song.remove', row.id, { files: keys.length });
+      return json({ ok: true, removed: which, files: keys.length });
+    } }
+    { const um = p.match(/^\/v1\/admin\/uploads\/([A-Za-z0-9_-]{16})$/); if (um && m === 'DELETE') {
+      const r = await DB.prepare("SELECT * FROM post_audio WHERE id = ? AND state != 'used'").bind(um[1]).first(); if (!r) return fail(404, 'No unposted upload with that id');
+      try { if (env.FILES && r.state === 'open' && r.upload_id) await env.FILES.resumeMultipartUpload(r.key, r.upload_id).abort(); else if (env.FILES && r.key && /^(pub|orig)\/songs\//.test(r.key)) await env.FILES.delete(r.key); } catch (e) { }
+      await DB.prepare('DELETE FROM post_audio WHERE id = ?').bind(r.id).run(); await audit(env, user, 'upload.remove', r.id, { uid: r.uid, size: r.size });
+      return json({ ok: true });
+    } }
     return null;
   }
 }

@@ -85,11 +85,11 @@ html[data-tone="light"] .openkey { border-color: #5d6675; box-shadow: inset 0 1p
 html[data-tone="light"] .rkey { color: #2b3038; background: linear-gradient(180deg, #ffffff, #e6e9ee); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(0,0,0,.08), 0 6px 14px -8px rgba(20,30,45,.45); } html[data-tone="light"] .rplay { color: #fff; background: linear-gradient(180deg, #2a3039, #12161c); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 44px; padding: 0 20px; border-radius: 22px; background: var(--acc); color: var(--onacc); font-weight: 700; } .btn.ghost { background: var(--btn); color: var(--ink); box-shadow: var(--btnsh); -webkit-backdrop-filter: var(--glass); backdrop-filter: var(--glass); } .btn:active { transform: scale(.97); } .btn[disabled] { opacity: .5; }
 .songs { list-style: none; margin: 10px 0 0; padding: 0; text-align: left; } .songs li { display: grid; grid-template-columns: minmax(0, 1fr) 36px; align-items: center; border-bottom: 1px solid var(--line); }
-.songs li > button:first-child { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 2px; text-align: left; min-width: 0; } .songs li b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.songs li > :is(button, .psd):first-child { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 2px; text-align: left; min-width: 0; } .songs li b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
 .songs li span { color: var(--ink3); text-align: right; }
 /* the playing song, like the desktop: a raised row, the title in the play colour, little moving bars in place of the number, and a small nudge when it starts */
 :root { --play: var(--acc); } html[data-skin="dk"] { --play: #78bcff; } html[data-skin="dk"][data-tone="light"] { --play: #1f6fd6; }
-.songs li { transition: background-color .25s ease, box-shadow .25s ease; } .songs li.on { border-radius: 12px; } .songs li > button:first-child { padding-left: 8px; }
+.songs li { transition: background-color .25s ease, box-shadow .25s ease; } .songs li.on { border-radius: 12px; } .songs li > :is(button, .psd):first-child { padding-left: 8px; }
 .songs li.on { background: linear-gradient(145deg, color-mix(in srgb, var(--ink) 10%, transparent), color-mix(in srgb, var(--ink) 4%, transparent)); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent), inset 0 -1px 0 color-mix(in srgb, #000 16%, transparent), 0 6px 16px -10px rgba(0,0,0,.45); border-bottom-color: transparent; }
 .songs li.on b { color: var(--play) !important; }
 .songs li.on > button:first-child > span:first-child { position: relative; color: transparent; }
@@ -576,14 +576,25 @@ html[data-skin="cadet"][data-tone="light"] { --bg: #eceef4; --bgimg: radial-grad
   --panel: #ffffff; --panel2: #eef0f5; --line: #cfd2dd; --ink: #0e0b1a; --ink2: #2c2840; --ink3: #4b4763; --acc: #18152b; --onacc: #fff;
   --btn: linear-gradient(180deg, #ffffff 0%, #f3f4f8 55%, #dfe2ea 100%); --btnhi: #fff; --btnsh: inset 0 1px 0 #fff, 0 0 0 1px #a6abbb, 0 3px 6px -3px rgba(40,30,80,.35); --bar: rgba(255,255,255,.95);
   --play: #5a2ed0; --pk-sh: inset 0 -4px 7px rgba(30,70,0,.4), inset 0 1px 2px rgba(255,255,255,.75), 0 0 0 3px #7a4cf0, 0 0 0 4px rgba(255,255,255,.9), 0 6px 14px -4px rgba(40,30,80,.45); }
-html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) :is(#dsw, .pw, #cvm) { --hl: var(--play); }
-html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) .rkey { color: var(--ink); background: var(--btn); box-shadow: var(--btnsh); }
-html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) :is(.rplay, .pbtn, #mini #mp, #np .npb .pp, .cdb .pp) { border-radius: 50%; color: var(--pk-ink); background: var(--pk-bg); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--pk-sh); }
-html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) #mini #mp { width: 38px; height: 38px; box-shadow: none; }
-html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) :is(.rplay, .pbtn, #mini #mp, #np .npb .pp, .cdb .pp):active:not(:disabled) { filter: brightness(.92); }
-html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) #mini .ring { background: conic-gradient(var(--play) calc(var(--p) * 1%), color-mix(in srgb, var(--ink) 16%, transparent) 0); }
-html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) :is(#np input[type=range], .cdc input) { accent-color: var(--play); }
-html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"]) nav button.on { color: var(--play); }
+html[data-skin="aero"] { --bg: #0a1a3a; --bgimg: radial-gradient(150% 45% at 30% 108%, transparent 62%, rgba(255,255,255,.2) 63.5%, rgba(255,255,255,.05) 65.5%, transparent 67.5%), radial-gradient(130% 45% at 50% 112%, rgba(120,180,255,.32), transparent 62%), linear-gradient(180deg, #091633 0%, #0d2350 55%, #1a4587 100%);
+  --panel: #0f2550; --panel2: #15306a; --line: #23477f; --ink: #ffffff; --ink2: rgba(236,246,255,.88); --ink3: rgba(222,238,255,.78); --acc: #ffffff; --onacc: #0a1a3a;
+  --btn: linear-gradient(180deg, #5f88cb 0%, #3160aa 48%, #1c4083 52%, #2b549c 100%); --btnhi: rgba(255,255,255,.55); --btnsh: inset 0 1px 0 rgba(255,255,255,.55), 0 0 0 1px #06122b, 0 3px 8px -3px rgba(0,8,30,.8); --bar: rgba(16,40,88,.92); --glass: blur(22px) saturate(1.6);
+  --play: #a8d8ff; --pk-bg: radial-gradient(64% 36% at 50% 17%, rgba(255,255,255,.95), rgba(255,255,255,.28) 64%, rgba(255,255,255,0) 100%), radial-gradient(circle at 50% 84%, rgba(207,234,255,.85), rgba(168,216,255,0) 55%), radial-gradient(circle at 50% 46%, #8ccaff 0%, #3172c8 52%, #153c7e 84%, #0a1a3a 100%); --pk-ink: #fff;
+  --pk-sh: inset 0 -4px 7px rgba(0,15,50,.5), inset 0 1px 2px rgba(255,255,255,.7), 0 0 0 2px #0a1a3a, 0 0 0 3px rgba(255,255,255,.72), 0 0 18px 1px rgba(168,216,255,.45); }
+html[data-skin="aero"][data-tone="light"] { --bg: #e6f4ff; --bgimg: radial-gradient(150% 45% at 30% 108%, transparent 62%, rgba(255,255,255,.95) 63.5%, rgba(255,255,255,.3) 65.5%, transparent 67.5%), radial-gradient(130% 45% at 50% 112%, #ffffff, transparent 62%), linear-gradient(180deg, #8ec9ff 0%, #c6e5ff 45%, #eef8ff 100%);
+  --panel: #ffffff; --panel2: #eef7ff; --line: #c3dcf3; --ink: #0a1a3a; --ink2: #1d335c; --ink3: #3a5278; --acc: #0a1a3a; --onacc: #fff;
+  --btn: linear-gradient(180deg, #ffffff 0%, #eef7ff 48%, #cfe6ff 52%, #e8f4ff 100%); --btnhi: #fff; --btnsh: inset 0 1px 0 #fff, 0 0 0 1px #8cb4dc, 0 3px 6px -3px rgba(20,60,120,.35); --bar: rgba(240,248,255,.92);
+  --play: #1f4f99; --pk-sh: inset 0 -4px 7px rgba(0,15,50,.45), inset 0 1px 2px rgba(255,255,255,.75), 0 0 0 2px #8cb4dc, 0 0 0 3px #fff, 0 8px 18px -6px rgba(13,45,100,.45); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"], [data-skin="aero"]) :is(#dsw, .pw, #cvm) { --hl: var(--play); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"], [data-skin="aero"]) .rkey { color: var(--ink); background: var(--btn); box-shadow: var(--btnsh); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"], [data-skin="aero"]) :is(.rplay, .pbtn, #mini #mp, #np .npb .pp, .cdb .pp) { border-radius: 50%; color: var(--pk-ink); background: var(--pk-bg); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--pk-sh); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"], [data-skin="aero"]) #mini #mp { width: 38px; height: 38px; box-shadow: none; }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"], [data-skin="aero"]) :is(.rplay, .pbtn, #mini #mp, #np .npb .pp, .cdb .pp):active:not(:disabled) { filter: brightness(.92); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"], [data-skin="aero"]) #mini .ring { background: conic-gradient(var(--play) calc(var(--p) * 1%), color-mix(in srgb, var(--ink) 16%, transparent) 0); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"], [data-skin="aero"]) :is(#np input[type=range], .cdc input) { accent-color: var(--play); }
+html:is([data-skin="visualizer"], [data-skin="nightshift"], [data-skin="aluminum"], [data-skin="glassred"], [data-skin="cadet"], [data-skin="aero"]) nav button.on { color: var(--play); }
+html[data-skin="aero"] nav { background: linear-gradient(180deg, rgba(255,255,255,.2) 0%, rgba(255,255,255,.07) 48%, rgba(255,255,255,0) 50%), var(--bar); border-top-color: rgba(168,216,255,.32); } html[data-skin="aero"][data-tone="light"] nav { background: linear-gradient(180deg, #ffffff 0%, #eef7ff 48%, #d1e8ff 52%, #e8f4ff 100%); border-top-color: #a9cdf0; }
+html[data-skin="aero"] :is(nav, #mini) { -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); }
 html[data-skin="glassred"] :is(nav, #mini) { -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
 html[data-skin="cadet"] nav { border-top: 3px solid #7a4cf0; box-shadow: inset 0 1px 0 #b6f24e; } html[data-skin="cadet"][data-tone="light"] nav { box-shadow: inset 0 1px 0 #9be22d; }
 html[data-skin="aluminum"] nav { background: repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, rgba(0,0,0,.04) 1px 2px, rgba(255,255,255,0) 2px 4px), linear-gradient(180deg, #55585e, #2a2c30); border-top-color: #0a0b0c; }
@@ -610,6 +621,25 @@ html[data-skin="visualizer"][data-tone="light"] nav { background: linear-gradien
 /* bh-addlib: the undesignated drawer under a project's tracklist, and Add to library from a share link (/app?add=<id>) */
 .cuts { margin: 16px 0 0; } .cuts-h { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 22px; font: inherit; font-weight: 700; font-size: 15px; color: var(--ink2); background: transparent; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); -webkit-touch-callout: none; user-select: none; } .cuts-h svg { transition: transform .2s; } .cuts.open .cuts-h svg { transform: rotate(90deg); }
 .cuts-list { list-style: none; margin: 10px 0 0; padding: 6px 0; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--ink) 18%, transparent); } .cuts-list li { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 8px 0 14px; } .cuts-list li b { display: block; font-size: 16px; } .cuts-list li small { display: block; color: var(--ink2); font-size: 13px; } .cuts-list li .grow { flex: 1; min-width: 0; } .cuts-list .cuts-empty { color: var(--ink2); font-size: 14px; padding: 8px 14px; }
+/* bh-instrumentals: the Instrumentals drawer next to Undesignated: the two handles side by side, an open drawer's list full width below */
+.drawers { display: grid; grid-template-columns: auto auto minmax(0, 1fr); column-gap: 10px; row-gap: 0; align-items: start; margin: 16px 0 0; } .drawers > .cuts { display: contents; }
+.drawers .cuts-h { grid-row: 1; justify-self: start; white-space: nowrap; } @media (max-width: 600px) { .drawers { column-gap: 8px; } .drawers .cuts-h { padding: 0 12px; gap: 5px; font-size: 14px; } } .drawers .cuts:not(.instd) .cuts-h { grid-column: 1; } .drawers .instd .cuts-h { grid-column: 2; } .drawers > .cuts:only-child .cuts-h { grid-column: 1; }
+.drawers .cuts-list { grid-column: 1 / -1; } .drawers .cuts:not(.instd) .cuts-list { grid-row: 2; } .drawers .instd .cuts-list { grid-row: 3; }
+.cuts.drop .cuts-h, .cuts.drop .cuts-list { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.cuts-list li.dr-row { cursor: pointer; border-radius: 10px; padding-left: 6px; } .cuts-list li.dr-row.on { background: color-mix(in srgb, var(--ink) 9%, transparent); } .cuts-list li.dr-row.on b { color: var(--play, var(--acc)); }
+.dr-n { flex: none; width: 30px; height: 36px; display: grid; place-items: center; color: var(--ink3); font-weight: 700; font-size: 14px; background: none !important; box-shadow: none !important; } .dr-add { padding: 6px 10px 8px !important; min-height: 0 !important; } .dr-add .btn { display: inline-flex; align-items: center; gap: 6px; }
+.cuts-list li.up { cursor: default; } .cuts-list li.up .pw-bar { display: block; height: 4px; margin-top: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 14%, transparent); } .cuts-list li.up .pw-bar i { display: block; height: 100%; border-radius: 2px; background: var(--acc); }
+.inst-of { display: inline; padding: 0; margin: 0; border: 0; min-height: 0; height: auto; background: none !important; box-shadow: none !important; font: inherit; color: var(--acc); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; cursor: pointer; } .inst-of:focus-visible, .inst-chip:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 4px; }
+.inst-chip { display: inline-flex; align-items: center; height: 20px; margin-left: 8px; padding: 0 8px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); background: color-mix(in srgb, var(--acc) 14%, transparent) !important; box-shadow: none !important; color: var(--ink); font: 700 11.5px Arial, sans-serif; vertical-align: 2px; }
+.songs li > .psd:first-child { cursor: pointer; } .songs li > .psd:first-child:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; border-radius: 10px; }
+.disc-solo { display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 9px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); color: var(--ink2); font-size: 12px; font-weight: 700; white-space: nowrap; } .disc-h .grow { flex: 1; } .disc-h .dmore { width: 36px; height: 36px; display: grid; place-items: center; color: var(--ink2); background: none !important; box-shadow: none !important; }
+/* Library: the row under Projects | Albums (All songs · Undesignated), plain small links like the desktop's */
+.lsub { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 2px 2px 12px; } .lsub button { padding: 4px 2px; font-size: 15px; font-weight: 700; color: var(--ink2); background: none !important; box-shadow: none !important; border-bottom: 2px solid transparent; } .lsub button.on { color: var(--ink); border-bottom-color: var(--acc); }
+.ud-dirs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; } .ud-dir { display: inline-flex; align-items: center; border-radius: 12px; background: var(--btn); box-shadow: var(--btnsh); } .ud-dir .more { width: 36px; height: 44px; display: grid; place-items: center; color: var(--ink2); background: none !important; box-shadow: none !important; }
+.ud-dirb { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px 0 14px; color: var(--ink); background: none !important; box-shadow: none !important; } .ud-dirb b { font-size: 15px; } .ud-dirb small { color: var(--ink2); font-size: 13px; } .ud-dirb svg { width: 20px; height: 20px; } .ud-new { border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--ink) 28%, transparent); padding-right: 14px; }
+.ud-note { font-size: 13.5px; margin: 6px 2px 4px; } .ud-g { margin-top: 14px; } .ud-h { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 2px; text-align: left; color: var(--ink); background: none !important; box-shadow: none !important; } .ud-h b { font-size: 17px; } .ud-h small { color: var(--ink2); font-size: 13px; }
+.ud-cov { flex: none; width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center; background-size: cover; background-position: center; color: var(--ink2); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.ud-top { display: flex; align-items: center; margin-bottom: 6px; } .ud-top .grow { flex: 1; } .ud-art { display: grid !important; place-items: center; color: var(--ink2); } .ud-art svg { width: 64px; height: 64px; }
 .pw.simple .daw-tag { display: none !important; } /* simple view: no DAW icons on the songs */
 .pw-row[data-tid] { cursor: pointer; }
 
@@ -772,6 +802,10 @@ html[data-tone="light"] .ap-hero { -webkit-mask-image: linear-gradient(180deg, #
 .pf-post { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .pf-pav .av { width: 46px !important; height: 46px !important; border-radius: 50%; object-fit: cover; display: grid; place-items: center; }
 .pf-phd { margin: 0; font-size: 15.5px; } .pf-phd small { color: var(--ink3); font-size: 14.5px; font-weight: 400; } .pf-pt { margin: 4px 0 0; font-size: 16.5px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+/* bh-feed-earth: the name and its badge, then @username and time under it (not X's one bold line); person badges: green Verified, red Founder of Compass */
+.pf-phd small { display: block; margin-top: 1px; } .wb { display: inline-grid; place-items: center; vertical-align: -3px; margin-left: 5px; cursor: help; } .wb svg { display: block; color: inherit !important; }
+.wb-v { color: #2fcf4f; } .wb-f { color: #e0232e; } html[data-tone="light"] .wb-v { color: #16943a; } html[data-tone="light"] .wb-f { color: #c81424; } .ap-ver.wb { margin-left: 8px; }
+.msb-d { padding: 4px 10px; border-radius: 99px; border: 1px solid currentColor; background: none; color: inherit; font: inherit; font-weight: 700; }
 .msb { --a: var(--sb-acc, var(--acc)); --k: var(--sb-ink, var(--ink)); display: flex; gap: 12px; align-items: center; margin-top: 10px; padding: 10px; border-radius: 16px; color: var(--k); background: var(--sb-grad, var(--panel2)); border: 1px solid var(--line); }
 .msb-c { width: 64px; height: 64px; flex: none; border-radius: 10px; background: center/cover no-repeat rgba(127,127,127,.25); }
 .msb-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .msb-m b, .msb-m small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .msb-m small { opacity: .8; }
@@ -792,8 +826,8 @@ html[data-tone="light"] .ap-hero { -webkit-mask-image: linear-gradient(180deg, #
 .mp-po:disabled { opacity: .7; border-color: var(--line); color: var(--ink2); } .mp-pr { position: relative; display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border-radius: 8px; overflow: hidden; font-size: 15.5px; }
 .mp-pr i { position: absolute; inset: 0 auto 0 0; border-radius: 8px; background: color-mix(in srgb, var(--ink) 14%, transparent); } .mp-pr.top i { background: color-mix(in srgb, var(--acc) 38%, transparent); } .mp-pr span, .mp-pr b { position: relative; } .mp-pr span { flex: 1; min-width: 0; } .mp-pr.top span, .mp-pr.top b { font-weight: 800; }
 .mp-pf { margin: 0; font-size: 13.5px; color: var(--ink3); }
-.mp-acts { display: flex; align-items: center; gap: 4px; margin: 8px 0 0 -8px; } .mp-a { display: inline-flex; align-items: center; gap: 5px; min-width: 52px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 99px; background: none; color: var(--ink3); font: 700 13.5px Arial, Helvetica, sans-serif; }
-.mp-a.on { color: var(--acc); } .mp-a.rp.on { color: #00ba7c; } .mp-a.lk.on { color: #f4386d; } .mp-a.on svg { fill: currentColor; } .mp-a.rp.on svg { fill: none; } .mp-a.bm { margin-left: auto; min-width: 40px; }
+.mp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; } .mp-a { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 44px; min-height: 36px; padding: 0 11px; border: 1px solid var(--line); border-radius: 99px; background: color-mix(in srgb, var(--panel2) 60%, transparent); color: var(--ink2); font: 700 13.5px Arial, Helvetica, sans-serif; } span.mp-a { border-color: transparent; background: none; color: var(--ink3); padding: 0 6px; }
+.mp-a.on { color: var(--acc); } .mp-a.rp.on { color: var(--acc); } .mp-a.lk.on { color: #f4386d; } .mp-a.on svg { fill: currentColor; } .mp-a.rp.on svg { fill: none; } .mp-a.bm { margin-left: auto; min-width: 40px; }
 .mp-note { margin: 0; padding: 10px 0; color: var(--ink2); font-size: 14.5px; border-bottom: 1px solid var(--line); }
 .pf-sh { margin: 4px 0 6px; font-size: 30px; font-weight: 800; }
 .pf-set .acc-box > b { font-size: 16.5px; } .pf-set .acc-box p { font-size: 14.5px; }
@@ -858,7 +892,118 @@ html[data-tone="light"] .ap-hero { -webkit-mask-image: linear-gradient(180deg, #
 .pcrop-act { display: flex; justify-content: flex-end; gap: 8px; }
 .pcrop-act .pcrop-ok { background: linear-gradient(#ffffff, #d6dce4 48%, #b5bfcb 52%, #e6eaef); color: #0b0f17; border-color: #8792a3; }
 .aed-hm { width: 40px; height: 50px; border-radius: 8px; background: center/cover; flex: none; }
-.founder .seal, .founder svg { color: #e5484d !important; } /* founders: a red badge */
+/* ---------- bh-web-messages (start) ---------- */
+/* Messages (web and phone): the chat list and one chat side by side on wide screens; on a phone the list, or the chat full screen */
+html.wm-page #view { padding: 0 !important; overflow: hidden; }
+.wm { position: absolute; inset: 0; display: flex; font-size: 16.5px; }
+.wm.setup { display: block; } .wm-s { height: 100%; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 100px; }
+.wm-l { width: 100%; min-width: 0; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 96px; }
+.wm-c { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+@media (max-width: 899.98px) { .wm.open .wm-l { display: none; } .wm:not(.open) .wm-c { display: none; }
+  html.wm-conv nav, html.wm-conv #mini { display: none !important; } html.wm-conv #view { bottom: 0; } }
+@media (min-width: 900px) { .wm-l { width: 390px; flex: none; border-right: 1px solid var(--line); padding: 22px 18px 40px; }
+  .wm-back { display: none !important; } .wm-l .top .logo, .wm-l .top [data-go] { display: none; } .wm-s { padding: 28px 40px 60px; }
+  html.wm-page:has(#mini:not([hidden])) .wm { bottom: 96px; } .wm-hb { display: none !important; } }
+/* the Messages button and its unread count (phones: top bar; computers: the sidebar) */
+[data-go="messages"] { position: relative; } .wm-badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ff4d5e; color: #fff; font: 700 12px/20px Arial, sans-serif; font-style: normal; text-align: center; box-shadow: 0 0 0 2px var(--bg); }
+nav [data-go="messages"] .wm-badge { position: static; margin-left: auto; box-shadow: none; } @media (max-width: 899.98px) { nav > [data-go="messages"] { display: none; } }
+/* setup and unlock */
+.wm-setup { max-width: 460px; margin: 8px auto; display: flex; flex-direction: column; gap: 8px; } .wm-setup > svg { color: var(--acc); margin: 10px 0 0; } .wm-setup h2 { margin: 6px 0 0; font-size: 24px; }
+.wm-setup p { margin: 0; color: var(--ink2); line-height: 1.5; font-size: 16.5px; } .wm-setup .btn { height: 52px; font-size: 17px; } .wm-note2 { font-size: 14.5px !important; }
+.wm-lab { display: block; margin: 12px 0 6px; font-weight: 700; font-size: 15px; color: var(--ink2); }
+.wm-in { display: block; width: 100%; height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 17px Arial, Helvetica, sans-serif; outline: 0; } textarea.wm-in { height: auto; min-height: 70px; padding: 12px 14px; resize: vertical; line-height: 1.4; }
+.wm-in:focus, .wm-inrow:focus-within { border-color: var(--acc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 35%, transparent); }
+.wm-err { color: #ff8a8a; font-weight: 700; margin: 6px 0 0 !important; min-height: 0; } .wm-err:empty { display: none; } html[data-tone="light"] .wm-err { color: #b3261e; }
+.wm-main { width: 100%; margin-top: 12px; height: 52px !important; font-size: 17px; }
+.wm-spin { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--ink) 25%, transparent); border-top-color: var(--ink); animation: spin .8s linear infinite; vertical-align: -3px; } .wm-spin.big { width: 34px; height: 34px; align-self: center; margin: 30px 0 4px; }
+/* the chat list */
+.wm-fold { margin-bottom: -6px !important; }
+.wm-reqb, .wm-arch { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 12px; margin: 4px 0 6px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); text-align: left; }
+.wm-reqb span, .wm-arch span { flex: 1; min-width: 0; } .wm-reqb b { display: block; font-size: 16.5px; } .wm-reqb small { color: var(--ink2); font-size: 14.5px; } .wm-arch { background: none; color: var(--ink2); font-weight: 700; }
+.wm-rows { display: flex; flex-direction: column; gap: 2px; }
+.wm-row { display: grid; grid-template-columns: minmax(0, 1fr) 32px; align-items: center; border-radius: 16px; } .wm-row.on { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.wm-rm { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 4px 9px 8px; text-align: left; min-width: 0; }
+.wm-rt { min-width: 0; } .wm-rt b, .wm-rt small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-rt b { font-size: 17px; } .wm-rt small { color: var(--ink2); font-size: 15px; margin-top: 2px; }
+.wm-rr { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; color: var(--ink3); font-size: 13px; } .wm-rr span { display: flex; align-items: center; gap: 4px; min-height: 22px; }
+.wm-n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--acc); color: var(--onacc); font: 700 13px/22px Arial, sans-serif; font-style: normal; text-align: center; } .wm-n.mu { background: color-mix(in srgb, var(--ink) 30%, transparent); color: var(--bg); }
+.wm-typ { color: var(--acc) !important; font-style: italic; } .wm-pubt { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, #ffb020 25%, transparent); color: var(--ink); vertical-align: 2px; }
+.wm-av { width: 54px; height: 54px; border-radius: 50%; flex: none; display: grid; place-items: center; object-fit: cover; background: var(--panel2) center/cover; color: var(--ink); font-weight: 800; font-size: 21px; overflow: hidden; }
+.wm-av.sm { width: 40px; height: 40px; font-size: 16px; } .wm-av.big { width: 88px; height: 88px; font-size: 34px; } .wm-av.grp { background-color: color-mix(in srgb, var(--acc) 22%, var(--panel2)); }
+.wm-empty { padding: 30px 12px; text-align: center; color: var(--ink2); font-size: 16px; line-height: 1.5; }
+.wm-pick0 { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--ink2); text-align: center; padding: 20px; } .wm-pick0 p { margin: 0; font-size: 17px; }
+/* one chat */
+.wm-ch { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; border-bottom: 1px solid var(--line); background: var(--bar); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); z-index: 2; }
+.wm-chm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; } .wm-chm .wm-av { width: 42px; height: 42px; font-size: 17px; }
+.wm-chm span { min-width: 0; } .wm-chm b, .wm-chm small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-chm b { font-size: 17.5px; } .wm-chm small { font-size: 13.5px; color: var(--ink2); }
+.wm-e2e svg, .wm-noe2e svg { vertical-align: -2px; } .wm-noe2e { color: #ffb020 !important; font-weight: 700; } html[data-tone="light"] .wm-noe2e { color: #8a5a00 !important; }
+.wm-ttlh { color: var(--acc); display: grid; place-items: center; }
+.wm-cb { flex: 1; overflow-y: auto; padding: 10px 12px 16px; display: flex; flex-direction: column; -webkit-overflow-scrolling: touch; }
+.wm-start { align-self: center; max-width: 520px; margin: 8px auto; padding: 9px 14px; border-radius: 14px; background: color-mix(in srgb, var(--panel2) 80%, transparent); color: var(--ink2); font-size: 14.5px; text-align: center; line-height: 1.45; }
+.wm-start svg { vertical-align: -3px; } .wm-start.pub { color: var(--ink); background: color-mix(in srgb, #ffb020 22%, var(--panel)); } .wm-start.warn { color: var(--ink); background: color-mix(in srgb, #ff4d5e 20%, var(--panel)); }
+.wm-lnk { text-decoration: underline; font-weight: 700; } .wm-older { align-self: center; margin: 6px 0; }
+.wm-day { align-self: center; margin: 12px 0 4px; } .wm-day span { padding: 4px 12px; border-radius: 12px; background: color-mix(in srgb, var(--panel2) 85%, transparent); color: var(--ink2); font-size: 13.5px; font-weight: 700; }
+.wm-m { display: flex; flex-direction: column; align-items: flex-start; margin-top: 3px; } .wm-m.first { margin-top: 10px; } .wm-m.me { align-items: flex-end; }
+.wm-who { margin: 0 12px 3px; font-size: 13.5px; font-weight: 700; color: var(--acc); }
+.wm-bub { position: relative; max-width: min(80%, 580px); padding: 9px 13px 6px; border-radius: 19px; background: var(--panel2); color: var(--ink); cursor: pointer; overflow-wrap: anywhere; box-shadow: 0 1px 1px rgba(0,0,0,.12); }
+.wm-m.me .wm-bub { background: var(--acc); color: var(--onacc); } .wm-m.first:not(.me) .wm-bub { border-top-left-radius: 7px; } .wm-m.first.me .wm-bub { border-top-right-radius: 7px; }
+.wm-m.pend .wm-bub { opacity: .65; } .wm-m.pend.bad .wm-bub { outline: 2px solid #ff4d5e; opacity: 1; } .wm-m.flash .wm-bub { animation: wmFlash 1.4s ease; } @keyframes wmFlash { 30% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 60%, transparent); } }
+.wm-t { display: block; white-space: pre-wrap; font-size: 16.5px; line-height: 1.42; } .wm-t a { color: inherit; text-decoration: underline; } .wm-t mark { background: #ffd34d; color: #111; border-radius: 3px; }
+.wm-meta { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 2px; font-size: 12.5px; opacity: .78; } .wm-meta i { font-style: normal; display: inline-flex; align-items: center; gap: 2px; } .wm-tk.read { color: inherit; opacity: 1; } .wm-tk svg { vertical-align: -3px; }
+.wm-faint { opacity: .75; } .wm-pinm { position: absolute; top: -7px; right: -5px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); color: var(--acc); box-shadow: 0 0 0 1px var(--line); }
+.wm-fw { display: block; font-size: 13.5px; opacity: .85; margin-bottom: 3px; } .wm-fw svg { vertical-align: -2px; }
+.wm-rq { display: block; width: 100%; text-align: left; margin: 0 0 5px; padding: 5px 9px; border-left: 3px solid currentColor; border-radius: 8px; background: color-mix(in srgb, currentColor 12%, transparent); }
+.wm-rq b, .wm-rq span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-rq b { font-size: 13.5px; } .wm-rq span { font-size: 14.5px; opacity: .9; }
+.wm-img { display: block; width: min(300px, 62vw); min-height: 120px; margin: 2px 0 4px; border-radius: 13px; overflow: hidden; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; font-size: 14px; } .wm-img img { display: block; width: 100%; height: 100%; object-fit: cover; } .wm-img.busy { animation: wmPulse 1.2s ease-in-out infinite; } @keyframes wmPulse { 50% { opacity: .55; } }
+.wm-voice, .wm-aud, .wm-file { display: flex; align-items: center; gap: 10px; min-width: min(270px, 64vw); margin: 2px 0 2px; }
+.wm-ap { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, currentColor 16%, transparent); } .wm-ap svg { margin-left: 1px; }
+.wm-vw { flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 2px; height: 30px; } .wm-vw i { flex: 1; min-width: 2px; border-radius: 2px; background: currentColor; opacity: .38; } .wm-vw i.on { opacity: 1; }
+.wm-voice small { font-size: 13px; min-width: 32px; flex: none; } .wm-voice { padding-right: 2px; } .wm-vs { min-width: 40px; height: 28px; border-radius: 14px; font: 700 13px Arial, sans-serif; background: color-mix(in srgb, currentColor 14%, transparent); }
+.wm-am { flex: 1; min-width: 0; } .wm-am b, .wm-am small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-am b { font-size: 15.5px; } .wm-am small { font-size: 13px; opacity: .85; }
+.wm-abar { display: block; height: 3px; margin-top: 5px; border-radius: 2px; background: color-mix(in srgb, currentColor 22%, transparent); overflow: hidden; } .wm-abar b { display: block; height: 100%; background: currentColor; }
+.wm-fi { position: relative; width: 42px; height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; flex: none; } .wm-fi em { font: 700 10px Arial, sans-serif; font-style: normal; letter-spacing: .03em; } .wm-fi.sm { width: 34px; height: 34px; }
+.ib.sm { width: 34px; height: 34px; border-radius: 10px; } .wm-bub .ib.sm { background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: none; color: inherit; }
+.wm-poll { min-width: min(280px, 66vw); } .wm-poll > b { display: block; font-size: 16.5px; } .wm-poll > small { display: block; font-size: 13px; opacity: .85; margin-bottom: 6px; }
+.wm-po { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; margin-top: 6px; padding: 0 12px; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, currentColor 10%, transparent); text-align: left; }
+.wm-po.on { box-shadow: inset 0 0 0 2px currentColor; } .wm-pb { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, currentColor 18%, transparent); } .wm-pt { position: relative; display: flex; align-items: center; gap: 8px; font-size: 15.5px; } .wm-po em { position: relative; font-style: normal; font-weight: 700; font-size: 14px; }
+.wm-pr { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; opacity: .7; } .wm-pu { margin-top: 8px; font-size: 14px; text-decoration: underline; }
+.wm-rx { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 6px 0; } .wm-rc { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 15px; background: var(--panel2); border: 1px solid var(--line); font-size: 16px; } .wm-rc b { font-size: 13.5px; } .wm-rc.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 22%, var(--panel2)); }
+.wm-jl { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; padding: 6px 12px; border-radius: 12px; background: color-mix(in srgb, currentColor 14%, transparent); font-weight: 700; }
+/* above the messages: pins and search; above the composer: replying, editing, recording */
+.wm-pinb { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--panel); } .wm-pinj { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--ink); } .wm-pinj svg { color: var(--acc); flex: none; }
+.wm-pinj span, .wm-rp span { min-width: 0; flex: 1; } .wm-pinj b, .wm-pinj small, .wm-rp b, .wm-rp small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-pinj b, .wm-rp b { font-size: 14px; color: var(--acc); } .wm-pinj small, .wm-rp small { font-size: 15px; color: var(--ink2); }
+.wm-search { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--panel); color: var(--ink2); } .wm-search input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: none; color: var(--ink); font: 17px Arial, sans-serif; } #wm-qn { font-size: 14px; white-space: nowrap; }
+.wm-bar.on { border-top: 1px solid var(--line); background: var(--panel); } .wm-rp { display: flex; align-items: center; gap: 10px; padding: 8px 12px; } .wm-rp > svg { color: var(--acc); flex: none; }
+.wm-rec { display: flex; align-items: center; gap: 10px; padding: 8px 12px; } .wm-rec span { flex: 1; color: var(--ink2); } .wm-rec b { font-variant-numeric: tabular-nums; font-size: 17px; } .wm-dot { width: 12px; height: 12px; border-radius: 50%; background: #ff3b4e; animation: wmPulse 1s infinite; } .wm-rec .btn { height: 40px; }
+.wm-comp { display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px calc(8px + var(--safe-b)); border-top: 1px solid var(--line); background: var(--bar); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.wm-tw { flex: 1; min-width: 0; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); } .wm-tw:focus-within { border-color: var(--acc); }
+#wm-text { display: block; width: 100%; min-height: 44px; max-height: 160px; padding: 11px 16px; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font: 17px/1.3 Arial, Helvetica, sans-serif; }
+.wm-comp .ib { width: 44px; height: 44px; border-radius: 50%; } #wm-mic.rec { background: #ff3b4e; color: #fff; }
+.wm-send { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #ffffff, #d4dae1 48%, #b7bfc9 52%, #e6eaef); color: #0b0f17; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(0,0,0,.3), 0 4px 10px -4px rgba(0,0,0,.6); } .wm-send:active { transform: scale(.94); }
+.wm-pc { display: flex; align-items: center; gap: 10px; padding: 8px 8px 0 10px; } .wm-pc img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; } .wm-pc span { flex: 1; min-width: 0; } .wm-pc b, .wm-pc small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-pc small { color: var(--ink2); font-size: 13.5px; }
+.wm-reqbar { padding: 12px 14px calc(12px + var(--safe-b)); border-top: 1px solid var(--line); background: var(--panel); text-align: center; } .wm-reqbar p { margin: 0 0 10px; color: var(--ink2); font-size: 15.5px; } .wm-reqbar div { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; } .wm-reqbar .btn { min-width: 110px; }
+.btn.danger { color: #ff6b78; } .btn.danger:not(.ghost) { background: linear-gradient(180deg, #ff6a6a, #c42727); color: #fff; } html[data-tone="light"] .btn.ghost.danger { color: #b3261e; } #sheet .si.danger { color: #ff6b78; } html[data-tone="light"] #sheet .si.danger { color: #b3261e; } .btn.sm { height: 36px; padding: 0 14px; font-size: 14.5px; }
+/* sheets */
+#sheet > .wm-sh { padding: 8px 14px calc(16px + var(--safe-b)); max-height: 88vh; } .wm-sh .si { font-size: 16.5px; } .wm-p { color: var(--ink2); font-size: 16px; line-height: 1.5; margin: 6px 6px 10px; }
+.wm-emo { display: flex; justify-content: space-between; gap: 4px; padding: 4px 2px 10px; } .wm-emo button { width: 44px; height: 44px; border-radius: 50%; font-size: 26px; display: grid; place-items: center; } .wm-emo button:active { background: var(--panel2); }
+.wm-form { padding: 0 4px 4px; } .wm-btns { display: flex; gap: 10px; margin: 6px; } .wm-btns .btn { flex: 1; height: 50px; }
+.wm-inrow { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink3); margin-top: 6px; } .wm-in2 { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--ink); font: 17px Arial, sans-serif; }
+.wm-ppl { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; } .wm-pr0 { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; text-align: left; } .wm-pr0:active, .wm-pr0:hover { background: var(--panel2); } .wm-pr0 b, .wm-pr0 small { display: block; } .wm-pr0 small { color: var(--ink2); font-size: 14px; }
+.wm-gsel { display: flex; flex-wrap: wrap; gap: 6px; } .wm-gsel:empty { display: none; }
+.wm-chk { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 4px; cursor: pointer; } .wm-chk input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--acc); flex: none; } .wm-chk b { display: block; } .wm-chk small { display: block; color: var(--ink2); font-size: 14.5px; line-height: 1.4; margin-top: 2px; }
+.wm-pick { display: flex; flex-direction: column; gap: 2px; max-height: 52vh; overflow-y: auto; margin: 4px 0 8px; } .wm-fwr { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 12px; cursor: pointer; } .wm-fwr span { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-fwr input { width: 22px; height: 22px; accent-color: var(--acc); }
+.wm-info .wm-ih { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 6px 0 10px; } .wm-ih h2 { margin: 4px 0 0; font-size: 22px; } .wm-ih p { margin: 0; color: var(--ink2); font-size: 14.5px; }
+.wm-info .btn.ghost { margin: 10px 0 4px; } .wm-mem { display: flex; flex-direction: column; gap: 2px; } .wm-mr { display: flex; align-items: center; gap: 10px; padding: 6px 4px; } .wm-mr > span { flex: 1; min-width: 0; } .wm-mr b, .wm-mr small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-mr small { color: var(--ink2); font-size: 13.5px; }
+.wm-role { font-style: normal; font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 8px; background: color-mix(in srgb, var(--acc) 22%, transparent); }
+.wm-inv { display: flex; align-items: center; gap: 6px; padding: 8px 4px; border-bottom: 1px solid var(--line); } .wm-inv span { flex: 1; min-width: 0; } .wm-inv b { display: block; font-size: 13.5px; overflow-wrap: anywhere; } .wm-inv small { color: var(--ink2); font-size: 13px; }
+.wm-sn { font: 700 22px/1.6 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em; text-align: center; margin: 8px 6px 14px; color: var(--ink); }
+.wm-jc { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 4px 6px; } .wm-jc h2 { margin: 6px 0 0; font-size: 22px; } .wm-jc p { margin: 0; color: var(--ink2); }
+.wm-iv { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.88); display: grid; place-items: center; } .wm-iv img { max-width: 96vw; max-height: 90vh; border-radius: 10px; } .wm-iv .ib { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; }
+/* cards for new messages (in the app; there are no push notifications) */
+#wm-nt { position: fixed; z-index: 55; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; right: 10px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+@media (min-width: 900px) { #wm-nt { top: auto; left: auto; right: 20px; bottom: 20px; width: 360px; } }
+.wm-card { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 10px 8px 10px 12px; border-radius: 18px; background-color: var(--bg); background-image: var(--bgimg); border: 1px solid var(--line); box-shadow: 0 16px 40px -12px rgba(0,0,0,.6); color: var(--ink); animation: up .22s ease-out; }
+.wm-cm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; } .wm-cm .wm-av { width: 44px; height: 44px; font-size: 18px; } .wm-cm span { min-width: 0; } .wm-cm b, .wm-cm small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-cm small { color: var(--ink2); font-size: 15px; } .wm-cx { width: 34px; height: 34px; }
+/* ---------- bh-web-messages (end) ---------- */
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
@@ -913,7 +1058,7 @@ async function loadMine() { st.mine = auth.currentUser ? (await api('/v1/tokens'
 async function loadStore() { const j = await api('/v1/store'); st.store = j.releases; st.pay = j.pay || null; dcWarmSoon(); }
 
 /* ---------- themes: the desktop's Movie, Crystal, Chrome, Visualizer, Night Shift, Aluminum, Glass Red, Space Cadet and Classic, light or dark ---------- */
-const THEMES = [['crystal', 'Crystal', ['#7da2ff', '#e7b6ff', '#1b2236']], ['dk', 'Movie', ['#0b0f17', '#c9ced6', '#3a7be0']], ['chrome', 'Chrome', ['#3a414b', '#c9d0d8', '#e0241b']], ['visualizer', 'Visualizer', ['#0a1424', '#2fb6e6', '#cfe6f5']], ['nightshift', 'Night Shift', ['#121212', '#2a2a2a', '#1ed760']], ['aluminum', 'Aluminum', ['#d4d4d4', '#3d80df', '#f5f7ec']], ['glassred', 'Glass Red', ['#f5f5f7', '#fa2d48', '#1c1c1e']], ['cadet', 'Space Cadet', ['#f4f5f9', '#8a5cff', '#a6ea34']], ['classic', 'Classic', ['#131315', '#27272b', '#f4f4f2']]];
+const THEMES = [['crystal', 'Crystal', ['#7da2ff', '#e7b6ff', '#1b2236']], ['dk', 'Movie', ['#0b0f17', '#c9ced6', '#3a7be0']], ['chrome', 'Chrome', ['#3a414b', '#c9d0d8', '#e0241b']], ['visualizer', 'Visualizer', ['#0a1424', '#2fb6e6', '#cfe6f5']], ['nightshift', 'Night Shift', ['#121212', '#2a2a2a', '#1ed760']], ['aluminum', 'Aluminum', ['#d4d4d4', '#3d80df', '#f5f7ec']], ['glassred', 'Glass Red', ['#f5f5f7', '#fa2d48', '#1c1c1e']], ['cadet', 'Space Cadet', ['#f4f5f9', '#8a5cff', '#a6ea34']], ['aero', 'Aero', ['#0a1a3a', '#a8d8ff', '#ffffff']], ['classic', 'Classic', ['#131315', '#27272b', '#f4f4f2']]];
 const ownsMovie = () => (st.mine || []).some(t => t.release === MOVIE);
 const themeOk = k => k !== 'dk' || ownsMovie();
 /* owner: themes are for the desktop app and phones. A computer's browser uses the plain look, light or dark; themes you claim there work in the desktop app and on your phone */
@@ -937,8 +1082,8 @@ async function nameFromList() { const r = await fsReq(':runQuery', { method: 'PO
 /* one profile: the Compass server's, the same here, on the desktop app and in messages. The old copy (kept by the phone and the
    desktop separately, so usernames, pictures and roles drifted apart) fills in whatever the server profile lacks, once per account. */
 async function apiM(method, path, body) { const u = auth.currentUser; const r = await fetch(path, { method, headers: { ...(u ? { Authorization: 'Bearer ' + await u.getIdToken() } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.error || 'Error ' + r.status); e.status = r.status; e.code = j.code || null; throw e; } return j; }
-const PROF_SKINS = ['crystal', 'dk', 'chrome', 'visualizer', 'nightshift', 'aluminum', 'glassred', 'cadet', 'classic'];
-const profMap = p => ({ uid: p.uid, username: p.handle || '', roles: (p.roles || []).join(','), avatar: p.avatar || '', banner: p.banner || '', name: p.name || '', bio: p.bio || '', location: p.location || '', website: p.website || '', artist: p.artist || '', artist_on: !!p.artist_on, artist_next: p.artist_next || null, verified: !!p.verified, private: !!p.private, joined: p.joined || null, counts: p.counts || {}, skin: p.skin || '', tone: p.tone || '' });
+const PROF_SKINS = ['crystal', 'dk', 'chrome', 'visualizer', 'nightshift', 'aluminum', 'glassred', 'cadet', 'aero', 'classic'];
+const profMap = p => ({ uid: p.uid, username: p.handle || '', roles: (p.roles || []).join(','), avatar: p.avatar || '', banner: p.banner || '', name: p.name || '', bio: p.bio || '', location: p.location || '', website: p.website || '', artist: p.artist || '', artist_on: !!p.artist_on, artist_next: p.artist_next || null, verified: !!p.verified, founder: p.founder, private: !!p.private, joined: p.joined || null, counts: p.counts || {}, skin: p.skin || '', tone: p.tone || '' });
 async function oldProfile() { try { const j = await fsReq('/users/' + auth.currentUser.uid); return Object.fromEntries(Object.entries(j.fields || {}).map(([k, v]) => [k, v.stringValue ?? null])); } catch (e) { return {}; } }
 async function loadProfile() { const u = auth.currentUser; st.profErr = null; let p = null;
   for (let i = 0; i < 3; i++) { try { p = (await apiM('GET', '/v1/me/profile')).profile; break; } catch (e) { st.profErr = e; if (i < 2) await new Promise(r => setTimeout(r, 700 * (i + 1))); } }
@@ -1027,7 +1172,7 @@ const colTracks = c => { const T = (c.tracks || []).map(id => st.cloud.tracks.fi
   const of = c.discOf || {}, disc = id => Math.max(0, D.findIndex(x => x.id === of[id])); return T.map((t, i) => [disc(t.id), i, t]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); }; /* songs in disc order (Disc 1, then Bonus, then Demos), the order the page shows and Play plays */
 const verified = c => !!(c.srvTok || c.verified);
 function discGroups(c, T) { const D = Array.isArray(c.discs) ? c.discs : []; if (D.length < 2) return [{ name: '', list: T }]; const of = c.discOf || {}, first = D[0].id;
-  return D.map((d, i) => ({ name: d.name || 'Disc ' + (i + 1), list: T.filter(t => (D.some(x => x.id === of[t.id]) ? of[t.id] : first) === d.id) })).filter(g => g.list.length); }
+  return D.map((d, i) => ({ id: d.id, solo: !!d.solo, name: d.name || 'Disc ' + (i + 1), list: T.filter(t => (D.some(x => x.id === of[t.id]) ? of[t.id] : first) === d.id) })).filter(g => g.list.length); }
 function fileDiscs(files) { const m = new Map(); for (const f of files) { const k = (/^(dis[ck]\s*\d+|cd\s*\d+)[\\/]/i.exec(f) || [])[1] || ''; if (!m.has(k)) m.set(k, []); m.get(k).push(f); } return m.size < 2 ? [{ name: '', list: files }] : [...m].map(([k, list]) => ({ name: k.replace(/^dis[ck]\s*/i, 'Disc ').replace(/^cd\s*/i, 'Disc '), list })); }
 
 /* everything in your Library, as cards: digital albums (owned copies), local albums, projects and folders */
@@ -1084,7 +1229,7 @@ function cardHTML(x) { const sub = (x.pin ? I.pin : '') + '<span>' + esc(x.sub |
 const findItem = k => { const [kind, ...r] = k.split(':'), id = r.join(':'); return items().find(x => x.kind === kind && x.id === id) || (st.store || []).map(s => ({ kind: 'store', id: s.id, title: s.title, sub: s.artist })).find(x => kind === 'store' && x.id === id); };
 
 /* ---------- screens ---------- */
-const header = (title, extra = '') => '<div class="top"><span class="logo">' + I.mp + '</span><h1>' + esc(title) + '</h1>' + extra + '<button class="ib" data-go="search" aria-label="Search">' + I.search + '</button>' + (st.acct ? '<button class="ib" data-settings="1" aria-label="Settings">' + I.gear + '</button>' : '<button class="ib me-btn" data-go="account" aria-label="Your profile">' + avatar(32) + '</button>') + '</div>'; /* like Twitter: your picture top right opens your profile; on your profile it's Settings */
+const header = (title, extra = '') => '<div class="top"><span class="logo">' + I.mp + '</span><h1>' + esc(title) + '</h1>' + extra + wmHeadBtn() /* bh-web-messages */ + '<button class="ib" data-go="search" aria-label="Search">' + I.search + '</button>' + (st.acct ? '<button class="ib" data-settings="1" aria-label="Settings">' + I.gear + '</button>' : '<button class="ib me-btn" data-go="account" aria-label="Your profile">' + avatar(32) + '</button>') + '</div>'; /* like Twitter: your picture top right opens your profile; on your profile it's Settings */
 let cdHeld = false, cdHoldT = 0;
 document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('nav [data-go="cd"]'); if (!b) return; cdHeld = false; clearTimeout(cdHoldT); cdHoldT = setTimeout(() => { cdHeld = true; if (navigator.vibrate) navigator.vibrate(12); openDiscs(); }, 450); }, true);
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(cdHoldT), true));
@@ -1095,13 +1240,13 @@ function cdHide() { cdArtOff(); const c = $('#cd'); if (!c || c.hidden) return; 
 function getAppSheet() { const ua = navigator.userAgent || '', mac = /Mac/.test(ua) && !/iPhone|iPad/.test(ua), win = /Win/.test(ua), go = k => { location.href = '/download/' + k; };
   sheet('Get Compass Music Player', [{ label: 'Windows' + (win ? ' (this computer)' : ''), icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', run: () => go('windows') }, { label: 'Mac with Apple silicon (M1 or later)' + (mac ? ' (likely this Mac)' : ''), icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', run: () => go('mac-arm') }, { label: 'Mac with Intel', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', run: () => go('mac-intel') }, { label: 'The Mac version is a test build: the first time, right-click the app and choose Open.', disabled: true }]); }
 (function () { const b = document.getElementById('getapp'); if (!b) return; b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Get desktop app</span>'; b.onclick = getAppSheet; b.hidden = false; })();
-function renderNav() { const t = [['search', I.search.replace('20', '22').replace('20', '22'), 'Search'], ['library', I.lib, 'Library'], ['cd', I.mp, ''], ['store', I.store, 'Store'], ['account', I.user, 'You'], ...(document.documentElement.classList.contains('is-phone') ? [] : [['settings', I.gear, 'Settings']])]; /* computer screens: Settings in the sidebar (owner) */
-  $('#nav').innerHTML = t.map(([k, ic, l]) => '<button data-go="' + k + '" class="' + (k === 'cd' ? 'mid' : '') + (k === navAt() ? ' on' : '') + '" aria-label="' + (l || 'CD Player') + '">' + ic + '<span>' + (l || 'CD Player') + '</span></button>').join(''); }
+function renderNav() { const t = [['search', I.search.replace('20', '22').replace('20', '22'), 'Search'], ['library', I.lib, 'Library'], ['cd', I.mp, ''], ['store', I.store, 'Store'], ['messages', I.chat || '', 'Messages'] /* bh-web-messages */, ['account', I.user, 'You'], ...(document.documentElement.classList.contains('is-phone') ? [] : [['settings', I.gear, 'Settings']])]; /* computer screens: Settings in the sidebar (owner) */
+  $('#nav').innerHTML = t.map(([k, ic, l]) => '<button data-go="' + k + '" class="' + (k === 'cd' ? 'mid' : '') + (k === navAt() ? ' on' : '') + '" aria-label="' + (l || 'CD Player') + '">' + ic + '<span>' + (l || 'CD Player') + '</span></button>').join(''); wmBadge(); /* bh-web-messages */ }
 /* computer screens: hide or show the sidebar (remembered), like the desktop app's arrow */
 (function sideToggle() { const b = document.getElementById('sidex'); if (!b) return; if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600) { document.documentElement.classList.add('is-phone'); document.documentElement.classList.remove('side-off'); b.hidden = true; return; } /* phones never get the wide sidebar toggle */ const paint = () => { const off = document.documentElement.classList.contains('side-off'); b.innerHTML = off ? I.chevR : I.chevL; b.setAttribute('aria-label', off ? 'Show sidebar' : 'Hide sidebar'); b.title = off ? 'Show sidebar' : 'Hide sidebar'; };
   let off = false; try { off = localStorage.getItem('sideOff') === '1'; } catch (e) {} document.documentElement.classList.toggle('side-off', off); paint();
   b.onclick = () => { const now = !document.documentElement.classList.contains('side-off'); document.documentElement.classList.toggle('side-off', now); try { localStorage.setItem('sideOff', now ? '1' : '0'); } catch (e) {} paint(); dispatchEvent(new Event('resize')); }; })();
-function render() { renderNav(); mini();
+function render() { wmPage(false); /* bh-web-messages: leaves the Messages page's layout unless it is shown below */ renderNav(); mini();
   if (st.cset && auth.currentUser) return renderCloudSet();
   if (st.bmk) return renderBookmarks(); /* bh-social-x: #/bookmarks */
   if (st.artist) return renderArtist(); /* bh-artist-web: #/artist/<handle> */
@@ -1110,10 +1255,12 @@ function render() { renderNav(); mini();
   if (st.acct) return renderAccount();
   if (st.proj) return renderProject(st.proj);
   if (st.open) return renderAlbum();
+  if (st.tab === 'messages') return wmRender(); /* bh-web-messages */
   if (st.tab === 'store') return renderStore();
   if (st.tab === 'search') return renderSearch();
   if (!auth.currentUser) { V.innerHTML = header('Music Player') + '<div class="signin"><h1>Compass</h1><p>Your albums and projects, anywhere.</p><button class="btn" id="si">Sign in with Google</button></div>'; $('#si').onclick = signIn; return; }
   if (!st.mine || !st.cloud) { V.innerHTML = header('Music Player') + '<div class="empty">Loading…</div>'; Promise.all([st.mine ? 0 : loadMine(), st.cloud ? 0 : loadCloud().catch(e => { report('cloud-read', e); st.cloud = { cols: [], tracks: [] }; })]).then(render).catch(e => { V.innerHTML = header('Music Player') + '<div class="empty">' + esc(e.message) + '</div>'; }); return; }
+  if (st.lsub === 'undes') { renderUndes(); return udWire(); } if (st.lsub === 'songs') return renderSongsAll(); /* bh-instrumentals: the row under Projects | Albums */
   renderLibrary(); }
 function renderLibrary() {
   if (st.folder && !colOf(st.folder)) st.folder = null; /* disbanded or deleted meanwhile */
@@ -1121,7 +1268,7 @@ function renderLibrary() {
   let L = f ? all : all.filter(x => x.grp === (st.chip === 'albums' ? 'albums' : 'projects'));
   L = f ? sorted(L) : st.chip === 'albums' ? [...sorted(L.filter(x => x.kind === 'dig')), ...sorted(L.filter(x => x.kind !== 'dig'))] : sorted(L); /* albums: digital albums first, then local ones */ const sortName = { recent: 'Recents', name: 'Name', artist: 'Artist' }[st.sort];
   V.innerHTML = (f ? '<button class="back" data-up="1">' + I.chevL + ' ' + esc(f.parent && colOf(f.parent) ? colOf(f.parent).name : 'Library') + '</button>' + fHero(f) : header('Music Player', edNewBtn())) /* bh-folders: icon, name, Play, Shuffle, Share */
-    + (f ? '' : '<div class="chips">' + chips.map(([k, l]) => '<button class="chip' + (st.chip === k ? ' on' : '') + '" data-chip="' + k + '">' + l + '</button>').join('') + '</div>')
+    + (f ? '' : '<div class="chips">' + chips.map(([k, l]) => '<button class="chip' + (st.chip === k ? ' on' : '') + '" data-chip="' + k + '">' + l + '</button>').join('') + '</div>' + lsubRow())
     + '<div class="sortrow"><button data-sort="1">' + I.sort + ' ' + sortName + '</button><button data-layout="1" aria-label="Show as ' + (st.layout === 'grid' ? 'a list' : 'a grid') + '">' + (st.layout === 'grid' ? I.list : I.grid) + '</button></div>'
     + (L.length || f ? (!f && st.chip === 'albums' ? albSections(L) : '<div class="' + (st.layout === 'grid' ? 'grid' : 'list') + '">' + L.map(cardHTML).join('') + '</div>') : '<div class="empty"><p><b>Nothing here</b></p><p>Albums from the Store and projects in your cloud library appear here.</p><button class="btn" data-cset="1">Turn on cloud library</button></div>')
     + (st.cinfo && st.cinfo.limit && !f ? '<p class="faint" style="text-align:center;font-size:12.5px;margin-top:22px">Cloud: ' + (st.cinfo.bytes / 1024 ** 3).toFixed(2) + ' GB of ' + (st.cinfo.limit / 1024 ** 3).toFixed(0) + ' GB</p>' : ''); }
@@ -1136,11 +1283,7 @@ function srvSearch(q) { const S0 = st.sr; if (!q.trim()) { clearTimeout(srvSearc
     try { const j = await api('/v1/search?type=all&q=' + encodeURIComponent(q)); if (st.sr !== R) return; R.users = j.users || []; R.posts = j.posts || []; R.more = !!j.moreUsers; R.next = j.next || null; R.err = null; }
     catch (e) { if (st.sr !== R) return; R.users = []; R.posts = []; R.err = e.status === 503 ? 'Search isn’t available yet' : e.message; }
     R.busy = false; if (st.tab === 'search' && !st.acct && !st.uview) srPaint(); }, 250); }
-/* verification: the founders (@sxteenways and @tamed) get a red badge, "Founder of Compass"; everyone else who is verified gets the green one (owner) */
-const FOUNDERS = ['sxteenways', 'tamed'];
-function vSealM(x, n, cls) { if (!x) return ''; const f = !!(x.founder || FOUNDERS.includes(String(x.handle || '').toLowerCase())); if (!f && !x.verified) return ''; const t = f ? 'Founder of Compass' : 'Verified';
-  return '<span class="' + (cls || 'vs') + (f ? ' founder' : '') + '" title="' + t + '" aria-label="' + t + '">' + icn(I.seal, n) + '</span>'; }
-function pplRow(x) { return '<div class="ppl"><button class="ppl-m" data-uh="' + esc(x.handle) + '">' + avHTML(x.avatar, x.name || x.handle) + '<span><b>' + esc(x.name || x.handle) + ' ' + vSealM(x, 15) + '</b><small>@' + esc(x.handle) + (x.artist ? ' · ' + esc(x.artist) : '') + '</small></span></button>'
+function pplRow(x) { return '<div class="ppl"><button class="ppl-m" data-uh="' + esc(x.handle) + '">' + avHTML(x.avatar, x.name || x.handle) + '<span><b>' + esc(x.name || x.handle) + whoB(x, 15) + '</b><small>@' + esc(x.handle) + (x.artist ? ' · ' + esc(x.artist) : '') + '</small></span></button>'
   + (x.me ? '<span class="pf-fy">You</span>' : x.friend ? '<span class="pf-fy fr">Friends</span>' : x.followsYou ? '<span class="pf-fy">Follows you</span>' : '')
   + (x.me || !auth.currentUser ? '' : '<button class="btn sm ppl-fol' + (x.following ? ' on' : '') + '" data-ufol="' + esc(x.handle) + '">' + (x.following === 'ok' ? 'Following' : x.following === 'pending' ? 'Requested' : x.followsYou ? 'Follow back' : 'Follow') + '</button>') + '</div>'; }
 function pplWire(root, list, repaint) { root.querySelectorAll('[data-uh]').forEach(b => b.onclick = () => rGo('#/u/' + encodeURIComponent(b.dataset.uh)));
@@ -1229,9 +1372,9 @@ function renderProject(id) {
   clearTimeout(st.haveT); if (missing) st.haveT = setTimeout(() => { if (st.proj === id) { st.haveAt = 0; renderProject(id); } }, 5000);
   V.innerHTML = '<div class="phead"><button class="back" data-back="1">' + I.chevL + ' ' + (st.folder ? esc((colOf(st.folder) || {}).name || 'Folder') : 'Library') + '</button><button class="ib" id="pmore" aria-label="Project menu" title="More">' + I.more + '</button></div><div class="alb"><span class="art" style="' + colArt(c) + '"></span>' + logoImg(c, 'plogo') + '<h2>' + esc(c.name) + '</h2><p>' + esc((c.artists && c.artists[0]) || '') + (c.artists && c.artists[0] ? ' · ' : '') + T.length + (T.length === 1 ? ' song' : ' songs') + (missing ? ' · <span class="upl">' + (off ? (st.asked[id] ? 'waiting for your computer' : missing + ' on your computer · Computer offline') : missing + ' still uploading') + '</span>' : rel && local ? ' · <span class="upl hubon">On your computer · available while it is on</span>' : '') + '</p>'
     + '<div class="acts">' + (T.length > missing ? '<button class="rkey" id="dla" aria-label="Download" title="Download">' + I.dl + '</button><button class="rplay" id="pl" aria-label="Play" title="Play">' + I.play.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '</button><button class="rkey cdk" id="cdv" aria-label="CD Player" title="CD Player">' + I.mp.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '<span>CD</span></button>' : '') + (off && missing ? '<button class="btn ghost" id="ask">' + (st.asked[id] ? 'Requested' : 'Request from computer') + '</button>' : '') + (T.length > missing ? shwBtn('project', id, id, 'rkey', 'Share') : '') + '</div>'
-    + discGroups(c, T).map(g => (g.name ? '<p class="disc-h"><button class="disc-play" data-ps="' + T.indexOf(g.list.find(ready) || g.list[0]) + '" aria-label="Play ' + esc(g.name) + '">' + I.mp + '</button>' + esc(g.name) + '</p>' : '') + '<ol class="songs">' + g.list.map((t, n) => { const i = T.indexOf(t); return '<li class="has-more ' + (Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t) ? 'on' : '') + (ready(t) ? '' : ' wait') + '"><button data-ps="' + i + '" ' + (ready(t) ? '' : 'disabled') + '><span>' + (n + 1) + '</span>' + (srcOf(t) ? '<em class="srcwrap"><b>' + esc(t.title) + '</b>' + srcChip(t, '') + '</em>' : '<b>' + esc(t.title) + '</b>') + (cl(t) ? '<span></span>' : ready(t) ? '<small class="upl hubon">On your computer</small>' : '<small class="upl">' + (off ? 'Computer offline' : 'Uploading…') + '</small>') + '</button>' + (ready(t) ? '<button class="sdl" data-pdl="' + i + '" aria-label="Download ' + esc(t.title) + '">' + I.dl + '</button>' : '<span></span>') + (ready(t) ? shwBtn('track', t.id, id, 'sshr', 'Share ' + t.title) : '') + '<button class="smore" data-pmore="' + i + '" aria-label="Details for ' + esc(t.title) + '" title="Details">' + I.more + '</button></li>'; }).join('') + '</ol>').join('') + '</div>' + cutsHTML(c);
-  cutsWire(c); /* bh-addlib */ $('#pmore').onclick = () => phoneProjMenu(c, T.filter(ready)); if ($('#pl')) { $('#pl').onclick = () => { if (pageLive()) return A.paused ? A.play() : A.pause(); playCol(c, Math.max(0, T.findIndex(ready))); }; paintPl(); $('#cdv').onclick = () => openCD(discFor('col:' + id)); $('#dla').onclick = () => downloadCol(c, T.filter(ready)); }
-  dawWire(T); try { plinks(T.filter(ready).map(tkey)).catch(() => {}); } catch (e) { } V.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => playCol(c, +b.dataset.ps)); V.querySelectorAll('[data-pdl]').forEach(b => b.onclick = () => downloadCol(c, [T[+b.dataset.pdl]])); V.querySelectorAll('[data-pmore]').forEach(b => b.onclick = () => songMenu(c, T[+b.dataset.pmore])); /* ⋯: the song menu, the same as on a computer and the desktop app (bh-trackmenu); Details… is in it */
+    + discGroups(c, T).map(g => { const sRel = g.solo ? 'pd:' + id + ':' + g.id : ''; /* bh-instrumentals: a disc off album playback is its own list */ return (g.name ? '<p class="disc-h"><button class="disc-play" data-ps="' + T.indexOf(g.list.find(ready) || g.list[0]) + '" aria-label="Play ' + esc(g.name) + '">' + I.mp + '</button>' + esc(g.name) + (g.solo ? SOLO_NOTE : '') + '<span class="grow"></span><button class="more dmore" data-dmore="' + esc(g.id) + '" aria-label="Options for ' + esc(g.name) + '">' + I.more + '</button></p>' : '') + '<ol class="songs">' + g.list.map((t, n) => { const i = T.indexOf(t), nest = insNest(t); return '<li class="has-more ' + ((Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t)) || (sRel && qOn(sRel, t)) ? 'on' : '') + (ready(t) ? '' : ' wait') + '"' + (sRel ? ' data-qrel="' + sRel + '" data-qk="' + esc(tkey(t)) + '"' : '') + ' data-tid="' + esc(t.id) + '">' + (nest ? '<div class="psd" role="button" tabindex="0" data-ps="' + i + '">' : '<button data-ps="' + i + '" ' + (ready(t) ? '' : 'disabled') + '>') + '<span>' + (n + 1) + '</span>' + (srcOf(t) ? '<em class="srcwrap"><b>' + insTitle(t) + '</b>' + srcChip(t, '') + '</em>' : '<b>' + insTitle(t) + '</b>') + /* bh-srctag */ (cl(t) ? '<span></span>' : ready(t) ? '<small class="upl hubon">On your computer</small>' : '<small class="upl">' + (off ? 'Computer offline' : 'Uploading…') + '</small>') + (nest ? '</div>' : '</button>') + (ready(t) ? '<button class="sdl" data-pdl="' + i + '" aria-label="Download ' + esc(t.title) + '">' + I.dl + '</button>' : '<span></span>') + (ready(t) ? shwBtn('track', t.id, id, 'sshr', 'Share ' + t.title) : '') + '<button class="smore" data-pmore="' + i + '" aria-label="Details for ' + esc(t.title) + '" title="Details">' + I.more + '</button></li>'; }).join('') + '</ol>'; }).join('') + '</div>' + drawersHTML(c);
+  cutsWire(c); /* bh-addlib */ $('#pmore').onclick = () => phoneProjMenu(c, T.filter(ready)); if ($('#pl')) { $('#pl').onclick = () => { if (pageLive()) return A.paused ? A.play() : A.pause(); playCol(c, 0, true); }; paintPl(); $('#cdv').onclick = () => openCD(discFor('col:' + id)); $('#dla').onclick = () => downloadCol(c, T.filter(ready)); }
+  dawWire(T); try { plinks(T.filter(ready).map(tkey)).catch(() => {}); } catch (e) { } V.querySelectorAll('[data-ps]').forEach(b => b.onclick = e => { if (e.target.closest('.inst-of, .inst-chip')) return; playCol(c, +b.dataset.ps); }); V.querySelectorAll('[data-dmore]').forEach(b => b.onclick = () => { const g = edGroups(c, colTracks(c), true).find(x => x.id === b.dataset.dmore); if (!g) return; const R = g.list.filter(ready), sr = discSoloRow(c, g); sheet(g.name, [...(R.length ? [{ label: 'Play ' + g.name, icon: I.play, run: () => playCol(c, T.indexOf(R[0])) }] : []), ...(sr ? [sr] : [])]); }); /* bh-instrumentals: a disc's ⋯ */ V.querySelectorAll('[data-pdl]').forEach(b => b.onclick = () => downloadCol(c, [T[+b.dataset.pdl]])); V.querySelectorAll('[data-pmore]').forEach(b => b.onclick = () => songMenu(c, T[+b.dataset.pmore])); /* ⋯: the song menu, the same as on a computer and the desktop app (bh-trackmenu); Details… is in it */
   if ($('#ask')) $('#ask').onclick = async () => { // the songs are only on a computer: ask it to send them to the cloud on its next sync
     try { const u = auth.currentUser, h = { Authorization: 'Bearer ' + await u.getIdToken(), 'Content-Type': 'application/json' }; const q = await (await fetch('/v1/cloud/requests', { headers: h })).json(); const list = (q.requests || []).filter(x => x.id !== id); list.push({ id, at: Date.now() });
       const r = await fetch('/v1/cloud/requests', { method: 'PUT', headers: h, body: JSON.stringify(list) }); if (!r.ok) throw new Error('Error ' + r.status); st.asked[id] = true; toast('Asked your computer to send ' + c.name + ' to the cloud.'); renderProject(id); } catch (e) { report('download-ask', e); toast("Couldn't ask: " + (e.message || e)); } }; }
@@ -1252,7 +1395,7 @@ function moreSheet(k) { const x = findItem(k); if (!x) return; const rows = [];
       if (up) mv.push({ label: 'Out of ' + up.name, icon: I.chevL, run: () => fOut(c) }); F.forEach(f => mv.push({ label: f.name, icon: I.lib, run: () => { edOp({ op: 'moveIntoFolder', colId: c.id, folderId: f.id }); render(); toast(c.name + ' added to ' + f.name); } }));
       rows.push({ label: 'Move project', icon: PMI.folder, disabled: !mv.length, run: () => sheet('Move ' + c.name + ' to', mv) });
       rows.push({ label: 'Duplicate project', icon: PMI.copy, run: () => { const id = edId() + edId(); edOp({ op: 'duplicateProject', colId: c.id, newId: id }); render(); toast('Duplicated ' + c.name + ' (same songs)'); } });
-      rows.push({ sep: 1 }, { label: 'Delete project', icon: PMI.trash, danger: 1, run: () => edDelete(c) }); } }
+      rows.push({ sep: 1 }, ...(c.mine ? [] : [{ label: 'Move to Undesignated…', icon: I.x, run: () => projUndes(c) }]), { label: 'Delete project', icon: PMI.trash, danger: 1, run: () => edDelete(c) }); } } /* bh-instrumentals: Move to Undesignated */
   else { rows.push({ label: 'Play', icon: I.play, run: () => playItem(x) }, { label: 'Open CD Player', icon: I.mp, run: () => openCD(discFor(k)) }, { label: 'Export', icon: I.dl, run: () => x.kind === 'dig' ? downloadAlbum(st.mine.find(t => t.release === x.id)) : downloadCol(colOf(x.id)) }); } /* no Open row: tapping the item opens it */
   sheet(x.title, rows); }
 function settingsSheet() { const sk = themePick(), loc = localStorage.getItem('tone') || (st.prof || {}).tone || 'auto';
@@ -1260,6 +1403,7 @@ function settingsSheet() { const sk = themePick(), loc = localStorage.getItem('t
     { head: 'Playback and cloud' }, { label: 'Playback sync: ' + (hubSyncOn() ? 'On' : 'Off'), icon: DEVI, run: () => { const on = !hubSyncOn(); try { localStorage.setItem('compass.hubSync', on ? '1' : '0'); } catch (e) { } hubResync(); toast(on ? 'Playback sync is on' : 'Playback sync is off'); } }, { label: 'Cloud library settings', icon: I.lib, run: () => auth.currentUser ? csOpen() : signIn() }, { label: 'Get desktop app', icon: I.gear, run: getAppSheet },
     { head: 'Light or dark' }, ...[['auto', 'Match this phone'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => ({ label: l, on: loc === k, run: () => { localStorage.setItem('tone', k); applyTheme(); render(); } })),
     { label: 'Undesignated drawer: ' + (cutsOff() ? 'Off' : 'On'), icon: I.lib, run: () => { try { if (cutsOff()) localStorage.removeItem('cutsOff'); else localStorage.setItem('cutsOff', '1'); } catch (e) { } render(); toast(cutsOff() ? 'Undesignated drawers hidden' : 'Undesignated drawers shown'); } }, /* bh-addlib */
+    { label: 'Instrumentals drawer: ' + (instOff() ? 'Off' : 'On'), icon: I.lib, run: () => { try { if (instOff()) localStorage.removeItem('instOff'); else localStorage.setItem('instOff', '1'); } catch (e) { } render(); toast(instOff() ? 'Instrumentals drawers hidden' : 'Instrumentals drawers shown'); } }, /* bh-instrumentals */
     { label: 'Use my desktop theme', icon: I.logo.replace(/30/g, '20'), run: () => { localStorage.removeItem('skin'); localStorage.removeItem('tone'); applyTheme(); render(); toast('Following your desktop theme'); } },
     { head: 'Now Playing' }, { label: '3D CD on Now Playing', on: np3dOn(), icon: I.mp.replace(/width="\\d+" height="\\d+"/, 'width="20" height="20"'), run: () => { localStorage.setItem('np3d', np3dOn() ? '0' : '1'); toast(np3dOn() ? '3D CD on Now Playing is on' : '3D CD on Now Playing is off'); if (!$('#np').hidden) npPaint(true); } },
     { head: 'Cloud library' }, { label: 'Cloud library', icon: I.lib, run: () => { if (!auth.currentUser) return signIn(); csOpen(); } }, /* bh-cloudset */
@@ -1472,7 +1616,7 @@ async function dswAct(a, b) { const c = DSW.c, t = DSW.t; if (!c || !t) return;
   if (a === 'dup') return songDupSheet(c, t);
   if (a === 'tools') { const T = colTracks(c), here = edDiscOf(c, t.id), rows = [{ label: 'Rename', icon: EI.pen, run: () => { dswClose(); edRename(c, t.id); } }];
     if ((c.discs || []).length > 1) edGroups(c, T, true).filter(g => g.id !== here).forEach(g => rows.push({ label: 'Move to ' + g.name, icon: I.cd, run: () => { edMoveDisc(c, t.id, g.id); dswRe(); } }));
-    if ((c.tracks || []).includes(t.id)) rows.push({ label: 'Move to undesignated', icon: I.x, run: () => { dswClose(); cutsIn(c, t); } }); /* bh-addlib */
+    if ((c.tracks || []).includes(t.id)) rows.push({ label: 'Move to undesignated', icon: I.x, run: () => { dswClose(); cutsIn(c, t); } }, { label: 'Move to instrumentals', icon: PMI.link, run: () => { dswClose(); insIn(c, t); } }); /* bh-addlib, bh-instrumentals */
     return sheet(t.title, rows); }
   if (a === 'remove') { edOp({ op: 'removeTrack', colId: c.id, trackId: t.id }); toast('Removed ' + t.title + (ED.web ? '' : '. It stays in Songs on your computer.')); dswClose(); return renderProject(c.id); }
   if (a === 'chip') { DSW.edit = b.dataset.k; DSW.ren = null; return dswOpen(c, t, 'info'); }
@@ -1601,11 +1745,12 @@ document.addEventListener('click', function (e) { const b = e.target.closest && 
 
 /* ---------- playback ---------- */
 function openItem(x) { if (x.kind === 'dig') { st.open = x.id; st.proj = null; } else if (x.kind === 'folder') { st.folder = x.id; } else if (x.kind === 'col') { st.proj = x.id; st.open = null; } render(); V.scrollTop = 0; }
-function playItem(x) { if (x.kind === 'dig') { const t = st.mine.find(m => m.release === x.id); if (sealedT(t)) return openItem(x); /* sealed: its page, with Open album */ if (t) playAlbum(t, 0); } else if (x.kind === 'col') { const c = colOf(x.id); if (c) playCol(c, 0); } else if (x.kind === 'folder') { const f = colOf(x.id); if (f) playFolder(f); } }
+function playItem(x) { if (x.kind === 'dig') { const t = st.mine.find(m => m.release === x.id); if (sealedT(t)) return openItem(x); /* sealed: its page, with Open album */ if (t) playAlbum(t, 0); } else if (x.kind === 'col') { const c = colOf(x.id); if (c) playCol(c, 0, true); } else if (x.kind === 'folder') { const f = colOf(x.id); if (f) playFolder(f); } }
 function sealedStop(t, e) { if (e && e.sealed && t) t.redeemed = null; if (!sealedT(t)) return false; st.open = t.release; st.proj = null; render(); V.scrollTop = 0; toast('Open this album first'); return true; } /* a sealed copy: its page, where Open album is */
 async function playAlbum(t, i) { if (sealedStop(t)) return; if (hubDrive() && !HUB.here) { const L = t.files.filter(n => !isImg(n)); hubCtl('play', { colId: 'r:' + t.release, trackIds: L.map((n, k) => 'r:' + t.release + ':' + k), index: i }); return; } /* bh-connect2: another device is the player */ try { if (Q.rel !== t.release) { const r = await api('/v1/stream', { release: t.release }); Q = { rel: t.release, t: { title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(t.release) + "')", cover: location.origin + coverUrl(t.release) }, list: t.files.filter(n => !isImg(n)).map((n, k) => ({ n: song(n), url: r.urls[n], file: n, id: 'r:' + t.release + ':' + k })), i: -1 }; } playAt(i); } catch (e) { if (!sealedStop(t, e)) toast(e.message); } }
-async function playCol(c, i) { if (hubDrive() && !HUB.here) { hubCtl('play', { colId: c.id, trackIds: colTracks(c).map(t => t.id), index: i }); return; } /* bh-connect: another device is the player */ try { { const T0 = colTracks(c); if (Q.rel === 'p:' + c.id && T0[i]) { const j = Q.list.findIndex(x => x.k === tkey(T0[i])); if (j >= 0) return playAt(j); } } /* same project: no network trip, instant */ const T = colTracks(c), have = st.have || {}, rl = relayable(c), R = T.filter(t => have[tkey(t)] !== false || rl); if (!R.length) return toast(c.inCloud === false ? 'Computer offline. These songs are on your computer only.' : 'These songs have not been uploaded to the cloud'); await plinks(R.map(tkey));
-  Q = { rel: 'p:' + c.id, t: { title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), cover: (st.clinks || {})['art:' + c.cover] || '' }, list: R.map(t => ({ n: t.title, k: tkey(t), id: t.id, url: have[tkey(t)] === false ? null : st.plinks[tkey(t)], relay: have[tkey(t)] === false, ext: t.ext })), i: -1 }; if (T[i] && R.indexOf(T[i]) < 0 && R.length) toast(T[i].title + ' isn’t in your cloud yet, so ' + R[0].title + ' plays first. Open Compass Music Player on your computer to upload it.'); /* owner: it looked like it played the wrong disc */ playAt(Math.max(0, R.indexOf(T[i]))); } catch (e) { toast(e.message); } }
+async function playCol(c, i, whole) { if (whole || !(i >= 0)) i = albFirst(c); const t0 = colTracks(c)[i]; { const sd = t0 && soloOf(c, t0.id); if (sd) { const g = edGroups(c, colTracks(c), true).find(x => x.id === sd.id), ids = g.list.map(t => t.id); return playIds(c, ids, ids.indexOf(t0.id), 'pd:' + c.id + ':' + sd.id, c.name + ' · ' + g.name); } } /* bh-instrumentals: a disc off album playback plays alone */
+  if (hubDrive() && !HUB.here) { const A0 = albT(c); hubCtl('play', { colId: c.id, trackIds: A0.map(t => t.id), index: Math.max(0, A0.indexOf(t0)) }); return; } /* bh-connect: another device is the player */ try { { const T0 = colTracks(c); if (Q.rel === 'p:' + c.id && T0[i]) { const j = Q.list.findIndex(x => x.k === tkey(T0[i])); if (j >= 0) return playAt(j); } } /* same project: no network trip, instant */ const T = albT(c), have = st.have || {}, rl = relayable(c), R = T.filter(t => have[tkey(t)] !== false || rl); if (!R.length) return toast(c.inCloud === false ? 'Computer offline. These songs are on your computer only.' : 'These songs have not been uploaded to the cloud'); await plinks(R.map(tkey));
+  Q = { rel: 'p:' + c.id, t: { title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), cover: (st.clinks || {})['art:' + c.cover] || '' }, list: R.map(t => ({ n: t.title, k: tkey(t), id: t.id, url: have[tkey(t)] === false ? null : st.plinks[tkey(t)], relay: have[tkey(t)] === false, ext: t.ext })), i: -1 }; if (t0 && R.indexOf(t0) < 0 && R.length) toast(t0.title + ' isn’t in your cloud yet, so ' + R[0].title + ' plays first. Open Compass Music Player on your computer to upload it.'); /* owner: it looked like it played the wrong disc */ playAt(Math.max(0, R.indexOf(t0))); } catch (e) { toast(e.message); } }
 /* like Spotify / Apple Music: tapping the song that's playing starts it over at once (no reload); the page never rebuilds, only the playing row's highlight moves */
 /* the Compass disc mark as a mask, filled with polished silver (the song's CD in the Details sheet) */
 const cmarkMask = () => cmarkMask.v || (cmarkMask.v = "url('data:image/svg+xml," + encodeURIComponent(I.mp.replace(/<svg [^>]*?viewBox/, '<svg xmlns="http://www.w3.org/2000/svg" viewBox').replace(/currentColor/g, '#000').replace(/stroke-width="[0-9.]+"/, 'stroke-width="9.5"')) + "')");
@@ -1624,6 +1769,8 @@ new MutationObserver(() => { if (document.querySelector('[data-playk]:not([data-
 function markPlaying(nudge) { paintCards(); const on = Q.i >= 0 && Q.list[Q.i]; V.querySelectorAll('.songs li.on, .pw-row.on').forEach(x => x.classList.remove('on', 'paused')); if (!on) return; let el = null;
   if (st.open && Q.rel === st.open) { const b = V.querySelector('.songs [data-song="' + Q.i + '"]'); el = b && b.closest('li'); }
   else if (st.proj && Q.rel === 'p:' + st.proj) { const c = colOf(st.proj), T = c ? colTracks(c) : [], j = T.findIndex(t => tkey(t) === on.k); if (j >= 0) { const b = V.querySelector('.songs [data-ps="' + j + '"]'); el = (b && b.closest('li')) || V.querySelector('.pw-row[data-tid="' + CSS.escape(T[j].id) + '"]'); } }
+  if (!el && Q.rel) el = [...V.querySelectorAll('[data-qrel]')].find(r => r.dataset.qrel === Q.rel && r.dataset.qk === on.k) || null; /* bh-instrumentals: a drawer, a solo disc, Library › Undesignated */
+  V.querySelectorAll('[data-qrel].on').forEach(x => { if (x !== el) x.classList.remove('on', 'paused'); });
   if (el) { el.classList.add('on'); el.classList.toggle('paused', A.paused); if (nudge) nudgeRow(el); } paintPl(); }
 function restartNow() { A.currentTime = 0; if (A.paused) A.play().catch(() => {}); mini(); markPlaying(true); cdRefresh(); }
 function playAt(i) { if (i < 0 || i >= Q.list.length) return; { const x = Q.list[i]; if (x.relay && !x.url) { Q.i = i; mini(); relayUrl(x.k, x.n).then(u => { x.url = u; if (Q.list[Q.i] === x) { A.src = u; A.play().catch(() => {}); mini(); if (st.open || st.proj) markPlaying(true); } }).catch(e => toast(e.message)); return; } } /* bh-connect: only on your computer */ if (i === Q.i && A.src && A.readyState > 0) { if (A.paused) { A.play().catch(() => {}); return; } return restartNow(); } /* like the desktop: the paused song resumes, the playing song starts over */ Q.i = i; A.src = Q.list[i].url; A.play().catch(() => {}); mini(); if (st.open || st.proj) markPlaying(true); cdRefresh();
@@ -1689,7 +1836,7 @@ const fmt = s => { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + Str
 function discs() { return sorted(items().filter(x => x.kind !== 'folder')).map(x => discFor(x.kind + ':' + x.id)).filter(Boolean); }
 function discFor(k) { const [kind, ...r] = String(k).split(':'), id = r.join(':');
   if (kind === 'dig') { const t = (st.mine || []).find(m => m.release === id); if (!t || sealedT(t)) return null; /* sealed albums are not discs yet */ return { key: 'dig:' + id, rel: id, title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(id) + "')", songs: t.files.filter(n => !isImg(n)).map(song), back: '/v1/store/' + encodeURIComponent(id) + '/cd/tray', kit: (() => { const r = (st.store || []).find(x => x.id === id); return r && r.cdkit && r.cdkit.keys ? { keys: r.cdkit.keys, base: '/v1/store/' + encodeURIComponent(id) + '/cd/' } : null; })(), model: (() => { const r = (st.store || []).find(x => x.id === id); return !st.store || (r && r.cdkit && r.cdkit.model) || !r ? '/v1/store/' + encodeURIComponent(id) + '/cd/model' : null; })(), play: i => playAlbum(t, i) }; }
-  const c = colOf(id); if (!c) return null; return { key: 'col:' + id, rel: 'p:' + id, title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), songs: colTracks(c).map(t => t.title), back: null, artKey: c.cover ? 'art:' + c.cover : null, model: () => links(['cd3d:' + id], true).then(L => L['cd3d:' + id] || null).catch(() => null), modelKey: 'cd3d:' + id, vin: vinOf(c), blank: blankOf(c), play: i => playCol(c, i) }; }
+  const c = colOf(id); if (!c) return null; return { key: 'col:' + id, rel: 'p:' + id, title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), songs: colTracks(c).map(t => t.title), back: null, artKey: c.cover ? 'art:' + c.cover : null, model: () => links(['cd3d:' + id], true).then(L => L['cd3d:' + id] || null).catch(() => null), modelKey: 'cd3d:' + id, vin: vinOf(c), blank: blankOf(c), play: (i, whole) => playCol(c, i, whole) }; }
 /* bh-blank-panels: the CD parts left blank on the computer (their Insert turned off). The computer's model already leaves them out;
    the case made here from the cover (before that model is in the cloud) leaves them out too: no booklet, no inside, no back card, a bare silver disc */
 function blankOf(c) { const D = st.cloud && st.cloud.cd && st.cloud.cd.designs && st.cloud.cd.designs[c.id]; return D ? ['front', 'inside', 'tray', 'disc'].filter(k => D[k] && D[k].off === true) : []; } // the desktop app uploads each project's real case (and its vinyl: vinOf)
@@ -1905,7 +2052,7 @@ function openCD(d, fromGrid) { const c0 = $('#cd'); c0.classList.remove('grid-on
   if (d.back) { const im = new Image(); im.onload = () => { const b = $('#cdback'); if (b) { b.style.backgroundImage = "url('" + im.src + "')"; b.classList.add('kit'); } }; im.src = d.back; }
   if ($('#dprev')) { $('#dprev').onclick = () => openCD(L[(at - 1 + L.length) % L.length]); $('#dnext').onclick = () => openCD(L[(at + 1) % L.length]); }
   $('#cdprev').onclick = () => (A.currentTime > 3 ? (A.currentTime = 0) : playAt(Q.i - 1)); $('#cdnext').onclick = () => playAt(Q.i + 1);
-  $('#cdpp').onclick = () => { if (Q.rel !== d.rel || Q.i < 0) return d.play(0); A.paused ? A.play() : A.pause(); }; // Load disc: this disc plays from the top
+  $('#cdpp').onclick = () => { if (Q.rel !== d.rel || Q.i < 0) return d.play(0, true); A.paused ? A.play() : A.pause(); }; // Load disc: this disc plays from the top
   tlWire($('#cdtl'), () => Q.rel === d.rel && Q.i >= 0); pbMarks(); cdSync(); /* bh-playerbar: the thin timeline; it only moves the song when this disc plays */
   const size = () => { const w = Math.round(Math.min(innerWidth * .74, 340, innerHeight * .4)), cs = c.querySelector('.case'); if (cs) { cs.style.setProperty('--w', w + 'px'); cs.style.setProperty('--h', Math.round(w * .88) + 'px'); cs.style.setProperty('--d', Math.round(w * .075) + 'px'); } }; size(); onresize = size;
   let rx = -6, ry = -22, sx, sy, dragging = false, spin = true; const o = $('#co'), set = () => { o.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)'; cdRot.rx = rx; cdRot.ry = ry; cdRot.n++; }; set(); cd3d(c, d, fm); /* every disc is 3D: the editor's case when it's in the cloud, otherwise one made from the cover (a vinyl: the jacket and record) */
@@ -1968,12 +2115,12 @@ function edApply(L, o) { L.cols = L.cols || []; L.tracks = L.tracks || []; if (F
     case 'renameProject': if (c) c.name = o.name; break;
     case 'pinProject': if (c) c.pinned = !!o.on; break;
     case 'duplicateProject': if (c && o.newId && !L.cols.some(x => x.id === o.newId)) { const d = JSON.parse(JSON.stringify(c)); d.id = o.newId; d.name = c.name + ' (copy)'; d.created = o.at || Date.now(); delete d.pinned; delete d.parent; L.cols.splice(L.cols.indexOf(c) + 1, 0, d); const f = c.parent && L.cols.find(x => x.id === c.parent); if (f && Array.isArray(f.kids)) { f.kids.push(d.id); d.parent = f.id; } } break;
-    case 'setProjectMeta': if (c) { const f = o.fields || {}; if (f.artists) c.artists = f.artists; if (f.type) c.type = f.type; if ('targetDate' in f) { c.targetDate = f.targetDate; c.released = !!f.targetDate; } if ('desc' in f) c.desc = f.desc; if ('cutsHidden' in f) c.cutsHidden = !!f.cutsHidden; if (typeof f.source === 'string' && /^https:\\/\\/(www\\.)?untitled\\.stream\\//i.test(f.source)) c.source = f.source; if ('noCloud' in f) { c.local = !!f.noCloud; c.cloud = !f.noCloud; } if (f.meta) c.meta = { ...(c.meta || {}), ...f.meta }; } break;
+    case 'setProjectMeta': if (c) { const f = o.fields || {}; if (f.artists) c.artists = f.artists; if (f.type) c.type = f.type; if ('targetDate' in f) { c.targetDate = f.targetDate; c.released = !!f.targetDate; } if ('desc' in f) c.desc = f.desc; if ('cutsHidden' in f) c.cutsHidden = !!f.cutsHidden; if ('instHidden' in f) c.instHidden = !!f.instHidden; if (typeof f.source === 'string' && /^https:\\/\\/(www\\.)?untitled\\.stream\\//i.test(f.source)) c.source = f.source; if ('noCloud' in f) { c.local = !!f.noCloud; c.cloud = !f.noCloud; } if (f.meta) c.meta = { ...(c.meta || {}), ...f.meta }; } break;
     case 'addCover': case 'setCover': if (c) { c.covers = c.covers || []; if (!c.covers.some(x => x.id === o.coverId)) c.covers.push({ id: o.coverId, added: o.at || Date.now() }); if (o.op === 'setCover') c.cover = o.coverId; } break;
     case 'setLogo': if (c) { if (o.logoId) c.logo = 'logo:' + o.logoId; else delete c.logo; } break; /* bh-plogo */
     case 'removeCover': if (c) { c.covers = (c.covers || []).filter(x => x.id !== o.coverId); if (c.cover === o.coverId) c.cover = c.covers.length ? c.covers[c.covers.length - 1].id : null; } break;
     case 'deleteProject': if (c) { L.cols = L.cols.filter(x => x !== c); L.cols.forEach(x => { if (Array.isArray(x.kids)) x.kids = x.kids.filter(k => k !== c.id); }); } break;
-    case 'addTrack': if (o.track) { if (!L.tracks.some(x => x.id === o.track.id)) L.tracks.push({ status: 'demo', versions: [], ...o.track }); if (c) { c.tracks = c.tracks || []; if (!c.tracks.includes(o.track.id)) c.tracks.push(o.track.id); if (o.disc && (c.discs || []).length > 1 && c.discs.some(d => d.id === o.disc)) { discs(); c.discOf[o.track.id] = o.disc; } } } break;
+    case 'addTrack': if (o.track) { if (!L.tracks.some(x => x.id === o.track.id)) L.tracks.push({ status: 'demo', versions: [], ...o.track }); if (c) { c.tracks = c.tracks || []; if (o.inst) { if (!c.tracks.includes(o.track.id)) { c.cuts = (c.cuts || []).filter(x => x !== o.track.id); c.inst = (c.inst || []).filter(x => x !== o.track.id); c.inst.push(o.track.id); } } else if (!c.tracks.includes(o.track.id)) c.tracks.push(o.track.id); if (!o.inst && o.disc && (c.discs || []).length > 1 && c.discs.some(d => d.id === o.disc)) { discs(); c.discOf[o.track.id] = o.disc; } } } break;
     case 'renameTrack': if (t) t.title = o.title; break;
     case 'clearSource': if (srcOf(t)) t.from = null; break; /* bh-srctag: Remove tag */
     /* bh-addlib: a song added from a share link; the drawer of songs made for a project that aren't on its tracklist (c.cuts) */
@@ -1981,13 +2128,30 @@ function edApply(L, o) { L.cols = L.cols || []; L.tracks = L.tracks || []; if (F
     case 'moveToCuts': if (c && t) { c.tracks = (c.tracks || []).filter(x => x !== o.trackId); if (c.discOf) delete c.discOf[o.trackId]; c.cuts = (c.cuts || []).filter(x => x !== o.trackId); c.cuts.push(o.trackId); } break;
     case 'moveFromCuts': if (c && t) { c.cuts = (c.cuts || []).filter(x => x !== o.trackId); c.tracks = c.tracks || []; if (!c.tracks.includes(o.trackId)) c.tracks.push(o.trackId); if (o.disc && (c.discs || []).length > 1 && c.discs.some(d => d.id === o.disc)) { discs(); c.discOf[o.trackId] = o.disc; } } break;
     case 'setTrackMeta': if (t) { const f = o.fields || {}; ['artist', 'bpm', 'key', 'status', 'lyrics'].forEach(k => { if (k in f) t[k] = f[k]; }); if (f.meta) t.meta = { ...(t.meta || {}), ...f.meta }; } break;
-    case 'removeTrack': if (c) { c.tracks = (c.tracks || []).filter(x => x !== o.trackId); if (c.discOf) delete c.discOf[o.trackId]; } break;
+    case 'removeTrack': if (c) { c.tracks = (c.tracks || []).filter(x => x !== o.trackId); c.cuts = (c.cuts || []).filter(x => x !== o.trackId); if (c.inst) c.inst = c.inst.filter(x => x !== o.trackId); if (c.discOf) delete c.discOf[o.trackId]; } break; /* bh-instrumentals: out of its drawers too */
     case 'reorder': if (c) { const inC = new Set(c.tracks || []), ord = (o.order || []).filter(id => inC.has(id)), k = new Set(ord); c.tracks = [...ord, ...(c.tracks || []).filter(id => !k.has(id))]; } break;
     case 'moveTrackDisc': if (c && (c.discs || []).length > 1 && c.discs.some(d => d.id === o.discId)) { discs(); c.discOf[o.trackId] = o.discId; } break;
     case 'addDisc': if (c && !(c.discs || []).some(d => d.id === o.discId)) { discs(o.firstId); c.discs.push({ id: o.discId, name: o.name || '' }); } break;
     case 'renameDisc': if (c) { const d = (c.discs || []).find(x => x.id === o.discId); if (d) d.name = o.name; } break;
     case 'moveDisc': if (c && (c.discs || []).length > 1) { const D = c.discs, i = D.findIndex(d => d.id === o.discId), j = i + (o.dir < 0 ? -1 : 1); if (i >= 0 && j >= 0 && j < D.length) { const f = D[0].id; c.discOf = c.discOf || {}; (c.tracks || []).forEach(id => { if (!c.discOf[id]) c.discOf[id] = f; }); [D[i], D[j]] = [D[j], D[i]]; } } break;
     case 'removeDisc': if (c && (c.discs || []).length > 1) { const D = c.discs, i = D.findIndex(d => d.id === o.discId); if (i >= 0) { const f = D[0].id, to = D[i ? i - 1 : 1]; c.discOf = c.discOf || {}; (c.tracks || []).forEach(id => { if (!c.discOf[id]) c.discOf[id] = f; }); Object.keys(c.discOf).forEach(id => { if (c.discOf[id] === o.discId) c.discOf[id] = to.id; }); D.splice(i, 1); if (D.length < 2) { delete c.discs; delete c.discOf; } } } break;
+    /* bh-instrumentals: the same rules as the desktop (webEditApply): Instrumentals drawer, links, discs off album playback, Library › Undesignated */
+    case 'moveToInst': if (c && t) { c.tracks = (c.tracks || []).filter(x => x !== o.trackId); c.cuts = (c.cuts || []).filter(x => x !== o.trackId); if (c.discOf) delete c.discOf[o.trackId]; c.inst = (c.inst || []).filter(x => x !== o.trackId); c.inst.push(o.trackId); } break;
+    case 'moveFromInst': if (c && t && (c.inst || []).includes(o.trackId)) { c.inst = c.inst.filter(x => x !== o.trackId); if (o.to === 'cuts') { c.tracks = (c.tracks || []).filter(x => x !== o.trackId); c.cuts = (c.cuts || []).filter(x => x !== o.trackId); c.cuts.push(o.trackId); } else { c.cuts = (c.cuts || []).filter(x => x !== o.trackId); c.tracks = c.tracks || []; if (!c.tracks.includes(o.trackId)) c.tracks.push(o.trackId); if (o.disc && (c.discs || []).length > 1 && c.discs.some(d => d.id === o.disc)) { discs(); c.discOf[o.trackId] = o.disc; } } } break;
+    case 'linkInst': if (t && o.songId !== t.id && L.tracks.some(x => x.id === o.songId)) { t.instOf = Array.isArray(t.instOf) ? t.instOf : []; if (!t.instOf.includes(o.songId)) t.instOf.push(o.songId); } break;
+    case 'unlinkInst': if (t && Array.isArray(t.instOf)) { t.instOf = t.instOf.filter(x => x !== o.songId); if (!t.instOf.length) delete t.instOf; } break;
+    case 'setDiscPlay': if (c) { const d = (c.discs || []).find(x => x.id === o.discId); if (d) { if (o.on) delete d.solo; else d.solo = true; } } break;
+    case 'newCutFolder': { L.cutDirs = Array.isArray(L.cutDirs) ? L.cutDirs : []; if (!L.cutDirs.some(f => f.id === o.folderId)) { const ids = (o.trackIds || []).filter(id => L.tracks.some(x => x.id === id)); L.cutDirs.forEach(f => { f.ids = (f.ids || []).filter(x => !ids.includes(x)); }); L.cutDirs.push({ id: o.folderId, name: o.name, ids, at: o.at || Date.now() }); } break; }
+    case 'renameCutFolder': { const f = (L.cutDirs || []).find(x => x.id === o.folderId); if (f) f.name = o.name; break; }
+    case 'deleteCutFolder': { const f = (L.cutDirs || []).find(x => x.id === o.folderId); if (f) { L.cutDirs = L.cutDirs.filter(x => x !== f); L.cutLoose = Array.isArray(L.cutLoose) ? L.cutLoose : []; (f.ids || []).forEach(id => { if (!udHomeL(L, id) && !L.cutLoose.includes(id)) L.cutLoose.push(id); }); } break; }
+    case 'moveToCutFolder': if (t) { L.cutDirs = Array.isArray(L.cutDirs) ? L.cutDirs : []; L.cutLoose = Array.isArray(L.cutLoose) ? L.cutLoose : []; const f = o.folderId && L.cutDirs.find(x => x.id === o.folderId), was = L.cutDirs.some(x => (x.ids || []).includes(t.id));
+      if (f) { L.cutDirs.forEach(x => { x.ids = (x.ids || []).filter(y => y !== t.id); }); f.ids.push(t.id); L.cutLoose = L.cutLoose.filter(x => x !== t.id || !!udHomeL(L, t.id)); } else if (!o.folderId && was) { L.cutDirs.forEach(x => { x.ids = (x.ids || []).filter(y => y !== t.id); }); if (!udHomeL(L, t.id) && !L.cutLoose.includes(t.id)) L.cutLoose.push(t.id); } } break;
+    case 'cutFolderToProject': { const f = (L.cutDirs || []).find(x => x.id === o.folderId); if (f && o.newId && !L.cols.some(x => x.id === o.newId)) { const ids = (f.ids || []).filter(id => L.tracks.some(x => x.id === id)), home = ids.map(id => udHomeL(L, id)).find(Boolean);
+      ids.forEach(id => udClearL(L, id)); L.cutDirs = L.cutDirs.filter(x => x !== f); const h = Math.floor(Math.random() * 360); L.cols.push({ id: o.newId, name: f.name, type: 'album', artists: home && home.artists ? [...home.artists] : [], tracks: ids, covers: [], cover: null, h1: h, h2: (h + 70) % 360, created: o.at || Date.now(), inCloud: true, vis: 'private' }); } break; }
+    case 'projectToCutFolder': if (c && !c.archived) { L.cutDirs = Array.isArray(L.cutDirs) ? L.cutDirs : []; if (!L.cutDirs.some(f => f.id === o.folderId)) { const ids = [...new Set([...colTracksL(L, c), ...(c.cuts || []).filter(id => !(c.tracks || []).includes(id))])].filter(id => L.tracks.some(x => x.id === id));
+      L.cutDirs.forEach(f => { f.ids = (f.ids || []).filter(x => !ids.includes(x)); }); L.cutDirs.push({ id: o.folderId, name: o.name || udUniq(L, c.name + ' (undesignated)'), ids, at: o.at || Date.now() }); L.cutLoose = (L.cutLoose || []).filter(x => !ids.includes(x)); c.archived = true; } } break;
+    case 'undesToProject': if (c && t) { udClearL(L, t.id); c.tracks = c.tracks || []; if (!c.tracks.includes(t.id)) c.tracks.push(t.id); } break;
+    case 'undesRemove': if (t) udClearL(L, t.id); break;
     /* versions (bh-details): the same t.versions / t.ver as the desktop */
     case 'addVersion': if (t && o.version && !(t.versions || []).some(v => v.id === o.version.id)) t.versions = (t.versions || []).concat([o.version]); break;
     case 'setActiveVersion': if (t && (o.versionId === t.id || (t.versions || []).some(v => v.id === o.versionId))) t.ver = o.versionId; break;
@@ -2021,13 +2185,13 @@ addEventListener('online', () => edFlush());
 const AUDIO_EXT = ['mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg', 'opus', 'aif', 'aiff'], extOf = n => String(n).split('.').pop().toLowerCase();
 const isAudio = f => String(f.type || '').indexOf('audio/') === 0 || AUDIO_EXT.includes(extOf(f.name));
 const edErrText = e => e.status === 413 ? 'Your cloud storage is full. Free up space or choose a larger plan, then try again.' : (e.message || 'Upload failed');
-function edAddFiles(c, files, disc) { files = [...files]; const L = files.filter(isAudio).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+function edAddFiles(c, files, disc, inst) { files = [...files]; const L = files.filter(isAudio).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   if (!L.length) return toast('Choose audio files (MP3, WAV, FLAC, M4A or OGG)'); if (files.length > L.length) toast(files.length - L.length === 1 ? '1 file wasn’t audio and was skipped' : (files.length - L.length) + ' files weren’t audio and were skipped');
   const i = st.cinfo, need = L.reduce((a, f) => a + f.size, 0);
   if (i && i.canUpload === false) { ED.warn = i.plan === 'trial' ? 'Your free cloud trial has ended. Choose a plan to continue uploading.' : 'Your cloud plan has ended. Choose a plan to continue uploading.'; return renderProject(c.id); }
   if (i && i.limit && i.bytes + need > i.limit) { ED.warn = 'These songs need ' + edBytes(need) + ', but your cloud has ' + edBytes(Math.max(0, i.limit - i.bytes)) + ' available. Free up space or choose a larger plan.'; return renderProject(c.id); }
   if (document.activeElement && V.contains(document.activeElement)) document.activeElement.blur(); /* a name being typed is saved first */
-  ED.stop = false; ED.warn = ''; for (const f of L) { const id = edId(); ED.ups[id] = { id, colId: c.id, file: f, name: song(f.name) || f.name, size: f.size, ext: AUDIO_EXT.includes(extOf(f.name)) ? extOf(f.name) : 'mp3', pct: 0, state: 'wait', disc, seq: ++ED.seq }; ED.upq.push(id); }
+  ED.stop = false; ED.warn = ''; for (const f of L) { const id = edId(); ED.ups[id] = { id, colId: c.id, file: f, name: song(f.name) || f.name, size: f.size, ext: AUDIO_EXT.includes(extOf(f.name)) ? extOf(f.name) : 'mp3', pct: 0, state: 'wait', disc, inst: !!inst, seq: ++ED.seq }; ED.upq.push(id); }
   renderProject(c.id); edPump(); }
 function edPump() { while (ED.active < 2 && ED.upq.length && !ED.stop) { const u = ED.ups[ED.upq.shift()]; if (!u) continue; ED.active++; edUpload(u).finally(() => { ED.active--; edPump(); }); } }
 const edDur = f => new Promise(res => { const a = new Audio(), u = URL.createObjectURL(f); let done = false; const fin = d => { if (done) return; done = true; URL.revokeObjectURL(u); a.removeAttribute('src'); res(isFinite(d) && d > 0 ? Math.round(d * 10) / 10 : 0); }; a.preload = 'metadata'; a.onloadedmetadata = () => fin(a.duration); a.onerror = () => fin(0); setTimeout(() => fin(0), 8000); a.src = u; });
@@ -2051,7 +2215,7 @@ async function edUpload(u) { u.state = 'up'; edUpPaint(u);
 function edCommit(colId) { /* songs join the tracklist in the order you added them, each once its file is in the cloud */
   const L = Object.values(ED.ups).filter(u => u.colId === colId).sort((a, b) => a.seq - b.seq); let n = 0;
   for (const u of L) { if (u.state === 'err') continue; if (u.state !== 'ready') break; delete ED.ups[u.id]; (st.have = st.have || {})[u.id] = true; n++;
-    edOp({ op: 'addTrack', colId, track: { id: u.id, title: u.name, artist: '', ext: u.ext, dur: u.dur || 0, size: u.size, added: Date.now() }, ...(u.disc ? { disc: u.disc } : {}) }); }
+    edOp({ op: 'addTrack', colId, track: { id: u.id, title: u.name, artist: '', ext: u.ext, dur: u.dur || 0, size: u.size, added: Date.now() }, ...(u.disc ? { disc: u.disc } : {}), ...(u.inst ? { inst: true } : {}) }); }
   if (n) { api('/v1/cloud').then(x => { st.cinfo = x; }).catch(() => {}); if (st.proj === colId) renderProject(colId); } }
 function edUpPaint(u) { const r = V.querySelector('[data-up="' + u.id + '"]'); if (!r) return; const b = r.querySelector('.pw-bar i'), s = r.querySelector('small'); if (b) b.style.width = Math.round(u.pct * 100) + '%'; if (s) s.textContent = edUpTxt(u); const n = r.querySelector('.pw-n'); if (n && u.state === 'ready') n.innerHTML = ''; }
 const edUpTxt = u => u.state === 'wait' ? 'Waiting…' : u.state === 'ready' ? 'Uploaded' : Math.round(u.pct * 100) + '% of ' + edBytes(u.size);
@@ -2068,25 +2232,174 @@ function dawWire(T) { V.querySelectorAll('[data-daw]').forEach(x => { const go =
 const pwDur = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? h + ' hr ' + m + ' min' : m ? m + ' min' + (x ? ' ' + x + ' sec' : '') : x + ' sec'; }; /* the desktop's "8 min 40 sec" */
 const pwRel = d => { const t = new Date(d + (String(d).length <= 10 ? 'T12:00' : '')); return (t > Date.now() ? 'Releases ' : 'Released ') + t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
 const PW_CLOUD = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg>';
-/* ---------- the undesignated drawer (bh-addlib) ---------- */
+/* ---------- the project's drawers: Undesignated (bh-addlib, c.cuts) and Instrumentals (bh-instrumentals, c.inst) ----------
+   Each drawer is its own list: a tap plays that drawer alone, from that song, and the project's own playback never includes it (owner:
+   "a disc that's disabled from playing with the main tracklist"). On phones too: the drawers' songs have their menu (verCan, not edCan).
+   Links: an instrumental lists the songs it is the instrumental of in t.instOf. It is listed as "Name (Song)": the bracket plays the song. */
 const cutsOff = () => { try { return localStorage.getItem('cutsOff') === '1'; } catch (e) { return false; } };
-const cutIds = c => { const on = new Set(c.tracks || []); return [...new Set((c.cuts || []).filter(id => !on.has(id) && (st.cloud.tracks || []).some(t => t.id === id)))]; };
+const instOff = () => { try { return localStorage.getItem('instOff') === '1'; } catch (e) { return false; } };
+const tById = id => { const T = (st.cloud && st.cloud.tracks) || []; if (tById.T !== T || tById.n !== T.length) { tById.m = new Map(T.map(t => [t.id, t])); tById.T = T; tById.n = T.length; } return tById.m.get(id); };
+const cutIds = c => { const on = new Set(c.tracks || []); return [...new Set((c.cuts || []).filter(id => !on.has(id) && tById(id)))]; };
+const insIds = c => { if (!c) return []; const on = new Set([...(c.tracks || []), ...(c.cuts || [])]); return [...new Set((c.inst || []).filter(id => !on.has(id) && tById(id)))]; };
 const cutsShown = c => !!c && c.type !== 'folder' && !c.mine && !cutsOff() && !c.cutsHidden;
+const insShown = c => !!c && c.type !== 'folder' && !c.mine && !instOff() && !c.instHidden;
+const insOf = t => t && Array.isArray(t.instOf) ? [...new Set(t.instOf)].filter(id => id !== t.id && tById(id)) : [];
+const insFor = t => t ? ((st.cloud && st.cloud.tracks) || []).filter(x => x !== t && Array.isArray(x.instOf) && x.instOf.includes(t.id)) : [];
+const insAs = (t, c) => !!t && (insIds(c).includes(t.id) || insOf(t).length > 0);
 const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-function cutsHTML(c) { if (!cutsShown(c)) return ''; st.cutsOpen = st.cutsOpen || {}; const ids = cutIds(c), open = !!st.cutsOpen[c.id], can = edCan(c);
-  return '<div class="cuts' + (open ? ' open' : '') + '"><button class="cuts-h" id="cutsh" aria-expanded="' + open + '" title="Right-click or hold for options">' + CHEV + ' Undesignated · ' + ids.length + '</button>'
-    + (open ? '<ol class="cuts-list">' + (ids.map(id => { const t = st.cloud.tracks.find(x => x.id === id); return '<li><span class="grow"><b>' + esc(t.title) + '</b>' + (t.artist ? '<small>' + esc(t.artist) + '</small>' : '') + '</span>' + (can ? '<button class="more" data-cutmore="' + esc(id) + '" aria-label="More for ' + esc(t.title) + '">' + I.more + '</button>' : '') + '</li>'; }).join('') || '<li class="cuts-empty">Songs made for this project that aren’t on the tracklist. Use “Move to undesignated” in a song’s menu.</li>') + '</ol>' : '') + '</div>'; }
-function cutsMenu(c) { sheet('Undesignated', [...(edCan(c) ? [{ label: 'Hide in this project', icon: I.x, run: () => { edOp({ op: 'setProjectMeta', colId: c.id, fields: { cutsHidden: true } }); renderProject(c.id); toast('Hidden in ' + c.name + '. Turn it back on in the project menu.'); } }] : []),
-  { label: 'Hide in all projects', icon: I.x, run: () => { try { localStorage.setItem('cutsOff', '1'); } catch (e) { } renderProject(c.id); toast('Undesignated drawers hidden. Turn them back on in Settings.'); } }, { sep: 1 }, { label: 'Settings…', icon: I.more, run: () => settingsSheet() }]); }
-function cutsWire(c) { const h = $('#cutsh'); if (!h) return; let held = 0, tm = 0;
-  h.onclick = () => { if (held) { held = 0; return; } st.cutsOpen = st.cutsOpen || {}; st.cutsOpen[c.id] = !st.cutsOpen[c.id]; renderProject(c.id); };
-  h.oncontextmenu = e => { e.preventDefault(); cutsMenu(c); };
-  h.addEventListener('touchstart', () => { clearTimeout(tm); tm = setTimeout(() => { held = 1; cutsMenu(c); }, 550); }, { passive: true }); ['touchend', 'touchmove', 'touchcancel'].forEach(k => h.addEventListener(k, () => clearTimeout(tm), { passive: true }));
-  V.querySelectorAll('[data-cutmore]').forEach(b => b.onclick = () => { const id = b.dataset.cutmore, t = st.cloud.tracks.find(x => x.id === id); if (!t) return; const rows = [{ label: 'Move to tracklist', icon: EI.plus, run: () => cutsOut(c, id) }];
-    if ((c.discs || []).length > 1) edGroups(c, colTracks(c), true).forEach(g => rows.push({ label: 'Move to ' + g.name, icon: I.cd, run: () => cutsOut(c, id, g.id) }));
-    rows.push({ label: 'Remove from project', icon: I.x, run: () => { edOp({ op: 'removeTrack', colId: c.id, trackId: id }); c.cuts = (c.cuts || []).filter(x => x !== id); renderProject(c.id); } }); sheet(t.title, rows); }); }
+/* a title as listed: an instrumental's own name, then its first song in brackets (a button that plays it); a song with an instrumental gets a label that plays it */
+function insTitle(t) { const s = insOf(t).map(tById)[0], it = s ? null : insFor(t)[0];
+  return esc(t.title) + (s ? ' (<button class="inst-of" data-insplay="' + esc(s.id) + '" title="Play ' + esc(s.title) + '">' + esc(s.title) + '</button>)' : '') + (it ? '<button class="inst-chip" data-insplay="' + esc(it.id) + '" title="Play the instrumental: ' + esc(it.title) + '">Instrumental</button>' : ''); }
+const insNest = t => insOf(t).length > 0 || insFor(t).length > 0; /* the title holds a button: the row can't be one button */
+/* discs off album playback (d.solo): playing the project skips them; a tap on one of their songs plays that disc alone */
+const soloOf = (c, id) => { const D = Array.isArray(c.discs) ? c.discs : []; if (D.length < 2) return null; const d = D.find(x => x.id === edDiscOf(c, id)); return d && d.solo ? d : null; };
+const albT = c => colTracks(c).filter(t => !soloOf(c, t.id)); /* what plays when the project plays */
+const albFirst = c => { const T = colTracks(c), have = st.have || {}, rl = relayable(c), A = albT(c), f = A.find(t => have[tkey(t)] !== false || rl) || A[0]; return f ? T.indexOf(f) : 0; };
+/* play a list of songs on its own (a drawer, a solo disc, a Library › Undesignated list): rel names the list, so the project's own rows don't light up */
+async function playIds(c, ids, i, rel, title) { ids = ids.filter(id => tById(id)); if (!ids.length) return toast('Nothing to play here'); const want = tById(ids[Math.max(0, Math.min(ids.length - 1, i || 0))]);
+  if (hubDrive() && !HUB.here) { hubCtl('play', { colId: c ? c.id : null, trackIds: ids, index: ids.indexOf(want.id) }); return; }
+  if (Q.rel === rel && Q.list.length) { const j = Q.list.findIndex(x => x.k === tkey(want)); if (j >= 0) return playAt(j); }
+  const tr = ids.map(tById), have = (st.have = st.have || {}), rl = c && relayable(c);
+  { const ks = tr.map(tkey).filter(k => !(k in have)); if (ks.length) try { const r = await api('/v1/cloud/have', { keys: ks }), h = new Set(r.have || []); ks.forEach(k => { have[k] = h.has(k); }); } catch (e) { } }
+  const R = tr.filter(t => have[tkey(t)] !== false || rl); if (!R.length) return toast(c && c.inCloud === false ? 'Computer offline. These songs are on your computer only.' : 'These songs have not been uploaded to the cloud');
+  try { await plinks(R.map(tkey)); } catch (e) { return toast(e.message); }
+  Q = { rel, t: { title: title || (c ? c.name : ''), artist: (c && c.artists && c.artists[0]) || '', art: c ? colArt(c) : '', cover: (c && (st.clinks || {})['art:' + c.cover]) || '' }, list: R.map(t => { const k = tkey(t), url = have[k] === false ? null : (st.plinks || {})[k] || null; return { n: t.title, k, id: t.id, url, ext: t.ext, relay: !url }; }), i: -1 };
+  if (R.indexOf(want) < 0) toast(want.title + ' isn’t in your cloud yet, so ' + R[0].title + ' plays first.'); playAt(Math.max(0, R.indexOf(want))); }
+const qOn = (rel, t) => Q.rel === rel && Q.i >= 0 && !!Q.list[Q.i] && Q.list[Q.i].k === tkey(t);
+/* where a song is: the project shown first, then any project; its place there */
+function insHome(id) { const has = c => c && c.type !== 'folder' && ((c.tracks || []).includes(id) || cutIds(c).includes(id) || insIds(c).includes(id)); const cur = st.proj && colOf(st.proj); return has(cur) ? cur : ((st.cloud && st.cloud.cols) || []).find(has) || null; }
+function insPlay(id) { const t = tById(id); if (!t) return; const c = insHome(id); if (!c) return playIds(null, [id], 0, 'h:' + id, t.title);
+  if ((c.tracks || []).includes(id)) return playCol(c, colTracks(c).findIndex(x => x.id === id));
+  const isI = insIds(c).includes(id), ids = isI ? insIds(c) : cutIds(c); playIds(c, ids, ids.indexOf(id), (isI ? 'pi:' : 'pu:') + c.id, c.name + ' · ' + (isI ? 'Instrumentals' : 'Undesignated')); }
+function insGo(id) { const c = insHome(id); if (!c) return toast('That song isn’t in a project'); st.drOpen = st.drOpen || {}; if (insIds(c).includes(id)) st.drOpen['inst:' + c.id] = true; else if (cutIds(c).includes(id)) st.drOpen['cuts:' + c.id] = true;
+  st.open = null; st.acct = false; st.lsub = null; st.proj = c.id; render(); setTimeout(() => { const r = V.querySelector('[data-tid="' + CSS.escape(id) + '"], [data-drid="' + CSS.escape(id) + '"]'); if (r) { r.scrollIntoView({ block: 'center' }); if (r.animate) r.animate([{ background: 'color-mix(in srgb, var(--acc) 30%, transparent)' }, { background: 'transparent' }], { duration: 1400 }); } }, 80); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-insplay]'); if (!b) return; e.preventDefault(); e.stopPropagation(); insPlay(b.dataset.insplay); }, true); /* the bracket and the label play the other song, never the row's */
+document.addEventListener('keydown', e => { const d = e.target.closest && e.target.closest('.psd'); if (d && e.target === d && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); d.click(); } });
+/* the song menu's link rows: Play song / Play instrumental, Go to…, Link…, Unlink… */
+function insRows(c, t) { const as = insAs(t, c), L = as ? insOf(t).map(tById) : insFor(t), w = as ? 'song' : 'instrumental', one = L.length === 1, nm = x => '<span class="si-r"><small>' + esc(x.title) + '</small></span>', rows = [];
+  if (L.length) rows.push({ label: 'Play ' + w, icon: I.play, right: one ? nm(L[0]) : subR(), run: () => one ? insPlay(L[0].id) : sheet('Play ' + w, L.map(x => ({ label: x.title, icon: I.play, run: () => insPlay(x.id) }))) },
+    { label: 'Go to ' + w, icon: DSWI.up, right: one ? nm(L[0]) : subR(), run: () => one ? insGo(L[0].id) : sheet('Go to ' + w, L.map(x => ({ label: x.title, icon: DSWI.up, run: () => insGo(x.id) }))) });
+  if (auth.currentUser && (!c || verCan(c))) { rows.push({ label: as ? 'Link to song…' : 'Link instrumental…', icon: PMI.link, run: () => insPick(c, t, as) });
+    const un = x => { const o = as ? { trackId: t.id, songId: x.id } : { trackId: x.id, songId: t.id }; edOp({ op: 'unlinkInst', ...o }); if (st.proj) renderProject(st.proj); else render(); toast('Unlinked ' + (as ? t.title + ' from ' + x.title : x.title + ' from ' + t.title)); };
+    if (L.length) rows.push({ label: 'Unlink ' + w, icon: DSWI.x, right: one ? nm(L[0]) : subR(), run: () => one ? un(L[0]) : sheet('Unlink ' + w, L.map(x => ({ label: x.title, icon: DSWI.x, run: () => un(x) }))) }); }
+  return rows; }
+/* Link instrumental… / Link to song…: this project's instrumentals (or songs) first, then any song in the library; a linked one is ticked, and tapping it unlinks */
+function insPick(c, t, as) { const linked = x => as ? insOf(t).includes(x.id) : insOf(x).includes(t.id), T = (st.cloud && st.cloud.tracks) || [];
+  const mine = c ? (as ? [...(c.tracks || []), ...cutIds(c)] : insIds(c)).map(tById).filter(x => x && x.id !== t.id) : [], seen = new Set(mine.map(x => x.id));
+  const rest = T.filter(x => x.id !== t.id && !seen.has(x.id)).sort((a, b) => (linked(b) - linked(a)) || ((b.added || 0) - (a.added || 0))).slice(0, 60);
+  const row = x => ({ label: x.title, on: linked(x), icon: linked(x) ? DSWI.x : as ? I.cd : PMI.link, right: x.artist ? '<span class="si-r"><small>' + esc(x.artist) + '</small></span>' : '', run: () => { const [ins, so] = as ? [t, x] : [x, t], was = insOf(ins).includes(so.id);
+    edOp({ op: was ? 'unlinkInst' : 'linkInst', trackId: ins.id, songId: so.id }); if (st.proj) renderProject(st.proj); else render(); toast(was ? 'Unlinked ' + ins.title + ' from ' + so.title : 'Linked: ' + ins.title + ' is the instrumental of ' + so.title); } });
+  sheet(as ? 'Link ' + t.title + ' to a song' : 'Link an instrumental to ' + t.title, [...(mine.length ? [{ head: as ? 'This project’s songs' : 'This project’s instrumentals' }, ...mine.map(row)] : []), ...(rest.length ? [{ head: mine.length ? 'Other songs in your library' : 'Songs in your library' }, ...rest.map(row)] : [])]); }
+function drawerHTML(c, kind) { const isI = kind === 'inst'; if (!(isI ? insShown(c) : cutsShown(c))) return ''; st.drOpen = st.drOpen || {};
+  const ids = isI ? insIds(c) : cutIds(c), open = !!st.drOpen[kind + ':' + c.id], can = verCan(c), rel = (isI ? 'pi:' : 'pu:') + c.id, ups = isI ? Object.values(ED.ups).filter(u => u.colId === c.id && u.inst) : [];
+  return '<div class="cuts' + (isI ? ' instd' : '') + (open ? ' open' : '') + '"><button class="cuts-h" data-drh="' + kind + '" aria-expanded="' + open + '" title="Right-click or hold for options">' + CHEV + ' ' + (isI ? 'Instrumentals' : 'Undesignated') + ' · ' + ids.length + '</button>'
+    + (open ? '<ol class="cuts-list">' + ids.map((id, i) => { const t = tById(id); return '<li class="dr-row' + (qOn(rel, t) ? ' on' + (A.paused ? ' paused' : '') : '') + '" data-qrel="' + rel + '" data-qk="' + esc(tkey(t)) + '" data-drid="' + esc(id) + '" data-drk="' + kind + '" data-dri="' + i + '"><button class="dr-n" aria-label="Play ' + esc(t.title) + '"><span>' + (i + 1) + '</span></button><span class="grow"><b>' + insTitle(t) + '</b>' + (t.artist ? '<small>' + esc(t.artist) + '</small>' : '') + '</span><button class="more" data-drmore="' + esc(id) + '" data-drk="' + kind + '" aria-label="More for ' + esc(t.title) + '">' + I.more + '</button></li>'; }).join('')
+      + ups.map(u => '<li class="dr-row up" data-up="' + u.id + '"><span class="grow"><b>' + esc(u.name) + '</b><small>' + edUpTxt(u) + '</small><span class="pw-bar"><i style="width:' + Math.round(u.pct * 100) + '%"></i></span></span></li>').join('')
+      + (ids.length || ups.length ? '' : '<li class="cuts-empty">' + (isI ? 'Instrumentals of this project’s songs. Use “Move to instrumentals” in a song’s menu, or add files here.' : 'Songs made for this project that aren’t on the tracklist. Use “Move to undesignated” in a song’s menu.') + '</li>')
+      + (isI && can ? '<li class="dr-add"><button class="btn ghost" data-insadd="1">' + EI.plus + ' Add instrumentals…</button></li>' : '') + '</ol>' : '') + '</div>'; }
+const drawersHTML = c => { const h = drawerHTML(c, 'cuts') + drawerHTML(c, 'inst'); return h ? '<div class="drawers">' + h + '</div>' : ''; };
+const cutsHTML = drawersHTML; /* the old name: both drawers */
+function drawerMenu(c, kind) { const isI = kind === 'inst', can = verCan(c), name = isI ? 'Instrumentals' : 'Undesignated', key = isI ? 'instOff' : 'cutsOff', fld = isI ? 'instHidden' : 'cutsHidden';
+  sheet(name, [...(isI && can ? [{ label: 'Add instrumentals…', icon: EI.plus, run: () => insAdd(c) }, { sep: 1 }] : []), ...(can ? [{ label: 'Hide in this project', icon: I.x, run: () => { edOp({ op: 'setProjectMeta', colId: c.id, fields: { [fld]: true } }); renderProject(c.id); toast('Hidden in ' + c.name + '. Turn it back on in the project’s settings.'); } }] : []),
+    { label: 'Hide in all projects', icon: I.x, run: () => { try { localStorage.setItem(key, '1'); } catch (e) { } renderProject(c.id); toast(name + ' drawers hidden. Turn them back on in Settings.'); } }, { sep: 1 }, { label: 'Settings…', icon: I.more, run: () => settingsSheet() }]); }
+function insAdd(c) { const f = document.createElement('input'); f.type = 'file'; f.multiple = true; f.accept = 'audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus,.aif,.aiff'; f.onchange = () => { if (f.files && f.files.length) { st.drOpen = st.drOpen || {}; st.drOpen['inst:' + c.id] = true; edAddFiles(c, f.files, undefined, true); } }; f.click(); }
+function drPlay(c, kind, i) { const isI = kind === 'inst', ids = isI ? insIds(c) : cutIds(c), rel = (isI ? 'pi:' : 'pu:') + c.id, t = tById(ids[i]); if (!t) return;
+  if (qOn(rel, t)) return A.paused ? A.play() : restartNow(); playIds(c, ids, i, rel, c.name + ' · ' + (isI ? 'Instrumentals' : 'Undesignated')); }
+function drRowMenu(c, t, kind) { const isI = kind === 'inst', can = verCan(c), ids = isI ? insIds(c) : cutIds(c), rel = (isI ? 'pi:' : 'pu:') + c.id, on = qOn(rel, t) && !A.paused, rows = [];
+  rows.push({ label: on ? 'Pause' : 'Play', icon: on ? I.pause : I.play, run: () => on ? A.pause() : drPlay(c, kind, ids.indexOf(t.id)) }, { label: 'Add to queue', icon: DSWI.queue || PMI.queue, run: () => songQueue(c, t) }, { sep: 1 }, { label: 'Details…', icon: DSWI.sheet, run: () => dswOpen(c, t) });
+  const L = insRows(c, t); if (L.length) rows.push({ sep: 1 }, ...L);
+  if (can) { rows.push({ sep: 1 }, { label: 'Move to tracklist', icon: DSWI.up, run: () => drOut(c, t, kind) });
+    if ((c.discs || []).length > 1) edGroups(c, colTracks(c), true).forEach(g => rows.push({ label: 'Move to ' + g.name, icon: I.cd, run: () => drOut(c, t, kind, g.id) }));
+    if (isI) rows.push({ label: 'Move to undesignated', icon: I.x, run: () => { edOp({ op: 'moveFromInst', colId: c.id, trackId: t.id, to: 'cuts' }); renderProject(c.id); toast('Moved to undesignated'); } });
+    else rows.push({ label: 'Move to instrumentals', icon: PMI.link, run: () => insIn(c, t) });
+    rows.push({ label: 'Remove from project', icon: I.x, run: () => { edOp({ op: 'removeTrack', colId: c.id, trackId: t.id }); renderProject(c.id); toast('Removed ' + t.title + '. It stays in your songs.'); } }); }
+  const so = insOf(t).map(tById)[0]; sheet(so ? t.title + ' (' + so.title + ')' : t.title + (isI ? ' · Instrumentals' : ' · Undesignated'), rows); } /* a linked instrumental's menu is headed "Name (Song)" */
+function drOut(c, t, kind, disc) { if (kind === 'inst') { edOp({ op: 'moveFromInst', colId: c.id, trackId: t.id, to: 'tracks', ...(disc ? { disc } : {}) }); renderProject(c.id); toast('Moved to the tracklist'); } else cutsOut(c, t.id, disc); }
+function cutsWire(c) { /* both drawers: open and close, hold or right-click for options, tap a song to play that drawer alone, ⋯ for its menu */
+  V.querySelectorAll('[data-drh]').forEach(h => { let held = 0, tm = 0; const kind = h.dataset.drh;
+    h.onclick = () => { if (held) { held = 0; return; } st.drOpen = st.drOpen || {}; const k = kind + ':' + c.id; st.drOpen[k] = !st.drOpen[k]; renderProject(c.id); };
+    h.oncontextmenu = e => { e.preventDefault(); drawerMenu(c, kind); };
+    h.addEventListener('touchstart', () => { clearTimeout(tm); tm = setTimeout(() => { held = 1; drawerMenu(c, kind); }, 550); }, { passive: true }); ['touchend', 'touchmove', 'touchcancel'].forEach(k => h.addEventListener(k, () => clearTimeout(tm), { passive: true })); });
+  V.querySelectorAll('.dr-row[data-drid]').forEach(r => { const kind = r.dataset.drk, t = tById(r.dataset.drid); if (!t) return;
+    r.onclick = e => { if (e.target.closest('.more, .inst-of, .inst-chip')) return; drPlay(c, kind, +r.dataset.dri); };
+    r.oncontextmenu = e => { e.preventDefault(); drRowMenu(c, t, kind); }; });
+  V.querySelectorAll('[data-drmore]').forEach(b => b.onclick = e => { e.stopPropagation(); const t = tById(b.dataset.drmore); if (t) drRowMenu(c, t, b.dataset.drk); });
+  V.querySelectorAll('[data-insadd]').forEach(b => b.onclick = () => insAdd(c)); }
 function cutsOut(c, id, disc) { edOp({ op: 'moveFromCuts', colId: c.id, trackId: id, ...(disc ? { disc } : {}) }); renderProject(c.id); toast('Moved to the tracklist'); }
 function cutsIn(c, t) { edOp({ op: 'moveToCuts', colId: c.id, trackId: t.id }); renderProject(c.id); toast(cutsShown(c) ? 'Moved to undesignated' : 'Moved to undesignated. The drawer is hidden; show it in project settings.'); }
+function insIn(c, t) { edOp({ op: 'moveToInst', colId: c.id, trackId: t.id }); renderProject(c.id); toast(insShown(c) ? 'Moved to instrumentals' : 'Moved to instrumentals. The drawer is hidden; show it in project settings.'); }
+/* a disc's ⋯ on phones and the web: Play this disc, Play with the album (off: the album skips it) */
+function discSoloRow(c, g) { const d = (c.discs || []).find(x => x.id === g.id); if (!d || !verCan(c)) return null; return { label: 'Play with the album', on: !d.solo, icon: I.cd, run: () => { edOp({ op: 'setDiscPlay', colId: c.id, discId: d.id, on: !!d.solo }); renderProject(c.id); toast(d.solo ? g.name + ' plays on its own. Playing ' + c.name + ' skips it.' : g.name + ' plays with the album again'); } }; }
+const SOLO_NOTE = '<span class="disc-solo" title="Playing the album skips this disc. Its songs play on their own.">Not in album playback</span>';
+/* ---------- Library › Undesignated (bh-instrumentals): every project's undesignated songs, as on the desktop ----------
+   The row under Projects | Albums: All songs · Undesignated. Folders (the library's cutDirs, may span projects) come first, then a group per
+   project (its header opens it), then songs no project holds (cutLoose). A tap plays the list it is in, alone. Folders: New folder, rename,
+   delete (the songs stay undesignated), move songs in and out (the song's ⋯), ⋯ › Convert to project. LSUBS lists the views: adding an
+   Instrumentals view later is one entry. */
+const udColsL = L => (L.cols || []).filter(c => c.type !== 'folder' && !c.mine && !c.example && !c.archived);
+const cutIdsL = c => { const on = new Set(c.tracks || []); return [...new Set((c.cuts || []).filter(id => !on.has(id)))]; };
+const udHomeL = (L, id) => udColsL(L).find(c => cutIdsL(c).includes(id)) || null;
+function udClearL(L, id) { udColsL(L).forEach(c => { if ((c.cuts || []).includes(id) && !(c.tracks || []).includes(id)) c.cuts = c.cuts.filter(x => x !== id); }); (L.cutDirs || []).forEach(f => { f.ids = (f.ids || []).filter(x => x !== id); }); L.cutLoose = (L.cutLoose || []).filter(x => x !== id); }
+const colTracksL = (L, c) => { const D = Array.isArray(c.discs) ? c.discs : [], T = c.tracks || []; return D.length < 2 ? [...T] : D.flatMap(d => T.filter(id => edDiscOf(c, id) === d.id)); };
+const udUniq = (L, base) => { const has = n => (L.cutDirs || []).some(f => String(f.name).toLowerCase() === n.toLowerCase()); if (!has(base)) return base; let i = 2; while (has(base + ' ' + i)) i++; return base + ' ' + i; };
+const udDirs = () => (st.cloud && Array.isArray(st.cloud.cutDirs) ? st.cloud.cutDirs : []);
+const udDirIds = f => (f && f.ids || []).filter(id => tById(id));
+function udGroups() { const L = st.cloud || { cols: [] }, inDir = new Set(udDirs().flatMap(f => f.ids || [])), G = [];
+  for (const c of udColsL(L)) { const ids = cutIds(c).filter(id => !inDir.has(id)); if (ids.length) G.push({ c, ids }); }
+  const seen = new Set(G.flatMap(g => g.ids)), loose = [...new Set(L.cutLoose || [])].filter(id => tById(id) && !inDir.has(id) && !seen.has(id)); if (loose.length) G.push({ c: null, ids: loose }); return G; }
+const udCount = () => udGroups().reduce((n, g) => n + g.ids.length, 0) + udDirs().reduce((n, f) => n + udDirIds(f).length, 0); /* what the view lists, as on the desktop */
+const udIsUndes = id => udGroups().some(g => g.ids.includes(id)) || udDirs().some(f => udDirIds(f).includes(id));
+const udDirOf = id => udDirs().find(f => (f.ids || []).includes(id)) || null;
+const LSUBS = [['songs', 'All songs', () => ''], ['undes', 'Undesignated', () => ' · ' + udCount()]];
+const lsubRow = () => '<div class="lsub" role="group" aria-label="Library views">' + LSUBS.map(([k, l, n]) => '<button class="' + (st.lsub === k ? 'on' : '') + '" data-lsub="' + k + '" aria-pressed="' + (st.lsub === k) + '">' + l + n() + '</button>').join('') + '</div>';
+function udRow(t, i, rel, list, c) { const nest = insNest(t), on = qOn(rel, t), inner = '<span>' + (i + 1) + '</span><b>' + insTitle(t) + '</b><span></span>';
+  return '<li class="has-more' + (on ? ' on' + (A.paused ? ' paused' : '') : '') + '" data-qrel="' + rel + '" data-qk="' + esc(tkey(t)) + '" data-tid="' + esc(t.id) + '">' + (nest ? '<div class="psd" role="button" tabindex="0" data-udplay="' + i + '" data-udlist="' + list + '">' + inner + '</div>' : '<button data-udplay="' + i + '" data-udlist="' + list + '">' + inner + '</button>')
+    + '<span></span><button class="smore" data-udmore="' + esc(t.id) + '" data-udc="' + (c ? esc(c.id) : '') + '" aria-label="More for ' + esc(t.title) + '">' + I.more + '</button></li>'; }
+function renderUndes() { const L = st.cloud || {}, f = st.udDir && udDirs().find(x => x.id === st.udDir), can = !!auth.currentUser; if (st.udDir && !f) st.udDir = null; const lists = {};
+  let h = header('Music Player', edNewBtn()) + '<div class="chips">' + [['projects', 'Projects'], ['albums', 'Albums']].map(([k, l]) => '<button class="chip' + (st.chip === k && !st.lsub ? ' on' : '') + '" data-chip="' + k + '">' + l + '</button>').join('') + '</div>' + lsubRow();
+  if (f) { const ids = udDirIds(f); lists.d = { ids, rel: 'ud:' + f.id, title: f.name, c: null };
+    h += '<div class="ud-top"><button class="back" data-udopen="">' + I.chevL + ' Undesignated</button><span class="grow"></span><button class="ib" data-uddirmore="' + esc(f.id) + '" aria-label="Folder options" title="More">' + I.more + '</button></div><div class="alb ud-alb"><span class="art ud-art">' + PMI.folder + '</span><h2>' + esc(f.name) + '</h2><p>' + ids.length + (ids.length === 1 ? ' song' : ' songs') + '</p>'
+      + (ids.length ? '<div class="acts"><button class="rplay" data-udplay="0" data-udlist="d" aria-label="Play" title="Play">' + I.play + '</button></div>' : '') + '</div><ol class="songs">' + ids.map((id, i) => udRow(tById(id), i, 'ud:' + f.id, 'd', null)).join('') + '</ol>' + (ids.length ? '' : '<div class="empty"><p>This folder is empty. Use Move to folder in a song’s ⋯.</p></div>'); }
+  else { const G = udGroups();
+    h += '<div class="ud-dirs">' + udDirs().map(x => '<div class="ud-dir"><button class="ud-dirb" data-udopen="' + esc(x.id) + '">' + PMI.folder + '<b>' + esc(x.name) + '</b><small>' + udDirIds(x).length + '</small></button><button class="more" data-uddirmore="' + esc(x.id) + '" aria-label="Options for ' + esc(x.name) + '">' + I.more + '</button></div>').join('') + (can ? '<button class="ud-dirb ud-new" data-udnew="1">' + EI.plus + '<b>New folder</b></button>' : '') + '</div>'
+      + '<p class="faint ud-note">Songs made for your projects that aren’t on their tracklists. Each list plays on its own, never with its project.</p>'
+      + (G.map((g, n) => { lists['g' + n] = { ids: g.ids, rel: g.c ? 'pu:' + g.c.id : 'ul:', title: g.c ? g.c.name + ' · Undesignated' : 'Undesignated', c: g.c };
+        return '<section class="ud-g">' + (g.c ? '<button class="ud-h" data-udproj="' + esc(g.c.id) + '"><span class="ud-cov" style="' + colArt(g.c) + '"></span><b>' + esc(g.c.name) + '</b><small>' + g.ids.length + (g.ids.length === 1 ? ' song' : ' songs') + '</small></button>' : '<div class="ud-h"><span class="ud-cov">' + PMI.folder + '</span><b>Not in a project</b><small>' + g.ids.length + '</small></div>')
+          + '<ol class="songs">' + g.ids.map((id, i) => udRow(tById(id), i, g.c ? 'pu:' + g.c.id : 'ul:', 'g' + n, g.c)).join('') + '</ol></section>'; }).join('') || '<div class="empty"><p><b>No undesignated songs</b></p><p>Songs you move to a project’s Undesignated drawer show here, grouped by project.</p></div>'); }
+  V.innerHTML = h; st.udLists = lists; }
+function udWire() { const ls = st.udLists || {};
+  V.querySelectorAll('[data-udplay]').forEach(b => b.onclick = e => { if (e.target.closest('.inst-of, .inst-chip')) return; const x = ls[b.dataset.udlist]; if (!x) return; const i = +b.dataset.udplay, t = tById(x.ids[i]); if (t && qOn(x.rel, t)) return A.paused ? A.play() : restartNow(); playIds(x.c, x.ids, i, x.rel, x.title); });
+  V.querySelectorAll('[data-udproj]').forEach(b => b.onclick = () => { st.lsub = null; st.proj = b.dataset.udproj; render(); V.scrollTop = 0; });
+  V.querySelectorAll('[data-udopen]').forEach(b => b.onclick = () => { st.udDir = b.dataset.udopen || null; render(); V.scrollTop = 0; });
+  V.querySelectorAll('[data-udmore]').forEach(b => b.onclick = () => { const t = tById(b.dataset.udmore); if (t) udSongMenu(t, colOf(b.dataset.udc)); });
+  V.querySelectorAll('[data-uddirmore]').forEach(b => b.onclick = () => udDirMenu(udDirs().find(x => x.id === b.dataset.uddirmore)));
+  V.querySelectorAll('.ud-dirb[data-udopen]').forEach(b => b.oncontextmenu = e => { e.preventDefault(); udDirMenu(udDirs().find(x => x.id === b.dataset.udopen)); });
+  V.querySelectorAll('[data-udnew]').forEach(b => b.onclick = async () => { const v = await fAsk('New folder', 'New folder', 'Create'); const n = v == null ? '' : String(v).trim().slice(0, 120); if (!n) return; edOp({ op: 'newCutFolder', folderId: edId(), name: udUniq(st.cloud, n) }); render(); toast('Made ' + n); }); }
+function udSongMenu(t, c) { const home = c || udHomeL(st.cloud, t.id), f = udDirOf(t.id), can = !!auth.currentUser, rows = [], others = ((st.cloud && st.cloud.cols) || []).filter(o => verCan(o) && o !== home);
+  rows.push({ label: 'Play', icon: I.play, run: () => { const b = V.querySelector('[data-tid="' + CSS.escape(t.id) + '"] [data-udplay]'); if (b) b.click(); } });
+  if (home) rows.push({ label: 'Details…', icon: DSWI.sheet, run: () => dswOpen(home, t) });
+  const L = insRows(home, t); if (L.length) rows.push({ sep: 1 }, ...L);
+  if (can) { rows.push({ sep: 1 });
+    if (home && verCan(home)) rows.push({ label: 'Move to tracklist', icon: DSWI.up, run: () => { edOp({ op: 'undesToProject', trackId: t.id, colId: home.id }); render(); toast('Moved to the tracklist of ' + home.name); } }, { label: 'Move to instrumentals', icon: PMI.link, run: () => { edOp({ op: 'moveToInst', colId: home.id, trackId: t.id }); edOp({ op: 'undesRemove', trackId: t.id }); render(); toast('Moved to the instrumentals of ' + home.name); } });
+    if (others.length) rows.push({ label: 'Move to project', icon: DSWI.move, right: subR(), run: () => sheet('Move ' + t.title + ' to', others.map(o => ({ label: o.name, icon: I.lib, run: () => { edOp({ op: 'undesToProject', trackId: t.id, colId: o.id }); render(); toast('Moved to ' + o.name); } }))) });
+    rows.push({ label: 'Move to folder', icon: PMI.folder, right: subR(f ? f.name : ''), run: () => sheet('Move to folder', [...udDirs().map(x => ({ label: x.name, on: x === f, icon: PMI.folder, run: () => { edOp({ op: 'moveToCutFolder', trackId: t.id, folderId: x.id }); render(); toast('Moved to ' + x.name); } })), ...(f ? [{ label: 'Out of ' + f.name, icon: DSWI.x, run: () => { edOp({ op: 'moveToCutFolder', trackId: t.id, folderId: null }); render(); toast('Moved out of ' + f.name); } }] : []), { sep: 1 },
+      { label: 'New folder…', icon: EI.plus, run: async () => { const v = await fAsk('New folder', 'New folder', 'Create'); const n = v == null ? '' : String(v).trim().slice(0, 120); if (!n) return; edOp({ op: 'newCutFolder', folderId: edId(), name: udUniq(st.cloud, n), trackIds: [t.id] }); render(); toast('Moved to ' + n); } }]) });
+    rows.push({ label: 'Remove from Undesignated', icon: DSWI.x, run: () => { edOp({ op: 'undesRemove', trackId: t.id }); render(); toast('Removed from Undesignated. The song stays in your songs.'); } }); }
+  sheet((home ? home.name : 'Not in a project') + ' · Undesignated', rows); }
+function udDirMenu(f) { if (!f) return; const n = udDirIds(f).length, can = !!auth.currentUser;
+  sheet(f.name, [{ label: 'Open', icon: PMI.folder, run: () => { st.udDir = f.id; render(); } }, ...(n ? [{ label: 'Play', icon: I.play, run: () => playIds(null, udDirIds(f), 0, 'ud:' + f.id, f.name) }] : []), ...(can ? [{ sep: 1 },
+    { label: 'Rename', icon: EI.pen, run: async () => { const v = await fAsk('Rename folder', f.name, 'Save'); const nm = v == null ? '' : String(v).trim().slice(0, 120); if (!nm || nm === f.name) return; edOp({ op: 'renameCutFolder', folderId: f.id, name: nm }); render(); } },
+    ...(n ? [{ label: 'Convert to project', icon: I.cd, run: async () => { const ok = await fDialog('Convert ' + f.name + ' to a project?', '<p>A new project named ' + esc(f.name) + ' gets its ' + n + (n === 1 ? ' song' : ' songs') + ' as its tracklist, in this order. They leave Undesignated (their old projects’ drawers too), and the folder goes.</p>', [{ label: 'Cancel', value: null }, { label: 'Convert', value: 1, cls: 'cvm-done', main: 1 }]); if (!ok) return; const id = edId(); edOp({ op: 'cutFolderToProject', folderId: f.id, newId: id }); st.udDir = null; st.lsub = null; st.proj = id; render(); toast('Made ' + f.name); } }] : []),
+    { label: 'Delete folder', icon: PMI.trash, danger: true, run: async () => { const ok = await fDialog('Delete ' + f.name + '?', '<p>The folder goes. Its songs stay in Undesignated.</p>', [{ label: 'Cancel', value: null }, { label: 'Delete folder', value: 1, cls: 'cvm-done', main: 1 }]); if (!ok) return; edOp({ op: 'deleteCutFolder', folderId: f.id }); if (st.udDir === f.id) st.udDir = null; render(); } }] : [])]); }
+/* All songs (the row's first view): every song in the cloud library, newest first; a tap plays from there */
+function renderSongsAll() { const T = [...((st.cloud && st.cloud.tracks) || [])].sort((a, b) => (b.added || 0) - (a.added || 0)).slice(0, 500), ids = T.map(t => t.id); st.udLists = { a: { ids, rel: 'sa:', title: 'All songs', c: null } };
+  V.innerHTML = header('Music Player', edNewBtn()) + '<div class="chips">' + [['projects', 'Projects'], ['albums', 'Albums']].map(([k, l]) => '<button class="chip" data-chip="' + k + '">' + l + '</button>').join('') + '</div>' + lsubRow()
+    + '<ol class="songs">' + T.map((t, i) => { const c = insHome(t.id); return udRow(t, i, 'sa:', 'a', c).replace('data-udmore=', 'data-samore='); }).join('') + '</ol>' + (T.length ? '' : '<div class="empty"><p>No songs yet.</p></div>');
+  udWire(); V.querySelectorAll('[data-samore]').forEach(b => b.onclick = () => { const t = tById(b.dataset.samore), c = colOf(b.dataset.udc); if (!t) return; if (c) songMenu(c, t); else sheet(t.title, insRows(null, t).length ? insRows(null, t) : [{ label: 'Not in a project', icon: I.x, disabled: true }]); }); }
+/* Move to Undesignated (a project's ⋯): its songs into a folder "<name> (undesignated)", then the project is archived as it was. Archive alone only archives. */
+async function projUndes(c) { if (!verCan(c)) return; const n = new Set([...colTracks(c).map(t => t.id), ...cutIds(c)]).size, nm = udUniq(st.cloud, c.name + ' (undesignated)');
+  const ok = await fDialog('Move ' + c.name + ' to Undesignated?', '<p>Its ' + n + (n === 1 ? ' song goes' : ' songs go') + ' into a Library › Undesignated folder named ' + esc(nm) + ', and the project is archived as it is.</p>', [{ label: 'Cancel', value: null }, { label: 'Move to Undesignated', value: 1, cls: 'cvm-done', main: 1 }]); if (!ok) return;
+  const id = edId(); edOp({ op: 'projectToCutFolder', colId: c.id, folderId: id, name: nm }); st.proj = null; st.lsub = 'undes'; st.udDir = id; render(); toast('Archived ' + c.name + '. Its songs are in ' + nm + '.'); }
 /* ---------- Add to library from a share link: /app?add=<share id> (bh-addlib) ---------- */
 async function addFromLink() { let id = ''; try { id = new URLSearchParams(location.search).get('add') || ''; } catch (e) { } if (!/^[A-Za-z0-9_-]{10,12}$/.test(id) || addFromLink.done) return; addFromLink.done = true;
   try { history.replaceState(null, '', location.pathname); } catch (e) { }
@@ -2103,13 +2416,13 @@ function renderProjectWide(id) {
   const known = T.every(t => tkey(t) in st.have); if (T.length && (!known || (st.haveAt || 0) < Date.now() - 5000)) { const ks = T.map(tkey); api('/v1/cloud/have', { keys: ks }).then(r => { const h = new Set(r.have || []); ks.forEach(k => { st.have[k] = h.has(k); }); st.haveAt = Date.now(); if (st.proj === id) renderProject(id); }).catch(() => {}); }
   const cl = t => st.have[tkey(t)] !== false, rel = relayable(c), ready = t => cl(t) || rel, missing = T.filter(t => !ready(t)).length, off = c.inCloud === false, local = T.filter(t => !cl(t)).length /* bh-connect: songs only on your computer play through it while it is on */;
   clearTimeout(st.haveT); if (missing) st.haveT = setTimeout(() => { if (st.proj === id) { st.haveAt = 0; renderProject(id); } }, 5000);
-  const ups = Object.values(ED.ups).filter(u => u.colId === id).sort((x, y) => x.seq - y.seq), secs = T.reduce((s, t) => s + (+t.dur || 0), 0), artist = (c.artists && c.artists[0]) || '';
-  const on = t => Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t);
+  const ups = Object.values(ED.ups).filter(u => u.colId === id && !u.inst).sort((x, y) => x.seq - y.seq), secs = T.reduce((s, t) => s + (+t.dur || 0), 0), artist = (c.artists && c.artists[0]) || '';
+  const sRel = t => { const d = soloOf(c, t.id); return d ? 'pd:' + id + ':' + d.id : ''; }, on = t => (Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t)) || (!!sRel(t) && qOn(sRel(t), t)); /* bh-instrumentals: solo discs play as their own list */
   const sub = [can ? '<input class="pw-art" data-ed="artist" value="' + esc(artist) + '" placeholder="Add artist" aria-label="Artist" maxlength="100" size="' + Math.max(9, artist.length + 1) + '">' : artist ? '<span>' + esc(artist) + '</span>' : '', '<span>' + T.length + (T.length === 1 ? ' song' : ' songs') + (secs ? ', ' + pwDur(secs) : '') + '</span>', c.targetDate && c.released ? '<span>' + pwRel(c.targetDate) + '</span>' : '', missing ? '<span class="upl">' + (off ? (st.asked[id] ? 'waiting for your computer' : missing + ' on your computer · Computer offline') : missing + ' still uploading') + '</span>' : rel && local ? '<span class="upl hubon">On your computer · available while it is on</span>' : ''].filter(Boolean).join('<span aria-hidden="true">·</span>');
   const ST = { demo: 'Demo', unmixed: 'Unmixed', final: 'Final' }, len = t => { const d = (dswCur(t) || {}).dur || t.dur; return d ? fmt(d) : ''; }; /* the desktop's columns: #, Title (with artist), Status, Date, Length */
   const row = (t, n) => { const i = T.indexOf(t), ok = ready(t), pub = t.vis === 'public' || t.vis === 'link' || t.shared === true, s = ST[t.status] ? t.status : 'demo';
-    return '<li class="pw-row' + (on(t) ? ' on' + (A.paused ? ' paused' : '') : '') + (ok ? '' : ' wait') + '" data-tid="' + esc(t.id) + '"' + (can ? ' draggable="true"' : '') + '><button class="pw-n" data-pwplay="' + i + '"' + (ok ? '' : ' disabled') + ' aria-label="Play ' + esc(t.title) + '"><span class="nn">' + n + '</span><span class="pi">' + I.play + '</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>'
-      + '<div class="pw-tt" data-pwt="' + i + '"><span class="pw-tl"><b>' + esc(t.title) + '</b>' + dawTag(t) + srcChip(t, '') + (pub ? '<span class="pw-glb" title="Shared">' + EI.globe + '</span>' : '') + '</span><small>' + esc(ok ? t.artist || artist : off ? 'On your computer' : 'Uploading…') + '</small></div>'
+    return '<li class="pw-row' + (on(t) ? ' on' + (A.paused ? ' paused' : '') : '') + (ok ? '' : ' wait') + '" data-tid="' + esc(t.id) + '"' + (sRel(t) ? ' data-qrel="' + sRel(t) + '" data-qk="' + esc(tkey(t)) + '"' : '') + (can ? ' draggable="true"' : '') + '><button class="pw-n" data-pwplay="' + i + '"' + (ok ? '' : ' disabled') + ' aria-label="Play ' + esc(t.title) + '"><span class="nn">' + n + '</span><span class="pi">' + I.play + '</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>'
+      + '<div class="pw-tt" data-pwt="' + i + '"><span class="pw-tl"><b>' + insTitle(t) + '</b>' + dawTag(t) + srcChip(t, '') + (pub ? '<span class="pw-glb" title="Shared">' + EI.globe + '</span>' : '') + '</span><small>' + esc(ok ? t.artist || artist : off ? 'On your computer' : 'Uploading…') + '</small></div>'
       + '<span class="pw-st s-' + s + '">' + ST[s] + '</span><span class="pw-d">' + edDay(t.added) + '</span><span class="pw-len">' + len(t) + '</span>'
       + '<button class="more" data-pwmore="' + esc(t.id) + '" aria-label="More for ' + esc(t.title) + '">' + I.more + '</button></li>'; };
   const uprow = u => '<li class="pw-row up' + (u.state === 'err' ? ' bad' : '') + '" data-up="' + u.id + '"><span class="pw-n">' + (u.state === 'err' ? '!' : u.state === 'ready' ? '' : '<i class="pw-spin"></i>') + '</span><div class="pw-tt"><b>' + esc(u.name) + '</b>' + (u.state === 'err' ? '<small>' + esc(u.err) + '</small>' : '<span class="pw-bar"><i style="width:' + Math.round(u.pct * 100) + '%"></i></span><small>' + edUpTxt(u) + '</small>') + '</div><span></span><span></span><span></span><button class="more" data-upx="' + u.id + '" aria-label="' + (u.state === 'err' ? 'Remove' : 'Cancel upload of') + ' ' + esc(u.name) + '">' + I.x + '</button></li>';
@@ -2129,16 +2442,16 @@ function renderProjectWide(id) {
     + (can ? '<button class="rkey" id="pwadd" aria-label="Add tracks" title="Add tracks (or drop audio files anywhere)">' + EI.plus + '</button>' : '')
     + '<button class="rkey" id="pwmenu" aria-label="Project menu" title="More">' + sz(I.more) + '</button></div>'
     + (off && missing ? '<button class="btn ghost pw-ask" id="ask">' + (st.asked[id] ? 'Requested' : 'Request from computer') + '</button>' : '') + '</div></section>'
-    + (T.length || multi ? '<div class="pw-discs' + (multi ? ' two' : '') + '">' + G.map(g => '<section class="pw-dk">' + (multi && g.id ? '<div class="pw-disc" data-disc="' + g.id + '">' + I.mp.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + (can ? '<button data-discren="' + g.id + '" title="Rename">' + esc(g.name) + '</button>' : '<span>' + esc(g.name) + '</span>') + '<small>' + g.list.length + (g.list.length === 1 ? ' song' : ' songs') + (g.list.length ? ' · ' + pwDur(g.list.reduce((s, t) => s + (+t.dur || 0), 0)) : '') + '</small><span class="grow"></span><button class="more" data-discmore="' + g.id + '" aria-label="More for ' + esc(g.name) + '">' + I.more + '</button></div>' : '') + '<ol class="pw-list" data-disc="' + (g.id || '') + '">' + g.list.map((t, n) => row(t, n + 1)).join('') + '</ol></section>').join('')
+    + (T.length || multi ? '<div class="pw-discs' + (multi ? ' two' : '') + '">' + G.map(g => '<section class="pw-dk">' + (multi && g.id ? '<div class="pw-disc" data-disc="' + g.id + '">' + I.mp.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + (can ? '<button data-discren="' + g.id + '" title="Rename">' + esc(g.name) + '</button>' : '<span>' + esc(g.name) + '</span>') + (((c.discs || []).find(d => d.id === g.id) || {}).solo ? SOLO_NOTE : '') + '<small>' + g.list.length + (g.list.length === 1 ? ' song' : ' songs') + (g.list.length ? ' · ' + pwDur(g.list.reduce((s, t) => s + (+t.dur || 0), 0)) : '') + '</small><span class="grow"></span><button class="more" data-discmore="' + g.id + '" aria-label="More for ' + esc(g.name) + '">' + I.more + '</button></div>' : '') + '<ol class="pw-list" data-disc="' + (g.id || '') + '">' + g.list.map((t, n) => row(t, n + 1)).join('') + '</ol></section>').join('')
       + (can ? '<button class="pw-adddisc" id="pwadddisc">' + EI.plus + ' Add disc</button>' : '') + '</div>' : '')
-    + (ups.length ? '<ol class="pw-list pw-ups">' + ups.map(uprow).join('') + '</ol>' : '') + cutsHTML(c)
+    + (ups.length ? '<ol class="pw-list pw-ups">' + ups.map(uprow).join('') + '</ol>' : '') + drawersHTML(c)
     + (!T.length && !ups.length ? '<div class="pw-empty">' + (can ? 'Drag audio files here, or use <b>+</b> to add tracks.' : 'No songs.') + '</div>' : '')
     + (can ? '<input type="file" id="pwfile" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus,.aif,.aiff" multiple hidden>' : '') + '</div>';
   edStatus(); edFilter(); dawWire(T);
-  const firstOk = () => Math.max(0, T.findIndex(ready));
-  $('#pwplay').onclick = () => { if (Q.rel === 'p:' + id && Q.i >= 0) return A.paused ? A.play() : A.pause(); playCol(c, firstOk()); };
+  const firstOk = () => albFirst(c);
+  $('#pwplay').onclick = () => { if (Q.rel === 'p:' + id && Q.i >= 0) return A.paused ? A.play() : A.pause(); playCol(c, firstOk(), true); };
   cutsWire(c); /* bh-addlib */ $('#pwshuf').onclick = () => edShuffle(c); document.querySelectorAll('body > .pw-view').forEach(x => x.remove()); document.body.appendChild($('#pwview')); if (!window.__pwvObs) { window.__pwvObs = new MutationObserver(() => { if (!V.querySelector('.pw')) document.querySelectorAll('body > .pw-view').forEach(x => x.remove()); }); window.__pwvObs.observe(V, { childList: true }); } /* fixed to the window, not the page (the page animates) */ $('#pwview').onclick = () => { try { localStorage.setItem('pwSimple', pwSimple() ? '' : '1'); } catch (e) { } renderProject(c.id); }; $('#pwmenu').onclick = () => edProjMenu(c);
-  $('#pwcd').onclick = () => { openCD(discFor('col:' + id)); if (cdKeyPlay() && T.some(ready) && !(Q.rel === 'p:' + id && Q.i >= 0 && !A.paused)) playCol(c, firstOk()); }; /* owner: the CD Player button also starts the album (right-click or hold it to turn that off) */
+  $('#pwcd').onclick = () => { openCD(discFor('col:' + id)); if (cdKeyPlay() && T.some(ready) && !(Q.rel === 'p:' + id && Q.i >= 0 && !A.paused)) playCol(c, firstOk(), true); }; /* owner: the CD Player button also starts the album (right-click or hold it to turn that off) */
   $('#pwcd').oncontextmenu = e => { e.preventDefault(); sheet('CD Player button', [{ label: 'Start playing when opened', on: cdKeyPlay(), run: () => { try { localStorage.setItem('cdKeyPlay', cdKeyPlay() ? '0' : '1'); } catch (x) { } toast(cdKeyPlay() ? 'The CD Player button starts playing' : 'The CD Player button only shows the CD'); } }]); }; $('#pwdl').onclick = () => downloadCol(c, T.filter(ready)); /* the phone page's CD and Download keys */
   if ($('#pwshare')) $('#pwshare').onclick = () => openShare('project', id);
   $('#pwsearch').onclick = () => { const l = V.querySelector('.pw-q'); l.hidden = !l.hidden; if (l.hidden) { ED.search = ''; $('#pwq').value = ''; edFilter(); } else $('#pwq').focus(); };
@@ -2155,6 +2468,7 @@ function renderProjectWide(id) {
     if (can) rows.push({ label: 'Rename', icon: EI.pen, run: () => edRenameDisc(c, g.id) });
     rows.push({ label: 'Share', icon: EI.link, run: () => typeof openShare === 'function' ? openShare('project', id) : openShareW('project', id, id) });
     if (R.length) rows.push({ label: 'Export', icon: I.dl, run: () => downloadCol(c, R) }, { label: 'Play ' + g.name, icon: I.play, run: () => playCol(c, T.indexOf(R[0])) });
+    { const sr = discSoloRow(c, g); if (sr) rows.push(sr); } /* bh-instrumentals: off: the album skips this disc */
     if (can) { rows.push({ label: 'Add songs to this disc', icon: EI.plus, run: () => { ED.addDisc = g.id; $('#pwfile').click(); } });
       if (i > 0) rows.push({ label: 'Move disc up', icon: I.chevL.replace('m15 5-7 7 7 7', 'm5 15 7-7 7 7'), run: () => { edOp({ op: 'moveDisc', colId: c.id, discId: g.id, dir: -1 }); renderProject(c.id); } });
       if (i >= 0 && i < D.length - 1) rows.push({ label: 'Move disc down', icon: I.chevL.replace('m15 5-7 7 7 7', 'm5 9 7 7 7-7'), run: () => { edOp({ op: 'moveDisc', colId: c.id, discId: g.id, dir: 1 }); renderProject(c.id); } });
@@ -2177,6 +2491,7 @@ function renderProjectWide(id) {
     r.ondragover = e => { if (!ED.drag || ED.drag === r.dataset.tid) return; e.preventDefault(); const b = r.getBoundingClientRect(), after = e.clientY > b.top + b.height / 2; clear(); r.classList.add(after ? 'drop-a' : 'drop-b'); };
     r.ondrop = e => { if (!ED.drag) return; e.preventDefault(); const after = r.classList.contains('drop-a'), d = ED.drag; ED.drag = null; clear(); edMove(c, d, r.dataset.tid, after); }; });
   V.querySelectorAll('.pw-disc[data-disc]').forEach(h => { h.ondragover = e => { if (!ED.drag) return; e.preventDefault(); clear(); h.classList.add('drop'); }; h.ondrop = e => { if (!ED.drag) return; e.preventDefault(); const d = ED.drag; ED.drag = null; clear(); edMoveDisc(c, d, h.dataset.disc); }; });
+  V.querySelectorAll('.drawers .cuts').forEach(d => { d.ondragover = e => { if (!ED.drag) return; e.preventDefault(); clear(); d.classList.add('drop'); }; d.ondragleave = e => { if (!d.contains(e.relatedTarget)) d.classList.remove('drop'); }; d.ondrop = e => { if (!ED.drag) return; e.preventDefault(); const t = tById(ED.drag); ED.drag = null; d.classList.remove('drop'); if (t) (d.classList.contains('instd') ? insIn : cutsIn)(c, t); }; }); /* bh-instrumentals: drop a song on a drawer */
 }
 function edPaintOn(c) { V.querySelectorAll('.pw-row[data-tid]').forEach(r => { const t = colTracks(c).find(x => x.id === r.dataset.tid), o = !!t && Q.rel === 'p:' + c.id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t); r.classList.toggle('on', o); r.classList.toggle('paused', o && A.paused); }); }
 function edFilter() { const q = ED.search.trim().toLowerCase(); V.querySelectorAll('.pw-row[data-tid]').forEach(r => { r.hidden = !!q && !r.querySelector('.pw-tt b').textContent.toLowerCase().includes(q); }); }
@@ -2190,7 +2505,7 @@ function edInline(holder, value, commit) { const inp = document.createElement('i
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); end(true); } if (e.key === 'Escape') end(false); }; inp.onblur = () => end(true); inp.onclick = e => e.stopPropagation(); }
 function edRename(c, tid) { const t = colTracks(c).find(x => x.id === tid), b = V.querySelector('.pw-row[data-tid="' + CSS.escape(tid) + '"] .pw-tt b'); if (!t || !b) return; edInline(b, t.title, v => { edOp({ op: 'renameTrack', trackId: tid, title: v }); renderProject(c.id); }); }
 function edRenameDisc(c, did) { const d = (c.discs || []).find(x => x.id === did), b = V.querySelector('[data-discren="' + CSS.escape(did) + '"]'); if (!d || !b) return; edInline(b, d.name || 'Disc ' + (c.discs.indexOf(d) + 1), v => { edOp({ op: 'renameDisc', colId: c.id, discId: did, name: v === 'Disc ' + (c.discs.indexOf(d) + 1) ? '' : v }); renderProject(c.id); }); }
-async function edShuffle(c) { const T = colTracks(c), R = T.filter(t => (st.have || {})[tkey(t)] !== false); if (!R.length) return toast('These songs have not been uploaded to the cloud');
+async function edShuffle(c) { const T = colTracks(c), R = albT(c).filter(t => (st.have || {})[tkey(t)] !== false); if (!R.length) return toast('These songs have not been uploaded to the cloud');
   await playCol(c, T.indexOf(R[Math.floor(Math.random() * R.length)])); if (Q.rel !== 'p:' + c.id || Q.i < 0) return;
   const cur = Q.list[Q.i], rest = Q.list.filter((x, j) => j !== Q.i); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const k = rest[i]; rest[i] = rest[j]; rest[j] = k; } Q.list = [cur, ...rest]; Q.i = 0; }
 function edTrackMenu(c, t) { if (!t) return; const can = edCan(c), T = colTracks(c), i = T.indexOf(t), here = edDiscOf(c, t.id), rows = [{ label: 'Play', icon: I.play, run: () => playCol(c, i) }];
@@ -2219,7 +2534,7 @@ function logoUpload(c) { const f = document.createElement('input'); f.type = 'fi
 function logoImg(c, cls) { if (!c.logo) return ''; const u = st.clinks && st.clinks[c.logo]; if (!u) { st.logoAsk = st.logoAsk || {}; if (!st.logoAsk[c.logo]) { st.logoAsk[c.logo] = 1; links([c.logo]).then(L => { if (L[c.logo] && st.proj === c.id) renderProject(c.id); }).catch(() => {}); } return ''; }
   return '<img class="' + cls + '" src="' + esc(u) + '" alt="' + esc(c.name + ' logo') + '">'; }
 function phoneProjMenu(c, R) { const can = verCan(c); /* owner: projects can be renamed on the phone too (management first) */
-  sheet(c.name, [...(can ? [{ label: 'Rename', icon: EI.pen, run: async () => { const v = await fAsk('Rename project', c.name, 'Save'); const n = v == null ? '' : String(v).trim().slice(0, 200); if (!n || n === c.name) return; edOp({ op: 'renameProject', colId: c.id, name: n }); renderProject(c.id); toast('Renamed to ' + n); } }, { label: 'Settings', icon: DSWI.tools, run: () => edProjSettings(c) }, { sep: 1 }] : []), ...coverRows(c), ...logoRows(c), { sep: 1 }, { label: 'Download project (zip)', icon: I.dl, run: () => downloadCol(c, R) }, { label: 'Open CD Player', icon: I.mp.replace(/width="\\d+" height="\\d+"/, 'width="20" height="20"'), run: () => openCD(discFor('col:' + c.id)) }]); }
+  sheet(c.name, [...(can ? [{ label: 'Rename', icon: EI.pen, run: async () => { const v = await fAsk('Rename project', c.name, 'Save'); const n = v == null ? '' : String(v).trim().slice(0, 200); if (!n || n === c.name) return; edOp({ op: 'renameProject', colId: c.id, name: n }); renderProject(c.id); toast('Renamed to ' + n); } }, { label: 'Settings', icon: DSWI.tools, run: () => edProjSettings(c) }, { sep: 1 }] : []), ...coverRows(c), ...logoRows(c), { sep: 1 }, { label: 'Download project (zip)', icon: I.dl, run: () => downloadCol(c, R) }, { label: 'Open CD Player', icon: I.mp.replace(/width="\\d+" height="\\d+"/, 'width="20" height="20"'), run: () => openCD(discFor('col:' + c.id)) }, ...(can ? [{ sep: 1 }, { label: 'Move to Undesignated…', icon: I.x, run: () => projUndes(c) }] : [])]); } /* bh-instrumentals: Move to Undesignated */
 const pwSimple = () => { try { return localStorage.getItem('pwSimple') === '1'; } catch (e) { return false; } }; /* simple view of a project (bottom-right eye, like the desktop viewer) */
 /* owner: one menu for ⋯, the same order everywhere and like the desktop's: Rename, Settings, Share, Export, then Move and Duplicate */
 const edOther = c => (st.cloud.cols || []).filter(o => o.id !== c.id && o.type !== 'folder' && edCan(o));
@@ -2236,11 +2551,11 @@ const PMI = { link: dswSvg('M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14
   pin: dswSvg('M12 17v5M8 3h8M9 3v5l-3 5v1h12v-1l-3-5V3', 22), folder: dswSvg('M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 22),
   copy: dswSvg('M9 9h11v11H9zM5 15H4V4h11v1', 22), trash: dswSvg('M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', 22) };
 /* Add to queue for a whole project: its songs that can play, after the one playing (and after songs you already added); nothing playing: it plays */
-async function colQueue(c) { const T = colTracks(c).filter(t => (st.have || {})[tkey(t)] !== false); if (!T.length) return toast('Nothing in ' + c.name + ' can play here yet');
-  if (Q.i < 0 || !Q.list[Q.i]) { toast('Playing ' + c.name); return playCol(c, 0); }
+async function colQueue(c) { const T = albT(c).filter(t => (st.have || {})[tkey(t)] !== false); if (!T.length) return toast('Nothing in ' + c.name + ' can play here yet');
+  if (Q.i < 0 || !Q.list[Q.i]) { toast('Playing ' + c.name); return playCol(c, 0, true); }
   try { await plinks(T.map(tkey)); } catch (e) { return toast(e.message); } const n = DSW.qadd && DSW.qadd.i === Q.i ? DSW.qadd.n : 0;
   Q.list.splice(Q.i + 1 + n, 0, ...T.map(t => ({ n: t.title, k: tkey(t), url: st.plinks[tkey(t)], ext: t.ext }))); DSW.qadd = { i: Q.i, n: n + T.length }; toast('Added ' + c.name + ' to the queue'); }
-async function songQueue(c, t) { if (Q.i < 0 || !Q.list[Q.i]) { toast('Playing ' + t.title); return playCol(c, colTracks(c).indexOf(t)); } try { await plinks([tkey(t)]); } catch (e) { return toast(e.message); } const n = DSW.qadd && DSW.qadd.i === Q.i ? DSW.qadd.n : 0;
+async function songQueue(c, t) { if (Q.i < 0 || !Q.list[Q.i]) { toast('Playing ' + t.title); return (c.tracks || []).includes(t.id) ? playCol(c, colTracks(c).indexOf(t)) : insPlay(t.id); } try { await plinks([tkey(t)]); } catch (e) { return toast(e.message); } const n = DSW.qadd && DSW.qadd.i === Q.i ? DSW.qadd.n : 0;
   Q.list.splice(Q.i + 1 + n, 0, { n: t.title, k: tkey(t), url: st.plinks[tkey(t)], ext: t.ext }); DSW.qadd = { i: Q.i, n: n + 1 }; toast('Added ' + t.title + ' to the queue'); }
 const songTrack = (t, x) => Object.assign({ id: t.id, title: t.title, artist: t.artist || '', ext: t.ext, dur: t.dur || 0, size: t.size || 0, added: t.added || Date.now() }, x || {});
 function songMoveRows(c, t) { const here = edDiscOf(c, t.id), mv = [];
@@ -2317,23 +2632,27 @@ function songMenu(c, t) { if (!c || !t) return; const can = edCan(c), ready = ds
   if (ready || (can && edOther(c).length)) rows.push({ label: 'Add to', icon: DSWI.plus, right: subR(), run: () => songAddSheet(c, t) });
   if (can) rows.push({ label: 'Status', icon: DSWI.st, right: subR(TST[t.status || 'demo']), run: () => songStatus(c, t) });
   rows.push({ label: 'Versions', icon: DSWI.vers, right: subR(cur.orig ? 'Original' : cur.name), run: () => songVersions(c, t) });
-  if (can) { rows.push({ sep: 1 }); if ((c.tracks || []).includes(t.id)) rows.push({ label: 'Move to undesignated', icon: I.x, run: () => cutsIn(c, t) });
-    rows.push({ label: 'Remove from project', icon: I.x, run: () => { edOp({ op: 'removeTrack', colId: c.id, trackId: t.id }); renderProject(c.id); toast('Removed ' + t.title); } }); }
+  { const L = insRows(c, t); if (L.length) rows.push({ sep: 1 }, ...L); } /* bh-instrumentals: Play song / instrumental, Link…, Unlink… */
+  const vc = verCan(c); if (vc || can) rows.push({ sep: 1 }); /* on phones too (verCan): Move to undesignated / instrumentals */
+  if (vc && (c.tracks || []).includes(t.id)) rows.push({ label: 'Move to undesignated', icon: I.x, run: () => cutsIn(c, t) }, { label: 'Move to instrumentals', icon: PMI.link, run: () => insIn(c, t) });
+  if (can) rows.push({ label: 'Remove from project', icon: I.x, run: () => { edOp({ op: 'removeTrack', colId: c.id, trackId: t.id }); renderProject(c.id); toast('Removed ' + t.title); } });
   if (srcOf(t) && auth.currentUser) rows.push({ label: 'Remove tag', icon: I.x, run: () => srcRemove(t) });
   while (rows.length && rows[rows.length - 1].sep) rows.pop(); while (rows.length && rows[0].sep) rows.shift();
-  sheet(c.name, rows.filter((r, k) => !(r.sep && rows[k - 1] && rows[k - 1].sep))); }
+  const so = insOf(t).map(tById)[0]; sheet(so ? t.title + ' (' + so.title + ')' : c.name, rows.filter((r, k) => !(r.sep && rows[k - 1] && rows[k - 1].sep))); }
 function edProjMenu(c) { const can = edCan(c), rows = [];
   if (can) rows.push({ label: 'Rename', icon: EI.pen, run: () => { const i = V.querySelector('[data-ed="title"]'); if (i) { i.focus(); i.select(); } } }, { label: 'Settings', icon: DSWI.tools, run: () => edProjSettings(c) });
   rows.push({ label: 'Share', icon: EI.link, run: () => typeof openShare === 'function' ? openShare('project', c.id) : openShareW('project', c.id, c.id) });
   rows.push({ label: 'Export', icon: I.dl, run: () => sheet('Export ' + c.name, [{ label: 'Project (zip)', icon: I.dl, run: () => downloadCol(c) }, { label: 'Cover', icon: I.dl, run: () => coverDownload(c) }]) });
   if (can) rows.push({ label: 'Add tracks', icon: EI.plus, run: () => { const f = $('#pwfile'); if (f) f.click(); } }, { label: 'Change cover', icon: EI.img, run: () => edCoverOpen(c) }, { label: 'Add disc', icon: I.cd, run: () => edAddDisc(c) }); /* bh-addlib */
   rows.push({ label: 'Open CD Player', icon: I.mp.replace('width="44" height="44"', 'width="20" height="20"'), run: () => openCD(discFor('col:' + c.id)) });
+  if (verCan(c)) rows.push({ label: 'Move to Undesignated…', icon: I.x, run: () => projUndes(c) }); /* bh-instrumentals */
   if (can) rows.push({ label: 'Delete project', icon: EI.trash, run: () => edDelete(c) });
   sheet(c.name, rows); }
 /* the project's settings: type, logo, the undesignated drawer, the Untitled link (what used to sit in the long ⋯ list) */
 function edProjSettings(c) { sheet(c.name + ' settings', [
   { label: 'Type: ' + (TYPES[c.type] || 'Album'), icon: I.lib, run: () => sheet('Project type', Object.entries(TYPES).map(([k, l]) => ({ label: l, on: c.type === k, run: () => { edOp({ op: 'setProjectMeta', colId: c.id, fields: { type: k } }); renderProject(c.id); } }))) },
   ...logoRows(c), { label: (c.cutsHidden ? 'Show' : 'Hide') + ' undesignated drawer', icon: I.lib, run: () => { edOp({ op: 'setProjectMeta', colId: c.id, fields: { cutsHidden: !c.cutsHidden } }); renderProject(c.id); } },
+  { label: (c.instHidden ? 'Show' : 'Hide') + ' instrumentals drawer', icon: I.lib, run: () => { edOp({ op: 'setProjectMeta', colId: c.id, fields: { instHidden: !c.instHidden } }); renderProject(c.id); } }, /* bh-instrumentals */
   { label: 'Match to an Untitled link', icon: EI.link, run: () => utwOpen(c) }]); }
 /* Match to an Untitled link (bh-zipimp), as on the desktop: the worker reads the Untitled project page, the songs are matched by title,
    a preview shows the order, what did not match and the new cover, and nothing changes until Apply. Wide screens, editable projects. */
@@ -2628,7 +2947,8 @@ document.addEventListener('click', e => { const t = e.target;
   const g = t.closest('[data-go]'); if (g) { const k = g.dataset.go; if (k === 'settings') return settingsSheet(); if (k === 'cd') { if (cdHeld) { cdHeld = false; return; } cdArtOff(); return Q.i >= 0 && Q.list[Q.i] && !A.paused ? openCD() : openDiscs(); } /* playing (not paused): that song's CD; otherwise every disc */ cdHide(); rClear(); st.pset = false; st.aed = false; if (k === 'account') { st.acct = true; } else { st.tab = k; st.acct = false; } st.open = null; st.proj = null; if (k !== 'library') st.folder = null; render(); V.scrollTop = 0; return; }
   if (t.closest('[data-settings]')) return settingsSheet();
   if (t.closest('[data-cset]')) { if (!auth.currentUser) return signIn(); return csOpen(); }
-  const ch = t.closest('[data-chip]'); if (ch) { st.chip = ch.dataset.chip; localStorage.setItem('chip', st.chip); render(); return; }
+  const ch = t.closest('[data-chip]'); if (ch) { st.chip = ch.dataset.chip; st.lsub = null; st.udDir = null; localStorage.setItem('chip', st.chip); render(); return; }
+  { const ls = t.closest('[data-lsub]'); if (ls) { st.lsub = st.lsub === ls.dataset.lsub ? null : ls.dataset.lsub; st.udDir = null; render(); V.scrollTop = 0; return; } } /* bh-instrumentals: All songs · Undesignated */
   { const h = t.closest('[data-albsec]'); if (h) { const k = 'albsec.' + h.dataset.albsec; localStorage.setItem(k, localStorage.getItem(k) === '0' ? '1' : '0'); render(); return; } }
   if (t.closest('[data-layout]')) { st.layout = st.layout === 'grid' ? 'list' : 'grid'; localStorage.setItem('layout', st.layout); render(); return; }
   if (t.closest('[data-sort]')) return sheet('Sort by', [['recent', 'Recents'], ['name', 'Name'], ['artist', 'Artist']].map(([k, l]) => ({ label: l, on: st.sort === k, run: () => { st.sort = k; localStorage.setItem('sort', k); render(); } })));
@@ -2871,6 +3191,14 @@ const AI = {
   cam: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   pen: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
   up: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>' };
+const WSEAL = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.08 14.43 A3 3 0 0 1 18.65 18.65 A3 3 0 0 1 14.43 21.08 A3 3 0 0 1 9.57 21.08 A3 3 0 0 1 5.35 18.65 A3 3 0 0 1 2.92 14.43 A3 3 0 0 1 2.92 9.57 A3 3 0 0 1 5.35 5.35 A3 3 0 0 1 9.57 2.92 A3 3 0 0 1 14.43 2.92 A3 3 0 0 1 18.65 5.35 A3 3 0 0 1 21.08 9.57 A3 3 0 0 1 21.08 14.43Z" fill="currentColor"/><path d="M7.9 12.3l2.8 2.8 5.5-5.8" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* bh-feed-earth: a person's badge. Compass's founders (founder: true from the server) get a red one, "Founder of Compass"; verified people a green one,
+   "Verified". A founder shows only the red one. Hover shows it; a tap or a long press says it. */
+const FOUNDER_HANDLES = ['sxteenways', 'tamed']; /* only for a server that doesn't send founder yet; the server's FOUNDERS (src/profiles.js) decides */
+const isF = p => !!p && (p.founder != null ? !!p.founder : FOUNDER_HANDLES.indexOf(String(p.handle || '').toLowerCase()) >= 0);
+const whoB = (p, n, t2) => !p || !(isF(p) || p.verified) ? '' : (t => '<span class="wb ' + (isF(p) ? 'wb-f' : 'wb-v') + (t2 ? ' ap-ver' : '') + '" role="img" tabindex="0" title="' + t + '" aria-label="' + t + '" data-wb="' + t + '">' + icn(WSEAL, n || 15) + '</span>')(isF(p) ? 'Founder of Compass' : t2 || 'Verified');
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-wb]'); if (!b) return; e.preventDefault(); e.stopPropagation(); toast(b.dataset.wb); }, true);
+document.addEventListener('contextmenu', e => { const b = e.target.closest && e.target.closest('[data-wb]'); if (!b) return; e.preventDefault(); toast(b.dataset.wb); });
 const icn = (svg, n) => svg.replace(/width="\\d+" height="\\d+"/, 'width="' + n + '" height="' + n + '"');
 const bgu = u => "background-image:url('" + esc(u) + "')";
 const absU = u => /^\\/[^/]/.test(u || '') ? location.origin + u : u || ''; /* data-dcno: big pictures stay as they are (no small display copy) */
@@ -2921,7 +3249,7 @@ function renderArtist() { const h = st.artist, c = artData(h), ar = c.data; mine
   const hero = HU ? '<i class="ap-ph" data-dcno="' + esc(absU(HU)) + '" style="' + bgu(HU) + ';background-position:50% ' + hpos + '%"></i>' : L ? '<i class="ap-ph ap-blur" style="' + bgu(L.cover || coverUrl(L.id)) + '"></i><span class="ap-cov" style="' + bgu(L.cover || coverUrl(L.id)) + '" role="img" aria-label="' + esc(L.title) + '"></span>' : '<i class="ap-ph ap-none"></i>';
   const fo = ar.following, fLab = ar.self ? 'Edit page' : fo === 'ok' ? 'Following' : fo === 'pending' ? 'Requested' : 'Follow', top = S.top === false ? [] : (ar.top || []), cds = (ar.cds || []).length;
   let x = '<div class="ap' + (HU ? '' : ' ap-noimg') + '"' + (acc ? ' style="--apacc:' + acc + '"' : '') + '>' + apBar(ar) + '<div class="ap-hero">' + hero + '</div>'
-    + '<div class="ap-head"><h1 class="ap-name">' + esc(ar.name) + vSealM(ar, 26, 'ap-ver') + '</h1>' + (P.tagline ? '<p class="ap-tag">' + esc(P.tagline) + '</p>' : '')
+    + '<div class="ap-head"><h1 class="ap-name">' + esc(ar.name) + whoB(ar, 26, 'Verified artist') + '</h1>' + (P.tagline ? '<p class="ap-tag">' + esc(P.tagline) + '</p>' : '')
     + '<div class="ap-acts"><span class="ap-k"><button class="rkey" id="apcd" aria-label="CD Player: ' + esc(ar.name) + '’s CDs" title="' + (cds ? 'CD Player: ' + cds + (cds === 1 ? ' CD' : ' CDs') : 'No CDs yet') + '"' + (cds ? '' : ' aria-disabled="true"') + '>' + icn(I.mp, 28) + '</button><small>CD Player</small></span>'
     + '<button class="rplay ap-play" id="applay" aria-label="Play" title="Play">' + icn(I.play, 30) + '</button>'
     + '<span class="ap-k"><button class="rkey' + (fo === 'ok' ? ' on' : '') + '" id="apfol" aria-label="' + fLab + '" title="' + fLab + '"' + (ar.self ? '' : ' aria-pressed="' + !!fo + '"') + (ar.profile || ar.self ? '' : ' aria-disabled="true"') + '>' + (ar.self ? AI.pen : fo ? AI.following : AI.follow) + '</button><small>' + fLab + '</small></span></div>'
@@ -3009,13 +3337,13 @@ function renderAccount() { const u = auth.currentUser;
   if (st.aed) return renderArtEd();
   const P = st.prof, h = P.username || '', pub = h ? pubData(h) : null, d = (pub && pub.data) || {};
   mineSoon(() => { if (pfShowing(h)) pfTabPaint(); });
-  pfRender({ me: true, handle: h, name: P.name || u.displayName || '', avatar: P.avatar || u.photoURL || '', banner: P.banner || d.banner || '', verified: P.verified, bio: P.bio, location: P.location, website: P.website, joined: P.joined || d.joined,
+  pfRender({ me: true, handle: h, name: P.name || u.displayName || '', avatar: P.avatar || u.photoURL || '', banner: P.banner || d.banner || '', verified: P.verified, founder: P.founder, bio: P.bio, location: P.location, website: P.website, joined: P.joined || d.joined,
     counts: d.counts || P.counts || {}, releases: d.releases || [], artist_on: P.artist_on, artist: P.artist }); }
 function renderUser() { const h = st.uview, P = st.prof;
   if (P && P.username && P.username === h && auth.currentUser) { rClear(); st.acct = true; st.pset = false; st.aed = false; return renderAccount(); } /* your own handle: You */
   const c = pubData(h), o = c.data; mineSoon(() => { if (st.uview === h) render(); }); /* your albums: the theme that comes with them */
   if (!o) { V.innerHTML = '<div class="pf ap-nodata"><div class="pf-bar solid"><button class="ap-fb" id="pfback" aria-label="Back">' + I.chevL + '</button><b class="ap-bt">@' + esc(h) + '</b></div>' + (c.err ? '<div class="empty"><p><b>' + (c.err.status === 404 ? 'This profile doesn’t exist' : 'This profile didn’t load') + '</b></p><p>' + esc(c.err.status === 404 ? 'Nobody has the username @' + h + '.' : c.err.message) + '</p></div>' : '<div class="empty">Loading…</div>') + '</div>'; $('#pfback').onclick = rBack; return; }
-  pfRender({ me: false, handle: o.handle, name: o.name, avatar: o.avatar, banner: o.banner, verified: o.verified, bio: o.bio, location: o.location, website: o.website, joined: o.joined, counts: o.counts || {}, releases: o.releases || [], artist_on: o.artist_on, artist: o.artist,
+  pfRender({ me: false, handle: o.handle, name: o.name, avatar: o.avatar, banner: o.banner, verified: o.verified, founder: o.founder, bio: o.bio, location: o.location, website: o.website, joined: o.joined, counts: o.counts || {}, releases: o.releases || [], artist_on: o.artist_on, artist: o.artist,
     collection: o.collection || [], collectionHidden: !!o.collectionHidden, limited: !!o.limited, priv: !!o.private, following: o.following || null, followsYou: !!o.followsYou, friend: !!o.friend, blocked: !!o.blocked, self: !!o.me }); }
 function pfRender(o) { const tabs = [['posts', 'Posts'], ['replies', 'Replies'], ['media', 'Media']].concat(o.artist_on ? [['songs', 'Songs']] : []).concat(o.me ? [['likes', 'Likes']] : []).concat([['followers', 'Followers'], ['following', 'Following'], ['friends', 'Friends'], ['collection', 'Collection']]).concat((o.releases || []).length ? [['releases', 'Releases']] : []);
   if (!tabs.some(t => t[0] === st.ptab)) st.ptab = 'posts';
@@ -3025,7 +3353,7 @@ function pfRender(o) { const tabs = [['posts', 'Posts'], ['replies', 'Replies'],
     + (o.me ? '<button class="ap-fb" id="pfbmk" aria-label="Bookmarks" title="Bookmarks">' + MI.bm + '</button><button class="ap-fb" data-go="search" aria-label="Search" title="Search">' + I.search + '</button><button class="ap-fb" id="pfset" aria-label="Settings" title="Settings">' + I.gear + '</button>' : '<button class="ap-fb" id="pfshare" aria-label="Share" title="Share">' + I.share + '</button><button class="ap-fb" id="pfmore" aria-label="More" title="More">' + I.more + '</button>') + '</div>'
     + '<div class="pf-ban"' + (o.banner ? ' style="' + bgu(o.banner) + '"' : '') + '>' + (o.me ? '<button class="pf-banpick" id="banpick" aria-label="Change your header picture" title="Change your header picture">' + AI.cam + '</button>' : '') + '</div>'
     + '<div class="pf-row">' + (o.me ? '<button class="av-pick pf-av" id="avpick" title="Change your picture" aria-label="Change your picture">' + avHTML(o.avatar, o.name || o.handle) + '<span class="av-cam" aria-hidden="true">' + icn(AI.cam, 16) + '</span></button>' : '<span class="pf-av">' + avHTML(o.avatar, o.name || o.handle) + '</span>') + '<span class="grow"></span>' + (o.me ? '<button class="btn ghost pf-edit" id="pfedit">Edit profile</button>' : folBtn) + '</div>'
-    + '<h1 class="pf-name">' + esc(o.name || (o.handle ? '@' + o.handle : 'You')) + vSealM(o, 23, 'ap-ver') + '</h1>'
+    + '<h1 class="pf-name">' + esc(o.name || (o.handle ? '@' + o.handle : 'You')) + whoB(o, 23) + '</h1>'
     + '<p class="pf-h">' + (o.handle ? '@' + esc(o.handle) : o.me ? '<button class="ap-lnk" id="pfpick">Pick a username</button>' : '') + (o.friend ? '<span class="pf-fy fr">Friends</span>' : o.followsYou ? '<span class="pf-fy">Follows you</span>' : '') + (o.priv ? '<span class="pf-fy">Private</span>' : '') + '</p>'
     + (o.bio ? '<p class="pf-bio">' + esc(o.bio) + '</p>' : '')
     + '<p class="pf-meta">' + (o.location ? '<span>' + AI.pin + esc(o.location) + '</span>' : '') + (web ? '<span>' + AI.link + '<a href="' + esc(web) + '" target="_blank" rel="noopener noreferrer">' + esc(webShort(web)) + '</a></span>' : '') + (joined ? '<span>' + AI.cal + 'Joined ' + esc(joined) + '</span>' : '') + '</p>'
@@ -3067,7 +3395,7 @@ function postHTML(p, o) { const txt = String(p.text != null ? p.text : p.body !=
   const imgs = [].concat(p.images || p.media || p.pics || p.image || []).map(m => typeof m === 'string' ? m : m && (m.url || m.src)).filter(u => typeof u === 'string' && /^(\\/v1\\/|https:\\/\\/)[^\\s"'<>]+$/.test(u)).slice(0, 4);
   const nm = who.name || o.name || who.handle || o.handle, hd = who.handle || o.handle, x = !!(p.id && p.author); if (x) MPX[p.id] = { p, o };
   const ctx = p.repost && p.repost.by ? '<p class="mp-ctx">' + icn(MI.rp, 14) + ' ' + esc(p.repost.me ? 'You' : (p.repost.by.name || '@' + p.repost.by.handle)) + ' reposted</p>' : p.pinned ? '<p class="mp-ctx">' + icn(MI.pin, 14) + ' Pinned</p>' : '';
-  return '<article class="pf-post"' + (x ? ' data-mp="' + esc(p.id) + '"' : '') + '>' + ctx + '<span class="pf-pav">' + avHTML(who.avatar || o.avatar, nm) + '</span><div class="pf-pb"><p class="pf-phd"><b>' + esc(nm) + '</b> <small>@' + esc(hd) + (at ? ' · ' + esc(ago(at)) : '') + (p.edited ? ' · Edited' : '') + '</small></p>' + (txt ? '<p class="pf-pt">' + (x ? mText(txt) : esc(txt)) + '</p>' : '')
+  return '<article class="pf-post"' + (x ? ' data-mp="' + esc(p.id) + '"' : '') + '>' + ctx + '<span class="pf-pav">' + avHTML(who.avatar || o.avatar, nm) + '</span><div class="pf-pb"><p class="pf-phd"><b>' + esc(nm) + '</b>' + whoB(who.handle ? who : o, 15) + '<small>@' + esc(hd) + (at ? ' · ' + esc(ago(at)) : '') + (p.edited ? ' · Edited' : '') + '</small></p>' + (txt ? '<p class="pf-pt">' + (x ? mText(txt) : esc(txt)) + '</p>' : '')
     + (p.poll ? mPoll(p) : '') + (imgs.length ? '<div class="pf-pimgs n' + imgs.length + '">' + imgs.map(u => '<img src="' + esc(u) + '" alt="" loading="lazy">').join('') + '</div>' : '') + (p.song ? msbHTML(p) : '')
     + (p.quote ? mQuote(p.quote) : '') + (p.preview && !imgs.length && !p.quote ? mCard(p.preview) : '') + (x ? mActs(p) : '') + '</div></article>'; }
 /* bh-social-x: what a post can carry now, and its buttons (reply and like counts, repost, views, bookmark) */
@@ -3090,7 +3418,7 @@ function mPoll(p) { const P = p.poll; if (!P || !Array.isArray(P.options)) retur
   const max = Math.max.apply(null, [0].concat(P.options.map(o => o.votes || 0)));
   return '<div class="mp-pl">' + P.options.map((o, i) => { const pct = P.total ? Math.round((o.votes || 0) / P.total * 100) : 0; return '<div class="mp-pr' + (max > 0 && o.votes === max ? ' top' : '') + '"><i style="width:' + pct + '%"></i><span>' + esc(o.text) + (P.voted === i ? ' ✓' : '') + '</span><b>' + pct + '%</b></div>'; }).join('') + foot + '</div>'; }
 function mQuote(q) { if (!q || q.unavailable) return '<div class="mp-q un">This post is unavailable.</div>'; const a = q.author || {}, m = (q.media || [])[0];
-  return '<div class="mp-q" data-mention="' + esc(a.handle || '') + '"><div class="mp-qh">' + avHTML(a.avatar, a.name || a.handle) + '<b>' + esc(a.name || a.handle) + '</b><small>@' + esc(a.handle) + ' · ' + esc(ago(q.created)) + '</small></div>' + (q.text ? '<p class="mp-qt">' + esc(q.text) + '</p>' : '') + (m && m.url ? '<div class="mp-qi" style="' + bgu(m.url) + '"></div>' : '') + '</div>'; }
+  return '<div class="mp-q" data-mention="' + esc(a.handle || '') + '"><div class="mp-qh">' + avHTML(a.avatar, a.name || a.handle) + '<b>' + esc(a.name || a.handle) + '</b>' + whoB(a, 13) + '<small>@' + esc(a.handle) + ' · ' + esc(ago(q.created)) + '</small></div>' + (q.text ? '<p class="mp-qt">' + esc(q.text) + '</p>' : '') + (m && m.url ? '<div class="mp-qi" style="' + bgu(m.url) + '"></div>' : '') + '</div>'; }
 const mCard = v => !v || !v.title || !safeHref(v.url) ? '' : '<a class="mp-card" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">' + (v.image && /^\\/v1\\/pub\\/links\\/[a-f0-9]{24}\\.(webp|jpg|png)$/.test(v.image) ? '<span class="mp-ci" style="' + bgu(v.image) + '"></span>' : '') + '<span class="mp-ct"><small>' + esc(v.site || v.host) + '</small><b>' + esc(v.title) + '</b>' + (v.description ? '<span>' + esc(v.description) + '</span>' : '') + '</span></a>';
 const mActs = p => '<div class="mp-acts"><span class="mp-a" aria-label="' + (p.replies || 0) + ' replies">' + MI.re + mN(p.replies) + '</span><button class="mp-a lk' + (p.liked ? ' on' : '') + '" data-mlk="' + esc(p.id) + '" aria-pressed="' + !!p.liked + '" aria-label="Like">' + MI.lk + mN(p.likes) + '</button>'
   + '<button class="mp-a rp' + (p.reposted ? ' on' : '') + '" data-mrp="' + esc(p.id) + '" aria-pressed="' + !!p.reposted + '" aria-label="Repost">' + MI.rp + mN((p.reposts || 0) + (p.quotes || 0)) + '</button><span class="mp-a" aria-label="' + (p.views || 0) + ' views">' + MI.vw + mN(p.views) + '</span>'
@@ -3128,7 +3456,13 @@ function msbHTML(p) { const s = p.song, th = s.theme || {}; MSB.posts[p.id] = p;
   const url = typeof s.url === 'string' && s.url.indexOf('/v1/pub/songs/') === 0 && /^[A-Za-z0-9_./-]+$/.test(s.url) ? s.url : ''; /* no backslashes: this code sits in a template literal */
   return '<div class="msb" data-msb="' + esc(p.id) + '" data-url="' + esc(url) + '" style="' + v + '"><span class="msb-c" style="' + (s.cover ? bgu(s.cover) : '') + '"></span><div class="msb-m"><b>' + esc(s.title || '') + '</b><small>' + esc(s.artist || '') + '</small>'
     + '<div class="msb-r"><button class="msb-p" aria-label="Play">' + icn(I.play, 18) + '</button><input type="range" class="msb-s" min="0" max="' + (Math.round((s.duration || 1) * 10) / 10) + '" step="0.1" value="0" aria-label="Position"><span class="msb-t">' + fmt(s.duration) + '</span></div>'
-    + '<div class="msb-f"><span class="msb-n">' + (s.plays ? s.plays + (s.plays === 1 ? ' play' : ' plays') : '') + '</span>' + (auth.currentUser ? '<button class="msb-l">' + (s.saved ? 'In your library' : 'Add to library') + '</button>' : '') + '</div></div></div>'; }
+    + '<div class="msb-f"><span class="msb-n">' + (s.plays ? s.plays + (s.plays === 1 ? ' play' : ' plays') : '') + '</span>' + (auth.currentUser ? '<button class="msb-l">' + (s.saved ? 'In your library' : 'Add to library') + '</button>' : '') + (s.download || (st.prof && p.author && st.prof.username === p.author.handle) ? '<button class="msb-d" aria-label="Download ' + esc(s.title || 'the song') + '">Download</button>' : '') + '</div></div></div>'; }
+/* bh-feed-earth: download a post's song. A big song also has its original: a sheet asks Original (lossless, NN MB) or Compressed (MP3, NN MB).
+   The server gives a short-lived link only when the post allows downloads (or is yours) and you may see the post. */
+async function msbDl(p, file) { const s = p.song || {}, mb = n => ((n || 0) / 1048576).toFixed(1) + ' MB';
+  if (!file && s.original) return sheet('Download ' + (s.title || 'the song'), [{ label: 'Original (' + (s.original.lossless ? 'lossless' : String(s.original.type || 'file').replace('audio/', '').replace('mpeg', 'mp3').toUpperCase()) + ', ' + mb(s.original.size) + ')', icon: I.dl, run: () => msbDl(p, 'original') }, { label: 'Compressed (MP3, ' + mb(s.size) + ')', icon: I.dl, run: () => msbDl(p, 'song') }]);
+  try { const j = await apiM('POST', '/v1/posts/' + encodeURIComponent(p.id) + '/download', { file: file === 'original' ? 'original' : 'song' }); toast('Downloading ' + j.name + ' (' + mb(j.size) + ')…'); const a = document.createElement('a'); a.href = j.url; a.download = j.name; document.body.appendChild(a); a.click(); a.remove(); }
+  catch (e) { toast(e.message || 'Couldn’t start the download. Try again.'); } }
 function msbPaint() { document.querySelectorAll('.msb').forEach(b => { const on = MSB.id === b.dataset.msb && MSB.a && !MSB.a.paused, btn = b.querySelector('.msb-p'); if (btn) { btn.innerHTML = icn(on ? I.pause : I.play, 18); btn.setAttribute('aria-label', on ? 'Pause' : 'Play'); } }); }
 function msbAudio() { if (MSB.a) return MSB.a; const a = MSB.a = new Audio(); a.preload = 'none';
   a.addEventListener('play', () => { const m = $('#audio'); if (m && !m.paused) m.pause(); msbPaint(); }); a.addEventListener('pause', msbPaint);
@@ -3143,6 +3477,7 @@ function msbPlay(b, at) { const a = msbAudio(), id = b.dataset.msb; if (!b.datas
   a.play().catch(() => toast('Couldn’t play this song')); }
 document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('.msb'); if (!b) return;
   if (e.target.closest('.msb-p')) { msbPlay(b); return; }
+  if (e.target.closest('.msb-d')) { const p = MSB.posts[b.dataset.msb]; if (p) msbDl(p); return; }
   const l = e.target.closest('.msb-l'); if (l) { const p = MSB.posts[b.dataset.msb]; if (!p) return; const on = !p.song.saved;
     try { await apiM(on ? 'POST' : 'DELETE', '/v1/posts/' + encodeURIComponent(p.id) + '/save', on ? {} : undefined); p.song.saved = on; l.textContent = on ? 'In your library' : 'Add to library'; toast(on ? 'Added to your library. It shows in Compass Music Player on your computer.' : 'Removed from your library'); } catch (x) { toast(x.message || 'Couldn’t do that'); } } });
 document.addEventListener('input', e => { const r = e.target; if (!(r.classList && r.classList.contains('msb-s'))) return; const b = r.closest('.msb'); MSB.drag = true; clearTimeout(MSB.dt); MSB.dt = setTimeout(() => { MSB.drag = false; }, 300);
@@ -3299,6 +3634,799 @@ async function aedSave() { const S = st.aedS, d = S.d, b = $('#aedsave'), m = $(
   catch (e) { S.msg = { c: 'bad', t: (nameErr ? nameErr.message + ' ' : '') + e.message }; }
   if (st.aed && st.aedS === S) aedRe(); }
 /* ===== bh-artist-web (end) ===== */
+/* ===== bh-web-messages (start) ===== */
+/* Messages on the web and the phone (owner: "social platform needs to be added to the web and mobile"). The desktop's end-to-end
+   encrypted chats (index.html msg* and tg*) with the same server routes (src/messages.js), the same crypto (shared/e2e.js, put into
+   this page as window.CompassE2E by src/e2e-page.js) and the same message format, so the desktop app and a browser talk to each other.
+   Keys: this browser is one of your devices. IndexedDB 'compass-msg' (this site only), store 'kv': keys:<uid> = { identity, device }
+   as CryptoKeys that can't be exported (the identity from the PIN backup is re-imported non-extractable before it is stored); names:,
+   meta:, skeys:, known:, e2e:, ikeys: as on the desktop. Nothing secret is ever sent in plain form; the PIN backup is the shared one.
+   Live: a WebSocket to the open chat (ws-ticket), and the chat list polled every 3 s while Messages shows (every 21 s elsewhere, for
+   the cards that pop up on new messages). No calls on the web or the phone (owner). Public channels say they are not encrypted. */
+var WM = null, WMJ = null, WMU = 0; /* WMJ: an invite link this page was opened with (/app?join=<code>#<key>); WMU: the badge before messages are unlocked here */
+const wmE = () => window.CompassE2E;
+const WIC = { lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3', send: 'M4 12 20 4l-6 16-3-7z', mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3', plus: 'M12 5v14M5 12h14',
+  reply: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 6 6v4', fwd: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0-6 6v4', smile: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01', pin: 'M12 17v5M6 17h12l-2-5V4H8v8z',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', copy: 'M8 8h12v12H8zM4 16V4h12', file: 'M14 3H6v18h12V7zM14 3v4h4', poll: 'M5 20V10M12 20V4M19 20v-7',
+  timer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M10 2h4', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5', back: 'm15 5-7 7 7 7',
+  check: 'M5 12l5 5L20 7', checks: 'M2 12l5 5L17 7M12 16l1 1 9-10', people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-4 4-6 7-6s6 2 7 6M16 3a4 4 0 0 1 0 8M22 21c-.5-3-2-5-4-5.5', chan: 'M3 10v4h3l7 5V5L6 10zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14',
+  book: 'M6 3h12v18l-6-4-6 4z', arch: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4', eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', x: 'M6 6l12 12M18 6 6 18', play: 'M7 4.5v15l13-7.5z', pause: 'M8 5v14M16 5v14',
+  down: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14', link: 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1', img: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
+  song: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', ban: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8', fold: 'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4', mute: 'M6 16V11a6 6 0 0 1 9-5M18 11v5l2 2H8M10 20h4M3 3l18 18', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18', chat: 'M4 5h16v11H9l-5 4z' };
+const wi = (k, n) => '<svg width="' + (n || 20) + '" height="' + (n || 20) + '" viewBox="0 0 24 24" fill="' + (k === 'play' ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + WIC[k] + '"/></svg>';
+I.chat = wi('chat', 22);
+const WM_EMO = ['👍', '❤️', '🔥', '😂', '😮', '😢', '🙏', '🎧'], WM_EMO_RE = /^\\p{Extended_Pictographic}[\\p{Extended_Pictographic}‍️\\u{1F3FB}-\\u{1F3FF}]{0,7}$/u, WM_MAXRX = 3;
+const WM_TTL = [[0, 'Off'], [864e5, '1 day'], [7 * 864e5, '1 week']], WM_INV = [[3600e3, '1 hour'], [864e5, '1 day'], [7 * 864e5, '1 week'], [0, 'Never']];
+const WM_FOLD = [['all', 'All'], ['personal', 'Personal'], ['groups', 'Groups'], ['channels', 'Channels'], ['unread', 'Unread']];
+const WM_MAXF = 25 * 1024 * 1024 - 64 * 1024, WM_AUD = /\\.(mp3|m4a|aac|wav|flac|ogg|opus|aiff?)$/i; /* the server takes 25 MB of ciphertext; encryption adds 16 bytes a megabyte */
+const WM_PHONE = () => !matchMedia('(min-width: 900px)').matches;
+
+/* ---------- keys on this device ---------- */
+const WDB = { open() { return this.p = this.p || new Promise((res, rej) => { const r = indexedDB.open('compass-msg', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => { this.p = null; rej(r.error); }; }); },
+  async get(k) { const d = await this.open(); return new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async put(k, v) { const d = await this.open(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); } };
+const wmSave = (k, v) => { if (WM) WDB.put(k + ':' + WM.uid, v).catch(() => {}); };
+const wmSame = (a, b) => !!a && !!b && a.sign.x === b.sign.x && a.sign.y === b.sign.y && a.ecdh.x === b.ecdh.x && a.ecdh.y === b.ecdh.y;
+/* the identity stays usable on this device but can no longer be exported from it (a script on this page can use it, not copy it) */
+const wmLock = async k => wmE().importKeys(await wmE().exportKeys(k), { extractable: false });
+const wmDevName = () => { const ua = navigator.userAgent || '', b = /Edg\\//.test(ua) ? 'Edge' : /Firefox\\//.test(ua) ? 'Firefox' : /Chrome\\//.test(ua) ? 'Chrome' : /Safari\\//.test(ua) ? 'Safari' : 'browser'; return 'Compass Music Player · ' + (THEME_DEV ? 'phone' : 'web') + ' (' + b + ')'; };
+async function wmInit(force) {
+  const u = auth.currentUser; if (!u || !wmE()) return; if (WM && WM.uid === u.uid && !force && WM.st !== 'err') return;
+  wmSockClose();
+  WM = { uid: u.uid, st: 'busy', box: 'inbox', folder: 'all', chats: [], reqs: [], msgs: {}, keys: {}, plain: new Map(), names: {}, skeys: {}, known: {}, changed: {}, meta: {}, e2eSeen: {}, metaN: {}, metaT: {}, ikeys: {}, imgs: {}, files: {}, people: {}, drafts: {}, reply: {}, editing: {}, pend: {}, open: null, since: 0, n: 0, prefs: null };
+  wmPaint();
+  try {
+    const r = await apiM('GET', '/v1/msg/identity'), server = r.identity; WM.banned = r.banned ? r.bannedText || 'Your account can’t send messages.' : null; const local = await WDB.get('keys:' + u.uid).catch(() => null); WM.server = server;
+    const got = await Promise.all(['names', 'skeys', 'known', 'meta', 'e2e', 'metan', 'ikeys'].map(k => WDB.get(k + ':' + u.uid).then(v => v || {}).catch(() => ({}))));
+    [WM.names, WM.skeys, WM.known, WM.meta, WM.e2eSeen, WM.metaN, WM.ikeys] = got;
+    if (!server) { WM.st = 'new'; return wmPaint(); }
+    if (local && local.identity && wmSame(local.identity.pub, server)) { WM.id = local.identity; WM.dev = local.device; await wmDevice(); return wmReady(); }
+    await wmBackupInfo(); WM.st = WM.backup.exists && !WM.backup.locked ? 'pin' : 'locked'; wmPaint();
+  } catch (e) { if (WM) { WM.st = 'err'; WM.err = e.message || String(e); wmPaint(); } }
+}
+function wmReady() { WM.st = 'ready'; WM.busyText = ''; wmPaint(); wmRefresh(true).then(() => { if (WMJ) wmJoinLook(WMJ); }); }
+async function wmBackupInfo() { WM.backup = await apiM('GET', '/v1/msg/backup').catch(() => ({ exists: false })); }
+/* this browser as a device of the account: made once, certified by the identity, registered (again) with the server */
+async function wmDevice() {
+  const E = wmE();
+  for (let i = 0; i < 2; i++) {
+    if (!WM.dev) WM.dev = await E.createDevice();
+    try { await apiM('POST', '/v1/msg/devices', Object.assign({}, WM.dev.pub, { cert: await E.certifyDevice(WM.id, WM.dev.pub), name: wmDevName() })); await WDB.put('keys:' + WM.uid, { identity: WM.id, device: WM.dev }); return; }
+    catch (e) { if (i === 0 && /taken|signed by/i.test(e.message || '')) { WM.dev = null; continue; } throw e; } /* removed elsewhere: a new device */
+  }
+}
+async function wmSetup(pin) {
+  const E = wmE(); WM.st = 'busy'; WM.busyText = 'Making your keys…'; wmPaint();
+  try {
+    const id = await E.createIdentity(WM.uid); await apiM('POST', '/v1/msg/identity', { ecdh: id.pub.ecdh, sign: id.pub.sign, reset: !!WM.resetting });
+    WM.busyText = 'Saving the PIN backup…'; wmPaint(); let bad = null;
+    try { await apiM('PUT', '/v1/msg/backup', await E.createPinBackup(id, pin)); } catch (e) { bad = e; }
+    WM.id = await wmLock(id); WM.server = id.pub; WM.dev = null; await wmDevice(); WM.resetting = false;
+    if (bad) toast('Messages are on, but the PIN backup didn’t save: ' + (bad.message || 'try again later')); else toast('Encrypted messages are on');
+    wmReady();
+  } catch (e) { WM.st = 'new'; WM.pinErr = e.message || String(e); wmPaint(); }
+}
+async function wmRestore(pin) {
+  const E = wmE(), B = WM.backup || {}; WM.st = 'busy'; WM.busyText = 'Checking your PIN…'; wmPaint();
+  try {
+    const v = await E.pinVerifier(pin, B.vsalt, B.iter); let r;
+    try { r = await apiM('POST', '/v1/msg/backup/unlock', { verifier: v }); }
+    catch (e) { await wmBackupInfo(); WM.st = WM.backup.locked ? 'locked' : 'pin'; WM.pinErr = WM.backup.locked ? 'Too many wrong PINs. The backup is locked.' : 'That PIN isn’t right. ' + wmPl(WM.backup.triesLeft, 'try', 'tries') + ' left.'; return wmPaint(); }
+    const id = await E.openPinBackup(pin, r); if (!wmSame(id.pub, WM.server)) throw new Error('This backup is from older keys. Reset your message keys to start again.');
+    WM.id = await wmLock(id); WM.dev = null; await wmDevice(); WM.pinErr = ''; toast('Your messages are unlocked on this ' + (THEME_DEV ? 'phone' : 'browser')); wmReady();
+  } catch (e) { WM.st = 'pin'; WM.pinErr = e.message || String(e); wmPaint(); }
+}
+
+/* ---------- small helpers ---------- */
+const wmPl = (n, w, ws) => n + ' ' + (n === 1 ? w : ws || w + 's');
+const wmChat = id => WM ? WM.chats.concat(WM.reqs).find(c => c.id === id) || null : null;
+const wmAdmin = c => !!c && (c.role === 'owner' || c.role === 'admin');
+const wmMulti = c => !!c && (c.kind === 'group' || c.kind === 'channel');
+const wmCanPost = c => !!c && (c.kind !== 'channel' || wmAdmin(c));
+const wmCanPin = c => !!c && (!wmMulti(c) || wmAdmin(c));
+const wmPub = c => !!c && c.kind === 'channel' && !!c.public;
+const wmOther = c => (c.members || []).find(x => x.uid !== WM.uid) || {};
+const wmAct = c => Math.max(c.last ? c.last.at : 0, c.created || 0);
+const wmSt = id => WM.msgs[id] || (WM.msgs[id] = { list: [], ver: 0, more: false, loaded: false, pending: [] });
+const wmMsg = (chatId, id) => { const s = WM.msgs[chatId]; return s && s.list.find(x => x.id === id); };
+const wmP = m => m && WM.plain.get(m.id + ':' + m.ver);
+const wmFmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const wmBytes = n => n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+const wmTime = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const wmDay = t => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? 'Today' : new Date(n - 864e5).toDateString() === d.toDateString() ? 'Yesterday' : d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }); };
+const wmTtlName = t => (WM_TTL.find(x => x[0] === t) || [0, 'Off'])[1];
+const wmName = c => c.kind === 'self' ? 'Saved Messages' : wmPub(c) ? (c.title || '@' + c.handle) : c.kind === 'channel' ? (WM.names[c.id] || 'Private channel') : c.kind === 'group' ? (WM.names[c.id] || (c.members || []).filter(x => x.uid !== WM.uid).map(x => x.handle ? '@' + x.handle : 'someone').join(', ') || 'Group') : (h => h ? ((WM.people[h] || {}).name || '@' + h) : 'Someone')(wmOther(c).handle);
+const wmWho = (c, uid) => { if (uid === WM.uid) return 'You'; const x = (c && c.members || []).find(y => y.uid === uid), h = x && x.handle; return h ? ((WM.people[h] || {}).name || '@' + h) : c && c.kind === 'channel' ? wmName(c) : 'Someone'; };
+function wmPerson(h) { if (!h || WM.people[h]) return; WM.people[h] = { handle: h }; api('/v1/u/' + encodeURIComponent(h)).then(j => { if (!WM) return; WM.people[h] = j.profile || { handle: h }; wmPaintList(); wmPaintHead(); }).catch(() => {}); }
+function wmAv(c, cls) { cls = 'wm-av' + (cls ? ' ' + cls : '');
+  if (c.kind === 'self') return '<span class="' + cls + ' grp">' + wi('book', 22) + '</span>';
+  const ph = wmPhoto(c); if (ph) return '<span class="' + cls + ' grp" style="background-image:url(\\'' + ph + '\\')"></span>';
+  if (wmMulti(c)) return '<span class="' + cls + ' grp">' + wi(c.kind === 'channel' ? 'chan' : 'people', 22) + '</span>';
+  const h = wmOther(c).handle, p = h ? WM.people[h] || {} : {}; return avHTML(p.avatar, p.name || h || '?', cls); }
+/* a group's photo: an encrypted attachment that doesn't expire; its key is in the newest meta message (a public channel's is public) */
+function wmPhoto(c) { if (!c.photo || !c.photo.att) return null;
+  const ref = c.public ? (c.photo.ref ? Object.assign({}, c.photo.ref, { id: c.photo.att }) : null) : (WM.meta[c.id] && WM.meta[c.id].photo && WM.meta[c.id].photo.id === c.photo.att ? WM.meta[c.id].photo : null); if (!ref) return null;
+  const u = WM.imgs[ref.id]; if (u && !/^(busy|gone)$/.test(u)) return u; if (!u) wmImg(ref, c.id).then(() => { wmPaintList(); wmPaintHead(); }); return null; }
+/** May this device send a public channel's messages unencrypted? true: yes; false: encrypt; null: refuse (it was encrypted before). */
+function wmPlainOk(c) { if (!c) return false; if (!wmPub(c)) { if (!WM.e2eSeen[c.id]) { WM.e2eSeen[c.id] = 1; wmSave('e2e', WM.e2eSeen); } return false; } return WM.e2eSeen[c.id] ? null : true; }
+
+/* ---------- what a message says, checked field by field (the desktop's msgParse) ---------- */
+const wmRefOk = f => !!f && typeof f === 'object' && typeof f.id === 'string' && /^[A-Za-z0-9_-]{16,40}$/.test(f.id) && typeof f.k === 'string' && f.size >= 0 && f.cs > 0 && typeof f.hash === 'string';
+const wmAudType = (t, name) => /^audio\\/[\\w.+-]{1,40}$/.test(t || '') ? t : ({ mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', ogg: 'audio/ogg', opus: 'audio/ogg', aif: 'audio/aiff', aiff: 'audio/aiff' })[((String(name || '').match(/\\.([a-z0-9]+)$/i) || [])[1] || '').toLowerCase()] || 'audio/mpeg';
+function wmFileRef(f) { if (!wmRefOk(f)) return null; return { id: f.id, k: f.k, size: +f.size, cs: +f.cs, hash: f.hash, kind: 'file', type: /^[\\w.+-]{1,40}\\/[\\w.+-]{1,80}$/.test(f.type || '') ? f.type : 'application/octet-stream', name: String(f.name || 'File').replace(/[\\u0000-\\u001f\\\\/:*?"<>|]/g, '_').slice(0, 200) || 'File' }; }
+function wmAudRef(f) { if (!wmRefOk(f)) return null; return { id: f.id, k: f.k, size: +f.size, cs: +f.cs, hash: f.hash, kind: 'audio', type: wmAudType(f.type, f.name), name: String(f.name || 'Song').replace(/[\\u0000-\\u001f]/g, '').slice(0, 200), dur: f.dur > 0 ? +f.dur : null }; }
+function wmVoiceRef(v) { const f = wmFileRef(Object.assign({}, v, { name: 'Voice message' })); if (!f) return null; return Object.assign(f, { kind: 'voice', type: /^audio\\/(webm|ogg|mp4)/.test(v.type || '') ? String(v.type).slice(0, 60) : 'audio/webm', dur: v.dur > 0 ? Math.min(3600, +v.dur) : null, wave: Array.isArray(v.wave) ? v.wave.slice(0, 64).map(x => Math.max(0, Math.min(100, x | 0))) : [] }); }
+function wmImgRef(p) { const f = wmFileRef(Object.assign({}, p, { name: 'photo' })); return f ? Object.assign(f, { kind: 'img', type: /^image\\/(webp|jpeg|png)$/.test(p.type) ? p.type : 'image/webp', w: +p.w || 0, h: +p.h || 0 }) : null; }
+function wmParse(kind, j) {
+  j = j && typeof j === 'object' ? j : {}; const s = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  const out = { kind, text: s(j.text, 20000), img: j.img ? wmImgRef(j.img) : null, file: j.file && j.file.kind === 'file' ? wmFileRef(j.file) : wmAudRef(j.file), name: typeof j.name === 'string' ? j.name.slice(0, 80) : null };
+  if (j.reply && typeof j.reply.id === 'string') out.reply = { id: s(j.reply.id, 64), sender: s(j.reply.sender, 128), snippet: s(j.reply.snippet, 160) };
+  if (j.fwd && typeof j.fwd === 'object') out.fwd = { name: typeof j.fwd.name === 'string' ? j.fwd.name.slice(0, 80) : null, at: +j.fwd.at || null };
+  if (j.voice) out.voice = wmVoiceRef(j.voice);
+  if (j.poll && typeof j.poll.q === 'string' && Array.isArray(j.poll.opts)) out.poll = { q: s(j.poll.q, 300), opts: j.poll.opts.slice(0, 10).map(o => s(o, 100)), multi: !!j.poll.multi };
+  if (j.nf) out.nf = true;
+  if (kind === 'react') { out.hidden = true; out.react = { to: s(j.to, 64), e: WM_EMO_RE.test(s(j.e, 16)) ? j.e : '', on: j.on !== false }; } /* an emoji, never text */
+  if (kind === 'vote') { out.hidden = true; out.vote = { to: s(j.to, 64), opts: Array.isArray(j.opts) ? j.opts.filter(i => Number.isInteger(i) && i >= 0 && i < 10).slice(0, 10) : [] }; }
+  if (kind === 'meta') { out.hidden = true; out.about = s(j.about, 500); out.photo = j.photo ? wmImgRef(j.photo) : null; }
+  return out;
+}
+function wmPreview(p) { if (!p) return ''; if (p.deleted) return 'Message deleted'; if (p.bad) return 'Couldn’t decrypt this message';
+  return (p.fwd ? 'Forwarded: ' : '') + (p.text || (p.voice ? 'Voice message' + (p.voice.dur ? ' (' + wmFmt(p.voice.dur) + ')' : '') : p.poll ? 'Poll: ' + p.poll.q : p.file ? (p.file.kind === 'file' ? 'File: ' + p.file.name : 'Audio: ' + p.file.name) : p.img ? 'Photo' : '')); }
+
+/* ---------- keys of a chat, senders, decrypting ---------- */
+async function wmKeys(chatId, fresh) {
+  let k = WM.keys[chatId]; if (k && !fresh && Date.now() - k.at < 60e3) return k;
+  const r = await apiM('GET', '/v1/msg/chats/' + chatId + '/keys'); k = Object.assign(await wmE().verifiedRecipients(r), { list: r, at: Date.now() }); WM.keys[chatId] = k;
+  let ch = false; for (const m of r.members) if (m.identity && m.uid !== WM.uid) { const was = WM.known[m.uid]; if (was && was !== m.identity.sign.x) WM.changed[m.uid] = true; if (was !== m.identity.sign.x) { WM.known[m.uid] = m.identity.sign.x; ch = true; } }
+  if (ch) wmSave('known', WM.known); return k; }
+async function wmSender(m) {
+  let k = await wmKeys(m.chatId); if (k.senders.has(m.device)) return k.senders.get(m.device);
+  k = await wmKeys(m.chatId, true); if (k.senders.has(m.device)) return k.senders.get(m.device);
+  const r = await apiM('GET', '/v1/msg/keys/' + encodeURIComponent(m.sender)).catch(() => null); if (!r) return null; /* someone who has left the chat */
+  const d = (r.devices || []).find(x => x.id === m.device); if (d && r.identity && r.identity.id === '@' + m.sender && await wmE().verifyDevice(r.identity, d, d.cert)) { k.senders.set(d.id, d); return d; }
+  return null; }
+async function wmOpen(m) {
+  const key = m.id + ':' + m.ver; if (WM.plain.has(key)) return WM.plain.get(key);
+  let out; const E = wmE();
+  if (m.kind === 'tomb' || m.deleted) out = { deleted: true };
+  else try {
+    const sender = await wmSender(m); if (!sender) throw new Error('Unknown sender');
+    const c = wmChat(m.chatId), plain = wmPub(c) && !m.wrapped && !m.idWrapped && !m.skey;
+    const useId = !m.wrapped && !!m.idWrapped, me = useId ? WM.id : WM.dev, msg = Object.assign({}, m, { wrapped: m.wrapped || m.idWrapped });
+    if (m.kind === 'skey') { const rec = await E.acceptSenderKey({ me, msg, sender }); WM.skeys[m.chatId + '|' + rec.device + '|' + rec.keyId] = rec; wmSave('skeys', WM.skeys); out = { hidden: true }; }
+    else {
+      let pt; if (plain) pt = await E.openPlain({ msg: m, sender });
+      else if (m.skey && m.skey.n != null && !msg.wrapped) { const rec = WM.skeys[m.chatId + '|' + m.device + '|' + m.skey.keyId]; if (!rec) throw new Error('No sender key'); pt = await E.groupDecrypt({ record: rec, msg: m, sender }); }
+      else pt = await E.decryptMessage({ me, msg, sender });
+      const j = JSON.parse(E.text(pt)); if (plain && j.k !== m.kind) throw new Error('Kind changed'); /* the kind is signed inside a plain message */
+      out = wmParse(m.kind, j);
+      if (m.kind === 'meta') {
+        if (out.name && (!WM.names[m.chatId + ':at'] || WM.names[m.chatId + ':at'] <= m.seq)) { WM.names[m.chatId] = out.name; WM.names[m.chatId + ':at'] = m.seq; wmSave('names', WM.names); }
+        const was = WM.meta[m.chatId]; if (!was || (was.at || 0) <= m.seq) { WM.meta[m.chatId] = { about: out.about || '', photo: out.photo || null, at: m.seq }; wmSave('meta', WM.meta); }
+      }
+    }
+  } catch (e) { out = { bad: true }; }
+  WM.plain.set(key, out); return out; }
+
+/* ---------- the chat list ---------- */
+async function wmRefresh(full) {
+  if (!WM || WM.st !== 'ready' || WM.listBusy) return; WM.listBusy = true;
+  try {
+    const dev = encodeURIComponent(WM.dev.id), since = full ? 0 : WM.since, both = full || WM.n++ % 4 === 0 || WM.box === 'requests';
+    const [a, q] = await Promise.all([apiM('GET', '/v1/msg/chats?box=inbox&device=' + dev + (since ? '&since=' + since : '')).catch(e => ({ err: e })), both ? apiM('GET', '/v1/msg/chats?box=requests&device=' + dev).catch(e => ({ err: e })) : null]);
+    if (a.err && /Register this device/i.test(a.err.message || '')) await wmDevice().catch(() => {});
+    if (a.chats) { for (const c of a.chats) wmPlainOk(c);
+      if (full) WM.chats = a.chats.slice(); else for (const c of a.chats) { const i = WM.chats.findIndex(x => x.id === c.id); if (i >= 0) WM.chats[i] = c; else WM.chats.push(c); }
+      WM.reqs = WM.reqs.filter(x => !a.chats.some(c => c.id === x.id)); WM.chats.sort((x, y) => y.updated - x.updated); WM.since = a.now - 3000; }
+    if (q && q.chats) WM.reqs = q.chats;
+    const all = WM.chats.concat(WM.reqs);
+    for (const c of all) if (c.last) await wmOpen(c.last).catch(() => {});
+    wmNotify();
+    for (const c of all) { wmPerson(wmOther(c).handle); if (c.kind === 'group') (c.members || []).slice(0, 60).forEach(x => wmPerson(x.handle)); }
+    for (const c of all) if ((c.kind === 'group' || (c.kind === 'channel' && !c.public)) && !WM.names[c.id] && !(WM.msgs[c.id] && WM.msgs[c.id].loaded)) await wmLoad(c.id).catch(() => {}); /* its name is in an encrypted message */
+    for (const c of all) if ((c.kind === 'group' || (c.kind === 'channel' && !c.public)) && !WM.meta[c.id]) await wmMetaFetch(c).catch(() => {});
+    if (full || !WM.prefs) { wmPrefsLoad().catch(() => {}); apiM('GET', '/v1/msg/settings').then(r => { if (WM) WM.fwdNobody = r.fwd === 'nobody'; }).catch(() => {}); }
+    wmMetaCheck();
+    const o = WM.open && wmChat(WM.open), s = o && WM.msgs[o.id];
+    if (o && s && o.ver > s.ver) await wmLoad(o.id);
+    else if (o && a.chats && a.chats.some(c => c.id === o.id)) { const ce = $('#wm-c'); if (ce && ce.dataset.chat !== wmConvKey(o)) wmPaintConv(); else { wmPaintHead(); wmPaintBody(); wmPaintPins(); } }
+    else if (WM.open && !o && full) { WM.open = null; wmPaint(); } /* removed from it, or it was deleted */
+  } finally { if (WM) WM.listBusy = false; }
+  wmPaintList(); wmBadge();
+}
+const wmConvKey = c => c.id + ':' + c.state + ':' + wmCanPost(c) + ':' + (wmCanPost(c) ? '' : c.muted);
+async function wmLoad(chatId, older) {
+  const s = wmSt(chatId); if (s.busy) return; s.busy = true;
+  try {
+    const dev = encodeURIComponent(WM.dev.id), first = !s.loaded || older, minSeq = s.list.length ? s.list[0].seq : 1e15; let r;
+    try { r = await apiM('GET', '/v1/msg/chats/' + chatId + '/messages?device=' + dev + '&' + (first ? 'before=' + (older ? minSeq : 1e15) + '&limit=80' : 'after=' + s.ver + '&limit=200')); }
+    catch (e) { if (!s.loaded) s.err = e.message || 'Couldn’t load messages'; return; }
+    for (const m of r.messages) { await wmOpen(m); const i = s.list.findIndex(x => x.id === m.id); if (i >= 0) s.list[i] = m; else s.list.push(m); }
+    if (r.hidden && r.hidden.length) { const h = new Set(r.hidden); s.list = s.list.filter(x => !h.has(x.id)); } /* deleted for me, on another of my devices too */
+    if (r.views) for (const m of s.list) if (r.views[m.id] != null) m.views = r.views[m.id];
+    s.list.sort((a, b) => a.seq - b.seq); s.pending = (s.pending || []).filter(p => !s.list.some(x => x.id === p.id));
+    if (first && !older) { s.ver = Math.max(s.ver, r.ver || 0); s.more = !!r.more; } else if (older) s.more = !!r.more; else s.ver = Math.max(s.ver, r.ver || 0, ...r.messages.map(x => x.ver));
+    s.loaded = true; s.err = null;
+  } finally { s.busy = false; }
+  if (WM.open === chatId) { if (older) WM.keepPos = true; wmPaintHead(); wmPaintBody(); wmRead(chatId); wmPaintPins(); }
+}
+function wmRead(chatId) {
+  const s = WM.msgs[chatId], c = WM.chats.find(x => x.id === chatId); if (!s || !s.list.length || document.hidden || !wmShown() || WM.open !== chatId) return;
+  const top = s.list[s.list.length - 1].seq; if (c && c.unread === 0 && (c.lastRead || 0) >= top) return; if (s.readAt >= top) return; s.readAt = top;
+  if (c) { c.unread = 0; c.lastRead = top; } apiM('POST', '/v1/msg/chats/' + chatId + '/read', { seq: top }).then(() => { wmPaintList(); wmBadge(); }).catch(() => {}); }
+
+/* ---------- sending: encrypted for every member device (or, with { id }, an edit). A public channel's are signed, not encrypted,
+   and only ever in a chat this device never saw as encrypted. ---------- */
+async function wmSend(chatId, body, atts, opt) {
+  const E = wmE(), c = wmChat(chatId), kind = body.kind || 'msg', pl = Object.assign({}, body), plain = wmPlainOk(c), editId = opt && opt.id; delete pl.kind;
+  if (plain === null) throw new Error('This chat was end-to-end encrypted and now says it is public. Compass Music Player won’t send anything unencrypted to it.');
+  if (WM.fwdNobody && kind === 'msg') pl.nf = 1; if (plain) pl.k = kind;
+  for (let i = 0; i < 2; i++) {
+    let env;
+    if (plain) env = await E.signPlain({ chatId, id: editId, kind, from: WM.dev, plaintext: JSON.stringify(pl) });
+    else { const K = await wmKeys(chatId, i > 0); env = await E.encryptMessage({ chatId, id: editId, from: WM.dev, to: K.recipients, kind, plaintext: JSON.stringify(pl) }); }
+    try { const r = await apiM('POST', '/v1/msg/chats/' + chatId + '/messages' + (editId ? '/' + editId + '/edit' : ''), Object.assign({ id: env.id, device: WM.dev.id, kind: env.kind, ct: env.ct, sig: env.sig }, plain ? { plain: true } : { keys: env.keys }, atts && atts.length ? { atts } : {}));
+      WM.plain.set(env.id + ':' + r.ver, wmParse(kind, pl)); return Object.assign({ id: env.id }, r); }
+    catch (e) { if (i || !/changed|Encrypt again|Register this device/i.test(e.message || '')) throw e; if (/Register this device/i.test(e.message)) await wmDevice(); }
+  } }
+async function wmTok() { return 'Bearer ' + await auth.currentUser.getIdToken(); }
+async function wmPut(chatId, blob, q) { const r = await fetch('/v1/msg/chats/' + encodeURIComponent(chatId) + '/att' + (q || ''), { method: 'PUT', headers: { Authorization: await wmTok(), 'Content-Type': 'application/octet-stream' }, body: blob }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Couldn’t upload it (' + r.status + ')'); return j; }
+async function wmUp(chatId, bytes, q) { const x = await wmE().encryptAttachment(bytes), j = await wmPut(chatId, x.blob, q); return Object.assign({ id: j.att }, x.ref); }
+async function wmRaw(chatId, att) { const r = await fetch('/v1/msg/chats/' + encodeURIComponent(chatId) + '/att/' + encodeURIComponent(att), { headers: { Authorization: await wmTok() } }); if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Couldn’t download it'); } return new Uint8Array(await r.arrayBuffer()); }
+async function wmAttBytes(chatId, ref) { return wmE().decryptAttachment(await wmRaw(chatId, ref.id), ref); }
+async function wmSendNow() {
+  const chatId = WM.open, t = $('#wm-text'), text = ((t && t.value) || '').trim(), pend = WM.pend[chatId], ed = WM.editing[chatId]; if (!chatId) return;
+  if (ed) { if (!text && !ed.keep) return; delete WM.editing[chatId]; WM.drafts[chatId] = ''; if (t) { t.value = ''; wmGrow(t); } wmPaintBar();
+    try { await wmSend(chatId, Object.assign({}, ed.body, { text }), null, { id: ed.id }); await wmLoad(chatId); toast('Message edited'); } catch (e) { toast(e.message || 'Couldn’t edit it'); } return; }
+  if (!text && !pend) return;
+  const rp = wmTakeReply(chatId), s = wmSt(chatId), tmp = { id: 'tmp' + Date.now(), text, pend: pend ? (pend.kind === 'img' ? 'Photo' : pend.name) : null, at: Date.now() };
+  s.pending.push(tmp); WM.drafts[chatId] = ''; delete WM.pend[chatId]; if (t) { t.value = ''; wmGrow(t); } wmPaintBody(true); wmPaintPend();
+  try {
+    let atts = null; const extra = {};
+    if (pend) { const up = await wmUp(chatId, new Uint8Array(await pend.blob.arrayBuffer())); atts = [up.id];
+      if (pend.kind === 'img') { extra.img = Object.assign(up, { type: pend.type, w: pend.w, h: pend.h }); WM.imgs[up.id] = pend.url; }
+      else { extra.file = Object.assign(up, { kind: pend.kind, type: pend.type, name: pend.name }, pend.kind === 'audio' && pend.dur ? { dur: Math.round(pend.dur * 10) / 10 } : {}); WM.files[up.id] = { blob: pend.blob, url: pend.url }; } }
+    if (rp) extra.reply = rp;
+    const sent = await wmSend(chatId, Object.assign({ text }, extra), atts); tmp.id = sent.id; await wmLoad(chatId);
+  } catch (e) { tmp.failed = e.message || 'Not sent'; wmPaintBody(); toast(tmp.failed); }
+  wmRefresh(); }
+
+/* ---------- attachments: pictures, any file, songs, voice ---------- */
+async function wmImg(img, chatId) {
+  if (!img || (WM.imgs[img.id] && WM.imgs[img.id] !== 'gone')) return; if (WM.imgs[img.id] === 'gone' && Date.now() - ((WM.imgFail || {})[img.id] || 0) < 15e3) return; WM.imgs[img.id] = 'busy';
+  try { const bytes = await wmAttBytes(chatId || WM.open, img), url = URL.createObjectURL(new Blob([bytes], { type: /^image\\/(webp|jpeg|png|gif)$/.test(img.type) ? img.type : 'image/webp' })); WM.imgs[img.id] = url;
+    document.querySelectorAll('.wm-img[data-k="' + img.id + '"]').forEach(b => { b.innerHTML = '<img src="' + url + '" alt="Picture">'; b.classList.remove('busy'); }); }
+  catch (e) { WM.imgs[img.id] = 'gone'; (WM.imgFail = WM.imgFail || {})[img.id] = Date.now(); document.querySelectorAll('.wm-img[data-k="' + img.id + '"]').forEach(b => { b.classList.remove('busy'); b.textContent = /expired/i.test(e.message || '') ? 'This picture expired' : 'Picture unavailable'; }); } }
+async function wmPrepPic(f) { const bm = await createImageBitmap(f), k = Math.min(1, 2048 / Math.max(bm.width, bm.height)), w = Math.max(1, Math.round(bm.width * k)), h = Math.max(1, Math.round(bm.height * k)), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  cv.getContext('2d').drawImage(bm, 0, 0, w, h); if (bm.close) bm.close(); let b = null;
+  for (const q of [0.86, 0.74, 0.6]) { b = await new Promise(r => cv.toBlob(r, 'image/webp', q)); if (!b || b.type !== 'image/webp') b = await new Promise(r => cv.toBlob(r, 'image/jpeg', q)); if (b && b.size < 3e6) break; }
+  if (!b) throw new Error('Couldn’t read that picture'); return { kind: 'img', blob: b, type: b.type, w, h, url: URL.createObjectURL(b), name: 'Photo', size: b.size }; }
+const wmDur = url => new Promise(res => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => res(isFinite(a.duration) ? a.duration : null); a.onerror = () => res(null); a.src = url; setTimeout(() => res(null), 4000); });
+async function wmAttach(f) { if (!f || !WM || !WM.open) return; const id = WM.open;
+  if (/^image\\/(jpeg|png|webp|gif|heic|heif|avif)/.test(f.type)) { try { WM.pend[id] = await wmPrepPic(f); } catch (e) { return toast('Couldn’t read that picture'); } return wmPaintPend(); }
+  if (f.size > WM_MAXF) return toast('Files sent in a chat can be up to 25 MB.'); if (!f.size) return toast('That file is empty');
+  const url = URL.createObjectURL(f), aud = /^audio\\//.test(f.type) || WM_AUD.test(f.name || '');
+  WM.pend[id] = { kind: aud ? 'audio' : 'file', blob: f, name: f.name || (aud ? 'Song' : 'File'), type: aud ? wmAudType(f.type, f.name) : f.type || 'application/octet-stream', size: f.size, url, dur: aud ? await wmDur(url) : null }; wmPaintPend(); const t = $('#wm-text'); if (t) t.focus(); }
+function wmPickFile() { const i = document.createElement('input'); i.type = 'file'; i.id = 'wm-file'; i.hidden = true; document.body.appendChild(i); i.onchange = () => { const f = i.files && i.files[0]; i.remove(); if (f) wmAttach(f); }; i.click(); setTimeout(() => { if (i.isConnected) i.remove(); }, 300000); }
+/* a song from your cloud library: its MP3 streaming copy when there is one (phones play it; it's smaller), encrypted and sent like any song */
+async function wmSongSheet() { wmSheet('<p class="wm-p">Loading your library…</p>', 'Send a song');
+  if (!st.cloud) await loadCloud().catch(() => { st.cloud = { cols: [], tracks: [] }; });
+  const T = (st.cloud.tracks || []).filter(t => t.title && (st.have || {})[tkey(t)] !== false).slice(0, 400);
+  wmSheet(T.length ? '<div class="wm-pick">' + T.map(t => '<button class="si" data-wm="songsend" data-k="' + esc(t.id) + '">' + wi('song') + '<span>' + esc(t.title) + '</span></button>').join('') + '</div>' : '<p class="wm-p">No songs in your cloud library yet. Songs you upload from Compass Music Player on your computer show here.</p>', 'Send a song from your library'); }
+async function wmSongSend(id) { const t = (st.cloud.tracks || []).find(x => x.id === id); if (!t || !WM.open) return; wmClose(); const chat = WM.open; ptoast('Getting ' + t.title + ' ready…');
+  try { const k = tkey(t); await plinks([k]); const r = await fetch(st.plinks[k]); if (!r.ok) throw new Error('This song isn’t in your cloud'); const b = await r.blob(); if (b.size > WM_MAXF) throw new Error('This song is over 25 MB. Share it from your cloud instead.');
+    const mp3 = /mpeg/.test(b.type) || !/^audio\\//.test(b.type) && /\\.mp3$/i.test(st.plinks[k].split('?')[0]), ext = mp3 ? 'mp3' : t.ext || 'wav', url = URL.createObjectURL(b);
+    WM.pend[chat] = { kind: 'audio', blob: b, name: t.title + '.' + ext, type: mp3 ? 'audio/mpeg' : wmAudType(b.type, '.' + ext), size: b.size, url, dur: t.dur || await wmDur(url) }; if (WM.open === chat) wmPaintPend(); }
+  catch (e) { toast(e.message || 'Couldn’t get that song'); } }
+function wmFileById(id) { for (const v of WM.plain.values()) { if (v && v.file && v.file.id === id) return v.file; if (v && v.voice && v.voice.id === id) return v.voice; } return null; }
+const wmChatOfAtt = id => { for (const c of Object.keys(WM.msgs)) for (const m of WM.msgs[c].list) { const p = wmP(m); if (p && ((p.file && p.file.id === id) || (p.voice && p.voice.id === id))) return c; } return WM.open; };
+async function wmFileGet(id) { const f = wmFileById(id); if (!f) throw new Error('Unavailable'); const have = WM.files[id]; if (have && have.url) return have;
+  WM.files[id] = 'busy'; wmAudPaint(id);
+  try { const bytes = await wmAttBytes(wmChatOfAtt(id), f), blob = new Blob([bytes], { type: f.type }); WM.files[id] = { blob, url: URL.createObjectURL(blob) }; wmAudPaint(id); return WM.files[id]; }
+  catch (e) { WM.files[id] = 'gone'; wmAudPaint(id); setTimeout(() => { if (WM && WM.files[id] === 'gone') delete WM.files[id]; }, 15e3); throw e; } }
+const WA = { a: new Audio(), id: null, speed: 1 }; WA.a.preload = 'auto';
+async function wmPlay(id) {
+  if (WA.id === id && WA.a.src) { if (WA.a.paused) { if (!A.paused) A.pause(); WA.a.play().catch(() => toast('Couldn’t play this')); } else WA.a.pause(); return; }
+  let g; try { g = await wmFileGet(id); } catch (e) { return toast(/expired/i.test(e.message || '') ? 'This expired. Files sent in chats last one week.' : 'Couldn’t open this'); }
+  const was = WA.id, f = wmFileById(id); WA.a.pause(); WA.id = id; WA.a.src = g.url; WA.a.playbackRate = WA.a.defaultPlaybackRate = f && f.kind === 'voice' ? WA.speed : 1; if (was) wmAudPaint(was); if (!A.paused) A.pause(); WA.a.play().catch(() => toast('Couldn’t play this')); }
+['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata'].forEach(ev => WA.a.addEventListener(ev, () => { if (!WA.id || !WM) return; if (ev === 'ended') WA.a.currentTime = 0; wmAudPaint(WA.id); }));
+A.addEventListener('play', () => { if (!WA.a.paused) WA.a.pause(); });
+async function wmSaveFile(id) { const f = wmFileById(id); if (!f) return; let g; try { g = await wmFileGet(id); } catch (e) { return toast(/expired/i.test(e.message || '') ? 'This file expired. Files sent in chats last one week.' : 'Couldn’t download this file'); }
+  const a = document.createElement('a'); a.href = g.url; a.download = f.kind === 'voice' ? 'Voice message.' + (/mp4/.test(f.type) ? 'm4a' : /ogg/.test(f.type) ? 'ogg' : 'webm') : f.name; document.body.appendChild(a); a.click(); a.remove(); toast('Saved ' + a.download); }
+/* voice messages: tap the microphone to record (MediaRecorder: Opus in WebM, or AAC in MP4 on iPhone), then Send or Cancel */
+async function wmRecStart() {
+  if (WM.rec || WM.recBusy || !WM.open) return; const chatId = WM.open; WM.recBusy = true; let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { WM.recBusy = false; return toast('Compass Music Player can’t use the microphone. Allow it for this site in your browser’s settings.'); }
+  WM.recBusy = false; const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+  if (!type) { stream.getTracks().forEach(t => t.stop()); return toast('Recording isn’t available in this browser'); }
+  const rec = new MediaRecorder(stream, { mimeType: type, audioBitsPerSecond: 32000 }), R = WM.rec = { rec, stream, type, chunks: [], t0: Date.now(), chatId };
+  rec.ondataavailable = e => { if (e.data && e.data.size) R.chunks.push(e.data); }; rec.onstop = () => wmRecDone(R); rec.start(200);
+  R.tick = setInterval(() => { const t = $('#wm-rect'); if (t) t.textContent = wmFmt((Date.now() - R.t0) / 1000); if (Date.now() - R.t0 > 15 * 60e3) wmRecStop(true); }, 250); wmPaintBar(); }
+function wmRecStop(send) { const R = WM && WM.rec; if (!R) return; R.cancel = !send; clearInterval(R.tick); try { R.rec.stop(); } catch (e) { wmRecDone(R); } }
+async function wmRecDone(R) {
+  if (R.done) return; R.done = true; if (WM.rec === R) WM.rec = null; R.stream.getTracks().forEach(t => t.stop()); wmPaintBar();
+  const held = (Date.now() - R.t0) / 1000; if (R.cancel) return toast('Voice message cancelled'); if (held < 0.6) return toast('That was too short to send');
+  const base = R.type.split(';')[0], blob = new Blob(R.chunks, { type: base }); let wave = [], dur = held;
+  try { const ac = new (window.AudioContext || window.webkitAudioContext)(), buf = await ac.decodeAudioData(await blob.arrayBuffer()); if (buf.duration && isFinite(buf.duration)) dur = buf.duration; wave = wmWave(buf.getChannelData(0), 48); ac.close(); } catch (e) { }
+  const s = wmSt(R.chatId), tmp = { id: 'tmp' + Date.now(), text: '', pend: 'Voice message', at: Date.now() }; s.pending.push(tmp); if (WM.open === R.chatId) wmPaintBody(true);
+  try { const up = await wmUp(R.chatId, new Uint8Array(await blob.arrayBuffer())), voice = { id: up.id, k: up.k, size: up.size, cs: up.cs, hash: up.hash, type: R.type, dur: Math.round(dur * 10) / 10, wave };
+    WM.files[up.id] = { url: URL.createObjectURL(blob), blob }; const rp = wmTakeReply(R.chatId);
+    const sent = await wmSend(R.chatId, Object.assign({ voice }, rp ? { reply: rp } : {}), [up.id]); tmp.id = sent.id; await wmLoad(R.chatId); }
+  catch (e) { tmp.failed = e.message || 'Not sent'; if (WM.open === R.chatId) wmPaintBody(); toast(tmp.failed); }
+  wmRefresh(); }
+function wmWave(d, n) { const out = [], step = Math.max(1, Math.floor(d.length / n)); let max = 0; for (let i = 0; i < n; i++) { let s = 0; const a = i * step, b = Math.min(d.length, a + step); for (let j = a; j < b; j++) s += d[j] * d[j]; const v = Math.sqrt(s / Math.max(1, b - a)); out.push(v); if (v > max) max = v; } return out.map(v => Math.round(max ? 10 + 90 * v / max : 10)); }
+
+/* ---------- reacting, voting, replying, editing, deleting, pinning, jumping, forwarding ---------- */
+function wmTally(s) { const rx = {}, votes = {};
+  for (const m of s.list) { const p = wmP(m); if (!p) continue;
+    if (p.react && p.react.to && p.react.e) { const r = rx[p.react.to] || (rx[p.react.to] = new Map()), z = r.get(p.react.e) || new Set(); if (p.react.on) z.add(m.sender); else z.delete(m.sender); if (z.size) r.set(p.react.e, z); else r.delete(p.react.e); }
+    if (p.vote && p.vote.to) (votes[p.vote.to] || (votes[p.vote.to] = new Map())).set(m.sender, p.vote.opts); }
+  return { rx, votes }; }
+async function wmReact(chatId, id, e) { const s = WM.msgs[chatId]; if (!s) return; const r = wmTally(s).rx[id], had = !!(r && r.get(e) && r.get(e).has(WM.uid));
+  if (!had && r && [...r.values()].filter(z => z.has(WM.uid)).length >= WM_MAXRX) return toast('You can add up to ' + WM_MAXRX + ' reactions to a message');
+  await wmSend(chatId, { kind: 'react', to: id, e, on: !had }); await wmLoad(chatId); }
+async function wmVote(chatId, id, i, clear) { const s = WM.msgs[chatId], p = wmP(wmMsg(chatId, id)); if (!p || !p.poll) return; const cur = (wmTally(s).votes[id] || new Map()).get(WM.uid) || [];
+  const opts = clear ? [] : p.poll.multi ? (cur.includes(i) ? cur.filter(x => x !== i) : cur.concat([i]).sort()) : [i]; if (!clear && !p.poll.multi && cur.length === 1 && cur[0] === i) return;
+  await wmSend(chatId, { kind: 'vote', to: id, opts }); await wmLoad(chatId); }
+function wmReplyStart(id) { const m = wmMsg(WM.open, id), p = wmP(m); if (!m || !p) return; delete WM.editing[WM.open]; WM.reply[WM.open] = { id, sender: m.sender, snippet: wmPreview(p).slice(0, 140) }; wmPaintBar(); const t = $('#wm-text'); if (t) t.focus(); }
+function wmTakeReply(chatId) { const r = WM.reply[chatId]; if (r) { delete WM.reply[chatId]; wmPaintBar(); } return r || null; }
+function wmEditStart(id) { const m = wmMsg(WM.open, id), p = wmP(m); if (!m || !p) return; delete WM.reply[WM.open]; const body = {};
+  for (const k of ['img', 'file', 'voice', 'reply', 'fwd']) if (p[k]) body[k] = p[k]; WM.editing[WM.open] = { id, body, p, keep: !!(p.img || p.file) };
+  const t = $('#wm-text'); if (t) { t.value = p.text || ''; WM.drafts[WM.open] = t.value; wmGrow(t); t.focus(); } wmPaintBar(); }
+async function wmDelete(chatId, id, forAll) {
+  await apiM('POST', '/v1/msg/chats/' + chatId + '/messages/' + id + '/' + (forAll ? 'delete' : 'hide'), {});
+  if (!forAll) { const s = WM.msgs[chatId]; if (s) s.list = s.list.filter(x => x.id !== id); wmPaintBody(); toast('Deleted for you'); } else { await wmLoad(chatId); toast('Deleted for everyone'); } wmRefresh(); }
+async function wmPin(chatId, id, pin) { const r = await apiM('POST', '/v1/msg/chats/' + chatId + '/pins', { message: id, pin }); const c = wmChat(chatId); if (c) c.pins = r.pins; wmPaintPins(); wmPaintBody(); toast(pin ? 'Pinned' : 'Unpinned'); }
+async function wmJump(id) { const chatId = WM.open, s = WM.msgs[chatId]; if (!s) return; let n = 0;
+  while (!s.list.some(x => x.id === id) && s.more && n++ < 15) await wmLoad(chatId, true);
+  if (!s.list.some(x => x.id === id)) return toast('That message isn’t here anymore'); WM.jumpTo = id; wmPaintBody(); }
+async function wmForward(srcChat, id, targets) {
+  const m = wmMsg(srcChat, id), p = wmP(m), src = wmChat(srcChat); if (!m || !p || p.deleted || p.bad) return;
+  const name = p.fwd ? p.fwd.name : p.nf ? null : src && src.kind === 'channel' ? wmName(src) : m.sender === WM.uid ? (st.prof && st.prof.username ? '@' + st.prof.username : null) : (h => h ? '@' + h : null)(((src && src.members || []).find(x => x.uid === m.sender) || {}).handle);
+  let ok = 0;
+  for (const to of targets) {
+    try { const atts = [], body = { text: p.text || '', fwd: { name, at: m.at } }, again = async ref => { const raw = await wmRaw(srcChat, ref.id), j = await wmPut(to, new Blob([raw])); atts.push(j.att); return Object.assign({}, ref, { id: j.att }); }; /* still encrypted, same key */
+      if (p.img) body.img = await again(p.img); if (p.file) body.file = await again(p.file); if (p.voice) body.voice = await again(p.voice); if (p.poll) body.poll = p.poll;
+      await wmSend(to, body, atts); ok++; } catch (e) { toast(e.message || 'Couldn’t forward it'); } }
+  if (ok) toast(ok === 1 ? 'Forwarded' : 'Forwarded to ' + ok + ' chats'); wmRefresh(); if (targets.includes(WM.open)) wmLoad(WM.open); }
+
+/* ---------- starting chats; Saved Messages; groups and channels ---------- */
+async function wmStart(handle) {
+  const h = String(handle || '').trim().replace(/^@/, '').toLowerCase(), err = t => { const e = $('#wm-err'); if (e) e.textContent = t; else toast(t); };
+  if (!/^[a-z0-9_.]{2,20}$/.test(h)) return err('Type a username, like @name'); if (st.prof && h === st.prof.username) return err('That’s you');
+  let r; try { r = await apiM('POST', '/v1/msg/chats', { kind: 'dm', with: '@' + h }); }
+  catch (e) { return err(/not set up/i.test(e.message || '') ? '@' + h + ' hasn’t turned on messages yet' : /Select a recipient/i.test(e.message || '') ? '@' + h + ' doesn’t exist' : e.message || 'Couldn’t start the chat'); }
+  const c = r.chat; if (!WM.chats.some(x => x.id === c.id)) WM.chats.unshift(c); wmPerson(h); wmClose(); WM.box = 'inbox'; wmOpenChat(c.id); }
+async function wmSaved() { let c = WM.chats.find(x => x.kind === 'self'); if (!c) { const r = await apiM('POST', '/v1/msg/chats', { kind: 'self' }); c = r.chat; if (!WM.chats.some(x => x.id === c.id)) WM.chats.unshift(c); } WM.box = 'inbox'; wmOpenChat(c.id); }
+async function wmGroup() {
+  const name = (($('#wm-gname') || {}).value || '').trim().slice(0, 60), who = (WM.gsel || []).slice(); if (!who.length) { $('#wm-err').textContent = 'Add at least one person'; return; }
+  let r; try { r = await apiM('POST', '/v1/msg/chats', { kind: 'group', members: who.map(x => '@' + x) }); } catch (e) { $('#wm-err').textContent = e.message || 'Couldn’t make the group'; return; }
+  const c = r.chat; WM.chats.unshift(c); wmClose(); WM.gsel = [];
+  if (name) { WM.names[c.id] = name; wmSave('names', WM.names); await wmMetaSend(c.id, { name }).catch(() => {}); }
+  const sk = (r.skipped || []).map(x => x.who).filter(Boolean); if (sk.length) toast('Not added: ' + sk.join(', ') + ' (no messages, not allowed or unknown)');
+  WM.box = 'inbox'; wmOpenChat(c.id); }
+async function wmMakeChannel() {
+  const name = (($('#wm-cname') || {}).value || '').trim(), about = (($('#wm-cabout') || {}).value || '').trim(), pub = !!(($('#wm-cpub') || {}).checked), handle = (($('#wm-chandle') || {}).value || '').trim().replace(/^@/, ''), err = t => { $('#wm-err').textContent = t; };
+  if (!name) return err('Name the channel'); if (pub && !/^[a-z][a-z0-9_]{4,31}$/i.test(handle)) return err('Pick a username: 5 to 32 letters, digits or _, starting with a letter');
+  let r; try { r = await apiM('POST', '/v1/msg/chats', pub ? { kind: 'channel', public: true, handle, title: name, about } : { kind: 'channel', public: false }); } catch (e) { return err(e.message || 'Couldn’t make the channel'); }
+  const c = r.chat; WM.chats.unshift(c); wmClose();
+  if (!pub) { WM.names[c.id] = name; wmSave('names', WM.names); await wmMetaSend(c.id, { name, about }).catch(() => {}); }
+  WM.box = 'inbox'; wmOpenChat(c.id); toast(pub ? 'Public channel made: @' + c.handle : 'Private channel made. Invite people with a link (channel info).'); }
+/** "compass:join/<code>#<key>", ".../app?join=<code>#<key>", "compass:channel/<handle>" or "@handle" */
+function wmParseLink(s) { s = String(s || '').trim(); let m = s.match(/join[\\/=]([A-Za-z0-9_-]{8,40})(?:#([A-Za-z0-9_-]{20,60}))?/); if (m) return { code: m[1], key: m[2] || null };
+  m = s.match(/(?:channel\\/|^@)([A-Za-z0-9_]{5,32})$/) || s.match(/^([A-Za-z][A-Za-z0-9_]{4,31})$/); return m ? { handle: m[1] } : null; }
+const wmLink = (code, key) => location.origin + '/app?join=' + code + (key ? '#' + key : '');
+async function wmJoinLook(s) { WMJ = null; const L = typeof s === 'string' ? wmParseLink(s) : s, J = WM.join = { busy: true };
+  wmJoinPaint(); if (!L) { J.busy = false; J.err = 'Paste an invite link or a channel’s @username'; return wmJoinPaint(); }
+  try { const r = await apiM('GET', L.code ? '/v1/msg/join/' + L.code : '/v1/msg/channels/' + encodeURIComponent(L.handle)); J.link = L; J.card = r.card;
+    if (L.key && r.card.preview) { try { const E = wmE(), pv = r.card.preview; J.name = JSON.parse(E.text(await E.decryptAttachment(E.unb64u(pv.blob), Object.assign({}, pv, { k: L.key })))); } catch (e) { } } }
+  catch (e) { J.err = e.message || 'Couldn’t open that link'; }
+  J.busy = false; wmJoinPaint(); }
+function wmJoinPaint() { const J = WM.join || {}, c = J.card; let h;
+  if (J.busy) h = '<p class="wm-p"><span class="wm-spin"></span> Opening the link…</p>';
+  else if (!c) h = '<div class="wm-form"><label class="wm-lab" for="wm-jl">Invite link or channel @username</label><input class="wm-in" id="wm-jl" autocomplete="off" placeholder="Paste the link"><p class="wm-err" id="wm-err">' + esc(J.err || '') + '</p><button class="btn wm-main" data-wm="joinlook">Open</button></div>';
+  else { const nm = c.public ? (c.title || '@' + c.handle) : (J.name && J.name.name) || (c.kind === 'channel' ? 'Private channel' : 'Group');
+    h = '<div class="wm-jc"><span class="wm-av big grp">' + wi(c.kind === 'channel' ? 'chan' : 'people', 30) + '</span><h2>' + esc(nm) + '</h2><p>' + esc(c.kind === 'channel' ? wmPl(c.count, 'subscriber') : wmPl(c.count, 'member')) + (c.public ? ' · Public channel, not end-to-end encrypted' : ' · End-to-end encrypted') + '</p>'
+      + ((c.about || (J.name && J.name.about)) ? '<p class="wm-p">' + esc(c.about || J.name.about) + '</p>' : '') + '<p class="wm-err" id="wm-err">' + esc(J.err || '') + '</p>'
+      + (c.member ? '<button class="btn wm-main" data-wm="joingo">Open</button>' : '<button class="btn wm-main" data-wm="joingo">' + (c.kind === 'channel' ? 'Subscribe' : 'Join group') + '</button>') + '</div>'; }
+  wmSheet(h, 'Join'); }
+async function wmJoinGo() { const J = WM.join; if (!J || !J.link) return; J.busy = true; wmJoinPaint(); let r;
+  try { r = await apiM('POST', J.link.code ? '/v1/msg/join/' + J.link.code : '/v1/msg/channels/' + encodeURIComponent(J.link.handle) + '/join', {}); } catch (e) { J.busy = false; J.err = e.message || 'Couldn’t join'; return wmJoinPaint(); }
+  const c = r.chat; if (J.name && J.name.name && !WM.names[c.id]) { WM.names[c.id] = J.name.name; wmSave('names', WM.names); }
+  const i = WM.chats.findIndex(x => x.id === c.id); if (i >= 0) WM.chats[i] = c; else WM.chats.unshift(c); WM.join = null; wmClose(); WM.box = 'inbox'; wmOpenChat(c.id);
+  toast(r.already ? 'You’re already in it' : c.kind === 'channel' ? 'Subscribed' : 'Joined'); wmRefresh(); }
+
+/* ---------- groups and channels: the meta message (name, description, photo key) ---------- */
+async function wmMetaSend(chatId, patch) { const c = wmChat(chatId), cur = WM.meta[chatId] || {}, body = Object.assign({ kind: 'meta', name: WM.names[chatId] || null, about: cur.about || '', photo: cur.photo || null }, patch);
+  await wmSend(chatId, body); WM.names[chatId] = body.name; WM.meta[chatId] = { about: body.about, photo: body.photo, at: 1e15 }; WM.metaN[chatId] = (c && c.count) || 0; WM.metaT[chatId] = Date.now();
+  wmSave('names', WM.names); wmSave('meta', WM.meta); wmSave('metan', WM.metaN); }
+/* someone joined an encrypted group since its meta message was sent: they can't read the old one, so an admin's device sends it again */
+function wmMetaCheck() { for (const c of WM.chats) { if (!(c.kind === 'group' || (c.kind === 'channel' && !c.public)) || !wmAdmin(c) || !WM.names[c.id]) continue;
+  if (WM.metaN[c.id] == null) { WM.metaN[c.id] = c.count || 0; continue; }
+  if ((c.count || 0) > WM.metaN[c.id] && Date.now() - (WM.metaT[c.id] || 0) > 30e3) { WM.metaT[c.id] = Date.now(); wmMetaSend(c.id, {}).catch(() => {}); } else if ((c.count || 0) < WM.metaN[c.id]) WM.metaN[c.id] = c.count || 0; } }
+async function wmMetaFetch(c) { WM.metaTried = WM.metaTried || {}; if (WM.metaTried[c.id]) return; WM.metaTried[c.id] = 1;
+  const r = await apiM('GET', '/v1/msg/chats/' + c.id + '/messages?device=' + encodeURIComponent(WM.dev.id) + '&kind=meta'); if (r.messages[0]) { await wmOpen(r.messages[0]); wmPaintList(); wmPaintHead(); } }
+/* ---------- chat folders: encrypted with your identity, the same on all your devices ---------- */
+async function wmPrefsLoad() { const r = await apiM('GET', '/v1/msg/prefs'); if (!r.blob) { WM.prefs = WM.prefs || { v: 1, folders: [] }; return wmPaintList(); }
+  try { const p = await wmE().openForSelf(WM.id, r.blob); WM.prefs = { v: 1, folders: Array.isArray(p.folders) ? p.folders.slice(0, 20).map(f => ({ id: String(f.id).slice(0, 20), name: String(f.name || 'Folder').slice(0, 24), chats: Array.isArray(f.chats) ? f.chats.filter(x => typeof x === 'string').slice(0, 500) : [] })) : [] }; } catch (e) { WM.prefs = WM.prefs || { v: 1, folders: [] }; }
+  wmPaintList(); }
+async function wmPrefsSave() { await apiM('PUT', '/v1/msg/prefs', { blob: await wmE().sealForSelf(WM.id, WM.prefs) }); }
+function wmInFolder(c, f) { if (!f || f === 'all') return true; if (f === 'personal') return c.kind === 'dm' || c.kind === 'self'; if (f === 'groups') return c.kind === 'group'; if (f === 'channels') return c.kind === 'channel'; if (f === 'unread') return c.unread > 0;
+  const cf = ((WM.prefs && WM.prefs.folders) || []).find(x => x.id === f); return cf ? cf.chats.includes(c.id) : true; }
+function wmListChats() { const arch = WM.box === 'archived', f = WM.folder || 'all';
+  return WM.chats.filter(c => !!c.archived === arch && (arch || wmInFolder(c, f))).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (a.pinned && b.pinned ? a.pinned - b.pinned : 0) || wmAct(b) - wmAct(a)); }
+
+/* ---------- live: a WebSocket to the open chat; polling does the rest ---------- */
+function wmSockClose() { const S = WM && WM.ws; if (S) { S.closing = true; try { S.ws.close(); } catch (e) { } WM.ws = null; } }
+async function wmSock() {
+  if (!WM || WM.st !== 'ready' || WM.wsOff || !WM.open) return wmSockClose(); if (WM.ws && WM.ws.chat === WM.open) return; wmSockClose();
+  const chat = WM.open, S = WM.ws = { chat }; let t;
+  try { t = await apiM('POST', '/v1/msg/chats/' + chat + '/ws-ticket', { device: WM.dev.id }); } catch (e) { if (WM && WM.ws === S) WM.ws = null; return; }
+  if (!WM || WM.ws !== S) return;
+  const ws = S.ws = new WebSocket(location.origin.replace(/^http/, 'ws') + t.url);
+  ws.onmessage = e => { let ev; try { ev = JSON.parse(e.data); } catch (x) { return; } if (!WM || WM.open !== chat) return;
+    if (ev.t === 'message' || ev.t === 'edit' || ev.t === 'delete') wmLoad(chat); else if (ev.t === 'typing' || ev.t === 'read' || ev.t === 'chat' || ev.t === 'members') wmRefresh(); };
+  ws.onclose = e => { if (!WM || S.closing) return; if (WM.ws === S) WM.ws = null; if (e.code === 4003) return wmRefresh(true); if (e.code === 1006 && !S.opened) WM.wsFail = (WM.wsFail || 0) + 1; if ((WM.wsFail || 0) > 3) WM.wsOff = true; /* live updates are off here: polling */ else setTimeout(wmSock, 3000); };
+  ws.onopen = () => { S.opened = true; WM.wsFail = 0; }; }
+const WMT = { n: 0, typed: 0 };
+setInterval(() => { if (!auth.currentUser || document.hidden) return; WMT.n++;
+  if (WM && WM.st === 'ready') { if (wmShown() || WMT.n % 7 === 0) wmRefresh().catch(() => {}); if (wmShown() && WM.open && !WM.ws) wmSock(); else if (!wmShown() && WM.ws) wmSockClose(); }
+  else if (WMT.n % 20 === 1) wmUnreadFetch(); }, 3000);
+function wmUnreadFetch() { apiM('GET', '/v1/msg/unread').then(r => { WMU = (r.unread || 0) + (r.requests || 0); wmBadge(); }).catch(() => {}); }
+const wmShown = () => st.tab === 'messages' && !!document.getElementById('wm') && !st.acct && !st.cset;
+/* a card in the corner for a new message in a chat that isn't on screen (no push notifications) */
+function wmNotify() { const seen = WM.lastSeen || (WM.lastSeen = {}), base = !WM.ntBase; WM.ntBase = true;
+  for (const c of WM.chats.concat(WM.reqs)) { const l = c.last; if (!l) continue; const was = seen[c.id]; seen[c.id] = l.id;
+    if (base || was === l.id || l.sender === WM.uid || c.muted || l.kind !== 'msg') continue;
+    if (wmShown() && !document.hidden) continue; /* Messages is on screen: the list and the chat show it already */
+    const p = wmP(l); if (!p || p.hidden || p.deleted) continue; wmCard(c, l, p); } }
+function wmCard(c, l, p) { let box = document.getElementById('wm-nt'); if (!box) { box = document.createElement('div'); box.id = 'wm-nt'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+  while (box.children.length >= 3) box.firstChild.remove();
+  const d = document.createElement('div'); d.className = 'wm-card'; d.dataset.chat = c.id;
+  d.innerHTML = '<button class="wm-cm" data-wm="ntopen" data-k="' + esc(c.id) + '">' + wmAv(c) + '<span><b>' + esc(wmName(c)) + (wmMulti(c) && c.kind !== 'channel' ? ' · ' + esc(wmWho(c, l.sender)) : '') + '</b><small>' + esc(c.state === 'request' ? 'Message request: ' + wmPreview(p) : wmPreview(p)) + '</small></span></button><button class="ib wm-cx" data-wm="ntclose" aria-label="Close">' + wi('x', 16) + '</button>';
+  box.appendChild(d); setTimeout(() => d.remove(), 9000); }
+
+/* ---------- the page ---------- */
+function wmPage(on) { const r = document.documentElement; r.classList.toggle('wm-page', !!on); r.classList.toggle('wm-conv', !!on && !!(WM && WM.st === 'ready' && WM.open)); }
+function wmHeadBtn() { if (!auth.currentUser || st.tab === 'messages') return ''; const n = wmUnreadN(); return '<button class="ib wm-hb" data-go="messages" aria-label="Messages' + (n ? ', ' + n + ' unread' : '') + '">' + I.chat + (n ? '<i class="wm-badge">' + (n > 99 ? '99+' : n) + '</i>' : '') + '</button>'; }
+function wmUnreadN() { if (!auth.currentUser) return 0; if (WM && WM.st === 'ready') return WM.chats.reduce((n, c) => n + (c.muted ? 0 : c.unread || 0), 0) + WM.reqs.length; return WMU; }
+function wmBadge() { const n = wmUnreadN(); document.querySelectorAll('[data-go="messages"]').forEach(b => { let i = b.querySelector('.wm-badge'); if (!n) { if (i) i.remove(); return; } if (!i) { i = document.createElement('i'); i.className = 'wm-badge'; b.appendChild(i); } i.textContent = n > 99 ? '99+' : String(n); }); }
+function wmRender() {
+  if (!auth.currentUser) { wmPage(false); V.innerHTML = header('Messages') + '<div class="signin"><h1>Messages</h1><p>Sign in to message people, privately and end-to-end encrypted.</p><button class="btn" id="si">Sign in with Google</button></div>'; $('#si').onclick = signIn; return; }
+  if (!wmE()) { V.innerHTML = header('Messages') + '<div class="empty">Encrypted messages aren’t available in this browser.</div>'; return; }
+  if (!WM || WM.uid !== auth.currentUser.uid) { wmInit(); }
+  wmPage(true); const fresh = !document.getElementById('wm'); if (fresh) V.innerHTML = '<div class="wm" id="wm"><section class="wm-l" id="wm-l"></section><section class="wm-c" id="wm-c"></section></div>';
+  wmPaint(fresh); } /* a re-render keeps the open chat (and what is being typed) */
+function wmPaint(full) {
+  wmBadge(); const root = document.getElementById('wm'); if (!root || !WM) return;
+  document.documentElement.classList.toggle('wm-conv', WM.st === 'ready' && !!WM.open);
+  if (WM.st !== 'ready') { root.className = 'wm setup'; root.innerHTML = '<section class="wm-s">' + header('Messages') + wmSetupHTML() + '</section>'; wmWireSetup(); return; }
+  if (!document.getElementById('wm-l')) { root.innerHTML = '<section class="wm-l" id="wm-l"></section><section class="wm-c" id="wm-c"></section>'; }
+  root.className = 'wm' + (WM.open ? ' open' : ''); wmPaintList(); const ce = $('#wm-c'), c = WM.open && wmChat(WM.open);
+  if (full || !c || !ce || ce.dataset.chat !== wmConvKey(c)) wmPaintConv(); }
+function wmSetupHTML() { const M = WM, dev = THEME_DEV ? 'phone' : 'browser';
+  if (!M || M.st === 'busy') return '<div class="wm-setup"><span class="wm-spin big"></span><p>' + esc((M && M.busyText) || 'Opening your messages…') + '</p></div>';
+  if (M.st === 'err') return '<div class="wm-setup">' + wi('info', 40) + '<p>' + esc(M.err || 'Something went wrong') + '</p><button class="btn wm-main" data-wm="retry">Try again</button></div>';
+  if (M.st === 'new') return '<div class="wm-setup">' + wi('lock', 40) + '<h2>' + (M.resetting ? 'Reset your message keys' : 'Turn on encrypted messages') + '</h2><p>Messages are end-to-end encrypted: only you and the people you talk to can read them, not even Compass. This ' + dev + ' makes its own keys and keeps them here.</p><p>Choose a messages PIN (4 to 12 digits). You need it to read your messages on a new phone or computer.</p>'
+    + '<label class="wm-lab" for="wm-pin">Messages PIN</label><input class="wm-in" id="wm-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"><label class="wm-lab" for="wm-pin2">PIN again</label><input class="wm-in" id="wm-pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12">'
+    + '<p class="wm-err">' + esc(M.pinErr || '') + '</p><button class="btn wm-main" data-wm="setup">' + (M.resetting ? 'Reset and turn on' : 'Turn on messages') + '</button>' + (M.resetting ? '<button class="btn ghost" data-wm="unreset">Cancel</button>' : '') + '</div>';
+  const B = M.backup || {};
+  if (M.st === 'pin') return '<div class="wm-setup">' + wi('lock', 40) + '<h2>Unlock your messages</h2><p>Your account already has encrypted messages. Enter your messages PIN to read them on this ' + dev + '.</p><label class="wm-lab" for="wm-pinu">Messages PIN</label><input class="wm-in" id="wm-pinu" type="password" inputmode="numeric" autocomplete="current-password" maxlength="64">'
+    + '<p class="wm-err">' + esc(M.pinErr || '') + '</p><p class="wm-note2">' + esc(wmPl(B.triesLeft == null ? 10 : B.triesLeft, 'try', 'tries')) + ' left. After 10 wrong PINs the backup locks.</p><button class="btn wm-main" data-wm="unlock">Unlock</button><button class="btn ghost" data-wm="reset">Forgot your PIN?</button></div>';
+  return '<div class="wm-setup">' + wi('lock', 40) + '<h2>' + (B.exists ? 'Your message backup is locked' : 'No message backup') + '</h2><p>' + (B.exists ? 'Too many wrong PINs were tried, so the backup of your message keys is locked.' : 'Your messages were turned on on another device without a PIN backup, so this ' + dev + ' can’t read them.') + ' You can reset your message keys: you keep your chats and contacts, but messages sent before can’t be read anymore, on any device.</p>' + '<p class="wm-err">' + esc(M.pinErr || '') + '</p><button class="btn wm-main" data-wm="reset">Reset message keys</button></div>'; }
+function wmWireSetup() { const go = () => { const u = $('#wm-pinu'); if (u) return wmDo('unlock'); if ($('#wm-pin2')) wmDo('setup'); };
+  document.querySelectorAll('#wm .wm-in').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); }
+function wmPaintList() {
+  const el = $('#wm-l'); if (!el || !WM || WM.st !== 'ready') return; const box = WM.box, reqN = WM.reqs.length, archN = WM.chats.filter(c => c.archived).length, F = ((WM.prefs && WM.prefs.folders) || []);
+  let h = header(box === 'requests' ? 'Message requests' : box === 'archived' ? 'Archived chats' : 'Messages', box !== 'inbox' ? '<button class="ib" data-wm="box" data-k="inbox" aria-label="Back to your chats">' + wi('back') + '</button>' : '<button class="ib" data-wm="saved" aria-label="Saved Messages" title="Saved Messages">' + wi('book') + '</button><button class="ib" data-wm="new" aria-label="New message" title="New message">' + wi('edit') + '</button>');
+  if (box === 'inbox') { h += '<div class="chips wm-fold" role="tablist">' + WM_FOLD.concat(F.map(f => [f.id, f.name])).map(([k, l]) => '<button class="chip' + (WM.folder === k ? ' on' : '') + '" data-wm="folder" data-k="' + esc(k) + '" role="tab" aria-selected="' + (WM.folder === k) + '">' + esc(l) + '</button>').join('') + '<button class="chip" data-wm="folders" aria-label="New folder">+ Folder</button></div>';
+    if (reqN) h += '<button class="wm-reqb" data-wm="box" data-k="requests">' + wi('shield') + '<span><b>Message requests</b><small>' + wmPl(reqN, 'person wants', 'people want') + ' to message you</small></span><i class="wm-n">' + reqN + '</i></button>'; }
+  if (WM.banned) h += '<div class="wm-start warn">' + wi('ban', 15) + ' ' + esc(WM.banned) + '</div>';
+  const L = box === 'requests' ? WM.reqs.slice().sort((a, b) => wmAct(b) - wmAct(a)) : wmListChats();
+  h += '<div class="wm-rows">' + (L.length ? L.map(wmRow).join('') : '<div class="wm-empty">' + (box === 'requests' ? 'No message requests. People you don’t follow land here first.' : box === 'archived' ? 'No archived chats.' : WM.folder !== 'all' ? 'No chats here.' : 'No chats yet. Tap ' + wi('edit', 16) + ' to message someone.') + '</div>') + '</div>';
+  if (box === 'inbox' && archN) h += '<button class="wm-arch" data-wm="box" data-k="archived">' + wi('arch') + '<span>Archived chats (' + archN + ')</span></button>';
+  el.innerHTML = h; }
+function wmRow(c) { const p = c.last ? wmP(c.last) : null, typing = (c.members || []).some(m => m.typing);
+  const prev = typing ? 'typing…' : p ? ((c.last.sender === WM.uid && c.kind !== 'channel' ? 'You: ' : wmMulti(c) && c.kind !== 'channel' ? wmWho(c, c.last.sender) + ': ' : '') + wmPreview(p)) : c.state === 'request' ? 'Wants to message you' : c.kind === 'self' ? 'Notes only you can read' : 'No messages yet';
+  return '<div class="wm-row' + (WM.open === c.id ? ' on' : '') + '" data-chat="' + esc(c.id) + '"><button class="wm-rm" data-wm="open" data-k="' + esc(c.id) + '">' + wmAv(c) + '<span class="wm-rt"><b>' + esc(wmName(c)) + (wmPub(c) ? ' <i class="wm-pubt">Public</i>' : '') + '</b><small' + (typing ? ' class="wm-typ"' : '') + '>' + esc(prev) + '</small></span><span class="wm-rr"><time>' + (c.last ? esc(ago(c.last.at)) : '') + '</time><span>' + (c.muted ? wi('mute', 15) : '') + (c.unread ? '<i class="wm-n' + (c.muted ? ' mu' : '') + '">' + c.unread + '</i>' : c.pinned ? wi('pin', 15) : '') + '</span></span></button><button class="more" data-wm="rowmenu" data-k="' + esc(c.id) + '" aria-label="More for ' + esc(wmName(c)) + '">' + I.more + '</button></div>'; }
+function wmOpenChat(id) { WM.open = id; WM.search = null; wmPaint(true); wmSockClose(); wmLoad(id).then(() => wmSock()); const c = wmChat(id); if (c && c.kind === 'dm') wmKeys(id).then(() => wmPaintBody()).catch(() => {}); }
+function wmPaintConv() {
+  const el = $('#wm-c'); if (!el) return; const c = WM.open && wmChat(WM.open);
+  if (!c) { el.dataset.chat = ''; el.innerHTML = '<div class="wm-pick0">' + wi('chat', 44) + '<p>Pick a chat, or start a new one.</p><button class="btn" data-wm="new">New message</button></div>'; return; }
+  el.dataset.chat = wmConvKey(c);
+  el.innerHTML = '<header class="wm-ch" id="wm-ch"></header><div id="wm-pinb"></div><div id="wm-sq"></div><div class="wm-cb" id="wm-cb" role="log" aria-label="Messages"></div><div class="wm-bar" id="wm-bar"></div>' + wmComposer(c);
+  const t = $('#wm-text'); if (t) { t.value = WM.drafts[c.id] || ''; wmGrow(t);
+    t.oninput = () => { WM.drafts[c.id] = t.value; wmGrow(t); if (Date.now() - WMT.typed > 4000 && t.value) { WMT.typed = Date.now(); apiM('POST', '/v1/msg/chats/' + c.id + '/typing', {}).catch(() => {}); } };
+    t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !THEME_DEV) { e.preventDefault(); wmSendNow(); } if (e.key === 'Escape') { if (WM.editing[c.id]) { delete WM.editing[c.id]; t.value = ''; wmPaintBar(); } else if (WM.reply[c.id]) wmTakeReply(c.id); } };
+    t.onpaste = e => { const f = [...(e.clipboardData && e.clipboardData.files || [])][0]; if (f) { e.preventDefault(); wmAttach(f); } }; }
+  wmPaintHead(); wmPaintPins(); wmPaintSearch(); wmPaintBody(true); wmPaintBar(); wmPaintPend(); }
+function wmComposer(c) {
+  if (c.state === 'request') { const o = wmOther(c), nm = wmMulti(c) ? 'You were added to this ' + (c.kind === 'channel' ? 'channel' : 'group') + '.' : (o.handle ? '@' + o.handle : 'Someone') + ' wants to message you.';
+    return '<div class="wm-reqbar"><p>' + esc(nm) + ' They won’t know you’ve seen it until you accept.</p><div><button class="btn" data-wm="accept">Accept</button><button class="btn ghost" data-wm="decline">Delete</button><button class="btn ghost danger" data-wm="block">Block</button></div></div>'; }
+  if (!wmCanPost(c)) return '<div class="wm-reqbar sub"><p>' + (wmPub(c) ? 'Public channel. Posts are signed but not end-to-end encrypted.' : 'Only admins post in this channel.') + '</p><div><button class="btn ghost" data-wm="mute">' + (c.muted ? 'Unmute' : 'Mute') + '</button></div></div>';
+  return '<div class="wm-comp"><button class="ib" data-wm="attach" aria-label="Attach">' + wi('plus', 22) + '</button><div class="wm-tw"><div id="wm-pend"></div><textarea id="wm-text" rows="1" placeholder="' + (c.kind === 'channel' ? 'Broadcast a post' : 'Message') + '" aria-label="Message" enterkeyhint="send"></textarea></div><button class="ib" id="wm-mic" data-wm="mic" aria-label="Record a voice message">' + wi('mic', 22) + '</button><button class="wm-send" data-wm="send" aria-label="Send">' + wi('send', 22) + '</button></div>'; }
+function wmGrow(t) { t.style.height = 'auto'; t.style.height = Math.min(160, t.scrollHeight + 2) + 'px'; }
+function wmPaintHead() {
+  const el = $('#wm-ch'), c = WM && WM.open && wmChat(WM.open); if (!el || !c) return;
+  const typing = (c.members || []).filter(m => m.typing), pub = wmPub(c);
+  const sub = typing.length ? (wmMulti(c) ? wmWho(c, typing[0].uid) + ' is typing…' : 'typing…') : pub ? 'Public channel · not end-to-end encrypted' : c.kind === 'self' ? 'Only you · end-to-end encrypted' : wmMulti(c) ? (c.kind === 'channel' ? wmPl(c.count || 0, 'subscriber') : wmPl(c.count || (c.members || []).length, 'member')) + ' · end-to-end encrypted' : (o => o.handle ? '@' + o.handle + ' · ' : '')(wmOther(c)) + 'end-to-end encrypted';
+  /* no call buttons on the web or the phone (owner): calls are a desktop feature */
+  el.innerHTML = '<button class="ib wm-back" data-wm="back" aria-label="Back to chats">' + wi('back') + '</button><button class="wm-chm" data-wm="info" aria-label="Chat info">' + wmAv(c) + '<span><b>' + esc(wmName(c)) + '</b><small class="' + (typing.length ? 'wm-typ' : pub ? 'wm-noe2e' : 'wm-e2e') + '">' + (typing.length ? '' : wi(pub ? 'globe' : 'lock', 13)) + ' ' + esc(sub) + '</small></span></button>' + (c.ttl ? '<span class="wm-ttlh" title="Messages disappear ' + wmTtlName(c.ttl) + ' after they’re sent">' + wi('timer', 18) + '</span>' : '') + '<button class="ib" data-wm="search" aria-label="Search this chat">' + wi('search') + '</button><button class="ib" data-wm="info" aria-label="Chat info">' + wi('info') + '</button>'; }
+const WM_LINK = /(compass:join\\/[A-Za-z0-9_-]{8,40}(?:#[A-Za-z0-9_-]{20,60})?|compass:channel\\/[A-Za-z0-9_]{5,32}|https?:\\/\\/[^\\s<>"]+\\/app\\?join=[A-Za-z0-9_-]{8,40}(?:#[A-Za-z0-9_-]{20,60})?)|(https:\\/\\/[^\\s<>"]+)/g;
+const wmText = t => esc(t).replace(WM_LINK, (m, j, u) => j ? '<button class="wm-jl" data-wm="joinlink" data-k="' + j + '">' + wi('link', 14) + ' ' + (/channel\\//.test(j) ? 'Open channel @' + j.split('/').pop() : 'Join by invite link') + '</button>' : '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>');
+const wmMark = (html, q) => { if (!q) return html; const re = new RegExp(esc(q).replace(/[.*+?^(){}|[\\]\\\\$]/g, '\\\\$&'), 'gi'); return html.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, t) => tag || t.replace(re, x => '<mark>' + x + '</mark>')); };
+function wmPaintBody(stick) {
+  const el = $('#wm-cb'), c = WM && WM.open && wmChat(WM.open); if (!el || !c) return; const s = WM.msgs[c.id];
+  const atBottom = stick || el.scrollTop + el.clientHeight > el.scrollHeight - 80, keepTop = el.scrollTop, oldH = el.scrollHeight;
+  if (!s || !s.loaded) { el.innerHTML = '<div class="wm-empty">' + (s && s.err ? esc(s.err) : '<span class="wm-spin"></span>') + '</div>'; return; }
+  const T = wmTally(s), now = Date.now(), Q = WM.search && WM.search.chat === c.id ? WM.search.q : '', chan = c.kind === 'channel', group = wmMulti(c), o = wmOther(c), out = []; let day = '', prev = null;
+  for (const m of s.list) { const p = wmP(m); if (!p || p.hidden || (m.expires && m.expires <= now)) continue; const mine = m.sender === WM.uid && !chan, d = wmDay(m.at);
+    if (d !== day) { out.push('<div class="wm-day"><span>' + esc(d) + '</span></div>'); day = d; prev = null; }
+    const first = !prev || prev.sender !== m.sender || m.at - prev.at > 5 * 60e3; prev = m;
+    out.push(wmBubble(m, p, { c, mine, first, group, chan, T, Q, o }));
+    if (p.img && (!WM.imgs[p.img.id] || WM.imgs[p.img.id] === 'gone')) setTimeout(() => wmImg(p.img, c.id), 0); }
+  for (const t of s.pending || []) out.push('<div class="wm-m me first pend' + (t.failed ? ' bad' : '') + '"><div class="wm-bub">' + (t.pend ? '<small class="wm-fw">' + wi('file', 14) + ' ' + esc(t.pend) + '</small>' : '') + (t.text ? '<span class="wm-t">' + wmText(t.text) + '</span>' : '') + '<span class="wm-meta"><time>' + (t.failed ? 'Not sent' : 'Sending…') + '</time></span></div></div>');
+  const start = wmPub(c) ? '<div class="wm-start pub">' + wi('globe', 15) + ' Public channel: not end-to-end encrypted. Posts are signed by the people who post, but anyone can read them.</div>'
+    : c.kind === 'self' ? '<div class="wm-start">' + wi('book', 15) + ' Saved Messages: notes and forwards only you can read, on all your devices. End-to-end encrypted.</div>'
+    : '<div class="wm-start">' + wi('lock', 15) + ' Messages are end-to-end encrypted. Only the people in this chat can read them.</div>';
+  const warn = c.kind === 'dm' && o.uid && WM.changed[o.uid] ? '<div class="wm-start warn">' + wi('shield', 15) + ' ' + esc(wmName(c)) + '’s security keys changed (a new device or a reset). <button class="wm-lnk" data-wm="safety">Check the safety number</button></div>' : '';
+  el.innerHTML = (s.more ? '<button class="btn ghost wm-older" data-wm="older">Load older messages</button>' : start) + warn + (c.ttl ? '<div class="wm-start">' + wi('timer', 15) + ' Messages disappear ' + wmTtlName(c.ttl) + ' after they’re sent.</div>' : '') + (out.length ? out.join('') : '<div class="wm-empty">' + (c.kind === 'self' ? 'Write yourself a note, or forward messages here.' : chan ? 'No posts yet.' : 'Say hi.') + '</div>');
+  if (WM.jumpTo) { const j = el.querySelector('.wm-m[data-id="' + WM.jumpTo + '"]'); WM.jumpTo = null; if (j) { j.scrollIntoView({ block: 'center' }); j.classList.add('flash'); setTimeout(() => j.classList.remove('flash'), 1600); } }
+  else if (WM.keepPos) { WM.keepPos = false; el.scrollTop = el.scrollHeight - oldH + keepTop; } else if (atBottom) el.scrollTop = el.scrollHeight; else el.scrollTop = keepTop; }
+function wmBubble(m, p, o) {
+  const c = o.c; let body;
+  if (p.deleted) body = '<i class="wm-faint">Message deleted</i>';
+  else if (p.bad) body = '<i class="wm-faint">This message couldn’t be decrypted on this device.</i>';
+  else { const parts = [];
+    if (p.fwd) parts.push('<small class="wm-fw">' + wi('fwd', 14) + ' Forwarded' + (p.fwd.name ? ' from <b>' + esc(p.fwd.name) + '</b>' : '') + '</small>');
+    if (p.reply) parts.push('<button class="wm-rq" data-wm="jump" data-k="' + esc(p.reply.id) + '"><b>' + esc(wmWho(c, p.reply.sender)) + '</b><span>' + esc(p.reply.snippet || 'Message') + '</span></button>');
+    if (p.img) { const u = WM.imgs[p.img.id], okU = u && !/^(busy|gone)$/.test(u); parts.push('<button class="wm-img' + (okU ? '' : ' busy') + '" data-wm="img" data-k="' + esc(p.img.id) + '"' + (p.img.w && p.img.h ? ' style="aspect-ratio:' + Math.max(.5, Math.min(2.4, p.img.w / p.img.h)).toFixed(3) + '"' : '') + ' aria-label="Picture">' + (okU ? '<img src="' + u + '" alt="Picture">' : u === 'gone' ? 'Picture unavailable' : '') + '</button>'); }
+    if (p.voice) parts.push(wmVoiceHTML(p.voice));
+    if (p.file) parts.push(wmFileHTML(p.file));
+    if (p.poll) parts.push(wmPollHTML(m, p, o.T.votes[m.id]));
+    if (p.text) parts.push('<span class="wm-t">' + wmMark(wmText(p.text), o.Q) + '</span>');
+    body = parts.join(''); }
+  const rx = o.T.rx[m.id], rxH = rx && rx.size ? '<div class="wm-rx">' + [...rx].map(([e, z]) => '<button class="wm-rc' + (z.has(WM.uid) ? ' on' : '') + '" data-wm="rx" data-k="' + esc(m.id) + '" data-e="' + esc(e) + '" aria-pressed="' + z.has(WM.uid) + '" aria-label="' + esc(e) + ' ' + z.size + '">' + e + '<b>' + z.size + '</b></button>').join('') + '</div>' : '';
+  let tick = ''; if (o.mine && c.kind === 'dm' && o.o.uid) { const read = (o.o.lastRead || 0) >= m.seq, del = (o.o.delivered || 0) >= m.seq; tick = '<i class="wm-tk' + (read ? ' read' : '') + '" title="' + (read ? 'Seen' : del ? 'Delivered' : 'Sent') + '" aria-label="' + (read ? 'Seen' : del ? 'Delivered' : 'Sent') + '">' + wi(read || del ? 'checks' : 'check', 15) + '</i>'; }
+  const meta = '<span class="wm-meta">' + (m.edited && !p.deleted ? '<i class="wm-ed">edited</i>' : '') + (o.chan && m.views ? '<i>' + wi('eye', 13) + ' ' + m.views + '</i>' : '') + (m.expires ? '<i title="Disappears">' + wi('timer', 13) + '</i>' : '') + '<time>' + esc(wmTime(m.at)) + '</time>' + tick + '</span>';
+  const pinned = (c.pins || []).includes(m.id), who = o.chan ? (o.first ? '<small class="wm-who">' + esc(wmName(c)) + '</small>' : '') : o.group && !o.mine && o.first ? '<small class="wm-who">' + esc(wmWho(c, m.sender)) + '</small>' : '';
+  return '<div class="wm-m' + (o.mine ? ' me' : '') + (o.first ? ' first' : '') + (pinned ? ' pinned' : '') + '" data-id="' + esc(m.id) + '">' + who + '<div class="wm-bub" data-wm="m" data-k="' + esc(m.id) + '">' + (pinned ? '<span class="wm-pinm" title="Pinned">' + wi('pin', 13) + '</span>' : '') + body + meta + '</div>' + rxH + '</div>'; }
+function wmVoiceHTML(v) { const on = WA.id === v.id, playing = on && !WA.a.paused, pct = on && WA.a.duration && isFinite(WA.a.duration) ? WA.a.currentTime / WA.a.duration : 0, s = WM.files[v.id], w = v.wave.length ? v.wave : Array(40).fill(30);
+  return '<span class="wm-voice' + (playing ? ' playing' : '') + '" data-aud="' + esc(v.id) + '"><button class="wm-ap" data-wm="play" data-k="' + esc(v.id) + '" aria-label="' + (playing ? 'Pause' : 'Play') + ' voice message">' + (s === 'busy' ? '<span class="wm-spin"></span>' : wi(playing ? 'pause' : 'play', 18)) + '</button><span class="wm-vw" aria-hidden="true">' + w.map((x, i) => '<i style="height:' + Math.max(14, x) + '%" class="' + (i / w.length < pct ? 'on' : '') + '"></i>').join('') + '</span><small>' + (s === 'gone' ? 'Unavailable' : wmFmt(on && WA.a.currentTime ? WA.a.currentTime : v.dur || 0)) + '</small><button class="wm-vs" data-wm="speed" aria-label="Playback speed ' + WA.speed + ' times">' + WA.speed + '×</button></span>'; }
+function wmFileHTML(f) { const s = WM.files[f.id];
+  if (f.kind === 'audio') { const on = WA.id === f.id, playing = on && !WA.a.paused, pct = on && WA.a.duration ? Math.min(100, WA.a.currentTime / WA.a.duration * 100) : 0;
+    return '<span class="wm-aud' + (playing ? ' playing' : '') + '" data-aud="' + esc(f.id) + '"><button class="wm-ap" data-wm="play" data-k="' + esc(f.id) + '" aria-label="' + (playing ? 'Pause' : 'Play') + ' ' + esc(f.name) + '">' + (s === 'busy' ? '<span class="wm-spin"></span>' : wi(playing ? 'pause' : 'play', 18)) + '</button><span class="wm-am"><b>' + esc(f.name) + '</b><small>' + (s === 'gone' ? 'Unavailable' : [(on && WA.a.currentTime ? wmFmt(WA.a.currentTime) + ' / ' : '') + (f.dur ? wmFmt(f.dur) : ''), wmBytes(f.size)].filter(Boolean).join(' · ')) + '</small><i class="wm-abar"><b style="width:' + pct.toFixed(1) + '%"></b></i></span><button class="ib sm" data-wm="fsave" data-k="' + esc(f.id) + '" aria-label="Download ' + esc(f.name) + '">' + wi('down', 18) + '</button></span>'; }
+  const ext = ((f.name.match(/\\.([a-z0-9]{1,6})$/i) || [0, 'file'])[1]).toUpperCase().slice(0, 4);
+  return '<span class="wm-file"><span class="wm-fi">' + wi('file', 26) + '<em>' + esc(ext) + '</em></span><span class="wm-am"><b>' + esc(f.name) + '</b><small>' + (s === 'gone' ? 'File unavailable' : esc(wmBytes(f.size))) + '</small></span><button class="ib sm" data-wm="fsave" data-k="' + esc(f.id) + '" aria-label="Download ' + esc(f.name) + '">' + (s === 'busy' ? '<span class="wm-spin"></span>' : wi('down', 18)) + '</button></span>'; }
+function wmAudPaint(id) { const f = wmFileById(id); if (!f) return; document.querySelectorAll('[data-aud="' + id + '"]').forEach(el => { const d = document.createElement('span'); d.innerHTML = f.kind === 'voice' ? wmVoiceHTML(f) : wmFileHTML(f); el.replaceWith(d.firstElementChild); }); }
+function wmPollHTML(m, p, votes) { const P = p.poll, mineV = (votes && votes.get(WM.uid)) || [], voted = mineV.length > 0, all = votes ? [...votes.values()].filter(v => v.length) : [], n = all.length, counts = P.opts.map((_, i) => all.filter(v => v.includes(i)).length), show = voted || m.sender === WM.uid;
+  return '<div class="wm-poll"><b>' + esc(P.q) + '</b><small>' + (P.multi ? 'Poll · choose any' : 'Poll') + ' · ' + wmPl(n, 'vote') + '</small>' + P.opts.map((op, i) => { const pct = n ? Math.round(counts[i] / n * 100) : 0, on = mineV.includes(i);
+    return '<button class="wm-po' + (on ? ' on' : '') + '" data-wm="vote" data-k="' + esc(m.id) + '" data-i="' + i + '" aria-pressed="' + on + '"><span class="wm-pb" style="width:' + (show ? pct : 0) + '%"></span><span class="wm-pt">' + (on ? wi('check', 16) : '<i class="wm-pr"></i>') + '<span>' + esc(op) + '</span></span>' + (show ? '<em>' + pct + '%</em>' : '') + '</button>'; }).join('') + (voted ? '<button class="wm-pu" data-wm="unvote" data-k="' + esc(m.id) + '">Take back my vote</button>' : '') + '</div>'; }
+function wmPaintBar() { const el = $('#wm-bar'); if (!el || !WM) return; const id = WM.open, rp = WM.reply[id], ed = WM.editing[id], R = WM.rec && WM.rec.chatId === id ? WM.rec : null;
+  el.innerHTML = R ? '<div class="wm-rec" role="status"><i class="wm-dot"></i><b id="wm-rect">' + wmFmt((Date.now() - R.t0) / 1000) + '</b><span>Recording…</span><button class="btn ghost" data-wm="reccancel">Cancel</button><button class="btn" data-wm="recsend">Send</button></div>'
+    : ed ? '<div class="wm-rp">' + wi('edit', 18) + '<span><b>Editing message</b><small>' + esc((ed.body.text || ed.p.text || '').slice(0, 120) || wmPreview(ed.p)) + '</small></span><button class="ib sm" data-wm="noedit" aria-label="Stop editing">' + wi('x', 16) + '</button></div>'
+    : rp ? '<div class="wm-rp">' + wi('reply', 18) + '<span><b>Reply to ' + esc(wmWho(wmChat(id), rp.sender)) + '</b><small>' + esc(rp.snippet || 'Message') + '</small></span><button class="ib sm" data-wm="noreply" aria-label="Don’t reply">' + wi('x', 16) + '</button></div>' : '';
+  el.classList.toggle('on', !!(R || ed || rp)); const mic = $('#wm-mic'); if (mic) mic.classList.toggle('rec', !!R); }
+function wmPaintPend() { const el = $('#wm-pend'); if (!el || !WM) return; const p = WM.pend[WM.open];
+  el.innerHTML = !p ? '' : '<div class="wm-pc">' + (p.kind === 'img' ? '<img src="' + p.url + '" alt="">' : '<span class="wm-fi sm">' + wi(p.kind === 'audio' ? 'song' : 'file', 20) + '</span>') + '<span><b>' + esc(p.kind === 'img' ? 'Photo' : p.name) + '</b><small>' + esc(wmBytes(p.size)) + ' · sent encrypted</small></span><button class="ib sm" data-wm="unpend" aria-label="Remove">' + wi('x', 16) + '</button></div>'; }
+async function wmPinned(c, id) { const m = wmMsg(c.id, id); if (m) return wmP(m); WM.pinCache = WM.pinCache || {}; if (WM.pinCache[id]) return WM.pinCache[id] === 'busy' ? null : WM.pinCache[id]; WM.pinCache[id] = 'busy';
+  const r = await apiM('GET', '/v1/msg/chats/' + c.id + '/messages?device=' + encodeURIComponent(WM.dev.id) + '&ids=' + encodeURIComponent(id)).catch(() => null), x = r && r.messages[0];
+  WM.pinCache[id] = x ? await wmOpen(x) : { deleted: true }; wmPaintPins(); return WM.pinCache[id]; }
+function wmPaintPins() { const el = $('#wm-pinb'); if (!el || !WM) return; const c = wmChat(WM.open), pins = (c && c.pins) || []; if (!pins.length) { el.innerHTML = ''; return; }
+  const i = ((WM.pinIdx || {})[c.id] || 0) % pins.length, id = pins[i], m = wmMsg(c.id, id), p = m ? wmP(m) : (WM.pinCache || {})[id]; if (!m && !p) wmPinned(c, id);
+  el.innerHTML = '<div class="wm-pinb"><button class="wm-pinj" data-wm="pinjump" data-k="' + esc(id) + '">' + wi('pin', 18) + '<span><b>Pinned message' + (pins.length > 1 ? ' ' + (i + 1) + ' of ' + pins.length : '') + '</b><small>' + esc(p && p !== 'busy' ? wmPreview(p) : '…') + '</small></span></button>' + (wmCanPin(c) ? '<button class="ib sm" data-wm="unpin" data-k="' + esc(id) + '" aria-label="Unpin">' + wi('x', 16) + '</button>' : '') + '</div>'; }
+function wmPaintSearch() { const el = $('#wm-sq'); if (!el || !WM) return; const S2 = WM.search && WM.search.chat === WM.open ? WM.search : null; if (!S2) { el.innerHTML = ''; return; }
+  if (!el.querySelector('#wm-q')) { el.innerHTML = '<div class="wm-search" role="search">' + wi('search', 18) + '<input id="wm-q" placeholder="Search this chat" autocomplete="off" aria-label="Search this chat"><span id="wm-qn" aria-live="polite"></span><button class="ib sm" data-wm="qprev" aria-label="Older match">' + wi('back', 16) + '</button><button class="ib sm" data-wm="qmore" aria-label="Search older messages too">' + wi('down', 16) + '</button><button class="ib sm" data-wm="qclose" aria-label="Close search">' + wi('x', 16) + '</button></div>';
+    const q = $('#wm-q'); q.oninput = () => wmSearchRun(q.value); q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); wmSearchGo(1); } if (e.key === 'Escape') wmDo('qclose'); }; setTimeout(() => q.focus(), 0); }
+  const n = $('#wm-qn'); if (n) n.textContent = !S2.q ? '' : S2.hits.length ? (S2.i + 1) + ' of ' + S2.hits.length : 'No matches'; }
+const wmSearchText = p => [p.text, p.file && p.file.name, p.poll && [p.poll.q].concat(p.poll.opts).join(' '), p.fwd && p.fwd.name].filter(Boolean).join(' ');
+function wmSearchRun(q) { const S2 = WM.search; if (!S2) return; S2.q = String(q || '').trim(); const s = WM.msgs[S2.chat], low = S2.q.toLowerCase(), now = Date.now();
+  S2.hits = !low ? [] : (s ? s.list : []).filter(m => { const p = wmP(m); return p && !p.hidden && !p.deleted && !p.bad && !(m.expires && m.expires <= now) && wmSearchText(p).toLowerCase().includes(low); }).map(m => m.id).reverse(); S2.i = 0;
+  if (S2.hits.length) WM.jumpTo = S2.hits[0]; wmPaintBody(); wmPaintSearch(); }
+function wmSearchGo(d) { const S2 = WM.search; if (!S2 || !S2.hits.length) return; S2.i = (S2.i + d + S2.hits.length) % S2.hits.length; WM.jumpTo = S2.hits[S2.i]; wmPaintBody(); wmPaintSearch(); }
+
+/* ---------- sheets: menus and forms ---------- */
+function wmSheet(html, title) { const s = $('#sheet'); s.hidden = false; s.innerHTML = '<div class="wm-sh"><div class="grab"></div>' + (title ? '<h3>' + esc(title) + '</h3>' : '') + html + '</div>'; s.onclick = e => { if (e.target === s) s.hidden = true; }; }
+const wmClose = () => { const s = $('#sheet'); if (s) s.hidden = true; };
+const wmSi = (a, ic, label, k, cls) => '<button class="si' + (cls ? ' ' + cls : '') + '" data-wm="' + a + '"' + (k != null ? ' data-k="' + esc(k) + '"' : '') + '>' + wi(ic) + '<span>' + esc(label) + '</span></button>';
+function wmMsgMenu(id) {
+  const c = wmChat(WM.open), m = wmMsg(WM.open, id), p = wmP(m); if (!c || !m || !p || p.deleted || p.bad) return;
+  const mine = m.sender === WM.uid, fresh = Date.now() - m.at < 24 * 3600e3, pinned = (c.pins || []).includes(id), modDel = wmMulti(c) && wmAdmin(c) && !mine;
+  let h = c.state === 'request' ? '' : '<div class="wm-emo" role="group" aria-label="React">' + WM_EMO.map(e => '<button data-wm="emo" data-k="' + esc(id) + '" data-e="' + e + '" aria-label="React ' + e + '">' + e + '</button>').join('') + '</div>';
+  if (wmCanPost(c) && c.state !== 'request') h += wmSi('reply', 'reply', 'Reply', id);
+  if (p.text) h += wmSi('copy', 'copy', 'Copy text', id);
+  h += wmSi('fwd', 'fwd', 'Forward…', id);
+  if (wmCanPin(c) && c.state !== 'request') h += wmSi('pin', 'pin', pinned ? 'Unpin' : 'Pin', id);
+  if (mine && fresh && !p.poll && !p.voice) h += wmSi('edit', 'edit', 'Edit', id);
+  h += wmSi('hide', 'trash', 'Delete for me', id);
+  if ((mine && fresh) || modDel) h += wmSi('del', 'trash', 'Delete for everyone', id, 'danger');
+  wmSheet(h); }
+function wmRowMenu(id) { const c = wmChat(id); if (!c) return; let h = '';
+  if (c.state !== 'request') { h += wmSi('cpin', 'pin', c.pinned ? 'Unpin from the top' : 'Pin to the top', id) + wmSi('carch', 'arch', c.archived ? 'Unarchive' : 'Archive', id) + wmSi('cmute', c.muted ? 'bell' : 'mute', c.muted ? 'Unmute' : 'Mute', id);
+    for (const f of ((WM.prefs && WM.prefs.folders) || [])) h += wmSi('cfold', 'fold', (f.chats.includes(id) ? 'Remove from ' : 'Add to ') + f.name, id + '|' + f.id); }
+  if (c.kind === 'dm') h += wmSi('cblock', 'ban', 'Block', id, 'danger');
+  if (c.kind !== 'self') h += wmSi('cleave', 'trash', c.kind === 'channel' ? 'Leave channel' : c.kind === 'group' ? 'Leave group' : 'Delete chat', id, 'danger');
+  wmSheet(h, wmName(c)); }
+function wmSure(title, text, label, run) { wmSheet('<p class="wm-p">' + esc(text) + '</p><div class="wm-btns"><button class="btn ghost" data-wm="close">Cancel</button><button class="btn danger" id="wm-sure">' + esc(label) + '</button></div>', title); $('#wm-sure').onclick = () => { wmClose(); Promise.resolve(run()).catch(e => toast(e.message || String(e))); }; }
+function wmPeopleBox(id, placeholder, onPick) { /* search people (/v1/search) into a list; tapping one calls onPick(handle) */
+  return { html: '<div class="wm-inrow">' + wi('search', 18) + '<input class="wm-in2" id="' + id + '" placeholder="' + esc(placeholder) + '" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="wm-ppl" id="' + id + '-r"></div>',
+    wire() { const i = $('#' + id), out = $('#' + id + '-r'); let t = 0;
+      i.oninput = () => { clearTimeout(t); const q = i.value.trim(); if (!q) { out.innerHTML = ''; return; } t = setTimeout(async () => { let L = []; try { L = (await api('/v1/search?type=users&q=' + encodeURIComponent(q))).users || []; } catch (e) { } if (i.value.trim() !== q) return;
+        out.innerHTML = L.filter(x => !x.me).slice(0, 8).map(x => '<button class="wm-pr0" data-h="' + esc(x.handle) + '">' + avHTML(x.avatar, x.name || x.handle, 'wm-av sm') + '<span><b>' + esc(x.name || x.handle) + '</b><small>@' + esc(x.handle) + (x.friend ? ' · Friends' : x.followsYou ? ' · Follows you' : '') + '</small></span></button>').join('') || '<p class="wm-p">No one found. Type their @username and press Enter.</p>';
+        out.querySelectorAll('[data-h]').forEach(b => b.onclick = () => onPick(b.dataset.h)); }, 220); };
+      i.onkeydown = e => { if (e.key === 'Enter' && i.value.trim()) { e.preventDefault(); onPick(i.value.trim().replace(/^@/, '')); } }; setTimeout(() => i.focus(), 50); } }; }
+function wmNewDm() { const P = wmPeopleBox('wm-to', 'Search people or type @username', h => wmStart(h)); wmSheet('<div class="wm-form">' + P.html + '<p class="wm-err" id="wm-err"></p></div>', 'New message'); P.wire(); }
+function wmNewGroup() { WM.gsel = WM.gsel || []; const paint = () => { const el = $('#wm-gsel'); if (el) el.innerHTML = WM.gsel.map(h => '<button class="chip on" data-gx="' + esc(h) + '">@' + esc(h) + ' ×</button>').join(''); el && el.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => { WM.gsel = WM.gsel.filter(x => x !== b.dataset.gx); paint(); }); };
+  const P = wmPeopleBox('wm-gto', 'Add people', h => { h = h.toLowerCase(); if (/^[a-z0-9_.]{2,20}$/.test(h) && !WM.gsel.includes(h)) WM.gsel.push(h); const i = $('#wm-gto'); i.value = ''; $('#wm-gto-r').innerHTML = ''; paint(); });
+  wmSheet('<div class="wm-form"><label class="wm-lab" for="wm-gname">Group name</label><input class="wm-in" id="wm-gname" maxlength="60" placeholder="Name your group"><label class="wm-lab">People</label><div class="wm-gsel" id="wm-gsel"></div>' + P.html + '<p class="wm-err" id="wm-err"></p><button class="btn wm-main" data-wm="mkgroup">Create group</button></div>', 'New group'); P.wire(); paint(); setTimeout(() => $('#wm-gname').focus(), 60); }
+function wmNewChan() { wmSheet('<div class="wm-form"><label class="wm-lab" for="wm-cname">Channel name</label><input class="wm-in" id="wm-cname" maxlength="64"><label class="wm-lab" for="wm-cabout">Description (optional)</label><textarea class="wm-in" id="wm-cabout" maxlength="500" rows="2"></textarea>'
+  + '<label class="wm-chk"><input type="checkbox" id="wm-cpub"><span><b>Public channel</b><small>Anyone can find it by its @username and read it. Public channels are not end-to-end encrypted. A private channel is, and people join it by invite link.</small></span></label><div id="wm-chw" hidden><label class="wm-lab" for="wm-chandle">Username</label><input class="wm-in" id="wm-chandle" maxlength="32" placeholder="mychannel" autocapitalize="off"></div>'
+  + '<p class="wm-err" id="wm-err"></p><button class="btn wm-main" data-wm="mkchan">Create channel</button></div>', 'New channel'); $('#wm-cpub').onchange = e => { $('#wm-chw').hidden = !e.target.checked; }; }
+function wmPollSheet() { wmSheet('<div class="wm-form"><label class="wm-lab" for="wm-pq">Question</label><input class="wm-in" id="wm-pq" maxlength="300"><label class="wm-lab">Choices</label><div id="wm-po">' + [1, 2].map(i => '<input class="wm-in wm-poi" maxlength="100" placeholder="Choice ' + i + '">').join('') + '</div><button class="btn ghost" id="wm-poadd">Add a choice</button><label class="wm-chk"><input type="checkbox" id="wm-pm"><span><b>Allow several answers</b></span></label><p class="wm-err" id="wm-err"></p><button class="btn wm-main" data-wm="mkpoll">Send poll</button></div>', 'New poll');
+  $('#wm-poadd').onclick = () => { const n = document.querySelectorAll('.wm-poi').length; if (n >= 10) return; const i = document.createElement('input'); i.className = 'wm-in wm-poi'; i.maxLength = 100; i.placeholder = 'Choice ' + (n + 1); $('#wm-po').appendChild(i); i.focus(); }; setTimeout(() => $('#wm-pq').focus(), 60); }
+function wmFwdSheet(id) { const L = WM.chats.filter(c => wmCanPost(c)).sort((a, b) => wmAct(b) - wmAct(a)).slice(0, 60);
+  wmSheet('<div class="wm-pick">' + L.map(c => '<label class="wm-fwr">' + wmAv(c, 'sm') + '<span>' + esc(wmName(c)) + '</span><input type="checkbox" data-fto="' + esc(c.id) + '"></label>').join('') + '</div><button class="btn wm-main" data-wm="fwdgo" data-k="' + esc(id) + '">Forward</button>', 'Forward to…'); }
+function wmFolderSheet() { wmSheet('<div class="wm-form"><label class="wm-lab" for="wm-fname">Folder name</label><input class="wm-in" id="wm-fname" maxlength="24"><label class="wm-lab">Chats in it</label><div class="wm-pick">' + WM.chats.map(c => '<label class="wm-fwr">' + wmAv(c, 'sm') + '<span>' + esc(wmName(c)) + '</span><input type="checkbox" data-fchat="' + esc(c.id) + '"></label>').join('') + '</div><button class="btn wm-main" data-wm="mkfold">Save folder</button>'
+  + (WM.folder && !WM_FOLD.some(x => x[0] === WM.folder) ? '<button class="btn ghost danger" data-wm="rmfold" data-k="' + esc(WM.folder) + '">Delete the folder “' + esc((WM.prefs.folders.find(f => f.id === WM.folder) || {}).name || '') + '”</button>' : '') + '</div>', 'New folder'); }
+/* chat info: people, roles, invite links, bans, the timer, mute, leave; for a DM: their profile, the safety number, block */
+async function wmInfo(id) { const c = wmChat(id); if (!c) return; WM.info = { id, invites: null, bans: null }; wmInfoPaint(true);
+  if (wmMulti(c) && wmAdmin(c)) { const [a, b] = await Promise.all([apiM('GET', '/v1/msg/chats/' + id + '/invites').catch(() => ({ invites: [] })), apiM('GET', '/v1/msg/chats/' + id + '/bans').catch(() => ({ bans: [] }))]); if (!WM.info || WM.info.id !== id) return; WM.info.invites = a.invites; WM.info.bans = b.bans; wmInfoPaint(); } }
+function wmInfoPaint(open) { const I0 = WM.info, c = I0 && wmChat(I0.id); if (!c) return; if (!open && ($('#sheet').hidden || !$('#sheet .wm-info'))) return; /* closed meanwhile: stays closed */ const adm = wmAdmin(c), pub = wmPub(c), canTtl = !wmMulti(c) || adm;
+  let h = '<div class="wm-info"><div class="wm-ih">' + wmAv(c, 'big') + '<h2>' + esc(wmName(c)) + '</h2><p class="' + (pub ? 'wm-noe2e' : 'wm-e2e') + '">' + wi(pub ? 'globe' : 'lock', 14) + ' ' + (pub ? 'Public channel · not end-to-end encrypted' : 'End-to-end encrypted') + '</p>' + (c.kind === 'dm' && wmOther(c).handle ? '<p>@' + esc(wmOther(c).handle) + '</p>' : '') + '</div>';
+  if (wmMulti(c)) { const about = pub ? c.about || '' : (WM.meta[c.id] || {}).about || '';
+    if (adm) h += '<label class="wm-lab" for="wm-iname">Name</label><input class="wm-in" id="wm-iname" maxlength="64" value="' + esc(wmName(c)) + '"><label class="wm-lab" for="wm-iabout">Description</label><textarea class="wm-in" id="wm-iabout" maxlength="500" rows="2">' + esc(about) + '</textarea><button class="btn ghost" data-wm="isave">Save</button>';
+    else if (about) h += '<p class="wm-p">' + esc(about) + '</p>'; }
+  if (c.kind === 'dm') h += wmSi('iprof', 'user', 'View profile', c.id) + wmSi('safety', 'shield', 'Safety number', c.id);
+  h += wmSi('mute', c.muted ? 'bell' : 'mute', c.muted ? 'Unmute' : 'Mute', c.id) + wmSi('search', 'search', 'Search this chat');
+  if (canTtl && c.kind !== 'self') h += '<h3>Disappearing messages</h3><div class="chips wm-ttl">' + WM_TTL.map(([v, l]) => '<button class="chip' + ((c.ttl || 0) === v ? ' on' : '') + '" data-wm="ttl" data-k="' + v + '">' + l + '</button>').join('') + '</div>';
+  if (wmMulti(c)) { const mem = c.members || [];
+    h += '<h3>' + (c.kind === 'channel' ? wmPl(c.count || mem.length, 'subscriber') + (mem.length < (c.count || 0) ? ' · admins shown' : '') : wmPl(c.count || mem.length, 'member')) + '</h3><div class="wm-mem">' + mem.map(x => { const me = x.uid === WM.uid, p = x.handle ? WM.people[x.handle] || {} : {}, can = adm && !me && x.handle && x.role !== 'owner' && (x.role !== 'admin' || c.role === 'owner'); if (x.handle) wmPerson(x.handle);
+      return '<div class="wm-mr">' + avHTML(p.avatar, p.name || x.handle || '?', 'wm-av sm') + '<span><b>' + esc(me ? 'You' : p.name || (x.handle ? '@' + x.handle : 'Someone')) + '</b><small>' + (x.handle ? '@' + esc(x.handle) : '') + (x.pending ? ' · invited' : '') + '</small></span>' + (x.role !== 'member' ? '<i class="wm-role">' + (x.role === 'owner' ? 'Owner' : 'Admin') + '</i>' : '') + (can ? '<button class="more" data-wm="mem" data-k="' + esc(x.handle) + '" aria-label="Manage @' + esc(x.handle) + '">' + I.more + '</button>' : '') + '</div>'; }).join('') + '</div>';
+    if (adm) { const P = wmPeopleBox('wm-add', 'Add people', h2 => wmDo('madd', h2)); h += '<h3>Add people</h3>' + P.html; I0.wireAdd = P.wire;
+      h += '<h3>Invite links</h3><div class="chips wm-invt">' + WM_INV.map(([v, l]) => '<button class="chip' + ((I0.ittl == null ? 7 * 864e5 : I0.ittl) === v ? ' on' : '') + '" data-wm="ittl" data-k="' + v + '">' + l + '</button>').join('') + '</div><button class="btn ghost" data-wm="invite">' + wi('link', 18) + ' New invite link</button>';
+      h += (I0.invites || []).map(v => { const key = (WM.ikeys || {})[v.code], link = wmLink(v.code, key); return '<div class="wm-inv"><span><b>' + esc(link) + '</b><small>' + wmPl(v.uses || 0, 'join') + (v.expires ? ' · until ' + esc(new Date(v.expires).toLocaleString()) : ' · no expiry') + (key || pub ? '' : ' · made on another device: shows no name') + '</small></span><button class="ib sm" data-wm="icopy" data-k="' + esc(link) + '" aria-label="Copy link">' + wi('copy', 16) + '</button><button class="ib sm" data-wm="irevoke" data-k="' + esc(v.code) + '" aria-label="Turn off link">' + wi('x', 16) + '</button></div>'; }).join('');
+      if ((I0.bans || []).length) h += '<h3>Banned</h3>' + I0.bans.map(b => '<div class="wm-mr"><span><b>' + esc(b.handle ? '@' + b.handle : 'Someone') + '</b></span><button class="btn ghost sm" data-wm="unban" data-k="' + esc(b.handle || '') + '">Unban</button></div>').join(''); } }
+  if (c.kind === 'dm') h += wmSi('cblock', 'ban', 'Block', c.id, 'danger');
+  if (c.kind !== 'self') h += wmSi('cleave', 'trash', c.kind === 'channel' ? 'Leave channel' : c.kind === 'group' ? 'Leave group' : 'Delete chat', c.id, 'danger');
+  const s = $('#sheet'), y = s.firstElementChild && !s.hidden ? s.firstElementChild.scrollTop : 0; wmSheet(h + '</div>'); if (s.firstElementChild) s.firstElementChild.scrollTop = y; if (I0.wireAdd) I0.wireAdd(); }
+async function wmSafety(chatId) { const c = wmChat(chatId || WM.open); if (!c) return; const o = wmOther(c), K = await wmKeys(c.id, true), m = K.list.members.find(x => x.uid === o.uid); if (!m || !m.identity) return toast('They have no message keys');
+  const n = wmE().formatSafetyNumber(await wmE().safetyNumber(WM.id.pub, m.identity)); delete WM.changed[o.uid];
+  wmSheet('<p class="wm-p">Compare these numbers with ' + esc(wmName(c)) + ', in person or on a call. If they match on both phones or computers, nobody is in the middle of your chat.</p><p class="wm-sn">' + esc(n) + '</p>', 'Safety number'); wmPaintBody(); }
+async function wmMemberAct(chatId, a, who) {
+  const run = async () => { if (a === 'admin' || a === 'member') await apiM('POST', '/v1/msg/chats/' + chatId + '/role', { who: '@' + who, role: a }); else await apiM('POST', '/v1/msg/chats/' + chatId + '/members/' + a, { who: '@' + who });
+    toast(a === 'admin' ? '@' + who + ' is an admin' : a === 'member' ? '@' + who + ' is no longer an admin' : a === 'ban' ? '@' + who + ' is banned' : a === 'unban' ? '@' + who + ' is unbanned' : '@' + who + ' was removed'); await wmRefresh(true); wmInfo(chatId); };
+  if (a === 'ban' || a === 'remove') return wmSure(a === 'ban' ? 'Ban @' + who + '?' : 'Remove @' + who + '?', a === 'ban' ? 'They are removed and can’t join again by link or be added back until you unban them.' : 'They are removed. They can join again with an invite link.', a === 'ban' ? 'Ban' : 'Remove', run);
+  return run(); }
+async function wmChatAct(a, id) { const c = wmChat(id); if (!c) return;
+  const run = async () => { await apiM('POST', '/v1/msg/chats/' + id + '/' + a, {});
+    if (a === 'accept') { WM.reqs = WM.reqs.filter(x => x.id !== id); c.state = 'inbox'; if (!WM.chats.some(x => x.id === id)) WM.chats.unshift(c); WM.box = 'inbox'; toast('Accepted'); }
+    else { WM.chats = WM.chats.filter(x => x.id !== id); WM.reqs = WM.reqs.filter(x => x.id !== id); if (WM.open === id) WM.open = null; if (WM.box === 'requests' && !WM.reqs.length) WM.box = 'inbox'; toast(a === 'block' ? 'Blocked' : a === 'leave' && wmMulti(c) ? 'You left' : 'Deleted'); }
+    wmClose(); wmPaint(true); wmRefresh(true); };
+  if (a === 'block') return wmSure('Block ' + wmName(c) + '?', 'They won’t be able to message you or see your posts, and you won’t see theirs. You can unblock them from their profile.', 'Block', run);
+  if (a === 'leave') return wmSure(c.kind === 'channel' ? 'Leave this channel?' : c.kind === 'group' ? 'Leave this group?' : 'Delete this chat?', c.kind === 'channel' ? 'You stop getting its posts. You can join again with its link.' : c.kind === 'group' ? 'You stop getting its messages. Someone in it can add you again.' : 'It goes from your list. If they write again, it comes back.', c.kind === 'group' ? 'Leave' : c.kind === 'channel' ? 'Leave' : 'Delete', run);
+  return run(); }
+async function wmPrefs(id, set) { const r = await apiM('POST', '/v1/msg/chats/' + id + '/prefs', set), c = wmChat(id); if (c) { c.pinned = r.pinned; c.archived = r.archived; }
+  if (set.archived !== undefined) { toast(set.archived ? 'Archived. New messages bring it back, unless it’s muted.' : 'Back in your chats'); if (set.archived && WM.open === id && WM.box !== 'archived') { WM.open = null; wmPaint(true); } } else toast(set.pinned ? 'Pinned to the top' : 'Unpinned'); wmPaintList(); }
+async function wmMute(id) { const c = wmChat(id); const r = await apiM('POST', '/v1/msg/chats/' + id + '/mute', { muted: !c.muted }); c.muted = r.muted; toast(c.muted ? 'Muted: no cards, and it isn’t counted in the badge' : 'Unmuted'); wmPaintList(); wmBadge(); wmInfoPaint(); wmPaintConv(); }
+
+/* ---------- everything you can tap ---------- */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-wm]'); if (!b || !WM) return; e.preventDefault(); wmDo(b.dataset.wm, b.dataset.k, b).catch(x => toast(x.message || String(x))); });
+async function wmDo(a, k, b) {
+  const chat = WM.open, c = chat && wmChat(chat);
+  switch (a) {
+    case 'close': return wmClose();
+    case 'retry': return wmInit(true);
+    case 'setup': { const p1 = ($('#wm-pin') || {}).value || '', p2 = ($('#wm-pin2') || {}).value || ''; if (!/^\\d{4,12}$/.test(p1)) { WM.pinErr = 'Use 4 to 12 digits'; return wmPaint(); } if (p1 !== p2) { WM.pinErr = 'The two PINs aren’t the same'; return wmPaint(); } WM.pinErr = ''; return wmSetup(p1); }
+    case 'unlock': { const p = ($('#wm-pinu') || {}).value || ''; if (p.length < 4) { WM.pinErr = 'Enter your PIN'; return wmPaint(); } return wmRestore(p); }
+    case 'reset': return wmSure('Reset your message keys?', 'Messages sent before can’t be read anymore, on any device. People you talk to see that your keys changed. Your chats and contacts stay.', 'Reset', () => { WM.resetting = true; WM.st = 'new'; WM.pinErr = ''; wmPaint(); });
+    case 'unreset': WM.resetting = false; return wmInit(true);
+    case 'open': return wmOpenChat(k);
+    case 'back': WM.open = null; wmSockClose(); return wmPaint(true);
+    case 'box': WM.box = k; if (k === 'requests') wmRefresh(); return wmPaintList();
+    case 'folder': WM.folder = k; return wmPaintList();
+    case 'folders': return wmFolderSheet();
+    case 'mkfold': { const name = (($('#wm-fname') || {}).value || '').trim().slice(0, 24), chats = [...document.querySelectorAll('#sheet [data-fchat]:checked')].map(x => x.dataset.fchat); if (!name) return toast('Name the folder');
+      WM.prefs = WM.prefs || { v: 1, folders: [] }; if (WM.prefs.folders.length >= 10) return toast('You can have 10 folders'); const f = { id: 'f' + Date.now().toString(36), name, chats }; WM.prefs.folders.push(f); wmClose(); WM.folder = f.id; wmPaintList(); await wmPrefsSave(); return toast('Folder saved'); }
+    case 'rmfold': WM.prefs.folders = WM.prefs.folders.filter(f => f.id !== k); WM.folder = 'all'; wmClose(); wmPaintList(); return wmPrefsSave();
+    case 'cfold': { const [cid, fid] = k.split('|'), f = WM.prefs.folders.find(x => x.id === fid); if (!f) return; if (f.chats.includes(cid)) f.chats = f.chats.filter(x => x !== cid); else f.chats.push(cid); wmClose(); wmPaintList(); await wmPrefsSave(); return toast(f.chats.includes(cid) ? 'Added to ' + f.name : 'Removed from ' + f.name); }
+    case 'new': return wmSheet(wmSi('newdm', 'user', 'New message') + wmSi('newgroup', 'people', 'New group') + wmSi('newchan', 'chan', 'New channel') + wmSi('joinask', 'link', 'Join with an invite link') + wmSi('saved', 'book', 'Saved Messages'), 'New');
+    case 'newdm': return wmNewDm();
+    case 'newgroup': WM.gsel = []; return wmNewGroup();
+    case 'newchan': return wmNewChan();
+    case 'mkgroup': return wmGroup();
+    case 'mkchan': return wmMakeChannel();
+    case 'joinask': WM.join = null; return wmJoinPaint();
+    case 'joinlook': return wmJoinLook((($('#wm-jl') || {}).value || ''));
+    case 'joinlink': return wmJoinLook(k);
+    case 'joingo': return wmJoinGo();
+    case 'saved': wmClose(); return wmSaved();
+    case 'rowmenu': return wmRowMenu(k);
+    case 'cpin': wmClose(); return wmPrefs(k, { pinned: !wmChat(k).pinned });
+    case 'carch': wmClose(); return wmPrefs(k, { archived: !wmChat(k).archived });
+    case 'cmute': wmClose(); return wmMute(k);
+    case 'cblock': return wmChatAct('block', k);
+    case 'cleave': return wmChatAct('leave', k);
+    case 'accept': case 'decline': case 'block': return wmChatAct(a, chat);
+    case 'mute': return wmMute(chat || (WM.info && WM.info.id));
+    case 'ntopen': { const d = b.closest('.wm-card'); if (d) d.remove(); cdHide(); rClear(); st.tab = 'messages'; st.acct = false; st.open = null; st.proj = null; const cc = wmChat(k); WM.box = cc && cc.state === 'request' ? 'requests' : 'inbox'; WM.open = k; render(); return wmOpenChat(k); }
+    case 'ntclose': { const d = b.closest('.wm-card'); if (d) d.remove(); return; }
+  }
+  if (!c) return;
+  switch (a) {
+    case 'send': return wmSendNow();
+    case 'attach': return wmSheet(wmSi('pickfile', 'img', 'Photo or file (up to 25 MB)') + wmSi('song', 'song', 'Song from your library') + (c.kind !== 'self' ? wmSi('poll', 'poll', 'Poll') : ''), 'Send');
+    case 'pickfile': wmClose(); return wmPickFile();
+    case 'song': return wmSongSheet();
+    case 'songsend': return wmSongSend(k);
+    case 'poll': return wmPollSheet();
+    case 'mkpoll': { const q = (($('#wm-pq') || {}).value || '').trim(), opts = [...document.querySelectorAll('.wm-poi')].map(i => i.value.trim()).filter(Boolean), multi = !!(($('#wm-pm') || {}).checked);
+      if (!q || opts.length < 2) { $('#wm-err').textContent = 'Write a question and at least two choices'; return; } wmClose(); await wmSend(chat, { text: '', poll: { q, opts, multi } }); return wmLoad(chat); }
+    case 'unpend': { const p = WM.pend[chat]; if (p && p.url) URL.revokeObjectURL(p.url); delete WM.pend[chat]; return wmPaintPend(); }
+    case 'mic': return WM.rec ? wmRecStop(true) : wmRecStart();
+    case 'recsend': return wmRecStop(true);
+    case 'reccancel': return wmRecStop(false);
+    case 'noreply': return wmTakeReply(chat);
+    case 'noedit': { delete WM.editing[chat]; const t = $('#wm-text'); if (t) { t.value = ''; wmGrow(t); } return wmPaintBar(); }
+    case 'm': return wmMsgMenu(k);
+    case 'emo': wmClose(); return wmReact(chat, k, b.dataset.e);
+    case 'rx': return wmReact(chat, k, b.dataset.e);
+    case 'reply': wmClose(); return wmReplyStart(k);
+    case 'edit': wmClose(); return wmEditStart(k);
+    case 'copy': { wmClose(); const p = wmP(wmMsg(chat, k)); try { await navigator.clipboard.writeText(p.text); toast('Copied'); } catch (e) { toast('Couldn’t copy'); } return; }
+    case 'fwd': return wmFwdSheet(k);
+    case 'fwdgo': { const to = [...document.querySelectorAll('#sheet [data-fto]:checked')].map(x => x.dataset.fto); if (!to.length) return toast('Pick a chat'); wmClose(); return wmForward(chat, k, to); }
+    case 'pin': wmClose(); return wmPin(chat, k, !(c.pins || []).includes(k));
+    case 'unpin': return wmPin(chat, k, false);
+    case 'hide': wmClose(); return wmDelete(chat, k, false);
+    case 'del': return wmSure('Delete for everyone?', 'It goes from this chat for everyone in it, on all their devices. This can’t be undone.', 'Delete for everyone', () => wmDelete(chat, k, true));
+    case 'jump': return wmJump(k);
+    case 'pinjump': { const pins = c.pins || []; WM.pinIdx = WM.pinIdx || {}; WM.pinIdx[chat] = (((WM.pinIdx[chat] || 0) + 1) % Math.max(1, pins.length)); await wmJump(k); return wmPaintPins(); }
+    case 'older': return wmLoad(chat, true);
+    case 'vote': return wmVote(chat, k, +b.dataset.i);
+    case 'unvote': return wmVote(chat, k, 0, true);
+    case 'play': return wmPlay(k);
+    case 'speed': { WA.speed = WA.speed === 1 ? 1.5 : WA.speed === 1.5 ? 2 : 1; const f = WA.id && wmFileById(WA.id); if (f && f.kind === 'voice') WA.a.playbackRate = WA.speed; document.querySelectorAll('.wm-vs').forEach(x => { x.textContent = WA.speed + '×'; }); return; }
+    case 'fsave': return wmSaveFile(k);
+    case 'img': { const u = WM.imgs[k]; if (!u || /^(busy|gone)$/.test(u)) return; const d = document.createElement('div'); d.className = 'wm-iv'; d.innerHTML = '<img src="' + u + '" alt="Picture"><button class="ib" aria-label="Close">' + wi('x') + '</button>'; d.onclick = () => d.remove(); document.body.appendChild(d); return; }
+    case 'search': wmClose(); WM.search = { chat, q: '', hits: [], i: 0 }; return wmPaintSearch();
+    case 'qprev': return wmSearchGo(1);
+    case 'qmore': { const s = WM.msgs[chat]; let n = 0; while (s && s.more && n++ < 10) await wmLoad(chat, true); wmSearchRun(WM.search && WM.search.q); return toast(s && s.more ? 'Searched 10 more pages. Tap again for more.' : 'Searched the whole chat'); }
+    case 'qclose': WM.search = null; wmPaintSearch(); return wmPaintBody();
+    case 'info': return wmInfo(chat);
+    case 'safety': return wmSafety(chat);
+  }
+  const I0 = WM.info, ic = I0 && wmChat(I0.id); if (!ic) return;
+  switch (a) {
+    case 'iprof': wmClose(); return rGo('#/u/' + encodeURIComponent(wmOther(ic).handle));
+    case 'ttl': { const r = await apiM('POST', '/v1/msg/chats/' + ic.id + '/ttl', { ttl: +k }); ic.ttl = r.ttl; toast(r.ttl ? 'New messages disappear after ' + wmTtlName(r.ttl) : 'Disappearing messages are off'); wmInfoPaint(); return wmPaintConv(); }
+    case 'isave': { const name = (($('#wm-iname') || {}).value || '').trim().slice(0, 64), about = (($('#wm-iabout') || {}).value || '').trim().slice(0, 500); if (!name) return toast('Give it a name');
+      if (ic.public) Object.assign(ic, (await apiM('POST', '/v1/msg/chats/' + ic.id + '/profile', { title: name, about })).chat); else await wmMetaSend(ic.id, { name, about }); toast('Saved'); wmPaintList(); wmPaintHead(); return wmInfoPaint(); }
+    case 'mem': { const x = (ic.members || []).find(y => y.handle === k); if (!x) return; return wmSheet((ic.role === 'owner' ? wmSi('mrole', 'shield', x.role === 'admin' ? 'Remove as admin' : 'Make admin', k) : '') + wmSi('mremove', 'x', 'Remove from the ' + (ic.kind === 'channel' ? 'channel' : 'group'), k, 'danger') + wmSi('mban', 'ban', 'Ban', k, 'danger'), '@' + k); }
+    case 'mrole': { const x = (ic.members || []).find(y => y.handle === k); return wmMemberAct(ic.id, x && x.role === 'admin' ? 'member' : 'admin', k); }
+    case 'mremove': return wmMemberAct(ic.id, 'remove', k);
+    case 'mban': return wmMemberAct(ic.id, 'ban', k);
+    case 'unban': return wmMemberAct(ic.id, 'unban', k);
+    case 'madd': { const r = await apiM('POST', '/v1/msg/chats/' + ic.id + '/members', { add: ['@' + String(k).replace(/^@/, '')] }); toast(r.added.length ? 'Added' : 'Not added: ' + ((r.skipped[0] || {}).reason === 'no-keys' ? 'they haven’t turned on messages' : (r.skipped[0] || {}).reason === 'not-allowed' ? 'they don’t accept messages from you' : (r.skipped[0] || {}).reason || 'unknown')); await wmRefresh(true); return wmInfo(ic.id); }
+    case 'ittl': I0.ittl = +k; return wmInfoPaint();
+    case 'invite': { const E = wmE(); let preview = null, key = null;
+      if (!ic.public) { const card = await E.encryptAttachment(E.utf8(JSON.stringify({ name: WM.names[ic.id] || wmName(ic), about: (WM.meta[ic.id] || {}).about || '' }))); key = card.ref.k; preview = { blob: E.b64u(card.blob), size: card.ref.size, cs: card.ref.cs, hash: card.ref.hash }; }
+      const r = await apiM('POST', '/v1/msg/chats/' + ic.id + '/invites', { expires: (I0.ittl == null ? 7 * 864e5 : I0.ittl) || null, preview }); if (key) { WM.ikeys[r.code] = key; wmSave('ikeys', WM.ikeys); }
+      const link = wmLink(r.code, key); try { await navigator.clipboard.writeText(link); toast('Invite link made and copied'); } catch (e) { toast('Invite link made'); } return wmInfo(ic.id); }
+    case 'icopy': try { await navigator.clipboard.writeText(k); toast('Link copied'); } catch (e) { toast(k); } return;
+    case 'irevoke': await apiM('POST', '/v1/msg/chats/' + ic.id + '/invites/' + k + '/revoke', {}); toast('Link turned off'); return wmInfo(ic.id);
+  }
+}
+/* signing in: if this browser already holds message keys for the account, messages start (badge, cards) on every page */
+auth.onAuthStateChanged(async u => { if (!u) { wmSockClose(); WM = null; WMU = 0; wmBadge(); return; }
+  if (WMJ) { st.tab = 'messages'; render(); }
+  const have = await WDB.get('keys:' + u.uid).catch(() => null); if (have || st.tab === 'messages') wmInit(); else wmUnreadFetch(); });
+/* opened from an invite link: /app?join=<code>#<key> */
+(function () { const q = new URLSearchParams(location.search).get('join'); if (!q || !/^[A-Za-z0-9_-]{8,40}$/.test(q)) return; const key = (location.hash || '').replace(/^#/, ''); WMJ = { code: q, key: /^[A-Za-z0-9_-]{20,60}$/.test(key) ? key : null };
+  try { history.replaceState(null, '', location.pathname); } catch (e) { } st.tab = 'messages'; })();
+/* ===== bh-web-messages (end) ===== */
 auth.onAuthStateChanged(u => { if (u) { setTimeout(hubStart, 0); setTimeout(buyReturn, 0); } else hubStop(); st.mine = null; st.cloud = null; st.prof = null; st.folder = null; st.mineTried = false; st.pset = false; st.aed = false; st.aedS = null; st.postC = null; st.bmC = null; render(); if (u) loadProfile().then(p => { render(); const k = 'compass.askedName.' + u.uid; let asked = false; try { asked = !!localStorage.getItem(k); } catch (e) { } if (!p.username && !st.profErr && !asked) { try { localStorage.setItem(k, '1'); } catch (e) { } st.acct = true; render(); } }); });
 routeParse(); if (st.artist || st.openRouted) st.tab = 'store'; /* bh-artist-web: opened from a link to #/artist/<handle> (or #/u/<handle>) */
 render();

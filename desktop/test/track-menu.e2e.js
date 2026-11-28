@@ -1,6 +1,6 @@
 // Song menu after Untitled's (bh-trackmenu), end to end in the real Electron app: the right-click menu and the row ⋯ open the same menu,
 // its groups and order (project name on top · Play, Add to queue · Details…, Rename, Edit · Export, Duplicate ›, Add to ›, Song folder ›,
-// Status ›, Versions › · Move to undesignated, Remove from project, Delete), Versions › lists the versions with the active one ticked and
+// Status ›, Versions › · Link instrumental… · Move to undesignated, Move to instrumentals, Remove from project, Delete), Versions › lists the versions with the active one ticked and
 // switches it, Manage versions… opens the versions screen (Make active in a version's ⋯), and Replace audio adds the new file as a new
 // version that becomes the active one (the old audio stays under Versions). The Details sheet's cards are checked too.
 // Run (Linux):  xvfb-run -a node desktop/test/track-menu.e2e.js
@@ -37,7 +37,7 @@ function wav(hz, secs = 1.5, sr = 22050) { const n = Math.round(secs * sr), b = 
     await w.locator(`#list .row[data-id="${P.ids[0]}"]`).click({ button: 'right' }); await sleep(300);
     const M = await menu('#ctx'); console.log('   ', M.join(' | '));
     ok(M[0] === '#Night Drive', 'the project name heads the menu', M[0]);
-    const want = ['Play', 'Add to queue', '—', 'Details…', 'Rename', 'Edit', '—', 'Export', 'Move ›', 'Duplicate ›', 'Add to ›', 'Song folder ›', 'Status ›', 'Versions ›', '—', 'Move to undesignated', 'Remove from project', 'Delete'];
+    const want = ['Play', 'Add to queue', '—', 'Details…', 'Rename', 'Edit', '—', 'Export', 'Move ›', 'Duplicate ›', 'Add to ›', 'Song folder ›', 'Status ›', 'Versions ›', '—', 'Link instrumental…', '—', 'Move to undesignated', 'Move to instrumentals', 'Remove from project', 'Delete']; /* bh-instrumentals: Link instrumental…, Move to instrumentals */
     const got = M.slice(1).filter(x => !/^Open in |^Link DAW/.test(x)), noMove = want.filter(x => x !== 'Move ›'); /* Move › shows only when there is another project to move to */
     ok(JSON.stringify(got) === JSON.stringify(want) || JSON.stringify(got) === JSON.stringify(noMove), 'groups and order match Untitled, plus Versions ›', got);
     ok(await ev(() => !!document.querySelector('#ctx .ctx-i.danger') && document.querySelector('#ctx .ctx-i.danger').textContent.trim() === 'Delete'), 'Delete is the red item');
