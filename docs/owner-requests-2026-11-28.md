@@ -57,3 +57,31 @@ Collected from chat so nothing is lost. ✅ done · 🔨 a builder has it · ⏳
 - **The web app requires a subscription.** People who can't pay can download the free desktop app (Windows or Mac).
 - **No cloud uploads without a cloud subscription** (music can't leave local storage).
 - **More storage for less:** WAV stored as lossless FLAC, each file stored once, cold storage for originals (see chat 2026-11-27); the owner wants this.
+
+## Content Drawer layout (owner, 2026-11-28) — for the Content Drawer everywhere builder
+- **Pop out:** it can be pulled out into a **window of its own**, independent of the app (like the CD Creator's own window).
+- **Default placement:** opening it **replaces the sidebar** by default. The drawer takes the left column, and its folder tree and grid fill that space.
+- **Dock to the bottom:** it can also be docked at the bottom, where it **takes the playback deck's place**.
+  - The player shrinks to a small **island at the top right** with basic playback (play/pause, previous, next, song, a thin progress bar).
+  - **Clicking the island magnifies it:** it opens up with everything the full player bar has (seek, shuffle, repeat, queue, EQ, CD visualizer, volume, devices).
+- The three placements (sidebar, bottom, own window) are switchable from the drawer's header. The app remembers the last one.
+- **The expanded island's look:** the owner's reference is `docs/refs/player-island-expanded.png` (like iOS's Now Playing card).
+  - A tall glass card with rounded corners over a blurred app.
+  - The **cover art** big and square at the top.
+  - The **song title** bold, the **artist** below, and a ⋯ menu on the right.
+  - A thick **progress bar** with the song's colours (gradient), and elapsed and remaining times under it.
+  - Big **previous / play / next** in the middle.
+  - A **volume** slider with speaker icons at both ends.
+  - A **devices** pill at the bottom (Compass Connect: play on another device), like iOS's AirPlay button.
+  - Everything else the full player bar has (shuffle, repeat, queue, EQ, CD visualizer) lives in the ⋯ menu or a small row.
+- **The player island stands on its own** (owner): you can **drag it anywhere** in the app and it stays there, and **pop it out into its own small window**, whatever the Content Drawer is doing. You can choose the island even when the drawer is closed or docked to the side. The island shows its normal small form and opens to the Now Playing card when clicked, in the app or in its own window.
+- **Desktop widget** (owner): the player island can become, or create, a **desktop widget**. It's a small frameless player that sits on the computer's desktop outside the app window. It can be made **persistent**: it stays after the main window closes, and comes back when the computer starts (opt-in). It has the same small form, opens to the Now Playing card when clicked, and is movable. This needs the app shell (Electron windows, start at login), so it ships with a full installer, not a hotfix. A reference image is to come from the owner.
+- **Widget reference** (owner): https://github.com/walidm232007-prog/PC-Widgets, *PC Widgets* by Walid Mahmud, MIT licence, Python/Qt. What to take from it:
+  - **Look:** iPhone/Mac-style rounded translucent cards with frosted or liquid glass that show the blurred wallpaper behind them, the same continuous corner curve everywhere (26 px), and capsule buttons.
+  - **Layers:** a widget can sit **on the desktop** (under every window, like part of the wallpaper; on Windows this means parenting to the desktop's `WorkerW` / `Progman` layer, `widgets/core/behind.py`, `board.py`), **floating**, or **always on top**.
+  - **Hotkey:** a global hotkey (theirs is Ctrl+Alt+W) brings the widgets to the front and sends them back down.
+  - **Snapping:** widgets line up with each other as you drag them, like macOS. A lock stops them moving.
+  - **Lifetime:** they live on after the main window closes (a tray icon brings the app back), and can start with Windows.
+  - **Media tile:** their media widget reads Windows' media controls (`widgets/core/media.py`). Compass Music Player already publishes what's playing to Windows (`navigator.mediaSession`), so their widget can show and control Compass Music Player as it is.
+  - **For us:** the Compass player island becomes a widget window built with Electron: frameless, transparent, its own corner and glass. The desktop layer needs native help on Windows; the MIT licence lets us adapt their approach with credit in `THIRD-PARTY.md`. It ships with a full installer (shell change).
+

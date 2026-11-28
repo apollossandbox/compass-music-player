@@ -24,6 +24,19 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - On phones and the web: the Instrumentals drawer, song links, Play with the album for discs, Library › All songs and Undesignated with folders, Convert to project and Move to Undesignated all work, and sync with the desktop app.
 - Fixed: removing an undesignated song from a project on the phone or web didn't remove it.
 
+## 2.0.120 · 2026-11-28
+
+- Songs from other people are tagged with who sent them. Add a song from a chat (a direct message, group or channel) or a song post, reply or thread in the Feed to your Library, and it shows a small tag with their artist name (or @username) and picture: in All songs, in project tracklists, in Details and at the top of the song's menu. Songs you made yourself never get one.
+- Click the tag to go where it came from: Messages opens at that chat, scrolled to the message it came in and lit up, or the Feed opens the post or thread. Right-click the tag (or its arrow) for View profile, Message them and Remove tag. Remove tag is also in the song's menu.
+- If the message or post is gone (deleted, disappeared, a chat you left), Compass Music Player says so and offers their profile instead. If you blocked them or they blocked you, the name still shows but their profile and chats don't open.
+- The tag stays when you move, duplicate or add the song to a project, and your phone and the web show it too (tap it for their profile or Remove tag). A project exported as a release zip writes it into each song's comment tag.
+- The tag is only in your own library, like the song itself: it keeps who sent it and where, never what the message said.
+- Founder badges: @sxteenways and @tamed have a red badge that says "Founder of Compass" when you point at it; other verified people keep the green one. On desktop, web and phone.
+- Glass Red, like Crystal, starts with flat buttons (3D buttons can still be turned on).
+- CD Creator: clicking off the design (on the print sheet or in 3D) lets go of the selection and hides the transform box. Dragging still box-selects.
+- Vinyl › All parts: turned around, the jacket, spine and sleeves show their plain paper back instead of disappearing.
+- A family can start with just its parent; it shows in the CD Creator right away.
+
 ## 2.0.119 · 2026-11-28
 
 - The player bar's waveform shows for songs playing from the cloud or another device too, and for a song that was already in the bar when the app opened.
