@@ -287,7 +287,12 @@ ok('posts of a deleted profile are not shown', (await call('/v1/u/eve/posts')).s
   const left = await db.prepare('SELECT key FROM post_audio WHERE id = ?').bind(r.j.id).first();
   await db.prepare('UPDATE post_audio SET created = ? WHERE id = ?').bind(Date.now() - 2 * 864e5, r.j.id).run();
   const n = await postsCleanup({ DB: db, FILES: r2 }); ok('cleanup: an upload never posted is deleted after a day', n >= 1 && !(await r2.head(left.key)) && !(await db.prepare('SELECT 1 FROM post_audio WHERE id = ?').bind(r.j.id).first()));
-  ok('cleanup: posted songs stay', !!(await r2.head(sp2.song.url.slice(4)))); }
+  ok('cleanup: posted songs stay', !!(await r2.head(sp2.song.url.slice(4))));
+  /* owner: after a few failed posts, "Too many songs waiting to be posted" blocked every new song. The oldest waiting uploads now make room */
+  const ids = []; for (let i = 0; i < 7; i++) { r = await call('/v1/posts/audio', { as: F, body: { size: mp3.length } }); ids.push(r.s === 200 && r.j.id); if (i < 6) { await raw(`/v1/posts/audio/${r.j.id}/1`, F, mp3); await call(`/v1/posts/audio/${r.j.id}/done`, { as: F, body: {} }); } }
+  ok('uploads: songs never posted don\'t block new ones', ids.every(Boolean), ids);
+  const wait = (await db.prepare("SELECT id FROM post_audio WHERE uid = (SELECT uid FROM post_audio WHERE id = ?) AND state != 'used'").bind(ids[6]).all()).results.map(x => x.id);
+  ok('uploads: at most 5 wait, the newest kept', wait.length <= 5 && wait.includes(ids[6]) && !wait.includes(ids[0]), wait); }
 
 /* ---------- the Social sidebar: Explore and Notifications ---------- */
 { const J = 'uj:jo@example.com', K = 'uk:kim@example.com', L = 'ul:lou@example.com';

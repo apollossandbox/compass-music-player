@@ -26,6 +26,7 @@
 :root[data-skin="aluminum"] { --dlg: linear-gradient(180deg, #2d3035, #222428); } :root[data-skin="aluminum"][data-tone="light"] { --dlg: linear-gradient(180deg, #ffffff, #f3f5f8); }
 :root[data-skin="glassred"] { --dlg: #2c2c2e; } :root[data-skin="glassred"][data-tone="light"] { --dlg: #ffffff; }
 :root[data-skin="cadet"] { --dlg: linear-gradient(180deg, #211e2d, #16141f); } :root[data-skin="cadet"][data-tone="light"] { --dlg: linear-gradient(180deg, #ffffff, #eceef3); }
+:root[data-skin="aero"] { --dlg: linear-gradient(180deg, #1c4385, #0b1d41); } :root[data-skin="aero"][data-tone="light"] { --dlg: linear-gradient(180deg, #ffffff, #e3f1ff); }
 :root[data-skin="classic"] { --dlg: var(--panel); }
 
 html, body { background: transparent; font-family: var(--f); color: var(--ink); }

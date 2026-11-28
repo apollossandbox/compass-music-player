@@ -2244,7 +2244,8 @@ body[data-view="social"] #main { overflow: hidden; padding-top: 16px; padding-bo
 .mc-who { display: flex; flex-direction: column; min-width: 0; flex: 0 1 auto; } .mc-who b { font-size: 16.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mc-who small { color: var(--ink3); font-size: 13.5px; }
 .mc-warn, .mc-safe { flex-basis: 100%; font-size: 14px; line-height: 1.45; padding: 9px 11px; border-radius: 12px; display: flex; gap: 6px; align-items: center; background: color-mix(in srgb, #e0a100 18%, transparent); }
 .mc-safe { display: block; background: var(--panel2); } .mc-safe p { margin: 0 0 6px; } .mc-safe code { display: block; margin: 2px 0 8px; font: 700 15px/1.5 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em; }
-.mc-b { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 2px; scrollbar-width: thin; }
+.mc-b { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 2px; scrollbar-width: thin; scrollbar-color: transparent transparent; } /* owner: no sideways scrollbar and no grey track; the thin bar shows while the pointer is on the chat */
+.mc-b:hover { scrollbar-color: var(--line2, var(--line)) transparent; }
 .mb { display: flex; flex-direction: column; align-items: flex-start; max-width: 82%; } .mb.me { align-self: flex-end; align-items: flex-end; } .mb.first { margin-top: 8px; }
 .mb-bub { display: flex; flex-direction: column; gap: 6px; padding: 9px 14px; border-radius: 20px; background: var(--panel3); color: var(--ink); font-size: 15.5px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
 .mb.me .mb-bub { background: var(--soc-acc); color: #06111f; } [data-tone="light"] .mb.me .mb-bub, :root[data-theme="light"] .mb.me .mb-bub { color: #fff; }
@@ -3194,6 +3195,67 @@ html[data-look="cadet"][data-skin][data-tone="light"] {
   --pk-press: inset 0 3px 7px rgba(20,50,0,.55), 0 0 0 3px #7a4cf0;
 }
 
+/* --- Aero (owner): Frutiger Aero in dark navy, white and baby blue. A sky with bubbles and a white swoosh, glossy glass panels
+   with a light top half, glossy pill keys and a round baby-blue glass play key. Dark is a navy night sky; light is a bright day sky. --- */
+html[data-look="aero"][data-skin] {
+  --bg: #0a1a3a; --panel: #0f2550; --panel2: #15306a; --panel3: #1d3d80; --line: rgba(168,216,255,.17); --line2: rgba(168,216,255,.28);
+  --ink: #ffffff; --ink2: rgba(236,246,255,.88); --ink3: rgba(222,238,255,.78); --onink: #0a1a3a; --field: #081633; --hover: #15306a; --sel: #1d4185;
+  --accent: #a8d8ff; --shadow: rgba(0,6,24,.7); --scrim: rgba(4,12,32,.6);
+  --isl: linear-gradient(180deg, rgba(255,255,255,.17) 0%, rgba(255,255,255,.06) 48%, rgba(255,255,255,0) 50%, rgba(168,216,255,.07) 100%), rgba(13,35,80,.92);
+  --isl-edge: rgba(168,216,255,.32); --isl-hi: rgba(255,255,255,.42); --isl-lo: rgba(0,0,0,.45);
+  --b-bg: linear-gradient(180deg, #5f88cb 0%, #3160aa 48%, #1c4083 52%, #2b549c 100%); --b-ink: #ffffff; --b-edge: #06122b; --b-hi: rgba(255,255,255,.55); --b-drop: rgba(0,8,30,.7);
+  --s-bg: linear-gradient(180deg, #ffffff 0%, #eef8ff 48%, #c4e4ff 52%, #e6f4ff 100%); --s-ink: #0a1a3a; --s-edge: #6f9fd0; --s-ledge: #2f5aa3;
+  --sb1: #0f2550; --sb2: #0a1a3a;
+  --lk-body:
+    radial-gradient(34px 34px at 88% 14%, rgba(255,255,255,.2) 0 12%, rgba(255,255,255,.03) 40%, rgba(168,216,255,.1) 78%, rgba(255,255,255,.3) 92%, transparent 100%),
+    radial-gradient(20px 20px at 80% 24%, rgba(255,255,255,.2) 0 12%, rgba(255,255,255,.03) 40%, rgba(255,255,255,.28) 90%, transparent 100%),
+    radial-gradient(46px 46px at 94% 36%, rgba(255,255,255,.16) 0 10%, rgba(255,255,255,.02) 40%, rgba(168,216,255,.08) 80%, rgba(255,255,255,.24) 93%, transparent 100%),
+    radial-gradient(26px 26px at 62% 88%, rgba(255,255,255,.18) 0 12%, rgba(255,255,255,.03) 40%, rgba(255,255,255,.26) 90%, transparent 100%),
+    radial-gradient(150% 60% at 30% 112%, transparent 62%, rgba(255,255,255,.2) 63.2%, rgba(255,255,255,.05) 65%, transparent 67%),
+    radial-gradient(160% 70% at 70% 122%, transparent 63%, rgba(168,216,255,.16) 64%, transparent 66.5%),
+    radial-gradient(130% 55% at 50% 118%, rgba(120,180,255,.32), transparent 62%),
+    linear-gradient(180deg, #091633 0%, #0d2350 55%, #1a4587 100%);
+  --lk-side: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,0) 26%), linear-gradient(170deg, rgba(21,50,108,.9), rgba(8,22,51,.94));
+  --lk-bar: linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,0) 50%, rgba(0,0,0,.16) 100%), linear-gradient(180deg, #1c4385, #0b1d41);
+  --lk-nav: linear-gradient(180deg, rgba(225,242,255,.5) 0%, rgba(168,216,255,.28) 48%, rgba(100,170,240,.22) 52%, rgba(168,216,255,.34) 100%);
+  --lk-nav-sh: inset 0 1px 0 rgba(255,255,255,.65), inset 0 0 0 1px rgba(168,216,255,.45), 0 0 14px -3px rgba(168,216,255,.55); --lk-nav-ink: #ffffff;
+  --lk-fill: linear-gradient(90deg, #4f8fe0, #a8d8ff 70%, #ffffff); --lk-on: linear-gradient(180deg, #8ccaff, #3f7fd6); --lk-on-edge: #1f4f99; --lk-bars: #a8d8ff;
+  --cp-a: #10285a; --cp-b: #0a1a3a; --cp-c: #050e22;
+  --pk-bg: radial-gradient(64% 36% at 50% 17%, rgba(255,255,255,.95), rgba(255,255,255,.28) 64%, rgba(255,255,255,0) 100%), radial-gradient(circle at 50% 84%, rgba(207,234,255,.85), rgba(168,216,255,0) 55%), radial-gradient(circle at 50% 46%, #8ccaff 0%, #3172c8 52%, #153c7e 84%, #0a1a3a 100%);
+  --pk-ink: #ffffff; --pk-ts: 0 1px 2px rgba(0,15,45,.9), 0 0 6px rgba(0,25,70,.5); --pk-rim: #06122b; --pk-flat: radial-gradient(circle at 50% 40%, #8ccaff, #2f6fc4); --pk-icf: drop-shadow(0 1px 1px rgba(0,20,60,.8));
+  --pk-sh: inset 0 -4px 7px rgba(0,15,50,.5), inset 0 1px 2px rgba(255,255,255,.7), 0 0 0 2px #0a1a3a, 0 0 0 3px rgba(255,255,255,.72), 0 0 18px 1px rgba(168,216,255,.45), 0 6px 14px -4px rgba(0,0,0,.6);
+  --pk-sh-s: inset 0 -3px 5px rgba(0,15,50,.5), inset 0 1px 1px rgba(255,255,255,.7), 0 0 0 1.5px rgba(255,255,255,.65), 0 0 10px rgba(168,216,255,.4);
+  --pk-press: inset 0 3px 8px rgba(0,10,40,.75), 0 0 0 2px #0a1a3a, 0 0 0 3px rgba(255,255,255,.6);
+}
+html[data-look="aero"][data-skin][data-tone="light"] {
+  --bg: #e6f4ff; --panel: #ffffff; --panel2: #eef7ff; --panel3: #d9edff; --line: rgba(13,35,80,.14); --line2: rgba(13,35,80,.24);
+  --ink: #0a1a3a; --ink2: rgba(10,26,58,.86); --ink3: rgba(10,26,58,.74); --onink: #ffffff; --field: #ffffff; --hover: #e3f1ff; --sel: #cfe6ff;
+  --accent: #1f4f99; --shadow: rgba(13,45,100,.26); --scrim: rgba(10,30,70,.36);
+  --isl: linear-gradient(180deg, rgba(255,255,255,.97) 0%, rgba(243,250,255,.93) 48%, rgba(216,237,255,.9) 52%, rgba(238,247,255,.94) 100%);
+  --isl-edge: #a9cdf0; --isl-hi: #ffffff; --isl-lo: rgba(20,60,120,.16);
+  --b-bg: linear-gradient(180deg, #ffffff 0%, #eef7ff 48%, #cfe6ff 52%, #e8f4ff 100%); --b-ink: #0a1a3a; --b-edge: #8cb4dc; --b-hi: #ffffff; --b-drop: rgba(20,60,120,.3);
+  --s-bg: linear-gradient(180deg, #4f79bd 0%, #1f4f99 48%, #0d2350 52%, #17407f 100%); --s-ink: #ffffff; --s-edge: #06122b; --s-ledge: #02081a;
+  --sb1: #f3faff; --sb2: #cfe6ff;
+  --lk-body:
+    radial-gradient(34px 34px at 88% 14%, rgba(255,255,255,.95) 0 12%, rgba(255,255,255,.2) 40%, rgba(168,216,255,.2) 78%, rgba(255,255,255,.9) 92%, transparent 100%),
+    radial-gradient(20px 20px at 80% 24%, rgba(255,255,255,.95) 0 12%, rgba(255,255,255,.2) 40%, rgba(255,255,255,.85) 90%, transparent 100%),
+    radial-gradient(46px 46px at 94% 36%, rgba(255,255,255,.9) 0 10%, rgba(255,255,255,.15) 40%, rgba(168,216,255,.2) 80%, rgba(255,255,255,.85) 93%, transparent 100%),
+    radial-gradient(26px 26px at 62% 88%, rgba(255,255,255,.95) 0 12%, rgba(255,255,255,.2) 40%, rgba(255,255,255,.85) 90%, transparent 100%),
+    radial-gradient(150% 60% at 30% 112%, transparent 62%, rgba(255,255,255,.95) 63.2%, rgba(255,255,255,.3) 65%, transparent 67%),
+    radial-gradient(160% 70% at 70% 122%, transparent 63%, rgba(255,255,255,.7) 64%, transparent 66.5%),
+    radial-gradient(130% 55% at 50% 118%, #ffffff, transparent 62%),
+    linear-gradient(180deg, #8ec9ff 0%, #c6e5ff 45%, #eef8ff 100%);
+  --lk-side: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,0) 28%), linear-gradient(170deg, rgba(236,247,255,.88), rgba(196,226,255,.88));
+  --lk-bar: linear-gradient(180deg, #ffffff 0%, #eef7ff 48%, #d1e8ff 52%, #e8f4ff 100%);
+  --lk-nav: linear-gradient(180deg, #ffffff 0%, #dff0ff 48%, #b5daff 52%, #d4ebff 100%);
+  --lk-nav-sh: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(31,79,153,.42), 0 2px 7px -2px rgba(13,35,80,.4); --lk-nav-ink: #0a1a3a;
+  --lk-fill: linear-gradient(90deg, #0d2350, #2f6fc4 60%, #7ec0ff); --lk-on: linear-gradient(180deg, #2f6fc4, #7ec0ff); --lk-on-edge: #1f4f99; --lk-bars: #1f4f99;
+  --cp-a: #f3faff; --cp-b: #dcefff; --cp-c: #c3e1ff;
+  --pk-sh: inset 0 -4px 7px rgba(0,15,50,.45), inset 0 1px 2px rgba(255,255,255,.75), 0 0 0 2px #8cb4dc, 0 0 0 3px #ffffff, 0 8px 18px -6px rgba(13,45,100,.45);
+  --pk-sh-s: inset 0 -3px 5px rgba(0,15,50,.45), inset 0 1px 1px rgba(255,255,255,.75), 0 0 0 1.5px #8cb4dc;
+  --pk-press: inset 0 3px 8px rgba(0,10,40,.6), 0 0 0 2px #8cb4dc;
+}
+
 /* --- shared parts: background, sidebar, player bar, the active item, progress, switches, the CD Player --- */
 html[data-look][data-skin][data-tone] body { background: var(--lk-body) fixed; }
 html[data-look][data-skin][data-tone] .side { background: var(--lk-side); }
@@ -3291,6 +3353,21 @@ html[data-look="cadet"][data-skin][data-tone] :is(h1, .title-in) { font-weight: 
 html[data-look="cadet"][data-skin][data-tone] .list .row.playing { background: linear-gradient(90deg, rgba(138,92,255,.2), rgba(138,92,255,.04)); border-color: rgba(138,92,255,.3); }
 html[data-look="cadet"][data-skin][data-tone="light"] .list .row.playing { background: linear-gradient(90deg, rgba(122,76,240,.13), rgba(122,76,240,.03)); border-color: rgba(122,76,240,.3); }
 html[data-look="cadet"][data-skin][data-tone] .switch::after { background: linear-gradient(180deg, #ffffff, #d6d9e3); }
+/* Aero: glass sidebar and bar with a gloss line, glossy rounded panels, glossy keys, the playing song lit baby blue */
+html[data-look="aero"][data-skin][data-tone] :is(.side, .bar) { -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); }
+html[data-look="aero"][data-skin][data-tone] .side { border-right: 1px solid var(--isl-edge); box-shadow: inset -1px 0 0 rgba(255,255,255,.08); }
+html[data-look="aero"][data-skin][data-tone] .bar { border-top: 1px solid var(--isl-edge); box-shadow: inset 0 1px 0 var(--isl-hi), 0 -12px 30px -18px rgba(120,190,255,.4); }
+html[data-look="aero"][data-skin][data-tone] :is(.box, .glass, .acct-pop, .cp-isl) { border-radius: 16px; box-shadow: inset 0 1px 0 var(--isl-hi), inset 0 -1px 0 var(--isl-lo), 0 14px 34px -16px var(--shadow); }
+html[data-look="aero"][data-skin][data-tone] .modal { border-radius: 18px; box-shadow: inset 0 1px 0 var(--isl-hi), 0 30px 80px -24px var(--shadow); }
+html[data-look="aero"][data-skin][data-tone] :is(.btn, .tbtn, .pso-btn) { border-radius: 999px; box-shadow: inset 0 1px 0 var(--b-hi), inset 0 -1px 2px rgba(168,216,255,.25), 0 0 0 1px rgba(0,0,0,.18), 0 3px 8px -2px var(--b-drop); text-shadow: 0 -1px 0 rgba(0,10,40,.4); }
+html[data-look="aero"][data-skin][data-tone="light"] :is(.btn, .tbtn, .pso-btn) { box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(31,79,153,.12), 0 1px 0 #8cb4dc, 0 3px 7px -2px var(--b-drop); text-shadow: 0 1px 0 rgba(255,255,255,.85); }
+html[data-look="aero"][data-skin][data-tone] :is(.btn.primary, .pso-btn.primary) { text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+html[data-look="aero"][data-skin][data-tone="light"] :is(.btn.primary, .pso-btn.primary) { text-shadow: 0 -1px 0 rgba(0,10,40,.45); }
+html[data-look="aero"][data-skin][data-tone] :is(h1, .title-in) { font-weight: 800; letter-spacing: -.02em; }
+html[data-look="aero"][data-skin][data-tone="dark"] h1 { text-shadow: 0 2px 14px rgba(168,216,255,.35); }
+html[data-look="aero"][data-skin][data-tone] .list .row.playing { background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(168,216,255,.1) 50%, rgba(168,216,255,.05)); border-color: rgba(168,216,255,.32); }
+html[data-look="aero"][data-skin][data-tone="light"] .list .row.playing { background: linear-gradient(180deg, #ffffff, #e3f1ff 50%, #d3e9ff); border-color: #a9cdf0; }
+html[data-look="aero"][data-skin][data-tone] .switch::after { background: radial-gradient(circle at 50% 30%, #ffffff, #dcedff 70%, #b9d8f5); box-shadow: 0 1px 3px rgba(0,20,60,.45); }
 .cp-crfab { position: fixed; right: 32px; bottom: 112px; z-index: 60; box-shadow: var(--d-btn2, 0 6px 16px rgba(0,0,0,.25)); height: 44px; padding: 0 20px; font-size: 15px; border-radius: 22px; } /* All discs: CD Creator bottom-right (owner) */
 
 /* viewer song list (owner): disc headings readable in light and dark, the playing song in the accent colour, no gaps from empty discs */
@@ -11556,7 +11633,7 @@ async function socPost(reply) {
   UI.soc.posting = true; socPaintFeed();
   if (!reply && D.song) { if (SB.id === 'draft') SB.a.pause(); try { body.song = await sbUpload(D.song); } catch (e) { UI.soc.posting = false; D.song.pct = null; socPaintFeed(); return toast(e.message || 'Couldn\'t upload the song'); } }
   const r = await srvJson('POST', '/v1/posts', body).catch(e => ({ ok: false, error: e.message })); UI.soc.posting = false;
-  if (!r || !r.ok) { socPaintFeed(); return toast((r && r.error) || 'Couldn\'t post. Try again.'); }
+  if (!r || !r.ok) { if (!reply && D.song && /upload the song/i.test((r && r.error) || '')) D.song.upId = null; /* expired: the next try uploads it again */ socPaintFeed(); return toast((r && r.error) || 'Couldn\'t post. Try again.'); }
   if (!reply && D.song) { D.song.pct = null; if (!r || !r.ok) { socPaintFeed(); } }
   D.pics.forEach(p => URL.revokeObjectURL(p.url)); if (!reply && D.song && D.song.url) URL.revokeObjectURL(D.song.url); const fresh = { text: '', pics: [], rel: null }; if (reply) UI.soc.rdraft = fresh; else { UI.soc.draft = fresh; socQuoteCount(px.body.quote); }
   const p = r.data.post; if (!reply) { await socThreadPost(p, px.thread); socDraftClear(); }
@@ -12319,13 +12396,15 @@ function sbSongMenu(el) {
 }
 /* the upload: in 5 MiB parts, each as JSON (the only thing the shell's bridge carries) */
 async function sbUpload(g) {
+  const meta = () => ({ audio: g.upId, title: (g.title || '').trim() || 'Untitled', duration: Math.max(1, Math.round((g.dur || 1) * 10) / 10), theme: sbTheme(g), ...(g.cover ? { cover: { data: g.cover } } : {}) });
+  if (g.upId && g.upBlob === g.blob) return meta(); /* a retry after a failed post reuses the song already uploaded */
   const st = await srvJson('POST', '/v1/posts/audio', { size: g.blob.size }); if (!st || !st.ok) throw new Error((st && st.error) || 'Couldn\'t start the upload');
   const { id, part } = st.data; g.pct = 0; socPaintFeed();
   for (let n = 1, off = 0; off < g.blob.size; n++, off += part) { const d = await socDataUrl(g.blob.slice(off, Math.min(g.blob.size, off + part)));
     const r = await srvJson('PUT', `/v1/posts/audio/${id}/${n}`, { data: d.slice(d.indexOf(',') + 1) }); if (!r || !r.ok) throw new Error((r && r.error) || 'The upload stopped');
     g.pct = Math.round(Math.min(g.blob.size, off + part) / g.blob.size * 100); const bar = $('.scs-up'); if (bar) { bar.querySelector('i').style.width = g.pct + '%'; bar.querySelector('span').textContent = `Uploading the song… ${g.pct}%`; } }
   const dn = await srvJson('POST', `/v1/posts/audio/${id}/done`, {}); if (!dn || !dn.ok) throw new Error((dn && dn.error) || 'The upload didn\'t finish');
-  return { audio: id, title: (g.title || '').trim() || 'Untitled', duration: Math.max(1, Math.round((g.dur || 1) * 10) / 10), theme: sbTheme(g), ...(g.cover ? { cover: { data: g.cover } } : {}) };
+  g.upId = id; g.upBlob = g.blob; return meta();
 }
 document.addEventListener('input', e => { const t = e.target, D = UI.soc.draft; if (!t || !D || !D.song) return;
   if (t.id === 'soc-stitle') { D.song.title = t.value; const b = $('.scs-prev .sbx-t b'); if (b) b.textContent = t.value || 'Untitled'; }
@@ -13508,8 +13587,9 @@ const THEMES = [ // style items. 'dk' is Movie (it was called Dark Knight)
   { id: 'aluminum', name: 'Aluminum', by: 'Compass', how: 'Free', sw: ['#d4d4d4', '#3d80df', '#f5f7ec'], desc: 'Brushed aluminium bars, striped rows, blue selection and a little LCD for the song; graphite in dark.' },
   { id: 'glassred', name: 'Glass Red', by: 'Compass', how: 'Free', sw: ['#f5f5f7', '#fa2d48', '#1c1c1e'], desc: 'Clean white or true dark, frosted see-through bars, a pink-red accent and big bold titles.' },
   { id: 'cadet', name: 'Space Cadet', by: 'Compass', how: 'Free', sw: ['#f4f5f9', '#8a5cff', '#a6ea34'], desc: 'White armour plates with a violet stripe, lime play keys in a violet ring and a touch of space-black.' },
+  { id: 'aero', name: 'Aero', by: 'Compass', how: 'Free', sw: ['#0a1a3a', '#a8d8ff', '#ffffff'], desc: 'Frutiger Aero in navy, white and baby blue: a sky with bubbles, glossy glass panels and keys, and a round glass play key; a bright day sky in light.' },
   { id: 'classic', name: 'Classic', by: 'Compass', how: 'Free', sw: ['#131315', '#27272b', '#f4f4f2'], desc: 'The original flat look.' }];
-const LOOKS = ['visualizer', 'nightshift', 'aluminum', 'glassred', 'cadet']; // styles built on Movie (data-skin dk) plus data-look
+const LOOKS = ['visualizer', 'nightshift', 'aluminum', 'glassred', 'cadet', 'aero']; // styles built on Movie (data-skin dk) plus data-look
 const themeOwned = id => { const T = THEMES.find(x => x.id === id); if (!T) return false; if (!T.rel) return true; if (S.cols.some(c => isMine(c) && isVerified(c) && c.srvTok && (S.relThemes || {})[c.srvTok.rel] === id)) return true; return S.cols.some(c => isMine(c) && isVerified(c) && ((c.srvTok && c.srvTok.rel === T.rel) || (c.name.trim().toLowerCase() === 'movie' && /sxteen ways/i.test(projArtist(c) || '')))) || (S.themeGifts || []).includes(id); };
 const SKINS = () => THEMES.filter(t => themeOwned(t.id)).map(t => [t.id, t.name]);
 const defSkin = () => 'crystal'; // the app starts in Crystal
@@ -13520,7 +13600,7 @@ const btn3dOn = () => { if (teOn()) return UI.te.d.btn3d !== false; const v = (S
 const BTN3D_FLAT = ['crystal', 'glassred', 'classic', 'nightshift']; /* owner: Crystal and Glass Red have no 3D buttons by default */
 function applySkin() { document.documentElement.toggleAttribute('data-noartsh', !artShOn()); document.documentElement.toggleAttribute('data-flatbtn', !btn3dOn()); document.documentElement.toggleAttribute('data-btn3d', btn3dOn()); /* flat buttons unless you turn 3D on */ // Movie (default), Crystal, Chrome or Classic; tone follows light/dark; Crystal fills the whole app with the open (or playing) project's colors
   const r = document.documentElement, sk = curSkin(); if (sk === 'classic') r.removeAttribute('data-skin'); else r.setAttribute('data-skin', 'dk'); r.toggleAttribute('data-crystal', sk === 'crystal'); r.toggleAttribute('data-chrome', sk === 'chrome'); /* Chrome is Movie's chrome made polished: data-skin dk plus data-chrome */
-  if (LOOKS.includes(sk)) r.setAttribute('data-look', sk); else r.removeAttribute('data-look'); /* Visualizer, Night Shift, Aluminum, Glass Red and Space Cadet: data-skin dk plus data-look */
+  if (LOOKS.includes(sk)) r.setAttribute('data-look', sk); else r.removeAttribute('data-look'); /* Visualizer, Night Shift, Aluminum, Glass Red, Space Cadet and Aero: data-skin dk plus data-look */
   if (teOn()) r.setAttribute('data-theme', UI.te.tone); /* the theme editor shows the light or dark version it is editing */
   const th = r.getAttribute('data-theme'), light = th ? th === 'light' : matchMedia('(prefers-color-scheme: light)').matches; r.setAttribute('data-tone', light ? 'light' : 'dark');
   if (UI.acct && UI.acct.signedIn) setTimeout(themePush, 0);
@@ -14759,7 +14839,7 @@ function acctPush() { clearTimeout(acctT); acctT = setTimeout(async () => { if (
 /* ---------- one profile: the Compass server's, the same on the desktop app, the phone and in messages ----------
    It used to live in two places (this app and the phone kept a separate copy), so usernames, pictures and roles drifted apart.
    The old copy is moved over once per account: its username, roles and picture fill in whatever the server profile lacks. */
-const PROF_SKINS = ['crystal', 'dk', 'chrome', 'visualizer', 'nightshift', 'aluminum', 'glassred', 'cadet', 'classic'], PROF_ROLES = ['listener', 'artist', 'producer', 'manager'];
+const PROF_SKINS = ['crystal', 'dk', 'chrome', 'visualizer', 'nightshift', 'aluminum', 'glassred', 'cadet', 'aero', 'classic'], PROF_ROLES = ['listener', 'artist', 'producer', 'manager'];
 const profPic = u => !u ? '' : /^(https?:|data:)/.test(u) ? u : STORE_API + u;
 function profSet(p) { UI.acctSrv = p; UI.acctProfile = { username: p.handle || '', roles: (p.roles || []).join(','), avatar: profPic(p.avatar), banner: profPic(p.banner), name: p.name || '', bio: p.bio || '', artist: p.artist || '', artist_on: !!p.artist_on, artist_next: p.artist_next || null, verified: !!p.verified, counts: p.counts || {}, skin: p.skin || '', tone: p.tone || '' }; acctChip(); return UI.acctProfile; }
 async function profSync() { const r = await srvJson('GET', '/v1/me/profile'); if (!(r && r.ok && r.data && r.data.profile)) { if (!UI.acctProfile) UI.acctProfile = { _partial: true }; return false; }

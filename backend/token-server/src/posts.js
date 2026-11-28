@@ -85,9 +85,10 @@ const b64bytes = d => { try { return Uint8Array.from(atob(String(d).replace(/-/g
 /* hourly: songs uploaded but never posted go after a day */
 export async function postsCleanup(env, now = Date.now()) {
   if (!env.DB || !env.FILES) return 0; let rows = []; try { rows = (await env.DB.prepare("SELECT * FROM post_audio WHERE state != 'used' AND created < ? LIMIT 200").bind(now - AUDIO_TTL).all()).results; } catch (e) { return 0; } // before 023
-  for (const r of rows) { try { if (r.state === 'open' && r.upload_id) await env.FILES.resumeMultipartUpload(r.key, r.upload_id).abort(); else if (r.key) await env.FILES.delete(r.key); } catch (e) { } await env.DB.prepare('DELETE FROM post_audio WHERE id = ?').bind(r.id).run(); }
+  for (const r of rows) await audioDrop(env, r);
   return rows.length;
 }
+async function audioDrop(env, r) { try { if (r.state === 'open' && r.upload_id) await env.FILES.resumeMultipartUpload(r.key, r.upload_id).abort(); else if (r.key) await env.FILES.delete(r.key); } catch (e) { } await env.DB.prepare('DELETE FROM post_audio WHERE id = ?').bind(r.id).run(); }
 const CTRL = /[\u0000-\u0009\u000b-\u001f\u007f]/;
 const rand = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
 const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(12)))).replace(/\+/g, '-').replace(/\//g, '_');
@@ -323,7 +324,10 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin, waitUntil 
       const b = await req.json().catch(() => ({})), size = +(b && b.size);
       if (!Number.isSafeInteger(size) || size < 64) return fail(400, 'Send the size of the song in bytes');
       if (size > MAX_SONG) return fail(413, 'Songs can be up to 50 MB');
-      if ((await DB.prepare("SELECT COUNT(*) n FROM post_audio WHERE uid = ? AND state != 'used'").bind(u.uid).first()).n >= 5) return fail(429, 'Too many songs waiting to be posted. Post them or wait a day.');
+      { /* owner: posting songs stopped working after a few failed posts. Uploads that were never posted no longer block new ones:
+           the oldest waiting ones go to make room (at most 5 wait at once; the hourly cleanup still removes them after a day) */
+        const wait = (await DB.prepare("SELECT * FROM post_audio WHERE uid = ? AND state != 'used' ORDER BY created").bind(u.uid).all()).results;
+        for (const r of wait.slice(0, Math.max(0, wait.length - 4))) await audioDrop(env, r); }
       const id = newId(); await DB.prepare('INSERT INTO post_audio (id, uid, size, created) VALUES (?, ?, ?, ?)').bind(id, u.uid, size, Date.now()).run();
       return json({ id, part: PART, parts: Math.max(1, Math.ceil(size / PART)) });
     }
