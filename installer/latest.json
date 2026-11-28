@@ -1,6 +1,6 @@
 {
-  "version": "2.0.117",
-  "installerVersion": "2.0.102",
+  "version": "2.0.120",
+  "installerVersion": "2.0.119",
   "live": {
     "shell": "caad4f44004ff4c6",
     "files": [
@@ -11,8 +11,8 @@
       },
       {
         "p": "index.html",
-        "sha256": "3a6c57052ead8ad655852b8dc9e3cb8b49bcd48c769175cb7572f30b49a26f9a",
-        "size": 2981587
+        "sha256": "45168f8c074bad40ee3a8db994c6222a909918b67a985c440a30d7354df2f651",
+        "size": 3008492
       },
       {
         "p": "lib/GLTFExporter.js",
@@ -109,11 +109,48 @@
     "shellSrc": "caad4f44004ff4c6"
   },
   "file": "Compass-Setup.exe",
-  "size": 85310958,
-  "sha256": "ac7f180a7915b78ea1da4ea60a6561dd65b28bcd9f779920eca546c65b7befd7",
-  "notes": "Web and phone: Move disc up/down, Remove disc and Match to an Untitled link save again. Before, they were refused and other changes made just after them were lost. If the server ever refuses one change now, only that change is skipped and everything else is saved. The floating Messages panel is frosted glass, so the page behind it (like the song list's buttons) no longer shows through sharply. CD Creator: leave any part of a CD blank. Each panel's Background is now its Insert, with the panel's layers inside it; turn the Insert's eye off (or Leave blank in Simple) and that part has no insert at all. On the 3D case you see straight through the clear plastic there (no front booklet shows the disc), and the CD Player, the viewer and the phone and web show it the same way. Vinyl and cover art are unchanged. CD Creator: print files and CD kits leave a blank panel out instead of printing an empty page, and a blank spine stays empty on the tray card. Feed: you can attach any digital album you own to a post, even one that isn't listed in the Store (Post used to do nothing with it). Error messages show big in the middle of the screen for 5 seconds over a dimmed app, then move to the bottom-right corner for 5 more (click to skip to the corner). Other notes, like \"Posted\", show next to what you clicked.",
-  "date": "2026-11-27",
+  "size": 85470829,
+  "sha256": "c002caa01bcf8a5b0e45601cf36d6db7fe544e83fc432ed882832c4e18bb06dd",
+  "notes": "Songs from other people are tagged with who sent them. Add a song from a chat (a direct message, group or channel) or a song post, reply or thread in the Feed to your Library, and it shows a small tag with their artist name (or @username) and picture: in All songs, in project tracklists, in Details and at the top of the song's menu. Songs you made yourself never get one. Click the tag to go where it came from: Messages opens at that chat, scrolled to the message it came in and lit up, or the Feed opens the post or thread. Right-click the tag (or its arrow) for View profile, Message them and Remove tag. Remove tag is also in the song's menu. If the message or post is gone (deleted, disappeared, a chat you left), Compass Music Player says so and offers their profile instead. If you blocked them or they blocked you, the name still shows but their profile and chats don't open. The tag stays when you move, duplicate or add the song to a project, and your phone and the web show it too (tap it for their profile or Remove tag). A project exported as a release zip writes it into each song's comment tag. The tag is only in your own library, like the song itself: it keeps who sent it and where, never what the message said. Founder badges: @sxteenways and @tamed have a red badge that says \"Founder of Compass\" when you point at it; other verified people keep the green one. On desktop, web and phone. Glass Red, like Crystal, starts with flat buttons (3D buttons can still be turned on). CD Creator: clicking off the design (on the print sheet or in 3D) lets go of the selection and hides the transform box. Dragging still box-selects. Vinyl › All parts: turned around, the jacket, spine and sleeves show their plain paper back instead of disappearing. A family can start with just its parent; it shows in the CD Creator right away.",
+  "date": "2026-11-28",
   "changelog": [
+    {
+      "v": "2.0.120",
+      "d": "2026-11-28",
+      "items": [
+        "Songs from other people are tagged with who sent them. Add a song from a chat (a direct message, group or channel) or a song post, reply or thread in the Feed to your Library, and it shows a small tag with their artist name (or @username) and picture: in All songs, in project tracklists, in Details and at the top of the song's menu. Songs you made yourself never get one.",
+        "Click the tag to go where it came from: Messages opens at that chat, scrolled to the message it came in and lit up, or the Feed opens the post or thread. Right-click the tag (or its arrow) for View profile, Message them and Remove tag. Remove tag is also in the song's menu.",
+        "If the message or post is gone (deleted, disappeared, a chat you left), Compass Music Player says so and offers their profile instead. If you blocked them or they blocked you, the name still shows but their profile and chats don't open.",
+        "The tag stays when you move, duplicate or add the song to a project, and your phone and the web show it too (tap it for their profile or Remove tag). A project exported as a release zip writes it into each song's comment tag.",
+        "The tag is only in your own library, like the song itself: it keeps who sent it and where, never what the message said.",
+        "Founder badges: @sxteenways and @tamed have a red badge that says \"Founder of Compass\" when you point at it; other verified people keep the green one. On desktop, web and phone.",
+        "Glass Red, like Crystal, starts with flat buttons (3D buttons can still be turned on).",
+        "CD Creator: clicking off the design (on the print sheet or in 3D) lets go of the selection and hides the transform box. Dragging still box-selects.",
+        "Vinyl › All parts: turned around, the jacket, spine and sleeves show their plain paper back instead of disappearing.",
+        "A family can start with just its parent; it shows in the CD Creator right away."
+      ]
+    },
+    {
+      "v": "2.0.119",
+      "d": "2026-11-28",
+      "items": [
+        "The player bar's waveform shows for songs playing from the cloud or another device too, and for a song that was already in the bar when the app opened.",
+        "Crystal starts with flat buttons again: switching to another style and back no longer leaves 3D buttons on (Crystal, Classic and Night Shift are flat by default; you can still turn 3D buttons on).",
+        "Launcher: each DAW's menu has Change location… to pick where its program is. If a DAW or an FL Studio project won't open because the program isn't found, Compass Music Player asks you to find it and then opens it.",
+        "The player bar's speaker button mutes and unmutes, with a muted icon.",
+        "Project pages: Library stays highlighted in the sidebar, and a back arrow at the top left returns to the Library.",
+        "The cover pop-up's scroll direction is reversed.",
+        "Web and phone: Albums comes before Projects."
+      ]
+    },
+    {
+      "v": "2.0.118",
+      "d": "2026-11-27",
+      "items": [
+        "Switches with a sliding highlight (like the CD Creator's Template) keep it lined up when the window or a panel changes size.",
+        "Library and project pages: Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes any change (renames, moves, removes, deletes, status…). Ctrl+A selects every song shown, Esc clears it, Delete removes the selected songs from the project (or deletes them in All songs, after asking), F2 renames, Enter plays. A selected song keeps its highlight while it plays."
+      ]
+    },
     {
       "v": "2.0.117",
       "d": "2026-11-27",
@@ -346,27 +383,6 @@
         "A key-binds bar under the canvas in both Simple and Advanced shows the shortcuts that apply right now. Hide it from the bar, or bring it back from View.",
         "Settings › UI defaults › Editor mode: Simple by default, Advanced by default, or Dynamic (each editor remembers the mode you left it in, across restarts). The switch sits at the top right of the editor.",
         "Fixed: Edit › Fill on the background now fills it, and the Fit tooltip shows its shortcut."
-      ]
-    },
-    {
-      "v": "2.0.100",
-      "d": "2026-11-26",
-      "items": [
-        "Vinyl: the inner sleeve is now a real sleeve, printed on both sides. It has a new Inner sleeve back part with its own design, and its paper is closed on three sides with the open side where the record slides out. Existing vinyl designs get a plain back in the sleeve's colour, ready to design."
-      ]
-    },
-    {
-      "v": "2.0.99",
-      "d": "2026-11-26",
-      "items": [
-        "The CD Creator in its own window now fills the whole window, edge to edge."
-      ]
-    },
-    {
-      "v": "2.0.98",
-      "d": "2026-11-26",
-      "items": [
-        "Music Store: albums can be sold with paid checkout (Stripe). Buy $X.XX opens a short check in your browser, then Stripe; the sealed copy arrives in your library after payment. Free albums and redeem codes work as before. Checkout turns on per album once the store owner enables it."
       ]
     }
   ]

@@ -34,7 +34,7 @@ let fails = 0, passes = 0; const ok = (cond, what, info) => { if (cond) { passes
       return { topBand: px(5, 30), mid: px(5, 125), bottom: px(5, 230), pLetter: px(36, 40), aLetter: px(37, 125) }; });
     ok(bands.topBand < 40 && bands.mid > 215 && bands.bottom < 40, 'three bands: black, white, black (like the reference)', bands);
     ok(bands.pLetter > 215 && bands.aLetter < 40, 'PARENTAL in white on black, ADVISORY in black on white', bands);
-    const lab = await ev(async () => { S.cd.paV = 0; const k = await sxStickerSrc('advisory'), b = await DB.get(k), bm = await createImageBitmap(b); return { k, w: bm.width, h: bm.height, v: S.cd.paV }; });
+    const lab = await ev(async () => { localStorage.removeItem('compass-pa-v'); const k = await sxStickerSrc('advisory'), b = await DB.get(k), bm = await createImageBitmap(b); return { k, w: bm.width, h: bm.height, v: paV.get() ? 2 : 0 }; });
     ok(lab.w === 2000 && lab.h === 1250 && lab.v === 2, 'the label picture is made again from the drawing, 2000 × 1250', lab);
 
     console.log('The Stickers panel');
@@ -101,18 +101,18 @@ let fails = 0, passes = 0; const ok = (cond, what, info) => { if (cond) { passes
     ok(own.keys, 'its picture goes up with the cloud library');
 
     console.log('Close-ups');
-    const close = async (t, name, o = {}) => { await ev(([t, o]) => { const c = cdCol(); stkOf(c).splice(0); const s = stkNew(t, false, o); if (t !== 'seal') { const r = (s.h || s.w) / s.w; s.on = 'front'; s.x = 71; s.y = 62; s.rot = t === 'tape' ? -8 : 0; s.w = Math.min(s.w * 1.6, 90); s.h = s.w * r; } stkOf(c).push(s); UI.stkSel = null; stkChanged(c); C3.tx = .32; C3.ty = Math.round(C3.ry / (Math.PI * 2)) * Math.PI * 2 + (t === 'seal' ? -.75 : .45); C3.tz = t === 'seal' ? 30 : 26; C3.dirty = true; }, [t, o]); await sleep(1800); await shot('sticker-3d-' + name); };
+    const close = async (t, name, o = {}) => { await ev(([t, o]) => { const c = cdCol(); stkOf(c, true).splice(0); const s = stkNew(t, false, o); if (t !== 'seal') { const r = (s.h || s.w) / s.w; s.on = 'front'; s.x = 71; s.y = 62; s.rot = t === 'tape' ? -8 : 0; s.w = Math.min(s.w * 1.6, 90); s.h = s.w * r; } stkOf(c, true).push(s); UI.stkSel = null; stkChanged(c); C3.tx = .32; C3.ty = Math.round(C3.ry / (Math.PI * 2)) * Math.PI * 2 + (t === 'seal' ? -.75 : .45); C3.tz = t === 'seal' ? 30 : 26; C3.dirty = true; }, [t, o]); await sleep(1800); await shot('sticker-3d-' + name); };
     await close('advisory', 'parental-advisory'); await close('hype', 'hype'); await close('price', 'price'); await close('tape', 'tape-clear'); await close('tape', 'tape-masking', { tape: 'masking' }); await close('upc', 'barcode'); await close('own', 'own-cut', { src }); await close('seal', 'seal');
     ok(true, 'close-ups of each type taken');
 
     console.log('A seal on a clear case with a blank front');
-    await ev(id => { const c = col(id), D2 = S.cd.designs[id]; D2.front.off = true; stkOf(c).splice(0); stkOf(c).push(stkNew('seal', false)); stkChanged(c); C3.tx = .12; C3.ty = Math.round(C3.ry / (Math.PI * 2)) * Math.PI * 2 + .55; C3.tz = 40; }, id); await sleep(2000);
+    await ev(id => { const c = col(id), D2 = S.cd.designs[id]; D2.front.off = true; stkOf(c, true).splice(0); stkOf(c, true).push(stkNew('seal', false)); stkChanged(c); C3.tx = .12; C3.ty = Math.round(C3.ry / (Math.PI * 2)) * Math.PI * 2 + .55; C3.tz = 40; }, id); await sleep(2000);
     ok(await ev(() => { const fm = C3.panelMats.find(m => m.userData.part === 'front'); return fm && fm.visible === false && C3.stk.faces.items.size === 1; }), 'the front has no insert (blank), the seal is still on the clear case');
     await shot('sticker-seal-blank-front');
     await ev(id => { S.cd.designs[id].front.off = false; cdDirty(); }, id);
 
     console.log('Everywhere the case shows');
-    await ev(id => { const c = col(id); stkOf(c).splice(0); ['advisory', 'hype', 'upc', 'seal'].forEach(t => stkOf(c).push(stkNew(t, false))); stkChanged(c); }, id); await sleep(800);
+    await ev(id => { const c = col(id); stkOf(c, true).splice(0); ['advisory', 'hype', 'upc', 'seal'].forEach(t => stkOf(c, true).push(stkNew(t, false))); stkChanged(c); }, id); await sleep(800);
     const ids = await ev(() => stkOf(cdCol()).map(s => s.id));
     const glb = await ev(async id => { const b = await caseGLB(col(id), 1024, true, 'cd'); if (!b) return null; const v = new DataView(b), n = v.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 20, n))); return { mats: j.materials.map(m => m.name), nodes: j.nodes.map(n => n.name).filter(Boolean) }; }, id);
     ok(glb && ['sticker:advisory', 'sticker:hype', 'sticker:upc', 'sticker:seal'].every(n => glb.mats.includes(n)) && glb.mats.includes('sticker-shadow'), 'the 3D model (glb) the web and phone show has the stickers, with their shadows', glb && glb.mats.filter(m => /sticker/.test(m)));
