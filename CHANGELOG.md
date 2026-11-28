@@ -19,6 +19,16 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - The player bar's waveform shows for songs playing from the cloud or another device too, and for a song that was already in the bar when the app opened.
 - Crystal starts with flat buttons again: switching to another style and back no longer leaves 3D buttons on (Crystal, Classic and Night Shift are flat by default; you can still turn 3D buttons on).
 
+## 2.0.119 · 2026-11-28
+
+- The player bar's waveform shows for songs playing from the cloud or another device too, and for a song that was already in the bar when the app opened.
+- Crystal starts with flat buttons again: switching to another style and back no longer leaves 3D buttons on (Crystal, Classic and Night Shift are flat by default; you can still turn 3D buttons on).
+- Launcher: each DAW's menu has Change location… to pick where its program is. If a DAW or an FL Studio project won't open because the program isn't found, Compass Music Player asks you to find it and then opens it.
+- The player bar's speaker button mutes and unmutes, with a muted icon.
+- Project pages: Library stays highlighted in the sidebar, and a back arrow at the top left returns to the Library.
+- The cover pop-up's scroll direction is reversed.
+- Web and phone: Albums comes before Projects.
+
 ## 2.0.118 · 2026-11-27
 
 - Switches with a sliding highlight (like the CD Creator's Template) keep it lined up when the window or a panel changes size.

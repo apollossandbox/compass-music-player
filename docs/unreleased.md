@@ -15,5 +15,3 @@ On release, move them into the page's `CHANGELOG` under the new version and empt
 - If the message or post is gone (deleted, disappeared, a chat you left), Compass Music Player says so and offers their profile instead. If you blocked them or they blocked you, the name still shows but their profile and chats don't open.
 - The tag stays when you move, duplicate or add the song to a project, and your phone and the web show it too (tap it for their profile or Remove tag). A project exported as a release zip writes it into each song's comment tag.
 - The tag is only in your own library, like the song itself: it keeps who sent it and where, never what the message said.
-- The player bar's waveform shows for songs playing from the cloud or another device too, and for a song that was already in the bar when the app opened.
-- Crystal starts with flat buttons again: switching to another style and back no longer leaves 3D buttons on (Crystal, Classic and Night Shift are flat by default; you can still turn 3D buttons on).
