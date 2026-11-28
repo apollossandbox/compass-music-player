@@ -858,6 +858,7 @@ html[data-tone="light"] .ap-hero { -webkit-mask-image: linear-gradient(180deg, #
 .pcrop-act { display: flex; justify-content: flex-end; gap: 8px; }
 .pcrop-act .pcrop-ok { background: linear-gradient(#ffffff, #d6dce4 48%, #b5bfcb 52%, #e6eaef); color: #0b0f17; border-color: #8792a3; }
 .aed-hm { width: 40px; height: 50px; border-radius: 8px; background: center/cover; flex: none; }
+.founder .seal, .founder svg { color: #e5484d !important; } /* founders: a red badge */
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
@@ -1135,7 +1136,11 @@ function srvSearch(q) { const S0 = st.sr; if (!q.trim()) { clearTimeout(srvSearc
     try { const j = await api('/v1/search?type=all&q=' + encodeURIComponent(q)); if (st.sr !== R) return; R.users = j.users || []; R.posts = j.posts || []; R.more = !!j.moreUsers; R.next = j.next || null; R.err = null; }
     catch (e) { if (st.sr !== R) return; R.users = []; R.posts = []; R.err = e.status === 503 ? 'Search isn’t available yet' : e.message; }
     R.busy = false; if (st.tab === 'search' && !st.acct && !st.uview) srPaint(); }, 250); }
-function pplRow(x) { return '<div class="ppl"><button class="ppl-m" data-uh="' + esc(x.handle) + '">' + avHTML(x.avatar, x.name || x.handle) + '<span><b>' + esc(x.name || x.handle) + (x.verified ? ' ' + icn(I.seal, 15) : '') + '</b><small>@' + esc(x.handle) + (x.artist ? ' · ' + esc(x.artist) : '') + '</small></span></button>'
+/* verification: the founders (@sxteenways and @tamed) get a red badge, "Founder of Compass"; everyone else who is verified gets the green one (owner) */
+const FOUNDERS = ['sxteenways', 'tamed'];
+function vSealM(x, n, cls) { if (!x) return ''; const f = !!(x.founder || FOUNDERS.includes(String(x.handle || '').toLowerCase())); if (!f && !x.verified) return ''; const t = f ? 'Founder of Compass' : 'Verified';
+  return '<span class="' + (cls || 'vs') + (f ? ' founder' : '') + '" title="' + t + '" aria-label="' + t + '">' + icn(I.seal, n) + '</span>'; }
+function pplRow(x) { return '<div class="ppl"><button class="ppl-m" data-uh="' + esc(x.handle) + '">' + avHTML(x.avatar, x.name || x.handle) + '<span><b>' + esc(x.name || x.handle) + ' ' + vSealM(x, 15) + '</b><small>@' + esc(x.handle) + (x.artist ? ' · ' + esc(x.artist) : '') + '</small></span></button>'
   + (x.me ? '<span class="pf-fy">You</span>' : x.friend ? '<span class="pf-fy fr">Friends</span>' : x.followsYou ? '<span class="pf-fy">Follows you</span>' : '')
   + (x.me || !auth.currentUser ? '' : '<button class="btn sm ppl-fol' + (x.following ? ' on' : '') + '" data-ufol="' + esc(x.handle) + '">' + (x.following === 'ok' ? 'Following' : x.following === 'pending' ? 'Requested' : x.followsYou ? 'Follow back' : 'Follow') + '</button>') + '</div>'; }
 function pplWire(root, list, repaint) { root.querySelectorAll('[data-uh]').forEach(b => b.onclick = () => rGo('#/u/' + encodeURIComponent(b.dataset.uh)));
@@ -2916,7 +2921,7 @@ function renderArtist() { const h = st.artist, c = artData(h), ar = c.data; mine
   const hero = HU ? '<i class="ap-ph" data-dcno="' + esc(absU(HU)) + '" style="' + bgu(HU) + ';background-position:50% ' + hpos + '%"></i>' : L ? '<i class="ap-ph ap-blur" style="' + bgu(L.cover || coverUrl(L.id)) + '"></i><span class="ap-cov" style="' + bgu(L.cover || coverUrl(L.id)) + '" role="img" aria-label="' + esc(L.title) + '"></span>' : '<i class="ap-ph ap-none"></i>';
   const fo = ar.following, fLab = ar.self ? 'Edit page' : fo === 'ok' ? 'Following' : fo === 'pending' ? 'Requested' : 'Follow', top = S.top === false ? [] : (ar.top || []), cds = (ar.cds || []).length;
   let x = '<div class="ap' + (HU ? '' : ' ap-noimg') + '"' + (acc ? ' style="--apacc:' + acc + '"' : '') + '>' + apBar(ar) + '<div class="ap-hero">' + hero + '</div>'
-    + '<div class="ap-head"><h1 class="ap-name">' + esc(ar.name) + (ar.verified ? '<span class="ap-ver" title="Verified artist" aria-label="Verified artist">' + icn(I.seal, 26) + '</span>' : '') + '</h1>' + (P.tagline ? '<p class="ap-tag">' + esc(P.tagline) + '</p>' : '')
+    + '<div class="ap-head"><h1 class="ap-name">' + esc(ar.name) + vSealM(ar, 26, 'ap-ver') + '</h1>' + (P.tagline ? '<p class="ap-tag">' + esc(P.tagline) + '</p>' : '')
     + '<div class="ap-acts"><span class="ap-k"><button class="rkey" id="apcd" aria-label="CD Player: ' + esc(ar.name) + '’s CDs" title="' + (cds ? 'CD Player: ' + cds + (cds === 1 ? ' CD' : ' CDs') : 'No CDs yet') + '"' + (cds ? '' : ' aria-disabled="true"') + '>' + icn(I.mp, 28) + '</button><small>CD Player</small></span>'
     + '<button class="rplay ap-play" id="applay" aria-label="Play" title="Play">' + icn(I.play, 30) + '</button>'
     + '<span class="ap-k"><button class="rkey' + (fo === 'ok' ? ' on' : '') + '" id="apfol" aria-label="' + fLab + '" title="' + fLab + '"' + (ar.self ? '' : ' aria-pressed="' + !!fo + '"') + (ar.profile || ar.self ? '' : ' aria-disabled="true"') + '>' + (ar.self ? AI.pen : fo ? AI.following : AI.follow) + '</button><small>' + fLab + '</small></span></div>'
@@ -3020,7 +3025,7 @@ function pfRender(o) { const tabs = [['posts', 'Posts'], ['replies', 'Replies'],
     + (o.me ? '<button class="ap-fb" id="pfbmk" aria-label="Bookmarks" title="Bookmarks">' + MI.bm + '</button><button class="ap-fb" data-go="search" aria-label="Search" title="Search">' + I.search + '</button><button class="ap-fb" id="pfset" aria-label="Settings" title="Settings">' + I.gear + '</button>' : '<button class="ap-fb" id="pfshare" aria-label="Share" title="Share">' + I.share + '</button><button class="ap-fb" id="pfmore" aria-label="More" title="More">' + I.more + '</button>') + '</div>'
     + '<div class="pf-ban"' + (o.banner ? ' style="' + bgu(o.banner) + '"' : '') + '>' + (o.me ? '<button class="pf-banpick" id="banpick" aria-label="Change your header picture" title="Change your header picture">' + AI.cam + '</button>' : '') + '</div>'
     + '<div class="pf-row">' + (o.me ? '<button class="av-pick pf-av" id="avpick" title="Change your picture" aria-label="Change your picture">' + avHTML(o.avatar, o.name || o.handle) + '<span class="av-cam" aria-hidden="true">' + icn(AI.cam, 16) + '</span></button>' : '<span class="pf-av">' + avHTML(o.avatar, o.name || o.handle) + '</span>') + '<span class="grow"></span>' + (o.me ? '<button class="btn ghost pf-edit" id="pfedit">Edit profile</button>' : folBtn) + '</div>'
-    + '<h1 class="pf-name">' + esc(o.name || (o.handle ? '@' + o.handle : 'You')) + (o.verified ? '<span class="ap-ver" title="Verified" aria-label="Verified">' + icn(I.seal, 23) + '</span>' : '') + '</h1>'
+    + '<h1 class="pf-name">' + esc(o.name || (o.handle ? '@' + o.handle : 'You')) + vSealM(o, 23, 'ap-ver') + '</h1>'
     + '<p class="pf-h">' + (o.handle ? '@' + esc(o.handle) : o.me ? '<button class="ap-lnk" id="pfpick">Pick a username</button>' : '') + (o.friend ? '<span class="pf-fy fr">Friends</span>' : o.followsYou ? '<span class="pf-fy">Follows you</span>' : '') + (o.priv ? '<span class="pf-fy">Private</span>' : '') + '</p>'
     + (o.bio ? '<p class="pf-bio">' + esc(o.bio) + '</p>' : '')
     + '<p class="pf-meta">' + (o.location ? '<span>' + AI.pin + esc(o.location) + '</span>' : '') + (web ? '<span>' + AI.link + '<a href="' + esc(web) + '" target="_blank" rel="noopener noreferrer">' + esc(webShort(web)) + '</a></span>' : '') + (joined ? '<span>' + AI.cal + 'Joined ' + esc(joined) + '</span>' : '') + '</p>'
