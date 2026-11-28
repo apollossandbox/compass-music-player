@@ -12,6 +12,12 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Calls are private: voice, video and screens go straight between the two computers, encrypted. Compass's server only rings and passes on the connection details, which are end-to-end encrypted too, and keeps only who called whom, when and for how long.
 - Calls follow your message rules: only people you can message can call you, blocks stop calls both ways, and a chat or person you muted rings quietly.
 
+## 2.0.121 · 2026-11-28
+
+- New style: Aero. Frutiger Aero in dark navy, white and baby blue: a sky with bubbles and a white swoosh behind everything, glossy glass panels, glossy pill buttons and a round baby-blue glass play key. Light mode is a bright day sky. Pick it in Settings › Style; your phone and the web get it too.
+- Posting songs works again. After a few posts that failed, Compass Music Player said "Too many songs waiting to be posted" and refused every new song for a day. Songs that were uploaded but never posted no longer get in the way, and trying again after a failed post reuses the song that was already uploaded instead of uploading it again.
+- Messages: the chat no longer shows a sideways scrollbar or a grey scrollbar track. A thin scrollbar shows while the pointer is over the chat.
+
 ## 2.0.120 · 2026-11-28
 
 - Songs from other people are tagged with who sent them. Add a song from a chat (a direct message, group or channel) or a song post, reply or thread in the Feed to your Library, and it shows a small tag with their artist name (or @username) and picture: in All songs, in project tracklists, in Details and at the top of the song's menu. Songs you made yourself never get one.
