@@ -8,6 +8,16 @@ if (location.protocol === 'compass-plugin:') {
     call: (ch, ...a) => typeof ch === 'string' && OK.test(ch) ? ipcRenderer.invoke('soundboard:' + ch, ...a) : Promise.reject(new Error('Not allowed: ' + ch)),
     on: fn => { ipcRenderer.on('soundboard:ev', (e, ev, data) => fn(String(ev), data)); }
   });
+} else if (/[?&]wdg=/.test(location.search)) {
+  /* a desktop widget (widgets-main.js, page/widgets.js): only its own calls. The main process checks each one comes from that widget's window. */
+  const EV = /^wdg:(topic|setup|place|board|spot|bump|outline)$/;
+  contextBridge.exposeInMainWorld('tpWidget', {
+    hello: () => ipcRenderer.invoke('wdg:hello'), overlay: () => ipcRenderer.invoke('wdg:overlay'),
+    act: (a, args) => ipcRenderer.invoke('wdg:act', String(a), args), ask: (a, args) => ipcRenderer.invoke('wdg:ask', String(a), args),
+    set: patch => ipcRenderer.invoke('wdg:set', patch), menu: () => ipcRenderer.invoke('wdg:menu'), open: on => ipcRenderer.invoke('wdg:open', !!on),
+    drag: m => ipcRenderer.send('wdg:drag', m), hover: on => ipcRenderer.send('wdg:hover', !!on), nudge: (dx, dy) => ipcRenderer.send('wdg:nudge', +dx || 0, +dy || 0),
+    on: (ch, fn) => { if (!EV.test(ch)) return; ipcRenderer.on(ch, (e, ...a) => fn(...a)); }
+  });
 } else contextBridge.exposeInMainWorld('tpDesktop', {
   version: ipcRenderer.sendSync('tp-version') || '',
   checkForUpdates: exp => ipcRenderer.invoke('tp-check-updates', !!exp),
@@ -51,6 +61,12 @@ if (location.protocol === 'compass-plugin:') {
     on: (ev, fn) => { if (!/^(window|binds)$/.test(ev)) return () => {}; const f = (e, d) => fn(d); ipcRenderer.on('soundboard:' + ev, f); return () => ipcRenderer.removeListener('soundboard:' + ev, f); } // its own window closed; its keys while it is in that window
   },
   onChangelog: fn => ipcRenderer.on('tp-changelog', (e, data) => fn(data)),
+  // desktop widgets (widgets-main.js): Settings › Widgets changes the board; the page feeds the widgets their data and runs what they ask
+  widgets: { state: () => ipcRenderer.invoke('wdg-host:state'), add: (k, s, c) => ipcRenderer.invoke('wdg-host:add', k, s, c), remove: id => ipcRenderer.invoke('wdg-host:remove', id), restore: w => ipcRenderer.invoke('wdg-host:restore', w),
+    set: (id, p) => ipcRenderer.invoke('wdg-host:set', id, p), prefs: p => ipcRenderer.invoke('wdg-host:prefs', p), show: id => ipcRenderer.invoke('wdg-host:show', id), peek: () => ipcRenderer.invoke('wdg-host:peek'),
+    preset: (a, n) => ipcRenderer.invoke('wdg-host:preset', a, n), showApp: () => ipcRenderer.invoke('wdg-host:showApp'),
+    publish: (topic, data) => ipcRenderer.send('wdg-host:publish', topic, data), reply: (req, res) => ipcRenderer.send('wdg-host:reply', req, res),
+    onAct: fn => ipcRenderer.on('wdg-host:act', (e, m) => fn(m)), onEvent: fn => ipcRenderer.on('wdg-host:ev', (e, k, d) => fn(k, d)) },
   // the CD Creator in its own window (cdwin-main.js): child is true in that window; msg carries patches and play commands between the two
   cdwin: { child: /[?&]cdwin=1(&|$)/.test(location.search), call: (ch, ...a) => /^[a-zA-Z]+$/.test(ch) ? ipcRenderer.invoke('cdwin:' + ch, ...a) : Promise.reject(new Error('Bad call')), send: m => ipcRenderer.send('cdwin:msg', m), on: fn => { const f = (e, m) => fn(m); ipcRenderer.on('cdwin:msg', f); return () => ipcRenderer.removeListener('cdwin:msg', f); } },
   // FL Studio link: install the FL script, keep sent WAVs on disk, and drag them into FL

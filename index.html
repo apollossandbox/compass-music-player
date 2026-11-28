@@ -11947,7 +11947,7 @@ const isFounder = x => !!(x && (x.founder || FOUNDERS.includes(String(x.handle |
 function vSeal(x, n, cls = 'po-seal') { if (!x) return ''; if (isFounder(x)) return `<span class="${cls} founder" title="Founder of Compass" aria-label="Founder of Compass">${seal(n)}</span>`; return x.verified ? `<span class="${cls}" title="Verified" aria-label="Verified">${seal(n)}</span>` : ''; }
 function socBadge(n) {
   const M = msgM(); if (n == null) n = M && M.st === 'ready' ? M.chats.reduce((a, c) => a + (c.muted ? 0 : c.unread || 0), 0) + M.reqs.length : UI.socMsgN || 0; else UI.socMsgN = n; UI.socBadge = n;
-  socSidePaint(); try { mfSync(); } catch (e) { }
+  socSidePaint(); try { mfSync(); } catch (e) { } if (window.WDG) WDG.dirty('msgs'); /* the Messages widget's unread chats */
   const all = n + (socIn() ? UI.socNotifN || 0 : 0), b = $('#side .navbtn[data-view="social"]'); if (!b) return; let em = b.querySelector('em');
   if (!all) { if (em) em.remove(); return; } if (!em) { em = document.createElement('em'); b.appendChild(em); } em.textContent = all > 99 ? '99+' : all;
   em.title = [n ? plural(n, 'unread message') : '', UI.socNotifN ? plural(UI.socNotifN, 'notification') : ''].filter(Boolean).join(', ');
@@ -13529,6 +13529,7 @@ function applySkin() { document.documentElement.toggleAttribute('data-noartsh', 
     { const e = (S.view === 'cd' && S.cd && S.cd.home === false && typeof cdCol === 'function' && cdCol()) || c, q = e ? pcolors(e) : k; r.style.setProperty('--sxc1', q[0] || '#5b6b8a'); r.style.setProperty('--sxc2', q[1] || q[0] || '#2c3346'); } } /* the CD Creator's solid colours under Crystal's glass: the open project's colours */
   applyMyTheme(); /* your own app theme (bh-themeed) on top of its style */
   plugTheme(); // the soundboard (in its frame or its own window) follows the style, light or dark and Crystal's colors, live
+  if (window.WDG) WDG.dirty('theme'); // desktop widgets (page/widgets.js) wear the same theme, live
 }
 const skinOver = () => (S.prefs.skin || defSkin()) !== 'classic' && S.prefs.dkOverride !== false; // Movie, Crystal and Chrome override project themes and gradients (switchable)
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => applySkin());
@@ -15260,6 +15261,7 @@ function storagePaint() { const el = $('#storecard'); if (el) el.innerHTML = '<h
 function renderSettings(m) {
   const P = S.prefs;
   if (UI.te) { m.innerHTML = `<div class="te">${teHTML()}</div>`; return; } /* the App theme editor: a screen inside Settings, with its back button */
+  if (UI.wdgScr && window.WDG) { m.innerHTML = `<div class="te wdgscr">${WDG.screenHTML()}</div>`; return; } /* Settings › Widgets: the gallery and your widgets, a screen with its back button (page/widgets.js) */
   m.innerHTML = `<header class="head"><div><h1>Settings</h1></div></header>
   <div class="settings"><div class="set-col">
     ${cloudCardHTML()}
@@ -15280,6 +15282,7 @@ function renderSettings(m) {
       ${setRow('Project gradient', 'Cover colors behind the project page.', sw('gradient', P.gradient, 'Project gradient'))}
       ${setRow('Undesignated drawer', 'Under a project’s tracklist: songs made for it that aren’t on it. Projects can hide theirs.', sw('cutsDrawer', P.cutsDrawer !== false, 'Undesignated drawer'))}
     </section>
+    ${window.WDG ? WDG.cardHTML() : '' /* desktop widgets (page/widgets.js): only in the desktop app */}
     ${/* bh-simple */ uiDefaultsCardHTML()}
     <section class="set-card box"><h2>Graphics</h2>
       ${setRow('3D cases', 'Albums and Your CDs show as small 3D jewel cases. Turn off for flat covers.', sw('album3d', S.prefs.album3d !== false, '3D cases'))}
@@ -15570,7 +15573,7 @@ function renderBarClassic() { /* the classic bar (Player bar › Classic, right-
   tick(); hubBarDecor(b); // bh-connect: devices button; another device's song and time while it plays
 }
 const barClassic = () => !!(S.prefs && S.prefs.barStyle === 'classic');
-function renderBar() { if (barClassic()) return renderBarClassic(); { const pp = document.querySelector('#pstools [data-act="vw-pp"]'); if (pp) { const h = ico(vwMine() ? 'pause' : 'play', 16); if (pp.innerHTML !== h) pp.innerHTML = h; } } /* the CD Creator's rail */ if (document.documentElement.hasAttribute('data-crystal') && renderBar.cur !== S.cur) { renderBar.cur = S.cur; applySkin(); }
+function renderBar() { if (window.WDG) WDG.dirty('now'); /* desktop widgets: Now Playing (sent once the bar is drawn) */ if (barClassic()) return renderBarClassic(); { const pp = document.querySelector('#pstools [data-act="vw-pp"]'); if (pp) { const h = ico(vwMine() ? 'pause' : 'play', 16); if (pp.innerHTML !== h) pp.innerHTML = h; } } /* the CD Creator's rail */ if (document.documentElement.hasAttribute('data-crystal') && renderBar.cur !== S.cur) { renderBar.cur = S.cur; applySkin(); }
   const t = trk(S.cur), b = $('#bar'), pc = t && ((UI.playColId && col(UI.playColId)) || (typeof playingCol === 'function' && playingCol())) || null, sub = t ? (pc && !isFolder(pc) ? pc.name : dispArtist(t)) : '';
   const rep = S.rep === 'one' ? 'Repeat this song' : S.rep === 'all' ? 'Repeat album' : 'Repeat off', keep = b.querySelector('.pbw');
   b.classList.add('pb');

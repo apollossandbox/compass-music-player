@@ -75,12 +75,12 @@ function createWindow() {
   }); win.setMenuBarVisibility(false); /* no File/Edit/View menu bar, not even with Alt; its keyboard shortcuts still work */
   liveCleanup(); win.loadFile(indexPath());
   win.webContents.on('did-fail-load', (e, code, desc, url, main) => { if (main && liveCurrent() && /[\\/]live[\\/]/.test(decodeURIComponent(url))) { try { fs.rmSync(path.join(liveRoot(), 'current.json'), { force: true }); } catch (x) {} win.loadFile(path.join(__dirname, 'app', 'index.html')); } });
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { if (!widgets.startHidden()) win.show(); }); // started with the computer for the widgets: the window stays closed
   /* minimized or hidden: the page freezes all its drawing (3D, animations, clocks) until the window is back. Its own
      visibility doesn't change on every computer when minimized, so the shell says so too. Background throttling stays on. */
   const hiddenState = () => { if (win && !win.isDestroyed()) win.webContents.send('tp-win-hidden', win.isMinimized() || !win.isVisible()); };
   for (const ev of ['minimize', 'restore', 'hide', 'show']) win.on(ev, hiddenState);
-  win.on('close', e => { soundboard.closeWindow(); cdwin.mainClosing(e); }); // the board's own window goes with Compass Music Player's; the CD Creator's hands over its changes first
+  win.on('close', e => { if (widgets.keepRunning()) { e.preventDefault(); win.hide(); return; } /* desktop widgets are out: the app keeps running in the tray, the window only hides */ soundboard.closeWindow(); cdwin.mainClosing(e); }); // the board's own window goes with Compass Music Player's; the CD Creator's hands over its changes first
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/i.test(url)) shell.openExternal(url); } });
 }
@@ -380,6 +380,7 @@ function ytGet(url) {
 
 const soundboard = require('./soundboard-main');
 const cdwin = require('./cdwin-main'); // the CD Creator in its own window
+const widgets = require('./widgets-main'); // desktop widgets: Now Playing, Launcher, Library, Feed and Messages cards on the desktop
 /* official plug-ins are served from compass-plugin://<name>/: a secure origin of their own, so they can't reach Compass's bridge */
 require('electron').protocol.registerSchemesAsPrivileged([{ scheme: 'compass-plugin', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]); // the Compass Soundboard plug-in: off until turned on in Settings › Plug-ins
 /* data folders the page may write into: the default one, and folders the user chose in a native dialog (remembered).
@@ -401,6 +402,7 @@ app.whenReady().then(() => {
   ipcMain.handle = (ch, fn) => _handle(ch, /^tp-/.test(ch) ? (e, ...a) => fromMainWin(e, ch) ? fn(e, ...a) : Promise.reject(new Error('Not allowed')) : fn);
   ipcMain.on = (ch, fn) => _on(ch, /^tp-/.test(ch) ? (e, ...a) => { if (fromMainWin(e, ch)) return fn(e, ...a); e.returnValue = null; } : fn);
   cdwin.register(() => win, { preload: path.join(__dirname, 'preload.js'), icon: path.join(__dirname, 'app', 'icon.png'), indexPath });
+  widgets.register(() => win, { preload: path.join(__dirname, 'preload.js'), icon: path.join(__dirname, 'app', 'icon.png'), indexPath }); // wdg: and wdg-host: calls, each checked against its own window
   soundboard.register(() => win, { preload: path.join(__dirname, 'preload.js'), icon: path.join(__dirname, 'app', 'icon.png') }); // the board's own window uses the same preload, which gives it only the soundboard calls
   require('electron').protocol.handle('compass-plugin', req => { try { const u = new URL(req.url), name = u.hostname; if (!/^[a-z0-9-]{1,40}$/.test(name)) return new Response('', { status: 404 });
       const base = path.join(path.dirname(indexPath()), 'plugins', name), f = path.resolve(base, '.' + decodeURIComponent(u.pathname));
@@ -533,8 +535,10 @@ app.whenReady().then(() => {
   });
   ipcMain.handle('tp-relaunch', e => { if (!fromMain(e)) return; app.relaunch(); app.exit(0); }); // "Restart to apply"
   createWindow();
+  widgets.start();
   setTimeout(() => checkForUpdates(false), 6000);
   setInterval(() => checkForUpdates(false, undefined, true), 30 * 60 * 1000); // hotfixes arrive while Compass Music Player is open; installer updates wait for the next start or a manual check
 });
-app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } }); // also brings back a window hidden behind the widgets' tray icon
 app.on('window-all-closed', () => app.quit());
+app.on('activate', () => { if (win && !win.isDestroyed()) { win.show(); win.focus(); } }); // macOS: the Dock icon brings back a window hidden behind the widgets

@@ -35,6 +35,8 @@
       "shell-hash.js",
       "soundboard-main.js",
       "cdwin-main.js",
+      "widgets-main.js",
+      "widgets-desk.js",
       "online.json"
     ],
     "win": {
@@ -58,6 +60,13 @@
       "shortcutName": "Compass Music Player",
       "deleteAppDataOnUninstall": false,
       "include": "build/installer.nsh"
-    }
+    },
+    "asarUnpack": [
+      "node_modules/@koromix/**"
+    ],
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "koffi": "3.3.6"
   }
 }

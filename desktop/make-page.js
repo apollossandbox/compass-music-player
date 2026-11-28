@@ -37,6 +37,13 @@ body = swap(body, '<script src="lib/jszip.min.js"></script>', bridge + '\n<scrip
   body = swap(body, '<script src="lib/jszip.min.js"></script>', `<script>/* shared/e2e.js */\nwindow.CompassE2E = Object.freeze((() => {\n${plain.replace(/<\/script/gi, '<\\/script')}\nreturn { ${names.join(', ')} };\n})());</script>\n<script src="lib/jszip.min.js"></script>`); }
 // Calls (bh-calls, page/calls.js): a plain script after the app's own, put into the page here so hotfixes carry it like the rest.
 { const f = fs.readFileSync(path.join(__dirname, '..', 'page', 'calls.js'), 'utf8'); body = swap(body, '<script src="page/calls.js"></script>', '<script>/* page/calls.js */\n' + f.replace(/<\/script/gi, '<\\/script') + '\n</script>'); }
+// Desktop widgets (bh-widgets, page/widgets.js): the app's side goes into the desktop page after the app's own scripts (the web
+// version has no widgets), and app/widget.html, the page every widget window loads, gets the app's stylesheet and the same script,
+// so the cards wear the app's themes. Both are in app/, so hotfixes carry them; the windows themselves need the installer.
+const WIDGETS_JS = fs.readFileSync(path.join(__dirname, '..', 'page', 'widgets.js'), 'utf8').replace(/<\/script/gi, '<\\/script');
+{ const at = body.lastIndexOf('</script>'); if (at < 0) throw new Error('Missing in page: a last script for the widgets');
+  body = body.slice(0, at + 9) + '\n<script>/* page/widgets.js */\n' + WIDGETS_JS + '\n</script>' + body.slice(at + 9); }
+const APP_CSS = (src.match(/<style>([\s\S]*?)<\/style>/) || [])[1]; if (!APP_CSS || APP_CSS.length < 100000) throw new Error("Missing in page: the app's stylesheet for the widgets");
 const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 ${body}
 </body></html>`;
@@ -46,6 +53,12 @@ fs.mkdirSync(path.join(__dirname, 'fl'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'fl', 'device_Compass.py'), fl[1]);
 fs.mkdirSync(path.join(__dirname, 'app'), { recursive: true });
 fs.writeFileSync(path.join(__dirname, 'app', 'index.html'), page);
+fs.copyFileSync(path.join(__dirname, '..', 'THIRD-PARTY.md'), path.join(__dirname, 'app', 'THIRD-PARTY.md')); // the licences of code we adapt (PC Widgets, MIT) ship with the app
+fs.writeFileSync(path.join(__dirname, 'app', 'widget.html'), `<!doctype html><html lang="en" class="wdg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compass Music Player widget</title><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style>${APP_CSS}</style></head><body>
+<script>/* page/widgets.js */
+${WIDGETS_JS}
+</script></body></html>`);
 // Official plug-ins ship inside app/ (installer and hotfixes); their code only loads when turned on in Settings › Plug-ins.
 { const from = path.join(__dirname, '..', 'plugins'), to = path.join(__dirname, 'app', 'plugins'); fs.rmSync(to, { recursive: true, force: true }); if (fs.existsSync(from)) fs.cpSync(from, to, { recursive: true }); }
 // The changelog lives in the page; write it out for GitHub (CHANGELOG.md) and the update file (changelog.json).
