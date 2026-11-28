@@ -12,6 +12,49 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Calls are private: voice, video and screens go straight between the two computers, encrypted. Compass's server only rings and passes on the connection details, which are end-to-end encrypted too, and keeps only who called whom, when and for how long.
 - Calls follow your message rules: only people you can message can call you, blocks stop calls both ways, and a chat or person you muted rings quietly.
 
+## 2.0.120 · 2026-11-28
+
+- Songs from other people are tagged with who sent them. Add a song from a chat (a direct message, group or channel) or a song post, reply or thread in the Feed to your Library, and it shows a small tag with their artist name (or @username) and picture: in All songs, in project tracklists, in Details and at the top of the song's menu. Songs you made yourself never get one.
+- Click the tag to go where it came from: Messages opens at that chat, scrolled to the message it came in and lit up, or the Feed opens the post or thread. Right-click the tag (or its arrow) for View profile, Message them and Remove tag. Remove tag is also in the song's menu.
+- If the message or post is gone (deleted, disappeared, a chat you left), Compass Music Player says so and offers their profile instead. If you blocked them or they blocked you, the name still shows but their profile and chats don't open.
+- The tag stays when you move, duplicate or add the song to a project, and your phone and the web show it too (tap it for their profile or Remove tag). A project exported as a release zip writes it into each song's comment tag.
+- The tag is only in your own library, like the song itself: it keeps who sent it and where, never what the message said.
+- Founder badges: @sxteenways and @tamed have a red badge that says "Founder of Compass" when you point at it; other verified people keep the green one. On desktop, web and phone.
+- Glass Red, like Crystal, starts with flat buttons (3D buttons can still be turned on).
+- CD Creator: clicking off the design (on the print sheet or in 3D) lets go of the selection and hides the transform box. Dragging still box-selects.
+- Vinyl › All parts: turned around, the jacket, spine and sleeves show their plain paper back instead of disappearing.
+- A family can start with just its parent; it shows in the CD Creator right away.
+
+## 2.0.119 · 2026-11-28
+
+- The player bar's waveform shows for songs playing from the cloud or another device too, and for a song that was already in the bar when the app opened.
+- Crystal starts with flat buttons again: switching to another style and back no longer leaves 3D buttons on (Crystal, Classic and Night Shift are flat by default; you can still turn 3D buttons on).
+- Launcher: each DAW's menu has Change location… to pick where its program is. If a DAW or an FL Studio project won't open because the program isn't found, Compass Music Player asks you to find it and then opens it.
+- The player bar's speaker button mutes and unmutes, with a muted icon.
+- Project pages: Library stays highlighted in the sidebar, and a back arrow at the top left returns to the Library.
+- The cover pop-up's scroll direction is reversed.
+- Web and phone: Albums comes before Projects.
+
+## 2.0.118 · 2026-11-27
+
+- Switches with a sliding highlight (like the CD Creator's Template) keep it lined up when the window or a panel changes size.
+- Library and project pages: Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes any change (renames, moves, removes, deletes, status…). Ctrl+A selects every song shown, Esc clears it, Delete removes the selected songs from the project (or deletes them in All songs, after asking), F2 renames, Enter plays. A selected song keeps its highlight while it plays.
+
+## 2.0.117 · 2026-11-27
+
+- Web and phone: Move disc up/down, Remove disc and Match to an Untitled link save again. Before, they were refused and other changes made just after them were lost. If the server ever refuses one change now, only that change is skipped and everything else is saved.
+- The floating Messages panel is frosted glass, so the page behind it (like the song list's buttons) no longer shows through sharply.
+- CD Creator: leave any part of a CD blank. Each panel's Background is now its Insert, with the panel's layers inside it; turn the Insert's eye off (or Leave blank in Simple) and that part has no insert at all. On the 3D case you see straight through the clear plastic there (no front booklet shows the disc), and the CD Player, the viewer and the phone and web show it the same way. Vinyl and cover art are unchanged.
+- CD Creator: print files and CD kits leave a blank panel out instead of printing an empty page, and a blank spine stays empty on the tray card.
+- Feed: you can attach any digital album you own to a post, even one that isn't listed in the Store (Post used to do nothing with it).
+- Error messages show big in the middle of the screen for 5 seconds over a dimmed app, then move to the bottom-right corner for 5 more (click to skip to the corner). Other notes, like "Posted", show next to what you clicked.
+
+## 2.0.116 · 2026-11-27
+
+- Phone: rename a project and open its settings from the ⋯ on the project's page. The name box (Rename, New folder and others) now shows properly on phones instead of appearing behind the page.
+- Convert & download works straight away: Compass Music Player gets the link tool in the background soon after it opens, so the first link no longer waits for it.
+- Convert & download saves to a folder on this computer by default (opened from a project, it still picks that project).
+
 ## 2.0.115 · 2026-11-27
 
 - Messages: reply to a message (the quote shows above your reply; click it to jump to the original), react with emoji (up to three per message, shown under it), and forward messages to other chats. Forwards say who wrote them, unless that person turned off "Name me on forwards" in Settings › Notifications.

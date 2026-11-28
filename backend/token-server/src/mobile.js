@@ -4,6 +4,7 @@
 // Playing (bh-stream): songs play from their MP3 streaming copy (s:<key>) when the desktop has made one (plinks); downloads and
 // zips always get the original, and an MP3 original is saved as a WAV made in the browser (src/wav.js).
 import { wavBytes, mp3Rate, toWav } from './wav.js';
+import { E2E_PAGE } from './e2e-page.js'; // bh-web-messages: shared/e2e.js as a page script (window.CompassE2E), made by scripts/e2e-page.mjs
 import { inkGuardJS } from './inkguard.js'; // bh-contrast: text checks the background it sits on
 export const mobilePage = cfg => `<!doctype html><html lang="en" data-skin="crystal" data-tone="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -264,6 +265,12 @@ html[data-skin="dk"] #dsw { --hl: #78bcff; } html[data-skin="dk"][data-tone="lig
 .dsw-disc.on { animation-play-state: running; } @keyframes dswSpin { to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { .dsw-disc { animation: none; } }
 .dsw-title { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere; }
 .dsw-meta { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink2); }
+/* source tags (bh-srctag): who a song came from */
+.srcchip { display: inline-flex; align-items: center; gap: 6px; flex: none; max-width: 210px; min-width: 0; margin-left: 8px; padding: 2px 9px 2px 3px; border-radius: 999px; background: var(--btn, var(--panel2)); box-shadow: var(--btnsh, none); color: var(--ink); font: 700 13px Arial, Helvetica, sans-serif; text-align: left; cursor: pointer; vertical-align: middle; }
+.srcchip > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink) !important; text-align: left !important; }
+.srcchip .srcav { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: center/cover no-repeat #3a5f8a; color: #fff; font: 800 10px Arial, sans-serif; font-style: normal; }
+.srcchip.src-ds { margin: 10px auto 0; padding: 4px 12px 4px 4px; font-size: 15px; max-width: 300px; } .srcchip.src-ds .srcav { width: 22px; height: 22px; }
+.songs li em.srcwrap { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; font-style: normal; } .songs li em.srcwrap b { max-width: 100%; } .songs li em.srcwrap .srcchip { margin-left: 0; }
 /* the waveform on a see-through glass strip: an edge and a sheen, no shadow and no blur of its own */
 .dsw-strip { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 8px; padding: 11px 13px 9px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.13); }
 html[data-tone="light"] .dsw-strip { background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.38)); border-color: rgba(20,30,45,.14); }
@@ -851,6 +858,7 @@ html[data-tone="light"] .ap-hero { -webkit-mask-image: linear-gradient(180deg, #
 .pcrop-act { display: flex; justify-content: flex-end; gap: 8px; }
 .pcrop-act .pcrop-ok { background: linear-gradient(#ffffff, #d6dce4 48%, #b5bfcb 52%, #e6eaef); color: #0b0f17; border-color: #8792a3; }
 .aed-hm { width: 40px; height: 50px; border-radius: 8px; background: center/cover; flex: none; }
+.founder .seal, .founder svg { color: #e5484d !important; } /* founders: a red badge */
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
@@ -858,6 +866,7 @@ html[data-tone="light"] .ap-hero { -webkit-mask-image: linear-gradient(180deg, #
 <div id="np" hidden></div><div id="cd" hidden></div><div id="sheet" hidden></div>
 <audio id="audio" preload="metadata"></audio>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>${E2E_PAGE}</script>
 <script>var __name = __name || (f => f); /* the worker bundler wraps copied functions in __name(...) */
 /* bh-stream: WAV downloads (src/wav.js) */
 ${wavBytes.toString()}
@@ -1108,7 +1117,7 @@ function render() { renderNav(); mini();
   renderLibrary(); }
 function renderLibrary() {
   if (st.folder && !colOf(st.folder)) st.folder = null; /* disbanded or deleted meanwhile */
-  const f = st.folder && colOf(st.folder), all = items(), chips = [['projects', 'Projects'], ['albums', 'Albums']];
+  const f = st.folder && colOf(st.folder), all = items(), chips = [['albums', 'Albums'], ['projects', 'Projects']]; /* owner: Albums first on web and phone */
   let L = f ? all : all.filter(x => x.grp === (st.chip === 'albums' ? 'albums' : 'projects'));
   L = f ? sorted(L) : st.chip === 'albums' ? [...sorted(L.filter(x => x.kind === 'dig')), ...sorted(L.filter(x => x.kind !== 'dig'))] : sorted(L); /* albums: digital albums first, then local ones */ const sortName = { recent: 'Recents', name: 'Name', artist: 'Artist' }[st.sort];
   V.innerHTML = (f ? '<button class="back" data-up="1">' + I.chevL + ' ' + esc(f.parent && colOf(f.parent) ? colOf(f.parent).name : 'Library') + '</button>' + fHero(f) : header('Music Player', edNewBtn())) /* bh-folders: icon, name, Play, Shuffle, Share */
@@ -1127,7 +1136,11 @@ function srvSearch(q) { const S0 = st.sr; if (!q.trim()) { clearTimeout(srvSearc
     try { const j = await api('/v1/search?type=all&q=' + encodeURIComponent(q)); if (st.sr !== R) return; R.users = j.users || []; R.posts = j.posts || []; R.more = !!j.moreUsers; R.next = j.next || null; R.err = null; }
     catch (e) { if (st.sr !== R) return; R.users = []; R.posts = []; R.err = e.status === 503 ? 'Search isn’t available yet' : e.message; }
     R.busy = false; if (st.tab === 'search' && !st.acct && !st.uview) srPaint(); }, 250); }
-function pplRow(x) { return '<div class="ppl"><button class="ppl-m" data-uh="' + esc(x.handle) + '">' + avHTML(x.avatar, x.name || x.handle) + '<span><b>' + esc(x.name || x.handle) + (x.verified ? ' ' + icn(I.seal, 15) : '') + '</b><small>@' + esc(x.handle) + (x.artist ? ' · ' + esc(x.artist) : '') + '</small></span></button>'
+/* verification: the founders (@sxteenways and @tamed) get a red badge, "Founder of Compass"; everyone else who is verified gets the green one (owner) */
+const FOUNDERS = ['sxteenways', 'tamed'];
+function vSealM(x, n, cls) { if (!x) return ''; const f = !!(x.founder || FOUNDERS.includes(String(x.handle || '').toLowerCase())); if (!f && !x.verified) return ''; const t = f ? 'Founder of Compass' : 'Verified';
+  return '<span class="' + (cls || 'vs') + (f ? ' founder' : '') + '" title="' + t + '" aria-label="' + t + '">' + icn(I.seal, n) + '</span>'; }
+function pplRow(x) { return '<div class="ppl"><button class="ppl-m" data-uh="' + esc(x.handle) + '">' + avHTML(x.avatar, x.name || x.handle) + '<span><b>' + esc(x.name || x.handle) + ' ' + vSealM(x, 15) + '</b><small>@' + esc(x.handle) + (x.artist ? ' · ' + esc(x.artist) : '') + '</small></span></button>'
   + (x.me ? '<span class="pf-fy">You</span>' : x.friend ? '<span class="pf-fy fr">Friends</span>' : x.followsYou ? '<span class="pf-fy">Follows you</span>' : '')
   + (x.me || !auth.currentUser ? '' : '<button class="btn sm ppl-fol' + (x.following ? ' on' : '') + '" data-ufol="' + esc(x.handle) + '">' + (x.following === 'ok' ? 'Following' : x.following === 'pending' ? 'Requested' : x.followsYou ? 'Follow back' : 'Follow') + '</button>') + '</div>'; }
 function pplWire(root, list, repaint) { root.querySelectorAll('[data-uh]').forEach(b => b.onclick = () => rGo('#/u/' + encodeURIComponent(b.dataset.uh)));
@@ -1216,7 +1229,7 @@ function renderProject(id) {
   clearTimeout(st.haveT); if (missing) st.haveT = setTimeout(() => { if (st.proj === id) { st.haveAt = 0; renderProject(id); } }, 5000);
   V.innerHTML = '<div class="phead"><button class="back" data-back="1">' + I.chevL + ' ' + (st.folder ? esc((colOf(st.folder) || {}).name || 'Folder') : 'Library') + '</button><button class="ib" id="pmore" aria-label="Project menu" title="More">' + I.more + '</button></div><div class="alb"><span class="art" style="' + colArt(c) + '"></span>' + logoImg(c, 'plogo') + '<h2>' + esc(c.name) + '</h2><p>' + esc((c.artists && c.artists[0]) || '') + (c.artists && c.artists[0] ? ' · ' : '') + T.length + (T.length === 1 ? ' song' : ' songs') + (missing ? ' · <span class="upl">' + (off ? (st.asked[id] ? 'waiting for your computer' : missing + ' on your computer · Computer offline') : missing + ' still uploading') + '</span>' : rel && local ? ' · <span class="upl hubon">On your computer · available while it is on</span>' : '') + '</p>'
     + '<div class="acts">' + (T.length > missing ? '<button class="rkey" id="dla" aria-label="Download" title="Download">' + I.dl + '</button><button class="rplay" id="pl" aria-label="Play" title="Play">' + I.play.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '</button><button class="rkey cdk" id="cdv" aria-label="CD Player" title="CD Player">' + I.mp.replace(/width="\\d+" height="\\d+"/, 'width="22" height="22"') + '<span>CD</span></button>' : '') + (off && missing ? '<button class="btn ghost" id="ask">' + (st.asked[id] ? 'Requested' : 'Request from computer') + '</button>' : '') + (T.length > missing ? shwBtn('project', id, id, 'rkey', 'Share') : '') + '</div>'
-    + discGroups(c, T).map(g => (g.name ? '<p class="disc-h"><button class="disc-play" data-ps="' + T.indexOf(g.list.find(ready) || g.list[0]) + '" aria-label="Play ' + esc(g.name) + '">' + I.mp + '</button>' + esc(g.name) + '</p>' : '') + '<ol class="songs">' + g.list.map((t, n) => { const i = T.indexOf(t); return '<li class="has-more ' + (Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t) ? 'on' : '') + (ready(t) ? '' : ' wait') + '"><button data-ps="' + i + '" ' + (ready(t) ? '' : 'disabled') + '><span>' + (n + 1) + '</span><b>' + esc(t.title) + '</b>' + (cl(t) ? '<span></span>' : ready(t) ? '<small class="upl hubon">On your computer</small>' : '<small class="upl">' + (off ? 'Computer offline' : 'Uploading…') + '</small>') + '</button>' + (ready(t) ? '<button class="sdl" data-pdl="' + i + '" aria-label="Download ' + esc(t.title) + '">' + I.dl + '</button>' : '<span></span>') + (ready(t) ? shwBtn('track', t.id, id, 'sshr', 'Share ' + t.title) : '') + '<button class="smore" data-pmore="' + i + '" aria-label="Details for ' + esc(t.title) + '" title="Details">' + I.more + '</button></li>'; }).join('') + '</ol>').join('') + '</div>' + cutsHTML(c);
+    + discGroups(c, T).map(g => (g.name ? '<p class="disc-h"><button class="disc-play" data-ps="' + T.indexOf(g.list.find(ready) || g.list[0]) + '" aria-label="Play ' + esc(g.name) + '">' + I.mp + '</button>' + esc(g.name) + '</p>' : '') + '<ol class="songs">' + g.list.map((t, n) => { const i = T.indexOf(t); return '<li class="has-more ' + (Q.rel === 'p:' + id && Q.list[Q.i] && Q.list[Q.i].k === tkey(t) ? 'on' : '') + (ready(t) ? '' : ' wait') + '"><button data-ps="' + i + '" ' + (ready(t) ? '' : 'disabled') + '><span>' + (n + 1) + '</span>' + (srcOf(t) ? '<em class="srcwrap"><b>' + esc(t.title) + '</b>' + srcChip(t, '') + '</em>' : '<b>' + esc(t.title) + '</b>') + (cl(t) ? '<span></span>' : ready(t) ? '<small class="upl hubon">On your computer</small>' : '<small class="upl">' + (off ? 'Computer offline' : 'Uploading…') + '</small>') + '</button>' + (ready(t) ? '<button class="sdl" data-pdl="' + i + '" aria-label="Download ' + esc(t.title) + '">' + I.dl + '</button>' : '<span></span>') + (ready(t) ? shwBtn('track', t.id, id, 'sshr', 'Share ' + t.title) : '') + '<button class="smore" data-pmore="' + i + '" aria-label="Details for ' + esc(t.title) + '" title="Details">' + I.more + '</button></li>'; }).join('') + '</ol>').join('') + '</div>' + cutsHTML(c);
   cutsWire(c); /* bh-addlib */ $('#pmore').onclick = () => phoneProjMenu(c, T.filter(ready)); if ($('#pl')) { $('#pl').onclick = () => { if (pageLive()) return A.paused ? A.play() : A.pause(); playCol(c, Math.max(0, T.findIndex(ready))); }; paintPl(); $('#cdv').onclick = () => openCD(discFor('col:' + id)); $('#dla').onclick = () => downloadCol(c, T.filter(ready)); }
   dawWire(T); try { plinks(T.filter(ready).map(tkey)).catch(() => {}); } catch (e) { } V.querySelectorAll('[data-ps]').forEach(b => b.onclick = () => playCol(c, +b.dataset.ps)); V.querySelectorAll('[data-pdl]').forEach(b => b.onclick = () => downloadCol(c, [T[+b.dataset.pdl]])); V.querySelectorAll('[data-pmore]').forEach(b => b.onclick = () => songMenu(c, T[+b.dataset.pmore])); /* ⋯: the song menu, the same as on a computer and the desktop app (bh-trackmenu); Details… is in it */
   if ($('#ask')) $('#ask').onclick = async () => { // the songs are only on a computer: ask it to send them to the cloud on its next sync
@@ -1365,7 +1378,7 @@ function dswMain(c, t) {
   const row = (k, icon, label, small, more, cls) => '<button class="dsw-row' + (cls ? ' ' + cls : '') + '" data-dsw="' + k + '"><span class="dsw-ik">' + icon + '</span><span>' + esc(label) + '</span>' + (small ? '<small>' + esc(small) + '</small>' : '') + (more ? DSWI.chev : '') + '</button>';
   const card = rows => rows.filter(Boolean).length ? '<div class="dsw-grp">' + rows.filter(Boolean).join('') + '</div>' : '';
   const ready = dswReady(t), can = dswCan(), qOk = ready && !dswOn(), cur = dswCur(t), meta = [cur.dur || t.dur ? dswLen(cur.dur || t.dur) : '', dswKey(t.key), t.bpm ? t.bpm + ' BPM' : ''].filter(Boolean).join(' • ');
-  return '<div class="dsw-main"><section class="dsw-l"><button class="ib dsw-x" data-dsw="close" aria-label="Close">' + I.x + '</button><span class="dsw-cd" aria-hidden="true"><span class="dsw-disc cmark' + (dswOn() && !A.paused ? ' on' : '') + '" style="--m:' + cmarkMask() + '"></span></span><h2 class="dsw-title">' + esc(t.title) + '</h2><p class="dsw-meta">' + esc(meta) + '</p>'
+  return '<div class="dsw-main"><section class="dsw-l"><button class="ib dsw-x" data-dsw="close" aria-label="Close">' + I.x + '</button><span class="dsw-cd" aria-hidden="true"><span class="dsw-disc cmark' + (dswOn() && !A.paused ? ' on' : '') + '" style="--m:' + cmarkMask() + '"></span></span><h2 class="dsw-title">' + esc(t.title) + '</h2><p class="dsw-meta">' + esc(meta) + '</p>' + srcChip(t, 'src-ds')
     + '<div class="dsw-strip"><canvas class="dsw-wave" aria-label="Waveform"></canvas><p class="dsw-file">' + esc(ready ? (cur.orig ? 'Original' : cur.name) + ' · ' + String(cur.ext || t.ext || 'mp3').toUpperCase() : 'Still on your computer') + '</p></div>'
     + '<button class="btn ghost dsw-more" data-dsw="info">More info</button></section><section class="dsw-r"><h3 class="dsw-h">Details</h3><div class="dsw-menu">'
     + (ready && typeof openShareW === 'function' ? '<div class="dsw-grp"><div class="dsw-row dsw-share"><button data-dsw="share"><span class="dsw-ik">' + DSWI.share + '</span><span>Share</span></button><button class="btn ghost" data-dsw="copylink">' + DSWI.link + ' Copy link</button></div></div>' : '')
@@ -1676,7 +1689,10 @@ const fmt = s => { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + Str
 function discs() { return sorted(items().filter(x => x.kind !== 'folder')).map(x => discFor(x.kind + ':' + x.id)).filter(Boolean); }
 function discFor(k) { const [kind, ...r] = String(k).split(':'), id = r.join(':');
   if (kind === 'dig') { const t = (st.mine || []).find(m => m.release === id); if (!t || sealedT(t)) return null; /* sealed albums are not discs yet */ return { key: 'dig:' + id, rel: id, title: t.title, artist: t.artist, art: "background-image:url('" + coverUrl(id) + "')", songs: t.files.filter(n => !isImg(n)).map(song), back: '/v1/store/' + encodeURIComponent(id) + '/cd/tray', kit: (() => { const r = (st.store || []).find(x => x.id === id); return r && r.cdkit && r.cdkit.keys ? { keys: r.cdkit.keys, base: '/v1/store/' + encodeURIComponent(id) + '/cd/' } : null; })(), model: (() => { const r = (st.store || []).find(x => x.id === id); return !st.store || (r && r.cdkit && r.cdkit.model) || !r ? '/v1/store/' + encodeURIComponent(id) + '/cd/model' : null; })(), play: i => playAlbum(t, i) }; }
-  const c = colOf(id); if (!c) return null; return { key: 'col:' + id, rel: 'p:' + id, title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), songs: colTracks(c).map(t => t.title), back: null, artKey: c.cover ? 'art:' + c.cover : null, model: () => links(['cd3d:' + id], true).then(L => L['cd3d:' + id] || null).catch(() => null), modelKey: 'cd3d:' + id, vin: vinOf(c), play: i => playCol(c, i) }; } // the desktop app uploads each project's real case (and its vinyl: vinOf)
+  const c = colOf(id); if (!c) return null; return { key: 'col:' + id, rel: 'p:' + id, title: c.name, artist: (c.artists && c.artists[0]) || '', art: colArt(c), songs: colTracks(c).map(t => t.title), back: null, artKey: c.cover ? 'art:' + c.cover : null, model: () => links(['cd3d:' + id], true).then(L => L['cd3d:' + id] || null).catch(() => null), modelKey: 'cd3d:' + id, vin: vinOf(c), blank: blankOf(c), play: i => playCol(c, i) }; }
+/* bh-blank-panels: the CD parts left blank on the computer (their Insert turned off). The computer's model already leaves them out;
+   the case made here from the cover (before that model is in the cloud) leaves them out too: no booklet, no inside, no back card, a bare silver disc */
+function blankOf(c) { const D = st.cloud && st.cloud.cd && st.cloud.cd.designs && st.cloud.cd.designs[c.id]; return D ? ['front', 'inside', 'tray', 'disc'].filter(k => D[k] && D[k].off === true) : []; } // the desktop app uploads each project's real case (and its vinyl: vinOf)
 /* bh-mvinyl: a project with a vinyl and a main format (Project details on the computer) has a CD | Vinyl switch. The computer sends the vinyl's 3D
    jacket as cd3dv:<id> and names it in the library list (vinyl3d); until it is there, a jacket is made here from the cover. Blank main format: CD only. */
 function vinOf(c) { if (!c) return null; const m = c.mainFmt === 'vinyl' ? 'vinyl' : 'cd'; /* owner: any project with a vinyl can switch; Main format only picks which shows first */ const D = st.cloud && st.cloud.cd && st.cloud.cd.designs, k = 'cd3dv:' + c.id;
@@ -1708,17 +1724,17 @@ function texFrom(url, fallbackStyle, alt) { return new Promise(res => { const T3
   (async () => { for (const u of [url, alt]) { if (!u) continue; try { return done(await get(u)); } catch (e) { console.warn('cd art', u, e.message); } } paint(); })(); }); } // the panel, else the cover, else the album's colors
 async function jewelCase(d) {
   let art = imgOf(d.art); if (d.artKey) { try { art = (await links([d.artKey], true))[d.artKey] || art; } catch (e) { } } /* a fresh link: the one from when the page opened may have expired */
-  const T3 = THREE, W = 14.2, H = 12.5, K = d.kit || {}, has = k => K.keys && K.keys.includes(k) && K.base;
+  const T3 = THREE, W = 14.2, H = 12.5, K = d.kit || {}, has = k => K.keys && K.keys.includes(k) && K.base, B = new Set(d.blank || []);
   /* the CD editor's printed panels when the release has them (front booklet, tray card, disc face, inside), the cover otherwise */
   const cover = await texFrom(has('front') ? K.base + 'front' : art, d.art, art), back = await texFrom(has('tray') ? K.base + 'tray' : null, d.art, art), discArt = has('disc') ? await texFrom(K.base + 'disc', d.art, art) : null, inside = has('inside') ? await texFrom(K.base + 'inside', d.art, art) : null;
   const root = new T3.Group(), clear = new T3.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .06, transparent: true, opacity: .22, clearcoat: 1, clearcoatRoughness: .05, side: T3.DoubleSide, depthWrite: false });
   const black = new T3.MeshStandardMaterial({ color: 0x0d0e10, roughness: .55, metalness: .1 }), paper = m => new T3.MeshStandardMaterial({ map: m, roughness: .62, metalness: 0 });
   const tray = new T3.Mesh(new T3.BoxGeometry(W, H, .62), black); tray.position.z = -.31; root.add(tray);
-  const backCard = new T3.Mesh(new T3.PlaneGeometry(W - .5, H - .3), paper(back)); backCard.rotation.y = Math.PI; backCard.position.z = -.63; root.add(backCard);
+  if (!B.has('tray')) { const backCard = new T3.Mesh(new T3.PlaneGeometry(W - .5, H - .3), paper(back)); backCard.rotation.y = Math.PI; backCard.position.z = -.63; root.add(backCard); }
   const spine = new T3.Mesh(new T3.BoxGeometry(.5, H, .62), new T3.MeshStandardMaterial({ color: 0x1a1c20, roughness: .4 })); spine.position.set(-W / 2 + .25, 0, -.31); root.add(spine);
   // the disc: printed with the cover, a clear hub
   const discTex = discArt || cover.clone(); discTex.needsUpdate = true; const disc = new T3.Group(); disc.name = 'Disc';
-  const face = new T3.Mesh(new T3.CircleGeometry(5.9, 96), paper(discTex)); face.position.z = .07; disc.add(face);
+  const face = new T3.Mesh(new T3.CircleGeometry(5.9, 96), B.has('disc') ? new T3.MeshStandardMaterial({ color: 0xc9ccd2, metalness: .9, roughness: .25 }) : paper(discTex)); face.position.z = .07; disc.add(face);
   const edge = new T3.Mesh(new T3.CylinderGeometry(5.9, 5.9, .12, 96, 1, true), new T3.MeshStandardMaterial({ color: 0xc9ccd2, metalness: .9, roughness: .25 })); edge.rotation.x = Math.PI / 2; disc.add(edge);
   const hub = new T3.Mesh(new T3.CircleGeometry(1.1, 48), new T3.MeshStandardMaterial({ color: 0x9aa0a8, metalness: .6, roughness: .3, transparent: true, opacity: .85 })); hub.position.z = .075; disc.add(hub);
   const hole = new T3.Mesh(new T3.CircleGeometry(.4, 32), black); hole.position.z = .08; disc.add(hole);
@@ -1726,8 +1742,8 @@ async function jewelCase(d) {
   // the lid: hinged on the left, clear plastic with the cover insert under it
   const lidPivot = new T3.Group(); lidPivot.name = 'Lid'; lidPivot.position.set(-W / 2, 0, .2); root.add(lidPivot);
   const lid = new T3.Mesh(new T3.BoxGeometry(W, H, .26), clear); lid.position.set(W / 2, 0, .13); lidPivot.add(lid);
-  const insert = new T3.Mesh(new T3.PlaneGeometry(W - .9, H - .35), paper(cover)); insert.position.set(W / 2 + .3, 0, .005); lidPivot.add(insert);
-  if (inside) { const ins = new T3.Mesh(new T3.PlaneGeometry(W - .9, H - .35), paper(inside)); ins.rotation.y = Math.PI; ins.position.set(W / 2 + .3, 0, .002); lidPivot.add(ins); } // the booklet's inside shows when the case opens
+  if (!B.has('front')) { const insert = new T3.Mesh(new T3.PlaneGeometry(W - .9, H - .35), paper(cover)); insert.position.set(W / 2 + .3, 0, .005); lidPivot.add(insert); }
+  if (inside && !B.has('inside')) { const ins = new T3.Mesh(new T3.PlaneGeometry(W - .9, H - .35), paper(inside)); ins.rotation.y = Math.PI; ins.position.set(W / 2 + .3, 0, .002); lidPivot.add(ins); } // the booklet's inside shows when the case opens
   const hinge = new T3.Mesh(new T3.BoxGeometry(.55, H, .3), new T3.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .5, roughness: .2, clearcoat: 1 })); hinge.position.set(.28, 0, .13); lidPivot.add(hinge);
   const q = y => new T3.Quaternion().setFromEuler(new T3.Euler(0, y, 0)).toArray();
   const anims = [new T3.AnimationClip('Take disc out', 2, [new T3.QuaternionKeyframeTrack('Lid.quaternion', [0, .9], [...q(0), ...q(-1.95)]), new T3.VectorKeyframeTrack('Disc.position', [0, .9, 1.45, 2], [.25, 0, .02, .25, 0, .02, 7.5, 0, 2.6, 15, 0, .45])])];
@@ -1872,7 +1888,7 @@ const cdG = { q: '', sort: localStorage.getItem('cdsort') || 'recent', f: 'all' 
 function openDiscs() { cdD = null; const c = $('#cd'); cdBgPaint(c); c.hidden = false; c.classList.add('grid-on'); renderNav(); c.onpointerdown = c.onpointermove = c.onpointerup = null; onresize = null;
   c.innerHTML = '<div class="cdg-top"><button class="ib x" aria-label="Close">' + I.x + '</button><b class="cdg-h">' + (cdA ? esc(cdA.name) + '<small class="cdg-sub">CD Player</small>' : 'All discs') + '</b><span class="grow"></span></div>'
     + '<div class="cdg-tools"><input id="cdgq" type="search" placeholder="Search discs" value="' + esc(cdG.q) + '" autocomplete="off"><select id="cdgs" aria-label="Sort">' + [['recent', 'Recent'], ['name', 'Name'], ['artist', 'Artist']].map(([k, l]) => '<option value="' + k + '"' + (cdG.sort === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>'
-    + (cdA ? '' : '<div class="chips cdg-f">' + [['all', 'All discs'], ['projects', 'Projects'], ['albums', 'Albums']].map(([k, l]) => '<button class="chip' + (cdG.f === k ? ' on' : '') + '" data-cdf="' + k + '">' + l + '</button>').join('') + '</div>') + '<div class="cdg" id="cdg"></div>';
+    + (cdA ? '' : '<div class="chips cdg-f">' + [['all', 'All discs'], ['albums', 'Albums'], ['projects', 'Projects']].map(([k, l]) => '<button class="chip' + (cdG.f === k ? ' on' : '') + '" data-cdf="' + k + '">' + l + '</button>').join('') + '</div>') + '<div class="cdg" id="cdg"></div>';
   const paint = () => { const q = cdG.q.trim().toLowerCase(), by = cdG.sort;
     let L = items().filter(x => x.kind !== 'folder').filter(x => cdG.f === 'all' || x.grp === cdG.f).filter(x => !q || (x.title + ' ' + (x.sub || '')).toLowerCase().includes(q));
     L = [...L].sort((a, b) => by === 'name' ? a.title.localeCompare(b.title) : by === 'artist' ? (a.sub || '').localeCompare(b.sub || '') : (b.when || 0) - (a.when || 0));
@@ -1959,6 +1975,7 @@ function edApply(L, o) { L.cols = L.cols || []; L.tracks = L.tracks || []; if (F
     case 'deleteProject': if (c) { L.cols = L.cols.filter(x => x !== c); L.cols.forEach(x => { if (Array.isArray(x.kids)) x.kids = x.kids.filter(k => k !== c.id); }); } break;
     case 'addTrack': if (o.track) { if (!L.tracks.some(x => x.id === o.track.id)) L.tracks.push({ status: 'demo', versions: [], ...o.track }); if (c) { c.tracks = c.tracks || []; if (!c.tracks.includes(o.track.id)) c.tracks.push(o.track.id); if (o.disc && (c.discs || []).length > 1 && c.discs.some(d => d.id === o.disc)) { discs(); c.discOf[o.track.id] = o.disc; } } } break;
     case 'renameTrack': if (t) t.title = o.title; break;
+    case 'clearSource': if (srcOf(t)) t.from = null; break; /* bh-srctag: Remove tag */
     /* bh-addlib: a song added from a share link; the drawer of songs made for a project that aren't on its tracklist (c.cuts) */
     case 'importTrack': if (o.track) { if (!L.tracks.some(x => x.id === o.track.id)) L.tracks.push({ status: 'demo', versions: [], ...o.track }); if (c) { c.tracks = c.tracks || []; if (o.cuts) { if (!c.tracks.includes(o.track.id)) { c.cuts = (c.cuts || []).filter(x => x !== o.track.id); c.cuts.push(o.track.id); } } else if (!c.tracks.includes(o.track.id)) { c.tracks.push(o.track.id); c.cuts = (c.cuts || []).filter(x => x !== o.track.id); } } } break;
     case 'moveToCuts': if (c && t) { c.tracks = (c.tracks || []).filter(x => x !== o.trackId); if (c.discOf) delete c.discOf[o.trackId]; c.cuts = (c.cuts || []).filter(x => x !== o.trackId); c.cuts.push(o.trackId); } break;
@@ -1988,9 +2005,15 @@ async function edToLib(batch) { /* no computer has saved a library yet: the web 
 async function edFlush() { if (ED.busy || !ED.q.length || !auth.currentUser) return edStatus(); ED.busy = true; edStatus();
   try { while (ED.q.length) { const batch = ED.q.slice(0, 100);
       try { if (ED.web) await edToLib(batch); else await edCall('POST', '/v1/cloud/edits', { ops: batch }); ED.q.splice(0, batch.length); edKeep(); ED.fail = 0; }
-      catch (e) { if (e.status === 400 || e.status === 409 || e.status === 413) { ED.q.splice(0, batch.length); edKeep(); ED.warn = e.status === 409 ? e.message : "Some changes could not be saved: " + e.message; report('edits-send', e); st.cloud = null; render(); } /* the cloud said no: show what it has */
+      catch (e) { if (e.status === 400 && batch.length > 1 && !ED.web) { if (await edOneByOne(batch)) continue; break; } /* one bad change refused the batch: send them one at a time so only that one is dropped */
+        if (e.status === 400 || e.status === 409 || e.status === 413) { ED.q.splice(0, batch.length); edKeep(); ED.warn = e.status === 409 ? e.message : "Some changes could not be saved: " + e.message; report('edits-send', e); st.cloud = null; render(); } /* the cloud said no: show what it has */
         else { ED.fail++; clearTimeout(ED.retry); ED.retry = setTimeout(edFlush, Math.min(30e3, 2e3 * ED.fail)); } break; } } }
   finally { ED.busy = false; edStatus(); } }
+/* a batch the cloud refused (400): each change on its own; a refused one is dropped and reported, the rest are kept. true = all sent */
+async function edOneByOne(batch) { const bad = [];
+  for (const o of batch) { try { await edCall('POST', '/v1/cloud/edits', { ops: [o] }); } catch (e) { if (e.status !== 400 && e.status !== 413) { ED.fail++; clearTimeout(ED.retry); ED.retry = setTimeout(edFlush, Math.min(30e3, 2e3 * ED.fail)); return false; } bad.push(o.op); report('edits-send', e); }
+    const i = ED.q.indexOf(o); if (i >= 0) ED.q.splice(i, 1); edKeep(); }
+  if (bad.length) { ED.warn = 'One change could not be saved (' + bad.join(', ') + '). Everything else was saved.'; render(); } ED.fail = 0; return true; }
 function edStatus() { const e = $('#edst'); if (!e) return; e.textContent = ED.q.length ? (ED.fail ? 'Not saved yet. Trying again…' : 'Saving…') : ED.saidSaved ? 'All changes saved' : ''; if (ED.q.length) ED.saidSaved = true; }
 addEventListener('online', () => edFlush());
 
@@ -2086,7 +2109,7 @@ function renderProjectWide(id) {
   const ST = { demo: 'Demo', unmixed: 'Unmixed', final: 'Final' }, len = t => { const d = (dswCur(t) || {}).dur || t.dur; return d ? fmt(d) : ''; }; /* the desktop's columns: #, Title (with artist), Status, Date, Length */
   const row = (t, n) => { const i = T.indexOf(t), ok = ready(t), pub = t.vis === 'public' || t.vis === 'link' || t.shared === true, s = ST[t.status] ? t.status : 'demo';
     return '<li class="pw-row' + (on(t) ? ' on' + (A.paused ? ' paused' : '') : '') + (ok ? '' : ' wait') + '" data-tid="' + esc(t.id) + '"' + (can ? ' draggable="true"' : '') + '><button class="pw-n" data-pwplay="' + i + '"' + (ok ? '' : ' disabled') + ' aria-label="Play ' + esc(t.title) + '"><span class="nn">' + n + '</span><span class="pi">' + I.play + '</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>'
-      + '<div class="pw-tt" data-pwt="' + i + '"><span class="pw-tl"><b>' + esc(t.title) + '</b>' + dawTag(t) + (pub ? '<span class="pw-glb" title="Shared">' + EI.globe + '</span>' : '') + '</span><small>' + esc(ok ? t.artist || artist : off ? 'On your computer' : 'Uploading…') + '</small></div>'
+      + '<div class="pw-tt" data-pwt="' + i + '"><span class="pw-tl"><b>' + esc(t.title) + '</b>' + dawTag(t) + srcChip(t, '') + (pub ? '<span class="pw-glb" title="Shared">' + EI.globe + '</span>' : '') + '</span><small>' + esc(ok ? t.artist || artist : off ? 'On your computer' : 'Uploading…') + '</small></div>'
       + '<span class="pw-st s-' + s + '">' + ST[s] + '</span><span class="pw-d">' + edDay(t.added) + '</span><span class="pw-len">' + len(t) + '</span>'
       + '<button class="more" data-pwmore="' + esc(t.id) + '" aria-label="More for ' + esc(t.title) + '">' + I.more + '</button></li>'; };
   const uprow = u => '<li class="pw-row up' + (u.state === 'err' ? ' bad' : '') + '" data-up="' + u.id + '"><span class="pw-n">' + (u.state === 'err' ? '!' : u.state === 'ready' ? '' : '<i class="pw-spin"></i>') + '</span><div class="pw-tt"><b>' + esc(u.name) + '</b>' + (u.state === 'err' ? '<small>' + esc(u.err) + '</small>' : '<span class="pw-bar"><i style="width:' + Math.round(u.pct * 100) + '%"></i></span><small>' + edUpTxt(u) + '</small>') + '</div><span></span><span></span><span></span><button class="more" data-upx="' + u.id + '" aria-label="' + (u.state === 'err' ? 'Remove' : 'Cancel upload of') + ' ' + esc(u.name) + '">' + I.x + '</button></li>';
@@ -2246,7 +2269,42 @@ function songVersions(c, t) { const vc = verCan(c), cur = dswCur(t), day = ts =>
   sheet('Versions', dswVers(t).slice().reverse().map(v => ({ label: v.orig ? 'Original' : v.name || 'Version', icon: '<i style="width:20px;flex:none"></i>', on: v.id === cur.id, right: '<span class="si-r"><small>' + esc(day(v.added)) + '</small></span>', disabled: !vc && v.id !== cur.id,
     run: () => { if (!vc || v.id === cur.id) return; edOp({ op: 'setActiveVersion', trackId: t.id, versionId: v.id }); toast('Now using ' + (v.orig ? 'Original' : v.name)); if (st.proj) renderProject(st.proj); dswRe(); } }))
     .concat([{ sep: 1 }], vc ? [{ label: 'Add new version…', icon: DSWI.plus, run: () => { dswOpen(c, t, 'info'); DSW.repl = false; const f = $('#dsw-file'); if (f) f.click(); } }] : [], [{ label: 'Manage versions…', icon: DSWI.sheet, run: () => dswOpen(c, t, 'info') }])); }
+/* source tags (bh-srctag): a song saved from someone's chat message or post (in Compass Music Player on a computer) keeps who sent it in
+   t.from { kind, handle, artist, name, chatId, msgId, postId, threadId, at }: ids and a name only, never the message's words. Its chip shows
+   their artist name, else @username. Tap it: where it came from, View profile, Remove tag. Messages and Feed threads are in
+   Compass Music Player on a computer, so the way to the message is there; a post opens their profile, where it is. Blocks either way
+   (you blocked them, or no such profile for you): the name shows, the profile doesn't open. */
+const SRCK = ['dm', 'group', 'channel', 'post', 'reply'], SRCP = {};
+const srcOf = t => t && t.from && typeof t.from === 'object' && SRCK.indexOf(t.from.kind) >= 0 ? t.from : null;
+const srcName = f => { const P = f.handle && SRCP[f.handle]; return (P && P.artist_on && P.artist) || f.artist || (f.handle ? '@' + f.handle : f.name || 'Someone'); };
+const srcWhere = f => ({ dm: 'Sent to you in a message', group: 'Sent in a group', channel: 'Posted in a channel', reply: 'From a reply in the Feed', post: f.threadId ? 'From a thread in the Feed' : 'From a post in the Feed' })[f.kind];
+const srcTracks = () => (st.cloud && st.cloud.tracks) || [];
+function srcChip(t, cls) { const f = srcOf(t); if (!f) return ''; srcWarm(f.handle); const nm = srcName(f), P = (f.handle && SRCP[f.handle]) || {}, av = P.avatar || '';
+  return '<span class="srcchip' + (cls ? ' ' + cls : '') + '" role="button" tabindex="0" data-srcchip="' + esc(t.id) + '" data-cls="' + esc(cls || '') + '" data-h="' + esc(f.handle || '') + '" title="' + esc(srcWhere(f)) + '" aria-label="' + esc('From ' + nm + '. ' + srcWhere(f)) + '"><i class="srcav"' + (av ? ' style="background-image:url(&quot;' + esc(av) + '&quot;)"' : '') + '>' + (av ? '' : esc(nm.replace(/^@/, '').slice(0, 1).toUpperCase())) + '</i><span>' + esc(nm) + '</span></span>'; }
+function srcWarm(h) { if (!h || SRCP[h] || !auth.currentUser) return; SRCP[h] = { handle: h };
+  api('/v1/u/' + encodeURIComponent(h)).then(j => { SRCP[h] = j.profile || SRCP[h]; document.querySelectorAll('[data-srcchip]').forEach(el => { if (el.dataset.h !== h) return; const t = srcTracks().find(x => x.id === el.dataset.srcchip); if (t) el.outerHTML = srcChip(t, el.dataset.cls || ''); }); }).catch(e => { SRCP[h] = { handle: h, gone: e.status === 404 }; }); }
+async function srcCheck(f) { if (!f.handle) return 'There’s no profile to open for ' + srcName(f) + '.';
+  try { const j = await api('/v1/u/' + encodeURIComponent(f.handle)); SRCP[f.handle] = j.profile || SRCP[f.handle]; return j.profile && j.profile.blocked ? 'You blocked ' + srcName(f) + ', so their profile stays closed.' : ''; }
+  catch (e) { if (e.status === 404) SRCP[f.handle] = { handle: f.handle, gone: true }; return e.status === 404 ? srcName(f) + '’s profile isn’t available.' : e.message || 'Couldn’t reach Compass. Try again.'; } }
+async function srcProfile(f) { const why = await srcCheck(f); if (why) return toast(why); const d = $('#dsw'); if (d && !d.hidden) dswClose(); rGo('#/u/' + encodeURIComponent(f.handle)); }
+async function srcPost(f) { /* the post itself is a Feed thread on the computer; here: their profile, where it is, or kindly that it's gone */
+  try { await api('/v1/posts/' + encodeURIComponent(f.postId)); } catch (e) { if (e.status !== 404 && e.status !== 403) return toast(e.message || 'Couldn’t reach Compass');
+    const title = f.kind === 'reply' ? 'That reply is gone' : 'That post is gone', why = f.handle ? await srcCheck(f) : 'none';
+    if (why) return toast(title + '. ' + (why === 'none' ? 'It was deleted, or you can’t see it anymore.' : why));
+    return sheet(title, [{ head: 'It was deleted, or you can’t see it anymore.' }, { label: 'View ' + srcName(f) + '’s profile', icon: I.user, run: () => srcProfile(f) }]); }
+  toast('It’s under Posts on ' + srcName(f) + '’s profile. Tap the tag in Compass Music Player on your computer to go straight to it.'); srcProfile(f); }
+function srcRemove(t) { edOp({ op: 'clearSource', trackId: t.id }); toast('Tag removed from ' + t.title); if (st.proj) renderProject(st.proj); const d = $('#dsw'); if (d && !d.hidden && DSW.t === t && DSW.c) dswOpen(DSW.c, t, DSW.screen); }
+function srcSheet(t) { const f = srcOf(t); if (!f) return; const nm = srcName(f), P = f.handle && SRCP[f.handle], b = !!(P && P.blocked), gone = !!(P && P.gone), msg = f.kind === 'dm' || f.kind === 'group' || f.kind === 'channel', rows = [{ head: srcWhere(f) }];
+  if (msg) rows.push({ label: 'Go to the message', icon: EI.link, run: () => toast('Messages are in Compass Music Player on your computer. Tap the tag there to go to this one.') });
+  else rows.push({ label: f.kind === 'reply' ? 'Open the reply' : f.threadId ? 'Open the thread' : 'Open the post', icon: EI.link, run: () => srcPost(f) });
+  if (f.handle) rows.push({ label: b ? 'View profile (blocked)' : gone ? 'Profile not available' : 'View profile', icon: I.user, disabled: b || gone, run: () => srcProfile(f) });
+  if (auth.currentUser) rows.push({ sep: 1 }, { label: 'Remove tag', icon: I.x, run: () => srcRemove(t) });
+  sheet('From ' + nm, rows); }
+/* a tap on a chip opens its sheet, not the row's play or rename (capture: before the row's own handlers) */
+['click', 'keydown'].forEach(ev => document.addEventListener(ev, e => { const c = e.target instanceof Element && e.target.closest('[data-srcchip]'); if (!c || (ev === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); const t = srcTracks().find(x => x.id === c.dataset.srcchip); if (t) srcSheet(t); }, true));
+['dblclick', 'contextmenu'].forEach(ev => document.addEventListener(ev, e => { const c = e.target instanceof Element && e.target.closest('[data-srcchip]'); if (!c) return; e.preventDefault(); e.stopPropagation(); if (ev === 'contextmenu') { const t = srcTracks().find(x => x.id === c.dataset.srcchip); if (t) srcSheet(t); } }, true));
 function songMenu(c, t) { if (!c || !t) return; const can = edCan(c), ready = dswReady(t), d = dawOf(t), on = songOn(c, t) && !A.paused, cur = dswCur(t), rows = [];
+  if (srcOf(t)) rows.push({ label: 'From ' + srcName(srcOf(t)), icon: I.user, run: () => srcSheet(t) }, { sep: 1 }); /* bh-srctag: who sent it, at the top */
   if (ready) rows.push({ label: on ? 'Pause' : 'Play', icon: on ? I.pause : I.play, run: () => on ? A.pause() : songOn(c, t) && A.paused ? A.play() : playCol(c, colTracks(c).indexOf(t)) });
   if (d) rows.push({ label: 'Open in ' + d.name, icon: d.icon, run: () => dawSheet(t) });
   if (ready) rows.push({ label: 'Add to queue', icon: DSWI.queue, run: () => songQueue(c, t) });
@@ -2261,6 +2319,7 @@ function songMenu(c, t) { if (!c || !t) return; const can = edCan(c), ready = ds
   rows.push({ label: 'Versions', icon: DSWI.vers, right: subR(cur.orig ? 'Original' : cur.name), run: () => songVersions(c, t) });
   if (can) { rows.push({ sep: 1 }); if ((c.tracks || []).includes(t.id)) rows.push({ label: 'Move to undesignated', icon: I.x, run: () => cutsIn(c, t) });
     rows.push({ label: 'Remove from project', icon: I.x, run: () => { edOp({ op: 'removeTrack', colId: c.id, trackId: t.id }); renderProject(c.id); toast('Removed ' + t.title); } }); }
+  if (srcOf(t) && auth.currentUser) rows.push({ label: 'Remove tag', icon: I.x, run: () => srcRemove(t) });
   while (rows.length && rows[rows.length - 1].sep) rows.pop(); while (rows.length && rows[0].sep) rows.shift();
   sheet(c.name, rows.filter((r, k) => !(r.sep && rows[k - 1] && rows[k - 1].sep))); }
 function edProjMenu(c) { const can = edCan(c), rows = [];
@@ -2862,7 +2921,7 @@ function renderArtist() { const h = st.artist, c = artData(h), ar = c.data; mine
   const hero = HU ? '<i class="ap-ph" data-dcno="' + esc(absU(HU)) + '" style="' + bgu(HU) + ';background-position:50% ' + hpos + '%"></i>' : L ? '<i class="ap-ph ap-blur" style="' + bgu(L.cover || coverUrl(L.id)) + '"></i><span class="ap-cov" style="' + bgu(L.cover || coverUrl(L.id)) + '" role="img" aria-label="' + esc(L.title) + '"></span>' : '<i class="ap-ph ap-none"></i>';
   const fo = ar.following, fLab = ar.self ? 'Edit page' : fo === 'ok' ? 'Following' : fo === 'pending' ? 'Requested' : 'Follow', top = S.top === false ? [] : (ar.top || []), cds = (ar.cds || []).length;
   let x = '<div class="ap' + (HU ? '' : ' ap-noimg') + '"' + (acc ? ' style="--apacc:' + acc + '"' : '') + '>' + apBar(ar) + '<div class="ap-hero">' + hero + '</div>'
-    + '<div class="ap-head"><h1 class="ap-name">' + esc(ar.name) + (ar.verified ? '<span class="ap-ver" title="Verified artist" aria-label="Verified artist">' + icn(I.seal, 26) + '</span>' : '') + '</h1>' + (P.tagline ? '<p class="ap-tag">' + esc(P.tagline) + '</p>' : '')
+    + '<div class="ap-head"><h1 class="ap-name">' + esc(ar.name) + vSealM(ar, 26, 'ap-ver') + '</h1>' + (P.tagline ? '<p class="ap-tag">' + esc(P.tagline) + '</p>' : '')
     + '<div class="ap-acts"><span class="ap-k"><button class="rkey" id="apcd" aria-label="CD Player: ' + esc(ar.name) + '’s CDs" title="' + (cds ? 'CD Player: ' + cds + (cds === 1 ? ' CD' : ' CDs') : 'No CDs yet') + '"' + (cds ? '' : ' aria-disabled="true"') + '>' + icn(I.mp, 28) + '</button><small>CD Player</small></span>'
     + '<button class="rplay ap-play" id="applay" aria-label="Play" title="Play">' + icn(I.play, 30) + '</button>'
     + '<span class="ap-k"><button class="rkey' + (fo === 'ok' ? ' on' : '') + '" id="apfol" aria-label="' + fLab + '" title="' + fLab + '"' + (ar.self ? '' : ' aria-pressed="' + !!fo + '"') + (ar.profile || ar.self ? '' : ' aria-disabled="true"') + '>' + (ar.self ? AI.pen : fo ? AI.following : AI.follow) + '</button><small>' + fLab + '</small></span></div>'
@@ -2966,7 +3025,7 @@ function pfRender(o) { const tabs = [['posts', 'Posts'], ['replies', 'Replies'],
     + (o.me ? '<button class="ap-fb" id="pfbmk" aria-label="Bookmarks" title="Bookmarks">' + MI.bm + '</button><button class="ap-fb" data-go="search" aria-label="Search" title="Search">' + I.search + '</button><button class="ap-fb" id="pfset" aria-label="Settings" title="Settings">' + I.gear + '</button>' : '<button class="ap-fb" id="pfshare" aria-label="Share" title="Share">' + I.share + '</button><button class="ap-fb" id="pfmore" aria-label="More" title="More">' + I.more + '</button>') + '</div>'
     + '<div class="pf-ban"' + (o.banner ? ' style="' + bgu(o.banner) + '"' : '') + '>' + (o.me ? '<button class="pf-banpick" id="banpick" aria-label="Change your header picture" title="Change your header picture">' + AI.cam + '</button>' : '') + '</div>'
     + '<div class="pf-row">' + (o.me ? '<button class="av-pick pf-av" id="avpick" title="Change your picture" aria-label="Change your picture">' + avHTML(o.avatar, o.name || o.handle) + '<span class="av-cam" aria-hidden="true">' + icn(AI.cam, 16) + '</span></button>' : '<span class="pf-av">' + avHTML(o.avatar, o.name || o.handle) + '</span>') + '<span class="grow"></span>' + (o.me ? '<button class="btn ghost pf-edit" id="pfedit">Edit profile</button>' : folBtn) + '</div>'
-    + '<h1 class="pf-name">' + esc(o.name || (o.handle ? '@' + o.handle : 'You')) + (o.verified ? '<span class="ap-ver" title="Verified" aria-label="Verified">' + icn(I.seal, 23) + '</span>' : '') + '</h1>'
+    + '<h1 class="pf-name">' + esc(o.name || (o.handle ? '@' + o.handle : 'You')) + vSealM(o, 23, 'ap-ver') + '</h1>'
     + '<p class="pf-h">' + (o.handle ? '@' + esc(o.handle) : o.me ? '<button class="ap-lnk" id="pfpick">Pick a username</button>' : '') + (o.friend ? '<span class="pf-fy fr">Friends</span>' : o.followsYou ? '<span class="pf-fy">Follows you</span>' : '') + (o.priv ? '<span class="pf-fy">Private</span>' : '') + '</p>'
     + (o.bio ? '<p class="pf-bio">' + esc(o.bio) + '</p>' : '')
     + '<p class="pf-meta">' + (o.location ? '<span>' + AI.pin + esc(o.location) + '</span>' : '') + (web ? '<span>' + AI.link + '<a href="' + esc(web) + '" target="_blank" rel="noopener noreferrer">' + esc(webShort(web)) + '</a></span>' : '') + (joined ? '<span>' + AI.cal + 'Joined ' + esc(joined) + '</span>' : '') + '</p>'

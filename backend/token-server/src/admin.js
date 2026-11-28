@@ -654,9 +654,9 @@ const fsErr = x => x.s === 403 ? 'Firestore denied the request. Paste the new ru
 const str = f => Object.fromEntries(Object.entries((f && f.fields) || {}).map(([k, v]) => [k, v.stringValue != null ? v.stringValue : v.integerValue]));
 const me = () => auth.currentUser.uid, NAME_OK = n => /^[a-z0-9_.]{2,20}$/.test(n), clean = n => String(n || '').trim().replace(/^@+/, '').toLowerCase();
 const query = async (coll, field, value) => { const x = await fs(':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: { from: [{ collectionId: coll }], where: { fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: { stringValue: value } } }, limit: 500 } }) }); if (x.s !== 200) throw new Error(fsErr(x)); return (x.j || []).filter(d => d.document).map(d => ({ id: d.document.name.split('/').pop(), ...str(d.document) })); };
-const nameDoc = async n => { const x = await fs('/usernames/' + encodeURIComponent(n)); return x.s === 404 ? null : x.s === 200 ? str(x.j) : Promise.reject(new Error(fsErr(x))); };
-const makeName = async (n, uid, isHeld) => { const x = await fs('/usernames?documentId=' + encodeURIComponent(n), { method: 'POST', body: JSON.stringify({ fields: { uid: { stringValue: uid }, at: { stringValue: new Date().toISOString() }, ...(isHeld ? { held: { stringValue: '1' } } : {}) } }) }); if (x.s !== 200) throw new Error(x.s === 409 ? '@' + n + ' is taken' : fsErr(x)); };
-const dropName = async n => { const x = await fs('/usernames/' + encodeURIComponent(n), { method: 'DELETE' }); if (x.s !== 200 && x.s !== 404) throw new Error(fsErr(x)); };
+const nameDoc = async n => { const x = await fs('/usernames/' + encodeURIComponent(n)); return x.s === 404 ? null : x.s === 200 ? str(x.j) : Promise.reject(new Error('Looking up @' + n + ': ' + fsErr(x))); };
+const makeName = async (n, uid, isHeld) => { const x = await fs('/usernames?documentId=' + encodeURIComponent(n), { method: 'POST', body: JSON.stringify({ fields: { uid: { stringValue: uid }, at: { stringValue: new Date().toISOString() }, ...(isHeld ? { held: { stringValue: '1' } } : {}) } }) }); if (x.s !== 200) throw new Error(x.s === 409 ? '@' + n + ' is taken' : 'Saving the name @' + n + ': ' + fsErr(x)); };
+const dropName = async n => { const x = await fs('/usernames/' + encodeURIComponent(n), { method: 'DELETE' }); if (x.s !== 200 && x.s !== 404) throw new Error('Freeing the name @' + n + ': ' + fsErr(x)); };
 async function resolve(q) { // @username, email or account ID → account ID
   q = String(q || '').trim(); if (!q) throw new Error('Type a username, account ID or email');
   if (q.includes('@') && !q.startsWith('@')) { const r = await query('users', 'email', q.toLowerCase()); if (!r.length) throw new Error('No account with that email'); return r[0].id; }
@@ -666,12 +666,13 @@ async function resolve(q) { // @username, email or account ID → account ID
 /* give a username to an account: takes it from your held names if needed, frees their old one (reserved ones come back to you) */
 async function setName(uid, n) {
   n = clean(n); if (!NAME_OK(n)) throw new Error('Use 2 to 20 letters, numbers, _ or .');
-  const prof = await fs('/users/' + encodeURIComponent(uid)), old = prof.s === 200 ? str(prof.j).username : null;
+  const step = (what, x) => { if (x && x.s && x.s !== 200) throw new Error(what + ': ' + fsErr(x)); return x; }; /* say which step Firestore refused */
+  const prof = await fs('/users/' + encodeURIComponent(uid)), old = prof.s === 200 ? str(prof.j).username : null; if (prof.s === 403) step('Reading their profile', prof);
   const d = await nameDoc(n);
   if (d && d.uid !== uid) { if (d.uid !== me()) throw new Error('@' + n + ' belongs to another account. Change theirs first.'); await dropName(n); }
   if (!d || d.uid !== uid) await makeName(n, uid);
   const x = await fs('/users/' + encodeURIComponent(uid) + '?updateMask.fieldPaths=username&updateMask.fieldPaths=updated', { method: 'PATCH', body: JSON.stringify({ fields: { username: { stringValue: n }, updated: { stringValue: new Date().toISOString() } } }) });
-  if (x.s !== 200) throw new Error(fsErr(x));
+  if (x.s !== 200) throw new Error('Saving @' + n + ' on their profile: ' + fsErr(x));
   if (old && old !== n) { const od = await nameDoc(old).catch(() => null); if (od && od.uid === uid) { await dropName(old); if (BUILTIN.includes(old) && uid !== me()) await makeName(old, me()).catch(() => {}); } }
   return n;
 }
@@ -707,7 +708,7 @@ $('#r-hold').onclick = async () => { const ns = $('#r-add').value.split(/[\\s,]+
   for (const n of ns) { if (!NAME_OK(n)) { bad.push('@' + n + ' (2 to 20 letters, numbers, _ or .)'); continue; } try { await makeName(n, me(), true); done.push('@' + n); } catch (e) { bad.push(e.message); } }
   $('#r-add').value = ''; msg('#rmsg', [done.length ? 'Holding ' + done.join(', ') : '', bad.join('. ')].filter(Boolean).join('. '), !bad.length); loadNames(); };
 $('#r-add').onkeydown = e => { if (e.key === 'Enter') $('#r-hold').click(); };
-$('#r-give').onclick = async () => { try { const uid = await resolve($('#r-to').value), n = await setName(uid, $('#r-name').value); msg('#rmsg', '@' + n + ' now belongs to ' + uid, true); $('#r-name').value = $('#r-to').value = ''; loadNames(); if (acct && acct.uid === uid) findAcct(uid); } catch (e) { msg('#rmsg', e.message); } };
+$('#r-give').onclick = async () => { try { if (!$('#r-name').value.trim()) throw new Error('Type the name to give'); if (!$('#r-to').value.trim()) throw new Error('Type who gets it: their @username, account ID or email'); const uid = await resolve($('#r-to').value), n = await setName(uid, $('#r-name').value); msg('#rmsg', '@' + n + ' now belongs to ' + uid, true); $('#r-name').value = $('#r-to').value = ''; loadNames(); if (acct && acct.uid === uid) findAcct(uid); } catch (e) { msg('#rmsg', e.message); } };
 
 let acct = null;
 const gb = b => (b / 1024 ** 3).toFixed(b < 10 * 1024 ** 3 ? 2 : 0) + ' GB', day = t => new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
