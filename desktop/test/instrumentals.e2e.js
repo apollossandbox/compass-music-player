@@ -50,6 +50,7 @@ function wav(hz, secs = 1, sr = 16000) { const n = Math.round(secs * sr), b = Bu
     await ev(() => { act('cuts-tog', { dataset: { id: S.colId } }); act('inst-tog', { dataset: { id: S.colId } }); }); await sleep(400);
     const rows = await ev(() => [...document.querySelectorAll('#list .cuts-list .row')].map(r => [r.dataset.row, r.querySelector('.meta b').textContent.trim()]));
     ok(JSON.stringify(rows) === JSON.stringify([['cut', 'Left Out'], ['inst', 'Intro Beat (Intro)'], ['inst', 'Loose Beat']]), 'the open drawers list their songs; the instrumental reads "Intro Beat (Intro)"', rows);
+    ok(await ev(id => { const b = document.querySelector(`#list .row[data-id="${id}"] .meta b`); return b.scrollWidth <= b.clientWidth + 1; }, I['Intro Beat']), 'the whole "Intro Beat (Intro)" fits (the drawers span both discs)');
     ok(await ev(id => { const b = document.querySelector(`#list .row[data-id="${id}"] .meta b button.inst-of`); return !!b && b.dataset.id && trk(b.dataset.id).title === 'Intro' && b.tabIndex === 0; }, I['Intro Beat']), 'the bracket is a real, focusable button for the song');
     ok(await ev(id => /Instrumental/.test((document.querySelector(`#list .row[data-row="col"][data-id="${id}"] .inst-chip`) || {}).textContent || ''), I.Intro), 'the song has a small Instrumental label');
     await ev(() => { const d = document.querySelector('#list .drawers'); d.scrollIntoView({ block: 'center' }); }); await sleep(400); await shot('inst-drawers-dark');
@@ -129,7 +130,7 @@ function wav(hz, secs = 1, sr = 16000) { const n = Math.round(secs * sr), b = Bu
     ok(rel && Array.isArray(rel.instrumentals) && rel.instrumentals.some(x => x.title === 'Intro Beat' && x.of[0] === 'Intro' && x.n[0] === 1), 'release.json keeps the links', rel && rel.instrumentals);
     fs.writeFileSync(path.join(tmp, 'export.zip'), Buffer.from(zipB64, 'base64'));
     const imp = await ev(async b64 => { const c = newProject('Imported'); c.artists = []; S.cols.push(c); act('col', { dataset: { id: c.id } }); await new Promise(r => setTimeout(r, 300));
-      await importZipInto(c, [new File([Uint8Array.from(atob(b64), x => x.charCodeAt(0))], 'export.zip', { type: 'application/zip' })]); if (UI.modal) closeModal();
+      await importZipInto(c, [new File([Uint8Array.from(atob(b64), x => x.charCodeAt(0))], 'export.zip', { type: 'application/zip' })]); await new Promise(r => setTimeout(r, 300)); if (UI.modal) closeModal(); /* after the window has opened (it opens on the next frame) */
       return { tl: colTracks(c).map(t => t.title), inst: instIds(c).map(x => trk(x).title), link: instIds(c).map(x => instOf(trk(x)).map(y => trk(y).title).join('+')), mine: instIds(c).every(x => !c.tracks.includes(x)) }; }, zipB64);
     ok(JSON.stringify(imp.tl.slice(0, 2)) === '["Intro","Second Song"]' && imp.inst.includes('Intro Beat') && imp.mine, 'importing the export puts the Instrumentals folder into the drawer', imp);
     ok(imp.link[imp.inst.indexOf('Intro Beat')] === 'Intro', 'and links Intro Beat to the imported Intro again', imp);
@@ -139,7 +140,7 @@ function wav(hz, secs = 1, sr = 16000) { const n = Math.round(secs * sr), b = Bu
     const pz = new JSZip(); for (const f of fs.readdirSync(PD, { recursive: true })) { const full = path.join(PD, f); if (fs.statSync(full).isFile()) pz.file('Night Drive/' + f.split(path.sep).join('/'), fs.readFileSync(full)); }
     const pj = JSON.parse(fs.readFileSync(path.join(PD, 'project.json'), 'utf8')); ok(pj.tracks.some(t => t.place === 'inst' && t.title === 'Intro Beat' && /^Instrumentals\//.test(t.file)), 'the project download has the instrumentals (place "inst", their own folder)');
     const pzB64 = (await pz.generateAsync({ type: 'nodebuffer' })).toString('base64');
-    const imp2 = await ev(async b64 => { const c = newProject('Restored'); c.artists = []; S.cols.push(c); await importZipInto(c, [new File([Uint8Array.from(atob(b64), x => x.charCodeAt(0))], 'Night Drive.zip', { type: 'application/zip' })]); if (UI.modal) closeModal();
+    const imp2 = await ev(async b64 => { const c = newProject('Restored'); c.artists = []; S.cols.push(c); await importZipInto(c, [new File([Uint8Array.from(atob(b64), x => x.charCodeAt(0))], 'Night Drive.zip', { type: 'application/zip' })]); await new Promise(r => setTimeout(r, 300)); if (UI.modal) closeModal();
       const T = c.tracks.map(trk); return { tl: T.map(t => t.title), inst: instIds(c).map(x => trk(x).title), link: instIds(c).map(x => instOf(trk(x)).map(y => c.tracks.includes(y) ? 'here:' + trk(y).title : 'other').join('+')) }; }, pzB64);
     ok(imp2.inst.includes('Intro Beat') && !imp2.tl.includes('Intro Beat') && imp2.link[imp2.inst.indexOf('Intro Beat')] === 'here:Intro', 'importing the project download keeps the drawer and links the new copies', imp2);
 
@@ -159,6 +160,7 @@ function wav(hz, secs = 1, sr = 16000) { const n = Math.round(secs * sr), b = Bu
     ok(we.add === true && we.addInst, 'addTrack with inst puts a web upload into Instrumentals', we);
 
     console.log('Library › Undesignated');
+    await closeAll(); await sleep(300);
     await ev(() => { act('nav', { dataset: { view: 'library' } }); S.view = 'library'; act('libtab', { dataset: { k: 'undes' } }); }); await sleep(600);
     const ul = await ev(() => ({ sub: [...document.querySelectorAll('.lib-sub button')].map(b => b.textContent.trim()), on: (document.querySelector('.lib-sub button.on') || {}).textContent, groups: [...document.querySelectorAll('#list .ud-g .ud-h b')].map(b => b.textContent), rows: [...document.querySelectorAll('#list .row[data-row="undes"]')].length, n: undesCount() }));
     ok(ul.sub.includes('All songs') && ul.sub.includes('Artists') && ul.sub.some(x => /^Undesignated · \d+$/.test(x)) && /^Undesignated/.test(ul.on), 'Undesignated · N sits in the row with All songs and Artists, selected like them', ul);

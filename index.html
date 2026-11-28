@@ -1229,7 +1229,7 @@ input, textarea, select, [contenteditable], [contenteditable] *, .inl-edit { -we
 img { -webkit-user-drag: none; }
 /* discs side by side */
 .list.discs-on { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 8px 28px; align-items: start; }
-.list.discs-on > .disc-add, .list.discs-on > .pfoot { grid-column: 1 / -1; }
+.list.discs-on > .disc-add, .list.discs-on > .pfoot, .list.discs-on > .drawers { grid-column: 1 / -1; } /* bh-instrumentals: the drawers span the discs too */
 .discol { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-bottom: 8px; border-radius: 12px; } .discol.over, .discol:has(> .dischead.over) { background: var(--hover); }
 .discol .dischead { margin-top: 0; }
 .discol .row { grid-template-columns: 36px minmax(0, 1fr) 92px 58px 46px 32px; } .discol .row .hov { display: none; } .list.ro .discol .row .c-add { display: none; }
