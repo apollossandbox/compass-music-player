@@ -65,4 +65,13 @@ Collected from chat so nothing is lost. ✅ done · 🔨 a builder has it · ⏳
   - The player shrinks to a small **island at the top right** with basic playback (play/pause, previous, next, song, a thin progress bar).
   - **Clicking the island magnifies it:** it opens up with everything the full player bar has (seek, shuffle, repeat, queue, EQ, CD visualizer, volume, devices).
 - The three placements (sidebar, bottom, own window) are switchable from the drawer's header. The app remembers the last one.
+- **The expanded island's look:** the owner's reference is `docs/refs/player-island-expanded.png` (like iOS's Now Playing card).
+  - A tall glass card with rounded corners over a blurred app.
+  - The **cover art** big and square at the top.
+  - The **song title** bold, the **artist** below, and a ⋯ menu on the right.
+  - A thick **progress bar** with the song's colours (gradient), and elapsed and remaining times under it.
+  - Big **previous / play / next** in the middle.
+  - A **volume** slider with speaker icons at both ends.
+  - A **devices** pill at the bottom (Compass Connect: play on another device), like iOS's AirPlay button.
+  - Everything else the full player bar has (shuffle, repeat, queue, EQ, CD visualizer) lives in the ⋯ menu or a small row.
 
