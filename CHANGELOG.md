@@ -11,6 +11,12 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Calls: "Missed call", "Call declined" and "Call · 3:12" lines appear in the chat, with Call back on missed calls; a missed call also pops up in the corner.
 - Calls are private: voice, video and screens go straight between the two computers, encrypted. Compass's server only rings and passes on the connection details, which are end-to-end encrypted too, and keeps only who called whom, when and for how long.
 - Calls follow your message rules: only people you can message can call you, blocks stop calls both ways, and a chat or person you muted rings quietly.
+
+## 2.0.121 · 2026-11-28
+
+- New style: Aero. Frutiger Aero in dark navy, white and baby blue: a sky with bubbles and a white swoosh behind everything, glossy glass panels, glossy pill buttons and a round baby-blue glass play key. Light mode is a bright day sky. Pick it in Settings › Style; your phone and the web get it too.
+- Posting songs works again. After a few posts that failed, Compass Music Player said "Too many songs waiting to be posted" and refused every new song for a day. Songs that were uploaded but never posted no longer get in the way, and trying again after a failed post reuses the song that was already uploaded instead of uploading it again.
+- Messages: the chat no longer shows a sideways scrollbar or a grey scrollbar track. A thin scrollbar shows while the pointer is over the chat.
 - Instrumentals: every project has an Instrumentals drawer next to Undesignated. Move songs in and out from a song's menu, drag them in and out, or add audio files straight into it with Add instrumentals…. Hide it in a project's details, or everywhere in Settings.
 - Link a song to its instrumental: "Link instrumental…" on a song, "Link to song…" on an instrumental, from the project or anywhere in your library. A song can have several instrumentals.
 - A linked instrumental shows as "Instrumental name (Song name)". Click the song's name to play the song; click the rest of the row to play the instrumental. Songs with an instrumental get a small Instrumental label that plays it.
@@ -52,12 +58,6 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Songs in posts: uploading a big song no longer stops with "The cloud said 503": the server reads each part with far less work, a part the server couldn't take is sent again, and if it still fails the message says which part and that nothing was posted.
 - Notification cards (likes, follows, messages) are solid enough to read on any theme and go by themselves after a few seconds (message cards a little later), even if the mouse passed over them.
 - Sidebar: counts are small badges. The Feed's count (unread messages and new notifications) is a bright badge that stays until you've seen them; Library's count is a quiet one.
-
-## 2.0.121 · 2026-11-28
-
-- New style: Aero. Frutiger Aero in dark navy, white and baby blue: a sky with bubbles and a white swoosh behind everything, glossy glass panels, glossy pill buttons and a round baby-blue glass play key. Light mode is a bright day sky. Pick it in Settings › Style; your phone and the web get it too.
-- Posting songs works again. After a few posts that failed, Compass Music Player said "Too many songs waiting to be posted" and refused every new song for a day. Songs that were uploaded but never posted no longer get in the way, and trying again after a failed post reuses the song that was already uploaded instead of uploading it again.
-- Messages: the chat no longer shows a sideways scrollbar or a grey scrollbar track. A thin scrollbar shows while the pointer is over the chat.
 
 ## 2.0.120 · 2026-11-28
 
