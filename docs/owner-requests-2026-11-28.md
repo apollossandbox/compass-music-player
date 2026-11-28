@@ -1,0 +1,59 @@
+# Owner requests, 2026-11-27 night to 11-28 (to build)
+
+Collected from chat so nothing is lost. ✅ done · 🔨 a builder has it · ⏳ not started.
+
+## Library, projects, menus
+- ⏳ Web and phone: the Library's switch order is **Albums**, then **Projects**.
+- ⏳ **Publish:** turns a project into an album. The album moves to Albums, and the original project is archived.
+- ⏳ **Published albums on the feed:** they can be pushed to the feed and shown on your page after you certify you own the music.
+  - If a distributor flags it, it's taken down from public display.
+  - It can still be shared privately if it passed our copyright checks.
+- ⏳ Desktop: the **Library** sidebar item stays highlighted on a project page, and a **back arrow** at the top left returns to the Library.
+- ⏳ The Library's count in the sidebar ("Library 4") is broken. Counts go inside a proper **badge** that shows what it counts, and stay persistent.
+- ⏳ Web and phone **⋯ menus with every desktop function:**
+  - Open, Play, Add a track, Add to queue, Share, Duplicate, Make deluxe, New sequel;
+  - submenus: Edit ›, Cover & CD ›, Export & files ›, Release ›, Family & folder ›;
+  - Delete, Show cover in 3D.
+
+  The owner: "EDIT. MORE LIKE THIS PLZ. AS IN FUNCTIONS".
+- ⏳ **Long titles** are properly supported on all platforms: wrap or clamp cleanly, never overlap buttons.
+- ⏳ **ZIPs accepted on all platforms** (web and phone zip import).
+- ⏳ **Group projects should work:** shared projects with roles. "make it".
+- ⏳ **Email:** projects and files can be emailed from the Share button.
+
+## Player and CD Player
+- ⏳ The volume icon toggles **mute**, with a muted icon.
+- ⏳ The cover pop-up's dots: **reverse the scroll direction**.
+- ⏳ The CD viewer's tracklist panel is clipped on its left: fix the layout.
+- ✅ The player bar waveform was flat for cloud or remote songs (fixed 2026-11-28).
+- ⏳ When playing on the web or another device, the desktop CD Player should already have that CD loaded in the background.
+
+## Notifications and messages
+- ⏳ Notification cards (likes, follows) are hard to read on glass. Make them readable, and they **clear after a couple of seconds**.
+- ⏳ "The cloud said 503" when posting a 38.7 MB song: investigate, and the 20 MB compression applies.
+
+## Launcher / DAWs
+- ⏳ "Compass Music Player can't find FL Studio" and "Could not open: That program was not found", although FL Studio is added. Also: **let people set where the FL Studio .exe is** (a Change location… item in the DAW's menu).
+- ⏳ Images can be linked to **Photoshop and Illustrator** projects.
+- ⏳ **BandLab integration:**
+  - link BandLab projects through the DAW linker;
+  - explore a BandLab launcher;
+  - link a BandLab account to a Compass account so its projects and folders show in Compass, one way (links come from BandLab).
+
+## Social ("Compass")
+- ⏳ **Communities** in the social feed.
+- ⏳ The social app is called **Compass**; later it branches into its own app ("Twitter for music").
+
+## Admin
+- ⏳ The admin panel's Accounts page: "Firestore denied the request. Paste the new rules into Firebase (backend/firestore.rules)". The owner needs to paste the rules (steps sent in chat), or we deploy them with the Firebase CLI if credentials are given.
+
+## Pricing (see plan-pricing.md)
+- The music manager is **free**: everything Untitled charges for, except cloud storage and cloud features, is free out of the box.
+- **Music Player Pro** has exclusive features like the **CD Creator**. The album cover editor stays in the free version.
+- **Buying Pro directly from us:** $9.99–$10 for lifetime access to the full app, minus cloud features, plus free subscription months.
+  - The owner said **2 months** in one message and **3 months** in another: to confirm.
+- **Pro on Apple:** includes **300 GB** of storage.
+- **3 months of a Pro subscription** unlock the full app on all platforms.
+- **The web app requires a subscription.** People who can't pay can download the free desktop app (Windows or Mac).
+- **No cloud uploads without a cloud subscription** (music can't leave local storage).
+- **More storage for less:** WAV stored as lossless FLAC, each file stored once, cold storage for originals (see chat 2026-11-27); the owner wants this.
