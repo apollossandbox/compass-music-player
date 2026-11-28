@@ -41,6 +41,8 @@ async function wpage(app, id, timeout = 20000) {
 const shot = async (p, n, transparent) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, n + '.png'), omitBackground: !!transparent, timeout: 15000 }).catch(e => console.log('  (no screenshot ' + n + ': ' + String(e.message).split('\n')[0] + ')')); };
 const text = p => p.evaluate(() => document.querySelector('.wc-in').innerText.replace(/\s+/g, ' ').trim());
 const click = (p, sel) => p.locator(sel).first().click();
+/* the main window's picture, without the app's idle CD viewer over it */
+const wshot = async (w, n) => { await w.evaluate(() => { if (UI.vw && typeof closeViewer === 'function') closeViewer(); }); await sleep(500); await shot(w, n); };
 /* a step that must finish: a hung window fails the test with its name instead of stalling it */
 const T = (what, pr, ms = 30000) => Promise.race([pr, new Promise((r, j) => setTimeout(() => j(new Error('Timed out: ' + what)), ms))]);
 /* a button in the main window: the app's idle CD viewer may have opened over it while the test worked elsewhere */
@@ -76,8 +78,8 @@ async function screenshots(app, w, ids, pages) {
     for (const [k, sizes] of Object.entries(sizesOf)) for (const sz of sizes) { await size(k, sz); await shot(pages[k], `widget-${k}-${sz}-${tone}`, true); }
     await size('now', 'large'); await shot(pages.now, `playing-card-large-${tone}`, true);
     await ev(() => { UI.wdgScr = true; act('nav', { dataset: { view: 'settings' } }); }); await sleep(1500);
-    await shot(w, `settings-widgets-gallery-${tone}`); await ev(() => { const m = $('#main'); const h = document.querySelector('.wg-mine'); if (h) m.scrollTop = h.offsetTop - 60; }); await sleep(500); await shot(w, `settings-widgets-yours-${tone}`);
-    await ev(() => { UI.wdgScr = false; renderMain(); setTimeout(() => { const c = $('#wdgcard'); if (c) c.scrollIntoView(); }, 100); }); await sleep(900); await shot(w, `settings-widgets-section-${tone}`);
+    await wshot(w, `settings-widgets-gallery-${tone}`); await ev(() => { const m = $('#main'); const h = document.querySelector('.wg-mine'); if (h) m.scrollTop = h.offsetTop - 60; }); await sleep(500); await wshot(w, `settings-widgets-yours-${tone}`);
+    await ev(() => { UI.wdgScr = false; renderMain(); setTimeout(() => { const c = $('#wdgcard'); if (c) c.scrollIntoView(); }, 100); }); await sleep(900); await wshot(w, `settings-widgets-section-${tone}`);
   }
   for (const [name, skin, my] of [['crystal', 'crystal'], ['movie', 'dk'], ['chrome', 'chrome'], ['custom', 'dk', 1]]) {
     await setTheme(skin, 'dark', my); await sleep(900);
