@@ -852,6 +852,8 @@ html[data-tone="light"] .ap-hero { -webkit-mask-image: linear-gradient(180deg, #
 .pcrop-act { display: flex; justify-content: flex-end; gap: 8px; }
 .pcrop-act .pcrop-ok { background: linear-gradient(#ffffff, #d6dce4 48%, #b5bfcb 52%, #e6eaef); color: #0b0f17; border-color: #8792a3; }
 .aed-hm { width: 40px; height: 50px; border-radius: 8px; background: center/cover; flex: none; }
+/* ---------- bh-web-messages (start) ---------- */
+/* ---------- bh-web-messages (end) ---------- */
 </style></head><body>
 <main id="view"></main>
 <div id="mini" hidden></div>
@@ -1077,7 +1079,7 @@ function cardHTML(x) { const sub = (x.pin ? I.pin : '') + '<span>' + esc(x.sub |
 const findItem = k => { const [kind, ...r] = k.split(':'), id = r.join(':'); return items().find(x => x.kind === kind && x.id === id) || (st.store || []).map(s => ({ kind: 'store', id: s.id, title: s.title, sub: s.artist })).find(x => kind === 'store' && x.id === id); };
 
 /* ---------- screens ---------- */
-const header = (title, extra = '') => '<div class="top"><span class="logo">' + I.mp + '</span><h1>' + esc(title) + '</h1>' + extra + '<button class="ib" data-go="search" aria-label="Search">' + I.search + '</button>' + (st.acct ? '<button class="ib" data-settings="1" aria-label="Settings">' + I.gear + '</button>' : '<button class="ib me-btn" data-go="account" aria-label="Your profile">' + avatar(32) + '</button>') + '</div>'; /* like Twitter: your picture top right opens your profile; on your profile it's Settings */
+const header = (title, extra = '') => '<div class="top"><span class="logo">' + I.mp + '</span><h1>' + esc(title) + '</h1>' + extra + wmHeadBtn() /* bh-web-messages */ + '<button class="ib" data-go="search" aria-label="Search">' + I.search + '</button>' + (st.acct ? '<button class="ib" data-settings="1" aria-label="Settings">' + I.gear + '</button>' : '<button class="ib me-btn" data-go="account" aria-label="Your profile">' + avatar(32) + '</button>') + '</div>'; /* like Twitter: your picture top right opens your profile; on your profile it's Settings */
 let cdHeld = false, cdHoldT = 0;
 document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('nav [data-go="cd"]'); if (!b) return; cdHeld = false; clearTimeout(cdHoldT); cdHoldT = setTimeout(() => { cdHeld = true; if (navigator.vibrate) navigator.vibrate(12); openDiscs(); }, 450); }, true);
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(cdHoldT), true));
@@ -1088,13 +1090,13 @@ function cdHide() { cdArtOff(); const c = $('#cd'); if (!c || c.hidden) return; 
 function getAppSheet() { const ua = navigator.userAgent || '', mac = /Mac/.test(ua) && !/iPhone|iPad/.test(ua), win = /Win/.test(ua), go = k => { location.href = '/download/' + k; };
   sheet('Get Compass Music Player', [{ label: 'Windows' + (win ? ' (this computer)' : ''), icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', run: () => go('windows') }, { label: 'Mac with Apple silicon (M1 or later)' + (mac ? ' (likely this Mac)' : ''), icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', run: () => go('mac-arm') }, { label: 'Mac with Intel', icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>', run: () => go('mac-intel') }, { label: 'The Mac version is a test build: the first time, right-click the app and choose Open.', disabled: true }]); }
 (function () { const b = document.getElementById('getapp'); if (!b) return; b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>Get desktop app</span>'; b.onclick = getAppSheet; b.hidden = false; })();
-function renderNav() { const t = [['search', I.search.replace('20', '22').replace('20', '22'), 'Search'], ['library', I.lib, 'Library'], ['cd', I.mp, ''], ['store', I.store, 'Store'], ['account', I.user, 'You'], ...(document.documentElement.classList.contains('is-phone') ? [] : [['settings', I.gear, 'Settings']])]; /* computer screens: Settings in the sidebar (owner) */
-  $('#nav').innerHTML = t.map(([k, ic, l]) => '<button data-go="' + k + '" class="' + (k === 'cd' ? 'mid' : '') + (k === navAt() ? ' on' : '') + '" aria-label="' + (l || 'CD Player') + '">' + ic + '<span>' + (l || 'CD Player') + '</span></button>').join(''); }
+function renderNav() { const t = [['search', I.search.replace('20', '22').replace('20', '22'), 'Search'], ['library', I.lib, 'Library'], ['cd', I.mp, ''], ['store', I.store, 'Store'], ['messages', I.chat || '', 'Messages'] /* bh-web-messages */, ['account', I.user, 'You'], ...(document.documentElement.classList.contains('is-phone') ? [] : [['settings', I.gear, 'Settings']])]; /* computer screens: Settings in the sidebar (owner) */
+  $('#nav').innerHTML = t.map(([k, ic, l]) => '<button data-go="' + k + '" class="' + (k === 'cd' ? 'mid' : '') + (k === navAt() ? ' on' : '') + '" aria-label="' + (l || 'CD Player') + '">' + ic + '<span>' + (l || 'CD Player') + '</span></button>').join(''); wmBadge(); /* bh-web-messages */ }
 /* computer screens: hide or show the sidebar (remembered), like the desktop app's arrow */
 (function sideToggle() { const b = document.getElementById('sidex'); if (!b) return; if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600) { document.documentElement.classList.add('is-phone'); document.documentElement.classList.remove('side-off'); b.hidden = true; return; } /* phones never get the wide sidebar toggle */ const paint = () => { const off = document.documentElement.classList.contains('side-off'); b.innerHTML = off ? I.chevR : I.chevL; b.setAttribute('aria-label', off ? 'Show sidebar' : 'Hide sidebar'); b.title = off ? 'Show sidebar' : 'Hide sidebar'; };
   let off = false; try { off = localStorage.getItem('sideOff') === '1'; } catch (e) {} document.documentElement.classList.toggle('side-off', off); paint();
   b.onclick = () => { const now = !document.documentElement.classList.contains('side-off'); document.documentElement.classList.toggle('side-off', now); try { localStorage.setItem('sideOff', now ? '1' : '0'); } catch (e) {} paint(); dispatchEvent(new Event('resize')); }; })();
-function render() { renderNav(); mini();
+function render() { wmPage(false); /* bh-web-messages: leaves the Messages page's layout unless it is shown below */ renderNav(); mini();
   if (st.cset && auth.currentUser) return renderCloudSet();
   if (st.bmk) return renderBookmarks(); /* bh-social-x: #/bookmarks */
   if (st.artist) return renderArtist(); /* bh-artist-web: #/artist/<handle> */
@@ -1103,6 +1105,7 @@ function render() { renderNav(); mini();
   if (st.acct) return renderAccount();
   if (st.proj) return renderProject(st.proj);
   if (st.open) return renderAlbum();
+  if (st.tab === 'messages') return wmRender(); /* bh-web-messages */
   if (st.tab === 'store') return renderStore();
   if (st.tab === 'search') return renderSearch();
   if (!auth.currentUser) { V.innerHTML = header('Music Player') + '<div class="signin"><h1>Compass</h1><p>Your albums and projects, anywhere.</p><button class="btn" id="si">Sign in with Google</button></div>'; $('#si').onclick = signIn; return; }
@@ -3251,6 +3254,8 @@ async function aedSave() { const S = st.aedS, d = S.d, b = $('#aedsave'), m = $(
   catch (e) { S.msg = { c: 'bad', t: (nameErr ? nameErr.message + ' ' : '') + e.message }; }
   if (st.aed && st.aedS === S) aedRe(); }
 /* ===== bh-artist-web (end) ===== */
+/* ===== bh-web-messages (start) ===== */
+/* ===== bh-web-messages (end) ===== */
 auth.onAuthStateChanged(u => { if (u) { setTimeout(hubStart, 0); setTimeout(buyReturn, 0); } else hubStop(); st.mine = null; st.cloud = null; st.prof = null; st.folder = null; st.mineTried = false; st.pset = false; st.aed = false; st.aedS = null; st.postC = null; st.bmC = null; render(); if (u) loadProfile().then(p => { render(); const k = 'compass.askedName.' + u.uid; let asked = false; try { asked = !!localStorage.getItem(k); } catch (e) { } if (!p.username && !st.profErr && !asked) { try { localStorage.setItem(k, '1'); } catch (e) { } st.acct = true; render(); } }); });
 routeParse(); if (st.artist || st.openRouted) st.tab = 'store'; /* bh-artist-web: opened from a link to #/artist/<handle> (or #/u/<handle>) */
 render();
