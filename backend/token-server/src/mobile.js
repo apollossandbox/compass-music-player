@@ -3876,8 +3876,8 @@ function wmRender() {
   if (!auth.currentUser) { wmPage(false); V.innerHTML = header('Messages') + '<div class="signin"><h1>Messages</h1><p>Sign in to message people, privately and end-to-end encrypted.</p><button class="btn" id="si">Sign in with Google</button></div>'; $('#si').onclick = signIn; return; }
   if (!wmE()) { V.innerHTML = header('Messages') + '<div class="empty">Encrypted messages aren’t available in this browser.</div>'; return; }
   if (!WM || WM.uid !== auth.currentUser.uid) { wmInit(); }
-  wmPage(true); if (!document.getElementById('wm')) V.innerHTML = '<div class="wm" id="wm"><section class="wm-l" id="wm-l"></section><section class="wm-c" id="wm-c"></section></div>';
-  wmPaint(true); }
+  wmPage(true); const fresh = !document.getElementById('wm'); if (fresh) V.innerHTML = '<div class="wm" id="wm"><section class="wm-l" id="wm-l"></section><section class="wm-c" id="wm-c"></section></div>';
+  wmPaint(fresh); } /* a re-render keeps the open chat (and what is being typed) */
 function wmPaint(full) {
   wmBadge(); const root = document.getElementById('wm'); if (!root || !WM) return;
   document.documentElement.classList.toggle('wm-conv', WM.st === 'ready' && !!WM.open);
