@@ -995,6 +995,13 @@ body[data-view="cdplayer"] #main { background: radial-gradient(120% 85% at 50% 2
 .cdr-list { display: flex; flex-direction: column; gap: 2px; } .cdr { display: grid; grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, 1fr) 140px 32px; gap: 14px; align-items: center; padding: 6px 10px; border-radius: 10px; cursor: pointer; } .cdr:hover { background: var(--hover); } .cdr > span { color: var(--ink2); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cdr-art { position: relative; width: 44px; height: 44px; border-radius: 4px; overflow: hidden; } .cdr-art img, .cdr-art > span { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .psd-home { align-self: center; width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; color: var(--ink2); margin-right: 4px; } .psd-home:hover { background: var(--hover); color: var(--ink); }
+.cdp-sec { margin: 0 0 30px; } .cdp-sec > h3 { margin: 0 0 14px; font-size: 19px; font-weight: 700; color: var(--ink); } .cdp-sec > h3 small { font-size: 14px; font-weight: 500; } /* bh-cover-stickers: a project's Creator screen */
+.cdp-pic { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--panel2, var(--panel)); box-shadow: 0 6px 18px rgba(0,0,0,.35); color: var(--ink2); }
+.cdp-pic img, .cdp-pic canvas, .cdp-pic > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; } .cdp-pic.none > .ic { position: static; } .cdp-pic.none { border: 2px dashed var(--line); box-shadow: none; background: transparent; } .cdp-pic.none .ic { width: 40px; height: 40px; }
+.cdp .cdf-th { position: relative; } .cdp-badge { position: absolute; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 6px; background: #001e36; color: #31a8ff; font: 800 12px/1.4 Arial, sans-serif; font-style: normal; letter-spacing: .04em; }
+.cdp-badge.ai { background: #330000; color: #ff9a00; } .cdp-lnk { display: inline-flex; align-items: center; gap: 3px; color: var(--accent); } .cdp-lnk .ic { width: 12px; height: 12px; }
+.cdp-miss { color: #ff8a80; font-style: normal; font-weight: 700; } .cdf.gone .cdp-pic { opacity: .45; filter: grayscale(1); } .cdp-new:hover .cdp-pic.none { border-color: var(--accent); color: var(--accent); }
+.cdh-side > .btn { gap: 8px; }
 @media (max-width: 860px) { .cdh { grid-template-columns: 1fr; } .cdh-side { flex-direction: row; flex-wrap: wrap; } .cdh-side hr, .cdh-lab { display: none; } }
 .vw-buy { background: #fff !important; color: #111 !important; }
 .ico.rep { position: relative; } .rep1 { position: absolute; right: 3px; bottom: 2px; font: 800 9px Arial; font-style: normal; }
@@ -1535,6 +1542,7 @@ canvas.cd3dx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-
 .cdr-th { position: relative; display: grid; place-items: center; width: 100%; height: var(--cdr-tile, 84px); border-radius: 6px; overflow: hidden; background: repeating-conic-gradient(rgba(128,128,128,.22) 0 25%, transparent 0 50%) 0 0/12px 12px; }
 .cdr-th img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .cdr-fold { background: none; color: var(--pt2); } .cdr-fold .ic { width: 80%; height: 80%; stroke-width: 1.3; } .cdr-fold .ic path { fill: color-mix(in srgb, var(--pt) 9%, transparent); }
+.cdr-fold .cdr-tyi { position: absolute; left: 50%; top: 57%; transform: translate(-50%, -50%); color: var(--pt); opacity: .85; display: grid; } .cdr-fold .cdr-tyi .ic { width: 22px; height: 22px; } /* bh-cover-stickers: a Creator type folder */
 .cdr-fold img { position: absolute; left: 50%; top: 57%; width: 38%; height: 38%; transform: translate(-50%, -50%); object-fit: cover; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,.45); }
 .cdr-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; line-height: 1.3; }
 .cdr-ty { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--pt3); }
@@ -3807,6 +3815,15 @@ html[data-crystal][data-tone="light"] { --sxsolid: color-mix(in srgb, var(--sxc1
 .sx-partbtn { display: none; }
 .sx.narrow .sx-partbtn { display: inline-flex; }
 .sx.narrow { grid-template-columns: 0 minmax(0, 1fr) 0; } .sx.narrow .sx-rail { display: none; }
+/* bh-cover-stickers: the cover art's left column holds the Cover art tile and its Layers */
+.sx[data-fmt="art"]:not(.narrow) { grid-template-columns: 236px minmax(0, 1fr) 0; } .sx[data-fmt="art"].dk-right:not(.dk-off):not(.narrow) { grid-template-columns: 236px minmax(0, 1fr) var(--sxdw, 360px); }
+.sx-doc { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 36px; border-radius: 10px; background: var(--sxp2); color: var(--ink); font-weight: 700; white-space: nowrap; } /* the cover art is open (it is not a template) */
+.sx-rlyr { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); min-height: 0; }
+.sx-rlyr h3 { display: flex; align-items: center; gap: 6px; margin: 0 2px; font: 700 14px/1.2 var(--f); color: var(--ink); }
+.sx-rlyr .sx-tl { max-height: none; padding: 2px; } .sx-rlyr .sx-tlr { gap: 2px; min-height: 34px; padding: 2px; } .sx-rlyr .sx-tlr .eye, .sx-rlyr .sx-tlr .lk { width: 28px; height: 28px; } .sx-rlyr .sx-tlr .nm { font-size: 13.5px; padding: 0 2px; }
+.art-prev { display: block; width: 100%; padding: 0; margin: 0 0 8px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #000; cursor: pointer; } .art-prev canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.art-pnl .psp-sec { padding: 10px 2px; border-bottom: 1px solid var(--p0, var(--line)); } .art-pnl .psp-sec h4 { margin: 0 0 8px; } .art-pnl .pso-btn.primary { width: 100%; justify-content: center; } .art-pnl .crow { display: flex; gap: 6px; flex-wrap: wrap; }
+.sx-body .art-lays { width: 100%; } .sx-body .art-prev { max-width: 220px; }
 .sx.dk-right:not(.dk-off) { grid-template-columns: 132px minmax(0, 1fr) var(--sxdw, 360px); } .sx.narrow.dk-right:not(.dk-off) { grid-template-columns: 0 minmax(0, 1fr) var(--sxdw, 320px); }
 .sx.tight .sx-top { gap: 5px; padding: 8px 10px; } .sx.tight .sx-top .btn { padding: 0 10px; } .sx.tight .sx-seg button { padding: 0 10px; } .sx.tight .sx-name b { max-width: 14vw; } .sx.tight .edm button { padding: 0 11px; }
 
@@ -4234,7 +4251,7 @@ button.pfx-av[data-act="acct-pic"] { cursor: pointer; }
   <button class="vw-xb" data-act="vw-close" title="Close (Esc)" aria-label="Close the CD viewer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <p class="vw-hint">Drag to rotate · Scroll to zoom · <kbd>?</kbd> Shortcuts</p>
   <button class="vw-ed vw-md" id="vwsimple" data-act="vw-simple" hidden title="Back to the simple CD Player"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg> Simple</button>
-  <button class="vw-ed" data-act="vw-edit" title="Open this CD in the CD Creator (E)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg> Open in editor</button>
+  <button class="vw-ed" data-act="vw-edit" title="Open this CD in the Creator (E)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg> Open in editor</button>
 </section>
 <section class="credits" id="credits" aria-label="Credits" data-act="credits-close" inert><canvas id="crcv"></canvas><div class="cr-inner" id="crinner"></div><p class="cr-hint">Click anywhere to return</p></section>
 <button class="side-show" data-act="side-toggle" title="Show sidebar (Ctrl+B)" aria-label="Show sidebar"></button>
@@ -5456,7 +5473,7 @@ function sideFit(np, na) { const side = $('#side'), H = (side && side.clientHeig
   UI.sideFitKey = p + ':' + a; return [Math.max(3, p) * 3, Math.max(3, a) * 3]; }
 addEventListener('resize', () => { clearTimeout(sideFit.t); sideFit.t = setTimeout(() => { const k = UI.sideFitKey; sideFit(sideProjects().length, sideAlbumCount()); if (UI.sideFitKey !== k) renderSide(); }, 150); });
 /* the sidebar menu (owner): right-click it to tick which items show. The CD Creator is off until ticked; Settings always shows. Settings › Reset menu puts it back */
-const NAV_ITEMS = [['library', 'Library'], ['cdplayer', 'CD Player'], ['launcher', 'Launcher'], ['social', 'Feed'], ['store', 'Music Store'], ['market', 'Marketplace'], ['cd', 'CD Creator'], ['settings', 'Settings'], ['plugin:soundboard', 'Soundboard']];
+const NAV_ITEMS = [['library', 'Library'], ['cdplayer', 'CD Player'], ['launcher', 'Launcher'], ['social', 'Feed'], ['store', 'Music Store'], ['market', 'Marketplace'], ['cd', 'Creator'], ['settings', 'Settings'], ['plugin:soundboard', 'Soundboard']];
 const NAV_FIXED = new Set(['library', 'settings']); /* always in the menu */
 const navShown = v => NAV_FIXED.has(v) || (S.navVis && v in S.navVis ? !!S.navVis[v] : v !== 'cd');
 const NAV_ICO = { library: 'lib', cdplayer: 'play', launcher: 'cube', social: 'social', store: 'music', market: 'grid', cd: 'disc', settings: 'gear', 'plugin:soundboard': 'vol' };
@@ -5468,7 +5485,7 @@ const navLit = (v) => (S.view === v && !(v === 'library' && SIDE_TABS.has(S.libT
 function navMenu(x, y, extra) { const items = NAV_ITEMS.filter(([v]) => v !== 'plugin:soundboard' || plugOn('soundboard')).map(([v, l]) => ({ label: l, act: 'nav-vis', k: v, icon: navShown(v) ? 'check' : null, disabled: NAV_FIXED.has(v) }));
   ctxMenu(x, y, [...(extra || []), { head: 'Show in menu' }, ...items, ...(S.navOrder || S.navVis ? [{ sep: 1 }, { label: 'Reset menu', act: 'nav-reset', icon: 'undo' }] : [])]); }
 function renderSide() {
-  const nav0 = [['library', 'lib', 'Library', projCount()], ['cdplayer', 'play', 'CD Player'], ['launcher', 'cube', 'Launcher'], ['social', 'social', 'Feed', UI.socBadge || undefined], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['cd', 'disc', 'CD Creator'], ['settings', 'gear', 'Settings'], ...(plugOn('soundboard') ? [['plugin:soundboard', 'vol', 'Soundboard']] : [])].filter(x => navShown(x[0])), ord = S.navOrder || [];
+  const nav0 = [['library', 'lib', 'Library', projCount()], ['cdplayer', 'play', 'CD Player'], ['launcher', 'cube', 'Launcher'], ['social', 'social', 'Feed', UI.socBadge || undefined], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['cd', 'disc', 'Creator'], ['settings', 'gear', 'Settings'], ...(plugOn('soundboard') ? [['plugin:soundboard', 'vol', 'Soundboard']] : [])].filter(x => navShown(x[0])), ord = S.navOrder || [];
   const nav = [...nav0].sort((a, b) => { const x = ord.indexOf(a[0]), y = ord.indexOf(b[0]); return (x < 0 ? 99 + nav0.indexOf(a) : x) - (y < 0 ? 99 + nav0.indexOf(b) : y); }); // your order (drag to change)
   $('#side').innerHTML = `
   <div class="brand">${logo(26)}<span class="brand-t" aria-label="Compass Music Player">Music Player</span><button class="ico side-x" data-act="side-toggle" title="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar">${ico('chevL', 15)}</button></div>
@@ -5728,7 +5745,7 @@ const cdOk = c => !!c && !isFolder(c) && (!isMine(c) || c.fromProject !== false 
 const cdList = () => [...S.cols.filter(c => cdOk(c) && !c.archived), ...(S.cds || [])];
 /* Library › CDs: every CD as a 3D jewel case or disc (CSS 3D, same models as the CD Creator); M switches */
 LIBVIEWS.cds = () => { const a = cdList(), mk = S.cd.homeModel || 'case'; return a.length ? `
-  <div class="cdgrid m3grid">${a.map((c, n) => { const ts = colTracks(c); return `<div class="cdcard" role="button" tabindex="0" data-act="cdp-view" data-id="${c.id}" style="--n:${n}">${model3d(c)}<b>${esc(c.name)}</b><span>${esc(projArtist(c) || (KINDS[c.type] || ''))}</span><small>${ts.length ? plural(ts.length, 'song') + ' · ' + total(ts) : 'No songs'}</small><button class="acard-play" data-act="cdp-play" data-id="${c.id}" aria-label="Play ${esc(c.name)}">${ico('play', 18)}</button></div>`; }).join('')}</div>` : '<p class="faint">No CDs. Design one in the CD Creator.</p>'; };
+  <div class="cdgrid m3grid">${a.map((c, n) => { const ts = colTracks(c); return `<div class="cdcard" role="button" tabindex="0" data-act="cdp-view" data-id="${c.id}" style="--n:${n}">${model3d(c)}<b>${esc(c.name)}</b><span>${esc(projArtist(c) || (KINDS[c.type] || ''))}</span><small>${ts.length ? plural(ts.length, 'song') + ' · ' + total(ts) : 'No songs'}</small><button class="acard-play" data-act="cdp-play" data-id="${c.id}" aria-label="Play ${esc(c.name)}">${ico('play', 18)}</button></div>`; }).join('')}</div>` : '<p class="faint">No CDs. Design one in the Creator.</p>'; };
 LIBVIEWS.stats = () => {
   const ts = S.tracks.filter(t => t.plays || t.listened), plays = ts.reduce((a, t) => a + (t.plays || 0), 0), secs = ts.reduce((a, t) => a + (t.listened || 0), 0);
   const hm = x => { x = Math.round(x); const h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60); return h ? `${h}h ${m}m` : m ? `${m}m` : `${x}s`; };
@@ -5843,7 +5860,7 @@ function renderLibrary(m) {
   const projects = S.libTab === 'projects';
   m.innerHTML = `<header class="head">
     <div><h1>Library</h1><p class="faint">${libSummary()}</p></div>
-    <div class="hact"><button class="btn th-btn" data-act="themes-open" title="Your themes" aria-label="Your themes">${ico('eye', 16)}</button><button class="btn" data-act="go-cdcreator" title="CD Creator">${logo(17)} CD Creator</button><button class="btn" data-act="qr-scan" aria-label="Scan QR" title="Scan QR">${ico('qr', 16)}</button><button class="btn" data-act="conv-open" title="Convert & download: links, videos, audio">${ico('link', 16)} Convert</button><button class="btn primary" data-act="add">${ico('upload', 16)} Add music</button></div>
+    <div class="hact"><button class="btn th-btn" data-act="themes-open" title="Your themes" aria-label="Your themes">${ico('eye', 16)}</button><button class="btn" data-act="go-cdcreator" title="Creator">${logo(17)} Creator</button><button class="btn" data-act="qr-scan" aria-label="Scan QR" title="Scan QR">${ico('qr', 16)}</button><button class="btn" data-act="conv-open" title="Convert & download: links, videos, audio">${ico('link', 16)} Convert</button><button class="btn primary" data-act="add">${ico('upload', 16)} Add music</button></div>
   </header>
   <div class="tools lib-top"><div class="lib-tabs">${seg('libtab', [['projects', 'Projects'], ['mine', 'Albums']], S.libTab, 'libtab', 'seg-big')}<div class="lib-sub" role="group">${[['tracks', 'All songs'], ...LIBTABS_EXTRA].map(([k, l]) => `<button class="${S.libTab === k ? 'on' : ''}" data-act="libtab" data-k="${k}" aria-pressed="${S.libTab === k}">${l}</button>`).join('')}</div></div>
   ${['projects', 'mine', 'archived'].includes(S.libTab) ? `<div class="lib-tools"><label class="search box">${ico('search', 16)}<input id="libq" type="search" placeholder="${S.libTab === 'mine' ? 'Search albums or artists' : 'Search projects or artists'}" value="${esc(S.libQ || '')}" autocomplete="off" aria-label="Search the library"></label>
@@ -5968,7 +5985,7 @@ function openModal(kind, id, x = {}) {
     <label class="lab">Panels</label>${seg('kitscope', [['all', 'All panels'], ['sel', 'Selected panels']], K.scope, 'cd-kitscope', 'full')}
     <div class="kit-list ${K.scope === 'sel' ? '' : 'off'}" id="kitlist">${ks.map(k => `<label class="kit-i"><input type="checkbox" data-kitk="${k}" ${K.sel.has(k) ? 'checked' : ''}><span>${esc(SHEETS[k].name)}${sheetNone(design(c), k) ? ' <small class="faint">(blank, left out)</small>' : ''}</span></label>`).join('')}</div>
     <div class="two"><div><label class="lab">File type</label>${seg('kitfmt', [['png', 'PNG'], ['jpg', 'JPEG']], K.fmt, 'cd-kitfmt', 'full')}</div><div><label class="lab">Guides</label>${seg('kitguides', [['off', 'Without guides'], ['on', 'With guides']], K.guides, 'cd-kitguides', 'full')}</div></div>
-    <label class="kit-i kit-ed"><input type="checkbox" id="kit-edit" ${K.edit ? 'checked' : ''}><span><b>Include the editable file (.compasscd)</b><small class="faint">Import it later (CD Creator › Import) to keep editing every layer.</small></span></label>`;
+    <label class="kit-i kit-ed"><input type="checkbox" id="kit-edit" ${K.edit ? 'checked' : ''}><span><b>Include the editable file (.compasscd)</b><small class="faint">Import it later (Creator › Import) to keep editing every layer.</small></span></label>`;
   } else if (kind === 'cdimport') {
     const c = col(id), others = S.cols.filter(o => o.id !== id && cdOk(o) && !o.archived && S.cd.designs && S.cd.designs[o.id]);
     h = `<h2>Import a CD case</h2><p class="faint small" style="margin:-4px 0 6px">A copy replaces the case on ${esc(c.name)} so you can edit it. The design you have now stays under <b>Designs</b>.</p>
@@ -6021,7 +6038,7 @@ function openModal(kind, id, x = {}) {
   } else if (kind === 'export') {
     const c = col(id); h = `<h2>Export ${esc(c.name)}</h2><p class="faint small" style="margin:-4px 0 4px">One .zip you can keep, share or drop on the Compass release site.</p>
     <div class="exp-opts"><button class="exp-o" data-act="exp-go" data-k="music">${ico('music', 22)}<b>Music only</b><span>Every song, the cover art and the tracklist.</span></button>
-      <button class="exp-o" data-act="exp-go" data-k="full">${ico('disc', 22)}<b>Export for release</b><span>Numbered songs (track numbers written into each file), cover art, the 3D CD case (.glb, opens in the CD Creator and the Store) and print files, with a license readme. The release site puts the CD design in the Store from this.</span></button></div>`;
+      <button class="exp-o" data-act="exp-go" data-k="full">${ico('disc', 22)}<b>Export for release</b><span>Numbered songs (track numbers written into each file), cover art, the 3D CD case (.glb, opens in the Creator and the Store) and print files, with a license readme. The release site puts the CD design in the Store from this.</span></button></div>`;
   } else if (kind === 'family') {
     const r = famRoot(col(id)) || col(id), ms = famMembers(r), others = S.cols.filter(c => !isFolder(c) && !c.archived && !ms.includes(c)).sort((a, b) => a.name.localeCompare(b.name));
     const relUp = r.famRel && col(r.famRel) ? famRoot(col(r.famRel)) || col(r.famRel) : null, relDown = S.cols.filter(x => x.famRel && (x.famRel === r.id || ms.some(m => m.id === x.famRel)) && x !== r);
@@ -6047,7 +6064,7 @@ function openModal(kind, id, x = {}) {
     <details class="mdet" ${c.meta && Object.values(c.meta).some(Boolean) ? 'open' : ''}><summary>Label, copyright and codes</summary>
       <div class="two">${[['label', 'Record label', 'Independent'], ['genre', 'Genre', 'Hip-Hop/Rap'], ['copyright', '© Copyright', 'Artist or label name'], ['phono', '℗ Sound recording', 'Artist or label name'], ['upc', 'UPC / EAN', '12 or 13 digits'], ['cat', 'Catalog number', 'ABC-001']].map(([k, l, ph]) => `<div><label class="lab" for="m-meta-${k}">${l}</label><input class="field" id="m-meta-${k}" value="${esc((c.meta || {})[k] || '')}" placeholder="${ph}" autocomplete="off"></div>`).join('')}</div></details>
     ${x.isNew || isFolder(c) || isMine(c) ? '' : `<div class="shr-row"><span><b>Show undesignated drawer</b><small class="faint">Songs made for this project that aren’t on its tracklist.</small></span><button class="switch" role="switch" aria-checked="${!c.cutsHidden}" aria-label="Show undesignated drawer" data-act="cuts-proj" data-id="${c.id}"></button></div>`}
-    ${x.isNew || isFolder(c) || isMine(c) ? '' : `<label class="lab" for="m-pfmt">Main format <span class="faint">(optional)</span></label><div class="sel box wide"><select id="m-pfmt"><option value="" ${!c.mainFmt ? 'selected' : ''}>None (CD first)</option><option value="cd" ${c.mainFmt === 'cd' ? 'selected' : ''}>CD</option><option value="vinyl" ${c.mainFmt === 'vinyl' ? 'selected' : ''} ${vinHas(c) ? '' : 'disabled'}>Vinyl${vinHas(c) ? '' : ' (make one in the CD Creator first)'}</option></select></div><span class="faint small">${vinHas(c) ? 'The format the CD Player shows first. The CD | Vinyl switch is there either way.' : 'This project has no vinyl design. Make one in the CD Creator (Template: Vinyl) to choose it here.'}</span>`}
+    ${x.isNew || isFolder(c) || isMine(c) ? '' : `<label class="lab" for="m-pfmt">Main format <span class="faint">(optional)</span></label><div class="sel box wide"><select id="m-pfmt"><option value="" ${!c.mainFmt ? 'selected' : ''}>None (CD first)</option><option value="cd" ${c.mainFmt === 'cd' ? 'selected' : ''}>CD</option><option value="vinyl" ${c.mainFmt === 'vinyl' ? 'selected' : ''} ${vinHas(c) ? '' : 'disabled'}>Vinyl${vinHas(c) ? '' : ' (make one in the Creator first)'}</option></select></div><span class="faint small">${vinHas(c) ? 'The format the CD Player shows first. The CD | Vinyl switch is there either way.' : 'This project has no vinyl design. Make one in the Creator (Template: Vinyl) to choose it here.'}</span>`}
     <div class="mlogo"><div><b>Project logo</b><span class="faint small">Shows on the CD and on shared links. PNG, WebP or SVG; transparent works best.</span></div>
       <button class="mlogo-pv" data-act="m-logo" style="${UI.mLogo ? `background-image:url(${UI.mLogo.url})` : c.logo && srcs[c.logo] ? `background-image:url(${srcs[c.logo]})` : ''}">${UI.mLogo || (c.logo && srcs[c.logo]) ? '' : ico('image', 20)}</button><button class="btn sm" data-act="m-logo">${ico('upload', 13)} ${c.logo || UI.mLogo ? 'Replace' : 'Upload'}</button>${c.logo || UI.mLogo ? `<button class="btn sm" data-act="m-logo-edit">${ico('edit', 13)} Edit</button>` : ''}${c.logo || UI.mLogo ? `<button class="btn sm" data-act="m-logo-clear">${ico('x', 13)} Remove</button>` : ''}</div>`;
   } else if (kind === 'meta') {
@@ -6101,7 +6118,7 @@ function openModal(kind, id, x = {}) {
     const C = UI.clog || { list: CHANGELOG };
     h = `<h2>What's new</h2><p class="faint small" style="margin:0">${esc(verName(APP_VERSION))}</p><div class="clog">${changelogHTML(C.list, C.since)}</div>`;
   } else if (kind === 'ask') {
-    h = `<h2>${esc(x.title)}</h2><input class="field" id="m-ask" value="${esc(x.value || '')}" maxlength="60" autocomplete="off">`;
+    h = `<h2>${esc(x.title)}</h2><input class="field" id="m-ask" value="${esc(x.value || '')}" maxlength="${x.max || 60}" autocomplete="off" spellcheck="false">`;
   } else if (kind === 'prov') {
     const c = col(id); h = `<h2>${esc(c.name)}</h2>${provHTML(c)}`;
   } else if (kind === 'lend') {
@@ -6256,7 +6273,7 @@ const VIN_FACES = [['vFront', 'Front'], ['vBack', 'Back'], ['vSpine', 'Spine'], 
 const ART = { px: 3000, safe: 12.7 }; /* safe: keep words 1/2 in (150 px) inside the edge, where stores and players crop or round the corners */
 SHEETS.art = { art: 1, name: 'Cover art', short: 'Cover art', w: 254, h: 254, size: '3000 × 3000 px', note: 'A square album cover for streaming and print. Keep words inside the green line.' };
 const ART_KEYS = ['art'];
-const CD_FMTS = [['cd100', 'Printer (CD100)'], ['vinyl', 'Vinyl'], ['art', 'Cover art']]; /* the Template switch: three documents */
+const CD_FMTS = [['cd100', 'Printer (CD100)'], ['vinyl', 'Vinyl']]; /* the Template switch: the CD and the vinyl (cover art is its own panel and document, not a template: bh-cover-stickers) */
 /* cover layouts: the Simple layouts, plus two that place the title and artist over the photo */
 const ART_LAYOUTS = [{ id: 'classic', n: 'Classic' }, { id: 'big', n: 'Big title' }, { id: 'top', n: 'Title on top' }, { id: 'corner', n: 'Corner' }, { id: 'framed', n: 'Framed' }, { id: 'words', n: 'Words only' }, { id: 'moody', n: 'Moody' }, { id: 'split', n: 'Split' }, { id: 'badge', n: 'Badge' }, { id: 'mixtape', n: 'Mixtape' }];
 const ART_EXPORTS = [['png', 3000, 'Full size, for streaming stores and print.'], ['jpg', 3000, 'Full size in a smaller file. Most stores take JPEG.'], ['png', 1500, 'Half size, to share or post.'], ['jpg', 1500, 'Half size, the smallest file.']];
@@ -6440,7 +6457,7 @@ function tracklistText(c, credits) {
   if (!hasDiscs(c)) return colTracks(c).map((t, i) => line(t, i + 1)).join('\n') || 'Tracklist';
   let n = 0; return discGroups(c).filter(g => g.tracks.length).map(g => { if (c.discNum !== 'all') n = 0; return discLabel(c, g.disc).toUpperCase() + '\n' + g.tracks.map(t => line(t, ++n)).join('\n'); }).join('\n\n') || 'Tracklist';
 }
-/* "Update tracklist" in the CD Creator: rewrite the tracklist text on every panel of this design from the project's
+/* "Update tracklist" in the Creator: rewrite the tracklist text on every panel of this design from the project's
    current songs, keeping each layer's font, size, colour and position. Text around the list (credits, ©) is kept. */
 function updateTracklist(c) {
   const D = design(c); let hit = 0, locked = 0; const where = new Set();
@@ -7775,7 +7792,7 @@ function vwCtlHTML(V, ed) {
     ${sep}${V.mode === 'case' ? (vin ? '' : ib('vw-open', 'expand', S.cd.open ? 'Close case' : 'Open case', S.cd.open)) + ib('vw-disc', 'up', dLab, S.cd.discOut) : ib('vw-flip', 'flipx', vin ? 'Flip record' : 'Flip disc') + ib('vw-spin', 'repeat', 'Spin with music', V.spin)}
     ${play ? sep + play : ''}
     ${sep}<div class="vwp-fly ${UI.vwOpen === 'rot' ? 'open' : ''}" data-fly="rot"><button class="${B} vwp-trig vw-rot ${V.auto ? 'on' : ''}" data-hold="vw-auto" aria-pressed="${!!V.auto}" aria-expanded="${UI.vwOpen === 'rot'}" title="Auto-rotate${key('A')} · hold to switch it on or off" aria-label="Auto-rotate">${logo(18)}</button><div class="vwp-pop"><button class="vwp-tog" data-act="vw-auto" aria-pressed="${!!V.auto}"><span>Auto-rotate</span><i class="vwp-sw ${V.auto ? 'on' : ''}"></i></button>${V.store ? '' : `<label class="vw-spd"><span>Case spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinCase ?? 1}" data-spin="spinCase" aria-label="Case spin speed"></label><label class="vw-spd"><span>Disc spin</span><input type="range" min="0" max="4" step=".25" value="${S.cd.spinDisc ?? 1}" data-spin="spinDisc" aria-label="Disc spin speed"></label>`}</div></div>${ib('vw-reset', 'undo', 'Reset view' + key('R'))}
-    ${sep}${buy || bg + exp + (ed ? '' : ib('vw-edit', 'pen', 'Open in CD Creator' + key('E')))}
+    ${sep}${buy || bg + exp + (ed ? '' : ib('vw-edit', 'pen', 'Open in Creator' + key('E')))}
     ${tail}`;
 }
 function renderViewerBar() {
@@ -7914,6 +7931,7 @@ function mainCoverHTML(c) {
 }
 function cdHomeHTML() {
   const H = UI.cdh = UI.cdh || { tab: 'files', sort: 'mod', view: 'grid', q: '' }, mod = S.cd.mod || {};
+  if (H.proj && H.tab !== 'models') { const pc = col(H.proj); if (pc && cdOk(pc) && !isFolder(pc)) return cdProjHTML(pc, H); H.proj = null; } /* bh-cover-stickers: a project's Creator screen */
   const famN = r => famMembers(r).filter(k => cdOk(k) && !k.archived).length;
   let a = cdList().filter(c => (!famRoot(c) || famN(famRoot(c)) < 2) && !(grpOf(c.id) && !H.q));
   if (H.q) a = a.filter(c => (c.name + ' ' + projArtist(c)).toLowerCase().includes(H.q.toLowerCase()));
@@ -7937,11 +7955,11 @@ function cdHomeHTML() {
   const famShelf = r => { const ks = famKids(r); return shelfOf(ks.map(k => ({ u: artFull(k) || '', name: k.name, style: pcov(k) })), ks.length); };
   const fam = (r, n) => { const ks = famKids(r), k = pcolors(r); return `<div class="cdf cdf-stack cdf-fam" role="button" tabindex="0" draggable="true" data-act="cdh-folder" data-id="fam:${r.id}" style="--n:${n}" title="${esc(r.name)} family · ${plural(ks.length, 'CD')}"><div class="cdf-th" style="--g1:${k[0] || '#333'};--g2:${k[1] || k[0] || '#222'}">${famShelf(r)}</div>
       <div class="cdf-m"><span><b title="${esc(r.name)}">${ico('folder', 13)} ${esc(r.name)}</b><small>Family · ${plural(ks.length, 'CD')}</small></span><button class="ico" data-act="cdh-more" data-id="${r.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`; };
-  const stack = (c, n, vs) => { const k = pcolors(c); return `<div class="cdf cdf-stack" role="button" tabindex="0" draggable="true" data-act="cdh-folder" data-id="${c.id}" style="--n:${n}" title="${vs.length} variants · open"><div class="cdf-th" style="--g1:${k[0] || '#333'};--g2:${k[1] || k[0] || '#222'}">${shelf(c, vs)}</div>
-      <div class="cdf-m"><span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${vs.length} variants · ${ago(when(c))}</small></span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`; };
-  const card = (c, n) => { const vs = !models && cdVars(c); if (vs) return stack(c, n, vs); return `<div class="cdf" role="button" tabindex="0" ${models ? '' : 'draggable="true"'} data-act="${models ? 'cdh-view' : 'cdh-open'}" data-id="${c.id}" style="--n:${n}"><div class="cdf-th">${models ? model3d(c) : ui3d() ? model3d(c, albumArt(c), 'case') : `<span class="cdf-art">${albumArt(c)}</span>`}</div>
-      <div class="cdf-m"><span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${models ? esc(projArtist(c) || 'Jewel case') : ago(when(c))}</small></span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`; };
-  const row = c => { const vs = !models && cdVars(c); return `<div class="cdr" role="button" tabindex="0" data-act="${models ? 'cdh-view' : vs ? 'cdh-folder' : 'cdh-open'}" data-id="${c.id}"><span class="cdr-art">${albumArt(c)}</span><b>${esc(c.name)}${vs ? ` <small class="faint">· ${vs.length} variants</small>` : ''}</b><span>${esc(projArtist(c))}</span><span>${ago(when(c))}</span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div>`; };
+  const stack = (c, n, vs) => { const k = pcolors(c); return `<div class="cdf cdf-stack" role="button" tabindex="0" draggable="true" data-act="cdh-proj" data-id="${c.id}" style="--n:${n}" title="${esc(c.name)}: covers, CDs and vinyls"><div class="cdf-th" style="--g1:${k[0] || '#333'};--g2:${k[1] || k[0] || '#222'}">${shelf(c, vs)}</div>
+      <div class="cdf-m"><span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${cdhDocs(c)} · ${ago(when(c))}</small></span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`; };
+  const card = (c, n) => { const vs = !models && cdVars(c); if (vs) return stack(c, n, vs); return `<div class="cdf" role="button" tabindex="0" ${models ? '' : 'draggable="true"'} data-act="${models ? 'cdh-view' : 'cdh-proj'}" data-id="${c.id}" style="--n:${n}" ${models ? '' : `title="${esc(c.name)}: covers, CDs and vinyls"`}><div class="cdf-th">${models ? model3d(c) : ui3d() ? model3d(c, albumArt(c), 'case') : `<span class="cdf-art">${albumArt(c)}</span>`}</div>
+      <div class="cdf-m"><span><b title="${esc(c.name)}">${esc(c.name)}</b><small>${models ? esc(projArtist(c) || 'Jewel case') : cdhDocs(c) + ' · ' + ago(when(c))}</small></span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div></div>`; };
+  const row = c => { const vs = !models && cdVars(c); return `<div class="cdr" role="button" tabindex="0" data-act="${models ? 'cdh-view' : 'cdh-proj'}" data-id="${c.id}"><span class="cdr-art">${albumArt(c)}</span><b>${esc(c.name)}${vs ? ` <small class="faint">· ${vs.length} variants</small>` : ''}</b><span>${esc(projArtist(c))}</span><span>${ago(when(c))}</span><button class="ico" data-act="cdh-more" data-id="${c.id}" aria-label="More">${ico('dots', 16)}</button></div>`; };
   // inside a folder: every CD design of the project
   const fc = H.folder && !models && !famOpen && !grpOpen ? col(H.folder) : null, fvs = fc ? cdVars(fc) : null, famUp = fc && famRoot(fc) && famN(famRoot(fc)) > 1 ? famRoot(fc) : null;
   const fams = models || famOpen || fc || grpOpen || H.q ? [] : famRoots().filter(r => famN(r) > 1), grps = models || famOpen || fc || grpOpen || H.q ? [] : cdGroups().filter(g => g.ids.some(col));
@@ -7951,22 +7969,20 @@ function cdHomeHTML() {
   const vcard = (d, n) => `<div class="cdf" role="button" tabindex="0" data-act="cdh-variant" data-id="${fc.id}" data-k="${d.$.id}" style="--n:${n}"><div class="cdf-th">${ui3d() ? model3d(fc, varArt(fc, d), 'case') : `<span class="cdf-art">${varArt(fc, d)}</span>`}</div>
       <div class="cdf-m"><span><b title="${esc(d.$.name)}">${esc(d.$.name)}</b><small>${d === S.cd.designs[fc.id] ? 'Current design' : esc(fc.name)}</small></span></div></div>`;
   return `<div class="cdh">
-    <aside class="cdh-side"><button class="btn primary" data-act="cdh-new">New CD</button><button class="btn" data-act="cdh-openmenu">Open…</button><hr>
-      <button class="cdh-nav ${!models ? 'on' : ''}" data-act="cdh-tab" data-k="files">${ico('disc', 16)} Your CDs</button><button class="cdh-nav ${models ? 'on' : ''}" data-act="cdh-tab" data-k="models">${ico('cube', 16)} View models</button>
-      <button class="cdh-nav" data-act="libtab-cds">${ico('play', 16)} CD player</button></aside>
-    <section class="cdh-main"><header class="cdh-top">${grpOpen ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${ico('chevR', 14)}<span>${esc(grpOpen.name)}</span></h2>` : famOpen ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${ico('chevR', 14)}<span>${esc(famOpen.name)}</span></h2>` : fc ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Your CDs</button>${famUp ? `${ico('chevR', 14)}<button data-act="cdh-folder" data-id="fam:${famUp.id}">${esc(famUp.name)}</button>` : ''}${ico('chevR', 14)}<span>${esc(fc.name)}</span></h2>` : `<h2>${models ? 'View models' : 'Your CDs'}</h2>`}<span class="grow"></span>
+    ${cdhSideHTML(H)}
+    <section class="cdh-main"><header class="cdh-top">${grpOpen ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Projects</button>${ico('chevR', 14)}<span>${esc(grpOpen.name)}</span></h2>` : famOpen ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Projects</button>${ico('chevR', 14)}<span>${esc(famOpen.name)}</span></h2>` : fc ? `<h2 class="cdh-crumbs"><button data-act="cdh-folder" data-id="">Projects</button>${famUp ? `${ico('chevR', 14)}<button data-act="cdh-folder" data-id="fam:${famUp.id}">${esc(famUp.name)}</button>` : ''}${ico('chevR', 14)}<span>${esc(fc.name)}</span></h2>` : `<h2>${models ? 'View models' : 'Projects'}</h2>`}<span class="grow"></span>
       <label class="sel box"><span class="faint">Sort by</span><select id="cdh-sort"><option value="mod" ${H.sort === 'mod' ? 'selected' : ''}>Date modified</option><option value="name" ${H.sort === 'name' ? 'selected' : ''}>Name</option><option value="artist" ${H.sort === 'artist' ? 'selected' : ''}>Artist</option><option value="count" ${H.sort === 'count' ? 'selected' : ''}>Number of variants</option></select></label>
       <div class="seg cdh-vw"><button class="${H.view === 'list' ? 'on' : ''}" data-act="cdh-vw" data-k="list" aria-label="List">${ico('list', 15)}</button><button class="${H.view !== 'list' ? 'on' : ''}" data-act="cdh-vw" data-k="grid" aria-label="Grid">${ico('grid', 15)}</button></div>
       <label class="search box">${ico('search', 15)}<input id="cdh-q" type="search" placeholder="Search" value="${esc(H.q)}"></label></header>
       
       ${grpOpen ? `<div class="cdf-grid">${grpCD(grpOpen).map(card).join('')}</div>` : famOpen ? (() => { const ks = famKids(famOpen); return ks.length ? `<div class="cdf-grid">${ks.map(card).join('')}</div>` : `<div class="empty"><p><b>${esc(famOpen.name)} is empty</b></p><p class="faint">Drag a CD onto another, or use its ··· menu.</p></div>`; })()
-        : fc ? `<div class="cdf-grid">${fvs.map(vcard).join('')}</div>` : a.length || fams.length || grps.length ? (H.view === 'list' && !models ? `<div class="cdr-list">${fams.map(f => `<div class="cdr" role="button" tabindex="0" data-act="cdh-folder" data-id="fam:${f.id}"><span class="cdr-art">${albumArt(f)}</span><b>${esc(f.name)} <small class="faint">· Family · ${plural(famKids(f).length, 'CD')}</small></b><span></span><span></span><button class="ico" data-act="cdh-more" data-id="${f.id}" aria-label="More">${ico('dots', 16)}</button></div>`).join('')}${a.map(row).join('')}</div>` : `<div class="cdf-grid">${grps.map(grp).join('')}${fams.map(fam).join('')}${a.map(card).join('')}</div>`) : `<div class="empty"><p><b>${S.cols.some(c => !isFolder(c)) ? 'Nothing matches' : 'No projects'}</b></p><p class="faint">Make a project to start a CD.</p><div class="crow"><button class="btn primary" data-act="newcol">New project</button></div></div>`}
+        : fc ? `<div class="cdf-grid">${fvs.map(vcard).join('')}</div>` : a.length || fams.length || grps.length ? (H.view === 'list' && !models ? `<div class="cdr-list">${fams.map(f => `<div class="cdr" role="button" tabindex="0" data-act="cdh-folder" data-id="fam:${f.id}"><span class="cdr-art">${albumArt(f)}</span><b>${esc(f.name)} <small class="faint">· Family · ${plural(famKids(f).length, 'CD')}</small></b><span></span><span></span><button class="ico" data-act="cdh-more" data-id="${f.id}" aria-label="More">${ico('dots', 16)}</button></div>`).join('')}${a.map(row).join('')}</div>` : `<div class="cdf-grid">${grps.map(grp).join('')}${fams.map(fam).join('')}${a.map(card).join('')}</div>`) : `<div class="empty"><p><b>${S.cols.some(c => !isFolder(c)) ? 'Nothing matches' : 'No projects'}</b></p><p class="faint">Make a project to start its cover, CD and vinyl.</p><div class="crow"><button class="btn primary" data-act="newcol">New project</button></div></div>`}
     </section></div>`;
 }
 function renderCD(m) {
   if (S.cd.home !== false && !cdInProject()) { m.innerHTML = cdHomeHTML(); return; }
   const c = cdCol();
-  const head = `<header class="head"><div><h1>CD Creator</h1></div></header>`;
+  const head = `<header class="head"><div><h1>Creator</h1></div></header>`;
   if (!c) { m.innerHTML = head + `<div class="empty"><p><b>No projects</b></p><p class="faint">Make a project to start a CD.</p><div class="crow"><button class="btn primary" data-act="newcol">New project</button></div></div>`; return; }
   m.innerHTML = cdGridHTML(c);
   cdMount();
@@ -8023,15 +8039,44 @@ function drwAssets(c, count) {
 }
 function drwLoad(src) { if (DRW.tried.has(src)) return; DRW.tried.add(src); DB.get(src).then(b => { if (!b || srcs[src]) return; srcs[src] = URL.createObjectURL(b); clearTimeout(drwLoad.t); drwLoad.t = setTimeout(renderPsDrawer, 80); }).catch(() => { }); }
 const drwLoc = (cid, fid) => cid ? (fid ? cid + '/' + fid : cid) : '';
-function drwParse(loc) { const [cid, fid] = String(loc || '').split('/'), c = cid ? col(cid) : null; return { c: c && cdOk(c) ? c : null, fid: fid || null }; }
+function drwParse(loc) { loc = String(loc || ''); if (loc.startsWith('T:')) { const K = drwKinds().find(k => 'T:' + k[0] === loc); return { c: null, fid: null, kind: K ? K[0] : null }; } const [cid, fid] = loc.split('/'), c = cid ? col(cid) : null; return { c: c && cdOk(c) ? c : null, fid: fid || null }; }
+/* bh-cover-stickers: the drawer's top level is the Creator's folder types, in this order (owner): Projects, Albums, Album Covers, CDs, Vinyls.
+   Inside each, one folder per project, named after it and found by its id (a rename follows). Projects › X is the project's own folder (as before:
+   its covers, logo, images and the user's folders); the other types are folders with fixed ids in the project's drawer (c.drawer), so the user's
+   own folders and files can go inside them and they sync with the project. The type folders can't be renamed, moved or deleted.
+   Marketing (materials made in the Creator) is the next type: listed here, not shown yet.
+   Nothing here needs the Creator to be open: drwTypeFolder(kind, projectId) and drwAddFile(c, folderId, blob, name) work from any page. */
+const DRW_KINDS = [['projects', 'Projects', null, 'disc'], ['albums', 'Albums', 'tyalbm', 'music'], ['acov', 'Album Covers', 'tyacov', 'image'], ['cds', 'CDs', 'tycds', 'disc'], ['vinyls', 'Vinyls', 'tyvins', 'disc'], ['mkt', 'Marketing', 'tymkt', 'grid', 'later']];
+const drwKinds = () => DRW_KINDS.filter(k => !k[4]);
+const DRW_SYS = Object.fromEntries(DRW_KINDS.filter(k => k[2]).map(k => [k[2], k]));
+/* a project's folder of that type ({ id, name, p }), made when make is set; the Projects type is the project's own folder (null) */
+function drwTypeFolder(kind, cid, make) { const c = typeof cid === 'object' ? cid : col(cid), K = DRW_KINDS.find(k => k[0] === kind); if (!c || !K || !K[2]) return null;
+  const D = drwOf(c, !!make); let f = D.folders.find(x => x.id === K[2]); if (!f && make) { f = { id: K[2], name: K[1], p: null }; D.folders.push(f); D.at = Date.now(); } return f || null; }
+const drwTypeLoc = (kind, cid) => { const K = DRW_KINDS.find(k => k[0] === kind); return !K ? '' : K[2] ? cid + '/' + K[2] : cid; };
+/* a file into a project's drawer folder (fid null: the project folder): stored like an imported image; returns its src */
+async function drwAddFile(c, fid, blob, name, src) { if (!c || !blob) return null; const D = drwOf(c, true); src = src || 'cdimg:' + uid(); await DB.put(src, blob);
+  if (srcs[src]) try { URL.revokeObjectURL(srcs[src]); } catch (e) { } srcs[src] = URL.createObjectURL(blob); delete DRW.meta[src]; name = String(name || 'Image').slice(0, 60);
+  const u = D.ups.find(x => x.src === src); if (u) u.name = name; else D.ups.push({ src, name }); const it = drwItem(c, src); it.name = name; if (fid) it.f = fid; else delete it.f; delete it.hid; drwChanged(c); return src; }
+/* the type folder a folder is under (its top folder), or null */
+const drwTop = (c, fid) => { let f = drwFolder(c, fid), n = 0; while (f && f.p && n++ < 70) f = drwFolder(c, f.p); return f && DRW_SYS[f.id] ? f : null; };
+/* what a type shows for a project besides what is filed in it: Albums its covers, logo and artist picture; CDs and Vinyls the images on those designs */
+function drwTypeAssets(c, sysId) { const all = drwAssets(c), un = a => !drwIn(c, a);
+  if (sysId === 'tyalbm') return all.filter(a => /^(cover|logo|artist)$/.test(a.type));
+  const D = (S.cd.designs || {})[c.id]; if (!D || !/^(tycds|tyvins)$/.test(sysId)) return [];
+  const used = new Set(), from = d => Object.entries(d || {}).forEach(([k, sd]) => { if (SHEETS[k] && sd && sd.layers) sd.layers.forEach(l => { if (l && l.type === 'img' && l.src) used.add(l.src); }); });
+  if (sysId === 'tycds') { from(D); ((S.cd.alts || {})[c.id] || []).forEach(from); } else { from(D.vinyl); ((S.cd.alts || {})[c.id] || []).forEach(d => from(d && d.vinyl)); }
+  return all.filter(a => un(a) && used.has(a.src)); }
 const drwFolder = (c, fid) => fid && c ? drwOf(c).folders.find(f => f.id === fid) || null : null;
-const drwKids = (c, fid) => drwOf(c).folders.filter(f => (f.p || null) === (fid || null)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+const drwKids = (c, fid) => drwOf(c).folders.filter(f => (f.p || null) === (fid || null) && (fid || !DRW_SYS[f.id])).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 const drwIn = (c, a) => a.it.f && drwFolder(c, a.it.f) ? a.it.f : null; /* the asset's folder; null: the project folder */
 function drwSub(c, fid) { const out = new Set([fid || null]); let more = true; while (more) { more = false; drwOf(c).folders.forEach(f => { if (out.has(f.p || null) && !out.has(f.id)) { out.add(f.id); more = true; } }); } return out; }
-function drwProjects() { const c = cdCol(), L = cdList().filter(x => x && !isFolder(x)); return c ? [c, ...L.filter(x => x.id !== c.id)] : L; }
+function drwProjects() { const c = (typeof cdActive === 'function' && cdActive() && cdCol()) || (S.view === 'collection' && col(S.colId)) || null, L = cdList().filter(x => x && !isFolder(x)); return c && L.includes(c) ? [c, ...L.filter(x => x.id !== c.id)] : L; }
 const drwFind = (c, src) => c ? drwAssets(c).find(a => a.src === src) || null : null;
-function drwCrumbs(loc) { const P = drwParse(loc), out = [{ loc: '', name: 'All projects' }]; if (!P.c) return out; out.push({ loc: P.c.id, name: P.c.name });
-  const chain = []; let f = drwFolder(P.c, P.fid), n = 0; while (f && n++ < 70) { chain.unshift({ loc: drwLoc(P.c.id, f.id), name: f.name }); f = drwFolder(P.c, f.p); } return out.concat(chain); }
+function drwCrumbs(loc) { const P = drwParse(loc), out = [{ loc: '', name: 'Content Drawer' }]; if (P.kind) { const K = DRW_KINDS.find(k => k[0] === P.kind); out.push({ loc: 'T:' + K[0], name: K[1] }); return out; } if (!P.c) return out;
+  const chain = []; let f = drwFolder(P.c, P.fid), n = 0; while (f && n++ < 70) { chain.unshift(f); f = drwFolder(P.c, f.p); }
+  const top = chain[0] && DRW_SYS[chain[0].id]; /* a type folder shows as the project, under its type */
+  if (top) { out.push({ loc: 'T:' + top[0], name: top[1] }, { loc: drwLoc(P.c.id, chain[0].id), name: P.c.name }); chain.shift(); } else out.push({ loc: 'T:projects', name: 'Projects' }, { loc: P.c.id, name: P.c.name });
+  return out.concat(chain.map(x => ({ loc: drwLoc(P.c.id, x.id), name: x.name }))); }
 const drwPathTxt = (c, fid, name) => [...drwCrumbs(drwLoc(c.id, fid)).slice(1).map(x => x.name), ...(name ? [name] : [])].join(' / ');
 const drwLocName = loc => drwCrumbs(loc).pop().name;
 function drwUniq(c, p, name, self) { const used = new Set(drwOf(c).folders.filter(f => (f.p || null) === (p || null) && f.id !== self).map(f => f.name.toLowerCase())); let n = name, i = 2; while (used.has(n.toLowerCase())) n = name + ' ' + i++; return n; }
@@ -8050,8 +8095,9 @@ function drwAllTags() { const t = new Set(); drwProjects().forEach(c => Object.v
 function drwView() {
   const P = drwParse(DRW.loc);
   if (drwFiltering()) { const out = []; (P.c ? [P.c] : drwProjects()).forEach(c => { const keep = P.c ? drwSub(c, P.fid) : null; drwAssets(c).forEach(a => { if ((!keep || keep.has(drwIn(c, a))) && drwMatch(a)) out.push(a); }); }); return { projects: [], folders: [], assets: out, flat: true }; }
-  if (!P.c) return { projects: drwProjects(), folders: [], assets: [] };
-  return { projects: [], folders: drwKids(P.c, P.fid), assets: drwAssets(P.c).filter(a => drwIn(P.c, a) === (P.fid || null)) };
+  if (!P.c) return P.kind ? { projects: drwProjects(), kind: P.kind, folders: [], assets: [] } : { types: drwKinds(), projects: [], folders: [], assets: [] };
+  const filed = drwAssets(P.c).filter(a => drwIn(P.c, a) === (P.fid || null)), more = DRW_SYS[P.fid] ? drwTypeAssets(P.c, P.fid).filter(a => !filed.some(b => b.src === a.src)) : [];
+  return { projects: [], folders: drwKids(P.c, P.fid), assets: [...filed, ...more] };
 }
 const drwOpenNow = () => DRW.open == null ? !!S.cd.drawerDock && S.cd.drawer !== false : DRW.open;
 const drwThumb = a => (a.type === 'cover' && srcs['thumb:' + a.src.slice(4)]) || srcs[a.src];
@@ -8087,8 +8133,8 @@ function drwState() {
 }
 function renderPsDrawer() {
   const root = $('#psdrawerp'), c = cdCol(); if (!root || !c) return;
-  if (DRW.cur !== c.id) { DRW.cur = c.id; DRW.exp.add(c.id); }
-  { const P = drwParse(DRW.loc); if (DRW.loc && !P.c) DRW.loc = ''; else if (P.fid && !drwFolder(P.c, P.fid)) DRW.loc = P.c.id; }
+  if (DRW.cur !== c.id) { DRW.cur = c.id; DRW.exp.add(c.id); DRW.exp.add('T:projects'); }
+  { const P = drwParse(DRW.loc); if (DRW.loc && !P.c && !P.kind) DRW.loc = ''; else if (P.fid && !drwFolder(P.c, P.fid)) { const K = DRW_SYS[P.fid]; if (K) drwTypeFolder(K[0], P.c, true); else DRW.loc = P.c.id; } }
   if (!root.querySelector('.cdr-box')) root.innerHTML = drwShell();
   drwState(); if (!drwOpenNow()) { const p = $('#cdrpop'); if (p) p.remove(); return; } /* painted when opened */
   drwPaint();
@@ -8105,8 +8151,10 @@ function drwPaintTree() {
   const row = (loc, name, d, kids, open, icon) => `<div class="cdr-tn ${DRW.loc === loc ? 'on' : ''}" role="treeitem" aria-level="${d + 1}" aria-selected="${DRW.loc === loc}" ${kids ? `aria-expanded="${open}"` : ''} style="--d:${d}" data-drop="${esc(loc)}">`
     + `<button class="cdr-tw" data-act="cdr-exp" data-k="${esc(loc)}" tabindex="-1" ${kids ? `aria-label="${open ? 'Collapse' : 'Expand'} ${esc(name)}"` : 'disabled aria-hidden="true"'}>${kids ? ico(open ? 'chevD' : 'chevR', 12) : ''}</button>`
     + `<button class="cdr-tl" data-act="cdr-go" data-k="${esc(loc)}" title="${esc(name)}">${ico(icon || 'folder', 13)}<span>${esc(name)}</span></button></div>`;
-  const node = (c, f, d) => { const loc = drwLoc(c.id, f && f.id), kids = drwKids(c, f && f.id), open = DRW.exp.has(loc); rows.push(row(loc, f ? f.name : c.name, d, kids.length > 0, open, f ? 'folder' : 'disc')); if (open) kids.forEach(k => node(c, k, d + 1)); };
-  rows.push(row('', 'All projects', 0, false, true, 'grid')); drwProjects().forEach(c => node(c, null, 1));
+  const node = (c, f, d) => { const loc = drwLoc(c.id, f && f.id), kids = drwKids(c, f && f.id), open = DRW.exp.has(loc), sys = f && DRW_SYS[f.id]; rows.push(row(loc, f && !sys ? f.name : c.name, d, kids.length > 0, open, f && !sys ? 'folder' : 'disc')); if (open) kids.forEach(k => node(c, k, d + 1)); };
+  rows.push(row('', 'Content Drawer', 0, false, true, 'grid'));
+  drwKinds().forEach(K => { const loc = 'T:' + K[0], open = DRW.exp.has(loc); rows.push(row(loc, K[1], 1, true, open, K[3])); if (!open) return;
+    drwProjects().forEach(c => { if (!K[2]) return node(c, null, 2); const f = drwTypeFolder(K[0], c); if (f) node(c, f, 2); else rows.push(row(drwTypeLoc(K[0], c.id), c.name, 2, false, false, 'disc')); }); });
   const html = rows.join(''); if (el._h !== html) { el.innerHTML = html; el._h = html; }
 }
 function drwPaintBar() {
@@ -8132,8 +8180,9 @@ function drwFolderHTML(kind, c, loc, name, sub, cover) {
 function drwPaintGrid() {
   const el = $('#cdrgrid'); if (!el) return; const V = drwView(), P = drwParse(DRW.loc); DRW.view = V;
   const cov = c => { const cv = c.cover && (c.covers || []).find(x => x.id === c.cover) || (c.covers || [])[0]; return cv ? srcs['thumb:' + cv.id] || srcs['art:' + cv.id] || '' : ''; };
-  const items = c => plural(drwAssets(c, true).length, 'asset');
-  let html = V.projects.map(c => drwFolderHTML('p', c, c.id, c.name, (c.id === (cdCol() || {}).id ? 'Editing · ' : '') + items(c), cov(c))).join('')
+  const items = c => plural(drwAssets(c, true).length, 'asset'), kind = V.kind || 'projects', K = DRW_KINDS.find(k => k[0] === kind), inK = c => { if (!K[2]) return items(c); const f = drwTypeFolder(kind, c); return plural((f ? drwAssets(c, true).filter(a => drwSub(c, f.id).has(drwIn(c, a))).length : 0) + drwTypeAssets(c, K[2]).length, 'file'); };
+  let html = (V.types || []).map(t => `<div class="cdr-a cdr-f cdr-ty" role="option" tabindex="0" aria-selected="false" data-act="cdr-sel" data-kind="t" data-c="" data-k="T:${t[0]}"><span class="cdr-th cdr-fold">${ico('folder', 64)}<i class="cdr-tyi">${ico(t[3], 22)}</i></span><span class="cdr-n">${esc(t[1])}</span><span class="cdr-ty">${plural(drwProjects().length, 'project')}</span></div>`).join('')
+    + V.projects.map(c => drwFolderHTML('p', c, drwTypeLoc(kind, c.id), c.name, (c.id === ((typeof cdActive === 'function' && cdActive() && cdCol()) || {}).id ? 'Editing · ' : '') + inK(c), cov(c))).join('')
     + (P.c ? V.folders.map(f => { const n = drwAssets(P.c, true).filter(a => drwSub(P.c, f.id).has(drwIn(P.c, a))).length; return drwFolderHTML('f', P.c, drwLoc(P.c.id, f.id), f.name, plural(n, 'asset'), ''); }).join('') : '')
     + V.assets.map(a => drwTileHTML(a, V.flat && !P.c)).join('');
   if (!html) html = `<p class="cdr-empty">${drwFiltering() ? 'No assets match the current search and filters.' : 'This folder is empty. Import images, or drag assets here from another folder.'}</p>`;
@@ -8186,7 +8235,8 @@ function drwSetOpen(on, anim) {
 const drwToggle = () => { if (S.cd.lock) return; drwSetOpen(!drwOpenNow(), true); };
 function drwGo(loc, hist = true) {
   if (loc === DRW.loc) return; if (hist) { DRW.back.push(DRW.loc); DRW.back = DRW.back.slice(-50); DRW.fwd = []; } DRW.loc = loc; DRW.sel = null;
-  const P = drwParse(loc); if (P.c) { DRW.exp.add(P.c.id); let f = drwFolder(P.c, P.fid), n = 0; while (f && f.p && n++ < 70) { DRW.exp.add(drwLoc(P.c.id, f.p)); f = drwFolder(P.c, f.p); } }
+  const P = drwParse(loc); if (P.kind) DRW.exp.add('T:' + P.kind); if (P.c && P.fid && DRW_SYS[P.fid]) { drwTypeFolder(DRW_SYS[P.fid][0], P.c, true); DRW.exp.add('T:' + DRW_SYS[P.fid][0]); } else if (P.c) DRW.exp.add('T:projects');
+  if (P.c) { DRW.exp.add(P.c.id); let f = drwFolder(P.c, P.fid), n = 0; while (f && f.p && n++ < 70) { DRW.exp.add(drwLoc(P.c.id, f.p)); f = drwFolder(P.c, f.p); } }
   drwPaint(); const g = $('#cdrgrid'); if (g) g.scrollTop = 0;
 }
 function drwNewFolder(loc) {
@@ -8204,7 +8254,7 @@ async function drwImport(files, c, fid) {
 function drwRename(T) {
   const c = T && col(T.c); if (!c) return; let cur, apply;
   if (T.kind === 'a') { const a = drwFind(c, T.k); if (!a) return; cur = a.name; apply = n => { drwItem(c, a.src).name = n; const u = drwOf(c).ups.find(x => x.src === a.src); if (u) u.name = n; }; }
-  else if (T.kind === 'f') { const f = drwFolder(c, drwParse(T.k).fid); if (!f) return; cur = f.name; apply = n => { f.name = drwUniq(c, f.p, n, f.id); }; }
+  else if (T.kind === 'f') { const f = drwFolder(c, drwParse(T.k).fid); if (!f) return; if (DRW_SYS[f.id]) return toast('The Creator makes this folder: it takes the project’s name.'); cur = f.name; apply = n => { f.name = drwUniq(c, f.p, n, f.id); }; }
   else return toast('A project folder takes the project’s name. Rename the project in its details.');
   const done = v => { v = String(v || '').replace(/[\\/]+/g, '-').trim().slice(0, 60); if (v && v !== cur) { apply(v); drwChanged(c); } else drwPaint(); };
   const tile = $$('#cdrgrid .cdr-a').find(x => x.dataset.kind === T.kind && x.dataset.c === T.c && x.dataset.k === T.k), n = tile && tile.querySelector('.cdr-n');
@@ -8220,7 +8270,7 @@ function drwDelete(T) {
     if (a.type === 'upload') return askSure('Delete ' + a.name + '?', 'The image is removed from the Content Drawer. Layers that already use it keep it.', 'Delete').then(ok => { if (!ok) return; const D = drwOf(c, true);
       D.ups = D.ups.filter(u => u.src !== a.src); if (DRW.sel && DRW.sel.k === a.src) DRW.sel = null; if (drwUsed(a.src)) D.items[a.src] = { hid: 1 }; /* still on the CD: kept, but not shown again as a design image */ else { delete D.items[a.src]; DB.del(a.src); Reflect.deleteProperty(srcs, a.src); } drwChanged(c); toast('Deleted ' + a.name); });
     return askSure('Remove ' + a.name + ' from the Content Drawer?', 'The project keeps its ' + DRW_TYPE[a.type][2].toLowerCase() + '. To show it again, right-click the project folder and choose Restore Removed Assets.', 'Remove').then(ok => { if (!ok) return; drwItem(c, a.src).hid = 1; if (DRW.sel && DRW.sel.k === a.src) DRW.sel = null; drwChanged(c); toast('Removed ' + a.name + ' from the drawer'); }); }
-  if (T.kind === 'f') { const f = drwFolder(c, drwParse(T.k).fid); if (!f) return; const up = drwLocName(drwLoc(c.id, f.p));
+  if (T.kind === 'f') { const f = drwFolder(c, drwParse(T.k).fid); if (!f) return; if (DRW_SYS[f.id]) return toast('The Creator’s folders can’t be deleted. Folders you make inside them can.'); const up = drwLocName(drwLoc(c.id, f.p));
     return askSure('Delete the folder ' + f.name + '?', 'Its assets and subfolders move to ' + up + '. No images are deleted.', 'Delete folder').then(ok => { if (!ok) return; const D = drwOf(c, true);
       D.folders.forEach(x => { if (x.p === f.id) x.p = f.p; }); Object.values(D.items).forEach(it => { if (it.f === f.id) { if (f.p) it.f = f.p; else delete it.f; } }); D.folders = D.folders.filter(x => x !== f);
       if (drwParse(DRW.loc).fid === f.id) DRW.loc = drwLoc(c.id, f.p); DRW.sel = null; drwChanged(c); toast('Deleted the folder ' + f.name); }); }
@@ -8237,7 +8287,7 @@ function drwMove(T, loc) {
       const A = drwOf(c, true), B = drwOf(D2.c, true), meta = { ...(A.items[a.src] || {}) }; A.ups = A.ups.filter(u => u.src !== a.src); delete A.items[a.src]; B.ups.push({ src: a.src, name: a.name });
       delete meta.f; if (D2.fid) meta.f = D2.fid; B.items[a.src] = meta; A.at = Date.now(); DRW.sel = null; drwChanged(D2.c); return toast('Moved ' + a.name + ' to ' + name); }
     if (drwIn(c, a) === (D2.fid || null)) return; const it = drwItem(c, a.src); if (D2.fid) it.f = D2.fid; else delete it.f; drwChanged(c); return toast('Moved ' + a.name + ' to ' + name); }
-  if (T.kind === 'f') { const f = drwFolder(c, drwParse(T.k).fid); if (!f) return; if (D2.c.id !== c.id) return toast('A folder can be moved only within its project.');
+  if (T.kind === 'f') { const f = drwFolder(c, drwParse(T.k).fid); if (!f) return; if (DRW_SYS[f.id]) return toast('The Creator’s folders stay where they are.'); if (D2.c.id !== c.id) return toast('A folder can be moved only within its project.');
     if (drwSub(c, f.id).has(D2.fid)) return toast('A folder cannot be moved into itself.'); if ((f.p || null) === (D2.fid || null)) return;
     f.p = D2.fid || null; f.name = drwUniq(c, f.p, f.name, f.id); drwChanged(c); return toast('Moved ' + f.name + ' to ' + name); }
 }
@@ -8259,7 +8309,7 @@ function drwFolderMenu(kind, c, loc) {
 }
 function drwMenu(t) {
   const tile = t.closest('#cdrgrid [data-kind]');
-  if (tile) { const T = { kind: tile.dataset.kind, c: tile.dataset.c, k: tile.dataset.k }, c = col(T.c); if (!c) return null; drwSelect(T); DRW.ctx = T;
+  if (tile) { const T = { kind: tile.dataset.kind, c: tile.dataset.c, k: tile.dataset.k }, c = col(T.c); if (T.kind === 't') { drwSelect(T); DRW.ctx = null; return [{ head: drwLocName(T.k) }, { label: 'Open', act: 'cdr-go', k: T.k, icon: 'folder', kbd: 'Enter' }]; } if (!c) return null; drwSelect(T); DRW.ctx = T;
     if (T.kind !== 'a') return drwFolderMenu(T.kind, c, T.k);
     const a = drwFind(c, T.k); if (!a) return null; const at = drwLoc(c.id, drwIn(c, a));
     return [{ head: a.name }, { label: 'Place on ' + SHEETS[S.cd.sheet].name, act: 'cdr-place', icon: 'plus', kbd: 'Enter', disabled: !!S.cd.lock }, { sep: 1 },
@@ -8268,8 +8318,8 @@ function drwMenu(t) {
       { label: 'Show in Folder', act: 'cdr-show', icon: 'folder' }, { label: 'Copy Path', act: 'cdr-copy', icon: 'copy' }, { sep: 1 },
       { label: 'Edit Tags…', act: 'cdr-tags', icon: 'tag' }, { label: 'Assign to Part', icon: 'disc', sub: drwPartItems(a) }]; }
   const tn = t.closest('.cdr-tn, .cdr-crumb'); const loc = tn ? tn.dataset.drop : DRW.loc, P = drwParse(loc);
-  if (!P.c) { DRW.ctx = null; const c = cdCol(); return c ? [{ head: 'All projects' }, { label: 'New Folder in ' + c.name, act: 'cdr-newf', k: c.id, icon: 'plus' }, { label: 'Import into ' + c.name + '…', act: 'cdr-import', k: c.id, icon: 'import' }] : null; }
-  DRW.ctx = { kind: P.fid ? 'f' : 'p', c: P.c.id, k: loc }; return drwFolderMenu(DRW.ctx.kind, P.c, loc);
+  if (!P.c) { DRW.ctx = null; const c = cdCol(); return c ? [{ head: P.kind ? DRW_KINDS.find(k => k[0] === P.kind)[1] : 'Content Drawer' }, { label: 'New Folder in ' + c.name, act: 'cdr-newf', k: c.id, icon: 'plus' }, { label: 'Import into ' + c.name + '…', act: 'cdr-import', k: c.id, icon: 'import' }] : null; }
+  DRW.ctx = { kind: P.fid && !DRW_SYS[P.fid] ? 'f' : 'p', c: P.c.id, k: loc }; return drwFolderMenu(DRW.ctx.kind, P.c, loc);
 }
 function drwTarget(el) { if (el && el.dataset && el.dataset.src) return { kind: 'a', c: el.dataset.c, k: el.dataset.src }; return DRW.ctx || DRW.sel; }
 function drwAct(a, el) {
@@ -8426,7 +8476,7 @@ function renderPsProps() {
     const ts = colTracks(c), sec = totalSec(ts) + Math.max(0, ts.length - 1) * 2, vin = vinOn(c), cap = vin ? 2640 : 4800, over = sec > cap; /* an LP holds about 22 minutes a side */
     const bgs = [...(sh.strip ? ['none'] : []), '#ffffff', '#111111', ...pcolors(c).map(toHex), ...(sh.disc ? ['silver'] : [])];
     P.innerHTML = `<div class="psp-sec"><h4>${sh.name}</h4><p class="psp-facts"><span>Trim ${sh.size}</span><span>Bleed ${bleedTxt(design(c))}</span></p><p class="psp-note">${isCD100(design(c)) ? FMT_NOTE[S.cd.sheet] || sh.note : sh.note}</p>
-        <span class="psp-lab">Template</span>${seg('cdfmt', CD_FMTS, vin ? 'vinyl' : 'cd100', 'cd-fmt', 'full fmt3')}<p class="psp-note">${vin ? 'This is the vinyl. The CD and the cover art are separate documents in their own tabs.' : vinHas(c) ? 'This is the CD. The vinyl and the cover art are separate documents in their own tabs.' : 'Vinyl creates a 12 in LP design and Cover art a square album cover, each in its own tab. The CD is not changed.'}</p>
+        <span class="psp-lab">Template</span>${seg('cdfmt', CD_FMTS, vin ? 'vinyl' : 'cd100', 'cd-fmt', 'full')}<p class="psp-note">${vin ? 'This is the vinyl. The CD is a separate document in its own tab.' : vinHas(c) ? 'This is the CD. The vinyl is a separate document in its own tab.' : 'Vinyl creates a 12 in LP design in its own tab. The CD is not changed.'} Cover art has its own panel (Window › Cover Art).</p>
         <span class="psp-lab">${vin ? 'Background' : 'Insert'}</span>${vin ? '' : `<div class="crow"><button class="pso-btn psp-blank ${sd.off ? 'on' : ''}" data-act="cd-ieye" data-k="${S.cd.sheet}" aria-pressed="${!!sd.off}" title="${sd.off ? 'Give this panel its paper insert back' : 'Leave this panel blank: no paper insert at all'}">${ico('eye', 13)} ${sd.off ? 'Show the insert' : 'Leave blank'}</button></div>${sd.off ? '<p class="psp-note"><b>Blank:</b> no insert on this panel. The case is see-through here, and print files leave it out.</p>' : ''}`}
         <div class="swatches">${[...new Set(bgs)].map(b => `<button class="sw ${sd.bg === b ? 'on' : ''}" style="--c:${bgCss(b)}" data-act="cd-bg" data-k="${b}" aria-label="${b === 'silver' ? 'Unprinted silver' : b === 'none' ? 'None (tray card shows through)' : 'Color ' + b}" title="${b === 'none' ? 'None (tray card shows through)' : b === 'silver' ? 'Unprinted silver' : b}"></button>`).join('')}<label class="sw" style="--c:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);overflow:hidden" title="Custom color"><input type="color" id="cd-bg" value="${sd.bg === 'silver' || sd.bg === 'none' ? '#cccccc' : toHex(sd.bg)}" style="opacity:0;width:100%;height:100%;cursor:pointer" aria-label="Custom background color"></label></div></div>
       ${(() => { const { D, all } = designSet(c); return `<div class="psp-sec"><h4>Designs</h4>
@@ -9115,7 +9165,7 @@ psuMenuAdd('file', () => { const c = cdCol(), open = cdTabs(c), dl = UI.canDl !=
   { label: 'Save', act: 'save-now', icon: 'check', kbd: MOD + 'S' }, { label: 'Import…', act: 'cd-import', icon: 'import' }, { sep: 1 },
   { label: 'Place Embedded…', act: 'cd-addimg', icon: 'image', kbd: MOD + 'Shift+P' }, ...(c && c.cover && srcs['art:' + c.cover] ? [{ label: 'Place Project Cover', act: 'cd-addcover', icon: 'plus' }] : []), { sep: 1 },
   { label: 'Export', icon: 'save', sub: dl ? artOn(c) ? artExpItems().filter(i => !i.head) : [{ label: 'CD Kit… (PNG or JPEG, editable file)', act: 'cd-kitdlg', icon: 'down' }, { label: 'Print Files (300 dpi PNGs)', act: 'cd-print', icon: 'save' }, { label: '3D Model (.glb) and Print Files', act: 'cd-export3d', icon: 'cube' }, ...(S.cd.view === '3d' ? [{ label: 'Picture of This View (PNG)', act: 'cd-snap', icon: 'image' }] : [])] : [] },
-  { sep: 1 }, { label: 'Exit CD Creator', act: 'cdc-back', icon: 'x' }]; });
+  { sep: 1 }, { label: 'Exit Creator', act: 'cdc-back', icon: 'x' }]; });
 psuMenuAdd('edit', () => { const L = selLayer(), lk = !L || L.locked; return [
   { label: 'Undo', act: 'cd-undo', icon: 'undo', kbd: MOD + 'Z', disabled: !H.stack.length }, { label: 'Redo', act: 'cd-redo', icon: 'redo', kbd: MOD + 'Shift+Z', disabled: !H.redo.length },
   { label: 'Step Backward', act: 'cd-undo', kbd: 'Alt+' + MOD + 'Z', disabled: !H.stack.length }, { sep: 1 },
@@ -9123,7 +9173,8 @@ psuMenuAdd('edit', () => { const L = selLayer(), lk = !L || L.locked; return [
   { label: 'Transform', icon: 'xform', sub: [{ label: 'Rotate 180°', act: 'cd-ps-rot', k: '180', disabled: lk }, { label: 'Rotate 90° Clockwise', act: 'cd-ps-rot', k: '90', disabled: lk }, { label: 'Rotate 90° Counter Clockwise', act: 'cd-ps-rot', k: '-90', disabled: lk }, { sep: 1 },
     { label: 'Flip Horizontal', act: 'cd-flipx', icon: 'flipx', disabled: lk }, { label: 'Flip Vertical', act: 'cd-flipy', icon: 'flipy', disabled: lk }] }]; });
 psuMenuAdd('image', () => { const c = cdCol(), vin = vinOn(c), art = artOn(c); return [{ sep: 1 },
-  { label: 'Template', icon: 'sheet', sub: [{ label: 'Printer (CD100)', act: 'cd-fmt', k: 'cd100', icon: psuCk(!vin && !art) }, { label: 'Vinyl (12 in LP)', act: 'cd-fmt', k: 'vinyl', icon: psuCk(vin) }, { label: 'Cover Art (3000 px square)', act: 'cd-fmt', k: 'art', icon: psuCk(art) }] },
+  { label: 'Template', icon: 'sheet', sub: [{ label: 'Printer (CD100)', act: 'cd-fmt', k: 'cd100', icon: psuCk(!vin && !art) }, { label: 'Vinyl (12 in LP)', act: 'cd-fmt', k: 'vinyl', icon: psuCk(vin) }] },
+  { label: 'Cover Art…', act: 'cd-ps-open', k: 'cover', icon: 'smCover' },
   ...(art ? [{ label: 'Cover Art Layout', icon: 'smLay', sub: ART_LAYOUTS.map(l => ({ label: l.n, act: 'cd-artlay', k: l.id })) }, { label: 'Parental Advisory Label', act: 'cd-artadv', icon: psuCk(artAdvOn(c)) }] : []),
   ...(vin || art ? [] : [{ label: 'Case', icon: 'cube', sub: [{ label: 'Jewel Case', act: 'cd-case', k: 'jewel', icon: psuCk(S.cd.caseType !== 'slim') }, { label: 'Slim Jewel Case', act: 'cd-case', k: 'slim', icon: psuCk(S.cd.caseType === 'slim') }, { sep: 1 }, { label: 'Clear Tray', act: 'cd-tray', k: 'clear', icon: psuCk(S.cd.tray !== 'black') }, { label: 'Black Tray', act: 'cd-tray', k: 'black', icon: psuCk(S.cd.tray === 'black') }] }]),
   { sep: 1 }, art ? { label: 'Use as Cover Art', act: 'cd-artuse', icon: 'check' } : { label: 'Update Tracklist', act: 'cd-tracklist', icon: 'list' }, { label: 'Reset to Project Art…', act: 'cd-ps-reset', icon: 'repeat' }]; });
@@ -9151,7 +9202,7 @@ const PSU_ACTS = {
     setTimeout(() => ctxMenu(r.right - 220, r.bottom + 2, [{ head: g.tabs.map(p => PSU_P[p].t).join(' · ') }, { label: 'Close ' + PSU_P[g.on].t, act: 'cd-ps-win', k: g.on, icon: 'x' }, { label: 'Close Tab Group', act: 'cd-ps-closeg', k: g.id },
       { label: g.min ? 'Expand Panel' : 'Collapse Panel', act: 'cd-ps-min', k: g.id }, { sep: 1 },
       ...(L.kind === 'F' ? [{ label: 'Dock on the Right', act: 'cd-ps-dock', k: g.id + ':R', icon: 'chevR' }, { label: 'Dock on the Left', act: 'cd-ps-dock', k: g.id + ':L', icon: 'chevL' }] : [{ label: 'Float in Window', act: 'cd-ps-float', k: g.id, disabled: w.F.length >= PSU.maxF }, { label: L.kind === 'R' ? 'Move to the Left' : 'Move to the Right', act: 'cd-ps-dock', k: g.id + ':' + (L.kind === 'R' ? 'L' : 'R') }])]), 0); },
-  'cd-ps-win': el => psuToggle(el.dataset.k),
+  'cd-ps-win': el => psuToggle(el.dataset.k), 'cd-ps-open': el => psuOpen(el.dataset.k), /* bh-cover-stickers: open (not toggle) a panel */
   'cd-ps-closeg': el => { const L = psuGrpLoc(el.dataset.k); if (!L) return; [...L.g.tabs].forEach(p => { psuWs().last[p] = { kind: L.kind, g: null }; }); L.g.tabs = []; psuFix(psuWs()); save(); psuLayout(); renderPsProps(); },
   'cd-ps-min': el => { const L = psuGrpLoc(el.dataset.k); if (!L) return; L.g.min = !L.g.min; save(); psuLayout(); },
   'cd-ps-float': el => { const w = psuWs(), L = psuGrpLoc(el.dataset.k); if (!L || L.kind === 'F') return; if (w.F.length >= PSU.maxF) return psuLimit(); w[L.kind].g = w[L.kind].g.filter(g => g !== L.g);
@@ -11165,7 +11216,7 @@ async function storeKits() {
   const kitOf = async rel => (await Promise.all(rel.cdkit.keys.filter(k => SHEETS[k]).map(k => fetch(STORE_API + '/v1/store/' + rel.id + '/cd/' + k + '?v=' + (rel.cdkit.at || 0)).then(r => r.ok ? r.blob() : null).then(b => [k, b]).catch(() => [k, null])))).filter(x => x[1]);
   S.ex = S.ex || {}; const ex = rels.find(r => r.id === EX_REL); let changed = false; { const th = Object.fromEntries(rels.filter(r => r.theme).map(r => [r.id, r.theme])); if (JSON.stringify(th) !== JSON.stringify(S.relThemes || {})) { S.relThemes = th; changed = true; } } // which album unlocks which theme
   if (ex && !S.ex.movie) { // once per account: it's an example, delete it and it stays gone
-    const c = { ...newProject(ex.title), id: 'ex-movie', artists: [ex.artist], type: 'album', example: EX_REL, look: { skin: 'dk' }, desc: 'An example CD from the Music Store. Open it in the CD Creator to see how it is made, or change it.' };
+    const c = { ...newProject(ex.title), id: 'ex-movie', artists: [ex.artist], type: 'album', example: EX_REL, look: { skin: 'dk' }, desc: 'An example CD from the Music Store. Open it in the Creator to see how it is made, or change it.' };
     if (ex.cover) { try { const b = await (await fetch(STORE_API + ex.cover)).blob(); const cid = 'exmovie' + uid(); await DB.put('art:' + cid, b); srcs['art:' + cid] = URL.createObjectURL(b); await makeThumb(cid, b).catch(() => {}); c.covers = [{ id: cid }]; c.cover = cid; } catch (e) { } }
     S.cols.push(c); S.ex.movie = Date.now(); changed = true;
     const lines = (ex.songs || []).map((n, i) => String(i + 1).padStart(2, '0') + '  ' + srvSong(n)).join('\n'); if (lines) { const D = cdDesign(c); (D.tray.layers || []).forEach(L => { if (L.tl === 'simple') L.text = L.tlText = lines; }); }
@@ -11218,12 +11269,12 @@ const cpTools = () => `<label class="search box cp-q">${ico('search', 15)}<input
   <label class="sel box"><span class="faint">Show</span><select id="cp-filt" aria-label="Filter discs">${CP_FILT.map(([k, l]) => `<option value="${k}" ${(S.cpF || 'all') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
 function renderCDPlayer(m) {
   const L = cpList();
-  if (!L.length) { const any = cdList().length; if (UI.cpOn) { UI.cpOn = false; spLeave(); } m.innerHTML = `<section class="cp"><header class="cp-top">${any ? cpTools() : ''}<span class="grow"></span></header><div class="cp-empty"><b>${any ? 'NO DISCS MATCH' : 'NO DISCS YET'}</b><p>${any ? '<button class="btn sm" data-act="cp-clear">Show all discs</button>' : 'Make a CD in the CD Creator.'}</p></div></section>`; return; }
+  if (!L.length) { const any = cdList().length; if (UI.cpOn) { UI.cpOn = false; spLeave(); } m.innerHTML = `<section class="cp"><header class="cp-top">${any ? cpTools() : ''}<span class="grow"></span></header><div class="cp-empty"><b>${any ? 'NO DISCS MATCH' : 'NO DISCS YET'}</b><p>${any ? '<button class="btn sm" data-act="cp-clear">Show all discs</button>' : 'Make a CD in the Creator.'}</p></div></section>`; return; }
   { const k = UI.cpId ? L.findIndex(x => x.id === UI.cpId) : -1; if (k >= 0) UI.cpI = k; }
   UI.cpI = Math.max(0, Math.min(L.length - 1, UI.cpI || 0)); UI.cpId = L[UI.cpI].id; const c = L[UI.cpI], src = cdLink(c) || c, ts = colTracks(src);
   const two = n => String(n).padStart(2, '0'), yr = (src.targetDate || '').slice(0, 4) || (src.created ? new Date(src.created).getFullYear() : '');
   const kind = (isMine(src) ? 'Digital ' : '') + (src.type === 'album' ? 'LP' : (KINDS[src.type] || 'Album'));
-  const top = `<header class="cp-top">${UI.cpGrid ? cpTools() : ''}<span class="grow"></span><button class="btn sm${UI.cpGrid ? ' cp-crfab' : ''}" data-act="cd-fromplayer" title="Open ${esc(c.name)} in the CD Creator">${ico('pen', 15)} CD Creator</button><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${UI.cpGrid ? ico('disc', 15) : discStack(19)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
+  const top = `<header class="cp-top">${UI.cpGrid ? cpTools() : ''}<span class="grow"></span><button class="btn sm${UI.cpGrid ? ' cp-crfab' : ''}" data-act="cd-fromplayer" title="Open ${esc(c.name)} in the Creator">${ico('pen', 15)} Creator</button><button class="btn sm" data-act="cp-grid" aria-pressed="${!!UI.cpGrid}" title="${UI.cpGrid ? 'Back to the player' : 'All discs'} (G)">${UI.cpGrid ? ico('disc', 15) : discStack(19)} ${UI.cpGrid ? 'Player' : 'All discs'}</button></header>`;
   if (UI.cpGrid) {
     if (UI.cpOn) { UI.cpOn = false; spLeave(); }
     if (L[UI.cpI || 0]) cdPrepare(L[Math.min(UI.cpI || 0, L.length - 1)]); /* the disc you're most likely to open is made ready while you look at the grid */
@@ -15170,7 +15221,7 @@ function renderSettings(m) {
     ${/* bh-simple */ uiDefaultsCardHTML()}
     <section class="set-card box"><h2>Graphics</h2>
       ${setRow('3D cases', 'Albums and Your CDs show as small 3D jewel cases. Turn off for flat covers.', sw('album3d', S.prefs.album3d !== false, '3D cases'))}
-      ${setRow('3D quality', 'The CD Player, the CD viewer, the Store and the CD Creator\'s 3D case. Auto picks for your computer and steps down if the 3D gets choppy. Off: no 3D at all, flat covers instead, frees the graphics card. Low: simple glass and art, 30 frames a second, for any computer. Medium: reflections and smooth edges. High: the full studio look. Ultra: sharper than the screen, bigger art and softer shadows, for strong graphics cards. Changes apply right away.', seg('setcdperf', ['auto', ...C3_LEVELS].map(k => [k, C3_NAMES[k]]), c3Pref(), 'pref-cdperf'), c3Pref() === 'auto' ? 'Auto is using ' + C3_NAMES[c3Tier()] + ' on this computer.' : c3Off() ? 'Flat covers everywhere. No 3D.' : '')}
+      ${setRow('3D quality', 'The CD Player, the CD viewer, the Store and the Creator\'s 3D case. Auto picks for your computer and steps down if the 3D gets choppy. Off: no 3D at all, flat covers instead, frees the graphics card. Low: simple glass and art, 30 frames a second, for any computer. Medium: reflections and smooth edges. High: the full studio look. Ultra: sharper than the screen, bigger art and softer shadows, for strong graphics cards. Changes apply right away.', seg('setcdperf', ['auto', ...C3_LEVELS].map(k => [k, C3_NAMES[k]]), c3Pref(), 'pref-cdperf'), c3Pref() === 'auto' ? 'Auto is using ' + C3_NAMES[c3Tier()] + ' on this computer.' : c3Off() ? 'Flat covers everywhere. No 3D.' : '')}
       ${window.tpDesktop && tpDesktop.gpu ? setRow('Graphics card', 'Fast uses the stronger graphics card on laptops that have two. Power saving uses the built-in one: longer battery and a cooler laptop. Computers with one graphics card are not affected. Applies the next time Compass Music Player starts.', `<div class="set-gpu" id="set-gpu">${gpuCtl()}</div>`, 'Applies when Compass Music Player restarts.') : ''}
     </section>
     <section class="set-card box" id="set-sidebar"><h2>Sidebar</h2>
@@ -15213,7 +15264,7 @@ function renderSettings(m) {
     </section>
     <section class="set-card box"><h2>Keyboard shortcuts</h2>
       <dl class="keys"><dt>Space</dt><dd>Play or pause</dd><dt>Esc</dt><dd>Close panels and menus</dd></dl>
-      <details class="mdet"><summary>CD Creator</summary><dl class="keys"><dt>V / R / T / I</dt><dd>Move, rotate case, type, place image</dd><dt>${MOD}Z / ${MOD}Shift+Z</dt><dd>Undo / redo</dd>
+      <details class="mdet"><summary>Creator</summary><dl class="keys"><dt>V / R / T / I</dt><dd>Move, rotate case, type, place image</dd><dt>${MOD}Z / ${MOD}Shift+Z</dt><dd>Undo / redo</dd>
       <dt>${MOD}J</dt><dd>Duplicate layer</dd><dt>${MOD}C / X / V</dt><dd>Copy, cut, paste layer</dd><dt>${MOD}] / ${MOD}[</dt><dd>Bring forward / send backward (add Shift for front / back)</dd>
       <dt>${MOD}/</dt><dd>Lock or unlock layer</dd><dt>${MOD},</dt><dd>Hide or show layer</dd><dt>Arrows</dt><dd>Nudge layer (Shift for 5 mm)</dd><dt>${MOD}0 / = / -</dt><dd>Fit, zoom in, zoom out</dd></dl></details>
     </section>
@@ -15305,8 +15356,8 @@ const OB_STEPS = [
     enter: () => { if (OB.qr) return; loadQrGen().then(ok => { if (!ok || !window.qrcode) return; try { const g = qrcode(0, 'M'); g.addData(OB_APP); g.make(); OB.qr = g.createSvgTag(4, 0); obPaint(); } catch (e) { } }); },
     sig: () => String((S.prefs || {}).hubSync === true) },
   { k: 'done', title: 'You\'re all set', w: 460, target: () => navShown('cd') ? $('#side .navbtn[data-view="cd"]') : S.view === 'library' ? $('#main .hact [data-act="go-cdcreator"]') : null, view: () => navShown('cd') ? null : 'library',
-    body: () => `<p class="ob-p">One more thing to try: the <b>CD Creator</b>. Design the case, disc and booklet for any project and see it in 3D.</p>
-      <div class="ob-row"><button class="btn" data-ob="cdgo">${ico('disc', 16)} Open the CD Creator</button></div>
+    body: () => `<p class="ob-p">One more thing to try: the <b>Creator</b>. Design the case, disc and booklet for any project and see it in 3D.</p>
+      <div class="ob-row"><button class="btn" data-ob="cdgo">${ico('disc', 16)} Open the Creator</button></div>
       <p class="ob-note">To see this setup again: Settings › General › Setup walkthrough.</p>` }];
 function obStart(replay) {
   if (OB.on) return obPaint(true); const box = $('#obw'); if (!box) return;
@@ -17698,7 +17749,7 @@ async function cdwOpen() {
   const r = document.documentElement, tone = r.dataset.tone || (r.dataset.theme === 'light' ? 'light' : 'dark');
   const hand = { H: JSON.parse(JSON.stringify(H)), HM: JSON.parse(JSON.stringify(HM)), ui: { cdSel: UI.cdSel || null, cdClip: UI.cdClip || null }, dark: tone !== 'light' };
   CDW.on = true; CDW.base = null; CDW.log = []; CDW.seq = 0;
-  try { await tpDesktop.cdwin.call('open', hand); } catch (e) { CDW.on = false; toast('The CD Creator window could not open: ' + (e.message || e)); return; }
+  try { await tpDesktop.cdwin.call('open', hand); } catch (e) { CDW.on = false; toast('The Creator window could not open: ' + (e.message || e)); return; }
   cdwLeave(); refresh();
 }
 const cdwShow = () => { if (CDW.on) tpDesktop.cdwin.call('show').catch(() => { }); };
@@ -17754,7 +17805,7 @@ function cdwUnsaved() {
   return null;
 }
 function cdwAsk() { return new Promise(res => {
-  openModal('confirm', null, { title: 'Save your changes before the window closes?', text: 'The CD Creator goes back to the main window either way.', ok: 'Save' });
+  openModal('confirm', null, { title: 'Save your changes before the window closes?', text: 'The Creator goes back to the main window either way.', ok: 'Save' });
   UI.nameResolve = v => res(v === 'save' || v === 'revert' ? v : 'cancel');
   const row = $('#modal > .crow:last-child'); if (row) row.innerHTML = `<button class="btn edit-rev" data-act="cdw-revert" title="Put everything back the way it was when the dialog opened">Revert changes</button><span class="grow"></span><button class="btn" data-act="close-modal">Cancel</button><button class="btn primary" data-act="cdw-save">Save</button>`;
   setTimeout(() => { const b = $('#modal [data-act="cdw-save"]'); if (b) b.focus(); }, 0); }); }
@@ -17841,7 +17892,7 @@ function cdwRoute() {
 /* the menus: the sidebar's CD Creator item, the Creator's tabs and menu bar, and its Window menu */
 document.addEventListener('contextmenu', e => { CDW.ctxEl = e.target; }, true);
 { const n0 = navMenu; navMenu = function (x, y, extra) { const t = CDW.ctxEl; if (!CDW.child && cdwOk() && t instanceof Element && t.closest('#side .navbtn[data-view="cd"]')) extra = [...cdwItems(), { sep: 1 }, ...(extra || [])]; return n0.call(this, x, y, extra); }; }
-document.addEventListener('contextmenu', e => { const t = e.target instanceof Element && e.target.closest('.ps-docs, #psumenu'); if (!t || !cdwOk() || e.target.closest('input, textarea, .inl-edit')) return; e.preventDefault(); e.stopImmediatePropagation(); ctxMenu(e.clientX, e.clientY, [{ head: 'CD Creator' }, ...cdwItems()]); });
+document.addEventListener('contextmenu', e => { const t = e.target instanceof Element && e.target.closest('.ps-docs, #psumenu'); if (!t || !cdwOk() || e.target.closest('input, textarea, .inl-edit')) return; e.preventDefault(); e.stopImmediatePropagation(); ctxMenu(e.clientX, e.clientY, [{ head: 'Creator' }, ...cdwItems()]); });
 psuMenuAdd('window', () => cdwOk() ? [{ sep: 1 }, ...cdwItems()] : []);
 /* the plug-in's frame lives outside the page so moving between views never reloads it: sounds and hotkeys keep going */
 function plugBox() {
@@ -17895,7 +17946,7 @@ async function linkProj(tr, daw, f) {
   const role = await askText('What is this project for?', (tr.links || []).length ? 'Instrumental' : 'Song'); if (role == null) return;
   tr.links = [...(tr.links || []), { daw, path: f, role: role.trim().slice(0, 40), at: Date.now() }]; save(); refresh(); if (UI.modal && UI.modal.kind === 'trackmenu') openModal('trackmenu', tr.id); if (UI.modal && UI.modal.kind === 'details') dsRe(); /* the Details sheet shows Open in… now */ // the DAW logo shows at once toast(`Linked ${f.split(/[\\/]/).pop()} to ${dispTitle(tr)}`);
 }
-function askText(title, value) { return new Promise(res => { openModal('ask', null, { title, value }); UI.nameResolve = res; }); }
+function askText(title, value, max) { return new Promise(res => { openModal('ask', null, { title, value, max }); UI.nameResolve = res; }); }
 function startRename(id) {
   const n = $(`[data-rename="${id}"]`); if (!n) return; const f = findLayer(id); if (!f) return;
   const inp = document.createElement('input'); inp.className = 'ps-in rename'; inp.value = layerName(f.L); n.replaceWith(inp); inp.focus(); inp.select();
@@ -18472,7 +18523,7 @@ function publishSave() {
 function digitalMenuBase(c) {
   return [{ head: c.name + (projArtist(c) ? ' · ' + projArtist(c) : '') }, { label: 'Make My Version', act: 'ctx-myver', id: c.id, icon: 'copy' },
     ...(isMyArtist(c) ? [{ label: 'Make deluxe', act: 'ctx-deluxe', id: c.id, icon: 'disc' }, { label: 'New sequel…', act: 'ctx-sequel', id: c.id, icon: 'plus' }] : []),
-    ...(cdNoEdit(c) ? [] : [{ sep: 1 }, { label: cdOwn(c) ? 'Go to CD Creator' : 'Edit the CD (your copy)', act: 'ctx-editany', id: c.id, icon: 'disc' }]),
+    ...(cdNoEdit(c) ? [] : [{ sep: 1 }, { label: cdOwn(c) ? 'Open in Creator' : 'Edit the CD (your copy)', act: 'ctx-editany', id: c.id, icon: 'disc' }]),
     { sep: 1 }, { label: 'Export as .zip…', act: 'ctx-disc', id: c.id, icon: 'save' }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, { label: 'Delete', act: 'ctx-delcol', id: c.id, icon: 'trash', danger: 1 }];
 }
 function projectMenu(c) { if (isFolder(c)) return folderMenu(c); /* bh-folders: the short folder menu */ let base =withShare(withCloud(withLook(projectMenuBase(c), c), c), c); if (!base.some(x => x && x.act === 'col') && !(S.view === 'collection' && S.colId === c.id)) base = [...base.slice(0, 1), { label: 'Open', act: 'col', id: c.id, icon: 'grid' }, ...(isFolder(c) ? [] : [{ label: 'Play', act: 'play-col', id: c.id, icon: 'play' }]), ...base.slice(1)]; /* every card menu opens and plays */ if (!isFolder(c) && !base.some(x => x && x.act === 'col-queue')) { const i = base.findIndex(x => x && x.act === 'play-col'); base = i >= 0 ? [...base.slice(0, i + 1), { label: 'Add to queue', act: 'col-queue', id: c.id, icon: 'next' }, ...base.slice(i + 1)] : base; } /* and queues: albums too */
@@ -18510,7 +18561,7 @@ function projectMenuInner(c) {
     ...(isFolder(c) && kidsOf(c).length > 1 ? [{ label: 'Split folder…', act: 'fold-split', id: c.id, icon: 'folder' }] : []), ...(isFolder(c) ? [{ label: 'Disband folder', act: 'fold-disband', id: c.id, icon: 'x' }] : []), { label: 'Duplicate', act: 'ctx-dupcol', id: c.id, icon: 'copy' }, ...(isFolder(c) ? [] : [{ label: 'Make deluxe', act: 'ctx-deluxe', id: c.id, icon: 'disc' }]), { label: 'New sequel…', act: 'ctx-sequel', id: c.id, icon: 'plus' }, { sep: 1 },
     ...(isFolder(c) ? [] : [{ label: 'Select cover…', act: 'cov-open', id: c.id, icon: 'image' }, ...(c.cover ? [{ label: 'Export cover', act: 'cov-export', id: c.id, k: c.cover, icon: 'save' }] : []), { label: 'Get CD kit', act: 'kit-export', id: c.id, icon: 'disc' }]),
     ...(c.covers.length > 1 ? [{ sep: 1 }] : []),
-    ...(isFolder(c) || isMine(c) ? [] : [{ label: 'Go to CD Creator', act: 'ctx-editcd', id: c.id, icon: 'disc' }]),
+    ...(isFolder(c) || isMine(c) ? [] : [{ label: 'Open in Creator', act: 'ctx-editcd', id: c.id, icon: 'disc' }]),
     { label: isFolder(c) ? 'Export folder as .zip…' : 'Export as .zip…', act: 'ctx-disc', id: c.id, icon: 'save' }, { label: window.tpDesktop ? 'Save to data folder' : 'Download', act: 'ctx-dlproj', id: c.id, icon: 'save' }, ...(window.tpDesktop && tpDesktop.pdir ? [{ label: 'Data folder', icon: 'folder', sub: [{ label: 'Open', act: 'pdir-open', id: c.id, icon: 'folder' }, { label: c.dataDir ? 'Change…' : 'Choose a folder…', act: 'pdir-pick', id: c.id, icon: 'edit' }, ...(c.dataDir ? [{ label: 'Use the default folder', act: 'pdir-reset', id: c.id, icon: 'repeat' }] : [])] }] : []), { sep: 1 },
     ...(isMine(c) ? [{ label: 'Make My Version', act: 'ctx-myver', id: c.id, icon: 'copy' }] : []),
     ...(isFolder(c) ? [] : [{ label: 'Publish…', act: 'publish', id: c.id, icon: 'upload', disabled: PUB_OFF || !!publishBlock(c), title: PUB_OFF ? 'Publishing is being reworked' : publishBlock(c) }]),
@@ -18771,7 +18822,7 @@ document.addEventListener('pointerup', () => { const b = DG.box; DG.box = null; 
    (always at the top right of the editor's own header). An editor joins by adding itself to ED_LIST, calling edMode() when it draws,
    and calling edLeave() when you leave it (edWatch does it for the CD Creator and the CD Player).
    ===================================================================================================================== */
-const ED_LIST = { cd: { n: 'CD Creator', first: () => Object.keys((S.cd && S.cd.mod) || {}).length ? 'advanced' : 'simple', redraw: () => refresh() },
+const ED_LIST = { cd: { n: 'Creator', first: () => Object.keys((S.cd && S.cd.mod) || {}).length ? 'advanced' : 'simple', redraw: () => refresh() },
   cdplayer: { n: 'CD Player', first: () => S.cpAdv ? 'advanced' : 'simple', redraw: () => { if (edMode('cdplayer') === 'advanced') act('cp-adv', { dataset: {} }); else if (UI.vw && UI.vw.fromCp) closeViewer(); } } };
 const uiModePref = () => { const m = (S.prefs || {}).uiMode; return m === 'advanced' || m === 'dynamic' ? m : 'simple'; };
 UI.edSess = {};
@@ -18864,17 +18915,17 @@ psuMenuAdd('view', () => [{ sep: 1 }, { label: 'Simple mode', act: 'edm-set', id
 /* ---------- the shell ---------- */
 /* the Creator's way out: Projects (its own projects list); in the CD Creator's own window, Exit closes the window */
 function cdExitHTML(cls, sz) { return document.body.classList.contains('cdwin') ? `<button class="${cls}" data-act="cdc-back" title="Close this window (your work is saved)">${ico('x', sz)}<span>Exit</span></button>`
-  : `<button class="${cls}" data-act="cdh-home" title="Back to your projects in the CD Creator (your work is saved)">${ico('chevL', sz)}<span>Projects</span></button>`; }
+  : `<button class="${cls}" data-act="cdh-home" title="Back to your projects in the Creator (your work is saved)">${ico('chevL', sz)}<span>Projects</span></button>`; }
 function sxHTML(c) {
   design(c); const parts = sxParts(c), keys = sheetKeys(); if (!keys.includes(S.cd.sheet)) S.cd.sheet = keys[0];
   if (S.cd.view === '3d' && (c3Off() || artOn(c))) S.cd.view = '2d'; const three = S.cd.view === '3d', vin = vinOn(c), art = artOn(c), fmt = art ? 'art' : vin ? 'vinyl' : 'cd', X = UI.sx;
   const undoN = cdHistN();
-  return `<div class="sx ${sxDockCls()}" id="sx" data-fmt="${fmt}" role="application" aria-label="CD Creator, Simple">
+  return `<div class="sx ${sxDockCls()}" id="sx" data-fmt="${fmt}" role="application" aria-label="Creator, Simple">
     <header class="sx-top">
       ${cdExitHTML('btn sx-exit', 18)}
       <button class="btn sx-b" data-act="cd-sx-undo" ${undoN[0] ? '' : 'disabled'} title="Undo (${MOD}Z)">${ico('undo', 18)}<span>Undo</span></button>
       <button class="btn sx-b" data-act="cd-sx-redo" ${undoN[1] ? '' : 'disabled'} title="Redo (${MOD}Shift+Z)">${ico('redo', 18)}<span>Redo</span></button>
-      <div class="sx-name"><b title="${esc(c.name)}">${esc(c.name)}</b>${cdList().length > 1 ? `<button class="btn sx-swi" data-act="cd-sx-switch" aria-haspopup="menu" title="Open another project's CD">Switch ${ico('down', 14)}</button>` : ''}<div class="sx-seg" role="group" aria-label="Document">${[['cd', 'CD'], ['vinyl', 'Vinyl'], ['art', 'Cover art']].map(([k, l]) => `<button class="${k === fmt ? 'on' : ''}" data-act="cd-sx-fmt" data-k="${k}" aria-pressed="${k === fmt}">${l}</button>`).join('')}</div></div>
+      <div class="sx-name"><b title="${esc(c.name)}">${esc(c.name)}</b>${cdList().length > 1 ? `<button class="btn sx-swi" data-act="cd-sx-switch" aria-haspopup="menu" title="Open another project's CD">Switch ${ico('down', 14)}</button>` : ''}<div class="sx-seg" role="group" aria-label="Template">${[['cd', 'CD'], ['vinyl', 'Vinyl']].map(([k, l]) => `<button class="${k === fmt ? 'on' : ''}" data-act="cd-sx-fmt" data-k="${k}" aria-pressed="${k === fmt}">${l}</button>`).join('')}</div>${fmt === 'art' ? `<span class="sx-doc">${ico('smCover', 16)} Cover art</span>` : ''}</div>
       ${art ? '' : `<button class="btn sx-partbtn" data-act="cd-sx-partmenu" aria-haspopup="menu"><span class="sx-pl">Part: </span>${esc(sxPartName(S.cd.sheet))} ${ico('down', 14)}</button>`}
       <span class="grow"></span>
       ${c3Off() || art ? '' : `<div class="sx-seg" role="group" aria-label="View">${[['2d', 'Flat', 'smFlat'], ['3d', '3D', 'cube']].map(([k, l, i]) => `<button class="${(k === '3d') === three ? 'on' : ''}" data-act="cd-sx-view" data-k="${k}" aria-pressed="${(k === '3d') === three}">${ico(i, 18)}${l}</button>`).join('')}</div>`}
@@ -18882,7 +18933,7 @@ function sxHTML(c) {
       ${edSwitchHTML('cd', 'sx-edm')}
       <button class="btn primary sx-b" data-act="cd-sx-export" title="Export">${ico('save', 18)}<span>Export</span></button>
     </header>
-    <nav class="sx-rail" id="sxrail" role="listbox" aria-label="Parts">${parts.map(([k, l]) => sxPartHTML(k, l)).join('')}</nav>
+    <nav class="sx-rail" id="sxrail" role="listbox" aria-label="Parts">${sxRailHTML(c)}</nav>
     <div class="sx-stage" id="sxstage">${three ? '<div id="cdview" class="sx-3d"></div>' : '<canvas id="sxcv" tabindex="0" aria-label="The part you are designing. Click something to change it."></canvas>'}
       ${three ? sx3dCtlHTML(c) : ''}${sxPlayHTML()}<div class="sx-lyr"><button class="btn" data-act="cd-sx-tool" data-k="layers">${ico('psLayers', 18)} Layers</button></div>
       ${!three ? `<div class="sx-note" id="sxnote">${sxNote()}</div><div class="sx-z" role="group" aria-label="Zoom"><button data-act="cd-sx-zoom" data-k="out" aria-label="Zoom out">−</button><output id="sxzv">${Math.round(X.z * 100)}%</output><button data-act="cd-sx-zoom" data-k="in" aria-label="Zoom in">+</button><button data-act="cd-sx-zoom" data-k="fit">Fit</button><button id="sxkeyson" data-act="kb-toggle" ${kbOn() ? 'hidden' : ''}>Keys</button></div>` : ''}
@@ -18967,7 +19018,7 @@ function sx3D(v, c) { if (!v) return;
 function sxPanel() { const root = sxRoot(), c = cdCol(); if (!root || !c) return;
   if (!sheetKeys().includes(S.cd.sheet)) { refresh(); return; }
   const n = cdHistN(), u = root.querySelector('[data-act="cd-sx-undo"]'), r = root.querySelector('[data-act="cd-sx-redo"]'); if (u) u.disabled = !n[0]; if (r) r.disabled = !n[1];
-  const rail = $('#sxrail'); if (rail) { const y = rail.scrollTop; rail.innerHTML = sxParts(c).map(([k, l]) => sxPartHTML(k, l)).join(''); rail.scrollTop = y; }
+  const rail = $('#sxrail'); if (rail) { const y = rail.scrollTop; rail.innerHTML = sxRailHTML(c); rail.scrollTop = y; }
   const ae = document.activeElement, slot = $('#sxslot'); if (slot && !(ae && slot.contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))) { const y = (slot.querySelector('.sx-body') || {}).scrollTop || 0; slot.innerHTML = sxSlotHTML(c); const b = slot.querySelector('.sx-body'); if (b) b.scrollTop = y; sxAfterSlot(); }
   const note = $('#sxnote'); if (note) note.innerHTML = sxNote();
   sxPaint(); sxThumbsSoon(); sxAnnounce(); kbSoon(); }
@@ -19141,7 +19192,7 @@ function sxMove(L, how) { const f = findLayer(L.id); if (!f) return; H.t = 0; co
 
 /* ---------- the bottom: the tool strip, or a sheet ---------- */
 function sxSlotHTML(c) { return sxDockBarHTML() + sxIntroHTML() + sxSlotHTML2(c); } /* the one-time note sits above the tools, not over the art */
-function sxSlotHTML2(c) { let t = UI.sx.tool; const L = sxSel(); if ((t === 'cover' && !artOn(c)) || (artOn(c) && (t === 'songs' || t === 'case'))) t = UI.sx.tool = null; /* a tool another document has */
+function sxSlotHTML2(c) { let t = UI.sx.tool; const L = sxSel(); if (artOn(c) && (t === 'songs' || t === 'case')) t = UI.sx.tool = null; /* the Cover art tool is in every document (bh-cover-stickers) */ /* a tool another document has */
   if (sxIsSpine(S.cd.sheet) && t !== 'layouts' && t !== 'case' && t !== 'songs') return sxSheet('spines', c);
   if ((t === 'sel' || !t) && L) return sxSheet(sxKind(L), c, L); /* also a selection made on the 3D case */
   if (t && t !== 'sel') return sxSheet(t, c, L);
@@ -19393,16 +19444,11 @@ async function artAdvSet(c, on) { const sd = artDocOf(c).art, sh = SHEETS.art, c
   else if (!cur.length) { const src = await sxStickerSrc('advisory'), w = sh.w * .2, ar = 1.6; sd.layers.push({ id: uid(), op: 1, rot: 0, type: 'img', src, name: 'Parental advisory', ar, w, x: sh.w - ART.safe - w / 2, y: sh.h - ART.safe - w / ar / 2, sm: 'advisory' }); }
   if (UI.cdSel && UI.cdSel.id && !selLayer()) UI.cdSel.id = null; cdDirty(); save(); renderCdPanel(); toast(on ? 'Parental advisory label added.' : 'Parental advisory label removed.'); }
 /* Advanced: Properties with nothing selected */
-function artPropsHTML(c) { const A = artDocOf(c), sd = A.art, sh = SHEETS.art, adv = artAdvOn(c), dl = UI.canDl !== false, bgs = [...new Set(['#ffffff', '#111111', ...pcolors(c).map(toHex)])];
+function artPropsHTML(c) { const A = artDocOf(c), sd = A.art, sh = SHEETS.art, bgs = [...new Set(['#ffffff', '#111111', ...pcolors(c).map(toHex)])];
   return `<div class="psp-sec"><h4>${sh.name}</h4><p class="psp-facts"><span>${sh.size}</span><span>300 dpi</span><span>No bleed</span></p><p class="psp-note">${sh.note}</p>
-      <span class="psp-lab">Template</span>${seg('cdfmt', CD_FMTS, 'art', 'cd-fmt', 'full fmt3')}<p class="psp-note">This is the cover art. The CD and the vinyl are separate documents in their own tabs.</p>
       <span class="psp-lab">Background</span>
       <div class="swatches">${bgs.map(b => `<button class="sw ${sd.bg === b ? 'on' : ''}" style="--c:${bgCss(b)}" data-act="cd-bg" data-k="${b}" aria-label="Color ${b}" title="${b}"></button>`).join('')}<label class="sw" style="--c:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);overflow:hidden" title="Custom color"><input type="color" id="cd-bg" value="${toHex(sd.bg)}" style="opacity:0;width:100%;height:100%;cursor:pointer" aria-label="Custom background color"></label></div></div>
-    <div class="psp-sec"><h4>Use it</h4><button class="pso-btn primary art-use" data-act="cd-artuse">${ico('check', 14)} Use as cover art</button><p class="psp-note">Makes this square the cover of ${esc(c.name)}. The old cover stays in its covers.</p>
-      ${dl ? `<span class="psp-lab">Export</span><div class="art-exp">${ART_EXPORTS.map(([f, px]) => `<button class="pso-btn" data-act="cd-artexp" data-k="${f}-${px}" title="${esc(ART_EXPORTS.find(e => e[0] === f && e[1] === px)[2])}">${f === 'jpg' ? 'JPEG' : 'PNG'} ${px} px</button>`).join('')}</div>` : ''}</div>
-    <div class="psp-sec"><h4>Layouts</h4><p class="psp-note">Your cover, title and artist. The design you have now is kept under Designs.</p><div class="art-lays">${ART_LAYOUTS.map(l => `<button class="art-lay" data-act="cd-artlay" data-k="${l.id}" title="${esc(l.n)}"><canvas data-alay="${l.id}" width="128" height="128" aria-hidden="true"></canvas><span>${esc(l.n)}</span></button>`).join('')}</div>
-      <span class="psp-lab">Title and artist</span><div class="crow">${[['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']].map(([k, l]) => `<button class="pso-btn" data-act="cd-artplace" data-k="${k}">${l}</button>`).join('')}</div>
-      <span class="psp-lab">Label</span><button class="pso-btn ${adv ? 'on' : ''}" data-act="cd-artadv" aria-pressed="${adv}">${ico(adv ? 'check' : 'plus', 13)} Parental advisory label</button></div>
+    <div class="psp-sec"><button class="pso-btn" data-act="cd-ps-open" data-k="cover">${ico('smCover', 13)} Cover Art panel</button><p class="psp-note">Layouts, title and artist, the Parental advisory label, Use as cover art and the exports are in the Cover Art panel (Window › Cover Art).</p></div>
     <div class="psp-sec"><div class="crow"><button class="pso-btn" data-act="cd-reset" title="Start the cover art again from the project's cover">${ico('repeat', 13)} Reset to project art</button></div></div>`; }
 function artLayThumbs() { const c = cdCol(); if (!c || !artOn(c)) return; const sh = SHEETS.art;
   $$('canvas[data-alay]').forEach(cv => { const id = cv.dataset.alay, key = id + ':' + c.id + ':art', B = (SX.lcache = SX.lcache || {})[key] || (SX.lcache[key] = sxLayoutBuild(id, c, 'art')), W = cv.width, p = W / sh.w, o = document.createElement('canvas');
@@ -19430,6 +19476,212 @@ function sxArtExportHTML(c, chk) {
     case 'cd-artadv': if (c && artOn(c)) artAdvSet(c, !artAdvOn(c)); return true;
   }
   return base.apply(this, arguments); }; }
+
+/* ---------- bh-cover-stickers, part 1: cover art is its own panel (Advanced: Window › Cover Art; Simple: the Cover art tile, in every document),
+   not a template. A saved cover art also goes into the Content Drawer as a 3000 × 3000 PNG: Album Covers › <project> › "<name> cover <date>.png".
+   Simple's cover art has its Layers in the left column, and the mouse wheel zooms and pans its flat canvas. ---------- */
+const artDay = (t = new Date()) => t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+const artFp = c => fpHash(JSON.stringify(S.cd.designs[c.id].art.art));
+/* the PNG in Album Covers: unchanged since the last one, nothing is added; changed, a new dated file (the same day's file is replaced) */
+async function artPngSave(c, blob) {
+  if (!c || !artHas(c)) return null; const R = S.cd.artPng = S.cd.artPng || {}, rec = R[c.id], fp = artFp(c), D = drwOf(c, true), live = rec && D.ups.find(u => u.src === rec.src), day = artDay();
+  if (rec && rec.fp === fp && live) return rec.src;
+  const job = (artPngSave.jobs = artPngSave.jobs || {}); if (job[c.id]) return job[c.id];
+  return (job[c.id] = (async () => {
+    try { blob = blob || await artRender(c, ART.px, 'png'); if (!blob) return null;
+      const f = drwTypeFolder('acov', c, true), name = `${String(c.name).replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Cover'} cover ${day}.png`;
+      const src = await drwAddFile(c, f.id, blob, name, live && rec.day === day ? rec.src : null);
+      R[c.id] = { fp: artFp(c), src, day }; save(); return src; }
+    catch (e) { return null; } finally { delete job[c.id]; } })()); }
+/* Save, Use as cover art, and closing or leaving the cover art: its PNG goes to the drawer (only when it changed) */
+const artPngSoon = c => { if (c && artHas(c)) artPngSave(c).then(src => { if (src && UI.artPngToast !== src + artDay()) { UI.artPngToast = src + artDay(); } }); };
+{ const s0 = saveNow; saveNow = function () { const r = s0.apply(this, arguments); const c = cdActive() && cdCol(); if (c && artOn(c)) artPngSoon(c); return r; }; }
+{ const u0 = artUse; artUse = async function (c) { const r = await u0.apply(this, arguments); artPngSoon(c); return r; }; }
+{ const a0 = act; act = function (a, el) { if ((a === 'cdc-back' || a === 'nav' || a === 'cdh-home') && S.view === 'cd') { const c = cdCol(); if (c && artOn(c)) artPngSoon(c); }
+    if (a === 'cd-tabx' && el && el.dataset && /~a$/.test(el.dataset.id || '')) artPngSoon(col(el.dataset.id.slice(0, -2)));
+    return a0.apply(this, arguments); }; }
+
+/* the panel's contents, for Advanced (pso buttons) and Simple (sx chips); works from the CD and the vinyl too */
+function artPanelHTML(c, simple) {
+  const has = artHas(c), on = artOn(c), adv = has && artAdvOn(c), dl = UI.canDl !== false, f = has && drwTypeFolder('acov', c), rec = (S.cd.artPng || {})[c.id];
+  const B = (act, label, o = {}) => simple ? `<button class="sx-chip ${o.big ? 'big' : ''} ${o.on ? 'on' : ''}" data-act="${act.replace(/^cd-/, 'cd-sx-')}" ${o.k ? `data-k="${o.k}"` : ''} ${o.pressed != null ? `aria-pressed="${o.pressed}"` : ''}>${o.ic ? ico(o.ic, 18) : ''}${label}</button>`
+    : `<button class="pso-btn ${o.primary ? 'primary' : ''} ${o.on ? 'on' : ''}" data-act="${act}" ${o.k ? `data-k="${o.k}"` : ''} ${o.pressed != null ? `aria-pressed="${o.pressed}"` : ''}>${o.ic ? ico(o.ic, 13) + ' ' : ''}${label}</button>`;
+  const G = (h, body, note) => simple ? `<div class="sx-grp"><h3>${h}</h3><div class="sx-row">${body}</div>${note ? `<p class="sx-note2">${note}</p>` : ''}</div>` : `<div class="psp-sec"><h4>${h}</h4>${body}${note ? `<p class="psp-note">${note}</p>` : ''}</div>`;
+  if (cdNoEdit(c)) return G('Cover art', '', 'A Store album’s cover art can’t be changed here.');
+  if (!has) return G('Cover art', B('cd-artnew', 'New cover art for ' + esc(c.name), { primary: 1, big: 1, ic: 'plus' }), 'A square album cover, 3000 × 3000 px, starting from the project’s cover. It opens in its own tab; the CD and the vinyl stay as they are.');
+  const prev = `<button class="art-prev" data-act="${simple ? 'cd-sx-artopen' : 'cd-artopen'}" title="${on ? 'The cover art' : 'Open the cover art'}"><canvas data-artprev="${c.id}" width="${simple ? 220 : 180}" height="${simple ? 220 : 180}" aria-hidden="true"></canvas></button>`;
+  return (on ? '' : G('Cover art', prev + B('cd-artopen', 'Open the cover art', { primary: 1, big: 1, ic: 'image' }), 'It opens in its own tab.'))
+    + G('Make it the cover', B('cd-artuse', 'Use as cover art', { primary: 1, big: 1, ic: 'check' }), 'Makes this square the cover of ' + esc(c.name) + '. The old cover stays in its covers.')
+    + G('Layouts', `<div class="art-lays">${ART_LAYOUTS.map(l => `<button class="art-lay" data-act="${simple ? 'cd-sx-artlay' : 'cd-artlay'}" data-k="${l.id}" title="${esc(l.n)}"><canvas data-alay="${l.id}" width="128" height="128" aria-hidden="true"></canvas><span>${esc(l.n)}</span></button>`).join('')}</div>`, 'Your cover, title and artist. The design you have now is kept under Designs.')
+    + G('Title and artist', (simple ? '' : '<div class="crow">') + [['top', 'Top'], ['middle', 'Middle'], ['bottom', 'Bottom']].map(([k, l]) => B('cd-artplace', simple ? { top: 'At the top', middle: 'In the middle', bottom: 'At the bottom' }[k] : l, { k })).join('') + (simple ? '' : '</div>'))
+    + G('Parental advisory', B('cd-artadv', 'Parental advisory label', { on: adv, pressed: adv, ic: adv ? 'check' : 'plus' }), 'For songs with explicit words. It sits in the bottom right corner, where stores look for it.')
+    + (dl ? G('Export', (simple ? '' : '<div class="art-exp">') + ART_EXPORTS.map(([fm, px]) => B('cd-artexp', `${fm === 'jpg' ? 'JPEG' : 'PNG'} ${simple ? '· ' : ''}${px} px`, { k: fm + '-' + px })).join('') + (simple ? '' : '</div>')) : '')
+    + G('Content Drawer', B('cd-artdrw', 'Show in Album Covers', { ic: 'folder' }), `Saving puts a 3000 × 3000 PNG in Content Drawer › Album Covers › ${esc(c.name)}${rec ? ` (last: ${esc(rec.day)})` : ''}.`); }
+function artPrevPaint() { $$('canvas[data-artprev]').forEach(cv => { const c = col(cv.dataset.artprev); if (!c || !artHas(c)) return; const A = artDocOf(c), sh = SHEETS.art, W = cv.width, p = W / sh.w, o = document.createElement('canvas');
+  o.width = o.height = Math.ceil((sh.w + 2 * BLEED) * p); paintSheet(o.getContext('2d'), 'art', A.art, p, A); const x = cv.getContext('2d'); x.clearRect(0, 0, W, W); x.drawImage(o, BLEED * p, BLEED * p, sh.w * p, sh.h * p, 0, 0, W, W); }); }
+/* the layout pictures: from any document of the project (they are made from the project, not from the open document) */
+artLayThumbs = function () { const c = cdCol(); if (!c) return; const sh = SHEETS.art; artPrevPaint();
+  $$('canvas[data-alay]').forEach(cv => { const id = cv.dataset.alay, key = id + ':' + c.id + ':art', B = (SX.lcache = SX.lcache || {})[key] || (SX.lcache[key] = sxLayoutBuild(id, c, 'art')), W = cv.width, p = W / sh.w, o = document.createElement('canvas');
+    o.width = o.height = Math.ceil((sh.w + 2 * BLEED) * p); paintSheet(o.getContext('2d'), 'art', B.art, p, B); const x = cv.getContext('2d'); x.clearRect(0, 0, W, W); x.drawImage(o, BLEED * p, BLEED * p, sh.w * p, sh.h * p, 0, 0, W, W); }); };
+/* Advanced: the Cover Art panel (Window › Cover Art) */
+PSU_P.cover = { t: 'Cover Art', ic: 'smCover', build(b) { b.innerHTML = '<div class="psu-sc art-pnl"></div>'; },
+  render(b) { const c = cdCol(), el = b.firstChild; if (!c || !el) return; const sig = [c.id, artHas(c), artOn(c), artHas(c) && artAdvOn(c), JSON.stringify((S.cd.artPng || {})[c.id] || null), artHas(c) ? artFp(c) : ''].join('|');
+    if (el._sig === sig) return; el._sig = sig; el.innerHTML = artPanelHTML(c, false); requestAnimationFrame(artLayThumbs); } };
+Object.values(PSU_WS).forEach(p => { const mk = p[1]; p[1] = () => { const w = mk(); const g = w.R.g.find(x => x.tabs.includes('props')); if (g) g.tabs.push('cover'); return w; }; });
+/* opening a cover art in Advanced brings the panel up when it isn't in the workspace */
+{ const o0 = cdOpenTab; cdOpenTab = function (id, v) { const r = o0.apply(this, arguments); if (v === 'a' && $('#ps.psui') && !psuWhere('cover')) psuOpen('cover', true); return r; }; }
+/* Simple: the Cover art tile in every document */
+SX_TOOLS.push(['cover', 'Cover art', 'smCover']);
+SX_BODY.cover = c => artPanelHTML(c, true);
+/* the actions (Advanced and Simple); the layouts open the cover art first, the rest work from any document */
+function artGo(c, f) { if (!artHas(c)) return; if (!artOn(c)) { cdOpenTab(c.id, 'a'); } f(); }
+function artAct(a, el) { const c = cdCol(), k = el && el.dataset ? el.dataset.k : null; if (!c) return false;
+  const sx = a.startsWith('cd-sx-art'), b = sx ? 'cd-' + a.slice(6) : a;
+  switch (b) {
+    case 'cd-artnew': if (!artHas(c) && !cdNoEdit(c)) { UI.sx.tool = null; cdOpenTab(c.id, 'a'); save(); toast('New cover art for ' + c.name + ' (3000 × 3000 px), in its own tab.'); } return true;
+    case 'cd-artopen': if (artHas(c)) { UI.sx.tool = sx ? 'cover' : UI.sx.tool; cdOpenTab(c.id, 'a'); } return true;
+    case 'cd-artdrw': if (artHas(c)) artPngSave(c).then(() => { const loc = drwTypeLoc('acov', c.id); if ($('#ps.psui') && psuWhere('content')) psuOpen('content'); else drwSetOpen(true); drwGo(loc); }); return true;
+    case 'cd-artlay': artGo(c, () => { if (typeof H !== 'undefined') H.t = 0; sxLayoutApply(k); if (sx) sxPanel(); else { renderCdPanel(); if (S.cd.view !== '3d') draw2D(); } }); return true;
+    case 'cd-artplace': if (artHas(c)) { artPlace(c, k); if (sx) sxPanel(); } return true;
+    case 'cd-artadv': if (artHas(c)) artAdvSet(c, !artAdvOn(c)).then(() => { if (sx) sxPanel(); }); return true;
+    case 'cd-artuse': if (artHas(c)) artUse(c); return true;
+    case 'cd-artexp': if (artHas(c)) { const [f, px] = String(k).split('-'); artExport(c, f, +px); } return true;
+  }
+  return false; }
+{ const base = cdAct; cdAct = function (a, el) { return artAct(a, el) || base.apply(this, arguments); }; }
+{ const s0 = sxAct; sxAct = function (a, el) { if (/^cd-sx-art(new|open|drw|lay|place|adv|use|exp)$/.test(a) && artAct(a, el || { dataset: {} })) return; return s0.apply(this, arguments); }; }
+
+/* Simple's cover art: its Layers in the left column, under the Cover art tile (select, drag to reorder, show or hide, rename, delete) */
+function sxRailLayersHTML(c) { if (!artOn(c)) return ''; const sd = design(c).art; if (!sd) return ''; const bl = sxBlocks(sd).reverse(), L0 = sxSel();
+  return `<section class="sx-rlyr" aria-label="Layers"><h3>${ico('psLayers', 15)} Layers</h3>${bl.length ? `<div class="sx-tl" role="listbox" aria-label="Layers, front first">${bl.map(b => { const L = b[0], k = sxKind(L), nm = L.uname || (L.type === 'text' ? String(L.text).split('\n')[0].slice(0, 40) || 'Text' : layerName(L)); /* uname: a name given here */
+    return `<div class="sx-tlr ${L === L0 ? 'on' : ''} ${L.hidden ? 'off' : ''}" draggable="true" data-lid="${L.id}" role="option" aria-selected="${L === L0}" title="${esc(nm)}"><button class="eye" data-act="cd-sx-lhide" data-id="${L.id}" title="${L.hidden ? 'Show' : 'Hide'}" aria-label="${L.hidden ? 'Show' : 'Hide'} ${esc(nm)}">${ico('eye', 15)}</button><button class="nm" data-act="cd-sx-rpick" data-id="${L.id}" title="${esc(nm)}: click to select, double-click to rename">${esc(nm)}</button><button class="lk" data-act="cd-sx-rren" data-id="${L.id}" title="Rename" aria-label="Rename ${esc(nm)}">${ico('edit', 14)}</button><button class="lk" data-act="cd-sx-rdel" data-id="${L.id}" title="Delete" aria-label="Delete ${esc(nm)}">${ico('trash', 14)}</button></div>`; }).join('')}</div>` : '<p class="sx-note2">No layers yet.</p>'}</section>`; }
+const sxRailHTML = c => sxParts(c).map(([k, l]) => sxPartHTML(k, l)).join('') + sxRailLayersHTML(c);
+{ const s0 = sxAct; sxAct = function (a, el = { dataset: {} }) { const id = el.dataset.id;
+  if (a === 'cd-sx-rpick') { const f = findLayer(id); if (f) { cdPick(f.sheet, [id]); UI.sx.tool = 'sel'; sxPanel(); } return; }
+  if (a === 'cd-sx-rdel') { const f = findLayer(id); if (f) sxDel(f.L); return; }
+  if (a === 'cd-sx-rren') { const f = findLayer(id); if (!f) return; const L = f.L, cur = L.uname || (L.type === 'text' ? String(L.text).split('\n')[0] : layerName(L)); askText('Rename layer', cur).then(v => { v = String(v || '').trim().slice(0, 60); if (!v || v === cur) return; H.t = 0; L.name = L.uname = v; save(); sxPanel(); }); return; }
+  return s0.apply(this, arguments); }; }
+document.addEventListener('dblclick', e => { const b = e.target instanceof Element && e.target.closest('.sx-rlyr [data-act="cd-sx-rpick"]'); if (b) { e.preventDefault(); sxAct('cd-sx-rren', b); } });
+
+/* Simple's flat canvas and the mouse wheel (owner: "scroll wheel controls dont work in album cover mode"): the wheel zooms where the pointer is,
+   Ctrl+wheel too, Shift+wheel pans sideways; a middle or right drag pans. Before, only Ctrl+wheel did anything, and only from 100% up */
+function sxZoomAt(f, px, py) { const st = $('#sxstage'), key = S.cd.sheet; if (!st || !SX.v || sxIsSpine(key)) return sxZoomBy(f); const V0 = SX.v, z0 = UI.sx.z || 1, z1 = Math.max(1, Math.min(5, z0 * f)); if (z1 === z0) return;
+  const mx = (px - V0.ox) / V0.p, my = (py - V0.oy) / V0.p; UI.sx.z = z1; const V1 = sxView(st, key), p1 = V1.p; /* the point under the pointer stays there */
+  UI.sx.pan = z1 === 1 ? [0, 0] : [UI.sx.pan[0] + (px - mx * p1) - V1.ox, UI.sx.pan[1] + (py - my * p1) - V1.oy]; const o = $('#sxzv'); if (o) o.textContent = Math.round(UI.sx.z * 100) + '%'; sxPaint(); }
+document.addEventListener('wheel', e => { if (!(e.target instanceof Element) || e.target.id !== 'sxcv' || e.ctrlKey || e.metaKey) return; e.preventDefault(); const d = e.deltaMode ? e.deltaY * 40 : e.deltaY, dx = e.deltaMode ? e.deltaX * 40 : e.deltaX;
+  if (e.shiftKey) { if ((UI.sx.z || 1) > 1) { UI.sx.pan = [UI.sx.pan[0] - (d || dx), UI.sx.pan[1]]; sxPaint(); } return; }
+  SX.wAcc = (SX.wAcc || 0) + d; if (Math.abs(SX.wAcc) < 40) return; const [px, py] = sxPt(e); sxZoomAt(SX.wAcc < 0 ? 1.15 : 1 / 1.15, px, py); SX.wAcc = 0; }, { passive: false });
+document.addEventListener('wheel', e => { if (!(e.target instanceof Element) || e.target.id !== 'sxcv' || !(e.ctrlKey || e.metaKey)) return; const [px, py] = sxPt(e); e.stopImmediatePropagation(); e.preventDefault(); sxZoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, px, py); }, { passive: false, capture: true });
+document.addEventListener('pointerdown', e => { if (!(e.target instanceof Element) || e.target.id !== 'sxcv' || (e.button !== 1 && e.button !== 2) || !SX.v) return; e.preventDefault(); const [px, py] = sxPt(e); SX.mpan = { x0: px, y0: py, p0: [...UI.sx.pan] }; try { e.target.setPointerCapture(e.pointerId); } catch (x) { } }, true);
+document.addEventListener('pointermove', e => { const M = SX.mpan; if (!M || !$('#sxcv')) return; const [px, py] = sxPt(e); if (!M.moved && Math.hypot(px - M.x0, py - M.y0) < 4) return; M.moved = true; UI.sx.pan = [M.p0[0] + px - M.x0, M.p0[1] + py - M.y0]; sxPaint(); });
+document.addEventListener('pointerup', () => { if (SX.mpan) { if (SX.mpan.moved) SX.noCtx = Date.now(); SX.mpan = null; } });
+document.addEventListener('contextmenu', e => { if (e.target instanceof Element && e.target.id === 'sxcv' && SX.noCtx && Date.now() - SX.noCtx < 400) e.preventDefault(); }, true);
+
+
+/* ---------- bh-cover-stickers: the Creator page (one sidebar item for the CD Creator and cover art, owner). Its home lists your projects; a
+   project opens its Creator screen with its documents in three groups, covers first: Covers (the cover art, the project's covers, the Album
+   Covers PNGs and Photoshop PSDs), CDs (each design) and Vinyls. New cover, New CD and New vinyl sit above Open…, for the project you are in. ---------- */
+const cdhDocs = c => { const n = [artHas(c) ? 1 : 0, S.cd.designs && S.cd.designs[c.id] ? 1 + ((S.cd.alts || {})[c.id] || []).length : 0, vinHas(c) ? 1 : 0];
+  return [n[0] && 'Cover', n[1] && plural(n[1], 'CD'), n[2] && 'Vinyl'].filter(Boolean).join(' · ') || 'Nothing made yet'; };
+function cdhSideHTML(H) { const models = H.tab === 'models', pc = H.proj && !models && col(H.proj);
+  return `<aside class="cdh-side"><button class="btn" data-act="cdh-newcover" title="${pc ? 'A cover art for ' + esc(pc.name) : 'A cover art for a project'}">${ico('smCover', 16)} New cover</button><button class="btn primary" data-act="cdh-new" title="${pc ? 'A CD for ' + esc(pc.name) : 'A CD for a project, or a blank one'}">${ico('disc', 16)} New CD</button><button class="btn" data-act="cdh-newvinyl" title="${pc ? (vinHas(pc) ? 'Open the vinyl of ' : 'A 12 in vinyl for ') + esc(pc.name) : 'A 12 in vinyl for a project'}">${ico('disc', 16)} New vinyl</button><button class="btn" data-act="cdh-openmenu">Open…</button><hr>
+      <button class="cdh-nav ${!models ? 'on' : ''}" data-act="cdh-tab" data-k="files">${ico('grid', 16)} Projects</button><button class="cdh-nav ${models ? 'on' : ''}" data-act="cdh-tab" data-k="models">${ico('cube', 16)} View models</button>
+      <button class="cdh-nav" data-act="libtab-cds">${ico('play', 16)} CD player</button></aside>`; }
+/* Photoshop files a project's Covers hold: copied into the project's data folder, or linked where they are (c.psds: { id, name, path, how, thumb, w, h }) */
+const psdList = c => (Array.isArray(c.psds) ? c.psds : []).filter(p => p && typeof p.path === 'string' && /\.(psd|ai)$/i.test(p.path));
+const srcKind = p => /\.ai$/i.test(p.path || p.name || '') ? 'ai' : 'psd', srcApp = p => srcKind(p) === 'ai' ? 'Illustrator' : 'Photoshop';
+/* owner: "images can be linked to photoshop and illustrator projects": a cover, an Album Covers PNG or the cover art can name its source file (c.srcLinks: image key → source id) */
+const srcLinkOf = (c, key) => { const id = (c.srcLinks || {})[key]; return id ? psdList(c).find(p => p.id === id) || null : null; };
+const psdCanOpen = () => !!(window.tpDesktop && tpDesktop.psd && tpDesktop.psd.open);
+/* the JPEG thumbnail Photoshop keeps in the file (image resource 1036), and the canvas size */
+function psdInfo(buf) { try { const v = new DataView(buf); if (buf.byteLength < 34 || v.getUint32(0) !== 0x38425053) return null; const out = { h: v.getUint32(14), w: v.getUint32(18), thumb: null };
+  let o = 26; o += 4 + v.getUint32(o); const end = Math.min(buf.byteLength, o + 4 + v.getUint32(o)); o += 4;
+  while (o + 12 <= end && v.getUint32(o) === 0x3842494d) { const id = v.getUint16(o + 4), n = v.getUint8(o + 6); let q = o + 7 + n; if ((1 + n) % 2) q++; const size = v.getUint32(q); q += 4;
+    if (id === 1036 && size > 28 && q + size <= buf.byteLength) { out.thumb = new Blob([new Uint8Array(buf, q + 28, size - 28)], { type: 'image/jpeg' }); break; } o = q + size + (size % 2); }
+  return out; } catch (e) { return null; } }
+const pathSep = d => String(d).includes('\\') ? '\\' : '/';
+/* drawer: a PSD's thumbnail shows in Album Covers › <project> (it is the PSD there: placing it places the picture) */
+async function psdKeep(c, p, info) { if (info && info.thumb) { p.thumb = 'cdimg:psd' + p.id; await DB.put(p.thumb, info.thumb); srcs[p.thumb] = URL.createObjectURL(info.thumb); const f = drwTypeFolder('acov', c, true), it = drwItem(c, p.thumb); it.f = f.id; it.name = p.name; }
+  (c.psds = psdList(c)).push(p); UI.psdOk = Object.assign(UI.psdOk || {}, { [p.path]: true }); drwChanged(c); save(); renderMain(); }
+async function psdCopy(c, linkKey) { if (!(window.tpDesktop && tpDesktop.pdir)) return toast('Adding Photoshop and Illustrator files needs Compass Music Player for Windows.');
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.psd,.ai,image/vnd.adobe.photoshop,application/postscript,application/illustrator'; i.onchange = async () => { const f = i.files[0]; if (!f) return; if (!/\.(psd|ai)$/i.test(f.name)) return toast('Choose a Photoshop (.psd) or Illustrator (.ai) file');
+    const buf = await f.arrayBuffer(), ai = /\.ai$/i.test(f.name), head = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(8, buf.byteLength))), info = ai ? (/^%(PDF|!PS)/.test(head) ? { thumb: null } : null) : psdInfo(buf); if (!info) return toast(f.name + ' is not ' + (ai ? 'an Illustrator' : 'a Photoshop') + ' file');
+    let dir; try { dir = await projDir(c); } catch (e) { return toast('Choose a data folder in Settings first'); } dir = dir.replace(/[\\/]+$/, '') + pathSep(dir) + 'Covers';
+    const name = safeName(f.name.replace(/\.(psd|ai)$/i, '')) + (ai ? '.ai' : '.psd'); toast('Copying ' + name + '…'); const r = await tpDesktop.pdir.write(dir, [{ name, data: new Uint8Array(buf) }]);
+    if (!r || !r.ok) return toast("Couldn't copy the PSD: " + ((r && r.error) || 'unknown error'));
+    const p = { id: uid(), name, path: dir + pathSep(dir) + name, how: 'copy', ...(info.w ? { w: info.w, h: info.h } : {}), at: Date.now() }; if (linkKey) (c.srcLinks = c.srcLinks || {})[linkKey] = p.id; await psdKeep(c, p, info); toast(name + ' copied into ' + c.name + '’s data folder (Covers).'); }; i.click(); }
+async function psdLink(c, p0, linkKey) { let path = null;
+  if (window.tpDesktop && tpDesktop.psd && tpDesktop.psd.pick) path = await tpDesktop.psd.pick();
+  else { const v = await askText(p0 ? 'Find ' + p0.name + ': paste where the file is now (its full path)' : 'Link a Photoshop or Illustrator file: paste where it is (its full path)', p0 ? p0.path : '', 1000); path = v == null ? null : String(v).trim().replace(/^"|"$/g, ''); }
+  if (!path) return; if (!/\.(psd|ai)$/i.test(path)) return toast('That is not a .psd or .ai file');
+  const ok = window.tpDesktop && tpDesktop.pathsExist ? (await tpDesktop.pathsExist([path]))[0] : true; if (!ok) return toast('There is no file at ' + path);
+  if (p0) { p0.path = path; p0.name = path.split(/[\\/]/).pop(); UI.psdOk = Object.assign(UI.psdOk || {}, { [path]: true }); save(); renderMain(); return toast('Found ' + p0.name + '.'); }
+  const p = { id: uid(), name: path.split(/[\\/]/).pop(), path, how: 'link', at: Date.now() }; if (linkKey) (c.srcLinks = c.srcLinks || {})[linkKey] = p.id; await psdKeep(c, p, null); toast('Linked ' + path.split(/[\\/]/).pop() + '. It stays where it is.'); }
+async function psdOpen(p) { if (!psdCanOpen()) { toast('Opening Photoshop and Illustrator files needs the next Compass Music Player installer.'); return; } const r = await tpDesktop.psd.open(p.path); if (r && r.ok === false) toast("Couldn't open it: " + (r.error || 'unknown error')); }
+/* which linked or copied PSDs are still there (checked when the screen shows) */
+function psdCheck(c) { const L = psdList(c); if (!L.length || !(window.tpDesktop && tpDesktop.pathsExist)) return; const k = L.map(p => p.path).join('\n'); if (UI.psdCk === k + c.id) return; UI.psdCk = k + c.id;
+  tpDesktop.pathsExist(L.map(p => p.path)).then(r => { const m = UI.psdOk = UI.psdOk || {}; let ch = false; L.forEach((p, i) => { if (m[p.path] !== !!r[i]) { m[p.path] = !!r[i]; ch = true; } }); if (ch && S.view === 'cd' && UI.cdh && UI.cdh.proj === c.id) renderMain(); }).catch(() => { }); }
+/* a project's Creator screen */
+function cdProjHTML(c, H) { psdCheck(c); const tile = (act, th, name, sub, o = {}) => `<div class="cdf ${o.cls || ''}" role="button" tabindex="0" data-act="${act}" data-id="${c.id}" ${o.k ? `data-k="${esc(o.k)}"` : ''} title="${esc(o.title || name)}"><div class="cdf-th">${th}</div><div class="cdf-m"><span><b title="${esc(name)}">${esc(name)}</b><small>${sub}</small></span>${o.more ? `<button class="ico" data-act="${o.more}" data-id="${c.id}" ${o.k ? `data-k="${esc(o.k)}"` : ''} aria-label="More">${ico('dots', 16)}</button>` : ''}</div></div>`;
+  const pic = (u, cls = '') => u ? `<span class="cdp-pic ${cls}"><img src="${esc(u)}" alt="" draggable="false" loading="lazy"></span>` : `<span class="cdp-pic ${cls} none">${ico('image', 40)}</span>`;
+  const add = (act, label, sub) => `<div class="cdf cdp-new" role="button" tabindex="0" data-act="${act}" data-id="${c.id}"><div class="cdf-th"><span class="cdp-pic none">${ico('plus', 44)}</span></div><div class="cdf-m"><span><b>${label}</b><small>${sub}</small></span></div></div>`;
+  const ac = drwTypeFolder('acov', c), pngs = ac ? drwAssets(c).filter(a => a.type === 'upload' && drwSub(c, ac.id).has(drwIn(c, a))) : [], psds = psdList(c), ok = UI.psdOk || {};
+  const lk = (key, sub) => { const p = srcLinkOf(c, key); return p ? `${sub} · <span class="cdp-lnk">${ico('link', 12)} ${esc(p.name)}</span>` : sub; }; /* an image linked to its Photoshop or Illustrator file */
+  const covers = [artHas(c) ? tile('cdh-art', `<span class="cdp-pic"><canvas data-artprev="${c.id}" width="240" height="240" aria-hidden="true"></canvas></span>`, 'Cover art', lk('art', 'Compass cover art · 3000 × 3000'), { k: 'art', more: 'cdh-img' }) : add('cdh-newcover', 'New cover', 'A cover art made from the project'),
+    ...(c.covers || []).map((cv, i) => tile('cdh-cov', pic(srcs['thumb:' + cv.id] || srcs['art:' + cv.id]), c.covers.length > 1 ? 'Cover ' + (i + 1) : 'Project cover', lk('cover:' + cv.id, cv.id === c.cover ? 'Main cover' : 'Picture'), { k: cv.id, more: 'cdh-cov' })),
+    ...pngs.map(a => tile('cdh-png', pic(srcs[a.src]), a.name, lk(a.src, 'Album Covers · PNG'), { k: a.src, more: 'cdh-png' })),
+    ...psds.map(p => { const gone = ok[p.path] === false, ai = srcKind(p) === 'ai', used = Object.entries(c.srcLinks || {}).filter(([, v]) => v === p.id).length;
+      return tile('cdh-psd', `${pic(p.thumb && srcs[p.thumb], ai ? 'ai' : 'psd')}<i class="cdp-badge ${ai ? 'ai' : ''}">${ai ? 'AI' : 'PSD'}</i>`, p.name, gone ? '<em class="cdp-miss">Missing: Find it…</em>' : srcApp(p) + (p.how === 'link' ? ' · linked' : ' · in the data folder') + (p.w ? ` · ${p.w} × ${p.h}` : '') + (used ? ` · ${plural(used, 'image')}` : ''), { k: p.id, more: 'cdh-psd', cls: gone ? 'gone' : '', title: p.path }); }),
+    add('cdh-psdadd', 'Add PSD or AI…', 'Copy one in, or link one')].join('');
+  const D = S.cd.designs && S.cd.designs[c.id], vs = D ? designSet(c).all : [];
+  const cds = vs.length ? vs.map(d => tile(d === D ? 'cdh-open' : 'cdh-variant', ui3d() ? model3d(c, varArt(c, d), 'case') : `<span class="cdf-art">${varArt(c, d)}</span>`, d.$.name || 'Design', d === D ? 'Current design' : 'Design', { k: d.$.id })).join('') : add('cdh-new', 'New CD', 'A jewel case, booklet and disc');
+  const vin = vinHas(c) ? tile('cdh-vinyl', `<span class="cdp-pic vin">${albumArt(c)}</span>`, c.name + ' (Vinyl)', '12 in LP') : add('cdh-newvinyl', 'New vinyl', 'A 12 in LP: jacket, sleeve and labels');
+  const sec = (h, n, body) => `<section class="cdp-sec"><h3>${h}${n ? ` <small class="faint">${n}</small>` : ''}</h3><div class="cdf-grid">${body}</div></section>`;
+  requestAnimationFrame(artPrevPaint);
+  return `<div class="cdh">${cdhSideHTML(H)}<section class="cdh-main cdp"><header class="cdh-top"><h2 class="cdh-crumbs"><button data-act="cdh-proj" data-id="">Projects</button>${ico('chevR', 14)}<span>${esc(c.name)}</span></h2><span class="grow"></span></header>
+    ${sec('Covers', '', covers)}${sec('CDs', vs.length ? plural(vs.length, 'design') : '', cds)}${sec('Vinyls', '', vin)}</section></div>`; }
+/* the menu items that link an image to its source file: each of the project's PSDs and AIs, a new one, Open and Unlink */
+function srcLinkItems(c, key) { const cur = srcLinkOf(c, key), L = psdList(c);
+  return [...(cur ? [{ label: 'Open Source in ' + srcApp(cur), act: 'cdh-srcopen', id: c.id, k: key, icon: 'image' }] : []),
+    { label: cur ? 'Linked to ' + cur.name : 'Link to Photoshop or Illustrator File', icon: 'link', sub: [...L.map(p => ({ label: p.name, act: 'cdh-srcset', id: c.id, k: key + '|' + p.id, icon: cur === p ? 'check' : null })), ...(L.length ? [{ sep: 1 }] : []),
+      { label: 'Copy a PSD or AI In and Link It…', act: 'cdh-srcnew', id: c.id, k: key + '|copy', icon: 'import' }, { label: 'Find a PSD or AI and Link It…', act: 'cdh-srcnew', id: c.id, k: key + '|link', icon: 'folder' }, ...(cur ? [{ sep: 1 }, { label: 'Unlink', act: 'cdh-srcset', id: c.id, k: key + '|', icon: 'x' }] : [])] }]; }
+/* the projects to choose from for New cover and New vinyl (outside a project) */
+const cdhPick = (r, act, has) => ctxMenu(r.right + 6, r.top, [{ label: 'Choose project…', icon: 'folder', grid: true, sub: S.cols.filter(c => cdOk(c) && !c.archived && !isFolder(c) && !cdNoEdit(c)).map(c => ({ label: c.name, act, id: c.id, cover: pcov(c, 60), covAt: covAt(c, 60), has: has(c) })) }]);
+{ const a0 = act; act = function (a, el, e) { const d = (el && el.dataset) || {}, H = UI.cdh = UI.cdh || { tab: 'files', sort: 'mod', view: 'grid', q: '' }, pc = H.proj && H.tab !== 'models' ? col(H.proj) : null, c = col(d.id) || pc;
+  const go = (id, v) => { S.cd.home = false; if (S.view !== 'cd') S.view = 'cd'; cdOpenTab(id, v); };
+  const menuAt = items => { const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : { left: innerWidth / 2, bottom: innerHeight / 2 }; setTimeout(() => ctxMenu(r.left, r.bottom + 4, items), 0); };
+  switch (a) {
+    case 'cdh-proj': H.proj = d.id || null; H.folder = null; renderMain(); $('#main').scrollTop = 0; return;
+    case 'cdh-newcover': if (!c) return cdhPick(el.getBoundingClientRect(), 'cdh-newcover', artHas); { const made = !artHas(c); go(c.id, 'a'); if (made) toast('New cover art for ' + c.name + ' (3000 × 3000 px), in its own tab.'); } return;
+    case 'cdh-newvinyl': if (!c) return cdhPick(el.getBoundingClientRect(), 'cdh-newvinyl', vinHas); { const made = !vinHas(c); go(c.id, true); if (made) toast('New vinyl for ' + c.name + ' (12 in LP), in its own tab.'); } return;
+    case 'cdh-new': if (pc && !d.id) { const had = !!(S.cd.designs && S.cd.designs[pc.id]); go(pc.id); if (had) cdAct('cd-dsg-new', { dataset: {} }); return; } break;
+    case 'cdh-art': if (c) go(c.id, 'a'); return;
+    case 'cdh-vinyl': if (c) go(c.id, true); return;
+    case 'cdh-cov': if (c) menuAt([{ head: c.covers.length > 1 ? 'Cover' : 'Project cover' }, { label: 'Make It the Main Cover', act: 'main-cover', id: c.id, k: d.k, icon: 'check', disabled: c.cover === d.k }, { sep: 1 }, ...srcLinkItems(c, 'cover:' + d.k)]); return;
+    case 'cdh-img': if (c) menuAt([{ head: 'Cover art' }, { label: 'Open', act: 'cdh-art', id: c.id, icon: 'image' }, { sep: 1 }, ...srcLinkItems(c, d.k)]); return;
+    case 'cdh-srcset': if (c) { const [key, sid = ''] = String(d.k).split('|'); c.srcLinks = c.srcLinks || {}; if (sid) c.srcLinks[key] = sid; else delete c.srcLinks[key]; save(); renderMain(); toast(sid ? 'Linked to ' + (psdList(c).find(p => p.id === sid) || {}).name + '.' : 'Unlinked.'); } return;
+    case 'cdh-srcnew': if (c) { const [key, how] = String(d.k).split('|'); if (how === 'link') psdLink(c, null, key); else psdCopy(c, key); } return;
+    case 'cdh-srcopen': { const p = c && srcLinkOf(c, d.k); if (p) psdOpen(p); return; }
+    case 'cdh-png': { if (!c) return; const a = drwFind(c, d.k); if (!a) return; menuAt([{ head: a.name }, { label: 'Save a Copy…', act: 'cdh-pngdl', id: c.id, k: d.k, icon: 'save' }, { label: 'Use as Project Cover', act: 'cdh-pnguse', id: c.id, k: d.k, icon: 'check' }, { sep: 1 }, ...srcLinkItems(c, d.k)]); return; }
+    case 'cdh-pngdl': (async () => { const a = c && drwFind(c, d.k), b = a && await DB.get(a.src); if (!b) return; let dl = null; try { dl = await claude.use('downloads'); } catch (x) { } if (!dl) return toast('Saving files is not available in this view'); try { await dl.save({ filename: /\.png$/i.test(a.name) ? a.name : a.name + '.png', data: b }); } catch (x) { } })(); return;
+    case 'cdh-pnguse': (async () => { const b = c && await DB.get(d.k); if (!b) return; await addCover(c, b); save(); renderMain(); toast('This is now the cover of ' + c.name + '. The old cover stays in its covers.'); })(); return;
+    case 'cdh-psdadd': if (c) menuAt([{ head: 'Add a Photoshop or Illustrator file' }, { label: 'Copy a PSD or AI into the Project…', act: 'cdh-psdcopy', id: c.id, icon: 'import' }, { label: 'Find and Link a PSD or AI…', act: 'cdh-psdlink', id: c.id, icon: 'folder' }]); return;
+    case 'cdh-psdcopy': if (c) psdCopy(c); return;
+    case 'cdh-psdlink': if (c) psdLink(c); return;
+    case 'cdh-psd': { const p = c && psdList(c).find(x => x.id === d.k); if (!p) return; const gone = (UI.psdOk || {})[p.path] === false;
+      menuAt([{ head: p.name }, ...(gone ? [{ label: 'Find It…', act: 'cdh-psdfind', id: c.id, k: p.id, icon: 'search' }] : [{ label: 'Open in ' + srcApp(p), act: 'cdh-psdopen', id: c.id, k: p.id, icon: 'image' }]),
+        ...(p.how === 'copy' && !gone ? [{ label: 'Show in Folder', act: 'cdh-psdshow', id: c.id, k: p.id, icon: 'folder' }] : []), { sep: 1 }, { label: 'Remove from Covers', act: 'cdh-psdrm', id: c.id, k: p.id, icon: 'x' }]); return; }
+    case 'cdh-psdopen': { const p = c && psdList(c).find(x => x.id === d.k); if (p) psdOpen(p); return; }
+    case 'cdh-psdshow': { const p = c && psdList(c).find(x => x.id === d.k); if (p && window.tpDesktop && tpDesktop.pdir) tpDesktop.pdir.open(p.path.replace(/[\\/][^\\/]*$/, '')); return; }
+    case 'cdh-psdfind': { const p = c && psdList(c).find(x => x.id === d.k); if (p) psdLink(c, p); return; }
+    case 'cdh-psdrm': { const p = c && psdList(c).find(x => x.id === d.k); if (!p) return; c.psds = psdList(c).filter(x => x !== p); if (p.thumb) { const D = drwOf(c, true); delete D.items[p.thumb]; } drwChanged(c); save(); renderMain(); toast(p.name + ' removed from Covers' + (p.how === 'copy' ? '. The file stays in the data folder.' : '.')); return; }
+  }
+  return a0.apply(this, arguments); }; }
+/* the drawer lists a project's PSDs (by their thumbnail) with its files */
+DRW_TYPES.push(['psd', 'Photoshop files', 'Photoshop file']); DRW_TYPE.psd = DRW_TYPES[DRW_TYPES.length - 1];
+{ const d0 = drwAssets; drwAssets = function (c, count) { const out = d0.apply(this, arguments); if (!c) return out; const D = drwOf(c), seen = new Set(out.map(a => a.src));
+  psdList(c).forEach(p => { if (!p.thumb || seen.has(p.thumb) || (!srcs[p.thumb] && !count && (drwLoad(p.thumb), true))) return; const it = D.items[p.thumb] || {}; if (!it.hid) out.push({ src: p.thumb, c, type: 'psd', name: it.name || p.name, it }); }); return out; }; }
+
 
 /* ---------- actions ---------- */
 { const base = cdAct; cdAct = function (a, el) { if (a.startsWith('cd-sx-')) { sxAct(a, el); return true; } return base.apply(this, arguments); }; }
@@ -19592,7 +19844,7 @@ document.addEventListener('input', e => { const t = e.target; if (!(t instanceof
 document.addEventListener('change', e => { const t = e.target; if (!(t instanceof Element) || !t.dataset.sx || !t.closest('#sx')) return; if (t.dataset.sx === 'text' || t.dataset.sx === 'spinetext') { save(); SX.lastEd = null; sxThumbsSoon(); return; } sxInput(t, true); });
 document.addEventListener('dblclick', e => { const t = e.target; if (!(t instanceof Element) || t.type !== 'range' || !t.dataset.sx || !t.closest('#sx')) return; const d = { op: 100, lookop: 100, lh: 130, ls: 0, strength: 50 }[t.dataset.sx] ?? (t.dataset.sx.startsWith('adj.') ? 0 : null); if (d == null) return; t.value = d; H.t = 0; sxInput(t, true); });
 /* after a sheet is drawn: its previews */
-function sxAfterSlot() { if ($('#sxslot canvas[data-lay]')) requestAnimationFrame(sxLayoutThumbs); if ($('#sxslot canvas[data-look]')) requestAnimationFrame(sxLookThumbs); }
+function sxAfterSlot() { if ($('#sxslot canvas[data-alay], #sxslot canvas[data-artprev]')) requestAnimationFrame(artLayThumbs); /* bh-cover-stickers: the Cover art tile */ if ($('#sxslot canvas[data-lay]')) requestAnimationFrame(sxLayoutThumbs); if ($('#sxslot canvas[data-look]')) requestAnimationFrame(sxLookThumbs); }
 /* a picture from the computer that was added or swapped in: select it and show its sheet */
 for (const id of ['cdimg', 'replimg']) { const inp = document.getElementById(id); if (inp) inp.addEventListener('change', () => { if (!sxOn()) return; setTimeout(() => { if (!sxOn()) return; UI.sx.replace = false; if (selLayer()) { UI.sx.tool = 'sel'; UI.sx.pill.photo = id === 'replimg' ? 'fit' : null; } sxPanel(); }, 400); }); }
 
@@ -19610,7 +19862,7 @@ function sxExportHTML(c) { const three = !c3Off(), chk = sxCheck(c), SX2 = SX.wa
     <button class="sx-eo" data-act="cd-sx-exp" data-k="front">${ico('image', 26)}<span><b>Picture of the ${vinOn(c) ? 'jacket front' : 'front'}</b><span>A PNG of the cover, to share or upload.</span></span></button>
     <button class="sx-eo" data-act="cd-sx-exp" data-k="video" ${three ? '' : 'disabled'}>${ico('play', 26)}<span><b>3D video</b><span>${three ? 'A short video of your ' + (vinOn(c) ? 'record' : 'CD') + ' turning.' : esc(c3Why())}</span></span></button>
     <button class="sx-eo" data-act="cd-sx-exp" data-k="more">${ico('dots', 26)}<span><b>More…</b><span>The CD kit with its choices, and a 3D model.</span></span></button></section></div>`; }
-function sxExpOpen() { const r = sxRoot(), c = cdCol(); if (!r || !c) return; const o = r.querySelector('.sx-exp'); if (o) o.remove(); r.insertAdjacentHTML('beforeend', sxExportHTML(c)); const b = r.querySelector('.sx-eo'); if (b) b.focus(); const rail = $('#sxrail'); if (rail) rail.innerHTML = sxParts(c).map(([k, l]) => sxPartHTML(k, l)).join(''); sxThumbs(); }
+function sxExpOpen() { const r = sxRoot(), c = cdCol(); if (!r || !c) return; const o = r.querySelector('.sx-exp'); if (o) o.remove(); r.insertAdjacentHTML('beforeend', sxExportHTML(c)); const b = r.querySelector('.sx-eo'); if (b) b.focus(); const rail = $('#sxrail'); if (rail) rail.innerHTML = sxRailHTML(c); sxThumbs(); }
 document.addEventListener('click', e => { if (e.target instanceof Element && e.target.classList.contains('sx-exp')) sxAct('cd-sx-expclose'); });
 async function sxExport(k) { const c = cdCol(); if (!c) return; sxAct('cd-sx-expclose');
   if (/^art-/.test(k)) { if (k === 'art-use') return artUse(c); const [, f, px] = k.split('-'); return artExport(c, f, +px); } /* cover art */
