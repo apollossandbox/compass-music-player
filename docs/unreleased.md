@@ -20,3 +20,8 @@ On release, move them into the page's `CHANGELOG` under the new version and empt
 - The Content Drawer starts with the Creator's folders, always in this order: Projects, Albums, Album Covers, CDs and Vinyls, each with a folder per project that follows the project's name. You can add your own folders and files inside them.
 - Simple cover art: the Layers list sits in the left column under the Cover art tile. Click to select, drag to reorder, show or hide, rename and delete.
 - Simple cover art: the mouse wheel zooms where you point, Shift+wheel pans sideways, and a middle or right drag pans.
+- Stickers and tape for your CD and vinyl, on the outside of the package like real ones: the Parental Advisory label, hype stickers ("Includes the hit single…", round, rectangle or burst, your words and colours), a price sticker, a Yeezus-style seal over the case's opening edge, clear, masking or coloured tape, a barcode label (made-up bars, no number yet) and your own picture cut to its shape.
+- Stickers are real 3D pieces: a little raised, with edges that catch the light, a soft shadow on the case, and matte paper, gloss vinyl, foil or see-through tape. Opening the case peels the seal off.
+- Add them from the Stickers panel (Advanced) or the Stickers tile (Simple). In 3D, drag a sticker to move it, use the wheel to size it and Shift+wheel to turn it; the panel also sets its side, words, colour and finish, and deletes it. A blank (Insert off) case still shows its stickers.
+- Stickers show everywhere the case does: the CD Player, the viewer, the showcase video and the 3D CD on the web and your phone.
+- The Parental Advisory label (on stickers and on cover art) is now drawn crisp at any size, matching the real label.

@@ -3817,6 +3817,15 @@ html[data-crystal][data-tone="light"] { --sxsolid: color-mix(in srgb, var(--sxc1
 .sx.narrow { grid-template-columns: 0 minmax(0, 1fr) 0; } .sx.narrow .sx-rail { display: none; }
 /* bh-cover-stickers: the cover art's left column holds the Cover art tile and its Layers */
 .sx[data-fmt="art"]:not(.narrow) { grid-template-columns: 236px minmax(0, 1fr) 0; } .sx[data-fmt="art"].dk-right:not(.dk-off):not(.narrow) { grid-template-columns: 236px minmax(0, 1fr) var(--sxdw, 360px); }
+.stk-add { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; } /* bh-cover-stickers: the Stickers panel and tile */
+.stk-t { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2, var(--panel)); color: var(--ink); font: 600 12.5px/1.2 Arial, sans-serif; text-align: center; cursor: pointer; } .stk-t:hover { border-color: var(--accent); } .stk-t canvas { width: 64px; height: 64px; }
+.stk-list { display: flex; flex-direction: column; gap: 2px; } .stk-li { display: flex; align-items: center; gap: 4px; border-radius: 8px; } .stk-li > button:first-child { flex: 1; text-align: left; padding: 7px 8px; color: var(--ink); font: 600 14px/1.25 Arial, sans-serif; border-radius: 8px; } .stk-li small { color: var(--ink2); font-weight: 500; }
+.stk-li:hover { background: var(--hover); } .stk-li.on { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: inset 0 0 0 1px var(--accent); }
+.stk-ed { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; } .stk-h { margin: 4px 0 0; font-size: 15px; } .stk-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.stk-rng { display: grid; grid-template-columns: 74px 1fr 52px; gap: 6px; align-items: center; } .stk-rng em { font-style: normal; color: var(--ink2); font-size: 13px; text-align: right; }
+.stk-in { display: grid; gap: 4px; } .stk-in span { font-size: 13px; color: var(--ink2); } .stk-in input { padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2, var(--panel)); color: var(--ink); font: 14px Arial, sans-serif; }
+.stk-sws { display: flex; flex-wrap: wrap; gap: 6px; } .stk-sw { position: relative; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; overflow: hidden; } .stk-sw.on { box-shadow: 0 0 0 2px var(--accent); } .stk-sw.cust { background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); } .stk-sw.cust input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.sx-body .stk-add { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); width: 100%; } .sx-body .stk-t { font-size: 14px; } .sx-body .stk-t canvas { width: 72px; height: 72px; } .sx-body .stk-list, .sx-body .stk-ed { width: 100%; }
 .sx-doc { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; height: 36px; border-radius: 10px; background: var(--sxp2); color: var(--ink); font-weight: 700; white-space: nowrap; } /* the cover art is open (it is not a template) */
 .sx-rlyr { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); min-height: 0; }
 .sx-rlyr h3 { display: flex; align-items: center; gap: 6px; margin: 0 2px; font: 700 14px/1.2 var(--f); color: var(--ink); }
@@ -19682,6 +19691,282 @@ DRW_TYPES.push(['psd', 'Photoshop files', 'Photoshop file']); DRW_TYPE.psd = DRW
 { const d0 = drwAssets; drwAssets = function (c, count) { const out = d0.apply(this, arguments); if (!c) return out; const D = drwOf(c), seen = new Set(out.map(a => a.src));
   psdList(c).forEach(p => { if (!p.thumb || seen.has(p.thumb) || (!srcs[p.thumb] && !count && (drwLoad(p.thumb), true))) return; const it = D.items[p.thumb] || {}; if (!it.hid) out.push({ src: p.thumb, c, type: 'psd', name: it.name || p.name, it }); }); return out; }; }
 
+
+/* ===================== bh-cover-stickers, part 2: stickers and tape on the outside of the package (docs/plan-stickers.md) =====================
+   Real thin 3D pieces on the jewel case (CD) or the jacket (vinyl), on top of the panels and on a blank (Insert off) case too: Parental Advisory
+   (drawn as vector, the same drawing as the cover art's label), hype stickers, a price sticker, a Yeezus-style seal over the case's opening edge
+   (opening the case peels it off), tape strips, a generic UPC barcode label and your own image cut to shape. Each is an extruded shape with a
+   raised edge, a soft contact shadow and its own material (matte paper, gloss vinyl, foil, clear or masking tape).
+   Stored with the document they sit on: S.cd.designs[id].stickers (the CD) and S.cd.designs[id].vinyl.stickers (the vinyl), so undo, the
+   editable design file, cloud sync and the 3D model upload (cd3d / cd3dv glb) carry them. A sticker:
+   { id, t: advisory|hype|price|seal|tape|upc|own, on: front|back, x, y (its middle, mm from the face's top-left as you look at it), w, h (mm),
+     rot (degrees), shape, text, text2, color, ink, mat, tape, src (own image) }; a seal keeps only y, w (tape width), len and color.
+   Editing: Advanced's Stickers panel, Simple's Stickers tile; in 3D drag a sticker to move it, wheel to size it, Shift+wheel to turn it. ========= */
+
+/* ---------- the Parental Advisory label, as vector paths (owner's reference: docs/stickers/parental-advisory-reference.webp, 2000 × 1250) ---------- */
+const PA = (() => {
+  const area = P => P.reduce((a, p, i) => { const q = P[(i + 1) % P.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0);
+  const poly = (P, hole) => { if ((area(P) > 0) === !!hole) P = P.slice().reverse(); return 'M' + P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z'; }; /* fills clockwise, holes the other way (nonzero) */
+  const R = (x, y, w, h, hole) => poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], hole);
+  const arc = (cx, cy, r, a0, a1, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+  const PI = Math.PI;
+  /* a box with its right side rounded (P, R, D bowls) */
+  const rr = (x, y, w, h, r, hole) => poly([[x, y], ...arc(x + w - r, y + r, r, -PI / 2, 0), ...arc(x + w - r, y + h - r, r, 0, PI / 2), [x, y + h]], hole);
+  const stadium = (x, y, w, h, hole) => { const r = w / 2; return poly([...arc(x + r, y + r, r, PI, 2 * PI), ...arc(x + r, y + h - r, r, 0, PI)], hole); };
+  const halfRing = (x, y, w, s, top) => { const r = w / 2, cy = top ? y + r : y, a0 = top ? PI : 0, a1 = top ? 2 * PI : PI; return poly([...arc(x + r, cy, r, a0, a1), ...arc(x + r, cy, r - s, a1, a0)]); };
+  const G = {
+    I: (x, y, w, h, s) => R(x, y, w, h),
+    L: (x, y, w, h, s) => R(x, y, s, h) + R(x, y + h - s, w, s),
+    E: (x, y, w, h, s) => R(x, y, s, h) + R(x, y, w, s * .95) + R(x, y + h / 2 - s * .45, w * .86, s * .9) + R(x, y + h - s * .95, w, s * .95),
+    T: (x, y, w, h, s) => R(x, y, w, s) + R(x + (w - s * 1.05) / 2, y, s * 1.05, h),
+    P: (x, y, w, h, s) => { const bh = h * .56; return R(x, y, s, h) + rr(x, y, w, bh, Math.min(w * .45, bh / 2)) + rr(x + s, y + s * .9, w - s * 2, bh - s * 1.8, Math.max(2, Math.min(w * .45, bh / 2) - s), 1); },
+    R: (x, y, w, h, s) => { const bh = h * .54; return G.P(x, y, w, h * .54 / .56, s) + R(x, y, s, h) + R(x + w - s * 1.05, y + bh - s, s * 1.05, h - bh + s); },
+    D: (x, y, w, h, s) => rr(x, y, w, h, w * .48) + rr(x + s, y + s, w - 2 * s, h - 2 * s, Math.max(2, w * .48 - s), 1),
+    O: (x, y, w, h, s) => stadium(x, y, w, h) + stadium(x + s, y + s, w - 2 * s, h - 2 * s, 1),
+    C: (x, y, w, h, s) => { const r = w / 2; return halfRing(x, y, w, s, 1) + halfRing(x, y + h - r, w, s, 0) + R(x, y + r - 1, s, h - 2 * r + 2) + R(x + w - s, y + r - 1, s, h * .1) + R(x + w - s, y + h - r - h * .1 + 1, s, h * .1); },
+    S: (x, y, w, h, s) => { const r = w / 2; return halfRing(x, y, w, s, 1) + halfRing(x, y + h - r, w, s, 0) + R(x, y + r - 1, s, h * .4 - r + 2) + R(x + w - s, y + h * .6 - 1, s, h * .4 - r + 2) + R(x + w - s, y + r - 1, s, h * .08) + R(x, y + h - r - h * .08 + 1, s, h * .08)
+      + poly([[x, y + h * .4 - s * .35], [x + s * 1.1, y + h * .4 - s * .35], [x + w, y + h * .6 + s * .35], [x + w - s * 1.1, y + h * .6 + s * .35]]); },
+    N: (x, y, w, h, s) => R(x, y, s * .9, h) + R(x + w - s * .9, y, s * .9, h) + poly([[x, y], [x + s * 1.15, y], [x + w, y + h], [x + w - s * 1.15, y + h]]),
+    X: (x, y, w, h, s) => poly([[x, y], [x + s * 1.15, y], [x + w, y + h], [x + w - s * 1.15, y + h]]) + poly([[x + w - s * 1.15, y], [x + w, y], [x + s * 1.15, y + h], [x, y + h]]),
+    V: (x, y, w, h, s) => poly([[x, y], [x + s * 1.1, y], [x + w / 2, y + h * .84], [x + w - s * 1.1, y], [x + w, y], [x + w / 2 + s * .5, y + h], [x + w / 2 - s * .5, y + h]]),
+    Y: (x, y, w, h, s) => poly([[x, y], [x + s * 1.1, y], [x + w / 2 + s * .5, y + h * .52], [x + w / 2 - s * .5, y + h * .52]]) + poly([[x + w - s * 1.1, y], [x + w, y], [x + w / 2 + s * .5, y + h * .52], [x + w / 2 - s * .5, y + h * .52]]) + R(x + w / 2 - s * .5, y + h * .46, s, h * .54),
+    A: (x, y, w, h, s) => { const sw = s * 1.12, L = t => x + w * .3 - t * w * .3 + sw, Rr = t => x + w * .7 + t * w * .3 - sw, ty = t => y + t * h; let t0 = (2 * sw - .4 * w) / (.6 * w); t0 = Math.max(.1, t0 + .06);
+      return poly([[x + w * .3, y], [x + w * .7, y], [x + w, y + h], [x, y + h]]) + poly([[(L(t0) + Rr(t0)) / 2, ty(t0)], [Rr(.6), ty(.6)], [L(.6), ty(.6)]], 1) + poly([[L(.75), ty(.75)], [Rr(.75), ty(.75)], [Rr(1), ty(1) + 1], [L(1), ty(1) + 1]], 1); }
+  };
+  const row = (word, widths, x0, x1, y, h, s) => { const tot = widths.reduce((a, b) => a + b, 0), gap = (x1 - x0 - tot) / (word.length - 1); let x = x0, d = ''; [...word].forEach((ch, i) => { if (ch !== ' ') d += G[ch](x, y, widths[i], h, s); x += widths[i] + gap; }); return d; };
+  const white = row('PARENTAL', [97, 102, 97, 80, 105, 95, 102, 80], 133, 1870, 97, 195, 44) + row('EXPLICIT CONTENT', [80, 82, 77, 62, 33, 70, 33, 86, 40, 70, 76, 80, 86, 70, 80, 82], 163, 1872, 938, 207, 32);
+  const black = R(0, 0, 2000, 348) + R(0, 862, 2000, 388) + row('ADVISORY', [157, 148, 158, 54, 153, 152, 150, 150], 90, 1902, 390, 420, 55);
+  return { W: 2000, H: 1250, black, white,
+    svg: (w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 2000 1250"><rect width="2000" height="1250" fill="#fff"/><path d="${black}" fill="#000"/><path d="${white}" fill="#fff"/></svg>`,
+    draw(x, X, Y, W, H) { x.save(); x.translate(X, Y); x.scale(W / 2000, H / 1250); x.fillStyle = '#fff'; x.fillRect(0, 0, 2000, 1250); x.fillStyle = '#000'; x.fill(new Path2D(black)); x.fillStyle = '#fff'; x.fill(new Path2D(white)); x.restore(); } };
+})();
+/* the cover art's Parental advisory label uses the same drawing (the stored picture is made again once) */
+{ const s0 = sxStickers; sxStickers = function () { const L = s0.apply(this, arguments), a = L.find(s => s.k === 'advisory'); if (a) a.svg = PA.svg(80, 50); return L; }; }
+{ const s0 = sxStickerSrc; sxStickerSrc = async function (k) { if (k !== 'advisory') return s0.apply(this, arguments); const key = 'cdimg:sx-advisory';
+  if (srcs[key] && S.cd.paV === 2) return key; const b0 = S.cd.paV === 2 ? await DB.get(key) : null; if (b0) { srcs[key] = URL.createObjectURL(b0); return key; }
+  const cv = document.createElement('canvas'); cv.width = 2000; cv.height = 1250; PA.draw(cv.getContext('2d'), 0, 0, 2000, 1250); const b = await new Promise(r => cv.toBlob(r, 'image/png'));
+  await DB.put(key, b); if (srcs[key]) try { URL.revokeObjectURL(srcs[key]); } catch (e) { } srcs[key] = URL.createObjectURL(b); delete imgCache[key]; S.cd.paV = 2; saveSoon(); return key; }; }
+setTimeout(() => { if (S.cd && S.cd.paV !== 2 && designsAll().some(d => sheetsOf(d).some(sd => sd.layers.some(l => l.src === 'cdimg:sx-advisory')))) sxStickerSrc('advisory').then(() => { if (typeof cdDirty === 'function') cdDirty(); if (typeof draw2D === 'function' && S.view === 'cd') try { draw2D(); } catch (e) { } }).catch(() => { }); }, 4000);
+
+/* ---------- the stickers ---------- */
+const STK_TYPES = [['advisory', 'Parental Advisory'], ['hype', 'Hype sticker'], ['price', 'Price sticker'], ['seal', 'Seal'], ['tape', 'Tape'], ['upc', 'Barcode'], ['own', 'Your own']];
+const STK_NAME = Object.fromEntries(STK_TYPES);
+const STK_COLORS = ['#ff6a00', '#ffd400', '#e5484d', '#2f9e6a', '#2f6fde', '#ffffff', '#111111', '#c0c6cf'];
+const stkOf = c => { if (!c || !S.cd.designs || !S.cd.designs[c.id]) return []; const D = vinOn(c) ? S.cd.designs[c.id].vinyl : S.cd.designs[c.id]; if (!D) return []; if (!Array.isArray(D.stickers)) D.stickers = []; return D.stickers; };
+const stkList = d => d && Array.isArray(d.stickers) ? d.stickers : [];
+/* a face's size in mm and the 3D units per mm */
+const stkFace = (vin, on) => vin ? { w: SHEETS.vFront.w, h: SHEETS.vFront.h, k: VIN.k } : { w: 142, h: 125, k: .1 };
+/* a new sticker of a type, placed where real ones go */
+function stkNew(t, vin, o = {}) { const F = stkFace(vin, 'front'), f = vin ? 1.7 : 1, id = uid();
+  const S0 = { advisory: { on: 'front', w: 34 * f, h: 34 * f / 1.6, x: F.w - 25 * f, y: F.h - 18 * f, mat: 'gloss', shape: 'rect' },
+    hype: { on: 'front', w: 42 * f, h: 42 * f, x: F.w - 30 * f, y: 30 * f, shape: 'round', color: '#ffd400', ink: '#111111', text: 'Includes the hit single', text2: '“' + (o.song || 'Your Song') + '”', mat: 'gloss' },
+    price: { on: 'front', w: 24 * f, h: 24 * f, x: 20 * f, y: 20 * f, shape: 'round', color: '#ff6a00', ink: '#ffffff', text: '$12.99', mat: 'paper' },
+    seal: { on: 'edge', w: 24 * f, len: 22 * f, y: F.h / 2, color: '#ff6a00', mat: 'tape' },
+    tape: { on: 'front', w: 70 * f, h: 16 * f, x: F.w / 2, y: 14 * f, rot: -8, tape: 'clear', color: '#ffffff' },
+    upc: { on: 'back', w: 38 * f, h: 26 * f, x: F.w - 30 * f, y: F.h - 22 * f, mat: 'paper' },
+    own: { on: 'front', w: 40 * f, h: 40 * f, x: F.w / 2, y: F.h / 2, shape: 'cut', mat: 'gloss' } }[t];
+  return { id, t, rot: 0, ...S0, ...o }; }
+/* ---------- what each one looks like (drawn on a canvas: the top of the 3D piece) ---------- */
+const stkInk = bg => sxInk(bg);
+function stkWrap(x, text, maxW, size, font) { const words = String(text || '').split(/\s+/).filter(Boolean), lines = []; let cur = ''; x.font = font.replace('%', size);
+  words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }); if (cur) lines.push(cur); return lines; }
+function stkFit(x, text, maxW, maxH, font, lines0) { let size = maxH; for (; size > 6; size *= .92) { const L = stkWrap(x, text, maxW, size, font); if (L.length * size * 1.1 <= maxH && L.every(l => x.measureText(l).width <= maxW)) return { size, L }; } return { size, L: stkWrap(x, text, maxW, size, font) }; }
+/* the outline of a sticker in its own px space (W × H): a closed polygon */
+function stkOutline(s, W, H, img) { const P = [];
+  if (s.t === 'own' && s.shape === 'cut' && img) return stkContour(img, W, H) || stkOutline({ ...s, shape: 'round' }, W, H);
+  if (s.shape === 'round' && s.t !== 'tape') { for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2; P.push([W / 2 + W / 2 * Math.cos(a), H / 2 + H / 2 * Math.sin(a)]); } return P; }
+  if (s.shape === 'burst') { const n = 18; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2, r = i % 2 ? .86 : 1; P.push([W / 2 + W / 2 * r * Math.cos(a), H / 2 + H / 2 * r * Math.sin(a)]); } return P; }
+  if (s.t === 'tape') { const n = 9, j = H * .09, seed = [...s.id].reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, 7), rnd = i => ((Math.sin(seed + i * 12.9898) * 43758.5453) % 1 + 1) % 1; /* torn ends */
+    P.push([j * rnd(0), 0], [W - j * rnd(1), 0]); for (let i = 1; i < n; i++) P.push([W - j * (i % 2 ? 1.6 * rnd(i + 2) : .2), H * i / n]); P.push([W - j * rnd(30), H], [j * rnd(31), H]); for (let i = n - 1; i > 0; i--) P.push([j * (i % 2 ? 1.6 * rnd(i + 40) : .2), H * i / n]); return P; }
+  const r = s.t === 'upc' || s.t === 'advisory' ? Math.min(W, H) * .03 : Math.min(W, H) * .12; /* a rounded rectangle */
+  [[W - r, r, -Math.PI / 2], [W - r, H - r, 0], [r, H - r, Math.PI / 2], [r, r, Math.PI]].forEach(([cx, cy, a0]) => { for (let i = 0; i <= 6; i++) { const a = a0 + i / 6 * Math.PI / 2; P.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } }); return P; }
+/* an image cut to its shape: the outline of its opaque part, grown a little (the white die-cut border), traced on a small grid */
+function stkContour(img, W, H) { const N = 96, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'); const ir = img.naturalWidth / img.naturalHeight, m = 6, iw = ir >= 1 ? N - 2 * m : (N - 2 * m) * ir, ih = ir >= 1 ? (N - 2 * m) / ir : N - 2 * m; x.drawImage(img, (N - iw) / 2, (N - ih) / 2, iw, ih);
+  let d; try { d = x.getImageData(0, 0, N, N).data; } catch (e) { return null; } const A = new Uint8Array(N * N); for (let i = 0; i < N * N; i++) A[i] = d[i * 4 + 3] > 40 ? 1 : 0;
+  if (A.reduce((a, b) => a + b, 0) > N * N * .9 * ((iw * ih) / (N * N))) return null; /* no see-through edge: not a cut-out */
+  const B = new Uint8Array(N * N), rad = 3; for (let y = 0; y < N; y++) for (let x2 = 0; x2 < N; x2++) { if (!A[y * N + x2]) continue; for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) { const yy = y + dy, xx = x2 + dx; if (yy >= 0 && yy < N && xx >= 0 && xx < N && dx * dx + dy * dy <= rad * rad) B[yy * N + xx] = 1; } }
+  const at = (x2, y) => x2 >= 0 && y >= 0 && x2 < N && y < N && B[y * N + x2] === 1; let sx = -1, sy = -1; for (let y = 0; y < N && sx < 0; y++) for (let x2 = 0; x2 < N; x2++) if (at(x2, y)) { sx = x2; sy = y; break; } if (sx < 0) return null;
+  /* Moore-neighbour tracing of the outer edge */
+  const dirs = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], out = []; let cx = sx, cy = sy, dir = 7, n = 0;
+  do { out.push([cx, cy]); let found = false; for (let i = 0; i < 8; i++) { const k = (dir + 6 + i) % 8, nx = cx + dirs[k][0], ny = cy + dirs[k][1]; if (at(nx, ny)) { cx = nx; cy = ny; dir = k; found = true; break; } } if (!found) break; } while ((cx !== sx || cy !== sy) && ++n < 4000);
+  if (out.length < 8) return null; const step = Math.max(1, Math.floor(out.length / 120)); return out.filter((_, i) => i % step === 0).map(([a, b]) => [(a + .5) / N * W, (b + .5) / N * H]); }
+/* the art on top */
+function stkPaint(s, W, H, img) { const cv = document.createElement('canvas'); cv.width = Math.max(8, Math.round(W)); cv.height = Math.max(8, Math.round(H)); const x = cv.getContext('2d'), P = stkOutline(s, W, H, img), path = new Path2D('M' + P.map(p => p[0] + ' ' + p[1]).join('L') + 'Z');
+  x.save(); x.clip(path);
+  if (s.t === 'advisory') PA.draw(x, 0, 0, W, H);
+  else if (s.t === 'upc') { x.fillStyle = '#fbfbf8'; x.fillRect(0, 0, W, H); const bx = W * .1, bw = W * .8, by = H * .12, bh = H * .62, seed = 1234567; let t = 0, xx = bx; x.fillStyle = '#111';
+    const bar = (w, long) => { x.fillRect(xx, by, w, bh + (long ? H * .08 : 0)); xx += w; }, gap = w => { xx += w; }, u = bw / 95; /* a made-up pattern in the shape of a UPC-A: guards, 6 + 6 digits of bars; the number is left blank */
+    bar(u, 1); gap(u); bar(u, 1); for (let i = 0; i < 12; i++) { if (i === 6) { gap(u); bar(u, 1); gap(u); bar(u, 1); gap(u); } t = (t * 1103515245 + 12345 + seed + i * 7919) % 2147483648; const p = [(t >> 3) % 4 + 1, (t >> 6) % 3 + 1, (t >> 9) % 3 + 1]; let used = 0; p.forEach((v, j) => { if (j % 2 === (i < 6 ? 0 : 1)) gap(u * v); else bar(u * v); used += v; }); const rest = 7 - used; if (rest > 0) (i < 6 ? bar : gap)(u * rest); }
+    bar(u, 1); gap(u); bar(u, 1); x.strokeStyle = 'rgba(0,0,0,.15)'; x.lineWidth = Math.max(1, H * .01); x.strokeRect(W * .08, H * .86, W * .84, H * .001); }
+  else if (s.t === 'tape' || s.t === 'seal') { const kind = s.t === 'seal' ? 'colour' : s.tape || 'clear', col = kind === 'masking' ? '#e7d8b0' : kind === 'clear' ? 'rgba(255,255,255,.18)' : s.color || '#ff6a00';
+    x.fillStyle = col; x.fillRect(0, 0, W, H); if (kind !== 'clear') { const seed = [...s.id].reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, 3); for (let i = 0; i < 260; i++) { const r = ((Math.sin(seed + i * 78.233) * 43758.5453) % 1 + 1) % 1, r2 = ((Math.sin(seed + i * 12.9898) * 23421.631) % 1 + 1) % 1; x.fillStyle = `rgba(${kind === 'masking' ? '120,90,40' : '0,0,0'},${(.015 + r * .03).toFixed(3)})`; x.fillRect(r * W, 0, Math.max(1, W * .004), H); x.fillRect(0, r2 * H, W, Math.max(1, H * .01) * r); } }
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.08)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  else if (s.t === 'own') { x.fillStyle = '#ffffff'; x.fill(path); if (img) { const ir = img.naturalWidth / img.naturalHeight, m = s.shape === 'cut' ? 6 / 96 : .06, iw = ir >= 1 ? W * (1 - 2 * m) : W * (1 - 2 * m) * ir, ih = ir >= 1 ? H * (1 - 2 * m) / ir : H * (1 - 2 * m); if (s.shape === 'cut') x.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih); else { const sc = Math.max(W * (1 - 2 * m) / img.naturalWidth, H * (1 - 2 * m) / img.naturalHeight); x.save(); x.beginPath(); x.rect(W * m, H * m, W * (1 - 2 * m), H * (1 - 2 * m)); if (s.shape === 'round') { x.beginPath(); x.arc(W / 2, H / 2, W / 2 * (1 - 2 * m), 0, Math.PI * 2); } x.clip(); x.drawImage(img, W / 2 - img.naturalWidth * sc / 2, H / 2 - img.naturalHeight * sc / 2, img.naturalWidth * sc, img.naturalHeight * sc); x.restore(); } } }
+  else { /* hype and price: a colour, a ring, the words */ const bg = s.color || '#ffd400', ink = s.ink || stkInk(bg); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    if (s.mat === 'foil') { const g = x.createLinearGradient(0, 0, W, H); ['rgba(255,255,255,.55)', 'rgba(255,255,255,0)', 'rgba(255,255,255,.35)', 'rgba(255,255,255,0)', 'rgba(255,255,255,.5)'].forEach((c, i, a) => g.addColorStop(i / (a.length - 1), c)); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+    const round = s.shape === 'round' || s.shape === 'burst', pad = round ? .2 : .1; x.strokeStyle = ink; x.globalAlpha = .55; x.lineWidth = Math.max(1, Math.min(W, H) * .02); if (round) { x.beginPath(); x.arc(W / 2, H / 2, Math.min(W, H) / 2 * (s.shape === 'burst' ? .78 : .9), 0, Math.PI * 2); x.stroke(); } else x.strokeRect(W * .04, H * .08, W * .92, H * .84); x.globalAlpha = 1;
+    x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; const font = '800 %px Arial, Helvetica, sans-serif', mw = W * (1 - 2 * pad);
+    if (s.t === 'price') { const f = stkFit(x, s.text || '$12.99', mw, H * .36, font); x.font = font.replace('%', f.size); f.L.forEach((l, i) => x.fillText(l, W / 2, H / 2 + (i - (f.L.length - 1) / 2) * f.size * 1.05)); }
+    else { const a = stkFit(x, (s.text || '').toUpperCase(), mw, H * (s.text2 ? .3 : .5), font), b = s.text2 ? stkFit(x, s.text2, mw, H * .3, '800 %px Arial, Helvetica, sans-serif') : { L: [], size: 0 };
+      const hA = a.L.length * a.size * 1.08, hB = b.L.length * b.size * 1.08, y0 = H / 2 - (hA + hB + (hB ? H * .03 : 0)) / 2;
+      x.font = font.replace('%', a.size); a.L.forEach((l, i) => x.fillText(l, W / 2, y0 + a.size * .54 + i * a.size * 1.08)); x.font = '800 %px Arial, Helvetica, sans-serif'.replace('%', b.size); b.L.forEach((l, i) => x.fillText(l, W / 2, y0 + hA + H * .03 + b.size * .54 + i * b.size * 1.08)); } }
+  x.restore(); return { cv, P }; }
+/* ---------- the 3D pieces ---------- */
+const stkImg = s => { if (s.t !== 'own' || !s.src) return null; getImg(s.src); const im = imgCache[s.src]; return im && im.complete && im.naturalWidth ? im : null; };
+const stkArtSig = (s, vin) => JSON.stringify([s.t, s.w, s.h, s.len, s.shape, s.text, s.text2, s.color, s.ink, s.mat, s.tape, s.src, !!stkImg(s), vin, C3 && C3.q]);
+function stkMats(s, tex) { const T3 = THREE, K = C3.k || c3K(C3.q), lo = !K.env, clear = s.t === 'tape' && (s.tape || 'clear') === 'clear', tape = s.t === 'tape' || s.t === 'seal', mat = s.mat || 'paper';
+  const top = lo ? new T3.MeshPhongMaterial({ map: tex, transparent: clear, shininess: mat === 'gloss' || clear ? 90 : mat === 'foil' ? 120 : 6, specular: mat === 'paper' ? 0x111111 : 0x666666, depthWrite: !clear })
+    : mat === 'gloss' || clear ? new T3.MeshPhysicalMaterial({ map: tex, roughness: clear ? .08 : .34, metalness: 0, clearcoat: clear ? 1 : .6, clearcoatRoughness: clear ? .03 : .2, transparent: clear, depthWrite: !clear, envMapIntensity: clear ? 1.4 : .55 })
+    : new T3.MeshStandardMaterial({ map: tex, roughness: mat === 'foil' ? .28 : tape ? .62 : .86, metalness: mat === 'foil' ? .85 : 0, transparent: false });
+  const edge = (lo ? T3.MeshPhongMaterial : T3.MeshStandardMaterial); const side = new edge({ color: clear ? 0xffffff : s.t === 'seal' || s.t === 'tape' ? new T3.Color(s.tape === 'masking' ? '#d8c798' : s.color || '#ff6a00') : s.t === 'own' || s.t === 'upc' || s.t === 'advisory' ? 0xf2efe6 : new T3.Color(s.color || '#ffd400').lerp(new T3.Color('#ffffff'), .25), ...(lo ? { shininess: 20 } : { roughness: .7 }), transparent: clear, opacity: clear ? .35 : 1, depthWrite: !clear });
+  if (!clear && top.emissive) { top.emissive.set(0xffffff); top.emissiveMap = tex; top.emissiveIntensity = mat === 'foil' ? .35 : tape ? .6 : .55; }
+  [top, side].forEach(m => Object.assign(m, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })); /* always over the case's clear plastic under it */ /* printed ink reads like the printed panels next to it (they are drawn unlit) */
+  top.name = 'sticker:' + s.t; side.name = 'sticker-edge'; return [top, side]; }
+/* a flat shape in units (u per px), extruded th high; its top is textured with the art (uv from the outline's box) */
+function stkGeo(P, W, H, u, th) { const T3 = THREE, sh = new T3.Shape(P.map(([a, b]) => new T3.Vector2((a - W / 2) * u, (H / 2 - b) * u))), bv = Math.min(th * .45, .006);
+  const g = new T3.ExtrudeGeometry(sh, { depth: th - bv, bevelEnabled: true, bevelThickness: bv, bevelSize: bv * .8, bevelOffset: -bv * .8, bevelSegments: 2, curveSegments: 8 });
+  const pos = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / (W * u) + .5, pos.getY(i) / (H * u) + .5); uv.needsUpdate = true; g.translate(0, 0, bv); g.computeVertexNormals(); return g; }
+/* the soft shadow under it */
+function stkShadow(P, W, H, u, soft) { const T3 = THREE, pad = Math.max(W, H) * .12, cv = document.createElement('canvas'), sc = Math.min(1, 256 / Math.max(W, H)); cv.width = Math.ceil((W + 2 * pad) * sc); cv.height = Math.ceil((H + 2 * pad) * sc);
+  const x = cv.getContext('2d'); x.scale(sc, sc); x.translate(pad, pad); x.filter = `blur(${Math.max(2, pad * .35)}px)`; x.fillStyle = `rgba(0,0,0,${soft ? .22 : .55})`; x.fill(new Path2D('M' + P.map(p => p[0] + ' ' + p[1]).join('L') + 'Z'));
+  const t = new T3.CanvasTexture(cv); const m = new T3.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false }); m.name = 'sticker-shadow';
+  const me = new T3.Mesh(new T3.PlaneGeometry((W + 2 * pad) * u, (H + 2 * pad) * u), m); me.position.set(W * u * .03, -H * u * .05, .0008); return me; }
+/* one sticker (or one piece of a seal) as a group: the extruded piece, its shadow, and an outline shown while it is selected */
+function stkPiece(s, mmW, mmH, k, img, partOf) { const T3 = THREE, ppm = Math.min(14, 1400 / Math.max(mmW, mmH)), W = mmW * ppm, H = mmH * ppm, u = k / ppm, art = stkPaint(partOf || s, W, H, img), tex = new T3.CanvasTexture(art.cv);
+  tex.encoding = T3.sRGBEncoding; tex.anisotropy = Math.min(8, C3.r.capabilities.getMaxAnisotropy()); const th = (s.t === 'tape' || s.t === 'seal' ? .08 : .12) * k * (k < .05 ? 2.5 : 1); /* about 0.1 mm (a little more on the big vinyl) */
+  const g = new T3.Group(), mesh = new T3.Mesh(stkGeo(art.P, W, H, u, th), stkMats(s, tex)); mesh.position.z = .0012; mesh.userData.stk = s.id; g.add(mesh);
+  if (!(s.t === 'tape' && (s.tape || 'clear') === 'clear')) g.add(stkShadow(art.P, W, H, u, false)); else g.add(stkShadow(art.P, W, H, u, true));
+  const ol = new T3.LineLoop(new T3.BufferGeometry().setFromPoints(art.P.map(([a, b]) => new T3.Vector3((a - W / 2) * u, (H / 2 - b) * u, th + .004))), new T3.LineBasicMaterial({ color: 0x78bcff, transparent: true, depthTest: false })); ol.visible = false; ol.renderOrder = 9; ol.userData.outline = 1; g.add(ol);
+  g.userData.pick = mesh; return g; }
+/* the faces stickers sit on, as groups whose x goes right and y up from the face's top-left corner (z out of the package) */
+function stkFaces() { const T3 = THREE, F = C3.stk.faces; if (F.lid === C3.lid && F.vin === !!C3.vinyl && F.front.parent && F.back.parent && (!F.edge || F.edge.parent)) return F;
+  [F.front, F.back, F.edge].forEach(g => { if (g && g.parent) g.parent.remove(g); });
+  const fr = new T3.Group(), bk = new T3.Group(); let ed = null; fr.name = 'Stickers front'; bk.name = 'Stickers back';
+  if (C3.vinyl) { const J = C3.vJacket, S0 = C3.vS0 || 12.6, t = Math.max(.32, SHEETS.vSpine.h * VIN.k); fr.position.set(-S0 / 2, S0 / 2, t / 2); bk.position.set(S0 / 2, S0 / 2, -t / 2); bk.rotation.y = Math.PI; J.add(fr); J.add(bk); }
+  else { const W = 14.2, H = 12.5, T = S.cd.caseType === 'slim' ? .52 : 1.04; fr.position.set(0, H / 2, .003); C3.lid.add(fr); bk.position.set(W / 2, H / 2, -.003); bk.rotation.y = Math.PI; C3.root.add(bk);
+    ed = new T3.Group(); ed.name = 'Stickers edge'; ed.position.set(W / 2 + .003, H / 2, 0); ed.rotation.y = Math.PI / 2; /* local x runs from the back (x = 0) to the front (x = -T) */ C3.root.add(ed); ed.userData.T = T; } /* the opening edge: x along the edge's depth (front to back), y up */
+  Object.assign(F, { front: fr, back: bk, edge: ed, lid: C3.lid, vin: !!C3.vinyl }); F.items = new Map(); return F; }
+/* the 3D stickers of the disc on screen: made again only when one's look changes; moving one only moves it */
+function stkSync(c, d) { if (!C3 || !window.THREE || !c) return; C3.stk = C3.stk || { faces: {} }; const vin = !!C3.vinyl, D = vin ? d : d, list = stkList(D).filter(s => s && STK_NAME[s.t] && !(vin && s.t === 'seal'));
+  let F; try { F = stkFaces(); } catch (e) { return; } const k = stkFace(vin).k, seen = new Set();
+  list.forEach(s => { seen.add(s.id); const sig = stkArtSig(s, vin) + (s.t === 'seal' ? '|' + (S.cd.caseType || 'jewel') : ''); let it = F.items.get(s.id);
+    if (it && (it.sig !== sig || it.on !== s.on)) { stkDrop(it); it = null; F.items.delete(s.id); }
+    if (!it) { it = { sig, on: s.on, groups: [] }; const img = stkImg(s);
+      if (s.t === 'seal') { const T = (F.edge && F.edge.userData.T) || 1.04, L = s.len || 22, tw = s.w || 24, fl = Math.min(6, L * .3), main = L - fl;
+        const a = stkPiece(s, main, tw, k, null), flap = stkPiece({ ...s, id: s.id + 'f' }, fl, tw, k, null), e2 = stkPiece({ ...s, id: s.id + 'e' }, T * 10, tw, k, null), b = stkPiece({ ...s, id: s.id + 'b' }, L, tw, k, null);
+        const pv = new THREE.Group(); pv.add(flap); flap.position.x = -fl * k / 2; it.flap = pv; it.parts = { a, pv, e2, b, main, fl, L };
+        F.front.add(a); F.front.add(pv); F.edge.add(e2); F.back.add(b); it.groups = [a, pv, e2, b]; [a, flap, e2, b].forEach(g => { g.userData.pick.userData.stk = s.id; }); }
+      else { const g = stkPiece(s, s.w, s.h || s.w, k, img); (F[s.on] || F.front).add(g); it.groups = [g]; }
+      F.items.set(s.id, it); }
+    /* where it is */
+    if (s.t === 'seal') { const P = it.parts, W = 14.2, y = -s.y * k, T = (F.edge && F.edge.userData.T) || 1.04; P.a.position.set(W - (P.fl + P.main / 2) * k, y, 0); P.pv.position.set(W, y, 0); P.e2.position.set(-T / 2, y, .0005); P.b.position.set(P.L / 2 * k, y, 0); }
+    else { const g = it.groups[0]; g.position.set(s.x * k, -s.y * k, 0); g.rotation.z = -(s.rot || 0) * Math.PI / 180; } });
+  [...F.items.keys()].forEach(id => { if (!seen.has(id)) { stkDrop(F.items.get(id)); F.items.delete(id); } });
+  C3.stkPick = [...F.items.values()].flatMap(it => it.groups.flatMap(g => g.userData.pick ? [g.userData.pick] : g.children.filter(o => o.userData.pick).map(o => o.userData.pick)));
+  stkSel(); C3.dirty = true; }
+function stkDrop(it) { if (!it) return; it.groups.forEach(g => { if (g.parent) g.parent.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }); }); }
+/* the selected one shows its outline */
+function stkSel() { if (!C3 || !C3.stk || !C3.stk.faces.items) return; const sel = UI.stkSel, ed = cdActive() && !UI.vw; C3.stk.faces.items.forEach((it, id) => it.groups.forEach(g => g.traverse(o => { if (o.userData.outline) o.visible = ed && id === sel; }))); C3.dirty = true; }
+/* every frame: an opened case peels the seal's flap off (the seal breaks at the opening edge) */
+{ const l0 = loop3D; loop3D = function () { if (C3 && C3.stk && C3.stk.faces.items && C3.lid && !C3.vinyl) { const a = Math.min(1, Math.max(0, -C3.lid.rotation.y / 1.2)); C3.stk.faces.items.forEach(it => { if (it.flap) { const r = a * 1.05; if (Math.abs(it.flap.rotation.y - r) > .001) { it.flap.rotation.y = r; C3.dirty = true; } } }); } return l0.apply(this, arguments); }; }
+/* the 3D model follows the document: hooked where the art is painted (the Creator, the viewer, the CD Player, exports and background builds) */
+{ const t0 = texPaint; texPaint = function (c, d) { const r = t0.apply(this, arguments); try { stkSync(c, d); } catch (e) { console.warn('stickers', e); } return r; }; }
+{ const p0 = cdPaintTex; cdPaintTex = function () { const r = p0.apply(this, arguments); const c = cdCol(); if (C3 && c && !artOn(c) && !UI.texLazy) try { stkSync(c, design(c)); } catch (e) { console.warn('stickers', e); } return r; }; }
+{ const s0 = texSig; texSig = function (c, d) { return s0.apply(this, arguments) + '|stk:' + JSON.stringify(stkList(d)); }; }
+/* cloud sync: your own stickers' pictures go up with the designs */
+{ const k0 = cloudKeys; cloudKeys = function () { const out = k0.apply(this, arguments), have = new Set(out); designsAll().forEach(d => [...stkList(d), ...stkList(d && d.vinyl)].forEach(s => { if (s && s.src && /^cdimg:[\w-]{1,40}$/.test(s.src) && !have.has(s.src)) { have.add(s.src); out.push(s.src); } })); return out; }; }
+
+/* ---------- editing ---------- */
+const stkCan = c => !!c && !cdNoEdit(c) && !artOn(c) && !S.cd.lock; /* Store (verified) albums stay as they are */
+const stkFind = (c, id) => stkOf(c).find(s => s.id === id) || null;
+function stkChanged(c, quiet) { save(); cdDirty(); if (C3) { try { stkSync(c, design(c)); } catch (e) { } } if (!quiet) stkUI(); }
+function stkUI() { if (sxOn()) { if (UI.sx.tool === 'stickers') sxPanel(); } else psuRender('stickers'); }
+function stkOpenUI() { if (sxOn()) { UI.sx.tool = 'stickers'; sxPanel(); } else if ($('#ps.psui')) psuOpen('stickers'); }
+/* a face of the package turned toward you */
+function stkLook(on) { if (!C3) return; C3.tx = on === 'edge' ? .1 : .08; C3.ty = on === 'back' ? Math.PI : on === 'edge' ? -Math.PI / 2.6 : 0; C3.ty += Math.round(C3.ry / (Math.PI * 2)) * Math.PI * 2; C3.dirty = true; }
+async function stkAdd(c, t, o = {}) { if (!stkCan(c)) return toast(cdNoEdit(c) ? 'A Store album’s CD can’t be changed.' : 'Stickers go on the CD or the vinyl.'); const vin = vinOn(c);
+  if (t === 'seal' && vin) return toast('Seals go over a jewel case’s opening edge. On a vinyl use tape.');
+  if (t === 'own' && !o.src) { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = async () => { const f = i.files[0]; if (!f || !isImg(f)) return; const src = 'cdimg:' + uid(); await DB.put(src, f); srcs[src] = URL.createObjectURL(f); const ar = await imgAR(srcs[src]); stkAdd(c, 'own', { src, ...(ar >= 1 ? { h: 40 / ar * (vin ? 1.7 : 1) } : { w: 40 * ar * (vin ? 1.7 : 1) }) }); }; i.click(); return; }
+  if (typeof H !== 'undefined') H.t = 0; const song = (colTracks(c)[0] || {}).title, s = stkNew(t, vin, { ...(song ? { song: dispTitle(colTracks(c)[0]) } : {}), ...o }); delete s.song;
+  if (t === 'seal') stkOf(c).filter(x => x.t === 'seal').forEach(x => stkOf(c).splice(stkOf(c).indexOf(x), 1)); /* one seal */
+  stkOf(c).push(s); UI.stkSel = s.id; if (S.cd.view !== '3d' && !c3Off()) { S.cd.view = '3d'; refresh(); } stkChanged(c); stkLook(s.on); stkOpenUI(); toast(STK_NAME[t] + ' added. Drag it on the case to move it; the wheel sizes it, Shift+wheel turns it.'); }
+function stkEdit(c, id, f, quiet) { const s = stkFind(c, id); if (!s || !stkCan(c)) return; if (typeof H !== 'undefined' && !quiet) H.t = 0; f(s); stkChanged(c, quiet); }
+function stkDel(c, id) { const L = stkOf(c), i = L.findIndex(s => s.id === id); if (i < 0 || !stkCan(c)) return; if (typeof H !== 'undefined') H.t = 0; L.splice(i, 1); if (UI.stkSel === id) UI.stkSel = null; stkChanged(c); }
+/* the panel (Advanced) and the tile (Simple) */
+function stkPanelHTML(c, simple) { const vin = vinOn(c), L = stkOf(c), s = UI.stkSel && L.find(x => x.id === UI.stkSel), F = stkFace(vin);
+  if (!c || artOn(c)) return `<p class="${simple ? 'sx-note2' : 'psp-note'}">Stickers go on the CD case or the vinyl jacket. Open the CD or the vinyl.</p>`;
+  if (cdNoEdit(c)) return `<p class="${simple ? 'sx-note2' : 'psp-note'}">This is a Store album: its CD can’t be changed.</p>`;
+  const B = (act, label, o = {}) => simple ? `<button class="sx-chip ${o.on ? 'on' : ''} ${o.big ? 'big' : ''}" data-act="${act}" ${o.k != null ? `data-k="${esc(o.k)}"` : ''} ${o.on != null ? `aria-pressed="${!!o.on}"` : ''}>${label}</button>` : `<button class="pso-btn ${o.on ? 'on' : ''}" data-act="${act}" ${o.k != null ? `data-k="${esc(o.k)}"` : ''} ${o.on != null ? `aria-pressed="${!!o.on}"` : ''}>${label}</button>`;
+  const G = (h, body) => simple ? `<div class="sx-grp"><h3>${h}</h3><div class="sx-row">${body}</div></div>` : `<div class="psp-sec"><h4>${h}</h4><div class="crow stk-row">${body}</div></div>`;
+  const rng = (k, l, v, mn, mx, st, u) => simple ? sxSlider('stk.' + k, l, v, mn, mx, st, Math.round(v) + u) : `<label class="rng stk-rng"><span>${l}</span><input type="range" data-stk="${k}" min="${mn}" max="${mx}" step="${st}" value="${v}"><em>${Math.round(v)} ${u}</em></label>`;
+  const add = `<div class="stk-add">${STK_TYPES.filter(([t]) => !(vin && t === 'seal')).map(([t, n]) => `<button class="stk-t" data-act="cd-stk-add" data-k="${t}" title="Add a ${esc(n.toLowerCase())}"><canvas data-stkthumb="${t}" width="96" height="96" aria-hidden="true"></canvas><span>${esc(n)}</span></button>`).join('')}</div>`;
+  const list = L.length ? `<div class="stk-list" role="listbox" aria-label="Stickers on this ${vin ? 'vinyl' : 'CD'}">${L.map(x => `<div class="stk-li ${x.id === UI.stkSel ? 'on' : ''}" role="option" aria-selected="${x.id === UI.stkSel}"><button data-act="cd-stk-sel" data-k="${x.id}">${esc(STK_NAME[x.t])}${x.t === 'hype' || x.t === 'price' ? ` <small>${esc(String(x.text || '').slice(0, 24))}</small>` : ''} <small>· ${x.on === 'edge' ? 'opening edge' : x.on}</small></button><button class="ico" data-act="cd-stk-del" data-k="${x.id}" aria-label="Delete" title="Delete">${ico('trash', 14)}</button></div>`).join('')}</div>` : `<p class="${simple ? 'sx-note2' : 'psp-note'}">No stickers yet. They sit on the outside of the ${vin ? 'jacket' : 'case'}, over the art, like real ones.</p>`;
+  let ed = '';
+  if (s) { const sw = (act, cur, cols) => `<div class="stk-sws">${cols.map(h => `<button class="stk-sw ${cur === h ? 'on' : ''}" style="background:${h}" data-act="${act}" data-k="${h}" aria-label="Colour ${h}" title="${h}"></button>`).join('')}<label class="stk-sw cust" title="Custom colour"><input type="color" data-stk="${act === 'cd-stk-ink' ? 'ink' : 'color'}" value="${toHex(cur || '#ffffff')}" aria-label="Custom colour"></label></div>`;
+    ed = `<div class="stk-ed"><h4 class="stk-h">${esc(STK_NAME[s.t])}</h4>`
+      + (s.t !== 'seal' ? G('Side', [['front', 'Front'], ['back', 'Back']].map(([k, l]) => B('cd-stk-on', l, { k, on: s.on === k })).join('')) : '')
+      + (s.t === 'seal' ? rng('y', 'Up and down', s.y, 6, F.h - 6, .5, 'mm') + rng('w', 'Width', s.w, 8, 60, .5, 'mm') + rng('len', 'Wrap', s.len || 22, 8, 50, .5, 'mm')
+        : rng('w', 'Size', s.w, 6, F.w * .9, .5, 'mm') + rng('rot', 'Turn', s.rot || 0, -180, 180, 1, '°') + rng('x', 'Across', s.x, 0, F.w, .5, 'mm') + rng('y', 'Down', s.y, 0, F.h, .5, 'mm'))
+      + (s.t === 'hype' ? `<label class="stk-in"><span>Words</span><input data-stk="text" value="${esc(s.text || '')}" maxlength="60"></label><label class="stk-in"><span>Second line</span><input data-stk="text2" value="${esc(s.text2 || '')}" maxlength="60"></label>` + G('Shape', [['round', 'Round'], ['rect', 'Rectangle'], ['burst', 'Burst']].map(([k, l]) => B('cd-stk-shape', l, { k, on: s.shape === k })).join('')) : '')
+      + (s.t === 'price' ? `<label class="stk-in"><span>Price</span><input data-stk="text" value="${esc(s.text || '')}" maxlength="16"></label>` : '')
+      + (s.t === 'own' ? G('Shape', [['cut', 'Cut to shape'], ['round', 'Round'], ['rect', 'Rounded square']].map(([k, l]) => B('cd-stk-shape', l, { k, on: s.shape === k })).join('')) : '')
+      + (s.t === 'tape' ? G('Tape', [['clear', 'Clear'], ['masking', 'Masking'], ['colour', 'Coloured']].map(([k, l]) => B('cd-stk-tape', l, { k, on: (s.tape || 'clear') === k })).join('')) : '')
+      + (s.t === 'hype' || s.t === 'price' || s.t === 'seal' || (s.t === 'tape' && s.tape === 'colour') ? G('Colour', sw('cd-stk-color', s.color, STK_COLORS)) : '')
+      + (s.t === 'hype' || s.t === 'price' ? G('Words colour', sw('cd-stk-ink', s.ink, ['#111111', '#ffffff', '#e5484d', '#2f6fde'])) : '')
+      + (s.t !== 'tape' && s.t !== 'seal' ? G('Finish', [['paper', 'Matte paper'], ['gloss', 'Gloss vinyl'], ['foil', 'Foil']].map(([k, l]) => B('cd-stk-mat', l, { k, on: (s.mat || 'paper') === k })).join('')) : '')
+      + `<div class="crow stk-row">${B('cd-stk-del', `${ico('trash', simple ? 18 : 13)} Delete`, { k: s.id })}${s.t === 'seal' ? `<span class="${simple ? 'sx-note2' : 'psp-note'}">Open the case to see it peel off.</span>` : ''}</div></div>`; }
+  return (simple ? `<div class="sx-grp"><h3>Add a sticker</h3>${add}</div>` : `<div class="psp-sec"><h4>Add a sticker</h4>${add}</div>`) + (simple ? `<div class="sx-grp"><h3>On this ${vin ? 'vinyl' : 'CD'}</h3>${list}</div>` : `<div class="psp-sec"><h4>On this ${vin ? 'vinyl' : 'CD'}</h4>${list}</div>`) + ed; }
+function stkThumbs() { $$('canvas[data-stkthumb]').forEach(cv => { if (cv._done) return; cv._done = 1; const t = cv.dataset.stkthumb, s = stkNew(t, false, { id: 'thumb' + t }), ar = (s.h || s.w) / s.w, W = cv.width, x = cv.getContext('2d'); let w = W * .86, h = w * ar; if (t === 'seal') { w = W * .5; h = W * .86; } if (h > W * .86) { h = W * .86; w = h / ar; }
+  const a = stkPaint(t === 'seal' ? { ...s, w: 20, h: 40 } : s, w, h, null); x.clearRect(0, 0, W, W); x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 6; x.shadowOffsetY = 2; if (t === 'tape') { x.fillStyle = '#8a929c'; x.fillRect(W * .1, W * .2, W * .8, W * .6); } x.drawImage(a.cv, (W - w) / 2, (W - h) / 2, w, h); x.restore();
+  if (t === 'own') { x.fillStyle = '#5a6270'; x.font = `700 ${W * .34}px Arial`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('+', W / 2, W / 2); } }); }
+PSU_P.stickers = { t: 'Stickers', ic: 'tag', build(b) { b.innerHTML = '<div class="psu-sc stk-pnl"></div>'; },
+  render(b) { const c = cdCol(), el = b.firstChild; if (!c || !el) return; if (el.contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName)) return; const sig = [c.id, artOn(c), vinOn(c), UI.stkSel, JSON.stringify(stkOf(c))].join('|'); if (el._sig === sig) return; el._sig = sig; el.innerHTML = stkPanelHTML(c, false); requestAnimationFrame(stkThumbs); } };
+Object.values(PSU_WS).forEach(p => { const mk = p[1]; p[1] = () => { const w = mk(); const g = w.R.g.find(x => x.tabs.includes('props')); if (g) g.tabs.push('stickers'); return w; }; });
+SX_TOOLS.push(['stickers', 'Stickers', 'tag']); SX_TITLES.stickers = 'Stickers';
+SX_BODY.stickers = c => stkPanelHTML(c, true);
+{ const a0 = sxAfterSlot; sxAfterSlot = function () { const r = a0.apply(this, arguments); if ($('#sxslot canvas[data-stkthumb]')) requestAnimationFrame(stkThumbs); return r; }; }
+/* the actions (the same in Advanced and Simple) */
+function stkAct(a, el) { const c = cdCol(), k = el && el.dataset ? el.dataset.k : null; if (!c) return false;
+  switch (a) {
+    case 'cd-stk-add': stkAdd(c, k); return true;
+    case 'cd-stk-sel': UI.stkSel = k; const s = stkFind(c, k); stkSel(); stkUI(); if (s && S.cd.view === '3d') stkLook(s.on); return true;
+    case 'cd-stk-del': stkDel(c, k || UI.stkSel); return true;
+    case 'cd-stk-on': stkEdit(c, UI.stkSel, s => { s.on = k; }); stkLook(k); return true;
+    case 'cd-stk-shape': stkEdit(c, UI.stkSel, s => { s.shape = k; if (k !== 'rect' && s.t === 'hype') s.h = s.w; if (k === 'rect' && s.t === 'hype') s.h = s.w * .45; }); return true;
+    case 'cd-stk-tape': stkEdit(c, UI.stkSel, s => { s.tape = k; if (k === 'colour' && (!s.color || s.color === '#ffffff')) s.color = '#e5484d'; }); return true;
+    case 'cd-stk-color': stkEdit(c, UI.stkSel, s => { s.color = k; }); return true;
+    case 'cd-stk-ink': stkEdit(c, UI.stkSel, s => { s.ink = k; }); return true;
+    case 'cd-stk-mat': stkEdit(c, UI.stkSel, s => { s.mat = k; }); return true;
+  }
+  return false; }
+{ const base = cdAct; cdAct = function (a, el) { if (/^cd-stk-/.test(a)) return stkAct(a, el) || true; return base.apply(this, arguments); }; }
+{ const s0 = sxAct; sxAct = function (a, el) { if (/^cd-stk-/.test(a)) { stkAct(a, el || { dataset: {} }); return; }
+  if (a === 'cd-sx-step' && el && /^stk\./.test(el.dataset.k || '')) { const c = cdCol(), k = el.dataset.k.slice(4), s = c && stkFind(c, UI.stkSel); if (s) stkSet(c, k, (+s[k] || 0) + (+el.dataset.d || 0) * (k === 'rot' ? 5 : 1)); return; }
+  return s0.apply(this, arguments); }; }
+/* the sliders, inputs and colour pickers */
+function stkSet(c, k, v, live) { stkEdit(c, UI.stkSel, s => { if (k === 'text' || k === 'text2' || k === 'color' || k === 'ink') s[k] = String(v).slice(0, 60); else { v = +v; if (!isFinite(v)) return; if (k === 'w' && s.t !== 'seal') { const r = (s.h || s.w) / s.w; s.w = v; s.h = v * r; } else s[k] = v; } }, live); }
+document.addEventListener('input', e => { const t = e.target; if (!(t instanceof Element)) return; const k = t.dataset.stk || (t.dataset.sx && t.dataset.sx.startsWith('stk.') ? t.dataset.sx.slice(4) : null); if (!k) return; const c = cdCol(); if (!c) return;
+  e.stopImmediatePropagation(); stkSet(c, k, t.value, true); const em = t.parentElement && t.parentElement.querySelector('em, output'); if (em && t.type === 'range') em.textContent = Math.round(+t.value) + (k === 'rot' ? '°' : ' mm'); }, true);
+document.addEventListener('change', e => { const t = e.target; if (!(t instanceof Element) || !(t.dataset.stk || (t.dataset.sx || '').startsWith('stk.'))) return; e.stopImmediatePropagation(); save(); if (typeof H !== 'undefined') H.t = 0; setTimeout(stkUI, 0); /* after the focus has moved on (a field being typed into is never redrawn) */ }, true);
+/* in 3D: press a sticker to pick it and drag it across its face; the wheel sizes it, Shift+wheel turns it */
+function stkRay(e) { const r = C3.r.domElement.getBoundingClientRect(); C3.ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); C3.ray.setFromCamera(C3.ndc, C3.cam); }
+function stkHit(e) { if (!C3 || !C3.stkPick || !C3.stkPick.length) return null; stkRay(e); const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; }; const h = C3.ray.intersectObjects(C3.stkPick, false).find(x => shown(x.object)); return h ? h.object.userData.stk : null; }
+function stkOnFace(e, on) { const F = C3.stk && C3.stk.faces, g = F && F[on === 'edge' ? 'front' : on]; if (!g) return null; stkRay(e); g.updateMatrixWorld(); const inv = g.matrixWorld.clone().invert(), o = C3.ray.ray.origin.clone().applyMatrix4(inv), d = C3.ray.ray.direction.clone().transformDirection(inv);
+  if (Math.abs(d.z) < 1e-6) return null; const t = -o.z / d.z; if (t < 0) return null; const k = stkFace(!!C3.vinyl).k; return [(o.x + d.x * t) / k, -(o.y + d.y * t) / k]; }
+const stkEd = e => !!(C3 && e.target instanceof Element && e.target.classList.contains('cd3d') && cdActive() && !UI.vw && S.view === 'cd' && C3.r.domElement === e.target);
+document.addEventListener('pointerdown', e => { if (e.button !== 0 || !stkEd(e)) return; const c = cdCol(); if (!c || artOn(c)) return; const id = stkHit(e); if (!id) return; const s = stkFind(c, id); if (!s) return;
+  e.stopImmediatePropagation(); e.preventDefault(); UI.stkSel = id; stkSel(); stkOpenUI(); stkUI(); if (!stkCan(c)) return; const p = stkOnFace(e, s.on); try { e.target.setPointerCapture(e.pointerId); } catch (x) { }
+  UI.stkDrag = { id, p0: p, x0: s.x, y0: s.y, moved: false }; if (typeof H !== 'undefined') H.t = 0; }, true);
+document.addEventListener('pointermove', e => { const D = UI.stkDrag; if (!D || !C3) return; const c = cdCol(), s = c && stkFind(c, D.id); if (!s || !D.p0) return; const p = stkOnFace(e, s.on); if (!p) return; const F = stkFace(!!C3.vinyl);
+  e.stopImmediatePropagation(); D.moved = true; if (s.t === 'seal') s.y = Math.max(4, Math.min(F.h - 4, D.y0 + p[1] - D.p0[1])); else { s.x = Math.max(0, Math.min(F.w, D.x0 + p[0] - D.p0[0])); s.y = Math.max(0, Math.min(F.h, D.y0 + p[1] - D.p0[1])); }
+  try { stkSync(c, design(c)); } catch (x) { } }, true);
+document.addEventListener('pointerup', e => { const D = UI.stkDrag; if (!D) return; UI.stkDrag = null; e.stopImmediatePropagation(); const c = cdCol(); if (c && D.moved) { save(); cdDirty(); stkUI(); } }, true);
+document.addEventListener('wheel', e => { if (!stkEd(e)) return; const c = cdCol(); if (!c || artOn(c) || !stkCan(c)) return; const id = stkHit(e) || (UI.stkSel && stkFind(c, UI.stkSel) && stkHit(e) === UI.stkSel ? UI.stkSel : null); if (!id) return; const s = stkFind(c, id); if (!s) return;
+  e.preventDefault(); e.stopImmediatePropagation(); UI.stkSel = id; const d = e.deltaY < 0 ? 1 : -1; if (e.shiftKey && s.t !== 'seal') s.rot = (((s.rot || 0) + d * 5 + 540) % 360) - 180; else { const f = d > 0 ? 1.05 : 1 / 1.05; if (s.t === 'seal') s.w = Math.max(8, Math.min(60, s.w * f)); else { s.w = Math.max(6, s.w * f); if (s.h) s.h *= f; } }
+  stkChanged(c, true); clearTimeout(UI.stkWt); UI.stkWt = setTimeout(stkUI, 250); }, { passive: false, capture: true });
+addEventListener('keydown', e => { if (!UI.stkSel || !cdActive() || UI.modal || $('#ctx')) return; const t = e.target; if (t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable)) return; const c = cdCol(); if (!c || !stkFind(c, UI.stkSel)) return;
+  if ((e.key === 'Delete' || e.key === 'Backspace') && (psuVis('stickers') || (sxOn() && UI.sx.tool === 'stickers'))) { e.preventDefault(); e.stopImmediatePropagation(); stkDel(c, UI.stkSel); }
+  else if (e.key === 'Escape' && UI.stkSel) { UI.stkSel = null; stkSel(); stkUI(); } }, true);
 
 /* ---------- actions ---------- */
 { const base = cdAct; cdAct = function (a, el) { if (a.startsWith('cd-sx-')) { sxAct(a, el); return true; } return base.apply(this, arguments); }; }
