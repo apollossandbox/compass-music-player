@@ -13406,7 +13406,8 @@ const defSkin = () => 'crystal'; // the app starts in Crystal
 const playingCol = () => S.cur ? (S.cols.find(x => !isFolder(x) && !x.example && x.tracks.includes(S.cur)) || null) : null;
 function curSkin() { const P = S.prefs || {}, c = S.view === 'collection' && col(S.colId), own = c && c.look && c.look.skin; if (own && !skinOver()) return own; const sk = teOn() ? UI.te.d.base : P.skin || defSkin(); return themeOwned(sk) ? sk : defSkin(); } // a project shows its bundled style; your own style must be one you have // a project can bundle its style; the app's style wins while it overrides projects
 const artShOn = () => { if (teOn()) return UI.te.d.artShadow !== false; /* the theme editor previews its own */ const v = (S.prefs || {}).artShadow; return v == null ? !['classic', 'nightshift'].includes(curSkin()) : v === true; }; /* owner: album covers cast a drop shadow; off in Classic and Night Shift unless you turn it on, and switchable in Settings */
-const btn3dOn = () => { if (teOn()) return UI.te.d.btn3d !== false; const v = (S.prefs || {}).btn3d; return v == null ? !['classic', 'nightshift'].includes(curSkin()) : v === true; }; /* 3D buttons: on by default; Classic and Night Shift start flat */
+const btn3dOn = () => { if (teOn()) return UI.te.d.btn3d !== false; const v = (S.prefs || {}).btn3d; return v == null ? !BTN3D_FLAT.includes(curSkin()) : v === true; }; /* 3D buttons: on by default; Crystal, Classic and Night Shift start flat (owner: Crystal has none by default) */
+const BTN3D_FLAT = ['crystal', 'classic', 'nightshift'];
 function applySkin() { document.documentElement.toggleAttribute('data-noartsh', !artShOn()); document.documentElement.toggleAttribute('data-flatbtn', !btn3dOn()); document.documentElement.toggleAttribute('data-btn3d', btn3dOn()); /* flat buttons unless you turn 3D on */ // Movie (default), Crystal, Chrome or Classic; tone follows light/dark; Crystal fills the whole app with the open (or playing) project's colors
   const r = document.documentElement, sk = curSkin(); if (sk === 'classic') r.removeAttribute('data-skin'); else r.setAttribute('data-skin', 'dk'); r.toggleAttribute('data-crystal', sk === 'crystal'); r.toggleAttribute('data-chrome', sk === 'chrome'); /* Chrome is Movie's chrome made polished: data-skin dk plus data-chrome */
   if (LOOKS.includes(sk)) r.setAttribute('data-look', sk); else r.removeAttribute('data-look'); /* Visualizer, Night Shift, Aluminum, Glass Red and Space Cadet: data-skin dk plus data-look */
@@ -13468,7 +13469,7 @@ function applyMyTheme() {
     [f, tf].forEach(n => { const fe = n && FONT_LIB.find(x => x.n === n); if (fe && !fe.sys) linkFont(fe); }); } /* a project's Google font loads from the web */
 }
 const teNextName = () => { const ns = new Set(myThemes().map(t => t.name)); for (let i = 1; ; i++) { const n = i === 1 ? 'My theme' : 'My theme ' + i; if (!ns.has(n)) return n; } };
-const teBlank = base => ({ id: null, name: teNextName(), base, font: '', tfont: '', radius: null, btn3d: baseDef3d(base), artShadow: baseDef3d(base), dark: {}, light: {} });
+const teBlank = base => ({ id: null, name: teNextName(), base, font: '', tfont: '', radius: null, btn3d: !BTN3D_FLAT.includes(base), artShadow: baseDef3d(base), dark: {}, light: {} });
 /* open the editor on a saved theme, or on a new one that starts from the theme in use */
 function teOpen(id) {
   const P = S.prefs, src = id === '' ? null : myTheme(id) || (id == null ? myActive() : null), tone = document.documentElement.getAttribute('data-tone') === 'light' ? 'light' : 'dark';
@@ -13575,7 +13576,7 @@ function teAct(a, el) {
   switch (a) {
     case 'te-back': if (teDirty()) askSure('Leave without saving?', 'Your changes to ' + (d.name || 'this theme') + ' are not saved.', 'Leave').then(ok => { if (ok) teClose(); }); else teClose(); break;
     case 'te-tone': T.tone = k === 'light' ? 'light' : 'dark'; applySkin(); teRender(); break;
-    case 'te-base': if (!themeOwned(k)) break; d.base = k; d.btn3d = d.artShadow = baseDef3d(k); applySkin(); teRender(); break; /* each style brings its own 3D buttons and cover shadow */
+    case 'te-base': if (!themeOwned(k)) break; d.base = k; d.btn3d = !BTN3D_FLAT.includes(k); d.artShadow = baseDef3d(k); applySkin(); teRender(); break; /* each style brings its own 3D buttons and cover shadow */
     case 'te-fopen': T.fk = T.fk === k ? null : k; T.fq = ''; teRender(); if (T.fk) setTimeout(() => { const q = $('#te-fq'); if (q) q.focus(); }, 0); break;
     case 'te-font': if (T.fk) { d[T.fk] = k === 'Arial' && T.fk === 'font' ? '' : fontClean(k); T.fk = null; applySkin(); teRender(); } break;
     case 'te-creset': Reflect.deleteProperty(v, k); applySkin(); teRender(); break;
@@ -15489,8 +15490,8 @@ function pbMount(el) { if (!el || el.dataset.on) return; el.dataset.on = '1';
   if (window.ResizeObserver) { PB.ro = PB.ro || new ResizeObserver(es => { for (const x of es) if (x.target.isConnected) pbDraw(x.target); }); PB.ro.observe(el); } }
 /* which waveform: the song's own peaks (the same ones the Details sheet uses), flat until they are in */
 function pbWave(t) { const el = $('#bar .pbw'); if (!el) return; const R = hubRemote(); if (R) t = trk(hubRid(R.s.trackId));
-  const k = t ? keyOf(t) : ''; if (el.dataset.k === k && (el.dataset.pk === '1' || !k || !DS.pk[k])) return; el.dataset.k = k; el.dataset.pk = DS.pk[k] ? '1' : ''; pbDraw(el);
-  if (k && !DS.pk[k] && t && verSrc(t)) { clearTimeout(PB.wt); PB.wt = setTimeout(() => dsPeaks(k).then(p => { if (p) { DS.pk[k] = p; const e2 = $('#bar .pbw'); if (e2 && e2.dataset.k === k) { e2.dataset.pk = '1'; pbDraw(e2); } } }), 400); } } /* read after the song has started, not in its way */
+  const k = t ? keyOf(t) : ''; if (el.dataset.k === k && (el.dataset.pk === '1' || !k || PB.want === k)) return; el.dataset.k = k; el.dataset.pk = DS.pk[k] ? '1' : ''; pbDraw(el); /* PB.want: a read is on its way (before, a bar that already showed this song never asked) */
+  if (k && !DS.pk[k] && t) { const url = !R && audio.dataset.tid === t.id && /^https?:/i.test(audio.src || '') ? audio.src : ''; clearTimeout(PB.wt); PB.want = k; PB.wt = setTimeout(() => dsPeaks(k, url).then(p => { if (PB.want === k) PB.want = null; if (p) { DS.pk[k] = p; const e2 = $('#bar .pbw'); if (e2 && e2.dataset.k === k) { e2.dataset.pk = '1'; pbDraw(e2); } } }), 400); } } /* read after the song has started, not in its way */
 function pbDraw(el) { if (!el || !el.isConnected) return; const P = DS.pk[el.dataset.k || ''] || null, cs = [...el.querySelectorAll('canvas.pbw-c')]; if (!cs.length) return;
   const r = el.getBoundingClientRect(), dpr = devicePixelRatio || 1, w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (!w || !h) return;
   for (const cv of cs) { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } const x = cv.getContext('2d'), st = getComputedStyle(cv); x.clearRect(0, 0, w, h); x.fillStyle = st.color;
@@ -18140,13 +18141,15 @@ function dsAfter() {
   DS.lastP = DS.lastPl = null; dsLoop(); /* the waveform is drawn in dsLoop's next frame, before the sheet paints: drawing it here forced a layout of the half-built sheet */
   if (M.x.edit || M.x.ren) { const i = $('#modal #ds-' + (M.x.ren ? 'vname' : M.x.edit)); if (i) setTimeout(() => { i.focus(); i.select(); }, 30); }
 }
-function dsPeaks(k) {
+/* a song's waveform: from its file on this computer, else (url) the cloud copy that's playing. Owner: the player bar showed a flat line while a song
+   played from the web or the cloud, because only a loaded local file was ever read. A failed read isn't remembered, so it's tried again later. */
+function dsPeaks(k, url) {
   if (DS.peaks.has(k)) return DS.peaks.get(k);
-  const p = (async () => { const b = await DB.get(k); if (!b) return null; const ab = await b.arrayBuffer(), buf = await decodeNative(ab, sniffAudio(ab, b).sr);
+  const p = (async () => { let b = await DB.get(k); if (!b && url) { const r = await fetch(url); if (r.ok) b = await r.blob(); } if (!b) return null; const ab = await b.arrayBuffer(), buf = await decodeNative(ab, sniffAudio(ab, b).sr);
     const N = 180, len = buf.length, per = Math.max(1, Math.floor(len / N)), ch = []; for (let c = 0; c < buf.numberOfChannels; c++) ch.push(buf.getChannelData(c));
     const out = new Float32Array(N); for (let i = 0; i < N; i++) { const s0 = i * per, s1 = Math.min(len, s0 + per), st = Math.max(1, Math.floor((s1 - s0) / 600)); let m = 0; for (const d of ch) for (let s = s0; s < s1; s += st) { const v = d[s] < 0 ? -d[s] : d[s]; if (v > m) m = v; } out[i] = m; }
     let mx = 0; for (const v of out) if (v > mx) mx = v; return out.map(v => mx ? v / mx : 0); })().catch(() => null);
-  DS.peaks.set(k, p); return p;
+  DS.peaks.set(k, p); p.then(v => { if (!v && DS.peaks.get(k) === p) DS.peaks.delete(k); }); return p;
 }
 const dsForget = t => { if (!t) return; dsVers(t).forEach(v => { DS.peaks.delete(v.id); delete DS.pk[v.id]; delete DS.files[v.id]; }); };
 function dsDraw(cv) {
