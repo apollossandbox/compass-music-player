@@ -121,6 +121,29 @@ const pages = [], apps = [];
   await shot(B, 'card', false); await B.p.click('#wm-nt .wm-card .wm-cm');
   ok('card: tapping it opens the chat', await until(B, () => !!WM.open && [...document.querySelectorAll('#wm-cb .wm-t')].some(e => /Card test/.test(e.textContent)), null, 15000));
 
+  /* ---------- Saved Messages, forward, the disappearing timer, a folder, archive ---------- */
+  await A.p.click('#wm-l [data-wm="saved"]');
+  ok('saved: Saved Messages opens (only you, end-to-end encrypted)', await until(A, () => /Saved Messages/.test(document.querySelector('#wm-ch').textContent) && /Only you/.test(document.querySelector('#wm-ch').textContent)));
+  const saved = await ev(A, () => WM.open);
+  await openChat(A, "c.kind === 'dm' && (c.members || []).some(m => m.handle === 'bob')"); await has(A, '92 bpm');
+  await menu(A, first, 'fwd'); await until(A, sv => !!document.querySelector('#sheet [data-fto="' + sv + '"]'), saved); await A.p.check('#sheet [data-fto="' + saved + '"]'); await A.p.click('#sheet [data-wm="fwdgo"]');
+  await sleep(800); await openChat(A, "c.kind === 'self'");
+  ok('forward: the message is in Saved Messages, marked Forwarded', await until(A, () => [...document.querySelectorAll('#wm-cb .wm-m')].some(m => /92 bpm/.test(m.textContent) && /Forwarded/.test(m.textContent)), null, 20000));
+  await openChat(A, "c.kind === 'dm' && (c.members || []).some(m => m.handle === 'bob')"); await has(A, '92 bpm');
+  await A.p.click('#wm-ch .ib[data-wm="info"]'); await until(A, () => /Disappearing messages/.test(document.querySelector('#sheet').textContent)); await shot(A, 'dm-info', false);
+  await A.p.click('#sheet [data-wm="ttl"][data-k="86400000"]');
+  ok('timer: alice turns on 1-day disappearing messages; bob sees it', await until(A, () => !!document.querySelector('#wm-ch .wm-ttlh')) && await until(B, () => /disappear 1 day/.test(document.querySelector('#wm-cb').textContent), null, 25000));
+  await A.p.click('#sheet [data-wm="ttl"][data-k="0"]'); await ev(A, () => wmClose());
+  ok('timer: and off again', await until(A, () => !document.querySelector('#wm-ch .wm-ttlh')));
+  await A.p.click('#wm-l [data-wm="folders"]'); await A.p.fill('#wm-fname', 'Studio'); await A.p.check('#sheet [data-fchat="' + (await ev(A, () => WM.open)) + '"]'); await A.p.click('#sheet [data-wm="mkfold"]');
+  ok('folder: "Studio" is a chip with the chat in it, saved encrypted', await until(A, () => [...document.querySelectorAll('#wm-l .wm-fold .chip.on')].some(c => c.textContent === 'Studio') && document.querySelectorAll('#wm-l .wm-row').length === 1) && await until(A, () => true) && !!(await db.prepare("SELECT 1 x FROM msg_prefs WHERE uid = 'ua'").first()));
+  await A.p.click('#wm-l .wm-fold [data-k="all"]');
+  await A.p.click('#wm-l .wm-row[data-chat="' + saved + '"] [data-wm="rowmenu"]'); await A.p.click('#sheet [data-wm="carch"]');
+  ok('archive: Saved Messages goes to Archived chats', await until(A, () => /Archived chats \(1\)/.test(document.querySelector('#wm-l').textContent)));
+  await A.p.click('#wm-l [data-wm="box"][data-k="archived"]'); await A.p.click('#wm-l .wm-row[data-chat="' + saved + '"] [data-wm="rowmenu"]'); await A.p.click('#sheet [data-wm="carch"]'); await A.p.click('#wm-l [data-wm="box"][data-k="inbox"]').catch(() => {});
+  ok('archive: and back', await until(A, sv => !WM.chats.find(c => c.id === sv).archived, saved));
+  await openChat(A, "c.kind === 'dm' && (c.members || []).some(m => m.handle === 'bob')");
+
   /* ---------- 3. a file and a picture, a voice message ---------- */
   const zip = Buffer.concat([Buffer.from('PK\x03\x04', 'latin1'), crypto.randomBytes(180000)]), zipPath = path.join(TMP, 'Beat tape stems.zip'); fs.writeFileSync(zipPath, zip);
   await A.p.click('[data-wm="attach"]'); const [fc] = await Promise.all([A.p.waitForEvent('filechooser'), A.p.click('#sheet [data-wm="pickfile"]')]); await fc.setFiles(zipPath);
