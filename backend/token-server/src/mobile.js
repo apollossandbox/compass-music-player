@@ -4,6 +4,7 @@
 // Playing (bh-stream): songs play from their MP3 streaming copy (s:<key>) when the desktop has made one (plinks); downloads and
 // zips always get the original, and an MP3 original is saved as a WAV made in the browser (src/wav.js).
 import { wavBytes, mp3Rate, toWav } from './wav.js';
+import { E2E_PAGE } from './e2e-page.js'; // bh-web-messages: shared/e2e.js as a page script (window.CompassE2E), made by scripts/e2e-page.mjs
 import { inkGuardJS } from './inkguard.js'; // bh-contrast: text checks the background it sits on
 export const mobilePage = cfg => `<!doctype html><html lang="en" data-skin="crystal" data-tone="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b0c"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -858,6 +859,7 @@ html[data-tone="light"] .ap-hero { -webkit-mask-image: linear-gradient(180deg, #
 <div id="np" hidden></div><div id="cd" hidden></div><div id="sheet" hidden></div>
 <audio id="audio" preload="metadata"></audio>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>${E2E_PAGE}</script>
 <script>var __name = __name || (f => f); /* the worker bundler wraps copied functions in __name(...) */
 /* bh-stream: WAV downloads (src/wav.js) */
 ${wavBytes.toString()}
@@ -1108,7 +1110,7 @@ function render() { renderNav(); mini();
   renderLibrary(); }
 function renderLibrary() {
   if (st.folder && !colOf(st.folder)) st.folder = null; /* disbanded or deleted meanwhile */
-  const f = st.folder && colOf(st.folder), all = items(), chips = [['projects', 'Projects'], ['albums', 'Albums']];
+  const f = st.folder && colOf(st.folder), all = items(), chips = [['albums', 'Albums'], ['projects', 'Projects']]; /* owner: Albums first on web and phone */
   let L = f ? all : all.filter(x => x.grp === (st.chip === 'albums' ? 'albums' : 'projects'));
   L = f ? sorted(L) : st.chip === 'albums' ? [...sorted(L.filter(x => x.kind === 'dig')), ...sorted(L.filter(x => x.kind !== 'dig'))] : sorted(L); /* albums: digital albums first, then local ones */ const sortName = { recent: 'Recents', name: 'Name', artist: 'Artist' }[st.sort];
   V.innerHTML = (f ? '<button class="back" data-up="1">' + I.chevL + ' ' + esc(f.parent && colOf(f.parent) ? colOf(f.parent).name : 'Library') + '</button>' + fHero(f) : header('Music Player', edNewBtn())) /* bh-folders: icon, name, Play, Shuffle, Share */
@@ -1875,7 +1877,7 @@ const cdG = { q: '', sort: localStorage.getItem('cdsort') || 'recent', f: 'all' 
 function openDiscs() { cdD = null; const c = $('#cd'); cdBgPaint(c); c.hidden = false; c.classList.add('grid-on'); renderNav(); c.onpointerdown = c.onpointermove = c.onpointerup = null; onresize = null;
   c.innerHTML = '<div class="cdg-top"><button class="ib x" aria-label="Close">' + I.x + '</button><b class="cdg-h">' + (cdA ? esc(cdA.name) + '<small class="cdg-sub">CD Player</small>' : 'All discs') + '</b><span class="grow"></span></div>'
     + '<div class="cdg-tools"><input id="cdgq" type="search" placeholder="Search discs" value="' + esc(cdG.q) + '" autocomplete="off"><select id="cdgs" aria-label="Sort">' + [['recent', 'Recent'], ['name', 'Name'], ['artist', 'Artist']].map(([k, l]) => '<option value="' + k + '"' + (cdG.sort === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>'
-    + (cdA ? '' : '<div class="chips cdg-f">' + [['all', 'All discs'], ['projects', 'Projects'], ['albums', 'Albums']].map(([k, l]) => '<button class="chip' + (cdG.f === k ? ' on' : '') + '" data-cdf="' + k + '">' + l + '</button>').join('') + '</div>') + '<div class="cdg" id="cdg"></div>';
+    + (cdA ? '' : '<div class="chips cdg-f">' + [['all', 'All discs'], ['albums', 'Albums'], ['projects', 'Projects']].map(([k, l]) => '<button class="chip' + (cdG.f === k ? ' on' : '') + '" data-cdf="' + k + '">' + l + '</button>').join('') + '</div>') + '<div class="cdg" id="cdg"></div>';
   const paint = () => { const q = cdG.q.trim().toLowerCase(), by = cdG.sort;
     let L = items().filter(x => x.kind !== 'folder').filter(x => cdG.f === 'all' || x.grp === cdG.f).filter(x => !q || (x.title + ' ' + (x.sub || '')).toLowerCase().includes(q));
     L = [...L].sort((a, b) => by === 'name' ? a.title.localeCompare(b.title) : by === 'artist' ? (a.sub || '').localeCompare(b.sub || '') : (b.when || 0) - (a.when || 0));
