@@ -260,7 +260,9 @@ async function screenshots(app, w, ids, pages) {
     ok(ov && ov.visible, 'while dragging, an overlay shows where it will settle', ov);
     const ovp = app.windows().find(x => x.url().includes('wdg=overlay'));
     if (ovp) { ok(await ovp.evaluate(() => document.querySelector('.wo').classList.contains('on') && document.querySelectorAll('.wo line').length >= 1), 'with the drop outline and alignment guides', await ovp.evaluate(() => document.querySelector('.wo').outerHTML.slice(0, 300)));
-      if (SHOTS) await ovp.screenshot({ path: path.join(SHOTS, 'widgets-drag-guides.png'), timeout: 5000 }).catch(() => console.log('  (no overlay screenshot: the overlay window made no frame in time)')); }
+      if (SHOTS) { /* the overlay's own picture, taken in the main process: a page screenshot of this click-through window can stall in Xvfb */
+        const png = await M(app, async () => { const o = global.__wdg.overlay(); if (!o || o.isDestroyed()) return null; const im = await Promise.race([o.webContents.capturePage(), new Promise(r => setTimeout(() => r(null), 4000))]); return im && !im.isEmpty() ? im.toPNG().toString('base64') : null; }).catch(() => null);
+        if (png) fs.writeFileSync(path.join(SHOTS, 'widgets-drag-guides.png'), Buffer.from(png, 'base64')); else console.log('  (no overlay screenshot)'); } }
     await nowP.evaluate(() => tpWidget.drag({ p: 'end' })); await sleep(700);
     const B1 = await bounds(app, ids.now);
     ok(B1.x === A.x + A.width - 32 + 12 && B1.y === A.y, 'dropped near another widget, it snaps beside it, a gap apart and lined up', { A, B1, want: [A.x + A.width - 32 + 12, A.y] });
