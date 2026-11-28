@@ -2300,6 +2300,7 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .sfb-l h1 { font-size: 21px; }
 .seg.sfb-seg > button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; font-size: 14.5px; }
 .seg.sfb-seg > button svg { flex: none; }
+.seg.sfb-seg.ic > button > span { display: none; } .seg.sfb-seg.ic > button { padding: 8px 11px; } .sfb-l h1 { flex: 0 1 auto; min-width: 0; font-size: 19px; } .sfb-l:has(h1) { flex: 0 1 auto; } .sfb-l .seg { flex: none; }
 .sfb-seg .soc-badge { min-width: 20px; height: 20px; padding: 0 6px; font-size: 11.5px; line-height: 20px; }
 #soc-fh .ss-q { flex: 0 1 300px; min-width: 140px; margin: 0 0 0 auto; }
 #soc-fh .ss-q .search { max-width: none; height: 40px; }
@@ -11438,8 +11439,9 @@ function socFeedHead() {
   const title = scr.k === 'prof' ? '@' + esc(scr.h) : scr.k === 'post' ? 'Post' : scr.k === 'stats' ? 'Song stats' : scr.k === 'search' ? 'Search' : scr.k === 'bookmarks' ? 'Bookmarks' : scr.k === 'explore' ? 'Explore' : scr.k === 'notif' ? 'Notifications' : 'Home';
   const M = msgM(), unread = M && M.st === 'ready' ? M.chats.reduce((n, c) => n + (c.muted ? 0 : c.unread || 0), 0) + M.reqs.length : UI.socMsgN || 0, nb = socIn() ? UI.socNotifN || 0 : 0;
   const badge = n => n ? `<em class="soc-badge">${n > 99 ? '99+' : n}</em>` : '';
-  L.innerHTML = back ? `<button class="soc-back" data-act="soc-back" aria-label="Back">${ico('chevL', 16)}<span>Back</span></button><h1>${title}</h1>`
-    : `<div class="seg sfb-seg" data-slide="socnav" role="group" aria-label="Feed sections"><i class="thumb"></i>${[['home', 'home', 'Home'], ['explore', 'explore', 'Explore'], ['notif', 'bell', 'Notifications', nb]].map(([k, ic, l, n]) => `<button class="${cur === k ? 'on' : ''}" data-act="soc-nav" data-k="${k}" aria-pressed="${cur === k}" title="${l}" aria-label="${l}${n ? `, ${n} new` : ''}">${ico(ic, 16)}<span>${l}</span>${badge(n)}</button>`).join('')}</div>`;
+  const sub = back || cur === 'bookmarks'; /* a screen opened from the feed, or Bookmarks: its title, and the switch as icons so Home, Explore and Notifications stay one click away */
+  L.innerHTML = (back ? `<button class="soc-back" data-act="soc-back" aria-label="Back">${ico('chevL', 16)}<span>Back</span></button>` : '') + (sub ? `<h1>${title}</h1>` : '')
+    + `<div class="seg sfb-seg${sub ? ' ic' : ''}" data-slide="socnav" role="group" aria-label="Feed sections"><i class="thumb"></i>${[['home', 'home', 'Home'], ['explore', 'explore', 'Explore'], ['notif', 'bell', 'Notifications', nb]].map(([k, ic, l, n]) => `<button class="${cur === k ? 'on' : ''}" data-act="soc-nav" data-k="${k}" aria-pressed="${cur === k}" title="${l}" aria-label="${l}${n ? `, ${n} new` : ''}">${ico(ic, 16)}<span>${l}</span>${badge(n)}</button>`).join('')}</div>`;
   const ib = (k, icon, label, on, n, act = 'soc-nav') => `<button class="btn sfb-ib${on ? ' on' : ''}${k === 'search' ? ' sfb-q' : ''}" data-act="${act}" data-k="${k}" title="${label}" aria-label="${label}${n ? `, ${n} new` : ''}"${on != null ? ` aria-pressed="${!!on}"` : ''}>${ico(icon, 17)}${badge(n)}</button>`;
   R.innerHTML = ib('search', 'search', 'Search people and posts', null, 0, 'soc-searchgo') + (socIn() && socMe() ? ib('post', 'compose', 'Write a post') : '') + ib('bookmarks', 'xbook', 'Bookmarks', cur === 'bookmarks')
     + ib('msg', 'mail', full === 'feed' ? 'Show Messages' : 'Messages', null, unread) + ib('profile', 'user', 'Your profile') + ib('more', 'more', 'More: panels, refresh, settings') + '<span class="sfb-gap" aria-hidden="true"></span>'

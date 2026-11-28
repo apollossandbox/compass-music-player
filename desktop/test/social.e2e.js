@@ -4,7 +4,9 @@
 // crypto in each app; PIN restore on a new computer; the server never sees the text; full canvas and Esc; screenshots at
 // 1500x900 and 1100x700, dark and light.
 // bh-social-x: reposts, quotes, bookmarks, polls, mentions, hashtags and Trending, threads, pinned posts, edits, link cards, views,
-// drafts and profile tabs (socialX, at the end). SOCIAL_X_ONLY=1 runs only that part (alice and bob, then the checks for errors).
+// drafts and profile tabs (socialX, at the end).
+// bh-feed-earth: the Feed panel's bar (no X-style sidebar), the red founder and green verified badges (badges), a song over 20 MB made
+// into an MP3 with its original kept, and the Original / Compressed download choice (bigSong), self-clearing cards, sidebar count badges. SOCIAL_X_ONLY=1 runs only that part (alice and bob, then the checks for errors).
 // Link cards: the worker's outbound requests (DNS over HTTPS and one news page) go to a fake internet (outbound, below).
 // Run (Linux): xvfb-run -a -s "-screen 0 1600x1000x24" node desktop/test/social.e2e.js
 // Env: COMPASS_CFG (an app data folder, used as XDG_CONFIG_HOME; copied for each window, never changed), SHOTS (folder for
