@@ -79,6 +79,18 @@ ok('Store front is saved and public', (await call('/v1/store')).j.front.kicker =
   ok('read it back', (await (await go('/v1/cloud/library')).json()).projects[0].name === 'Demo');
   const ln = (await (await go('/v1/cloud/links', { method: 'POST', body: JSON.stringify({ keys: ['song1'] }) })).json()).links.song1; const pl = await mf.dispatchFetch('http://x' + ln);
   ok('phone play link for a cloud song', pl.status === 200 && (await pl.text()) === 'AUDIO123');
+  ok('a cloud song plays as audio', pl.headers.get('content-type') === 'audio/wav' && pl.headers.get('x-content-type-options') === 'nosniff');
+  { const pr = await mf.dispatchFetch('http://x' + ln, { headers: { range: 'bytes=0-3' } }); ok('a cloud song skips as audio', pr.status === 206 && pr.headers.get('content-type') === 'audio/wav' && (await pr.text()) === 'AUDI'); }
+  { await go('/v1/cloud/file/evil.html', { method: 'PUT', body: '<script>alert(document.domain)</script>', headers: { 'content-type': 'text/html' } });
+    const el = (await (await go('/v1/cloud/links', { method: 'POST', body: JSON.stringify({ keys: ['evil.html'] }) })).json()).links['evil.html'];
+    for (const [what, r] of [['whole', await mf.dispatchFetch('http://x' + el)], ['range', await mf.dispatchFetch('http://x' + el, { headers: { range: 'bytes=0-7' } })]]) {
+      const ct = r.headers.get('content-type') || ''; await r.arrayBuffer();
+      ok('an uploaded HTML file is not served as a page (' + what + ')', (r.status === 200 || r.status === 206) && !/html/i.test(ct) && ct === 'application/octet-stream' && r.headers.get('x-content-type-options') === 'nosniff' && /sandbox/.test(r.headers.get('content-security-policy') || '')); } }
+  { await go('/v1/cloud/file/cd3d:p1', { method: 'PUT', body: 'glTFdata', headers: { 'content-type': 'model/gltf-binary' } }); await go('/v1/cloud/file/art:c1', { method: 'PUT', body: 'JPEG', headers: { 'content-type': 'image/jpeg' } }); await go('/v1/cloud/file/x.glb', { method: 'PUT', body: 'glTF', headers: { 'content-type': 'model/gltf-binary' } });
+    const L = (await (await go('/v1/cloud/links', { method: 'POST', body: JSON.stringify({ keys: ['cd3d:p1', 'art:c1', 'x.glb'] }) })).json()).links, got = async k => { const r = await mf.dispatchFetch('http://x' + L[k]); return [r.headers.get('content-type'), await r.text()]; };
+    const [t3, b3] = await got('cd3d:p1'); ok('the 3D case (cd3d) still loads as a model', t3 === 'model/gltf-binary' && b3 === 'glTFdata');
+    ok('a cover picture still loads as an image', (await got('art:c1'))[0] === 'image/jpeg'); ok('a model outside cd3d is a plain download', (await got('x.glb'))[0] === 'application/octet-stream');
+    ok('the test files come back out', (await go('/v1/cloud/remove', { method: 'POST', body: JSON.stringify({ keys: ['evil.html', 'cd3d:p1', 'art:c1', 'x.glb'] }) })).status === 200 && (await (await go('/v1/cloud')).json()).bytes === 8); }
   ok("someone else can't read it", (await mf.dispatchFetch('http://x/v1/cloud/file/song1', { headers: { authorization: 'Bearer dev:c2:d@example.com' } })).status === 404);
   { // a big file in parts
     const st = await (await go('/v1/cloud/mpu', { method: 'POST', body: JSON.stringify({ key: 'big1', size: 6 * 1024 * 1024 + 3, type: 'audio/wav' }) })).json(); ok('big upload starts', !!st.id);
