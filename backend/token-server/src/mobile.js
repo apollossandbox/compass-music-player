@@ -2176,7 +2176,7 @@ function drRowMenu(c, t, kind) { const isI = kind === 'inst', can = verCan(c), i
     if (isI) rows.push({ label: 'Move to undesignated', icon: I.x, run: () => { edOp({ op: 'moveFromInst', colId: c.id, trackId: t.id, to: 'cuts' }); renderProject(c.id); toast('Moved to undesignated'); } });
     else rows.push({ label: 'Move to instrumentals', icon: PMI.link, run: () => insIn(c, t) });
     rows.push({ label: 'Remove from project', icon: I.x, run: () => { edOp({ op: 'removeTrack', colId: c.id, trackId: t.id }); renderProject(c.id); toast('Removed ' + t.title + '. It stays in your songs.'); } }); }
-  sheet(t.title + (isI ? ' · Instrumentals' : ' · Undesignated'), rows); }
+  const so = insOf(t).map(tById)[0]; sheet(so ? t.title + ' (' + so.title + ')' : t.title + (isI ? ' · Instrumentals' : ' · Undesignated'), rows); } /* a linked instrumental's menu is headed "Name (Song)" */
 function drOut(c, t, kind, disc) { if (kind === 'inst') { edOp({ op: 'moveFromInst', colId: c.id, trackId: t.id, to: 'tracks', ...(disc ? { disc } : {}) }); renderProject(c.id); toast('Moved to the tracklist'); } else cutsOut(c, t.id, disc); }
 function cutsWire(c) { /* both drawers: open and close, hold or right-click for options, tap a song to play that drawer alone, ⋯ for its menu */
   V.querySelectorAll('[data-drh]').forEach(h => { let held = 0, tm = 0; const kind = h.dataset.drh;
