@@ -1,7 +1,7 @@
 // The Compass admin panel (/admin): laid out like Compass Music Player, a left sidebar and one page per item. Sign in with Google
 // (or, only when the Worker runs with DEV_AUTH=1 for local tests, a dev:<uid>:<email> token). Pages use hash routes (#/releases/<id>).
 // Pages: Overview, Releases (album folders, the release editor: details, songs, cover, CD kit, chart codes, checkout), Artists,
-// Store front, Codes, Accounts, Profiles, Reports, Sales & charts, Logs, Audit, Settings. Its own routes are in src/panel-api.js.
+// Store front, Codes, Accounts, Profiles, Reports, Messages, Sales & charts, Logs, Audit, Settings. Its own routes are in src/panel-api.js.
 // Movie look: gunmetal panels, chrome buttons, silver main button; light mode is Movie's silver version.
 import { checkUpc, checkIsrc, gtinOk, isrcDash, chartStatus, songsOf, jparse, AUDIO, PRICE_FLOOR } from './charts.js';
 const SHARED = [gtinOk, checkUpc, checkIsrc, chartStatus].map(f => f.toString()).join('\n') + `\nconst isrcDash = ${isrcDash}, songsOf = ${songsOf}, jparse = ${jparse}, AUDIO = ${AUDIO}, PRICE_FLOOR = ${PRICE_FLOOR};`; // the same checks as the server
@@ -15,13 +15,14 @@ const P = { // 24 x 24 line icons, the same set the desktop app draws
   menu: 'M4 6h16M4 12h16M4 18h16', chevR: 'M9 6l6 6-6 6', x: 'M6 6l12 12M18 6 6 18', chevL: 'M15 18l-6-6 6-6', folder: 'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   out: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', ext: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
   moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', sun: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4', auto: 'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM12 3v18',
+  chat: 'M4 5h16v11H9l-5 4z', /* bh-web-messages */
   plus: 'M12 5v14M5 12h14', up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6', refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
 };
 const I = (n, sz = 20) => '<svg class="ic" width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + P[n] + '"/></svg>';
 const logo = (sz, cls = '') => '<svg class="logo ' + cls + '" width="' + sz + '" height="' + sz + '" viewBox="0 0 100 100" aria-hidden="true">' + LOGO + '</svg>';
 // the sidebar: [route, label, icon] in groups; a page is anything opened from here, and has no back button
 const NAV = [[null, [['overview', 'Overview', 'home']]], ['Catalog', [['releases', 'Releases', 'disc'], ['artists', 'Artists', 'mic'], ['store', 'Store front', 'music'], ['codes', 'Codes', 'qr']]],
-  ['People', [['accounts', 'Accounts', 'user'], ['profiles', 'Profiles', 'users'], ['reports', 'Reports', 'flag']]], ['Money', [['sales', 'Sales & charts', 'chart']]], ['System', [['logs', 'Logs', 'list'], ['audit', 'Audit', 'shield'], ['settings', 'Settings', 'gear']]]];
+  ['People', [['accounts', 'Accounts', 'user'], ['profiles', 'Profiles', 'users'], ['reports', 'Reports', 'flag'], ['messages', 'Messages', 'chat']]], ['Money', [['sales', 'Sales & charts', 'chart']]], ['System', [['logs', 'Logs', 'list'], ['audit', 'Audit', 'shield'], ['settings', 'Settings', 'gear']]]];
 const nav = () => NAV.map(([h, items]) => (h ? '<div class="shead">' + h + '</div>' : '') + items.map(([r, t, ic]) => '<a class="navbtn" href="#/' + r + '" data-r="' + r + '">' + I(ic) + '<span>' + t + '</span><em id="nb-' + r + '"></em></a>').join('')).join('');
 const head = (title, tipText, right = '') => '<header class="ph"><h1>' + title + (tipText ? ' ' + tip(tipText) : '') + '</h1>' + (right ? '<div class="ph-r">' + right + '</div>' : '') + '</header>';
 // a "?" that shows a short help text on hover, focus or tap (text without double quotes)
@@ -160,6 +161,9 @@ pre { background: var(--panel2); border-radius: 8px; padding: 8px 10px; max-heig
 .facts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--ink2); margin: 2px 0 8px; } .facts b { color: var(--ink); }
 /* reports, settings */
 .rep { border-top: 1px solid var(--line); padding: 8px 0; } .rep:first-child { border-top: 0; padding-top: 0; } .rep-h { display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: center; font-size: 14.5px; } .rep q { display: block; quotes: none; margin: 4px 0; font-size: 15px; }
+.ms-bars { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; align-items: end; height: 130px; margin: 6px 0 2px; } .ms-bars div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 3px; font-size: 11.5px; color: var(--ink3); }
+.ms-bars i { display: block; width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--acc), color-mix(in srgb, var(--acc) 55%, var(--panel2))); } .ms-bars b { font-size: 12px; color: var(--ink2); }
+.ms-post { border-top: 1px solid var(--line); padding: 8px 0; } .ms-post:first-child { border-top: 0; } .ms-post small { display: block; color: var(--ink3); font-size: 13px; } .ms-post div { white-space: pre-wrap; font-size: 15px; margin-top: 2px; }
 .bubble { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 4px 10px; margin: 4px 0; font-size: 14px; } .bubble small { display: block; color: var(--ink3); font-size: 12px; } .bubble div { overflow-wrap: anywhere; white-space: pre-wrap; }
 .kv { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 0 14px; font-size: 14.5px; } .kv > div { padding: 6px 0; border-top: 1px solid var(--line); } .kv > div:nth-child(-n+2) { border-top: 0; } .kv .k { font-weight: 700; } .kv .v { color: var(--ink2); overflow-wrap: anywhere; }
 .signin { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; } .signin .card { width: 100%; max-width: 440px; text-align: left; padding: 18px; } .signin .brand { padding: 0 0 14px; }
@@ -286,6 +290,14 @@ pre { background: var(--panel2); border-radius: 8px; padding: 8px 10px; max-heig
 <!-- ======== Reports ======== -->
 <section class="page" data-page="reports" hidden>${head('Reports', 'Messages people reported. Only what the reporter chose to send is shown.', '<div class="seg" id="rp-st" role="group" aria-label="Show"><button data-s="open" class="on">Open</button><button data-s="done">Resolved</button><button data-s="all">All</button></div>')}
   <section class="card"><div id="rp-list"><p class="faint">Loading…</p></div><div class="msg" id="rp-msg"></div></section></section>
+<!-- ======== Messages (bh-web-messages) ======== -->
+<section class="page" data-page="messages" hidden>${head('Messages', 'Counts and tools for Messages. Chats are end-to-end encrypted: the server and this panel never see what people write. Public channels are the exception: they are not encrypted, so they can be read and taken down here.', '<button class="sm" id="ms-refresh">Refresh</button>')}
+  <div class="tiles" id="ms-tiles"></div>
+  <section class="card"><h2 style="margin:0 0 4px;font-size:17px">Messages per day <span class="faint" style="font-weight:400;font-size:14px">last 14 days, all chats (counted, never read)</span></h2><div class="ms-bars" id="ms-days"></div></section>
+  ${sec('ms-store', 'Storage used by chat files', '<p class="hint" style="margin-top:0">Files sent in chats are end-to-end encrypted, count against nobody\'s cloud storage and are deleted a week after they were sent (chat photos stay). Each person can have at most 2 GB of chat files that haven\'t expired.</p><div id="ms-storage"></div>', { open: true })}
+  ${sec('ms-chan', 'Public channels', '<p class="hint" style="margin-top:0">Public channels are not end-to-end encrypted (anyone can join them by @username), so their posts can be read here. Taking one down deletes it with its posts, files and members, and can\'t be undone.</p><div class="inline"><input id="ms-cq" placeholder="Search by name or @username" autocomplete="off" aria-label="Search public channels"><button class="sm" id="ms-cgo">Search</button></div><div class="acc-tbl free" style="margin-top:8px"><table class="t stack"><thead><tr><th>Channel</th><th>Owner</th><th>Subscribers</th><th>Posts</th><th>Made</th><th></th></tr></thead><tbody id="ms-crows"></tbody></table></div><div id="ms-cview"></div><div class="msg" id="ms-cmsg"></div>', { open: true })}
+  ${sec('ms-ban', 'Banned from Messages', '<p class="hint" style="margin-top:0">A banned account can still read and leave its chats and delete its own messages, but can\'t send messages, start or join chats or send files. Message reports are on the <a href="#/reports">Reports</a> page.</p><div class="inline"><input id="ms-bwho" placeholder="@username or account ID" autocomplete="off" aria-label="Account to ban"><input id="ms-bwhy" placeholder="Reason (only admins see it)" autocomplete="off" aria-label="Reason"><button class="sm danger" id="ms-bgo">Ban from Messages</button></div><div id="ms-bans" style="margin-top:8px"></div><div class="msg" id="ms-bmsg"></div>', { open: true })}
+</section>
 <!-- ======== Sales ======== -->
 <section class="page" data-page="sales" hidden>${head('Sales &amp; charts', 'A sale counts for the charts in the Luminate tracking week (Friday 00:00 to Thursday 23:59, US Eastern) in which the buyer opens the album, if it was paid with a US billing address and not refunded. Free claims, card codes and gifts never count.')}
   ${sec('sl-pay', 'Checkout', '<div class="note" id="paystate" style="margin:0"></div>')}
@@ -335,7 +347,7 @@ $$('details.sec').forEach(d => { let v = null; try { v = localStorage.getItem('c
 const openSec = k => { const d = $('#sec-' + k); if (d && !d.open) d.open = true; return d; };
 
 /* ---------- pages: hash routes (#/releases/<id>), the sidebar never goes away ---------- */
-const TITLES = { overview: 'Overview', releases: 'Releases', artists: 'Artists', store: 'Store front', codes: 'Codes', accounts: 'Accounts', profiles: 'Profiles', reports: 'Reports', sales: 'Sales & charts', logs: 'Logs', audit: 'Audit', settings: 'Settings' };
+const TITLES = { overview: 'Overview', releases: 'Releases', artists: 'Artists', store: 'Store front', codes: 'Codes', accounts: 'Accounts', profiles: 'Profiles', reports: 'Reports', messages: 'Messages', sales: 'Sales & charts', logs: 'Logs', audit: 'Audit', settings: 'Settings' };
 const SHOW = {}; let page = '', lastHash = null;
 function go(h, replace) { if (location.hash !== h) history[replace ? 'replaceState' : 'pushState'](null, '', h); route(); } // pushState: no hashchange, so the page draws now
 function route() {
@@ -945,6 +957,45 @@ function repHtml(r) { const who = (h, u) => h ? '@' + esc(h) : u ? '<code>' + es
 $('#rp-list').addEventListener('click', async e => { const b = e.target.closest('button[data-s]'); if (!b) return; const id = b.closest('.rep').dataset.id, s = b.dataset.s; b.disabled = true;
   try { await api('/v1/admin/reports/' + id, { method: 'POST', body: JSON.stringify({ status: s }) }); msg('#rp-msg', 'Report ' + id + (s === 'open' ? ' reopened.' : s === 'resolved' ? ' resolved.' : ' dismissed.'), true); loadReports(); } catch (er) { msg('#rp-msg', er.message); b.disabled = false; } });
 
+/* ---------- Messages (bh-web-messages): counts, public channels, bans, chat file storage. Never any message content from an encrypted chat. ---------- */
+const msBytes = n => n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(2) + ' GB';
+const msPl = (n, w) => fmtN(n) + ' ' + w + (n === 1 ? '' : 's');
+const msWho = (h, u) => h ? '@' + esc(h) : u ? '<code>' + esc(u) + '</code>' : '<span class="faint">nobody</span>';
+SHOW.messages = () => { msStats(); msChannels(); msBans(); };
+$('#ms-refresh').onclick = () => SHOW.messages();
+async function msStats() { try { const j = await api('/v1/msg/admin/stats'), C = j.chats, S = j.storage;
+    const T = [['Chats', C.total, msPl(C.dm, 'DM') + ' · ' + msPl(C.group, 'group')], ['Channels', C.channelPublic + C.channelPrivate, C.channelPublic + ' public · ' + C.channelPrivate + ' private'], ['Messages today', j.messages.today, fmtN(j.messages.total) + ' in all'],
+      ['People with messages on', j.accounts, msPl(j.devices, 'device')], ['Open reports', j.reports.open, j.reports.total + ' in all', '#/reports', j.reports.open > 0], ['Banned from Messages', j.bans == null ? '–' : j.bans, j.bans == null ? 'Apply migration 028' : j.bans === 1 ? 'account' : 'accounts'], ['Chat files', msBytes(S.bytes), msPl(S.files, 'file') + ' that haven\\'t expired']];
+    $('#ms-tiles').innerHTML = T.map(t => '<a class="tile' + (t[4] ? ' bad' : '') + '"' + (t[3] ? ' href="' + t[3] + '"' : '') + '><span>' + esc(t[0]) + '</span><b>' + esc(typeof t[1] === 'number' ? fmtN(t[1]) : t[1]) + '</b><small>' + esc(t[2]) + '</small></a>').join('');
+    const max = Math.max(1, ...j.messages.days.map(d => d.n));
+    $('#ms-days').innerHTML = j.messages.days.map(d => '<div title="' + esc(d.day + ': ' + d.n) + '"><b>' + (d.n || '') + '</b><i style="height:' + Math.round(d.n / max * 100) + '%"></i>' + esc(d.day.slice(8)) + '</div>').join('');
+    $('#ms-storage').innerHTML = '<div class="totals"><div><span>Not expired yet</span> <b>' + msBytes(S.bytes) + '</b> <small>' + msPl(S.files, 'file') + '</small></div><div><span>Chat photos (kept)</span> <b>' + msBytes(S.photoBytes) + '</b> <small>' + msPl(S.photos, 'photo') + '</small></div><div><span>Expired, waiting for the hourly cleanup</span> <b>' + msBytes(S.expiredBytes) + '</b> <small>' + msPl(S.expired, 'file') + '</small></div><div><span>Shared from people\\'s clouds</span> <b>' + msBytes(S.cloudRefBytes) + '</b> <small>' + msPl(S.cloudRefs, 'link') + ' (counted in their cloud)</small></div></div>'
+      + (S.top.length ? '<div class="acc-tbl free" style="margin-top:8px"><table class="t stack"><thead><tr><th>Most chat files</th><th>Files</th><th>Size</th><th>Of the 2 GB limit</th></tr></thead><tbody>' + S.top.map(x => '<tr><td data-l="Account">' + msWho(x.handle, x.uid) + '</td><td data-l="Files">' + fmtN(x.files) + '</td><td data-l="Size">' + msBytes(x.bytes) + '</td><td data-l="Of the limit">' + Math.round(x.bytes / S.perPersonLimit * 100) + '%</td></tr>').join('') + '</tbody></table></div>' : '<p class="faint">No chat files right now.</p>');
+    sum('ms-store', msBytes(S.bytes) + ' in ' + msPl(S.files, 'file'));
+  } catch (e) { $('#ms-tiles').innerHTML = '<p class="msg bad">' + esc(e.message) + '</p>'; } }
+async function msChannels() { try { const j = await api('/v1/msg/admin/channels?q=' + encodeURIComponent($('#ms-cq').value.trim()));
+    $('#ms-crows').innerHTML = j.channels.length ? j.channels.map(c => '<tr data-c="' + esc(c.id) + '"><td data-l="Channel"><b>' + esc(c.title || '') + '</b><br><span class="faint">@' + esc(c.handle || '') + '</span></td><td data-l="Owner">' + msWho(c.ownerHandle, c.owner) + '</td><td data-l="Subscribers">' + fmtN(c.count) + '</td><td data-l="Posts">' + fmtN(c.posts) + '</td><td data-l="Made">' + esc(when(c.created)) + '</td><td><button class="sm" data-cv="' + esc(c.id) + '">View</button></td></tr>').join('') : '<tr><td colspan="6" class="faint">No public channels' + ($('#ms-cq').value.trim() ? ' match' : ' yet') + '.</td></tr>';
+    sum('ms-chan', j.channels.length + ' public channel' + (j.channels.length === 1 ? '' : 's')); } catch (e) { msg('#ms-cmsg', e.message); } }
+$('#ms-cgo').onclick = () => msChannels(); $('#ms-cq').onkeydown = e => { if (e.key === 'Enter') msChannels(); };
+async function msView(id) { const box = $('#ms-cview'); box.innerHTML = '<p class="faint">Loading…</p>';
+  try { const j = await api('/v1/msg/admin/channels/' + encodeURIComponent(id)), c = j.channel;
+    box.innerHTML = '<section class="card" style="margin-top:10px" id="ms-ch" data-c="' + esc(c.id) + '"><div class="rep-h"><b style="font-size:17px">' + esc(c.title || '') + '</b><span class="faint">@' + esc(c.handle) + ' · ' + fmtN(c.count) + ' subscribers · ' + fmtN(c.posts) + ' posts · owner ' + msWho(c.ownerHandle, c.owner) + '</span></div>' + (c.about ? '<q>' + esc(c.about) + '</q>' : '')
+      + '<h3 style="margin:12px 0 4px;font-size:15px">Newest posts</h3>' + (j.posts.length ? j.posts.map(x => '<div class="ms-post"><small>' + msWho(x.handle, x.sender) + ' · ' + esc(new Date(x.at).toLocaleString()) + (x.edited ? ' · edited' : '') + (x.views ? ' · ' + fmtN(x.views) + ' views' : '') + '</small><div>' + (x.deleted ? '<i class="faint">Deleted</i>' : x.unreadable ? '<i class="faint">Couldn\\'t be read</i>' : esc(x.text || '') + (x.poll ? '\\nPoll: ' + esc(x.poll.q) + ' (' + x.poll.opts.map(esc).join(' / ') + ')' : '') + (x.file ? '\\nFile: ' + esc(x.file) : '') + (x.img ? '\\n[Picture]' : '') + (x.voice ? '\\n[Voice message]' : '')) + '</div></div>').join('') : '<p class="faint">No posts.</p>')
+      + '<div class="inline" style="margin-top:12px"><input id="ms-tdwhy" placeholder="Reason (kept in the audit log)" autocomplete="off" aria-label="Reason for taking it down"><button class="sm danger" id="ms-td">Take down this channel</button><button class="sm" id="ms-tdx">Close</button></div></section>';
+    $('#ms-tdx').onclick = () => { box.innerHTML = ''; };
+    $('#ms-td').onclick = async () => { if (!confirm('Take down @' + c.handle + '? It is deleted with its ' + c.posts + ' posts, files and ' + c.count + ' subscribers. This can\\'t be undone.')) return;
+      try { const r = await api('/v1/msg/admin/channels/' + encodeURIComponent(c.id) + '/takedown', { method: 'POST', body: JSON.stringify({ reason: $('#ms-tdwhy').value.trim() }) }); box.innerHTML = ''; msg('#ms-cmsg', '@' + c.handle + ' was taken down (' + r.removed.posts + ' posts, ' + r.removed.files + ' files, ' + r.removed.members + ' members).', true); msChannels(); msStats(); } catch (e) { msg('#ms-cmsg', e.message); } };
+  } catch (e) { box.innerHTML = ''; msg('#ms-cmsg', e.message); } }
+$('#ms-crows').addEventListener('click', e => { const b = e.target.closest('[data-cv]'); if (b) msView(b.dataset.cv); });
+async function msBans() { try { const j = await api('/v1/msg/admin/bans');
+    $('#ms-bans').innerHTML = j.bans.length ? '<div class="acc-tbl free"><table class="t stack"><thead><tr><th>Account</th><th>Reason</th><th>Banned</th><th>By</th><th></th></tr></thead><tbody>' + j.bans.map(b => '<tr><td data-l="Account">' + msWho(b.handle, b.uid) + '</td><td data-l="Reason">' + esc(b.reason || '') + '</td><td data-l="Banned">' + esc(when(b.at)) + '</td><td data-l="By">' + esc(b.by || '') + '</td><td><button class="sm" data-lift="' + esc(b.uid) + '">Lift ban</button></td></tr>').join('') + '</tbody></table></div>' : '<p class="faint">Nobody is banned from Messages.</p>';
+    sum('ms-ban', j.bans.length + ' banned'); } catch (e) { $('#ms-bans').innerHTML = ''; msg('#ms-bmsg', e.message); } }
+$('#ms-bgo').onclick = async () => { const who = $('#ms-bwho').value.trim(); if (!who) return msg('#ms-bmsg', 'Type an @username or account ID');
+  if (!confirm('Ban ' + who + ' from Messages?')) return;
+  try { await api('/v1/msg/admin/bans', { method: 'POST', body: JSON.stringify({ who: /^[a-z0-9_.]{2,20}$/i.test(who) && !/^u[A-Za-z0-9]{20,}$/.test(who) && who.charAt(0) !== '@' ? '@' + who : who, reason: $('#ms-bwhy').value.trim() }) }); $('#ms-bwho').value = ''; $('#ms-bwhy').value = ''; msg('#ms-bmsg', who + ' is banned from Messages.', true); msBans(); msStats(); } catch (e) { msg('#ms-bmsg', e.message); } };
+$('#ms-bans').addEventListener('click', async e => { const b = e.target.closest('[data-lift]'); if (!b) return; b.disabled = true;
+  try { await api('/v1/msg/admin/bans/' + encodeURIComponent(b.dataset.lift) + '/lift', { method: 'POST', body: '{}' }); msg('#ms-bmsg', 'Ban lifted.', true); msBans(); msStats(); } catch (er) { msg('#ms-bmsg', er.message); b.disabled = false; } });
+
 /* ---------- Logs ---------- */
 let lgNext = null;
 SHOW.logs = () => loadLogs(false);
@@ -973,7 +1024,7 @@ SHOW.settings = async () => { try { const s = await api('/v1/admin/status'), on 
       ['Sign-in (Firebase project)', s.firebaseProject ? '<code>' + esc(s.firebaseProject) + '</code> ' + on(s.firebaseWebKey, 'Web key set', 'Web key missing') : on(false, '', 'Not set')],
       ['Token signing key', on(s.tokenKey, 'Set', 'Missing')], ['Message PIN pepper', s.msgPepper ? on(true, 'Set') : '<span class="badge">Not set: uses the token key</span>'],
       ['Admins', s.admins.length ? s.admins.map(esc).join('<br>') : on(false, '', 'None')],
-      ['Database: chart tracking (020)', on(s.migrations['020'], 'Applied', 'Not applied')], ['Database: artist pages, folders, audit (021)', on(s.migrations['021'], 'Applied', 'Not applied')],
+      ['Database: chart tracking (020)', on(s.migrations['020'], 'Applied', 'Not applied')], ['Database: artist pages, folders, audit (021)', on(s.migrations['021'], 'Applied', 'Not applied')], ['Database: Messages bans (028)', on(s.migrations['028'], 'Applied', 'Not applied')],
       ['Local test sign-in (DEV_AUTH)', s.devAuth ? '<span class="badge bad">On</span> For local tests only. It must never be on in production.' : on(true, 'Off')]];
     const kv = rows => rows.map(r => '<div class="k">' + r[0] + '</div><div class="v">' + r[1] + '</div>').join('');
     $('#st-svc-b').innerHTML = kv(R.slice(0, 4)); $('#st-keys-b').innerHTML = kv(R.slice(4, 7)); $('#st-db-b').innerHTML = kv(R.slice(7));

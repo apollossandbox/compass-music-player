@@ -124,7 +124,7 @@ async function route(req, env, ctx) {
   const fbCfg = { apiKey: env.FIREBASE_WEB_KEY || '', authDomain: env.FIREBASE_PROJECT + '.firebaseapp.com', projectId: env.FIREBASE_PROJECT };
   if ((p === '/download' || p === '/download/' || p === '/') && req.method === 'GET') return new Response(downloadPage(await downloadInfo(REPO, macRelease)), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', ...PAGE_HDRS } }); /* the download site: Windows and Mac */
   if (p.startsWith('/download/') && req.method === 'GET') return downloadApp(p.slice(10)); /* Get desktop app: the newest Windows installer or Mac .dmg */
-  if (p === '/app' || p === '/app/') return new Response(mobilePage(fbCfg), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...PAGE_HDRS } });
+  if (p === '/app' || p === '/app/') return new Response(mobilePage(fbCfg), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...PAGE_HDRS, 'permissions-policy': 'microphone=(self), geolocation=()' /* bh-web-messages: voice messages record on this page only */ } });
   { const sm = p.match(/^\/v1\/s\/([A-Za-z0-9_.-]+)$/); if (sm && m === 'GET') { // a signed stream link; supports Range so the player can skip
     const x = await streamCheck(env, sm[1]); if (!x) return fail(403, 'This link has expired'); if (!env.FILES) return fail(503, 'Downloads are not enabled');
     const key = x.r.startsWith('~') ? `relay/${x.r.slice(1)}/${x.n}` : x.r.startsWith('@') ? `users/${x.r.slice(1)}/${x.n}` : `releases/${x.r}/${x.n}`, rg = req.headers.get('range');

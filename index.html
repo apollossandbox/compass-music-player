@@ -13000,8 +13000,8 @@ async function tgMakeChannel() { const M = msgM(), name = (($('#tg-cname') || {}
   const c = r.data.chat; M.chats.unshift(c); UI.tgNew = null; closeModal();
   if (!pub) { M.names[c.id] = name; MSGDB.put('names:' + M.uid, M.names).catch(() => { }); try { await tgMetaSend(c.id, { name, about }); } catch (e) { } }
   M.newOpen = null; M.box = 'inbox'; msgOpenChat(c.id); toast(pub ? 'Public channel made: @' + c.handle : 'Private channel made. Invite people with a link (channel info).'); }
-/** "compass:join/<code>#<key>", "compass:channel/<handle>" or "@handle": what kind of link, and its parts */
-function tgParseLink(s) { s = String(s || '').trim(); let m = s.match(/join\/([A-Za-z0-9_-]{8,40})(?:#([A-Za-z0-9_-]{20,60}))?/); if (m) return { code: m[1], key: m[2] || null };
+/** "compass:join/<code>#<key>", the web app's ".../app?join=<code>#<key>" (bh-web-messages), "compass:channel/<handle>" or "@handle": what kind of link, and its parts */
+function tgParseLink(s) { s = String(s || '').trim(); let m = s.match(/join[\/=]([A-Za-z0-9_-]{8,40})(?:#([A-Za-z0-9_-]{20,60}))?/); if (m) return { code: m[1], key: m[2] || null };
   m = s.match(/(?:channel\/|^@)([A-Za-z0-9_]{5,32})$/) || s.match(/^([A-Za-z][A-Za-z0-9_]{4,31})$/); return m ? { handle: m[1] } : null; }
 async function tgJoinLook(s) { const L = tgParseLink(s), J = UI.tgJoin = { q: s, busy: true }; openModal('tg', 'join');
   if (!L) { J.busy = false; J.err = 'Paste an invite link (compass:join/…) or a channel\'s @username'; return openModal('tg', 'join'); }
