@@ -1,5 +1,5 @@
 {
-  "version": "2.0.119",
+  "version": "2.0.120",
   "installerVersion": "2.0.119",
   "live": {
     "shell": "caad4f44004ff4c6",
@@ -11,88 +11,88 @@
       },
       {
         "p": "index.html",
-        "sha256": "4581be45b8c60556cdad104bf88504f50588ad2a49b4088ab9d60a96747ed271",
-        "size": 3011231
+        "sha256": "45168f8c074bad40ee3a8db994c6222a909918b67a985c440a30d7354df2f651",
+        "size": 3008492
       },
       {
         "p": "lib/GLTFExporter.js",
-        "sha256": "2c8c81862540a82e9dfdc5b28fcceb673ede3789175fbac69604569388a54649",
-        "size": 60096
+        "sha256": "a228cae09518e5034600a1aec65c3b3453f706f8943e542721c63c5e5727499c",
+        "size": 57871
       },
       {
         "p": "lib/GLTFLoader.js",
-        "sha256": "430707158b6a8a61e7b185f07166eef12607f2016a7d2b99463e17fafe5dc561",
-        "size": 100179
+        "sha256": "5c15967ba830918a9caea6338712c994c354bccd4edc4569bde411c3ec06a3e6",
+        "size": 96550
       },
       {
         "p": "lib/jsQR.js",
-        "sha256": "aec81b459d4e3856885fca04b497474227396ab793daedf402fd80f7b9fcc337",
-        "size": 266986
+        "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859",
+        "size": 256885
       },
       {
         "p": "lib/jszip.min.js",
-        "sha256": "f12f367798e35ee2d9993dba6167fc61ddb52fb89880f5a99fbb606335188410",
-        "size": 97642
+        "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
+        "size": 97630
       },
       {
         "p": "lib/lame.min.js",
-        "sha256": "53b4daef2fa4ce99ef2df225de7f1ffea68d71f829415843228415cbba841cd0",
-        "size": 156350
+        "sha256": "15d285e2587b3bdbfd18a68de6ce07cc074f7480a82c3815da2dc1c348ec6df4",
+        "size": 156043
       },
       {
         "p": "lib/mp4-muxer.js",
-        "sha256": "34f642ab75f816f3ac6d18ef90796b5ae0522875abc75e0389acb3d72dc73f3d",
-        "size": 74698
+        "sha256": "bba88082053511b898c921e71a865478821a674d779ba0c7028c78c921fecaf6",
+        "size": 72829
       },
       {
         "p": "lib/qrcode.js",
-        "sha256": "4b6133cbb5a13ecdc26cfa897d0daf7bb9b08232032cdd381e82f2baf3653b5f",
-        "size": 58991
+        "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
+        "size": 56694
       },
       {
         "p": "lib/three.min.js",
-        "sha256": "7ae04663bb431808bc025280122162029ea3a354efc5fcca8bd8f95d1a1933e9",
-        "size": 603451
+        "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+        "size": 603445
       },
       {
         "p": "plugins/host.js",
-        "sha256": "7cdea900fe915484a3b14e875ebd9c2e85c322def673a6289077732ed545dc57",
-        "size": 7118
+        "sha256": "e7f98e83d520e8024c2cc3ac0663b08f54977100c0e60adef1dfd68ace2e1b61",
+        "size": 7021
       },
       {
         "p": "plugins/soundboard/app.js",
-        "sha256": "7c129793a8173e05eeb578db3421759489e6e685480cf20574b84067d37dbdbb",
-        "size": 79594
+        "sha256": "e348a228317dd5b58dcdabfc29de83cc944c736d7954c4c9edc797a4b7eb0ee8",
+        "size": 78270
       },
       {
         "p": "plugins/soundboard/bridge.js",
-        "sha256": "d85652438c383e5527c668d3931b978023e48fa38d3cd8314a00ad5a482fb0ce",
-        "size": 6974
+        "sha256": "a77c91bb748724e60ba7b1c46e8482d2a5c73ad5f893310daec7ee76a2461084",
+        "size": 6886
       },
       {
         "p": "plugins/soundboard/compass.css",
-        "sha256": "c2ddba257c8631fc8cbccd2952967a9aec479c6b4f349e3f1da781a97f238688",
-        "size": 14843
+        "sha256": "d6477e642f820966235a5e5a05faf5f5520c6bea36388600c143268643f426a7",
+        "size": 14675
       },
       {
         "p": "plugins/soundboard/hardware.js",
-        "sha256": "79a15b6d5997f7f73efd0e38fd40c8919d55e5e6a7aa5074ec6d9058a23bc04a",
-        "size": 22036
+        "sha256": "61d9129c07fc3f14ba03a0aba57866ce5def727fbd25926e47e6481d9b2af1aa",
+        "size": 21648
       },
       {
         "p": "plugins/soundboard/index.html",
-        "sha256": "1619bc2585589cceee7b0e34c659b1ff9c294ee52916aaa03d7848c51ac724f0",
-        "size": 11008
+        "sha256": "5ecdc7b5809a05eb9f84bee92c6178238b25649bc762ae106e739506d4de85b2",
+        "size": 10820
       },
       {
         "p": "plugins/soundboard/styles.css",
-        "sha256": "54f4946a5ff5253e205716de97e16b48a52a8121e4a3f5c65df89fef27d95a9f",
-        "size": 28070
+        "sha256": "fee25e5704121201e1f348c50e035ac7955fbc1a928202e27c1b63d6291dccec",
+        "size": 27779
       },
       {
         "p": "sounds/README.txt",
-        "sha256": "e2ad7ab275efa976c4a2ea248b84942f8c9ddcc531699380618f5e2eee688f69",
-        "size": 163
+        "sha256": "faba4df6a0916d1cf79220798291b240e0fd91de1b0cbe992bd098a3bba80299",
+        "size": 162
       },
       {
         "p": "store/sxteen-ways-movie/01 Movie Intro.wav",
@@ -111,9 +111,25 @@
   "file": "Compass-Setup.exe",
   "size": 85470829,
   "sha256": "c002caa01bcf8a5b0e45601cf36d6db7fe544e83fc432ed882832c4e18bb06dd",
-  "notes": "The player bar's waveform shows for songs playing from the cloud or another device too, and for a song that was already in the bar when the app opened. Crystal starts with flat buttons again: switching to another style and back no longer leaves 3D buttons on (Crystal, Classic and Night Shift are flat by default; you can still turn 3D buttons on). Launcher: each DAW's menu has Change location… to pick where its program is. If a DAW or an FL Studio project won't open because the program isn't found, Compass Music Player asks you to find it and then opens it. The player bar's speaker button mutes and unmutes, with a muted icon. Project pages: Library stays highlighted in the sidebar, and a back arrow at the top left returns to the Library. The cover pop-up's scroll direction is reversed. Web and phone: Albums comes before Projects.",
+  "notes": "Songs from other people are tagged with who sent them. Add a song from a chat (a direct message, group or channel) or a song post, reply or thread in the Feed to your Library, and it shows a small tag with their artist name (or @username) and picture: in All songs, in project tracklists, in Details and at the top of the song's menu. Songs you made yourself never get one. Click the tag to go where it came from: Messages opens at that chat, scrolled to the message it came in and lit up, or the Feed opens the post or thread. Right-click the tag (or its arrow) for View profile, Message them and Remove tag. Remove tag is also in the song's menu. If the message or post is gone (deleted, disappeared, a chat you left), Compass Music Player says so and offers their profile instead. If you blocked them or they blocked you, the name still shows but their profile and chats don't open. The tag stays when you move, duplicate or add the song to a project, and your phone and the web show it too (tap it for their profile or Remove tag). A project exported as a release zip writes it into each song's comment tag. The tag is only in your own library, like the song itself: it keeps who sent it and where, never what the message said. Founder badges: @sxteenways and @tamed have a red badge that says \"Founder of Compass\" when you point at it; other verified people keep the green one. On desktop, web and phone. Glass Red, like Crystal, starts with flat buttons (3D buttons can still be turned on). CD Creator: clicking off the design (on the print sheet or in 3D) lets go of the selection and hides the transform box. Dragging still box-selects. Vinyl › All parts: turned around, the jacket, spine and sleeves show their plain paper back instead of disappearing. A family can start with just its parent; it shows in the CD Creator right away.",
   "date": "2026-11-28",
   "changelog": [
+    {
+      "v": "2.0.120",
+      "d": "2026-11-28",
+      "items": [
+        "Songs from other people are tagged with who sent them. Add a song from a chat (a direct message, group or channel) or a song post, reply or thread in the Feed to your Library, and it shows a small tag with their artist name (or @username) and picture: in All songs, in project tracklists, in Details and at the top of the song's menu. Songs you made yourself never get one.",
+        "Click the tag to go where it came from: Messages opens at that chat, scrolled to the message it came in and lit up, or the Feed opens the post or thread. Right-click the tag (or its arrow) for View profile, Message them and Remove tag. Remove tag is also in the song's menu.",
+        "If the message or post is gone (deleted, disappeared, a chat you left), Compass Music Player says so and offers their profile instead. If you blocked them or they blocked you, the name still shows but their profile and chats don't open.",
+        "The tag stays when you move, duplicate or add the song to a project, and your phone and the web show it too (tap it for their profile or Remove tag). A project exported as a release zip writes it into each song's comment tag.",
+        "The tag is only in your own library, like the song itself: it keeps who sent it and where, never what the message said.",
+        "Founder badges: @sxteenways and @tamed have a red badge that says \"Founder of Compass\" when you point at it; other verified people keep the green one. On desktop, web and phone.",
+        "Glass Red, like Crystal, starts with flat buttons (3D buttons can still be turned on).",
+        "CD Creator: clicking off the design (on the print sheet or in 3D) lets go of the selection and hides the transform box. Dragging still box-selects.",
+        "Vinyl › All parts: turned around, the jacket, spine and sleeves show their plain paper back instead of disappearing.",
+        "A family can start with just its parent; it shows in the CD Creator right away."
+      ]
+    },
     {
       "v": "2.0.119",
       "d": "2026-11-28",
@@ -367,13 +383,6 @@
         "A key-binds bar under the canvas in both Simple and Advanced shows the shortcuts that apply right now. Hide it from the bar, or bring it back from View.",
         "Settings › UI defaults › Editor mode: Simple by default, Advanced by default, or Dynamic (each editor remembers the mode you left it in, across restarts). The switch sits at the top right of the editor.",
         "Fixed: Edit › Fill on the background now fills it, and the Fit tooltip shows its shortcut."
-      ]
-    },
-    {
-      "v": "2.0.100",
-      "d": "2026-11-26",
-      "items": [
-        "Vinyl: the inner sleeve is now a real sleeve, printed on both sides. It has a new Inner sleeve back part with its own design, and its paper is closed on three sides with the open side where the record slides out. Existing vinyl designs get a plain back in the sleeve's colour, ready to design."
       ]
     }
   ]
