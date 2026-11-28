@@ -3811,7 +3811,7 @@ const wmShown = () => st.tab === 'messages' && !!document.getElementById('wm') &
 function wmNotify() { const seen = WM.lastSeen || (WM.lastSeen = {}), base = !WM.ntBase; WM.ntBase = true;
   for (const c of WM.chats.concat(WM.reqs)) { const l = c.last; if (!l) continue; const was = seen[c.id]; seen[c.id] = l.id;
     if (base || was === l.id || l.sender === WM.uid || c.muted || l.kind !== 'msg') continue;
-    if (WM.open === c.id && wmShown() && !document.hidden) continue;
+    if (wmShown() && !document.hidden) continue; /* Messages is on screen: the list and the chat show it already */
     const p = wmP(l); if (!p || p.hidden || p.deleted) continue; wmCard(c, l, p); } }
 function wmCard(c, l, p) { let box = document.getElementById('wm-nt'); if (!box) { box = document.createElement('div'); box.id = 'wm-nt'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
   while (box.children.length >= 3) box.firstChild.remove();

@@ -7,12 +7,12 @@
 // channel (labelled not encrypted), joining a group by invite link (/app?join=), and a desktop app window (Electron) talking to a
 // browser both ways. Also that the server holds no plaintext from an encrypted chat. Screenshots: phone and wide, dark and light.
 // Run (Linux): xvfb-run -a -s "-screen 0 1600x1000x24" node desktop/test/web-messages.e2e.js
-// Env: COMPASS_CFG (an app data folder for the desktop window; without it the desktop part is skipped), SHOTS (screenshots folder),
+// Env: COMPASS_CFG (an app data folder for the desktop window; without it the desktop part is skipped), SHOTS (screenshots folder), TEST_TMP,
 //      ELECTRON, PLAYWRIGHT, ONLY=web (skip the desktop part).
 // Build first: cd desktop && node make-page.js; backend/token-server needs node_modules (miniflare).
 const PW = require(process.env.PLAYWRIGHT || 'playwright'), { chromium, devices, _electron } = PW; const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
 const W = path.join(__dirname, '..'), WT = path.join(__dirname, '../..'), EXE = process.env.ELECTRON || path.join(W, 'node_modules/electron/dist/electron');
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'compass-webmsg-')), SHOTS = process.env.SHOTS || '';
+const TMP = fs.mkdtempSync(path.join(process.env.TEST_TMP || os.tmpdir(), 'compass-webmsg-')) /* TEST_TMP: a folder other runs' clean-ups of /tmp/compass-* don't touch */, SHOTS = process.env.SHOTS || '';
 const { Miniflare } = require(path.join(WT, 'backend/token-server/node_modules/miniflare'));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0, n = 0; const ok = (name, v, info) => { n++; console.log((v ? 'PASS ' : 'FAIL ') + name + (!v && info !== undefined ? '  ' + JSON.stringify(info).slice(0, 600) : '')); if (!v) fails++; };
@@ -24,7 +24,7 @@ const pages = [], apps = [];
   const { privateKey } = await crypto.webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const TOKEN_KEY = JSON.stringify(await crypto.webcrypto.subtle.exportKey('jwk', privateKey));
   const mf = new Miniflare({ modules: true, modulesRoot: path.resolve(WT), modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }], scriptPath: WT + '/backend/token-server/src/index.js', compatibilityDate: '2024-11-01', host: '127.0.0.1', port: 0,
-    d1Databases: ['DB'], r2Buckets: ['FILES'], durableObjects: { CHATS: 'ChatRoom', CALLBOX: 'CallBox' }, bindings: { TOKEN_KEY, DEV_AUTH: '1', FIREBASE_PROJECT: 'compass-b7b11', ADMIN_EMAILS: 'admin@example.com' } });
+    d1Databases: ['DB'], r2Buckets: ['FILES'], durableObjects: { CHATS: 'ChatRoom', CALLBOX: 'CallBox', HUBS: 'DeviceHub' }, bindings: { TOKEN_KEY, DEV_AUTH: '1', FIREBASE_PROJECT: 'compass-b7b11', ADMIN_EMAILS: 'admin@example.com' } });
   const base = String(await mf.ready).replace(/\/$/, ''), db = await mf.getD1Database('DB'), R2 = await mf.getR2Bucket('FILES');
   for (const st of fs.readFileSync(WT + '/backend/token-server/schema.sql', 'utf8').replace(/--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean)) await db.prepare(st).run();
   const call = async (as, p, { method, body } = {}) => { const r = await fetch(base + p, { method: method || (body ? 'POST' : 'GET'), headers: { authorization: 'Bearer dev:' + as, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
@@ -114,6 +114,12 @@ const pages = [], apps = [];
   await menu(B, first, 'pin');
   ok('pin: bob pins; alice gets the pin bar', await until(A, () => /Pinned message/.test(document.querySelector('#wm-pinb').textContent) && /92 bpm/.test(document.querySelector('#wm-pinb').textContent), null, 25000));
   ok('live: alice\'s browser has a WebSocket to the chat', await ev(A, () => !!(WM.ws && WM.ws.opened)));
+  /* a card pops up for a new message while bob is on another page (no push notifications) */
+  await B.p.click('#wm-ch [data-wm="back"]'); await B.p.click('nav [data-go="library"]'); await sleep(600);
+  ok('card: alice writes while bob is in his Library', await say(A, secret('Card test: are you there?')));
+  ok('card: bob gets a card with the decrypted text', await until(B, () => /Card test: are you there\?/.test((document.querySelector('#wm-nt .wm-card') || {}).textContent || ''), null, 30000));
+  await shot(B, 'card', false); await B.p.click('#wm-nt .wm-card .wm-cm');
+  ok('card: tapping it opens the chat', await until(B, () => !!WM.open && [...document.querySelectorAll('#wm-cb .wm-t')].some(e => /Card test/.test(e.textContent)), null, 15000));
 
   /* ---------- 3. a file and a picture, a voice message ---------- */
   const zip = Buffer.concat([Buffer.from('PK\x03\x04', 'latin1'), crypto.randomBytes(180000)]), zipPath = path.join(TMP, 'Beat tape stems.zip'); fs.writeFileSync(zipPath, zip);
@@ -220,7 +226,7 @@ const pages = [], apps = [];
   ok('second device: older messages decrypt (history via the identity)', await has(A2, '92 bpm') && await has(A2, 'Try 96'));
   { const k = await keysIdb(A2); ok('second device: the restored identity is stored non-extractable', k.id && k.dev, k); }
   ok('second device: she sends from it; bob reads it', await say(A2, secret('Sent from my phone')) && (await openChat(B, "c.kind === 'dm' && (c.members || []).some(m => m.handle === 'alice')"), await has(B, 'Sent from my phone')));
-  ok('locked: after 10 wrong PINs the backup locks (server)', await (async () => { let r; for (let i = 0; i < 10; i++) r = await call(U.dave, '/v1/msg/backup/unlock', { body: { verifier: 'A'.repeat(43) } }); return r.s === 423; })());
+  ok('locked: after 10 wrong PINs the backup locks (server)', await (async () => { let r; for (let i = 0; i < 10; i++) r = await call(U.dave, '/v1/msg/backup/unlock', { body: { verifier: 'A'.repeat(43) } }); const tenth = r.j.locked === true && r.j.triesLeft === 0; r = await call(U.dave, '/v1/msg/backup/unlock', { body: { verifier: 'A'.repeat(43) } }); return tenth && r.s === 423; })());
   const D2 = await open('dave', 'wide'); await goMessages(D2);
   ok('locked: a new device of a locked account offers only a reset', await until(D2, () => /backup is locked/.test((document.querySelector('.wm-setup') || {}).textContent || '') && !!document.querySelector('[data-wm="reset"]') && !document.querySelector('#wm-pinu'), null, 20000));
   await shot(D2, 'locked', false);
