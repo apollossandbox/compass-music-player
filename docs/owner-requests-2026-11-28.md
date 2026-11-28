@@ -74,4 +74,5 @@ Collected from chat so nothing is lost. ✅ done · 🔨 a builder has it · ⏳
   - A **volume** slider with speaker icons at both ends.
   - A **devices** pill at the bottom (Compass Connect: play on another device), like iOS's AirPlay button.
   - Everything else the full player bar has (shuffle, repeat, queue, EQ, CD visualizer) lives in the ⋯ menu or a small row.
+- **The player island stands on its own** (owner): you can **drag it anywhere** in the app and it stays there, and **pop it out into its own small window**, whatever the Content Drawer is doing. You can choose the island even when the drawer is closed or docked to the side. The island shows its normal small form and opens to the Now Playing card when clicked, in the app or in its own window.
 
