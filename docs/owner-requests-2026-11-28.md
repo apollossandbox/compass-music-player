@@ -57,3 +57,12 @@ Collected from chat so nothing is lost. ✅ done · 🔨 a builder has it · ⏳
 - **The web app requires a subscription.** People who can't pay can download the free desktop app (Windows or Mac).
 - **No cloud uploads without a cloud subscription** (music can't leave local storage).
 - **More storage for less:** WAV stored as lossless FLAC, each file stored once, cold storage for originals (see chat 2026-11-27); the owner wants this.
+
+## Content Drawer layout (owner, 2026-11-28) — for the Content Drawer everywhere builder
+- **Pop out:** it can be pulled out into a **window of its own**, independent of the app (like the CD Creator's own window).
+- **Default placement:** opening it **replaces the sidebar** by default. The drawer takes the left column, and its folder tree and grid fill that space.
+- **Dock to the bottom:** it can also be docked at the bottom, where it **takes the playback deck's place**.
+  - The player shrinks to a small **island at the top right** with basic playback (play/pause, previous, next, song, a thin progress bar).
+  - **Clicking the island magnifies it:** it opens up with everything the full player bar has (seek, shuffle, repeat, queue, EQ, CD visualizer, volume, devices).
+- The three placements (sidebar, bottom, own window) are switchable from the drawer's header. The app remembers the last one.
+
