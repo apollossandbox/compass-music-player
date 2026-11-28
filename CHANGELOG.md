@@ -11,6 +11,18 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Calls: "Missed call", "Call declined" and "Call · 3:12" lines appear in the chat, with Call back on missed calls; a missed call also pops up in the corner.
 - Calls are private: voice, video and screens go straight between the two computers, encrypted. Compass's server only rings and passes on the connection details, which are end-to-end encrypted too, and keeps only who called whom, when and for how long.
 - Calls follow your message rules: only people you can message can call you, blocks stop calls both ways, and a chat or person you muted rings quietly.
+- Instrumentals: every project has an Instrumentals drawer next to Undesignated. Move songs in and out from a song's menu, drag them in and out, or add audio files straight into it with Add instrumentals…. Hide it in a project's details, or everywhere in Settings.
+- Link a song to its instrumental: "Link instrumental…" on a song, "Link to song…" on an instrumental, from the project or anywhere in your library. A song can have several instrumentals.
+- A linked instrumental shows as "Instrumental name (Song name)". Click the song's name to play the song; click the rest of the row to play the instrumental. Songs with an instrumental get a small Instrumental label that plays it.
+- The song menu has Play song / Play instrumental, Go to, and Unlink. Deleting either song removes the link. Duplicate keeps the drawer and the links.
+- Export as .zip puts the instrumentals in an Instrumentals folder and keeps the links; importing that zip, or a project download, puts them back in the drawer, linked.
+- Undesignated and Instrumentals play as their own lists: clicking a song there plays that drawer alone, and playing the project never includes them. This works on phones and the web too, where drawer songs can now be played and have their full menu.
+- Discs can be taken out of album playback: turn off "Play with the album" in a disc's ⋯ menu. Playing the project, the CD Player, Add to queue and shuffle skip it, its header says "Not in album playback", and clicking one of its songs plays that disc alone.
+- Library › Undesignated (next to All songs and Artists): every project's undesignated songs in one place, grouped by project. Click a song to play that list on its own.
+- Undesignated folders: make folders in Library › Undesignated, drag songs in and out (or use Move to folder), and right-click a folder to convert it into a project. Its songs become the new project's tracklist and leave Undesignated.
+- Move to Undesignated in a project's menu puts all its songs into an Undesignated folder named "Project (undesignated)" and archives the project as it was. Archive on its own still only archives.
+- On phones and the web: the Instrumentals drawer, song links, Play with the album for discs, Library › All songs and Undesignated with folders, Convert to project and Move to Undesignated all work, and sync with the desktop app.
+- Fixed: removing an undesignated song from a project on the phone or web didn't remove it.
 
 ## 2.0.121 · 2026-11-28
 
