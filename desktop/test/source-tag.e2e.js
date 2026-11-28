@@ -83,8 +83,9 @@ const apps = [], want = k => !process.env.ONLY || process.env.ONLY.split(',').in
   const attach = async (o, file) => { const [fc] = await Promise.all([o.w.waitForEvent('filechooser', { timeout: 5000 }).catch(() => null), o.w.click('[data-act="msg-pic"]')]); if (fc) await fc.setFiles(file); return !!fc && until(o, n => (document.querySelector('#soc-mpic .mc-file') || {}).textContent.includes(n), path.basename(file)); };
   const sendText = async (o, t) => { await o.w.click('#soc-mtext'); await o.w.keyboard.type(t); await o.w.keyboard.press('Enter'); };
   const audIn = (o, name) => o.w.evaluate(n => { const a = [...document.querySelectorAll('#soc-mcb .mb .mb-aud')].find(x => x.textContent.includes(n)); return a ? a.dataset.aud : null; }, name);
-  const addToLib = async (o, name) => { const id = await audIn(o, name); for (let i = 0; i < 3 && !(await ev(o, () => !!document.querySelector('#ctx [data-act="msg-alib"]'))); i++) { await ev(o, id => { const b = document.querySelector(`.mb-aud[data-aud="${id}"] [data-act="msg-amenu"]`); b.scrollIntoView({ block: 'center' }); b.click(); }, id); await until(o, () => !!document.querySelector('#ctx [data-act="msg-alib"]'), null, 3000); } /* the chat can redraw under the pointer while messages arrive */ const n0 = await ev(o, () => S.tracks.length); await o.w.click('#ctx [data-act="msg-alib"]');
-    await until(o, n => S.tracks.length === n + 1, n0, 20000); return ev(o, () => S.tracks[S.tracks.length - 1]); };
+  const addToLib = async (o, name) => { const id = await audIn(o, name), n0 = await ev(o, () => S.tracks.length); /* the song's menu, then Add to your Library, in one go: the chat can redraw (and close the menu) while messages arrive */
+    const shown = await ev(o, id => { const b = document.querySelector(`.mb-aud[data-aud="${id}"] [data-act="msg-amenu"]`); b.scrollIntoView({ block: 'center' }); b.click(); const it = document.querySelector('#ctx [data-act="msg-alib"]'); if (!it) return false; it.click(); return true; }, id);
+    ok('add: the song\'s menu has Add to your Library (' + name + ')', shown); await until(o, n => S.tracks.length === n + 1, n0, 20000); return ev(o, () => S.tracks[S.tracks.length - 1]); };
   const lib = o => ev(o, () => { closeModal(); closeCtx(); S.view = 'library'; S.libTab = 'tracks'; S.songDir = ''; S.songView = 'list'; refresh(); });
 
   /* ---------- 1. a song bob sends alice in a DM ---------- */
@@ -161,7 +162,7 @@ const apps = [], want = k => !process.env.ONLY || process.env.ONLY.split(',').in
   const tp = await saveP('pRoot00000000001'), tr = await saveP('pReply0000000001'), tt = await saveP('pThr000000000002');
   ok('feed: a song post saved to the library is tagged as a post by @bob', tp.from && tp.from.kind === 'post' && tp.from.postId === 'pRoot00000000001' && tp.from.handle === 'bob' && !tp.from.threadId, tp);
   ok('feed: a reply\'s song is tagged as a reply', tr.from && tr.from.kind === 'reply' && tr.from.postId === 'pReply0000000001', tr);
-  ok('feed: a thread\'s song remembers its thread', tt.from && tt.from.threadId === 'pThr000000000001' && tt.from.postId === 'pThr000000000002', tt);
+  ok('feed: a thread\'s song remembers its thread (a post of the thread, not a reply)', tt.from && tt.from.kind === 'post' && tt.from.threadId === 'pThr000000000001' && tt.from.postId === 'pThr000000000002', tt);
   await lib(A); await until(A, id => !!document.querySelector(`#list .row[data-id="${id}"] .src-chip`), tp.id);
   await A.w.click(`#list .row[data-id="${tp.id}"] .src-go`);
   ok('feed origin: the tag opens the post', await until(A, () => { const s = socScr(); return S.view === 'social' && s && s.k === 'post' && s.id === 'pRoot00000000001' && !!s.post && !!document.querySelector('#soc-fb .po'); }, null, 15000));

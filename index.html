@@ -12184,7 +12184,7 @@ function srcFromMsg(chatId, m) { const M = msgM(), c = msgChat(chatId); if (!M |
   const h = ((c.members || []).find(x => x.uid === m.sender) || {}).handle || '', P = (h && UI.soc.people[h]) || {}, f = { kind: c.kind, uid: m.sender, chatId, msgId: m.id, at: m.at || Date.now() };
   if (h) f.handle = h; else f.name = c.kind === 'channel' ? msgName(c) : 'Someone'; if (P.artist_on && P.artist) f.artist = P.artist; return f; }
 function srcFromPost(p) { const h = ((p && p.author) || {}).handle || ''; if (!h || h === socMe()) return null; const P = UI.soc.people[h] || {};
-  const f = { kind: p.reply_to ? 'reply' : 'post', handle: h, postId: p.id, at: Date.now() }; if (p.thread && p.thread.root) f.threadId = p.thread.root; if (P.artist_on && P.artist) f.artist = P.artist; return f; }
+  const f = { kind: p.reply_to && !(p.thread && p.thread.root) ? 'reply' : 'post', handle: h, postId: p.id, at: Date.now() }; /* a thread's later posts answer the one before: still a post of the thread */ if (p.thread && p.thread.root) f.threadId = p.thread.root; if (P.artist_on && P.artist) f.artist = P.artist; return f; }
 /* post songs saved before tags existed get one (their author was already kept in t.post) */
 function srcMigrate() { const me = socMe(); if (!me) return; let n = 0; for (const t of S.tracks) if (t.post && t.from === undefined && t.post.handle && t.post.handle !== me) { t.from = { kind: 'post', handle: t.post.handle, postId: t.post.id, at: t.added || Date.now() }; n++; } if (n) { save(); refresh(); } }
 function srcMenuItems(t) { const f = srcOf(t); if (!f) return []; const nm = srcName(f), b = srcBlocked(f), you = f.handle && f.handle === socMe();
