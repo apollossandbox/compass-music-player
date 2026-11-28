@@ -38,6 +38,15 @@
 //          Friends (mutual follows, bh-social2) always land in the inbox, never in Requests (unless you chose nobody).
 //   POST /v1/msg/report {chatId, who, reason, messages:[{id, sender, at, text}]}
 //   GET  /v1/msg/admin/reports   POST /v1/msg/admin/reports/:id {status}     (admin)
+// The admin panel's Messages page (bh-web-messages; admins only; never any message content from an encrypted chat):
+//   GET  /v1/msg/admin/stats                  counts: chats by kind, accounts and devices with messages on, messages per day
+//                                             (14 days), reports, Messages bans, and the storage chat files use (with the top senders)
+//   GET  /v1/msg/admin/channels?q=            public channels (they are not end-to-end encrypted): name, @handle, owner, size, posts
+//   GET  /v1/msg/admin/channels/:id           one public channel and its newest 50 posts, readable (an encrypted chat answers 404)
+//   POST /v1/msg/admin/channels/:id/takedown {reason}   delete a public channel: its posts, files, members and invite links
+//   GET  /v1/msg/admin/bans   POST /v1/msg/admin/bans {who, reason}   POST /v1/msg/admin/bans/:uid/lift
+//                                             banning an account from Messages (migration 028): it can still read its chats, leave
+//                                             them and delete its own messages, but can't send, start or join chats or upload files
 // Telegram-style chats (bh-social-tg, migration 026). TG: what the server learns from each (everything else is inside the encryption):
 //   replies, forwards, edits     nothing new: the quote, the "Forwarded from" name and the new text are inside the encrypted message
 //                                (an edit is visible as an edit: the message's edited time). The sender's "name me on forwards"
@@ -74,6 +83,7 @@
 //   GET/PUT /v1/msg/prefs {blob}              chat folders, encrypted on the device (shared/e2e.js sealForSelf)
 import { verifyDevice, verifyMessage, importPublicKeys, b64u, unb64u, utf8 } from '../../../shared/e2e.js';
 import { parseRange } from './limits.js';
+import { audit } from './panel-api.js';
 import { account as cloudAccount, limitOf as cloudLimitOf, canUpload as cloudCanUpload, take as cloudTake, giveBack as cloudGiveBack } from './cloud.js';
 
 /* MAX_MEMBERS: groups and private channels are end-to-end encrypted, so every message carries its key wrapped once per member
@@ -343,6 +353,80 @@ function keyInserts(env, msgId, keys) {
   return out;
 }
 
+/* ---------- the admin panel's Messages page (bh-web-messages) ---------- */
+const BANNED = 'Your account can’t send messages: an admin banned it from Messages. You can still read and leave your chats.';
+const BAN_OK = /^\/v1\/msg\/(settings|prefs|report|backup|backup\/unlock|devices|identity)$|\/(read|mute|leave|prefs|accept|decline|block|ws-ticket|hide|delete)$/;
+/* a public channel's post as text for the panel: public channels are signed, not encrypted (ct is the JSON in base64url) */
+function plainPost(r) {
+  if (r.kind === 'tomb' || !r.ciphertext) return { deleted: true };
+  let j = null; try { j = JSON.parse(new TextDecoder().decode(unb64u(r.ciphertext))); } catch (e) { return { unreadable: true }; }
+  const s = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  return { text: s(j.text, 4000), poll: j.poll && typeof j.poll.q === 'string' ? { q: s(j.poll.q, 300), opts: Array.isArray(j.poll.opts) ? j.poll.opts.slice(0, 10).map(o => s(o, 100)) : [] } : null,
+    file: j.file ? s(j.file.name, 200) || 'File' : null, img: !!j.img, voice: !!j.voice };
+}
+async function msgAdmin(env, p, m, body, user, { json, fail, now, q }) {
+  const DB = env.DB, all = async (sql, ...a) => (await DB.prepare(sql).bind(...a).all()).results, one = async (sql, ...a) => (await DB.prepare(sql).bind(...a).first()) || {};
+  if (p === '/v1/msg/admin/stats' && m === 'GET') {
+    const day = 864e5, from = Math.floor(now / day) * day - 13 * day;
+    const kinds = await all('SELECT kind, public, COUNT(*) AS n FROM chats GROUP BY kind, public'), k = (kind, pub) => kinds.filter(x => x.kind === kind && (pub == null || !!x.public === pub)).reduce((a, x) => a + x.n, 0);
+    const per = await all("SELECT CAST(at / 86400000 AS INTEGER) AS d, COUNT(*) AS n FROM messages WHERE at >= ? AND kind IN ('msg', 'tomb') GROUP BY d", from);
+    const days = Array.from({ length: 14 }, (_, i) => { const d = from / day + i; return { day: new Date(d * day).toISOString().slice(0, 10), n: (per.find(x => x.d === d) || {}).n || 0 }; });
+    const live = await one('SELECT COUNT(*) AS n, COALESCE(SUM(size), 0) AS bytes FROM msg_blobs WHERE expires IS NULL OR expires > ?', now), old = await one('SELECT COUNT(*) AS n, COALESCE(SUM(size), 0) AS bytes FROM msg_blobs WHERE expires IS NOT NULL AND expires <= ?', now);
+    const photos = await one('SELECT COUNT(*) AS n, COALESCE(SUM(size), 0) AS bytes FROM msg_blobs WHERE expires IS NULL'), refs = await one('SELECT COUNT(*) AS n, COALESCE(SUM(size), 0) AS bytes FROM msg_refs');
+    const top = await all('SELECT uid, COUNT(*) AS files, SUM(size) AS bytes FROM msg_blobs WHERE expires IS NULL OR expires > ? GROUP BY uid ORDER BY bytes DESC LIMIT 10', now), h = await social.handles(env, top.map(x => x.uid));
+    const rep = await one("SELECT COUNT(*) AS total, SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) AS open FROM msg_reports");
+    return json({ chats: { dm: k('dm'), group: k('group'), channelPrivate: k('channel', false), channelPublic: k('channel', true), saved: k('self'), total: kinds.reduce((a, x) => a + x.n, 0) },
+      accounts: (await one('SELECT COUNT(*) AS n FROM msg_identities')).n || 0, devices: (await one('SELECT COUNT(*) AS n FROM devices WHERE revoked IS NULL')).n || 0,
+      messages: { total: (await one("SELECT COUNT(*) AS n FROM messages WHERE kind = 'msg'")).n || 0, today: days[13].n, days },
+      reports: { open: rep.open || 0, total: rep.total || 0 }, bans: await safe(async () => (await one('SELECT COUNT(*) AS n FROM msg_bans')).n || 0, null),
+      storage: { files: live.n, bytes: live.bytes, photos: photos.n, photoBytes: photos.bytes, expired: old.n, expiredBytes: old.bytes, cloudRefs: refs.n, cloudRefBytes: refs.bytes, perPersonLimit: MAX_ATT_LIVE, ttlDays: ATT_TTL / 864e5,
+        top: top.map(x => ({ uid: x.uid, handle: h[x.uid] || null, files: x.files, bytes: x.bytes })) } });
+  }
+  if (p === '/v1/msg/admin/channels' && m === 'GET') {
+    const t = String(q('q') || '').trim().replace(/^@/, '').slice(0, 64), like = '%' + t.replace(/[%_\\]/g, c => '\\' + c) + '%';
+    const rows = await all("SELECT c.id, c.handle, c.title, c.about, c.created, c.updated, (SELECT COUNT(*) FROM chat_members x WHERE x.chat_id = c.id) AS count, (SELECT COUNT(*) FROM messages y WHERE y.chat_id = c.id AND y.kind = 'msg') AS posts, (SELECT uid FROM chat_members o WHERE o.chat_id = c.id AND o.role = 'owner') AS owner FROM chats c WHERE c.kind = 'channel' AND c.public = 1 AND (?1 = '' OR c.handle LIKE ?2 ESCAPE '\\' OR c.title LIKE ?2 ESCAPE '\\') ORDER BY count DESC, c.updated DESC LIMIT 200", t, like);
+    const h = await social.handles(env, rows.map(r => r.owner).filter(Boolean));
+    return json({ channels: rows.map(r => ({ ...r, ownerHandle: h[r.owner] || null })) });
+  }
+  { const cm = p.match(/^\/v1\/msg\/admin\/channels\/([A-Za-z0-9_-]{8,64})(\/takedown)?$/); if (cm) {
+    const c = await DB.prepare("SELECT * FROM chats WHERE id = ? AND kind = 'channel' AND public = 1").bind(cm[1]).first(); if (!c) return fail(404, 'No such public channel. Encrypted chats are never shown here.');
+    if (!cm[2] && m === 'GET') {
+      const posts = await all("SELECT id, kind, sender_uid, at, ciphertext, edited, views FROM messages WHERE chat_id = ? AND kind IN ('msg', 'tomb') ORDER BY seq DESC LIMIT 50", c.id), hs = await social.handles(env, [...new Set(posts.map(x => x.sender_uid))]);
+      const owner = (await one("SELECT uid FROM chat_members WHERE chat_id = ? AND role = 'owner'", c.id)).uid || null, oh = owner ? await social.handles(env, [owner]) : {};
+      return json({ channel: { id: c.id, handle: c.handle, title: c.title, about: c.about, created: c.created, updated: c.updated, owner, ownerHandle: oh[owner] || null, count: (await one('SELECT COUNT(*) AS n FROM chat_members WHERE chat_id = ?', c.id)).n, posts: (await one("SELECT COUNT(*) AS n FROM messages WHERE chat_id = ? AND kind = 'msg'", c.id)).n },
+        posts: posts.map(x => ({ id: x.id, at: x.at, sender: x.sender_uid, handle: hs[x.sender_uid] || null, edited: x.edited || null, views: x.views || 0, ...plainPost(x) })) });
+    }
+    if (cm[2] && m === 'POST') {
+      const ids = (await all('SELECT id FROM messages WHERE chat_id = ?', c.id)).map(x => x.id), keys = (await all('SELECT key FROM msg_blobs WHERE chat_id = ?', c.id)).map(x => x.key), members = (await one('SELECT COUNT(*) AS n FROM chat_members WHERE chat_id = ?', c.id)).n;
+      const J = JSON.stringify(ids), st = [];
+      for (const t of ['message_keys', 'chat_pins', 'msg_hidden']) st.push(DB.prepare('DELETE FROM ' + t + ' WHERE message_id IN (SELECT value FROM json_each(?))').bind(J));
+      for (const t of ['messages', 'chat_members', 'chat_invites', 'chat_bans', 'msg_blobs', 'msg_refs', 'sender_keys', 'ws_tickets']) st.push(DB.prepare('DELETE FROM ' + t + ' WHERE chat_id = ?').bind(c.id));
+      st.push(DB.prepare('DELETE FROM chats WHERE id = ?').bind(c.id));
+      await DB.batch(st); if (keys.length && env.FILES) await env.FILES.delete(keys);
+      await fanout(env, c.id, { t: 'chat' });
+      await audit(env, user, 'msg-channel-takedown', '@' + c.handle, { id: c.id, title: c.title, members, posts: ids.length, reason: String(body.reason || '').slice(0, 500) || null });
+      return json({ ok: true, removed: { posts: ids.length, files: keys.length, members } });
+    }
+    return fail(404, 'Not found');
+  } }
+  if (p === '/v1/msg/admin/bans' && m === 'GET') {
+    const rows = await safe(() => all('SELECT * FROM msg_bans ORDER BY at DESC LIMIT 500'), null); if (!rows) return fail(500, 'Apply migration 028 (migrations-028-msg-bans.sql) first');
+    const h = await social.handles(env, rows.map(r => r.uid)); return json({ bans: rows.map(r => ({ uid: r.uid, handle: h[r.uid] || null, reason: r.reason || null, at: r.at, by: r.by_email || null })) });
+  }
+  if (p === '/v1/msg/admin/bans' && m === 'POST') {
+    const who = await resolve(env, String(body.who || '').trim()); if (!who) return fail(404, 'No such account. Use @username or the account ID.');
+    if (who === user.uid) return fail(400, 'You can’t ban yourself');
+    try { await DB.prepare('INSERT INTO msg_bans (uid, by_uid, by_email, reason, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET reason = excluded.reason, by_uid = excluded.by_uid, by_email = excluded.by_email, at = excluded.at').bind(who, user.uid, user.email || null, String(body.reason || '').slice(0, 500) || null, now).run(); }
+    catch (e) { if (/msg_bans/.test(String(e && e.message))) return fail(500, 'Apply migration 028 (migrations-028-msg-bans.sql) first'); throw e; }
+    await audit(env, user, 'msg-ban', who, { reason: body.reason || null }); return json({ ok: true, uid: who });
+  }
+  { const bm = p.match(/^\/v1\/msg\/admin\/bans\/([A-Za-z0-9_-]{1,128})\/lift$/); if (bm && m === 'POST') {
+    const r = await safe(() => DB.prepare('DELETE FROM msg_bans WHERE uid = ?').bind(bm[1]).run(), null); if (!r) return fail(500, 'Apply migration 028 (migrations-028-msg-bans.sql) first');
+    if (!r.meta.changes) return fail(404, 'That account isn’t banned'); await audit(env, user, 'msg-unban', bm[1], null); return json({ ok: true });
+  } }
+  return null;
+}
+
 /* ---------- routes ---------- */
 export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fail }) {
   if (!p.startsWith('/v1/msg/')) return null;
@@ -361,9 +445,12 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
   const limited = async action => { const s = await overLimit(env, uid, action); return s ? json({ error: 'Too many requests. Wait a moment and try again.', retryAfter: s }, 429) : null; };
   if (!(m === 'POST' && /\/(messages|typing)$/.test(p))) { const l = await limited('other'); if (l) return l; } // sending and typing have their own limits
   const body = (m === 'POST' || m === 'PUT') && !/\/att$/.test(p) ? await req.json().catch(() => ({})) : {};
+  /* bh-web-messages: an account an admin banned from Messages can read, leave and tidy up, but not send, start, join or upload */
+  const banned = () => safe(async () => !!(await DB.prepare('SELECT 1 FROM msg_bans WHERE uid = ?').bind(uid).first()), false);
+  if ((m === 'POST' || m === 'PUT') && !p.startsWith('/v1/msg/admin/') && !BAN_OK.test(p) && await banned()) return json({ error: BANNED, code: 'msg-banned' }, 403);
 
   /* identity and devices */
-  if (p === '/v1/msg/identity' && m === 'GET') return json({ identity: identityOut(await getIdentity(env, uid)) });
+  if (p === '/v1/msg/identity' && m === 'GET') return json({ identity: identityOut(await getIdentity(env, uid)), ...(await banned() ? { banned: true, bannedText: BANNED } : {}) });
   if (p === '/v1/msg/identity' && m === 'POST') {
     if (!jwkOk(body.ecdh) || !jwkOk(body.sign)) return fail(400, 'Bad keys');
     try { await importPublicKeys({ id: '@' + uid, ecdh: pubJwk(body.ecdh), sign: pubJwk(body.sign) }); } catch (e) { return fail(400, 'Bad keys'); }
@@ -481,6 +568,7 @@ export async function msgRoute(req, env, p, m, { firebaseUser, isAdmin, json, fa
     if (p === '/v1/msg/admin/reports' && m === 'GET') return json({ reports: (await DB.prepare('SELECT * FROM msg_reports ORDER BY at DESC LIMIT 200').all()).results.map(r => ({ ...r, payload: JSON.parse(r.payload) })) });
     const ar = p.match(/^\/v1\/msg\/admin\/reports\/(\d+)$/);
     if (ar && m === 'POST') { await DB.prepare('UPDATE msg_reports SET status = ? WHERE id = ?').bind(['open', 'done', 'dismissed'].includes(body.status) ? body.status : 'done', +ar[1]).run(); return json({ ok: true }); }
+    const ad = await msgAdmin(env, p, m, body, user, { json, fail, now, q }); if (ad) return ad;
     return fail(404, 'Not found');
   }
 

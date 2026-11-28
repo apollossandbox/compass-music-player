@@ -141,3 +141,30 @@ The Social page in index.html (`renderSocial`, `msg*` functions) is the first me
 - **Pictures:** re-encoded to at most 2048 px, encrypted with `encryptAttachment` and sent as JSON (`PUT .../att {data}`, `GET .../att/:att?json=1`), because the page reaches the server only through the shell's JSON bridge.
 - **Polling:** while Social is open, the inbox every 3 s with `since`, requests every 12 s, the open chat's messages when its `ver` moves; the sidebar count every minute otherwise.
 - **Floating panel (bh-songposts):** the Message button above the player bar opens the same Messages element (`UI.msgBox`, holding `#soc-mh` and `#soc-mb`) in `#msgfloat`; it moves back into the Feed page's Messages panel there, so ids are never doubled. Polling runs while either shows it. `S.msgFloat` remembers open or closed.
+
+## Web and phone client (bh-web-messages, 2026-11-28)
+
+The /app page (backend/token-server/src/mobile.js, section "bh-web-messages") is the third messaging client, with the desktop's
+message format, so a browser and the desktop app talk to each other.
+- **Crypto:** shared/e2e.js, made into a page script (window.CompassE2E) by `backend/token-server/scripts/e2e-page.mjs` into
+  `src/e2e-page.js` (committed: the worker can't read files at run time). `npm test` fails when it is out of date.
+- **Keys in the browser:** IndexedDB `compass-msg` (that site only), store `kv`, the same keys as the desktop (`keys:<uid>`, `names:`,
+  `meta:`, `skeys:`, `known:`, `e2e:`, `ikeys:`). The device keys are made non-extractable, and the identity (made here or restored from
+  the PIN backup) is re-imported non-extractable before it is stored, so a script on the page can use it but never copy it out.
+- **Layout:** phones: a chat button in the top bar, the chat list, then one chat full screen (the tab bar and mini player hide);
+  computers: Messages in the sidebar, the list and the chat side by side. The theme is the app's (Crystal default, light or dark).
+- **Live:** a WebSocket to the open chat (`/ws-ticket`, then `/ws?t=`), and the chat list polled every 3 s while Messages shows
+  (every 21 s elsewhere, for the cards that pop up on new messages). No push notifications, no calls.
+- **Files:** uploaded as raw encrypted bytes (`PUT .../att`, application/octet-stream) and downloaded raw; a song from the cloud
+  library is its MP3 streaming copy when there is one, encrypted and sent like any song. No MP3 preview is made for other audio yet.
+- **Invite links** made here are `<origin>/app?join=<code>#<key>`; the desktop's Join accepts them too.
+- **Voice:** MediaRecorder (Opus in WebM; AAC in MP4 on iPhone). /app sends `permissions-policy: microphone=(self)` (other pages keep
+  `microphone=()`).
+
+## Admin panel: Messages (bh-web-messages)
+
+The panel's Messages page (src/admin.js) uses `/v1/msg/admin/*` (src/messages.js, admins only): counts (chats by kind, accounts and
+devices, messages per day for 14 days, reports, bans), chat-file storage (live, photos, expired, cloud links, the top 10 senders),
+public channels (list, read the newest 50 posts, take down = delete with posts, files, members and invites, audit-logged), and
+banning an account from Messages (migration 028, `msg_bans`): it can read, mark read, leave and delete its own messages, but can't
+send, start or join chats, upload files, type or make links. Nothing from an end-to-end encrypted chat is ever shown.

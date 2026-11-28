@@ -853,6 +853,116 @@ html[data-tone="light"] .ap-hero { -webkit-mask-image: linear-gradient(180deg, #
 .pcrop-act .pcrop-ok { background: linear-gradient(#ffffff, #d6dce4 48%, #b5bfcb 52%, #e6eaef); color: #0b0f17; border-color: #8792a3; }
 .aed-hm { width: 40px; height: 50px; border-radius: 8px; background: center/cover; flex: none; }
 /* ---------- bh-web-messages (start) ---------- */
+/* Messages (web and phone): the chat list and one chat side by side on wide screens; on a phone the list, or the chat full screen */
+html.wm-page #view { padding: 0 !important; overflow: hidden; }
+.wm { position: absolute; inset: 0; display: flex; font-size: 16.5px; }
+.wm.setup { display: block; } .wm-s { height: 100%; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 100px; }
+.wm-l { width: 100%; min-width: 0; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 96px; }
+.wm-c { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+@media (max-width: 899.98px) { .wm.open .wm-l { display: none; } .wm:not(.open) .wm-c { display: none; }
+  html.wm-conv nav, html.wm-conv #mini { display: none !important; } html.wm-conv #view { bottom: 0; } }
+@media (min-width: 900px) { .wm-l { width: 390px; flex: none; border-right: 1px solid var(--line); padding: 22px 18px 40px; }
+  .wm-back { display: none !important; } .wm-l .top .logo, .wm-l .top [data-go] { display: none; } .wm-s { padding: 28px 40px 60px; }
+  html.wm-page:has(#mini:not([hidden])) .wm { bottom: 96px; } .wm-hb { display: none !important; } }
+/* the Messages button and its unread count (phones: top bar; computers: the sidebar) */
+[data-go="messages"] { position: relative; } .wm-badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ff4d5e; color: #fff; font: 700 12px/20px Arial, sans-serif; font-style: normal; text-align: center; box-shadow: 0 0 0 2px var(--bg); }
+nav [data-go="messages"] .wm-badge { position: static; margin-left: auto; box-shadow: none; } @media (max-width: 899.98px) { nav > [data-go="messages"] { display: none; } }
+/* setup and unlock */
+.wm-setup { max-width: 460px; margin: 8px auto; display: flex; flex-direction: column; gap: 8px; } .wm-setup > svg { color: var(--acc); margin: 10px 0 0; } .wm-setup h2 { margin: 6px 0 0; font-size: 24px; }
+.wm-setup p { margin: 0; color: var(--ink2); line-height: 1.5; font-size: 16.5px; } .wm-setup .btn { height: 52px; font-size: 17px; } .wm-note2 { font-size: 14.5px !important; }
+.wm-lab { display: block; margin: 12px 0 6px; font-weight: 700; font-size: 15px; color: var(--ink2); }
+.wm-in { display: block; width: 100%; height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 17px Arial, Helvetica, sans-serif; outline: 0; } textarea.wm-in { height: auto; min-height: 70px; padding: 12px 14px; resize: vertical; line-height: 1.4; }
+.wm-in:focus, .wm-inrow:focus-within { border-color: var(--acc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 35%, transparent); }
+.wm-err { color: #ff8a8a; font-weight: 700; margin: 6px 0 0 !important; min-height: 0; } .wm-err:empty { display: none; } html[data-tone="light"] .wm-err { color: #b3261e; }
+.wm-main { width: 100%; margin-top: 12px; height: 52px !important; font-size: 17px; }
+.wm-spin { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--ink) 25%, transparent); border-top-color: var(--ink); animation: spin .8s linear infinite; vertical-align: -3px; } .wm-spin.big { width: 34px; height: 34px; align-self: center; margin: 30px 0 4px; }
+/* the chat list */
+.wm-fold { margin-bottom: -6px !important; }
+.wm-reqb, .wm-arch { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 12px; margin: 4px 0 6px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); text-align: left; }
+.wm-reqb span, .wm-arch span { flex: 1; min-width: 0; } .wm-reqb b { display: block; font-size: 16.5px; } .wm-reqb small { color: var(--ink2); font-size: 14.5px; } .wm-arch { background: none; color: var(--ink2); font-weight: 700; }
+.wm-rows { display: flex; flex-direction: column; gap: 2px; }
+.wm-row { display: grid; grid-template-columns: minmax(0, 1fr) 32px; align-items: center; border-radius: 16px; } .wm-row.on { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.wm-rm { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 4px 9px 8px; text-align: left; min-width: 0; }
+.wm-rt { min-width: 0; } .wm-rt b, .wm-rt small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-rt b { font-size: 17px; } .wm-rt small { color: var(--ink2); font-size: 15px; margin-top: 2px; }
+.wm-rr { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; color: var(--ink3); font-size: 13px; } .wm-rr span { display: flex; align-items: center; gap: 4px; min-height: 22px; }
+.wm-n { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--acc); color: var(--onacc); font: 700 13px/22px Arial, sans-serif; font-style: normal; text-align: center; } .wm-n.mu { background: color-mix(in srgb, var(--ink) 30%, transparent); color: var(--bg); }
+.wm-typ { color: var(--acc) !important; font-style: italic; } .wm-pubt { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, #ffb020 25%, transparent); color: var(--ink); vertical-align: 2px; }
+.wm-av { width: 54px; height: 54px; border-radius: 50%; flex: none; display: grid; place-items: center; object-fit: cover; background: var(--panel2) center/cover; color: var(--ink); font-weight: 800; font-size: 21px; overflow: hidden; }
+.wm-av.sm { width: 40px; height: 40px; font-size: 16px; } .wm-av.big { width: 88px; height: 88px; font-size: 34px; } .wm-av.grp { background-color: color-mix(in srgb, var(--acc) 22%, var(--panel2)); }
+.wm-empty { padding: 30px 12px; text-align: center; color: var(--ink2); font-size: 16px; line-height: 1.5; }
+.wm-pick0 { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--ink2); text-align: center; padding: 20px; } .wm-pick0 p { margin: 0; font-size: 17px; }
+/* one chat */
+.wm-ch { display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; border-bottom: 1px solid var(--line); background: var(--bar); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); z-index: 2; }
+.wm-chm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; } .wm-chm .wm-av { width: 42px; height: 42px; font-size: 17px; }
+.wm-chm span { min-width: 0; } .wm-chm b, .wm-chm small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-chm b { font-size: 17.5px; } .wm-chm small { font-size: 13.5px; color: var(--ink2); }
+.wm-e2e svg, .wm-noe2e svg { vertical-align: -2px; } .wm-noe2e { color: #ffb020 !important; font-weight: 700; } html[data-tone="light"] .wm-noe2e { color: #8a5a00 !important; }
+.wm-ttlh { color: var(--acc); display: grid; place-items: center; }
+.wm-cb { flex: 1; overflow-y: auto; padding: 10px 12px 16px; display: flex; flex-direction: column; -webkit-overflow-scrolling: touch; }
+.wm-start { align-self: center; max-width: 520px; margin: 8px auto; padding: 9px 14px; border-radius: 14px; background: color-mix(in srgb, var(--panel2) 80%, transparent); color: var(--ink2); font-size: 14.5px; text-align: center; line-height: 1.45; }
+.wm-start svg { vertical-align: -3px; } .wm-start.pub { color: var(--ink); background: color-mix(in srgb, #ffb020 22%, var(--panel)); } .wm-start.warn { color: var(--ink); background: color-mix(in srgb, #ff4d5e 20%, var(--panel)); }
+.wm-lnk { text-decoration: underline; font-weight: 700; } .wm-older { align-self: center; margin: 6px 0; }
+.wm-day { align-self: center; margin: 12px 0 4px; } .wm-day span { padding: 4px 12px; border-radius: 12px; background: color-mix(in srgb, var(--panel2) 85%, transparent); color: var(--ink2); font-size: 13.5px; font-weight: 700; }
+.wm-m { display: flex; flex-direction: column; align-items: flex-start; margin-top: 3px; } .wm-m.first { margin-top: 10px; } .wm-m.me { align-items: flex-end; }
+.wm-who { margin: 0 12px 3px; font-size: 13.5px; font-weight: 700; color: var(--acc); }
+.wm-bub { position: relative; max-width: min(80%, 580px); padding: 9px 13px 6px; border-radius: 19px; background: var(--panel2); color: var(--ink); cursor: pointer; overflow-wrap: anywhere; box-shadow: 0 1px 1px rgba(0,0,0,.12); }
+.wm-m.me .wm-bub { background: var(--acc); color: var(--onacc); } .wm-m.first:not(.me) .wm-bub { border-top-left-radius: 7px; } .wm-m.first.me .wm-bub { border-top-right-radius: 7px; }
+.wm-m.pend .wm-bub { opacity: .65; } .wm-m.pend.bad .wm-bub { outline: 2px solid #ff4d5e; opacity: 1; } .wm-m.flash .wm-bub { animation: wmFlash 1.4s ease; } @keyframes wmFlash { 30% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 60%, transparent); } }
+.wm-t { display: block; white-space: pre-wrap; font-size: 16.5px; line-height: 1.42; } .wm-t a { color: inherit; text-decoration: underline; } .wm-t mark { background: #ffd34d; color: #111; border-radius: 3px; }
+.wm-meta { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 2px; font-size: 12.5px; opacity: .78; } .wm-meta i { font-style: normal; display: inline-flex; align-items: center; gap: 2px; } .wm-tk.read { color: inherit; opacity: 1; } .wm-tk svg { vertical-align: -3px; }
+.wm-faint { opacity: .75; } .wm-pinm { position: absolute; top: -7px; right: -5px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); color: var(--acc); box-shadow: 0 0 0 1px var(--line); }
+.wm-fw { display: block; font-size: 13.5px; opacity: .85; margin-bottom: 3px; } .wm-fw svg { vertical-align: -2px; }
+.wm-rq { display: block; width: 100%; text-align: left; margin: 0 0 5px; padding: 5px 9px; border-left: 3px solid currentColor; border-radius: 8px; background: color-mix(in srgb, currentColor 12%, transparent); }
+.wm-rq b, .wm-rq span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-rq b { font-size: 13.5px; } .wm-rq span { font-size: 14.5px; opacity: .9; }
+.wm-img { display: block; width: min(300px, 62vw); min-height: 120px; margin: 2px 0 4px; border-radius: 13px; overflow: hidden; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; font-size: 14px; } .wm-img img { display: block; width: 100%; height: 100%; object-fit: cover; } .wm-img.busy { animation: wmPulse 1.2s ease-in-out infinite; } @keyframes wmPulse { 50% { opacity: .55; } }
+.wm-voice, .wm-aud, .wm-file { display: flex; align-items: center; gap: 10px; min-width: min(270px, 64vw); margin: 2px 0 2px; }
+.wm-ap { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, currentColor 16%, transparent); } .wm-ap svg { margin-left: 1px; }
+.wm-vw { flex: 1; display: flex; align-items: center; gap: 2px; height: 30px; } .wm-vw i { flex: 1; min-width: 2px; border-radius: 2px; background: currentColor; opacity: .38; } .wm-vw i.on { opacity: 1; }
+.wm-voice small { font-size: 13px; min-width: 32px; } .wm-vs { min-width: 40px; height: 28px; border-radius: 14px; font: 700 13px Arial, sans-serif; background: color-mix(in srgb, currentColor 14%, transparent); }
+.wm-am { flex: 1; min-width: 0; } .wm-am b, .wm-am small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-am b { font-size: 15.5px; } .wm-am small { font-size: 13px; opacity: .85; }
+.wm-abar { display: block; height: 3px; margin-top: 5px; border-radius: 2px; background: color-mix(in srgb, currentColor 22%, transparent); overflow: hidden; } .wm-abar b { display: block; height: 100%; background: currentColor; }
+.wm-fi { position: relative; width: 42px; height: 46px; display: grid; place-items: center; flex: none; } .wm-fi em { position: absolute; bottom: 7px; font: 700 8.5px Arial, sans-serif; font-style: normal; } .wm-fi.sm { width: 34px; height: 34px; }
+.ib.sm { width: 34px; height: 34px; border-radius: 10px; } .wm-bub .ib.sm { background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: none; color: inherit; }
+.wm-poll { min-width: min(280px, 66vw); } .wm-poll > b { display: block; font-size: 16.5px; } .wm-poll > small { display: block; font-size: 13px; opacity: .85; margin-bottom: 6px; }
+.wm-po { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; margin-top: 6px; padding: 0 12px; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, currentColor 10%, transparent); text-align: left; }
+.wm-po.on { box-shadow: inset 0 0 0 2px currentColor; } .wm-pb { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, currentColor 18%, transparent); } .wm-pt { position: relative; display: flex; align-items: center; gap: 8px; font-size: 15.5px; } .wm-po em { position: relative; font-style: normal; font-weight: 700; font-size: 14px; }
+.wm-pr { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; opacity: .7; } .wm-pu { margin-top: 8px; font-size: 14px; text-decoration: underline; }
+.wm-rx { display: flex; flex-wrap: wrap; gap: 5px; margin: 4px 6px 0; } .wm-rc { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 15px; background: var(--panel2); border: 1px solid var(--line); font-size: 16px; } .wm-rc b { font-size: 13.5px; } .wm-rc.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 22%, var(--panel2)); }
+.wm-jl { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0; padding: 6px 12px; border-radius: 12px; background: color-mix(in srgb, currentColor 14%, transparent); font-weight: 700; }
+/* above the messages: pins and search; above the composer: replying, editing, recording */
+.wm-pinb { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--panel); } .wm-pinj { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; color: var(--ink); } .wm-pinj svg { color: var(--acc); flex: none; }
+.wm-pinj span, .wm-rp span { min-width: 0; flex: 1; } .wm-pinj b, .wm-pinj small, .wm-rp b, .wm-rp small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-pinj b, .wm-rp b { font-size: 14px; color: var(--acc); } .wm-pinj small, .wm-rp small { font-size: 15px; color: var(--ink2); }
+.wm-search { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--panel); color: var(--ink2); } .wm-search input { flex: 1; min-width: 0; height: 40px; border: 0; outline: 0; background: none; color: var(--ink); font: 17px Arial, sans-serif; } #wm-qn { font-size: 14px; white-space: nowrap; }
+.wm-bar.on { border-top: 1px solid var(--line); background: var(--panel); } .wm-rp { display: flex; align-items: center; gap: 10px; padding: 8px 12px; } .wm-rp > svg { color: var(--acc); flex: none; }
+.wm-rec { display: flex; align-items: center; gap: 10px; padding: 8px 12px; } .wm-rec span { flex: 1; color: var(--ink2); } .wm-rec b { font-variant-numeric: tabular-nums; font-size: 17px; } .wm-dot { width: 12px; height: 12px; border-radius: 50%; background: #ff3b4e; animation: wmPulse 1s infinite; } .wm-rec .btn { height: 40px; }
+.wm-comp { display: flex; align-items: flex-end; gap: 8px; padding: 8px 10px calc(8px + var(--safe-b)); border-top: 1px solid var(--line); background: var(--bar); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.wm-tw { flex: 1; min-width: 0; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); } .wm-tw:focus-within { border-color: var(--acc); }
+#wm-text { display: block; width: 100%; min-height: 44px; max-height: 160px; padding: 11px 16px; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font: 17px/1.3 Arial, Helvetica, sans-serif; }
+.wm-comp .ib { width: 44px; height: 44px; border-radius: 50%; } #wm-mic.rec { background: #ff3b4e; color: #fff; }
+.wm-send { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #ffffff, #d4dae1 48%, #b7bfc9 52%, #e6eaef); color: #0b0f17; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(0,0,0,.3), 0 4px 10px -4px rgba(0,0,0,.6); } .wm-send:active { transform: scale(.94); }
+.wm-pc { display: flex; align-items: center; gap: 10px; padding: 8px 8px 0 10px; } .wm-pc img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; } .wm-pc span { flex: 1; min-width: 0; } .wm-pc b, .wm-pc small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-pc small { color: var(--ink2); font-size: 13.5px; }
+.wm-reqbar { padding: 12px 14px calc(12px + var(--safe-b)); border-top: 1px solid var(--line); background: var(--panel); text-align: center; } .wm-reqbar p { margin: 0 0 10px; color: var(--ink2); font-size: 15.5px; } .wm-reqbar div { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; } .wm-reqbar .btn { min-width: 110px; }
+.btn.danger { color: #ff6b78; } .btn.danger:not(.ghost) { background: linear-gradient(180deg, #ff6a6a, #c42727); color: #fff; } html[data-tone="light"] .btn.ghost.danger { color: #b3261e; } #sheet .si.danger { color: #ff6b78; } html[data-tone="light"] #sheet .si.danger { color: #b3261e; } .btn.sm { height: 36px; padding: 0 14px; font-size: 14.5px; }
+/* sheets */
+#sheet > .wm-sh { padding: 8px 14px calc(16px + var(--safe-b)); max-height: 88vh; } .wm-sh .si { font-size: 16.5px; } .wm-p { color: var(--ink2); font-size: 16px; line-height: 1.5; margin: 6px 6px 10px; }
+.wm-emo { display: flex; justify-content: space-between; gap: 4px; padding: 4px 2px 10px; } .wm-emo button { width: 44px; height: 44px; border-radius: 50%; font-size: 26px; display: grid; place-items: center; } .wm-emo button:active { background: var(--panel2); }
+.wm-form { padding: 0 4px 4px; } .wm-btns { display: flex; gap: 10px; margin: 6px; } .wm-btns .btn { flex: 1; height: 50px; }
+.wm-inrow { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink3); margin-top: 6px; } .wm-in2 { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--ink); font: 17px Arial, sans-serif; }
+.wm-ppl { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; } .wm-pr0 { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; text-align: left; } .wm-pr0:active, .wm-pr0:hover { background: var(--panel2); } .wm-pr0 b, .wm-pr0 small { display: block; } .wm-pr0 small { color: var(--ink2); font-size: 14px; }
+.wm-gsel { display: flex; flex-wrap: wrap; gap: 6px; } .wm-gsel:empty { display: none; }
+.wm-chk { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 4px; cursor: pointer; } .wm-chk input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--acc); flex: none; } .wm-chk b { display: block; } .wm-chk small { display: block; color: var(--ink2); font-size: 14.5px; line-height: 1.4; margin-top: 2px; }
+.wm-pick { display: flex; flex-direction: column; gap: 2px; max-height: 52vh; overflow-y: auto; margin: 4px 0 8px; } .wm-fwr { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 12px; cursor: pointer; } .wm-fwr span { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-fwr input { width: 22px; height: 22px; accent-color: var(--acc); }
+.wm-info .wm-ih { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 6px 0 10px; } .wm-ih h2 { margin: 4px 0 0; font-size: 22px; } .wm-ih p { margin: 0; color: var(--ink2); font-size: 14.5px; }
+.wm-info .btn.ghost { margin: 10px 0 4px; } .wm-mem { display: flex; flex-direction: column; gap: 2px; } .wm-mr { display: flex; align-items: center; gap: 10px; padding: 6px 4px; } .wm-mr > span { flex: 1; min-width: 0; } .wm-mr b, .wm-mr small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-mr small { color: var(--ink2); font-size: 13.5px; }
+.wm-role { font-style: normal; font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 8px; background: color-mix(in srgb, var(--acc) 22%, transparent); }
+.wm-inv { display: flex; align-items: center; gap: 6px; padding: 8px 4px; border-bottom: 1px solid var(--line); } .wm-inv span { flex: 1; min-width: 0; } .wm-inv b { display: block; font-size: 13.5px; overflow-wrap: anywhere; } .wm-inv small { color: var(--ink2); font-size: 13px; }
+.wm-sn { font: 700 22px/1.6 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .04em; text-align: center; margin: 8px 6px 14px; color: var(--ink); }
+.wm-jc { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 4px 6px; } .wm-jc h2 { margin: 6px 0 0; font-size: 22px; } .wm-jc p { margin: 0; color: var(--ink2); }
+.wm-iv { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.88); display: grid; place-items: center; } .wm-iv img { max-width: 96vw; max-height: 90vh; border-radius: 10px; } .wm-iv .ib { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; }
+/* cards for new messages (in the app; there are no push notifications) */
+#wm-nt { position: fixed; z-index: 55; top: calc(10px + env(safe-area-inset-top, 0px)); left: 10px; right: 10px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+@media (min-width: 900px) { #wm-nt { top: auto; left: auto; right: 20px; bottom: 20px; width: 360px; } }
+.wm-card { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 10px 8px 10px 12px; border-radius: 18px; background-color: var(--bg); background-image: var(--bgimg); border: 1px solid var(--line); box-shadow: 0 16px 40px -12px rgba(0,0,0,.6); color: var(--ink); animation: up .22s ease-out; }
+.wm-cm { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; } .wm-cm .wm-av { width: 44px; height: 44px; font-size: 18px; } .wm-cm span { min-width: 0; } .wm-cm b, .wm-cm small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .wm-cm small { color: var(--ink2); font-size: 15px; } .wm-cx { width: 34px; height: 34px; }
 /* ---------- bh-web-messages (end) ---------- */
 </style></head><body>
 <main id="view"></main>
@@ -3255,6 +3365,797 @@ async function aedSave() { const S = st.aedS, d = S.d, b = $('#aedsave'), m = $(
   if (st.aed && st.aedS === S) aedRe(); }
 /* ===== bh-artist-web (end) ===== */
 /* ===== bh-web-messages (start) ===== */
+/* Messages on the web and the phone (owner: "social platform needs to be added to the web and mobile"). The desktop's end-to-end
+   encrypted chats (index.html msg* and tg*) with the same server routes (src/messages.js), the same crypto (shared/e2e.js, put into
+   this page as window.CompassE2E by src/e2e-page.js) and the same message format, so the desktop app and a browser talk to each other.
+   Keys: this browser is one of your devices. IndexedDB 'compass-msg' (this site only), store 'kv': keys:<uid> = { identity, device }
+   as CryptoKeys that can't be exported (the identity from the PIN backup is re-imported non-extractable before it is stored); names:,
+   meta:, skeys:, known:, e2e:, ikeys: as on the desktop. Nothing secret is ever sent in plain form; the PIN backup is the shared one.
+   Live: a WebSocket to the open chat (ws-ticket), and the chat list polled every 3 s while Messages shows (every 21 s elsewhere, for
+   the cards that pop up on new messages). No calls on the web or the phone (owner). Public channels say they are not encrypted. */
+var WM = null, WMJ = null, WMU = 0; /* WMJ: an invite link this page was opened with (/app?join=<code>#<key>); WMU: the badge before messages are unlocked here */
+const wmE = () => window.CompassE2E;
+const WIC = { lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3', send: 'M4 12 20 4l-6 16-3-7z', mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3', plus: 'M12 5v14M5 12h14',
+  reply: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 6 6v4', fwd: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0-6 6v4', smile: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01', pin: 'M12 17v5M6 17h12l-2-5V4H8v8z',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3', copy: 'M8 8h12v12H8zM4 16V4h12', file: 'M14 3H6v18h12V7zM14 3v4h4', poll: 'M5 20V10M12 20V4M19 20v-7',
+  timer: 'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M10 2h4', info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.5-3.5', back: 'm15 5-7 7 7 7',
+  check: 'M5 12l5 5L20 7', checks: 'M2 12l5 5L17 7M12 16l1 1 9-10', people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-4 4-6 7-6s6 2 7 6M16 3a4 4 0 0 1 0 8M22 21c-.5-3-2-5-4-5.5', chan: 'M3 10v4h3l7 5V5L6 10zM16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14',
+  book: 'M6 3h12v18l-6-4-6 4z', arch: 'M3 4h18v4H3zM5 8v12h14V8M10 12h4', eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', x: 'M6 6l12 12M18 6 6 18', play: 'M7 4.5v15l13-7.5z', pause: 'M8 5v14M16 5v14',
+  down: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14', link: 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1', img: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
+  song: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z', ban: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8', fold: 'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20h4', mute: 'M6 16V11a6 6 0 0 1 9-5M18 11v5l2 2H8M10 20h4M3 3l18 18', user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18', chat: 'M4 5h16v11H9l-5 4z' };
+const wi = (k, n) => '<svg width="' + (n || 20) + '" height="' + (n || 20) + '" viewBox="0 0 24 24" fill="' + (k === 'play' ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + WIC[k] + '"/></svg>';
+I.chat = wi('chat', 22);
+const WM_EMO = ['👍', '❤️', '🔥', '😂', '😮', '😢', '🙏', '🎧'], WM_EMO_RE = /^\\p{Extended_Pictographic}[\\p{Extended_Pictographic}‍️\\u{1F3FB}-\\u{1F3FF}]{0,7}$/u, WM_MAXRX = 3;
+const WM_TTL = [[0, 'Off'], [864e5, '1 day'], [7 * 864e5, '1 week']], WM_INV = [[3600e3, '1 hour'], [864e5, '1 day'], [7 * 864e5, '1 week'], [0, 'Never']];
+const WM_FOLD = [['all', 'All'], ['personal', 'Personal'], ['groups', 'Groups'], ['channels', 'Channels'], ['unread', 'Unread']];
+const WM_MAXF = 25 * 1024 * 1024 - 64 * 1024, WM_AUD = /\\.(mp3|m4a|aac|wav|flac|ogg|opus|aiff?)$/i; /* the server takes 25 MB of ciphertext; encryption adds 16 bytes a megabyte */
+const WM_PHONE = () => !matchMedia('(min-width: 900px)').matches;
+
+/* ---------- keys on this device ---------- */
+const WDB = { open() { return this.p = this.p || new Promise((res, rej) => { const r = indexedDB.open('compass-msg', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => { this.p = null; rej(r.error); }; }); },
+  async get(k) { const d = await this.open(); return new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async put(k, v) { const d = await this.open(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); } };
+const wmSave = (k, v) => { if (WM) WDB.put(k + ':' + WM.uid, v).catch(() => {}); };
+const wmSame = (a, b) => !!a && !!b && a.sign.x === b.sign.x && a.sign.y === b.sign.y && a.ecdh.x === b.ecdh.x && a.ecdh.y === b.ecdh.y;
+/* the identity stays usable on this device but can no longer be exported from it (a script on this page can use it, not copy it) */
+const wmLock = async k => wmE().importKeys(await wmE().exportKeys(k), { extractable: false });
+const wmDevName = () => { const ua = navigator.userAgent || '', b = /Edg\\//.test(ua) ? 'Edge' : /Firefox\\//.test(ua) ? 'Firefox' : /Chrome\\//.test(ua) ? 'Chrome' : /Safari\\//.test(ua) ? 'Safari' : 'browser'; return 'Compass Music Player · ' + (THEME_DEV ? 'phone' : 'web') + ' (' + b + ')'; };
+async function wmInit(force) {
+  const u = auth.currentUser; if (!u || !wmE()) return; if (WM && WM.uid === u.uid && !force && WM.st !== 'err') return;
+  wmSockClose();
+  WM = { uid: u.uid, st: 'busy', box: 'inbox', folder: 'all', chats: [], reqs: [], msgs: {}, keys: {}, plain: new Map(), names: {}, skeys: {}, known: {}, changed: {}, meta: {}, e2eSeen: {}, metaN: {}, metaT: {}, ikeys: {}, imgs: {}, files: {}, people: {}, drafts: {}, reply: {}, editing: {}, pend: {}, open: null, since: 0, n: 0, prefs: null };
+  wmPaint();
+  try {
+    const r = await apiM('GET', '/v1/msg/identity'), server = r.identity; WM.banned = r.banned ? r.bannedText || 'Your account can’t send messages.' : null; const local = await WDB.get('keys:' + u.uid).catch(() => null); WM.server = server;
+    const got = await Promise.all(['names', 'skeys', 'known', 'meta', 'e2e', 'metan', 'ikeys'].map(k => WDB.get(k + ':' + u.uid).then(v => v || {}).catch(() => ({}))));
+    [WM.names, WM.skeys, WM.known, WM.meta, WM.e2eSeen, WM.metaN, WM.ikeys] = got;
+    if (!server) { WM.st = 'new'; return wmPaint(); }
+    if (local && local.identity && wmSame(local.identity.pub, server)) { WM.id = local.identity; WM.dev = local.device; await wmDevice(); return wmReady(); }
+    await wmBackupInfo(); WM.st = WM.backup.exists && !WM.backup.locked ? 'pin' : 'locked'; wmPaint();
+  } catch (e) { if (WM) { WM.st = 'err'; WM.err = e.message || String(e); wmPaint(); } }
+}
+function wmReady() { WM.st = 'ready'; WM.busyText = ''; wmPaint(); wmRefresh(true).then(() => { if (WMJ) wmJoinLook(WMJ); }); }
+async function wmBackupInfo() { WM.backup = await apiM('GET', '/v1/msg/backup').catch(() => ({ exists: false })); }
+/* this browser as a device of the account: made once, certified by the identity, registered (again) with the server */
+async function wmDevice() {
+  const E = wmE();
+  for (let i = 0; i < 2; i++) {
+    if (!WM.dev) WM.dev = await E.createDevice();
+    try { await apiM('POST', '/v1/msg/devices', Object.assign({}, WM.dev.pub, { cert: await E.certifyDevice(WM.id, WM.dev.pub), name: wmDevName() })); await WDB.put('keys:' + WM.uid, { identity: WM.id, device: WM.dev }); return; }
+    catch (e) { if (i === 0 && /taken|signed by/i.test(e.message || '')) { WM.dev = null; continue; } throw e; } /* removed elsewhere: a new device */
+  }
+}
+async function wmSetup(pin) {
+  const E = wmE(); WM.st = 'busy'; WM.busyText = 'Making your keys…'; wmPaint();
+  try {
+    const id = await E.createIdentity(WM.uid); await apiM('POST', '/v1/msg/identity', { ecdh: id.pub.ecdh, sign: id.pub.sign, reset: !!WM.resetting });
+    WM.busyText = 'Saving the PIN backup…'; wmPaint(); let bad = null;
+    try { await apiM('PUT', '/v1/msg/backup', await E.createPinBackup(id, pin)); } catch (e) { bad = e; }
+    WM.id = await wmLock(id); WM.server = id.pub; WM.dev = null; await wmDevice(); WM.resetting = false;
+    if (bad) toast('Messages are on, but the PIN backup didn’t save: ' + (bad.message || 'try again later')); else toast('Encrypted messages are on');
+    wmReady();
+  } catch (e) { WM.st = 'new'; WM.pinErr = e.message || String(e); wmPaint(); }
+}
+async function wmRestore(pin) {
+  const E = wmE(), B = WM.backup || {}; WM.st = 'busy'; WM.busyText = 'Checking your PIN…'; wmPaint();
+  try {
+    const v = await E.pinVerifier(pin, B.vsalt, B.iter); let r;
+    try { r = await apiM('POST', '/v1/msg/backup/unlock', { verifier: v }); }
+    catch (e) { await wmBackupInfo(); WM.st = WM.backup.locked ? 'locked' : 'pin'; WM.pinErr = WM.backup.locked ? 'Too many wrong PINs. The backup is locked.' : 'That PIN isn’t right. ' + wmPl(WM.backup.triesLeft, 'try', 'tries') + ' left.'; return wmPaint(); }
+    const id = await E.openPinBackup(pin, r); if (!wmSame(id.pub, WM.server)) throw new Error('This backup is from older keys. Reset your message keys to start again.');
+    WM.id = await wmLock(id); WM.dev = null; await wmDevice(); WM.pinErr = ''; toast('Your messages are unlocked on this ' + (THEME_DEV ? 'phone' : 'browser')); wmReady();
+  } catch (e) { WM.st = 'pin'; WM.pinErr = e.message || String(e); wmPaint(); }
+}
+
+/* ---------- small helpers ---------- */
+const wmPl = (n, w, ws) => n + ' ' + (n === 1 ? w : ws || w + 's');
+const wmChat = id => WM ? WM.chats.concat(WM.reqs).find(c => c.id === id) || null : null;
+const wmAdmin = c => !!c && (c.role === 'owner' || c.role === 'admin');
+const wmMulti = c => !!c && (c.kind === 'group' || c.kind === 'channel');
+const wmCanPost = c => !!c && (c.kind !== 'channel' || wmAdmin(c));
+const wmCanPin = c => !!c && (!wmMulti(c) || wmAdmin(c));
+const wmPub = c => !!c && c.kind === 'channel' && !!c.public;
+const wmOther = c => (c.members || []).find(x => x.uid !== WM.uid) || {};
+const wmAct = c => Math.max(c.last ? c.last.at : 0, c.created || 0);
+const wmSt = id => WM.msgs[id] || (WM.msgs[id] = { list: [], ver: 0, more: false, loaded: false, pending: [] });
+const wmMsg = (chatId, id) => { const s = WM.msgs[chatId]; return s && s.list.find(x => x.id === id); };
+const wmP = m => m && WM.plain.get(m.id + ':' + m.ver);
+const wmFmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const wmBytes = n => n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+const wmTime = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const wmDay = t => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? 'Today' : new Date(n - 864e5).toDateString() === d.toDateString() ? 'Yesterday' : d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }); };
+const wmTtlName = t => (WM_TTL.find(x => x[0] === t) || [0, 'Off'])[1];
+const wmName = c => c.kind === 'self' ? 'Saved Messages' : wmPub(c) ? (c.title || '@' + c.handle) : c.kind === 'channel' ? (WM.names[c.id] || 'Private channel') : c.kind === 'group' ? (WM.names[c.id] || (c.members || []).filter(x => x.uid !== WM.uid).map(x => x.handle ? '@' + x.handle : 'someone').join(', ') || 'Group') : (h => h ? ((WM.people[h] || {}).name || '@' + h) : 'Someone')(wmOther(c).handle);
+const wmWho = (c, uid) => { if (uid === WM.uid) return 'You'; const x = (c && c.members || []).find(y => y.uid === uid), h = x && x.handle; return h ? ((WM.people[h] || {}).name || '@' + h) : c && c.kind === 'channel' ? wmName(c) : 'Someone'; };
+function wmPerson(h) { if (!h || WM.people[h]) return; WM.people[h] = { handle: h }; api('/v1/u/' + encodeURIComponent(h)).then(j => { if (!WM) return; WM.people[h] = j.profile || { handle: h }; wmPaintList(); wmPaintHead(); }).catch(() => {}); }
+function wmAv(c, cls) { cls = 'wm-av' + (cls ? ' ' + cls : '');
+  if (c.kind === 'self') return '<span class="' + cls + ' grp">' + wi('book', 22) + '</span>';
+  const ph = wmPhoto(c); if (ph) return '<span class="' + cls + ' grp" style="background-image:url(\\'' + ph + '\\')"></span>';
+  if (wmMulti(c)) return '<span class="' + cls + ' grp">' + wi(c.kind === 'channel' ? 'chan' : 'people', 22) + '</span>';
+  const h = wmOther(c).handle, p = h ? WM.people[h] || {} : {}; return avHTML(p.avatar, p.name || h || '?', cls); }
+/* a group's photo: an encrypted attachment that doesn't expire; its key is in the newest meta message (a public channel's is public) */
+function wmPhoto(c) { if (!c.photo || !c.photo.att) return null;
+  const ref = c.public ? (c.photo.ref ? Object.assign({}, c.photo.ref, { id: c.photo.att }) : null) : (WM.meta[c.id] && WM.meta[c.id].photo && WM.meta[c.id].photo.id === c.photo.att ? WM.meta[c.id].photo : null); if (!ref) return null;
+  const u = WM.imgs[ref.id]; if (u && !/^(busy|gone)$/.test(u)) return u; if (!u) wmImg(ref, c.id).then(() => { wmPaintList(); wmPaintHead(); }); return null; }
+/** May this device send a public channel's messages unencrypted? true: yes; false: encrypt; null: refuse (it was encrypted before). */
+function wmPlainOk(c) { if (!c) return false; if (!wmPub(c)) { if (!WM.e2eSeen[c.id]) { WM.e2eSeen[c.id] = 1; wmSave('e2e', WM.e2eSeen); } return false; } return WM.e2eSeen[c.id] ? null : true; }
+
+/* ---------- what a message says, checked field by field (the desktop's msgParse) ---------- */
+const wmRefOk = f => !!f && typeof f === 'object' && typeof f.id === 'string' && /^[A-Za-z0-9_-]{16,40}$/.test(f.id) && typeof f.k === 'string' && f.size >= 0 && f.cs > 0 && typeof f.hash === 'string';
+const wmAudType = (t, name) => /^audio\\/[\\w.+-]{1,40}$/.test(t || '') ? t : ({ mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', ogg: 'audio/ogg', opus: 'audio/ogg', aif: 'audio/aiff', aiff: 'audio/aiff' })[((String(name || '').match(/\\.([a-z0-9]+)$/i) || [])[1] || '').toLowerCase()] || 'audio/mpeg';
+function wmFileRef(f) { if (!wmRefOk(f)) return null; return { id: f.id, k: f.k, size: +f.size, cs: +f.cs, hash: f.hash, kind: 'file', type: /^[\\w.+-]{1,40}\\/[\\w.+-]{1,80}$/.test(f.type || '') ? f.type : 'application/octet-stream', name: String(f.name || 'File').replace(/[\\u0000-\\u001f\\\\/:*?"<>|]/g, '_').slice(0, 200) || 'File' }; }
+function wmAudRef(f) { if (!wmRefOk(f)) return null; return { id: f.id, k: f.k, size: +f.size, cs: +f.cs, hash: f.hash, kind: 'audio', type: wmAudType(f.type, f.name), name: String(f.name || 'Song').replace(/[\\u0000-\\u001f]/g, '').slice(0, 200), dur: f.dur > 0 ? +f.dur : null }; }
+function wmVoiceRef(v) { const f = wmFileRef(Object.assign({}, v, { name: 'Voice message' })); if (!f) return null; return Object.assign(f, { kind: 'voice', type: /^audio\\/(webm|ogg|mp4)/.test(v.type || '') ? String(v.type).slice(0, 60) : 'audio/webm', dur: v.dur > 0 ? Math.min(3600, +v.dur) : null, wave: Array.isArray(v.wave) ? v.wave.slice(0, 64).map(x => Math.max(0, Math.min(100, x | 0))) : [] }); }
+function wmImgRef(p) { const f = wmFileRef(Object.assign({}, p, { name: 'photo' })); return f ? Object.assign(f, { kind: 'img', type: /^image\\/(webp|jpeg|png)$/.test(p.type) ? p.type : 'image/webp', w: +p.w || 0, h: +p.h || 0 }) : null; }
+function wmParse(kind, j) {
+  j = j && typeof j === 'object' ? j : {}; const s = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  const out = { kind, text: s(j.text, 20000), img: j.img ? wmImgRef(j.img) : null, file: j.file && j.file.kind === 'file' ? wmFileRef(j.file) : wmAudRef(j.file), name: typeof j.name === 'string' ? j.name.slice(0, 80) : null };
+  if (j.reply && typeof j.reply.id === 'string') out.reply = { id: s(j.reply.id, 64), sender: s(j.reply.sender, 128), snippet: s(j.reply.snippet, 160) };
+  if (j.fwd && typeof j.fwd === 'object') out.fwd = { name: typeof j.fwd.name === 'string' ? j.fwd.name.slice(0, 80) : null, at: +j.fwd.at || null };
+  if (j.voice) out.voice = wmVoiceRef(j.voice);
+  if (j.poll && typeof j.poll.q === 'string' && Array.isArray(j.poll.opts)) out.poll = { q: s(j.poll.q, 300), opts: j.poll.opts.slice(0, 10).map(o => s(o, 100)), multi: !!j.poll.multi };
+  if (j.nf) out.nf = true;
+  if (kind === 'react') { out.hidden = true; out.react = { to: s(j.to, 64), e: WM_EMO_RE.test(s(j.e, 16)) ? j.e : '', on: j.on !== false }; } /* an emoji, never text */
+  if (kind === 'vote') { out.hidden = true; out.vote = { to: s(j.to, 64), opts: Array.isArray(j.opts) ? j.opts.filter(i => Number.isInteger(i) && i >= 0 && i < 10).slice(0, 10) : [] }; }
+  if (kind === 'meta') { out.hidden = true; out.about = s(j.about, 500); out.photo = j.photo ? wmImgRef(j.photo) : null; }
+  return out;
+}
+function wmPreview(p) { if (!p) return ''; if (p.deleted) return 'Message deleted'; if (p.bad) return 'Couldn’t decrypt this message';
+  return (p.fwd ? 'Forwarded: ' : '') + (p.text || (p.voice ? 'Voice message' + (p.voice.dur ? ' (' + wmFmt(p.voice.dur) + ')' : '') : p.poll ? 'Poll: ' + p.poll.q : p.file ? (p.file.kind === 'file' ? 'File: ' + p.file.name : 'Audio: ' + p.file.name) : p.img ? 'Photo' : '')); }
+
+/* ---------- keys of a chat, senders, decrypting ---------- */
+async function wmKeys(chatId, fresh) {
+  let k = WM.keys[chatId]; if (k && !fresh && Date.now() - k.at < 60e3) return k;
+  const r = await apiM('GET', '/v1/msg/chats/' + chatId + '/keys'); k = Object.assign(await wmE().verifiedRecipients(r), { list: r, at: Date.now() }); WM.keys[chatId] = k;
+  let ch = false; for (const m of r.members) if (m.identity && m.uid !== WM.uid) { const was = WM.known[m.uid]; if (was && was !== m.identity.sign.x) WM.changed[m.uid] = true; if (was !== m.identity.sign.x) { WM.known[m.uid] = m.identity.sign.x; ch = true; } }
+  if (ch) wmSave('known', WM.known); return k; }
+async function wmSender(m) {
+  let k = await wmKeys(m.chatId); if (k.senders.has(m.device)) return k.senders.get(m.device);
+  k = await wmKeys(m.chatId, true); if (k.senders.has(m.device)) return k.senders.get(m.device);
+  const r = await apiM('GET', '/v1/msg/keys/' + encodeURIComponent(m.sender)).catch(() => null); if (!r) return null; /* someone who has left the chat */
+  const d = (r.devices || []).find(x => x.id === m.device); if (d && r.identity && r.identity.id === '@' + m.sender && await wmE().verifyDevice(r.identity, d, d.cert)) { k.senders.set(d.id, d); return d; }
+  return null; }
+async function wmOpen(m) {
+  const key = m.id + ':' + m.ver; if (WM.plain.has(key)) return WM.plain.get(key);
+  let out; const E = wmE();
+  if (m.kind === 'tomb' || m.deleted) out = { deleted: true };
+  else try {
+    const sender = await wmSender(m); if (!sender) throw new Error('Unknown sender');
+    const c = wmChat(m.chatId), plain = wmPub(c) && !m.wrapped && !m.idWrapped && !m.skey;
+    const useId = !m.wrapped && !!m.idWrapped, me = useId ? WM.id : WM.dev, msg = Object.assign({}, m, { wrapped: m.wrapped || m.idWrapped });
+    if (m.kind === 'skey') { const rec = await E.acceptSenderKey({ me, msg, sender }); WM.skeys[m.chatId + '|' + rec.device + '|' + rec.keyId] = rec; wmSave('skeys', WM.skeys); out = { hidden: true }; }
+    else {
+      let pt; if (plain) pt = await E.openPlain({ msg: m, sender });
+      else if (m.skey && m.skey.n != null && !msg.wrapped) { const rec = WM.skeys[m.chatId + '|' + m.device + '|' + m.skey.keyId]; if (!rec) throw new Error('No sender key'); pt = await E.groupDecrypt({ record: rec, msg: m, sender }); }
+      else pt = await E.decryptMessage({ me, msg, sender });
+      const j = JSON.parse(E.text(pt)); if (plain && j.k !== m.kind) throw new Error('Kind changed'); /* the kind is signed inside a plain message */
+      out = wmParse(m.kind, j);
+      if (m.kind === 'meta') {
+        if (out.name && (!WM.names[m.chatId + ':at'] || WM.names[m.chatId + ':at'] <= m.seq)) { WM.names[m.chatId] = out.name; WM.names[m.chatId + ':at'] = m.seq; wmSave('names', WM.names); }
+        const was = WM.meta[m.chatId]; if (!was || (was.at || 0) <= m.seq) { WM.meta[m.chatId] = { about: out.about || '', photo: out.photo || null, at: m.seq }; wmSave('meta', WM.meta); }
+      }
+    }
+  } catch (e) { out = { bad: true }; }
+  WM.plain.set(key, out); return out; }
+
+/* ---------- the chat list ---------- */
+async function wmRefresh(full) {
+  if (!WM || WM.st !== 'ready' || WM.listBusy) return; WM.listBusy = true;
+  try {
+    const dev = encodeURIComponent(WM.dev.id), since = full ? 0 : WM.since, both = full || WM.n++ % 4 === 0 || WM.box === 'requests';
+    const [a, q] = await Promise.all([apiM('GET', '/v1/msg/chats?box=inbox&device=' + dev + (since ? '&since=' + since : '')).catch(e => ({ err: e })), both ? apiM('GET', '/v1/msg/chats?box=requests&device=' + dev).catch(e => ({ err: e })) : null]);
+    if (a.err && /Register this device/i.test(a.err.message || '')) await wmDevice().catch(() => {});
+    if (a.chats) { for (const c of a.chats) wmPlainOk(c);
+      if (full) WM.chats = a.chats.slice(); else for (const c of a.chats) { const i = WM.chats.findIndex(x => x.id === c.id); if (i >= 0) WM.chats[i] = c; else WM.chats.push(c); }
+      WM.reqs = WM.reqs.filter(x => !a.chats.some(c => c.id === x.id)); WM.chats.sort((x, y) => y.updated - x.updated); WM.since = a.now - 3000; }
+    if (q && q.chats) WM.reqs = q.chats;
+    const all = WM.chats.concat(WM.reqs);
+    for (const c of all) if (c.last) await wmOpen(c.last).catch(() => {});
+    wmNotify();
+    for (const c of all) { wmPerson(wmOther(c).handle); if (c.kind === 'group') (c.members || []).slice(0, 60).forEach(x => wmPerson(x.handle)); }
+    for (const c of all) if ((c.kind === 'group' || (c.kind === 'channel' && !c.public)) && !WM.names[c.id] && !(WM.msgs[c.id] && WM.msgs[c.id].loaded)) await wmLoad(c.id).catch(() => {}); /* its name is in an encrypted message */
+    for (const c of all) if ((c.kind === 'group' || (c.kind === 'channel' && !c.public)) && !WM.meta[c.id]) await wmMetaFetch(c).catch(() => {});
+    if (full || !WM.prefs) { wmPrefsLoad().catch(() => {}); apiM('GET', '/v1/msg/settings').then(r => { if (WM) WM.fwdNobody = r.fwd === 'nobody'; }).catch(() => {}); }
+    wmMetaCheck();
+    const o = WM.open && wmChat(WM.open), s = o && WM.msgs[o.id];
+    if (o && s && o.ver > s.ver) await wmLoad(o.id);
+    else if (o && a.chats && a.chats.some(c => c.id === o.id)) { const ce = $('#wm-c'); if (ce && ce.dataset.chat !== wmConvKey(o)) wmPaintConv(); else { wmPaintHead(); wmPaintBody(); wmPaintPins(); } }
+    else if (WM.open && !o && full) { WM.open = null; wmPaint(); } /* removed from it, or it was deleted */
+  } finally { if (WM) WM.listBusy = false; }
+  wmPaintList(); wmBadge();
+}
+const wmConvKey = c => c.id + ':' + c.state + ':' + wmCanPost(c) + ':' + (wmCanPost(c) ? '' : c.muted);
+async function wmLoad(chatId, older) {
+  const s = wmSt(chatId); if (s.busy) return; s.busy = true;
+  try {
+    const dev = encodeURIComponent(WM.dev.id), first = !s.loaded || older, minSeq = s.list.length ? s.list[0].seq : 1e15; let r;
+    try { r = await apiM('GET', '/v1/msg/chats/' + chatId + '/messages?device=' + dev + '&' + (first ? 'before=' + (older ? minSeq : 1e15) + '&limit=80' : 'after=' + s.ver + '&limit=200')); }
+    catch (e) { if (!s.loaded) s.err = e.message || 'Couldn’t load messages'; return; }
+    for (const m of r.messages) { await wmOpen(m); const i = s.list.findIndex(x => x.id === m.id); if (i >= 0) s.list[i] = m; else s.list.push(m); }
+    if (r.hidden && r.hidden.length) { const h = new Set(r.hidden); s.list = s.list.filter(x => !h.has(x.id)); } /* deleted for me, on another of my devices too */
+    if (r.views) for (const m of s.list) if (r.views[m.id] != null) m.views = r.views[m.id];
+    s.list.sort((a, b) => a.seq - b.seq); s.pending = (s.pending || []).filter(p => !s.list.some(x => x.id === p.id));
+    if (first && !older) { s.ver = Math.max(s.ver, r.ver || 0); s.more = !!r.more; } else if (older) s.more = !!r.more; else s.ver = Math.max(s.ver, r.ver || 0, ...r.messages.map(x => x.ver));
+    s.loaded = true; s.err = null;
+  } finally { s.busy = false; }
+  if (WM.open === chatId) { if (older) WM.keepPos = true; wmPaintHead(); wmPaintBody(); wmRead(chatId); wmPaintPins(); }
+}
+function wmRead(chatId) {
+  const s = WM.msgs[chatId], c = WM.chats.find(x => x.id === chatId); if (!s || !s.list.length || document.hidden || !wmShown() || WM.open !== chatId) return;
+  const top = s.list[s.list.length - 1].seq; if (c && c.unread === 0 && (c.lastRead || 0) >= top) return; if (s.readAt >= top) return; s.readAt = top;
+  if (c) { c.unread = 0; c.lastRead = top; } apiM('POST', '/v1/msg/chats/' + chatId + '/read', { seq: top }).then(() => { wmPaintList(); wmBadge(); }).catch(() => {}); }
+
+/* ---------- sending: encrypted for every member device (or, with { id }, an edit). A public channel's are signed, not encrypted,
+   and only ever in a chat this device never saw as encrypted. ---------- */
+async function wmSend(chatId, body, atts, opt) {
+  const E = wmE(), c = wmChat(chatId), kind = body.kind || 'msg', pl = Object.assign({}, body), plain = wmPlainOk(c), editId = opt && opt.id; delete pl.kind;
+  if (plain === null) throw new Error('This chat was end-to-end encrypted and now says it is public. Compass Music Player won’t send anything unencrypted to it.');
+  if (WM.fwdNobody && kind === 'msg') pl.nf = 1; if (plain) pl.k = kind;
+  for (let i = 0; i < 2; i++) {
+    let env;
+    if (plain) env = await E.signPlain({ chatId, id: editId, kind, from: WM.dev, plaintext: JSON.stringify(pl) });
+    else { const K = await wmKeys(chatId, i > 0); env = await E.encryptMessage({ chatId, id: editId, from: WM.dev, to: K.recipients, kind, plaintext: JSON.stringify(pl) }); }
+    try { const r = await apiM('POST', '/v1/msg/chats/' + chatId + '/messages' + (editId ? '/' + editId + '/edit' : ''), Object.assign({ id: env.id, device: WM.dev.id, kind: env.kind, ct: env.ct, sig: env.sig }, plain ? { plain: true } : { keys: env.keys }, atts && atts.length ? { atts } : {}));
+      WM.plain.set(env.id + ':' + r.ver, wmParse(kind, pl)); return Object.assign({ id: env.id }, r); }
+    catch (e) { if (i || !/changed|Encrypt again|Register this device/i.test(e.message || '')) throw e; if (/Register this device/i.test(e.message)) await wmDevice(); }
+  } }
+async function wmTok() { return 'Bearer ' + await auth.currentUser.getIdToken(); }
+async function wmPut(chatId, blob, q) { const r = await fetch('/v1/msg/chats/' + encodeURIComponent(chatId) + '/att' + (q || ''), { method: 'PUT', headers: { Authorization: await wmTok(), 'Content-Type': 'application/octet-stream' }, body: blob }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Couldn’t upload it (' + r.status + ')'); return j; }
+async function wmUp(chatId, bytes, q) { const x = await wmE().encryptAttachment(bytes), j = await wmPut(chatId, x.blob, q); return Object.assign({ id: j.att }, x.ref); }
+async function wmRaw(chatId, att) { const r = await fetch('/v1/msg/chats/' + encodeURIComponent(chatId) + '/att/' + encodeURIComponent(att), { headers: { Authorization: await wmTok() } }); if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Couldn’t download it'); } return new Uint8Array(await r.arrayBuffer()); }
+async function wmAttBytes(chatId, ref) { return wmE().decryptAttachment(await wmRaw(chatId, ref.id), ref); }
+async function wmSendNow() {
+  const chatId = WM.open, t = $('#wm-text'), text = ((t && t.value) || '').trim(), pend = WM.pend[chatId], ed = WM.editing[chatId]; if (!chatId) return;
+  if (ed) { if (!text && !ed.keep) return; delete WM.editing[chatId]; WM.drafts[chatId] = ''; if (t) { t.value = ''; wmGrow(t); } wmPaintBar();
+    try { await wmSend(chatId, Object.assign({}, ed.body, { text }), null, { id: ed.id }); await wmLoad(chatId); toast('Message edited'); } catch (e) { toast(e.message || 'Couldn’t edit it'); } return; }
+  if (!text && !pend) return;
+  const rp = wmTakeReply(chatId), s = wmSt(chatId), tmp = { id: 'tmp' + Date.now(), text, pend: pend ? (pend.kind === 'img' ? 'Photo' : pend.name) : null, at: Date.now() };
+  s.pending.push(tmp); WM.drafts[chatId] = ''; delete WM.pend[chatId]; if (t) { t.value = ''; wmGrow(t); } wmPaintBody(true); wmPaintPend();
+  try {
+    let atts = null; const extra = {};
+    if (pend) { const up = await wmUp(chatId, new Uint8Array(await pend.blob.arrayBuffer())); atts = [up.id];
+      if (pend.kind === 'img') { extra.img = Object.assign(up, { type: pend.type, w: pend.w, h: pend.h }); WM.imgs[up.id] = pend.url; }
+      else { extra.file = Object.assign(up, { kind: pend.kind, type: pend.type, name: pend.name }, pend.kind === 'audio' && pend.dur ? { dur: Math.round(pend.dur * 10) / 10 } : {}); WM.files[up.id] = { blob: pend.blob, url: pend.url }; } }
+    if (rp) extra.reply = rp;
+    const sent = await wmSend(chatId, Object.assign({ text }, extra), atts); tmp.id = sent.id; await wmLoad(chatId);
+  } catch (e) { tmp.failed = e.message || 'Not sent'; wmPaintBody(); toast(tmp.failed); }
+  wmRefresh(); }
+
+/* ---------- attachments: pictures, any file, songs, voice ---------- */
+async function wmImg(img, chatId) {
+  if (!img || (WM.imgs[img.id] && WM.imgs[img.id] !== 'gone')) return; if (WM.imgs[img.id] === 'gone' && Date.now() - ((WM.imgFail || {})[img.id] || 0) < 15e3) return; WM.imgs[img.id] = 'busy';
+  try { const bytes = await wmAttBytes(chatId || WM.open, img), url = URL.createObjectURL(new Blob([bytes], { type: /^image\\/(webp|jpeg|png|gif)$/.test(img.type) ? img.type : 'image/webp' })); WM.imgs[img.id] = url;
+    document.querySelectorAll('.wm-img[data-k="' + img.id + '"]').forEach(b => { b.innerHTML = '<img src="' + url + '" alt="Picture">'; b.classList.remove('busy'); }); }
+  catch (e) { WM.imgs[img.id] = 'gone'; (WM.imgFail = WM.imgFail || {})[img.id] = Date.now(); document.querySelectorAll('.wm-img[data-k="' + img.id + '"]').forEach(b => { b.classList.remove('busy'); b.textContent = /expired/i.test(e.message || '') ? 'This picture expired' : 'Picture unavailable'; }); } }
+async function wmPrepPic(f) { const bm = await createImageBitmap(f), k = Math.min(1, 2048 / Math.max(bm.width, bm.height)), w = Math.max(1, Math.round(bm.width * k)), h = Math.max(1, Math.round(bm.height * k)), cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  cv.getContext('2d').drawImage(bm, 0, 0, w, h); if (bm.close) bm.close(); let b = null;
+  for (const q of [0.86, 0.74, 0.6]) { b = await new Promise(r => cv.toBlob(r, 'image/webp', q)); if (!b || b.type !== 'image/webp') b = await new Promise(r => cv.toBlob(r, 'image/jpeg', q)); if (b && b.size < 3e6) break; }
+  if (!b) throw new Error('Couldn’t read that picture'); return { kind: 'img', blob: b, type: b.type, w, h, url: URL.createObjectURL(b), name: 'Photo', size: b.size }; }
+const wmDur = url => new Promise(res => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => res(isFinite(a.duration) ? a.duration : null); a.onerror = () => res(null); a.src = url; setTimeout(() => res(null), 4000); });
+async function wmAttach(f) { if (!f || !WM || !WM.open) return; const id = WM.open;
+  if (/^image\\/(jpeg|png|webp|gif|heic|heif|avif)/.test(f.type)) { try { WM.pend[id] = await wmPrepPic(f); } catch (e) { return toast('Couldn’t read that picture'); } return wmPaintPend(); }
+  if (f.size > WM_MAXF) return toast('Files sent in a chat can be up to 25 MB.'); if (!f.size) return toast('That file is empty');
+  const url = URL.createObjectURL(f), aud = /^audio\\//.test(f.type) || WM_AUD.test(f.name || '');
+  WM.pend[id] = { kind: aud ? 'audio' : 'file', blob: f, name: f.name || (aud ? 'Song' : 'File'), type: aud ? wmAudType(f.type, f.name) : f.type || 'application/octet-stream', size: f.size, url, dur: aud ? await wmDur(url) : null }; wmPaintPend(); const t = $('#wm-text'); if (t) t.focus(); }
+function wmPickFile() { const i = document.createElement('input'); i.type = 'file'; i.id = 'wm-file'; i.hidden = true; document.body.appendChild(i); i.onchange = () => { const f = i.files && i.files[0]; i.remove(); if (f) wmAttach(f); }; i.click(); setTimeout(() => { if (i.isConnected) i.remove(); }, 300000); }
+/* a song from your cloud library: its MP3 streaming copy when there is one (phones play it; it's smaller), encrypted and sent like any song */
+async function wmSongSheet() { wmSheet('<p class="wm-p">Loading your library…</p>', 'Send a song');
+  if (!st.cloud) await loadCloud().catch(() => { st.cloud = { cols: [], tracks: [] }; });
+  const T = (st.cloud.tracks || []).filter(t => t.title && (st.have || {})[tkey(t)] !== false).slice(0, 400);
+  wmSheet(T.length ? '<div class="wm-pick">' + T.map(t => '<button class="si" data-wm="songsend" data-k="' + esc(t.id) + '">' + wi('song') + '<span>' + esc(t.title) + '</span></button>').join('') + '</div>' : '<p class="wm-p">No songs in your cloud library yet. Songs you upload from Compass Music Player on your computer show here.</p>', 'Send a song from your library'); }
+async function wmSongSend(id) { const t = (st.cloud.tracks || []).find(x => x.id === id); if (!t || !WM.open) return; wmClose(); const chat = WM.open; ptoast('Getting ' + t.title + ' ready…');
+  try { const k = tkey(t); await plinks([k]); const r = await fetch(st.plinks[k]); if (!r.ok) throw new Error('This song isn’t in your cloud'); const b = await r.blob(); if (b.size > WM_MAXF) throw new Error('This song is over 25 MB. Share it from your cloud instead.');
+    const mp3 = /mpeg/.test(b.type) || !/^audio\\//.test(b.type) && /\\.mp3$/i.test(st.plinks[k].split('?')[0]), ext = mp3 ? 'mp3' : t.ext || 'wav', url = URL.createObjectURL(b);
+    WM.pend[chat] = { kind: 'audio', blob: b, name: t.title + '.' + ext, type: mp3 ? 'audio/mpeg' : wmAudType(b.type, '.' + ext), size: b.size, url, dur: t.dur || await wmDur(url) }; if (WM.open === chat) wmPaintPend(); }
+  catch (e) { toast(e.message || 'Couldn’t get that song'); } }
+function wmFileById(id) { for (const v of WM.plain.values()) { if (v && v.file && v.file.id === id) return v.file; if (v && v.voice && v.voice.id === id) return v.voice; } return null; }
+const wmChatOfAtt = id => { for (const c of Object.keys(WM.msgs)) for (const m of WM.msgs[c].list) { const p = wmP(m); if (p && ((p.file && p.file.id === id) || (p.voice && p.voice.id === id))) return c; } return WM.open; };
+async function wmFileGet(id) { const f = wmFileById(id); if (!f) throw new Error('Unavailable'); const have = WM.files[id]; if (have && have.url) return have;
+  WM.files[id] = 'busy'; wmAudPaint(id);
+  try { const bytes = await wmAttBytes(wmChatOfAtt(id), f), blob = new Blob([bytes], { type: f.type }); WM.files[id] = { blob, url: URL.createObjectURL(blob) }; wmAudPaint(id); return WM.files[id]; }
+  catch (e) { WM.files[id] = 'gone'; wmAudPaint(id); setTimeout(() => { if (WM && WM.files[id] === 'gone') delete WM.files[id]; }, 15e3); throw e; } }
+const WA = { a: new Audio(), id: null, speed: 1 }; WA.a.preload = 'auto';
+async function wmPlay(id) {
+  if (WA.id === id && WA.a.src) { if (WA.a.paused) { if (!A.paused) A.pause(); WA.a.play().catch(() => toast('Couldn’t play this')); } else WA.a.pause(); return; }
+  let g; try { g = await wmFileGet(id); } catch (e) { return toast(/expired/i.test(e.message || '') ? 'This expired. Files sent in chats last one week.' : 'Couldn’t open this'); }
+  const was = WA.id, f = wmFileById(id); WA.a.pause(); WA.id = id; WA.a.src = g.url; WA.a.playbackRate = WA.a.defaultPlaybackRate = f && f.kind === 'voice' ? WA.speed : 1; if (was) wmAudPaint(was); if (!A.paused) A.pause(); WA.a.play().catch(() => toast('Couldn’t play this')); }
+['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata'].forEach(ev => WA.a.addEventListener(ev, () => { if (!WA.id || !WM) return; if (ev === 'ended') WA.a.currentTime = 0; wmAudPaint(WA.id); }));
+A.addEventListener('play', () => { if (!WA.a.paused) WA.a.pause(); });
+async function wmSaveFile(id) { const f = wmFileById(id); if (!f) return; let g; try { g = await wmFileGet(id); } catch (e) { return toast(/expired/i.test(e.message || '') ? 'This file expired. Files sent in chats last one week.' : 'Couldn’t download this file'); }
+  const a = document.createElement('a'); a.href = g.url; a.download = f.kind === 'voice' ? 'Voice message.' + (/mp4/.test(f.type) ? 'm4a' : /ogg/.test(f.type) ? 'ogg' : 'webm') : f.name; document.body.appendChild(a); a.click(); a.remove(); toast('Saved ' + a.download); }
+/* voice messages: tap the microphone to record (MediaRecorder: Opus in WebM, or AAC in MP4 on iPhone), then Send or Cancel */
+async function wmRecStart() {
+  if (WM.rec || WM.recBusy || !WM.open) return; const chatId = WM.open; WM.recBusy = true; let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { WM.recBusy = false; return toast('Compass Music Player can’t use the microphone. Allow it for this site in your browser’s settings.'); }
+  WM.recBusy = false; const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+  if (!type) { stream.getTracks().forEach(t => t.stop()); return toast('Recording isn’t available in this browser'); }
+  const rec = new MediaRecorder(stream, { mimeType: type, audioBitsPerSecond: 32000 }), R = WM.rec = { rec, stream, type, chunks: [], t0: Date.now(), chatId };
+  rec.ondataavailable = e => { if (e.data && e.data.size) R.chunks.push(e.data); }; rec.onstop = () => wmRecDone(R); rec.start(200);
+  R.tick = setInterval(() => { const t = $('#wm-rect'); if (t) t.textContent = wmFmt((Date.now() - R.t0) / 1000); if (Date.now() - R.t0 > 15 * 60e3) wmRecStop(true); }, 250); wmPaintBar(); }
+function wmRecStop(send) { const R = WM && WM.rec; if (!R) return; R.cancel = !send; clearInterval(R.tick); try { R.rec.stop(); } catch (e) { wmRecDone(R); } }
+async function wmRecDone(R) {
+  if (R.done) return; R.done = true; if (WM.rec === R) WM.rec = null; R.stream.getTracks().forEach(t => t.stop()); wmPaintBar();
+  const held = (Date.now() - R.t0) / 1000; if (R.cancel) return toast('Voice message cancelled'); if (held < 0.6) return toast('That was too short to send');
+  const base = R.type.split(';')[0], blob = new Blob(R.chunks, { type: base }); let wave = [], dur = held;
+  try { const ac = new (window.AudioContext || window.webkitAudioContext)(), buf = await ac.decodeAudioData(await blob.arrayBuffer()); if (buf.duration && isFinite(buf.duration)) dur = buf.duration; wave = wmWave(buf.getChannelData(0), 48); ac.close(); } catch (e) { }
+  const s = wmSt(R.chatId), tmp = { id: 'tmp' + Date.now(), text: '', pend: 'Voice message', at: Date.now() }; s.pending.push(tmp); if (WM.open === R.chatId) wmPaintBody(true);
+  try { const up = await wmUp(R.chatId, new Uint8Array(await blob.arrayBuffer())), voice = { id: up.id, k: up.k, size: up.size, cs: up.cs, hash: up.hash, type: R.type, dur: Math.round(dur * 10) / 10, wave };
+    WM.files[up.id] = { url: URL.createObjectURL(blob), blob }; const rp = wmTakeReply(R.chatId);
+    const sent = await wmSend(R.chatId, Object.assign({ voice }, rp ? { reply: rp } : {}), [up.id]); tmp.id = sent.id; await wmLoad(R.chatId); }
+  catch (e) { tmp.failed = e.message || 'Not sent'; if (WM.open === R.chatId) wmPaintBody(); toast(tmp.failed); }
+  wmRefresh(); }
+function wmWave(d, n) { const out = [], step = Math.max(1, Math.floor(d.length / n)); let max = 0; for (let i = 0; i < n; i++) { let s = 0; const a = i * step, b = Math.min(d.length, a + step); for (let j = a; j < b; j++) s += d[j] * d[j]; const v = Math.sqrt(s / Math.max(1, b - a)); out.push(v); if (v > max) max = v; } return out.map(v => Math.round(max ? 10 + 90 * v / max : 10)); }
+
+/* ---------- reacting, voting, replying, editing, deleting, pinning, jumping, forwarding ---------- */
+function wmTally(s) { const rx = {}, votes = {};
+  for (const m of s.list) { const p = wmP(m); if (!p) continue;
+    if (p.react && p.react.to && p.react.e) { const r = rx[p.react.to] || (rx[p.react.to] = new Map()), z = r.get(p.react.e) || new Set(); if (p.react.on) z.add(m.sender); else z.delete(m.sender); if (z.size) r.set(p.react.e, z); else r.delete(p.react.e); }
+    if (p.vote && p.vote.to) (votes[p.vote.to] || (votes[p.vote.to] = new Map())).set(m.sender, p.vote.opts); }
+  return { rx, votes }; }
+async function wmReact(chatId, id, e) { const s = WM.msgs[chatId]; if (!s) return; const r = wmTally(s).rx[id], had = !!(r && r.get(e) && r.get(e).has(WM.uid));
+  if (!had && r && [...r.values()].filter(z => z.has(WM.uid)).length >= WM_MAXRX) return toast('You can add up to ' + WM_MAXRX + ' reactions to a message');
+  await wmSend(chatId, { kind: 'react', to: id, e, on: !had }); await wmLoad(chatId); }
+async function wmVote(chatId, id, i, clear) { const s = WM.msgs[chatId], p = wmP(wmMsg(chatId, id)); if (!p || !p.poll) return; const cur = (wmTally(s).votes[id] || new Map()).get(WM.uid) || [];
+  const opts = clear ? [] : p.poll.multi ? (cur.includes(i) ? cur.filter(x => x !== i) : cur.concat([i]).sort()) : [i]; if (!clear && !p.poll.multi && cur.length === 1 && cur[0] === i) return;
+  await wmSend(chatId, { kind: 'vote', to: id, opts }); await wmLoad(chatId); }
+function wmReplyStart(id) { const m = wmMsg(WM.open, id), p = wmP(m); if (!m || !p) return; delete WM.editing[WM.open]; WM.reply[WM.open] = { id, sender: m.sender, snippet: wmPreview(p).slice(0, 140) }; wmPaintBar(); const t = $('#wm-text'); if (t) t.focus(); }
+function wmTakeReply(chatId) { const r = WM.reply[chatId]; if (r) { delete WM.reply[chatId]; wmPaintBar(); } return r || null; }
+function wmEditStart(id) { const m = wmMsg(WM.open, id), p = wmP(m); if (!m || !p) return; delete WM.reply[WM.open]; const body = {};
+  for (const k of ['img', 'file', 'voice', 'reply', 'fwd']) if (p[k]) body[k] = p[k]; WM.editing[WM.open] = { id, body, p, keep: !!(p.img || p.file) };
+  const t = $('#wm-text'); if (t) { t.value = p.text || ''; WM.drafts[WM.open] = t.value; wmGrow(t); t.focus(); } wmPaintBar(); }
+async function wmDelete(chatId, id, forAll) {
+  await apiM('POST', '/v1/msg/chats/' + chatId + '/messages/' + id + '/' + (forAll ? 'delete' : 'hide'), {});
+  if (!forAll) { const s = WM.msgs[chatId]; if (s) s.list = s.list.filter(x => x.id !== id); wmPaintBody(); toast('Deleted for you'); } else { await wmLoad(chatId); toast('Deleted for everyone'); } wmRefresh(); }
+async function wmPin(chatId, id, pin) { const r = await apiM('POST', '/v1/msg/chats/' + chatId + '/pins', { message: id, pin }); const c = wmChat(chatId); if (c) c.pins = r.pins; wmPaintPins(); wmPaintBody(); toast(pin ? 'Pinned' : 'Unpinned'); }
+async function wmJump(id) { const chatId = WM.open, s = WM.msgs[chatId]; if (!s) return; let n = 0;
+  while (!s.list.some(x => x.id === id) && s.more && n++ < 15) await wmLoad(chatId, true);
+  if (!s.list.some(x => x.id === id)) return toast('That message isn’t here anymore'); WM.jumpTo = id; wmPaintBody(); }
+async function wmForward(srcChat, id, targets) {
+  const m = wmMsg(srcChat, id), p = wmP(m), src = wmChat(srcChat); if (!m || !p || p.deleted || p.bad) return;
+  const name = p.fwd ? p.fwd.name : p.nf ? null : src && src.kind === 'channel' ? wmName(src) : m.sender === WM.uid ? (st.prof && st.prof.username ? '@' + st.prof.username : null) : (h => h ? '@' + h : null)(((src && src.members || []).find(x => x.uid === m.sender) || {}).handle);
+  let ok = 0;
+  for (const to of targets) {
+    try { const atts = [], body = { text: p.text || '', fwd: { name, at: m.at } }, again = async ref => { const raw = await wmRaw(srcChat, ref.id), j = await wmPut(to, new Blob([raw])); atts.push(j.att); return Object.assign({}, ref, { id: j.att }); }; /* still encrypted, same key */
+      if (p.img) body.img = await again(p.img); if (p.file) body.file = await again(p.file); if (p.voice) body.voice = await again(p.voice); if (p.poll) body.poll = p.poll;
+      await wmSend(to, body, atts); ok++; } catch (e) { toast(e.message || 'Couldn’t forward it'); } }
+  if (ok) toast(ok === 1 ? 'Forwarded' : 'Forwarded to ' + ok + ' chats'); wmRefresh(); if (targets.includes(WM.open)) wmLoad(WM.open); }
+
+/* ---------- starting chats; Saved Messages; groups and channels ---------- */
+async function wmStart(handle) {
+  const h = String(handle || '').trim().replace(/^@/, '').toLowerCase(), err = t => { const e = $('#wm-err'); if (e) e.textContent = t; else toast(t); };
+  if (!/^[a-z0-9_.]{2,20}$/.test(h)) return err('Type a username, like @name'); if (st.prof && h === st.prof.username) return err('That’s you');
+  let r; try { r = await apiM('POST', '/v1/msg/chats', { kind: 'dm', with: '@' + h }); }
+  catch (e) { return err(/not set up/i.test(e.message || '') ? '@' + h + ' hasn’t turned on messages yet' : /Select a recipient/i.test(e.message || '') ? '@' + h + ' doesn’t exist' : e.message || 'Couldn’t start the chat'); }
+  const c = r.chat; if (!WM.chats.some(x => x.id === c.id)) WM.chats.unshift(c); wmPerson(h); wmClose(); WM.box = 'inbox'; wmOpenChat(c.id); }
+async function wmSaved() { let c = WM.chats.find(x => x.kind === 'self'); if (!c) { const r = await apiM('POST', '/v1/msg/chats', { kind: 'self' }); c = r.chat; if (!WM.chats.some(x => x.id === c.id)) WM.chats.unshift(c); } WM.box = 'inbox'; wmOpenChat(c.id); }
+async function wmGroup() {
+  const name = (($('#wm-gname') || {}).value || '').trim().slice(0, 60), who = (WM.gsel || []).slice(); if (!who.length) { $('#wm-err').textContent = 'Add at least one person'; return; }
+  let r; try { r = await apiM('POST', '/v1/msg/chats', { kind: 'group', members: who.map(x => '@' + x) }); } catch (e) { $('#wm-err').textContent = e.message || 'Couldn’t make the group'; return; }
+  const c = r.chat; WM.chats.unshift(c); wmClose(); WM.gsel = [];
+  if (name) { WM.names[c.id] = name; wmSave('names', WM.names); await wmMetaSend(c.id, { name }).catch(() => {}); }
+  const sk = (r.skipped || []).map(x => x.who).filter(Boolean); if (sk.length) toast('Not added: ' + sk.join(', ') + ' (no messages, not allowed or unknown)');
+  WM.box = 'inbox'; wmOpenChat(c.id); }
+async function wmMakeChannel() {
+  const name = (($('#wm-cname') || {}).value || '').trim(), about = (($('#wm-cabout') || {}).value || '').trim(), pub = !!(($('#wm-cpub') || {}).checked), handle = (($('#wm-chandle') || {}).value || '').trim().replace(/^@/, ''), err = t => { $('#wm-err').textContent = t; };
+  if (!name) return err('Name the channel'); if (pub && !/^[a-z][a-z0-9_]{4,31}$/i.test(handle)) return err('Pick a username: 5 to 32 letters, digits or _, starting with a letter');
+  let r; try { r = await apiM('POST', '/v1/msg/chats', pub ? { kind: 'channel', public: true, handle, title: name, about } : { kind: 'channel', public: false }); } catch (e) { return err(e.message || 'Couldn’t make the channel'); }
+  const c = r.chat; WM.chats.unshift(c); wmClose();
+  if (!pub) { WM.names[c.id] = name; wmSave('names', WM.names); await wmMetaSend(c.id, { name, about }).catch(() => {}); }
+  WM.box = 'inbox'; wmOpenChat(c.id); toast(pub ? 'Public channel made: @' + c.handle : 'Private channel made. Invite people with a link (channel info).'); }
+/** "compass:join/<code>#<key>", ".../app?join=<code>#<key>", "compass:channel/<handle>" or "@handle" */
+function wmParseLink(s) { s = String(s || '').trim(); let m = s.match(/join[\\/=]([A-Za-z0-9_-]{8,40})(?:#([A-Za-z0-9_-]{20,60}))?/); if (m) return { code: m[1], key: m[2] || null };
+  m = s.match(/(?:channel\\/|^@)([A-Za-z0-9_]{5,32})$/) || s.match(/^([A-Za-z][A-Za-z0-9_]{4,31})$/); return m ? { handle: m[1] } : null; }
+const wmLink = (code, key) => location.origin + '/app?join=' + code + (key ? '#' + key : '');
+async function wmJoinLook(s) { WMJ = null; const L = typeof s === 'string' ? wmParseLink(s) : s, J = WM.join = { busy: true };
+  wmJoinPaint(); if (!L) { J.busy = false; J.err = 'Paste an invite link or a channel’s @username'; return wmJoinPaint(); }
+  try { const r = await apiM('GET', L.code ? '/v1/msg/join/' + L.code : '/v1/msg/channels/' + encodeURIComponent(L.handle)); J.link = L; J.card = r.card;
+    if (L.key && r.card.preview) { try { const E = wmE(), pv = r.card.preview; J.name = JSON.parse(E.text(await E.decryptAttachment(E.unb64u(pv.blob), Object.assign({}, pv, { k: L.key })))); } catch (e) { } } }
+  catch (e) { J.err = e.message || 'Couldn’t open that link'; }
+  J.busy = false; wmJoinPaint(); }
+function wmJoinPaint() { const J = WM.join || {}, c = J.card; let h;
+  if (J.busy) h = '<p class="wm-p"><span class="wm-spin"></span> Opening the link…</p>';
+  else if (!c) h = '<div class="wm-form"><label class="wm-lab" for="wm-jl">Invite link or channel @username</label><input class="wm-in" id="wm-jl" autocomplete="off" placeholder="Paste the link"><p class="wm-err" id="wm-err">' + esc(J.err || '') + '</p><button class="btn wm-main" data-wm="joinlook">Open</button></div>';
+  else { const nm = c.public ? (c.title || '@' + c.handle) : (J.name && J.name.name) || (c.kind === 'channel' ? 'Private channel' : 'Group');
+    h = '<div class="wm-jc"><span class="wm-av big grp">' + wi(c.kind === 'channel' ? 'chan' : 'people', 30) + '</span><h2>' + esc(nm) + '</h2><p>' + esc(c.kind === 'channel' ? wmPl(c.count, 'subscriber') : wmPl(c.count, 'member')) + (c.public ? ' · Public channel, not end-to-end encrypted' : ' · End-to-end encrypted') + '</p>'
+      + ((c.about || (J.name && J.name.about)) ? '<p class="wm-p">' + esc(c.about || J.name.about) + '</p>' : '') + '<p class="wm-err" id="wm-err">' + esc(J.err || '') + '</p>'
+      + (c.member ? '<button class="btn wm-main" data-wm="joingo">Open</button>' : '<button class="btn wm-main" data-wm="joingo">' + (c.kind === 'channel' ? 'Subscribe' : 'Join group') + '</button>') + '</div>'; }
+  wmSheet(h, 'Join'); }
+async function wmJoinGo() { const J = WM.join; if (!J || !J.link) return; J.busy = true; wmJoinPaint(); let r;
+  try { r = await apiM('POST', J.link.code ? '/v1/msg/join/' + J.link.code : '/v1/msg/channels/' + encodeURIComponent(J.link.handle) + '/join', {}); } catch (e) { J.busy = false; J.err = e.message || 'Couldn’t join'; return wmJoinPaint(); }
+  const c = r.chat; if (J.name && J.name.name && !WM.names[c.id]) { WM.names[c.id] = J.name.name; wmSave('names', WM.names); }
+  const i = WM.chats.findIndex(x => x.id === c.id); if (i >= 0) WM.chats[i] = c; else WM.chats.unshift(c); WM.join = null; wmClose(); WM.box = 'inbox'; wmOpenChat(c.id);
+  toast(r.already ? 'You’re already in it' : c.kind === 'channel' ? 'Subscribed' : 'Joined'); wmRefresh(); }
+
+/* ---------- groups and channels: the meta message (name, description, photo key) ---------- */
+async function wmMetaSend(chatId, patch) { const c = wmChat(chatId), cur = WM.meta[chatId] || {}, body = Object.assign({ kind: 'meta', name: WM.names[chatId] || null, about: cur.about || '', photo: cur.photo || null }, patch);
+  await wmSend(chatId, body); WM.names[chatId] = body.name; WM.meta[chatId] = { about: body.about, photo: body.photo, at: 1e15 }; WM.metaN[chatId] = (c && c.count) || 0; WM.metaT[chatId] = Date.now();
+  wmSave('names', WM.names); wmSave('meta', WM.meta); wmSave('metan', WM.metaN); }
+/* someone joined an encrypted group since its meta message was sent: they can't read the old one, so an admin's device sends it again */
+function wmMetaCheck() { for (const c of WM.chats) { if (!(c.kind === 'group' || (c.kind === 'channel' && !c.public)) || !wmAdmin(c) || !WM.names[c.id]) continue;
+  if (WM.metaN[c.id] == null) { WM.metaN[c.id] = c.count || 0; continue; }
+  if ((c.count || 0) > WM.metaN[c.id] && Date.now() - (WM.metaT[c.id] || 0) > 30e3) { WM.metaT[c.id] = Date.now(); wmMetaSend(c.id, {}).catch(() => {}); } else if ((c.count || 0) < WM.metaN[c.id]) WM.metaN[c.id] = c.count || 0; } }
+async function wmMetaFetch(c) { WM.metaTried = WM.metaTried || {}; if (WM.metaTried[c.id]) return; WM.metaTried[c.id] = 1;
+  const r = await apiM('GET', '/v1/msg/chats/' + c.id + '/messages?device=' + encodeURIComponent(WM.dev.id) + '&kind=meta'); if (r.messages[0]) { await wmOpen(r.messages[0]); wmPaintList(); wmPaintHead(); } }
+/* ---------- chat folders: encrypted with your identity, the same on all your devices ---------- */
+async function wmPrefsLoad() { const r = await apiM('GET', '/v1/msg/prefs'); if (!r.blob) { WM.prefs = WM.prefs || { v: 1, folders: [] }; return wmPaintList(); }
+  try { const p = await wmE().openForSelf(WM.id, r.blob); WM.prefs = { v: 1, folders: Array.isArray(p.folders) ? p.folders.slice(0, 20).map(f => ({ id: String(f.id).slice(0, 20), name: String(f.name || 'Folder').slice(0, 24), chats: Array.isArray(f.chats) ? f.chats.filter(x => typeof x === 'string').slice(0, 500) : [] })) : [] }; } catch (e) { WM.prefs = WM.prefs || { v: 1, folders: [] }; }
+  wmPaintList(); }
+async function wmPrefsSave() { await apiM('PUT', '/v1/msg/prefs', { blob: await wmE().sealForSelf(WM.id, WM.prefs) }); }
+function wmInFolder(c, f) { if (!f || f === 'all') return true; if (f === 'personal') return c.kind === 'dm' || c.kind === 'self'; if (f === 'groups') return c.kind === 'group'; if (f === 'channels') return c.kind === 'channel'; if (f === 'unread') return c.unread > 0;
+  const cf = ((WM.prefs && WM.prefs.folders) || []).find(x => x.id === f); return cf ? cf.chats.includes(c.id) : true; }
+function wmListChats() { const arch = WM.box === 'archived', f = WM.folder || 'all';
+  return WM.chats.filter(c => !!c.archived === arch && (arch || wmInFolder(c, f))).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (a.pinned && b.pinned ? a.pinned - b.pinned : 0) || wmAct(b) - wmAct(a)); }
+
+/* ---------- live: a WebSocket to the open chat; polling does the rest ---------- */
+function wmSockClose() { const S = WM && WM.ws; if (S) { S.closing = true; try { S.ws.close(); } catch (e) { } WM.ws = null; } }
+async function wmSock() {
+  if (!WM || WM.st !== 'ready' || WM.wsOff || !WM.open) return wmSockClose(); if (WM.ws && WM.ws.chat === WM.open) return; wmSockClose();
+  const chat = WM.open, S = WM.ws = { chat }; let t;
+  try { t = await apiM('POST', '/v1/msg/chats/' + chat + '/ws-ticket', { device: WM.dev.id }); } catch (e) { if (WM && WM.ws === S) WM.ws = null; return; }
+  if (!WM || WM.ws !== S) return;
+  const ws = S.ws = new WebSocket(location.origin.replace(/^http/, 'ws') + t.url);
+  ws.onmessage = e => { let ev; try { ev = JSON.parse(e.data); } catch (x) { return; } if (!WM || WM.open !== chat) return;
+    if (ev.t === 'message' || ev.t === 'edit' || ev.t === 'delete') wmLoad(chat); else if (ev.t === 'typing' || ev.t === 'read' || ev.t === 'chat' || ev.t === 'members') wmRefresh(); };
+  ws.onclose = e => { if (!WM || S.closing) return; if (WM.ws === S) WM.ws = null; if (e.code === 4003) return wmRefresh(true); if (e.code === 1006 && !S.opened) WM.wsFail = (WM.wsFail || 0) + 1; if ((WM.wsFail || 0) > 3) WM.wsOff = true; /* live updates are off here: polling */ else setTimeout(wmSock, 3000); };
+  ws.onopen = () => { S.opened = true; WM.wsFail = 0; }; }
+const WMT = { n: 0, typed: 0 };
+setInterval(() => { if (!auth.currentUser || document.hidden) return; WMT.n++;
+  if (WM && WM.st === 'ready') { if (wmShown() || WMT.n % 7 === 0) wmRefresh().catch(() => {}); if (wmShown() && WM.open && !WM.ws) wmSock(); else if (!wmShown() && WM.ws) wmSockClose(); }
+  else if (WMT.n % 20 === 1) wmUnreadFetch(); }, 3000);
+function wmUnreadFetch() { apiM('GET', '/v1/msg/unread').then(r => { WMU = (r.unread || 0) + (r.requests || 0); wmBadge(); }).catch(() => {}); }
+const wmShown = () => st.tab === 'messages' && !!document.getElementById('wm') && !st.acct && !st.cset;
+/* a card in the corner for a new message in a chat that isn't on screen (no push notifications) */
+function wmNotify() { const seen = WM.lastSeen || (WM.lastSeen = {}), base = !WM.ntBase; WM.ntBase = true;
+  for (const c of WM.chats.concat(WM.reqs)) { const l = c.last; if (!l) continue; const was = seen[c.id]; seen[c.id] = l.id;
+    if (base || was === l.id || l.sender === WM.uid || c.muted || l.kind !== 'msg') continue;
+    if (WM.open === c.id && wmShown() && !document.hidden) continue;
+    const p = wmP(l); if (!p || p.hidden || p.deleted) continue; wmCard(c, l, p); } }
+function wmCard(c, l, p) { let box = document.getElementById('wm-nt'); if (!box) { box = document.createElement('div'); box.id = 'wm-nt'; box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+  while (box.children.length >= 3) box.firstChild.remove();
+  const d = document.createElement('div'); d.className = 'wm-card'; d.dataset.chat = c.id;
+  d.innerHTML = '<button class="wm-cm" data-wm="ntopen" data-k="' + esc(c.id) + '">' + wmAv(c) + '<span><b>' + esc(wmName(c)) + (wmMulti(c) && c.kind !== 'channel' ? ' · ' + esc(wmWho(c, l.sender)) : '') + '</b><small>' + esc(c.state === 'request' ? 'Message request: ' + wmPreview(p) : wmPreview(p)) + '</small></span></button><button class="ib wm-cx" data-wm="ntclose" aria-label="Close">' + wi('x', 16) + '</button>';
+  box.appendChild(d); setTimeout(() => d.remove(), 9000); }
+
+/* ---------- the page ---------- */
+function wmPage(on) { const r = document.documentElement; r.classList.toggle('wm-page', !!on); r.classList.toggle('wm-conv', !!on && !!(WM && WM.st === 'ready' && WM.open)); }
+function wmHeadBtn() { if (!auth.currentUser || st.tab === 'messages') return ''; const n = wmUnreadN(); return '<button class="ib wm-hb" data-go="messages" aria-label="Messages' + (n ? ', ' + n + ' unread' : '') + '">' + I.chat + (n ? '<i class="wm-badge">' + (n > 99 ? '99+' : n) + '</i>' : '') + '</button>'; }
+function wmUnreadN() { if (!auth.currentUser) return 0; if (WM && WM.st === 'ready') return WM.chats.reduce((n, c) => n + (c.muted ? 0 : c.unread || 0), 0) + WM.reqs.length; return WMU; }
+function wmBadge() { const n = wmUnreadN(); document.querySelectorAll('[data-go="messages"]').forEach(b => { let i = b.querySelector('.wm-badge'); if (!n) { if (i) i.remove(); return; } if (!i) { i = document.createElement('i'); i.className = 'wm-badge'; b.appendChild(i); } i.textContent = n > 99 ? '99+' : String(n); }); }
+function wmRender() {
+  if (!auth.currentUser) { wmPage(false); V.innerHTML = header('Messages') + '<div class="signin"><h1>Messages</h1><p>Sign in to message people, privately and end-to-end encrypted.</p><button class="btn" id="si">Sign in with Google</button></div>'; $('#si').onclick = signIn; return; }
+  if (!wmE()) { V.innerHTML = header('Messages') + '<div class="empty">Encrypted messages aren’t available in this browser.</div>'; return; }
+  if (!WM || WM.uid !== auth.currentUser.uid) { wmInit(); }
+  wmPage(true); if (!document.getElementById('wm')) V.innerHTML = '<div class="wm" id="wm"><section class="wm-l" id="wm-l"></section><section class="wm-c" id="wm-c"></section></div>';
+  wmPaint(true); }
+function wmPaint(full) {
+  wmBadge(); const root = document.getElementById('wm'); if (!root || !WM) return;
+  document.documentElement.classList.toggle('wm-conv', WM.st === 'ready' && !!WM.open);
+  if (WM.st !== 'ready') { root.className = 'wm setup'; root.innerHTML = '<section class="wm-s">' + header('Messages') + wmSetupHTML() + '</section>'; wmWireSetup(); return; }
+  if (!document.getElementById('wm-l')) { root.innerHTML = '<section class="wm-l" id="wm-l"></section><section class="wm-c" id="wm-c"></section>'; }
+  root.className = 'wm' + (WM.open ? ' open' : ''); wmPaintList(); const ce = $('#wm-c'), c = WM.open && wmChat(WM.open);
+  if (full || !c || !ce || ce.dataset.chat !== wmConvKey(c)) wmPaintConv(); }
+function wmSetupHTML() { const M = WM, dev = THEME_DEV ? 'phone' : 'browser';
+  if (!M || M.st === 'busy') return '<div class="wm-setup"><span class="wm-spin big"></span><p>' + esc((M && M.busyText) || 'Opening your messages…') + '</p></div>';
+  if (M.st === 'err') return '<div class="wm-setup">' + wi('info', 40) + '<p>' + esc(M.err || 'Something went wrong') + '</p><button class="btn wm-main" data-wm="retry">Try again</button></div>';
+  if (M.st === 'new') return '<div class="wm-setup">' + wi('lock', 40) + '<h2>' + (M.resetting ? 'Reset your message keys' : 'Turn on encrypted messages') + '</h2><p>Messages are end-to-end encrypted: only you and the people you talk to can read them, not even Compass. This ' + dev + ' makes its own keys and keeps them here.</p><p>Choose a messages PIN (4 to 12 digits). You need it to read your messages on a new phone or computer.</p>'
+    + '<label class="wm-lab" for="wm-pin">Messages PIN</label><input class="wm-in" id="wm-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"><label class="wm-lab" for="wm-pin2">PIN again</label><input class="wm-in" id="wm-pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12">'
+    + '<p class="wm-err">' + esc(M.pinErr || '') + '</p><button class="btn wm-main" data-wm="setup">' + (M.resetting ? 'Reset and turn on' : 'Turn on messages') + '</button>' + (M.resetting ? '<button class="btn ghost" data-wm="unreset">Cancel</button>' : '') + '</div>';
+  const B = M.backup || {};
+  if (M.st === 'pin') return '<div class="wm-setup">' + wi('lock', 40) + '<h2>Unlock your messages</h2><p>Your account already has encrypted messages. Enter your messages PIN to read them on this ' + dev + '.</p><label class="wm-lab" for="wm-pinu">Messages PIN</label><input class="wm-in" id="wm-pinu" type="password" inputmode="numeric" autocomplete="current-password" maxlength="64">'
+    + '<p class="wm-err">' + esc(M.pinErr || '') + '</p><p class="wm-note2">' + esc(wmPl(B.triesLeft == null ? 10 : B.triesLeft, 'try', 'tries')) + ' left. After 10 wrong PINs the backup locks.</p><button class="btn wm-main" data-wm="unlock">Unlock</button><button class="btn ghost" data-wm="reset">Forgot your PIN?</button></div>';
+  return '<div class="wm-setup">' + wi('lock', 40) + '<h2>' + (B.exists ? 'Your message backup is locked' : 'No message backup') + '</h2><p>' + (B.exists ? 'Too many wrong PINs were tried, so the backup of your message keys is locked.' : 'Your messages were turned on on another device without a PIN backup, so this ' + dev + ' can’t read them.') + ' You can reset your message keys: you keep your chats and contacts, but messages sent before can’t be read anymore, on any device.</p>' + '<p class="wm-err">' + esc(M.pinErr || '') + '</p><button class="btn wm-main" data-wm="reset">Reset message keys</button></div>'; }
+function wmWireSetup() { const go = () => { const u = $('#wm-pinu'); if (u) return wmDo('unlock'); if ($('#wm-pin2')) wmDo('setup'); };
+  document.querySelectorAll('#wm .wm-in').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); }
+function wmPaintList() {
+  const el = $('#wm-l'); if (!el || !WM || WM.st !== 'ready') return; const box = WM.box, reqN = WM.reqs.length, archN = WM.chats.filter(c => c.archived).length, F = ((WM.prefs && WM.prefs.folders) || []);
+  let h = header(box === 'requests' ? 'Message requests' : box === 'archived' ? 'Archived chats' : 'Messages', box !== 'inbox' ? '<button class="ib" data-wm="box" data-k="inbox" aria-label="Back to your chats">' + wi('back') + '</button>' : '<button class="ib" data-wm="saved" aria-label="Saved Messages" title="Saved Messages">' + wi('book') + '</button><button class="ib" data-wm="new" aria-label="New message" title="New message">' + wi('edit') + '</button>');
+  if (box === 'inbox') { h += '<div class="chips wm-fold" role="tablist">' + WM_FOLD.concat(F.map(f => [f.id, f.name])).map(([k, l]) => '<button class="chip' + (WM.folder === k ? ' on' : '') + '" data-wm="folder" data-k="' + esc(k) + '" role="tab" aria-selected="' + (WM.folder === k) + '">' + esc(l) + '</button>').join('') + '<button class="chip" data-wm="folders" aria-label="New folder">+ Folder</button></div>';
+    if (reqN) h += '<button class="wm-reqb" data-wm="box" data-k="requests">' + wi('shield') + '<span><b>Message requests</b><small>' + wmPl(reqN, 'person wants', 'people want') + ' to message you</small></span><i class="wm-n">' + reqN + '</i></button>'; }
+  if (WM.banned) h += '<div class="wm-start warn">' + wi('ban', 15) + ' ' + esc(WM.banned) + '</div>';
+  const L = box === 'requests' ? WM.reqs.slice().sort((a, b) => wmAct(b) - wmAct(a)) : wmListChats();
+  h += '<div class="wm-rows">' + (L.length ? L.map(wmRow).join('') : '<div class="wm-empty">' + (box === 'requests' ? 'No message requests. People you don’t follow land here first.' : box === 'archived' ? 'No archived chats.' : WM.folder !== 'all' ? 'No chats here.' : 'No chats yet. Tap ' + wi('edit', 16) + ' to message someone.') + '</div>') + '</div>';
+  if (box === 'inbox' && archN) h += '<button class="wm-arch" data-wm="box" data-k="archived">' + wi('arch') + '<span>Archived chats (' + archN + ')</span></button>';
+  el.innerHTML = h; }
+function wmRow(c) { const p = c.last ? wmP(c.last) : null, typing = (c.members || []).some(m => m.typing);
+  const prev = typing ? 'typing…' : p ? ((c.last.sender === WM.uid && c.kind !== 'channel' ? 'You: ' : wmMulti(c) && c.kind !== 'channel' ? wmWho(c, c.last.sender) + ': ' : '') + wmPreview(p)) : c.state === 'request' ? 'Wants to message you' : c.kind === 'self' ? 'Notes only you can read' : 'No messages yet';
+  return '<div class="wm-row' + (WM.open === c.id ? ' on' : '') + '" data-chat="' + esc(c.id) + '"><button class="wm-rm" data-wm="open" data-k="' + esc(c.id) + '">' + wmAv(c) + '<span class="wm-rt"><b>' + esc(wmName(c)) + (wmPub(c) ? ' <i class="wm-pubt">Public</i>' : '') + '</b><small' + (typing ? ' class="wm-typ"' : '') + '>' + esc(prev) + '</small></span><span class="wm-rr"><time>' + (c.last ? esc(ago(c.last.at)) : '') + '</time><span>' + (c.muted ? wi('mute', 15) : '') + (c.unread ? '<i class="wm-n' + (c.muted ? ' mu' : '') + '">' + c.unread + '</i>' : c.pinned ? wi('pin', 15) : '') + '</span></span></button><button class="more" data-wm="rowmenu" data-k="' + esc(c.id) + '" aria-label="More for ' + esc(wmName(c)) + '">' + I.more + '</button></div>'; }
+function wmOpenChat(id) { WM.open = id; WM.search = null; wmPaint(true); wmSockClose(); wmLoad(id).then(() => wmSock()); const c = wmChat(id); if (c && c.kind === 'dm') wmKeys(id).then(() => wmPaintBody()).catch(() => {}); }
+function wmPaintConv() {
+  const el = $('#wm-c'); if (!el) return; const c = WM.open && wmChat(WM.open);
+  if (!c) { el.dataset.chat = ''; el.innerHTML = '<div class="wm-pick0">' + wi('chat', 44) + '<p>Pick a chat, or start a new one.</p><button class="btn" data-wm="new">New message</button></div>'; return; }
+  el.dataset.chat = wmConvKey(c);
+  el.innerHTML = '<header class="wm-ch" id="wm-ch"></header><div id="wm-pinb"></div><div id="wm-sq"></div><div class="wm-cb" id="wm-cb" role="log" aria-label="Messages"></div><div class="wm-bar" id="wm-bar"></div>' + wmComposer(c);
+  const t = $('#wm-text'); if (t) { t.value = WM.drafts[c.id] || ''; wmGrow(t);
+    t.oninput = () => { WM.drafts[c.id] = t.value; wmGrow(t); if (Date.now() - WMT.typed > 4000 && t.value) { WMT.typed = Date.now(); apiM('POST', '/v1/msg/chats/' + c.id + '/typing', {}).catch(() => {}); } };
+    t.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !THEME_DEV) { e.preventDefault(); wmSendNow(); } if (e.key === 'Escape') { if (WM.editing[c.id]) { delete WM.editing[c.id]; t.value = ''; wmPaintBar(); } else if (WM.reply[c.id]) wmTakeReply(c.id); } };
+    t.onpaste = e => { const f = [...(e.clipboardData && e.clipboardData.files || [])][0]; if (f) { e.preventDefault(); wmAttach(f); } }; }
+  wmPaintHead(); wmPaintPins(); wmPaintSearch(); wmPaintBody(true); wmPaintBar(); wmPaintPend(); }
+function wmComposer(c) {
+  if (c.state === 'request') { const o = wmOther(c), nm = wmMulti(c) ? 'You were added to this ' + (c.kind === 'channel' ? 'channel' : 'group') + '.' : (o.handle ? '@' + o.handle : 'Someone') + ' wants to message you.';
+    return '<div class="wm-reqbar"><p>' + esc(nm) + ' They won’t know you’ve seen it until you accept.</p><div><button class="btn" data-wm="accept">Accept</button><button class="btn ghost" data-wm="decline">Delete</button><button class="btn ghost danger" data-wm="block">Block</button></div></div>'; }
+  if (!wmCanPost(c)) return '<div class="wm-reqbar sub"><p>' + (wmPub(c) ? 'Public channel. Posts are signed but not end-to-end encrypted.' : 'Only admins post in this channel.') + '</p><div><button class="btn ghost" data-wm="mute">' + (c.muted ? 'Unmute' : 'Mute') + '</button></div></div>';
+  return '<div class="wm-comp"><button class="ib" data-wm="attach" aria-label="Attach">' + wi('plus', 22) + '</button><div class="wm-tw"><div id="wm-pend"></div><textarea id="wm-text" rows="1" placeholder="' + (c.kind === 'channel' ? 'Broadcast a post' : 'Message') + '" aria-label="Message" enterkeyhint="send"></textarea></div><button class="ib" id="wm-mic" data-wm="mic" aria-label="Record a voice message">' + wi('mic', 22) + '</button><button class="wm-send" data-wm="send" aria-label="Send">' + wi('send', 22) + '</button></div>'; }
+function wmGrow(t) { t.style.height = 'auto'; t.style.height = Math.min(160, t.scrollHeight + 2) + 'px'; }
+function wmPaintHead() {
+  const el = $('#wm-ch'), c = WM && WM.open && wmChat(WM.open); if (!el || !c) return;
+  const typing = (c.members || []).filter(m => m.typing), pub = wmPub(c);
+  const sub = typing.length ? (wmMulti(c) ? wmWho(c, typing[0].uid) + ' is typing…' : 'typing…') : pub ? 'Public channel · not end-to-end encrypted' : c.kind === 'self' ? 'Only you · end-to-end encrypted' : wmMulti(c) ? (c.kind === 'channel' ? wmPl(c.count || 0, 'subscriber') : wmPl(c.count || (c.members || []).length, 'member')) + ' · end-to-end encrypted' : (o => o.handle ? '@' + o.handle + ' · ' : '')(wmOther(c)) + 'end-to-end encrypted';
+  /* no call buttons on the web or the phone (owner): calls are a desktop feature */
+  el.innerHTML = '<button class="ib wm-back" data-wm="back" aria-label="Back to chats">' + wi('back') + '</button><button class="wm-chm" data-wm="info" aria-label="Chat info">' + wmAv(c) + '<span><b>' + esc(wmName(c)) + '</b><small class="' + (typing.length ? 'wm-typ' : pub ? 'wm-noe2e' : 'wm-e2e') + '">' + (typing.length ? '' : wi(pub ? 'globe' : 'lock', 13)) + ' ' + esc(sub) + '</small></span></button>' + (c.ttl ? '<span class="wm-ttlh" title="Messages disappear ' + wmTtlName(c.ttl) + ' after they’re sent">' + wi('timer', 18) + '</span>' : '') + '<button class="ib" data-wm="search" aria-label="Search this chat">' + wi('search') + '</button><button class="ib" data-wm="info" aria-label="Chat info">' + wi('info') + '</button>'; }
+const WM_LINK = /(compass:join\\/[A-Za-z0-9_-]{8,40}(?:#[A-Za-z0-9_-]{20,60})?|compass:channel\\/[A-Za-z0-9_]{5,32}|https?:\\/\\/[^\\s<>"]+\\/app\\?join=[A-Za-z0-9_-]{8,40}(?:#[A-Za-z0-9_-]{20,60})?)|(https:\\/\\/[^\\s<>"]+)/g;
+const wmText = t => esc(t).replace(WM_LINK, (m, j, u) => j ? '<button class="wm-jl" data-wm="joinlink" data-k="' + j + '">' + wi('link', 14) + ' ' + (/channel\\//.test(j) ? 'Open channel @' + j.split('/').pop() : 'Join by invite link') + '</button>' : '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>');
+const wmMark = (html, q) => { if (!q) return html; const re = new RegExp(esc(q).replace(/[.*+?^(){}|[\\]\\\\$]/g, '\\\\$&'), 'gi'); return html.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, t) => tag || t.replace(re, x => '<mark>' + x + '</mark>')); };
+function wmPaintBody(stick) {
+  const el = $('#wm-cb'), c = WM && WM.open && wmChat(WM.open); if (!el || !c) return; const s = WM.msgs[c.id];
+  const atBottom = stick || el.scrollTop + el.clientHeight > el.scrollHeight - 80, keepTop = el.scrollTop, oldH = el.scrollHeight;
+  if (!s || !s.loaded) { el.innerHTML = '<div class="wm-empty">' + (s && s.err ? esc(s.err) : '<span class="wm-spin"></span>') + '</div>'; return; }
+  const T = wmTally(s), now = Date.now(), Q = WM.search && WM.search.chat === c.id ? WM.search.q : '', chan = c.kind === 'channel', group = wmMulti(c), o = wmOther(c), out = []; let day = '', prev = null;
+  for (const m of s.list) { const p = wmP(m); if (!p || p.hidden || (m.expires && m.expires <= now)) continue; const mine = m.sender === WM.uid && !chan, d = wmDay(m.at);
+    if (d !== day) { out.push('<div class="wm-day"><span>' + esc(d) + '</span></div>'); day = d; prev = null; }
+    const first = !prev || prev.sender !== m.sender || m.at - prev.at > 5 * 60e3; prev = m;
+    out.push(wmBubble(m, p, { c, mine, first, group, chan, T, Q, o }));
+    if (p.img && (!WM.imgs[p.img.id] || WM.imgs[p.img.id] === 'gone')) setTimeout(() => wmImg(p.img, c.id), 0); }
+  for (const t of s.pending || []) out.push('<div class="wm-m me first pend' + (t.failed ? ' bad' : '') + '"><div class="wm-bub">' + (t.pend ? '<small class="wm-fw">' + wi('file', 14) + ' ' + esc(t.pend) + '</small>' : '') + (t.text ? '<span class="wm-t">' + wmText(t.text) + '</span>' : '') + '<span class="wm-meta"><time>' + (t.failed ? 'Not sent' : 'Sending…') + '</time></span></div></div>');
+  const start = wmPub(c) ? '<div class="wm-start pub">' + wi('globe', 15) + ' Public channel: not end-to-end encrypted. Posts are signed by the people who post, but anyone can read them.</div>'
+    : c.kind === 'self' ? '<div class="wm-start">' + wi('book', 15) + ' Saved Messages: notes and forwards only you can read, on all your devices. End-to-end encrypted.</div>'
+    : '<div class="wm-start">' + wi('lock', 15) + ' Messages are end-to-end encrypted. Only the people in this chat can read them.</div>';
+  const warn = c.kind === 'dm' && o.uid && WM.changed[o.uid] ? '<div class="wm-start warn">' + wi('shield', 15) + ' ' + esc(wmName(c)) + '’s security keys changed (a new device or a reset). <button class="wm-lnk" data-wm="safety">Check the safety number</button></div>' : '';
+  el.innerHTML = (s.more ? '<button class="btn ghost wm-older" data-wm="older">Load older messages</button>' : start) + warn + (c.ttl ? '<div class="wm-start">' + wi('timer', 15) + ' Messages disappear ' + wmTtlName(c.ttl) + ' after they’re sent.</div>' : '') + (out.length ? out.join('') : '<div class="wm-empty">' + (c.kind === 'self' ? 'Write yourself a note, or forward messages here.' : chan ? 'No posts yet.' : 'Say hi.') + '</div>');
+  if (WM.jumpTo) { const j = el.querySelector('.wm-m[data-id="' + WM.jumpTo + '"]'); WM.jumpTo = null; if (j) { j.scrollIntoView({ block: 'center' }); j.classList.add('flash'); setTimeout(() => j.classList.remove('flash'), 1600); } }
+  else if (WM.keepPos) { WM.keepPos = false; el.scrollTop = el.scrollHeight - oldH + keepTop; } else if (atBottom) el.scrollTop = el.scrollHeight; else el.scrollTop = keepTop; }
+function wmBubble(m, p, o) {
+  const c = o.c; let body;
+  if (p.deleted) body = '<i class="wm-faint">Message deleted</i>';
+  else if (p.bad) body = '<i class="wm-faint">This message couldn’t be decrypted on this device.</i>';
+  else { const parts = [];
+    if (p.fwd) parts.push('<small class="wm-fw">' + wi('fwd', 14) + ' Forwarded' + (p.fwd.name ? ' from <b>' + esc(p.fwd.name) + '</b>' : '') + '</small>');
+    if (p.reply) parts.push('<button class="wm-rq" data-wm="jump" data-k="' + esc(p.reply.id) + '"><b>' + esc(wmWho(c, p.reply.sender)) + '</b><span>' + esc(p.reply.snippet || 'Message') + '</span></button>');
+    if (p.img) { const u = WM.imgs[p.img.id], okU = u && !/^(busy|gone)$/.test(u); parts.push('<button class="wm-img' + (okU ? '' : ' busy') + '" data-wm="img" data-k="' + esc(p.img.id) + '"' + (p.img.w && p.img.h ? ' style="aspect-ratio:' + Math.max(.5, Math.min(2.4, p.img.w / p.img.h)).toFixed(3) + '"' : '') + ' aria-label="Picture">' + (okU ? '<img src="' + u + '" alt="Picture">' : u === 'gone' ? 'Picture unavailable' : '') + '</button>'); }
+    if (p.voice) parts.push(wmVoiceHTML(p.voice));
+    if (p.file) parts.push(wmFileHTML(p.file));
+    if (p.poll) parts.push(wmPollHTML(m, p, o.T.votes[m.id]));
+    if (p.text) parts.push('<span class="wm-t">' + wmMark(wmText(p.text), o.Q) + '</span>');
+    body = parts.join(''); }
+  const rx = o.T.rx[m.id], rxH = rx && rx.size ? '<div class="wm-rx">' + [...rx].map(([e, z]) => '<button class="wm-rc' + (z.has(WM.uid) ? ' on' : '') + '" data-wm="rx" data-k="' + esc(m.id) + '" data-e="' + esc(e) + '" aria-pressed="' + z.has(WM.uid) + '" aria-label="' + esc(e) + ' ' + z.size + '">' + e + '<b>' + z.size + '</b></button>').join('') + '</div>' : '';
+  let tick = ''; if (o.mine && c.kind === 'dm' && o.o.uid) { const read = (o.o.lastRead || 0) >= m.seq, del = (o.o.delivered || 0) >= m.seq; tick = '<i class="wm-tk' + (read ? ' read' : '') + '" title="' + (read ? 'Seen' : del ? 'Delivered' : 'Sent') + '" aria-label="' + (read ? 'Seen' : del ? 'Delivered' : 'Sent') + '">' + wi(read || del ? 'checks' : 'check', 15) + '</i>'; }
+  const meta = '<span class="wm-meta">' + (m.edited && !p.deleted ? '<i class="wm-ed">edited</i>' : '') + (o.chan && m.views ? '<i>' + wi('eye', 13) + ' ' + m.views + '</i>' : '') + (m.expires ? '<i title="Disappears">' + wi('timer', 13) + '</i>' : '') + '<time>' + esc(wmTime(m.at)) + '</time>' + tick + '</span>';
+  const pinned = (c.pins || []).includes(m.id), who = o.chan ? (o.first ? '<small class="wm-who">' + esc(wmName(c)) + '</small>' : '') : o.group && !o.mine && o.first ? '<small class="wm-who">' + esc(wmWho(c, m.sender)) + '</small>' : '';
+  return '<div class="wm-m' + (o.mine ? ' me' : '') + (o.first ? ' first' : '') + (pinned ? ' pinned' : '') + '" data-id="' + esc(m.id) + '">' + who + '<div class="wm-bub" data-wm="m" data-k="' + esc(m.id) + '">' + (pinned ? '<span class="wm-pinm" title="Pinned">' + wi('pin', 13) + '</span>' : '') + body + meta + '</div>' + rxH + '</div>'; }
+function wmVoiceHTML(v) { const on = WA.id === v.id, playing = on && !WA.a.paused, pct = on && WA.a.duration && isFinite(WA.a.duration) ? WA.a.currentTime / WA.a.duration : 0, s = WM.files[v.id], w = v.wave.length ? v.wave : Array(40).fill(30);
+  return '<span class="wm-voice' + (playing ? ' playing' : '') + '" data-aud="' + esc(v.id) + '"><button class="wm-ap" data-wm="play" data-k="' + esc(v.id) + '" aria-label="' + (playing ? 'Pause' : 'Play') + ' voice message">' + (s === 'busy' ? '<span class="wm-spin"></span>' : wi(playing ? 'pause' : 'play', 18)) + '</button><span class="wm-vw" aria-hidden="true">' + w.map((x, i) => '<i style="height:' + Math.max(14, x) + '%" class="' + (i / w.length < pct ? 'on' : '') + '"></i>').join('') + '</span><small>' + (s === 'gone' ? 'Unavailable' : wmFmt(on && WA.a.currentTime ? WA.a.currentTime : v.dur || 0)) + '</small><button class="wm-vs" data-wm="speed" aria-label="Playback speed ' + WA.speed + ' times">' + WA.speed + '×</button></span>'; }
+function wmFileHTML(f) { const s = WM.files[f.id];
+  if (f.kind === 'audio') { const on = WA.id === f.id, playing = on && !WA.a.paused, pct = on && WA.a.duration ? Math.min(100, WA.a.currentTime / WA.a.duration * 100) : 0;
+    return '<span class="wm-aud' + (playing ? ' playing' : '') + '" data-aud="' + esc(f.id) + '"><button class="wm-ap" data-wm="play" data-k="' + esc(f.id) + '" aria-label="' + (playing ? 'Pause' : 'Play') + ' ' + esc(f.name) + '">' + (s === 'busy' ? '<span class="wm-spin"></span>' : wi(playing ? 'pause' : 'play', 18)) + '</button><span class="wm-am"><b>' + esc(f.name) + '</b><small>' + (s === 'gone' ? 'Unavailable' : [(on && WA.a.currentTime ? wmFmt(WA.a.currentTime) + ' / ' : '') + (f.dur ? wmFmt(f.dur) : ''), wmBytes(f.size)].filter(Boolean).join(' · ')) + '</small><i class="wm-abar"><b style="width:' + pct.toFixed(1) + '%"></b></i></span><button class="ib sm" data-wm="fsave" data-k="' + esc(f.id) + '" aria-label="Download ' + esc(f.name) + '">' + wi('down', 18) + '</button></span>'; }
+  const ext = ((f.name.match(/\\.([a-z0-9]{1,6})$/i) || [0, 'file'])[1]).toUpperCase().slice(0, 4);
+  return '<span class="wm-file"><span class="wm-fi">' + wi('file', 26) + '<em>' + esc(ext) + '</em></span><span class="wm-am"><b>' + esc(f.name) + '</b><small>' + (s === 'gone' ? 'File unavailable' : esc(wmBytes(f.size))) + '</small></span><button class="ib sm" data-wm="fsave" data-k="' + esc(f.id) + '" aria-label="Download ' + esc(f.name) + '">' + (s === 'busy' ? '<span class="wm-spin"></span>' : wi('down', 18)) + '</button></span>'; }
+function wmAudPaint(id) { const f = wmFileById(id); if (!f) return; document.querySelectorAll('[data-aud="' + id + '"]').forEach(el => { const d = document.createElement('span'); d.innerHTML = f.kind === 'voice' ? wmVoiceHTML(f) : wmFileHTML(f); el.replaceWith(d.firstElementChild); }); }
+function wmPollHTML(m, p, votes) { const P = p.poll, mineV = (votes && votes.get(WM.uid)) || [], voted = mineV.length > 0, all = votes ? [...votes.values()].filter(v => v.length) : [], n = all.length, counts = P.opts.map((_, i) => all.filter(v => v.includes(i)).length), show = voted || m.sender === WM.uid;
+  return '<div class="wm-poll"><b>' + esc(P.q) + '</b><small>' + (P.multi ? 'Poll · choose any' : 'Poll') + ' · ' + wmPl(n, 'vote') + '</small>' + P.opts.map((op, i) => { const pct = n ? Math.round(counts[i] / n * 100) : 0, on = mineV.includes(i);
+    return '<button class="wm-po' + (on ? ' on' : '') + '" data-wm="vote" data-k="' + esc(m.id) + '" data-i="' + i + '" aria-pressed="' + on + '"><span class="wm-pb" style="width:' + (show ? pct : 0) + '%"></span><span class="wm-pt">' + (on ? wi('check', 16) : '<i class="wm-pr"></i>') + '<span>' + esc(op) + '</span></span>' + (show ? '<em>' + pct + '%</em>' : '') + '</button>'; }).join('') + (voted ? '<button class="wm-pu" data-wm="unvote" data-k="' + esc(m.id) + '">Take back my vote</button>' : '') + '</div>'; }
+function wmPaintBar() { const el = $('#wm-bar'); if (!el || !WM) return; const id = WM.open, rp = WM.reply[id], ed = WM.editing[id], R = WM.rec && WM.rec.chatId === id ? WM.rec : null;
+  el.innerHTML = R ? '<div class="wm-rec" role="status"><i class="wm-dot"></i><b id="wm-rect">' + wmFmt((Date.now() - R.t0) / 1000) + '</b><span>Recording…</span><button class="btn ghost" data-wm="reccancel">Cancel</button><button class="btn" data-wm="recsend">Send</button></div>'
+    : ed ? '<div class="wm-rp">' + wi('edit', 18) + '<span><b>Editing message</b><small>' + esc((ed.body.text || ed.p.text || '').slice(0, 120) || wmPreview(ed.p)) + '</small></span><button class="ib sm" data-wm="noedit" aria-label="Stop editing">' + wi('x', 16) + '</button></div>'
+    : rp ? '<div class="wm-rp">' + wi('reply', 18) + '<span><b>Reply to ' + esc(wmWho(wmChat(id), rp.sender)) + '</b><small>' + esc(rp.snippet || 'Message') + '</small></span><button class="ib sm" data-wm="noreply" aria-label="Don’t reply">' + wi('x', 16) + '</button></div>' : '';
+  el.classList.toggle('on', !!(R || ed || rp)); const mic = $('#wm-mic'); if (mic) mic.classList.toggle('rec', !!R); }
+function wmPaintPend() { const el = $('#wm-pend'); if (!el || !WM) return; const p = WM.pend[WM.open];
+  el.innerHTML = !p ? '' : '<div class="wm-pc">' + (p.kind === 'img' ? '<img src="' + p.url + '" alt="">' : '<span class="wm-fi sm">' + wi(p.kind === 'audio' ? 'song' : 'file', 20) + '</span>') + '<span><b>' + esc(p.kind === 'img' ? 'Photo' : p.name) + '</b><small>' + esc(wmBytes(p.size)) + ' · sent encrypted</small></span><button class="ib sm" data-wm="unpend" aria-label="Remove">' + wi('x', 16) + '</button></div>'; }
+async function wmPinned(c, id) { const m = wmMsg(c.id, id); if (m) return wmP(m); WM.pinCache = WM.pinCache || {}; if (WM.pinCache[id]) return WM.pinCache[id] === 'busy' ? null : WM.pinCache[id]; WM.pinCache[id] = 'busy';
+  const r = await apiM('GET', '/v1/msg/chats/' + c.id + '/messages?device=' + encodeURIComponent(WM.dev.id) + '&ids=' + encodeURIComponent(id)).catch(() => null), x = r && r.messages[0];
+  WM.pinCache[id] = x ? await wmOpen(x) : { deleted: true }; wmPaintPins(); return WM.pinCache[id]; }
+function wmPaintPins() { const el = $('#wm-pinb'); if (!el || !WM) return; const c = wmChat(WM.open), pins = (c && c.pins) || []; if (!pins.length) { el.innerHTML = ''; return; }
+  const i = ((WM.pinIdx || {})[c.id] || 0) % pins.length, id = pins[i], m = wmMsg(c.id, id), p = m ? wmP(m) : (WM.pinCache || {})[id]; if (!m && !p) wmPinned(c, id);
+  el.innerHTML = '<div class="wm-pinb"><button class="wm-pinj" data-wm="pinjump" data-k="' + esc(id) + '">' + wi('pin', 18) + '<span><b>Pinned message' + (pins.length > 1 ? ' ' + (i + 1) + ' of ' + pins.length : '') + '</b><small>' + esc(p && p !== 'busy' ? wmPreview(p) : '…') + '</small></span></button>' + (wmCanPin(c) ? '<button class="ib sm" data-wm="unpin" data-k="' + esc(id) + '" aria-label="Unpin">' + wi('x', 16) + '</button>' : '') + '</div>'; }
+function wmPaintSearch() { const el = $('#wm-sq'); if (!el || !WM) return; const S2 = WM.search && WM.search.chat === WM.open ? WM.search : null; if (!S2) { el.innerHTML = ''; return; }
+  if (!el.querySelector('#wm-q')) { el.innerHTML = '<div class="wm-search" role="search">' + wi('search', 18) + '<input id="wm-q" placeholder="Search this chat" autocomplete="off" aria-label="Search this chat"><span id="wm-qn" aria-live="polite"></span><button class="ib sm" data-wm="qprev" aria-label="Older match">' + wi('back', 16) + '</button><button class="ib sm" data-wm="qmore" aria-label="Search older messages too">' + wi('down', 16) + '</button><button class="ib sm" data-wm="qclose" aria-label="Close search">' + wi('x', 16) + '</button></div>';
+    const q = $('#wm-q'); q.oninput = () => wmSearchRun(q.value); q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); wmSearchGo(1); } if (e.key === 'Escape') wmDo('qclose'); }; setTimeout(() => q.focus(), 0); }
+  const n = $('#wm-qn'); if (n) n.textContent = !S2.q ? '' : S2.hits.length ? (S2.i + 1) + ' of ' + S2.hits.length : 'No matches'; }
+const wmSearchText = p => [p.text, p.file && p.file.name, p.poll && [p.poll.q].concat(p.poll.opts).join(' '), p.fwd && p.fwd.name].filter(Boolean).join(' ');
+function wmSearchRun(q) { const S2 = WM.search; if (!S2) return; S2.q = String(q || '').trim(); const s = WM.msgs[S2.chat], low = S2.q.toLowerCase(), now = Date.now();
+  S2.hits = !low ? [] : (s ? s.list : []).filter(m => { const p = wmP(m); return p && !p.hidden && !p.deleted && !p.bad && !(m.expires && m.expires <= now) && wmSearchText(p).toLowerCase().includes(low); }).map(m => m.id).reverse(); S2.i = 0;
+  if (S2.hits.length) WM.jumpTo = S2.hits[0]; wmPaintBody(); wmPaintSearch(); }
+function wmSearchGo(d) { const S2 = WM.search; if (!S2 || !S2.hits.length) return; S2.i = (S2.i + d + S2.hits.length) % S2.hits.length; WM.jumpTo = S2.hits[S2.i]; wmPaintBody(); wmPaintSearch(); }
+
+/* ---------- sheets: menus and forms ---------- */
+function wmSheet(html, title) { const s = $('#sheet'); s.hidden = false; s.innerHTML = '<div class="wm-sh"><div class="grab"></div>' + (title ? '<h3>' + esc(title) + '</h3>' : '') + html + '</div>'; s.onclick = e => { if (e.target === s) s.hidden = true; }; }
+const wmClose = () => { const s = $('#sheet'); if (s) s.hidden = true; };
+const wmSi = (a, ic, label, k, cls) => '<button class="si' + (cls ? ' ' + cls : '') + '" data-wm="' + a + '"' + (k != null ? ' data-k="' + esc(k) + '"' : '') + '>' + wi(ic) + '<span>' + esc(label) + '</span></button>';
+function wmMsgMenu(id) {
+  const c = wmChat(WM.open), m = wmMsg(WM.open, id), p = wmP(m); if (!c || !m || !p || p.deleted || p.bad) return;
+  const mine = m.sender === WM.uid, fresh = Date.now() - m.at < 24 * 3600e3, pinned = (c.pins || []).includes(id), modDel = wmMulti(c) && wmAdmin(c) && !mine;
+  let h = c.state === 'request' ? '' : '<div class="wm-emo" role="group" aria-label="React">' + WM_EMO.map(e => '<button data-wm="emo" data-k="' + esc(id) + '" data-e="' + e + '" aria-label="React ' + e + '">' + e + '</button>').join('') + '</div>';
+  if (wmCanPost(c) && c.state !== 'request') h += wmSi('reply', 'reply', 'Reply', id);
+  if (p.text) h += wmSi('copy', 'copy', 'Copy text', id);
+  h += wmSi('fwd', 'fwd', 'Forward…', id);
+  if (wmCanPin(c) && c.state !== 'request') h += wmSi('pin', 'pin', pinned ? 'Unpin' : 'Pin', id);
+  if (mine && fresh && !p.poll && !p.voice) h += wmSi('edit', 'edit', 'Edit', id);
+  h += wmSi('hide', 'trash', 'Delete for me', id);
+  if ((mine && fresh) || modDel) h += wmSi('del', 'trash', 'Delete for everyone', id, 'danger');
+  wmSheet(h); }
+function wmRowMenu(id) { const c = wmChat(id); if (!c) return; let h = '';
+  if (c.state !== 'request') { h += wmSi('cpin', 'pin', c.pinned ? 'Unpin from the top' : 'Pin to the top', id) + wmSi('carch', 'arch', c.archived ? 'Unarchive' : 'Archive', id) + wmSi('cmute', c.muted ? 'bell' : 'mute', c.muted ? 'Unmute' : 'Mute', id);
+    for (const f of ((WM.prefs && WM.prefs.folders) || [])) h += wmSi('cfold', 'fold', (f.chats.includes(id) ? 'Remove from ' : 'Add to ') + f.name, id + '|' + f.id); }
+  if (c.kind === 'dm') h += wmSi('cblock', 'ban', 'Block', id, 'danger');
+  if (c.kind !== 'self') h += wmSi('cleave', 'trash', c.kind === 'channel' ? 'Leave channel' : c.kind === 'group' ? 'Leave group' : 'Delete chat', id, 'danger');
+  wmSheet(h, wmName(c)); }
+function wmSure(title, text, label, run) { wmSheet('<p class="wm-p">' + esc(text) + '</p><div class="wm-btns"><button class="btn ghost" data-wm="close">Cancel</button><button class="btn danger" id="wm-sure">' + esc(label) + '</button></div>', title); $('#wm-sure').onclick = () => { wmClose(); Promise.resolve(run()).catch(e => toast(e.message || String(e))); }; }
+function wmPeopleBox(id, placeholder, onPick) { /* search people (/v1/search) into a list; tapping one calls onPick(handle) */
+  return { html: '<div class="wm-inrow">' + wi('search', 18) + '<input class="wm-in2" id="' + id + '" placeholder="' + esc(placeholder) + '" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="wm-ppl" id="' + id + '-r"></div>',
+    wire() { const i = $('#' + id), out = $('#' + id + '-r'); let t = 0;
+      i.oninput = () => { clearTimeout(t); const q = i.value.trim(); if (!q) { out.innerHTML = ''; return; } t = setTimeout(async () => { let L = []; try { L = (await api('/v1/search?type=users&q=' + encodeURIComponent(q))).users || []; } catch (e) { } if (i.value.trim() !== q) return;
+        out.innerHTML = L.filter(x => !x.me).slice(0, 8).map(x => '<button class="wm-pr0" data-h="' + esc(x.handle) + '">' + avHTML(x.avatar, x.name || x.handle, 'wm-av sm') + '<span><b>' + esc(x.name || x.handle) + '</b><small>@' + esc(x.handle) + (x.friend ? ' · Friends' : x.followsYou ? ' · Follows you' : '') + '</small></span></button>').join('') || '<p class="wm-p">No one found. Type their @username and press Enter.</p>';
+        out.querySelectorAll('[data-h]').forEach(b => b.onclick = () => onPick(b.dataset.h)); }, 220); };
+      i.onkeydown = e => { if (e.key === 'Enter' && i.value.trim()) { e.preventDefault(); onPick(i.value.trim().replace(/^@/, '')); } }; setTimeout(() => i.focus(), 50); } }; }
+function wmNewDm() { const P = wmPeopleBox('wm-to', 'Search people or type @username', h => wmStart(h)); wmSheet('<div class="wm-form">' + P.html + '<p class="wm-err" id="wm-err"></p></div>', 'New message'); P.wire(); }
+function wmNewGroup() { WM.gsel = WM.gsel || []; const paint = () => { const el = $('#wm-gsel'); if (el) el.innerHTML = WM.gsel.map(h => '<button class="chip on" data-gx="' + esc(h) + '">@' + esc(h) + ' ×</button>').join(''); el && el.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => { WM.gsel = WM.gsel.filter(x => x !== b.dataset.gx); paint(); }); };
+  const P = wmPeopleBox('wm-gto', 'Add people', h => { h = h.toLowerCase(); if (/^[a-z0-9_.]{2,20}$/.test(h) && !WM.gsel.includes(h)) WM.gsel.push(h); const i = $('#wm-gto'); i.value = ''; $('#wm-gto-r').innerHTML = ''; paint(); });
+  wmSheet('<div class="wm-form"><label class="wm-lab" for="wm-gname">Group name</label><input class="wm-in" id="wm-gname" maxlength="60" placeholder="Name your group"><label class="wm-lab">People</label><div class="wm-gsel" id="wm-gsel"></div>' + P.html + '<p class="wm-err" id="wm-err"></p><button class="btn wm-main" data-wm="mkgroup">Create group</button></div>', 'New group'); P.wire(); paint(); setTimeout(() => $('#wm-gname').focus(), 60); }
+function wmNewChan() { wmSheet('<div class="wm-form"><label class="wm-lab" for="wm-cname">Channel name</label><input class="wm-in" id="wm-cname" maxlength="64"><label class="wm-lab" for="wm-cabout">Description (optional)</label><textarea class="wm-in" id="wm-cabout" maxlength="500" rows="2"></textarea>'
+  + '<label class="wm-chk"><input type="checkbox" id="wm-cpub"><span><b>Public channel</b><small>Anyone can find it by its @username and read it. Public channels are not end-to-end encrypted. A private channel is, and people join it by invite link.</small></span></label><div id="wm-chw" hidden><label class="wm-lab" for="wm-chandle">Username</label><input class="wm-in" id="wm-chandle" maxlength="32" placeholder="mychannel" autocapitalize="off"></div>'
+  + '<p class="wm-err" id="wm-err"></p><button class="btn wm-main" data-wm="mkchan">Create channel</button></div>', 'New channel'); $('#wm-cpub').onchange = e => { $('#wm-chw').hidden = !e.target.checked; }; }
+function wmPollSheet() { wmSheet('<div class="wm-form"><label class="wm-lab" for="wm-pq">Question</label><input class="wm-in" id="wm-pq" maxlength="300"><label class="wm-lab">Choices</label><div id="wm-po">' + [1, 2].map(i => '<input class="wm-in wm-poi" maxlength="100" placeholder="Choice ' + i + '">').join('') + '</div><button class="btn ghost" id="wm-poadd">Add a choice</button><label class="wm-chk"><input type="checkbox" id="wm-pm"><span><b>Allow several answers</b></span></label><p class="wm-err" id="wm-err"></p><button class="btn wm-main" data-wm="mkpoll">Send poll</button></div>', 'New poll');
+  $('#wm-poadd').onclick = () => { const n = document.querySelectorAll('.wm-poi').length; if (n >= 10) return; const i = document.createElement('input'); i.className = 'wm-in wm-poi'; i.maxLength = 100; i.placeholder = 'Choice ' + (n + 1); $('#wm-po').appendChild(i); i.focus(); }; setTimeout(() => $('#wm-pq').focus(), 60); }
+function wmFwdSheet(id) { const L = WM.chats.filter(c => wmCanPost(c)).sort((a, b) => wmAct(b) - wmAct(a)).slice(0, 60);
+  wmSheet('<div class="wm-pick">' + L.map(c => '<label class="wm-fwr">' + wmAv(c, 'sm') + '<span>' + esc(wmName(c)) + '</span><input type="checkbox" data-fto="' + esc(c.id) + '"></label>').join('') + '</div><button class="btn wm-main" data-wm="fwdgo" data-k="' + esc(id) + '">Forward</button>', 'Forward to…'); }
+function wmFolderSheet() { wmSheet('<div class="wm-form"><label class="wm-lab" for="wm-fname">Folder name</label><input class="wm-in" id="wm-fname" maxlength="24"><label class="wm-lab">Chats in it</label><div class="wm-pick">' + WM.chats.map(c => '<label class="wm-fwr">' + wmAv(c, 'sm') + '<span>' + esc(wmName(c)) + '</span><input type="checkbox" data-fchat="' + esc(c.id) + '"></label>').join('') + '</div><button class="btn wm-main" data-wm="mkfold">Save folder</button>'
+  + (WM.folder && !WM_FOLD.some(x => x[0] === WM.folder) ? '<button class="btn ghost danger" data-wm="rmfold" data-k="' + esc(WM.folder) + '">Delete the folder “' + esc((WM.prefs.folders.find(f => f.id === WM.folder) || {}).name || '') + '”</button>' : '') + '</div>', 'New folder'); }
+/* chat info: people, roles, invite links, bans, the timer, mute, leave; for a DM: their profile, the safety number, block */
+async function wmInfo(id) { const c = wmChat(id); if (!c) return; WM.info = { id, invites: null, bans: null }; wmInfoPaint();
+  if (wmMulti(c) && wmAdmin(c)) { const [a, b] = await Promise.all([apiM('GET', '/v1/msg/chats/' + id + '/invites').catch(() => ({ invites: [] })), apiM('GET', '/v1/msg/chats/' + id + '/bans').catch(() => ({ bans: [] }))]); if (!WM.info || WM.info.id !== id) return; WM.info.invites = a.invites; WM.info.bans = b.bans; wmInfoPaint(); } }
+function wmInfoPaint() { const I0 = WM.info, c = I0 && wmChat(I0.id); if (!c) return; const adm = wmAdmin(c), pub = wmPub(c), canTtl = !wmMulti(c) || adm;
+  let h = '<div class="wm-info"><div class="wm-ih">' + wmAv(c, 'big') + '<h2>' + esc(wmName(c)) + '</h2><p class="' + (pub ? 'wm-noe2e' : 'wm-e2e') + '">' + wi(pub ? 'globe' : 'lock', 14) + ' ' + (pub ? 'Public channel · not end-to-end encrypted' : 'End-to-end encrypted') + '</p>' + (c.kind === 'dm' && wmOther(c).handle ? '<p>@' + esc(wmOther(c).handle) + '</p>' : '') + '</div>';
+  if (wmMulti(c)) { const about = pub ? c.about || '' : (WM.meta[c.id] || {}).about || '';
+    if (adm) h += '<label class="wm-lab" for="wm-iname">Name</label><input class="wm-in" id="wm-iname" maxlength="64" value="' + esc(wmName(c)) + '"><label class="wm-lab" for="wm-iabout">Description</label><textarea class="wm-in" id="wm-iabout" maxlength="500" rows="2">' + esc(about) + '</textarea><button class="btn ghost" data-wm="isave">Save</button>';
+    else if (about) h += '<p class="wm-p">' + esc(about) + '</p>'; }
+  if (c.kind === 'dm') h += wmSi('iprof', 'user', 'View profile', c.id) + wmSi('safety', 'shield', 'Safety number', c.id);
+  h += wmSi('mute', c.muted ? 'bell' : 'mute', c.muted ? 'Unmute' : 'Mute', c.id) + wmSi('search', 'search', 'Search this chat');
+  if (canTtl && c.kind !== 'self') h += '<h3>Disappearing messages</h3><div class="chips wm-ttl">' + WM_TTL.map(([v, l]) => '<button class="chip' + ((c.ttl || 0) === v ? ' on' : '') + '" data-wm="ttl" data-k="' + v + '">' + l + '</button>').join('') + '</div>';
+  if (wmMulti(c)) { const mem = c.members || [];
+    h += '<h3>' + (c.kind === 'channel' ? wmPl(c.count || mem.length, 'subscriber') + (mem.length < (c.count || 0) ? ' · admins shown' : '') : wmPl(c.count || mem.length, 'member')) + '</h3><div class="wm-mem">' + mem.map(x => { const me = x.uid === WM.uid, p = x.handle ? WM.people[x.handle] || {} : {}, can = adm && !me && x.handle && x.role !== 'owner' && (x.role !== 'admin' || c.role === 'owner'); if (x.handle) wmPerson(x.handle);
+      return '<div class="wm-mr">' + avHTML(p.avatar, p.name || x.handle || '?', 'wm-av sm') + '<span><b>' + esc(me ? 'You' : p.name || (x.handle ? '@' + x.handle : 'Someone')) + '</b><small>' + (x.handle ? '@' + esc(x.handle) : '') + (x.pending ? ' · invited' : '') + '</small></span>' + (x.role !== 'member' ? '<i class="wm-role">' + (x.role === 'owner' ? 'Owner' : 'Admin') + '</i>' : '') + (can ? '<button class="more" data-wm="mem" data-k="' + esc(x.handle) + '" aria-label="Manage @' + esc(x.handle) + '">' + I.more + '</button>' : '') + '</div>'; }).join('') + '</div>';
+    if (adm) { const P = wmPeopleBox('wm-add', 'Add people', h2 => wmDo('madd', h2)); h += '<h3>Add people</h3>' + P.html; I0.wireAdd = P.wire;
+      h += '<h3>Invite links</h3><div class="chips wm-invt">' + WM_INV.map(([v, l]) => '<button class="chip' + ((I0.ittl == null ? 7 * 864e5 : I0.ittl) === v ? ' on' : '') + '" data-wm="ittl" data-k="' + v + '">' + l + '</button>').join('') + '</div><button class="btn ghost" data-wm="invite">' + wi('link', 18) + ' New invite link</button>';
+      h += (I0.invites || []).map(v => { const key = (WM.ikeys || {})[v.code], link = wmLink(v.code, key); return '<div class="wm-inv"><span><b>' + esc(link) + '</b><small>' + wmPl(v.uses || 0, 'join') + (v.expires ? ' · until ' + esc(new Date(v.expires).toLocaleString()) : ' · no expiry') + (key || pub ? '' : ' · made on another device: shows no name') + '</small></span><button class="ib sm" data-wm="icopy" data-k="' + esc(link) + '" aria-label="Copy link">' + wi('copy', 16) + '</button><button class="ib sm" data-wm="irevoke" data-k="' + esc(v.code) + '" aria-label="Turn off link">' + wi('x', 16) + '</button></div>'; }).join('');
+      if ((I0.bans || []).length) h += '<h3>Banned</h3>' + I0.bans.map(b => '<div class="wm-mr"><span><b>' + esc(b.handle ? '@' + b.handle : 'Someone') + '</b></span><button class="btn ghost sm" data-wm="unban" data-k="' + esc(b.handle || '') + '">Unban</button></div>').join(''); } }
+  if (c.kind === 'dm') h += wmSi('cblock', 'ban', 'Block', c.id, 'danger');
+  if (c.kind !== 'self') h += wmSi('cleave', 'trash', c.kind === 'channel' ? 'Leave channel' : c.kind === 'group' ? 'Leave group' : 'Delete chat', c.id, 'danger');
+  const s = $('#sheet'), y = s.firstElementChild && !s.hidden ? s.firstElementChild.scrollTop : 0; wmSheet(h + '</div>'); if (s.firstElementChild) s.firstElementChild.scrollTop = y; if (I0.wireAdd) I0.wireAdd(); }
+async function wmSafety(chatId) { const c = wmChat(chatId || WM.open); if (!c) return; const o = wmOther(c), K = await wmKeys(c.id, true), m = K.list.members.find(x => x.uid === o.uid); if (!m || !m.identity) return toast('They have no message keys');
+  const n = wmE().formatSafetyNumber(await wmE().safetyNumber(WM.id.pub, m.identity)); delete WM.changed[o.uid];
+  wmSheet('<p class="wm-p">Compare these numbers with ' + esc(wmName(c)) + ', in person or on a call. If they match on both phones or computers, nobody is in the middle of your chat.</p><p class="wm-sn">' + esc(n) + '</p>', 'Safety number'); wmPaintBody(); }
+async function wmMemberAct(chatId, a, who) {
+  const run = async () => { if (a === 'admin' || a === 'member') await apiM('POST', '/v1/msg/chats/' + chatId + '/role', { who: '@' + who, role: a }); else await apiM('POST', '/v1/msg/chats/' + chatId + '/members/' + a, { who: '@' + who });
+    toast(a === 'admin' ? '@' + who + ' is an admin' : a === 'member' ? '@' + who + ' is no longer an admin' : a === 'ban' ? '@' + who + ' is banned' : a === 'unban' ? '@' + who + ' is unbanned' : '@' + who + ' was removed'); await wmRefresh(true); wmInfo(chatId); };
+  if (a === 'ban' || a === 'remove') return wmSure(a === 'ban' ? 'Ban @' + who + '?' : 'Remove @' + who + '?', a === 'ban' ? 'They are removed and can’t join again by link or be added back until you unban them.' : 'They are removed. They can join again with an invite link.', a === 'ban' ? 'Ban' : 'Remove', run);
+  return run(); }
+async function wmChatAct(a, id) { const c = wmChat(id); if (!c) return;
+  const run = async () => { await apiM('POST', '/v1/msg/chats/' + id + '/' + a, {});
+    if (a === 'accept') { WM.reqs = WM.reqs.filter(x => x.id !== id); c.state = 'inbox'; if (!WM.chats.some(x => x.id === id)) WM.chats.unshift(c); WM.box = 'inbox'; toast('Accepted'); }
+    else { WM.chats = WM.chats.filter(x => x.id !== id); WM.reqs = WM.reqs.filter(x => x.id !== id); if (WM.open === id) WM.open = null; if (WM.box === 'requests' && !WM.reqs.length) WM.box = 'inbox'; toast(a === 'block' ? 'Blocked' : a === 'leave' && wmMulti(c) ? 'You left' : 'Deleted'); }
+    wmClose(); wmPaint(true); wmRefresh(true); };
+  if (a === 'block') return wmSure('Block ' + wmName(c) + '?', 'They won’t be able to message you or see your posts, and you won’t see theirs. You can unblock them from their profile.', 'Block', run);
+  if (a === 'leave') return wmSure(c.kind === 'channel' ? 'Leave this channel?' : c.kind === 'group' ? 'Leave this group?' : 'Delete this chat?', c.kind === 'channel' ? 'You stop getting its posts. You can join again with its link.' : c.kind === 'group' ? 'You stop getting its messages. Someone in it can add you again.' : 'It goes from your list. If they write again, it comes back.', c.kind === 'group' ? 'Leave' : c.kind === 'channel' ? 'Leave' : 'Delete', run);
+  return run(); }
+async function wmPrefs(id, set) { const r = await apiM('POST', '/v1/msg/chats/' + id + '/prefs', set), c = wmChat(id); if (c) { c.pinned = r.pinned; c.archived = r.archived; }
+  if (set.archived !== undefined) { toast(set.archived ? 'Archived. New messages bring it back, unless it’s muted.' : 'Back in your chats'); if (set.archived && WM.open === id && WM.box !== 'archived') { WM.open = null; wmPaint(true); } } else toast(set.pinned ? 'Pinned to the top' : 'Unpinned'); wmPaintList(); }
+async function wmMute(id) { const c = wmChat(id); const r = await apiM('POST', '/v1/msg/chats/' + id + '/mute', { muted: !c.muted }); c.muted = r.muted; toast(c.muted ? 'Muted: no cards, and it isn’t counted in the badge' : 'Unmuted'); wmPaintList(); wmBadge(); if (WM.info) wmInfoPaint(); else wmPaintConv(); }
+
+/* ---------- everything you can tap ---------- */
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-wm]'); if (!b || !WM) return; e.preventDefault(); wmDo(b.dataset.wm, b.dataset.k, b).catch(x => toast(x.message || String(x))); });
+async function wmDo(a, k, b) {
+  const chat = WM.open, c = chat && wmChat(chat);
+  switch (a) {
+    case 'close': return wmClose();
+    case 'retry': return wmInit(true);
+    case 'setup': { const p1 = ($('#wm-pin') || {}).value || '', p2 = ($('#wm-pin2') || {}).value || ''; if (!/^\\d{4,12}$/.test(p1)) { WM.pinErr = 'Use 4 to 12 digits'; return wmPaint(); } if (p1 !== p2) { WM.pinErr = 'The two PINs aren’t the same'; return wmPaint(); } WM.pinErr = ''; return wmSetup(p1); }
+    case 'unlock': { const p = ($('#wm-pinu') || {}).value || ''; if (p.length < 4) { WM.pinErr = 'Enter your PIN'; return wmPaint(); } return wmRestore(p); }
+    case 'reset': return wmSure('Reset your message keys?', 'Messages sent before can’t be read anymore, on any device. People you talk to see that your keys changed. Your chats and contacts stay.', 'Reset', () => { WM.resetting = true; WM.st = 'new'; WM.pinErr = ''; wmPaint(); });
+    case 'unreset': WM.resetting = false; return wmInit(true);
+    case 'open': return wmOpenChat(k);
+    case 'back': WM.open = null; wmSockClose(); return wmPaint(true);
+    case 'box': WM.box = k; if (k === 'requests') wmRefresh(); return wmPaintList();
+    case 'folder': WM.folder = k; return wmPaintList();
+    case 'folders': return wmFolderSheet();
+    case 'mkfold': { const name = (($('#wm-fname') || {}).value || '').trim().slice(0, 24), chats = [...document.querySelectorAll('#sheet [data-fchat]:checked')].map(x => x.dataset.fchat); if (!name) return toast('Name the folder');
+      WM.prefs = WM.prefs || { v: 1, folders: [] }; if (WM.prefs.folders.length >= 10) return toast('You can have 10 folders'); const f = { id: 'f' + Date.now().toString(36), name, chats }; WM.prefs.folders.push(f); wmClose(); WM.folder = f.id; wmPaintList(); await wmPrefsSave(); return toast('Folder saved'); }
+    case 'rmfold': WM.prefs.folders = WM.prefs.folders.filter(f => f.id !== k); WM.folder = 'all'; wmClose(); wmPaintList(); return wmPrefsSave();
+    case 'cfold': { const [cid, fid] = k.split('|'), f = WM.prefs.folders.find(x => x.id === fid); if (!f) return; if (f.chats.includes(cid)) f.chats = f.chats.filter(x => x !== cid); else f.chats.push(cid); wmClose(); wmPaintList(); await wmPrefsSave(); return toast(f.chats.includes(cid) ? 'Added to ' + f.name : 'Removed from ' + f.name); }
+    case 'new': return wmSheet(wmSi('newdm', 'user', 'New message') + wmSi('newgroup', 'people', 'New group') + wmSi('newchan', 'chan', 'New channel') + wmSi('joinask', 'link', 'Join with an invite link') + wmSi('saved', 'book', 'Saved Messages'), 'New');
+    case 'newdm': return wmNewDm();
+    case 'newgroup': WM.gsel = []; return wmNewGroup();
+    case 'newchan': return wmNewChan();
+    case 'mkgroup': return wmGroup();
+    case 'mkchan': return wmMakeChannel();
+    case 'joinask': WM.join = null; return wmJoinPaint();
+    case 'joinlook': return wmJoinLook((($('#wm-jl') || {}).value || ''));
+    case 'joinlink': return wmJoinLook(k);
+    case 'joingo': return wmJoinGo();
+    case 'saved': wmClose(); return wmSaved();
+    case 'rowmenu': return wmRowMenu(k);
+    case 'cpin': wmClose(); return wmPrefs(k, { pinned: !wmChat(k).pinned });
+    case 'carch': wmClose(); return wmPrefs(k, { archived: !wmChat(k).archived });
+    case 'cmute': wmClose(); return wmMute(k);
+    case 'cblock': return wmChatAct('block', k);
+    case 'cleave': return wmChatAct('leave', k);
+    case 'accept': case 'decline': case 'block': return wmChatAct(a, chat);
+    case 'mute': return wmMute(chat || (WM.info && WM.info.id));
+    case 'ntopen': { const d = b.closest('.wm-card'); if (d) d.remove(); cdHide(); rClear(); st.tab = 'messages'; st.acct = false; st.open = null; st.proj = null; const cc = wmChat(k); WM.box = cc && cc.state === 'request' ? 'requests' : 'inbox'; WM.open = k; render(); return wmOpenChat(k); }
+    case 'ntclose': { const d = b.closest('.wm-card'); if (d) d.remove(); return; }
+  }
+  if (!c) return;
+  switch (a) {
+    case 'send': return wmSendNow();
+    case 'attach': return wmSheet(wmSi('pickfile', 'img', 'Photo or file (up to 25 MB)') + wmSi('song', 'song', 'Song from your library') + (c.kind !== 'self' ? wmSi('poll', 'poll', 'Poll') : ''), 'Send');
+    case 'pickfile': wmClose(); return wmPickFile();
+    case 'song': return wmSongSheet();
+    case 'songsend': return wmSongSend(k);
+    case 'poll': return wmPollSheet();
+    case 'mkpoll': { const q = (($('#wm-pq') || {}).value || '').trim(), opts = [...document.querySelectorAll('.wm-poi')].map(i => i.value.trim()).filter(Boolean), multi = !!(($('#wm-pm') || {}).checked);
+      if (!q || opts.length < 2) { $('#wm-err').textContent = 'Write a question and at least two choices'; return; } wmClose(); await wmSend(chat, { text: '', poll: { q, opts, multi } }); return wmLoad(chat); }
+    case 'unpend': { const p = WM.pend[chat]; if (p && p.url) URL.revokeObjectURL(p.url); delete WM.pend[chat]; return wmPaintPend(); }
+    case 'mic': return WM.rec ? wmRecStop(true) : wmRecStart();
+    case 'recsend': return wmRecStop(true);
+    case 'reccancel': return wmRecStop(false);
+    case 'noreply': return wmTakeReply(chat);
+    case 'noedit': { delete WM.editing[chat]; const t = $('#wm-text'); if (t) { t.value = ''; wmGrow(t); } return wmPaintBar(); }
+    case 'm': return wmMsgMenu(k);
+    case 'emo': wmClose(); return wmReact(chat, k, b.dataset.e);
+    case 'rx': return wmReact(chat, k, b.dataset.e);
+    case 'reply': wmClose(); return wmReplyStart(k);
+    case 'edit': wmClose(); return wmEditStart(k);
+    case 'copy': { wmClose(); const p = wmP(wmMsg(chat, k)); try { await navigator.clipboard.writeText(p.text); toast('Copied'); } catch (e) { toast('Couldn’t copy'); } return; }
+    case 'fwd': return wmFwdSheet(k);
+    case 'fwdgo': { const to = [...document.querySelectorAll('#sheet [data-fto]:checked')].map(x => x.dataset.fto); if (!to.length) return toast('Pick a chat'); wmClose(); return wmForward(chat, k, to); }
+    case 'pin': wmClose(); return wmPin(chat, k, !(c.pins || []).includes(k));
+    case 'unpin': return wmPin(chat, k, false);
+    case 'hide': wmClose(); return wmDelete(chat, k, false);
+    case 'del': return wmSure('Delete for everyone?', 'It goes from this chat for everyone in it, on all their devices. This can’t be undone.', 'Delete for everyone', () => wmDelete(chat, k, true));
+    case 'jump': return wmJump(k);
+    case 'pinjump': { const pins = c.pins || []; WM.pinIdx = WM.pinIdx || {}; WM.pinIdx[chat] = (((WM.pinIdx[chat] || 0) + 1) % Math.max(1, pins.length)); await wmJump(k); return wmPaintPins(); }
+    case 'older': return wmLoad(chat, true);
+    case 'vote': return wmVote(chat, k, +b.dataset.i);
+    case 'unvote': return wmVote(chat, k, 0, true);
+    case 'play': return wmPlay(k);
+    case 'speed': { WA.speed = WA.speed === 1 ? 1.5 : WA.speed === 1.5 ? 2 : 1; const f = WA.id && wmFileById(WA.id); if (f && f.kind === 'voice') WA.a.playbackRate = WA.speed; document.querySelectorAll('.wm-vs').forEach(x => { x.textContent = WA.speed + '×'; }); return; }
+    case 'fsave': return wmSaveFile(k);
+    case 'img': { const u = WM.imgs[k]; if (!u || /^(busy|gone)$/.test(u)) return; const d = document.createElement('div'); d.className = 'wm-iv'; d.innerHTML = '<img src="' + u + '" alt="Picture"><button class="ib" aria-label="Close">' + wi('x') + '</button>'; d.onclick = () => d.remove(); document.body.appendChild(d); return; }
+    case 'search': wmClose(); WM.search = { chat, q: '', hits: [], i: 0 }; return wmPaintSearch();
+    case 'qprev': return wmSearchGo(1);
+    case 'qmore': { const s = WM.msgs[chat]; let n = 0; while (s && s.more && n++ < 10) await wmLoad(chat, true); wmSearchRun(WM.search && WM.search.q); return toast(s && s.more ? 'Searched 10 more pages. Tap again for more.' : 'Searched the whole chat'); }
+    case 'qclose': WM.search = null; wmPaintSearch(); return wmPaintBody();
+    case 'info': return wmInfo(chat);
+    case 'safety': return wmSafety(chat);
+  }
+  const I0 = WM.info, ic = I0 && wmChat(I0.id); if (!ic) return;
+  switch (a) {
+    case 'iprof': wmClose(); return rGo('#/u/' + encodeURIComponent(wmOther(ic).handle));
+    case 'ttl': { const r = await apiM('POST', '/v1/msg/chats/' + ic.id + '/ttl', { ttl: +k }); ic.ttl = r.ttl; toast(r.ttl ? 'New messages disappear after ' + wmTtlName(r.ttl) : 'Disappearing messages are off'); wmInfoPaint(); return wmPaintConv(); }
+    case 'isave': { const name = (($('#wm-iname') || {}).value || '').trim().slice(0, 64), about = (($('#wm-iabout') || {}).value || '').trim().slice(0, 500); if (!name) return toast('Give it a name');
+      if (ic.public) Object.assign(ic, (await apiM('POST', '/v1/msg/chats/' + ic.id + '/profile', { title: name, about })).chat); else await wmMetaSend(ic.id, { name, about }); toast('Saved'); wmPaintList(); wmPaintHead(); return wmInfoPaint(); }
+    case 'mem': { const x = (ic.members || []).find(y => y.handle === k); if (!x) return; return wmSheet((ic.role === 'owner' ? wmSi('mrole', 'shield', x.role === 'admin' ? 'Remove as admin' : 'Make admin', k) : '') + wmSi('mremove', 'x', 'Remove from the ' + (ic.kind === 'channel' ? 'channel' : 'group'), k, 'danger') + wmSi('mban', 'ban', 'Ban', k, 'danger'), '@' + k); }
+    case 'mrole': { const x = (ic.members || []).find(y => y.handle === k); return wmMemberAct(ic.id, x && x.role === 'admin' ? 'member' : 'admin', k); }
+    case 'mremove': return wmMemberAct(ic.id, 'remove', k);
+    case 'mban': return wmMemberAct(ic.id, 'ban', k);
+    case 'unban': return wmMemberAct(ic.id, 'unban', k);
+    case 'madd': { const r = await apiM('POST', '/v1/msg/chats/' + ic.id + '/members', { add: ['@' + String(k).replace(/^@/, '')] }); toast(r.added.length ? 'Added' : 'Not added: ' + ((r.skipped[0] || {}).reason === 'no-keys' ? 'they haven’t turned on messages' : (r.skipped[0] || {}).reason === 'not-allowed' ? 'they don’t accept messages from you' : (r.skipped[0] || {}).reason || 'unknown')); await wmRefresh(true); return wmInfo(ic.id); }
+    case 'ittl': I0.ittl = +k; return wmInfoPaint();
+    case 'invite': { const E = wmE(); let preview = null, key = null;
+      if (!ic.public) { const card = await E.encryptAttachment(E.utf8(JSON.stringify({ name: WM.names[ic.id] || wmName(ic), about: (WM.meta[ic.id] || {}).about || '' }))); key = card.ref.k; preview = { blob: E.b64u(card.blob), size: card.ref.size, cs: card.ref.cs, hash: card.ref.hash }; }
+      const r = await apiM('POST', '/v1/msg/chats/' + ic.id + '/invites', { expires: (I0.ittl == null ? 7 * 864e5 : I0.ittl) || null, preview }); if (key) { WM.ikeys[r.code] = key; wmSave('ikeys', WM.ikeys); }
+      const link = wmLink(r.code, key); try { await navigator.clipboard.writeText(link); toast('Invite link made and copied'); } catch (e) { toast('Invite link made'); } return wmInfo(ic.id); }
+    case 'icopy': try { await navigator.clipboard.writeText(k); toast('Link copied'); } catch (e) { toast(k); } return;
+    case 'irevoke': await apiM('POST', '/v1/msg/chats/' + ic.id + '/invites/' + k + '/revoke', {}); toast('Link turned off'); return wmInfo(ic.id);
+  }
+}
+/* signing in: if this browser already holds message keys for the account, messages start (badge, cards) on every page */
+auth.onAuthStateChanged(async u => { if (!u) { wmSockClose(); WM = null; WMU = 0; wmBadge(); return; }
+  if (WMJ) { st.tab = 'messages'; render(); }
+  const have = await WDB.get('keys:' + u.uid).catch(() => null); if (have || st.tab === 'messages') wmInit(); else wmUnreadFetch(); });
+/* opened from an invite link: /app?join=<code>#<key> */
+(function () { const q = new URLSearchParams(location.search).get('join'); if (!q || !/^[A-Za-z0-9_-]{8,40}$/.test(q)) return; const key = (location.hash || '').replace(/^#/, ''); WMJ = { code: q, key: /^[A-Za-z0-9_-]{20,60}$/.test(key) ? key : null };
+  try { history.replaceState(null, '', location.pathname); } catch (e) { } st.tab = 'messages'; })();
 /* ===== bh-web-messages (end) ===== */
 auth.onAuthStateChanged(u => { if (u) { setTimeout(hubStart, 0); setTimeout(buyReturn, 0); } else hubStop(); st.mine = null; st.cloud = null; st.prof = null; st.folder = null; st.mineTried = false; st.pset = false; st.aed = false; st.aedS = null; st.postC = null; st.bmC = null; render(); if (u) loadProfile().then(p => { render(); const k = 'compass.askedName.' + u.uid; let asked = false; try { asked = !!localStorage.getItem(k); } catch (e) { } if (!p.username && !st.profErr && !asked) { try { localStorage.setItem(k, '1'); } catch (e) { } st.acct = true; render(); } }); });
 routeParse(); if (st.artist || st.openRouted) st.tab = 'store'; /* bh-artist-web: opened from a link to #/artist/<handle> (or #/u/<handle>) */
