@@ -308,6 +308,9 @@ async function outbound(req) {
   await shot(A, 'settings-notifications-1500');
   await A.w.click('#ntcard [data-k="msgToasts"]'); ok('settings: Message notifications switch off', await A.w.evaluate(() => S.prefs.msgToasts === false && document.querySelector('#ntcard [data-k="msgToasts"]').getAttribute('aria-checked') === 'false'));
   await bobSays('nobody sees this card'); await tick(A); await sleep(1500); ok('settings: off means no card (the count still shows)', await A.w.evaluate(() => !document.querySelector('#ntstack .ntc') && !!document.querySelector('#side .navbtn[data-view="social"] em')));
+  ok('sidebar: the Feed count is a "new" badge, and a sidebar redraw keeps it (bh-feed-earth)', await A.w.evaluate(() => { const n0 = document.querySelector('#side .navbtn[data-view="social"] em').textContent; renderSide(); const e = document.querySelector('#side .navbtn[data-view="social"] em'), cs = e && getComputedStyle(e);
+    return !!e && e.textContent === n0 && +n0 === socNavCount() && e.classList.contains('new') && parseFloat(cs.borderTopLeftRadius) >= 9 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && /new/.test(e.getAttribute('aria-label')); }));
+  ok('sidebar: Library\'s count is a small quiet badge, not a loose number', await A.w.evaluate(() => { const e = document.querySelector('#side .navbtn[data-view="library"] em'); if (!e) return true; const cs = getComputedStyle(e); return parseFloat(cs.borderTopLeftRadius) >= 9 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && !e.classList.contains('new'); }));
   await A.w.click('#ntcard [data-k="msgToasts"]'); ok('settings: back on', await A.w.evaluate(() => S.prefs.msgToasts === true));
   await A.w.evaluate(() => { S.prefs.dnd = true; save(); }); await bobSays('do not disturb'); await tick(A); await sleep(1500); ok('do not disturb: no cards', await A.w.evaluate(() => !document.querySelector('#ntstack .ntc')));
   await A.w.evaluate(() => { S.prefs.dnd = false; save(); });
@@ -323,6 +326,7 @@ async function outbound(req) {
   ok('card: a like pops up too, without Reply', await until(A, () => { const c = document.querySelector('#ntstack .ntc-soc'); return c && /liked your post/.test(c.textContent) && /Cara/.test(c.textContent) && !c.querySelector('[data-act="msg-ntreply"]'); }, null, 15000));
   ok('badge: messages and notifications add up on the Feed item', await A.w.evaluate(() => +(document.querySelector('#side .navbtn[data-view="social"] em') || {}).textContent === (UI.socBadge || 0) + (UI.socNotifN || 0) && UI.socNotifN >= 1));
   await shot(A, 'card-like-1500');
+  ok('card: solid enough to read on any glass (bh-feed-earth: at least 90% opaque, full-strength text)', await A.w.evaluate(() => { const c = document.querySelector('#ntstack .ntc-soc'), m = getComputedStyle(c).backgroundColor.match(/[\d.]+/g).map(Number), s = getComputedStyle(c.querySelector('.ntc-s') || c); return (m.length === 3 || m[3] >= .9) && s.color === getComputedStyle(c).color; }));
   await A.w.click('#ntstack .ntc-soc [data-act="msg-ntopen"]'); ok('card: Open on a like opens the post', await until(A, id => S.view === 'social' && socScr().k === 'post' && socScr().id === id, srvPost.id, 15000));
   await A.w.evaluate(() => socNav('notif')); ok('badge: looking at Notifications clears them', await until(A, () => !UI.socNotifN));
   ok('polling: nothing is asked while the window is hidden', await A.w.evaluate(async () => { const real = UI.tokTest.json; let n = 0; UI.tokTest.json = async (...a) => { n++; return real(...a); }; Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); UI.socUnAt = 0; UI.socNotifAt = 0; await socTick(); delete document.hidden; UI.tokTest.json = real; return n === 0; }));
@@ -388,8 +392,9 @@ async function outbound(req) {
   await A.w.click('#soc-fb .sr-people .sp-fol'); ok('search: Following asks before unfollowing', await until(A, () => UI.modal && UI.modal.kind === 'confirm')); await A.w.click('#modal [data-act="close-modal"]');
   await A.w.click('#soc-fh [data-act="soc-back"]'); ok('search: Back leaves the results', await until(A, () => socScr().k !== 'search'));
   await A.w.setViewportSize({ width: 1100, height: 700 }); await sleep(500);
-  ok('search: in a small window the sidebar has a search button that opens the full view', await A.w.evaluate(() => getComputedStyle(document.querySelector('.ss-qbtn')).display !== 'none' && getComputedStyle(document.querySelector('.soc-side .ss-qf')).display === 'none'));
-  await A.w.click('.ss-qbtn'); ok('search: its field takes the typing', await until(A, () => socScr().k === 'search' && document.activeElement && document.activeElement.id === 'soc-q2'));
+  ok('search: in a small window the bar has a search button that opens the full view', await A.w.evaluate(() => getComputedStyle(document.querySelector('#soc-fh .sfb-q')).display !== 'none' && getComputedStyle(document.querySelector('#soc-fh .ss-q')).display === 'none'));
+  await shot(A, 'bar-small-1100');
+  await A.w.click('#soc-fh .sfb-q'); ok('search: its field takes the typing', await until(A, () => socScr().k === 'search' && document.activeElement && document.activeElement.id === 'soc-q2'));
   await A.w.evaluate(() => { UI.soc.stack = []; socPaintFeed(); }); await A.w.setViewportSize({ width: 1500, height: 900 }); await sleep(400);
 
   /* signed out */
@@ -475,21 +480,35 @@ async function outbound(req) {
   await B.w.evaluate(() => openProfile(null, 'artist'));
   ok('stats: per song in the artist profile tab', await until(B, () => /Short Loop/.test((document.querySelector('.pfa-songs') || {}).textContent || '') && !!document.querySelector('.pfa-songs [data-act="sb-statsgo"]'), null, 15000));
   await shot(B, 'song-artist-tab-1500'); await B.w.evaluate(() => closeModal());
-  /* Explore and Notifications from the right sidebar */
-  await B.w.click('#soc-side [data-act="soc-nav"][data-k="notif"]');
+  /* ---------- big songs (bh-feed-earth): over 20 MB the app makes an MP3 for the post and keeps the original; listeners choose ---------- */
+  await bigSong({ A, B, TMP, db, mf, until, shot, pickFile });
+  await badges({ A, B, call, db, until, shot });
+  /* Explore and Notifications from the Feed panel's bar (bh-feed-earth: it was a sidebar on the right, like X's) */
+  await B.w.click('#soc-fh [data-act="soc-nav"][data-k="notif"]');
   ok('notifications: alice\'s follow shows for bob', await until(B, () => [...document.querySelectorAll('.nt')].some(x => /Alice Moreno/.test(x.textContent) && /followed you/.test(x.textContent)), null, 15000));
   await shot(B, 'notifications-1500');
-  await A.w.click('#soc-side [data-act="soc-nav"][data-k="explore"]');
+  await A.w.click('#soc-fh [data-act="soc-nav"][data-k="explore"]');
   ok('explore: latest posts and people to follow', await until(A, () => document.querySelectorAll('#soc-fb .po').length > 0 && /Latest posts/.test(document.querySelector('#soc-fb').textContent), null, 15000));
   await shot(A, 'explore-1500');
-  await A.w.click('#soc-side [data-act="soc-nav"][data-k="home"]'); await until(A, () => !!document.querySelector('#soc-text'));
+  await A.w.click('#soc-fh [data-act="soc-nav"][data-k="home"]'); await until(A, () => !!document.querySelector('#soc-text'));
 
   /* ---------- panels: swap by dragging a header, stack, and the right sidebar ---------- */
-  ok('panels: the sidebar sits on the right of the canvas, the app sidebar stays on the left', await A.w.evaluate(() => { const s = document.querySelector('#soc-side').getBoundingClientRect(), c = document.querySelector('.soc-canvas').getBoundingClientRect(), app = document.querySelector('#side').getBoundingClientRect(); return s.left > c.right - 1 && app.right <= c.left + 1; }));
-  ok('panels: the account row is at the bottom of the social sidebar, the floating account button is hidden', await A.w.evaluate(() => { const me = document.querySelector('#soc-side .ss-me').getBoundingClientRect(), side = document.querySelector('#soc-side').getBoundingClientRect(); return me.bottom > side.bottom - 80 && getComputedStyle(document.querySelector('#acctchip')).display === 'none'; }));
-  await A.w.dragAndDrop('#soc-fh h1', '#soc-mslot .sm-tabs');
+  ok('bar: no X-style sidebar (no big Post button, no account row): the panels take the page\'s width', await A.w.evaluate(() => { const c = document.querySelector('.soc-canvas').getBoundingClientRect(), m = document.querySelector('#main').getBoundingClientRect(), app = document.querySelector('#side').getBoundingClientRect(); return !document.querySelector('#soc-side, .ss-post, .ss-me, .ss-nav') && c.right > m.right - 40 && app.right <= c.left + 1; }));
+  ok('bar: Home, Explore and Notifications in a segmented switch; search, write, Bookmarks, Messages, your profile and More as small buttons', await A.w.evaluate(() => { const seg = [...document.querySelectorAll('#soc-fh .sfb-seg > button')].map(b => b.dataset.k).join(), ib = [...document.querySelectorAll('#soc-fh .sfb-ib')].map(b => b.dataset.k); return seg === 'home,explore,notif' && document.querySelector('#soc-fh .sfb-seg > button.on').dataset.k === 'home' && ['post', 'bookmarks', 'msg', 'profile', 'more'].every(k => ib.includes(k)) && !!document.querySelector('#soc-fh .search #soc-q'); }));
+  ok('bar: every button has a name (title and label) for the keyboard and screen readers', await A.w.evaluate(() => [...document.querySelectorAll('#soc-fh button')].every(b => (b.getAttribute('aria-label') || b.textContent.trim()) && b.tabIndex >= 0)));
+  await A.w.focus('#soc-fh .sfb-seg [data-k="explore"]'); await A.w.keyboard.press('Enter');
+  ok('bar: the switch works from the keyboard', await until(A, () => socScr().k === 'explore' && document.querySelector('#soc-fh .sfb-seg > button.on').dataset.k === 'explore'));
+  await A.w.evaluate(() => act('soc-nav', { dataset: { k: 'home' } })); await until(A, () => !!document.querySelector('#soc-text'));
+  await A.w.evaluate(() => { const t = document.querySelector('#soc-text'); t.blur(); document.querySelector('#soc-fs').scrollTop = 400; }); await A.w.click('#soc-fh .sfb-ib[data-k="post"]');
+  ok('bar: the write button scrolls up to the composer and puts the cursor in it', await until(A, () => document.activeElement && document.activeElement.id === 'soc-text' && document.querySelector('#soc-fs').scrollTop === 0));
+  await A.w.click('#soc-fh .sfb-ib[data-k="more"]');
+  ok('bar: More has the panel layouts, Refresh and Settings', await until(A, () => { const t = (document.querySelector('#ctx') || {}).textContent || ''; return /Side by side/.test(t) && /Stacked/.test(t) && /Swap feed and messages/.test(t) && /Refresh the feed/.test(t) && /Settings/.test(t); }));
+  await A.w.keyboard.press('Escape'); await A.w.evaluate(() => closeCtx());
+  ok('bar: the app\'s own account button is back, in the top-right panel header and clear of its buttons', await A.w.evaluate(() => { const ch = document.querySelector('#acctchip'), r = ch.getBoundingClientRect(), h = document.querySelector('.soc-h.soc-corner'); if (getComputedStyle(ch).display === 'none' || !h || h.id !== 'soc-mh') return false; const hr = h.getBoundingClientRect(); return r.top >= hr.top && r.bottom <= hr.bottom && [...h.querySelectorAll('button')].every(b => b.getBoundingClientRect().right <= r.left - 4); }));
+  await A.w.dragAndDrop('#soc-fh', '#soc-mslot .sm-tabs', { sourcePosition: { x: 5, y: 8 } });
   ok('panels: dragging the feed header onto Messages swaps them', await until(A, () => socLay().first === 'msg' && document.querySelector('.soc-msg').getBoundingClientRect().left < document.querySelector('.soc-feed').getBoundingClientRect().left));
   await shot(A, 'swapped-1500');
+  ok('panels: swapped, the account button moves to the feed\'s bar (now top right)', await A.w.evaluate(() => document.querySelector('#soc-fh').classList.contains('soc-corner') && !document.querySelector('#soc-mh').classList.contains('soc-corner')));
   await A.w.evaluate(() => socLaySet('stack')); await sleep(400);
   ok('panels: stacked, one above the other', await A.w.evaluate(() => { const a = document.querySelector('.soc-msg').getBoundingClientRect(), b = document.querySelector('.soc-feed').getBoundingClientRect(); return document.querySelector('.soc').dataset.mode === 'stack' && Math.abs(a.left - b.left) < 2 && a.bottom <= b.top + 1; }));
   await shot(A, 'stacked-1500');
@@ -597,8 +616,9 @@ async function socialX({ A, B, wire, go, until, shot, call, db, U, fresh }) {
   await A.w.click(`#soc-fb .po[data-post="${deePost.id}"] .po-act.bm`);
   ok('x bookmark: the button fills', await until(A, id => document.querySelector(`#soc-fb .po[data-post="${id}"] .po-act.bm`).classList.contains('on'), deePost.id));
   ok('x bookmark: saved on the server, privately', !!(await db.prepare("SELECT 1 x FROM bookmarks WHERE uid = 'ua' AND post = ?").bind(deePost.id).first()));
-  ok('x bookmark: Bookmarks in the Feed sidebar', await A.w.evaluate(() => !!document.querySelector('#soc-side .ss-i[data-k="bookmarks"]')));
-  await A.w.click('#soc-side .ss-i[data-k="bookmarks"]');
+  ok('x bookmark: Bookmarks in the Feed panel\'s bar', await A.w.evaluate(() => !!document.querySelector('#soc-fh .sfb-ib[data-k="bookmarks"]')));
+  await A.w.click('#soc-fh .sfb-ib[data-k="bookmarks"]');
+  ok('x bookmark: its button shows it is the one open', await until(A, () => document.querySelector('#soc-fh .sfb-ib[data-k="bookmarks"]').getAttribute('aria-pressed') === 'true'));
   ok('x bookmark: the Bookmarks screen lists it, says only you see it, and has no Back button (sidebar root)', await until(A, id => socScr().k === 'bookmarks' && !!document.querySelector(`#soc-fb .po[data-post="${id}"]`) && /Only you can see/.test(document.querySelector('#soc-fb').textContent) && !document.querySelector('#soc-fh [data-act="soc-back"]') && /Bookmarks/.test(document.querySelector('#soc-fh h1').textContent), deePost.id));
   await snap(A, 'bookmarks');
   await A.w.click(`#soc-fb .po[data-post="${deePost.id}"] .po-act.bm`);
@@ -636,7 +656,7 @@ async function socialX({ A, B, wire, go, until, shot, call, db, U, fresh }) {
   await A.w.click(`#soc-fb .po[data-post="${mentionId}"] .po-tag[data-k="beattape"]`);
   ok('x hashtag: tapping #BeatTape opens Search on Posts with posts that carry it', await until(A, id => { const s = socScr(); return s.k === 'search' && s.tab === 'posts' && s.q === '#beattape' && !!document.querySelector(`#soc-fb .po[data-post="${id}"]`) && document.querySelectorAll('#soc-fb .po[data-post]').length === 1; }, mentionId));
   await snap(A, 'hashtag-search');
-  await A.w.click('#soc-side .ss-i[data-k="explore"]');
+  await A.w.click('#soc-fh [data-act="soc-nav"][data-k="explore"]');
   ok('x trending: Explore shows Trending, #livemusic first (alice and dee posted it)', await until(A, () => { const t = [...document.querySelectorAll('#soc-fb .tr-i b')].map(b => b.textContent); return t[0] === '#livemusic' && t.includes('#beattape') && /2 people posting/.test(document.querySelector('#soc-fb .tr-i').textContent); }));
   await snap(A, 'trending', async () => { await ev(A, () => { document.querySelector('#soc-fs').scrollTop = 0; }); });
   await A.w.click('#soc-fb .tr-i[data-k="livemusic"]'); ok('x trending: a trend opens its posts', await until(A, () => socScr().k === 'search' && socScr().q === '#livemusic' && document.querySelectorAll('#soc-fb .po[data-post]').length >= 2));
@@ -732,4 +752,89 @@ async function socialX({ A, B, wire, go, until, shot, call, db, U, fresh }) {
   ok('x notifications: alice sees "reposted your post" and "quoted your post"', await until(A, () => { const t = [...document.querySelectorAll('#soc-fb .nt')].map(x => x.textContent).join(' | '); return /reposted your post/.test(t) && /quoted your post/.test(t) && /Saving this thread/.test(t); }, null, 20000));
   await snap(A, 'notifications', async () => { await ev(A, () => socNav('notif')); await until(A, () => !!document.querySelector('#soc-fb .nt')); });
   await home(A, 'foryou');
+}
+
+/* ---------- bh-feed-earth: a song over 20 MB. Bob posts a 22 MB WAV: the app makes a 320 kbps MP3 for the post (with progress) and uploads
+   the WAV as the post's private original. Alice downloads: a menu asks Original (lossless) or Compressed (MP3), each with its size. ---------- */
+async function bigSong({ A, B, TMP, db, mf, until, shot, pickFile }) {
+  const n = 44100 * 125, wavB = Buffer.alloc(44 + n * 4); wavB.write('RIFF', 0); wavB.writeUInt32LE(36 + n * 4, 4); wavB.write('WAVE', 8); wavB.write('fmt ', 12); wavB.writeUInt32LE(16, 16); wavB.writeUInt16LE(1, 20); wavB.writeUInt16LE(2, 22);
+  wavB.writeUInt32LE(44100, 24); wavB.writeUInt32LE(44100 * 4, 28); wavB.writeUInt16LE(4, 32); wavB.writeUInt16LE(16, 34); wavB.write('data', 36); wavB.writeUInt32LE(n * 4, 40);
+  for (let i = 0; i < n; i++) { const t = i / 44100, v = Math.round(Math.sin(t * 2 * Math.PI * (220 + 110 * Math.sin(t / 3))) * 7000 + Math.sin(t * 2 * Math.PI * 660) * 1500); wavB.writeInt16LE(v, 44 + i * 4); wavB.writeInt16LE(Math.round(v * .8), 46 + i * 4); }
+  const big = path.join(TMP, 'Long Mix.wav'); fs.writeFileSync(big, wavB);
+  ok('big song: the test WAV is over 20 MB', wavB.length > 20 * 1024 * 1024, wavB.length);
+  await B.w.evaluate(() => { UI.soc.stack = []; S.socFull = ''; save(); renderMain(); socPaintFeed(); document.querySelector('#soc-fs').scrollTop = 0; }); await sleep(400);
+  ok('big song: picked', await pickFile(B, big) && await until(B, () => (document.querySelector('#soc-stitle') || {}).value === 'Long Mix'));
+  ok('big song: it says it is being made into an MP3, with progress', await until(B, () => /Compressing to MP3 \(320 kbps\)/.test((document.querySelector('.scs-up') || {}).textContent || '') && /being made into an MP3/.test((document.querySelector('.scs-big') || {}).textContent || ''), null, 15000));
+  await shot(B, 'big-compressing-1500');
+  ok('big song: done: the post plays a 320 kbps MP3 under 20 MB, the original is kept', await until(B, () => { const g = UI.soc.draft.song; return g && g.small && g.small.size < 20 * 1024 * 1024 && g.kbps === 320 && /The post plays an MP3 \(320 kbps/.test((document.querySelector('.scs-big') || {}).textContent || '') && !document.querySelector('.scs-up'); }, null, 180000),
+    await B.w.evaluate(() => { const g = UI.soc.draft.song || {}; return { small: g.small && g.small.size, kbps: g.kbps, err: g.shrinkErr }; }));
+  ok('big song: the MP3 is a real MP3 the app can play', await B.w.evaluate(async () => { const g = UI.soc.draft.song, u = new Uint8Array(await g.small.slice(0, 4).arrayBuffer()); const ok1 = (u[0] === 0x49 && u[1] === 0x44 && u[2] === 0x33) || (u[0] === 0xff && (u[1] & 0xe0) === 0xe0);
+    const b = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(await g.small.arrayBuffer()); return ok1 && Math.abs(b.duration - 125) < 1.5; }));
+  await B.w.click('#soc-sdl'); ok('big song: downloads switched on (they choose the original or the MP3)', await B.w.evaluate(() => UI.soc.draft.song.dl === true && /choose the original or the MP3/.test(document.querySelector('.scs-dl').textContent)));
+  await shot(B, 'big-ready-1500');
+  await B.w.click('#soc-text'); await B.w.fill('#soc-text', 'The long mix, lossless if you want it.'); await B.w.click('[data-act="soc-post"]:not([data-reply="1"])');
+  ok('big song: uploading the original shows progress too', await until(B, () => /Uploading the (song|original)/.test((document.querySelector('.scs-up') || {}).textContent || ''), null, 20000));
+  ok('big song: posted', await until(B, () => { const b = document.querySelector('#soc-fb .po .sbx'); return b && /Long Mix/.test(b.textContent) && !document.querySelector('.scs'); }, null, 120000));
+  const row = await db.prepare("SELECT id, song FROM posts WHERE uid = 'ub' AND song IS NOT NULL ORDER BY created DESC").first(), sg = JSON.parse(row.song);
+  ok('big song: on the server, the MP3 plays and the WAV is the private original', sg.type === 'audio/mpeg' && sg.size < 20 * 1024 * 1024 && sg.dl === true && sg.orig && sg.orig.size === wavB.length && sg.orig.type === 'audio/wav' && /^orig\/songs\/ub\//.test(sg.orig.key) && /^pub\/songs\/ub\/.+\.mp3$/.test(sg.key), sg);
+  const R2 = await mf.getR2Bucket('FILES'), o = await R2.get(sg.orig.key), ob = Buffer.from(await o.arrayBuffer());
+  ok('big song: the original in R2 is the untouched file', ob.length === wavB.length && ob.equals(wavB));
+  /* alice downloads */
+  await A.w.evaluate(() => { window.__saved = []; window.claude = { use: async name => name === 'downloads' ? { save: async ({ filename, data }) => { window.__saved.push({ filename, size: data.size, head: Array.from(new Uint8Array(await data.slice(0, 4).arrayBuffer())) }); return { status: 'saved' }; } } : null };
+    UI.soc.stack = []; S.socFull = ''; S.socTab = 'foryou'; save(); renderMain(); UI.soc.feed.at = 0; socFeedLoad(); });
+  ok('big song: alice sees it with a Download button', await until(A, id => !!document.querySelector(`#soc-fb .sbx[data-song="${id}"] [data-act="sb-dl"]`), row.id, 20000));
+  ok('big song: a song that doesn\'t allow downloads has none', await A.w.evaluate(id => [...document.querySelectorAll('#soc-fb .sbx')].filter(b => b.dataset.song !== id).every(b => !b.querySelector('[data-act="sb-dl"]')), row.id));
+  await A.w.evaluate(id => document.querySelector(`#soc-fb .sbx[data-song="${id}"]`).scrollIntoView({ block: 'center' }), row.id); await sleep(300);
+  await A.w.click(`#soc-fb .sbx[data-song="${row.id}"] [data-act="sb-dl"]`);
+  const mb = x => (x / 1048576).toFixed(1) + ' MB';
+  ok('big song: Download asks: Original (lossless) or Compressed (MP3), with their sizes', await until(A, ([a, b]) => { const t = [...document.querySelectorAll('#ctx .ctx-i')].map(x => x.textContent.trim()); return t.length === 2 && t[0] === `Original (lossless, ${a})` && t[1] === `Compressed (MP3, ${b})`; }, [mb(wavB.length), mb(sg.size)]),
+    await A.w.evaluate(() => [...document.querySelectorAll('#ctx .ctx-i')].map(x => x.textContent.trim())));
+  await shot(A, 'big-download-choice-1500');
+  await A.w.click('#ctx .ctx-i[data-k$="|song"]');
+  ok('big song: Compressed saves the MP3', await until(A, n => window.__saved.length === 1 && window.__saved[0].filename === 'Long Mix.mp3' && window.__saved[0].size === n, sg.size, 30000), await A.w.evaluate(() => window.__saved));
+  await A.w.click(`#soc-fb .sbx[data-song="${row.id}"] [data-act="sb-dl"]`); await until(A, () => !!document.querySelector('#ctx .ctx-i[data-k$="|original"]'));
+  await A.w.click('#ctx .ctx-i[data-k$="|original"]');
+  ok('big song: Original saves the untouched WAV', await until(A, n => window.__saved.length === 2 && window.__saved[1].filename === 'Long Mix.wav' && window.__saved[1].size === n && String.fromCharCode(...window.__saved[1].head) === 'RIFF', wavB.length, 60000), await A.w.evaluate(() => window.__saved));
+  /* a small song with downloads off: the artist's own box still offers it to the artist (one file, no menu) */
+  ok('big song: the artist can download his own songs even with downloads off', await B.w.evaluate(() => [...document.querySelectorAll('#soc-fb .sbx')].every(b => !!b.querySelector('[data-act="sb-dl"]'))));
+  ok('big song: someone blocked gets no file: the server refuses the link', await (async () => { await db.prepare("INSERT INTO blocks (uid, blocked, at) VALUES ('ub', 'ua', ?)").bind(Date.now()).run(); const r = await A.w.evaluate(id => srvJson('POST', '/v1/posts/' + id + '/download', { file: 'original' }), row.id);
+    await db.prepare("DELETE FROM blocks WHERE uid = 'ub' AND blocked = 'ua'").run(); return r && !r.ok; })());
+}
+
+/* ---------- bh-feed-earth: badges. @tamed is a founder (and verified): only the red "Founder of Compass" badge; bob is verified: the green one ---------- */
+async function badges({ A, B, call, db, until, shot }) {
+  const T = 'ut:tamed@example.com';
+  await call(T, '/v1/me/handle', { body: { handle: 'tamed' } }); await call(T, '/v1/me/profile', { method: 'PUT', body: { name: 'Tamed' } });
+  await db.prepare("UPDATE profiles SET verified = 1 WHERE handle = 'tamed'").run();
+  const tp = (await call(T, '/v1/posts', { body: { text: 'Welcome to Compass Music Player. Post your songs here.' } })).j.post;
+  await db.prepare("INSERT OR IGNORE INTO follows (follower, followee, at, state) VALUES ('ua', 'ut', ?, 'ok')").bind(Date.now()).run();
+  await A.w.evaluate(() => { UI.soc.stack = []; S.socFull = ''; S.socTab = 'following'; S.socFriends = false; save(); renderMain(); UI.soc.feed = null; socFeedLoad(); });
+  ok('badges: the founder\'s post shows', await until(A, id => !!document.querySelector(`#soc-fb .po[data-post="${id}"]`), tp.id, 20000));
+  const got = await A.w.evaluate(id => { const p = document.querySelector(`#soc-fb .po[data-post="${id}"] .po-top`), b = [...document.querySelectorAll('#soc-fb .po')].find(x => /@bob/.test((x.querySelector('.po-h') || {}).textContent || ''));
+    const f = p.querySelector('.pb-founder'), v = b && b.querySelector('.po-top .pb-verified'), fill = e => e && getComputedStyle(e.querySelector('.seal-f')).fill;
+    return { founder: !!f, title: f && f.getAttribute('title'), aria: f && f.getAttribute('aria-label'), alsoGreen: !!p.querySelector('.pb-verified'), fFill: fill(f), bob: !!v, bobTitle: v && v.getAttribute('title'), vFill: fill(v) }; }, tp.id);
+  ok('badges: a founder gets the red badge, "Founder of Compass" on hover, and not the green one', got.founder && got.title === 'Founder of Compass' && got.aria === 'Founder of Compass' && !got.alsoGreen && got.fFill === 'rgb(224, 35, 46)', got);
+  ok('badges: a verified person gets the green one, "Verified" on hover', got.bob && got.bobTitle === 'Verified' && got.vFill === 'rgb(47, 207, 79)', got);
+  await A.w.evaluate(id => document.querySelector(`#soc-fb .po[data-post="${id}"]`).scrollIntoView({ block: 'center' }), tp.id); await sleep(300);
+  await A.w.click(`#soc-fb .po[data-post="${tp.id}"] .pb-founder`);
+  ok('badges: clicking it says what it means, by the badge (and doesn\'t open the post)', await until(A, () => { const t = document.querySelector('#toast'); return t && t.classList.contains('show') && t.textContent === 'Founder of Compass'; }) && await A.w.evaluate(() => socScr().k === 'feed'));
+  await shot(A, 'badges-dark-1500');
+  await A.w.evaluate(() => act('pref-theme', { dataset: { k: 'light' } })); await sleep(500);
+  const lt = await A.w.evaluate(id => { const f = document.querySelector(`#soc-fb .po[data-post="${id}"] .pb-founder .seal-f`), v = document.querySelector('#soc-fb .pb-verified .seal-f'); return [getComputedStyle(f).fill, v && getComputedStyle(v).fill]; }, tp.id);
+  ok('badges: in light themes both are darker, so they read on white', lt[0] === 'rgb(200, 20, 36)' && lt[1] === 'rgb(22, 148, 58)', lt);
+  await shot(A, 'badges-light-1500');
+  await A.w.evaluate(() => act('pref-theme', { dataset: { k: 'dark' } })); await sleep(300);
+  /* everywhere a person is named: search, the profile window, notifications, chats */
+  await A.w.evaluate(() => { const q = document.querySelector('#soc-q'); q.focus(); q.value = 'tam'; q.dispatchEvent(new Event('input', { bubbles: true })); });
+  ok('badges: in live search results', await until(A, () => !!document.querySelector('#soc-qres .ss-ri .pb-founder'), null, 10000));
+  await A.w.evaluate(() => { const q = document.querySelector('#soc-q'); q.value = ''; UI.soc.qr = null; socQPaint(); q.blur(); });
+  await A.w.evaluate(() => socProfile('tamed'));
+  ok('badges: in the profile window', await until(A, () => !!document.querySelector('#modal .pf .pb-founder'), null, 15000));
+  await shot(A, 'badges-profile-1500'); await A.w.evaluate(() => closeModal());
+  await call(T, '/v1/posts/' + (await db.prepare("SELECT id FROM posts WHERE uid = 'ub' AND reply_to IS NULL ORDER BY created DESC").first()).id + '/like', { body: {} });
+  await B.w.evaluate(() => { UI.socNotifAt = 0; act('soc-nav', { dataset: { k: 'notif' } }); });
+  ok('badges: in notifications', await until(B, () => [...document.querySelectorAll('.nt')].some(x => /Tamed/.test(x.textContent) && !!x.querySelector('.pb-founder')), null, 15000));
+  ok('badges: in a chat with a verified person (alice\'s chat with bob)', await A.w.evaluate(async () => { const M = msgM(), c = M.chats.find(x => x.kind === 'dm'); if (!c) return false; await srvJson('GET', '/v1/u/bob').then(r => { if (r.ok) UI.soc.people.bob = r.data.profile || r.data; }); msgPaint(); msgOpenChat(c.id); await new Promise(r => setTimeout(r, 600)); return !!document.querySelector('#soc-ml .sm-row .pb-verified') && !!document.querySelector('#soc-mch .pb-verified'); }));
+  await A.w.evaluate(() => act('msg-close', { dataset: {} })); await until(A, () => !!document.querySelector('#soc-mslot .sm-tabs'));
+  await B.w.evaluate(() => act('soc-nav', { dataset: { k: 'home' } }));
 }

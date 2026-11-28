@@ -36,6 +36,11 @@ const normHandle = h => typeof h === 'string' ? h.trim().replace(/^@/, '').toLow
 export const handleOk = h => HANDLE.test(h) && /[a-z0-9]/.test(h);
 
 /* ---------- helpers other modules can use (env = the worker env) ---------- */
+// Compass's founders (owner, bh-feed-earth): these @handles carry founder: true wherever the server describes a person (profiles,
+// post authors, search, followers and other lists, notifications, Explore, artist pages), and the apps show a red badge that says
+// "Founder of Compass" instead of the green verified one. Lower case. Edit this list to change who is a founder; nothing else needs to.
+export const FOUNDERS = ['sxteenways', 'tamed'];
+export const isFounder = h => typeof h === 'string' && FOUNDERS.includes(h.toLowerCase());
 export const getProfileByHandle = (env, h) => { const n = normHandle(h); return handleOk(n) ? env.DB.prepare('SELECT * FROM profiles WHERE handle = ?').bind(n).first() : Promise.resolve(null); };
 export const getProfile = (env, uid) => env.DB.prepare('SELECT * FROM profiles WHERE uid = ?').bind(uid).first();
 // 'ok' (approved), 'pending' (asked a private profile) or null
@@ -160,7 +165,7 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
   async function ownJson(row) {
     const c = await counts(row);
     return { uid: row.uid, handle: row.handle || null, name: row.name, bio: row.bio, location: row.location, website: row.website, birth: row.birth || null, birth_vis: row.birth_vis, joined: row.joined,
-      avatar: pic(row.avatar), banner: pic(row.banner), verified: !!row.verified, private: !!row.private, roles: row.roles ? row.roles.split(',') : [], artist: row.artist, skin: row.skin || null, tone: row.tone || null,
+      avatar: pic(row.avatar), banner: pic(row.banner), verified: !!row.verified, founder: isFounder(row.handle), private: !!row.private, roles: row.roles ? row.roles.split(',') : [], artist: row.artist, skin: row.skin || null, tone: row.tone || null,
       show_collection: !!row.show_collection, updated: row.updated, counts: countsOut(c), requests: c.requests,
       artist_on: !!row.artist_on, artist_next: artistNext(row) }; // 021: the artist profile is switched on here; its page settings are at /v1/me/artist
   }
@@ -179,7 +184,7 @@ export async function profilesRoute(req, env, { json, fail, signedIn, isAdmin })
   // relation between the viewer (may be null) and a profile
   const rel = (viewer, uid) => relation(env, viewer, uid);
   const canSee = (row, viewer, r) => !row.private || (viewer && viewer === row.uid) || (r && r.following === 'ok');
-  const cardOf = x => ({ handle: x.handle, name: x.name, bio: x.bio, avatar: pic(x.avatar), verified: !!x.verified, private: !!x.private });
+  const cardOf = x => ({ handle: x.handle, name: x.name, bio: x.bio, avatar: pic(x.avatar), verified: !!x.verified, founder: isFounder(x.handle), private: !!x.private });
 
   /* ---------- public pictures ---------- */
   { const pm = p.match(/^\/v1\/pub\/(avatars|banners)\/([A-Za-z0-9_-]{1,128})\/([a-f0-9]{24})\.(webp|jpg|png)$/); if (pm) {

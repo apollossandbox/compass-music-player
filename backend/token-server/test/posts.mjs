@@ -186,7 +186,14 @@ ok('posts of a deleted profile are not shown', (await call('/v1/u/eve/posts')).s
   ok('posting is rate-limited (30 an hour)', last === 429); }
 
 /* ---------- song posts (023): artist-only uploads in parts, types by bytes, the player data, plays, library adds, stats, delete ---------- */
-{ const { sniffAudio, cleanTheme, postsCleanup, PART } = await import('../src/posts.js');
+{ const { sniffAudio, cleanTheme, postsCleanup, PART, b64decode, jsonPart } = await import('../src/posts.js');
+  { /* bh-feed-earth: parts sent as JSON are decoded from the bytes in one pass (a bare 503 came from the CPU the old way used) */
+    const rnd = new Uint8Array(PART + 7); for (let i = 0; i < rnd.length; i++) rnd[i] = (i * 2654435761 >>> 13) & 255; const enc = s => new TextEncoder().encode(s), b = Buffer.from(rnd).toString('base64');
+    const same = (x, y) => !!x && x.length === y.length && Buffer.from(x).equals(Buffer.from(y));
+    const t0 = performance.now(), d = jsonPart(enc(JSON.stringify({ data: b }))), ms = performance.now() - t0;
+    ok('song parts: a 5 MiB part as JSON decodes exactly, quickly', same(d, rnd) && ms < 400, ms);
+    ok('song parts: spaces, base64url and odd lengths', same(jsonPart(enc(' { "data" : "' + b.slice(0, 400) + '" }\n')), rnd.subarray(0, 300)) && same(b64decode(enc(Buffer.from([251, 255, 190]).toString('base64url'))), [251, 255, 190]) && same(b64decode(enc('AQ==')), [1]) && same(b64decode(enc('AQI=')), [1, 2]));
+    ok('song parts: other shapes still work the old way; junk is refused', same(jsonPart(enc(JSON.stringify({ n: 1, data: 'AQID' }))), [1, 2, 3]) && jsonPart(enc('{"data":"**"}')) === null && jsonPart(enc('nope')) === null && jsonPart(enc('{"data":5}')) === null); }
   const F = 'uf:fern@example.com', G = 'ug:gus@example.com', H = 'uh:hal@example.com';
   for (const [u, h] of [[F, 'fern'], [G, 'gus'], [H, 'hal']]) await call('/v1/me/handle', { as: u, body: { handle: h } });
   await call('/v1/me/profile', { as: F, method: 'PUT', body: { name: 'Fern Okoye', artist: 'Fern' } });
@@ -282,11 +289,68 @@ ok('posts of a deleted profile are not shown', (await call('/v1/u/eve/posts')).s
   ok('delete: removes the audio and the cover from R2', r.s === 200 && (await Promise.all(keys.map(k => r2.head(k)))).every(x => !x) && (await call(sp.song.url)).s === 404);
   ok('delete: its plays go', !(await db.prepare('SELECT 1 FROM post_plays WHERE post = ?').bind(sp.id).first()));
   r = await call('/v1/me/saves', { as: G }); ok('delete: library copies say it is gone instead of breaking', r.j.saves.length === 1 && r.j.saves[0].gone === true && r.j.saves[0].song === null && r.j.saves[0].title === 'Night Drive', r.j);
+  /* ---------- big songs (bh-feed-earth): the post plays a compressed copy; the untouched original is private and downloadable ---------- */
+  ok('original: over 500 MB is refused before any upload (413)', (await call('/v1/posts/audio', { as: F, body: { size: 500 * 1024 * 1024 + 1, original: true } })).s === 413);
+  r = await call('/v1/posts/audio', { as: F, body: { size: 60 * 1024 * 1024, original: true } });
+  ok('original: 60 MB (over the 50 MB song limit) can start as an original', r.s === 200 && r.j.original === true && r.j.parts === 12, r.j);
+  await db.prepare('DELETE FROM post_audio WHERE id = ?').bind(r.j.id).run(); /* not sent: frees its waiting slot */
+  ok('original: a song (not an original) still stops at 50 MB', (await call('/v1/posts/audio', { as: F, body: { size: 60 * 1024 * 1024, original: false } })).s === 413);
+  const orig = bytes([...ascii('RIFF'), 0, 0, 0, 0, ...ascii('WAVE')], PART + 4096);
+  r = await call('/v1/posts/audio', { as: F, body: { size: orig.length, original: true } }); const uo = r.j;
+  r = await call(`/v1/posts/audio/${uo.id}/1`, { as: F, method: 'PUT', body: { data: b64(orig.subarray(0, PART)) } }); ok('original: parts as JSON, like the desktop app sends them', r.s === 200 && r.j.type === 'audio/wav', r.j);
+  await raw(`/v1/posts/audio/${uo.id}/2`, F, orig.subarray(PART));
+  r = await call(`/v1/posts/audio/${uo.id}/done`, { as: F, body: {} }); ok('original: finished, marked as an original', r.s === 200 && r.j.original === true && r.j.size === orig.length, r.j);
+  const okey = (await db.prepare('SELECT key FROM post_audio WHERE id = ?').bind(uo.id).first()).key;
+  ok('original: stored privately (orig/songs/<uid>/, never under pub/)', /^orig\/songs\/uf\/[a-f0-9]{24}\.wav$/.test(okey) && !!(await r2.head(okey)), okey);
+  { const a = await call('/v1/pub/songs/' + okey.slice('orig/songs/'.length)), b = await call('/v1/' + okey), c = await call('/v1/' + okey, { as: G }); ok('original: no public address serves it', a.s === 404 && b.s >= 400 && c.s >= 400 && !(c.j instanceof Uint8Array), [a.s, b.s, String(b.h.get('content-type')), b.j && b.j.length]); }
+  r = await call('/v1/posts/audio', { as: F, body: { size: mp3.length } }); const uc = r.j; await raw(`/v1/posts/audio/${uc.id}/1`, F, mp3); await call(`/v1/posts/audio/${uc.id}/done`, { as: F, body: {} });
+  r = await call('/v1/posts/audio', { as: F, body: { size: mp3.length } }); const un = r.j; await raw(`/v1/posts/audio/${un.id}/1`, F, mp3); await call(`/v1/posts/audio/${un.id}/done`, { as: F, body: {} });
+  ok('original: it can\'t be the file the post plays', (await call('/v1/posts', { as: F, body: { song: { audio: uo.id, title: 'Big', duration: 60 } } })).s === 400);
+  ok('original: a normal (public) upload can\'t pose as the original', (await call('/v1/posts', { as: F, body: { song: { audio: uc.id, original: un.id, title: 'Big', duration: 60 } } })).s === 400);
+  ok('original: download must be true or false', (await call('/v1/posts', { as: F, body: { song: { audio: uc.id, original: uo.id, download: 'yes', title: 'Big', duration: 60 } } })).s === 400);
+  ok('original: someone else\'s original is refused', await (async () => { await db.prepare("UPDATE profiles SET artist_on = 1 WHERE uid = 'uh'").run(); const q = await call('/v1/posts/audio', { as: H, body: { size: mp3.length } }); await raw(`/v1/posts/audio/${q.j.id}/1`, H, mp3); await call(`/v1/posts/audio/${q.j.id}/done`, { as: H, body: {} });
+    const x = (await call('/v1/posts', { as: H, body: { song: { audio: q.j.id, original: uo.id, title: 'Mine now', duration: 10 } } })).s === 400; await db.prepare("UPDATE profiles SET artist_on = 0 WHERE uid = 'uh'").run(); return x; })());
+  r = await call('/v1/posts', { as: F, body: { text: 'The long mix', song: { audio: uc.id, original: uo.id, download: true, title: 'Long Mix', duration: 400 } } }); const bp = r.j.post;
+  ok('original: posted with both files; the post says their sizes, not where the original is', r.s === 200 && bp.song.download === true && bp.song.size === mp3.length && bp.song.original && bp.song.original.size === orig.length
+    && bp.song.original.type === 'audio/wav' && bp.song.original.lossless === true && !/orig\//.test(JSON.stringify(bp)) && /^\/v1\/pub\/songs\//.test(bp.song.url), r.j);
+  ok('original: both uploads are used by the post', (await db.prepare("SELECT COUNT(*) n FROM post_audio WHERE post = ? AND state = 'used'").bind(bp.id).first()).n === 2);
+  ok('original: a small song has none and no downloads unless allowed', sp2.song.original === null && sp2.song.download === false);
+  /* downloads */
+  r = await call(`/v1/posts/${bp.id}/download`, { as: G, body: { file: 'original' } }); const link = r.j.url;
+  ok('download: a listener gets a link to the original, with its name and size', r.s === 200 && /^\/v1\/pub\/songdl\/[\w-]+\.[\w-]+$/.test(r.j.url) && r.j.name === 'Long Mix.wav' && r.j.size === orig.length && r.j.type === 'audio/wav' && r.j.file === 'original', r.j);
+  { const g = await mf.dispatchFetch('http://x' + link), b = new Uint8Array(await g.arrayBuffer());
+    ok('download: the link gives the untouched original as an attachment, not cached', g.status === 200 && b.length === orig.length && b[PART] === orig[PART] && b[b.length - 1] === orig[orig.length - 1] && /^attachment;/.test(g.headers.get('content-disposition'))
+      && /Long%20Mix\.wav/.test(g.headers.get('content-disposition')) && g.headers.get('content-type') === 'audio/wav' && g.headers.get('access-control-allow-origin') === '*' && /no-store/.test(g.headers.get('cache-control'))); }
+  r = await call(`/v1/posts/${bp.id}/download`, { as: G, body: { file: 'song' } });
+  ok('download: or the compressed song', r.s === 200 && r.j.name === 'Long Mix.mp3' && r.j.size === mp3.length && r.j.file === 'song' && (await call(r.j.url)).j.length === mp3.length, r.j);
+  ok('download: signed out works for a public post', (await call(`/v1/posts/${bp.id}/download`, { body: { file: 'original' } })).s === 200);
+  ok('download: a changed or made-up link is refused', (await call(link.slice(0, -2) + (link.slice(-2) === 'AA' ? 'BB' : 'AA'))).s === 404 && (await call('/v1/pub/songdl/abc.def')).s === 404 && (await call('/v1/pub/songdl/x')).s === 404);
+  ok('download: only POST asks for a link', (await call(`/v1/posts/${bp.id}/download`, { as: G })).s === 405);
+  r = await call(`/v1/posts/${sp2.id}/download`, { as: G, body: {} }); ok('download: refused when the artist doesn\'t allow it (403)', r.s === 403 && r.j.code === 'no_download' && /allow/.test(r.j.error), r.j);
+  ok('download: the artist can always download their own song', (await call(`/v1/posts/${sp2.id}/download`, { as: F, body: {} })).s === 200);
+  ok('download: a song without an original has none to give (404)', (await call(`/v1/posts/${sp2.id}/download`, { as: F, body: { file: 'original' } })).s === 404);
+  ok('download: a post without a song is 404', (await call(`/v1/posts/${p1.id}/download`, { as: G, body: {} })).s === 404);
+  await call('/v1/block/gus', { as: F, body: {} });
+  ok('download: a block stops new links, as if the post weren\'t there (404)', (await call(`/v1/posts/${bp.id}/download`, { as: G, body: { file: 'original' } })).s === 404);
+  ok('download: and links made before the block', (await call(link)).s === 404);
+  await call('/v1/block/gus', { as: F, method: 'DELETE' });
+  ok('download: after unblocking, the link works again (it is checked each time)', (await call(link)).s === 200);
+  await call('/v1/me/profile', { as: F, method: 'PUT', body: { private: true } });
+  ok('download: a private profile: not for people who don\'t follow it, signed out included', (await call(`/v1/posts/${bp.id}/download`, { as: G, body: {} })).s === 404 && (await call(`/v1/posts/${bp.id}/download`, { body: {} })).s === 404 && (await call(link)).s === 404);
+  ok('download: but for the artist', (await call(`/v1/posts/${bp.id}/download`, { as: F, body: { file: 'original' } })).s === 200);
+  await call('/v1/me/profile', { as: F, method: 'PUT', body: { private: false } });
+  r = await call(`/v1/posts/${bp.id}`, { as: F, method: 'DELETE' });
+  ok('delete: the original goes from R2 with the post', r.s === 200 && !(await r2.head(okey)));
+  ok('delete: its download links stop working', (await call(link)).s === 404);
+  await db.prepare('DELETE FROM post_audio WHERE id = ?').bind(un.id).run();
+  /* an original started but never sent goes after a day too */
+  r = await call('/v1/posts/audio', { as: F, body: { size: orig.length, original: true } }); await db.prepare('UPDATE post_audio SET created = ? WHERE id = ?').bind(Date.now() - 2 * 864e5, r.j.id).run(); const lostO = r.j.id;
   /* unused uploads go after a day */
   r = await call('/v1/posts/audio', { as: F, body: { size: mp3.length } }); await raw(`/v1/posts/audio/${r.j.id}/1`, F, mp3); await call(`/v1/posts/audio/${r.j.id}/done`, { as: F, body: {} });
   const left = await db.prepare('SELECT key FROM post_audio WHERE id = ?').bind(r.j.id).first();
   await db.prepare('UPDATE post_audio SET created = ? WHERE id = ?').bind(Date.now() - 2 * 864e5, r.j.id).run();
   const n = await postsCleanup({ DB: db, FILES: r2 }); ok('cleanup: an upload never posted is deleted after a day', n >= 1 && !(await r2.head(left.key)) && !(await db.prepare('SELECT 1 FROM post_audio WHERE id = ?').bind(r.j.id).first()));
+  ok('cleanup: an original never sent goes too', !(await db.prepare('SELECT 1 FROM post_audio WHERE id = ?').bind(lostO).first()));
   ok('cleanup: posted songs stay', !!(await r2.head(sp2.song.url.slice(4)))); }
 
 /* ---------- the Social sidebar: Explore and Notifications ---------- */
@@ -317,6 +381,28 @@ ok('posts of a deleted profile are not shown', (await call('/v1/u/eve/posts')).s
   await call('/v1/block/kim', { as: J, body: {} });
   ok('notifications: a block hides them both ways', !(await call('/v1/notifications', { as: J })).j.items.some(x => x.who.handle === 'kim'));
   await call('/v1/block/kim', { as: J, method: 'DELETE' }); }
+/* ---------- founders (bh-feed-earth): @sxteenways and @tamed carry founder: true wherever a person is described ---------- */
+{ const { FOUNDERS, isFounder } = await import('../src/profiles.js'); const T = 'ut:tamed@example.com', V = 'uv:vera@example.com', W = 'uw:wes@example.com';
+  for (const [u, h] of [[T, 'tamed'], [V, 'vera'], [W, 'wes']]) await call('/v1/me/handle', { as: u, body: { handle: h } });
+  await db.prepare("UPDATE profiles SET verified = 1, artist_on = 1, artist = 'Tamed' WHERE handle IN ('tamed', 'vera')").run();
+  ok('founders: the list is in one place', FOUNDERS.join() === 'sxteenways,tamed' && isFounder('Tamed') && !isFounder('vera') && !isFounder(null));
+  let r = await call('/v1/u/tamed'); ok('founders: a founder\'s profile says founder (and still verified)', r.s === 200 && r.j.profile ? r.j.profile.founder === true : r.j.founder === true, r.j);
+  const prof = x => x.profile || x;
+  ok('founders: a verified person who isn\'t a founder: verified only', (x => x.verified === true && x.founder === false)(prof((await call('/v1/u/vera')).j)));
+  ok('founders: everyone else: neither', (x => x.verified === false && x.founder === false)(prof((await call('/v1/u/wes')).j)));
+  ok('founders: your own profile says it too', (await call('/v1/me/profile', { as: T })).j.profile.founder === true);
+  const tp = (await call('/v1/posts', { as: T, body: { text: 'Hello from a founder' } })).j.post, vp = (await call('/v1/posts', { as: V, body: { text: 'Hello from vera' } })).j.post;
+  ok('founders: post authors', tp.author.founder === true && vp.author.founder === false && vp.author.verified === true, [tp.author, vp.author]);
+  ok('founders: in a post read signed out', (await call('/v1/posts/' + tp.id)).j.post.author.founder === true);
+  ok('founders: in profile post lists', (await call('/v1/u/tamed/posts')).j.posts.every(p => p.author.founder === true));
+  await call('/v1/follow/tamed', { as: W, body: {} }); await call('/v1/follow/wes', { as: T, body: {} }); await call('/v1/posts/' + vp.id + '/like', { as: T, body: {} });
+  ok('founders: in follower lists', (await call('/v1/u/wes/followers')).j.users.find(x => x.handle === 'tamed').founder === true && (await call('/v1/u/tamed/followers')).j.users.find(x => x.handle === 'wes').founder === false);
+  ok('founders: in notifications', (await call('/v1/notifications', { as: V })).j.items.find(x => x.who.handle === 'tamed').who.founder === true);
+  r = await call('/v1/search?type=users&q=tamed', { as: W }); ok('founders: in search results', r.s === 200 && r.j.users.find(x => x.handle === 'tamed').founder === true, r.j);
+  ok('founders: in Explore\'s people to follow', ((await call('/v1/explore', { as: V })).j.people.find(x => x.handle === 'tamed') || {}).founder === true);
+  ok('founders: in quoted posts', (await call('/v1/posts', { as: W, body: { text: 'look', quote: tp.id } })).j.post.quote.author.founder === true);
+  r = await call('/v1/artist/tamed'); ok('founders: on the artist page', r.s === 200 && r.j.founder === true && (await call('/v1/artist/vera')).j.founder === false, r.j); }
+
 /* ---------- before the database update: a clear 503, not "Server error" ---------- */
 { await db.prepare('DROP TABLE post_plays').run();
   const r = await call('/v1/explore'); ok('not ready: a missing table answers 503 "The feed isn\'t available yet"', r.s === 503 && r.j.code === 'feed_not_ready' && /isn't available yet/.test(r.j.error), r);

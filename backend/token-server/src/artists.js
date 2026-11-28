@@ -20,6 +20,7 @@
 // page JSON: { tagline (<=120), accent '#rrggbb'|'', heroPos 0-100 (vertical focus), featured release id|'',
 //   top [{ r: release id, s: song file }] (<=10; empty = automatic), sections { latest, top, albums, about } (booleans),
 //   cdbg { kind: 'color'|'gradient'|'image', color '#rrggbb', color2 '#rrggbb' } }
+import { isFounder } from './profiles.js'; // bh-feed-earth: founders' red badge (the list is in profiles.js)
 
 const YEAR = 365 * 864e5, HANDLE = /^[a-z0-9_.]{2,20}$/, HEX = /^#[0-9a-f]{6}$/i, CTRL = /[\u0000-\u001f\u007f-\u009f‪-‮⁦-⁩]/;
 const PICS = { hero: { col: 'artist_hero', max: 3e6 }, herom: { page: 'heroM', max: 3e6 }, cdbg: { col: 'artist_cdbg', max: 3e6 } }; /* herom: the hero for phones (portrait), kept in artist_page */
@@ -79,7 +80,7 @@ async function pageOf(env, handle, viewer) {
   let followers = 0, following = null, self = false;
   if (row) { followers = (await DB.prepare("SELECT COUNT(*) n FROM follows WHERE followee = ? AND state = 'ok'").bind(row.uid).first()).n;
     if (viewer) { self = viewer === row.uid; const f = await DB.prepare('SELECT state FROM follows WHERE follower = ? AND followee = ?').bind(viewer, row.uid).first(); following = f ? f.state : null; } }
-  return { handle, profile: !!row, self, name, verified: !!(row && row.verified), avatar: row && row.avatar ? '/v1/pub/' + row.avatar.split('/').slice(1).join('/') : null,
+  return { handle, profile: !!row, self, name, verified: !!(row && row.verified), founder: !!row && isFounder(row.handle), avatar: row && row.avatar ? '/v1/pub/' + row.avatar.split('/').slice(1).join('/') : null,
     hero: pic(row && row.artist_hero), heroPhone: pic(page.heroM), cdbgImage: pic(row && row.artist_cdbg), bio: row ? row.bio : '', location: row ? row.location : '', website: row ? row.website : '',
     page: pageOut(page), followers, following, latest, top, releases: out, cds: out.filter(r => r.cdkit).map(r => r.id) };
 }
@@ -170,9 +171,9 @@ export async function artistsRoute(req, env, p, m, { json, fail, firebaseUser, i
     let profs; try { profs = (await DB.prepare("SELECT * FROM profiles WHERE artist_on = 1 OR artist != '' OR handle IN (SELECT artist_user FROM releases WHERE artist_user IS NOT NULL) OR roles LIKE '%artist%' ORDER BY COALESCE(NULLIF(artist, ''), name, handle)").all()).results; } catch (e) { return fail(500, NEED021); }
     const rels = (await DB.prepare('SELECT id, title, artist, artist_user, listed FROM releases ORDER BY created DESC').all()).results, by = {};
     for (const r of rels) if (r.artist_user) (by[r.artist_user] = by[r.artist_user] || []).push(r.id);
-    const artists = profs.map(r => ({ uid: r.uid, handle: r.handle, name: r.name, artist: r.artist, verified: !!r.verified, artist_on: !!r.artist_on, avatar: r.avatar ? '/v1/pub/' + r.avatar.split('/').slice(1).join('/') : null, hero: pic(r.artist_hero), cdbg: pic(r.artist_cdbg),
+    const artists = profs.map(r => ({ uid: r.uid, handle: r.handle, name: r.name, artist: r.artist, verified: !!r.verified, founder: isFounder(r.handle), artist_on: !!r.artist_on, avatar: r.avatar ? '/v1/pub/' + r.avatar.split('/').slice(1).join('/') : null, hero: pic(r.artist_hero), cdbg: pic(r.artist_cdbg),
       page: pageOut(cleanPage({}, jparse(r.artist_page, null)).value), heroPhone: pic((jparse(r.artist_page, {}) || {}).heroM), artist_changed: r.artist_changed || null, artist_next: artistNext(r), artist_unlock: !!r.artist_unlock, releases: by[r.handle] || [] }));
-    const known = new Set(profs.map(r => r.handle)); for (const h of Object.keys(by)) if (!known.has(h)) artists.push({ uid: null, handle: h, name: '', artist: '', verified: false, artist_on: false, avatar: null, hero: null, cdbg: null, page: cleanPage({}, null).value, artist_changed: null, artist_next: null, artist_unlock: false, releases: by[h], noProfile: true });
+    const known = new Set(profs.map(r => r.handle)); for (const h of Object.keys(by)) if (!known.has(h)) artists.push({ uid: null, handle: h, name: '', artist: '', verified: false, founder: false, artist_on: false, avatar: null, hero: null, cdbg: null, page: cleanPage({}, null).value, artist_changed: null, artist_next: null, artist_unlock: false, releases: by[h], noProfile: true });
     const un = {}; for (const r of rels) if (!r.artist_user) (un[r.artist] = un[r.artist] || []).push(r.id);
     return json({ artists, unlinked: Object.entries(un).map(([artist, releases]) => ({ artist, releases })) });
   }

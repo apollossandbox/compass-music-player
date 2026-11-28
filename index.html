@@ -77,6 +77,10 @@ h1, h2, h3 { font-family: var(--f); margin: 0; text-wrap: balance; }
 .colitem.dragging { z-index: 5; background: var(--panel3); box-shadow: 0 10px 24px -10px rgba(0,0,0,.5); cursor: grabbing; }
 body.side-sorting .colitem:not(.dragging) { transition: transform .22s var(--ease), color .25s, background .25s; } body.side-sorting { cursor: grabbing; user-select: none; }
 .navbtn em, .colitem em, .chip em { font-style: normal; font-size: 12px; color: var(--ink3); }
+/* bh-feed-earth: the sidebar's counts are small badges (they were loose grey numbers): a quiet one for how many (Library), the accent one for what's new (Feed: unread messages and notifications) */
+#side .navbtn em { flex: none; margin-left: auto; min-width: 22px; height: 20px; padding: 0 7px; border-radius: 99px; display: inline-grid; place-items: center; font: 700 11.5px/20px Arial, Helvetica, sans-serif; letter-spacing: 0; color: var(--ink2); background: color-mix(in srgb, var(--ink) 9%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+#side .navbtn em.new { color: #06080c; background: var(--accent, #78bcff); border-color: transparent; font-weight: 800; box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--accent, #78bcff) 70%, transparent); }
+:root:is([data-tone="light"], [data-theme="light"]) #side .navbtn em.new { color: #fff; background: color-mix(in srgb, var(--accent, #1a5fbf) 85%, #000); }
 .navbtn:hover, .colitem:hover { color: var(--ink); }
 .navbtn:not(.on):hover, .colitem:not(.on):hover { background: var(--hover); }
 .navbtn.on, .colitem.on { color: var(--ink); }
@@ -689,7 +693,7 @@ body.frost[data-view="collection"] #main .arch-note { border-radius: 0; border-t
 #errpop.corner .ep-card { opacity: 1; transform: none; max-width: min(440px, calc(100vw - 40px)); padding: 12px 18px; border-radius: 12px; font-size: 15px; gap: 10px; pointer-events: auto; }
 #errpop.corner .ep-ic svg { width: 18px; height: 18px; }
 @media (prefers-reduced-motion: reduce) { #errpop, #errpop .ep-card { transition: none; } }
-.toast.near { right: auto; bottom: auto; transform: translateY(6px); max-width: min(420px, calc(100vw - 24px)); } .toast.near.show { transform: none; } /* next to what you clicked (toastNear) */
+.toast.near { right: auto !important; bottom: auto !important; transform: translateY(6px); max-width: min(420px, calc(100vw - 24px)); } .toast.near.show { transform: none; } /* next to what you clicked (toastNear) */
 .pgrid, .list, .side, .acard, .colitem, .row { -webkit-user-select: none; user-select: none; }
 
 
@@ -2174,13 +2178,21 @@ body[data-view="social"] #main { overflow: hidden; padding-top: 16px; padding-bo
 .sc-rel { display: flex; align-items: center; gap: 10px; padding: 8px; margin: 8px 0 4px; border: 1px solid var(--line); border-radius: 14px; }
 .sc-rel img, .sc-relph { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex: none; display: grid; place-items: center; background: var(--panel2); color: var(--ink3); }
 .sc-rel > span { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 15px; } .sc-rel small { color: var(--ink3); font-size: 13.5px; }
-/* posts, like X */
+/* posts (bh-feed-earth: the name on its own line with its badge, @username and time under it, like a chat header; the buttons are small keys) */
 .po { display: flex; gap: 12px; padding: 16px 20px 10px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .15s; outline-offset: -2px; }
 .po:hover { background: color-mix(in srgb, var(--ink) 3.5%, transparent); } .po.big { cursor: default; } .po.big:hover { background: none; }
 .po-main { flex: 1; min-width: 0; }
-.po-top { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 15.5px; white-space: nowrap; }
-.po-name { font-weight: 800; color: var(--ink); overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; } .po-name:hover { text-decoration: underline; }
-.po-seal { display: inline-flex; flex: none; } .po-h { color: var(--ink3); overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; } .po-dot, .po-top time { color: var(--ink3); flex: none; }
+.po-top { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.po-id { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.25; }
+.po-l1 { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 16px; white-space: nowrap; }
+.po-l2 { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 14px; color: var(--ink3); white-space: nowrap; }
+.po-name { font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; } .po-name:hover { text-decoration: underline; }
+.po-seal { display: inline-flex; flex: none; } .po-h { color: var(--ink3); overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; } .po-dot, .po-top time, .po-l2 time { color: var(--ink3); flex: none; }
+/* bh-feed-earth: person badges (whoBadge): the green Verified seal, and the red Founder of Compass one; darker in light themes so both read */
+.pb { cursor: help; } .pb svg { display: block; } .po-seal.pb.in { margin-left: 5px; vertical-align: -3px; } .pfx-seal.pb { margin-left: 8px; vertical-align: -2px; }
+:root:is([data-tone="light"], [data-theme="light"]) .pb-verified .seal-f { fill: #16943a; }
+:root:is([data-tone="light"], [data-theme="light"]) .pb-founder .seal-f { fill: #c81424; }
+html[data-look="glassred"] .pb-founder .seal-f, html[data-look="visualizer"] .pb-founder .seal-f { stroke: #fff; stroke-width: 1.5px; paint-order: stroke; } /* red on red: a white edge */
 .po-menu { margin: -6px -6px -6px 0; }
 .po-rto { font-size: 14px; margin-top: 2px; }
 .po-text { font-size: 16.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 3px; color: var(--ink); }
@@ -2196,10 +2208,12 @@ body[data-view="social"] #main { overflow: hidden; padding-top: 16px; padding-bo
 .po-rel > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; } .po-rel > span:nth-child(2) > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .po-rel small { font-size: 11.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink3); font-weight: 800; } .po-rel b { font-size: 17px; } .po-rel > span:nth-child(2) > span { color: var(--ink2); font-size: 14.5px; }
 .po-relgo { flex: none; display: inline-flex; align-items: center; gap: 2px; font-size: 13.5px; font-weight: 800; color: var(--ink2); white-space: nowrap; }
-.po-acts { display: flex; gap: 26px; margin: 6px 0 0 -8px; }
-.po-act { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; padding: 6px 8px; border-radius: 99px; color: var(--ink3); font-size: 14px; font-weight: 700; transition: color .15s, background .15s; }
-.po-act:hover { color: var(--soc-acc); background: color-mix(in srgb, var(--soc-acc) 13%, transparent); }
-.po-act.like:hover, .po-act.like.on { color: #f4386d; } .po-act.like:hover { background: rgba(244,56,109,.12); } .po-act.like.on svg { fill: currentColor; }
+.po-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 2px; }
+.po-act { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 32px; padding: 0 12px; border-radius: 999px; color: var(--ink2); font-size: 13.5px; font-weight: 700; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel2, var(--panel)) 55%, transparent); transition: color .15s, background .15s, border-color .15s, box-shadow .15s; }
+.po-act > span:empty { display: none; }
+.po-act:hover { color: var(--ink); background: var(--b-bg, var(--panel2)); border-color: var(--b-edge, var(--line)); box-shadow: inset 0 1px 0 var(--b-hi, transparent), 0 2px 5px -2px var(--b-drop, rgba(0,0,0,.4)); }
+.po-act.like.on { color: #f4386d; border-color: color-mix(in srgb, #f4386d 45%, transparent); background: color-mix(in srgb, #f4386d 12%, transparent); } .po-act.like.on svg { fill: currentColor; }
+:is([data-tone="light"], :root[data-theme="light"]) .po-act.like.on { color: #c8103f; }
 .po-ghost { cursor: default; } .po-ghost .po-av { background: var(--panel3); } .po-ghost .po-main i { display: block; height: 13px; border-radius: 7px; background: var(--panel3); margin: 8px 0; width: 64%; animation: socPulse 1.4s ease-in-out infinite; } .po-ghost .po-main i:nth-child(2) { width: 92%; } .po-ghost .po-main i:nth-child(3) { width: 40%; }
 /* someone's profile in the feed */
 .pof { border-bottom: 1px solid var(--line); padding-bottom: 14px; }
@@ -2264,8 +2278,9 @@ body[data-view="social"] #main { overflow: hidden; padding-top: 16px; padding-bo
 .soc-lb img { max-width: min(92vw, 1600px); max-height: 84vh; width: auto; height: auto; border-radius: 12px; box-shadow: 0 30px 80px -20px rgba(0,0,0,.8); }
 @media (max-width: 1180px) { .soc { grid-template-columns: minmax(0, 1fr) 330px; } .po { padding: 14px 16px 8px; } .sc { padding: 14px 16px 10px; } .soc[data-full="msg"] .sm-wrap { grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); } }
 /* ---------- Social, part 2 (bh-songposts): panels in a canvas, the X-style sidebar on the right, song players, the floating Message button ---------- */
-body[data-view="social"] .acct-chip { display: none; } /* the account row sits at the bottom of the social sidebar */
-.soc, .soc[data-full="feed"], .soc[data-full="msg"] { grid-template-columns: minmax(0, 1fr) 250px; gap: 16px; }
+body[data-view="social"] .acct-chip { top: 31px; right: 31px; } /* bh-feed-earth: the app's own account button, inside the top-right panel header (.soc-corner leaves it room) */
+.soc .soc-h.soc-corner, .soc #soc-fh.soc-corner { padding-right: 62px; } html[data-form="phone"] .soc :is(.soc-h, #soc-fh).soc-corner, body:has(#utbar) .soc :is(.soc-h, #soc-fh).soc-corner { padding-right: 12px; }
+.soc, .soc[data-full="feed"], .soc[data-full="msg"] { grid-template-columns: minmax(0, 1fr); gap: 16px; } /* bh-feed-earth: no X-style sidebar; the feed gets the width */
 .soc-canvas { min-width: 0; min-height: 0; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: minmax(0, 1fr); }
 .soc[data-first="msg"] .soc-canvas { grid-template-columns: 380px minmax(0, 1fr); } .soc[data-first="msg"] .soc-msg { order: -1; }
 .soc[data-mode="stack"] .soc-canvas { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); }
@@ -2275,17 +2290,27 @@ body[data-view="social"] .acct-chip { display: none; } /* the account row sits a
 body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .msgbox { flex: 1; min-height: 0; display: flex; flex-direction: column; container-type: inline-size; --soc-acc: var(--accent, #78bcff); font-family: Arial, Helvetica, sans-serif; color: var(--ink); }
 .msgbox .grow, .msgfloat .grow { flex: 1; }
-/* the sidebar on the right, like X's */
-.soc-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 4px; padding: 4px 0 2px; overflow-y: auto; scrollbar-width: none; }
-.ss-nav { display: flex; flex-direction: column; gap: 2px; }
-.ss-i { position: relative; display: flex; align-items: center; gap: 16px; padding: 11px 18px 11px 14px; border-radius: 99px; color: var(--ink); font: 400 19px/1.2 Arial, Helvetica, sans-serif; text-align: left; transition: background .15s; }
-.ss-i:hover { background: var(--hover); } .ss-i.on { font-weight: 800; } .ss-i.on svg { stroke-width: 2.7; }
-.ss-i .soc-badge { position: absolute; left: 28px; top: 3px; min-width: 20px; height: 20px; padding: 0 5px; font-size: 11.5px; line-height: 20px; box-shadow: 0 0 0 2px var(--bg); }
-.ss-post { margin-top: 14px; width: 100%; justify-content: center; padding: 14px 18px; font-size: 17px; font-weight: 800; border-radius: 99px; }
-.ss-me { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 99px; text-align: left; color: var(--ink); transition: background .15s; }
-.ss-me:hover { background: var(--hover); } .ss-me .po-av { width: 42px; height: 42px; font-size: 16px; }
-.ss-mt { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ss-mt b, .ss-mt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ss-mt b { font-size: 15.5px; } .ss-mt small { color: var(--ink3); font-size: 14.5px; }
-.ss-in { justify-content: center; width: 100%; }
+/* bh-feed-earth: the Feed panel's bar, in Compass's own controls (it was a copy of X's sidebar): the Library's segmented switch
+   for Home, Explore and Notifications, the app's search box, and small chrome buttons for writing a post, Bookmarks, Messages,
+   your profile and More. On a screen opened from the feed (a post, a profile, search, stats) Back and its title take the switch's place. */
+.soc-feed { container: socfeed / inline-size; }
+#soc-fh { gap: 10px; padding: 10px 12px 10px 14px; }
+.sfb-l { flex: none; min-width: 0; display: flex; align-items: center; gap: 10px; } .sfb-l:has(.soc-back) { flex: 0 1 auto; }
+.sfb-l h1 { font-size: 21px; }
+.seg.sfb-seg > button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; font-size: 14.5px; }
+.seg.sfb-seg > button svg { flex: none; }
+.sfb-seg .soc-badge { min-width: 20px; height: 20px; padding: 0 6px; font-size: 11.5px; line-height: 20px; }
+#soc-fh .ss-q { flex: 0 1 300px; min-width: 140px; margin: 0 0 0 auto; }
+#soc-fh .ss-q .search { max-width: none; height: 40px; }
+.sfb-r { flex: none; display: flex; align-items: center; gap: 6px; margin-left: auto; } #soc-fh .ss-q + .sfb-r { margin-left: 0; }
+.btn.sfb-ib { position: relative; width: 40px; height: 40px; padding: 0; justify-content: center; flex: none; }
+.btn.sfb-ib.on { color: var(--soc-acc); } .btn.sfb-ib.on svg { stroke-width: 2.6; }
+.btn.sfb-ib .soc-badge { position: absolute; top: -6px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; font-size: 11px; line-height: 19px; box-shadow: 0 0 0 2px var(--isl, var(--panel)); }
+.sfb-gap { width: 1px; height: 26px; margin: 0 3px; background: var(--line); flex: none; }
+.sfb-q { display: none !important; }
+@container socfeed (max-width: 820px) { #soc-fh .ss-q { display: none; } .sfb-q { display: inline-flex !important; } }
+@container socfeed (max-width: 690px) { .seg.sfb-seg > button > span { display: none; } .seg.sfb-seg > button { padding: 8px 12px; } .sfb-gap { display: none; } }
+@container socfeed (max-width: 560px) { #soc-fh { gap: 6px; padding-left: 10px; } .sfb-r { gap: 4px; } .btn.sfb-ib { width: 36px; height: 36px; } }
 /* Explore and Notifications */
 .xp-find { padding: 14px 20px; border-bottom: 1px solid var(--line); } .xp-find .soc-find { margin: 0; } .xp-find .soc-find .field { flex: 1; width: auto; }
 .xp-ppl { border-bottom: 1px solid var(--line); }
@@ -2323,6 +2348,10 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .scs-prev .sbx { margin-top: 4px; } .scs-cov { gap: 8px; align-items: center; }
 .scs-up { position: relative; height: 28px; margin-top: 4px; border-radius: 9px; overflow: hidden; background: var(--panel3); } .scs-up i { position: absolute; inset: 0 auto 0 0; background: var(--soc-acc); transition: width .2s; }
 .scs-up span { position: relative; padding: 0 12px; font-size: 13.5px; font-weight: 800; line-height: 28px; mix-blend-mode: difference; color: #fff; }
+/* bh-feed-earth: a big song (over 20 MB): what the post plays and what is kept; who may download it */
+.scs-big { display: flex; align-items: flex-start; gap: 8px; margin: 2px 0 0; padding: 9px 12px; border-radius: 10px; background: color-mix(in srgb, var(--soc-acc) 12%, transparent); border: 1px solid color-mix(in srgb, var(--soc-acc) 35%, transparent); font-size: 14px; line-height: 1.4; color: var(--ink); }
+.scs-big svg { flex: none; margin-top: 2px; color: var(--soc-acc); } .scs-big.bad { background: color-mix(in srgb, #ff6b62 12%, transparent); border-color: color-mix(in srgb, #ff6b62 45%, transparent); } .scs-big.bad svg { color: #ff6b62; }
+.scs-dl { margin: 2px 0 0; font-size: 14.5px; }
 .scs-lock { flex-direction: row; align-items: center; gap: 12px; } .scs-lock > div { flex: 1; } .scs-lock p { margin: 2px 0 0; }
 /* the artist's stats */
 .sgs-song { padding: 0 20px 4px; } .sgs-song .sbx { margin-top: 14px; }
@@ -2353,30 +2382,32 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .msgfloat[hidden] { display: none; } @keyframes mfIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 .msgfloat .soc-h { min-height: 56px; padding: 8px 8px 8px 16px; } .msgfloat .soc-h h2 { font-size: 20px; }
 @media (max-width: 1360px) { /* the app zooms its page out in small windows: a 1100 px window is about 1290 CSS px */
-  .soc, .soc[data-full="feed"], .soc[data-full="msg"] { grid-template-columns: minmax(0, 1fr) 64px; gap: 12px; }
+  .soc, .soc[data-full="feed"], .soc[data-full="msg"] { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .soc-canvas { grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; } .soc[data-first="msg"] .soc-canvas { grid-template-columns: 330px minmax(0, 1fr); }
-  .ss-i span, .ss-post span, .ss-mt, .ss-me > svg:last-child, .ss-in span { display: none; } .ss-i { justify-content: center; padding: 12px 0; } .ss-i .soc-badge { left: 34px; }
-  .ss-post { padding: 14px 0; } .ss-me { justify-content: center; padding: 6px 0; } .sgs-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sbx-cov { width: 72px; height: 72px; }
+  .sgs-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sbx-cov { width: 72px; height: 72px; }
 }
 
 /* ---------- Social, part 3 (bh-social2): feed tabs, search, people rows, friends, songs in chats, notification cards ---------- */
-.sf-top { position: sticky; top: 0; z-index: 3; background: color-mix(in srgb, var(--isl, var(--panel)) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.sf-tabs { display: flex; } .sf-tabs button { flex: 1; position: relative; padding: 15px 10px 14px; font: 700 16px Arial, Helvetica, sans-serif; color: var(--ink2); transition: background .15s, color .15s; }
-.sf-tabs button:hover { background: var(--hover); color: var(--ink); } .sf-tabs button.on { color: var(--ink); font-weight: 800; }
-.sf-tabs button.on::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 64px; height: 4px; margin-left: -32px; border-radius: 2px; background: var(--soc-acc); }
-.sf-tabs small { font-weight: 700; color: var(--ink3); font-size: 13px; }
-.sf-filt { display: flex; gap: 8px; padding: 0 20px 12px; } .sf-filt button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 14px; border-radius: 99px; font-weight: 700; font-size: 14px; color: var(--ink2); border: 1px solid var(--line2, var(--line)); }
-.sf-filt button:hover { background: var(--hover); color: var(--ink); } .sf-filt button.on { color: var(--ink); background: color-mix(in srgb, var(--soc-acc) 20%, transparent); border-color: var(--soc-acc); }
 .po-sugg { display: flex; align-items: center; gap: 4px; }
+/* bh-feed-earth: the feed's own tabs are small text links like the Library's "All songs  Artists" (they were X's underlined tabs) */
+.sf-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 10px 16px; background: color-mix(in srgb, var(--isl, var(--panel)) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.sf-tabs, .sf-filt { display: flex; flex-wrap: wrap; gap: 4px; }
+.sf-tabs button, .sf-filt button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 13px; border-radius: 999px; border: 1px solid transparent; font: 700 14.5px Arial, Helvetica, sans-serif; color: var(--ink2); transition: background .15s, color .15s, box-shadow .15s; }
+.sf-tabs button:hover, .sf-filt button:hover { color: var(--ink); background: var(--b-bg, var(--panel2)); border-color: var(--b-edge, var(--line)); }
+.sf-tabs button.on, .sf-filt button.on { color: var(--ink); background: var(--b-bg, var(--panel2)); border-color: var(--b-edge, var(--line)); box-shadow: inset 0 1px 0 var(--b-hi, transparent), inset 0 -1px 0 rgba(0,0,0,.25), 0 2px 5px -2px var(--b-drop, rgba(0,0,0,.4)); }
+html[data-flatbtn] :is(.sf-tabs, .sf-filt) button.on { box-shadow: none; }
+.sf-tabs small { font-weight: 700; color: var(--ink3); font-size: 13px; }
+.sf-filt { padding-left: 12px; border-left: 1px solid var(--line); } .sf-filt button { font-size: 13.5px; padding: 5px 11px; }
+.sr-tabs { padding: 8px 16px 10px; }
 /* bh-social-x: reposts, quotes, polls, link cards, threads, views, bookmarks, the composer's thread, poll and drafts */
 .po { flex-wrap: wrap; } .po > .po-main { flex: 1 1 0; }
 .po-ctx { flex: 0 0 100%; display: flex; align-items: center; gap: 6px; margin: -4px 0 -6px; padding-left: 26px; font-size: 14px; font-weight: 700; color: var(--ink3); }
 .po-ctx svg { color: var(--ink3); } .po-ctx .po-name { font-size: 14px; color: var(--ink2); font-weight: 700; } .po-ctx.pin svg { color: var(--soc-acc); }
 .po-ed { color: var(--ink3); flex: none; font-size: 14.5px; }
 .po-tag { color: var(--soc-acc); font-weight: 700; } .po-tag:hover { text-decoration: underline; }
-.po-acts { flex-wrap: wrap; } .po-act.rp:hover, .po-act.rp.on { color: #00ba7c; } .po-act.rp:hover { background: rgba(0,186,124,.12); }
-.po-act.vw { cursor: default; } .po-act.vw:hover { color: var(--ink3); background: none; }
-.po-act.bm { margin-left: auto; min-width: 38px; } .po-act.bm.on { color: var(--soc-acc); } .po-act.bm.on svg { fill: currentColor; }
+.po-act.rp.on { color: var(--soc-acc); border-color: color-mix(in srgb, var(--soc-acc) 50%, transparent); background: color-mix(in srgb, var(--soc-acc) 14%, transparent); }
+.po-act.vw { cursor: default; border-color: transparent; background: none; color: var(--ink3); padding: 0 6px; } .po-act.vw:hover { color: var(--ink3); background: none; border-color: transparent; box-shadow: none; }
+.po-act.bm { margin-left: auto; } .po-act.bm.on { color: var(--soc-acc); border-color: color-mix(in srgb, var(--soc-acc) 50%, transparent); } .po-act.bm.on svg { fill: currentColor; }
 .po-thrb { display: inline-block; margin-top: 8px; color: var(--soc-acc); font-weight: 700; font-size: 15px; } .po-thrb:hover { text-decoration: underline; }
 /* a thread: the posts joined by a line under the pictures */
 .po.thr { position: relative; border-bottom: 0; } .po.thr::before { content: ''; position: absolute; left: 42px; top: 66px; bottom: -14px; width: 2px; border-radius: 1px; background: var(--line2, var(--line)); }
@@ -2418,14 +2449,8 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .tr-list { border-bottom: 1px solid var(--line); } .tr-i { display: flex; flex-direction: column; gap: 1px; width: 100%; padding: 12px 20px; text-align: left; color: var(--ink); transition: background .15s; }
 .tr-i:hover { background: color-mix(in srgb, var(--ink) 3.5%, transparent); } .tr-i small { color: var(--ink3); font-size: 13.5px; } .tr-i b { font-size: 17px; } .tr-i span { color: var(--ink3); font-size: 14px; }
 .pfx-post.pfx-sp { display: block; padding: 0; } .pfx-sp .po { padding-left: 4px; padding-right: 4px; }
-/* the search field on top of the sidebar */
-.soc-side { overflow: visible; } .ss-body { display: contents; }
-.ss-q { position: relative; flex: none; margin-bottom: 6px; }
-.ss-qf { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; border-radius: 99px; background: var(--field, var(--panel2)); border: 1px solid var(--line2, var(--line)); color: var(--ink3); cursor: text; transition: border-color .15s, box-shadow .15s; }
-.ss-qf:focus-within { border-color: var(--soc-acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--soc-acc) 25%, transparent); color: var(--soc-acc); }
-.ss-qf input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--ink); font: 400 16px Arial, Helvetica, sans-serif; } .ss-qf input::placeholder { color: var(--ink3); }
-.ss-qf input::-webkit-search-cancel-button { cursor: pointer; }
-.ss-qbtn { display: none; }
+/* the search field in the Feed panel's bar (bh-feed-earth: the app's own search box) and its live results */
+.ss-q { position: relative; } .ss-q .search input::-webkit-search-cancel-button, .sr-q .search input::-webkit-search-cancel-button { cursor: pointer; }
 .ss-res { position: absolute; z-index: 40; top: calc(100% + 6px); right: 0; width: max(100%, 340px); max-height: min(560px, 70vh); overflow-y: auto; padding: 6px 0; border-radius: 16px; background: var(--isl, var(--panel)); border: 1px solid var(--isl-edge, var(--line)); box-shadow: 0 22px 50px -16px rgba(0,0,0,.6); }
 .ss-res h4 { margin: 8px 16px 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink3); }
 .ss-ri { display: flex; align-items: center; gap: 10px; padding: 8px 16px; cursor: pointer; } .ss-ri:hover, .ss-ri.on { background: var(--hover); } .ss-ri.on { box-shadow: inset 3px 0 0 var(--soc-acc); }
@@ -2444,7 +2469,7 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .pfx-people { margin: 4px -8px 0; } .pfx-people .sp-row { padding: 12px 8px; border-radius: 12px; border-bottom: 0; }
 .pfx-cb { color: var(--ink2); font-size: 16px; padding: 0; } .pfx-cb:hover { text-decoration: underline; color: var(--ink); } .pfx-cb b { color: var(--ink); font-size: 17px; }
 .pfx-more { padding-left: 10px; padding-right: 10px; }
-.sr-q { padding: 14px 20px 10px; } .sr-q .ss-qf { height: 48px; } .sr-tabs { border-bottom: 1px solid var(--line); }
+.sr-q { padding: 14px 20px 10px; } .sr-q .search { max-width: none; height: 44px; } .sr-tabs { border-bottom: 1px solid var(--line); }
 /* songs in chats */
 .mc-file { position: relative; display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 8px 10px 8px 12px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); color: var(--soc-acc); }
 .mc-file > span { display: flex; flex-direction: column; min-width: 0; color: var(--ink); } .mc-file b { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; } .mc-file small { color: var(--ink3); font-size: 12.5px; }
@@ -2460,12 +2485,12 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 /* notification cards, bottom right, above the player bar and the Message button */
 .ntstack { position: fixed; z-index: 90; right: 18px; bottom: var(--nt-bot, 156px); width: min(380px, calc(100vw - 36px)); display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
 .ntstack.left { right: calc(min(400px, 100vw - 280px) + 30px); }
-.ntc { pointer-events: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 12px 14px; border-radius: 16px; background: var(--isl, var(--panel)); color: var(--ink); border: 1px solid var(--isl-edge, var(--line)); box-shadow: inset 0 1px 0 var(--isl-hi, transparent), 0 22px 50px -14px rgba(0,0,0,.7); font-family: Arial, Helvetica, sans-serif; animation: ntIn .2s var(--ease2, ease-out); }
+.ntc { pointer-events: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 12px 14px; border-radius: 16px; background: var(--isl, var(--panel)); background-color: color-mix(in srgb, var(--panel) 95%, transparent); -webkit-backdrop-filter: blur(26px) saturate(1.4); backdrop-filter: blur(26px) saturate(1.4); color: var(--ink); border: 1px solid var(--isl-edge, var(--line)); box-shadow: inset 0 1px 0 var(--isl-hi, transparent), 0 22px 50px -14px rgba(0,0,0,.7); font-family: Arial, Helvetica, sans-serif; animation: ntIn .2s var(--ease2, ease-out); }
 .ntc.out { opacity: 0; transform: translateX(20px); transition: opacity .18s, transform .18s; } @keyframes ntIn { from { opacity: 0; transform: translateY(12px); } }
 .ntc-h { display: flex; gap: 10px; align-items: flex-start; } .ntc-h .po-av { width: 42px; height: 42px; font-size: 16px; }
-.ntc-m { flex: 1; min-width: 0; } .ntc-m b { display: block; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ntc-m b small { font-weight: 400; color: var(--ink3); }
+.ntc-m { flex: 1; min-width: 0; } .ntc-m b { display: block; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ntc-m b small { font-weight: 400; color: var(--ink2); }
 .ntc-t { margin: 2px 0 0; font-size: 15px; line-height: 1.38; color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .ntc-t i { font-style: normal; font-weight: 700; color: var(--soc-acc, var(--accent)); }
-.ntc-s { margin: 3px 0 0; font-size: 14px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ntc-s { margin: 3px 0 0; font-size: 14px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ntc-x { margin: -4px -4px 0 0; } .ntc-a { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 52px; } .ntc-r { display: flex; gap: 6px; padding-left: 52px; } .ntc-r .field { flex: 1; min-width: 0; font-size: 15px; }
 .ntc-msg { border-left: 4px solid var(--soc-acc, var(--accent)); }
 /* bh-social-tg: folders, pins, replies, reactions, voice, files, polls, channels, search, recording */
@@ -2537,7 +2562,7 @@ body.soc-dragging .soc [data-pane] { transition: outline-color .15s; }
 .tg-mems { display: flex; flex-direction: column; } .tg-mem { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); } .tg-mem > span:not(.po-av) { flex: 1; display: flex; flex-direction: column; min-width: 0; } .tg-mem small { color: var(--ink3); font-size: 12.5px; } .tg-mem .po-av { width: 36px; height: 36px; font-size: 14px; }
 .tg-invs { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; } .tg-inv, .tg-link { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border-radius: 10px; background: var(--panel2); }
 .tg-inv code, .tg-link code { font: 700 13px/1.3 ui-monospace, Menlo, Consolas, monospace; flex: 1; min-width: 160px; overflow-wrap: anywhere; } .tg-inv small { flex-basis: 100%; color: var(--ink3); font-size: 12.5px; order: 3; }
-@media (max-width: 1360px) { .soc-side .ss-qf, .soc-side .ss-res { display: none !important; } .ss-qbtn { display: flex; } .sp-fol { min-width: 96px; } }
+@media (max-width: 1360px) { .sp-fol { min-width: 96px; } }
 
 /* the status cell (status + DAW logo) is one column: hide it wherever the status is hidden */
 .list.ro .row .stw, .art-songs .row .stw { display: none !important; }
@@ -4311,7 +4336,13 @@ const ico = (n, sz = 18) => `<svg class="ic" width="${sz}" height="${sz}" viewBo
 
 /* logo: a plain CD */
 // Compass logo: a tilted disc
-const seal = (sz = 16) => `<svg class="seal" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.08 14.43 A3.0 3.0 0 0 1 18.65 18.65 A3.0 3.0 0 0 1 14.43 21.08 A3.0 3.0 0 0 1 9.57 21.08 A3.0 3.0 0 0 1 5.35 18.65 A3.0 3.0 0 0 1 2.92 14.43 A3.0 3.0 0 0 1 2.92 9.57 A3.0 3.0 0 0 1 5.35 5.35 A3.0 3.0 0 0 1 9.57 2.92 A3.0 3.0 0 0 1 14.43 2.92 A3.0 3.0 0 0 1 18.65 5.35 A3.0 3.0 0 0 1 21.08 9.57 A3.0 3.0 0 0 1 21.08 14.43Z" fill="#2fcf4f"/><path d="M7.9 12.3l2.8 2.8 5.5-5.8" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const seal = (sz = 16, fill = '#2fcf4f') => `<svg class="seal" width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.08 14.43 A3.0 3.0 0 0 1 18.65 18.65 A3.0 3.0 0 0 1 14.43 21.08 A3.0 3.0 0 0 1 9.57 21.08 A3.0 3.0 0 0 1 5.35 18.65 A3.0 3.0 0 0 1 2.92 14.43 A3.0 3.0 0 0 1 2.92 9.57 A3.0 3.0 0 0 1 5.35 5.35 A3.0 3.0 0 0 1 9.57 2.92 A3.0 3.0 0 0 1 14.43 2.92 A3.0 3.0 0 0 1 18.65 5.35 A3.0 3.0 0 0 1 21.08 9.57 A3.0 3.0 0 0 1 21.08 14.43Z" fill="${fill}" class="seal-f"/><path d="M7.9 12.3l2.8 2.8 5.5-5.8" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+/* bh-feed-earth: a person's badge next to their name. Founders of Compass (the server's FOUNDERS list, src/profiles.js, says founder: true)
+   get a red seal that says "Founder of Compass"; other verified people the green one ("Verified"). A founder shows only the red one.
+   Hover shows what it means; a click or tap says it next to the badge. cls 'in': inside running text (a small gap before it). */
+const whoBadge = (p, sz = 16, cls = '') => !p || !(p.founder || p.verified) ? '' : p.founder
+  ? `<span class="po-seal pb pb-founder${cls ? ' ' + cls : ''}" role="img" title="Founder of Compass" aria-label="Founder of Compass" data-act="soc-badgeinfo" data-k="Founder of Compass">${seal(sz, '#e0232e')}</span>`
+  : `<span class="po-seal pb pb-verified${cls ? ' ' + cls : ''}" role="img" title="Verified" aria-label="Verified" data-act="soc-badgeinfo" data-k="Verified">${seal(sz)}</span>`;
 Object.assign(IC, { vers: 'M12 3 3 8l9 5 9-5zM3 13l9 5 9-5', camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z', chart: 'M4 20V11M10 20V5M16 20v-8M21 20H3', fullscr: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' });
 let dsN = 0; /* three Compass discs stacked, back to front; each front disc cuts a gap out of the ones behind it */
 const discStack = (sz, cls = '') => { const id = 'dsk' + (++dsN), g = logo(100).replace(/^<svg[^>]*>|<\/svg>$/g, ''), P = [[0, 0], [18, 14], [36, 28]];
@@ -5452,11 +5483,11 @@ const navLit = (v) => (S.view === v && !(v === 'library' && SIDE_TABS.has(S.libT
 function navMenu(x, y, extra) { const items = NAV_ITEMS.filter(([v]) => v !== 'plugin:soundboard' || plugOn('soundboard')).map(([v, l]) => ({ label: l, act: 'nav-vis', k: v, icon: navShown(v) ? 'check' : null, disabled: NAV_FIXED.has(v) }));
   ctxMenu(x, y, [...(extra || []), { head: 'Show in menu' }, ...items, ...(S.navOrder || S.navVis ? [{ sep: 1 }, { label: 'Reset menu', act: 'nav-reset', icon: 'undo' }] : [])]); }
 function renderSide() {
-  const nav0 = [['library', 'lib', 'Library', projCount()], ['cdplayer', 'play', 'CD Player'], ['launcher', 'cube', 'Launcher'], ['social', 'social', 'Feed', UI.socBadge || undefined], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['cd', 'disc', 'CD Creator'], ['settings', 'gear', 'Settings'], ...(plugOn('soundboard') ? [['plugin:soundboard', 'vol', 'Soundboard']] : [])].filter(x => navShown(x[0])), ord = S.navOrder || [];
+  const nav0 = [['library', 'lib', 'Library', projCount()], ['cdplayer', 'play', 'CD Player'], ['launcher', 'cube', 'Launcher'], ['social', 'social', 'Feed', socNavCount() || undefined], ['store', 'music', 'Music Store'], ['market', 'grid', 'Marketplace'], ['cd', 'disc', 'CD Creator'], ['settings', 'gear', 'Settings'], ...(plugOn('soundboard') ? [['plugin:soundboard', 'vol', 'Soundboard']] : [])].filter(x => navShown(x[0])), ord = S.navOrder || [];
   const nav = [...nav0].sort((a, b) => { const x = ord.indexOf(a[0]), y = ord.indexOf(b[0]); return (x < 0 ? 99 + nav0.indexOf(a) : x) - (y < 0 ? 99 + nav0.indexOf(b) : y); }); // your order (drag to change)
   $('#side').innerHTML = `
   <div class="brand">${logo(26)}<span class="brand-t" aria-label="Compass Music Player">Music Player</span><button class="ico side-x" data-act="side-toggle" title="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar">${ico('chevL', 15)}</button></div>
-  <nav class="snav" data-slide="nav"><i class="thumb"></i>${nav.map(([v, i, l, n]) => `<button class="navbtn ${navLit(v) ? 'on' : ''}" data-act="nav" data-view="${v}" draggable="true" data-navdrag="${v}">${ico(i)}<span>${l}</span>${n !== undefined ? `<em>${n}</em>` : ''}</button>`).join('')}</nav>
+  <nav class="snav" data-slide="nav"><i class="thumb"></i>${nav.map(([v, i, l, n]) => `<button class="navbtn ${navLit(v) ? 'on' : ''}" data-act="nav" data-view="${v}" draggable="true" data-navdrag="${v}">${ico(i)}<span>${l}</span>${n !== undefined ? `<em${v === 'social' ? ' class="new"' : ''}${v === 'social' ? ` title="${esc(socNavTitle())}" aria-label="${n} new"` : ` aria-label="${n}"`}>${n}</em>` : ''}</button>`).join('')}</nav>
   ${sideSections()}
   <div class="sfoot"><button class="credbtn" data-act="nav" data-view="settings" aria-label="Settings" title="Settings">${ico('gear', 15)}</button><button class="credbtn${S.view === 'library' && S.libTab === 'stats' ? ' on' : ''}" data-act="libtab-go" data-k="stats" aria-label="Stats" title="Stats">${ico('chart', 15)}</button>${window.tpDesktop ? `<button class="credbtn upd${UI.updAvail ? ' hot' : ''}" data-act="desk-update" aria-label="Updates, downloads and uploads" title="Updates, downloads and uploads">${ico('update', 15)}</button><button class="sver" data-act="desk-update" title="${esc(verName(tpDesktop.version))} (${esc(tpDesktop.version)}). Check for updates">${esc(verName(tpDesktop.version))}</button>` : ''}</div>`;
   $$('#side .ssec-body').forEach(cw => { const f = () => cw.classList.toggle('more', cw.scrollTop + cw.clientHeight < cw.scrollHeight - 4); cw.onscroll = f; requestAnimationFrame(f); }); /* measured just before the frame paints, with the rest of the page's layout: reading it here forced an extra layout of the half-built page */
@@ -11361,22 +11392,43 @@ function renderSocial(m) {
 }
 function socFrame(key) { const L = socLay();
   return `<section class="soc" data-key="${esc(key)}" data-full="${esc(S.socFull || '')}" data-mode="${L.mode}" data-first="${L.first}" aria-label="Feed">
-    <div class="soc-canvas"><div class="soc-col soc-feed" data-pane="feed"><header class="soc-h" id="soc-fh" draggable="true"></header><div class="soc-scroll" id="soc-fs"><div id="soc-fb"></div></div></div>
-    <div class="soc-col soc-msg" data-pane="msg" id="soc-mslot"></div></div>
-    <nav class="soc-side" id="soc-side" aria-label="Social">${socSearchBoxHTML()}<div class="ss-body" id="soc-sidei"></div></nav></section>`;
+    <div class="soc-canvas"><div class="soc-col soc-feed" data-pane="feed"><header class="soc-h sfb" id="soc-fh" draggable="true"><div class="sfb-l" id="soc-fhl"></div>${socSearchBoxHTML()}<nav class="sfb-r" id="soc-fhr" aria-label="Feed"></nav></header><div class="soc-scroll" id="soc-fs"><div id="soc-fb"></div></div></div>
+    <div class="soc-col soc-msg" data-pane="msg" id="soc-mslot"></div></div></section>`; /* bh-feed-earth: the X-style sidebar is gone; its parts live in the Feed panel's bar */
 }
 /* the gap the floating player bar needs at the bottom */
 function socFit() { const root = $('#main > .soc'), bar = $('#bar'), m = $('#main'); if (!root || !m) return; const mr = m.getBoundingClientRect(), br = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect() : null;
   root.style.setProperty('--soc-bot', Math.max(14, br && br.height && br.top < mr.bottom ? Math.round(mr.bottom - br.top + 12) : 14) + 'px'); }
 addEventListener('resize', () => { if (S.view === 'social') socFit(); });
 function socHeads() {
-  const fh = $('#soc-fh'), mh = $('#soc-mh'); if (!fh && !mh) return; const full = S.socFull || '', scr = socScr(), inFloat = !!(mh && mh.closest('#msgfloat')), roots = ['explore', 'notif', 'bookmarks'];
+  const fh = $('#soc-fh'), mh = $('#soc-mh'); if (!fh && !mh) return; const full = S.socFull || '', inFloat = !!(mh && mh.closest('#msgfloat'));
   const fullBtn = which => `<button class="soc-ib" data-act="soc-full" data-k="${which}" title="${full === which ? 'Show feed and messages side by side (Esc)' : which === 'feed' ? 'Fill the page with the feed' : 'Fill the page with messages'}" aria-label="${full === which ? 'Show both' : 'Full canvas'}">${ico(full === which ? 'shrink' : 'fullscr', 17)}</button>`;
-  const back = UI.soc.stack.length > 1 || (UI.soc.stack.length === 1 && !roots.includes(scr.k)), title = scr.k === 'prof' ? '@' + esc(scr.h) : scr.k === 'post' ? 'Post' : scr.k === 'stats' ? 'Song stats' : scr.k === 'search' ? 'Search' : scr.k === 'explore' ? 'Explore' : scr.k === 'notif' ? 'Notifications' : scr.k === 'bookmarks' ? 'Bookmarks' : 'Home';
-  if (fh) fh.innerHTML = `${back ? `<button class="soc-back" data-act="soc-back" aria-label="Back">${ico('chevL', 16)}<span>Back</span></button>` : ''}<h1>${title}</h1><span class="grow"></span>${socIn() && (scr.k === 'feed' || roots.includes(scr.k)) ? `<button class="soc-ib" data-act="soc-reload" title="Refresh" aria-label="Refresh">${ico('refresh', 17)}</button>` : ''}${fullBtn('feed')}`;
+  socFeedHead();
   const M = UI.soc.m, ready = M && M.st === 'ready', unread = ready ? M.chats.reduce((n, c) => n + (c.muted ? 0 : c.unread || 0), 0) : 0;
   if (mh) { mh.draggable = !inFloat; mh.innerHTML = `<h2>Messages${unread ? `<em class="soc-badge">${unread}</em>` : ''}</h2><span class="soc-e2e" title="Encrypted: only the people in a chat can read it. Not even Compass can." aria-label="Encrypted">${ico('lock', 13)}<span class="t">Encrypted</span></span><span class="grow"></span>${ready ? `<button class="soc-ib" data-act="msg-new" data-k="dm" title="New message" aria-label="New message">${ico('compose', 17)}</button>` : ''}${inFloat ? `<button class="soc-ib" data-act="mf-page" title="Open in the Feed page" aria-label="Open in the Feed page">${ico('fullscr', 17)}</button><button class="soc-ib" data-act="mf-close" title="Close (Esc)" aria-label="Close messages">${ico('x', 17)}</button>` : fullBtn('msg')}`; }
+  socCorner();
 }
+/* bh-feed-earth: the Feed panel's bar. On the feed's own screens: the Library's segmented switch (Home, Explore, Notifications);
+   on a screen opened from them (a post, a profile, search, song stats): Back and its title. The search box stays put between
+   paints (typing is never interrupted). Then small chrome buttons: write a post, Bookmarks, Messages, your profile, More, and
+   the panel's full-canvas button. The counts: new notifications on Notifications, unread chats and requests on Messages. */
+function socFeedHead() {
+  const L = $('#soc-fhl'), R = $('#soc-fhr'); if (!L || !R) return;
+  const full = S.socFull || '', scr = socScr(), roots = ['explore', 'notif', 'bookmarks'], root = (UI.soc.stack[0] || {}).k || 'feed';
+  const back = UI.soc.stack.length > 1 || (UI.soc.stack.length === 1 && !roots.includes(scr.k)), cur = back ? '' : root === 'feed' ? 'home' : root;
+  const title = scr.k === 'prof' ? '@' + esc(scr.h) : scr.k === 'post' ? 'Post' : scr.k === 'stats' ? 'Song stats' : scr.k === 'search' ? 'Search' : scr.k === 'bookmarks' ? 'Bookmarks' : scr.k === 'explore' ? 'Explore' : scr.k === 'notif' ? 'Notifications' : 'Home';
+  const M = msgM(), unread = M && M.st === 'ready' ? M.chats.reduce((n, c) => n + (c.muted ? 0 : c.unread || 0), 0) + M.reqs.length : UI.socMsgN || 0, nb = socIn() ? UI.socNotifN || 0 : 0;
+  const badge = n => n ? `<em class="soc-badge">${n > 99 ? '99+' : n}</em>` : '';
+  L.innerHTML = back ? `<button class="soc-back" data-act="soc-back" aria-label="Back">${ico('chevL', 16)}<span>Back</span></button><h1>${title}</h1>`
+    : `<div class="seg sfb-seg" data-slide="socnav" role="group" aria-label="Feed sections"><i class="thumb"></i>${[['home', 'home', 'Home'], ['explore', 'explore', 'Explore'], ['notif', 'bell', 'Notifications', nb]].map(([k, ic, l, n]) => `<button class="${cur === k ? 'on' : ''}" data-act="soc-nav" data-k="${k}" aria-pressed="${cur === k}" title="${l}" aria-label="${l}${n ? `, ${n} new` : ''}">${ico(ic, 16)}<span>${l}</span>${badge(n)}</button>`).join('')}</div>`;
+  const ib = (k, icon, label, on, n, act = 'soc-nav') => `<button class="btn sfb-ib${on ? ' on' : ''}${k === 'search' ? ' sfb-q' : ''}" data-act="${act}" data-k="${k}" title="${label}" aria-label="${label}${n ? `, ${n} new` : ''}"${on != null ? ` aria-pressed="${!!on}"` : ''}>${ico(icon, 17)}${badge(n)}</button>`;
+  R.innerHTML = ib('search', 'search', 'Search people and posts', null, 0, 'soc-searchgo') + (socIn() && socMe() ? ib('post', 'compose', 'Write a post') : '') + ib('bookmarks', 'xbook', 'Bookmarks', cur === 'bookmarks')
+    + ib('msg', 'mail', full === 'feed' ? 'Show Messages' : 'Messages', null, unread) + ib('profile', 'user', 'Your profile') + ib('more', 'more', 'More: panels, refresh, settings') + '<span class="sfb-gap" aria-hidden="true"></span>'
+    + `<button class="soc-ib" data-act="soc-full" data-k="feed" title="${full === 'feed' ? 'Show feed and messages side by side (Esc)' : 'Fill the page with the feed'}" aria-label="${full === 'feed' ? 'Show both' : 'Full canvas'}">${ico(full === 'feed' ? 'shrink' : 'fullscr', 17)}</button>`;
+  if (typeof applySlides === 'function') applySlides();
+}
+/* the app's account button sits in whichever panel header is at the top right (it has room kept for it there) */
+function socCorner() { const r = $('#main > .soc'); if (!r) return; const L = socLay(), f = S.socFull, k = f || (L.mode === 'stack' ? L.first : L.first === 'msg' ? 'feed' : 'msg'), fh = $('#soc-fh'), mh = $('#soc-mh');
+  if (fh) fh.classList.toggle('soc-corner', k === 'feed'); if (mh) mh.classList.toggle('soc-corner', k === 'msg' && !mh.closest('#msgfloat')); }
 function socWire(root) {
   const fs = root.querySelector('#soc-fs'); fs.addEventListener('scroll', () => { if (fs.scrollTop + fs.clientHeight > fs.scrollHeight - 700) socMore(); }, { passive: true });
 }
@@ -11431,7 +11483,7 @@ function socPostHTML(p, opt = {}) {
     : (p.pinned && opt.src === 'profile') ? `<div class="po-ctx pin">${ico('xpin', 15)} Pinned</div>` : '';
   return `<article class="po${opt.big ? ' big' : ''}${opt.thr ? ' thr' : ''}${opt.last ? ' last' : ''}" data-post="${esc(p.id)}" ${opt.big ? '' : `data-act="soc-open" data-k="${esc(p.id)}" tabindex="0"`}>${ctx}
     <button class="po-avb" data-act="soc-prof" data-k="${esc(a.handle)}" aria-label="${esc(a.name || a.handle)}">${socAv(a)}</button>
-    <div class="po-main"><div class="po-top"><button class="po-name" data-act="soc-prof" data-k="${esc(a.handle)}">${esc(a.name || a.handle)}</button>${a.verified ? `<span class="po-seal" title="Verified">${seal(16)}</span>` : ''}<span class="po-h">@${esc(a.handle)}</span><span class="po-dot">·</span><time datetime="${new Date(p.created).toISOString()}" title="${esc(socWhen(p.created))}">${socAgo(p.created)}</time>${p.edited ? `<span class="po-ed" title="Edited ${esc(socWhen(p.edited))}">· Edited</span>` : ''}<span class="grow"></span>${mine ? `<button class="soc-ib sm po-menu" data-act="soc-pmenu" data-k="${esc(p.id)}" aria-label="More" title="More">${ico('dots', 16)}</button>` : ''}</div>
+    <div class="po-main"><div class="po-top"><div class="po-id"><span class="po-l1"><button class="po-name" data-act="soc-prof" data-k="${esc(a.handle)}">${esc(a.name || a.handle)}</button>${whoBadge(a, 16)}</span><span class="po-l2"><span class="po-h">@${esc(a.handle)}</span><span class="po-dot">·</span><time datetime="${new Date(p.created).toISOString()}" title="${esc(socWhen(p.created))}">${socAgo(p.created)}</time>${p.edited ? `<span class="po-ed" title="Edited ${esc(socWhen(p.edited))}">· Edited</span>` : ''}</span></div><span class="grow"></span>${mine ? `<button class="soc-ib sm po-menu" data-act="soc-pmenu" data-k="${esc(p.id)}" aria-label="More" title="More">${ico('dots', 16)}</button>` : ''}</div>
       ${p.reply_to && !opt.inThread ? `<div class="po-rto faint">Replying to a post</div>` : ''}${p.suggested && !opt.big ? `<div class="po-rto faint po-sugg">${ico('explore', 13)} Suggested for you</div>` : ''}
       ${editing ? socEditHTML(p) : p.text ? `<div class="po-text">${socText(p.text)}</div>` : ''}
       ${p.poll ? socPollHTML(p) : ''}
@@ -11451,7 +11503,7 @@ function socProfHTML(s) {
     : `<button class="btn sm${fl ? '' : ' primary'}" data-act="soc-follow" data-k="${esc(P.handle)}">${fl === 'ok' ? 'Following' : fl === 'pending' ? 'Requested' : P.followsYou ? 'Follow back' : 'Follow'}</button><button class="btn sm" data-act="msg-with" data-k="${esc(P.handle)}" title="Send a message">${ico('mail', 15)} Message</button>`;
   return `<div class="pof">${P.banner ? `<div class="pof-ban" style="background-image:url('${socCss(socPic(P.banner))}')"></div>` : `<div class="pof-ban" style="--h:${artHue(P.handle)}"></div>`}
     <div class="pof-top">${socAv(P, 'pof-av')}<span class="grow"></span><div class="pof-btns">${btn}</div></div>
-    <h2>${esc(P.name || P.handle)}${P.verified ? `<span class="po-seal" title="Verified">${seal(20)}</span>` : ''}${P.private ? `<span class="pof-lock" title="Private profile">${ico('lock', 15)}</span>` : ''}</h2>
+    <h2>${esc(P.name || P.handle)}${whoBadge(P, 20)}${P.private ? `<span class="pof-lock" title="Private profile">${ico('lock', 15)}</span>` : ''}</h2>
     <p class="pof-h">@${esc(P.handle)}${P.friend && !me ? '<span class="pof-fy friend">Friends</span>' : P.followsYou && !me ? '<span class="pof-fy">Follows you</span>' : ''}</p>
     ${P.bio ? `<p class="pof-bio">${socText(P.bio)}</p>` : ''}
     <p class="pof-meta">${P.location ? `<span>${esc(P.location)}</span>` : ''}${P.website ? `<a href="${esc(P.website)}" target="_blank" rel="noopener noreferrer">${esc(P.website.replace(/^https:\/\//, ''))}</a>` : ''}${P.joined ? `<span>Joined ${new Date(P.joined).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</span>` : ''}</p>
@@ -11516,10 +11568,10 @@ async function socPost(reply) {
   const px = reply ? {} : socPostX(D); if (px.error) return toast(px.error);
   const scr = socScr(), body = { text, media: D.pics.map(p => ({ data: p.data })), ...(D.rel ? { release: D.rel } : {}), ...(reply && scr.k === 'post' ? { reply_to: scr.id } : {}), ...px.body };
   UI.soc.posting = true; socPaintFeed();
-  if (!reply && D.song) { if (SB.id === 'draft') SB.a.pause(); try { body.song = await sbUpload(D.song); } catch (e) { UI.soc.posting = false; D.song.pct = null; socPaintFeed(); return toast(e.message || 'Couldn\'t upload the song'); } }
+  if (!reply && D.song) { if (SB.id === 'draft') SB.a.pause(); try { body.song = await sbUpload(D.song); } catch (e) { UI.soc.posting = false; D.song.pct = null; D.song.phase = null; socPaintFeed(); return toast(e.message || 'Couldn\'t upload the song'); } }
   const r = await srvJson('POST', '/v1/posts', body).catch(e => ({ ok: false, error: e.message })); UI.soc.posting = false;
   if (!r || !r.ok) { socPaintFeed(); return toast((r && r.error) || 'Couldn\'t post. Try again.'); }
-  if (!reply && D.song) { D.song.pct = null; if (!r || !r.ok) { socPaintFeed(); } }
+  if (!reply && D.song) { D.song.pct = null; D.song.phase = null; if (!r || !r.ok) { socPaintFeed(); } }
   D.pics.forEach(p => URL.revokeObjectURL(p.url)); if (!reply && D.song && D.song.url) URL.revokeObjectURL(D.song.url); const fresh = { text: '', pics: [], rel: null }; if (reply) UI.soc.rdraft = fresh; else { UI.soc.draft = fresh; socQuoteCount(px.body.quote); }
   const p = r.data.post; if (!reply) { await socThreadPost(p, px.thread); socDraftClear(); }
   if (reply && scr.k === 'post') { scr.replies.push(p); if (scr.post) { scr.post.replies++; socCopies(scr.post.id).forEach(x => { if (x !== scr.post) x.replies = scr.post.replies; }); } }
@@ -11807,7 +11859,7 @@ function msgRow(c) {
   const M = msgM(), L = c.last && M.plain.get(c.last.id + ':' + c.last.ver), mine = c.last && c.last.sender === M.uid && c.kind !== 'self' && c.kind !== 'channel', o = msgOther(c), P = c.kind === 'dm' && o.handle ? (UI.soc.people[o.handle] || { handle: o.handle }) : null;
   const prev = !c.last ? (c.kind === 'group' ? 'Group created' : c.kind === 'channel' ? 'Channel created' : c.kind === 'self' ? 'Notes and forwards, only for you' : 'No messages yet') : !L ? '…' : (mine ? 'You: ' : '') + tgPreview(L);
   const typing = (c.members || []).some(x => x.typing);
-  return `<button class="sm-row${M.open === c.id ? ' on' : ''}${c.unread ? ' unread' : ''}" data-act="msg-open" data-k="${esc(c.id)}">${tgChatAv(c)}<span class="sm-rm"><span class="sm-rt">${c.kind === 'channel' ? `<span class="faint" title="${c.public ? 'Public channel' : 'Private channel'}">${ico(c.public ? 'tgglobe' : 'tgchan', 13)}</span>` : ''}<b>${esc(msgName(c))}</b>${P && P.verified ? `<span class="po-seal">${seal(14)}</span>` : ''}${c.muted ? `<span class="faint" title="Muted">${ico('mute', 13)}</span>` : ''}${c.ttl ? `<span class="faint" title="Disappearing messages: ${tgTtlName(c.ttl)}">${ico('tgtimer', 13)}</span>` : ''}<span class="grow"></span>${c.pinned ? `<span class="sm-pinned" title="Pinned">${ico('tgpin', 13)}</span>` : ''}<time>${c.last ? socAgo(c.last.at) : ''}</time></span><span class="sm-rp">${typing ? '<i>typing…</i>' : esc(prev.slice(0, 120))}</span></span>${c.unread ? `<em class="soc-badge">${c.unread}</em>` : ''}</button>`;
+  return `<button class="sm-row${M.open === c.id ? ' on' : ''}${c.unread ? ' unread' : ''}" data-act="msg-open" data-k="${esc(c.id)}">${tgChatAv(c)}<span class="sm-rm"><span class="sm-rt">${c.kind === 'channel' ? `<span class="faint" title="${c.public ? 'Public channel' : 'Private channel'}">${ico(c.public ? 'tgglobe' : 'tgchan', 13)}</span>` : ''}<b>${esc(msgName(c))}</b>${whoBadge(P, 14)}${c.muted ? `<span class="faint" title="Muted">${ico('mute', 13)}</span>` : ''}${c.ttl ? `<span class="faint" title="Disappearing messages: ${tgTtlName(c.ttl)}">${ico('tgtimer', 13)}</span>` : ''}<span class="grow"></span>${c.pinned ? `<span class="sm-pinned" title="Pinned">${ico('tgpin', 13)}</span>` : ''}<time>${c.last ? socAgo(c.last.at) : ''}</time></span><span class="sm-rp">${typing ? '<i>typing…</i>' : esc(prev.slice(0, 120))}</span></span>${c.unread ? `<em class="soc-badge">${c.unread}</em>` : ''}</button>`;
 }
 function msgPaintList() {
   const el = $('#soc-ml'), M = msgM(); if (!el || !M || M.st !== 'ready') return; const req = M.box === 'requests', arch = M.box === 'archived', L = req ? M.reqs : tgListChats();
@@ -11845,7 +11897,7 @@ function msgPaintConvHead() {
   const chan = c.kind === 'channel', pub = chan && c.public, info = c.kind === 'group' || chan;
   const sub = typing ? 'typing…' : c.kind === 'self' ? 'Only you, on all your devices' : chan ? (pub ? '@' + esc(c.handle) + ' · ' : 'Private channel · ') + plural(c.count || 1, 'subscriber') : c.kind === 'group' ? plural(c.count || (c.members || []).length, 'member') : o.handle ? '@' + esc(o.handle) : '';
   el.innerHTML = `<button class="soc-ib sm-backb" data-act="msg-close" aria-label="Back to chats" title="Back to chats">${ico('chevL', 18)}</button>${c.kind === 'dm' ? `<button class="po-avb" data-act="soc-prof" data-k="${esc(o.handle || '')}">${socAv(P || {})}</button>` : info ? `<button class="po-avb" data-act="msg-tg-info" data-k="${esc(c.id)}" aria-label="Info">${tgChatAv(c)}</button>` : tgChatAv(c)}
-    <div class="mc-who${info ? ' click' : ''}" ${info ? `data-act="msg-tg-info" data-k="${esc(c.id)}" role="button" tabindex="0"` : ''}><b>${esc(msgName(c))}</b><small>${sub}</small></div><span class="grow"></span>
+    <div class="mc-who${info ? ' click' : ''}" ${info ? `data-act="msg-tg-info" data-k="${esc(c.id)}" role="button" tabindex="0"` : ''}><b>${esc(msgName(c))}${whoBadge(P, 15, 'in')}</b><small>${sub}</small></div><span class="grow"></span>
     ${c.ttl ? `<button class="mc-ttl" data-act="msg-tg-ttlmenu" data-k="${esc(c.id)}" title="Messages disappear ${tgTtlName(c.ttl)} after they're sent">${ico('tgtimer', 14)} ${tgTtlName(c.ttl)}</button>` : ''}
     ${typeof callHeadBtns === 'function' && c.kind === 'dm' ? callHeadBtns(c) : ''}<button class="soc-ib" data-act="msg-tg-search" title="Search this chat" aria-label="Search this chat">${ico('search', 17)}</button>
     ${pub || c.kind === 'self' ? '' : `<button class="soc-ib" data-act="msg-verify" title="Safety number" aria-label="Safety number">${ico('lock', 17)}</button>`}<button class="soc-ib" data-act="msg-cmenu" data-k="${esc(c.id)}" title="More" aria-label="More">${ico('dots', 18)}</button>
@@ -11906,16 +11958,20 @@ async function socTick() {
 function socBadge(n) {
   const M = msgM(); if (n == null) n = M && M.st === 'ready' ? M.chats.reduce((a, c) => a + (c.muted ? 0 : c.unread || 0), 0) + M.reqs.length : UI.socMsgN || 0; else UI.socMsgN = n; UI.socBadge = n;
   socSidePaint(); try { mfSync(); } catch (e) { }
-  const all = n + (socIn() ? UI.socNotifN || 0 : 0), b = $('#side .navbtn[data-view="social"]'); if (!b) return; let em = b.querySelector('em');
-  if (!all) { if (em) em.remove(); return; } if (!em) { em = document.createElement('em'); b.appendChild(em); } em.textContent = all > 99 ? '99+' : all;
-  em.title = [n ? plural(n, 'unread message') : '', UI.socNotifN ? plural(UI.socNotifN, 'notification') : ''].filter(Boolean).join(', ');
+  const all = socNavCount(), b = $('#side .navbtn[data-view="social"]'); if (!b) return; let em = b.querySelector('em');
+  if (!all) { if (em) em.remove(); return; } if (!em) { em = document.createElement('em'); b.appendChild(em); } em.className = 'new'; em.textContent = all > 99 ? '99+' : all;
+  em.title = socNavTitle(); em.setAttribute('aria-label', all + ' new');
 }
+/* the Feed item's badge: unread messages and requests, plus notifications not seen yet; renderSide draws it from here too, so a redraw keeps it */
+function socNavCount() { try { return (UI.socBadge || 0) + (socIn() ? UI.socNotifN || 0 : 0); } catch (e) { return UI.socBadge || 0; } }
+function socNavTitle() { try { return [UI.socBadge ? plural(UI.socBadge, 'unread message') : '', socIn() && UI.socNotifN ? plural(UI.socNotifN, 'new notification') : ''].filter(Boolean).join(', '); } catch (e) { return ''; } }
 
 /* ---------- actions ---------- */
 async function socAct(a, el, e) {
   const k = el && el.dataset ? el.dataset.k : null, reply = !!(el && el.dataset && el.dataset.reply), M = msgM();
   switch (a) {
     case 'soc-full': socLaySet(k); break;
+    case 'soc-badgeinfo': toast(k === 'Founder of Compass' ? 'Founder of Compass' : k === 'Verified artist' ? 'Verified artist' : 'Verified'); break; /* bh-feed-earth: a click (or tap) on a badge says what it means, by the badge */
     case 'soc-lay': socLaySet(k); break;
     case 'soc-nav': socNav(k, el); break;
     case 'soc-gosettings': act('nav', { dataset: { view: 'settings' } }); break;
@@ -11996,16 +12052,8 @@ const socErrBox = (err, again) => socNotReady(err) ? `<div class="soc-empty">${i
 function msgBoxEl() { if (!UI.msgBox) { const d = document.createElement('div'); d.className = 'msgbox'; d.innerHTML = '<header class="soc-h" id="soc-mh"></header><div class="soc-mbody" id="soc-mb"></div>'; UI.msgBox = d; } return UI.msgBox; }
 function socApplyLay() { const r = $('#main > .soc'); if (!r) return; const L = socLay(); r.dataset.full = S.socFull || ''; r.dataset.mode = L.mode; r.dataset.first = L.first; socSidePaint(); mfSync(); }
 
-/* the right-hand sidebar */
-function socSidePaint() {
-  const el = $('#soc-sidei'); if (!el) return; const scr = socScr(), root = (UI.soc.stack[0] || {}).k || 'feed', M = msgM(), A = UI.acctSrv || {}, P = UI.acctProfile || {};
-  const unread = M && M.st === 'ready' ? M.chats.reduce((n, c) => n + (c.muted ? 0 : c.unread || 0), 0) + M.reqs.length : 0, nb = UI.socNotifN || 0;
-  const item = (k, icon, label, on, badge) => `<button class="ss-i${on ? ' on' : ''}" data-act="soc-nav" data-k="${k}" aria-label="${label}" title="${label}"${on ? ' aria-current="page"' : ''}>${ico(icon, 24)}<span>${label}</span>${badge ? `<em class="soc-badge">${badge > 99 ? '99+' : badge}</em>` : ''}</button>`;
-  el.innerHTML = `<div class="ss-nav">${item('home', 'home', 'Home', S.socFull !== 'msg' && root === 'feed' && scr.k === 'feed')}${item('explore', 'explore', 'Explore', S.socFull !== 'msg' && (root === 'explore' || root === 'search'))}${item('notif', 'bell', 'Notifications', S.socFull !== 'msg' && root === 'notif', nb)}${item('msg', 'mail', 'Messages', S.socFull === 'msg', unread)}${item('bookmarks', 'xbook', 'Bookmarks', S.socFull !== 'msg' && root === 'bookmarks')}${item('profile', 'user', 'Profile', false)}${item('more', 'more', 'More', false)}</div>
-    <button class="btn primary ss-post" data-act="soc-nav" data-k="post" title="Post" aria-label="Post">${ico('compose', 20)}<span>Post</span></button><span class="grow"></span>
-    ${socIn() ? `<button class="ss-me" data-act="soc-nav" data-k="me" aria-label="Account menu" title="${esc(P.name || A.name || '')} @${esc(A.handle || P.username || '')}">${socAv({ avatar: A.avatar, handle: A.handle, name: A.name || P.name })}<span class="ss-mt"><b>${esc(A.name || P.name || (UI.acct || {}).name || 'You')}</b><small>${A.handle ? '@' + esc(A.handle) : 'No username yet'}</small></span>${ico('dots', 18)}</button>`
-      : `<button class="btn ss-in" data-act="acct-in">${ico('user', 18)}<span>Sign in</span></button>`}`;
-}
+/* the counts and the current section in the Feed panel's bar (it was X's sidebar on the right) */
+function socSidePaint() { socFeedHead(); socCorner(); }
 function socNav(k, el) {
   const fs = $('#soc-fs');
   if (k === 'home' || k === 'explore' || k === 'notif' || k === 'bookmarks') { if (S.socFull === 'msg') S.socFull = ''; UI.soc.stack = k === 'home' ? [] : [{ k, items: [], posts: [] }]; if (fs) fs.scrollTop = 0; save(); socApplyLay(); socPaintFeed();
@@ -12014,9 +12062,9 @@ function socNav(k, el) {
   if (k === 'profile') return openProfile(null);
   if (k === 'post') { if (S.socFull === 'msg') S.socFull = ''; UI.soc.stack = []; save(); socApplyLay(); socPaintFeed(); if (fs) fs.scrollTop = 0; const t = $('#soc-text'); if (t) t.focus(); else if (!socIn()) toast('Sign in to post'); return; }
   const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : { left: innerWidth - 300, top: 200, bottom: 200 }, L = socLay();
-  if (k === 'more') return ctxMenu(r.left - 120, r.top - 250, [{ head: 'Panels' }, { label: 'Side by side', act: 'soc-lay', k: 'side', icon: L.mode === 'side' && !S.socFull ? 'check' : 'grid' }, { label: 'Stacked', act: 'soc-lay', k: 'stack', icon: L.mode === 'stack' && !S.socFull ? 'check' : 'list' }, { label: 'Swap feed and messages', act: 'soc-lay', k: 'swap', icon: 'flip' },
+  if (k === 'more') return ctxMenu(r.right - 250, r.bottom + 6, [{ head: 'Panels' }, { label: 'Side by side', act: 'soc-lay', k: 'side', icon: L.mode === 'side' && !S.socFull ? 'check' : 'grid' }, { label: 'Stacked', act: 'soc-lay', k: 'stack', icon: L.mode === 'stack' && !S.socFull ? 'check' : 'list' }, { label: 'Swap feed and messages', act: 'soc-lay', k: 'swap', icon: 'flip' },
     { label: 'Feed fills the page', act: 'soc-lay', k: 'feed', icon: S.socFull === 'feed' ? 'check' : 'fullscr' }, { label: 'Messages fill the page', act: 'soc-lay', k: 'msg', icon: S.socFull === 'msg' ? 'check' : 'fullscr' }, { sep: 1 }, { label: 'Refresh the feed', act: 'soc-reload', icon: 'refresh' }, { label: 'Settings', act: 'nav', k: 'settings', icon: 'gear' }]);
-  if (k === 'me') return ctxMenu(r.left, r.top - 150, [{ label: 'Your profile', act: 'soc-nav', k: 'profile', icon: 'user' }, { label: 'Settings', act: 'soc-gosettings', icon: 'gear' }, { sep: 1 }, { label: 'Sign out', act: 'acct-out', icon: 'x' }]);
+  if (k === 'me') return ctxMenu(r.right - 220, r.bottom + 6, [{ label: 'Your profile', act: 'soc-nav', k: 'profile', icon: 'user' }, { label: 'Settings', act: 'soc-gosettings', icon: 'gear' }, { sep: 1 }, { label: 'Sign out', act: 'acct-out', icon: 'x' }]);
 }
 function socLaySet(k) { const L = socLay();
   if (k === 'side' || k === 'stack') { L.mode = k; S.socFull = ''; } else if (k === 'swap') L.first = L.first === 'feed' ? 'msg' : 'feed'; else if (k === 'feed' || k === 'msg') S.socFull = S.socFull === k ? '' : k;
@@ -12040,7 +12088,7 @@ function socExploreHTML(s) {
   if (!s.loaded) return socSkeleton();
   const ppl = (s.people || []).filter(x => x.handle !== socMe());
   return `<div class="xp-find">${socFindBox()}</div>${socTrendHTML(s.trending)}
-    ${ppl.length ? `<h3 class="pof-tab">Who to follow</h3><div class="xp-ppl">${ppl.map(x => `<div class="xp-p">${`<button class="po-avb" data-act="soc-prof" data-k="${esc(x.handle)}">${socAv(x)}</button>`}<button class="xp-pt" data-act="soc-prof" data-k="${esc(x.handle)}"><b>${esc(x.name || x.handle)}${x.verified ? `<span class="po-seal">${seal(15)}</span>` : ''}</b><small>@${esc(x.handle)}${x.followers ? ' · ' + plural(x.followers, 'follower') : ''}</small></button><button class="btn sm${x.following ? '' : ' primary'}" data-act="soc-follow2" data-k="${esc(x.handle)}" ${x.following ? 'disabled' : ''}>${x.following === 'pending' ? 'Requested' : x.following ? 'Following' : 'Follow'}</button></div>`).join('')}</div>` : ''}
+    ${ppl.length ? `<h3 class="pof-tab">Who to follow</h3><div class="xp-ppl">${ppl.map(x => `<div class="xp-p">${`<button class="po-avb" data-act="soc-prof" data-k="${esc(x.handle)}">${socAv(x)}</button>`}<button class="xp-pt" data-act="soc-prof" data-k="${esc(x.handle)}"><b>${esc(x.name || x.handle)}${whoBadge(x, 15)}</b><small>@${esc(x.handle)}${x.followers ? ' · ' + plural(x.followers, 'follower') : ''}</small></button><button class="btn sm${x.following ? '' : ' primary'}" data-act="soc-follow2" data-k="${esc(x.handle)}" ${x.following ? 'disabled' : ''}>${x.following === 'pending' ? 'Requested' : x.following ? 'Following' : 'Follow'}</button></div>`).join('')}</div>` : ''}
     ${(s.songs || []).length ? `<h3 class="pof-tab">Most played songs this week</h3><div class="po-list">${s.songs.map(p => socPostHTML(p)).join('')}</div>` : ''}
     <h3 class="pof-tab">Latest posts</h3>${s.posts.length ? `<div class="po-list">${s.posts.map(p => socPostHTML(p)).join('')}</div>${socMoreHTML(s)}` : '<div class="soc-empty sm"><p>Nobody has posted yet.</p></div>'}`;
 }
@@ -12059,7 +12107,7 @@ function socNotifHTML(s) {
   const what = { like: ['heart', 'liked your post'], reply: ['bubble', 'replied to your post'], follow: ['user', 'followed you'], request: ['user', 'wants to follow you'], repost: ['xrepost', 'reposted your post'], quote: ['quote', 'quoted your post'], mention: ['social', 'mentioned you'] };
   return `<div class="nt-list">${s.items.map(x => { const [ic, t] = what[x.kind] || ['bell', '']; return `<div class="nt nt-${x.kind}" ${x.post ? `data-act="soc-open" data-k="${esc(x.reply ? x.reply.id : x.post.id)}" role="button" tabindex="0"` : ''}>
       <span class="nt-ic">${ico(ic, 22)}</span><div class="nt-m"><button class="po-avb" data-act="soc-prof" data-k="${esc(x.who.handle)}">${socAv(x.who)}</button>
-      <p><button class="po-name" data-act="soc-prof" data-k="${esc(x.who.handle)}">${esc(x.who.name || x.who.handle)}</button>${x.who.verified ? `<span class="po-seal">${seal(15)}</span>` : ''} ${t} <time class="faint" title="${esc(socWhen(x.at))}">· ${socAgo(x.at)}</time></p>
+      <p><button class="po-name" data-act="soc-prof" data-k="${esc(x.who.handle)}">${esc(x.who.name || x.who.handle)}</button>${whoBadge(x.who, 15, 'in')} ${t} <time class="faint" title="${esc(socWhen(x.at))}">· ${socAgo(x.at)}</time></p>
       ${x.reply ? `<p class="nt-t">${socText(x.reply.text)}</p>` : x.kind === 'mention' && x.post ? `<p class="nt-t">${socText(x.post.text)}</p>` : x.post ? `<p class="nt-t faint">${x.post.song ? ico('music', 14) + ' ' + esc(x.post.song) + (x.post.text ? ' · ' : '') : ''}${esc(x.post.text)}</p>` : ''}
       ${x.kind === 'request' && x.who.uid ? `<div class="crow"><button class="btn sm primary" data-act="soc-req" data-k="approve" data-id="${esc(x.who.uid)}">Approve</button><button class="btn sm" data-act="soc-req" data-k="deny" data-id="${esc(x.who.uid)}">Deny</button></div>` : ''}</div></div>`; }).join('')}</div>${s.next ? `<div class="soc-more"><button class="btn sm" data-act="soc-more">Show more</button></div>` : ''}`;
 }
@@ -12078,7 +12126,7 @@ function sbBoxHTML(p, src = 'feed', opt = {}) {
     <div class="sbx-m"><div class="sbx-t"><b title="${esc(s.title)}">${esc(s.title)}</b><span>${esc(s.artist || (p.author || {}).name || '')}</span></div>
       <div class="sbx-row"><button class="sbx-play" data-act="sb-play" data-k="${esc(p.id)}" aria-label="${playing ? 'Pause' : 'Play'} ${esc(s.title)}" title="${playing ? 'Pause' : 'Play'}">${ico(playing ? 'pause' : 'play', 20)}</button>
         <span class="sbx-cur">${sbFmt(pos)}</span><input class="sbx-seek" type="range" min="0" max="${Math.max(1, Math.round(dur * 10) / 10)}" step="0.1" value="${Math.round(pos * 10) / 10}" data-sbseek="${esc(p.id)}" aria-label="Position in ${esc(s.title)}"><span class="sbx-dur">${sbFmt(dur)}</span></div>
-      <div class="sbx-f"><span class="sbx-plays">${s.plays ? plural(s.plays, 'play') : ''}</span><span class="grow"></span>${opt.preview ? '<span class="sbx-th">Preview</span>' : `${th.kind === 'project' && th.name ? `<span class="sbx-th" title="This player uses the project's theme">${esc(th.name)}</span>` : ''}<button class="sbx-b${s.saved ? ' on' : ''}" data-act="sb-save" data-k="${esc(p.id)}" title="${s.saved ? 'In your library. Click to remove it' : 'Add to your library: it streams from this post'}">${ico(s.saved ? 'check' : 'plus', 14)} ${s.saved ? 'In your library' : 'Add to library'}</button>${mine ? `<button class="sbx-b" data-act="sb-stats" data-k="${esc(p.id)}" title="Plays, listeners and library adds">${ico('chart', 14)} Stats</button>` : ''}`}</div>
+      <div class="sbx-f"><span class="sbx-plays">${s.plays ? plural(s.plays, 'play') : ''}</span><span class="grow"></span>${opt.preview ? '<span class="sbx-th">Preview</span>' : `${th.kind === 'project' && th.name ? `<span class="sbx-th" title="This player uses the project's theme">${esc(th.name)}</span>` : ''}<button class="sbx-b${s.saved ? ' on' : ''}" data-act="sb-save" data-k="${esc(p.id)}" title="${s.saved ? 'In your library. Click to remove it' : 'Add to your library: it streams from this post'}">${ico(s.saved ? 'check' : 'plus', 14)} ${s.saved ? 'In your library' : 'Add to library'}</button>${s.download || mine ? `<button class="sbx-b" data-act="sb-dl" data-k="${esc(p.id)}" title="${s.original ? 'Download: the original or the MP3' : 'Download the song'}${s.download ? '' : ' (only you: downloads are off for this song)'}">${ico('import', 14)} Download</button>` : ''}${mine ? `<button class="sbx-b" data-act="sb-stats" data-k="${esc(p.id)}" title="Plays, listeners and library adds">${ico('chart', 14)} Stats</button>` : ''}`}</div>
     </div></div>`;
 }
 function sbPaint(id) { const p = SB.known.get(id); if (!p) return; $$(`.sbx[data-song="${CSS.escape(id)}"]`).forEach(b => { const n = document.createElement('div'); n.innerHTML = sbBoxHTML(p, b.dataset.src, { preview: id === 'draft' }); b.replaceWith(n.firstElementChild); }); }
@@ -12177,15 +12225,16 @@ function sbComposerHTML() {
     <p class="faint small scs-why">${g.kind === 'current' ? 'Each listener sees the player in their own Compass theme.' : g.kind === 'project' ? `Everyone sees the colours of ${esc(g.proj.name)}.` : 'Everyone sees your colours.'}</p>
     ${g.kind === 'custom' ? `<div class="scs-cols">${[['accent', 'Accent'], ['bg', 'Background'], ['bg2', 'Gradient'], ['text', 'Text']].map(([k, l]) => `<label class="scs-c"><input type="color" id="soc-sc-${k}" value="${esc(cu[k])}" data-sbcol="${k}"><span>${l}</span></label>`).join('')}</div>` : ''}
     <div class="scs-prev">${sbBoxHTML(sbDraftPost(g), 'feed', { preview: true })}</div>
-    <div class="crow scs-cov"><button class="btn sm" data-act="sb-cover">${ico('image', 14)} ${g.cover ? 'Change cover' : 'Add a cover'}</button>${g.cover ? '<button class="btn sm" data-act="sb-uncover">Remove cover</button>' : ''}<span class="faint small">${g.blob ? (g.blob.size / 1048576).toFixed(1) + ' MB' : ''}${g.dur ? ' · ' + sbFmt(g.dur) : ''}</span></div>
-    ${g.pct != null ? `<div class="scs-up" role="progressbar" aria-valuenow="${g.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${g.pct}%"></i><span>Uploading the song… ${g.pct}%</span></div>` : ''}</div>`;
+    <div class="crow scs-cov"><button class="btn sm" data-act="sb-cover">${ico('image', 14)} ${g.cover ? 'Change cover' : 'Add a cover'}</button>${g.cover ? '<button class="btn sm" data-act="sb-uncover">Remove cover</button>' : ''}<span class="faint small">${g.blob ? sbMB(g.blob.size) : ''}${g.dur ? ' · ' + sbFmt(g.dur) : ''}</span></div>
+    ${sbBigHTML(g)}<label class="check scs-dl"><input type="checkbox" id="soc-sdl" ${g.dl ? 'checked' : ''}><span>Let people download this song${g.blob && g.blob.size > SB_SHRINK ? ': they choose the original or the MP3' : ''}</span></label>
+    ${g.phase ? `<div class="scs-up" role="progressbar" aria-valuenow="${g.pct || 0}" aria-valuemin="0" aria-valuemax="100"><i style="width:${g.pct || 0}%"></i><span>${sbPhase(g)}</span></div>` : ''}</div>`;
 }
 async function sbSetSong(blob, info) {
-  if (!blob || !blob.size) return toast('This song has no audio on this computer'); if (blob.size > 50 * 1024 * 1024) return toast('Songs can be up to 50 MB');
+  if (!blob || !blob.size) return toast('This song has no audio on this computer'); if (blob.size > SB_ORIG_MAX) return toast(`This song is ${sbMB(blob.size)}. Songs in posts can be up to 500 MB.`);
   const D = UI.soc.draft; if (D.song && D.song.url) URL.revokeObjectURL(D.song.url); const url = URL.createObjectURL(blob);
   const dur = info.dur || await probeDur(url).catch(() => 0) || 0, proj = info.col ? socProjTheme(info.col) : null;
   D.song = { blob, url, title: info.title || '', dur, name: info.name || '', colId: info.col ? info.col.id : null, proj, kind: 'current', custom: proj ? { accent: proj.accent, bg: proj.bg, bg2: proj.bg2, text: proj.text } : (({ kind, ...x }) => x)(socCurTheme()), cover: null };
-  D.songLock = false; socPaintFeed(); const t = $('#soc-stitle'); if (t && !t.value) t.focus();
+  D.songLock = false; if (blob.size > SB_SHRINK) sbShrink(D.song); socPaintFeed(); const t = $('#soc-stitle'); if (t && !t.value) t.focus();
   if (info.col) { const u = artFull(info.col); if (u) { try { D.song.cover = await picSquare(u, 600); socPaintFeed(); } catch (e) { } } }
 }
 async function sbPickTrack(tid, cid) { const t = trk(tid), c = col(cid); if (!t) return; if (t.post) return toast('This song is from a post. Choose one of your own.');
@@ -12197,18 +12246,64 @@ function sbSongMenu(el) {
     ...projs.map(c => ({ label: c.name, icon: 'disc', sub: colTracks(c).filter(t => !t.post).slice(0, 40).map(t => ({ label: dispTitle(t), act: 'sb-track', k: t.id, id: c.id, icon: 'music' })) })),
     ...(loose.length ? [{ label: 'Songs not in a project', icon: 'music', sub: loose.map(t => ({ label: dispTitle(t), act: 'sb-track', k: t.id, icon: 'music' })) }] : [])]);
 }
-/* the upload: in 5 MiB parts, each as JSON (the only thing the shell's bridge carries) */
+/* ---------- big songs (bh-feed-earth): over 20 MB a song is compressed here to an MP3 that fits the post (320 kbps, else 256, else 192);
+   the post plays that, and the untouched file goes up too as the post's private original. A listener who may download it picks the
+   original or the MP3. Encoding runs in the cloud copies' worker (strmMp3), so the app stays smooth. ---------- */
+const SB_SHRINK = 20 * 1024 * 1024, SB_ORIG_MAX = 500 * 1024 * 1024, SB_SONG_MAX = 50 * 1024 * 1024;
+const sbMB = n => (n / 1048576).toFixed(1) + ' MB';
+const sbKind = t => ({ 'audio/wav': 'WAV', 'audio/x-wav': 'WAV', 'audio/wave': 'WAV', 'audio/flac': 'FLAC', 'audio/x-flac': 'FLAC', 'audio/mpeg': 'MP3', 'audio/mp4': 'M4A', 'audio/x-m4a': 'M4A', 'audio/aac': 'AAC', 'audio/ogg': 'OGG', 'audio/aiff': 'AIFF', 'audio/x-aiff': 'AIFF' })[String(t || '').toLowerCase()] || '';
+const sbPhase = g => g.phase === 'shrink' ? `Compressing to MP3${g.kbps ? ` (${g.kbps} kbps)` : ''}… ${g.pct || 0}%` : g.phase === 'orig' ? `Uploading the original… ${g.pct || 0}%` : `Uploading the song… ${g.pct || 0}%`;
+function sbProg(g, phase, pct) { if (phase) g.phase = phase; g.pct = Math.max(0, Math.min(100, Math.round(pct || 0))); const bar = $('.scs-up');
+  if (!bar) { if (UI.soc.draft && UI.soc.draft.song === g) socPaintFeed(); return; } bar.setAttribute('aria-valuenow', g.pct); bar.querySelector('i').style.width = g.pct + '%'; bar.querySelector('span').textContent = sbPhase(g); }
+function sbBigHTML(g) { if (!g.blob || g.blob.size <= SB_SHRINK) return '';
+  const what = g.small ? `The post plays an MP3 (${g.kbps} kbps, ${sbMB(g.small.size)}). The original (${sbKind(g.blob.type) || 'file'}, ${sbMB(g.blob.size)}) is saved with it.` : g.shrinkErr ? esc(g.shrinkErr) : `Over 20 MB: it is being made into an MP3 for the post. The original (${sbMB(g.blob.size)}) is saved with it.`;
+  return `<p class="scs-big${g.shrinkErr ? ' bad' : ''}">${ico(g.small ? 'check' : g.shrinkErr ? 'alert' : 'music', 14)}<span>${what}</span></p>`; }
+function sbShrink(g) {
+  g.small = null; g.shrinkErr = null;
+  g.shrinkP = (async () => {
+    sbProg(g, 'shrink', 0); let buf;
+    try { const ab = await g.blob.arrayBuffer(); buf = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(ab); }
+    catch (e) { throw new Error('Couldn\'t read this song to compress it. Try a WAV, FLAC or MP3 file.'); }
+    const dur = buf.duration || g.dur || 0, fits = k => k * 125 * dur * 1.02 <= SB_SHRINK, rates = [320, 256, 192]; let i = Math.max(0, rates.findIndex(fits)); if (!rates.some(fits)) i = rates.length - 1;
+    for (; i < rates.length; i++) { g.kbps = rates[i]; sbProg(g, 'shrink', 0);
+      const mp3 = await strmMp3(buf, f => { if (UI.soc.draft && UI.soc.draft.song === g) sbProg(g, 'shrink', f * 100); }, g.kbps);
+      g.small = new Blob([mp3], { type: 'audio/mpeg' }); if (g.small.size <= SB_SHRINK) break; }
+    if (g.small.size > SB_SONG_MAX) { g.small = null; throw new Error('This song is too long for a post: even as an MP3 it is over 50 MB.'); }
+  })().then(() => { g.phase = null; g.pct = null; }, e => { g.small = null; g.phase = null; g.pct = null; g.shrinkErr = (e && e.message) || 'Couldn\'t compress the song'; })
+    .then(() => { if (UI.soc.draft && UI.soc.draft.song === g && !UI.soc.posting) socPaintFeed(); });
+  return g.shrinkP;
+}
+/* the upload: in 5 MiB parts, each as JSON (the only thing the shell's bridge carries); a big song's MP3, then its original */
 async function sbUpload(g) {
-  const st = await srvJson('POST', '/v1/posts/audio', { size: g.blob.size }); if (!st || !st.ok) throw new Error((st && st.error) || 'Couldn\'t start the upload');
-  const { id, part } = st.data; g.pct = 0; socPaintFeed();
-  for (let n = 1, off = 0; off < g.blob.size; n++, off += part) { const d = await socDataUrl(g.blob.slice(off, Math.min(g.blob.size, off + part)));
-    const r = await srvJson('PUT', `/v1/posts/audio/${id}/${n}`, { data: d.slice(d.indexOf(',') + 1) }); if (!r || !r.ok) throw new Error((r && r.error) || 'The upload stopped');
-    g.pct = Math.round(Math.min(g.blob.size, off + part) / g.blob.size * 100); const bar = $('.scs-up'); if (bar) { bar.querySelector('i').style.width = g.pct + '%'; bar.querySelector('span').textContent = `Uploading the song… ${g.pct}%`; } }
-  const dn = await srvJson('POST', `/v1/posts/audio/${id}/done`, {}); if (!dn || !dn.ok) throw new Error((dn && dn.error) || 'The upload didn\'t finish');
-  return { audio: id, title: (g.title || '').trim() || 'Untitled', duration: Math.max(1, Math.round((g.dur || 1) * 10) / 10), theme: sbTheme(g), ...(g.cover ? { cover: { data: g.cover } } : {}) };
+  if (g.shrinkP) { if (!g.small && !g.shrinkErr) sbProg(g, 'shrink', g.pct); await g.shrinkP; if (!g.small) throw new Error(g.shrinkErr || 'Couldn\'t compress the song'); }
+  const send = async (blob, original) => {
+    const st = await srvJson('POST', '/v1/posts/audio', { size: blob.size, ...(original ? { original: true } : {}) }); if (!st || !st.ok) throw new Error((st && st.error) || 'Couldn\'t start the upload');
+    const { id, part } = st.data, ph = original ? 'orig' : 'song'; sbProg(g, ph, 0);
+    for (let n = 1, off = 0; off < blob.size; n++, off += part) { const d = await socDataUrl(blob.slice(off, Math.min(blob.size, off + part)));
+      let r = null; for (let t = 0; t < 3; t++) { if (t) await new Promise(ok => setTimeout(ok, 1500 * t)); r = await srvJson('PUT', `/v1/posts/audio/${id}/${n}`, { data: d.slice(d.indexOf(',') + 1) }).catch(e => ({ ok: false, error: e.message }));
+        if (r && r.ok) break; const m = String((r && r.error) || ''); if (/^Send part (\d+) next/.test(m) && +m.match(/\d+/)[0] === n + 1) { r = { ok: true }; break; } /* it did arrive: the answer was lost */ if (!/said 5\d\d|Server error|fetch|network|timed? ?out/i.test(m)) break; } /* the server was busy: try that part again */
+      if (!r || !r.ok) { const m = String((r && r.error) || ''), busy = /said 5\d\d|Server error|fetch|network|timed? ?out/i.test(m); throw new Error(busy ? `The server couldn't take part ${n} of ${Math.ceil(blob.size / part)} of the ${original ? 'original' : 'song'}${/said (5\d\d)/.test(m) ? ' (it answered ' + m.match(/said (5\d\d)/)[1] + ')' : ''}. Nothing was posted. Try posting again in a minute.` : m || 'The upload stopped. Try again.'); }
+      sbProg(g, ph, Math.min(blob.size, off + part) / blob.size * 100); }
+    const dn = await srvJson('POST', `/v1/posts/audio/${id}/done`, {}); if (!dn || !dn.ok) throw new Error((dn && dn.error) || 'The upload didn\'t finish. Try again.'); return id; };
+  const audio = await send(g.small || g.blob, false), original = g.small ? await send(g.blob, true) : null;
+  return { audio, ...(original ? { original } : {}), download: !!g.dl, title: (g.title || '').trim() || 'Untitled', duration: Math.max(1, Math.round((g.dur || 1) * 10) / 10), theme: sbTheme(g), ...(g.cover ? { cover: { data: g.cover } } : {}) };
+}
+/* downloading a post's song (bh-feed-earth). The server says what there is: a big song asks "Original (lossless, NN MB)" or
+   "Compressed (MP3, NN MB)" in a menu by the button; a song without an original downloads its one file. The server hands out a
+   short-lived link only if the post allows downloads (or is yours) and you may see it (blocks and private profiles as everywhere). */
+async function sbDownload(id, el, file) {
+  const p = SB.known.get(id), s = p && p.song; if (!s) return;
+  if (!file && s.original) { const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : { left: innerWidth / 2, bottom: innerHeight / 2 }, o = s.original;
+    return ctxMenu(r.left, r.bottom + 6, [{ head: 'Download ' + (s.title || 'the song') }, { label: `Original (${o.lossless ? 'lossless' : sbKind(o.type) || 'file'}, ${sbMB(o.size)})`, act: 'sb-dlgo', k: id + '|original', icon: 'import' }, { label: `Compressed (MP3, ${sbMB(s.size || 0)})`, act: 'sb-dlgo', k: id + '|song', icon: 'import' }]); }
+  const r = await srvJson('POST', `/v1/posts/${encodeURIComponent(id)}/download`, { file: file === 'original' ? 'original' : 'song' });
+  if (!r || !r.ok) return toast((r && r.error) || 'Couldn\'t start the download. Try again.');
+  toast(`Downloading ${r.data.name} (${sbMB(r.data.size || 0)})…`); let b = null;
+  try { const x = await fetch(socApi() + r.data.url); if (x.ok) b = await x.blob(); } catch (e) { }
+  if (!b) return toast('The download stopped. Try again.'); saveBlob(r.data.name, b);
 }
 document.addEventListener('input', e => { const t = e.target, D = UI.soc.draft; if (!t || !D || !D.song) return;
   if (t.id === 'soc-stitle') { D.song.title = t.value; const b = $('.scs-prev .sbx-t b'); if (b) b.textContent = t.value || 'Untitled'; }
+  else if (t.id === 'soc-sdl') D.song.dl = t.checked;
   else if (t.dataset && t.dataset.sbcol) { D.song.custom[t.dataset.sbcol] = t.value; const b = $('.scs-prev .sbx'); if (b) b.setAttribute('style', sbVars(sbTheme(D.song))); } });
 
 /* ---------- the floating Message button and panel (any page but the Social page's own Messages) ---------- */
@@ -12249,6 +12344,8 @@ async function sbAct(a, el, e) {
     case 'sb-theme': if (D.song && (k !== 'project' || D.song.proj)) { D.song.kind = k; socPaintFeed(); } break;
     case 'sb-cover': socPickFiles(async f => { try { D.song.cover = await picSquare(f[0], 600); socPaintFeed(); } catch (x) { toast('Couldn\'t read that picture'); } }, false); break;
     case 'sb-uncover': if (D.song) { D.song.cover = null; socPaintFeed(); } break;
+    case 'sb-dl': sbDownload(k, el); break;
+    case 'sb-dlgo': { const [id, f] = String(k).split('|'); sbDownload(id, el, f); break; }
   }
 }
 
@@ -12287,7 +12384,7 @@ async function socFolToggle(h) {
   toast(del ? (x.following === 'pending' ? 'Request cancelled' : 'Unfollowed @' + h) : r.data.friend ? 'You and @' + h + ' are friends now' : f === 'pending' ? 'Follow request sent to @' + h : 'Following @' + h);
   socPaintFeed(); pfPaint(); socQPaint(); }
 const socPersonRow = (x, act = 'soc-prof') => `<div class="sp-row"><button class="po-avb" data-act="${act}" data-k="${esc(x.handle)}" aria-label="${esc(x.name || x.handle)}">${socAv(x)}</button>
-  <button class="sp-t" data-act="${act}" data-k="${esc(x.handle)}"><b>${esc(x.name || x.handle)}${x.verified ? `<span class="po-seal">${seal(15)}</span>` : ''}${x.private ? `<span class="faint" title="Private profile">${ico('lock', 12)}</span>` : ''}</b><small>@${esc(x.handle)}${x.artist ? ' · ' + esc(x.artist) : ''}${x.followers ? ' · ' + plural(x.followers, 'follower') : ''}</small>${x.bio ? `<span class="sp-bio">${esc(x.bio.slice(0, 140))}</span>` : ''}</button>
+  <button class="sp-t" data-act="${act}" data-k="${esc(x.handle)}"><b>${esc(x.name || x.handle)}${whoBadge(x, 15)}${x.private ? `<span class="faint" title="Private profile">${ico('lock', 12)}</span>` : ''}</b><small>@${esc(x.handle)}${x.artist ? ' · ' + esc(x.artist) : ''}${x.followers ? ' · ' + plural(x.followers, 'follower') : ''}</small>${x.bio ? `<span class="sp-bio">${esc(x.bio.slice(0, 140))}</span>` : ''}</button>
   ${socRelChip(x)}${socFolBtn(x)}</div>`;
 
 /* ---------- the profile window's Followers, Following and Friends tabs ---------- */
@@ -12303,8 +12400,7 @@ function pfListHTML(P, me, who) { const L = (P.lists || {})[P.tab]; if (!L || (L
   return `<div class="pfx-people">${L.items.map(x => socPersonRow(x, 'soc-pfopen')).join('')}</div>${L.next ? `<div class="crow pfx-moreb"><button class="btn sm" data-act="soc-pfmorel" ${L.busy ? 'disabled' : ''}>${L.busy ? 'Loading…' : 'Show more'}</button></div>` : ''}`; }
 
 /* ---------- search ---------- */
-const socSearchBoxHTML = () => `<div class="ss-q" id="soc-qbox"><label class="ss-qf">${ico('search', 18)}<input id="soc-q" type="search" placeholder="Search people and posts" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="soc-qres" aria-autocomplete="list" aria-label="Search people and posts"></label>
-  <button class="ss-i ss-qbtn" data-act="soc-searchgo" title="Search" aria-label="Search">${ico('search', 24)}</button><div class="ss-res" id="soc-qres" role="listbox" hidden></div></div>`;
+const socSearchBoxHTML = () => `<div class="ss-q" id="soc-qbox" role="search"><label class="search box">${ico('search', 16)}<input id="soc-q" type="search" placeholder="Search people and posts" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="soc-qres" aria-autocomplete="list" aria-label="Search people and posts"></label><div class="ss-res" id="soc-qres" role="listbox" hidden></div></div>`;
 function socQItems() { const R = UI.soc.qr; if (!R || !R.q) return []; return [...(R.users || []).map(x => ({ k: 'user', x })), ...(R.posts || []).slice(0, 4).map(x => ({ k: 'post', x })), { k: 'all' }]; }
 function socQPaint() {
   const el = $('#soc-qres'), inp = $('#soc-q'); if (!el || !inp) return; const R = UI.soc.qr, open = !!(R && R.q && R.open);
@@ -12313,7 +12409,7 @@ function socQPaint() {
   const row = (inner, cls = '') => { n++; return `<div class="ss-ri ${cls}${n === qi ? ' on' : ''}" id="soc-qi-${n}" role="option" aria-selected="${n === qi}" data-act="soc-qpick" data-k="${n}">${inner}</div>`; };
   const us = R.users || [], ps = (R.posts || []).slice(0, 4);
   el.innerHTML = (R.err ? `<p class="ss-rn">${esc(R.err)}</p>` : '')
-    + (us.length ? `<h4>People</h4>${us.map(x => row(`${socAv(x)}<span class="ss-rt"><b>${esc(x.name || x.handle)}${x.verified ? `<span class="po-seal">${seal(13)}</span>` : ''}</b><small>@${esc(x.handle)}</small></span>${socRelChip(x)}`)).join('')}` : '')
+    + (us.length ? `<h4>People</h4>${us.map(x => row(`${socAv(x)}<span class="ss-rt"><b>${esc(x.name || x.handle)}${whoBadge(x, 13)}</b><small>@${esc(x.handle)}</small></span>${socRelChip(x)}`)).join('')}` : '')
     + (ps.length ? `<h4>Posts</h4>${ps.map(x => row(`${socAv(x.author)}<span class="ss-rt"><b>${esc(x.author.name || x.author.handle)} <small>@${esc(x.author.handle)}</small></b><small class="ss-rp">${x.song ? ico('music', 12) + ' ' + esc(x.song.title) + (x.text ? ' · ' : '') : ''}${esc(String(x.text || '').slice(0, 110))}</small></span>`)).join('')}` : '')
     + (!R.busy && !us.length && !ps.length && !R.err ? `<p class="ss-rn">No people or posts for “${esc(R.q)}” yet.</p>` : '')
     + row(`${ico('search', 16)}<span class="ss-rt"><b>Search for “${esc(R.q)}”</b><small>All people and posts (Enter)</small></span>`, 'all');
@@ -12334,7 +12430,7 @@ async function socSearchLoad(s, type, more) { const k = type === 'users' ? 'u' :
   if (socScr() === s) socPaintFeed(); }
 function socSearchMore(s) { if (s.tab === 'posts') socSearchLoad(s, 'posts', true); else socSearchLoad(s, 'users', true); }
 function socSearchHTML(s) { const t = s.tab === 'posts' ? 'posts' : 'people', k = t === 'posts' ? 'p' : 'u', L = t === 'posts' ? s.posts : s.users, nx = s[k + 'next'];
-  const head = `<form class="sr-q" data-form="soc-sq"><label class="ss-qf">${ico('search', 18)}<input id="soc-q2" type="search" value="${esc(s.q)}" placeholder="Search people and posts" autocomplete="off" spellcheck="false" aria-label="Search"></label></form>
+  const head = `<form class="sr-q" data-form="soc-sq"><label class="search box">${ico('search', 16)}<input id="soc-q2" type="search" value="${esc(s.q)}" placeholder="Search people and posts" autocomplete="off" spellcheck="false" aria-label="Search"></label></form>
     <nav class="sf-tabs sr-tabs" role="tablist">${[['people', 'People'], ['posts', 'Posts']].map(([x, l]) => `<button role="tab" aria-selected="${t === x}" class="${t === x ? 'on' : ''}" data-act="soc-stab" data-k="${x}">${l}${s[(x === 'posts' ? 'p' : 'u') + 'loaded'] ? ` <small>${(x === 'posts' ? s.posts : s.users).length}${s[(x === 'posts' ? 'p' : 'u') + 'next'] ? '+' : ''}</small>` : ''}</button>`).join('')}</nav>`;
   if (!s.q) return head + `<div class="soc-empty sm">${ico('search', 26)}<p>Find people by @username, name or artist name, and posts by their words or a song's title.</p></div>`;
   if (!s[k + 'loaded']) return head + socSkeleton();
@@ -12420,11 +12516,12 @@ function ntSocNew(items, onNotif) { const top = items.reduce((a, x) => Math.max(
   const what = { like: 'liked your post', reply: 'replied to your post', follow: 'followed you', request: 'wants to follow you', repost: 'reposted your post', quote: 'quoted your post', mention: 'mentioned you' };
   items.filter(x => x.at > base && what[x.kind]).slice(0, 3).reverse().forEach(x => ntShow({ id: 's:' + x.kind + ':' + (x.reply ? x.reply.id : x.post ? x.post.id : '') + ':' + (x.who && x.who.handle) + ':' + x.at, kind: 'soc', sk: x.kind, who: x.who || {}, text: what[x.kind], sub: x.reply ? x.reply.text : x.post ? (x.post.song ? '♪ ' + x.post.song + (x.post.text ? ' · ' : '') : '') + (x.post.text || '') : '', post: x.reply ? x.reply.id : x.post ? x.post.id : null })); }
 function ntEls() { let el = $('#ntstack'); if (!el) { el = document.createElement('div'); el.id = 'ntstack'; el.className = 'ntstack'; el.setAttribute('aria-live', 'polite'); el.setAttribute('aria-label', 'Notifications'); document.body.appendChild(el);
-  /* the stack itself lets clicks through (pointer-events: none), so hovering is read from the cards: over one, the timers wait */
-  el.addEventListener('pointerover', () => { if (NT.hover) return; NT.hover = true; NT.list.forEach(n => clearTimeout(n.t)); });
-  el.addEventListener('pointerout', e => { if (e.relatedTarget instanceof Element && e.relatedTarget.closest('#ntstack .ntc')) return; NT.hover = false; NT.list.forEach(ntTimer); }); el.addEventListener('focusin', () => { NT.hover = true; NT.list.forEach(n => clearTimeout(n.t)); });
-  el.addEventListener('focusout', e => { if (e.relatedTarget instanceof Element && el.contains(e.relatedTarget)) return; NT.hover = false; NT.list.forEach(ntTimer); }); } return el; }
-function ntTimer(n) { clearTimeout(n.t); if (NT.hover || n.replying) return; n.t = setTimeout(() => ntClose(n.id), n.kind === 'msg' ? 8000 : 6000); }
+  /* bh-feed-earth: no hover flag any more (a card removed under the pointer left it set, and cards then stayed for good): each card checks itself */ } return el; }
+/* cards go by themselves: likes, follows and the like after 6 s, messages after 10 s. One under the pointer or with the keyboard in it waits
+   a little longer, but not for ever: 20 s at most (a message card 45 s, or 3 minutes while you write a reply in it). */
+function ntTimer(n) { clearTimeout(n.t); const cap = n.kind === 'msg' ? (n.replying ? 180e3 : 45e3) : 20e3;
+  n.t = setTimeout(function tick() { const el = $(`#ntstack .ntc[data-id="${CSS.escape(n.id)}"]`), held = !!el && (el.matches(':hover') || el.contains(document.activeElement) || !!n.busy);
+    if (held && Date.now() - n.at < cap) { n.t = setTimeout(tick, 1500); return; } ntClose(n.id); }, n.kind === 'msg' ? 10000 : 6000); }
 function ntShow(n) { if (NT.list.some(x => x.id === n.id)) return; n.at = Date.now(); NT.list.push(n); while (NT.list.length > 3) { const o = NT.list.shift(); clearTimeout(o.t); } ntTimer(n); ntPaint(); }
 function ntClose(id) { const n = NT.list.find(x => x.id === id); if (!n) return; clearTimeout(n.t); NT.list = NT.list.filter(x => x !== n); const el = $(`#ntstack .ntc[data-id="${CSS.escape(id)}"]`); if (el) { el.classList.add('out'); setTimeout(ntPaint, 180); } else ntPaint(); }
 function ntPaint() { const el = ntEls(), bot = UI.mfBot || 96; el.style.setProperty('--nt-bot', (bot + 60) + 'px'); el.classList.toggle('left', !!S.msgFloat && ($('#msgfloat') || {}).hidden === false);
@@ -12437,7 +12534,7 @@ function ntPaint() { const el = ntEls(), bot = UI.mfBot || 96; el.style.setPrope
 document.addEventListener('keydown', e => { const t = e.target; if (!t || !t.dataset || !t.dataset.ntid) return; if (e.key === 'Enter') { e.preventDefault(); act('msg-ntsend', { dataset: { k: t.dataset.ntid } }); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ntClose(t.dataset.ntid); } }, true);
 async function ntAct(a, k) { const n = NT.list.find(x => x.id === k); if (!n) return; const M = msgM();
   if (a === 'msg-ntx') return ntClose(k);
-  if (a === 'msg-ntreply') { n.replying = true; clearTimeout(n.t); ntPaint(); const i = $(`#ntstack [data-ntid="${CSS.escape(k)}"]`); if (i) i.focus(); return; }
+  if (a === 'msg-ntreply') { n.replying = true; n.at = Date.now(); ntTimer(n); ntPaint(); const i = $(`#ntstack [data-ntid="${CSS.escape(k)}"]`); if (i) i.focus(); return; }
   if (a === 'msg-ntsend') { const i = $(`#ntstack [data-ntid="${CSS.escape(k)}"]`), text = ((i && i.value) || '').trim(); if (!text || n.busy || !M) return; n.busy = true; ntPaint();
     try { await msgSend(n.chat, { text }); if (n.req) await srvJson('POST', `/v1/msg/chats/${n.chat}/accept`, {}); toast('Reply sent'); ntClose(k); msgRefresh().catch(() => { }); if (M.open === n.chat) msgLoad(n.chat); }
     catch (e) { n.busy = false; ntPaint(); toast(e.message || 'Couldn\'t send'); } return; }
@@ -12791,7 +12888,7 @@ function tgModalHTML(id) {
     ${c.public ? `<h3 class="tgm-h">Link</h3><div class="tg-link"><code>compass:channel/${esc(c.handle)}</code><button class="btn sm" data-act="msg-tg-copylink" data-k="${esc('compass:channel/' + c.handle)}">${ico('tgcopy', 14)} Copy</button></div>` : ''}
     ${adm ? `<h3 class="tgm-h">Invite links</h3><div class="crow"><span class="faint small">New link that expires after</span>${TG_INV.map(([t, l]) => `<button class="btn sm" data-act="msg-tg-invmake" data-k="${esc(c.id + '|' + t)}">${l}</button>`).join('')}</div>
       <div class="tg-invs">${I.invites == null ? '<span class="soc-spin sm"></span>' : I.invites.length ? I.invites.map(v => `<div class="tg-inv"><code>${esc(tgLink(v.code, (M.ikeys || {})[v.code]).slice(0, 44))}…</code><small>${plural(v.uses, 'join')} · ${v.expires ? 'expires ' + esc(socWhen(v.expires)) : 'never expires'}${v.by ? ' · by @' + esc(v.by) : ''}</small><button class="btn sm" data-act="msg-tg-copylink" data-k="${esc(tgLink(v.code, (M.ikeys || {})[v.code]))}">${ico('tgcopy', 14)} Copy</button><button class="btn sm danger" data-act="msg-tg-invrevoke" data-k="${esc(c.id + '|' + v.code)}">Turn off</button></div>`).join('') : '<p class="faint small">No invite links. Make one to let people join.</p>'}</div>` : ''}
-    ${!chan || adm ? `<h3 class="tgm-h">${chan ? 'Admins' : 'Members'}</h3><div class="tg-mems">${mem.filter(x => !chan || x.role !== 'member' || x.uid === M.uid).map(x => `<div class="tg-mem">${socAv(x.handle ? (UI.soc.people[x.handle] || { handle: x.handle }) : {})}<span><b>${x.uid === M.uid ? 'You' : x.handle ? '@' + esc(x.handle) : 'Someone'}</b><small>${x.role === 'owner' ? 'Owner' : x.role === 'admin' ? 'Admin' : chan ? 'Subscriber' : 'Member'}${x.pending ? ' · invited' : ''}</small></span>${adm && x.uid !== M.uid && x.handle && x.role !== 'owner' && (own || x.role !== 'admin') ? `<button class="soc-ib sm" data-act="msg-tg-mmenu" data-k="${esc(c.id + '|' + x.handle + '|' + x.role)}" aria-label="Manage @${esc(x.handle)}">${ico('dots', 15)}</button>` : ''}</div>`).join('')}</div>
+    ${!chan || adm ? `<h3 class="tgm-h">${chan ? 'Admins' : 'Members'}</h3><div class="tg-mems">${mem.filter(x => !chan || x.role !== 'member' || x.uid === M.uid).map(x => `<div class="tg-mem">${socAv(x.handle ? (UI.soc.people[x.handle] || { handle: x.handle }) : {})}<span><b>${x.uid === M.uid ? 'You' : x.handle ? '@' + esc(x.handle) : 'Someone'}${x.handle ? whoBadge(UI.soc.people[x.handle], 13, 'in') : ''}</b><small>${x.role === 'owner' ? 'Owner' : x.role === 'admin' ? 'Admin' : chan ? 'Subscriber' : 'Member'}${x.pending ? ' · invited' : ''}</small></span>${adm && x.uid !== M.uid && x.handle && x.role !== 'owner' && (own || x.role !== 'admin') ? `<button class="soc-ib sm" data-act="msg-tg-mmenu" data-k="${esc(c.id + '|' + x.handle + '|' + x.role)}" aria-label="Manage @${esc(x.handle)}">${ico('dots', 15)}</button>` : ''}</div>`).join('')}</div>
       ${adm && !c.public ? `<form class="crow" data-form="tg-add"><input class="field grow" id="tg-iadd" placeholder="Add people: @name, @name" autocomplete="off" spellcheck="false"><button class="btn sm" data-act="msg-tg-iadd">Add</button></form>` : ''}` : ''}
     ${adm && I.bans && I.bans.length ? `<h3 class="tgm-h">Banned</h3><div class="tg-mems">${I.bans.map(b => `<div class="tg-mem">${socAv({ handle: b.handle || '?' })}<span><b>${b.handle ? '@' + esc(b.handle) : 'Someone'}</b><small>Banned ${esc(socAgo(b.at))}</small></span>${b.handle ? `<button class="btn sm" data-act="msg-tg-unban" data-k="${esc(c.id + '|' + b.handle)}">Unban</button>` : ''}</div>`).join('')}</div>` : ''}
     <div class="crow" style="margin-top:12px"><button class="btn danger" data-act="msg-tg-leave" data-k="${esc(c.id)}">${chan ? 'Leave channel' : 'Leave group'}</button></div>`; }
@@ -12892,7 +12989,7 @@ async function soc2Act(a, el, e) { const k = el && el.dataset ? el.dataset.k : n
     case 'soc-pfblock': { const P = UI.pf, d = P && P.d; if (!d) break; if (!d.blocked && !(await socSure(`Block @${P.h}?`, 'You stop following each other, they can\'t see your profile or posts, and they can\'t message you.', 'Block'))) break;
       const r = await srvJson(d.blocked ? 'DELETE' : 'POST', '/v1/block/' + encodeURIComponent(P.h), d.blocked ? undefined : {}); if (!r || !r.ok) return toast((r && r.error) || 'Couldn\'t do that'); socFeedStale(); toast(r.data.blocked ? 'Blocked @' + P.h : 'Unblocked @' + P.h); P.d = null; P.lists = {}; pfPaint(); pfLoad(); break; }
     case 'soc-qpick': socQPick(+k); break;
-    case 'soc-searchgo': { const i = $('#soc-q'); socSearchOpen(i && i.offsetParent ? i.value : ''); break; } /* the small sidebar's button: an empty search to type in */
+    case 'soc-searchgo': { const i = $('#soc-q'); socSearchOpen(i && i.offsetParent ? i.value : ''); break; } /* the bar's search button (a narrow panel hides the field): an empty search to type in */
     case 'soc-stab': { const s = socScr(); if (s.k === 'search') { s.tab = k === 'posts' ? 'posts' : 'people'; socPaintFeed(); } break; }
     case 'msg-aplay': if (e) e.stopPropagation(); msgAudPlay(k); break;
     case 'msg-amenu': { const r = el.getBoundingClientRect(), f = msgFileById(k); ctxMenu(r.left - 160, r.bottom + 4, [{ head: f ? f.name : 'Song' }, { label: 'Save to this computer…', act: 'msg-asave', k, icon: 'save' }, { label: 'Add to your Library', act: 'msg-alib', k, icon: 'plus' }]); break; }
@@ -12933,7 +13030,7 @@ function socQuoteHTML(q, compose) {
   if (!q) return ''; if (q.unavailable) return '<div class="po-q un">This post is unavailable.</div>';
   const a = q.author || {}, m = (q.media || [])[0];
   return `<div class="po-q" ${compose ? '' : `data-act="soc-open" data-k="${esc(q.id)}" role="link" tabindex="0" aria-label="Quoted post by ${esc(a.name || a.handle)}"`}>${compose ? `<button class="soc-ib sm" data-act="soc-unquote" aria-label="Remove the quoted post" title="Remove">${ico('x', 14)}</button>` : ''}
-    <div class="po-qt">${socAv(a, 'po-av xs')}<b>${esc(a.name || a.handle)}</b>${a.verified ? `<span class="po-seal">${seal(14)}</span>` : ''}<span class="po-h">@${esc(a.handle)}</span><span class="po-dot">·</span><time>${socAgo(q.created)}</time></div>
+    <div class="po-qt">${socAv(a, 'po-av xs')}<b>${esc(a.name || a.handle)}</b>${whoBadge(a, 14)}<span class="po-h">@${esc(a.handle)}</span><span class="po-dot">·</span><time>${socAgo(q.created)}</time></div>
     ${q.text ? `<div class="po-qx">${esc(q.text)}</div>` : ''}${m ? `<div class="po-qm" style="background-image:url('${socCss(socPic(m.url))}')"></div>` : ''}${q.song ? `<div class="po-qx faint">${ico('music', 13)} ${esc(q.song.title || 'Song')}</div>` : ''}${q.poll ? `<div class="po-qx faint">${ico('xpoll', 13)} Poll</div>` : ''}${q.quote ? '<div class="po-qx faint">Quoting a post</div>' : ''}</div>`;
 }
 const socPrevHTML = v => !v || !v.title ? '' : `<a class="po-lk" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" title="${esc(v.url)}">${v.image ? `<span class="po-lki" style="background-image:url('${socCss(socPic(v.image))}')"></span>` : ''}<span class="po-lkt"><small>${esc(v.site || v.host)}</small><b>${esc(v.title)}</b>${v.description ? `<span>${esc(v.description)}</span>` : ''}</span></a>`;
@@ -14333,15 +14430,15 @@ async function strmWorker() {
   catch (e) { STRMW = false; }
   return STRMW;
 }
-async function strmMp3(buf, onF) { /* an AudioBuffer (44.1 kHz) → MP3 bytes */
+async function strmMp3(buf, onF, kbps = STRM.KBPS) { /* an AudioBuffer (44.1 kHz) → MP3 bytes (bh-feed-earth: big song posts ask for 320, 256 or 192) */
   const L = buf.getChannelData(0), R = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L, w = await strmWorker();
   if (w) { try { return await new Promise((res, rej) => { const id = (strmMp3.n = (strmMp3.n || 0) + 1), l = L.slice(), r = R.slice();
       const on = e => { if (e.data.id !== id) return; if (e.data.f != null) return onF(e.data.f); done(); e.data.err ? rej(new Error(e.data.err)) : res(e.data.mp3); };
       const bad = e => { if (e.preventDefault) e.preventDefault(); done(); STRMW = false; rej(new Error('worker')); }, done = () => { w.removeEventListener('message', on); w.removeEventListener('error', bad); };
-      w.addEventListener('message', on); w.addEventListener('error', bad); w.postMessage({ id, L: l, R: r, kbps: STRM.KBPS, rate: buf.sampleRate }, [l.buffer, r.buffer]); }); }
+      w.addEventListener('message', on); w.addEventListener('error', bad); w.postMessage({ id, L: l, R: r, kbps, rate: buf.sampleRate }, [l.buffer, r.buffer]); }); }
     catch (e) { if (STRMW !== false) throw e; } } /* the worker itself failed: encode here instead */
   if (!(await loadLame())) throw new Error("The MP3 encoder didn't load");
-  return strmEncode(L, R, STRM.KBPS, buf.sampleRate, onF, () => idleWait(), 1152 * 4);
+  return strmEncode(L, R, kbps, buf.sampleRate, onF, () => idleWait(), 1152 * 4);
 }
 async function strmMake(k, onF) { /* the MP3 copy of song k, or null when it doesn't need one (an MP3 already) */
   const b = await DB.get(k); if (!b) return null; if (await strmIsMp3(b)) { STRM.no.add(k); return null; } if (b.size > 2e9) throw new Error('Too large to prepare for phones');
@@ -14632,7 +14729,7 @@ function acctPush() { clearTimeout(acctT); acctT = setTimeout(async () => { if (
    The old copy is moved over once per account: its username, roles and picture fill in whatever the server profile lacks. */
 const PROF_SKINS = ['crystal', 'dk', 'chrome', 'visualizer', 'nightshift', 'aluminum', 'glassred', 'cadet', 'classic'], PROF_ROLES = ['listener', 'artist', 'producer', 'manager'];
 const profPic = u => !u ? '' : /^(https?:|data:)/.test(u) ? u : STORE_API + u;
-function profSet(p) { UI.acctSrv = p; UI.acctProfile = { username: p.handle || '', roles: (p.roles || []).join(','), avatar: profPic(p.avatar), banner: profPic(p.banner), name: p.name || '', bio: p.bio || '', artist: p.artist || '', artist_on: !!p.artist_on, artist_next: p.artist_next || null, verified: !!p.verified, counts: p.counts || {}, skin: p.skin || '', tone: p.tone || '' }; acctChip(); return UI.acctProfile; }
+function profSet(p) { UI.acctSrv = p; UI.acctProfile = { username: p.handle || '', roles: (p.roles || []).join(','), avatar: profPic(p.avatar), banner: profPic(p.banner), name: p.name || '', bio: p.bio || '', artist: p.artist || '', artist_on: !!p.artist_on, artist_next: p.artist_next || null, verified: !!p.verified, founder: !!p.founder, counts: p.counts || {}, skin: p.skin || '', tone: p.tone || '' }; acctChip(); return UI.acctProfile; }
 async function profSync() { const r = await srvJson('GET', '/v1/me/profile'); if (!(r && r.ok && r.data && r.data.profile)) { if (!UI.acctProfile) UI.acctProfile = { _partial: true }; return false; }
   let p = r.data.profile; const moved = S.profMoved || (S.profMoved = {});
   if (!moved[p.uid] && (!p.handle || !(p.roles || []).length || !p.avatar) && window.tpDesktop && tpDesktop.account && tpDesktop.account.profile) {
@@ -14777,7 +14874,7 @@ function renderArtistPage(m) {
       <div class="ag-img" style="${heroBg}" aria-hidden="true"></div>
       <button class="fl-back ag-back" data-act="ag-back">${ico('chevL', 14)} Back</button>
       <div class="ag-cap">${!hero ? `<span class="ag-face ${av ? 'round' : ''}" style="${av ? `background-image:url('${av}')` : fb ? `background-image:url('${fb}')` : ''}">${av || fb ? '' : esc(d.name.slice(0, 1).toUpperCase())}</span>` : ''}
-        <h1 class="ag-name">${esc(d.name)}${d.verified ? `<span class="ag-seal" title="Verified artist">${seal(30)}</span>` : ''}</h1>
+        <h1 class="ag-name">${esc(d.name)}${d.founder ? `<span class="ag-seal pb pb-founder" role="img" title="Founder of Compass" aria-label="Founder of Compass" data-act="soc-badgeinfo" data-k="Founder of Compass">${seal(30, '#e0232e')}</span>` : d.verified ? `<span class="ag-seal pb pb-verified" role="img" title="Verified artist" aria-label="Verified artist" data-act="soc-badgeinfo" data-k="Verified artist">${seal(30)}</span>` : ''}</h1>
         ${pg.tagline ? `<p class="ag-tag">${esc(pg.tagline)}</p>` : ''}
         <div class="ag-ctl">
           <span class="ag-cb"><button class="btn ag-rb" data-act="ag-cd" title="CD Player: ${esc(d.name)}'s CDs" aria-label="CD Player: ${esc(d.name)}'s CDs">${ico('disc', 24)}</button><small>CD Player</small></span>
@@ -15016,7 +15113,7 @@ function profileHTML() { const A = UI.acct || {}, P = UI.pf || (UI.pf = { h: nul
       <nav class="pfx-tabs"><button class="on">Collection</button></nav>${pfTabHTML({ tab: 'collection' }, true, {})}
       <h3 class="pf-h">In this app</h3>${setRow('Main artist name', 'Used when a project has no artist.', `<input class="field" id="set-artist" data-cc="artist" value="${esc(S.concept.artist === 'Artist Name' ? '' : S.concept.artist || '')}" placeholder="${esc(artistOf())}" autocomplete="off">`)}${setRow('Verified badge', 'Check mark next to your name.', `<label class="check"><input type="checkbox" data-cc="verified" ${S.concept.verified ? 'checked' : ''}><span>Verified artist</span></label>`)}`; }
   if (!me && !P.d) return P.err ? `<div class="pfx-empty"><b>${esc(P.err)}</b><p class="faint">@${esc(P.h)}</p><button class="btn sm" data-act="pfx-reload">Try again</button></div>` : `<p class="faint pfx-empty">Loading @${esc(P.h)}…</p>`;
-  const who = me ? { handle: Sv.handle, name: Sv.name || A.name || '', bio: Sv.bio, location: Sv.location, website: Sv.website, joined: Sv.joined || d.joined, avatar: AP.avatar, banner: AP.banner, verified: !!Sv.verified, roles: Sv.roles || [], counts: { ...(d.counts || {}), ...(Sv.counts || {}) }, artist: Sv.artist, artist_on: !!Sv.artist_on, private: !!Sv.private }
+  const who = me ? { handle: Sv.handle, name: Sv.name || A.name || '', bio: Sv.bio, location: Sv.location, website: Sv.website, joined: Sv.joined || d.joined, avatar: AP.avatar, banner: AP.banner, verified: !!Sv.verified, founder: !!Sv.founder, roles: Sv.roles || [], counts: { ...(d.counts || {}), ...(Sv.counts || {}) }, artist: Sv.artist, artist_on: !!Sv.artist_on, private: !!Sv.private }
     : { ...d, avatar: profPic(d.avatar), banner: profPic(d.banner), roles: d.roles || [], counts: d.counts || {} };
   const ban = cssUrl(who.banner), av = cssUrl(who.avatar), c = who.counts || {}, web = String(who.website || ''), rels = d.releases || [];
   const tabs = [['posts', 'Posts'], ['replies', 'Replies'], ['media', 'Media'], ...(who.artist_on ? [['songs', 'Songs']] : []), ...(me ? [['likes', 'Likes']] : []), ['followers', 'Followers'], ['following', 'Following'], ['friends', 'Friends'], ['collection', 'Collection'], ...(rels.length ? [['releases', 'Releases']] : []), ...(me ? [['artist', 'Artist profile']] : [])];
@@ -15029,7 +15126,7 @@ function profileHTML() { const A = UI.acct || {}, P = UI.pf || (UI.pf = { h: nul
     who.joined ? `<span>${ico('cal', 15)} Joined ${esc(new Date(who.joined).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }))}</span>` : ''].filter(Boolean).join('');
   return `<div class="pfx-ban" style="${ban ? `background-image:url('${ban}')` : ''}">${me ? `<button class="pfx-banedit" data-act="pfx-banner" title="${ban ? 'Change your header picture' : 'Add a header picture'}" aria-label="Header picture">${ico('image', 16)}</button>` : ''}</div>
     <div class="pfx-r1"><button class="pfx-av" data-act="${me ? 'acct-pic' : 'pfx-noop'}" ${me ? 'title="Change your picture"' : 'tabindex="-1"'} style="${av ? `background-image:url('${av}')` : ''}">${av ? '' : esc((who.name || who.handle || 'M').slice(0, 1).toUpperCase())}</button><span class="grow"></span>${artBtn}${btn}${more}</div>
-    <h2 class="pfx-nm">${esc(who.name || (who.handle ? '@' + who.handle : 'Your profile'))}${who.verified ? `<span class="pfx-seal" title="Verified">${seal(20)}</span>` : ''}</h2>
+    <h2 class="pfx-nm">${esc(who.name || (who.handle ? '@' + who.handle : 'Your profile'))}${whoBadge(who, 20, 'pfx-seal')}</h2>
     <p class="pfx-hd">${who.handle ? '@' + esc(who.handle) : me ? '<button class="linkbtn" data-act="pfx-edit">Choose a username</button>' : ''}${!me && d.friend ? `<span class="pfx-fy pfx-friend" title="You follow each other">${ico('people', 12)} Friends</span>` : !me && d.followsYou ? '<span class="pfx-fy">Follows you</span>' : ''}${!me && d.muted ? ` <span class="pfx-fy">${ico('mute', 12)} Muted</span>` : ''}${who.private ? ` <span class="pfx-fy">${ico('lock', 12)} Private</span>` : ''}</p>
     ${who.bio ? `<p class="pfx-bio">${esc(who.bio)}</p>` : me ? '<p class="pfx-bio faint">No bio yet. <button class="linkbtn" data-act="pfx-edit">Add one</button></p>' : ''}
     ${meta ? `<p class="pfx-meta">${meta}</p>` : ''}

@@ -7,13 +7,13 @@
 //      posts: by their text and their song's title, newest first (cursor "<created>-<id>", like the feed). At least 2 characters.
 //      #tag (bh-social-x, 025): posts that carry that hashtag (post_tags, exact), newest first; no people. Tapping a hashtag in
 //             a post opens this search.
-//   A card: { handle, name, bio, avatar, verified, private, artist, followers, following, followsYou, friend, me }
+//   A card: { handle, name, bio, avatar, verified, founder, private, artist, followers, following, followsYou, friend, me }
 // Blocks hide people and posts both ways; a private profile's posts only reach its approved followers (its card can be found,
 // like on X); muted people's posts (024) are left out; deleted posts are gone from the table. Matching is D1 LIKE (FTS5 isn't
 // used: it can't be checked locally the same way). Rate limited per account, or per address when signed out.
 import { hit, clientIp, slowDown } from './limits.js';
 import { page, SEEN } from './posts.js';
-import { mutesOn, notMuted } from './profiles.js';
+import { mutesOn, notMuted, isFounder } from './profiles.js';
 import { tagQuery } from './feed2.js';
 
 export const MAX_Q = 60, USERS_PAGE = 20, USERS_MAX = 200, ALL_USERS = 5;
@@ -60,7 +60,7 @@ async function search(req, env, url, { json, fail, signedIn }) {
         (SELECT COUNT(*) FROM follows WHERE followee = p.uid AND state = 'ok') followers
       FROM (SELECT uid FROM profiles WHERE handle IS NOT NULL AND ${match} ORDER BY handle = ?2 DESC, handle LIKE ?4 ESCAPE '\\' DESC LIMIT 400) m JOIN profiles p ON p.uid = m.uid
       WHERE NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.uid = ?1 AND b.blocked = p.uid) OR (b.uid = p.uid AND b.blocked = ?1))`).bind(viewer, c.term, pat, pre).all()).results;
-    const cards = rows.map(x => ({ handle: x.handle, name: x.name || '', bio: x.bio || '', avatar: pic(x.avatar), verified: !!x.verified, private: !!x.private, artist: x.artist_on ? x.artist || '' : '', followers: x.followers,
+    const cards = rows.map(x => ({ handle: x.handle, name: x.name || '', bio: x.bio || '', avatar: pic(x.avatar), verified: !!x.verified, founder: isFounder(x.handle), private: !!x.private, artist: x.artist_on ? x.artist || '' : '', followers: x.followers,
       ...(viewer ? { following: x.uid === viewer ? null : x.rel_following || null, followsYou: !!x.rel_follows_you, friend: x.uid !== viewer && x.rel_following === 'ok' && !!x.rel_follows_you, me: x.uid === viewer } : {}) }));
     const ranked = rankUsers(cards, c.term).slice(0, USERS_MAX), n = type === 'users' ? USERS_PAGE : ALL_USERS;
     out.users = ranked.slice(off, off + n);
