@@ -41,6 +41,8 @@ async function wpage(app, id, timeout = 20000) {
 const shot = async (p, n, transparent) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await p.screenshot({ path: path.join(SHOTS, n + '.png'), omitBackground: !!transparent, timeout: 15000 }).catch(e => console.log('  (no screenshot ' + n + ': ' + String(e.message).split('\n')[0] + ')')); };
 const text = p => p.evaluate(() => document.querySelector('.wc-in').innerText.replace(/\s+/g, ' ').trim());
 const click = (p, sel) => p.locator(sel).first().click();
+/* a step that must finish: a hung window fails the test with its name instead of stalling it */
+const T = (what, pr, ms = 30000) => Promise.race([pr, new Promise((r, j) => setTimeout(() => j(new Error('Timed out: ' + what)), ms))]);
 /* a button in the main window: the app's idle CD viewer may have opened over it while the test worked elsewhere */
 const wclick = (w, sel) => w.evaluate(sel => { if (UI.vw && typeof closeViewer === 'function') closeViewer(); const b = document.querySelector(sel); if (!b) throw new Error('No ' + sel); b.click(); }, sel);
 const sizesOf = { now: ['small', 'medium', 'large'], launcher: ['small', 'medium', 'large'], library: ['small', 'medium', 'large'], feed: ['small', 'medium', 'large'], messages: ['small', 'medium', 'large'], social: ['medium', 'large'] };
@@ -259,12 +261,13 @@ async function screenshots(app, w, ids, pages) {
     const ov = await M(app, () => { const o = global.__wdg.overlay(); return o && !o.isDestroyed() ? { visible: o.isVisible(), url: o.webContents.getURL() } : null; });
     ok(ov && ov.visible, 'while dragging, an overlay shows where it will settle', ov);
     const ovp = app.windows().find(x => x.url().includes('wdg=overlay'));
-    if (ovp) { ok(await ovp.evaluate(() => document.querySelector('.wo').classList.contains('on') && document.querySelectorAll('.wo line').length >= 1), 'with the drop outline and alignment guides', await ovp.evaluate(() => document.querySelector('.wo').outerHTML.slice(0, 300)));
+    if (ovp) { ok(await T('the overlay page', ovp.evaluate(() => document.querySelector('.wo').classList.contains('on') && document.querySelectorAll('.wo line').length >= 1)), 'with the drop outline and alignment guides');
       if (SHOTS) { /* the overlay's own picture, taken in the main process: a page screenshot of this click-through window can stall in Xvfb */
-        const png = await M(app, async () => { const o = global.__wdg.overlay(); if (!o || o.isDestroyed()) return null; const im = await Promise.race([o.webContents.capturePage(), new Promise(r => setTimeout(() => r(null), 4000))]); return im && !im.isEmpty() ? im.toPNG().toString('base64') : null; }).catch(() => null);
+        const png = await T('the overlay picture', M(app, async () => { const o = global.__wdg.overlay(); if (!o || o.isDestroyed()) return null; const im = await Promise.race([o.webContents.capturePage(), new Promise(r => setTimeout(() => r(null), 4000))]); return im && !im.isEmpty() ? im.toPNG().toString('base64') : null; }), 10000).catch(e => { console.log('  (' + e.message + ')'); return null; });
         if (png) fs.writeFileSync(path.join(SHOTS, 'widgets-drag-guides.png'), Buffer.from(png, 'base64')); else console.log('  (no overlay screenshot)'); } }
-    await nowP.evaluate(() => tpWidget.drag({ p: 'end' })); await sleep(700);
-    const B1 = await bounds(app, ids.now);
+    await T('the main process after the drag', M(app, () => true));
+    await T('the widget ending the drag', nowP.evaluate(() => tpWidget.drag({ p: 'end' }))); await sleep(700);
+    const B1 = await T('the bounds after the drop', bounds(app, ids.now));
     ok(B1.x === A.x + A.width - 32 + 12 && B1.y === A.y, 'dropped near another widget, it snaps beside it, a gap apart and lined up', { A, B1, want: [A.x + A.width - 32 + 12, A.y] });
     const saved = JSON.parse(fs.readFileSync(BOARD, 'utf8')).widgets.find(x => x.id === ids.now);
     ok(saved && saved.at && saved.at.x === B1.x + 16 - (await M(app, ({ screen }) => screen.getPrimaryDisplay().workArea.x)), 'its new place is saved', saved && saved.at);
@@ -333,7 +336,7 @@ async function screenshots(app, w, ids, pages) {
     ok(hid.main && !hid.visible && hid.widgets === 2, 'started with --widgets (Start with the computer): only the widgets show, the window stays closed', hid);
     w = await app.firstWindow(); watch(w, 'main 3');
   } catch (e) { fails++; console.log('  FAIL (threw) ' + (e.stack || e)); }
-  try { await app.close(); } catch (e) {}
+  try { await T('closing the app', app.close(), 20000); } catch (e) { console.log('  (' + e.message + ')'); }
   const bad = errs.filter(e => !/ResizeObserver|soundboard plug-in is off/.test(e));
   ok(!bad.length, 'no page errors', bad);
   console.log(`\n${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0);
