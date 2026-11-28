@@ -19,7 +19,7 @@ function wav(hz, secs = 1, sr = 16000) { const n = Math.round(secs * sr), b = Bu
   b.writeUInt32LE(sr, 24); b.writeUInt32LE(sr * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / sr * hz * 2 * Math.PI) * 9000), 44 + i * 2); return b; }
 
 (async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'compass-inst-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'compass-inst-')); let pdDir = '';
   const app = await _electron.launch({ executablePath: EXE, args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', D], cwd: D, env: { ...process.env, ...(process.env.COMPASS_CFG ? { XDG_CONFIG_HOME: process.env.COMPASS_CFG } : {}) } });
   const w = await app.firstWindow(), errs = []; w.on('pageerror', e => errs.push(String(e.stack || e.message).slice(0, 400)));
   await w.setViewportSize({ width: 1500, height: 900 }).catch(() => { }); await sleep(6000);
@@ -134,9 +134,10 @@ function wav(hz, secs = 1, sr = 16000) { const n = Math.round(secs * sr), b = Bu
     ok(JSON.stringify(imp.tl.slice(0, 2)) === '["Intro","Second Song"]' && imp.inst.includes('Intro Beat') && imp.mine, 'importing the export puts the Instrumentals folder into the drawer', imp);
     ok(imp.link[imp.inst.indexOf('Intro Beat')] === 'Intro', 'and links Intro Beat to the imported Intro again', imp);
     /* the project download (project.json): saved to a folder here, zipped, imported into a new project */
-    await ev(async ([id, dir]) => { await saveToDataFolder(col(id), { dir, quiet: true }); }, [P.c, path.join(tmp, 'pd')]);
-    const pz = new JSZip(); for (const f of fs.readdirSync(path.join(tmp, 'pd'), { recursive: true })) { const full = path.join(tmp, 'pd', f); if (fs.statSync(full).isFile()) pz.file('Night Drive/' + f.split(path.sep).join('/'), fs.readFileSync(full)); }
-    const pj = JSON.parse(fs.readFileSync(path.join(tmp, 'pd', 'project.json'), 'utf8')); ok(pj.tracks.some(t => t.place === 'inst' && t.title === 'Intro Beat' && /^Instrumentals\//.test(t.file)), 'the project download has the instrumentals (place "inst", their own folder)');
+    /* (into a folder under the default data folder: anywhere else the app first asks whether to allow it) */
+    const PD = await ev(async id => { const d = (await tpDesktop.pdir.def()).replace(/[\\/]+$/, '') + '/compass-e2e-inst-' + uid(); await saveToDataFolder(col(id), { dir: d, quiet: true }); return d; }, P.c); pdDir = PD;
+    const pz = new JSZip(); for (const f of fs.readdirSync(PD, { recursive: true })) { const full = path.join(PD, f); if (fs.statSync(full).isFile()) pz.file('Night Drive/' + f.split(path.sep).join('/'), fs.readFileSync(full)); }
+    const pj = JSON.parse(fs.readFileSync(path.join(PD, 'project.json'), 'utf8')); ok(pj.tracks.some(t => t.place === 'inst' && t.title === 'Intro Beat' && /^Instrumentals\//.test(t.file)), 'the project download has the instrumentals (place "inst", their own folder)');
     const pzB64 = (await pz.generateAsync({ type: 'nodebuffer' })).toString('base64');
     const imp2 = await ev(async b64 => { const c = newProject('Restored'); c.artists = []; S.cols.push(c); await importZipInto(c, [new File([Uint8Array.from(atob(b64), x => x.charCodeAt(0))], 'Night Drive.zip', { type: 'application/zip' })]); if (UI.modal) closeModal();
       const T = c.tracks.map(trk); return { tl: T.map(t => t.title), inst: instIds(c).map(x => trk(x).title), link: instIds(c).map(x => instOf(trk(x)).map(y => c.tracks.includes(y) ? 'here:' + trk(y).title : 'other').join('+')) }; }, pzB64);
@@ -183,5 +184,5 @@ function wav(hz, secs = 1, sr = 16000) { const n = Math.round(secs * sr), b = Bu
     ok(doc.dirs && doc.inst && doc.link, 'the cloud library carries cutDirs, c.inst and t.instOf', doc);
     const bad = errs.filter(e => !/play\(\)|NotSupported|interrupted|AbortError/.test(e)); ok(!bad.length, 'no page errors', bad);
   } catch (e) { fails++; console.log('  FAIL crashed: ' + (e.stack || e)); }
-  finally { fs.rmSync(tmp, { recursive: true, force: true }); await app.close().catch(() => { }); console.log(`\n${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0); }
+  finally { fs.rmSync(tmp, { recursive: true, force: true }); if (pdDir && /compass-e2e-inst-/.test(pdDir)) fs.rmSync(pdDir, { recursive: true, force: true }); await app.close().catch(() => { }); console.log(`\n${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0); }
 })();

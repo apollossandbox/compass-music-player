@@ -2212,7 +2212,7 @@ const udDirIds = f => (f && f.ids || []).filter(id => tById(id));
 function udGroups() { const L = st.cloud || { cols: [] }, inDir = new Set(udDirs().flatMap(f => f.ids || [])), G = [];
   for (const c of udColsL(L)) { const ids = cutIds(c).filter(id => !inDir.has(id)); if (ids.length) G.push({ c, ids }); }
   const seen = new Set(G.flatMap(g => g.ids)), loose = [...new Set(L.cutLoose || [])].filter(id => tById(id) && !inDir.has(id) && !seen.has(id)); if (loose.length) G.push({ c: null, ids: loose }); return G; }
-function udCount() { const s = new Set(); udGroups().forEach(g => g.ids.forEach(id => s.add(id))); udDirs().forEach(f => udDirIds(f).forEach(id => s.add(id))); return s.size; }
+const udCount = () => udGroups().reduce((n, g) => n + g.ids.length, 0) + udDirs().reduce((n, f) => n + udDirIds(f).length, 0); /* what the view lists, as on the desktop */
 const udIsUndes = id => udGroups().some(g => g.ids.includes(id)) || udDirs().some(f => udDirIds(f).includes(id));
 const udDirOf = id => udDirs().find(f => (f.ids || []).includes(id)) || null;
 const LSUBS = [['songs', 'All songs', () => ''], ['undes', 'Undesignated', () => ' · ' + udCount()]];

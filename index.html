@@ -5764,7 +5764,7 @@ function udGroups() { const inDir = new Set(cutDirs().flatMap(f => f.ids)), G = 
   const seen = new Set(G.flatMap(g => g.ids)), loose = [...new Set(cutLoose())].filter(id => trk(id) && !inDir.has(id) && !seen.has(id)); if (loose.length) G.push({ c: null, ids: loose });
   return G; }
 const udDirIds = f => f ? f.ids.filter(id => trk(id)) : [];
-const undesCount = () => undesSet().size;
+const undesCount = () => udGroups().reduce((n, g) => n + g.ids.length, 0) + cutDirs().reduce((n, f) => n + udDirIds(f).length, 0); /* what the view lists: a song undesignated in two projects shows (and counts) in both */
 function undesQueue(id) { const f = udDirOf(id); if (f) return udDirIds(f); const g = udGroups().find(x => x.ids.includes(id)); return g ? g.ids : null; }
 function udOut(id) { /* a song leaves its library folder; if no project holds it as undesignated it stays loose */ cutDirs().forEach(f => { f.ids = f.ids.filter(x => x !== id); }); if (!udHome(id) && !cutLoose().includes(id)) cutLoose().push(id); }
 function udClear(id) { udCols().forEach(c => { if ((c.cuts || []).includes(id) && !c.tracks.includes(id)) c.cuts = c.cuts.filter(x => x !== id); }); cutDirs().forEach(f => { f.ids = f.ids.filter(x => x !== id); }); S.cutLoose = cutLoose().filter(x => x !== id); } /* out of Undesignated everywhere */
