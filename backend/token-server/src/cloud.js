@@ -54,6 +54,7 @@ function cleanOp(x) {
       if (x.disc != null) { if (!IDV.test(x.disc)) return 'Bad disc'; o.disc = x.disc; }
       o.track = { id: t.id, title: str(t.title).trim() || 'Untitled', artist: str(t.artist, 200), ext: /^[a-z0-9]{1,5}$/.test(t.ext || '') ? t.ext : 'mp3', dur: Math.max(0, Math.min(864e2, +t.dur || 0)), size: Math.max(0, +t.size || 0), added: +t.added || Date.now() }; return o; }
     case 'renameTrack': return need('trackId') || named('title') || (o.title ? o : 'A song needs a name');
+    case 'clearSource': return need('trackId') || o; // bh-srctag: Remove tag (who a song came from) on the phone or web; the tag itself is only in the library list
     case 'setTrackMeta': { const e = need('trackId'); if (e) return e; const f = x.fields; if (!f || typeof f !== 'object') return 'Bad fields'; const out = {};
       if ('artist' in f) out.artist = str(f.artist).trim();
       if ('bpm' in f) { const b = +f.bpm; if (!(b >= 0 && b <= 400)) return 'Bad tempo'; out.bpm = Math.round(b * 100) / 100; }
