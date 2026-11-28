@@ -44,6 +44,14 @@ Every Compass release, newest first. The app shows the same list under Settings 
 - Add them from the Stickers panel (Advanced) or the Stickers tile (Simple). In 3D, drag a sticker to move it, use the wheel to size it and Shift+wheel to turn it; the panel also sets its side, words, colour and finish, and deletes it. A blank (Insert off) case still shows its stickers.
 - Stickers show everywhere the case does: the CD Player, the viewer, the showcase video and the 3D CD on the web and your phone.
 - The Parental Advisory label (on stickers and on cover art) is now drawn crisp at any size, matching the real label.
+- Feed: the X-style sidebar is gone. Home, Explore and Notifications are a switch at the top of the Feed panel (like Projects | Albums in the Library), next to the search box and small buttons for writing a post, Bookmarks, Messages, your profile and More. The feed gets the width back, and your account button sits in the top-right corner as on other pages.
+- Feed: For you and Following (and its Everyone and Friends) are small links at the top of the feed, like "All songs  Artists"; posts show the name with its badge, then @username and time under it; Reply, Like, Repost and Bookmark are small buttons.
+- Badges: the founder (red) and verified (green) badges now come from Compass's server and show everywhere a person is named: posts, quoted posts, profiles, search, chats and group members, notifications, Explore and artist pages, on the desktop, the web and phones. Click or tap a badge (or hold it on a phone) to see what it means. Both are darker in light themes so they read on white.
+- Songs in posts: a song over 20 MB is made into an MP3 for the post (320 kbps, or 256 or 192 kbps when needed), with progress, and the untouched file is kept with the post (up to 500 MB).
+- Songs in posts: tick "Let people download this song" when you post it. People then get a Download button; for a big song they choose "Original (lossless)" or "Compressed (MP3)", with the size of each. Blocks and private profiles apply as everywhere else; you can always download your own.
+- Songs in posts: uploading a big song no longer stops with "The cloud said 503": the server reads each part with far less work, a part the server couldn't take is sent again, and if it still fails the message says which part and that nothing was posted.
+- Notification cards (likes, follows, messages) are solid enough to read on any theme and go by themselves after a few seconds (message cards a little later), even if the mouse passed over them.
+- Sidebar: counts are small badges. The Feed's count (unread messages and new notifications) is a bright badge that stays until you've seen them; Library's count is a quiet one.
 
 ## 2.0.121 · 2026-11-28
 

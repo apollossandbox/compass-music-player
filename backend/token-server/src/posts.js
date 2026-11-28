@@ -20,6 +20,16 @@
 //   POST   /v1/posts {..., song: { audio, title, duration, cover?: { data }, theme? }}   the song goes with the post (text may then be empty)
 //          theme: { kind: 'current' } (the viewer's own theme; the default) | { kind: 'project' | 'custom', accent, bg, bg2?, text, name? } (#rrggbb)
 //   GET    /v1/pub/songs/:uid/:file          the audio, public under a name nobody can guess, cached for a year, with Range for seeking
+// Big songs (bh-feed-earth): over 20 MB the app compresses the song to an MP3 (320 kbps, else 256 or 192) for the post's player and
+// uploads the untouched file as the post's original, which is private (R2 orig/songs/<uid>/<random>.<ext>, never under pub/):
+//   POST   /v1/posts/audio {size, original: true}   start uploading an original (up to 500 MB); parts and done as above
+//   POST   /v1/posts {..., song: { audio, original?: id, download?: true, ... }}   audio is the playable file (never an original),
+//                                            original the private one; download lets listeners download the song (the poster always can)
+//   POST   /v1/posts/:id/download {file: 'song' | 'original'}   -> { url, name, size, type }: a link for 30 minutes (signed, works without
+//                                            sign-in headers so any app can save it). Only when the post allows downloads (or is yours),
+//                                            and only for people who can see the post (blocks and private profiles as everywhere else).
+//   GET    /v1/pub/songdl/:token             the file, as an attachment. The post is checked again (deleted, blocked, made private: 404).
+//          A song post says song.download (allowed), song.size and song.original: { size, type, lossless } | null (no link: ask for one).
 //   POST   /v1/posts/:id/play {source}       count a play once a listener has heard ~30 s (or all of a shorter song): one per listener,
 //                                            song and UTC day; the poster's own plays don't count. source: feed, profile, thread, library
 //   POST   /v1/posts/:id/save, DELETE        add the song to your library / remove it   -> { ok, saved, saves }
@@ -27,7 +37,7 @@
 //   GET    /v1/posts/:id/stats?days=7|30     the poster (or an admin) only: plays, unique listeners, library adds, likes, per day and by source.
 //                                            Totals and counts only: nobody, the poster included, gets listener identities.
 //   GET    /v1/me/songs?days=7|30            the same per song, for the artist profile tab
-// A post: { id, author: { handle, name, avatar, verified }, text, media: [{ url, w, h }], release: { id, title, artist, cover } | null,
+// A post: { id, author: { handle, name, avatar, verified, founder }, text, media: [{ url, w, h }], release: { id, title, artist, cover } | null,
 //           song: { url, type, title, artist, duration, cover, theme, plays, saves, saved } | null,
 //           reply_to, created, likes, liked, replies }. Lists and replies leave out replies (feed, profile) and authors without a @handle.
 // A song's play count is public, like views on X; who listened is not.
@@ -41,7 +51,7 @@
 //   (repost: { by, at }); GET /v1/u/:handle/posts takes ?tab=posts|replies|media|likes|songs and gives the pinned post on page one;
 //   notifications add repost, quote and mention, and leave out people you muted; Explore's first page adds trending.
 // Before migrations 022/023/025 are applied the tables are missing: every route here then answers 503 { code: 'feed_not_ready' }.
-import { pngSize, jpegSize, webpSize, getProfileByHandle, relation } from './profiles.js';
+import { pngSize, jpegSize, webpSize, getProfileByHandle, relation, isFounder } from './profiles.js';
 import { artistNames } from './artists.js';
 import { hit, clientIp, slowDown, parseRange } from './limits.js';
 import { mutesOn, notMuted } from './profiles.js';
@@ -53,6 +63,20 @@ export const MAX_TEXT = 500, MAX_MEDIA = 4, MAX_PIC = 1.5 * 1024 * 1024, PAGE = 
 const EXT_TYPES = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png' };
 const MAX_BODY = (MAX_MEDIA + 1) * (Math.ceil(MAX_PIC * 4 / 3) + 64) + 16 * 1024; // four base64 pictures, a song cover and the text
 export const MAX_SONG = 50 * 1024 * 1024, PART = 5 * 1024 * 1024, AUDIO_TTL = 864e5, MAX_TITLE = 100;
+export const MAX_ORIG = 500 * 1024 * 1024, DL_TTL = 30 * 60e3; // bh-feed-earth: a big song's original, and how long a download link works
+const isOrig = A => /^orig(\/|$)/.test((A && A.key) || ''); // an original upload: its key is 'orig' until the first part, then orig/songs/... (private)
+const LOSSLESS = ['audio/wav', 'audio/flac'];
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+let dlKey = null;
+async function dlMac(env) { if (!dlKey) { const { d } = JSON.parse(env.TOKEN_KEY); dlKey = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', new TextEncoder().encode('songdl:' + d)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']); } return dlKey; }
+async function dlLink(env, x) { const body = b64u(new TextEncoder().encode(JSON.stringify(x))); return '/v1/pub/songdl/' + body + '.' + b64u(await crypto.subtle.sign('HMAC', await dlMac(env), new TextEncoder().encode(body))); }
+async function dlRead(env, t) { const [body, sig] = String(t || '').split('.'); if (!body || !sig || body.length > 400) return null; let ok = false;
+  try { ok = await crypto.subtle.verify('HMAC', await dlMac(env), unb64u(sig), new TextEncoder().encode(body)); } catch (e) { } if (!ok) return null;
+  try { const x = JSON.parse(new TextDecoder().decode(unb64u(body))); return x && x.e > Date.now() && idOk(x.p) && (x.f === 's' || x.f === 'o') ? x : null; } catch (e) { return null; } }
+/* a download's file name: the song's title, its kind's extension; an original in the same format as the player's file says so */
+const dlName = (s, f) => { const ext = k => (String(k || '').match(/\.([a-z0-9]+)$/) || [, 'mp3'])[1], t = String(s.title || 'Song').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().slice(0, 100) || 'Song';
+  return f === 'o' ? t + (ext(s.orig.key) === ext(s.key) ? ' (original)' : '') + '.' + ext(s.orig.key) : t + '.' + ext(s.key); };
 const AUDIO_TYPES = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', flac: 'audio/flac', ogg: 'audio/ogg' };
 const PLAY_SOURCES = ['feed', 'profile', 'thread', 'library'];
 const ARTIST_ONLY = 'Only artist profiles can post songs. Switch on your artist profile (your profile, Artist profile tab) to post songs.';
@@ -80,6 +104,22 @@ export function cleanTheme(t) {
   if (t.bg2 != null && t.bg2 !== '') { if (!HEX.test(t.bg2)) return { error: 'theme.bg2 must be a colour like #06080c' }; out.bg2 = t.bg2.toLowerCase(); }
   if (t.name != null && t.name !== '') { if (typeof t.name !== 'string' || CTRL.test(t.name) || [...t.name].length > 60) return { error: 'theme.name can be up to 60 characters' }; out.name = t.name.trim(); }
   return { value: out };
+}
+/* bh-feed-earth: a 5 MiB part sent as JSON ({ data: base64 }) is read straight from the request's bytes, in one pass, with no 7 MB strings
+   (JSON.parse, atob and a per-character Uint8Array.from used enough CPU on a big song's parts for Cloudflare to cut the request off with a bare 503).
+   Anything that isn't exactly that shape goes the old, slower way. */
+const B64T = (() => { const t = new Int16Array(256).fill(-1), a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'; for (let i = 0; i < 64; i++) t[a.charCodeAt(i)] = i; t[45] = 62; t[95] = 63; return t; })();
+export function b64decode(src, start = 0, end = src.length) {
+  const out = new Uint8Array(Math.floor((end - start) * 3 / 4) + 3); let o = 0, acc = 0, bits = 0;
+  for (let i = start; i < end; i++) { const c = src[i]; if (c === 61) break; const v = B64T[c]; if (v < 0) { if (c === 10 || c === 13 || c === 32 || c === 9) continue; return null; }
+    acc = ((acc << 6) | v) & 0xffffff; bits += 6; if (bits >= 8) { bits -= 8; out[o++] = (acc >> bits) & 255; } }
+  return out.subarray(0, o);
+}
+export function jsonPart(raw) {
+  let i = 0; const sp = () => { while (raw[i] === 32 || raw[i] === 10 || raw[i] === 13 || raw[i] === 9) i++; }, at = t => { for (let k = 0; k < t.length; k++) if (raw[i + k] !== t.charCodeAt(k)) return false; i += t.length; return true; };
+  sp(); if (at('{')) { sp(); if (at('"data"')) { sp(); if (at(':')) { sp(); if (at('"')) { const end = raw.indexOf(34, i); if (end > i) { const j = end + 1; let k = j; while (raw[k] === 32 || raw[k] === 10 || raw[k] === 13 || raw[k] === 9) k++;
+    if (raw[k] === 125) { let r = k + 1; while (r < raw.length && (raw[r] === 32 || raw[r] === 10 || raw[r] === 13 || raw[r] === 9)) r++; if (r === raw.length) return b64decode(raw, i, end); } } } } } }
+  let j = null; try { j = JSON.parse(new TextDecoder().decode(raw)); } catch (e) { } return j && typeof j.data === 'string' ? b64bytes(j.data) : null;
 }
 const b64bytes = d => { try { return Uint8Array.from(atob(String(d).replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '')), c => c.charCodeAt(0)); } catch (e) { return null; } };
 /* hourly: songs uploaded but never posted go after a day */
@@ -147,13 +187,14 @@ async function releasesOf(env, ids) {
 function songOut(r) {
   let s = null; try { s = JSON.parse(r.song || 'null'); } catch (e) { } if (!s || !s.key) return null;
   return { url: pic(s.key), type: s.type, title: s.title, artist: (r.a_artist_on && r.a_artist) || r.a_name || r.a_handle || '', duration: s.duration || null, cover: s.cover ? pic(s.cover.key) : null,
-    theme: s.theme || { kind: 'current' }, plays: r.plays || 0, saves: r.a_saves || 0, saved: !!r.a_saved };
+    theme: s.theme || { kind: 'current' }, plays: r.plays || 0, saves: r.a_saves || 0, saved: !!r.a_saved,
+    download: !!s.dl, size: s.size || null, original: s.orig ? { size: s.orig.size, type: s.orig.type, lossless: LOSSLESS.includes(s.orig.type) } : null }; // bh-feed-earth
 }
 /** Posts as apps get them. viewer: who reads (polls, quotes); opt.nested: a quoted post (its own quote isn't embedded again). */
 export async function postsOut(env, rows, viewer, opt = {}) {
   if (!rows.length) return [];
   const rels = await releasesOf(env, rows.map(r => r.release)), X = await extrasFor(env, opt.nested ? rows.map(r => ({ ...r, quote_of: null })) : rows, viewer), now = Date.now();
-  return rows.map(r => ({ id: r.id, author: { handle: r.a_handle, name: r.a_name || '', avatar: pic(r.a_avatar), verified: !!r.a_verified }, text: r.text,
+  return rows.map(r => ({ id: r.id, author: { handle: r.a_handle, name: r.a_name || '', avatar: pic(r.a_avatar), verified: !!r.a_verified, founder: isFounder(r.a_handle) }, text: r.text,
     media: (() => { try { return (JSON.parse(r.media || '[]') || []).map(m => ({ url: pic(m.key), w: m.w, h: m.h })); } catch (e) { return []; } })(),
     release: r.release ? rels[r.release] || null : null, song: songOut(r), reply_to: r.reply_to || null, created: r.created, likes: r.likes, liked: !!r.a_liked, replies: r.replies,
     reposts: r.reposts || 0, reposted: !!r.a_reposted, quotes: r.quotes || 0, bookmarked: !!r.a_bookmarked, views: r.views || 0, edited: r.edited || null,
@@ -236,14 +277,14 @@ export async function forYou(env, viewer, cursor, now = Date.now()) {
 
 export async function postsRoute(req, env, ctx) {
   const p = new URL(req.url).pathname;
-  const mine = p === '/v1/feed' || p === '/v1/explore' || p === '/v1/notifications' || p === '/v1/posts' || p.startsWith('/v1/posts/') || p.startsWith('/v1/pub/posts/') || p.startsWith('/v1/pub/songs/') || p === '/v1/me/saves' || p === '/v1/me/songs' || /^\/v1\/u\/[^/]+\/posts$/.test(p);
+  const mine = p === '/v1/feed' || p === '/v1/explore' || p === '/v1/notifications' || p === '/v1/posts' || p.startsWith('/v1/posts/') || p.startsWith('/v1/pub/posts/') || p.startsWith('/v1/pub/songs/') || p.startsWith('/v1/pub/songdl/') || p === '/v1/me/saves' || p === '/v1/me/songs' || /^\/v1\/u\/[^/]+\/posts$/.test(p);
   if (!mine) return null;
   try { return await postsRoutes(req, env, ctx); }
   catch (e) { if (/no such (table|column)/i.test(String(e && e.message))) return ctx.json({ error: 'The feed isn\'t available yet', code: 'feed_not_ready' }, 503); throw e; } // the database update (022, 023) isn't applied yet
 }
 async function postsRoutes(req, env, { json, fail, signedIn, isAdmin, waitUntil }) {
   const url = new URL(req.url), p = url.pathname, m = req.method, DB = env.DB;
-  const mine = p === '/v1/feed' || p === '/v1/explore' || p === '/v1/notifications' || p === '/v1/posts' || p.startsWith('/v1/posts/') || p.startsWith('/v1/pub/posts/') || p.startsWith('/v1/pub/songs/') || p === '/v1/me/saves' || p === '/v1/me/songs' || /^\/v1\/u\/[^/]+\/posts$/.test(p);
+  const mine = p === '/v1/feed' || p === '/v1/explore' || p === '/v1/notifications' || p === '/v1/posts' || p.startsWith('/v1/posts/') || p.startsWith('/v1/pub/posts/') || p.startsWith('/v1/pub/songs/') || p.startsWith('/v1/pub/songdl/') || p === '/v1/me/saves' || p === '/v1/me/songs' || /^\/v1\/u\/[^/]+\/posts$/.test(p);
   if (!mine) return null;
   let me; const who = async () => me === undefined ? (me = await signedIn()) : me;
 
@@ -268,6 +309,19 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin, waitUntil 
     return new Response(m === 'HEAD' ? null : obj.body, { headers: { ...hd, 'content-length': String(obj.size) } });
   }
 
+  /* ---------- a download link (bh-feed-earth): the post is checked again, as the person it was made for ---------- */
+  if (p.startsWith('/v1/pub/songdl/')) {
+    if (m !== 'GET') return fail(405, 'Not allowed'); if (!env.FILES) return fail(404, 'No song');
+    const x = await dlRead(env, p.slice('/v1/pub/songdl/'.length)); if (!x) return fail(404, 'This download link has expired. Download the song again.');
+    const row = await visible(env, x.u || null, x.p); let s = null; try { s = row && JSON.parse(row.song || 'null'); } catch (e) { }
+    if (!s || !s.key || (!s.dl && row.uid !== x.u)) return fail(404, 'This song is gone');
+    const f = x.f === 'o' ? s.orig : s; if (!f || !f.key) return fail(404, 'This song has no original file');
+    const obj = await env.FILES.get(f.key); if (!obj) return fail(404, 'This song is gone');
+    const name = dlName(s, x.f), ascii = name.replace(/[^\x20-\x7e]/g, '_').replace(/"/g, '');
+    return new Response(obj.body, { headers: { 'content-type': f.type || 'application/octet-stream', 'content-length': String(obj.size), 'content-disposition': `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`,
+      'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox", 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-disposition, content-length' } });
+  }
+
   /* ---------- explore: public posts, people to follow, the most played songs (signed out too) ---------- */
   if (p === '/v1/explore') {
     if (m !== 'GET') return fail(405, 'Not allowed');
@@ -276,7 +330,7 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin, waitUntil 
       const ppl = (await DB.prepare(`SELECT p.handle, p.name, p.avatar, p.verified, p.bio, (SELECT COUNT(*) FROM follows f WHERE f.followee = p.uid AND f.state = 'ok') fc FROM profiles p WHERE p.handle IS NOT NULL AND p.uid != ?1
         AND NOT EXISTS (SELECT 1 FROM follows f WHERE f.follower = ?1 AND f.followee = p.uid) AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.uid = ?1 AND b.blocked = p.uid) OR (b.uid = p.uid AND b.blocked = ?1))
         ORDER BY fc DESC, p.joined DESC LIMIT 8`).bind(viewer || '').all()).results;
-      out.people = ppl.map(x => ({ handle: x.handle, name: x.name || '', avatar: pic(x.avatar), verified: !!x.verified, bio: x.bio || '', followers: x.fc }));
+      out.people = ppl.map(x => ({ handle: x.handle, name: x.name || '', avatar: pic(x.avatar), verified: !!x.verified, founder: isFounder(x.handle), bio: x.bio || '', followers: x.fc }));
       const since = dayOf(Date.now() - 6 * 864e5), top = (await DB.prepare(`SELECT ${COLS}, (SELECT COUNT(*) FROM post_plays pp WHERE pp.post = x.id AND pp.day >= ?2) recent FROM posts x JOIN profiles p ON p.uid = x.uid AND p.handle IS NOT NULL
         WHERE x.song IS NOT NULL AND p.private = 0 AND ${NOBLOCK} ORDER BY recent DESC, x.plays DESC, x.created DESC LIMIT 5`).bind(viewer || '', since).all()).results;
       out.songs = await postsOut(env, top, viewer); out.trending = await trending(env, viewer); // 025: Trending #hashtags
@@ -309,6 +363,19 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin, waitUntil 
     return json({ post, replies: await postsOut(env, reps, viewer), ...(thr.length > 1 ? { thread: await postsOut(env, thr, viewer) } : {}) });
   }
 
+  /* ---------- downloading a song (bh-feed-earth): the player's file or the original, when the post allows it (signed out too) ---------- */
+  { const dm = p.match(/^\/v1\/posts\/([A-Za-z0-9_-]{16})\/download$/); if (dm) {
+    if (m !== 'POST') return fail(405, 'Not allowed');
+    const u = await who(), viewer = u ? u.uid : null, row = await visible(env, viewer, dm[1]); let s = null; try { s = row && JSON.parse(row.song || 'null'); } catch (e) { }
+    if (!s || !s.key) return fail(404, 'This song is gone');
+    if (!s.dl && row.uid !== viewer) return json({ error: 'The artist doesn\'t allow downloads of this song', code: 'no_download' }, 403);
+    if (await hit(env, (viewer || clientIp(req)) + ':songDl', 60, 3600e3)) return slowDown(json, 300);
+    const b = await req.json().catch(() => ({})), f = b && b.file === 'original' ? 'o' : 's';
+    if (f === 'o' && !(s.orig && s.orig.key)) return fail(404, 'This song has no original file');
+    const x = f === 'o' ? s.orig : s;
+    return json({ url: await dlLink(env, { p: row.id, f, u: viewer || '', e: Date.now() + DL_TTL }), name: dlName(s, f), size: x.size, type: x.type, file: f === 'o' ? 'original' : 'song' });
+  } }
+
   /* ---------- everything below needs sign-in ---------- */
   const u = await who(); if (!u) return fail(401, 'Sign in first');
 
@@ -321,36 +388,36 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin, waitUntil 
     if (!am[1]) { // start
       if (m !== 'POST') return fail(405, 'Not allowed');
       if (await hit(env, u.uid + ':songUp', 20, 3600e3)) return slowDown(json, 600);
-      const b = await req.json().catch(() => ({})), size = +(b && b.size);
+      const b = await req.json().catch(() => ({})), size = +(b && b.size), orig = !!b && b.original === true; // an original: private, up to 500 MB
       if (!Number.isSafeInteger(size) || size < 64) return fail(400, 'Send the size of the song in bytes');
-      if (size > MAX_SONG) return fail(413, 'Songs can be up to 50 MB');
+      if (size > (orig ? MAX_ORIG : MAX_SONG)) return fail(413, orig ? 'The original file can be up to 500 MB' : 'Songs can be up to 50 MB');
       { /* owner: posting songs stopped working after a few failed posts. Uploads that were never posted no longer block new ones:
            the oldest waiting ones go to make room (at most 5 wait at once; the hourly cleanup still removes them after a day) */
         const wait = (await DB.prepare("SELECT * FROM post_audio WHERE uid = ? AND state != 'used' ORDER BY created").bind(u.uid).all()).results;
         for (const r of wait.slice(0, Math.max(0, wait.length - 4))) await audioDrop(env, r); }
-      const id = newId(); await DB.prepare('INSERT INTO post_audio (id, uid, size, created) VALUES (?, ?, ?, ?)').bind(id, u.uid, size, Date.now()).run();
-      return json({ id, part: PART, parts: Math.max(1, Math.ceil(size / PART)) });
+      const id = newId(); await DB.prepare('INSERT INTO post_audio (id, uid, size, key, created) VALUES (?, ?, ?, ?, ?)').bind(id, u.uid, size, orig ? 'orig' : null, Date.now()).run();
+      return json({ id, part: PART, parts: Math.max(1, Math.ceil(size / PART)), original: orig });
     }
     const A = await DB.prepare('SELECT * FROM post_audio WHERE id = ? AND uid = ?').bind(am[1], u.uid).first();
     if (!A || A.state === 'used' || Date.now() - A.created > AUDIO_TTL) return fail(404, 'This upload has expired or was already posted. Upload the song again.');
     const parts = JSON.parse(A.parts || '[]');
     if (am[2] === 'done') {
       if (m !== 'POST') return fail(405, 'Not allowed');
-      if (A.state === 'ready') return json({ audio: A.id, size: A.size, type: A.type });
+      if (A.state === 'ready') return json({ audio: A.id, size: A.size, type: A.type, original: isOrig(A) });
       if (A.got !== A.size || !parts.length) return fail(400, 'Some of the song is missing. Upload it again.');
       try { await env.FILES.resumeMultipartUpload(A.key, A.upload_id).complete(parts.map(x => ({ partNumber: x.n, etag: x.etag }))); } catch (e) { return fail(400, 'The song did not finish uploading. Upload it again.'); }
       await DB.prepare("UPDATE post_audio SET state = 'ready' WHERE id = ?").bind(A.id).run();
-      return json({ audio: A.id, size: A.size, type: A.type });
+      return json({ audio: A.id, size: A.size, type: A.type, original: isOrig(A) });
     }
     if (!am[2] || m !== 'PUT') return fail(405, 'Not allowed');
     const n = +am[2]; if (A.state !== 'open' || n !== parts.length + 1) return fail(409, `Send part ${parts.length + 1} next`);
-    let bytes; if (/^application\/json/i.test(req.headers.get('content-type') || '')) { const raw = await readCapped(req, Math.ceil(PART * 4 / 3) + 1024); if (!raw) return fail(413, 'That part is too large'); let j = null; try { j = JSON.parse(new TextDecoder().decode(raw)); } catch (e) { } bytes = j && typeof j.data === 'string' ? b64bytes(j.data) : null; if (!bytes) return fail(400, 'Send { data: this part as base64 }'); }
+    let bytes; if (/^application\/json/i.test(req.headers.get('content-type') || '')) { const raw = await readCapped(req, Math.ceil(PART * 4 / 3) + 1024); if (!raw) return fail(413, 'That part is too large'); bytes = jsonPart(raw); if (!bytes) return fail(400, 'Send { data: this part as base64 }'); }
     else { bytes = await readCapped(req, PART); if (!bytes) return fail(413, 'That part is too large'); }
     const last = A.got + bytes.length >= A.size;
     if (!bytes.length || A.got + bytes.length > A.size || (!last && bytes.length !== PART)) return fail(400, `Every part but the last must be ${PART} bytes, and all of them together ${A.size}`);
     let key = A.key, up = A.upload_id, type = A.type;
     if (n === 1) { const k = sniffAudio(bytes); if (!k) return fail(415, 'Use an MP3, M4A/AAC, WAV, FLAC or OGG file');
-      key = `pub/songs/${u.uid}/${rand()}.${k.ext}`; type = k.type; up = (await env.FILES.createMultipartUpload(key, { httpMetadata: { contentType: k.type, cacheControl: 'public, max-age=31536000, immutable' } })).uploadId; }
+      const o = isOrig(A); key = `${o ? 'orig' : 'pub'}/songs/${u.uid}/${rand()}.${k.ext}`; type = k.type; up = (await env.FILES.createMultipartUpload(key, { httpMetadata: { contentType: k.type, cacheControl: o ? 'private, no-store' : 'public, max-age=31536000, immutable' } })).uploadId; }
     const part = await env.FILES.resumeMultipartUpload(key, up).uploadPart(n, bytes);
     parts.push({ n, etag: part.etag });
     const r = await DB.prepare("UPDATE post_audio SET key = ?, upload_id = ?, type = ?, parts = ?, got = got + ? WHERE id = ? AND got = ? AND state = 'open'").bind(key, up, type, JSON.stringify(parts), bytes.length, A.id, A.got).run();
@@ -380,7 +447,7 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin, waitUntil 
       DB.prepare(`SELECT q.*, w.handle, w.name, w.avatar, w.verified FROM (SELECT l.at, l.uid who, x.id post, x.text ptext, x.song psong FROM post_likes l JOIN posts x ON x.id = l.post WHERE x.uid = ?1 AND l.uid != ?1 AND l.at < ?2 ORDER BY l.at DESC LIMIT ?3) q ${WHO}`).bind(u.uid, before, N),
       DB.prepare(`SELECT q.*, w.handle, w.name, w.avatar, w.verified FROM (SELECT r.created at, r.uid who, r.id reply, r.text rtext, x.id post, x.text ptext, x.song psong FROM posts r JOIN posts x ON x.id = r.reply_to WHERE x.uid = ?1 AND r.uid != ?1 AND r.created < ?2 ORDER BY r.created DESC LIMIT ?3) q ${WHO}`).bind(u.uid, before, N),
       DB.prepare(`SELECT q.*, w.handle, w.name, w.avatar, w.verified FROM (SELECT f.at, f.follower who, f.state FROM follows f WHERE f.followee = ?1 AND f.at < ?2 ORDER BY f.at DESC LIMIT ?3) q ${WHO}`).bind(u.uid, before, N), ...notifQueries(DB, u.uid, before, N, WHO)]);
-    const card = r => ({ handle: r.handle, name: r.name || '', avatar: pic(r.avatar), verified: !!r.verified });
+    const card = r => ({ handle: r.handle, name: r.name || '', avatar: pic(r.avatar), verified: !!r.verified, founder: isFounder(r.handle) });
     const snip = (t, sg) => { let title = ''; try { title = sg ? (JSON.parse(sg) || {}).title || '' : ''; } catch (e) { } return { text: String(t || '').slice(0, 140), song: title || null }; };
     const all = [...lk.results.map(r => ({ kind: 'like', at: r.at, who: card(r), post: { id: r.post, ...snip(r.ptext, r.psong) } })),
       ...rp.results.map(r => ({ kind: 'reply', at: r.at, who: card(r), post: { id: r.post, ...snip(r.ptext, r.psong) }, reply: { id: r.reply, text: String(r.rtext || '').slice(0, 280) } })),
@@ -432,7 +499,7 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin, waitUntil 
       if (q.a_private && q.uid !== u.uid) return json({ error: 'Posts from private profiles can\'t be quoted', field: 'quote', code: 'private' }, 403);
       quote = q.id; }
     let poll = null; if (b.poll != null) { const pl = cleanPoll(b.poll); if (pl.error) return json({ error: pl.error, field: 'poll' }, 400); poll = pl.value; }
-    let song = null, audio = null; if (b.song != null) {
+    let song = null, audio = null, origA = null; if (b.song != null) {
       const sg = b.song; if (!sg || typeof sg !== 'object' || Array.isArray(sg)) return json({ error: 'song must be an object', field: 'song' }, 400);
       const prof = await DB.prepare('SELECT artist_on FROM profiles WHERE uid = ?').bind(u.uid).first(); if (!prof || !prof.artist_on) return json({ error: ARTIST_ONLY, code: 'artist_only', field: 'song' }, 403);
       if (replyTo) return json({ error: 'A reply can\'t carry a song', field: 'song' }, 400);
@@ -440,8 +507,12 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin, waitUntil 
       const dur = +sg.duration; if (!(dur > 0 && dur <= 3 * 3600)) return json({ error: 'The song\'s length (seconds) is missing', field: 'song.duration' }, 400);
       const th = cleanTheme(sg.theme); if (th.error) return json({ error: th.error, field: 'song.theme' }, 400);
       audio = audioIdOk(sg.audio) && await DB.prepare("SELECT * FROM post_audio WHERE id = ? AND uid = ? AND state = 'ready'").bind(sg.audio, u.uid).first(); if (!audio) return json({ error: 'Upload the song first (or it has expired: upload it again)', field: 'song.audio' }, 400);
+      if (isOrig(audio)) return json({ error: 'The song the post plays must be the compressed file, not the original', field: 'song.audio' }, 400);
+      if (sg.download != null && typeof sg.download !== 'boolean') return json({ error: 'song.download must be true or false', field: 'song.download' }, 400);
+      if (sg.original != null) { origA = audioIdOk(sg.original) && sg.original !== sg.audio && await DB.prepare("SELECT * FROM post_audio WHERE id = ? AND uid = ? AND state = 'ready'").bind(sg.original, u.uid).first();
+        if (!origA || !isOrig(origA)) return json({ error: 'Upload the original file first (or it has expired: upload it again)', field: 'song.original' }, 400); }
       let cover = null; if (sg.cover != null) { const c = readPicture(sg.cover && sg.cover.data); if (c.error) return json({ error: 'Cover: ' + c.error, field: 'song.cover' }, c.status || 400); cover = c; }
-      song = { key: audio.key, type: audio.type, size: audio.size, title: title.value, duration: Math.round(dur * 10) / 10, cover, theme: th.value }; }
+      song = { key: audio.key, type: audio.type, size: audio.size, title: title.value, duration: Math.round(dur * 10) / 10, cover, theme: th.value, dl: sg.download === true, ...(origA ? { orig: { key: origA.key, type: origA.type, size: origA.size } } : {}) }; }
     if (poll && (pics.length || song)) return json({ error: 'A poll can\'t have pictures or a song', field: 'poll' }, 400);
     if (poll && !t.value) return json({ error: 'Ask something: a poll needs a question', field: 'text' }, 400);
     if (!t.value && !pics.length && !release && !song && !poll) return json({ error: quote ? 'Add a comment, or repost it instead' : 'Write something or add a picture', field: 'text' }, 400);
@@ -451,7 +522,7 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin, waitUntil 
     catch (e) { if (keys.length) await env.FILES.delete(keys.map(k => k.key)).catch(() => {}); throw e; }
     if (song && song.cover) { const c = song.cover, key = `pub/posts/${u.uid}/${rand()}.${c.ext}`; await env.FILES.put(key, c.bytes, { httpMetadata: { contentType: EXT_TYPES[c.ext], cacheControl: 'public, max-age=31536000, immutable' } }); song.cover = { key, w: c.w, h: c.h }; }
     const id = newId(), now = Date.now(), st = [DB.prepare('INSERT INTO posts (id, uid, text, media, release, reply_to, created) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, u.uid, t.value, keys.length ? JSON.stringify(keys) : null, release, replyTo, now)];
-    if (song) { st.push(DB.prepare('UPDATE posts SET song = ? WHERE id = ?').bind(JSON.stringify(song), id)); st.push(DB.prepare("UPDATE post_audio SET state = 'used', post = ? WHERE id = ? AND state = 'ready'").bind(id, audio.id)); }
+    if (song) { st.push(DB.prepare('UPDATE posts SET song = ? WHERE id = ?').bind(JSON.stringify(song), id)); st.push(DB.prepare("UPDATE post_audio SET state = 'used', post = ? WHERE id = ? AND state = 'ready'").bind(id, audio.id)); if (origA) st.push(DB.prepare("UPDATE post_audio SET state = 'used', post = ? WHERE id = ? AND state = 'ready'").bind(id, origA.id)); }
     if (replyTo) st.push(DB.prepare('UPDATE posts SET replies = replies + 1 WHERE id = ?').bind(replyTo));
     if (quote) st.push(DB.prepare('UPDATE posts SET quote_of = ? WHERE id = ?').bind(quote, id), DB.prepare('UPDATE posts SET quotes = quotes + 1 WHERE id = ?').bind(quote));
     if (poll) st.push(DB.prepare('UPDATE posts SET poll = ? WHERE id = ?').bind(JSON.stringify({ options: poll.options, ends: now + poll.hours * 3600e3 }), id));
@@ -515,7 +586,7 @@ async function postsRoutes(req, env, { json, fail, signedIn, isAdmin, waitUntil 
       if (row.song) st.push(DB.prepare('DELETE FROM post_plays WHERE post = ?').bind(id), DB.prepare('DELETE FROM post_audio WHERE post = ?').bind(id)); // library adds stay: they then say "no longer available"
       await DB.batch(st);
       let keys = []; try { keys = (JSON.parse(row.media || '[]') || []).map(x => x.key).filter(k => typeof k === 'string' && k.startsWith('pub/posts/')); } catch (e) { }
-      if (row.song) { try { const sg = JSON.parse(row.song); if (sg.key && sg.key.startsWith('pub/songs/')) keys.push(sg.key); if (sg.cover && sg.cover.key) keys.push(sg.cover.key); } catch (e) { } }
+      if (row.song) { try { const sg = JSON.parse(row.song); if (sg.key && sg.key.startsWith('pub/songs/')) keys.push(sg.key); if (sg.cover && sg.cover.key) keys.push(sg.cover.key); if (sg.orig && /^orig\/songs\//.test(sg.orig.key || '')) keys.push(sg.orig.key); } catch (e) { } }
       if (keys.length && env.FILES) await env.FILES.delete(keys);
       return json({ ok: true });
     }

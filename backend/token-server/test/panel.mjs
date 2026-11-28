@@ -114,6 +114,51 @@ await db.prepare("UPDATE codes SET used_by = 'x', used_at = ? WHERE rowid = (SEL
   ok('profile list: paging', pg.profiles.length === 2 && pg.next && (await call('/v1/admin/profile-list?limit=2&before=' + pg.next)).j.profiles.length === 1); }
 ok('routes it does not own fall through (404)', (await call('/v1/admin/nothing-here')).s === 404);
 
+/* ---------- bh-feed-earth: founders, posts and song files ---------- */
+{ const r2 = await mf.getR2Bucket('FILES'), A = 'a1:admin@example.com';
+  for (const [pth, mth, b] of [['/v1/admin/founders'], ['/v1/admin/posts'], ['/v1/admin/songs'], ['/v1/admin/posts/AAAAAAAAAAAAAAAA', 'POST', { removed: true }], ['/v1/admin/songs/AAAAAAAAAAAAAAAA?file=song', 'DELETE'], ['/v1/admin/uploads/AAAAAAAAAAAAAAAA', 'DELETE']]) {
+    ok('social admin: non-admin gets 403: ' + (mth || 'GET') + ' ' + pth, (await call(pth, { as: FAN, method: mth, body: b })).s === 403);
+    ok('social admin: signed out gets 401: ' + (mth || 'GET') + ' ' + pth, (await call(pth, { as: null, method: mth, body: b })).s === 401); }
+  await db.prepare('INSERT INTO profiles (uid, handle, name, verified, joined) VALUES (?, ?, ?, ?, ?)').bind('pt', 'tamed', 'Tamed', 0, now).run();
+  let r = await call('/v1/admin/founders');
+  ok('founders: the fixed list, with who has a profile', r.s === 200 && r.j.fixed === true && r.j.founders.map(x => x.handle).join() === 'sxteenways,tamed' && r.j.founders[1].exists === true && r.j.founders[1].uid === 'pt' && r.j.founders[0].exists === false, r.j);
+  ok('founders: the profile list marks them', (await call('/v1/admin/profile-list?q=tamed')).j.profiles[0].founder === true && (await call('/v1/admin/profile-list?q=nova')).j.profiles[0].founder === false);
+  ok('verified: an admin verifies someone (the Profiles page\'s button)', (await call('/v1/admin/profile/verified', { body: { handle: 'ivy', verified: true } })).s === 200 && (await call('/v1/admin/profile-list?verified=1')).j.profiles.some(x => x.handle === 'ivy'));
+  ok('verified: a non-admin can\'t', (await call('/v1/admin/profile/verified', { as: FAN, body: { handle: 'sam', verified: true } })).s === 403);
+  /* posts: one text post, one song post with an original, an unposted upload */
+  const put = (k, n) => r2.put(k, new Uint8Array(n));
+  await put('pub/songs/p1/aaaaaaaaaaaaaaaaaaaaaaaa.mp3', 4000); await put('orig/songs/p1/bbbbbbbbbbbbbbbbbbbbbbbb.wav', 9000); await put('pub/posts/p1/cccccccccccccccccccccccc.png', 100);
+  const song = { key: 'pub/songs/p1/aaaaaaaaaaaaaaaaaaaaaaaa.mp3', type: 'audio/mpeg', size: 4000, title: 'Long Mix', duration: 300, cover: { key: 'pub/posts/p1/cccccccccccccccccccccccc.png', w: 400, h: 400 }, theme: { kind: 'current' }, dl: true, orig: { key: 'orig/songs/p1/bbbbbbbbbbbbbbbbbbbbbbbb.wav', type: 'audio/wav', size: 9000 } };
+  await db.prepare('INSERT INTO posts (id, uid, text, created) VALUES (?, ?, ?, ?), (?, ?, ?, ?)').bind('TXTPOST000000001', 'p2', 'hello from ivy, nice day', now - 5000, 'SONGPOST00000001', 'p1', 'the long mix', now - 1000).run();
+  await db.prepare('UPDATE posts SET song = ? WHERE id = ?').bind(JSON.stringify(song), 'SONGPOST00000001').run();
+  await db.prepare("INSERT INTO post_audio (id, uid, size, got, key, state, created) VALUES ('UPLOAD0000000001', 'p1', 7000, 7000, 'orig/songs/p1/dddddddddddddddddddddddd.flac', 'ready', ?)").bind(now).run(); await put('orig/songs/p1/dddddddddddddddddddddddd.flac', 7000);
+  r = await call('/v1/admin/posts');
+  ok('posts: listed newest first, with author, text and the song\'s files', r.s === 200 && r.j.posts[0].id === 'SONGPOST00000001' && r.j.posts[0].handle === 'nova' && r.j.posts[0].song.size === 4000 && r.j.posts[0].song.original.size === 9000 && r.j.posts[1].handle === 'ivy' && r.j.posts.every(x => x.removed === false), r.j);
+  ok('posts: search by words, by @username, by id; songs only', (await call('/v1/admin/posts?q=nice%20day')).j.posts.map(x => x.id).join() === 'TXTPOST000000001' && (await call('/v1/admin/posts?handle=%40nova')).j.posts.map(x => x.id).join() === 'SONGPOST00000001'
+    && (await call('/v1/admin/posts?q=TXTPOST000000001')).j.posts.length === 1 && (await call('/v1/admin/posts?songs=1')).j.posts.length === 1 && (await call('/v1/admin/posts?q=100%25')).j.posts.length === 0);
+  ok('posts: taking down needs removed: true or false', (await call('/v1/admin/posts/TXTPOST000000001', { body: { removed: 'yes' } })).s === 400 && (await call('/v1/admin/posts/NOSUCHPOST000001', { body: { removed: true } })).s === 404);
+  ok('posts: visible before', (await call('/v1/posts/TXTPOST000000001', { as: null })).s === 200);
+  r = await call('/v1/admin/posts/TXTPOST000000001', { body: { removed: true } });
+  ok('posts: taken down: nobody sees it, the author included; the panel still lists it, marked', r.s === 200 && r.j.removed === true && (await call('/v1/posts/TXTPOST000000001', { as: null })).s === 404 && (await call('/v1/posts/TXTPOST000000001', { as: 'p2:ivy@example.com' })).s === 404
+    && !(await call('/v1/u/ivy/posts', { as: null })).j.posts.some(x => x.id === 'TXTPOST000000001') && (await call('/v1/admin/posts?removed=1')).j.posts.map(x => x.id + ':' + x.removed + ':' + x.handle).join() === 'TXTPOST000000001:true:ivy');
+  ok('posts: taking down twice changes nothing', (await call('/v1/admin/posts/TXTPOST000000001', { body: { removed: true } })).s === 200 && (await db.prepare('SELECT uid FROM posts WHERE id = ?').bind('TXTPOST000000001').first()).uid === '~p2');
+  r = await call('/v1/admin/posts/TXTPOST000000001', { body: { removed: false } });
+  ok('posts: put back, as it was', r.s === 200 && (await call('/v1/posts/TXTPOST000000001', { as: null })).s === 200 && (await db.prepare('SELECT uid FROM posts WHERE id = ?').bind('TXTPOST000000001').first()).uid === 'p2');
+  { const au = (await call('/v1/admin/audit')).j.rows.map(e => e.action + ':' + e.target); ok('posts: taking down and putting back are in the audit', au.includes('post.remove:TXTPOST000000001') && au.includes('post.restore:TXTPOST000000001'), au); }
+  /* song files */
+  r = await call('/v1/admin/songs');
+  ok('songs: each song post with its files and sizes; storage totals; uploads never posted', r.s === 200 && r.j.songs.length === 1 && r.j.songs[0].song.original.size === 9000 && r.j.totals.songs === 1 && r.j.totals.bytes === 4000 && r.j.totals.originals === 1 && r.j.totals.origBytes === 9000
+    && r.j.totals.pending === 1 && r.j.uploads[0].id === 'UPLOAD0000000001' && r.j.uploads[0].original === true && r.j.uploads[0].handle === 'nova', r.j);
+  ok('songs: removing needs ?file=original or song', (await call('/v1/admin/songs/SONGPOST00000001', { method: 'DELETE' })).s === 400 && (await call('/v1/admin/songs/TXTPOST000000001?file=song', { method: 'DELETE' })).s === 404);
+  r = await call('/v1/admin/songs/SONGPOST00000001?file=original', { method: 'DELETE' });
+  ok('songs: remove the original: gone from R2, the post keeps playing', r.s === 200 && !(await r2.head(song.orig.key)) && !!(await r2.head(song.key)) && (await call('/v1/posts/SONGPOST00000001', { as: null })).j.post.song.original === null && (await call('/v1/posts/SONGPOST00000001', { as: null })).j.post.song.url.endsWith('.mp3'));
+  ok('songs: an original that is gone can\'t go again', (await call('/v1/admin/songs/SONGPOST00000001?file=original', { method: 'DELETE' })).s === 404);
+  r = await call('/v1/admin/songs/SONGPOST00000001?file=song', { method: 'DELETE' });
+  ok('songs: remove the whole song: its audio and cover go, the post stays without a song', r.s === 200 && !(await r2.head(song.key)) && !(await r2.head(song.cover.key)) && (await call('/v1/posts/SONGPOST00000001', { as: null })).j.post.song === null && (await call('/v1/admin/songs')).j.totals.songs === 0);
+  ok('uploads: remove one never posted (its file too)', (await call('/v1/admin/uploads/UPLOAD0000000001', { method: 'DELETE' })).s === 200 && !(await r2.head('orig/songs/p1/dddddddddddddddddddddddd.flac')) && (await call('/v1/admin/songs')).j.totals.pending === 0 && (await call('/v1/admin/uploads/UPLOAD0000000001', { method: 'DELETE' })).s === 404);
+  const page = adminPage({}, true);
+  ok('the page: a Posts page, founders on the Profiles page (read-only), song storage', /data-page="posts"/.test(page) && /href="#\/posts"/.test(page) && /id="pf-founders"/.test(page) && /id="po-rows"/.test(page) && /id="sg-rows"/.test(page) && /id="sg-up"/.test(page)); }
+
 /* ---------- the page ---------- */
 { const r = await mf.dispatchFetch('http://x/admin'), html = await r.text();
   ok('page: served with no-store and the frame guard', r.status === 200 && r.headers.get('cache-control') === 'no-store' && r.headers.get('x-frame-options') === 'DENY');
