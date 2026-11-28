@@ -188,7 +188,7 @@ const apps = [], want = k => !process.env.ONLY || process.env.ONLY.split(',').in
 
   /* ---------- 8. blocks: the name shows, the profile and chat don't open ---------- */
   await call(U.alice, '/v1/block/bob', { body: {} });
-  const said = (o, a, id) => ev(o, async ([a, id]) => { $('#toast').textContent = ''; act(a, { dataset: { id } }); for (let i = 0; i < 60 && !$('#toast').textContent; i++) await new Promise(r => setTimeout(r, 150)); return { msg: $('#toast').textContent, prof: !!(UI.modal && UI.modal.kind === 'profile'), view: S.view, open: msgM() && msgM().open }; }, [a, id]);
+  const said = (o, a, id) => ev(o, async ([a, id]) => { /* what the app says: a toast, or (for wording it counts as an error) the error card */ const txt = () => $('#toast').textContent || (($('#errpop p') || {}).textContent || ''); $('#toast').textContent = ''; { const e = $('#errpop'); if (e) e.remove(); } act(a, { dataset: { id } }); for (let i = 0; i < 60 && !txt(); i++) await new Promise(r => setTimeout(r, 150)); return { msg: txt(), prof: !!(UI.modal && UI.modal.kind === 'profile'), view: S.view, open: msgM() && msgM().open }; }, [a, id]);
   await ev(A, () => { closeModal(); S.view = 'library'; refresh(); });
   const bp = await said(A, 'src-prof', t1.id), bd = await said(A, 'src-dm', t1.id), bg = await said(A, 'src-go', t1.id);
   const blk = { msg: bd.msg, prof: bp.prof, p: bp.msg, go: bg, menu: await ev(A, id => srcMenuItems(trk(id)).filter(x => x.disabled).map(x => x.label), t1.id) };
