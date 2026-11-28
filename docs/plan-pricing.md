@@ -14,6 +14,21 @@ Source: "Compass Music Player: Subscription Tiers, Monetization Architecture & C
 
 Any paid plan can add +500 GB for $2.99/mo. Permanent storage costs $25 per TB.
 
+## Free app vs Music Player Pro (owner, 2026-11-28)
+- **Goal:** give away free whatever the competition charges for; charge for cloud storage and for Pro.
+- **Music Player (free):** the whole music manager.
+  - Everything Untitled charges for, except cloud storage and cloud features, is free out of the box.
+  - The **album cover editor** (cover art) is free.
+- **Music Player Pro:** exclusive features, starting with the **CD Creator** (CDs and vinyl). More "cool features" will be added over time.
+- **Ways to get Pro:**
+  - **Buy the desktop app from us: $9.99.** Lifetime access to the full app (everything except cloud features), plus a free subscription period.
+    - The owner said both **2 months** and **3 months** for that period. **To confirm.**
+  - **Pro through Apple (Mac/iPad):** includes **300 GB** of cloud storage.
+  - **A Pro subscription:** 3 months of it unlocks the full app on every platform (desktop, web, phone) while it lasts.
+- **Web:** the web app needs a subscription. Anyone who can't pay can download the free desktop app for Windows or Mac.
+- **Cloud:** music can't be uploaded to the cloud without a cloud subscription. Without one, everything stays on the computer.
+- **More storage for less** (owner wants it): store WAV as lossless FLAC, store each file only once, keep originals in cold storage. Then raise the storage on each plan (see the chat of 2026-11-27 for the numbers).
+
 ## iPad app (owner, 2026-11-27)
 - **Compass Music Player for iPadOS** is a paid app: **$6.99**, one-time purchase.
 - It has **every desktop feature** (unlike the phone app), including the Launcher's and the CD Creator's tools where iPadOS allows.
